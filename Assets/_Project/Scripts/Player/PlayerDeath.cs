@@ -28,7 +28,7 @@ namespace SurvivalLife.Player
         private void OnDied()
         {
             var inventory = GetComponent<Inventory>();
-            GameSession.Instance.CompleteRaid(false, inventory != null ? inventory.Slots : null);
+            GameSession.Instance.CompleteRaid(false, inventory != null ? inventory.AllStacks : null);
 
             foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
             {

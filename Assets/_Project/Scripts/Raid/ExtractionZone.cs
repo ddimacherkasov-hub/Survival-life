@@ -64,7 +64,7 @@ namespace SurvivalLife.Raid
             {
                 completed = true;
                 PlayerInside = false;
-                GameSession.Instance.CompleteRaid(true, playerInventory != null ? playerInventory.Slots : null);
+                GameSession.Instance.CompleteRaid(true, playerInventory != null ? playerInventory.AllStacks : null);
                 GameSession.Instance.ReturnToBase();
             }
         }

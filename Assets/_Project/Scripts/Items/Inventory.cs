@@ -32,37 +32,50 @@ namespace SurvivalLife.Items
     }
 
     /// <summary>
-    /// Рюкзак: фиксированное число ячеек, в каждой — стопка одного предмета (до maxStack).
+    /// Рюкзак героя в рейде: ячейки рюкзака (<see cref="Slots"/>) для всего, кроме патронов,
+    /// и отдельный подсумок (<see cref="AmmoSlots"/>) только для патронов (категория Ammo).
+    /// В каждой ячейке — стопка одного предмета (до maxStack).
     /// </summary>
     public class Inventory : MonoBehaviour
     {
-        [Tooltip("Сколько ячеек в рюкзаке")]
+        [Tooltip("Сколько ячеек в рюкзаке (всё, кроме патронов)")]
         [SerializeField] private int slotCount = 12;
+        [Tooltip("Сколько ячеек в подсумке для патронов")]
+        [SerializeField] private int ammoSlotCount = 6;
         [Tooltip("Что лежит в рюкзаке при старте (если рейд запущен не с базы — для тестов в редакторе)")]
         [SerializeField] private List<ItemStack> startingItems = new List<ItemStack>();
         [Tooltip("Брать содержимое из сборов на базе (GameSession), если они есть")]
         [SerializeField] private bool useSessionLoadout = true;
 
         private readonly List<ItemStack> slots = new List<ItemStack>();
+        private readonly List<ItemStack> ammoSlots = new List<ItemStack>();
 
+        /// <summary>Ячейки рюкзака (без патронов).</summary>
         public IReadOnlyList<ItemStack> Slots => slots;
-        public int SlotCount => slotCount;
 
-        public int UsedSlots
+        /// <summary>Ячейки подсумка для патронов.</summary>
+        public IReadOnlyList<ItemStack> AmmoSlots => ammoSlots;
+
+        /// <summary>Всё содержимое: рюкзак + подсумок (для итогов рейда).</summary>
+        public IEnumerable<ItemStack> AllStacks
         {
             get
             {
-                int used = 0;
-                foreach (ItemStack slot in slots)
+                foreach (ItemStack s in slots)
                 {
-                    if (!slot.IsEmpty)
-                    {
-                        used++;
-                    }
+                    yield return s;
                 }
-                return used;
+                foreach (ItemStack s in ammoSlots)
+                {
+                    yield return s;
+                }
             }
         }
+
+        public int SlotCount => slotCount;
+        public int AmmoSlotCount => ammoSlotCount;
+        public int UsedSlots => CountUsed(slots);
+        public int UsedAmmoSlots => CountUsed(ammoSlots);
 
         /// <summary>Содержимое рюкзака изменилось.</summary>
         public event Action Changed;
@@ -72,6 +85,10 @@ namespace SurvivalLife.Items
             for (int i = 0; i < slotCount; i++)
             {
                 slots.Add(new ItemStack());
+            }
+            for (int i = 0; i < ammoSlotCount; i++)
+            {
+                ammoSlots.Add(new ItemStack());
             }
 
             List<ItemStack> initial = startingItems;
@@ -93,6 +110,12 @@ namespace SurvivalLife.Items
             }
         }
 
+        /// <summary>Патроны лежат в подсумке, всё остальное — в рюкзаке.</summary>
+        private List<ItemStack> ListFor(ItemData item)
+        {
+            return item != null && item.category == ItemCategory.Ammo ? ammoSlots : slots;
+        }
+
         /// <summary>Положить предметы. Возвращает, сколько реально поместилось.</summary>
         public int Add(ItemData item, int amount)
         {
@@ -101,11 +124,12 @@ namespace SurvivalLife.Items
                 return 0;
             }
 
+            List<ItemStack> list = ListFor(item);
             int remaining = amount;
             int maxStack = Mathf.Max(1, item.maxStack);
 
             // Сначала докладываем в уже начатые стопки
-            foreach (ItemStack slot in slots)
+            foreach (ItemStack slot in list)
             {
                 if (remaining <= 0)
                 {
@@ -120,7 +144,7 @@ namespace SurvivalLife.Items
             }
 
             // Потом в пустые ячейки
-            foreach (ItemStack slot in slots)
+            foreach (ItemStack slot in list)
             {
                 if (remaining <= 0)
                 {
@@ -151,11 +175,12 @@ namespace SurvivalLife.Items
                 return 0;
             }
 
+            List<ItemStack> list = ListFor(item);
             int remaining = amount;
             // С конца — чтобы первыми опустошались последние стопки
-            for (int i = slots.Count - 1; i >= 0 && remaining > 0; i--)
+            for (int i = list.Count - 1; i >= 0 && remaining > 0; i--)
             {
-                ItemStack slot = slots[i];
+                ItemStack slot = list[i];
                 if (slot.item != item)
                 {
                     continue;
@@ -186,7 +211,7 @@ namespace SurvivalLife.Items
             }
 
             int total = 0;
-            foreach (ItemStack slot in slots)
+            foreach (ItemStack slot in ListFor(item))
             {
                 if (slot.item == item)
                 {
@@ -206,7 +231,7 @@ namespace SurvivalLife.Items
 
             int maxStack = Mathf.Max(1, item.maxStack);
             int space = 0;
-            foreach (ItemStack slot in slots)
+            foreach (ItemStack slot in ListFor(item))
             {
                 if (slot.IsEmpty)
                 {
@@ -226,7 +251,24 @@ namespace SurvivalLife.Items
             {
                 slot.Clear();
             }
+            foreach (ItemStack slot in ammoSlots)
+            {
+                slot.Clear();
+            }
             Changed?.Invoke();
+        }
+
+        private static int CountUsed(List<ItemStack> list)
+        {
+            int used = 0;
+            foreach (ItemStack slot in list)
+            {
+                if (!slot.IsEmpty)
+                {
+                    used++;
+                }
+            }
+            return used;
         }
     }
 }
