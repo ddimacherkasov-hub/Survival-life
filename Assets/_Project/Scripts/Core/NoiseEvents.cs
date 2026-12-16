@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SurvivalLife.Core
@@ -7,7 +8,8 @@ namespace SurvivalLife.Core
     /// Шум в мире (выстрел, взрыв, приманка). Зомби подписываются на <see cref="NoiseMade"/>
     /// и реагируют, если оказались внутри радиуса.
     /// </summary>
-    public static class NoiseEvents
+    [AutoStaticsCleanup]
+    public static partial class NoiseEvents
     {
         /// <summary>(позиция, радиус слышимости в метрах)</summary>
         public static event Action<Vector3, float> NoiseMade;

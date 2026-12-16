@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SurvivalLife.Combat
@@ -15,7 +16,8 @@ namespace SurvivalLife.Combat
     /// Здоровье любого существа или объекта, который можно ранить.
     /// Все активные экземпляры доступны через <see cref="All"/> (нужно автоприцелу и ИИ).
     /// </summary>
-    public class Health : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class Health : MonoBehaviour
     {
         private static readonly List<Health> ActiveList = new List<Health>();
 
