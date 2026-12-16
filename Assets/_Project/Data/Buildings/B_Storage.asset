@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd393b41eee437780d653f4ea28e6d9, type: 3}
+  m_Name: B_Storage
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BuildingData
+  id: storage
+  devName: "\u0421\u043A\u043B\u0430\u0434"
+  nameKey: building.storage.name
+  descriptionKey: building.storage.desc
+  category: 1
+  lotSize: 1
+  maxCount: 1
+  builtAtStart: 1
+  requirements: []
+  levels:
+  - cost: []
+    buildTimeSeconds: 0
+    storageCapacity: 150
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    survivorSlots: 0
+    defenseHealth: 0
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 25
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 10
+    buildTimeSeconds: 120
+    storageCapacity: 300
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    survivorSlots: 0
+    defenseHealth: 0
+  - cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 25
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 5
+    buildTimeSeconds: 600
+    storageCapacity: 600
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    survivorSlots: 0
+    defenseHealth: 0
+  prototypeColor: {r: 0.55, g: 0.47, b: 0.38, a: 1}
+  prototypeHeight: 2.2

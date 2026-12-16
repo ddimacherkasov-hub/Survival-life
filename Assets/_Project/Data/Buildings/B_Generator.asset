@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd393b41eee437780d653f4ea28e6d9, type: 3}
+  m_Name: B_Generator
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BuildingData
+  id: generator
+  devName: "\u0413\u0435\u043D\u0435\u0440\u0430\u0442\u043E\u0440"
+  nameKey: building.generator.name
+  descriptionKey: building.generator.desc
+  category: 3
+  lotSize: 0
+  maxCount: 1
+  builtAtStart: 0
+  requirements:
+  - building: {fileID: 11400000, guid: af60594a3da78f94fabc329b631c6c44, type: 2}
+    level: 1
+  levels:
+  - cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 2
+    buildTimeSeconds: 300
+    storageCapacity: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    survivorSlots: 0
+    defenseHealth: 0
+  prototypeColor: {r: 0.85, g: 0.7, b: 0.2, a: 1}
+  prototypeHeight: 1.5

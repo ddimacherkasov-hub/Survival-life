@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5678e395af459dbc74c4d221d560a1, type: 3}
+  m_Name: BuildingDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BuildingDatabase
+  buildings:
+  - {fileID: 11400000, guid: 9d606dc4663cc084385b8ba3a6aabb78, type: 2}
+  - {fileID: 11400000, guid: 8dbd9787a58c95440a43f752c54987b9, type: 2}
+  - {fileID: 11400000, guid: 341b74bc512614d4eb4498a75885b0ed, type: 2}
+  - {fileID: 11400000, guid: 6bc945d8787086f48b327097ff46450d, type: 2}
+  - {fileID: 11400000, guid: 8e7dc12874e794e4699345a7100ecbc6, type: 2}
+  - {fileID: 11400000, guid: ee6f8feb1f8302e4888c64482bf78495, type: 2}
+  - {fileID: 11400000, guid: af60594a3da78f94fabc329b631c6c44, type: 2}
+  - {fileID: 11400000, guid: e69b8dc795393d043844eefbdd71d7d8, type: 2}
+  - {fileID: 11400000, guid: 46b16830e2375f04b884e6bae12b7c7e, type: 2}
+  - {fileID: 11400000, guid: 067b1edc9e0d4d8408d7d093150ba96d, type: 2}
