@@ -1,0 +1,362 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+namespace SurvivalLife.Core
+{
+    /// <summary>
+    /// Камера базы: изометрия сверху, перетаскивание (палец / ЛКМ), зум (щипок / колесо), WASD на ПК.
+    /// Короткое касание без сдвига — «тап»: событие <see cref="Tapped"/> (по нему выбираются участки).
+    /// Касания, начатые на UI (кнопки), камеру не двигают и тапом не считаются.
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
+    public class BaseCameraController : MonoBehaviour
+    {
+        [Header("Ракурс")]
+        [SerializeField] private Vector3 angles = new Vector3(35f, 45f, 0f);
+        [SerializeField] private float distance = 40f;
+        [Tooltip("Куда смотрит камера при старте (точка на земле)")]
+        [SerializeField] private Vector3 startFocus = Vector3.zero;
+
+        [Header("Границы (по земле, X и Z)")]
+        [SerializeField] private Vector2 boundsMin = new Vector2(-16f, -16f);
+        [SerializeField] private Vector2 boundsMax = new Vector2(16f, 16f);
+
+        [Header("Зум (размер ортокамеры)")]
+        [SerializeField] private float zoom = 12f;
+        [SerializeField] private float minZoom = 6f;
+        [SerializeField] private float maxZoom = 20f;
+        [Tooltip("Насколько меняется зум за один щелчок колеса")]
+        [SerializeField] private float wheelZoomStep = 1.2f;
+
+        [Header("ПК")]
+        [Tooltip("Скорость WASD (доля размера экрана в секунду)")]
+        [SerializeField] private float keyboardPanSpeed = 1.2f;
+
+        [Header("Тап")]
+        [Tooltip("Сдвиг пальца/мыши в миллиметрах, после которого это уже перетаскивание, а не тап")]
+        [SerializeField] private float dragThresholdMm = 2.5f;
+
+        private Camera cam;
+        private Vector3 focus;
+        private InputAction panAction;
+
+        // Состояние указателя (мышь или пальцы)
+        private int prevPointerCount;
+        private Vector2 lastPosition;
+        private Vector2 pressPosition;
+        private float lastPinchDistance;
+        private bool pressStartedOverUi;
+        private bool dragging;
+        private bool wasMultiTouch;
+
+        private readonly List<Vector2> pointers = new List<Vector2>(2);
+        private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+        private PointerEventData uiPointer;
+
+        /// <summary>Короткое касание/клик по миру (координаты экрана).</summary>
+        public event Action<Vector2> Tapped;
+
+        public Camera Camera => cam;
+        public Vector3 Focus => focus;
+
+        private void Awake()
+        {
+            cam = GetComponent<Camera>();
+            cam.orthographic = true;
+            focus = startFocus;
+
+            panAction = new InputAction("CameraPan", InputActionType.Value);
+            panAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            panAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+            panAction.AddBinding("<Gamepad>/leftStick");
+
+            Apply();
+        }
+
+        private void OnEnable() => panAction.Enable();
+
+        private void OnDisable() => panAction.Disable();
+
+        private void OnDestroy() => panAction.Dispose();
+
+        private void Update()
+        {
+            HandleKeyboard();
+            HandleWheel();
+            HandlePointers();
+            Apply();
+        }
+
+        /// <summary>Навести камеру на точку (например, на выбранный участок).</summary>
+        public void FocusOn(Vector3 worldPoint)
+        {
+            focus = worldPoint;
+            Apply();
+        }
+
+        // ---------- Ввод ----------
+
+        private void HandleKeyboard()
+        {
+            Vector2 input = Vector2.ClampMagnitude(panAction.ReadValue<Vector2>(), 1f);
+            if (input.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+            // Направления относительно поворота камеры (вверх по экрану = «вперёд» по земле)
+            Quaternion yaw = Quaternion.Euler(0f, angles.y, 0f);
+            Vector3 move = yaw * new Vector3(input.x, 0f, input.y);
+            focus += move * (zoom * 2f * keyboardPanSpeed * Time.unscaledDeltaTime);
+        }
+
+        private void HandleWheel()
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null || IsTouchActive())
+            {
+                return;
+            }
+            float scroll = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(scroll) < 0.01f)
+            {
+                return;
+            }
+            Vector2 position = mouse.position.ReadValue();
+            if (IsOverUi(position))
+            {
+                return;
+            }
+            float factor = scroll > 0f ? 1f / wheelZoomStep : wheelZoomStep;
+            ZoomAt(position, zoom * factor);
+        }
+
+        private void HandlePointers()
+        {
+            ReadPointers();
+            int count = pointers.Count;
+
+            if (count == 0)
+            {
+                if (prevPointerCount > 0 && !dragging && !wasMultiTouch && !pressStartedOverUi)
+                {
+                    Tapped?.Invoke(lastPosition);
+                }
+                dragging = false;
+                wasMultiTouch = false;
+                pressStartedOverUi = false;
+                prevPointerCount = 0;
+                return;
+            }
+
+            if (count == 1)
+            {
+                Vector2 position = pointers[0];
+                if (prevPointerCount == 0)
+                {
+                    // Новое касание
+                    pressPosition = position;
+                    pressStartedOverUi = IsOverUi(position);
+                    dragging = false;
+                }
+                else if (prevPointerCount > 1)
+                {
+                    // Отпустили один палец из двух — продолжаем от оставшегося без скачка
+                    pressPosition = position;
+                }
+                else if (!pressStartedOverUi)
+                {
+                    if (!dragging && (position - pressPosition).magnitude > DragThresholdPixels())
+                    {
+                        dragging = true;
+                    }
+                    if (dragging)
+                    {
+                        PanByScreen(lastPosition, position);
+                    }
+                }
+                lastPosition = position;
+            }
+            else
+            {
+                // Два пальца: щипок (зум) + сдвиг по середине
+                Vector2 a = pointers[0];
+                Vector2 b = pointers[1];
+                Vector2 middle = (a + b) * 0.5f;
+                float pinch = Vector2.Distance(a, b);
+
+                if (prevPointerCount < 2)
+                {
+                    wasMultiTouch = true;
+                    pressStartedOverUi = IsOverUi(a) || IsOverUi(b);
+                }
+                else if (!pressStartedOverUi)
+                {
+                    PanByScreen(lastPosition, middle);
+                    if (lastPinchDistance > 1f && pinch > 1f)
+                    {
+                        ZoomAt(middle, zoom * lastPinchDistance / pinch);
+                    }
+                }
+                lastPosition = middle;
+                lastPinchDistance = pinch;
+            }
+
+            prevPointerCount = count;
+        }
+
+        private void ReadPointers()
+        {
+            pointers.Clear();
+
+            Touchscreen touchscreen = Touchscreen.current;
+            if (touchscreen != null)
+            {
+                foreach (var touch in touchscreen.touches)
+                {
+                    if (touch.isInProgress)
+                    {
+                        pointers.Add(touch.position.ReadValue());
+                        if (pointers.Count == 2)
+                        {
+                            break;
+                        }
+                    }
+                }
+                if (pointers.Count > 0)
+                {
+                    return;
+                }
+            }
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null && (mouse.leftButton.isPressed || mouse.middleButton.isPressed))
+            {
+                pointers.Add(mouse.position.ReadValue());
+            }
+        }
+
+        private bool IsTouchActive()
+        {
+            Touchscreen touchscreen = Touchscreen.current;
+            if (touchscreen == null)
+            {
+                return false;
+            }
+            foreach (var touch in touchscreen.touches)
+            {
+                if (touch.isInProgress)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private float DragThresholdPixels()
+        {
+            float dpi = Screen.dpi > 1f ? Screen.dpi : 160f;
+            return Mathf.Max(6f, dragThresholdMm / 25.4f * dpi);
+        }
+
+        /// <summary>Есть ли под точкой экрана кликабельный UI (кнопки и т. п.).</summary>
+        private bool IsOverUi(Vector2 screenPosition)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                return false;
+            }
+            uiPointer ??= new PointerEventData(eventSystem);
+            uiPointer.Reset();
+            uiPointer.position = screenPosition;
+            uiHits.Clear();
+            eventSystem.RaycastAll(uiPointer, uiHits);
+            return uiHits.Count > 0;
+        }
+
+        // ---------- Движение камеры ----------
+
+        /// <summary>Сдвиг «хватом»: точка земли под пальцем остаётся под пальцем.</summary>
+        private void PanByScreen(Vector2 from, Vector2 to)
+        {
+            if (TryGround(from, out Vector3 a) && TryGround(to, out Vector3 b))
+            {
+                focus += a - b;
+                Apply();
+            }
+        }
+
+        /// <summary>Зум к точке экрана: точка земли под пальцем/курсором остаётся на месте.</summary>
+        private void ZoomAt(Vector2 screenPosition, float newZoom)
+        {
+            bool hadBefore = TryGround(screenPosition, out Vector3 before);
+            zoom = Mathf.Clamp(newZoom, minZoom, maxZoom);
+            Apply();
+            if (hadBefore && TryGround(screenPosition, out Vector3 after))
+            {
+                focus += before - after;
+                Apply();
+            }
+        }
+
+        private bool TryGround(Vector2 screenPosition, out Vector3 point)
+        {
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+            var ground = new Plane(Vector3.up, Vector3.zero);
+            if (ground.Raycast(ray, out float enter))
+            {
+                point = ray.GetPoint(enter);
+                return true;
+            }
+            point = Vector3.zero;
+            return false;
+        }
+
+        private void Apply()
+        {
+            focus.x = Mathf.Clamp(focus.x, boundsMin.x, boundsMax.x);
+            focus.z = Mathf.Clamp(focus.z, boundsMin.y, boundsMax.y);
+            focus.y = 0f;
+            zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
+
+            cam.orthographicSize = zoom;
+            Quaternion rotation = Quaternion.Euler(angles);
+            transform.rotation = rotation;
+            transform.position = focus - rotation * Vector3.forward * distance;
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Для генератора сцены базы.</summary>
+        public void SetupInEditor(Vector3 focusPoint, Vector2 min, Vector2 max, float startZoom)
+        {
+            startFocus = focusPoint;
+            boundsMin = min;
+            boundsMax = max;
+            zoom = startZoom;
+            if (cam == null)
+            {
+                cam = GetComponent<Camera>();
+            }
+            focus = startFocus;
+            Apply();
+        }
+
+        private void OnValidate()
+        {
+            minZoom = Mathf.Max(1f, minZoom);
+            maxZoom = Mathf.Max(minZoom, maxZoom);
+        }
+#endif
+    }
+}

@@ -26,6 +26,13 @@ namespace SurvivalLife.Localization
             { "ui.base.nothing", "ничего" },
             { "ui.base.first_visit", "Добро пожаловать на ферму.\nСходи в рейд за припасами." },
 
+            // Лагерь (участки)
+            { "ui.camp.lot_small", "Малый участок" },
+            { "ui.camp.lot_large", "Большой участок" },
+            { "ui.camp.lot_perimeter", "Место у ограды" },
+            { "ui.camp.lot_empty", "Свободно — здесь можно строить" },
+            { "ui.camp.lot_built", "Уровень {0} из {1} · {2}" },
+
             // Рейд
             { "ui.raid.extracting", "Эвакуация… {0}" },
             { "ui.raid.exit", "ВЫХОД" },

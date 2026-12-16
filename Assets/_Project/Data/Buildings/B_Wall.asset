@@ -17,7 +17,7 @@ MonoBehaviour:
   nameKey: building.wall.name
   descriptionKey: building.wall.desc
   category: 4
-  lotSize: 0
+  lotSize: 2
   maxCount: 8
   builtAtStart: 0
   requirements: []

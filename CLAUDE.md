@@ -32,7 +32,7 @@
 - **.meta-файлы** коммитить всегда. Если создаёшь .cs вне Unity — создай и `.meta` со случайным guid (иначе у двух людей Unity сгенерирует разные guid и сломаются ссылки).
 - Герой на слое `Ignore Raycast` (2): свои пули/лучи видимости в него не упираются.
 - Связь систем: события C# (`Health.Died`, `Inventory.Changed`, `NoiseEvents.NoiseMade`...).
-- Сохранение: `Scripts/Save/GameSession.cs` (JSON в `Application.persistentDataPath/survival_life_save.json`, поле `version`). id предметов/построек в сохранениях — не менять.
+- Сохранение: `Scripts/Save/GameSession.cs` (JSON в `Application.persistentDataPath/survival_life_save.json`, поле `version`). id предметов/построек/участков (`lot_large_1`...) в сохранениях — не менять. Таймеры — в реальном времени (UTC).
 
 ## Git
 - Перед работой: `git pull`. После: `git status` → `git add -A && git commit -m "..." && git push`.

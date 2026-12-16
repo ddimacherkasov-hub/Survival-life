@@ -17,7 +17,7 @@ MonoBehaviour:
   nameKey: building.turret.name
   descriptionKey: building.turret.desc
   category: 4
-  lotSize: 0
+  lotSize: 2
   maxCount: 4
   builtAtStart: 0
   requirements:

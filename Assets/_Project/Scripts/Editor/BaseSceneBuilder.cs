@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
 using SurvivalLife.Save;
@@ -16,7 +17,8 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Меню Survival Life → Create Base Prototype Scene.
-    /// Простая база: ферма из коробок, экран со складом, итогом рейда и кнопкой «В рейд».
+    /// База: ферма с участками под постройки (большие, малые, у ограды), камера базы
+    /// (перетаскивание, зум, тап по участку), экран со складом, итогом рейда и кнопкой «В рейд».
     /// Делает базу стартовой сценой игры (первой в Build Settings).
     /// </summary>
     public static class BaseSceneBuilder
@@ -31,7 +33,8 @@ namespace SurvivalLife.EditorTools
                 return;
             }
 
-            if (File.Exists(ScenePath) &&
+            // В batchmode (запуск из командной строки) диалогов нет — пересоздаём без вопроса
+            if (File.Exists(ScenePath) && !Application.isBatchMode &&
                 !EditorUtility.DisplayDialog("Base Prototype",
                     "Сцена базы уже существует. Пересоздать её?", "Пересоздать", "Отмена"))
             {
@@ -42,16 +45,18 @@ namespace SurvivalLife.EditorTools
 
             Material groundMat = PrototypeSceneBuilder.GetOrCreateMaterial("Ground", new Color(0.42f, 0.55f, 0.32f));
             Material wallMat = PrototypeSceneBuilder.GetOrCreateMaterial("Wall", new Color(0.55f, 0.47f, 0.38f));
-            Material roofMat = PrototypeSceneBuilder.GetOrCreateMaterial("Roof", new Color(0.62f, 0.25f, 0.20f));
-            Material crateMat = PrototypeSceneBuilder.GetOrCreateMaterial("Crate", new Color(0.70f, 0.52f, 0.30f));
             Material metalMat = PrototypeSceneBuilder.GetOrCreateMaterial("Metal", new Color(0.50f, 0.52f, 0.55f));
 
             ItemDatabase items = PrototypeSceneBuilder.GetItemDatabase();
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
 
-            BuildFarm(groundMat, wallMat, roofMat, crateMat, metalMat);
-            SetupCamera();
-            BuildUi();
+            Material lotMat = PrototypeSceneBuilder.GetOrCreateMaterial("Lot", new Color(0.78f, 0.72f, 0.55f));
+            Material buildingMat = PrototypeSceneBuilder.GetOrCreateMaterial("Building", Color.white);
+
+            BuildFarm(groundMat, wallMat, metalMat);
+            BaseCameraController cameraController = SetupCamera();
+            CampController camp = BuildLots(lotMat, buildingMat, cameraController);
+            BuildUi(camp);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             MakeStartScene(ScenePath);
@@ -59,44 +64,197 @@ namespace SurvivalLife.EditorTools
             Debug.Log("[Survival Life] База создана: " + ScenePath + ". Она теперь стартовая сцена. Нажми Play.");
         }
 
-        private static void BuildFarm(Material ground, Material wall, Material roof, Material crate, Material metal)
+        // Ограда базы: квадрат ±FenceHalf, ворота на юге.
+        private const float FenceHalf = 16f;
+        private const float GateHalf = 1.5f;
+
+        private static void BuildFarm(Material ground, Material wall, Material metal)
         {
             var farm = new GameObject("Farm").transform;
 
             GameObject plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
             plane.name = "Ground";
             plane.transform.SetParent(farm, false);
-            plane.transform.localScale = new Vector3(4f, 1f, 4f);
+            plane.transform.localScale = new Vector3(5f, 1f, 5f);
             plane.GetComponent<Renderer>().sharedMaterial = ground;
 
-            // Дом деда
-            PrototypeSceneBuilder.CreateBox("House", new Vector3(-4f, 1.5f, 3f), new Vector3(6f, 3f, 5f), wall, farm);
-            PrototypeSceneBuilder.CreateBox("Roof", new Vector3(-4f, 3.4f, 3f), new Vector3(6.6f, 0.8f, 5.6f), roof, farm);
+            // Забор по периметру, ворота на юге
+            const float h = 0.6f;
+            const float t = 0.3f;
+            float len = FenceHalf * 2f;
+            float sideLen = FenceHalf - GateHalf;
+            PrototypeSceneBuilder.CreateBox("Fence_N", new Vector3(0f, h, FenceHalf), new Vector3(len, h * 2f, t), wall, farm);
+            PrototypeSceneBuilder.CreateBox("Fence_W", new Vector3(-FenceHalf, h, 0f), new Vector3(t, h * 2f, len), wall, farm);
+            PrototypeSceneBuilder.CreateBox("Fence_E", new Vector3(FenceHalf, h, 0f), new Vector3(t, h * 2f, len), wall, farm);
+            PrototypeSceneBuilder.CreateBox("Fence_S_West", new Vector3(-(GateHalf + sideLen * 0.5f), h, -FenceHalf),
+                new Vector3(sideLen, h * 2f, t), wall, farm);
+            PrototypeSceneBuilder.CreateBox("Fence_S_East", new Vector3(GateHalf + sideLen * 0.5f, h, -FenceHalf),
+                new Vector3(sideLen, h * 2f, t), wall, farm);
 
-            // Склад
-            PrototypeSceneBuilder.CreateBox("Storage", new Vector3(5f, 1f, 4f), new Vector3(4f, 2f, 3f), wall, farm);
-            PrototypeSceneBuilder.CreateBox("Crate_1", new Vector3(3.5f, 0.5f, 1.8f), Vector3.one, crate, farm);
-            PrototypeSceneBuilder.CreateBox("Crate_2", new Vector3(4.7f, 0.5f, 1.8f), Vector3.one, crate, farm);
-
-            // Радиовышка — завязка сюжета
-            PrototypeSceneBuilder.CreateBox("RadioTower", new Vector3(8f, 5f, -4f), new Vector3(0.4f, 10f, 0.4f), metal, farm);
-            PrototypeSceneBuilder.CreateBox("RadioTower_Top", new Vector3(8f, 10.2f, -4f), new Vector3(1.4f, 0.3f, 1.4f), metal, farm);
-
-            // Забор
-            PrototypeSceneBuilder.CreateBox("Fence_N", new Vector3(0f, 0.6f, 12f), new Vector3(24f, 1.2f, 0.3f), wall, farm);
-            PrototypeSceneBuilder.CreateBox("Fence_W", new Vector3(-12f, 0.6f, 0f), new Vector3(0.3f, 1.2f, 24f), wall, farm);
+            // Старая радиовышка деда — завязка сюжета (декорация, не участок)
+            PrototypeSceneBuilder.CreateBox("OldRadioTower", new Vector3(-13.5f, 5f, -13.5f), new Vector3(0.4f, 10f, 0.4f), metal, farm);
+            PrototypeSceneBuilder.CreateBox("OldRadioTower_Top", new Vector3(-13.5f, 10.2f, -13.5f), new Vector3(1.4f, 0.3f, 1.4f), metal, farm);
         }
 
-        private static void SetupCamera()
+        private struct LotSpec
+        {
+            public string Id;
+            public LotSize Size;
+            public Vector2 Position; // X, Z
+            public Vector2 Footprint; // X, Z
+            public string StartBuilding;
+
+            public LotSpec(string id, LotSize size, float x, float z, float sizeX, float sizeZ, string start = null)
+            {
+                Id = id;
+                Size = size;
+                Position = new Vector2(x, z);
+                Footprint = new Vector2(sizeX, sizeZ);
+                StartBuilding = start;
+            }
+
+            public Rect Rect => new Rect(Position - Footprint * 0.5f, Footprint);
+        }
+
+        /// <summary>
+        /// Раскладка участков. id идут в сохранение — существующие не переименовывать,
+        /// новые участки добавлять с новыми id.
+        /// Под стартовый набор построек: 4 больших (дом, склад, мастерская + запас),
+        /// 8 малых (огород ×2, колодец, лазарет, генератор, радиовышка + запас),
+        /// 12 у ограды (частокол ×8, турель ×4).
+        /// </summary>
+        private static List<LotSpec> LotLayout()
+        {
+            const float p = FenceHalf - 1.2f; // линия участков у ограды
+            var lots = new List<LotSpec>
+            {
+                // Большие 8×6
+                new LotSpec("lot_large_1", LotSize.Large, -8f, 9f, 8f, 6f, "house"),
+                new LotSpec("lot_large_2", LotSize.Large, 4f, 9f, 8f, 6f, "storage"),
+                new LotSpec("lot_large_3", LotSize.Large, -8f, 1f, 8f, 6f),
+                new LotSpec("lot_large_4", LotSize.Large, 4f, 1f, 8f, 6f),
+
+                // Малые 4×4: колонка справа и ряд снизу
+                new LotSpec("lot_small_1", LotSize.Small, 12f, 9f, 4f, 4f),
+                new LotSpec("lot_small_2", LotSize.Small, 12f, 2.5f, 4f, 4f),
+                new LotSpec("lot_small_3", LotSize.Small, 12f, -4f, 4f, 4f),
+                new LotSpec("lot_small_4", LotSize.Small, 12f, -10f, 4f, 4f),
+                new LotSpec("lot_small_5", LotSize.Small, -11f, -9f, 4f, 4f),
+                new LotSpec("lot_small_6", LotSize.Small, -5f, -9f, 4f, 4f),
+                new LotSpec("lot_small_7", LotSize.Small, 1f, -9f, 4f, 4f),
+                new LotSpec("lot_small_8", LotSize.Small, 7f, -9f, 4f, 4f),
+            };
+
+            // У ограды 3×1.5 (вдоль забора)
+            int n = 1;
+            foreach (float x in new[] { -9f, -3f, 3f, 9f })
+            {
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, p, 3f, 1.5f));
+            }
+            foreach (float x in new[] { -9f, -3f, 3f, 9f })
+            {
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, -p, 3f, 1.5f));
+            }
+            foreach (float z in new[] { -5f, 5f })
+            {
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f));
+            }
+            foreach (float z in new[] { -5f, 5f })
+            {
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f));
+            }
+            return lots;
+        }
+
+        private static CampController BuildLots(Material lotMat, Material buildingMat, BaseCameraController cameraController)
+        {
+            BuildingDatabase buildings = GetBuildingDatabase();
+            List<LotSpec> layout = LotLayout();
+            ValidateLayout(layout);
+
+            var campGo = new GameObject("Camp");
+            var camp = campGo.AddComponent<CampController>();
+            camp.SetupInEditor(cameraController);
+
+            foreach (LotSpec spec in layout)
+            {
+                var lotGo = new GameObject(spec.Id);
+                lotGo.transform.SetParent(campGo.transform, false);
+                lotGo.transform.localPosition = new Vector3(spec.Position.x, 0f, spec.Position.y);
+
+                GameObject plate = PrototypeSceneBuilder.CreateBox("Plate", new Vector3(0f, 0.03f, 0f),
+                    new Vector3(spec.Footprint.x, 0.06f, spec.Footprint.y), lotMat, lotGo.transform);
+                plate.isStatic = false; // цвет меняется при выборе
+
+                BuildingData start = null;
+                if (!string.IsNullOrEmpty(spec.StartBuilding))
+                {
+                    start = buildings != null ? buildings.GetById(spec.StartBuilding) : null;
+                    if (start == null)
+                    {
+                        Debug.LogWarning("[Survival Life] Нет постройки «" + spec.StartBuilding +
+                                         "» для участка " + spec.Id + ". Запусти Create Default Buildings.");
+                    }
+                    else if (start.lotSize != spec.Size)
+                    {
+                        Debug.LogWarning("[Survival Life] Постройка " + start.id + " не подходит участку " + spec.Id);
+                        start = null;
+                    }
+                }
+
+                var lot = lotGo.AddComponent<BuildingLot>();
+                lot.SetupInEditor(spec.Id, spec.Size, spec.Footprint, plate.GetComponent<Renderer>(), buildingMat, start);
+            }
+
+            return camp;
+        }
+
+        private static void ValidateLayout(List<LotSpec> layout)
+        {
+            var ids = new HashSet<string>();
+            for (int i = 0; i < layout.Count; i++)
+            {
+                if (!ids.Add(layout[i].Id))
+                {
+                    Debug.LogError("[Survival Life] Повторяющийся id участка: " + layout[i].Id);
+                }
+                Rect a = layout[i].Rect;
+                if (a.xMin < -FenceHalf || a.xMax > FenceHalf || a.yMin < -FenceHalf || a.yMax > FenceHalf)
+                {
+                    Debug.LogError("[Survival Life] Участок за оградой: " + layout[i].Id);
+                }
+                for (int j = i + 1; j < layout.Count; j++)
+                {
+                    if (a.Overlaps(layout[j].Rect))
+                    {
+                        Debug.LogError("[Survival Life] Участки пересекаются: " + layout[i].Id + " и " + layout[j].Id);
+                    }
+                }
+            }
+        }
+
+        private static BuildingDatabase GetBuildingDatabase()
+        {
+            const string path = "Assets/_Project/Data/Buildings/BuildingDatabase.asset";
+            var database = AssetDatabase.LoadAssetAtPath<BuildingDatabase>(path);
+            if (database == null || database.Buildings.Count == 0)
+            {
+                BuildingsMenu.CreateDefaultBuildings();
+                database = AssetDatabase.LoadAssetAtPath<BuildingDatabase>(path);
+            }
+            return database;
+        }
+
+        private static BaseCameraController SetupCamera()
         {
             Camera cam = Object.FindAnyObjectByType<Camera>();
-            cam.orthographic = true;
-            cam.orthographicSize = 10f;
-            cam.transform.rotation = Quaternion.Euler(35f, 45f, 0f);
-            cam.transform.position = Vector3.zero - cam.transform.forward * 30f;
+            var controller = cam.gameObject.AddComponent<BaseCameraController>();
+            controller.SetupInEditor(new Vector3(0f, 0f, 2f),
+                new Vector2(-FenceHalf, -FenceHalf), new Vector2(FenceHalf, FenceHalf), 12f);
+            return controller;
         }
 
-        private static void BuildUi()
+        private static void BuildUi(CampController camp)
         {
             GameObject canvas = PrototypeSceneBuilder.CreateCanvas("BaseUI", 10);
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -126,6 +284,17 @@ namespace SurvivalLife.EditorTools
             Button resetButton = CreateButton(canvas.transform, "ResetSaveButton", panelSprite, font, 24,
                 new Vector2(0f, 0f), new Vector2(170f, 50f), new Vector2(300f, 56f),
                 new Color(0.2f, 0.2f, 0.2f, 0.8f), out Text resetLabel);
+
+            // Плашка выбранного участка (над кнопкой «В рейд»)
+            GameObject lotPanel = CreatePanel(canvas.transform, "LotPanel", panelSprite,
+                new Vector2(0.5f, 0f), new Vector2(0f, 175f), new Vector2(760f, 130f), new Vector2(0.5f, 0f));
+            lotPanel.GetComponent<Image>().raycastTarget = true; // тап по плашке не уходит в мир
+            Text lotTitle = CreateText(lotPanel.transform, "LotTitle", font, 40, TextAnchor.UpperCenter,
+                new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(720f, 54f));
+            lotTitle.fontStyle = FontStyle.Bold;
+            Text lotDetails = CreateText(lotPanel.transform, "LotDetails", font, 30, TextAnchor.UpperCenter,
+                new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(720f, 44f));
+            canvas.AddComponent<LotInfoPanel>().SetupInEditor(camp, lotPanel, lotTitle, lotDetails);
 
             var screen = canvas.AddComponent<BaseScreen>();
             var so = new SerializedObject(screen);

@@ -15,10 +15,13 @@ namespace SurvivalLife.Camp
         Special,
     }
 
+    /// <summary>Тип участка на базе. Постройка ставится только на участок своего типа.</summary>
     public enum LotSize
     {
         Small,
         Large,
+        /// <summary>Место у ограды — для частокола и турелей.</summary>
+        Perimeter,
     }
 
     /// <summary>Требование: постройка X должна быть уровня не ниже N.</summary>

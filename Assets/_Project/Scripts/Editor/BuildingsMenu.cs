@@ -139,7 +139,7 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
-                    Id = "wall", DevName = "Частокол", Category = BuildingCategory.Defense, MaxCount = 8,
+                    Id = "wall", DevName = "Частокол", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter, MaxCount = 8,
                     Color = new Color(0.45f, 0.33f, 0.22f), Height = 1.8f,
                     Levels = new[]
                     {
@@ -149,7 +149,7 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
-                    Id = "turret", DevName = "Турель", Category = BuildingCategory.Defense, MaxCount = 4,
+                    Id = "turret", DevName = "Турель", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter, MaxCount = 4,
                     Color = new Color(0.30f, 0.32f, 0.35f), Height = 1.6f,
                     Requires = new[] { ("workshop", 1) },
                     Levels = new[]
