@@ -56,6 +56,14 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("fuel", "Топливо", ItemCategory.Resource, 10, 0.25f, 0f, new Color(0.25f, 0.45f, 0.25f)),
                 new ItemSpec("parts", "Детали", ItemCategory.Resource, 15, 0.3f, 0f, new Color(0.40f, 0.40f, 0.45f)),
                 new ItemSpec("grenade", "Граната", ItemCategory.Throwable, 3, 0.12f, 0f, new Color(0.20f, 0.32f, 0.18f)),
+                new ItemSpec("ammo_shotgun", "Патроны 12 кал.", ItemCategory.Ammo, 24, 0.5f, 0f, new Color(0.85f, 0.30f, 0.20f)),
+                new ItemSpec("ammo_rifle", "Патроны 7.62", ItemCategory.Ammo, 30, 0.4f, 0f, new Color(0.75f, 0.70f, 0.40f)),
+                new ItemSpec("shotgun", "Дробовик", ItemCategory.Weapon, 1, 0.06f, 0f, new Color(0.35f, 0.22f, 0.15f)),
+                new ItemSpec("rifle", "Винтовка", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.25f, 0.28f, 0.22f)),
+                new ItemSpec("assault_rifle", "Автомат", ItemCategory.Weapon, 1, 0.04f, 0f, new Color(0.20f, 0.20f, 0.20f)),
+                new ItemSpec("uzi_dual", "Два УЗИ", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.15f, 0.15f, 0.30f)),
+                new ItemSpec("molotov", "Коктейль Молотова", ItemCategory.Throwable, 3, 0.12f, 0f, new Color(0.95f, 0.45f, 0.10f)),
+                new ItemSpec("acid_grenade", "Кислотная граната", ItemCategory.Throwable, 3, 0.10f, 0f, new Color(0.55f, 0.95f, 0.20f)),
             };
         }
 

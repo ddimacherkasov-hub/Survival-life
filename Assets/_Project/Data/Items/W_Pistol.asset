@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
   nameKey: item.pistol.name
   damage: 25
-  fireRate: 4
+  fireRate: 1.5
   automatic: 1
   pelletsPerShot: 1
   ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}

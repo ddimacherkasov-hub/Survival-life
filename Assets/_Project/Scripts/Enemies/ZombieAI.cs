@@ -8,13 +8,14 @@ using Random = UnityEngine.Random;
 namespace SurvivalLife.Enemies
 {
     /// <summary>
-    /// Базовый зомби («Ходок»).
-    /// Бродит → слышит шум (выстрел) и идёт проверить → видит героя и бежит за ним → бьёт вблизи.
+    /// ИИ зомби. Параметры берутся из <see cref="ZombieData"/> (Ходок, Бегун, Толстяк, Плевун...).
+    /// Бродит → слышит шум (выстрел) и идёт проверить → видит героя и бежит за ним →
+    /// бьёт вблизи (Melee) или плюётся издалека (Ranged).
     /// Потерял из виду на <see cref="loseTargetTime"/> секунд — идёт к месту, где видел в последний раз.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(Health))]
-    public class ZombieAI : MonoBehaviour
+    public class ZombieAI : MonoBehaviour, ISlowable
     {
         public enum State
         {
@@ -24,6 +25,11 @@ namespace SurvivalLife.Enemies
             Attack,
             Dead,
         }
+
+        [Tooltip("Тип зомби. Если задан — все параметры ниже берутся из него при появлении")]
+        [SerializeField] private ZombieData data;
+        [Tooltip("Снаряд для дальней атаки (Плевун)")]
+        [SerializeField] private SpitProjectile spitPrefab;
 
         [Header("Скорость")]
         [SerializeField] private float wanderSpeed = 1.2f;
@@ -51,9 +57,11 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float loseTargetTime = 4f;
 
         [Header("Атака")]
+        [SerializeField] private ZombieAttackKind attackKind = ZombieAttackKind.Melee;
         [SerializeField] private float attackRange = 1.6f;
         [SerializeField] private float attackDamage = 15f;
         [SerializeField] private float attackCooldown = 1.2f;
+        [SerializeField] private float projectileSpeed = 12f;
 
         [Header("Смерть")]
         [SerializeField] private float corpseLifetime = 4f;
@@ -67,10 +75,19 @@ namespace SurvivalLife.Enemies
         private float lastSeenTime = float.NegativeInfinity;
         private float nextWanderTime;
         private float nextAttackTime;
+        private float bodyScale = 1f;
+        private float stateSpeed;
+        private float slowMultiplier = 1f;
+        private float slowUntil;
 
         public State CurrentState { get; private set; } = State.Wander;
 
         public bool IsDead => CurrentState == State.Dead;
+        public ZombieData Data => data;
+
+        /// <summary>Замедлен ли сейчас (кислота и т.п.).</summary>
+        public bool IsSlowed => slowMultiplier < 1f;
+        private bool IsRanged => attackKind == ZombieAttackKind.Ranged;
 
         /// <summary>Сменилось состояние (для анимаций и звуков позже).</summary>
         public event Action<State> StateChanged;
@@ -79,6 +96,31 @@ namespace SurvivalLife.Enemies
         {
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<Health>();
+            ApplyData();
+        }
+
+        private void ApplyData()
+        {
+            if (data == null)
+            {
+                return;
+            }
+
+            wanderSpeed = data.wanderSpeed;
+            investigateSpeed = data.investigateSpeed;
+            chaseSpeed = data.chaseSpeed;
+            sightDistance = data.sightDistance;
+            sightAngle = data.sightAngle;
+            hearingMultiplier = data.hearingMultiplier;
+            attackKind = data.attackKind;
+            attackRange = data.attackRange;
+            attackDamage = data.attackDamage;
+            attackCooldown = data.attackCooldown;
+            projectileSpeed = data.projectileSpeed;
+            bodyScale = data.scale;
+            eyeOffset = 0.6f * bodyScale;
+
+            health.Configure(data.maxHealth, data.aimPriority);
         }
 
         private void OnEnable()
@@ -114,6 +156,12 @@ namespace SurvivalLife.Enemies
             if (IsDead || !agent.enabled || !agent.isOnNavMesh)
             {
                 return;
+            }
+
+            if (slowMultiplier < 1f && Time.time >= slowUntil)
+            {
+                slowMultiplier = 1f;
+                agent.speed = stateSpeed;
             }
 
             if (target == null || !target.IsAlive)
@@ -164,7 +212,7 @@ namespace SurvivalLife.Enemies
                         investigatePoint = lastSeenPosition;
                         SetState(State.Investigate);
                     }
-                    else if (FlatDistanceTo(target.transform.position) <= attackRange)
+                    else if (FlatDistanceTo(target.transform.position) <= attackRange && (!IsRanged || seesTarget))
                     {
                         SetState(State.Attack);
                     }
@@ -179,7 +227,8 @@ namespace SurvivalLife.Enemies
                     {
                         SetState(State.Wander);
                     }
-                    else if (FlatDistanceTo(target.transform.position) > attackRange * 1.25f)
+                    else if (FlatDistanceTo(target.transform.position) > attackRange * 1.25f ||
+                             (IsRanged && !seesTarget))
                     {
                         SetState(State.Chase);
                     }
@@ -188,8 +237,16 @@ namespace SurvivalLife.Enemies
                         FaceTowards(target.transform.position);
                         if (Time.time >= nextAttackTime)
                         {
-                            nextAttackTime = Time.time + attackCooldown;
-                            target.TakeDamage(attackDamage);
+                            // Замедленный зомби и бьёт медленнее
+                            nextAttackTime = Time.time + attackCooldown / slowMultiplier;
+                            if (IsRanged)
+                            {
+                                Spit();
+                            }
+                            else
+                            {
+                                target.TakeDamage(attackDamage);
+                            }
                         }
                     }
                     break;
@@ -212,14 +269,14 @@ namespace SurvivalLife.Enemies
                 switch (newState)
                 {
                     case State.Wander:
-                        agent.speed = wanderSpeed;
+                        SetSpeed(wanderSpeed);
                         break;
                     case State.Investigate:
-                        agent.speed = investigateSpeed;
+                        SetSpeed(investigateSpeed);
                         agent.SetDestination(SnapToNavMesh(investigatePoint));
                         break;
                     case State.Chase:
-                        agent.speed = chaseSpeed;
+                        SetSpeed(chaseSpeed);
                         break;
                     case State.Attack:
                         nextAttackTime = Mathf.Max(nextAttackTime, Time.time + attackCooldown * 0.5f);
@@ -228,6 +285,48 @@ namespace SurvivalLife.Enemies
             }
 
             StateChanged?.Invoke(newState);
+        }
+
+        private void SetSpeed(float speed)
+        {
+            stateSpeed = speed;
+            agent.speed = speed * slowMultiplier;
+        }
+
+        /// <summary>Замедление (кислота): multiplier — доля скорости, duration — секунд.</summary>
+        public void ApplySlow(float multiplier, float duration)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            slowMultiplier = Mathf.Clamp(multiplier, 0.05f, 1f);
+            slowUntil = Mathf.Max(slowUntil, Time.time + duration);
+            if (agent.enabled)
+            {
+                agent.speed = stateSpeed * slowMultiplier;
+            }
+        }
+
+        private void Spit()
+        {
+            if (spitPrefab == null || target == null)
+            {
+                return;
+            }
+
+            Vector3 origin = transform.position + Vector3.up * eyeOffset + transform.forward * (0.6f * bodyScale);
+            Vector3 aim = target.transform.position;
+            aim.y = origin.y;
+            Vector3 direction = aim - origin;
+            if (direction.sqrMagnitude < 0.01f)
+            {
+                return;
+            }
+
+            SpitProjectile spit = Instantiate(spitPrefab, origin, Quaternion.identity);
+            spit.Launch(origin, direction, projectileSpeed, attackDamage, target);
         }
 
         private void PickWanderPoint()
@@ -310,7 +409,7 @@ namespace SurvivalLife.Enemies
 
             // Падает на спину
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
-            transform.position = new Vector3(transform.position.x, 0.5f, transform.position.z);
+            transform.position = new Vector3(transform.position.x, 0.5f * bodyScale, transform.position.z);
 
             Destroy(gameObject, corpseLifetime);
         }

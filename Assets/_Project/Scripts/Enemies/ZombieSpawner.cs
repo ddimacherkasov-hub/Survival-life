@@ -1,14 +1,26 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SurvivalLife.Enemies
 {
     /// <summary>
     /// Держит на уровне заданное количество зомби: на старте спавнит, погибших заменяет через паузу.
-    /// Спавнит в точке подальше от героя.
+    /// Спавнит в точке подальше от героя. Тип зомби выбирается случайно по весам из <see cref="variants"/>.
     /// </summary>
     public class ZombieSpawner : MonoBehaviour
     {
+        [Serializable]
+        public class Variant
+        {
+            public ZombieAI prefab;
+            [Min(0f)] public float weight = 1f;
+        }
+
+        [Tooltip("Типы зомби и как часто каждый появляется")]
+        [SerializeField] private List<Variant> variants = new List<Variant>();
+        [Tooltip("Запасной вариант, если список пуст")]
         [SerializeField] private ZombieAI zombiePrefab;
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField] private int maxAlive = 4;
@@ -53,16 +65,48 @@ namespace SurvivalLife.Enemies
 
         private void Spawn()
         {
-            if (zombiePrefab == null || spawnPoints == null || spawnPoints.Length == 0)
+            ZombieAI prefab = PickPrefab();
+            if (prefab == null || spawnPoints == null || spawnPoints.Length == 0)
             {
                 return;
             }
 
             Transform point = PickSpawnPoint();
-            ZombieAI zombie = Instantiate(zombiePrefab, point.position,
+            ZombieAI zombie = Instantiate(prefab, point.position,
                 Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
-            zombie.name = zombiePrefab.name + "_" + Time.frameCount + "_" + alive.Count;
+            zombie.name = prefab.name + "_" + Time.frameCount + "_" + alive.Count;
             alive.Add(zombie);
+        }
+
+        private ZombieAI PickPrefab()
+        {
+            float total = 0f;
+            foreach (Variant v in variants)
+            {
+                if (v != null && v.prefab != null)
+                {
+                    total += v.weight;
+                }
+            }
+            if (total <= 0f)
+            {
+                return zombiePrefab;
+            }
+
+            float roll = Random.value * total;
+            foreach (Variant v in variants)
+            {
+                if (v == null || v.prefab == null)
+                {
+                    continue;
+                }
+                roll -= v.weight;
+                if (roll <= 0f)
+                {
+                    return v.prefab;
+                }
+            }
+            return zombiePrefab;
         }
 
         private Transform PickSpawnPoint()

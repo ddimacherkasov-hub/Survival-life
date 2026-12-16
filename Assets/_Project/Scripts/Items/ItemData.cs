@@ -1,3 +1,4 @@
+using SurvivalLife.Combat;
 using UnityEngine;
 
 namespace SurvivalLife.Items
@@ -39,6 +40,10 @@ namespace SurvivalLife.Items
         [Min(1)] public int maxStack = 20;
         [Tooltip("Редкость 0..1 — для таблиц лута (1 = часто, 0.1 = редко)")]
         [Range(0.01f, 1f)] public float lootWeight = 0.5f;
+
+        [Header("Оружие")]
+        [Tooltip("Если это оружие (категория Weapon) — его параметры. Герой может стрелять из него, пока оно в рюкзаке")]
+        public WeaponData weapon;
 
         [Header("Использование")]
         [Tooltip("Сколько здоровья лечит (для категории Medical/Food)")]
