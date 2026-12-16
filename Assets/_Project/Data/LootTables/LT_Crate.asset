@@ -83,3 +83,11 @@ MonoBehaviour:
     minAmount: 1
     maxAmount: 1
     weight: 0.05
+  - item: {fileID: 11400000, guid: 0c704b7ba149715469fe5262eb964698, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: c2f1622779d894b4f9aa6744e2c16f34, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.08
