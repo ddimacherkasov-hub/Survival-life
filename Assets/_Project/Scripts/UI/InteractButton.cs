@@ -1,5 +1,6 @@
 using SurvivalLife.Camp;
 using SurvivalLife.Localization;
+using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -8,8 +9,8 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Кнопка «Действие» на базе: видна, когда герой стоит у участка.
-    /// Нажатие (кнопка на экране, E, кнопка A геймпада) — открыть/закрыть окно участка,
-    /// а в режиме выбора участка — «Построить здесь».
+    /// Нажатие (кнопка на экране, E, кнопка A геймпада) — открыть/закрыть окно участка;
+    /// у склада с неразгруженным рюкзаком — «Разгрузить»; в режиме выбора участка — «Построить здесь».
     /// </summary>
     public class InteractButton : MonoBehaviour
     {
@@ -19,6 +20,7 @@ namespace SurvivalLife.UI
         [SerializeField] private Text label;
 
         private InputAction interactAction;
+        private GameSession session;
 
         private void Awake()
         {
@@ -41,6 +43,9 @@ namespace SurvivalLife.UI
                 camp.PlacementChanged += OnPlacementChanged;
                 camp.LotChanged += OnChanged;
             }
+            session = GameSession.Instance;
+            session.CarriedChanged += Refresh;
+            session.StashChanged += Refresh;
         }
 
         private void OnDisable()
@@ -52,6 +57,11 @@ namespace SurvivalLife.UI
                 camp.SelectionChanged -= OnChanged;
                 camp.PlacementChanged -= OnPlacementChanged;
                 camp.LotChanged -= OnChanged;
+            }
+            if (session != null)
+            {
+                session.CarriedChanged -= Refresh;
+                session.StashChanged -= Refresh;
             }
         }
 
@@ -99,7 +109,11 @@ namespace SurvivalLife.UI
             }
 
             string name = lot.IsEmpty ? Loc.Get(UiFormat.LotNameKey(lot.Size)) : Loc.Get(lot.Building.nameKey);
-            if (camp.CanPlaceAtNearby)
+            if (camp.CanUnloadAtNearby)
+            {
+                label.text = Loc.Format("ui.base.interact_unload", GameSession.Instance.CarriedTotal);
+            }
+            else if (camp.CanPlaceAtNearby)
             {
                 label.text = Loc.Format("ui.base.interact_build", Loc.Get(camp.Placing.nameKey));
             }

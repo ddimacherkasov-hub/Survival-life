@@ -232,6 +232,30 @@ namespace SurvivalLife.Camp
             return added;
         }
 
+        /// <summary>Склад (постройка, дающая вместимость), достроенный хотя бы до 1-го уровня — сюда разгружают рюкзак.</summary>
+        public bool IsStorage(BuildingLot lot)
+        {
+            if (lot == null || lot.IsEmpty || lot.Level < 1)
+            {
+                return false;
+            }
+            BuildingLevel level = lot.Building.GetLevel(lot.Level);
+            return level != null && level.storageCapacity > 0;
+        }
+
+        /// <summary>Разгрузить рюкзак героя на склад (герой должен стоять у склада). Возвращает, сколько положено.</summary>
+        public int Unload(BuildingLot lot)
+        {
+            if (!IsHeroNear(lot) || !IsStorage(lot) || Session.CarriedTotal <= 0)
+            {
+                return 0;
+            }
+            int moved = Session.UnloadCarried();
+            Debug.Log($"[Camp] Разгружено на склад: {moved} шт., осталось в рюкзаке {Session.CarriedTotal}");
+            LotChanged?.Invoke(lot);
+            return moved;
+        }
+
         /// <summary>Отладка: промотать производство постройки на N часов вперёд.</summary>
         public void DebugSkipProduction(BuildingLot lot, float hours)
         {
@@ -507,8 +531,17 @@ namespace SurvivalLife.Camp
                 Select(lot);
                 return;
             }
+            if (CanUnloadAtNearby)
+            {
+                Unload(lot);
+                Select(lot);
+                return;
+            }
             Select(Selected == lot ? null : lot);
         }
+
+        /// <summary>Действие «Разгрузить»: герой у склада, в рюкзаке что-то есть и на складе есть место.</summary>
+        public bool CanUnloadAtNearby => IsStorage(NearbyLot) && Session.CarriedTotal > 0 && Session.StashFree > 0;
 
         /// <summary>Действие «Построить здесь» доступно (режим выбора участка + герой у подходящего участка).</summary>
         public bool CanPlaceAtNearby => Placing != null && NearbyLot != null && NearbyLot.IsEmpty && NearbyLot.CanHost(Placing);

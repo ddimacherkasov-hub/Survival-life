@@ -396,6 +396,15 @@ namespace SurvivalLife.EditorTools
                 new Vector2(1f, 1f), new Vector2(-180f, -195f), new Vector2(280f, 50f),
                 new Color(0.15f, 0.35f, 0.2f, 0.85f), out Text debugResourcesLabel);
 
+            // Плашка «Рюкзак не разгружен» (слева под полосой ресурсов; меню построек открывается поверх)
+            GameObject backpack = CreatePanel(canvas.transform, "BackpackBanner", sprite,
+                new Vector2(0f, 1f), new Vector2(40f, -120f), new Vector2(520f, 64f), new Vector2(0f, 1f));
+            backpack.GetComponent<Image>().color = new Color(0.75f, 0.45f, 0.1f, 0.92f);
+            Text backpackText = CreateText(backpack.transform, "BackpackText", font, 28, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(495f, 56f), new Vector2(0f, 0.5f));
+            backpackText.fontStyle = FontStyle.Bold;
+            backpack.SetActive(false);
+
             BuildLotPanel(canvas, camp, font, sprite);
 
             // «Действие» (E): справа, над сборами — под большой палец; видна, только когда герой у участка
@@ -445,6 +454,8 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("resetButtonLabel").objectReferenceValue = resetLabel;
             so.FindProperty("debugResourcesButton").objectReferenceValue = debugResourcesButton;
             so.FindProperty("debugResourcesLabel").objectReferenceValue = debugResourcesLabel;
+            so.FindProperty("backpackRoot").objectReferenceValue = backpack;
+            so.FindProperty("backpackText").objectReferenceValue = backpackText;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)

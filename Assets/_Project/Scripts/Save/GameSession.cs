@@ -15,26 +15,28 @@ namespace SurvivalLife.Save
     {
         public bool Survived;
         public List<ItemStack> Items = new List<ItemStack>();
-        /// <summary>Не поместилось на склад — потеряно.</summary>
+        /// <summary>Погиб — пропало и то, что лежало в рюкзаке неразгруженным с прошлых рейдов.</summary>
         public List<ItemStack> Lost = new List<ItemStack>();
     }
 
     /// <summary>
-    /// Состояние игры между сценами: склад базы, лагерь (постройки и стройки), сборы в рейд, итог рейда.
-    /// Живёт всю игру (DontDestroyOnLoad). Склад и лагерь сохраняются в JSON
+    /// Состояние игры между сценами: склад базы, рюкзак героя (добыча, ещё не разгруженная на склад),
+    /// лагерь (постройки и стройки), сборы в рейд, итог рейда.
+    /// Живёт всю игру (DontDestroyOnLoad). Склад, рюкзак и лагерь сохраняются в JSON
     /// (после действий, при сворачивании и выходе из игры).
     /// </summary>
     [AutoStaticsCleanup]
     public partial class GameSession : MonoBehaviour
     {
         private const string SaveFileName = "survival_life_save.json";
-        // 1 — склад; 2 — + лагерь (постройки, стройки, производство)
-        private const int SaveVersion = 2;
+        // 1 — склад; 2 — + лагерь (постройки, стройки, производство); 3 — + рюкзак героя (неразгруженная добыча)
+        private const int SaveVersion = 3;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
 
         private readonly List<ItemStack> stash = new List<ItemStack>();
+        private readonly List<ItemStack> carried = new List<ItemStack>();
         private ItemDatabase database;
         private List<ItemStack> pendingLoadout;
         private bool loaded;
@@ -59,6 +61,18 @@ namespace SurvivalLife.Save
 
         /// <summary>Склад изменился (добавили, забрали, сбросили).</summary>
         public event Action StashChanged;
+
+        /// <summary>
+        /// Рюкзак героя: добыча рейдов, которую ещё не разгрузили на складе базы.
+        /// Без лимита. Уходит в рейд вместе с героем и пропадает, если он погибнет.
+        /// </summary>
+        public IReadOnlyList<ItemStack> Carried => carried;
+
+        /// <summary>Рюкзак изменился (принесли из рейда, разгрузили, пропал).</summary>
+        public event Action CarriedChanged;
+
+        /// <summary>Сколько всего штук в рюкзаке.</summary>
+        public int CarriedTotal => Total(carried);
         public RaidResult LastRaid { get; private set; }
         public bool HasPendingLoadout => pendingLoadout != null;
 
@@ -100,13 +114,25 @@ namespace SurvivalLife.Save
             return loadout;
         }
 
-        /// <summary>Конец рейда: выжил — всё из рюкзака на склад; погиб — всё потеряно.</summary>
-        public void CompleteRaid(bool survived, IEnumerable<ItemStack> carried)
+        /// <summary>
+        /// Конец рейда. Выжил — всё из рейдового рюкзака остаётся у героя (<see cref="Carried"/>):
+        /// на склад попадёт, когда герой разгрузится у склада. Погиб — пропало всё, в том числе
+        /// неразгруженное с прошлых рейдов.
+        /// </summary>
+        public void CompleteRaid(bool survived, IEnumerable<ItemStack> raidInventory)
         {
             var result = new RaidResult { Survived = survived };
-            if (carried != null)
+            if (!survived)
             {
                 foreach (ItemStack stack in carried)
+                {
+                    Merge(result.Lost, stack.item, stack.count);
+                }
+                carried.Clear();
+            }
+            if (raidInventory != null)
+            {
+                foreach (ItemStack stack in raidInventory)
                 {
                     if (stack == null || stack.IsEmpty)
                     {
@@ -115,18 +141,38 @@ namespace SurvivalLife.Save
                     Merge(result.Items, stack.item, stack.count);
                     if (survived)
                     {
-                        int added = AddToStash(stack.item, stack.count);
-                        if (added < stack.count)
-                        {
-                            Merge(result.Lost, stack.item, stack.count - added);
-                        }
+                        Merge(carried, stack.item, stack.count);
                     }
                 }
             }
 
             LastRaid = result;
             pendingLoadout = null;
+            CarriedChanged?.Invoke();
             Save();
+        }
+
+        /// <summary>Разгрузить рюкзак на склад (сколько влезет, остальное остаётся). Возвращает, сколько положено.</summary>
+        public int UnloadCarried()
+        {
+            int moved = 0;
+            for (int i = carried.Count - 1; i >= 0; i--)
+            {
+                ItemStack stack = carried[i];
+                int added = AddToStash(stack.item, stack.count);
+                moved += added;
+                stack.count -= added;
+                if (stack.count <= 0)
+                {
+                    carried.RemoveAt(i);
+                }
+            }
+            if (moved > 0)
+            {
+                CarriedChanged?.Invoke();
+                Save();
+            }
+            return moved;
         }
 
         public void ReturnToBase()
@@ -146,18 +192,7 @@ namespace SurvivalLife.Save
         public int StashCapacity => Camp.storageCapacity;
 
         /// <summary>Сколько всего штук на складе.</summary>
-        public int StashTotal
-        {
-            get
-            {
-                int total = 0;
-                foreach (ItemStack stack in stash)
-                {
-                    total += stack.count;
-                }
-                return total;
-            }
-        }
+        public int StashTotal => Total(stash);
 
         public int StashFree => StashCapacity > 0 ? Mathf.Max(0, StashCapacity - StashTotal) : int.MaxValue;
 
@@ -266,6 +301,7 @@ namespace SurvivalLife.Save
         public void ResetSave()
         {
             stash.Clear();
+            carried.Clear();
             Camp = new CampState();
             LastRaid = null;
             pendingLoadout = null;
@@ -277,6 +313,7 @@ namespace SurvivalLife.Save
                 }
             }
             StashChanged?.Invoke();
+            CarriedChanged?.Invoke();
             Debug.Log("[GameSession] Сохранение сброшено.");
         }
 
@@ -354,6 +391,8 @@ namespace SurvivalLife.Save
             public List<SavedStack> stash = new List<SavedStack>();
             /// <summary>С версии 2. В старых сохранениях нет — лагерь начнётся с дома и склада.</summary>
             public CampState camp;
+            /// <summary>С версии 3: рюкзак героя (неразгруженная добыча). В старых сохранениях нет — пустой.</summary>
+            public List<SavedStack> carried = new List<SavedStack>();
         }
 
         [Serializable]
@@ -366,13 +405,8 @@ namespace SurvivalLife.Save
         public void Save()
         {
             var data = new SaveData { version = SaveVersion, camp = Camp };
-            foreach (ItemStack stack in stash)
-            {
-                if (!stack.IsEmpty)
-                {
-                    data.stash.Add(new SavedStack { id = stack.item.id, count = stack.count });
-                }
-            }
+            WriteStacks(stash, data.stash);
+            WriteStacks(carried, data.carried);
 
             try
             {
@@ -394,6 +428,7 @@ namespace SurvivalLife.Save
         private void Load()
         {
             stash.Clear();
+            carried.Clear();
             Camp = new CampState();
 
             // Запись прервалась между удалением старого и переименованием нового — берём новый
@@ -419,26 +454,55 @@ namespace SurvivalLife.Save
                 {
                     Camp = data.camp;
                 }
-                if (data.stash == null)
-                {
-                    return;
-                }
-
-                foreach (SavedStack saved in data.stash)
-                {
-                    ItemData item = database.GetById(saved.id);
-                    if (item == null)
-                    {
-                        Debug.LogWarning("[GameSession] В сохранении неизвестный предмет: " + saved.id);
-                        continue;
-                    }
-                    Merge(stash, item, saved.count); // без лимита: вместимость пересчитает база
-                }
+                ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
+                ReadStacks(data.carried, carried);
             }
             catch (Exception e)
             {
                 Debug.LogError("[GameSession] Не удалось загрузить сохранение: " + e.Message);
             }
+        }
+
+        private static void WriteStacks(List<ItemStack> from, List<SavedStack> to)
+        {
+            foreach (ItemStack stack in from)
+            {
+                if (!stack.IsEmpty)
+                {
+                    to.Add(new SavedStack { id = stack.item.id, count = stack.count });
+                }
+            }
+        }
+
+        private void ReadStacks(List<SavedStack> from, List<ItemStack> to)
+        {
+            if (from == null)
+            {
+                return;
+            }
+            foreach (SavedStack saved in from)
+            {
+                ItemData item = database.GetById(saved.id);
+                if (item == null)
+                {
+                    Debug.LogWarning("[GameSession] В сохранении неизвестный предмет: " + saved.id);
+                    continue;
+                }
+                if (saved.count > 0)
+                {
+                    Merge(to, item, saved.count);
+                }
+            }
+        }
+
+        private static int Total(List<ItemStack> list)
+        {
+            int total = 0;
+            foreach (ItemStack stack in list)
+            {
+                total += stack.count;
+            }
+            return total;
         }
 
         private static void Merge(List<ItemStack> list, ItemData item, int count)

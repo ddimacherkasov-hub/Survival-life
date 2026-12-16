@@ -57,6 +57,7 @@ namespace SurvivalLife.UI
             }
             session = GameSession.Instance;
             session.StashChanged += Refresh;
+            session.CarriedChanged += Refresh;
         }
 
         private void OnDisable()
@@ -69,6 +70,7 @@ namespace SurvivalLife.UI
             if (session != null)
             {
                 session.StashChanged -= Refresh;
+                session.CarriedChanged -= Refresh;
             }
         }
 
@@ -204,14 +206,24 @@ namespace SurvivalLife.UI
             {
                 AppendEffects(next, default, true);
             }
-            bool hasAction = production.Active || (next != null && !lot.IsConstructing);
+            bool hasAction = production.Active || (next != null && !lot.IsConstructing) ||
+                             (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0);
             if (hasAction && !shownNear)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.camp.come_closer")));
             }
             SetText(detailsText, builder.ToString());
 
-            // Кнопки
+            // Кнопки. Склад: сначала «Разгрузить рюкзак»
+            if (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0)
+            {
+                bool full = session.StashFree <= 0;
+                string label = full
+                    ? Loc.Get("ui.camp.stash_full")
+                    : Loc.Format("ui.camp.unload", session.CarriedTotal);
+                SetButton(index++, label, !full && shownNear, () => camp.Unload(lot));
+            }
+
             if (production.Active)
             {
                 bool stashFull = session != null && session.StashFree <= 0;
