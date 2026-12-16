@@ -17,6 +17,8 @@ namespace SurvivalLife.Camp
         Requirement,
         MaxLevel,
         NotEnoughResources,
+        /// <summary>Нет свободного участка подходящего типа.</summary>
+        NoFreeLot,
     }
 
     public struct BuildCheckResult
@@ -68,6 +70,8 @@ namespace SurvivalLife.Camp
         public IReadOnlyList<BuildingLot> Lots => lots;
         public BuildingDatabase Buildings => buildingDatabase;
         public BuildingLot Selected { get; private set; }
+        /// <summary>Постройка, для которой игрок сейчас выбирает участок (null — режима нет).</summary>
+        public BuildingData Placing { get; private set; }
 
         private GameSession Session => GameSession.Instance;
         private CampState State => Session.Camp;
@@ -77,6 +81,9 @@ namespace SurvivalLife.Camp
 
         /// <summary>На участке что-то поменялось: начали/закончили стройку.</summary>
         public event Action<BuildingLot> LotChanged;
+
+        /// <summary>Начался (постройка) или закончился (null) выбор участка для постройки.</summary>
+        public event Action<BuildingData> PlacementChanged;
 
         private void Awake()
         {
@@ -226,6 +233,48 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.LotBusy);
             }
+            return CheckBuildingRules(data);
+        }
+
+        /// <summary>Можно ли поставить постройку хоть куда-нибудь (для меню построек).</summary>
+        public BuildCheckResult CanBuildAnywhere(BuildingData data)
+        {
+            if (data == null || data.MaxLevel == 0)
+            {
+                return new BuildCheckResult(BuildCheck.WrongLot);
+            }
+            BuildCheckResult rules = CheckBuildingRules(data);
+            if (rules.Code == BuildCheck.MaxCount || rules.Code == BuildCheck.Requirement)
+            {
+                return rules;
+            }
+            if (CountFreeLots(data) == 0)
+            {
+                return new BuildCheckResult(BuildCheck.NoFreeLot);
+            }
+            return rules;
+        }
+
+        /// <summary>Сколько свободных участков подходит постройке.</summary>
+        public int CountFreeLots(BuildingData data)
+        {
+            int count = 0;
+            foreach (BuildingLot lot in lots)
+            {
+                if (lot.IsEmpty && lot.CanHost(data))
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>Сколько таких построек уже есть (включая строящиеся).</summary>
+        public int CountBuildings(BuildingData data) => data != null ? State.CountBuildings(data.id) : 0;
+
+        /// <summary>Правила, не зависящие от участка: лимит, требования, ресурсы.</summary>
+        private BuildCheckResult CheckBuildingRules(BuildingData data)
+        {
             if (State.CountBuildings(data.id) >= data.maxCount)
             {
                 return new BuildCheckResult(BuildCheck.MaxCount);
@@ -318,6 +367,65 @@ namespace SurvivalLife.Camp
             }
             state.finishUtcTicks = DateTime.UtcNow.Ticks;
             CompleteFinishedConstructions();
+        }
+
+        /// <summary>
+        /// Меню построек: начать выбор участка для постройки. Подходящие свободные участки мигают,
+        /// камера летит к ближайшему. Тап по такому участку — стройка.
+        /// </summary>
+        public bool BeginPlacement(BuildingData data)
+        {
+            if (!CanBuildAnywhere(data).Ok)
+            {
+                return false;
+            }
+            ClearSelection();
+            Placing = data;
+
+            BuildingLot nearest = null;
+            float best = float.MaxValue;
+            Vector3 focus = cameraController != null ? cameraController.Focus : Vector3.zero;
+            foreach (BuildingLot lot in lots)
+            {
+                bool fits = lot.IsEmpty && lot.CanHost(data);
+                lot.SetPlacementHighlight(fits);
+                float distance = (lot.Center - focus).sqrMagnitude;
+                if (fits && distance < best)
+                {
+                    best = distance;
+                    nearest = lot;
+                }
+            }
+            if (nearest != null && cameraController != null)
+            {
+                cameraController.MoveTo(nearest.Center);
+            }
+            PlacementChanged?.Invoke(data);
+            return true;
+        }
+
+        public void CancelPlacement()
+        {
+            if (Placing == null)
+            {
+                return;
+            }
+            Placing = null;
+            foreach (BuildingLot lot in lots)
+            {
+                lot.SetPlacementHighlight(false);
+            }
+            PlacementChanged?.Invoke(null);
+        }
+
+        /// <summary>Выбрать участок и плавно навести на него камеру.</summary>
+        public void SelectAndFocus(BuildingLot lot)
+        {
+            Select(lot);
+            if (lot != null && cameraController != null)
+            {
+                cameraController.MoveTo(lot.Center);
+            }
         }
 
         public void Select(BuildingLot lot)
@@ -511,6 +619,21 @@ namespace SurvivalLife.Camp
             if (Physics.Raycast(ray, out RaycastHit hit, tapMaxDistance, tapMask, QueryTriggerInteraction.Ignore))
             {
                 lot = hit.collider.GetComponentInParent<BuildingLot>();
+            }
+
+            if (Placing != null)
+            {
+                // Режим выбора участка: реагируем только на подходящие свободные участки
+                if (lot != null && lot.IsEmpty && lot.CanHost(Placing))
+                {
+                    BuildingData data = Placing;
+                    CancelPlacement();
+                    if (TryBuild(lot, data))
+                    {
+                        SelectAndFocus(lot);
+                    }
+                }
+                return;
             }
             Select(lot);
         }

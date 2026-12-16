@@ -10,16 +10,33 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Экран базы (прототип): итог рейда, склад, что возьмёшь в рейд, кнопка «В рейд».
+    /// Экран базы (прототип): итог рейда (всплывающее окно), окно склада, сборы в рейд, кнопка «В рейд».
+    /// Ресурсы сверху — <see cref="ResourceBar"/>, постройки — <see cref="BuildMenu"/> и <see cref="LotInfoPanel"/>.
     /// </summary>
     public class BaseScreen : MonoBehaviour
     {
         [SerializeField] private Text titleText;
+
+        [Header("Итог рейда / приветствие")]
+        [SerializeField] private GameObject resultRoot;
         [SerializeField] private Text resultText;
+        [SerializeField] private Button resultOkButton;
+        [SerializeField] private Text resultOkLabel;
+
+        [Header("Окно склада")]
+        [SerializeField] private Button stashButton;
+        [SerializeField] private Text stashButtonLabel;
+        [SerializeField] private GameObject stashRoot;
         [SerializeField] private Text stashText;
+        [SerializeField] private Button stashCloseButton;
+        [SerializeField] private Text stashCloseLabel;
+
+        [Header("Рейд")]
         [SerializeField] private Text loadoutText;
         [SerializeField] private Button raidButton;
         [SerializeField] private Text raidButtonLabel;
+
+        [Header("Отладка")]
         [SerializeField] private Button resetButton;
         [SerializeField] private Text resetButtonLabel;
         [Tooltip("Только в отладочных сборках и редакторе")]
@@ -46,19 +63,27 @@ namespace SurvivalLife.UI
 
         private void Start()
         {
-            if (raidButton != null)
-            {
-                raidButton.onClick.AddListener(OnRaidClicked);
-            }
-            if (resetButton != null)
-            {
-                resetButton.onClick.AddListener(OnResetClicked);
-            }
+            AddListener(raidButton, OnRaidClicked);
+            AddListener(resetButton, OnResetClicked);
+            AddListener(resultOkButton, () => SetActive(resultRoot, false));
+            AddListener(stashButton, () => SetActive(stashRoot, stashRoot != null && !stashRoot.activeSelf));
+            AddListener(stashCloseButton, () => SetActive(stashRoot, false));
             if (debugResourcesButton != null)
             {
                 debugResourcesButton.gameObject.SetActive(Debug.isDebugBuild);
                 debugResourcesButton.onClick.AddListener(OnDebugResourcesClicked);
             }
+
+            SetText(titleText, Loc.Get("ui.base.title"));
+            SetText(raidButtonLabel, Loc.Get("ui.base.to_raid"));
+            SetText(resetButtonLabel, Loc.Get("ui.base.reset_save"));
+            SetText(debugResourcesLabel, Loc.Format("ui.base.debug_resources", debugResourcesAmount));
+            SetText(resultOkLabel, Loc.Get("ui.common.ok"));
+            SetText(stashButtonLabel, Loc.Get("ui.base.stash"));
+            SetText(stashCloseLabel, Loc.Get("ui.common.close"));
+
+            SetActive(stashRoot, false);
+            ShowResult();
             Refresh();
         }
 
@@ -79,61 +104,79 @@ namespace SurvivalLife.UI
             GameSession.Instance.DebugAddResources(debugResourcesAmount);
         }
 
-        public void Refresh()
+        /// <summary>Итог последнего рейда; без рейда и с пустым складом — приветствие. Иначе окно не показываем.</summary>
+        private void ShowResult()
         {
-            GameSession session = GameSession.Instance;
-
-            SetText(titleText, Loc.Get("ui.base.title"));
-            SetText(raidButtonLabel, Loc.Get("ui.base.to_raid"));
-            SetText(resetButtonLabel, Loc.Get("ui.base.reset_save"));
-            SetText(debugResourcesLabel, Loc.Format("ui.base.debug_resources", debugResourcesAmount));
-
-            // Итог рейда
-            RaidResult last = session.LastRaid;
+            GameSession current = GameSession.Instance;
+            RaidResult last = current.LastRaid;
             if (last == null)
             {
+                bool firstVisit = current.StashTotal == 0;
+                SetActive(resultRoot, firstVisit);
                 SetText(resultText, Loc.Get("ui.base.first_visit"));
                 if (resultText != null)
                 {
                     resultText.color = Color.white;
                 }
-            }
-            else
-            {
-                builder.Clear();
-                builder.Append(Loc.Get(last.Survived ? "ui.base.raid_success" : "ui.base.raid_failed"));
-                AppendItems(last.Items);
-                if (last.Lost.Count > 0)
-                {
-                    builder.Append("\n\n").Append(Loc.Get("ui.base.raid_lost_overflow"));
-                    AppendItems(last.Lost);
-                }
-                SetText(resultText, builder.ToString());
-                if (resultText != null)
-                {
-                    resultText.color = last.Survived ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.5f);
-                }
+                return;
             }
 
-            // Склад
             builder.Clear();
-            builder.Append(session.StashCapacity > 0
-                ? Loc.Format("ui.base.stash_capacity", session.StashTotal, session.StashCapacity)
+            builder.Append(Loc.Get(last.Survived ? "ui.base.raid_success" : "ui.base.raid_failed"));
+            AppendItems(last.Items);
+            if (last.Lost.Count > 0)
+            {
+                builder.Append("\n\n").Append(Loc.Get("ui.base.raid_lost_overflow"));
+                AppendItems(last.Lost);
+            }
+            SetText(resultText, builder.ToString());
+            if (resultText != null)
+            {
+                resultText.color = last.Survived ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.5f);
+            }
+            SetActive(resultRoot, true);
+        }
+
+        public void Refresh()
+        {
+            GameSession current = GameSession.Instance;
+
+            // Окно склада: всё, что лежит
+            builder.Clear();
+            builder.Append(current.StashCapacity > 0
+                ? Loc.Format("ui.base.stash_capacity", current.StashTotal, current.StashCapacity)
                 : Loc.Get("ui.base.stash"));
-            if (session.Stash.Count == 0)
+            if (current.Stash.Count == 0)
             {
                 builder.Append('\n').Append(Loc.Get("ui.base.stash_empty"));
             }
             else
             {
-                AppendItems(session.Stash);
+                AppendItems(current.Stash);
             }
             SetText(stashText, builder.ToString());
 
-            // Сборы
+            // Сборы — в одну строку, чтобы плашка была маленькой
             builder.Clear();
-            builder.Append(Loc.Get("ui.base.loadout"));
-            AppendItems(session.PreviewLoadout());
+            builder.Append(Loc.Get("ui.base.loadout")).Append('\n');
+            bool any = false;
+            foreach (ItemStack stack in current.PreviewLoadout())
+            {
+                if (stack == null || stack.IsEmpty)
+                {
+                    continue;
+                }
+                if (any)
+                {
+                    builder.Append(", ");
+                }
+                any = true;
+                builder.Append(Loc.Get(stack.item.nameKey)).Append(" ×").Append(stack.count);
+            }
+            if (!any)
+            {
+                builder.Append(Loc.Get("ui.base.nothing"));
+            }
             SetText(loadoutText, builder.ToString());
         }
 
@@ -152,6 +195,22 @@ namespace SurvivalLife.UI
             if (!any)
             {
                 builder.Append('\n').Append(Loc.Get("ui.base.nothing"));
+            }
+        }
+
+        private static void AddListener(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button != null)
+            {
+                button.onClick.AddListener(action);
+            }
+        }
+
+        private static void SetActive(GameObject target, bool value)
+        {
+            if (target != null)
+            {
+                target.SetActive(value);
             }
         }
 

@@ -16,8 +16,6 @@ namespace SurvivalLife.UI
     /// </summary>
     public class LotInfoPanel : MonoBehaviour
     {
-        private const string MissingColor = "#ff8a80";
-
         [SerializeField] private CampController camp;
         [SerializeField] private GameObject root;
         [SerializeField] private Text titleText;
@@ -25,6 +23,11 @@ namespace SurvivalLife.UI
         [Tooltip("Неактивная кнопка-образец, из неё делаются кнопки вариантов")]
         [SerializeField] private Button buttonTemplate;
         [SerializeField] private float timerRefreshInterval = 0.2f;
+        [SerializeField] private Button closeButton;
+        [Tooltip("Полоса прогресса стройки (показывается только во время стройки)")]
+        [SerializeField] private GameObject progressRoot;
+        [Tooltip("Заполнение полосы: ширина задаётся через anchorMax.x")]
+        [SerializeField] private RectTransform progressFill;
 
         private readonly List<(Button button, Text label)> buttons = new List<(Button, Text)>();
         private readonly StringBuilder builder = new StringBuilder();
@@ -70,6 +73,10 @@ namespace SurvivalLife.UI
 
         private void Start()
         {
+            if (closeButton != null)
+            {
+                closeButton.onClick.AddListener(() => camp.ClearSelection());
+            }
             Show(camp != null ? camp.Selected : null);
         }
 
@@ -107,6 +114,15 @@ namespace SurvivalLife.UI
             {
                 used = shown.IsEmpty ? FillEmptyLot(shown) : FillBuiltLot(shown);
             }
+            bool constructing = shown != null && shown.IsConstructing && camp != null;
+            if (progressRoot != null)
+            {
+                progressRoot.SetActive(constructing);
+            }
+            if (constructing && progressFill != null)
+            {
+                progressFill.anchorMax = new Vector2(Mathf.Clamp01(camp.Progress(shown)), progressFill.anchorMax.y);
+            }
             for (int i = used; i < buttons.Count; i++)
             {
                 buttons[i].button.gameObject.SetActive(false);
@@ -117,7 +133,7 @@ namespace SurvivalLife.UI
 
         private int FillEmptyLot(BuildingLot lot)
         {
-            SetText(titleText, Loc.Get(LotNameKey(lot.Size)));
+            SetText(titleText, Loc.Get(UiFormat.LotNameKey(lot.Size)));
             List<BuildingData> options = camp.BuildingsFor(lot);
             SetText(detailsText, Loc.Get(options.Count > 0 ? "ui.camp.lot_empty" : "ui.camp.no_options"));
 
@@ -138,8 +154,8 @@ namespace SurvivalLife.UI
                             Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level);
                         break;
                     default:
-                        label = Loc.Format("ui.camp.build_option", name, CostText(first.cost),
-                            FormatTime(first.buildTimeSeconds));
+                        label = Loc.Format("ui.camp.build_option", name, UiFormat.Cost(first.cost, session),
+                            UiFormat.Time(first.buildTimeSeconds));
                         break;
                 }
 
@@ -168,7 +184,7 @@ namespace SurvivalLife.UI
             else
             {
                 builder.Append(Loc.Format("ui.camp.lot_built", lot.Level, lot.Building.MaxLevel,
-                    Loc.Get(LotNameKey(lot.Size))));
+                    Loc.Get(UiFormat.LotNameKey(lot.Size))));
             }
             AppendEffects(current, production, false);
             if (next != null && !lot.IsConstructing)
@@ -201,8 +217,8 @@ namespace SurvivalLife.UI
             else
             {
                 BuildCheckResult check = camp.CanUpgrade(lot);
-                string label = Loc.Format("ui.camp.upgrade", lot.Level + 1, CostText(next.cost),
-                    FormatTime(next.buildTimeSeconds));
+                string label = Loc.Format("ui.camp.upgrade", lot.Level + 1, UiFormat.Cost(next.cost, session),
+                    UiFormat.Time(next.buildTimeSeconds));
                 SetButton(index++, label, check.Ok, () => camp.TryUpgrade(lot));
             }
 
@@ -241,7 +257,7 @@ namespace SurvivalLife.UI
         private string ConstructionText(BuildingLot lot)
         {
             int target = lot.Level + 1;
-            return Loc.Format("ui.camp.constructing", target, FormatTime(camp.RemainingSeconds(lot)),
+            return Loc.Format("ui.camp.constructing", target, UiFormat.Time(camp.RemainingSeconds(lot)),
                 Mathf.FloorToInt(camp.Progress(lot) * 100f));
         }
 
@@ -271,62 +287,6 @@ namespace SurvivalLife.UI
             SetText(text, label);
         }
 
-        // ---------- Форматирование ----------
-
-        private readonly StringBuilder costBuilder = new StringBuilder();
-
-        /// <summary>«8 Дерево, 2 Ткань»; чего не хватает на складе — красным.</summary>
-        private string CostText(List<ItemStack> cost)
-        {
-            StringBuilder builder = costBuilder;
-            builder.Clear();
-            if (cost != null)
-            {
-                foreach (ItemStack stack in cost)
-                {
-                    if (stack == null || stack.IsEmpty)
-                    {
-                        continue;
-                    }
-                    if (builder.Length > 0)
-                    {
-                        builder.Append(", ");
-                    }
-                    string part = Loc.Format("ui.camp.cost_item", Loc.Get(stack.item.nameKey), stack.count);
-                    bool enough = session == null || session.CountInStash(stack.item) >= stack.count;
-                    if (enough)
-                    {
-                        builder.Append(part);
-                    }
-                    else
-                    {
-                        builder.Append("<color=").Append(MissingColor).Append('>').Append(part).Append("</color>");
-                    }
-                }
-            }
-            return builder.Length > 0 ? builder.ToString() : Loc.Get("ui.camp.free");
-        }
-
-        /// <summary>0:45, 5:00, 1:30:00 — без слов, одинаково на всех языках.</summary>
-        private static string FormatTime(float seconds)
-        {
-            int total = Mathf.CeilToInt(Mathf.Max(0f, seconds));
-            int h = total / 3600;
-            int m = total / 60 % 60;
-            int s = total % 60;
-            return h > 0 ? $"{h}:{m:00}:{s:00}" : $"{m}:{s:00}";
-        }
-
-        private static string LotNameKey(LotSize size)
-        {
-            switch (size)
-            {
-                case LotSize.Large: return "ui.camp.lot_large";
-                case LotSize.Perimeter: return "ui.camp.lot_perimeter";
-                default: return "ui.camp.lot_small";
-            }
-        }
-
         private static void SetText(Text target, string value)
         {
             if (target != null)
@@ -338,8 +298,11 @@ namespace SurvivalLife.UI
 #if UNITY_EDITOR
         /// <summary>Для генератора сцены базы.</summary>
         public void SetupInEditor(CampController controller, GameObject panelRoot, Text title, Text details,
-            Button template)
+            Button template, Button close, GameObject progress, RectTransform fill)
         {
+            closeButton = close;
+            progressRoot = progress;
+            progressFill = fill;
             camp = controller;
             root = panelRoot;
             titleText = title;

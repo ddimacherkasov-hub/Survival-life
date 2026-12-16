@@ -35,6 +35,10 @@ namespace SurvivalLife.Core
         [Tooltip("Скорость WASD (доля размера экрана в секунду)")]
         [SerializeField] private float keyboardPanSpeed = 1.2f;
 
+        [Header("Полёт к точке")]
+        [Tooltip("Время плавного перелёта камеры к участку, секунд")]
+        [SerializeField] private float moveSmoothTime = 0.25f;
+
         [Header("Тап")]
         [Tooltip("Сдвиг пальца/мыши в миллиметрах, после которого это уже перетаскивание, а не тап")]
         [SerializeField] private float dragThresholdMm = 2.5f;
@@ -42,6 +46,9 @@ namespace SurvivalLife.Core
         private Camera cam;
         private Vector3 focus;
         private InputAction panAction;
+        private bool movingToTarget;
+        private Vector3 moveTarget;
+        private Vector3 moveVelocity;
 
         // Состояние указателя (мышь или пальцы)
         private int prevPointerCount;
@@ -95,14 +102,32 @@ namespace SurvivalLife.Core
             HandleKeyboard();
             HandleWheel();
             HandlePointers();
+            if (movingToTarget)
+            {
+                focus = Vector3.SmoothDamp(focus, moveTarget, ref moveVelocity, moveSmoothTime,
+                    Mathf.Infinity, Time.unscaledDeltaTime);
+                if ((focus - moveTarget).sqrMagnitude < 0.0004f)
+                {
+                    movingToTarget = false;
+                }
+            }
             Apply();
         }
 
-        /// <summary>Навести камеру на точку (например, на выбранный участок).</summary>
+        /// <summary>Навести камеру на точку мгновенно.</summary>
         public void FocusOn(Vector3 worldPoint)
         {
+            movingToTarget = false;
             focus = worldPoint;
             Apply();
+        }
+
+        /// <summary>Плавно перелететь к точке (например, к участку). Перетаскивание игроком прерывает полёт.</summary>
+        public void MoveTo(Vector3 worldPoint)
+        {
+            moveTarget = new Vector3(worldPoint.x, 0f, worldPoint.z);
+            moveVelocity = Vector3.zero;
+            movingToTarget = true;
         }
 
         // ---------- Ввод ----------
@@ -117,6 +142,7 @@ namespace SurvivalLife.Core
             // Направления относительно поворота камеры (вверх по экрану = «вперёд» по земле)
             Quaternion yaw = Quaternion.Euler(0f, angles.y, 0f);
             Vector3 move = yaw * new Vector3(input.x, 0f, input.y);
+            movingToTarget = false;
             focus += move * (zoom * 2f * keyboardPanSpeed * Time.unscaledDeltaTime);
         }
 
@@ -292,6 +318,7 @@ namespace SurvivalLife.Core
         {
             if (TryGround(from, out Vector3 a) && TryGround(to, out Vector3 b))
             {
+                movingToTarget = false;
                 focus += a - b;
                 Apply();
             }
