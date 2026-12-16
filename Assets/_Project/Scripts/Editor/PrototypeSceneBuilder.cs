@@ -125,7 +125,7 @@ namespace SurvivalLife.EditorTools
 
         private static void SetupCamera(Transform target)
         {
-            Camera cam = Object.FindFirstObjectByType<Camera>();
+            Camera cam = Object.FindAnyObjectByType<Camera>();
             if (cam == null)
             {
                 var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
@@ -186,7 +186,7 @@ namespace SurvivalLife.EditorTools
             stick.controlPath = "<Gamepad>/leftStick";
             stick.movementRange = 100f;
 
-            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             }
