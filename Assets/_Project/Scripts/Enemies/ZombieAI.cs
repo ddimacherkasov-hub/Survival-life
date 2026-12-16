@@ -15,7 +15,7 @@ namespace SurvivalLife.Enemies
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(Health))]
-    public class ZombieAI : MonoBehaviour, ISlowable
+    public class ZombieAI : MonoBehaviour, ISlowable, IDamageModifier
     {
         public enum State
         {
@@ -247,6 +247,10 @@ namespace SurvivalLife.Enemies
                             else
                             {
                                 target.TakeDamage(attackDamage);
+                                if (data != null && data.burnOnHitDps > 0f)
+                                {
+                                    BurnEffect.Apply(target, data.burnOnHitDps, data.burnOnHitDuration);
+                                }
                             }
                         }
                     }
@@ -286,6 +290,29 @@ namespace SurvivalLife.Enemies
             }
 
             StateChanged?.Invoke(newState);
+        }
+
+        /// <summary>Броня и сопротивления из ZombieData.</summary>
+        public float ModifyDamage(float amount, DamageType type, bool armorPiercing)
+        {
+            if (data == null)
+            {
+                return amount;
+            }
+
+            switch (type)
+            {
+                case DamageType.Physical:
+                    return armorPiercing ? amount : amount * (1f - data.armor);
+                case DamageType.Explosive:
+                    return amount * data.explosiveMultiplier * (1f - data.armor * 0.5f);
+                case DamageType.Fire:
+                    return amount * data.fireMultiplier;
+                case DamageType.Acid:
+                    return amount * data.acidMultiplier;
+                default:
+                    return amount;
+            }
         }
 
         private void SetSpeed(float speed)

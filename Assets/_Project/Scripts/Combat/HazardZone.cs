@@ -18,6 +18,9 @@ namespace SurvivalLife.Combat
         private float endTime;
         private float damagePerSecond;
         private float slowMultiplier = 1f;
+        private DamageType damageType = DamageType.Fire;
+        private float burnDps;
+        private float burnDuration;
         private float nextTick;
         private float startTime;
         private Transform outer;
@@ -27,8 +30,12 @@ namespace SurvivalLife.Combat
         /// slow — множитель скорости внутри зоны (1 = без замедления, 0.4 = 40% скорости).
         /// </summary>
         public void Setup(float zoneRadius, float duration, float dps, float slow,
-            Material material, Color outerColor, Color innerColor)
+            Material material, Color outerColor, Color innerColor,
+            DamageType type = DamageType.Fire, float afterburnDps = 0f, float afterburnDuration = 0f)
         {
+            damageType = type;
+            burnDps = afterburnDps;
+            burnDuration = afterburnDuration;
             radius = zoneRadius;
             damagePerSecond = dps;
             slowMultiplier = Mathf.Clamp(slow, 0.05f, 1f);
@@ -105,7 +112,13 @@ namespace SurvivalLife.Combat
 
                 if (damage > 0f)
                 {
-                    health.TakeDamage(damage);
+                    DamageCalc.Apply(health, damage, damageType);
+                }
+
+                // Огонь поджигает: горит ещё немного после того, как вышел из лужи
+                if (burnDps > 0f)
+                {
+                    BurnEffect.Apply(health, burnDps, burnDuration);
                 }
             }
         }

@@ -14,6 +14,13 @@ namespace SurvivalLife.Items
         Throwable,
     }
 
+    public enum AmmoType
+    {
+        Standard,
+        ArmorPiercing,
+        Incendiary,
+    }
+
     /// <summary>
     /// Описание одного вида предмета (дерево, патроны, аптечка...).
     /// Создаётся через Assets → Create → Survival Life → Item
@@ -44,6 +51,18 @@ namespace SurvivalLife.Items
         [Header("Оружие")]
         [Tooltip("Если это оружие (категория Weapon) — его параметры. Герой может стрелять из него, пока оно в рюкзаке")]
         public WeaponData weapon;
+
+        [Header("Патроны (для категории Ammo)")]
+        public AmmoType ammoType = AmmoType.Standard;
+        [Tooltip("Множитель урона оружия этими патронами")]
+        public float ammoDamageMultiplier = 1f;
+        [Tooltip("Сколько ДОПОЛНИТЕЛЬНЫХ целей пробивает пуля насквозь")]
+        [Min(0)] public int ammoPierce;
+        [Tooltip("Поджог: урон огнём в секунду (0 — не поджигает)")]
+        [Min(0)] public float ammoBurnDps;
+        [Min(0)] public float ammoBurnDuration;
+
+        public bool IsArmorPiercing => ammoType == AmmoType.ArmorPiercing;
 
         [Header("Использование")]
         [Tooltip("Сколько здоровья лечит (для категории Medical/Food)")]

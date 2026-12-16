@@ -68,9 +68,16 @@ namespace SurvivalLife.UI
                 WeaponData weapon = shooter.Weapon;
                 string weaponName = weapon != null ? Loc.Get(weapon.nameKey) : string.Empty;
                 int count = shooter.Weapons.Count;
-                weaponText.text = count > 1
+                string text = count > 1
                     ? weaponName + "  (" + (shooter.CurrentWeaponIndex + 1) + "/" + count + ")"
                     : weaponName;
+
+                // Особые патроны — дописываем тип
+                if (weapon != null && shooter.CurrentAmmoItem != null && shooter.CurrentAmmoItem != weapon.ammoItem)
+                {
+                    text += "\n" + Loc.Get(shooter.CurrentAmmoItem.nameKey);
+                }
+                weaponText.text = text;
             }
         }
     }

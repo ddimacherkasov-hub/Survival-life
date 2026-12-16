@@ -28,6 +28,16 @@ namespace SurvivalLife.Enemies
         [Tooltip("Приоритет для автоприцела героя: 2 = целиться в первую очередь")]
         [Min(0.1f)] public float aimPriority = 1f;
 
+        [Header("Броня и сопротивления")]
+        [Tooltip("Броня: доля урона пуль, которая срезается (0.55 = −55%). Бронебойные её игнорируют. Взрыв режется вполовину слабее")]
+        [Range(0f, 0.9f)] public float armor;
+        [Tooltip("Множитель урона огнём (0 = иммунитет, 2 = уязвимость)")]
+        [Min(0f)] public float fireMultiplier = 1f;
+        [Tooltip("Множитель урона кислотой")]
+        [Min(0f)] public float acidMultiplier = 1f;
+        [Tooltip("Множитель урона взрывом")]
+        [Min(0f)] public float explosiveMultiplier = 1f;
+
         [Header("Скорость (м/с; герой бегает 5)")]
         public float wanderSpeed = 1.2f;
         public float investigateSpeed = 2.2f;
@@ -49,6 +59,9 @@ namespace SurvivalLife.Enemies
         public float attackCooldown = 1.2f;
         [Tooltip("Только для дальней атаки: скорость снаряда")]
         public float projectileSpeed = 12f;
+        [Tooltip("Удар поджигает героя: урон огнём в секунду (0 — нет)")]
+        [Min(0f)] public float burnOnHitDps;
+        [Min(0f)] public float burnOnHitDuration;
 
         [Header("Лут")]
         public LootTable lootTable;
