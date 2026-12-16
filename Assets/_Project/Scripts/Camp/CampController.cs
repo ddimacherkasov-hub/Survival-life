@@ -106,6 +106,7 @@ namespace SurvivalLife.Camp
         private void Start()
         {
             InitializeNewGame();
+            WarnUnknownLots();
             CompleteFinishedConstructions(); // то, что достроилось, пока были в рейде / игра была закрыта
             UpdateProduction();               // и что наросло за это время
             RecalculateStorageCapacity();
@@ -361,6 +362,20 @@ namespace SurvivalLife.Camp
                 state.targetLevel = 1;
             }
             State.initialized = true;
+            Session.Save();
+        }
+
+        /// <summary>В сохранении есть участки, которых нет на сцене (переименовали/удалили в генераторе).</summary>
+        private void WarnUnknownLots()
+        {
+            foreach (LotState state in State.lots)
+            {
+                if (GetLot(state.lotId) == null)
+                {
+                    Debug.LogWarning($"[Camp] В сохранении участок «{state.lotId}» ({state.buildingId}), " +
+                                     "которого нет на сцене. id участков менять нельзя!");
+                }
+            }
         }
 
         private void CompleteFinishedConstructions()
@@ -392,6 +407,7 @@ namespace SurvivalLife.Camp
             if (anyCompleted)
             {
                 RecalculateStorageCapacity();
+                Session.Save();
             }
         }
 

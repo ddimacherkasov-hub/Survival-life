@@ -21,13 +21,15 @@ namespace SurvivalLife.Save
 
     /// <summary>
     /// Состояние игры между сценами: склад базы, лагерь (постройки и стройки), сборы в рейд, итог рейда.
-    /// Живёт всю игру (DontDestroyOnLoad). Склад сохраняется в JSON.
+    /// Живёт всю игру (DontDestroyOnLoad). Склад и лагерь сохраняются в JSON
+    /// (после действий, при сворачивании и выходе из игры).
     /// </summary>
     [AutoStaticsCleanup]
     public partial class GameSession : MonoBehaviour
     {
         private const string SaveFileName = "survival_life_save.json";
-        private const int SaveVersion = 1;
+        // 1 — склад; 2 — + лагерь (постройки, стройки, производство)
+        private const int SaveVersion = 2;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -52,7 +54,7 @@ namespace SurvivalLife.Save
         }
 
         public IReadOnlyList<ItemStack> Stash => stash;
-        /// <summary>Постройки на участках и идущие стройки. В JSON пока не сохраняется (этап 2, шаг 6).</summary>
+        /// <summary>Постройки на участках, идущие стройки и производство. Сохраняется в JSON.</summary>
         public CampState Camp { get; private set; } = new CampState();
 
         /// <summary>Склад изменился (добавили, забрали, сбросили).</summary>
@@ -61,6 +63,7 @@ namespace SurvivalLife.Save
         public bool HasPendingLoadout => pendingLoadout != null;
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
+        private static string TempSavePath => SavePath + ".tmp";
 
         /// <summary>Вызывается из SessionBootstrap в каждой сцене.</summary>
         public void Initialize(ItemDatabase itemDatabase)
@@ -266,9 +269,12 @@ namespace SurvivalLife.Save
             Camp = new CampState();
             LastRaid = null;
             pendingLoadout = null;
-            if (File.Exists(SavePath))
+            foreach (string path in new[] { SavePath, TempSavePath })
             {
-                File.Delete(SavePath);
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
             }
             StashChanged?.Invoke();
             Debug.Log("[GameSession] Сохранение сброшено.");
@@ -324,11 +330,30 @@ namespace SurvivalLife.Save
 
         // ---------- Сохранение ----------
 
+        private void OnApplicationPause(bool paused)
+        {
+            // Телефон: свернули игру — дальше её могут закрыть без предупреждения
+            if (paused && loaded)
+            {
+                Save();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (loaded)
+            {
+                Save();
+            }
+        }
+
         [Serializable]
         private class SaveData
         {
             public int version;
             public List<SavedStack> stash = new List<SavedStack>();
+            /// <summary>С версии 2. В старых сохранениях нет — лагерь начнётся с дома и склада.</summary>
+            public CampState camp;
         }
 
         [Serializable]
@@ -340,7 +365,7 @@ namespace SurvivalLife.Save
 
         public void Save()
         {
-            var data = new SaveData { version = SaveVersion };
+            var data = new SaveData { version = SaveVersion, camp = Camp };
             foreach (ItemStack stack in stash)
             {
                 if (!stack.IsEmpty)
@@ -351,7 +376,14 @@ namespace SurvivalLife.Save
 
             try
             {
-                File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
+                // Сначала во временный файл, потом подменяем: если игру убьют посреди записи,
+                // старое сохранение останется целым
+                File.WriteAllText(TempSavePath, JsonUtility.ToJson(data, true));
+                if (File.Exists(SavePath))
+                {
+                    File.Delete(SavePath);
+                }
+                File.Move(TempSavePath, SavePath);
             }
             catch (Exception e)
             {
@@ -362,15 +394,32 @@ namespace SurvivalLife.Save
         private void Load()
         {
             stash.Clear();
-            if (!File.Exists(SavePath))
+            Camp = new CampState();
+
+            // Запись прервалась между удалением старого и переименованием нового — берём новый
+            string path = File.Exists(SavePath) ? SavePath : TempSavePath;
+            if (!File.Exists(path))
             {
                 return;
             }
 
             try
             {
-                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                if (data == null || data.stash == null)
+                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
+                if (data == null)
+                {
+                    return;
+                }
+                if (data.version > SaveVersion)
+                {
+                    Debug.LogWarning($"[GameSession] Сохранение из более новой версии игры ({data.version} > {SaveVersion})");
+                }
+
+                if (data.camp != null && data.camp.lots != null)
+                {
+                    Camp = data.camp;
+                }
+                if (data.stash == null)
                 {
                     return;
                 }
