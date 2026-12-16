@@ -56,7 +56,7 @@ namespace SurvivalLife.EditorTools
             BuildFarm(groundMat, wallMat, metalMat);
             BaseCameraController cameraController = SetupCamera();
             CampController camp = BuildLots(lotMat, buildingMat, cameraController);
-            BuildUi(camp);
+            BuildUi(camp, items);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             MakeStartScene(ScenePath);
@@ -254,48 +254,80 @@ namespace SurvivalLife.EditorTools
             return controller;
         }
 
-        private static void BuildUi(CampController camp)
+        // ---------- Интерфейс базы ----------
+        // Раскладка (1920×1080): сверху — полоса ресурсов; слева внизу — «Постройки» и «Склад»;
+        // справа внизу — сборы и «В рейд»; по центру внизу — окно выбранной постройки;
+        // меню построек — слева; итог рейда и подсказка выбора участка — по центру сверху.
+
+        private static Color DarkPanel => new Color(0.08f, 0.08f, 0.08f, 0.82f);
+
+        private static void BuildUi(CampController camp, ItemDatabase items)
         {
             GameObject canvas = PrototypeSceneBuilder.CreateCanvas("BaseUI", 10);
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Sprite panelSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Sprite sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
-            Text title = CreateText(canvas.transform, "Title", font, 64, TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1400f, 90f));
-            title.fontStyle = FontStyle.Bold;
+            Text title = BuildTopBar(canvas, items, font, sprite);
 
-            Text result = CreateText(canvas.transform, "RaidResult", font, 36, TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(900f, 400f));
+            // Слева внизу: «Постройки» (главная кнопка) и «Склад»
+            Button buildButton = CreateButton(canvas.transform, "BuildMenuButton", sprite, font, 40,
+                new Vector2(0f, 0f), new Vector2(190f, 95f), new Vector2(300f, 110f),
+                new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text buildLabel);
+            Button stashButton = CreateButton(canvas.transform, "StashButton", sprite, font, 32,
+                new Vector2(0f, 0f), new Vector2(190f, 210f), new Vector2(300f, 80f),
+                new Color(0.45f, 0.38f, 0.28f, 0.95f), out Text stashLabel);
 
-            GameObject stashPanel = CreatePanel(canvas.transform, "StashPanel", panelSprite,
-                new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(460f, 620f), new Vector2(0f, 0.5f));
-            Text stash = CreateText(stashPanel.transform, "StashText", font, 32, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), new Vector2(24f, -20f), new Vector2(420f, 580f), new Vector2(0f, 1f));
-
-            GameObject loadoutPanel = CreatePanel(canvas.transform, "LoadoutPanel", panelSprite,
-                new Vector2(1f, 0.5f), new Vector2(-40f, 0f), new Vector2(460f, 360f), new Vector2(1f, 0.5f));
-            Text loadout = CreateText(loadoutPanel.transform, "LoadoutText", font, 32, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), new Vector2(24f, -20f), new Vector2(420f, 320f), new Vector2(0f, 1f));
-
-            Button raidButton = CreateButton(canvas.transform, "RaidButton", panelSprite, font, 48,
-                new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(420f, 120f),
+            // Справа внизу: сборы и «В рейд»
+            GameObject loadoutPanel = CreatePanel(canvas.transform, "LoadoutPanel", sprite,
+                new Vector2(1f, 0f), new Vector2(-40f, 170f), new Vector2(420f, 120f), new Vector2(1f, 0f));
+            Text loadout = CreateText(loadoutPanel.transform, "LoadoutText", font, 24, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(16f, -10f), new Vector2(390f, 104f), new Vector2(0f, 1f));
+            Button raidButton = CreateButton(canvas.transform, "RaidButton", sprite, font, 48,
+                new Vector2(1f, 0f), new Vector2(-250f, 95f), new Vector2(420f, 110f),
                 new Color(0.85f, 0.35f, 0.2f, 0.95f), out Text raidLabel);
 
-            Button resetButton = CreateButton(canvas.transform, "ResetSaveButton", panelSprite, font, 24,
-                new Vector2(0f, 0f), new Vector2(170f, 50f), new Vector2(300f, 56f),
+            // Отладка: справа под полосой ресурсов, маленькие
+            Button resetButton = CreateButton(canvas.transform, "ResetSaveButton", sprite, font, 22,
+                new Vector2(1f, 1f), new Vector2(-180f, -135f), new Vector2(280f, 50f),
                 new Color(0.2f, 0.2f, 0.2f, 0.8f), out Text resetLabel);
-
-            BuildLotPanel(canvas, camp, font, panelSprite);
-
-            Button debugResourcesButton = CreateButton(canvas.transform, "DebugResourcesButton", panelSprite, font, 24,
-                new Vector2(0f, 0f), new Vector2(170f, 116f), new Vector2(300f, 56f),
+            Button debugResourcesButton = CreateButton(canvas.transform, "DebugResourcesButton", sprite, font, 22,
+                new Vector2(1f, 1f), new Vector2(-180f, -195f), new Vector2(280f, 50f),
                 new Color(0.15f, 0.35f, 0.2f, 0.85f), out Text debugResourcesLabel);
+
+            BuildLotPanel(canvas, camp, font, sprite);
+            BuildBuildMenu(canvas, camp, font, sprite, buildButton, buildLabel);
+
+            // Окно склада (по центру)
+            GameObject stashWindow = CreateWindow(canvas.transform, "StashWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), 600f);
+            Text stash = CreateLayoutText(stashWindow.transform, "StashText", font, 30, TextAnchor.UpperLeft);
+            Button stashClose = CreateButton(stashWindow.transform, "CloseButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 70f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text stashCloseLabel);
+            AddLayoutHeight(stashClose.gameObject, 70f);
+
+            // Итог рейда / приветствие (по центру сверху)
+            GameObject resultWindow = CreateWindow(canvas.transform, "RaidResultWindow", sprite,
+                new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(0.5f, 1f), 760f);
+            Text result = CreateLayoutText(resultWindow.transform, "RaidResultText", font, 32, TextAnchor.UpperCenter);
+            Button resultOk = CreateButton(resultWindow.transform, "OkButton", sprite, font, 32,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720f, 70f),
+                new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text resultOkLabel);
+            AddLayoutHeight(resultOk.gameObject, 70f);
 
             var screen = canvas.AddComponent<BaseScreen>();
             var so = new SerializedObject(screen);
             so.FindProperty("titleText").objectReferenceValue = title;
+            so.FindProperty("resultRoot").objectReferenceValue = resultWindow;
             so.FindProperty("resultText").objectReferenceValue = result;
+            so.FindProperty("resultOkButton").objectReferenceValue = resultOk;
+            so.FindProperty("resultOkLabel").objectReferenceValue = resultOkLabel;
+            so.FindProperty("stashButton").objectReferenceValue = stashButton;
+            so.FindProperty("stashButtonLabel").objectReferenceValue = stashLabel;
+            so.FindProperty("stashRoot").objectReferenceValue = stashWindow;
             so.FindProperty("stashText").objectReferenceValue = stash;
+            so.FindProperty("stashCloseButton").objectReferenceValue = stashClose;
+            so.FindProperty("stashCloseLabel").objectReferenceValue = stashCloseLabel;
             so.FindProperty("loadoutText").objectReferenceValue = loadout;
             so.FindProperty("raidButton").objectReferenceValue = raidButton;
             so.FindProperty("raidButtonLabel").objectReferenceValue = raidLabel;
@@ -311,31 +343,102 @@ namespace SurvivalLife.EditorTools
             }
         }
 
+        /// <summary>Полоса сверху: название базы, ресурсы (значок + число), заполненность склада.</summary>
+        private static Text BuildTopBar(GameObject canvas, ItemDatabase items, Font font, Sprite sprite)
+        {
+            var bar = new GameObject("TopBar", typeof(RectTransform), typeof(Image));
+            bar.transform.SetParent(canvas.transform, false);
+            var barRect = bar.GetComponent<RectTransform>();
+            barRect.anchorMin = new Vector2(0f, 1f);
+            barRect.anchorMax = new Vector2(1f, 1f);
+            barRect.pivot = new Vector2(0.5f, 1f);
+            barRect.sizeDelta = new Vector2(0f, 96f);
+            barRect.anchoredPosition = Vector2.zero;
+            var barImage = bar.GetComponent<Image>();
+            barImage.color = DarkPanel;
+            barImage.raycastTarget = true; // тапы по полосе не уходят в мир
+
+            Text title = CreateText(bar.transform, "Title", font, 30, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(24f, 0f), new Vector2(380f, 80f), new Vector2(0f, 0.5f));
+            title.fontStyle = FontStyle.Bold;
+
+            // Ресурсы
+            var row = new GameObject("Resources", typeof(RectTransform));
+            row.transform.SetParent(bar.transform, false);
+            var rowRect = row.GetComponent<RectTransform>();
+            rowRect.anchorMin = new Vector2(0f, 0.5f);
+            rowRect.anchorMax = new Vector2(0f, 0.5f);
+            rowRect.pivot = new Vector2(0f, 0.5f);
+            rowRect.anchoredPosition = new Vector2(400f, 0f);
+            rowRect.sizeDelta = new Vector2(1060f, 80f);
+            var layout = row.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 14f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            // Ячейка: значок и число сверху, название мелко снизу
+            var cell = new GameObject("CellTemplate", typeof(RectTransform));
+            cell.transform.SetParent(row.transform, false);
+            cell.GetComponent<RectTransform>().sizeDelta = new Vector2(136f, 84f);
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            icon.transform.SetParent(cell.transform, false);
+            var iconRect = icon.GetComponent<RectTransform>();
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 1f);
+            iconRect.pivot = new Vector2(0f, 1f);
+            iconRect.anchoredPosition = new Vector2(0f, -6f);
+            iconRect.sizeDelta = new Vector2(40f, 40f);
+            var iconImage = icon.GetComponent<Image>();
+            iconImage.sprite = sprite;
+            iconImage.type = Image.Type.Sliced;
+            iconImage.raycastTarget = false;
+            CreateText(cell.transform, "Count", font, 30, TextAnchor.MiddleLeft,
+                new Vector2(0f, 1f), new Vector2(48f, -4f), new Vector2(88f, 44f), new Vector2(0f, 1f));
+            CreateText(cell.transform, "Name", font, 18, TextAnchor.LowerLeft,
+                new Vector2(0f, 0f), new Vector2(0f, 4f), new Vector2(136f, 26f), new Vector2(0f, 0f));
+
+            // Склад: «Склад 123/150» + полоса
+            Text capacity = CreateText(bar.transform, "Capacity", font, 28, TextAnchor.MiddleRight,
+                new Vector2(1f, 0.5f), new Vector2(-24f, 14f), new Vector2(360f, 40f), new Vector2(1f, 0.5f));
+            var back = new GameObject("CapacityBar", typeof(RectTransform), typeof(Image));
+            back.transform.SetParent(bar.transform, false);
+            var backRect = back.GetComponent<RectTransform>();
+            backRect.anchorMin = backRect.anchorMax = new Vector2(1f, 0.5f);
+            backRect.pivot = new Vector2(1f, 0.5f);
+            backRect.anchoredPosition = new Vector2(-24f, -22f);
+            backRect.sizeDelta = new Vector2(300f, 14f);
+            var backImage = back.GetComponent<Image>();
+            backImage.color = new Color(1f, 1f, 1f, 0.15f);
+            backImage.raycastTarget = false;
+            RectTransform fill = CreateFill(back.transform, new Color(0.45f, 0.8f, 0.4f), out Image fillImage);
+
+            bar.AddComponent<ResourceBar>().SetupInEditor(items, cell, capacity, fill, fillImage);
+            return title;
+        }
+
         /// <summary>
-        /// Плашка выбранного участка над кнопкой «В рейд»: заголовок, текст, сетка кнопок (2 в ряд).
-        /// Растёт вверх по содержимому.
+        /// Окно выбранной постройки (по центру внизу): заголовок, текст, полоса стройки, кнопки (2 в ряд),
+        /// «×» в углу. Растёт вверх по содержимому.
         /// </summary>
         private static void BuildLotPanel(GameObject canvas, CampController camp, Font font, Sprite panelSprite)
         {
-            GameObject panel = CreatePanel(canvas.transform, "LotPanel", panelSprite,
-                new Vector2(0.5f, 0f), new Vector2(0f, 175f), new Vector2(920f, 130f), new Vector2(0.5f, 0f));
-            panel.GetComponent<Image>().raycastTarget = true; // тап по плашке не уходит в мир
-            var layout = panel.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(20, 20, 14, 18);
-            layout.spacing = 8f;
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            var fitter = panel.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            GameObject panel = CreateWindow(canvas.transform, "LotPanel", panelSprite,
+                new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(0.5f, 0f), 920f);
 
-            Text title = CreateText(panel.transform, "LotTitle", font, 40, TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f), Vector2.zero, new Vector2(880f, 52f));
+            Text title = CreateLayoutText(panel.transform, "LotTitle", font, 40, TextAnchor.UpperCenter);
             title.fontStyle = FontStyle.Bold;
-            Text details = CreateText(panel.transform, "LotDetails", font, 30, TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f), Vector2.zero, new Vector2(880f, 40f));
+            Text details = CreateLayoutText(panel.transform, "LotDetails", font, 28, TextAnchor.UpperCenter);
+
+            // Полоса прогресса стройки
+            var progress = new GameObject("Progress", typeof(RectTransform), typeof(Image));
+            progress.transform.SetParent(panel.transform, false);
+            var progressImage = progress.GetComponent<Image>();
+            progressImage.color = new Color(1f, 1f, 1f, 0.15f);
+            progressImage.raycastTarget = false;
+            AddLayoutHeight(progress, 18f);
+            RectTransform progressFill = CreateFill(progress.transform, new Color(0.95f, 0.6f, 0.2f), out _);
 
             var options = new GameObject("Options", typeof(RectTransform));
             options.transform.SetParent(panel.transform, false);
@@ -353,8 +456,127 @@ namespace SurvivalLife.EditorTools
             templateLabel.lineSpacing = 0.9f;
             template.gameObject.SetActive(false);
 
-            canvas.AddComponent<LotInfoPanel>().SetupInEditor(camp, panel, title, details, template);
+            Button close = CreateCornerClose(panel.transform, panelSprite, font);
+
+            canvas.AddComponent<LotInfoPanel>().SetupInEditor(camp, panel, title, details, template, close,
+                progress, progressFill);
             panel.SetActive(false);
+        }
+
+        /// <summary>Меню построек (слева) и подсказка «куда поставить» (по центру сверху).</summary>
+        private static void BuildBuildMenu(GameObject canvas, CampController camp, Font font, Sprite sprite,
+            Button openButton, Text openLabel)
+        {
+            GameObject menu = CreateWindow(canvas.transform, "BuildMenu", sprite,
+                new Vector2(0f, 1f), new Vector2(40f, -120f), new Vector2(0f, 1f), 920f);
+            Text title = CreateLayoutText(menu.transform, "Title", font, 38, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+
+            var cards = new GameObject("Cards", typeof(RectTransform));
+            cards.transform.SetParent(menu.transform, false);
+            var grid = cards.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(434f, 116f);
+            grid.spacing = new Vector2(12f, 10f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            Button card = CreateButton(cards.transform, "CardTemplate", sprite, font, 22,
+                new Vector2(0.5f, 0.5f), Vector2.zero, grid.cellSize,
+                new Color(0.22f, 0.32f, 0.26f, 0.97f), out Text cardLabel);
+            cardLabel.supportRichText = true;
+            cardLabel.alignment = TextAnchor.MiddleLeft;
+            cardLabel.fontStyle = FontStyle.Normal;
+            cardLabel.lineSpacing = 0.95f;
+            cardLabel.rectTransform.sizeDelta = new Vector2(grid.cellSize.x - 32f, grid.cellSize.y);
+            card.gameObject.SetActive(false);
+
+            Button close = CreateButton(menu.transform, "CloseButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 64f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            AddLayoutHeight(close.gameObject, 64f);
+
+            // Подсказка при выборе участка
+            var hint = CreatePanel(canvas.transform, "PlacementHint", sprite,
+                new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(1100f, 90f), new Vector2(0.5f, 1f));
+            hint.GetComponent<Image>().color = new Color(0.1f, 0.3f, 0.15f, 0.9f);
+            hint.GetComponent<Image>().raycastTarget = true;
+            Text hintText = CreateText(hint.transform, "HintText", font, 30, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(24f, 0f), new Vector2(820f, 80f), new Vector2(0f, 0.5f));
+            Button cancel = CreateButton(hint.transform, "CancelButton", sprite, font, 30,
+                new Vector2(1f, 0.5f), new Vector2(-120f, 0f), new Vector2(210f, 66f),
+                new Color(0.6f, 0.25f, 0.2f, 0.95f), out Text cancelLabel);
+
+            canvas.AddComponent<BuildMenu>().SetupInEditor(camp, menu, title, openButton, openLabel, close, closeLabel,
+                card, hint, hintText, cancel, cancelLabel);
+            menu.SetActive(false);
+            hint.SetActive(false);
+        }
+
+        // ---------- Помощники раскладки ----------
+
+        /// <summary>Окно, которое растёт по содержимому (вертикальный список). Тапы по нему не уходят в мир.</summary>
+        private static GameObject CreateWindow(Transform parent, string name, Sprite sprite, Vector2 anchor,
+            Vector2 position, Vector2 pivot, float width)
+        {
+            GameObject window = CreatePanel(parent, name, sprite, anchor, position, new Vector2(width, 100f), pivot);
+            var image = window.GetComponent<Image>();
+            image.color = DarkPanel;
+            image.raycastTarget = true;
+            var layout = window.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(20, 20, 14, 18);
+            layout.spacing = 10f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            window.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return window;
+        }
+
+        /// <summary>Текст внутри окна: высота по содержимому, ширина — по окну.</summary>
+        private static Text CreateLayoutText(Transform parent, string name, Font font, int size, TextAnchor alignment)
+        {
+            Text text = CreateText(parent, name, font, size, alignment,
+                new Vector2(0.5f, 1f), Vector2.zero, new Vector2(100f, 40f));
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.supportRichText = true;
+            return text;
+        }
+
+        private static void AddLayoutHeight(GameObject go, float height)
+        {
+            var element = go.AddComponent<LayoutElement>();
+            element.minHeight = height;
+            element.preferredHeight = height;
+        }
+
+        /// <summary>Заполнение полосы: растянуто по высоте, ширина — anchorMax.x (0..1).</summary>
+        private static RectTransform CreateFill(Transform parent, Color color, out Image image)
+        {
+            var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(parent, false);
+            var rect = fill.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            image = fill.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return rect;
+        }
+
+        /// <summary>Кнопка «×» в правом верхнем углу окна (вне раскладки).</summary>
+        private static Button CreateCornerClose(Transform window, Sprite sprite, Font font)
+        {
+            Button close = CreateButton(window, "CloseButton", sprite, font, 44,
+                new Vector2(1f, 1f), new Vector2(-34f, -34f), new Vector2(56f, 56f),
+                new Color(0.35f, 0.35f, 0.35f, 0.95f), out Text label);
+            label.text = "×";
+            close.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            return close;
         }
 
         private static Text CreateText(Transform parent, string name, Font font, int size, TextAnchor alignment,

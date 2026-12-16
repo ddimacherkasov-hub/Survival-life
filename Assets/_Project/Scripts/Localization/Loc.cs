@@ -29,6 +29,23 @@ namespace SurvivalLife.Localization
             { "ui.base.first_visit", "Добро пожаловать на ферму.\nСходи в рейд за припасами." },
             { "ui.base.debug_resources", "+{0} ресурсов (отладка)" },
 
+            // Общее
+            { "ui.common.ok", "Понятно" },
+            { "ui.common.close", "Закрыть" },
+
+            // Меню построек
+            { "ui.build.menu_button", "ПОСТРОЙКИ" },
+            { "ui.build.title", "Постройки" },
+            { "ui.build.card", "<b>{0}</b>  {1}\n{2}\n{3}" },
+            { "ui.build.cost_line", "{0} · {1}" },
+            { "ui.build.built_at_start", "Есть на ферме с начала игры" },
+            { "ui.build.count", "{0}/{1}" },
+            { "ui.build.status_ok", "{0}: свободно {1}" },
+            { "ui.build.reason_no_lot", "Нет свободного места ({0})" },
+            { "ui.build.reason_resources", "Не хватает ресурсов" },
+            { "ui.build.choose_lot", "Куда поставить «{0}»? Нажми на мигающий участок" },
+            { "ui.build.cancel", "Отмена" },
+
             // Лагерь (участки)
             { "ui.camp.lot_small", "Малый участок" },
             { "ui.camp.lot_large", "Большой участок" },

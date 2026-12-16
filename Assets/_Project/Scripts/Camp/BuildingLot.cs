@@ -27,12 +27,15 @@ namespace SurvivalLife.Camp
         [SerializeField] private Color freeColor = new Color(0.78f, 0.72f, 0.55f);
         [SerializeField] private Color builtColor = new Color(0.45f, 0.42f, 0.36f);
         [SerializeField] private Color constructionColor = new Color(0.95f, 0.55f, 0.15f);
+        [Tooltip("Подсветка участков, куда можно поставить выбранную в меню постройку (мигает)")]
+        [SerializeField] private Color placementColor = new Color(0.35f, 0.95f, 0.45f);
         [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.25f);
 
         private MaterialPropertyBlock block;
         private GameObject visual;
         private GameObject readyMarker;
         private bool selected;
+        private bool placementHighlight;
 
         public string Id => id;
         public LotSize Size => size;
@@ -87,6 +90,13 @@ namespace SurvivalLife.Camp
             RefreshPlate();
         }
 
+        /// <summary>Подсветка «сюда можно поставить» в режиме выбора участка.</summary>
+        public void SetPlacementHighlight(bool value)
+        {
+            placementHighlight = value;
+            RefreshPlate();
+        }
+
         /// <summary>Значок над постройкой «можно собрать» (цвет — цвет продукта).</summary>
         public void SetReadyMarker(bool show, Color color)
         {
@@ -117,6 +127,11 @@ namespace SurvivalLife.Camp
 
         private void Update()
         {
+            if (placementHighlight && !selected)
+            {
+                RefreshPlate(); // мигание
+            }
+
             if (readyMarker != null && readyMarker.activeSelf)
             {
                 // Покачивается и крутится над крышей, чтобы было заметно
@@ -165,6 +180,7 @@ namespace SurvivalLife.Camp
                 return;
             }
             Color color = selected ? selectedColor
+                : placementHighlight ? Color.Lerp(freeColor, placementColor, 0.55f + 0.45f * Mathf.Sin(Time.time * 6f))
                 : IsConstructing ? constructionColor
                 : IsEmpty ? freeColor : builtColor;
             SetColor(plate, color);
