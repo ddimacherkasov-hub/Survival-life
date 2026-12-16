@@ -25,13 +25,24 @@ namespace SurvivalLife.Localization
             { "ui.base.raid_failed", "Ты погиб. Потеряно:" },
             { "ui.base.nothing", "ничего" },
             { "ui.base.first_visit", "Добро пожаловать на ферму.\nСходи в рейд за припасами." },
+            { "ui.base.debug_resources", "+{0} ресурсов (отладка)" },
 
             // Лагерь (участки)
             { "ui.camp.lot_small", "Малый участок" },
             { "ui.camp.lot_large", "Большой участок" },
             { "ui.camp.lot_perimeter", "Место у ограды" },
-            { "ui.camp.lot_empty", "Свободно — здесь можно строить" },
+            { "ui.camp.lot_empty", "Свободно. Что построить?" },
+            { "ui.camp.no_options", "Сюда пока нечего поставить" },
             { "ui.camp.lot_built", "Уровень {0} из {1} · {2}" },
+            { "ui.camp.build_option", "{0}\n{1} · {2}" },
+            { "ui.camp.upgrade", "Улучшить до ур. {0}\n{1} · {2}" },
+            { "ui.camp.max_level", "Максимальный уровень" },
+            { "ui.camp.constructing", "Стройка до ур. {0}: осталось {1} ({2}%)" },
+            { "ui.camp.cost_item", "{1} {0}" },
+            { "ui.camp.free", "бесплатно" },
+            { "ui.camp.reason_max_count", "Уже построено (максимум {0})" },
+            { "ui.camp.reason_requires", "Нужно: {0} ур. {1}" },
+            { "ui.camp.debug_finish", "Достроить сейчас\n(отладка)" },
 
             // Рейд
             { "ui.raid.extracting", "Эвакуация… {0}" },

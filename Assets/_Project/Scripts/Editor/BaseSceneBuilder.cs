@@ -174,7 +174,7 @@ namespace SurvivalLife.EditorTools
 
             var campGo = new GameObject("Camp");
             var camp = campGo.AddComponent<CampController>();
-            camp.SetupInEditor(cameraController);
+            camp.SetupInEditor(cameraController, buildings);
 
             foreach (LotSpec spec in layout)
             {
@@ -285,16 +285,11 @@ namespace SurvivalLife.EditorTools
                 new Vector2(0f, 0f), new Vector2(170f, 50f), new Vector2(300f, 56f),
                 new Color(0.2f, 0.2f, 0.2f, 0.8f), out Text resetLabel);
 
-            // Плашка выбранного участка (над кнопкой «В рейд»)
-            GameObject lotPanel = CreatePanel(canvas.transform, "LotPanel", panelSprite,
-                new Vector2(0.5f, 0f), new Vector2(0f, 175f), new Vector2(760f, 130f), new Vector2(0.5f, 0f));
-            lotPanel.GetComponent<Image>().raycastTarget = true; // тап по плашке не уходит в мир
-            Text lotTitle = CreateText(lotPanel.transform, "LotTitle", font, 40, TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(720f, 54f));
-            lotTitle.fontStyle = FontStyle.Bold;
-            Text lotDetails = CreateText(lotPanel.transform, "LotDetails", font, 30, TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(720f, 44f));
-            canvas.AddComponent<LotInfoPanel>().SetupInEditor(camp, lotPanel, lotTitle, lotDetails);
+            BuildLotPanel(canvas, camp, font, panelSprite);
+
+            Button debugResourcesButton = CreateButton(canvas.transform, "DebugResourcesButton", panelSprite, font, 24,
+                new Vector2(0f, 0f), new Vector2(170f, 116f), new Vector2(300f, 56f),
+                new Color(0.15f, 0.35f, 0.2f, 0.85f), out Text debugResourcesLabel);
 
             var screen = canvas.AddComponent<BaseScreen>();
             var so = new SerializedObject(screen);
@@ -306,12 +301,60 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("raidButtonLabel").objectReferenceValue = raidLabel;
             so.FindProperty("resetButton").objectReferenceValue = resetButton;
             so.FindProperty("resetButtonLabel").objectReferenceValue = resetLabel;
+            so.FindProperty("debugResourcesButton").objectReferenceValue = debugResourcesButton;
+            so.FindProperty("debugResourcesLabel").objectReferenceValue = debugResourcesLabel;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             }
+        }
+
+        /// <summary>
+        /// Плашка выбранного участка над кнопкой «В рейд»: заголовок, текст, сетка кнопок (2 в ряд).
+        /// Растёт вверх по содержимому.
+        /// </summary>
+        private static void BuildLotPanel(GameObject canvas, CampController camp, Font font, Sprite panelSprite)
+        {
+            GameObject panel = CreatePanel(canvas.transform, "LotPanel", panelSprite,
+                new Vector2(0.5f, 0f), new Vector2(0f, 175f), new Vector2(920f, 130f), new Vector2(0.5f, 0f));
+            panel.GetComponent<Image>().raycastTarget = true; // тап по плашке не уходит в мир
+            var layout = panel.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(20, 20, 14, 18);
+            layout.spacing = 8f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var fitter = panel.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            Text title = CreateText(panel.transform, "LotTitle", font, 40, TextAnchor.UpperCenter,
+                new Vector2(0.5f, 1f), Vector2.zero, new Vector2(880f, 52f));
+            title.fontStyle = FontStyle.Bold;
+            Text details = CreateText(panel.transform, "LotDetails", font, 30, TextAnchor.UpperCenter,
+                new Vector2(0.5f, 1f), Vector2.zero, new Vector2(880f, 40f));
+
+            var options = new GameObject("Options", typeof(RectTransform));
+            options.transform.SetParent(panel.transform, false);
+            var grid = options.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(430f, 92f);
+            grid.spacing = new Vector2(12f, 10f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            grid.childAlignment = TextAnchor.UpperCenter;
+
+            Button template = CreateButton(options.transform, "OptionTemplate", panelSprite, font, 26,
+                new Vector2(0.5f, 0.5f), Vector2.zero, grid.cellSize,
+                new Color(0.25f, 0.5f, 0.3f, 0.95f), out Text templateLabel);
+            templateLabel.supportRichText = true;
+            templateLabel.lineSpacing = 0.9f;
+            template.gameObject.SetActive(false);
+
+            canvas.AddComponent<LotInfoPanel>().SetupInEditor(camp, panel, title, details, template);
+            panel.SetActive(false);
         }
 
         private static Text CreateText(Transform parent, string name, Font font, int size, TextAnchor alignment,

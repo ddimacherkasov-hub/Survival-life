@@ -6,6 +6,7 @@ namespace SurvivalLife.Camp
     /// Участок на базе: место под одну постройку. Плита-подложка + (если построено) коробка-заглушка.
     /// Участки расставляет генератор сцены базы (BaseSceneBuilder), id участка идёт в сохранение — не менять.
     /// Постройка ставится только на участок своего типа (<see cref="BuildingData.lotSize"/>).
+    /// Только вид: что показывать, решает <see cref="CampController"/> по состоянию лагеря.
     /// </summary>
     public class BuildingLot : MonoBehaviour
     {
@@ -15,7 +16,7 @@ namespace SurvivalLife.Camp
         [Tooltip("Размер участка по X и Z в метрах")]
         [SerializeField] private Vector2 footprint = new Vector2(4f, 4f);
 
-        [Header("Старт (пока нет сохранения построек)")]
+        [Header("Старт новой игры")]
         [Tooltip("Что стоит на участке с начала игры (дом, склад). Пусто — участок свободен")]
         [SerializeField] private BuildingData startBuilding;
 
@@ -25,6 +26,7 @@ namespace SurvivalLife.Camp
         [SerializeField] private Material buildingMaterial;
         [SerializeField] private Color freeColor = new Color(0.78f, 0.72f, 0.55f);
         [SerializeField] private Color builtColor = new Color(0.45f, 0.42f, 0.36f);
+        [SerializeField] private Color constructionColor = new Color(0.95f, 0.55f, 0.15f);
         [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.25f);
 
         private MaterialPropertyBlock block;
@@ -34,8 +36,12 @@ namespace SurvivalLife.Camp
         public string Id => id;
         public LotSize Size => size;
         public Vector2 Footprint => footprint;
+        public BuildingData StartBuilding => startBuilding;
+        /// <summary>Постройка на участке (в том числе та, что ещё возводится впервые).</summary>
         public BuildingData Building { get; private set; }
+        /// <summary>Достроенный уровень (0 — ещё строится впервые).</summary>
         public int Level { get; private set; }
+        public bool IsConstructing { get; private set; }
         public bool IsEmpty => Building == null;
 
         /// <summary>Центр участка на земле — сюда наводится камера.</summary>
@@ -43,10 +49,6 @@ namespace SurvivalLife.Camp
 
         private void Start()
         {
-            if (startBuilding != null && IsEmpty)
-            {
-                SetBuilding(startBuilding, 1);
-            }
             RefreshPlate();
         }
 
@@ -55,18 +57,26 @@ namespace SurvivalLife.Camp
             return data != null && data.lotSize == size;
         }
 
-        /// <summary>Ставит постройку указанного уровня (null — очистить участок).</summary>
-        public void SetBuilding(BuildingData data, int level)
+        /// <summary>
+        /// Показать постройку: data = null — пусто; level = 0 и constructing — первая стройка;
+        /// constructing при level ≥ 1 — идёт улучшение.
+        /// </summary>
+        public void Show(BuildingData data, int level, bool constructing)
         {
             if (data != null && !CanHost(data))
             {
                 Debug.LogWarning($"[BuildingLot] {data.id} нельзя ставить на участок {id} ({size})", this);
-                return;
+                data = null;
             }
 
+            bool changed = data != Building || level != Level || constructing != IsConstructing;
             Building = data;
-            Level = data != null ? Mathf.Clamp(level, 1, Mathf.Max(1, data.MaxLevel)) : 0;
-            RebuildVisual();
+            Level = data != null ? Mathf.Clamp(level, 0, Mathf.Max(1, data.MaxLevel)) : 0;
+            IsConstructing = data != null && constructing;
+            if (changed)
+            {
+                RebuildVisual();
+            }
             RefreshPlate();
         }
 
@@ -89,10 +99,13 @@ namespace SurvivalLife.Camp
             }
 
             // Заглушка: коробка чуть меньше участка, растёт с уровнем. Позже — модель из meshy.ai.
+            // Первая стройка — низкий тёмный «фундамент».
+            bool foundation = Level == 0;
             visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            visual.name = "Building_" + Building.id;
+            visual.name = (foundation ? "Construction_" : "Building_") + Building.id;
             visual.transform.SetParent(transform, false);
-            float height = Mathf.Max(0.2f, Building.prototypeHeight) * (1f + 0.15f * (Level - 1));
+            float fullHeight = Mathf.Max(0.2f, Building.prototypeHeight);
+            float height = foundation ? Mathf.Min(0.5f, fullHeight) : fullHeight * (1f + 0.15f * (Level - 1));
             visual.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
             visual.transform.localScale = new Vector3(footprint.x * 0.8f, height, footprint.y * 0.8f);
 
@@ -101,7 +114,7 @@ namespace SurvivalLife.Camp
             {
                 renderer.sharedMaterial = buildingMaterial;
             }
-            SetColor(renderer, Building.prototypeColor);
+            SetColor(renderer, foundation ? Color.Lerp(Building.prototypeColor, Color.black, 0.5f) : Building.prototypeColor);
         }
 
         private void RefreshPlate()
@@ -110,7 +123,9 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            Color color = selected ? selectedColor : IsEmpty ? freeColor : builtColor;
+            Color color = selected ? selectedColor
+                : IsConstructing ? constructionColor
+                : IsEmpty ? freeColor : builtColor;
             SetColor(plate, color);
         }
 

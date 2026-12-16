@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
 using Unity.Scripting.LifecycleManagement;
@@ -17,7 +18,7 @@ namespace SurvivalLife.Save
     }
 
     /// <summary>
-    /// Состояние игры между сценами: склад базы, сборы в рейд, итог рейда.
+    /// Состояние игры между сценами: склад базы, лагерь (постройки и стройки), сборы в рейд, итог рейда.
     /// Живёт всю игру (DontDestroyOnLoad). Склад сохраняется в JSON.
     /// </summary>
     [AutoStaticsCleanup]
@@ -49,6 +50,11 @@ namespace SurvivalLife.Save
         }
 
         public IReadOnlyList<ItemStack> Stash => stash;
+        /// <summary>Постройки на участках и идущие стройки. В JSON пока не сохраняется (этап 2, шаг 6).</summary>
+        public CampState Camp { get; private set; } = new CampState();
+
+        /// <summary>Склад изменился (добавили, забрали, сбросили).</summary>
+        public event Action StashChanged;
         public RaidResult LastRaid { get; private set; }
         public bool HasPendingLoadout => pendingLoadout != null;
 
@@ -134,6 +140,7 @@ namespace SurvivalLife.Save
                 return;
             }
             Merge(stash, item, count);
+            StashChanged?.Invoke();
         }
 
         public int RemoveFromStash(ItemData item, int count)
@@ -149,18 +156,77 @@ namespace SurvivalLife.Save
             {
                 stash.Remove(stack);
             }
+            StashChanged?.Invoke();
             return removed;
+        }
+
+        /// <summary>Хватает ли на складе всего из списка.</summary>
+        public bool HasInStash(IEnumerable<ItemStack> cost)
+        {
+            if (cost == null)
+            {
+                return true;
+            }
+            foreach (ItemStack stack in cost)
+            {
+                if (stack != null && !stack.IsEmpty && CountInStash(stack.item) < stack.count)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Списывает всё из списка, только если хватает всего. Иначе ничего не трогает.</summary>
+        public bool TryPayFromStash(IEnumerable<ItemStack> cost)
+        {
+            if (!HasInStash(cost))
+            {
+                return false;
+            }
+            if (cost != null)
+            {
+                foreach (ItemStack stack in cost)
+                {
+                    if (stack != null && !stack.IsEmpty)
+                    {
+                        RemoveFromStash(stack.item, stack.count);
+                    }
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Отладка: по N штук каждого ресурса, еды/воды и патронов на склад.</summary>
+        public void DebugAddResources(int count)
+        {
+            if (database == null)
+            {
+                return;
+            }
+            foreach (ItemData item in database.Items)
+            {
+                if (item != null && (item.category == ItemCategory.Resource ||
+                                     item.category == ItemCategory.Food ||
+                                     item.category == ItemCategory.Ammo))
+                {
+                    AddToStash(item, count);
+                }
+            }
+            Save();
         }
 
         public void ResetSave()
         {
             stash.Clear();
+            Camp = new CampState();
             LastRaid = null;
             pendingLoadout = null;
             if (File.Exists(SavePath))
             {
                 File.Delete(SavePath);
             }
+            StashChanged?.Invoke();
             Debug.Log("[GameSession] Сохранение сброшено.");
         }
 

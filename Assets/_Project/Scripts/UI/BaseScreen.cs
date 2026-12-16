@@ -4,6 +4,7 @@ using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace SurvivalLife.UI
@@ -21,8 +22,27 @@ namespace SurvivalLife.UI
         [SerializeField] private Text raidButtonLabel;
         [SerializeField] private Button resetButton;
         [SerializeField] private Text resetButtonLabel;
+        [Tooltip("Только в отладочных сборках и редакторе")]
+        [SerializeField] private Button debugResourcesButton;
+        [SerializeField] private Text debugResourcesLabel;
+        [SerializeField] private int debugResourcesAmount = 20;
 
         private readonly StringBuilder builder = new StringBuilder();
+        private GameSession session;
+
+        private void OnEnable()
+        {
+            session = GameSession.Instance;
+            session.StashChanged += Refresh;
+        }
+
+        private void OnDisable()
+        {
+            if (session != null)
+            {
+                session.StashChanged -= Refresh;
+            }
+        }
 
         private void Start()
         {
@@ -33,6 +53,11 @@ namespace SurvivalLife.UI
             if (resetButton != null)
             {
                 resetButton.onClick.AddListener(OnResetClicked);
+            }
+            if (debugResourcesButton != null)
+            {
+                debugResourcesButton.gameObject.SetActive(Debug.isDebugBuild);
+                debugResourcesButton.onClick.AddListener(OnDebugResourcesClicked);
             }
             Refresh();
         }
@@ -45,7 +70,13 @@ namespace SurvivalLife.UI
         private void OnResetClicked()
         {
             GameSession.Instance.ResetSave();
-            Refresh();
+            // Перезагружаем базу, чтобы постройки вернулись к началу игры
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        private void OnDebugResourcesClicked()
+        {
+            GameSession.Instance.DebugAddResources(debugResourcesAmount);
         }
 
         public void Refresh()
@@ -55,6 +86,7 @@ namespace SurvivalLife.UI
             SetText(titleText, Loc.Get("ui.base.title"));
             SetText(raidButtonLabel, Loc.Get("ui.base.to_raid"));
             SetText(resetButtonLabel, Loc.Get("ui.base.reset_save"));
+            SetText(debugResourcesLabel, Loc.Format("ui.base.debug_resources", debugResourcesAmount));
 
             // Итог рейда
             RaidResult last = session.LastRaid;

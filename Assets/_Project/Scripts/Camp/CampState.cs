@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>
+    /// Состояние одного участка: что стоит, какого уровня, идёт ли стройка.
+    /// Только id и числа — готово к JSON-сохранению (шаг 6).
+    /// </summary>
+    [Serializable]
+    public class LotState
+    {
+        public string lotId;
+        public string buildingId;
+        [Tooltip("Достроенный уровень. 0 — постройка ещё возводится впервые")]
+        public int level;
+        [Tooltip("До какого уровня идёт стройка. Равен level — стройки нет")]
+        public int targetLevel;
+        [Tooltip("Когда стройка закончится: DateTime.UtcNow.Ticks")]
+        public long finishUtcTicks;
+        [Tooltip("Полное время стройки в секундах (защита от перевода часов)")]
+        public float durationSeconds;
+
+        public bool IsConstructing => targetLevel > level;
+
+        /// <summary>Сколько секунд осталось (0 — готово). Перевод часов назад не даёт больше полного времени.</summary>
+        public float RemainingSeconds(DateTime utcNow)
+        {
+            if (!IsConstructing)
+            {
+                return 0f;
+            }
+            double remaining = (new DateTime(finishUtcTicks, DateTimeKind.Utc) - utcNow).TotalSeconds;
+            if (remaining > durationSeconds)
+            {
+                // Часы перевели назад — не даём стройке удлиниться
+                finishUtcTicks = utcNow.AddSeconds(durationSeconds).Ticks;
+                remaining = durationSeconds;
+            }
+            return remaining > 0 ? (float)remaining : 0f;
+        }
+
+        /// <summary>Доля готовности 0..1.</summary>
+        public float Progress(DateTime utcNow)
+        {
+            if (!IsConstructing || durationSeconds <= 0f)
+            {
+                return 1f;
+            }
+            return 1f - RemainingSeconds(utcNow) / durationSeconds;
+        }
+
+        public void StartConstruction(int toLevel, float seconds, DateTime utcNow)
+        {
+            targetLevel = toLevel;
+            durationSeconds = Math.Max(0f, seconds);
+            finishUtcTicks = utcNow.AddSeconds(durationSeconds).Ticks;
+        }
+
+        public void CompleteConstruction()
+        {
+            level = targetLevel;
+            finishUtcTicks = 0;
+            durationSeconds = 0f;
+        }
+    }
+
+    /// <summary>
+    /// Состояние лагеря между сценами. Живёт в GameSession, сцена базы (CampController) его показывает и меняет.
+    /// </summary>
+    [Serializable]
+    public class CampState
+    {
+        [Tooltip("Стартовые постройки (дом, склад) уже расставлены")]
+        public bool initialized;
+        public List<LotState> lots = new List<LotState>();
+
+        public LotState Get(string lotId)
+        {
+            return lots.Find(l => l.lotId == lotId);
+        }
+
+        public LotState GetOrCreate(string lotId)
+        {
+            LotState state = Get(lotId);
+            if (state == null)
+            {
+                state = new LotState { lotId = lotId };
+                lots.Add(state);
+            }
+            return state;
+        }
+
+        /// <summary>Сколько таких построек есть (включая строящиеся).</summary>
+        public int CountBuildings(string buildingId)
+        {
+            int count = 0;
+            foreach (LotState lot in lots)
+            {
+                if (lot.buildingId == buildingId)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>Максимальный достроенный уровень постройки (0 — нет).</summary>
+        public int MaxBuiltLevel(string buildingId)
+        {
+            int best = 0;
+            foreach (LotState lot in lots)
+            {
+                if (lot.buildingId == buildingId && lot.level > best)
+                {
+                    best = lot.level;
+                }
+            }
+            return best;
+        }
+    }
+}
