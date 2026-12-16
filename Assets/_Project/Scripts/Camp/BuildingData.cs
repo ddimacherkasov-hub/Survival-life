@@ -48,6 +48,8 @@ namespace SurvivalLife.Camp
         public ItemData producedItem;
         [Tooltip("Сколько штук в час")]
         [Min(0)] public float producedPerHour;
+        [Tooltip("Сколько продукции копится в постройке до сбора (дальше производство стоит)")]
+        [Min(0)] public int productionCapacity;
         [Tooltip("Места для выживших (кровати / рабочие места) — пригодится на этапе 3")]
         [Min(0)] public int survivorSlots;
         [Tooltip("Прочность для обороны (стены, турели) — пригодится на этапе 6")]

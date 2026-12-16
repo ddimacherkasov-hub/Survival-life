@@ -26,6 +26,7 @@ namespace SurvivalLife.EditorTools
             public int Storage;
             public string Produces;
             public float PerHour;
+            public int Buffer;
             public int Slots;
             public float Defense;
         }
@@ -79,9 +80,9 @@ namespace SurvivalLife.EditorTools
                     Color = new Color(0.40f, 0.65f, 0.30f), Height = 0.4f,
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 8), ("cloth", 2)), Time = 45f, Produces = "food_can", PerHour = 2f },
-                        new LevelSpec { Cost = C(("wood", 15), ("water", 5)), Time = 180f, Produces = "food_can", PerHour = 4f },
-                        new LevelSpec { Cost = C(("wood", 25), ("parts", 3)), Time = 600f, Produces = "food_can", PerHour = 7f },
+                        new LevelSpec { Cost = C(("wood", 8), ("cloth", 2)), Time = 45f, Produces = "food_can", PerHour = 2f, Buffer = 10 },
+                        new LevelSpec { Cost = C(("wood", 15), ("water", 5)), Time = 180f, Produces = "food_can", PerHour = 4f, Buffer = 20 },
+                        new LevelSpec { Cost = C(("wood", 25), ("parts", 3)), Time = 600f, Produces = "food_can", PerHour = 7f, Buffer = 35 },
                     },
                 },
                 new Spec
@@ -90,8 +91,8 @@ namespace SurvivalLife.EditorTools
                     Color = new Color(0.35f, 0.55f, 0.80f), Height = 1.2f,
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 5), ("metal", 5)), Time = 60f, Produces = "water", PerHour = 3f },
-                        new LevelSpec { Cost = C(("metal", 10), ("parts", 2)), Time = 240f, Produces = "water", PerHour = 6f },
+                        new LevelSpec { Cost = C(("wood", 5), ("metal", 5)), Time = 60f, Produces = "water", PerHour = 3f, Buffer = 12 },
+                        new LevelSpec { Cost = C(("metal", 10), ("parts", 2)), Time = 240f, Produces = "water", PerHour = 6f, Buffer = 24 },
                     },
                 },
                 new Spec
@@ -236,6 +237,7 @@ namespace SurvivalLife.EditorTools
                     storageCapacity = l.Storage,
                     producedItem = string.IsNullOrEmpty(l.Produces) ? null : items.GetById(l.Produces),
                     producedPerHour = l.PerHour,
+                    productionCapacity = l.Buffer,
                     survivorSlots = l.Slots,
                     defenseHealth = l.Defense,
                 };

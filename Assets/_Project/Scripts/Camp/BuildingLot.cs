@@ -31,6 +31,7 @@ namespace SurvivalLife.Camp
 
         private MaterialPropertyBlock block;
         private GameObject visual;
+        private GameObject readyMarker;
         private bool selected;
 
         public string Id => id;
@@ -84,6 +85,46 @@ namespace SurvivalLife.Camp
         {
             selected = value;
             RefreshPlate();
+        }
+
+        /// <summary>Значок над постройкой «можно собрать» (цвет — цвет продукта).</summary>
+        public void SetReadyMarker(bool show, Color color)
+        {
+            if (!show)
+            {
+                if (readyMarker != null)
+                {
+                    readyMarker.SetActive(false);
+                }
+                return;
+            }
+
+            if (readyMarker == null)
+            {
+                readyMarker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                readyMarker.name = "ReadyMarker";
+                readyMarker.transform.SetParent(transform, false);
+                readyMarker.transform.localScale = Vector3.one * 0.6f;
+                var markerRenderer = readyMarker.GetComponent<Renderer>();
+                if (buildingMaterial != null)
+                {
+                    markerRenderer.sharedMaterial = buildingMaterial;
+                }
+            }
+            readyMarker.SetActive(true);
+            SetColor(readyMarker.GetComponent<Renderer>(), color);
+        }
+
+        private void Update()
+        {
+            if (readyMarker != null && readyMarker.activeSelf)
+            {
+                // Покачивается и крутится над крышей, чтобы было заметно
+                float top = visual != null ? visual.transform.localScale.y : 0f;
+                float bob = Mathf.Sin(Time.time * 3f) * 0.15f;
+                readyMarker.transform.localPosition = new Vector3(0f, top + 1f + bob, 0f);
+                readyMarker.transform.localRotation = Quaternion.Euler(45f, Time.time * 90f, 45f);
+            }
         }
 
         private void RebuildVisual()

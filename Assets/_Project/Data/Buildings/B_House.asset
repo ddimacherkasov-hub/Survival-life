@@ -27,6 +27,7 @@ MonoBehaviour:
     storageCapacity: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
+    productionCapacity: 0
     survivorSlots: 2
     defenseHealth: 0
   - cost:
@@ -38,6 +39,7 @@ MonoBehaviour:
     storageCapacity: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
+    productionCapacity: 0
     survivorSlots: 4
     defenseHealth: 0
   - cost:
@@ -51,6 +53,7 @@ MonoBehaviour:
     storageCapacity: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
+    productionCapacity: 0
     survivorSlots: 6
     defenseHealth: 0
   prototypeColor: {r: 0.62, g: 0.45, b: 0.32, a: 1}

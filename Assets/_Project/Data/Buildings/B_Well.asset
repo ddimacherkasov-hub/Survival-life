@@ -31,6 +31,7 @@ MonoBehaviour:
     storageCapacity: 0
     producedItem: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
     producedPerHour: 3
+    productionCapacity: 12
     survivorSlots: 0
     defenseHealth: 0
   - cost:
@@ -42,6 +43,7 @@ MonoBehaviour:
     storageCapacity: 0
     producedItem: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
     producedPerHour: 6
+    productionCapacity: 24
     survivorSlots: 0
     defenseHealth: 0
   prototypeColor: {r: 0.35, g: 0.55, b: 0.8, a: 1}

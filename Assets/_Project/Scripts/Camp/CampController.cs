@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SurvivalLife.Core;
+using SurvivalLife.Items;
 using SurvivalLife.Save;
 using UnityEngine;
 
@@ -33,8 +34,21 @@ namespace SurvivalLife.Camp
         }
     }
 
+    /// <summary>Производство постройки на текущем уровне.</summary>
+    public struct ProductionInfo
+    {
+        public ItemData Item;
+        public float PerHour;
+        public int Capacity;
+        /// <summary>Сколько целых штук можно забрать.</summary>
+        public int Stored;
+
+        public bool Active => Item != null && PerHour > 0f && Capacity > 0;
+    }
+
     /// <summary>
-    /// Лагерь на сцене базы: участки, выбор тапом, строительство и улучшения.
+    /// Лагерь на сцене базы: участки, выбор тапом, строительство и улучшения,
+    /// эффекты построек (вместимость склада, производство).
     /// Состояние (что где стоит, таймеры) живёт в <see cref="GameSession.Camp"/> и переживает рейды;
     /// таймеры — в реальном времени (UTC), стройка идёт, даже пока игрок в рейде.
     /// </summary>
@@ -93,6 +107,8 @@ namespace SurvivalLife.Camp
         {
             InitializeNewGame();
             CompleteFinishedConstructions(); // то, что достроилось, пока были в рейде / игра была закрыта
+            UpdateProduction();               // и что наросло за это время
+            RecalculateStorageCapacity();
             foreach (BuildingLot lot in lots)
             {
                 ShowLot(lot);
@@ -105,6 +121,7 @@ namespace SurvivalLife.Camp
             {
                 nextTimerCheck = Time.unscaledTime + timerCheckInterval;
                 CompleteFinishedConstructions();
+                UpdateProduction();
             }
         }
 
@@ -125,6 +142,59 @@ namespace SurvivalLife.Camp
         {
             LotState state = GetState(lot);
             return state != null ? state.Progress(DateTime.UtcNow) : 1f;
+        }
+
+        /// <summary>Что и сколько производит постройка на участке (уровень ≥ 1).</summary>
+        public ProductionInfo GetProduction(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            BuildingLevel level = LevelData(state);
+            if (level == null)
+            {
+                return default;
+            }
+            return new ProductionInfo
+            {
+                Item = level.producedItem,
+                PerHour = level.producedPerHour,
+                Capacity = level.productionCapacity,
+                Stored = Mathf.FloorToInt(state.stored),
+            };
+        }
+
+        /// <summary>Забрать накопленное на склад (сколько влезет). Возвращает, сколько забрали.</summary>
+        public int Collect(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            ProductionInfo info = GetProduction(lot);
+            if (state == null || !info.Active || info.Stored <= 0)
+            {
+                return 0;
+            }
+            int added = Session.AddToStash(info.Item, info.Stored);
+            if (added <= 0)
+            {
+                return 0;
+            }
+            state.stored = Mathf.Max(0f, state.stored - added);
+            Debug.Log($"[Camp] Собрано: {info.Item.id} ×{added} с {lot.Id}");
+            ShowLot(lot);
+            LotChanged?.Invoke(lot);
+            Session.Save();
+            return added;
+        }
+
+        /// <summary>Отладка: промотать производство постройки на N часов вперёд.</summary>
+        public void DebugSkipProduction(BuildingLot lot, float hours)
+        {
+            LotState state = GetState(lot);
+            if (state == null || state.productionUtcTicks == 0)
+            {
+                return;
+            }
+            state.productionUtcTicks -= (long)(hours * TimeSpan.TicksPerHour);
+            UpdateProduction();
+            LotChanged?.Invoke(lot);
         }
 
         /// <summary>Постройки, которые вообще ставятся на этот участок (по типу участка).</summary>
@@ -296,13 +366,21 @@ namespace SurvivalLife.Camp
         private void CompleteFinishedConstructions()
         {
             DateTime now = DateTime.UtcNow;
+            bool anyCompleted = false;
             foreach (LotState state in State.lots)
             {
                 if (!state.IsConstructing || state.RemainingSeconds(now) > 0f)
                 {
                     continue;
                 }
+
+                // Производство до момента окончания — по старому уровню, дальше — по новому
+                long finishedAt = Math.Min(state.finishUtcTicks, now.Ticks);
+                AccrueProduction(state, finishedAt);
                 state.CompleteConstruction();
+                state.productionUtcTicks = finishedAt;
+                anyCompleted = true;
+
                 BuildingLot lot = GetLot(state.lotId);
                 if (lot != null)
                 {
@@ -311,6 +389,73 @@ namespace SurvivalLife.Camp
                     LotChanged?.Invoke(lot);
                 }
             }
+            if (anyCompleted)
+            {
+                RecalculateStorageCapacity();
+            }
+        }
+
+        /// <summary>Досчитать производство всех построек до текущего момента и обновить значки «готово».</summary>
+        private void UpdateProduction()
+        {
+            long now = DateTime.UtcNow.Ticks;
+            foreach (LotState state in State.lots)
+            {
+                if (state.level < 1)
+                {
+                    continue;
+                }
+                AccrueProduction(state, now);
+                BuildingLot lot = GetLot(state.lotId);
+                if (lot != null)
+                {
+                    UpdateReadyMarker(lot, state);
+                }
+            }
+        }
+
+        private void AccrueProduction(LotState state, long untilTicks)
+        {
+            BuildingLevel level = LevelData(state);
+            if (level == null || level.producedItem == null)
+            {
+                state.productionUtcTicks = untilTicks;
+                return;
+            }
+            state.AccrueProduction(untilTicks, level.producedPerHour, level.productionCapacity);
+        }
+
+        /// <summary>Вместимость склада = сумма вместимостей достроенных уровней всех построек.</summary>
+        private void RecalculateStorageCapacity()
+        {
+            int capacity = 0;
+            foreach (LotState state in State.lots)
+            {
+                BuildingLevel level = LevelData(state);
+                if (level != null)
+                {
+                    capacity += level.storageCapacity;
+                }
+            }
+            Session.SetStashCapacity(capacity);
+        }
+
+        /// <summary>Данные достроенного уровня постройки на участке (null — пусто или ещё строится впервые).</summary>
+        private BuildingLevel LevelData(LotState state)
+        {
+            if (state == null || state.level < 1 || buildingDatabase == null)
+            {
+                return null;
+            }
+            BuildingData data = buildingDatabase.GetById(state.buildingId);
+            return data != null ? data.GetLevel(state.level) : null;
+        }
+
+        private void UpdateReadyMarker(BuildingLot lot, LotState state)
+        {
+            BuildingLevel level = LevelData(state);
+            bool ready = level != null && level.producedItem != null && state.stored >= 1f;
+            lot.SetReadyMarker(ready, ready ? level.producedItem.prototypeColor : Color.white);
         }
 
         private void AfterChange(BuildingLot lot, LotState state)
@@ -334,6 +479,7 @@ namespace SurvivalLife.Camp
                 Debug.LogWarning($"[Camp] Неизвестная постройка «{state.buildingId}» на участке {lot.Id}", lot);
             }
             lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing);
+            UpdateReadyMarker(lot, state);
         }
 
         private void OnTapped(Vector2 screenPosition)

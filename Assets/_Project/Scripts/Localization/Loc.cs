@@ -17,6 +17,8 @@ namespace SurvivalLife.Localization
             // База
             { "ui.base.title", "База — ферма деда" },
             { "ui.base.stash", "Склад" },
+            { "ui.base.stash_capacity", "Склад {0}/{1}" },
+            { "ui.base.raid_lost_overflow", "Не влезло на склад (потеряно):" },
             { "ui.base.stash_empty", "Склад пуст" },
             { "ui.base.loadout", "Берёшь в рейд" },
             { "ui.base.to_raid", "В РЕЙД" },
@@ -43,6 +45,13 @@ namespace SurvivalLife.Localization
             { "ui.camp.reason_max_count", "Уже построено (максимум {0})" },
             { "ui.camp.reason_requires", "Нужно: {0} ур. {1}" },
             { "ui.camp.debug_finish", "Достроить сейчас\n(отладка)" },
+            { "ui.camp.debug_skip_hour", "Промотать 1 час\n(отладка)" },
+            { "ui.camp.next_level", "След. уровень:" },
+            { "ui.camp.effect_storage", "склад +{0} мест" },
+            { "ui.camp.effect_production", "{0}: {1} в час (запас до {2})" },
+            { "ui.camp.stored", "· накоплено {0}/{1}" },
+            { "ui.camp.collect", "Собрать\n{0} × {1}" },
+            { "ui.camp.stash_full", "Склад полон\n(улучши склад)" },
 
             // Рейд
             { "ui.raid.extracting", "Эвакуация… {0}" },

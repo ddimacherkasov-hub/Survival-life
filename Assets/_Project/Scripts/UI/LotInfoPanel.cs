@@ -10,7 +10,8 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Плашка выбранного участка (прототип): что стоит, таймер стройки, кнопки «Построить» / «Улучшить».
+    /// Плашка выбранного участка (прототип): что стоит, эффекты, таймер стройки,
+    /// кнопки «Построить» / «Улучшить» / «Собрать».
     /// Скрыта, пока ничего не выбрано. Полноценное меню построек — шаг 5.
     /// </summary>
     public class LotInfoPanel : MonoBehaviour
@@ -74,10 +75,12 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
-            if (shown != null && shown.IsConstructing && Time.unscaledTime >= nextTimerRefresh)
+            // Таймер стройки и накопление продукции меняются сами — обновляем плашку понемногу
+            if (shown != null && !shown.IsEmpty && Time.unscaledTime >= nextTimerRefresh &&
+                (shown.IsConstructing || camp.GetProduction(shown).Active))
             {
                 nextTimerRefresh = Time.unscaledTime + timerRefreshInterval;
-                SetText(detailsText, ConstructionText(shown));
+                Refresh();
             }
         }
 
@@ -151,31 +154,88 @@ namespace SurvivalLife.UI
         private int FillBuiltLot(BuildingLot lot)
         {
             SetText(titleText, Loc.Get(lot.Building.nameKey));
+            int index = 0;
+            ProductionInfo production = camp.GetProduction(lot);
+            BuildingLevel current = lot.Building.GetLevel(lot.Level);
+            BuildingLevel next = lot.Building.GetLevel(lot.Level + 1);
+
+            // Текст: уровень или стройка, эффекты, что даст следующий уровень
+            builder.Clear();
             if (lot.IsConstructing)
             {
-                SetText(detailsText, ConstructionText(lot));
+                builder.Append(ConstructionText(lot));
+            }
+            else
+            {
+                builder.Append(Loc.Format("ui.camp.lot_built", lot.Level, lot.Building.MaxLevel,
+                    Loc.Get(LotNameKey(lot.Size))));
+            }
+            AppendEffects(current, production, false);
+            if (next != null && !lot.IsConstructing)
+            {
+                AppendEffects(next, default, true);
+            }
+            SetText(detailsText, builder.ToString());
+
+            // Кнопки
+            if (production.Active)
+            {
+                bool stashFull = session != null && session.StashFree <= 0;
+                string label = stashFull
+                    ? Loc.Get("ui.camp.stash_full")
+                    : Loc.Format("ui.camp.collect", production.Stored, Loc.Get(production.Item.nameKey));
+                SetButton(index++, label, production.Stored > 0 && !stashFull, () => camp.Collect(lot));
+            }
+
+            if (lot.IsConstructing)
+            {
                 if (Debug.isDebugBuild)
                 {
-                    SetButton(0, Loc.Get("ui.camp.debug_finish"), true, () => camp.DebugFinishNow(lot));
-                    return 1;
+                    SetButton(index++, Loc.Get("ui.camp.debug_finish"), true, () => camp.DebugFinishNow(lot));
                 }
-                return 0;
             }
-
-            SetText(detailsText, Loc.Format("ui.camp.lot_built", lot.Level, lot.Building.MaxLevel,
-                Loc.Get(LotNameKey(lot.Size))));
-
-            BuildingLevel next = lot.Building.GetLevel(lot.Level + 1);
-            if (next == null)
+            else if (next == null)
             {
-                SetButton(0, Loc.Get("ui.camp.max_level"), false, null);
-                return 1;
+                SetButton(index++, Loc.Get("ui.camp.max_level"), false, null);
             }
-            BuildCheckResult check = camp.CanUpgrade(lot);
-            string label = Loc.Format("ui.camp.upgrade", lot.Level + 1, CostText(next.cost),
-                FormatTime(next.buildTimeSeconds));
-            SetButton(0, label, check.Ok, () => camp.TryUpgrade(lot));
-            return 1;
+            else
+            {
+                BuildCheckResult check = camp.CanUpgrade(lot);
+                string label = Loc.Format("ui.camp.upgrade", lot.Level + 1, CostText(next.cost),
+                    FormatTime(next.buildTimeSeconds));
+                SetButton(index++, label, check.Ok, () => camp.TryUpgrade(lot));
+            }
+
+            if (production.Active && Debug.isDebugBuild)
+            {
+                SetButton(index++, Loc.Get("ui.camp.debug_skip_hour"), true, () => camp.DebugSkipProduction(lot, 1f));
+            }
+            return index;
+        }
+
+        /// <summary>Строки эффектов уровня: вместимость склада, производство. nextLevel — «Ур. N+1: ...».</summary>
+        private void AppendEffects(BuildingLevel level, ProductionInfo production, bool nextLevel)
+        {
+            if (level == null)
+            {
+                return;
+            }
+            string prefix = nextLevel ? Loc.Get("ui.camp.next_level") + " " : string.Empty;
+            if (level.storageCapacity > 0)
+            {
+                builder.Append('\n').Append(prefix)
+                    .Append(Loc.Format("ui.camp.effect_storage", level.storageCapacity));
+            }
+            if (level.producedItem != null && level.producedPerHour > 0f)
+            {
+                builder.Append('\n').Append(prefix).Append(Loc.Format("ui.camp.effect_production",
+                    Loc.Get(level.producedItem.nameKey), level.producedPerHour.ToString("0.#"),
+                    level.productionCapacity));
+                if (!nextLevel && production.Active)
+                {
+                    builder.Append(' ').Append(Loc.Format("ui.camp.stored", production.Stored, production.Capacity));
+                }
+            }
         }
 
         private string ConstructionText(BuildingLot lot)
@@ -213,9 +273,12 @@ namespace SurvivalLife.UI
 
         // ---------- Форматирование ----------
 
+        private readonly StringBuilder costBuilder = new StringBuilder();
+
         /// <summary>«8 Дерево, 2 Ткань»; чего не хватает на складе — красным.</summary>
         private string CostText(List<ItemStack> cost)
         {
+            StringBuilder builder = costBuilder;
             builder.Clear();
             if (cost != null)
             {

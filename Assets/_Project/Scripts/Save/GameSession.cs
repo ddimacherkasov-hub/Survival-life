@@ -15,6 +15,8 @@ namespace SurvivalLife.Save
     {
         public bool Survived;
         public List<ItemStack> Items = new List<ItemStack>();
+        /// <summary>Не поместилось на склад — потеряно.</summary>
+        public List<ItemStack> Lost = new List<ItemStack>();
     }
 
     /// <summary>
@@ -110,7 +112,11 @@ namespace SurvivalLife.Save
                     Merge(result.Items, stack.item, stack.count);
                     if (survived)
                     {
-                        AddToStash(stack.item, stack.count);
+                        int added = AddToStash(stack.item, stack.count);
+                        if (added < stack.count)
+                        {
+                            Merge(result.Lost, stack.item, stack.count - added);
+                        }
                     }
                 }
             }
@@ -133,13 +139,51 @@ namespace SurvivalLife.Save
             return stack != null ? stack.count : 0;
         }
 
-        public void AddToStash(ItemData item, int count)
+        /// <summary>Вместимость склада в штуках (0 — без лимита: лагерь ещё не открывали).</summary>
+        public int StashCapacity => Camp.storageCapacity;
+
+        /// <summary>Сколько всего штук на складе.</summary>
+        public int StashTotal
+        {
+            get
+            {
+                int total = 0;
+                foreach (ItemStack stack in stash)
+                {
+                    total += stack.count;
+                }
+                return total;
+            }
+        }
+
+        public int StashFree => StashCapacity > 0 ? Mathf.Max(0, StashCapacity - StashTotal) : int.MaxValue;
+
+        /// <summary>Кладёт на склад сколько влезет. Возвращает, сколько положено.</summary>
+        public int AddToStash(ItemData item, int count)
         {
             if (item == null || count <= 0)
             {
+                return 0;
+            }
+            int added = Mathf.Min(count, StashFree);
+            if (added <= 0)
+            {
+                return 0;
+            }
+            Merge(stash, item, added);
+            StashChanged?.Invoke();
+            return added;
+        }
+
+        /// <summary>Вызывает база, когда меняются постройки со вместимостью.</summary>
+        public void SetStashCapacity(int capacity)
+        {
+            capacity = Mathf.Max(0, capacity);
+            if (Camp.storageCapacity == capacity)
+            {
                 return;
             }
-            Merge(stash, item, count);
+            Camp.storageCapacity = capacity;
             StashChanged?.Invoke();
         }
 
@@ -339,7 +383,7 @@ namespace SurvivalLife.Save
                         Debug.LogWarning("[GameSession] В сохранении неизвестный предмет: " + saved.id);
                         continue;
                     }
-                    AddToStash(item, saved.count);
+                    Merge(stash, item, saved.count); // без лимита: вместимость пересчитает база
                 }
             }
             catch (Exception e)

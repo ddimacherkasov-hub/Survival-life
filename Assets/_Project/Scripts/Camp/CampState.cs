@@ -22,6 +22,12 @@ namespace SurvivalLife.Camp
         [Tooltip("Полное время стройки в секундах (защита от перевода часов)")]
         public float durationSeconds;
 
+        [Header("Производство")]
+        [Tooltip("Сколько продукции накоплено в постройке (дробное — копится понемногу)")]
+        public float stored;
+        [Tooltip("До какого момента производство уже посчитано: DateTime.UtcNow.Ticks. 0 — ещё не начиналось")]
+        public long productionUtcTicks;
+
         public bool IsConstructing => targetLevel > level;
 
         /// <summary>Сколько секунд осталось (0 — готово). Перевод часов назад не даёт больше полного времени.</summary>
@@ -58,6 +64,24 @@ namespace SurvivalLife.Camp
             finishUtcTicks = utcNow.AddSeconds(durationSeconds).Ticks;
         }
 
+        /// <summary>
+        /// Досчитать производство до момента untilTicks по ставке perHour, не больше capacity.
+        /// Часы переведены назад — производство за это время не идёт.
+        /// </summary>
+        public void AccrueProduction(long untilTicks, float perHour, int capacity)
+        {
+            if (productionUtcTicks > 0 && untilTicks > productionUtcTicks && perHour > 0f && capacity > 0)
+            {
+                double hours = (untilTicks - productionUtcTicks) / (double)TimeSpan.TicksPerHour;
+                stored = (float)Math.Min(capacity, stored + perHour * hours);
+            }
+            if (capacity > 0 && stored > capacity)
+            {
+                stored = capacity; // после уменьшения лимита (на будущее)
+            }
+            productionUtcTicks = untilTicks;
+        }
+
         public void CompleteConstruction()
         {
             level = targetLevel;
@@ -74,6 +98,8 @@ namespace SurvivalLife.Camp
     {
         [Tooltip("Стартовые постройки (дом, склад) уже расставлены")]
         public bool initialized;
+        [Tooltip("Вместимость склада по достроенным постройкам. Пересчитывает база (CampController). 0 — без лимита")]
+        public int storageCapacity;
         public List<LotState> lots = new List<LotState>();
 
         public LotState Get(string lotId)

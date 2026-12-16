@@ -35,6 +35,7 @@ MonoBehaviour:
     storageCapacity: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
+    productionCapacity: 0
     survivorSlots: 0
     defenseHealth: 150
   prototypeColor: {r: 0.3, g: 0.32, b: 0.35, a: 1}

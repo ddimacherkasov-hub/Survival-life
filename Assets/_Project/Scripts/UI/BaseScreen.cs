@@ -103,6 +103,11 @@ namespace SurvivalLife.UI
                 builder.Clear();
                 builder.Append(Loc.Get(last.Survived ? "ui.base.raid_success" : "ui.base.raid_failed"));
                 AppendItems(last.Items);
+                if (last.Lost.Count > 0)
+                {
+                    builder.Append("\n\n").Append(Loc.Get("ui.base.raid_lost_overflow"));
+                    AppendItems(last.Lost);
+                }
                 SetText(resultText, builder.ToString());
                 if (resultText != null)
                 {
@@ -112,7 +117,9 @@ namespace SurvivalLife.UI
 
             // Склад
             builder.Clear();
-            builder.Append(Loc.Get("ui.base.stash"));
+            builder.Append(session.StashCapacity > 0
+                ? Loc.Format("ui.base.stash_capacity", session.StashTotal, session.StashCapacity)
+                : Loc.Get("ui.base.stash"));
             if (session.Stash.Count == 0)
             {
                 builder.Append('\n').Append(Loc.Get("ui.base.stash_empty"));
