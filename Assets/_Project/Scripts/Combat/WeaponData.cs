@@ -35,6 +35,12 @@ namespace SurvivalLife.Combat
         public float range = 20f;
         public float bulletSpeed = 40f;
 
+        [Header("Два ствола (по одному в каждой руке)")]
+        [Tooltip("Пули вылетают поочерёдно из левой и правой руки")]
+        public bool dualWield;
+        [Tooltip("Расстояние от центра до каждой руки")]
+        public float dualOffset = 0.32f;
+
         [Header("Шум")]
         [Tooltip("Радиус, в котором зомби слышат выстрел")]
         public float noiseRadius = 15f;

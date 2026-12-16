@@ -88,7 +88,8 @@ namespace SurvivalLife.EditorTools
                 ("cloth", 1, 3, 0.6f), ("bandage", 1, 2, 0.45f), ("medkit", 1, 1, 0.12f),
                 ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.5f), ("fuel", 1, 1, 0.2f), ("parts", 1, 2, 0.3f),
                 ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.5f), ("ammo_rifle", 4, 10, 0.4f),
-                ("shotgun", 1, 1, 0.06f), ("rifle", 1, 1, 0.05f));
+                ("shotgun", 1, 1, 0.06f), ("rifle", 1, 1, 0.05f),
+                ("assault_rifle", 1, 1, 0.04f), ("uzi_dual", 1, 1, 0.05f));
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
                 ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
                 ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
@@ -783,6 +784,10 @@ namespace SurvivalLife.EditorTools
                 ("ammo_shotgun", 12, new Vector3(4.5f, 0.35f, 3f)),
                 ("rifle", 1, new Vector3(-3f, 0.35f, 4f)),
                 ("ammo_rifle", 15, new Vector3(-4.5f, 0.35f, 4f)),
+                ("assault_rifle", 1, new Vector3(-3f, 0.35f, -6f)),
+                ("ammo_rifle", 30, new Vector3(-4.5f, 0.35f, -6f)),
+                ("uzi_dual", 1, new Vector3(3f, 0.35f, -6f)),
+                ("ammo_pistol", 48, new Vector3(4.5f, 0.35f, -6f)),
                 ("parts", 2, new Vector3(2f, 0.35f, -24f)),
             };
 
@@ -811,7 +816,7 @@ namespace SurvivalLife.EditorTools
             var database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
             if (database == null || database.Items.Count == 0 ||
                 database.GetById("ammo_pistol") == null || database.GetById("grenade") == null ||
-                database.GetById("shotgun") == null)
+                database.GetById("shotgun") == null || database.GetById("uzi_dual") == null)
             {
                 ItemsMenu.CreateDefaultItems();
                 database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
@@ -952,6 +957,40 @@ namespace SurvivalLife.EditorTools
                 w.range = 32f;
                 w.bulletSpeed = 70f;
                 w.noiseRadius = 30f;
+            });
+
+            LinkWeapon(items, "assault_rifle", "Assets/_Project/Data/Items/W_AssaultRifle.asset", w =>
+            {
+                w.nameKey = "item.assault_rifle.name";
+                w.ammoItem = items.GetById("ammo_rifle"); // те же 7.62, что у винтовки
+                w.damage = 22f;
+                w.pelletsPerShot = 1;
+                w.fireRate = 9f;
+                w.automatic = true;
+                w.magazineSize = 30;
+                w.reloadTime = 2f;
+                w.spreadAngle = 5f;
+                w.range = 22f;
+                w.bulletSpeed = 55f;
+                w.noiseRadius = 26f;
+            });
+
+            LinkWeapon(items, "uzi_dual", "Assets/_Project/Data/Items/W_UziDual.asset", w =>
+            {
+                w.nameKey = "item.uzi_dual.name";
+                w.ammoItem = items.GetById("ammo_pistol"); // 9 мм, как у пистолета
+                w.damage = 12f;
+                w.pelletsPerShot = 1;
+                w.fireRate = 16f; // по 8 выстрелов в секунду из каждой руки
+                w.automatic = true;
+                w.magazineSize = 64; // 2 × 32
+                w.reloadTime = 2.6f;
+                w.spreadAngle = 9f;
+                w.range = 14f;
+                w.bulletSpeed = 45f;
+                w.noiseRadius = 18f;
+                w.dualWield = true;
+                w.dualOffset = 0.32f;
             });
         }
 

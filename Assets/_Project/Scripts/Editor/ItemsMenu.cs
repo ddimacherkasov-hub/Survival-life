@@ -60,6 +60,8 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("ammo_rifle", "Патроны 7.62", ItemCategory.Ammo, 30, 0.4f, 0f, new Color(0.75f, 0.70f, 0.40f)),
                 new ItemSpec("shotgun", "Дробовик", ItemCategory.Weapon, 1, 0.06f, 0f, new Color(0.35f, 0.22f, 0.15f)),
                 new ItemSpec("rifle", "Винтовка", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.25f, 0.28f, 0.22f)),
+                new ItemSpec("assault_rifle", "Автомат", ItemCategory.Weapon, 1, 0.04f, 0f, new Color(0.20f, 0.20f, 0.20f)),
+                new ItemSpec("uzi_dual", "Два УЗИ", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.15f, 0.15f, 0.30f)),
             };
         }
 

@@ -55,6 +55,8 @@ namespace SurvivalLife.Localization
             { "item.ammo_rifle.name", "Патроны 7.62" },
             { "item.shotgun.name", "Дробовик" },
             { "item.rifle.name", "Винтовка" },
+            { "item.assault_rifle.name", "Автомат" },
+            { "item.uzi_dual.name", "Два УЗИ" },
             { "item.bandage.name", "Бинт" },
             { "item.food_can.name", "Консервы" },
             { "item.water.name", "Вода" },

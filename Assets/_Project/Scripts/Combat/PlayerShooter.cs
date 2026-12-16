@@ -17,7 +17,7 @@ namespace SurvivalLife.Combat
     /// Телефон / геймпад: кнопка «Огонь» (правый курок), автоприцел в ближайшего видимого врага
     /// (с учётом приоритета цели). Если мышью не пользовались <see cref="mouseAimTimeout"/> секунд — автоприцел.
     /// Перезарядка: R / кнопка West геймпада / экранная кнопка, или автоматически при пустом магазине.
-    /// Смена оружия: Q / колесо мыши / 1-2-3 / левый бампер геймпада / экранная кнопка.
+    /// Смена оружия: Q / колесо мыши / 1-5 / левый бампер геймпада / экранная кнопка.
     /// Оружие: стартовое (<see cref="weapon"/>, пистолет) + все предметы-оружие в рюкзаке (ItemData.weapon).
     /// Патроны для перезарядки берутся из рюкзака (ammoItem оружия).
     /// </summary>
@@ -63,6 +63,7 @@ namespace SurvivalLife.Combat
         private float nextFireTime;
         private float nextSwapTime;
         private bool isReloading;
+        private bool dualLeftNext;
         private float reloadStartTime;
         private float reloadEndTime;
         private float lastMouseActivityTime = float.NegativeInfinity;
@@ -117,7 +118,7 @@ namespace SurvivalLife.Combat
             swapAction.AddBinding("<Keyboard>/q");
             swapAction.AddBinding("<Gamepad>/leftShoulder");
 
-            selectActions = new InputAction[3];
+            selectActions = new InputAction[5];
             for (int i = 0; i < selectActions.Length; i++)
             {
                 selectActions[i] = new InputAction("SelectWeapon" + (i + 1), InputActionType.Button);
@@ -355,6 +356,14 @@ namespace SurvivalLife.Combat
 
             Vector3 direction = aimDirection.sqrMagnitude > 0.001f ? aimDirection.normalized : Flat(transform.forward);
             Vector3 spawn = MuzzleOrigin + direction * muzzleForward;
+
+            if (current.dualWield)
+            {
+                // Два ствола: по очереди из левой и правой руки
+                Vector3 right = Vector3.Cross(Vector3.up, direction).normalized;
+                spawn += right * (dualLeftNext ? -current.dualOffset : current.dualOffset);
+                dualLeftNext = !dualLeftNext;
+            }
 
             nextFireTime = Time.time + 1f / Mathf.Max(0.01f, current.fireRate);
 
