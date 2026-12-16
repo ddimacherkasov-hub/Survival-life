@@ -3,12 +3,14 @@ using System.IO;
 using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
+using SurvivalLife.Player;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -56,7 +58,9 @@ namespace SurvivalLife.EditorTools
             BuildFarm(groundMat, wallMat, metalMat);
             BaseCameraController cameraController = SetupCamera();
             CampController camp = BuildLots(lotMat, buildingMat, cameraController);
+            BuildHero(cameraController);
             BuildUi(camp, items);
+            BuildTouchControls();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             MakeStartScene(ScenePath);
@@ -90,6 +94,13 @@ namespace SurvivalLife.EditorTools
                 new Vector3(sideLen, h * 2f, t), wall, farm);
             PrototypeSceneBuilder.CreateBox("Fence_S_East", new Vector3(GateHalf + sideLen * 0.5f, h, -FenceHalf),
                 new Vector3(sideLen, h * 2f, t), wall, farm);
+
+            // Ворота пока закрыты невидимой стенкой: в рейд уходят кнопкой, герой со двора не выходит
+            var gate = new GameObject("GateBlocker", typeof(BoxCollider));
+            gate.transform.SetParent(farm, false);
+            gate.transform.localPosition = new Vector3(0f, 1f, -FenceHalf);
+            gate.GetComponent<BoxCollider>().size = new Vector3(GateHalf * 2f, 2f, t);
+            gate.isStatic = true;
 
             // Старая радиовышка деда — завязка сюжета (декорация, не участок)
             PrototypeSceneBuilder.CreateBox("OldRadioTower", new Vector3(-13.5f, 5f, -13.5f), new Vector3(0.4f, 10f, 0.4f), metal, farm);
@@ -254,8 +265,98 @@ namespace SurvivalLife.EditorTools
             return controller;
         }
 
+        // ---------- Герой ----------
+
+        private const int IgnoreRaycastLayer = 2;
+
+        /// <summary>
+        /// Герой на базе: капсула + CharacterController + PlayerMovement (тот же, что в рейде). Оружия нет.
+        /// Где появиться (ворота / дом) решает BaseHeroSpawn при старте.
+        /// </summary>
+        private static void BuildHero(BaseCameraController cameraController)
+        {
+            Material playerMat = PrototypeSceneBuilder.GetOrCreateMaterial("Player", new Color(0.20f, 0.45f, 0.85f));
+            Material accentMat = PrototypeSceneBuilder.GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
+
+            var homePoint = new Vector3(-8f, 0f, 5f);   // перед домом (lot_large_1)
+            var gatePoint = new Vector3(0f, 0f, -FenceHalf + 1.5f);
+
+            GameObject hero = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            hero.name = "Player";
+            hero.tag = "Player";
+            hero.transform.position = homePoint + Vector3.up;
+            hero.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            Object.DestroyImmediate(hero.GetComponent<CapsuleCollider>());
+            hero.GetComponent<Renderer>().sharedMaterial = playerMat;
+
+            var controller = hero.AddComponent<CharacterController>();
+            controller.height = 2f;
+            controller.radius = 0.5f;
+            controller.center = Vector3.zero;
+
+            // «Нос», чтобы было видно, куда смотрит герой
+            GameObject facing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            facing.name = "FacingIndicator";
+            Object.DestroyImmediate(facing.GetComponent<BoxCollider>());
+            facing.transform.SetParent(hero.transform, false);
+            facing.transform.localPosition = new Vector3(0f, 0.5f, 0.5f);
+            facing.transform.localScale = new Vector3(0.25f, 0.25f, 0.4f);
+            facing.GetComponent<Renderer>().sharedMaterial = accentMat;
+
+            hero.AddComponent<PlayerMovement>();
+
+            // Слой Ignore Raycast: тап по участку «сквозь» героя попадает в участок
+            hero.layer = IgnoreRaycastLayer;
+            facing.layer = IgnoreRaycastLayer;
+
+            var spawn = new GameObject("HeroSpawn").AddComponent<BaseHeroSpawn>();
+            spawn.SetupInEditor(hero.transform, cameraController, gatePoint, homePoint);
+
+            var cameraSo = new SerializedObject(cameraController);
+            cameraSo.FindProperty("followTarget").objectReferenceValue = hero.transform;
+            cameraSo.ApplyModifiedPropertiesWithoutUndo();
+            cameraController.SetupInEditor(homePoint, new Vector2(-FenceHalf, -FenceHalf),
+                new Vector2(FenceHalf, FenceHalf), 12f);
+        }
+
+        /// <summary>Экранный стик (телефон): эмулирует левый стик геймпада → PlayerMovement.</summary>
+        private static void BuildTouchControls()
+        {
+            GameObject canvasGo = PrototypeSceneBuilder.CreateCanvas("TouchControls", 20);
+            canvasGo.AddComponent<TouchControlsVisibility>();
+            Sprite knobSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+
+            var background = new GameObject("MoveStick_Background", typeof(RectTransform), typeof(Image));
+            background.transform.SetParent(canvasGo.transform, false);
+            var bgRect = background.GetComponent<RectTransform>();
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.zero;
+            bgRect.pivot = new Vector2(0.5f, 0.5f);
+            bgRect.anchoredPosition = new Vector2(230f, 220f);
+            bgRect.sizeDelta = new Vector2(280f, 280f);
+            var bgImage = background.GetComponent<Image>();
+            bgImage.sprite = knobSprite;
+            bgImage.color = new Color(1f, 1f, 1f, 0.25f);
+            bgImage.raycastTarget = false;
+
+            var knob = new GameObject("MoveStick", typeof(RectTransform), typeof(Image), typeof(OnScreenStick));
+            knob.transform.SetParent(background.transform, false);
+            var knobRect = knob.GetComponent<RectTransform>();
+            knobRect.anchorMin = new Vector2(0.5f, 0.5f);
+            knobRect.anchorMax = new Vector2(0.5f, 0.5f);
+            knobRect.anchoredPosition = Vector2.zero;
+            knobRect.sizeDelta = new Vector2(130f, 130f);
+            var knobImage = knob.GetComponent<Image>();
+            knobImage.sprite = knobSprite;
+            knobImage.color = new Color(1f, 1f, 1f, 0.6f);
+
+            var stick = knob.GetComponent<OnScreenStick>();
+            stick.controlPath = "<Gamepad>/leftStick";
+            stick.movementRange = 100f;
+        }
+
         // ---------- Интерфейс базы ----------
-        // Раскладка (1920×1080): сверху — полоса ресурсов; слева внизу — «Постройки» и «Склад»;
+        // Раскладка (1920×1080): сверху — полоса ресурсов; слева внизу — экранный стик, над ним «Постройки» и «Склад»;
         // справа внизу — сборы и «В рейд»; по центру внизу — окно выбранной постройки;
         // меню построек — слева; итог рейда и подсказка выбора участка — по центру сверху.
 
@@ -269,12 +370,12 @@ namespace SurvivalLife.EditorTools
 
             Text title = BuildTopBar(canvas, items, font, sprite);
 
-            // Слева внизу: «Постройки» (главная кнопка) и «Склад»
+            // Слева, над экранным стиком: «Постройки» (главная кнопка) и «Склад»
             Button buildButton = CreateButton(canvas.transform, "BuildMenuButton", sprite, font, 40,
-                new Vector2(0f, 0f), new Vector2(190f, 95f), new Vector2(300f, 110f),
+                new Vector2(0f, 0f), new Vector2(190f, 470f), new Vector2(300f, 100f),
                 new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text buildLabel);
             Button stashButton = CreateButton(canvas.transform, "StashButton", sprite, font, 32,
-                new Vector2(0f, 0f), new Vector2(190f, 210f), new Vector2(300f, 80f),
+                new Vector2(0f, 0f), new Vector2(190f, 580f), new Vector2(300f, 76f),
                 new Color(0.45f, 0.38f, 0.28f, 0.95f), out Text stashLabel);
 
             // Справа внизу: сборы и «В рейд»

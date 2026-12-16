@@ -7,9 +7,12 @@ using UnityEngine.InputSystem;
 namespace SurvivalLife.Core
 {
     /// <summary>
-    /// Камера базы: изометрия сверху, перетаскивание (палец / ЛКМ), зум (щипок / колесо), WASD на ПК.
+    /// Камера базы: изометрия сверху, перетаскивание (палец / ЛКМ), зум (щипок / колесо).
+    /// Если задан <see cref="FollowTarget"/> (герой) — камера следует за ним, а WASD/стик двигают героя.
+    /// Перетаскиванием можно «осмотреться»; как только герой сдвинулся — камера возвращается к нему.
+    /// Без цели WASD/стик двигают камеру.
     /// Короткое касание без сдвига — «тап»: событие <see cref="Tapped"/> (по нему выбираются участки).
-    /// Касания, начатые на UI (кнопки), камеру не двигают и тапом не считаются.
+    /// Касания, начатые на UI (кнопки, стик), камеру не двигают и тапом не считаются.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class BaseCameraController : MonoBehaviour
@@ -35,6 +38,14 @@ namespace SurvivalLife.Core
         [Tooltip("Скорость WASD (доля размера экрана в секунду)")]
         [SerializeField] private float keyboardPanSpeed = 1.2f;
 
+        [Header("Следование за героем")]
+        [Tooltip("Если задан — камера следует за ним, а WASD/стик двигают героя, а не камеру")]
+        [SerializeField] private Transform followTarget;
+        [Tooltip("Плавность следования, секунд")]
+        [SerializeField] private float followSmoothTime = 0.12f;
+        [Tooltip("Насколько герой должен отойти (м), чтобы камера вернулась к нему после «осмотра»")]
+        [SerializeField] private float returnDistance = 0.3f;
+
         [Header("Полёт к точке")]
         [Tooltip("Время плавного перелёта камеры к участку, секунд")]
         [SerializeField] private float moveSmoothTime = 0.25f;
@@ -49,6 +60,9 @@ namespace SurvivalLife.Core
         private bool movingToTarget;
         private Vector3 moveTarget;
         private Vector3 moveVelocity;
+        private bool freeLook;
+        private Vector3 freeLookAnchor;
+        private Vector3 followVelocity;
 
         // Состояние указателя (мышь или пальцы)
         private int prevPointerCount;
@@ -68,6 +82,12 @@ namespace SurvivalLife.Core
 
         public Camera Camera => cam;
         public Vector3 Focus => focus;
+
+        /// <summary>За кем следует камера (герой). null — свободная камера.</summary>
+        public Transform FollowTarget => followTarget;
+
+        /// <summary>Игрок «осматривается» (камера отпущена от героя до его следующего шага).</summary>
+        public bool IsFreeLook => followTarget != null && freeLook;
 
         private void Awake()
         {
@@ -99,9 +119,21 @@ namespace SurvivalLife.Core
 
         private void Update()
         {
-            HandleKeyboard();
+            if (followTarget == null)
+            {
+                HandleKeyboard();
+            }
             HandleWheel();
             HandlePointers();
+
+            if (followTarget != null && freeLook && Flat(followTarget.position - freeLookAnchor).magnitude > returnDistance)
+            {
+                // Герой пошёл — хватит осматриваться
+                freeLook = false;
+                movingToTarget = false;
+                followVelocity = Vector3.zero;
+            }
+
             if (movingToTarget)
             {
                 focus = Vector3.SmoothDamp(focus, moveTarget, ref moveVelocity, moveSmoothTime,
@@ -111,7 +143,32 @@ namespace SurvivalLife.Core
                     movingToTarget = false;
                 }
             }
+            else if (followTarget != null && !freeLook)
+            {
+                focus = Vector3.SmoothDamp(focus, Flat(followTarget.position), ref followVelocity, followSmoothTime,
+                    Mathf.Infinity, Time.unscaledDeltaTime);
+            }
             Apply();
+        }
+
+        /// <summary>Следовать за целью (героем) или отпустить камеру (null). snap — сразу навести без плавности.</summary>
+        public void SetFollowTarget(Transform target, bool snap = true)
+        {
+            followTarget = target;
+            freeLook = false;
+            movingToTarget = false;
+            followVelocity = Vector3.zero;
+            if (target != null && snap)
+            {
+                FocusOn(target.position);
+            }
+        }
+
+        /// <summary>Вернуть камеру к герою (если «осматривались»).</summary>
+        public void ReturnToTarget()
+        {
+            freeLook = false;
+            movingToTarget = false;
         }
 
         /// <summary>Навести камеру на точку мгновенно.</summary>
@@ -128,7 +185,21 @@ namespace SurvivalLife.Core
             moveTarget = new Vector3(worldPoint.x, 0f, worldPoint.z);
             moveVelocity = Vector3.zero;
             movingToTarget = true;
+            BeginFreeLook();
         }
+
+        /// <summary>Камера отпущена от героя (до его следующего шага).</summary>
+        private void BeginFreeLook()
+        {
+            if (followTarget == null)
+            {
+                return;
+            }
+            freeLook = true;
+            freeLookAnchor = followTarget.position;
+        }
+
+        private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         // ---------- Ввод ----------
 
@@ -319,6 +390,7 @@ namespace SurvivalLife.Core
             if (TryGround(from, out Vector3 a) && TryGround(to, out Vector3 b))
             {
                 movingToTarget = false;
+                BeginFreeLook();
                 focus += a - b;
                 Apply();
             }
@@ -327,6 +399,13 @@ namespace SurvivalLife.Core
         /// <summary>Зум к точке экрана: точка земли под пальцем/курсором остаётся на месте.</summary>
         private void ZoomAt(Vector2 screenPosition, float newZoom)
         {
+            // Камера держит героя — зумим к центру экрана, иначе следование всё равно утянет обратно
+            if (followTarget != null && !freeLook)
+            {
+                zoom = Mathf.Clamp(newZoom, minZoom, maxZoom);
+                Apply();
+                return;
+            }
             bool hadBefore = TryGround(screenPosition, out Vector3 before);
             zoom = Mathf.Clamp(newZoom, minZoom, maxZoom);
             Apply();
