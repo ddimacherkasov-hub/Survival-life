@@ -1,0 +1,102 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SurvivalLife.Player
+{
+    /// <summary>
+    /// Движение героя по земле относительно изометрической камеры.
+    /// Ввод: WASD / стрелки / левый стик геймпада / экранный стик (он эмулирует левый стик геймпада).
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerMovement : MonoBehaviour
+    {
+        [Header("Движение")]
+        [SerializeField] private float moveSpeed = 5f;
+        [Tooltip("Градусов в секунду")]
+        [SerializeField] private float rotationSpeed = 720f;
+        [SerializeField] private float gravity = -20f;
+
+        [Header("Ссылки")]
+        [Tooltip("Если пусто — берётся Camera.main")]
+        [SerializeField] private Transform cameraTransform;
+
+        private CharacterController controller;
+        private InputAction moveAction;
+        private float verticalVelocity;
+
+        /// <summary>Направление движения в мире (длина 0..1).</summary>
+        public Vector3 MoveDirection { get; private set; }
+
+        public bool IsMoving => MoveDirection.sqrMagnitude > 0.0001f;
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+
+            if (cameraTransform == null && Camera.main != null)
+            {
+                cameraTransform = Camera.main.transform;
+            }
+
+            moveAction = new InputAction("Move", InputActionType.Value);
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+            moveAction.AddBinding("<Gamepad>/leftStick");
+        }
+
+        private void OnEnable() => moveAction.Enable();
+
+        private void OnDisable() => moveAction.Disable();
+
+        private void OnDestroy() => moveAction.Dispose();
+
+        private void Update()
+        {
+            Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+            MoveDirection = InputToWorld(input);
+
+            if (IsMoving)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(MoveDirection, Vector3.up);
+                transform.rotation = Quaternion.RotateTowards(
+                    transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            }
+
+            if (controller.isGrounded && verticalVelocity < 0f)
+            {
+                verticalVelocity = -2f;
+            }
+            verticalVelocity += gravity * Time.deltaTime;
+
+            Vector3 velocity = MoveDirection * moveSpeed + Vector3.up * verticalVelocity;
+            controller.Move(velocity * Time.deltaTime);
+        }
+
+        /// <summary>Переводит ввод (x, y) в направление на земле относительно камеры.</summary>
+        private Vector3 InputToWorld(Vector2 input)
+        {
+            if (cameraTransform == null)
+            {
+                return new Vector3(input.x, 0f, input.y);
+            }
+
+            Vector3 forward = cameraTransform.forward;
+            forward.y = 0f;
+            forward.Normalize();
+
+            Vector3 right = cameraTransform.right;
+            right.y = 0f;
+            right.Normalize();
+
+            return right * input.x + forward * input.y;
+        }
+    }
+}
