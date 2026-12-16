@@ -23,6 +23,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Color bigColor = new Color(1f, 0.55f, 0.2f);
         [Tooltip("Урон от этого значения — крупнее и оранжевым")]
         [SerializeField] private float bigDamage = 60f;
+        [SerializeField] private Color headshotColor = new Color(1f, 0.25f, 0.25f);
+        [SerializeField] private Color legshotColor = new Color(0.55f, 0.8f, 1f);
 
         private class Entry
         {
@@ -33,6 +35,7 @@ namespace SurvivalLife.UI
             public float Amount;
             public float StartTime;
             public float LastHitTime;
+            public HitKind Kind;
         }
 
         private readonly List<Entry> active = new List<Entry>();
@@ -63,12 +66,12 @@ namespace SurvivalLife.UI
                     continue;
                 }
                 subscribed.Add(health);
-                health.Damaged += amount => OnDamaged(health, amount);
+                health.DamagedDetailed += (amount, kind) => OnDamaged(health, amount, kind);
             }
             subscribed.RemoveWhere(h => h == null);
         }
 
-        private void OnDamaged(Health target, float amount)
+        private void OnDamaged(Health target, float amount, HitKind kind)
         {
             if (this == null || target == null)
             {
@@ -83,6 +86,7 @@ namespace SurvivalLife.UI
                 {
                     e.Amount += amount;
                     e.LastHitTime = Time.time;
+                    e.Kind = Stronger(e.Kind, kind);
                     e.WorldPosition = head;
                     e.StartTime = Time.time; // «подпрыгивает» заново
                     UpdateText(e);
@@ -93,6 +97,7 @@ namespace SurvivalLife.UI
             Entry entry = pool.Count > 0 ? pool.Pop() : CreateEntry();
             entry.Target = target;
             entry.Amount = amount;
+            entry.Kind = kind;
             entry.WorldPosition = head + new Vector3(Random.Range(-0.3f, 0.3f), 0f, Random.Range(-0.3f, 0.3f));
             entry.StartTime = Time.time;
             entry.LastHitTime = Time.time;
@@ -103,10 +108,13 @@ namespace SurvivalLife.UI
 
         private void UpdateText(Entry e)
         {
-            e.Text.text = Mathf.RoundToInt(e.Amount).ToString();
-            bool big = e.Amount >= bigDamage;
+            bool head = e.Kind == HitKind.Headshot;
+            e.Text.text = Mathf.RoundToInt(e.Amount) + (head ? "!" : string.Empty);
+            bool big = head || e.Amount >= bigDamage;
             e.Text.fontSize = big ? Mathf.RoundToInt(fontSize * 1.35f) : fontSize;
-            e.Text.color = big ? bigColor : normalColor;
+            e.Text.color = head ? headshotColor
+                : e.Kind == HitKind.Legshot ? legshotColor
+                : big ? bigColor : normalColor;
         }
 
         private void Animate()
@@ -176,6 +184,15 @@ namespace SurvivalLife.UI
             outline.effectDistance = new Vector2(2f, -2f);
 
             return new Entry { Text = text, Rect = rect };
+        }
+
+        private static HitKind Stronger(HitKind a, HitKind b)
+        {
+            if (a == HitKind.Headshot || b == HitKind.Headshot)
+            {
+                return HitKind.Headshot;
+            }
+            return a == HitKind.Legshot || b == HitKind.Legshot ? HitKind.Legshot : HitKind.Normal;
         }
 
         private static Vector3 HeadPosition(Health target)

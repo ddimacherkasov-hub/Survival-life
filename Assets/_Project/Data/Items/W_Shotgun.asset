@@ -24,3 +24,6 @@ MonoBehaviour:
   range: 11
   bulletSpeed: 35
   noiseRadius: 24
+  headshotChance: 0.04
+  headshotMultiplier: 2
+  legshotChance: 0.08

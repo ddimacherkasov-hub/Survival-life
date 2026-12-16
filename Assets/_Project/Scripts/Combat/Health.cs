@@ -37,6 +37,9 @@ namespace SurvivalLife.Combat
         /// <summary>Получен урон (величина урона).</summary>
         public event Action<float> Damaged;
 
+        /// <summary>Получен урон с указанием, куда попали (для цифр урона, эффектов).</summary>
+        public event Action<float, HitKind> DamagedDetailed;
+
         public event Action Died;
 
         /// <summary>Вылечился (величина лечения).</summary>
@@ -51,7 +54,9 @@ namespace SurvivalLife.Combat
 
         private void OnDisable() => ActiveList.Remove(this);
 
-        public void TakeDamage(float amount)
+        public void TakeDamage(float amount) => TakeDamage(amount, HitKind.Normal);
+
+        public void TakeDamage(float amount, HitKind kind)
         {
             if (!IsAlive || amount <= 0f)
             {
@@ -60,6 +65,7 @@ namespace SurvivalLife.Combat
 
             Current = Mathf.Max(0f, Current - amount);
             Damaged?.Invoke(amount);
+            DamagedDetailed?.Invoke(amount, kind);
 
             if (Current <= 0f)
             {

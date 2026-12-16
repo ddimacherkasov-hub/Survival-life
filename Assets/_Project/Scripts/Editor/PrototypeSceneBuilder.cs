@@ -444,11 +444,13 @@ namespace SurvivalLife.EditorTools
             body.transform.localScale = Vector3.one * s;
             body.GetComponent<Renderer>().sharedMaterial = bodyMat;
 
-            // Вытянутые вперёд руки — классическая поза зомби
-            CreateVisualPart("Arm_L", zombie.transform, new Vector3(-0.32f, 0.45f, 0.45f) * s,
-                new Vector3(0.16f, 0.16f, 0.8f) * s, armMat);
-            CreateVisualPart("Arm_R", zombie.transform, new Vector3(0.32f, 0.45f, 0.45f) * s,
-                new Vector3(0.16f, 0.16f, 0.8f) * s, armMat);
+            // Вытянутые вперёд руки — классическая поза зомби. Руки тоже ловят пули (часть хитбокса тела)
+            GameObject armL = CreateVisualPart("Arm_L", zombie.transform, new Vector3(-0.32f, 0.45f, 0.45f) * s,
+                new Vector3(0.16f, 0.16f, 0.8f) * s, armMat, keepCollider: true);
+            GameObject armR = CreateVisualPart("Arm_R", zombie.transform, new Vector3(0.32f, 0.45f, 0.45f) * s,
+                new Vector3(0.16f, 0.16f, 0.8f) * s, armMat, keepCollider: true);
+            armL.AddComponent<Hitbox>().Configure(HitboxZone.Body, 1f);
+            armR.AddComponent<Hitbox>().Configure(HitboxZone.Body, 1f);
 
             var health = zombie.AddComponent<Health>();
             var healthSo = new SerializedObject(health);
@@ -504,16 +506,20 @@ namespace SurvivalLife.EditorTools
             return prefab.GetComponent<SpitProjectile>();
         }
 
-        private static void CreateVisualPart(string name, Transform parent, Vector3 localPosition,
-            Vector3 localScale, Material material)
+        private static GameObject CreateVisualPart(string name, Transform parent, Vector3 localPosition,
+            Vector3 localScale, Material material, bool keepCollider = false)
         {
             GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
             part.name = name;
-            Object.DestroyImmediate(part.GetComponent<Collider>());
+            if (!keepCollider)
+            {
+                Object.DestroyImmediate(part.GetComponent<Collider>());
+            }
             part.transform.SetParent(parent, false);
             part.transform.localPosition = localPosition;
             part.transform.localScale = localScale;
             part.GetComponent<Renderer>().sharedMaterial = material;
+            return part;
         }
 
         private static void BuildTargetDummies(Material enemyMat)
