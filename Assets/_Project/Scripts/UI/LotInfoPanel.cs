@@ -10,9 +10,9 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Плашка выбранного участка (прототип): что стоит, эффекты, таймер стройки,
-    /// кнопки «Построить» / «Улучшить» / «Собрать».
-    /// Скрыта, пока ничего не выбрано. Полноценное меню построек — шаг 5.
+    /// Окно выбранного участка: что стоит, эффекты, таймер стройки,
+    /// кнопки «Построить» / «Улучшить» / «Собрать». Скрыто, пока ничего не выбрано.
+    /// Смотреть можно издалека, но кнопки действий работают, только когда герой рядом («Подойди ближе»).
     /// </summary>
     public class LotInfoPanel : MonoBehaviour
     {
@@ -33,6 +33,7 @@ namespace SurvivalLife.UI
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private BuildingLot shown;
+        private bool shownNear;
         private float nextTimerRefresh;
 
         private void Awake()
@@ -82,6 +83,12 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
+            // Герой подошёл / отошёл — включаем или выключаем кнопки
+            if (shown != null && camp != null && camp.IsHeroNear(shown) != shownNear)
+            {
+                Refresh();
+                return;
+            }
             // Таймер стройки и накопление продукции меняются сами — обновляем плашку понемногу
             if (shown != null && !shown.IsEmpty && Time.unscaledTime >= nextTimerRefresh &&
                 (shown.IsConstructing || camp.GetProduction(shown).Active))
@@ -110,6 +117,7 @@ namespace SurvivalLife.UI
                 root.SetActive(shown != null);
             }
             int used = 0;
+            shownNear = shown != null && camp != null && camp.IsHeroNear(shown);
             if (shown != null && camp != null)
             {
                 used = shown.IsEmpty ? FillEmptyLot(shown) : FillBuiltLot(shown);
@@ -135,7 +143,12 @@ namespace SurvivalLife.UI
         {
             SetText(titleText, Loc.Get(UiFormat.LotNameKey(lot.Size)));
             List<BuildingData> options = camp.BuildingsFor(lot);
-            SetText(detailsText, Loc.Get(options.Count > 0 ? "ui.camp.lot_empty" : "ui.camp.no_options"));
+            string details = Loc.Get(options.Count > 0 ? "ui.camp.lot_empty" : "ui.camp.no_options");
+            if (options.Count > 0 && !shownNear)
+            {
+                details += "\n" + UiFormat.Warning(Loc.Get("ui.camp.come_closer"));
+            }
+            SetText(detailsText, details);
 
             int index = 0;
             foreach (BuildingData data in options)
@@ -160,7 +173,7 @@ namespace SurvivalLife.UI
                 }
 
                 BuildingData captured = data;
-                SetButton(index++, label, check.Ok, () => camp.TryBuild(lot, captured));
+                SetButton(index++, label, check.Ok && shownNear, () => camp.TryBuild(lot, captured));
             }
             return index;
         }
@@ -191,6 +204,11 @@ namespace SurvivalLife.UI
             {
                 AppendEffects(next, default, true);
             }
+            bool hasAction = production.Active || (next != null && !lot.IsConstructing);
+            if (hasAction && !shownNear)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.camp.come_closer")));
+            }
             SetText(detailsText, builder.ToString());
 
             // Кнопки
@@ -200,7 +218,7 @@ namespace SurvivalLife.UI
                 string label = stashFull
                     ? Loc.Get("ui.camp.stash_full")
                     : Loc.Format("ui.camp.collect", production.Stored, Loc.Get(production.Item.nameKey));
-                SetButton(index++, label, production.Stored > 0 && !stashFull, () => camp.Collect(lot));
+                SetButton(index++, label, production.Stored > 0 && !stashFull && shownNear, () => camp.Collect(lot));
             }
 
             if (lot.IsConstructing)
@@ -219,7 +237,7 @@ namespace SurvivalLife.UI
                 BuildCheckResult check = camp.CanUpgrade(lot);
                 string label = Loc.Format("ui.camp.upgrade", lot.Level + 1, UiFormat.Cost(next.cost, session),
                     UiFormat.Time(next.buildTimeSeconds));
-                SetButton(index++, label, check.Ok, () => camp.TryUpgrade(lot));
+                SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot));
             }
 
             if (production.Active && Debug.isDebugBuild)

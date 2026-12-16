@@ -19,6 +19,8 @@ namespace SurvivalLife.Camp
         NotEnoughResources,
         /// <summary>Нет свободного участка подходящего типа.</summary>
         NoFreeLot,
+        /// <summary>Герой далеко от участка — нужно подойти.</summary>
+        TooFar,
     }
 
     public struct BuildCheckResult
@@ -53,6 +55,8 @@ namespace SurvivalLife.Camp
     /// эффекты построек (вместимость склада, производство).
     /// Состояние (что где стоит, таймеры) живёт в <see cref="GameSession.Camp"/> и переживает рейды;
     /// таймеры — в реальном времени (UTC), стройка идёт, даже пока игрок в рейде.
+    /// Действия (строить, улучшить, собрать) — только когда герой рядом с участком;
+    /// смотреть окно постройки можно издалека.
     /// </summary>
     public class CampController : MonoBehaviour
     {
@@ -64,6 +68,12 @@ namespace SurvivalLife.Camp
         [Tooltip("Как часто проверять таймеры, секунд")]
         [SerializeField] private float timerCheckInterval = 0.25f;
 
+        [Header("Герой")]
+        [Tooltip("Герой на базе. Пусто — действия доступны отовсюду (как раньше)")]
+        [SerializeField] private Transform hero;
+        [Tooltip("С какого расстояния до края участка (м) герой может с ним работать")]
+        [SerializeField] private float interactDistance = 1.2f;
+
         private readonly List<BuildingLot> lots = new List<BuildingLot>();
         private float nextTimerCheck;
 
@@ -72,6 +82,9 @@ namespace SurvivalLife.Camp
         public BuildingLot Selected { get; private set; }
         /// <summary>Постройка, для которой игрок сейчас выбирает участок (null — режима нет).</summary>
         public BuildingData Placing { get; private set; }
+        /// <summary>Ближайший участок, до которого герой дотягивается (null — нет такого).</summary>
+        public BuildingLot NearbyLot { get; private set; }
+        public Transform Hero => hero;
 
         private GameSession Session => GameSession.Instance;
         private CampState State => Session.Camp;
@@ -84,6 +97,9 @@ namespace SurvivalLife.Camp
 
         /// <summary>Начался (постройка) или закончился (null) выбор участка для постройки.</summary>
         public event Action<BuildingData> PlacementChanged;
+
+        /// <summary>Герой подошёл к другому участку (null — отошёл от всех).</summary>
+        public event Action<BuildingLot> NearbyLotChanged;
 
         private void Awake()
         {
@@ -125,6 +141,7 @@ namespace SurvivalLife.Camp
 
         private void Update()
         {
+            UpdateNearbyLot();
             if (Time.unscaledTime >= nextTimerCheck)
             {
                 nextTimerCheck = Time.unscaledTime + timerCheckInterval;
@@ -136,6 +153,25 @@ namespace SurvivalLife.Camp
         // ---------- Запросы ----------
 
         public BuildingLot GetLot(string lotId) => lots.Find(l => l.Id == lotId);
+
+        /// <summary>Расстояние от героя до края участка по земле (0 — герой на участке).</summary>
+        public float DistanceToHero(BuildingLot lot)
+        {
+            if (hero == null || lot == null)
+            {
+                return 0f;
+            }
+            Vector3 offset = hero.position - lot.Center;
+            float dx = Mathf.Max(0f, Mathf.Abs(offset.x) - lot.Footprint.x * 0.5f);
+            float dz = Mathf.Max(0f, Mathf.Abs(offset.z) - lot.Footprint.y * 0.5f);
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>Герой достаточно близко, чтобы работать с участком (героя нет — всегда да).</summary>
+        public bool IsHeroNear(BuildingLot lot)
+        {
+            return hero == null || (lot != null && DistanceToHero(lot) <= interactDistance);
+        }
 
         public LotState GetState(BuildingLot lot) => lot != null ? State.Get(lot.Id) : null;
 
@@ -173,6 +209,10 @@ namespace SurvivalLife.Camp
         /// <summary>Забрать накопленное на склад (сколько влезет). Возвращает, сколько забрали.</summary>
         public int Collect(BuildingLot lot)
         {
+            if (!IsHeroNear(lot))
+            {
+                return 0;
+            }
             LotState state = GetState(lot);
             ProductionInfo info = GetProduction(lot);
             if (state == null || !info.Active || info.Stored <= 0)
@@ -320,7 +360,7 @@ namespace SurvivalLife.Camp
         /// <summary>Начать постройку на пустом участке: списать цену со склада, запустить таймер.</summary>
         public bool TryBuild(BuildingLot lot, BuildingData data)
         {
-            if (!CanBuild(lot, data).Ok)
+            if (!IsHeroNear(lot) || !CanBuild(lot, data).Ok)
             {
                 return false;
             }
@@ -341,7 +381,7 @@ namespace SurvivalLife.Camp
         /// <summary>Начать улучшение до следующего уровня.</summary>
         public bool TryUpgrade(BuildingLot lot)
         {
-            if (!CanUpgrade(lot).Ok)
+            if (!IsHeroNear(lot) || !CanUpgrade(lot).Ok)
             {
                 return false;
             }
@@ -448,7 +488,66 @@ namespace SurvivalLife.Camp
 
         public void ClearSelection() => Select(null);
 
+        /// <summary>
+        /// Кнопка «Действие» (E): открыть/закрыть окно участка, у которого стоит герой.
+        /// В режиме выбора участка — построить выбранную постройку здесь, если участок подходит.
+        /// </summary>
+        public void Interact()
+        {
+            BuildingLot lot = NearbyLot;
+            if (lot == null)
+            {
+                return;
+            }
+            if (Placing != null && lot.IsEmpty && lot.CanHost(Placing))
+            {
+                BuildingData data = Placing;
+                CancelPlacement();
+                TryBuild(lot, data);
+                Select(lot);
+                return;
+            }
+            Select(Selected == lot ? null : lot);
+        }
+
+        /// <summary>Действие «Построить здесь» доступно (режим выбора участка + герой у подходящего участка).</summary>
+        public bool CanPlaceAtNearby => Placing != null && NearbyLot != null && NearbyLot.IsEmpty && NearbyLot.CanHost(Placing);
+
         // ---------- Внутреннее ----------
+
+        private void UpdateNearbyLot()
+        {
+            if (hero == null)
+            {
+                return;
+            }
+            // Строго «меньше»: при равенстве (герой в проходе между двумя участками) берём первый по списку
+            BuildingLot nearest = null;
+            float best = interactDistance + 0.001f;
+            foreach (BuildingLot lot in lots)
+            {
+                float distance = DistanceToHero(lot);
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = lot;
+                }
+            }
+            if (nearest == NearbyLot)
+            {
+                return;
+            }
+            if (NearbyLot != null)
+            {
+                NearbyLot.SetNearby(false);
+            }
+            NearbyLot = nearest;
+            if (NearbyLot != null)
+            {
+                NearbyLot.SetNearby(true);
+            }
+            NearbyLotChanged?.Invoke(NearbyLot);
+        }
 
         /// <summary>Новая игра: ставим стартовые постройки (дом, склад) на их участки.</summary>
         private void InitializeNewGame()
@@ -628,10 +727,9 @@ namespace SurvivalLife.Camp
                 {
                     BuildingData data = Placing;
                     CancelPlacement();
-                    if (TryBuild(lot, data))
-                    {
-                        SelectAndFocus(lot);
-                    }
+                    // Герой рядом — строим сразу; далеко — открываем окно участка («Подойди ближе»)
+                    TryBuild(lot, data);
+                    SelectAndFocus(lot);
                 }
                 return;
             }
@@ -644,6 +742,11 @@ namespace SurvivalLife.Camp
         {
             cameraController = controller;
             buildingDatabase = database;
+        }
+
+        public void SetHeroInEditor(Transform heroTransform)
+        {
+            hero = heroTransform;
         }
 #endif
     }

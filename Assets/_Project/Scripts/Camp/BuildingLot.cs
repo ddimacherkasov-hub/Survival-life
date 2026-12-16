@@ -36,6 +36,7 @@ namespace SurvivalLife.Camp
         private GameObject readyMarker;
         private bool selected;
         private bool placementHighlight;
+        private bool nearby;
 
         public string Id => id;
         public LotSize Size => size;
@@ -87,6 +88,13 @@ namespace SurvivalLife.Camp
         public void SetSelected(bool value)
         {
             selected = value;
+            RefreshPlate();
+        }
+
+        /// <summary>Герой стоит рядом — участок чуть светлее.</summary>
+        public void SetNearby(bool value)
+        {
+            nearby = value;
             RefreshPlate();
         }
 
@@ -183,6 +191,10 @@ namespace SurvivalLife.Camp
                 : placementHighlight ? Color.Lerp(freeColor, placementColor, 0.55f + 0.45f * Mathf.Sin(Time.time * 6f))
                 : IsConstructing ? constructionColor
                 : IsEmpty ? freeColor : builtColor;
+            if (nearby && !selected)
+            {
+                color = Color.Lerp(color, Color.white, 0.45f);
+            }
             SetColor(plate, color);
         }
 

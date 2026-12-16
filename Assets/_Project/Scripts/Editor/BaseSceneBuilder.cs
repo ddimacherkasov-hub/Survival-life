@@ -58,7 +58,7 @@ namespace SurvivalLife.EditorTools
             BuildFarm(groundMat, wallMat, metalMat);
             BaseCameraController cameraController = SetupCamera();
             CampController camp = BuildLots(lotMat, buildingMat, cameraController);
-            BuildHero(cameraController);
+            BuildHero(cameraController, camp);
             BuildUi(camp, items);
             BuildTouchControls();
 
@@ -273,7 +273,7 @@ namespace SurvivalLife.EditorTools
         /// Герой на базе: капсула + CharacterController + PlayerMovement (тот же, что в рейде). Оружия нет.
         /// Где появиться (ворота / дом) решает BaseHeroSpawn при старте.
         /// </summary>
-        private static void BuildHero(BaseCameraController cameraController)
+        private static void BuildHero(BaseCameraController cameraController, CampController camp)
         {
             Material playerMat = PrototypeSceneBuilder.GetOrCreateMaterial("Player", new Color(0.20f, 0.45f, 0.85f));
             Material accentMat = PrototypeSceneBuilder.GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
@@ -311,6 +311,7 @@ namespace SurvivalLife.EditorTools
 
             var spawn = new GameObject("HeroSpawn").AddComponent<BaseHeroSpawn>();
             spawn.SetupInEditor(hero.transform, cameraController, gatePoint, homePoint);
+            camp.SetHeroInEditor(hero.transform);
 
             var cameraSo = new SerializedObject(cameraController);
             cameraSo.FindProperty("followTarget").objectReferenceValue = hero.transform;
@@ -396,6 +397,14 @@ namespace SurvivalLife.EditorTools
                 new Color(0.15f, 0.35f, 0.2f, 0.85f), out Text debugResourcesLabel);
 
             BuildLotPanel(canvas, camp, font, sprite);
+
+            // «Действие» (E): справа, над сборами — под большой палец; видна, только когда герой у участка
+            Button interact = CreateButton(canvas.transform, "InteractButton", sprite, font, 32,
+                new Vector2(1f, 0f), new Vector2(-250f, 375f), new Vector2(420f, 110f),
+                new Color(0.95f, 0.75f, 0.25f, 0.95f), out Text interactLabel);
+            interactLabel.color = new Color(0.15f, 0.12f, 0.05f);
+            canvas.AddComponent<InteractButton>().SetupInEditor(camp, interact.gameObject, interact, interactLabel);
+            interact.gameObject.SetActive(false);
             BuildBuildMenu(canvas, camp, font, sprite, buildButton, buildLabel);
 
             // Окно склада (по центру)
