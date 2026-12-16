@@ -51,6 +51,10 @@ namespace SurvivalLife.Localization
             // Предметы
             { "item.ammo_pistol.name", "Патроны 9 мм" },
             { "item.medkit.name", "Аптечка" },
+            { "item.ammo_shotgun.name", "Патроны 12 калибра" },
+            { "item.ammo_rifle.name", "Патроны 7.62" },
+            { "item.shotgun.name", "Дробовик" },
+            { "item.rifle.name", "Винтовка" },
             { "item.bandage.name", "Бинт" },
             { "item.food_can.name", "Консервы" },
             { "item.water.name", "Вода" },

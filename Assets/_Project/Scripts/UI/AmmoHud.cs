@@ -1,16 +1,19 @@
 using SurvivalLife.Combat;
+using SurvivalLife.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Счётчик патронов «в магазине / в запасе» и полоска перезарядки.
+    /// Название оружия в руках, счётчик патронов «в магазине / в запасе» и полоска перезарядки.
     /// </summary>
     public class AmmoHud : MonoBehaviour
     {
         [SerializeField] private PlayerShooter shooter;
         [SerializeField] private Text ammoText;
+        [Tooltip("Название оружия (необязательно)")]
+        [SerializeField] private Text weaponText;
         [Tooltip("Image с Image Type = Filled")]
         [SerializeField] private Image reloadBar;
         [SerializeField] private Color normalColor = Color.white;
@@ -59,6 +62,16 @@ namespace SurvivalLife.UI
 
             ammoText.text = shooter.AmmoInMagazine + " / " + shooter.ReserveAmmo;
             ammoText.color = shooter.AmmoInMagazine > 0 ? normalColor : emptyColor;
+
+            if (weaponText != null)
+            {
+                WeaponData weapon = shooter.Weapon;
+                string weaponName = weapon != null ? Loc.Get(weapon.nameKey) : string.Empty;
+                int count = shooter.Weapons.Count;
+                weaponText.text = count > 1
+                    ? weaponName + "  (" + (shooter.CurrentWeaponIndex + 1) + "/" + count + ")"
+                    : weaponName;
+            }
         }
     }
 }

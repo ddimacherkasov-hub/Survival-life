@@ -79,6 +79,7 @@ namespace SurvivalLife.EditorTools
             ItemData grenadeItem = items.GetById("grenade");
 
             WeaponData pistol = GetOrCreateWeapon(ammo);
+            EnsureExtraWeapons(items);
             Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
             Grenade grenadePrefab = CreateGrenadePrefab(grenadeMat, explosionMat);
             ItemPickup pickupPrefab = CreatePickupPrefab(pickupMat);
@@ -86,9 +87,11 @@ namespace SurvivalLife.EditorTools
                 ("ammo_pistol", 6, 12, 0.9f), ("wood", 2, 5, 0.9f), ("metal", 1, 3, 0.6f),
                 ("cloth", 1, 3, 0.6f), ("bandage", 1, 2, 0.45f), ("medkit", 1, 1, 0.12f),
                 ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.5f), ("fuel", 1, 1, 0.2f), ("parts", 1, 2, 0.3f),
-                ("grenade", 1, 1, 0.12f));
+                ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.5f), ("ammo_rifle", 4, 10, 0.4f),
+                ("shotgun", 1, 1, 0.06f), ("rifle", 1, 1, 0.05f));
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
-                ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f));
+                ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
+                ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
             SpitProjectile spitPrefab = CreateSpitPrefab(spitMat);
             List<(ZombieAI prefab, float weight)> zombies = CreateZombieVariants(zombieLoot, pickupPrefab, spitPrefab);
 
@@ -523,13 +526,31 @@ namespace SurvivalLife.EditorTools
             outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
             outline.effectDistance = new Vector2(2f, -2f);
 
+            var weaponGo = new GameObject("WeaponText", typeof(RectTransform), typeof(Text));
+            weaponGo.transform.SetParent(canvasGo.transform, false);
+            var weaponRect = weaponGo.GetComponent<RectTransform>();
+            weaponRect.anchorMin = new Vector2(1f, 1f);
+            weaponRect.anchorMax = new Vector2(1f, 1f);
+            weaponRect.pivot = new Vector2(1f, 1f);
+            weaponRect.anchoredPosition = new Vector2(-40f, -100f);
+            weaponRect.sizeDelta = new Vector2(500f, 44f);
+            var weaponText = weaponGo.GetComponent<Text>();
+            weaponText.font = font;
+            weaponText.fontSize = 30;
+            weaponText.alignment = TextAnchor.UpperRight;
+            weaponText.color = new Color(1f, 1f, 1f, 0.85f);
+            weaponText.raycastTarget = false;
+            var weaponOutline = weaponGo.AddComponent<Outline>();
+            weaponOutline.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            weaponOutline.effectDistance = new Vector2(2f, -2f);
+
             var barGo = new GameObject("ReloadBar", typeof(RectTransform), typeof(Image));
             barGo.transform.SetParent(canvasGo.transform, false);
             var barRect = barGo.GetComponent<RectTransform>();
             barRect.anchorMin = new Vector2(1f, 1f);
             barRect.anchorMax = new Vector2(1f, 1f);
             barRect.pivot = new Vector2(1f, 1f);
-            barRect.anchoredPosition = new Vector2(-40f, -110f);
+            barRect.anchoredPosition = new Vector2(-40f, -150f);
             barRect.sizeDelta = new Vector2(220f, 12f);
             var bar = barGo.GetComponent<Image>();
             bar.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
@@ -550,6 +571,7 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(hud);
             so.FindProperty("shooter").objectReferenceValue = shooter;
             so.FindProperty("ammoText").objectReferenceValue = text;
+            so.FindProperty("weaponText").objectReferenceValue = weaponText;
             so.FindProperty("reloadBar").objectReferenceValue = bar;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -756,6 +778,11 @@ namespace SurvivalLife.EditorTools
                 ("cloth", 3, new Vector3(-22f, 0.35f, 4f)),
                 ("medkit", 1, new Vector3(12f, 0.35f, 22f)),
                 ("ammo_pistol", 12, new Vector3(-16f, 0.35f, -9f)),
+                // Оружие для теста — рядом со стартом
+                ("shotgun", 1, new Vector3(3f, 0.35f, 3f)),
+                ("ammo_shotgun", 12, new Vector3(4.5f, 0.35f, 3f)),
+                ("rifle", 1, new Vector3(-3f, 0.35f, 4f)),
+                ("ammo_rifle", 15, new Vector3(-4.5f, 0.35f, 4f)),
                 ("parts", 2, new Vector3(2f, 0.35f, -24f)),
             };
 
@@ -783,7 +810,8 @@ namespace SurvivalLife.EditorTools
         {
             var database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
             if (database == null || database.Items.Count == 0 ||
-                database.GetById("ammo_pistol") == null || database.GetById("grenade") == null)
+                database.GetById("ammo_pistol") == null || database.GetById("grenade") == null ||
+                database.GetById("shotgun") == null)
             {
                 ItemsMenu.CreateDefaultItems();
                 database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
@@ -886,6 +914,64 @@ namespace SurvivalLife.EditorTools
             image.color = color;
             go.GetComponent<OnScreenButton>().controlPath = controlPath;
             return go;
+        }
+
+        /// <summary>
+        /// Дробовик и винтовка: создаёт WeaponData, если их нет, и связывает с предметами-оружием.
+        /// Существующие не перезаписывает — баланс можно крутить в Inspector.
+        /// </summary>
+        private static void EnsureExtraWeapons(ItemDatabase items)
+        {
+            LinkWeapon(items, "shotgun", "Assets/_Project/Data/Items/W_Shotgun.asset", w =>
+            {
+                w.nameKey = "item.shotgun.name";
+                w.ammoItem = items.GetById("ammo_shotgun");
+                w.damage = 14f;
+                w.pelletsPerShot = 8;
+                w.fireRate = 1.1f;
+                w.automatic = true;
+                w.magazineSize = 6;
+                w.reloadTime = 2.2f;
+                w.spreadAngle = 22f;
+                w.range = 11f;
+                w.bulletSpeed = 35f;
+                w.noiseRadius = 24f;
+            });
+
+            LinkWeapon(items, "rifle", "Assets/_Project/Data/Items/W_Rifle.asset", w =>
+            {
+                w.nameKey = "item.rifle.name";
+                w.ammoItem = items.GetById("ammo_rifle");
+                w.damage = 70f;
+                w.pelletsPerShot = 1;
+                w.fireRate = 1.4f;
+                w.automatic = true;
+                w.magazineSize = 5;
+                w.reloadTime = 2.5f;
+                w.spreadAngle = 0.8f;
+                w.range = 32f;
+                w.bulletSpeed = 70f;
+                w.noiseRadius = 30f;
+            });
+        }
+
+        private static void LinkWeapon(ItemDatabase items, string itemId, string weaponPath, System.Action<WeaponData> setup)
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(weaponPath);
+            if (weapon == null)
+            {
+                weapon = ScriptableObject.CreateInstance<WeaponData>();
+                setup(weapon);
+                AssetDatabase.CreateAsset(weapon, weaponPath);
+            }
+
+            ItemData item = items.GetById(itemId);
+            if (item != null && item.weapon == null)
+            {
+                item.weapon = weapon;
+                EditorUtility.SetDirty(item);
+            }
+            AssetDatabase.SaveAssets();
         }
 
         private static WeaponData GetOrCreateWeapon(ItemData ammo)
@@ -995,6 +1081,8 @@ namespace SurvivalLife.EditorTools
             // Кнопки справа: «Огонь» = правый курок геймпада, «Перезарядка» = кнопка West
             CreateOnScreenButton("FireButton", canvasGo.transform, new Vector2(-230f, 230f), 240f,
                 new Color(0.9f, 0.3f, 0.25f, 0.55f), "<Gamepad>/rightTrigger", knobSprite);
+            CreateOnScreenButton("SwapButton", canvasGo.transform, new Vector2(-470f, 520f), 130f,
+                new Color(0.35f, 0.55f, 0.95f, 0.55f), "<Gamepad>/leftShoulder", knobSprite);
             CreateOnScreenButton("GrenadeButton", canvasGo.transform, new Vector2(-230f, 470f), 130f,
                 new Color(0.25f, 0.45f, 0.2f, 0.6f), "<Gamepad>/rightShoulder", knobSprite);
             CreateOnScreenButton("HealButton", canvasGo.transform, new Vector2(-470f, 330f), 130f,
