@@ -1,0 +1,39 @@
+using UnityEngine;
+
+namespace SurvivalLife.Combat
+{
+    /// <summary>
+    /// Параметры оружия. Создаётся через Assets → Create → Survival Life → Weapon.
+    /// </summary>
+    [CreateAssetMenu(fileName = "W_NewWeapon", menuName = "Survival Life/Weapon")]
+    public class WeaponData : ScriptableObject
+    {
+        [Tooltip("Ключ строки в таблице локализации, например item.pistol.name")]
+        public string nameKey = "item.pistol.name";
+
+        [Header("Урон и темп")]
+        public float damage = 25f;
+        [Tooltip("Выстрелов в секунду")]
+        public float fireRate = 4f;
+        [Tooltip("true — стреляет, пока зажата кнопка; false — один выстрел на нажатие")]
+        public bool automatic = true;
+        [Tooltip("Пуль за выстрел (дробовик — больше 1)")]
+        public int pelletsPerShot = 1;
+
+        [Header("Магазин")]
+        public int magazineSize = 12;
+        [Tooltip("Секунд на перезарядку")]
+        public float reloadTime = 1.2f;
+
+        [Header("Полёт пули")]
+        [Tooltip("Полный угол разброса в градусах")]
+        public float spreadAngle = 4f;
+        [Tooltip("Дальность в метрах (и радиус автоприцела)")]
+        public float range = 20f;
+        public float bulletSpeed = 40f;
+
+        [Header("Шум")]
+        [Tooltip("Радиус, в котором зомби слышат выстрел")]
+        public float noiseRadius = 15f;
+    }
+}

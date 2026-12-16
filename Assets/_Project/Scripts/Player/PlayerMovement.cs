@@ -29,6 +29,11 @@ namespace SurvivalLife.Player
 
         public bool IsMoving => MoveDirection.sqrMagnitude > 0.0001f;
 
+        /// <summary>
+        /// Куда смотреть вместо направления бега (прицел). Vector3.zero — смотреть по ходу движения.
+        /// </summary>
+        public Vector3 LookDirectionOverride { get; set; }
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
@@ -63,9 +68,11 @@ namespace SurvivalLife.Player
             Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
             MoveDirection = InputToWorld(input);
 
-            if (IsMoving)
+            Vector3 look = LookDirectionOverride.sqrMagnitude > 0.0001f ? LookDirectionOverride : MoveDirection;
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.0001f)
             {
-                Quaternion targetRotation = Quaternion.LookRotation(MoveDirection, Vector3.up);
+                Quaternion targetRotation = Quaternion.LookRotation(look, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
             }

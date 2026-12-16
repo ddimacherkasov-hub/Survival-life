@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
+using SurvivalLife.Combat;
 using SurvivalLife.Core;
+using SurvivalLife.Enemies;
 using SurvivalLife.Player;
 using SurvivalLife.UI;
 using UnityEditor;
@@ -16,14 +18,17 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Меню Survival Life → Create Raid Prototype Scene.
-    /// Собирает серую тестовую сцену рейда: земля, стены, ящики, герой-капсула,
-    /// изометрическая камера и экранный стик для телефона.
+    /// Собирает серую тестовую сцену рейда: земля, стены, ящики, герой-капсула со стрельбой,
+    /// манекены-мишени, изометрическая камера, HUD патронов и экранное управление для телефона.
     /// </summary>
     public static class PrototypeSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Raid_Prototype.unity";
         private const string MaterialsRoot = "Assets/_Project/Art/Materials";
         private const string MaterialsFolder = MaterialsRoot + "/Prototype";
+        private const string WeaponPath = "Assets/_Project/Data/Items/W_Pistol.asset";
+        private const string BulletPrefabPath = "Assets/_Project/Prefabs/P_Bullet.prefab";
+        private const int IgnoreRaycastLayer = 2;
 
         [MenuItem("Survival Life/Create Raid Prototype Scene")]
         public static void CreateScene()
@@ -47,10 +52,19 @@ namespace SurvivalLife.EditorTools
             Material crateMat = GetOrCreateMaterial("Crate", new Color(0.70f, 0.52f, 0.30f));
             Material playerMat = GetOrCreateMaterial("Player", new Color(0.20f, 0.45f, 0.85f));
             Material accentMat = GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
+            Material enemyMat = GetOrCreateMaterial("Enemy", new Color(0.80f, 0.22f, 0.20f));
+            Material markerMat = GetOrCreateMaterial("AimMarker", new Color(1.00f, 0.30f, 0.25f));
+
+            WeaponData pistol = GetOrCreateWeapon();
+            Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
 
             BuildEnvironment(groundMat, wallMat, crateMat);
-            GameObject player = BuildPlayer(playerMat, accentMat);
+            GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab);
+            BuildTargetDummies(enemyMat);
+            PlayerShooter shooter = player.GetComponent<PlayerShooter>();
+            BuildAimMarker(shooter, markerMat);
             SetupCamera(player.transform);
+            BuildHud(shooter);
             BuildTouchControls();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -96,7 +110,7 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        private static GameObject BuildPlayer(Material playerMat, Material accentMat)
+        private static GameObject BuildPlayer(Material playerMat, Material accentMat, WeaponData weapon, Bullet bulletPrefab)
         {
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
@@ -120,7 +134,186 @@ namespace SurvivalLife.EditorTools
             facing.GetComponent<Renderer>().sharedMaterial = accentMat;
 
             player.AddComponent<PlayerMovement>();
+
+            var health = player.AddComponent<Health>();
+            var healthSo = new SerializedObject(health);
+            healthSo.FindProperty("team").enumValueIndex = (int)Team.Player;
+            healthSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var shooter = player.AddComponent<PlayerShooter>();
+            var shooterSo = new SerializedObject(shooter);
+            shooterSo.FindProperty("weapon").objectReferenceValue = weapon;
+            shooterSo.FindProperty("bulletPrefab").objectReferenceValue = bulletPrefab;
+            shooterSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Слой Ignore Raycast: свои пули и проверка видимости цели не упираются в героя
+            SetLayerRecursively(player, IgnoreRaycastLayer);
             return player;
+        }
+
+        private static void BuildTargetDummies(Material enemyMat)
+        {
+            var root = new GameObject("TargetDummies").transform;
+            var positions = new[]
+            {
+                new Vector3(8f, 1f, -4f), new Vector3(-10f, 1f, 2f), new Vector3(3f, 1f, 14f),
+                new Vector3(-6f, 1f, -16f), new Vector3(18f, 1f, 10f),
+            };
+
+            for (int i = 0; i < positions.Length; i++)
+            {
+                GameObject dummy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                dummy.name = "TargetDummy_" + (i + 1);
+                dummy.transform.SetParent(root, false);
+                dummy.transform.position = positions[i];
+                dummy.GetComponent<Renderer>().sharedMaterial = enemyMat;
+                dummy.AddComponent<Health>(); // по умолчанию Team.Enemy, 100 HP
+                dummy.AddComponent<TargetDummy>();
+            }
+        }
+
+        private static void BuildAimMarker(PlayerShooter shooter, Material markerMat)
+        {
+            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            marker.name = "AimTargetMarker";
+            Object.DestroyImmediate(marker.GetComponent<Collider>());
+            marker.transform.localScale = new Vector3(1.6f, 0.01f, 1.6f);
+            marker.GetComponent<Renderer>().sharedMaterial = markerMat;
+
+            var component = marker.AddComponent<AimTargetMarker>();
+            var so = new SerializedObject(component);
+            so.FindProperty("shooter").objectReferenceValue = shooter;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildHud(PlayerShooter shooter)
+        {
+            GameObject canvasGo = CreateCanvas("HUD", 10);
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var textGo = new GameObject("AmmoText", typeof(RectTransform), typeof(Text));
+            textGo.transform.SetParent(canvasGo.transform, false);
+            var textRect = textGo.GetComponent<RectTransform>();
+            textRect.anchorMin = new Vector2(1f, 1f);
+            textRect.anchorMax = new Vector2(1f, 1f);
+            textRect.pivot = new Vector2(1f, 1f);
+            textRect.anchoredPosition = new Vector2(-40f, -30f);
+            textRect.sizeDelta = new Vector2(400f, 80f);
+            var text = textGo.GetComponent<Text>();
+            text.font = font;
+            text.fontSize = 56;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.UpperRight;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            text.text = "0 / 0";
+            var outline = textGo.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var barGo = new GameObject("ReloadBar", typeof(RectTransform), typeof(Image));
+            barGo.transform.SetParent(canvasGo.transform, false);
+            var barRect = barGo.GetComponent<RectTransform>();
+            barRect.anchorMin = new Vector2(1f, 1f);
+            barRect.anchorMax = new Vector2(1f, 1f);
+            barRect.pivot = new Vector2(1f, 1f);
+            barRect.anchoredPosition = new Vector2(-40f, -110f);
+            barRect.sizeDelta = new Vector2(220f, 12f);
+            var bar = barGo.GetComponent<Image>();
+            bar.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            bar.type = Image.Type.Filled;
+            bar.fillMethod = Image.FillMethod.Horizontal;
+            bar.fillOrigin = (int)Image.OriginHorizontal.Left;
+            bar.fillAmount = 0f;
+            bar.color = new Color(0.95f, 0.8f, 0.2f, 0.9f);
+            bar.raycastTarget = false;
+            bar.enabled = false;
+
+            var hud = canvasGo.AddComponent<AmmoHud>();
+            var so = new SerializedObject(hud);
+            so.FindProperty("shooter").objectReferenceValue = shooter;
+            so.FindProperty("ammoText").objectReferenceValue = text;
+            so.FindProperty("reloadBar").objectReferenceValue = bar;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static GameObject CreateCanvas(string name, int sortingOrder)
+        {
+            var canvasGo = new GameObject(name,
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = sortingOrder;
+
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            return canvasGo;
+        }
+
+        private static GameObject CreateOnScreenButton(string name, Transform parent, Vector2 anchoredPosition,
+            float size, Color color, string controlPath, Sprite sprite)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(OnScreenButton));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = new Vector2(size, size);
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            go.GetComponent<OnScreenButton>().controlPath = controlPath;
+            return go;
+        }
+
+        private static WeaponData GetOrCreateWeapon()
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(WeaponPath);
+            if (weapon != null)
+            {
+                return weapon;
+            }
+
+            weapon = ScriptableObject.CreateInstance<WeaponData>();
+            weapon.nameKey = "item.pistol.name";
+            AssetDatabase.CreateAsset(weapon, WeaponPath);
+            AssetDatabase.SaveAssets();
+            return weapon;
+        }
+
+        private static Bullet GetOrCreateBulletPrefab(Material material)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(BulletPrefabPath);
+            if (existing != null && existing.GetComponent<Bullet>() != null)
+            {
+                return existing.GetComponent<Bullet>();
+            }
+
+            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            temp.name = "P_Bullet";
+            Object.DestroyImmediate(temp.GetComponent<Collider>());
+            temp.transform.localScale = new Vector3(0.18f, 0.18f, 0.18f);
+            var renderer = temp.GetComponent<Renderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            temp.AddComponent<Bullet>();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, BulletPrefabPath);
+            Object.DestroyImmediate(temp);
+            return prefab.GetComponent<Bullet>();
+        }
+
+        private static void SetLayerRecursively(GameObject go, int layer)
+        {
+            go.layer = layer;
+            foreach (Transform child in go.transform)
+            {
+                SetLayerRecursively(child.gameObject, layer);
+            }
         }
 
         private static void SetupCamera(Transform target)
@@ -142,16 +335,7 @@ namespace SurvivalLife.EditorTools
 
         private static void BuildTouchControls()
         {
-            var canvasGo = new GameObject("TouchControls",
-                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
+            GameObject canvasGo = CreateCanvas("TouchControls", 20);
             canvasGo.AddComponent<TouchControlsVisibility>();
 
             Sprite knobSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
@@ -185,6 +369,12 @@ namespace SurvivalLife.EditorTools
             var stick = knob.GetComponent<OnScreenStick>();
             stick.controlPath = "<Gamepad>/leftStick";
             stick.movementRange = 100f;
+
+            // Кнопки справа: «Огонь» = правый курок геймпада, «Перезарядка» = кнопка West
+            CreateOnScreenButton("FireButton", canvasGo.transform, new Vector2(-230f, 230f), 240f,
+                new Color(0.9f, 0.3f, 0.25f, 0.55f), "<Gamepad>/rightTrigger", knobSprite);
+            CreateOnScreenButton("ReloadButton", canvasGo.transform, new Vector2(-470f, 140f), 130f,
+                new Color(0.95f, 0.8f, 0.2f, 0.5f), "<Gamepad>/buttonWest", knobSprite);
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
