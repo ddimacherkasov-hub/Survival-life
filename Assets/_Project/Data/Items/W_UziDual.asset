@@ -18,14 +18,16 @@ MonoBehaviour:
   automatic: 1
   pelletsPerShot: 1
   ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+  altAmmoItems:
+  - {fileID: 11400000, guid: 12e6c988dfb892440a9fc82e010607d3, type: 2}
   magazineSize: 64
   reloadTime: 2.6
+  headshotChance: 0.05
+  headshotMultiplier: 2
+  legshotChance: 0.15
   spreadAngle: 9
   range: 14
   bulletSpeed: 45
   dualWield: 1
   dualOffset: 0.32
   noiseRadius: 18
-  headshotChance: 0.05
-  headshotMultiplier: 2
-  legshotChance: 0.15

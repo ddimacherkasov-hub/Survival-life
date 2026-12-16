@@ -108,6 +108,9 @@ MonoBehaviour:
   damagePerSecond: 22
   slowMultiplier: 1
   noiseRadius: 10
+  damageType: 1
+  afterburnDps: 8
+  afterburnDuration: 2
   zoneMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
   outerColor: {r: 1, g: 0.42, b: 0.08, a: 1}
   innerColor: {r: 1, g: 0.82, b: 0.25, a: 1}
