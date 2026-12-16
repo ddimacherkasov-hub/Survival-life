@@ -43,6 +43,18 @@ namespace SurvivalLife.Localization
             { "item.parts.name", "Детали" },
             { "item.grenade.name", "Граната" },
             { "item.pistol.name", "Пистолет" },
+
+            // Постройки
+            { "building.house.name", "Дом деда" },
+            { "building.storage.name", "Склад" },
+            { "building.garden.name", "Огород" },
+            { "building.well.name", "Колодец" },
+            { "building.workshop.name", "Мастерская" },
+            { "building.infirmary.name", "Лазарет" },
+            { "building.generator.name", "Генератор" },
+            { "building.radio_tower.name", "Радиовышка" },
+            { "building.wall.name", "Частокол" },
+            { "building.turret.name", "Турель" },
         };
 
         public static string Get(string key)

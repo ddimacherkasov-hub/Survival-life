@@ -1,0 +1,298 @@
+using System.Collections.Generic;
+using System.Linq;
+using SurvivalLife.Camp;
+using SurvivalLife.Items;
+using UnityEditor;
+using UnityEngine;
+
+namespace SurvivalLife.EditorTools
+{
+    /// <summary>
+    /// Survival Life → Create Default Buildings — создаёт НЕДОСТАЮЩИЕ постройки стартового набора
+    /// (существующие не трогает — их можно настраивать в Inspector).
+    /// Survival Life → Refresh Building Database — собирает все постройки в BuildingDatabase.
+    /// Цены и время — ПРОТОТИПНЫЕ (короткие, чтобы удобно тестировать), баланс потом.
+    /// </summary>
+    public static class BuildingsMenu
+    {
+        private const string Folder = "Assets/_Project/Data/Buildings";
+        private const string DatabasePath = Folder + "/BuildingDatabase.asset";
+        private const string ItemDatabasePath = "Assets/_Project/Data/Items/ItemDatabase.asset";
+
+        private class LevelSpec
+        {
+            public (string id, int count)[] Cost = new (string, int)[0];
+            public float Time;
+            public int Storage;
+            public string Produces;
+            public float PerHour;
+            public int Slots;
+            public float Defense;
+        }
+
+        private class Spec
+        {
+            public string Id;
+            public string DevName;
+            public BuildingCategory Category;
+            public LotSize Lot = LotSize.Small;
+            public int MaxCount = 1;
+            public bool BuiltAtStart;
+            public Color Color = Color.gray;
+            public float Height = 2f;
+            public (string id, int level)[] Requires = new (string, int)[0];
+            public LevelSpec[] Levels;
+        }
+
+        private static (string, int)[] C(params (string, int)[] cost) => cost;
+
+        // Набор по Docs/02_Design/Mechanics.md (раздел «Лагерь»)
+        private static Spec[] DefaultBuildings()
+        {
+            return new[]
+            {
+                new Spec
+                {
+                    Id = "house", DevName = "Дом деда", Category = BuildingCategory.Living, Lot = LotSize.Large,
+                    BuiltAtStart = true, Color = new Color(0.62f, 0.45f, 0.32f), Height = 3f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Time = 0f, Slots = 2 },
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 5)), Time = 60f, Slots = 4 },
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 15), ("parts", 5)), Time = 300f, Slots = 6 },
+                    },
+                },
+                new Spec
+                {
+                    Id = "storage", DevName = "Склад", Category = BuildingCategory.Storage, Lot = LotSize.Large,
+                    BuiltAtStart = true, Color = new Color(0.55f, 0.47f, 0.38f), Height = 2.2f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Time = 0f, Storage = 150 },
+                        new LevelSpec { Cost = C(("wood", 25), ("metal", 10)), Time = 120f, Storage = 300 },
+                        new LevelSpec { Cost = C(("metal", 25), ("parts", 5)), Time = 600f, Storage = 600 },
+                    },
+                },
+                new Spec
+                {
+                    Id = "garden", DevName = "Огород", Category = BuildingCategory.Production, MaxCount = 2,
+                    Color = new Color(0.40f, 0.65f, 0.30f), Height = 0.4f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 8), ("cloth", 2)), Time = 45f, Produces = "food_can", PerHour = 2f },
+                        new LevelSpec { Cost = C(("wood", 15), ("water", 5)), Time = 180f, Produces = "food_can", PerHour = 4f },
+                        new LevelSpec { Cost = C(("wood", 25), ("parts", 3)), Time = 600f, Produces = "food_can", PerHour = 7f },
+                    },
+                },
+                new Spec
+                {
+                    Id = "well", DevName = "Колодец", Category = BuildingCategory.Production,
+                    Color = new Color(0.35f, 0.55f, 0.80f), Height = 1.2f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 5), ("metal", 5)), Time = 60f, Produces = "water", PerHour = 3f },
+                        new LevelSpec { Cost = C(("metal", 10), ("parts", 2)), Time = 240f, Produces = "water", PerHour = 6f },
+                    },
+                },
+                new Spec
+                {
+                    Id = "workshop", DevName = "Мастерская", Category = BuildingCategory.Utility, Lot = LotSize.Large,
+                    Color = new Color(0.50f, 0.42f, 0.35f), Height = 2.4f,
+                    Requires = new[] { ("house", 2) },
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 15), ("metal", 10)), Time = 90f, Slots = 1 },
+                        new LevelSpec { Cost = C(("metal", 20), ("parts", 5)), Time = 300f, Slots = 2 },
+                    },
+                },
+                new Spec
+                {
+                    Id = "infirmary", DevName = "Лазарет", Category = BuildingCategory.Utility,
+                    Color = new Color(0.90f, 0.90f, 0.88f), Height = 2f,
+                    Requires = new[] { ("house", 2) },
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 10), ("cloth", 10)), Time = 120f, Slots = 1 },
+                        new LevelSpec { Cost = C(("metal", 10), ("cloth", 15), ("parts", 3)), Time = 400f, Slots = 2 },
+                    },
+                },
+                new Spec
+                {
+                    Id = "generator", DevName = "Генератор", Category = BuildingCategory.Utility,
+                    Color = new Color(0.85f, 0.70f, 0.20f), Height = 1.5f,
+                    Requires = new[] { ("workshop", 1) },
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("metal", 20), ("parts", 5), ("fuel", 2)), Time = 300f },
+                    },
+                },
+                new Spec
+                {
+                    Id = "radio_tower", DevName = "Радиовышка", Category = BuildingCategory.Special,
+                    Color = new Color(0.50f, 0.52f, 0.55f), Height = 8f,
+                    Requires = new[] { ("generator", 1) },
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("metal", 15), ("parts", 8)), Time = 600f },
+                        new LevelSpec { Cost = C(("metal", 30), ("parts", 15), ("fuel", 5)), Time = 1800f },
+                    },
+                },
+                new Spec
+                {
+                    Id = "wall", DevName = "Частокол", Category = BuildingCategory.Defense, MaxCount = 8,
+                    Color = new Color(0.45f, 0.33f, 0.22f), Height = 1.8f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 6)), Time = 20f, Defense = 100f },
+                        new LevelSpec { Cost = C(("wood", 6), ("metal", 4)), Time = 90f, Defense = 250f },
+                    },
+                },
+                new Spec
+                {
+                    Id = "turret", DevName = "Турель", Category = BuildingCategory.Defense, MaxCount = 4,
+                    Color = new Color(0.30f, 0.32f, 0.35f), Height = 1.6f,
+                    Requires = new[] { ("workshop", 1) },
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("metal", 15), ("parts", 6), ("ammo_pistol", 30)), Time = 300f, Defense = 150f },
+                    },
+                },
+            };
+        }
+
+        [MenuItem("Survival Life/Create Default Buildings")]
+        public static void CreateDefaultBuildings()
+        {
+            var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            if (items == null || items.Items.Count == 0)
+            {
+                ItemsMenu.CreateDefaultItems();
+                items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            }
+
+            Spec[] specs = DefaultBuildings();
+            var created = new List<(Spec spec, BuildingData data)>();
+            int skipped = 0;
+
+            // Проход 1: создаём недостающие ассеты
+            foreach (Spec spec in specs)
+            {
+                string path = Folder + "/B_" + ToPascal(spec.Id) + ".asset";
+                var data = AssetDatabase.LoadAssetAtPath<BuildingData>(path);
+                if (data != null)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                data = ScriptableObject.CreateInstance<BuildingData>();
+                Fill(data, spec, items);
+                AssetDatabase.CreateAsset(data, path);
+                created.Add((spec, data));
+            }
+
+            // Проход 2: требования (ссылаются на другие постройки, поэтому после создания всех)
+            foreach (var (spec, data) in created)
+            {
+                data.requirements = new List<BuildingRequirement>();
+                foreach (var req in spec.Requires)
+                {
+                    var target = AssetDatabase.LoadAssetAtPath<BuildingData>(Folder + "/B_" + ToPascal(req.id) + ".asset");
+                    if (target != null)
+                    {
+                        data.requirements.Add(new BuildingRequirement { building = target, level = req.level });
+                    }
+                }
+                EditorUtility.SetDirty(data);
+            }
+
+            AssetDatabase.SaveAssets();
+            BuildingDatabase database = RefreshDatabase();
+            Selection.activeObject = database;
+            EditorGUIUtility.PingObject(database);
+            Debug.Log($"[Survival Life] Постройки: создано {created.Count}, уже были {skipped}. " +
+                      $"В базе всего {database.Buildings.Count}.");
+        }
+
+        private static void Fill(BuildingData data, Spec spec, ItemDatabase items)
+        {
+            data.id = spec.Id;
+            data.devName = spec.DevName;
+            data.nameKey = "building." + spec.Id + ".name";
+            data.descriptionKey = "building." + spec.Id + ".desc";
+            data.category = spec.Category;
+            data.lotSize = spec.Lot;
+            data.maxCount = spec.MaxCount;
+            data.builtAtStart = spec.BuiltAtStart;
+            data.prototypeColor = spec.Color;
+            data.prototypeHeight = spec.Height;
+
+            data.levels = new List<BuildingLevel>();
+            foreach (LevelSpec l in spec.Levels)
+            {
+                var level = new BuildingLevel
+                {
+                    buildTimeSeconds = l.Time,
+                    storageCapacity = l.Storage,
+                    producedItem = string.IsNullOrEmpty(l.Produces) ? null : items.GetById(l.Produces),
+                    producedPerHour = l.PerHour,
+                    survivorSlots = l.Slots,
+                    defenseHealth = l.Defense,
+                };
+                foreach (var (id, count) in l.Cost)
+                {
+                    ItemData item = items.GetById(id);
+                    if (item == null)
+                    {
+                        Debug.LogWarning("[Survival Life] Нет предмета " + id + " для цены постройки " + spec.Id);
+                        continue;
+                    }
+                    level.cost.Add(new ItemStack(item, count));
+                }
+                data.levels.Add(level);
+            }
+        }
+
+        [MenuItem("Survival Life/Refresh Building Database")]
+        private static void RefreshDatabaseMenu()
+        {
+            BuildingDatabase database = RefreshDatabase();
+            Selection.activeObject = database;
+            Debug.Log("[Survival Life] BuildingDatabase обновлена: " + database.Buildings.Count + " построек.");
+        }
+
+        public static BuildingDatabase RefreshDatabase()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<BuildingDatabase>(DatabasePath);
+            if (database == null)
+            {
+                database = ScriptableObject.CreateInstance<BuildingDatabase>();
+                AssetDatabase.CreateAsset(database, DatabasePath);
+            }
+
+            List<BuildingData> all = AssetDatabase.FindAssets("t:" + nameof(BuildingData))
+                .Select(guid => AssetDatabase.LoadAssetAtPath<BuildingData>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(b => b != null)
+                .OrderBy(b => b.category)
+                .ThenBy(b => b.id)
+                .ToList();
+
+            foreach (IGrouping<string, BuildingData> duplicate in all.GroupBy(b => b.id).Where(g => g.Count() > 1))
+            {
+                Debug.LogError("[Survival Life] Одинаковый id «" + duplicate.Key + "» у построек: " +
+                               string.Join(", ", duplicate.Select(b => b.name)));
+            }
+
+            database.SetBuildings(all);
+            EditorUtility.SetDirty(database);
+            AssetDatabase.SaveAssets();
+            return database;
+        }
+
+        private static string ToPascal(string id)
+        {
+            return string.Concat(id.Split('_').Where(p => p.Length > 0)
+                .Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1)));
+        }
+    }
+}
