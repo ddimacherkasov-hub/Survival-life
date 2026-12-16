@@ -1,0 +1,67 @@
+using SurvivalLife.Items;
+using UnityEngine;
+
+namespace SurvivalLife.Enemies
+{
+    public enum ZombieAttackKind
+    {
+        Melee,
+        Ranged,
+    }
+
+    /// <summary>
+    /// Тип зомби: здоровье, скорость, чувства, атака, лут, частота появления.
+    /// Создаётся генератором рейда (Data/Enemies/Z_*.asset) или Assets → Create → Survival Life → Zombie.
+    /// Существующие ассеты генератор не перезаписывает — значения можно крутить в Inspector,
+    /// изменения применяются к зомби при их появлении (Awake).
+    /// </summary>
+    [CreateAssetMenu(fileName = "Z_NewZombie", menuName = "Survival Life/Zombie")]
+    public class ZombieData : ScriptableObject
+    {
+        public string id = "walker";
+        [Tooltip("Только для редактора и логов")]
+        public string devName = "Ходок";
+        public string nameKey = "enemy.walker.name";
+
+        [Header("Здоровье")]
+        [Min(1)] public float maxHealth = 60f;
+        [Tooltip("Приоритет для автоприцела героя: 2 = целиться в первую очередь")]
+        [Min(0.1f)] public float aimPriority = 1f;
+
+        [Header("Скорость (м/с; герой бегает 5)")]
+        public float wanderSpeed = 1.2f;
+        public float investigateSpeed = 2.2f;
+        public float chaseSpeed = 3.6f;
+
+        [Header("Чувства")]
+        public float sightDistance = 12f;
+        [Tooltip("Полный угол обзора")]
+        public float sightAngle = 120f;
+        [Tooltip("1 = слышит выстрел ровно в его радиусе шума")]
+        public float hearingMultiplier = 1f;
+
+        [Header("Атака")]
+        public ZombieAttackKind attackKind = ZombieAttackKind.Melee;
+        [Tooltip("Ближний бой: дистанция удара. Дальний: дистанция плевка")]
+        public float attackRange = 1.6f;
+        public float attackDamage = 15f;
+        [Tooltip("Секунд между атаками")]
+        public float attackCooldown = 1.2f;
+        [Tooltip("Только для дальней атаки: скорость снаряда")]
+        public float projectileSpeed = 12f;
+
+        [Header("Лут")]
+        public LootTable lootTable;
+        [Range(0f, 1f)] public float dropChance = 0.5f;
+
+        [Header("Спавн")]
+        [Tooltip("Насколько часто появляется относительно других типов")]
+        [Min(0f)] public float spawnWeight = 1f;
+
+        [Header("Вид (прототип)")]
+        public Color bodyColor = new Color(0.45f, 0.58f, 0.38f);
+        public Color armColor = new Color(0.30f, 0.36f, 0.26f);
+        [Tooltip("Размер относительно обычного зомби")]
+        [Min(0.3f)] public float scale = 1f;
+    }
+}

@@ -23,6 +23,8 @@ namespace SurvivalLife.Combat
 
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private Team team = Team.Enemy;
+        [Tooltip("Приоритет для автоприцела героя (2 = целиться в первую очередь)")]
+        [SerializeField] private float aimPriority = 1f;
 
         public static IReadOnlyList<Health> All => ActiveList;
 
@@ -30,6 +32,7 @@ namespace SurvivalLife.Combat
         public float Max => maxHealth;
         public Team Team => team;
         public bool IsAlive => Current > 0f;
+        public float AimPriority => Mathf.Max(0.1f, aimPriority);
 
         /// <summary>Получен урон (величина урона).</summary>
         public event Action<float> Damaged;
@@ -80,6 +83,14 @@ namespace SurvivalLife.Combat
                 Healed?.Invoke(healed);
             }
             return healed;
+        }
+
+        /// <summary>Задать максимум здоровья (и вылечить до полного). Для настройки из данных (ZombieData).</summary>
+        public void Configure(float newMaxHealth, float newAimPriority)
+        {
+            maxHealth = Mathf.Max(1f, newMaxHealth);
+            aimPriority = Mathf.Max(0.1f, newAimPriority);
+            Current = maxHealth;
         }
 
         public void ResetHealth()

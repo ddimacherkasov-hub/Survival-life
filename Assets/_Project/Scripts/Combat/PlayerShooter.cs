@@ -310,8 +310,9 @@ namespace SurvivalLife.Combat
 
         private Health FindAutoAimTarget()
         {
+            // Выбираем по «расстояние / приоритет»: приоритетные цели (Плевун) берутся раньше
             Health best = null;
-            float bestDistance = weapon.range;
+            float bestScore = float.MaxValue;
             Vector3 origin = MuzzleOrigin;
 
             var all = Health.All;
@@ -327,7 +328,13 @@ namespace SurvivalLife.Combat
                 point.y = origin.y;
                 Vector3 toTarget = point - origin;
                 float distance = toTarget.magnitude;
-                if (distance > bestDistance || distance < 0.01f)
+                if (distance > weapon.range || distance < 0.01f)
+                {
+                    continue;
+                }
+
+                float score = distance / candidate.AimPriority;
+                if (score >= bestScore)
                 {
                     continue;
                 }
@@ -340,7 +347,7 @@ namespace SurvivalLife.Combat
                 }
 
                 best = candidate;
-                bestDistance = distance;
+                bestScore = score;
             }
 
             return best;

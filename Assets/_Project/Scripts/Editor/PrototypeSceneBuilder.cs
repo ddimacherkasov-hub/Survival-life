@@ -33,7 +33,9 @@ namespace SurvivalLife.EditorTools
         private const string MaterialsFolder = MaterialsRoot + "/Prototype";
         private const string WeaponPath = "Assets/_Project/Data/Items/W_Pistol.asset";
         private const string BulletPrefabPath = "Assets/_Project/Prefabs/P_Bullet.prefab";
-        private const string ZombiePrefabPath = "Assets/_Project/Prefabs/P_Zombie.prefab";
+        private const string LegacyZombiePrefabPath = "Assets/_Project/Prefabs/P_Zombie.prefab";
+        private const string ZombieDataFolder = "Assets/_Project/Data/Enemies";
+        private const string SpitPrefabPath = "Assets/_Project/Prefabs/P_Spit.prefab";
         private const string PickupPrefabPath = "Assets/_Project/Prefabs/P_ItemPickup.prefab";
         private const string GrenadePrefabPath = "Assets/_Project/Prefabs/P_Grenade.prefab";
         private const string ItemDatabasePath = "Assets/_Project/Data/Items/ItemDatabase.asset";
@@ -64,8 +66,7 @@ namespace SurvivalLife.EditorTools
             Material accentMat = GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
             Material enemyMat = GetOrCreateMaterial("Enemy", new Color(0.80f, 0.22f, 0.20f));
             Material markerMat = GetOrCreateMaterial("AimMarker", new Color(1.00f, 0.30f, 0.25f));
-            Material zombieMat = GetOrCreateMaterial("Zombie", new Color(0.45f, 0.58f, 0.38f));
-            Material zombieDarkMat = GetOrCreateMaterial("ZombieDark", new Color(0.30f, 0.36f, 0.26f));
+            Material spitMat = GetOrCreateMaterial("Spit", new Color(0.75f, 0.85f, 0.20f));
 
             Material pickupMat = GetOrCreateMaterial("Pickup", Color.white);
             Material grenadeMat = GetOrCreateMaterial("Grenade", new Color(0.20f, 0.32f, 0.18f));
@@ -88,7 +89,8 @@ namespace SurvivalLife.EditorTools
                 ("grenade", 1, 1, 0.12f));
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
                 ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f));
-            ZombieAI zombiePrefab = CreateZombiePrefab(zombieMat, zombieDarkMat, zombieLoot, pickupPrefab);
+            SpitProjectile spitPrefab = CreateSpitPrefab(spitMat);
+            List<(ZombieAI prefab, float weight)> zombies = CreateZombieVariants(zombieLoot, pickupPrefab, spitPrefab);
 
             BuildEnvironment(groundMat, wallMat, crateMat, crateLoot, pickupPrefab);
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
@@ -97,7 +99,7 @@ namespace SurvivalLife.EditorTools
             ExtractionZone extraction = BuildExtractionZone(extractionMat);
             BuildPickups(items, pickupPrefab);
             BuildTargetDummies(enemyMat);
-            BuildNavMeshAndZombies(zombiePrefab);
+            BuildNavMeshAndZombies(zombies);
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);
             SetupCamera(player.transform);
@@ -225,7 +227,7 @@ namespace SurvivalLife.EditorTools
             return player;
         }
 
-        private static void BuildNavMeshAndZombies(ZombieAI zombiePrefab)
+        private static void BuildNavMeshAndZombies(List<(ZombieAI prefab, float weight)> zombies)
         {
             var navMesh = new GameObject("NavMesh (bakes on Play)");
             navMesh.AddComponent<RuntimeNavMeshBaker>();
@@ -240,7 +242,16 @@ namespace SurvivalLife.EditorTools
 
             var spawner = spawnerGo.AddComponent<ZombieSpawner>();
             var so = new SerializedObject(spawner);
-            so.FindProperty("zombiePrefab").objectReferenceValue = zombiePrefab;
+            so.FindProperty("zombiePrefab").objectReferenceValue = zombies.Count > 0 ? zombies[0].prefab : null;
+            so.FindProperty("maxAlive").intValue = 5;
+            SerializedProperty variants = so.FindProperty("variants");
+            variants.arraySize = zombies.Count;
+            for (int i = 0; i < zombies.Count; i++)
+            {
+                SerializedProperty v = variants.GetArrayElementAtIndex(i);
+                v.FindPropertyRelative("prefab").objectReferenceValue = zombies[i].prefab;
+                v.FindPropertyRelative("weight").floatValue = zombies[i].weight;
+            }
             SerializedProperty points = so.FindProperty("spawnPoints");
             points.arraySize = spawnPoints.Length;
             for (int i = 0; i < spawnPoints.Length; i++)
@@ -253,48 +264,191 @@ namespace SurvivalLife.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static ZombieAI CreateZombiePrefab(Material bodyMat, Material darkMat, LootTable loot, ItemPickup pickupPrefab)
+        private struct ZombieSpec
         {
-            GameObject zombie = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            zombie.name = "P_Zombie";
-            zombie.GetComponent<Renderer>().sharedMaterial = bodyMat;
+            public string Id, DevName;
+            public float Hp, AimPriority, Wander, Investigate, Chase, Sight, SightAngle, Hearing;
+            public ZombieAttackKind Attack;
+            public float Range, Damage, Cooldown, ProjectileSpeed, DropChance, Weight, Scale;
+            public Color Body, Arms;
+        }
+
+        // Типы по Docs/02_Design/Zombies_and_Enemies.md. Значения прототипные — крутить в Data/Enemies/Z_*.
+        private static ZombieSpec[] ZombieSpecs()
+        {
+            return new[]
+            {
+                new ZombieSpec
+                {
+                    Id = "walker", DevName = "Ходок", Hp = 60f, AimPriority = 1f,
+                    Wander = 1.2f, Investigate = 2.2f, Chase = 3.6f, Sight = 12f, SightAngle = 120f, Hearing = 1f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.6f, Damage = 15f, Cooldown = 1.2f,
+                    DropChance = 0.5f, Weight = 5f, Scale = 1f,
+                    Body = new Color(0.45f, 0.58f, 0.38f), Arms = new Color(0.30f, 0.36f, 0.26f),
+                },
+                new ZombieSpec
+                {
+                    Id = "runner", DevName = "Бегун", Hp = 30f, AimPriority = 1.3f,
+                    Wander = 2f, Investigate = 3.5f, Chase = 6f, Sight = 14f, SightAngle = 140f, Hearing = 1.3f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.5f, Damage = 8f, Cooldown = 0.8f,
+                    DropChance = 0.35f, Weight = 2.5f, Scale = 0.85f,
+                    Body = new Color(0.62f, 0.48f, 0.38f), Arms = new Color(0.42f, 0.30f, 0.24f),
+                },
+                new ZombieSpec
+                {
+                    Id = "brute", DevName = "Толстяк", Hp = 280f, AimPriority = 1f,
+                    Wander = 0.8f, Investigate = 1.6f, Chase = 2.4f, Sight = 10f, SightAngle = 100f, Hearing = 0.8f,
+                    Attack = ZombieAttackKind.Melee, Range = 2.1f, Damage = 30f, Cooldown = 1.8f,
+                    DropChance = 1f, Weight = 1f, Scale = 1.45f,
+                    Body = new Color(0.36f, 0.44f, 0.32f), Arms = new Color(0.24f, 0.29f, 0.21f),
+                },
+                new ZombieSpec
+                {
+                    Id = "spitter", DevName = "Плевун", Hp = 50f, AimPriority = 2f,
+                    Wander = 1f, Investigate = 2f, Chase = 2.8f, Sight = 13f, SightAngle = 130f, Hearing = 1f,
+                    Attack = ZombieAttackKind.Ranged, Range = 9f, Damage = 12f, Cooldown = 2.2f, ProjectileSpeed = 11f,
+                    DropChance = 0.6f, Weight = 1.5f, Scale = 0.95f,
+                    Body = new Color(0.70f, 0.75f, 0.28f), Arms = new Color(0.50f, 0.55f, 0.18f),
+                },
+            };
+        }
+
+        private static List<(ZombieAI prefab, float weight)> CreateZombieVariants(LootTable loot,
+            ItemPickup pickupPrefab, SpitProjectile spitPrefab)
+        {
+            // Старый единый префаб больше не нужен
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(LegacyZombiePrefabPath) != null)
+            {
+                AssetDatabase.DeleteAsset(LegacyZombiePrefabPath);
+            }
+
+            var result = new List<(ZombieAI, float)>();
+            foreach (ZombieSpec spec in ZombieSpecs())
+            {
+                ZombieData data = GetOrCreateZombieData(spec, loot);
+                ZombieAI prefab = CreateZombiePrefab(data, pickupPrefab, spitPrefab);
+                result.Add((prefab, data.spawnWeight));
+            }
+            return result;
+        }
+
+        private static ZombieData GetOrCreateZombieData(ZombieSpec spec, LootTable loot)
+        {
+            string path = ZombieDataFolder + "/Z_" + char.ToUpperInvariant(spec.Id[0]) + spec.Id.Substring(1) + ".asset";
+            var data = AssetDatabase.LoadAssetAtPath<ZombieData>(path);
+            if (data != null)
+            {
+                return data; // существующие не трогаем — их можно настраивать
+            }
+
+            data = ScriptableObject.CreateInstance<ZombieData>();
+            data.id = spec.Id;
+            data.devName = spec.DevName;
+            data.nameKey = "enemy." + spec.Id + ".name";
+            data.maxHealth = spec.Hp;
+            data.aimPriority = spec.AimPriority;
+            data.wanderSpeed = spec.Wander;
+            data.investigateSpeed = spec.Investigate;
+            data.chaseSpeed = spec.Chase;
+            data.sightDistance = spec.Sight;
+            data.sightAngle = spec.SightAngle;
+            data.hearingMultiplier = spec.Hearing;
+            data.attackKind = spec.Attack;
+            data.attackRange = spec.Range;
+            data.attackDamage = spec.Damage;
+            data.attackCooldown = spec.Cooldown;
+            data.projectileSpeed = spec.ProjectileSpeed > 0f ? spec.ProjectileSpeed : 12f;
+            data.lootTable = loot;
+            data.dropChance = spec.DropChance;
+            data.spawnWeight = spec.Weight;
+            data.scale = spec.Scale;
+            data.bodyColor = spec.Body;
+            data.armColor = spec.Arms;
+
+            AssetDatabase.CreateAsset(data, path);
+            AssetDatabase.SaveAssets();
+            return data;
+        }
+
+        private static ZombieAI CreateZombiePrefab(ZombieData data, ItemPickup pickupPrefab, SpitProjectile spitPrefab)
+        {
+            float s = data.scale;
+            string name = "P_Zombie_" + char.ToUpperInvariant(data.id[0]) + data.id.Substring(1);
+            Material bodyMat = GetOrCreateMaterial("Zombie_" + data.id, data.bodyColor);
+            Material armMat = GetOrCreateMaterial("Zombie_" + data.id + "_Arms", data.armColor);
+
+            // Корень без масштаба (так проще NavMeshAgent), размер задаём коллайдером и детьми
+            var zombie = new GameObject(name);
+            var capsule = zombie.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.5f * s;
+            capsule.height = 2f * s;
+            capsule.center = Vector3.zero;
+
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(zombie.transform, false);
+            body.transform.localScale = Vector3.one * s;
+            body.GetComponent<Renderer>().sharedMaterial = bodyMat;
 
             // Вытянутые вперёд руки — классическая поза зомби
-            CreateVisualPart("Arm_L", zombie.transform, new Vector3(-0.32f, 0.45f, 0.45f),
-                new Vector3(0.16f, 0.16f, 0.8f), darkMat);
-            CreateVisualPart("Arm_R", zombie.transform, new Vector3(0.32f, 0.45f, 0.45f),
-                new Vector3(0.16f, 0.16f, 0.8f), darkMat);
+            CreateVisualPart("Arm_L", zombie.transform, new Vector3(-0.32f, 0.45f, 0.45f) * s,
+                new Vector3(0.16f, 0.16f, 0.8f) * s, armMat);
+            CreateVisualPart("Arm_R", zombie.transform, new Vector3(0.32f, 0.45f, 0.45f) * s,
+                new Vector3(0.16f, 0.16f, 0.8f) * s, armMat);
 
             var health = zombie.AddComponent<Health>();
             var healthSo = new SerializedObject(health);
-            healthSo.FindProperty("maxHealth").floatValue = 60f;
+            healthSo.FindProperty("maxHealth").floatValue = data.maxHealth;
             healthSo.FindProperty("team").enumValueIndex = (int)Team.Enemy;
             healthSo.ApplyModifiedPropertiesWithoutUndo();
 
             zombie.AddComponent<HitFlash>();
 
             var agent = zombie.AddComponent<NavMeshAgent>();
-            agent.baseOffset = 1f;
-            agent.height = 2f;
-            agent.radius = 0.45f;
-            agent.speed = 1.2f;
+            agent.baseOffset = s;
+            agent.height = 2f * s;
+            agent.radius = 0.45f * s;
+            agent.speed = data.wanderSpeed;
             agent.angularSpeed = 360f;
             agent.acceleration = 12f;
-            agent.stoppingDistance = 1.2f;
+            agent.stoppingDistance = data.attackKind == ZombieAttackKind.Ranged
+                ? data.attackRange * 0.8f
+                : Mathf.Max(1f, data.attackRange * 0.75f);
             agent.enabled = false; // включает ZombieAI, когда NavMesh уже построен
 
-            zombie.AddComponent<ZombieAI>();
+            var ai = zombie.AddComponent<ZombieAI>();
+            var aiSo = new SerializedObject(ai);
+            aiSo.FindProperty("data").objectReferenceValue = data;
+            aiSo.FindProperty("spitPrefab").objectReferenceValue = spitPrefab;
+            aiSo.ApplyModifiedPropertiesWithoutUndo();
 
             var drop = zombie.AddComponent<LootDropOnDeath>();
             var dropSo = new SerializedObject(drop);
-            dropSo.FindProperty("lootTable").objectReferenceValue = loot;
+            dropSo.FindProperty("lootTable").objectReferenceValue = data.lootTable;
             dropSo.FindProperty("pickupPrefab").objectReferenceValue = pickupPrefab;
-            dropSo.FindProperty("dropChance").floatValue = 0.5f;
+            dropSo.FindProperty("dropChance").floatValue = data.dropChance;
             dropSo.ApplyModifiedPropertiesWithoutUndo();
 
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(zombie, ZombiePrefabPath);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(zombie, "Assets/_Project/Prefabs/" + name + ".prefab");
             Object.DestroyImmediate(zombie);
             return prefab.GetComponent<ZombieAI>();
+        }
+
+        private static SpitProjectile CreateSpitPrefab(Material material)
+        {
+            GameObject spit = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            spit.name = "P_Spit";
+            Object.DestroyImmediate(spit.GetComponent<Collider>());
+            spit.transform.localScale = new Vector3(0.35f, 0.35f, 0.35f);
+            var rend = spit.GetComponent<Renderer>();
+            rend.sharedMaterial = material;
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            spit.AddComponent<SpitProjectile>();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(spit, SpitPrefabPath);
+            Object.DestroyImmediate(spit);
+            return prefab.GetComponent<SpitProjectile>();
         }
 
         private static void CreateVisualPart(string name, Transform parent, Vector3 localPosition,
