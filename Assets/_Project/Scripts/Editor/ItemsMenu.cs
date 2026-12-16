@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using System.Linq;
+using SurvivalLife.Items;
+using UnityEditor;
+using UnityEngine;
+
+namespace SurvivalLife.EditorTools
+{
+    /// <summary>
+    /// Меню для предметов:
+    /// Survival Life → Create Default Items — создаёт/обновляет стартовый набор предметов;
+    /// Survival Life → Refresh Item Database — собирает все предметы проекта в ItemDatabase.
+    /// </summary>
+    public static class ItemsMenu
+    {
+        private const string ItemsFolder = "Assets/_Project/Data/Items";
+        private const string DatabasePath = ItemsFolder + "/ItemDatabase.asset";
+
+        private struct ItemSpec
+        {
+            public string Id;
+            public string DevName;
+            public ItemCategory Category;
+            public int MaxStack;
+            public float LootWeight;
+            public float Heal;
+            public Color Color;
+
+            public ItemSpec(string id, string devName, ItemCategory category, int maxStack,
+                float lootWeight, float heal, Color color)
+            {
+                Id = id;
+                DevName = devName;
+                Category = category;
+                MaxStack = maxStack;
+                LootWeight = lootWeight;
+                Heal = heal;
+                Color = color;
+            }
+        }
+
+        // Стартовый набор по Docs/02_Design/Economy_and_Progression.md
+        private static ItemSpec[] DefaultItems()
+        {
+            return new[]
+            {
+                new ItemSpec("ammo_pistol", "Патроны 9 мм", ItemCategory.Ammo, 60, 0.8f, 0f, new Color(0.95f, 0.80f, 0.20f)),
+                new ItemSpec("medkit", "Аптечка", ItemCategory.Medical, 3, 0.15f, 50f, new Color(0.90f, 0.25f, 0.25f)),
+                new ItemSpec("bandage", "Бинт", ItemCategory.Medical, 5, 0.45f, 15f, new Color(0.95f, 0.95f, 0.90f)),
+                new ItemSpec("food_can", "Консервы", ItemCategory.Food, 10, 0.5f, 5f, new Color(0.75f, 0.55f, 0.35f)),
+                new ItemSpec("water", "Вода", ItemCategory.Food, 10, 0.5f, 0f, new Color(0.35f, 0.65f, 0.95f)),
+                new ItemSpec("wood", "Дерево", ItemCategory.Resource, 20, 0.9f, 0f, new Color(0.55f, 0.38f, 0.22f)),
+                new ItemSpec("metal", "Металл", ItemCategory.Resource, 20, 0.6f, 0f, new Color(0.60f, 0.63f, 0.68f)),
+                new ItemSpec("cloth", "Ткань", ItemCategory.Resource, 20, 0.6f, 0f, new Color(0.80f, 0.70f, 0.85f)),
+                new ItemSpec("fuel", "Топливо", ItemCategory.Resource, 10, 0.25f, 0f, new Color(0.25f, 0.45f, 0.25f)),
+                new ItemSpec("parts", "Детали", ItemCategory.Resource, 15, 0.3f, 0f, new Color(0.40f, 0.40f, 0.45f)),
+            };
+        }
+
+        [MenuItem("Survival Life/Create Default Items")]
+        public static void CreateDefaultItems()
+        {
+            int created = 0;
+            int updated = 0;
+
+            foreach (ItemSpec spec in DefaultItems())
+            {
+                string path = ItemsFolder + "/I_" + ToPascal(spec.Id) + ".asset";
+                var item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+                bool isNew = item == null;
+                if (isNew)
+                {
+                    item = ScriptableObject.CreateInstance<ItemData>();
+                }
+
+                item.id = spec.Id;
+                item.devName = spec.DevName;
+                item.nameKey = "item." + spec.Id + ".name";
+                item.descriptionKey = "item." + spec.Id + ".desc";
+                item.category = spec.Category;
+                item.maxStack = spec.MaxStack;
+                item.lootWeight = spec.LootWeight;
+                item.healAmount = spec.Heal;
+                item.prototypeColor = spec.Color;
+
+                if (isNew)
+                {
+                    AssetDatabase.CreateAsset(item, path);
+                    created++;
+                }
+                else
+                {
+                    EditorUtility.SetDirty(item);
+                    updated++;
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            ItemDatabase database = RefreshDatabase();
+
+            Selection.activeObject = database;
+            EditorGUIUtility.PingObject(database);
+            Debug.Log($"[Survival Life] Предметы: создано {created}, обновлено {updated}. " +
+                      $"В базе всего {database.Items.Count}.");
+        }
+
+        [MenuItem("Survival Life/Refresh Item Database")]
+        private static void RefreshDatabaseMenu()
+        {
+            ItemDatabase database = RefreshDatabase();
+            Selection.activeObject = database;
+            Debug.Log("[Survival Life] ItemDatabase обновлена: " + database.Items.Count + " предметов.");
+        }
+
+        public static ItemDatabase RefreshDatabase()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DatabasePath);
+            if (database == null)
+            {
+                database = ScriptableObject.CreateInstance<ItemDatabase>();
+                AssetDatabase.CreateAsset(database, DatabasePath);
+            }
+
+            List<ItemData> all = AssetDatabase.FindAssets("t:" + nameof(ItemData))
+                .Select(guid => AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(item => item != null)
+                .OrderBy(item => item.category)
+                .ThenBy(item => item.id)
+                .ToList();
+
+            foreach (IGrouping<string, ItemData> duplicate in all.GroupBy(i => i.id).Where(g => g.Count() > 1))
+            {
+                Debug.LogError("[Survival Life] Одинаковый id «" + duplicate.Key + "» у предметов: " +
+                               string.Join(", ", duplicate.Select(i => i.name)));
+            }
+
+            database.SetItems(all);
+            EditorUtility.SetDirty(database);
+            AssetDatabase.SaveAssets();
+            return database;
+        }
+
+        private static string ToPascal(string id)
+        {
+            return string.Concat(id.Split('_').Where(p => p.Length > 0)
+                .Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1)));
+        }
+    }
+}

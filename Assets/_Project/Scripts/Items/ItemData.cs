@@ -1,0 +1,60 @@
+using UnityEngine;
+
+namespace SurvivalLife.Items
+{
+    public enum ItemCategory
+    {
+        Resource,
+        Ammo,
+        Medical,
+        Food,
+        Weapon,
+        Quest,
+    }
+
+    /// <summary>
+    /// Описание одного вида предмета (дерево, патроны, аптечка...).
+    /// Создаётся через Assets → Create → Survival Life → Item
+    /// или меню Survival Life → Create Default Items.
+    /// </summary>
+    [CreateAssetMenu(fileName = "I_NewItem", menuName = "Survival Life/Item")]
+    public class ItemData : ScriptableObject
+    {
+        [Tooltip("Уникальный id латиницей. Используется в сохранениях — после релиза не менять!")]
+        public string id = "new_item";
+
+        [Tooltip("Только для редактора и логов. В интерфейсе показываем текст по nameKey.")]
+        public string devName = "Новый предмет";
+
+        [Header("Локализация")]
+        [Tooltip("Ключ названия, например item.wood.name")]
+        public string nameKey = "item.new_item.name";
+        [Tooltip("Ключ описания, например item.wood.desc")]
+        public string descriptionKey = "item.new_item.desc";
+
+        [Header("Свойства")]
+        public ItemCategory category = ItemCategory.Resource;
+        [Tooltip("Сколько штук помещается в одну ячейку рюкзака")]
+        [Min(1)] public int maxStack = 20;
+        [Tooltip("Редкость 0..1 — для таблиц лута (1 = часто, 0.1 = редко)")]
+        [Range(0.01f, 1f)] public float lootWeight = 0.5f;
+
+        [Header("Использование")]
+        [Tooltip("Сколько здоровья лечит (для категории Medical/Food)")]
+        [Min(0)] public float healAmount;
+
+        [Header("Внешний вид")]
+        [Tooltip("Иконка для интерфейса (позже — из meshy.ai / художника)")]
+        public Sprite icon;
+        [Tooltip("Цвет заглушки, пока нет иконки и модели")]
+        public Color prototypeColor = Color.white;
+
+        private void OnValidate()
+        {
+            if (!string.IsNullOrEmpty(id))
+            {
+                id = id.Trim().ToLowerInvariant().Replace(' ', '_');
+            }
+        }
+    }
+}
