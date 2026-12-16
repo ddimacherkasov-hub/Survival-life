@@ -8,7 +8,8 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Меню для предметов:
-    /// Survival Life → Create Default Items — создаёт/обновляет стартовый набор предметов;
+    /// Survival Life → Create Default Items — создаёт НЕДОСТАЮЩИЕ предметы стартового набора
+    /// (уже существующие не трогает — их значения можно спокойно менять в Inspector);
     /// Survival Life → Refresh Item Database — собирает все предметы проекта в ItemDatabase.
     /// </summary>
     public static class ItemsMenu
@@ -62,17 +63,19 @@ namespace SurvivalLife.EditorTools
         public static void CreateDefaultItems()
         {
             int created = 0;
-            int updated = 0;
+            int skipped = 0;
 
             foreach (ItemSpec spec in DefaultItems())
             {
                 string path = ItemsFolder + "/I_" + ToPascal(spec.Id) + ".asset";
                 var item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
-                bool isNew = item == null;
-                if (isNew)
+                if (item != null)
                 {
-                    item = ScriptableObject.CreateInstance<ItemData>();
+                    skipped++;
+                    continue;
                 }
+
+                item = ScriptableObject.CreateInstance<ItemData>();
 
                 item.id = spec.Id;
                 item.devName = spec.DevName;
@@ -84,16 +87,8 @@ namespace SurvivalLife.EditorTools
                 item.healAmount = spec.Heal;
                 item.prototypeColor = spec.Color;
 
-                if (isNew)
-                {
-                    AssetDatabase.CreateAsset(item, path);
-                    created++;
-                }
-                else
-                {
-                    EditorUtility.SetDirty(item);
-                    updated++;
-                }
+                AssetDatabase.CreateAsset(item, path);
+                created++;
             }
 
             AssetDatabase.SaveAssets();
@@ -101,7 +96,7 @@ namespace SurvivalLife.EditorTools
 
             Selection.activeObject = database;
             EditorGUIUtility.PingObject(database);
-            Debug.Log($"[Survival Life] Предметы: создано {created}, обновлено {updated}. " +
+            Debug.Log($"[Survival Life] Предметы: создано {created}, уже были {skipped}. " +
                       $"В базе всего {database.Items.Count}.");
         }
 

@@ -640,23 +640,29 @@ namespace SurvivalLife.EditorTools
         private static LootTable SaveLootTable(string name, int minRolls, int maxRolls, ItemDatabase items,
             params (string id, int min, int max, float weight)[] entries)
         {
+            // Существующую таблицу не перезаписываем (её можно настраивать руками),
+            // только добавляем предметы, которых в ней ещё нет.
             string path = LootTablesFolder + "/" + name + ".asset";
             var table = AssetDatabase.LoadAssetAtPath<LootTable>(path);
             if (table == null)
             {
                 table = ScriptableObject.CreateInstance<LootTable>();
+                table.minRolls = minRolls;
+                table.maxRolls = maxRolls;
+                table.entries = new List<LootTable.Entry>();
                 AssetDatabase.CreateAsset(table, path);
             }
 
-            table.minRolls = minRolls;
-            table.maxRolls = maxRolls;
-            table.entries = new List<LootTable.Entry>();
             foreach (var e in entries)
             {
                 ItemData item = items.GetById(e.id);
                 if (item == null)
                 {
                     Debug.LogWarning("[Survival Life] Нет предмета с id " + e.id + " для " + name);
+                    continue;
+                }
+                if (table.entries.Exists(x => x.item == item))
+                {
                     continue;
                 }
                 table.entries.Add(new LootTable.Entry
