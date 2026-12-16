@@ -43,7 +43,7 @@ namespace SurvivalLife.Localization
             { "ui.build.status_ok", "{0}: свободно {1}" },
             { "ui.build.reason_no_lot", "Нет свободного места ({0})" },
             { "ui.build.reason_resources", "Не хватает ресурсов" },
-            { "ui.build.choose_lot", "Куда поставить «{0}»? Нажми на мигающий участок" },
+            { "ui.build.choose_lot", "Куда поставить «{0}»? Подойди к мигающему участку и нажми «Построить здесь» (E)" },
             { "ui.build.cancel", "Отмена" },
 
             // Лагерь (участки)
@@ -69,6 +69,10 @@ namespace SurvivalLife.Localization
             { "ui.camp.stored", "· накоплено {0}/{1}" },
             { "ui.camp.collect", "Собрать\n{0} × {1}" },
             { "ui.camp.stash_full", "Склад полон\n(улучши склад)" },
+            { "ui.camp.come_closer", "Подойди ближе, чтобы строить или собирать" },
+            { "ui.base.interact_open", "Открыть\n{0}" },
+            { "ui.base.interact_close", "Закрыть\n{0}" },
+            { "ui.base.interact_build", "Построить здесь\n{0}" },
 
             // Рейд
             { "ui.raid.extracting", "Эвакуация… {0}" },
