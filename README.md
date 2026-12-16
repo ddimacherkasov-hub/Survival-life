@@ -1,5 +1,7 @@
 # Survival life
 
+> Текущий статус и открытые решения — [Docs/PROGRESS.md](Docs/PROGRESS.md). Правила для работы (и для Claude) — [CLAUDE.md](CLAUDE.md).
+
 Гра на Unity з 3D-моделями з Meshy AI. Робоча назва в документах — ZombieFarm.
 
 **Документи гри:** [Docs/](Docs/) — концепт, механіки, сюжет, архітектура, [роадмап](Docs/05_Roadmap/Roadmap.md), локалізація, туторіал.

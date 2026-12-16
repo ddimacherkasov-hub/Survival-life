@@ -1,0 +1,44 @@
+# CLAUDE.md — инструкции для Claude (и людей) в проекте Survival life
+
+Читай этот файл перед любой задачей. Текущий статус и открытые решения — в `Docs/PROGRESS.md`.
+Дизайн игры — в `Docs/` (концепт, механики, сюжет, архитектура, роадмап).
+
+## Проект
+- Игра: выживание в зомби-апокалипсисе на ферме деда + управление лагерем. Рабочее название в доках — ZombieFarm.
+- Движок: **Unity 6.7 LTS (6000.7.0f1)**, URP, новый Input System. Другую версию не использовать.
+- Платформы: мобильные (только горизонтальная ориентация) + ПК Windows.
+- Команда: двое (ddimacherkasov-hub и LoGGerty), общий репо, ветка `main`.
+
+## Структура
+- Всё своё — в `Assets/_Project/`: `Scripts/<Система>/`, `Data/` (ScriptableObject-ассеты), `Prefabs/`, `Scenes/`, `Art/`.
+- Неймспейсы: `SurvivalLife.<Папка>` (Core, Player, Combat, Enemies, Items, Raid, Camp, Save, UI, Localization, EditorTools).
+- Скрипты редактора — в `Scripts/Editor/` (отдельная editor-сборка).
+
+## Как устроены сцены (ВАЖНО)
+- Сцены `Base_Prototype` и `Raid_Prototype` **генерируются кодом** из меню **Survival Life**:
+  - `Create Default Items` / `Create Default Buildings` — создают недостающие ассеты в `Data/` (существующие не трогают);
+  - `Create Raid Prototype Scene` / `Create Base Prototype Scene` — пересоздают сцену целиком.
+- Генераторы: `Scripts/Editor/PrototypeSceneBuilder.cs`, `BaseSceneBuilder.cs`, `ItemsMenu.cs`, `BuildingsMenu.cs`.
+- Новое на сцене добавляй **через генератор**, а не руками в сцене — иначе пропадёт при пересоздании.
+- Префабы `P_Zombie`, `P_ItemPickup`, `P_Grenade` пересоздаются генератором рейда; `P_Bullet` создаётся один раз.
+- Пересоздаёт сцены **один человек за раз** (договориться в чате), потом коммит + пуш. Второй делает `git pull`.
+
+## Правила кода
+- **Данные — в ScriptableObject** (`ItemData`, `WeaponData`, `LootTable`, `BuildingData`...), баланс не хардкодить в логике.
+- **Тексты только по ключам** через `Loc.Get("ключ")` / `Loc.Format(...)` (`Scripts/Localization/Loc.cs` — временная заглушка, позже Unity Localization). Ключи: `ui.<экран>.<что>`, `item.<id>.name`, `building.<id>.name`. `devName` у ассетов — только для редактора/отладки.
+- **Статические поля/события/автосвойства**: Unity 6.7 требует `[AutoStaticsCleanup]` или `[NoAutoStaticsCleanup]` (`using Unity.Scripting.LifecycleManagement;`) **и** `partial` у класса — иначе предупреждения UAL0010/UAL0013, а без `partial` — ошибка компиляции. Лучше вообще избегать статики.
+- `Object.FindFirstObjectByType` устарел — использовать `FindAnyObjectByType`.
+- Ввод: `InputAction` в коде (клавиатура/мышь + геймпад). Экранные кнопки телефона — `OnScreenButton`/`OnScreenStick`, эмулирующие геймпад.
+- **.meta-файлы** коммитить всегда. Если создаёшь .cs вне Unity — создай и `.meta` со случайным guid (иначе у двух людей Unity сгенерирует разные guid и сломаются ссылки).
+- Герой на слое `Ignore Raycast` (2): свои пули/лучи видимости в него не упираются.
+- Связь систем: события C# (`Health.Died`, `Inventory.Changed`, `NoiseEvents.NoiseMade`...).
+- Сохранение: `Scripts/Save/GameSession.cs` (JSON в `Application.persistentDataPath/survival_life_save.json`, поле `version`). id предметов/построек в сохранениях — не менять.
+
+## Git
+- Перед работой: `git pull`. После: `git status` → `git add -A && git commit -m "..." && git push`.
+- `rejected (fetch first)` → `git pull --no-edit && git push`. При CONFLICT — остановиться и написать напарнику.
+- Одну сцену/префаб одновременно не редактируем. Коммиты маленькие и частые.
+- Большие файлы (модели, текстуры, звук) идут через Git LFS автоматически (`.gitattributes`).
+
+## Порядок работы над фичей (из роадмапа)
+Данные (SO) → логика → UI → ассеты → тест → баланс. Маленькими шагами, каждый шаг проверяется в Play.
