@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 6584911510841162009}
   - component: {fileID: 4842535393739111506}
   - component: {fileID: 7910922079323707558}
+  - component: {fileID: 8781205798528638841}
   m_Layer: 0
   m_Name: P_Zombie
   m_TagString: Untagged
@@ -287,6 +288,21 @@ MonoBehaviour:
   attackDamage: 15
   attackCooldown: 1.2
   corpseLifetime: 4
+--- !u!114 &8781205798528638841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9029560454184600567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fdc7070bc4d43a29e49f4b8bf630b00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.LootDropOnDeath
+  lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
+  dropChance: 0.5
+  pickupPrefab: {fileID: 8376332287603248398, guid: 1acbc044cc7d3424198cab295d566e6d, type: 3}
 --- !u!1 &9049483683477076858
 GameObject:
   m_ObjectHideFlags: 0

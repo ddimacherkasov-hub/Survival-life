@@ -17,6 +17,7 @@ MonoBehaviour:
   fireRate: 4
   automatic: 1
   pelletsPerShot: 1
+  ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
   magazineSize: 12
   reloadTime: 1.2
   spreadAngle: 4

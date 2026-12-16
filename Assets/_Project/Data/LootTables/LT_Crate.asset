@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9521029610694912bff87c5df6237f23, type: 3}
+  m_Name: LT_Crate
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.LootTable
+  minRolls: 2
+  maxRolls: 3
+  entries:
+  - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    minAmount: 6
+    maxAmount: 12
+    weight: 0.9
+  - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+    minAmount: 2
+    maxAmount: 5
+    weight: 0.9
+  - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    minAmount: 1
+    maxAmount: 3
+    weight: 0.6
+  - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+    minAmount: 1
+    maxAmount: 3
+    weight: 0.6
+  - item: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.45
+  - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.12
+  - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.5
+  - item: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.5
+  - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.3
