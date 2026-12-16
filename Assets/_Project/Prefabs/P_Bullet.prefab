@@ -104,6 +104,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55443c5b11d44302a38677b52f4af461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.Bullet
+  legDamageMultiplier: 0.8
+  legSlowMultiplier: 0.6
+  legSlowDuration: 1.2
 --- !u!96 &5485044397316020450
 TrailRenderer:
   serializedVersion: 4
