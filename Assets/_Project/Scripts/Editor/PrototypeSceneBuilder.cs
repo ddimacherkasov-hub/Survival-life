@@ -4,10 +4,12 @@ using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Enemies;
 using SurvivalLife.Player;
+using SurvivalLife.Raid;
 using SurvivalLife.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.InputSystem.UI;
@@ -19,7 +21,8 @@ namespace SurvivalLife.EditorTools
     /// <summary>
     /// Меню Survival Life → Create Raid Prototype Scene.
     /// Собирает серую тестовую сцену рейда: земля, стены, ящики, герой-капсула со стрельбой,
-    /// манекены-мишени, изометрическая камера, HUD патронов и экранное управление для телефона.
+    /// зомби (спавнер + NavMesh при старте), манекены-мишени, изометрическая камера,
+    /// HUD (патроны, здоровье) и экранное управление для телефона.
     /// </summary>
     public static class PrototypeSceneBuilder
     {
@@ -28,6 +31,7 @@ namespace SurvivalLife.EditorTools
         private const string MaterialsFolder = MaterialsRoot + "/Prototype";
         private const string WeaponPath = "Assets/_Project/Data/Items/W_Pistol.asset";
         private const string BulletPrefabPath = "Assets/_Project/Prefabs/P_Bullet.prefab";
+        private const string ZombiePrefabPath = "Assets/_Project/Prefabs/P_Zombie.prefab";
         private const int IgnoreRaycastLayer = 2;
 
         [MenuItem("Survival Life/Create Raid Prototype Scene")]
@@ -54,13 +58,17 @@ namespace SurvivalLife.EditorTools
             Material accentMat = GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
             Material enemyMat = GetOrCreateMaterial("Enemy", new Color(0.80f, 0.22f, 0.20f));
             Material markerMat = GetOrCreateMaterial("AimMarker", new Color(1.00f, 0.30f, 0.25f));
+            Material zombieMat = GetOrCreateMaterial("Zombie", new Color(0.45f, 0.58f, 0.38f));
+            Material zombieDarkMat = GetOrCreateMaterial("ZombieDark", new Color(0.30f, 0.36f, 0.26f));
 
             WeaponData pistol = GetOrCreateWeapon();
             Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
+            ZombieAI zombiePrefab = CreateZombiePrefab(zombieMat, zombieDarkMat);
 
             BuildEnvironment(groundMat, wallMat, crateMat);
             GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab);
             BuildTargetDummies(enemyMat);
+            BuildNavMeshAndZombies(zombiePrefab);
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);
             SetupCamera(player.transform);
@@ -146,9 +154,94 @@ namespace SurvivalLife.EditorTools
             shooterSo.FindProperty("bulletPrefab").objectReferenceValue = bulletPrefab;
             shooterSo.ApplyModifiedPropertiesWithoutUndo();
 
+            var flash = player.AddComponent<HitFlash>();
+            var flashSo = new SerializedObject(flash);
+            flashSo.FindProperty("flashColor").colorValue = new Color(1f, 0.25f, 0.2f);
+            flashSo.FindProperty("duration").floatValue = 0.12f;
+            flashSo.ApplyModifiedPropertiesWithoutUndo();
+
+            player.AddComponent<PlayerDeath>();
+
             // Слой Ignore Raycast: свои пули и проверка видимости цели не упираются в героя
             SetLayerRecursively(player, IgnoreRaycastLayer);
             return player;
+        }
+
+        private static void BuildNavMeshAndZombies(ZombieAI zombiePrefab)
+        {
+            var navMesh = new GameObject("NavMesh (bakes on Play)");
+            navMesh.AddComponent<RuntimeNavMeshBaker>();
+
+            var spawnerGo = new GameObject("ZombieSpawner");
+            var spawnPoints = new[]
+            {
+                new Vector3(-24f, 0f, 24f), new Vector3(0f, 0f, 25f), new Vector3(24f, 0f, 24f),
+                new Vector3(25f, 0f, 0f), new Vector3(24f, 0f, -24f), new Vector3(0f, 0f, -25f),
+                new Vector3(-24f, 0f, -24f), new Vector3(-25f, 0f, 0f),
+            };
+
+            var spawner = spawnerGo.AddComponent<ZombieSpawner>();
+            var so = new SerializedObject(spawner);
+            so.FindProperty("zombiePrefab").objectReferenceValue = zombiePrefab;
+            SerializedProperty points = so.FindProperty("spawnPoints");
+            points.arraySize = spawnPoints.Length;
+            for (int i = 0; i < spawnPoints.Length; i++)
+            {
+                var point = new GameObject("SpawnPoint_" + (i + 1)).transform;
+                point.SetParent(spawnerGo.transform, false);
+                point.position = spawnPoints[i];
+                points.GetArrayElementAtIndex(i).objectReferenceValue = point;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static ZombieAI CreateZombiePrefab(Material bodyMat, Material darkMat)
+        {
+            GameObject zombie = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            zombie.name = "P_Zombie";
+            zombie.GetComponent<Renderer>().sharedMaterial = bodyMat;
+
+            // Вытянутые вперёд руки — классическая поза зомби
+            CreateVisualPart("Arm_L", zombie.transform, new Vector3(-0.32f, 0.45f, 0.45f),
+                new Vector3(0.16f, 0.16f, 0.8f), darkMat);
+            CreateVisualPart("Arm_R", zombie.transform, new Vector3(0.32f, 0.45f, 0.45f),
+                new Vector3(0.16f, 0.16f, 0.8f), darkMat);
+
+            var health = zombie.AddComponent<Health>();
+            var healthSo = new SerializedObject(health);
+            healthSo.FindProperty("maxHealth").floatValue = 60f;
+            healthSo.FindProperty("team").enumValueIndex = (int)Team.Enemy;
+            healthSo.ApplyModifiedPropertiesWithoutUndo();
+
+            zombie.AddComponent<HitFlash>();
+
+            var agent = zombie.AddComponent<NavMeshAgent>();
+            agent.baseOffset = 1f;
+            agent.height = 2f;
+            agent.radius = 0.45f;
+            agent.speed = 1.2f;
+            agent.angularSpeed = 360f;
+            agent.acceleration = 12f;
+            agent.stoppingDistance = 1.2f;
+            agent.enabled = false; // включает ZombieAI, когда NavMesh уже построен
+
+            zombie.AddComponent<ZombieAI>();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(zombie, ZombiePrefabPath);
+            Object.DestroyImmediate(zombie);
+            return prefab.GetComponent<ZombieAI>();
+        }
+
+        private static void CreateVisualPart(string name, Transform parent, Vector3 localPosition,
+            Vector3 localScale, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            part.GetComponent<Renderer>().sharedMaterial = material;
         }
 
         private static void BuildTargetDummies(Material enemyMat)
@@ -156,8 +249,7 @@ namespace SurvivalLife.EditorTools
             var root = new GameObject("TargetDummies").transform;
             var positions = new[]
             {
-                new Vector3(8f, 1f, -4f), new Vector3(-10f, 1f, 2f), new Vector3(3f, 1f, 14f),
-                new Vector3(-6f, 1f, -16f), new Vector3(18f, 1f, 10f),
+                new Vector3(8f, 1f, -4f), new Vector3(-10f, 1f, 2f),
             };
 
             for (int i = 0; i < positions.Length; i++)
@@ -229,11 +321,54 @@ namespace SurvivalLife.EditorTools
             bar.raycastTarget = false;
             bar.enabled = false;
 
+            BuildHealthBar(canvasGo.transform, shooter.GetComponent<Health>());
+
             var hud = canvasGo.AddComponent<AmmoHud>();
             var so = new SerializedObject(hud);
             so.FindProperty("shooter").objectReferenceValue = shooter;
             so.FindProperty("ammoText").objectReferenceValue = text;
             so.FindProperty("reloadBar").objectReferenceValue = bar;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildHealthBar(Transform canvas, Health health)
+        {
+            Sprite sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            var background = new GameObject("HealthBar", typeof(RectTransform), typeof(Image));
+            background.transform.SetParent(canvas, false);
+            var bgRect = background.GetComponent<RectTransform>();
+            bgRect.anchorMin = new Vector2(0f, 1f);
+            bgRect.anchorMax = new Vector2(0f, 1f);
+            bgRect.pivot = new Vector2(0f, 1f);
+            bgRect.anchoredPosition = new Vector2(40f, -40f);
+            bgRect.sizeDelta = new Vector2(420f, 34f);
+            var bgImage = background.GetComponent<Image>();
+            bgImage.sprite = sprite;
+            bgImage.type = Image.Type.Sliced;
+            bgImage.color = new Color(0f, 0f, 0f, 0.55f);
+            bgImage.raycastTarget = false;
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(background.transform, false);
+            var fillRect = fillGo.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = new Vector2(4f, 4f);
+            fillRect.offsetMax = new Vector2(-4f, -4f);
+            var fill = fillGo.GetComponent<Image>();
+            fill.sprite = sprite;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fill.fillAmount = 1f;
+            fill.color = new Color(0.35f, 0.85f, 0.35f);
+            fill.raycastTarget = false;
+
+            var hud = background.AddComponent<PlayerHealthHud>();
+            var so = new SerializedObject(hud);
+            so.FindProperty("health").objectReferenceValue = health;
+            so.FindProperty("fill").objectReferenceValue = fill;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

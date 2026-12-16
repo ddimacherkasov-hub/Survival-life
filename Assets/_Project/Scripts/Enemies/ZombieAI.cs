@@ -1,0 +1,360 @@
+using System;
+using SurvivalLife.Combat;
+using SurvivalLife.Core;
+using UnityEngine;
+using UnityEngine.AI;
+using Random = UnityEngine.Random;
+
+namespace SurvivalLife.Enemies
+{
+    /// <summary>
+    /// Базовый зомби («Ходок»).
+    /// Бродит → слышит шум (выстрел) и идёт проверить → видит героя и бежит за ним → бьёт вблизи.
+    /// Потерял из виду на <see cref="loseTargetTime"/> секунд — идёт к месту, где видел в последний раз.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    [RequireComponent(typeof(Health))]
+    public class ZombieAI : MonoBehaviour
+    {
+        public enum State
+        {
+            Wander,
+            Investigate,
+            Chase,
+            Attack,
+            Dead,
+        }
+
+        [Header("Скорость")]
+        [SerializeField] private float wanderSpeed = 1.2f;
+        [SerializeField] private float investigateSpeed = 2.2f;
+        [SerializeField] private float chaseSpeed = 3.6f;
+
+        [Header("Блуждание")]
+        [SerializeField] private float wanderRadius = 8f;
+        [SerializeField] private Vector2 wanderPause = new Vector2(1.5f, 4f);
+
+        [Header("Зрение")]
+        [SerializeField] private float sightDistance = 12f;
+        [Tooltip("Полный угол обзора в градусах")]
+        [SerializeField] private float sightAngle = 120f;
+        [Tooltip("Ближе этого замечает героя в любом направлении")]
+        [SerializeField] private float closeSenseDistance = 2.5f;
+        [Tooltip("Высота глаз относительно центра зомби")]
+        [SerializeField] private float eyeOffset = 0.6f;
+
+        [Header("Слух")]
+        [Tooltip("Множитель радиуса шума (1 = слышит ровно в радиусе выстрела)")]
+        [SerializeField] private float hearingMultiplier = 1f;
+
+        [Header("Погоня")]
+        [SerializeField] private float loseTargetTime = 4f;
+
+        [Header("Атака")]
+        [SerializeField] private float attackRange = 1.6f;
+        [SerializeField] private float attackDamage = 15f;
+        [SerializeField] private float attackCooldown = 1.2f;
+
+        [Header("Смерть")]
+        [SerializeField] private float corpseLifetime = 4f;
+
+        private NavMeshAgent agent;
+        private Health health;
+        private Health target;
+        private Vector3 home;
+        private Vector3 investigatePoint;
+        private Vector3 lastSeenPosition;
+        private float lastSeenTime = float.NegativeInfinity;
+        private float nextWanderTime;
+        private float nextAttackTime;
+
+        public State CurrentState { get; private set; } = State.Wander;
+
+        public bool IsDead => CurrentState == State.Dead;
+
+        /// <summary>Сменилось состояние (для анимаций и звуков позже).</summary>
+        public event Action<State> StateChanged;
+
+        private void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+            health = GetComponent<Health>();
+        }
+
+        private void OnEnable()
+        {
+            health.Died += OnDied;
+            NoiseEvents.NoiseMade += OnNoise;
+        }
+
+        private void OnDisable()
+        {
+            health.Died -= OnDied;
+            NoiseEvents.NoiseMade -= OnNoise;
+        }
+
+        private void Start()
+        {
+            if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+            {
+                Debug.LogWarning("[ZombieAI] Нет NavMesh рядом с " + name + " — зомби стоит на месте.", this);
+                enabled = false;
+                return;
+            }
+
+            agent.enabled = true;
+            agent.Warp(hit.position);
+            home = hit.position;
+            nextWanderTime = Time.time + Random.Range(0f, wanderPause.y);
+            SetState(State.Wander);
+        }
+
+        private void Update()
+        {
+            if (IsDead || !agent.enabled || !agent.isOnNavMesh)
+            {
+                return;
+            }
+
+            if (target == null || !target.IsAlive)
+            {
+                target = FindPlayer();
+            }
+
+            bool seesTarget = target != null && target.IsAlive && CanSee(target);
+            if (seesTarget)
+            {
+                lastSeenTime = Time.time;
+                lastSeenPosition = target.transform.position;
+            }
+
+            switch (CurrentState)
+            {
+                case State.Wander:
+                    if (seesTarget)
+                    {
+                        SetState(State.Chase);
+                    }
+                    else if (ReachedDestination() && Time.time >= nextWanderTime)
+                    {
+                        PickWanderPoint();
+                    }
+                    break;
+
+                case State.Investigate:
+                    if (seesTarget)
+                    {
+                        SetState(State.Chase);
+                    }
+                    else if (ReachedDestination())
+                    {
+                        nextWanderTime = Time.time + Random.Range(wanderPause.x, wanderPause.y);
+                        home = transform.position;
+                        SetState(State.Wander);
+                    }
+                    break;
+
+                case State.Chase:
+                    if (target == null || !target.IsAlive)
+                    {
+                        SetState(State.Wander);
+                    }
+                    else if (Time.time - lastSeenTime > loseTargetTime)
+                    {
+                        investigatePoint = lastSeenPosition;
+                        SetState(State.Investigate);
+                    }
+                    else if (FlatDistanceTo(target.transform.position) <= attackRange)
+                    {
+                        SetState(State.Attack);
+                    }
+                    else
+                    {
+                        agent.SetDestination(seesTarget ? target.transform.position : lastSeenPosition);
+                    }
+                    break;
+
+                case State.Attack:
+                    if (target == null || !target.IsAlive)
+                    {
+                        SetState(State.Wander);
+                    }
+                    else if (FlatDistanceTo(target.transform.position) > attackRange * 1.25f)
+                    {
+                        SetState(State.Chase);
+                    }
+                    else
+                    {
+                        FaceTowards(target.transform.position);
+                        if (Time.time >= nextAttackTime)
+                        {
+                            nextAttackTime = Time.time + attackCooldown;
+                            target.TakeDamage(attackDamage);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        private void SetState(State newState)
+        {
+            if (CurrentState == State.Dead)
+            {
+                return;
+            }
+
+            CurrentState = newState;
+
+            if (agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = newState == State.Attack || newState == State.Dead;
+
+                switch (newState)
+                {
+                    case State.Wander:
+                        agent.speed = wanderSpeed;
+                        break;
+                    case State.Investigate:
+                        agent.speed = investigateSpeed;
+                        agent.SetDestination(SnapToNavMesh(investigatePoint));
+                        break;
+                    case State.Chase:
+                        agent.speed = chaseSpeed;
+                        break;
+                    case State.Attack:
+                        nextAttackTime = Mathf.Max(nextAttackTime, Time.time + attackCooldown * 0.5f);
+                        break;
+                }
+            }
+
+            StateChanged?.Invoke(newState);
+        }
+
+        private void PickWanderPoint()
+        {
+            Vector2 offset = Random.insideUnitCircle * wanderRadius;
+            Vector3 candidate = home + new Vector3(offset.x, 0f, offset.y);
+            if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+            {
+                agent.SetDestination(hit.position);
+            }
+            nextWanderTime = Time.time + Random.Range(wanderPause.x, wanderPause.y);
+        }
+
+        private void OnNoise(Vector3 position, float radius)
+        {
+            if (IsDead || !agent.enabled)
+            {
+                return;
+            }
+
+            if (CurrentState != State.Wander && CurrentState != State.Investigate)
+            {
+                return;
+            }
+
+            if (Vector3.Distance(transform.position, position) <= radius * hearingMultiplier)
+            {
+                investigatePoint = position;
+                SetState(State.Investigate);
+            }
+        }
+
+        private bool CanSee(Health candidate)
+        {
+            Vector3 eye = transform.position + Vector3.up * eyeOffset;
+            Vector3 toTarget = candidate.transform.position - eye;
+            float distance = toTarget.magnitude;
+
+            if (distance > sightDistance || distance < 0.01f)
+            {
+                return false;
+            }
+
+            if (distance > closeSenseDistance)
+            {
+                Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
+                if (Vector3.Angle(transform.forward, flat) > sightAngle * 0.5f)
+                {
+                    return false;
+                }
+            }
+
+            if (Physics.Raycast(eye, toTarget / distance, out RaycastHit hit, distance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                return hit.collider.GetComponentInParent<Health>() == candidate;
+            }
+
+            return true;
+        }
+
+        private void OnDied()
+        {
+            SetState(State.Dead);
+            CurrentState = State.Dead;
+
+            if (agent.enabled)
+            {
+                if (agent.isOnNavMesh)
+                {
+                    agent.isStopped = true;
+                }
+                agent.enabled = false;
+            }
+
+            foreach (Collider c in GetComponentsInChildren<Collider>())
+            {
+                c.enabled = false;
+            }
+
+            // Падает на спину
+            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
+            transform.position = new Vector3(transform.position.x, 0.5f, transform.position.z);
+
+            Destroy(gameObject, corpseLifetime);
+        }
+
+        private Health FindPlayer()
+        {
+            var all = Health.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i] != null && all[i].Team == Team.Player && all[i].IsAlive)
+                {
+                    return all[i];
+                }
+            }
+            return null;
+        }
+
+        private bool ReachedDestination()
+        {
+            return !agent.pathPending &&
+                   (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.2f);
+        }
+
+        private float FlatDistanceTo(Vector3 point)
+        {
+            Vector3 d = point - transform.position;
+            d.y = 0f;
+            return d.magnitude;
+        }
+
+        private void FaceTowards(Vector3 point)
+        {
+            Vector3 d = point - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.RotateTowards(
+                    transform.rotation, Quaternion.LookRotation(d), 540f * Time.deltaTime);
+            }
+        }
+
+        private static Vector3 SnapToNavMesh(Vector3 point)
+        {
+            return NavMesh.SamplePosition(point, out NavMeshHit hit, 3f, NavMesh.AllAreas) ? hit.position : point;
+        }
+    }
+}
