@@ -1,5 +1,6 @@
 using System;
 using SurvivalLife.Core;
+using SurvivalLife.Items;
 using SurvivalLife.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,6 +16,7 @@ namespace SurvivalLife.Combat
     /// Телефон / геймпад: кнопка «Огонь» (правый курок), автоприцел в ближайшего видимого врага.
     /// Если мышью не пользовались <see cref="mouseAimTimeout"/> секунд — включается автоприцел.
     /// Перезарядка: R / кнопка West геймпада / экранная кнопка, или автоматически при пустом магазине.
+    /// Патроны для перезарядки берутся из рюкзака (Inventory), если у оружия задан ammoItem.
     /// </summary>
     [DefaultExecutionOrder(-10)]
     [RequireComponent(typeof(PlayerMovement))]
@@ -24,7 +26,9 @@ namespace SurvivalLife.Combat
         [SerializeField] private Bullet bulletPrefab;
 
         [Header("Патроны")]
-        [Tooltip("Патроны в запасе (кроме магазина)")]
+        [Tooltip("Рюкзак, из которого берутся патроны. Пусто — ищется на этом же объекте")]
+        [SerializeField] private Inventory inventory;
+        [Tooltip("Запас, если у оружия не задан ammoItem или нет рюкзака")]
         [SerializeField] private int reserveAmmo = 60;
 
         [Header("Точка вылета пули (относительно центра героя)")]
@@ -50,7 +54,9 @@ namespace SurvivalLife.Combat
 
         public WeaponData Weapon => weapon;
         public int AmmoInMagazine => ammoInMagazine;
-        public int ReserveAmmo => reserveAmmo;
+        public int ReserveAmmo => UsesInventoryAmmo ? inventory.Count(weapon.ammoItem) : reserveAmmo;
+
+        private bool UsesInventoryAmmo => inventory != null && weapon != null && weapon.ammoItem != null;
         public bool IsReloading => isReloading;
         public bool UsingMouseAim { get; private set; }
 
@@ -69,6 +75,10 @@ namespace SurvivalLife.Combat
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
+            if (inventory == null)
+            {
+                inventory = GetComponent<Inventory>();
+            }
             cam = Camera.main;
             ammoInMagazine = weapon != null ? weapon.magazineSize : 0;
 
@@ -94,13 +104,23 @@ namespace SurvivalLife.Combat
         {
             fireAction.Enable();
             reloadAction.Enable();
+            if (inventory != null)
+            {
+                inventory.Changed += OnInventoryChanged;
+            }
         }
 
         private void OnDisable()
         {
             fireAction.Disable();
             reloadAction.Disable();
+            if (inventory != null)
+            {
+                inventory.Changed -= OnInventoryChanged;
+            }
         }
+
+        private void OnInventoryChanged() => AmmoChanged?.Invoke();
 
         private void OnDestroy()
         {
@@ -194,7 +214,7 @@ namespace SurvivalLife.Combat
 
         public void StartReload()
         {
-            if (isReloading || weapon == null || ammoInMagazine >= weapon.magazineSize || reserveAmmo <= 0)
+            if (isReloading || weapon == null || ammoInMagazine >= weapon.magazineSize || ReserveAmmo <= 0)
             {
                 return;
             }
@@ -208,9 +228,17 @@ namespace SurvivalLife.Combat
         private void FinishReload()
         {
             int needed = weapon.magazineSize - ammoInMagazine;
-            int taken = Mathf.Min(needed, reserveAmmo);
+            int taken;
+            if (UsesInventoryAmmo)
+            {
+                taken = inventory.Remove(weapon.ammoItem, needed);
+            }
+            else
+            {
+                taken = Mathf.Min(needed, reserveAmmo);
+                reserveAmmo -= taken;
+            }
             ammoInMagazine += taken;
-            reserveAmmo -= taken;
             isReloading = false;
             AmmoChanged?.Invoke();
         }
@@ -218,6 +246,11 @@ namespace SurvivalLife.Combat
         /// <summary>Добавить патроны в запас (лут).</summary>
         public void AddReserveAmmo(int amount)
         {
+            if (UsesInventoryAmmo)
+            {
+                inventory.Add(weapon.ammoItem, amount);
+                return;
+            }
             reserveAmmo += Mathf.Max(0, amount);
             AmmoChanged?.Invoke();
         }

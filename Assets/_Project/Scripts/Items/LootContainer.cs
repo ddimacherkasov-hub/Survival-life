@@ -1,0 +1,72 @@
+using SurvivalLife.Core;
+using UnityEngine;
+
+namespace SurvivalLife.Items
+{
+    /// <summary>
+    /// Ящик/шкаф, который можно обыскать (герой стоит рядом <see cref="SearchTime"/> секунд — см. LootSearcher).
+    /// Добыча кладётся прямо в рюкзак; что не влезло — падает рядом на землю.
+    /// Открытие немного шумит — зомби поблизости могут услышать.
+    /// </summary>
+    public class LootContainer : MonoBehaviour
+    {
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        [SerializeField] private LootTable lootTable;
+        [SerializeField] private float searchTime = 2f;
+        [SerializeField] private ItemPickup pickupPrefab;
+        [SerializeField] private float openNoiseRadius = 5f;
+        [SerializeField] private Color searchedColor = new Color(0.32f, 0.27f, 0.22f);
+
+        public bool IsSearched { get; private set; }
+        public float SearchTime => searchTime;
+
+        public void Open(Inventory inventory)
+        {
+            if (IsSearched)
+            {
+                return;
+            }
+            IsSearched = true;
+
+            if (lootTable != null)
+            {
+                foreach (ItemStack stack in lootTable.Roll())
+                {
+                    int added = inventory != null ? inventory.Add(stack.item, stack.count) : 0;
+                    int leftover = stack.count - added;
+                    if (leftover > 0)
+                    {
+                        DropNearby(stack.item, leftover);
+                    }
+                }
+            }
+
+            MarkSearched();
+            NoiseEvents.Emit(transform.position, openNoiseRadius);
+        }
+
+        private void DropNearby(ItemData item, int amount)
+        {
+            if (pickupPrefab == null)
+            {
+                return;
+            }
+
+            Vector2 offset = Random.insideUnitCircle.normalized * Random.Range(1.6f, 2.2f);
+            Vector3 position = new Vector3(transform.position.x + offset.x, 0.35f, transform.position.z + offset.y);
+            ItemPickup pickup = Instantiate(pickupPrefab, position, Quaternion.identity);
+            pickup.Setup(item, amount);
+        }
+
+        private void MarkSearched()
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, searchedColor);
+            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            {
+                r.SetPropertyBlock(block);
+            }
+        }
+    }
+}

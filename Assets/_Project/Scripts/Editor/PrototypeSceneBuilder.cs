@@ -3,6 +3,7 @@ using System.IO;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Enemies;
+using SurvivalLife.Items;
 using SurvivalLife.Player;
 using SurvivalLife.Raid;
 using SurvivalLife.UI;
@@ -32,6 +33,9 @@ namespace SurvivalLife.EditorTools
         private const string WeaponPath = "Assets/_Project/Data/Items/W_Pistol.asset";
         private const string BulletPrefabPath = "Assets/_Project/Prefabs/P_Bullet.prefab";
         private const string ZombiePrefabPath = "Assets/_Project/Prefabs/P_Zombie.prefab";
+        private const string PickupPrefabPath = "Assets/_Project/Prefabs/P_ItemPickup.prefab";
+        private const string ItemDatabasePath = "Assets/_Project/Data/Items/ItemDatabase.asset";
+        private const string LootTablesFolder = "Assets/_Project/Data/LootTables";
         private const int IgnoreRaycastLayer = 2;
 
         [MenuItem("Survival Life/Create Raid Prototype Scene")]
@@ -61,12 +65,26 @@ namespace SurvivalLife.EditorTools
             Material zombieMat = GetOrCreateMaterial("Zombie", new Color(0.45f, 0.58f, 0.38f));
             Material zombieDarkMat = GetOrCreateMaterial("ZombieDark", new Color(0.30f, 0.36f, 0.26f));
 
-            WeaponData pistol = GetOrCreateWeapon();
-            Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
-            ZombieAI zombiePrefab = CreateZombiePrefab(zombieMat, zombieDarkMat);
+            Material pickupMat = GetOrCreateMaterial("Pickup", Color.white);
 
-            BuildEnvironment(groundMat, wallMat, crateMat);
-            GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab);
+            ItemDatabase items = GetItemDatabase();
+            ItemData ammo = items.GetById("ammo_pistol");
+            ItemData bandage = items.GetById("bandage");
+
+            WeaponData pistol = GetOrCreateWeapon(ammo);
+            Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
+            ItemPickup pickupPrefab = CreatePickupPrefab(pickupMat);
+            LootTable crateLoot = SaveLootTable("LT_Crate", 2, 3, items,
+                ("ammo_pistol", 6, 12, 0.9f), ("wood", 2, 5, 0.9f), ("metal", 1, 3, 0.6f),
+                ("cloth", 1, 3, 0.6f), ("bandage", 1, 2, 0.45f), ("medkit", 1, 1, 0.12f),
+                ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.5f), ("fuel", 1, 1, 0.2f), ("parts", 1, 2, 0.3f));
+            LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
+                ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f));
+            ZombieAI zombiePrefab = CreateZombiePrefab(zombieMat, zombieDarkMat, zombieLoot, pickupPrefab);
+
+            BuildEnvironment(groundMat, wallMat, crateMat, crateLoot, pickupPrefab);
+            GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab, ammo, bandage);
+            BuildPickups(items, pickupPrefab);
             BuildTargetDummies(enemyMat);
             BuildNavMeshAndZombies(zombiePrefab);
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
@@ -82,7 +100,8 @@ namespace SurvivalLife.EditorTools
             Debug.Log("[Survival Life] Сцена Raid_Prototype создана: " + ScenePath + ". Нажми Play.");
         }
 
-        private static void BuildEnvironment(Material groundMat, Material wallMat, Material crateMat)
+        private static void BuildEnvironment(Material groundMat, Material wallMat, Material crateMat,
+            LootTable crateLoot, ItemPickup pickupPrefab)
         {
             var environment = new GameObject("Environment").transform;
 
@@ -105,7 +124,7 @@ namespace SurvivalLife.EditorTools
             CreateBox("Barn_Wall_B", new Vector3(15f, 1.5f, 3f), new Vector3(0.5f, 3f, 10f), wallMat, environment);
             CreateBox("Fence", new Vector3(-12f, 0.6f, -6f), new Vector3(14f, 1.2f, 0.3f), wallMat, environment);
 
-            // Ящики-укрытия
+            // Ящики: укрытие + лут (обыск — постоять рядом 2 секунды)
             var crates = new[]
             {
                 new Vector3(4f, 0.5f, 4f), new Vector3(-5f, 0.5f, 6f), new Vector3(-8f, 0.5f, -12f),
@@ -114,11 +133,18 @@ namespace SurvivalLife.EditorTools
             };
             for (int i = 0; i < crates.Length; i++)
             {
-                CreateBox("Crate_" + (i + 1), crates[i], Vector3.one, crateMat, environment);
+                GameObject crate = CreateBox("Crate_" + (i + 1), crates[i], Vector3.one, crateMat, environment);
+                crate.isStatic = false; // цвет меняется после обыска
+                var container = crate.AddComponent<LootContainer>();
+                var containerSo = new SerializedObject(container);
+                containerSo.FindProperty("lootTable").objectReferenceValue = crateLoot;
+                containerSo.FindProperty("pickupPrefab").objectReferenceValue = pickupPrefab;
+                containerSo.ApplyModifiedPropertiesWithoutUndo();
             }
         }
 
-        private static GameObject BuildPlayer(Material playerMat, Material accentMat, WeaponData weapon, Bullet bulletPrefab)
+        private static GameObject BuildPlayer(Material playerMat, Material accentMat, WeaponData weapon,
+            Bullet bulletPrefab, ItemData startAmmo, ItemData startBandage)
         {
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
@@ -147,6 +173,19 @@ namespace SurvivalLife.EditorTools
             var healthSo = new SerializedObject(health);
             healthSo.FindProperty("team").enumValueIndex = (int)Team.Player;
             healthSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var inventory = player.AddComponent<Inventory>();
+            var inventorySo = new SerializedObject(inventory);
+            SerializedProperty start = inventorySo.FindProperty("startingItems");
+            start.arraySize = 2;
+            start.GetArrayElementAtIndex(0).FindPropertyRelative("item").objectReferenceValue = startAmmo;
+            start.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = 24;
+            start.GetArrayElementAtIndex(1).FindPropertyRelative("item").objectReferenceValue = startBandage;
+            start.GetArrayElementAtIndex(1).FindPropertyRelative("count").intValue = 2;
+            inventorySo.ApplyModifiedPropertiesWithoutUndo();
+
+            player.AddComponent<LootSearcher>();
+            player.AddComponent<QuickHeal>();
 
             var shooter = player.AddComponent<PlayerShooter>();
             var shooterSo = new SerializedObject(shooter);
@@ -195,7 +234,7 @@ namespace SurvivalLife.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static ZombieAI CreateZombiePrefab(Material bodyMat, Material darkMat)
+        private static ZombieAI CreateZombiePrefab(Material bodyMat, Material darkMat, LootTable loot, ItemPickup pickupPrefab)
         {
             GameObject zombie = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             zombie.name = "P_Zombie";
@@ -226,6 +265,13 @@ namespace SurvivalLife.EditorTools
             agent.enabled = false; // включает ZombieAI, когда NavMesh уже построен
 
             zombie.AddComponent<ZombieAI>();
+
+            var drop = zombie.AddComponent<LootDropOnDeath>();
+            var dropSo = new SerializedObject(drop);
+            dropSo.FindProperty("lootTable").objectReferenceValue = loot;
+            dropSo.FindProperty("pickupPrefab").objectReferenceValue = pickupPrefab;
+            dropSo.FindProperty("dropChance").floatValue = 0.5f;
+            dropSo.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(zombie, ZombiePrefabPath);
             Object.DestroyImmediate(zombie);
@@ -271,6 +317,7 @@ namespace SurvivalLife.EditorTools
             Object.DestroyImmediate(marker.GetComponent<Collider>());
             marker.transform.localScale = new Vector3(1.6f, 0.01f, 1.6f);
             marker.GetComponent<Renderer>().sharedMaterial = markerMat;
+            marker.GetComponent<Renderer>().enabled = false; // включается в игре, когда есть цель
 
             var component = marker.AddComponent<AimTargetMarker>();
             var so = new SerializedObject(component);
@@ -322,6 +369,8 @@ namespace SurvivalLife.EditorTools
             bar.enabled = false;
 
             BuildHealthBar(canvasGo.transform, shooter.GetComponent<Health>());
+            BuildInventoryPanel(canvasGo.transform, shooter.GetComponent<Inventory>(), font);
+            BuildSearchBar(canvasGo, shooter.GetComponent<LootSearcher>());
 
             var hud = canvasGo.AddComponent<AmmoHud>();
             var so = new SerializedObject(hud);
@@ -372,6 +421,183 @@ namespace SurvivalLife.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static void BuildInventoryPanel(Transform canvas, Inventory inventory, Font font)
+        {
+            var go = new GameObject("InventoryDebug", typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(canvas, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(40f, -90f);
+            rect.sizeDelta = new Vector2(520f, 460f);
+            var text = go.GetComponent<Text>();
+            text.font = font;
+            text.fontSize = 28;
+            text.alignment = TextAnchor.UpperLeft;
+            text.color = new Color(1f, 1f, 1f, 0.9f);
+            text.raycastTarget = false;
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var panel = go.AddComponent<InventoryDebugPanel>();
+            var so = new SerializedObject(panel);
+            so.FindProperty("inventory").objectReferenceValue = inventory;
+            so.FindProperty("text").objectReferenceValue = text;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildSearchBar(GameObject canvas, LootSearcher searcher)
+        {
+            Sprite sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            var background = new GameObject("SearchBar", typeof(RectTransform), typeof(Image));
+            background.transform.SetParent(canvas.transform, false);
+            var bgRect = background.GetComponent<RectTransform>();
+            bgRect.anchorMin = new Vector2(0.5f, 0f);
+            bgRect.anchorMax = new Vector2(0.5f, 0f);
+            bgRect.pivot = new Vector2(0.5f, 0.5f);
+            bgRect.anchoredPosition = new Vector2(0f, 220f);
+            bgRect.sizeDelta = new Vector2(380f, 28f);
+            var bgImage = background.GetComponent<Image>();
+            bgImage.sprite = sprite;
+            bgImage.type = Image.Type.Sliced;
+            bgImage.color = new Color(0f, 0f, 0f, 0.6f);
+            bgImage.raycastTarget = false;
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(background.transform, false);
+            var fillRect = fillGo.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = new Vector2(4f, 4f);
+            fillRect.offsetMax = new Vector2(-4f, -4f);
+            var fill = fillGo.GetComponent<Image>();
+            fill.sprite = sprite;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fill.fillAmount = 0f;
+            fill.color = new Color(0.95f, 0.75f, 0.3f);
+            fill.raycastTarget = false;
+
+            background.SetActive(false);
+
+            var hud = canvas.AddComponent<SearchProgressHud>();
+            var so = new SerializedObject(hud);
+            so.FindProperty("searcher").objectReferenceValue = searcher;
+            so.FindProperty("root").objectReferenceValue = background;
+            so.FindProperty("fill").objectReferenceValue = fill;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildPickups(ItemDatabase items, ItemPickup prefab)
+        {
+            var root = new GameObject("Pickups").transform;
+            var spawns = new (string id, int amount, Vector3 position)[]
+            {
+                ("ammo_pistol", 12, new Vector3(-3f, 0.35f, -3f)),
+                ("wood", 4, new Vector3(6f, 0.35f, 11f)),
+                ("metal", 2, new Vector3(-14f, 0.35f, 8f)),
+                ("bandage", 1, new Vector3(17f, 0.35f, -4f)),
+                ("water", 1, new Vector3(-10f, 0.35f, -19f)),
+                ("food_can", 1, new Vector3(22f, 0.35f, -16f)),
+                ("cloth", 3, new Vector3(-22f, 0.35f, 4f)),
+                ("medkit", 1, new Vector3(12f, 0.35f, 22f)),
+                ("ammo_pistol", 12, new Vector3(-16f, 0.35f, -9f)),
+                ("parts", 2, new Vector3(2f, 0.35f, -24f)),
+            };
+
+            foreach (var spawn in spawns)
+            {
+                ItemData item = items.GetById(spawn.id);
+                if (item == null)
+                {
+                    continue;
+                }
+
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab.gameObject);
+                go.name = "Pickup_" + spawn.id;
+                go.transform.SetParent(root, false);
+                go.transform.position = spawn.position;
+
+                var so = new SerializedObject(go.GetComponent<ItemPickup>());
+                so.FindProperty("item").objectReferenceValue = item;
+                so.FindProperty("amount").intValue = spawn.amount;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static ItemDatabase GetItemDatabase()
+        {
+            var database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            if (database == null || database.Items.Count == 0 || database.GetById("ammo_pistol") == null)
+            {
+                ItemsMenu.CreateDefaultItems();
+                database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            }
+            return database;
+        }
+
+        private static LootTable SaveLootTable(string name, int minRolls, int maxRolls, ItemDatabase items,
+            params (string id, int min, int max, float weight)[] entries)
+        {
+            string path = LootTablesFolder + "/" + name + ".asset";
+            var table = AssetDatabase.LoadAssetAtPath<LootTable>(path);
+            if (table == null)
+            {
+                table = ScriptableObject.CreateInstance<LootTable>();
+                AssetDatabase.CreateAsset(table, path);
+            }
+
+            table.minRolls = minRolls;
+            table.maxRolls = maxRolls;
+            table.entries = new List<LootTable.Entry>();
+            foreach (var e in entries)
+            {
+                ItemData item = items.GetById(e.id);
+                if (item == null)
+                {
+                    Debug.LogWarning("[Survival Life] Нет предмета с id " + e.id + " для " + name);
+                    continue;
+                }
+                table.entries.Add(new LootTable.Entry
+                {
+                    item = item,
+                    minAmount = e.min,
+                    maxAmount = e.max,
+                    weight = e.weight,
+                });
+            }
+
+            EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            return table;
+        }
+
+        private static ItemPickup CreatePickupPrefab(Material material)
+        {
+            var root = new GameObject("P_ItemPickup");
+            var pickup = root.AddComponent<ItemPickup>();
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visual.name = "Visual";
+            Object.DestroyImmediate(visual.GetComponent<Collider>());
+            visual.transform.SetParent(root.transform, false);
+            visual.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
+            visual.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+            visual.GetComponent<Renderer>().sharedMaterial = material;
+
+            var so = new SerializedObject(pickup);
+            so.FindProperty("visual").objectReferenceValue = visual.transform;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PickupPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab.GetComponent<ItemPickup>();
+        }
+
         private static GameObject CreateCanvas(string name, int sortingOrder)
         {
             var canvasGo = new GameObject(name,
@@ -405,17 +631,21 @@ namespace SurvivalLife.EditorTools
             return go;
         }
 
-        private static WeaponData GetOrCreateWeapon()
+        private static WeaponData GetOrCreateWeapon(ItemData ammo)
         {
             var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(WeaponPath);
-            if (weapon != null)
+            if (weapon == null)
             {
-                return weapon;
+                weapon = ScriptableObject.CreateInstance<WeaponData>();
+                weapon.nameKey = "item.pistol.name";
+                AssetDatabase.CreateAsset(weapon, WeaponPath);
             }
 
-            weapon = ScriptableObject.CreateInstance<WeaponData>();
-            weapon.nameKey = "item.pistol.name";
-            AssetDatabase.CreateAsset(weapon, WeaponPath);
+            if (weapon.ammoItem == null)
+            {
+                weapon.ammoItem = ammo;
+                EditorUtility.SetDirty(weapon);
+            }
             AssetDatabase.SaveAssets();
             return weapon;
         }
@@ -508,6 +738,8 @@ namespace SurvivalLife.EditorTools
             // Кнопки справа: «Огонь» = правый курок геймпада, «Перезарядка» = кнопка West
             CreateOnScreenButton("FireButton", canvasGo.transform, new Vector2(-230f, 230f), 240f,
                 new Color(0.9f, 0.3f, 0.25f, 0.55f), "<Gamepad>/rightTrigger", knobSprite);
+            CreateOnScreenButton("HealButton", canvasGo.transform, new Vector2(-470f, 330f), 130f,
+                new Color(0.35f, 0.85f, 0.35f, 0.5f), "<Gamepad>/buttonNorth", knobSprite);
             CreateOnScreenButton("ReloadButton", canvasGo.transform, new Vector2(-470f, 140f), 130f,
                 new Color(0.95f, 0.8f, 0.2f, 0.5f), "<Gamepad>/buttonWest", knobSprite);
 

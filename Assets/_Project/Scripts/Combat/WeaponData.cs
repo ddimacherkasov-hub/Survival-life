@@ -1,3 +1,4 @@
+using SurvivalLife.Items;
 using UnityEngine;
 
 namespace SurvivalLife.Combat
@@ -21,6 +22,8 @@ namespace SurvivalLife.Combat
         public int pelletsPerShot = 1;
 
         [Header("Магазин")]
+        [Tooltip("Какие патроны берутся из рюкзака. Пусто — бесконечный запас (для тестов)")]
+        public ItemData ammoItem;
         public int magazineSize = 12;
         [Tooltip("Секунд на перезарядку")]
         public float reloadTime = 1.2f;

@@ -36,6 +36,9 @@ namespace SurvivalLife.Combat
 
         public event Action Died;
 
+        /// <summary>Вылечился (величина лечения).</summary>
+        public event Action<float> Healed;
+
         private void Awake()
         {
             Current = maxHealth;
@@ -59,6 +62,24 @@ namespace SurvivalLife.Combat
             {
                 Died?.Invoke();
             }
+        }
+
+        /// <summary>Лечение. Возвращает, сколько реально вылечилось.</summary>
+        public float Heal(float amount)
+        {
+            if (!IsAlive || amount <= 0f)
+            {
+                return 0f;
+            }
+
+            float before = Current;
+            Current = Mathf.Min(maxHealth, Current + amount);
+            float healed = Current - before;
+            if (healed > 0f)
+            {
+                Healed?.Invoke(healed);
+            }
+            return healed;
         }
 
         public void ResetHealth()
