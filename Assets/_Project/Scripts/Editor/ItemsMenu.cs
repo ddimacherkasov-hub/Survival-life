@@ -62,6 +62,8 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("rifle", "Винтовка", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.25f, 0.28f, 0.22f)),
                 new ItemSpec("assault_rifle", "Автомат", ItemCategory.Weapon, 1, 0.04f, 0f, new Color(0.20f, 0.20f, 0.20f)),
                 new ItemSpec("uzi_dual", "Два УЗИ", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.15f, 0.15f, 0.30f)),
+                new ItemSpec("molotov", "Коктейль Молотова", ItemCategory.Throwable, 3, 0.12f, 0f, new Color(0.95f, 0.45f, 0.10f)),
+                new ItemSpec("acid_grenade", "Кислотная граната", ItemCategory.Throwable, 3, 0.10f, 0f, new Color(0.55f, 0.95f, 0.20f)),
             };
         }
 

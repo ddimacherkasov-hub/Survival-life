@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using SurvivalLife.Items;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,16 +8,24 @@ using UnityEngine.InputSystem;
 namespace SurvivalLife.Combat
 {
     /// <summary>
-    /// Бросок гранаты: G / правая кнопка мыши / правый бампер геймпада / экранная кнопка.
+    /// Броски: граната, коктейль Молотова и всё, что добавим в <see cref="throwables"/>.
+    /// Бросить выбранное: G / правая кнопка мыши / правый бампер геймпада / экранная кнопка.
+    /// Сменить выбранное: T / крестовина вверх / маленькая экранная кнопка.
     /// ПК (прицел мышью): летит в точку под курсором (не дальше maxThrowDistance).
     /// Телефон/геймпад: в цель автоприцела, а если её нет — вперёд.
-    /// Гранаты берутся из рюкзака.
+    /// Броски берутся из рюкзака.
     /// </summary>
     [RequireComponent(typeof(Inventory))]
     public class GrenadeThrower : MonoBehaviour
     {
-        [SerializeField] private ItemData grenadeItem;
-        [SerializeField] private Grenade grenadePrefab;
+        [Serializable]
+        public class ThrowableEntry
+        {
+            public ItemData item;
+            public ThrownProjectile prefab;
+        }
+
+        [SerializeField] private List<ThrowableEntry> throwables = new List<ThrowableEntry>();
         [SerializeField] private float maxThrowDistance = 12f;
         [SerializeField] private float defaultThrowDistance = 8f;
         [SerializeField] private float minThrowDistance = 2f;
@@ -28,9 +38,17 @@ namespace SurvivalLife.Combat
         private PlayerShooter shooter;
         private Camera cam;
         private InputAction throwAction;
+        private InputAction cycleAction;
         private float nextThrowTime;
+        private int selected;
 
-        public int GrenadeCount => inventory != null ? inventory.Count(grenadeItem) : 0;
+        /// <summary>Что сейчас выбрано для броска.</summary>
+        public ItemData SelectedItem => selected >= 0 && selected < throwables.Count ? throwables[selected].item : null;
+
+        public int SelectedCount => inventory != null ? inventory.Count(SelectedItem) : 0;
+
+        /// <summary>Сменился выбранный бросок или его количество.</summary>
+        public event Action SelectionChanged;
 
         private void Awake()
         {
@@ -41,16 +59,54 @@ namespace SurvivalLife.Combat
             throwAction = new InputAction("Throw", InputActionType.Button);
             throwAction.AddBinding("<Keyboard>/g");
             throwAction.AddBinding("<Gamepad>/rightShoulder");
+
+            cycleAction = new InputAction("CycleThrowable", InputActionType.Button);
+            cycleAction.AddBinding("<Keyboard>/t");
+            cycleAction.AddBinding("<Gamepad>/dpad/up");
         }
 
-        private void OnEnable() => throwAction.Enable();
+        private void Start()
+        {
+            SelectFirstAvailable();
+            SelectionChanged?.Invoke();
+        }
 
-        private void OnDisable() => throwAction.Disable();
+        private void OnEnable()
+        {
+            throwAction.Enable();
+            cycleAction.Enable();
+            inventory.Changed += OnInventoryChanged;
+        }
 
-        private void OnDestroy() => throwAction.Dispose();
+        private void OnDisable()
+        {
+            throwAction.Disable();
+            cycleAction.Disable();
+            inventory.Changed -= OnInventoryChanged;
+        }
+
+        private void OnDestroy()
+        {
+            throwAction.Dispose();
+            cycleAction.Dispose();
+        }
+
+        private void OnInventoryChanged()
+        {
+            if (SelectedCount <= 0)
+            {
+                SelectFirstAvailable();
+            }
+            SelectionChanged?.Invoke();
+        }
 
         private void Update()
         {
+            if (cycleAction.WasPressedThisFrame())
+            {
+                Cycle();
+            }
+
             bool mouseThrow = Mouse.current != null && !Application.isMobilePlatform &&
                               Mouse.current.rightButton.wasPressedThisFrame && !IsPointerOverUI();
 
@@ -60,13 +116,39 @@ namespace SurvivalLife.Combat
             }
         }
 
+        /// <summary>Следующий бросок, который есть в рюкзаке.</summary>
+        public void Cycle()
+        {
+            for (int step = 1; step <= throwables.Count; step++)
+            {
+                int index = (selected + step) % throwables.Count;
+                if (inventory.Count(throwables[index].item) > 0)
+                {
+                    selected = index;
+                    SelectionChanged?.Invoke();
+                    return;
+                }
+            }
+        }
+
         public bool TryThrow()
         {
-            if (grenadePrefab == null || grenadeItem == null || Time.time < nextThrowTime)
+            if (Time.time < nextThrowTime || throwables.Count == 0)
             {
                 return false;
             }
-            if (inventory.Remove(grenadeItem, 1) <= 0)
+
+            if (SelectedCount <= 0)
+            {
+                SelectFirstAvailable();
+            }
+
+            ThrowableEntry entry = selected >= 0 && selected < throwables.Count ? throwables[selected] : null;
+            if (entry == null || entry.prefab == null || entry.item == null)
+            {
+                return false;
+            }
+            if (inventory.Remove(entry.item, 1) <= 0)
             {
                 return false;
             }
@@ -74,11 +156,23 @@ namespace SurvivalLife.Combat
             Vector3 start = transform.position + Vector3.up * throwHeight + transform.forward * 0.4f;
             Vector3 target = ResolveTarget();
 
-            Grenade grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
-            grenade.Launch(start, target, flightTime);
+            ThrownProjectile projectile = Instantiate(entry.prefab, start, Quaternion.identity);
+            projectile.Launch(start, target, flightTime);
 
             nextThrowTime = Time.time + cooldown;
             return true;
+        }
+
+        private void SelectFirstAvailable()
+        {
+            for (int i = 0; i < throwables.Count; i++)
+            {
+                if (inventory.Count(throwables[i].item) > 0)
+                {
+                    selected = i;
+                    return;
+                }
+            }
         }
 
         private Vector3 ResolveTarget()

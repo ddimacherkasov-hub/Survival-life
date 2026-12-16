@@ -15,7 +15,7 @@ namespace SurvivalLife.Enemies
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(Health))]
-    public class ZombieAI : MonoBehaviour
+    public class ZombieAI : MonoBehaviour, ISlowable
     {
         public enum State
         {
@@ -76,11 +76,17 @@ namespace SurvivalLife.Enemies
         private float nextWanderTime;
         private float nextAttackTime;
         private float bodyScale = 1f;
+        private float stateSpeed;
+        private float slowMultiplier = 1f;
+        private float slowUntil;
 
         public State CurrentState { get; private set; } = State.Wander;
 
         public bool IsDead => CurrentState == State.Dead;
         public ZombieData Data => data;
+
+        /// <summary>Замедлен ли сейчас (кислота и т.п.).</summary>
+        public bool IsSlowed => slowMultiplier < 1f;
         private bool IsRanged => attackKind == ZombieAttackKind.Ranged;
 
         /// <summary>Сменилось состояние (для анимаций и звуков позже).</summary>
@@ -150,6 +156,12 @@ namespace SurvivalLife.Enemies
             if (IsDead || !agent.enabled || !agent.isOnNavMesh)
             {
                 return;
+            }
+
+            if (slowMultiplier < 1f && Time.time >= slowUntil)
+            {
+                slowMultiplier = 1f;
+                agent.speed = stateSpeed;
             }
 
             if (target == null || !target.IsAlive)
@@ -225,7 +237,8 @@ namespace SurvivalLife.Enemies
                         FaceTowards(target.transform.position);
                         if (Time.time >= nextAttackTime)
                         {
-                            nextAttackTime = Time.time + attackCooldown;
+                            // Замедленный зомби и бьёт медленнее
+                            nextAttackTime = Time.time + attackCooldown / slowMultiplier;
                             if (IsRanged)
                             {
                                 Spit();
@@ -256,14 +269,14 @@ namespace SurvivalLife.Enemies
                 switch (newState)
                 {
                     case State.Wander:
-                        agent.speed = wanderSpeed;
+                        SetSpeed(wanderSpeed);
                         break;
                     case State.Investigate:
-                        agent.speed = investigateSpeed;
+                        SetSpeed(investigateSpeed);
                         agent.SetDestination(SnapToNavMesh(investigatePoint));
                         break;
                     case State.Chase:
-                        agent.speed = chaseSpeed;
+                        SetSpeed(chaseSpeed);
                         break;
                     case State.Attack:
                         nextAttackTime = Mathf.Max(nextAttackTime, Time.time + attackCooldown * 0.5f);
@@ -272,6 +285,28 @@ namespace SurvivalLife.Enemies
             }
 
             StateChanged?.Invoke(newState);
+        }
+
+        private void SetSpeed(float speed)
+        {
+            stateSpeed = speed;
+            agent.speed = speed * slowMultiplier;
+        }
+
+        /// <summary>Замедление (кислота): multiplier — доля скорости, duration — секунд.</summary>
+        public void ApplySlow(float multiplier, float duration)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            slowMultiplier = Mathf.Clamp(multiplier, 0.05f, 1f);
+            slowUntil = Mathf.Max(slowUntil, Time.time + duration);
+            if (agent.enabled)
+            {
+                agent.speed = stateSpeed * slowMultiplier;
+            }
         }
 
         private void Spit()

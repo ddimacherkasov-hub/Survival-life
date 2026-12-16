@@ -38,6 +38,8 @@ namespace SurvivalLife.EditorTools
         private const string SpitPrefabPath = "Assets/_Project/Prefabs/P_Spit.prefab";
         private const string PickupPrefabPath = "Assets/_Project/Prefabs/P_ItemPickup.prefab";
         private const string GrenadePrefabPath = "Assets/_Project/Prefabs/P_Grenade.prefab";
+        private const string MolotovPrefabPath = "Assets/_Project/Prefabs/P_Molotov.prefab";
+        private const string AcidPrefabPath = "Assets/_Project/Prefabs/P_AcidGrenade.prefab";
         private const string ItemDatabasePath = "Assets/_Project/Data/Items/ItemDatabase.asset";
         private const string LootTablesFolder = "Assets/_Project/Data/LootTables";
         private const int IgnoreRaycastLayer = 2;
@@ -71,17 +73,32 @@ namespace SurvivalLife.EditorTools
             Material pickupMat = GetOrCreateMaterial("Pickup", Color.white);
             Material grenadeMat = GetOrCreateMaterial("Grenade", new Color(0.20f, 0.32f, 0.18f));
             Material explosionMat = GetOrCreateMaterial("Explosion", new Color(1.00f, 0.55f, 0.15f));
+            Material hazardMat = GetOrCreateMaterial("Hazard", Color.white);
+            Material molotovMat = GetOrCreateMaterial("Molotov", new Color(0.95f, 0.45f, 0.10f));
+            Material acidMat = GetOrCreateMaterial("AcidGrenade", new Color(0.55f, 0.95f, 0.20f));
             Material extractionMat = GetOrCreateMaterial("Extraction", new Color(0.30f, 0.95f, 0.45f));
 
             ItemDatabase items = GetItemDatabase();
             ItemData ammo = items.GetById("ammo_pistol");
             ItemData bandage = items.GetById("bandage");
             ItemData grenadeItem = items.GetById("grenade");
+            ItemData molotovItem = items.GetById("molotov");
+            ItemData acidItem = items.GetById("acid_grenade");
 
             WeaponData pistol = GetOrCreateWeapon(ammo);
             EnsureExtraWeapons(items);
             Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
             Grenade grenadePrefab = CreateGrenadePrefab(grenadeMat, explosionMat);
+            ZoneThrowable molotovPrefab = CreateZoneThrowablePrefab(MolotovPrefabPath, "P_Molotov", molotovMat, hazardMat,
+                radius: 3f, duration: 6f, dps: 22f, slow: 1f, noise: 10f,
+                outer: new Color(1f, 0.42f, 0.08f), inner: new Color(1f, 0.82f, 0.25f));
+            ZoneThrowable acidPrefab = CreateZoneThrowablePrefab(AcidPrefabPath, "P_AcidGrenade", acidMat, hazardMat,
+                radius: 3.5f, duration: 7f, dps: 6f, slow: 0.35f, noise: 6f,
+                outer: new Color(0.45f, 0.85f, 0.15f), inner: new Color(0.75f, 1f, 0.35f));
+            var throwables = new List<(ItemData item, ThrownProjectile prefab)>
+            {
+                (grenadeItem, grenadePrefab), (molotovItem, molotovPrefab), (acidItem, acidPrefab),
+            };
             ItemPickup pickupPrefab = CreatePickupPrefab(pickupMat);
             LootTable crateLoot = SaveLootTable("LT_Crate", 2, 3, items,
                 ("ammo_pistol", 6, 12, 0.9f), ("wood", 2, 5, 0.9f), ("metal", 1, 3, 0.6f),
@@ -89,7 +106,8 @@ namespace SurvivalLife.EditorTools
                 ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.5f), ("fuel", 1, 1, 0.2f), ("parts", 1, 2, 0.3f),
                 ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.5f), ("ammo_rifle", 4, 10, 0.4f),
                 ("shotgun", 1, 1, 0.06f), ("rifle", 1, 1, 0.05f),
-                ("assault_rifle", 1, 1, 0.04f), ("uzi_dual", 1, 1, 0.05f));
+                ("assault_rifle", 1, 1, 0.04f), ("uzi_dual", 1, 1, 0.05f),
+                ("molotov", 1, 1, 0.1f), ("acid_grenade", 1, 1, 0.08f));
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
                 ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
                 ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
@@ -99,7 +117,7 @@ namespace SurvivalLife.EditorTools
             BuildEnvironment(groundMat, wallMat, crateMat, crateLoot, pickupPrefab);
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
             GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab, ammo, bandage,
-                grenadeItem, grenadePrefab);
+                throwables);
             ExtractionZone extraction = BuildExtractionZone(extractionMat);
             BuildPickups(items, pickupPrefab);
             BuildTargetDummies(enemyMat);
@@ -161,7 +179,8 @@ namespace SurvivalLife.EditorTools
         }
 
         private static GameObject BuildPlayer(Material playerMat, Material accentMat, WeaponData weapon,
-            Bullet bulletPrefab, ItemData startAmmo, ItemData startBandage, ItemData grenadeItem, Grenade grenadePrefab)
+            Bullet bulletPrefab, ItemData startAmmo, ItemData startBandage,
+            List<(ItemData item, ThrownProjectile prefab)> throwables)
         {
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
@@ -194,13 +213,17 @@ namespace SurvivalLife.EditorTools
             var inventory = player.AddComponent<Inventory>();
             var inventorySo = new SerializedObject(inventory);
             SerializedProperty start = inventorySo.FindProperty("startingItems");
-            start.arraySize = 3;
+            start.arraySize = 2 + throwables.Count;
             start.GetArrayElementAtIndex(0).FindPropertyRelative("item").objectReferenceValue = startAmmo;
             start.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = 24;
             start.GetArrayElementAtIndex(1).FindPropertyRelative("item").objectReferenceValue = startBandage;
             start.GetArrayElementAtIndex(1).FindPropertyRelative("count").intValue = 2;
-            start.GetArrayElementAtIndex(2).FindPropertyRelative("item").objectReferenceValue = grenadeItem;
-            start.GetArrayElementAtIndex(2).FindPropertyRelative("count").intValue = 2;
+            for (int i = 0; i < throwables.Count; i++)
+            {
+                SerializedProperty entry = start.GetArrayElementAtIndex(2 + i);
+                entry.FindPropertyRelative("item").objectReferenceValue = throwables[i].item;
+                entry.FindPropertyRelative("count").intValue = 2;
+            }
             inventorySo.ApplyModifiedPropertiesWithoutUndo();
 
             player.AddComponent<LootSearcher>();
@@ -214,8 +237,14 @@ namespace SurvivalLife.EditorTools
 
             var thrower = player.AddComponent<GrenadeThrower>();
             var throwerSo = new SerializedObject(thrower);
-            throwerSo.FindProperty("grenadeItem").objectReferenceValue = grenadeItem;
-            throwerSo.FindProperty("grenadePrefab").objectReferenceValue = grenadePrefab;
+            SerializedProperty throwList = throwerSo.FindProperty("throwables");
+            throwList.arraySize = throwables.Count;
+            for (int i = 0; i < throwables.Count; i++)
+            {
+                SerializedProperty entry = throwList.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("item").objectReferenceValue = throwables[i].item;
+                entry.FindPropertyRelative("prefab").objectReferenceValue = throwables[i].prefab;
+            }
             throwerSo.ApplyModifiedPropertiesWithoutUndo();
 
             var flash = player.AddComponent<HitFlash>();
@@ -567,6 +596,7 @@ namespace SurvivalLife.EditorTools
             BuildInventoryPanel(canvasGo.transform, shooter.GetComponent<Inventory>(), font);
             BuildSearchBar(canvasGo, shooter.GetComponent<LootSearcher>());
             BuildExtractionText(canvasGo, extraction, font);
+            BuildThrowableText(canvasGo.transform, shooter.GetComponent<GrenadeThrower>(), font);
 
             var hud = canvasGo.AddComponent<AmmoHud>();
             var so = new SerializedObject(hud);
@@ -674,6 +704,59 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("zone").objectReferenceValue = zone;
             so.FindProperty("text").objectReferenceValue = text;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildThrowableText(Transform canvas, GrenadeThrower thrower, Font font)
+        {
+            var go = new GameObject("ThrowableText", typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(canvas, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-40f, -175f);
+            rect.sizeDelta = new Vector2(500f, 40f);
+            var text = go.GetComponent<Text>();
+            text.font = font;
+            text.fontSize = 28;
+            text.alignment = TextAnchor.UpperRight;
+            text.color = new Color(0.85f, 1f, 0.75f, 0.9f);
+            text.raycastTarget = false;
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var hud = go.AddComponent<ThrowableHud>();
+            var so = new SerializedObject(hud);
+            so.FindProperty("thrower").objectReferenceValue = thrower;
+            so.FindProperty("text").objectReferenceValue = text;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static ZoneThrowable CreateZoneThrowablePrefab(string path, string prefabName, Material bottleMat,
+            Material zoneMat, float radius, float duration, float dps, float slow, float noise, Color outer, Color inner)
+        {
+            GameObject bottle = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            bottle.name = prefabName;
+            Object.DestroyImmediate(bottle.GetComponent<Collider>());
+            bottle.transform.localScale = new Vector3(0.18f, 0.16f, 0.18f);
+            bottle.GetComponent<Renderer>().sharedMaterial = bottleMat;
+
+            var throwable = bottle.AddComponent<ZoneThrowable>();
+            var so = new SerializedObject(throwable);
+            so.FindProperty("radius").floatValue = radius;
+            so.FindProperty("duration").floatValue = duration;
+            so.FindProperty("damagePerSecond").floatValue = dps;
+            so.FindProperty("slowMultiplier").floatValue = slow;
+            so.FindProperty("noiseRadius").floatValue = noise;
+            so.FindProperty("zoneMaterial").objectReferenceValue = zoneMat;
+            so.FindProperty("outerColor").colorValue = outer;
+            so.FindProperty("innerColor").colorValue = inner;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(bottle, path);
+            Object.DestroyImmediate(bottle);
+            return prefab.GetComponent<ZoneThrowable>();
         }
 
         private static Grenade CreateGrenadePrefab(Material grenadeMat, Material explosionMat)
@@ -788,6 +871,8 @@ namespace SurvivalLife.EditorTools
                 ("ammo_rifle", 30, new Vector3(-4.5f, 0.35f, -6f)),
                 ("uzi_dual", 1, new Vector3(3f, 0.35f, -6f)),
                 ("ammo_pistol", 48, new Vector3(4.5f, 0.35f, -6f)),
+                ("molotov", 2, new Vector3(0f, 0.35f, -4f)),
+                ("acid_grenade", 2, new Vector3(1.5f, 0.35f, -4f)),
                 ("parts", 2, new Vector3(2f, 0.35f, -24f)),
             };
 
@@ -816,7 +901,8 @@ namespace SurvivalLife.EditorTools
             var database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
             if (database == null || database.Items.Count == 0 ||
                 database.GetById("ammo_pistol") == null || database.GetById("grenade") == null ||
-                database.GetById("shotgun") == null || database.GetById("uzi_dual") == null)
+                database.GetById("shotgun") == null || database.GetById("uzi_dual") == null ||
+                database.GetById("acid_grenade") == null)
             {
                 ItemsMenu.CreateDefaultItems();
                 database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
@@ -1122,6 +1208,8 @@ namespace SurvivalLife.EditorTools
                 new Color(0.9f, 0.3f, 0.25f, 0.55f), "<Gamepad>/rightTrigger", knobSprite);
             CreateOnScreenButton("SwapButton", canvasGo.transform, new Vector2(-470f, 520f), 130f,
                 new Color(0.35f, 0.55f, 0.95f, 0.55f), "<Gamepad>/leftShoulder", knobSprite);
+            CreateOnScreenButton("CycleThrowableButton", canvasGo.transform, new Vector2(-110f, 560f), 80f,
+                new Color(0.6f, 0.75f, 0.5f, 0.5f), "<Gamepad>/dpad/up", knobSprite);
             CreateOnScreenButton("GrenadeButton", canvasGo.transform, new Vector2(-230f, 470f), 130f,
                 new Color(0.25f, 0.45f, 0.2f, 0.6f), "<Gamepad>/rightShoulder", knobSprite);
             CreateOnScreenButton("HealButton", canvasGo.transform, new Vector2(-470f, 330f), 130f,

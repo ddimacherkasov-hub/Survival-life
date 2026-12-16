@@ -8,7 +8,7 @@ namespace SurvivalLife.Combat
     /// Осколочная граната: летит по дуге, падает, через <see cref="fuseTime"/> секунд взрывается.
     /// Урон по всем Health в радиусе (сильнее в центре), стены защищают. Взрыв очень громкий — зомби сбегаются.
     /// </summary>
-    public class Grenade : MonoBehaviour
+    public class Grenade : ThrownProjectile
     {
         [SerializeField] private float fuseTime = 1.8f;
         [SerializeField] private float radius = 4.5f;
@@ -20,59 +20,20 @@ namespace SurvivalLife.Combat
         [Header("Вспышка взрыва")]
         [SerializeField] private Material explosionMaterial;
 
-        private Vector3 velocity;
-        private bool flying;
-        private float explodeTime;
+        private float explodeTime = float.PositiveInfinity;
 
-        /// <summary>Бросок так, чтобы граната упала в точку target через flightTime секунд.</summary>
-        public void Launch(Vector3 start, Vector3 target, float flightTime)
+        protected override void OnLaunched()
         {
-            transform.position = start;
-            flightTime = Mathf.Max(0.1f, flightTime);
-            Vector3 gravity = Physics.gravity;
-            velocity = (target - start) / flightTime - 0.5f * flightTime * gravity;
-            flying = true;
             explodeTime = Time.time + fuseTime;
         }
 
-        private void Update()
+        protected override void Update()
         {
-            if (flying)
-            {
-                Fly();
-            }
+            base.Update();
 
             if (Time.time >= explodeTime)
             {
                 Explode();
-            }
-        }
-
-        private void Fly()
-        {
-            Vector3 previous = transform.position;
-            velocity += Physics.gravity * Time.deltaTime;
-            Vector3 next = previous + velocity * Time.deltaTime;
-            Vector3 step = next - previous;
-            float distance = step.magnitude;
-
-            if (distance > 0.0001f &&
-                Physics.Raycast(previous, step / distance, out RaycastHit hit, distance,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                // Ударилась о стену/землю — останавливаемся там
-                transform.position = hit.point + hit.normal * 0.15f;
-                flying = false;
-                return;
-            }
-
-            transform.position = next;
-            transform.Rotate(velocity.magnitude * 60f * Time.deltaTime, 0f, 0f, Space.Self);
-
-            if (transform.position.y <= 0.15f)
-            {
-                transform.position = new Vector3(transform.position.x, 0.15f, transform.position.z);
-                flying = false;
             }
         }
 

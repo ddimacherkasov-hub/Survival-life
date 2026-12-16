@@ -57,6 +57,8 @@ namespace SurvivalLife.Localization
             { "item.rifle.name", "Винтовка" },
             { "item.assault_rifle.name", "Автомат" },
             { "item.uzi_dual.name", "Два УЗИ" },
+            { "item.molotov.name", "Коктейль Молотова" },
+            { "item.acid_grenade.name", "Кислотная граната" },
             { "item.bandage.name", "Бинт" },
             { "item.food_can.name", "Консервы" },
             { "item.water.name", "Вода" },
