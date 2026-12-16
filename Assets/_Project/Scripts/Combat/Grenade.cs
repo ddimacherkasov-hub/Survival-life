@@ -71,6 +71,7 @@ namespace SurvivalLife.Combat
             }
 
             SpawnFlash(center);
+            IsometricCameraFollow.ShakeMain(0.55f, 0.4f);
             Destroy(gameObject);
         }
 

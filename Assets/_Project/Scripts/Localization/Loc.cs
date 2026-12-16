@@ -56,6 +56,7 @@ namespace SurvivalLife.Localization
             // Рейд
             { "ui.raid.extracting", "Эвакуация… {0}" },
             { "ui.raid.exit", "ВЫХОД" },
+            { "ui.raid.exit_distance", "ВЫХОД {0} м" },
 
             // Предметы
             { "item.ammo_pistol.name", "Патроны 9 мм" },

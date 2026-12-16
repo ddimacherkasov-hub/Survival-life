@@ -16,6 +16,12 @@ namespace SurvivalLife.Combat
         private float traveled;
         private bool flying;
         private Action<Bullet> release;
+        private TrailRenderer trail;
+
+        private void Awake()
+        {
+            trail = GetComponent<TrailRenderer>();
+        }
 
         public void Launch(Vector3 position, Vector3 dir, float bulletSpeed, float bulletDamage,
             float range, Action<Bullet> onRelease)
@@ -28,6 +34,10 @@ namespace SurvivalLife.Combat
             traveled = 0f;
             release = onRelease;
             flying = true;
+            if (trail != null)
+            {
+                trail.Clear(); // иначе у пули из пула тянется хвост с прошлого места
+            }
         }
 
         private void Update()

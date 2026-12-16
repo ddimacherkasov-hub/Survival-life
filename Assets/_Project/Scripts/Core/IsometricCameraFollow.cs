@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SurvivalLife.Core
 {
     /// <summary>
-    /// Ортографическая изометрическая камера, плавно следующая за целью.
+    /// Ортографическая изометрическая камера, плавно следующая за целью. Умеет трястись (<see cref="Shake"/>).
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class IsometricCameraFollow : MonoBehaviour
@@ -21,8 +21,16 @@ namespace SurvivalLife.Core
         [Header("Плавность")]
         [SerializeField] private float smoothTime = 0.15f;
 
+        [Header("Тряска")]
+        [Tooltip("Общий множитель тряски (0 — выключить)")]
+        [SerializeField] private float shakeMultiplier = 1f;
+
         private Camera cam;
         private Vector3 velocity;
+        private Vector3 basePosition;
+        private float shakeIntensity;
+        private float shakeDuration;
+        private float shakeEnd;
 
         public Transform Target
         {
@@ -44,8 +52,42 @@ namespace SurvivalLife.Core
             }
 
             transform.rotation = Quaternion.Euler(angles);
-            transform.position = Vector3.SmoothDamp(
-                transform.position, DesiredPosition(), ref velocity, smoothTime);
+            basePosition = Vector3.SmoothDamp(basePosition, DesiredPosition(), ref velocity, smoothTime);
+            transform.position = basePosition + ShakeOffset();
+        }
+
+        /// <summary>Тряхнуть камеру. intensity — в метрах (0.1 слабо, 0.5 сильно).</summary>
+        public void Shake(float intensity, float duration)
+        {
+            float remaining = Time.time < shakeEnd ? shakeIntensity * (shakeEnd - Time.time) / shakeDuration : 0f;
+            if (intensity * shakeMultiplier < remaining)
+            {
+                return; // уже трясёт сильнее
+            }
+            shakeIntensity = intensity * shakeMultiplier;
+            shakeDuration = Mathf.Max(0.01f, duration);
+            shakeEnd = Time.time + shakeDuration;
+        }
+
+        /// <summary>Тряхнуть основную камеру, если на ней есть этот компонент.</summary>
+        public static void ShakeMain(float intensity, float duration)
+        {
+            Camera main = Camera.main;
+            if (main != null && main.TryGetComponent(out IsometricCameraFollow follow))
+            {
+                follow.Shake(intensity, duration);
+            }
+        }
+
+        private Vector3 ShakeOffset()
+        {
+            if (Time.time >= shakeEnd)
+            {
+                return Vector3.zero;
+            }
+            float k = (shakeEnd - Time.time) / shakeDuration;
+            Vector2 r = Random.insideUnitCircle * (shakeIntensity * k);
+            return transform.right * r.x + transform.up * r.y;
         }
 
         /// <summary>Мгновенно ставит камеру в нужную позицию (без сглаживания).</summary>
@@ -56,6 +98,7 @@ namespace SurvivalLife.Core
             {
                 transform.position = DesiredPosition();
             }
+            basePosition = transform.position;
             velocity = Vector3.zero;
         }
 

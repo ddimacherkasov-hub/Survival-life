@@ -36,6 +36,7 @@ namespace SurvivalLife.Combat
                 zoneMaterial, outerColor, innerColor);
 
             NoiseEvents.Emit(ground, noiseRadius);
+            IsometricCameraFollow.ShakeMain(0.15f, 0.2f);
             Destroy(gameObject);
         }
     }

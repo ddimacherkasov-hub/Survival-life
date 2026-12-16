@@ -88,6 +88,9 @@ namespace SurvivalLife.EditorTools
             WeaponData pistol = GetOrCreateWeapon(ammo);
             EnsureExtraWeapons(items);
             Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
+            Material tracerMat = GetOrCreateUnlitMaterial("Tracer", new Color(1f, 0.9f, 0.5f));
+            Material muzzleMat = GetOrCreateUnlitMaterial("MuzzleFlash", new Color(1f, 0.85f, 0.35f));
+            EnsureBulletTrail(tracerMat);
             Grenade grenadePrefab = CreateGrenadePrefab(grenadeMat, explosionMat);
             ZoneThrowable molotovPrefab = CreateZoneThrowablePrefab(MolotovPrefabPath, "P_Molotov", molotovMat, hazardMat,
                 radius: 3f, duration: 6f, dps: 22f, slow: 1f, noise: 10f,
@@ -117,7 +120,7 @@ namespace SurvivalLife.EditorTools
             BuildEnvironment(groundMat, wallMat, crateMat, crateLoot, pickupPrefab);
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
             GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab, ammo, bandage,
-                throwables);
+                throwables, muzzleMat);
             ExtractionZone extraction = BuildExtractionZone(extractionMat);
             BuildPickups(items, pickupPrefab);
             BuildTargetDummies(enemyMat);
@@ -180,7 +183,7 @@ namespace SurvivalLife.EditorTools
 
         private static GameObject BuildPlayer(Material playerMat, Material accentMat, WeaponData weapon,
             Bullet bulletPrefab, ItemData startAmmo, ItemData startBandage,
-            List<(ItemData item, ThrownProjectile prefab)> throwables)
+            List<(ItemData item, ThrownProjectile prefab)> throwables, Material muzzleMat)
         {
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
@@ -246,6 +249,23 @@ namespace SurvivalLife.EditorTools
                 entry.FindPropertyRelative("prefab").objectReferenceValue = throwables[i].prefab;
             }
             throwerSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Вспышка у ствола
+            GameObject flashGo = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            flashGo.name = "MuzzleFlash";
+            Object.DestroyImmediate(flashGo.GetComponent<Collider>());
+            flashGo.transform.SetParent(player.transform, false);
+            var flashRenderer = flashGo.GetComponent<Renderer>();
+            flashRenderer.sharedMaterial = muzzleMat;
+            flashRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            flashRenderer.enabled = false;
+            var muzzle = flashGo.AddComponent<MuzzleFlash>();
+            var muzzleSo = new SerializedObject(muzzle);
+            muzzleSo.FindProperty("flashRenderer").objectReferenceValue = flashRenderer;
+            muzzleSo.ApplyModifiedPropertiesWithoutUndo();
+            var shooterLinkSo = new SerializedObject(shooter);
+            shooterLinkSo.FindProperty("muzzleFlash").objectReferenceValue = muzzle;
+            shooterLinkSo.ApplyModifiedPropertiesWithoutUndo();
 
             var flash = player.AddComponent<HitFlash>();
             var flashSo = new SerializedObject(flash);
@@ -536,6 +556,13 @@ namespace SurvivalLife.EditorTools
             GameObject canvasGo = CreateCanvas("HUD", 10);
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+            // Первым — чтобы красная вспышка была под остальным интерфейсом
+            BuildDamageVignette(canvasGo.transform, shooter.GetComponent<Health>());
+            var numbers = canvasGo.AddComponent<DamageNumbers>();
+            var numbersSo = new SerializedObject(numbers);
+            numbersSo.FindProperty("font").objectReferenceValue = font;
+            numbersSo.ApplyModifiedPropertiesWithoutUndo();
+
             var textGo = new GameObject("AmmoText", typeof(RectTransform), typeof(Text));
             textGo.transform.SetParent(canvasGo.transform, false);
             var textRect = textGo.GetComponent<RectTransform>();
@@ -597,6 +624,7 @@ namespace SurvivalLife.EditorTools
             BuildSearchBar(canvasGo, shooter.GetComponent<LootSearcher>());
             BuildExtractionText(canvasGo, extraction, font);
             BuildThrowableText(canvasGo.transform, shooter.GetComponent<GrenadeThrower>(), font);
+            BuildExtractionPointer(canvasGo, extraction, font);
 
             var hud = canvasGo.AddComponent<AmmoHud>();
             var so = new SerializedObject(hud);
@@ -1116,6 +1144,124 @@ namespace SurvivalLife.EditorTools
             }
             AssetDatabase.SaveAssets();
             return weapon;
+        }
+
+        private static void BuildDamageVignette(Transform canvas, Health health)
+        {
+            var go = new GameObject("DamageVignette", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(canvas, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var image = go.GetComponent<Image>();
+            image.color = new Color(0.85f, 0.05f, 0.05f, 0f);
+            image.raycastTarget = false;
+            image.enabled = false;
+
+            var vignette = go.AddComponent<DamageVignette>();
+            var so = new SerializedObject(vignette);
+            so.FindProperty("health").objectReferenceValue = health;
+            so.FindProperty("image").objectReferenceValue = image;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildExtractionPointer(GameObject canvas, ExtractionZone zone, Font font)
+        {
+            var arrowGo = new GameObject("ExitArrow", typeof(RectTransform), typeof(Image));
+            arrowGo.transform.SetParent(canvas.transform, false);
+            var arrowRect = arrowGo.GetComponent<RectTransform>();
+            arrowRect.anchorMin = new Vector2(0.5f, 0.5f);
+            arrowRect.anchorMax = new Vector2(0.5f, 0.5f);
+            arrowRect.pivot = new Vector2(0.5f, 0.5f);
+            arrowRect.sizeDelta = new Vector2(64f, 64f);
+            var arrowImage = arrowGo.GetComponent<Image>();
+            arrowImage.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/DropdownArrow.psd");
+            arrowImage.color = new Color(0.4f, 1f, 0.5f, 0.95f);
+            arrowImage.raycastTarget = false;
+
+            var labelGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            labelGo.transform.SetParent(arrowGo.transform, false);
+            var labelRect = labelGo.GetComponent<RectTransform>();
+            labelRect.sizeDelta = new Vector2(260f, 40f);
+            var label = labelGo.GetComponent<Text>();
+            label.font = font;
+            label.fontSize = 26;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = new Color(0.5f, 1f, 0.6f);
+            label.raycastTarget = false;
+            var outline = labelGo.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            arrowGo.SetActive(false);
+
+            var pointer = canvas.AddComponent<ExtractionPointer>();
+            var so = new SerializedObject(pointer);
+            so.FindProperty("zone").objectReferenceValue = zone;
+            so.FindProperty("arrow").objectReferenceValue = arrowRect;
+            so.FindProperty("label").objectReferenceValue = label;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Неосвещённый материал (вспышки, трассеры) — яркий независимо от света.</summary>
+        internal static Material GetOrCreateUnlitMaterial(string name, Color color)
+        {
+            if (!AssetDatabase.IsValidFolder(MaterialsFolder))
+            {
+                AssetDatabase.CreateFolder(MaterialsRoot, "Prototype");
+            }
+
+            string path = MaterialsFolder + "/M_Proto_" + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+                if (shader == null)
+                {
+                    shader = Shader.Find("Unlit/Color");
+                }
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            if (material.HasProperty("_BaseColor"))
+            {
+                material.SetColor("_BaseColor", color);
+            }
+            else
+            {
+                material.color = color;
+            }
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>Добавляет пуле след (TrailRenderer), если его ещё нет. Префаб пули при этом не пересоздаётся.</summary>
+        private static void EnsureBulletTrail(Material tracerMat)
+        {
+            GameObject contents = PrefabUtility.LoadPrefabContents(BulletPrefabPath);
+            try
+            {
+                if (!contents.TryGetComponent(out TrailRenderer trail))
+                {
+                    trail = contents.AddComponent<TrailRenderer>();
+                }
+                trail.time = 0.07f;
+                trail.minVertexDistance = 0.1f;
+                trail.startWidth = 0.12f;
+                trail.endWidth = 0f;
+                trail.sharedMaterial = tracerMat;
+                trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                trail.receiveShadows = false;
+                PrefabUtility.SaveAsPrefabAsset(contents, BulletPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
         }
 
         private static Bullet GetOrCreateBulletPrefab(Material material)

@@ -28,6 +28,8 @@ namespace SurvivalLife.Combat
         [Tooltip("Стартовое оружие, есть всегда (пистолет)")]
         [SerializeField] private WeaponData weapon;
         [SerializeField] private Bullet bulletPrefab;
+        [Tooltip("Вспышка у ствола (необязательно)")]
+        [SerializeField] private MuzzleFlash muzzleFlash;
 
         [Header("Патроны")]
         [Tooltip("Рюкзак, из которого берутся патроны и оружие. Пусто — ищется на этом же объекте")]
@@ -375,6 +377,15 @@ namespace SurvivalLife.Combat
                 Bullet bullet = bulletPool.Get();
                 bullet.Launch(spawn, shotDirection, current.bulletSpeed, current.damage, current.range, bulletPool.Release);
             }
+
+            if (muzzleFlash != null)
+            {
+                muzzleFlash.Flash(spawn, direction);
+            }
+
+            // Отдача камеры — сильнее у мощных выстрелов (дробовик, винтовка)
+            float shotPower = current.damage * Mathf.Max(1, current.pelletsPerShot);
+            IsometricCameraFollow.ShakeMain(Mathf.Clamp(shotPower / 600f, 0.015f, 0.2f), 0.08f);
 
             magazines[current] = AmmoInMagazine - 1;
             AmmoChanged?.Invoke();
