@@ -11,7 +11,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Экран базы (прототип): итог рейда (всплывающее окно), окно склада, сборы в рейд, кнопка «В рейд»,
-    /// плашка «Рюкзак не разгружен». Уйти в рейд с неразгруженным рюкзаком — только со второго нажатия.
+    /// плашка «Рюкзак не разгружен». «В рейд» открывает экран сборов (<see cref="LoadoutWindow"/>).
     /// Ресурсы сверху — <see cref="ResourceBar"/>, постройки — <see cref="BuildMenu"/> и <see cref="LotInfoPanel"/>.
     /// </summary>
     public class BaseScreen : MonoBehaviour
@@ -36,8 +36,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Text loadoutText;
         [SerializeField] private Button raidButton;
         [SerializeField] private Text raidButtonLabel;
-        [Tooltip("Сколько секунд кнопка «В рейд» ждёт подтверждения, если рюкзак не разгружен")]
-        [SerializeField] private float raidConfirmSeconds = 4f;
+        [Tooltip("Экран сборов. Пусто — «В рейд» запускает рейд сразу")]
+        [SerializeField] private LoadoutWindow loadoutWindow;
 
         [Header("Рюкзак героя")]
         [Tooltip("Плашка «Рюкзак: N шт. — отнеси на склад» (видна, пока рюкзак не разгружен)")]
@@ -54,14 +54,13 @@ namespace SurvivalLife.UI
 
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
-        private float raidConfirmUntil;
-        private int raidFontSize;
 
         private void OnEnable()
         {
             session = GameSession.Instance;
             session.StashChanged += Refresh;
             session.CarriedChanged += Refresh;
+            session.LoadoutChanged += Refresh;
         }
 
         private void OnDisable()
@@ -70,14 +69,7 @@ namespace SurvivalLife.UI
             {
                 session.StashChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
-            }
-        }
-
-        private void Update()
-        {
-            if (raidConfirmUntil > 0f && Time.unscaledTime > raidConfirmUntil)
-            {
-                ResetRaidButton();
+                session.LoadoutChanged -= Refresh;
             }
         }
 
@@ -95,11 +87,7 @@ namespace SurvivalLife.UI
             }
 
             SetText(titleText, Loc.Get("ui.base.title"));
-            if (raidButtonLabel != null)
-            {
-                raidFontSize = raidButtonLabel.fontSize;
-            }
-            ResetRaidButton();
+            SetText(raidButtonLabel, Loc.Get("ui.base.to_raid"));
             SetText(resetButtonLabel, Loc.Get("ui.base.reset_save"));
             SetText(debugResourcesLabel, Loc.Format("ui.base.debug_resources", debugResourcesAmount));
             SetText(resultOkLabel, Loc.Get("ui.common.ok"));
@@ -113,27 +101,13 @@ namespace SurvivalLife.UI
 
         private void OnRaidClicked()
         {
-            // Неразгруженное уйдёт в рейд с героем и пропадёт, если он погибнет — переспрашиваем
-            if (GameSession.Instance.CarriedTotal > 0 && raidConfirmUntil <= 0f)
+            if (loadoutWindow != null)
             {
-                raidConfirmUntil = Time.unscaledTime + raidConfirmSeconds;
-                SetText(raidButtonLabel, Loc.Get("ui.base.raid_confirm"));
-                if (raidButtonLabel != null)
-                {
-                    raidButtonLabel.fontSize = Mathf.RoundToInt(raidFontSize * 0.6f);
-                }
-                return;
+                loadoutWindow.Open();
             }
-            GameSession.Instance.StartRaid();
-        }
-
-        private void ResetRaidButton()
-        {
-            raidConfirmUntil = 0f;
-            SetText(raidButtonLabel, Loc.Get("ui.base.to_raid"));
-            if (raidButtonLabel != null && raidFontSize > 0)
+            else
             {
-                raidButtonLabel.fontSize = raidFontSize;
+                GameSession.Instance.StartRaid();
             }
         }
 
@@ -214,28 +188,18 @@ namespace SurvivalLife.UI
             SetActive(backpackRoot, current.CarriedTotal > 0);
             SetText(backpackText, Loc.Format("ui.base.backpack_banner", current.CarriedTotal));
 
-            // Сборы — в одну строку, чтобы плашка была маленькой
-            builder.Clear();
-            builder.Append(Loc.Get("ui.base.loadout")).Append('\n');
-            bool any = false;
+            // Сборы — коротко (подробно — на экране сборов по кнопке «В рейд»)
+            int items = 0;
             foreach (ItemStack stack in current.PreviewLoadout())
             {
-                if (stack == null || stack.IsEmpty)
+                if (stack != null && !stack.IsEmpty)
                 {
-                    continue;
+                    items += stack.count;
                 }
-                if (any)
-                {
-                    builder.Append(", ");
-                }
-                any = true;
-                builder.Append(Loc.Get(stack.item.nameKey)).Append(" ×").Append(stack.count);
             }
-            if (!any)
-            {
-                builder.Append(Loc.Get("ui.base.nothing"));
-            }
-            SetText(loadoutText, builder.ToString());
+            current.PlannedSlots(out int backpack, out int pouch);
+            SetText(loadoutText, Loc.Format("ui.base.loadout_summary", items, backpack, GameSession.RaidBackpackSlots,
+                pouch, GameSession.RaidPouchSlots));
         }
 
         private void AppendItems(IEnumerable<ItemStack> items)

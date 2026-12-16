@@ -434,6 +434,8 @@ namespace SurvivalLife.EditorTools
                 new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text resultOkLabel);
             AddLayoutHeight(resultOk.gameObject, 70f);
 
+            LoadoutWindow loadoutWindow = BuildLoadoutWindow(canvas, font, sprite);
+
             var screen = canvas.AddComponent<BaseScreen>();
             var so = new SerializedObject(screen);
             so.FindProperty("titleText").objectReferenceValue = title;
@@ -454,6 +456,7 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("resetButtonLabel").objectReferenceValue = resetLabel;
             so.FindProperty("debugResourcesButton").objectReferenceValue = debugResourcesButton;
             so.FindProperty("debugResourcesLabel").objectReferenceValue = debugResourcesLabel;
+            so.FindProperty("loadoutWindow").objectReferenceValue = loadoutWindow;
             so.FindProperty("backpackRoot").objectReferenceValue = backpack;
             so.FindProperty("backpackText").objectReferenceValue = backpackText;
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -630,6 +633,74 @@ namespace SurvivalLife.EditorTools
                 card, hint, hintText, cancel, cancelLabel);
             menu.SetActive(false);
             hint.SetActive(false);
+        }
+
+        /// <summary>Экран сборов в рейд (по центру, поверх всего): строки «предмет — −/кол-во/+», ячейки, «В РЕЙД».</summary>
+        private static LoadoutWindow BuildLoadoutWindow(GameObject canvas, Font font, Sprite sprite)
+        {
+            GameObject window = CreateWindow(canvas.transform, "LoadoutWindow", sprite,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0.5f, 0.5f), 1000f);
+            window.GetComponent<Image>().color = new Color(0.06f, 0.06f, 0.06f, 0.95f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 38, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            Text slots = CreateLayoutText(window.transform, "Slots", font, 24, TextAnchor.UpperLeft);
+
+            var rowsGo = new GameObject("Rows", typeof(RectTransform));
+            rowsGo.transform.SetParent(window.transform, false);
+            var grid = rowsGo.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(474f, 72f);
+            grid.spacing = new Vector2(12f, 6f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+
+            // Образец строки: название + «на складе N» слева, справа − кол-во +
+            var row = new GameObject("RowTemplate", typeof(RectTransform), typeof(Image));
+            row.transform.SetParent(rowsGo.transform, false);
+            var rowImage = row.GetComponent<Image>();
+            rowImage.sprite = sprite;
+            rowImage.type = Image.Type.Sliced;
+            rowImage.color = new Color(0.2f, 0.22f, 0.2f, 0.95f);
+            Text rowName = CreateText(row.transform, "Name", font, 21, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(270f, 70f), new Vector2(0f, 0.5f));
+            rowName.supportRichText = true;
+            rowName.lineSpacing = 0.9f;
+            Button minus = CreateButton(row.transform, "Minus", sprite, font, 36,
+                new Vector2(1f, 0.5f), new Vector2(-168f, 0f), new Vector2(58f, 58f),
+                new Color(0.45f, 0.3f, 0.25f, 0.95f), out Text minusLabel);
+            minusLabel.text = "−";
+            CreateText(row.transform, "Count", font, 30, TextAnchor.MiddleCenter,
+                new Vector2(1f, 0.5f), new Vector2(-104f, 0f), new Vector2(66f, 60f), new Vector2(0.5f, 0.5f));
+            Button plus = CreateButton(row.transform, "Plus", sprite, font, 36,
+                new Vector2(1f, 0.5f), new Vector2(-40f, 0f), new Vector2(58f, 58f),
+                new Color(0.25f, 0.5f, 0.3f, 0.95f), out Text plusLabel);
+            plusLabel.text = "+";
+            row.SetActive(false);
+
+            Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);
+
+            // Низ: «В РЕЙД» и «Отмена»
+            var footer = new GameObject("Footer", typeof(RectTransform));
+            footer.transform.SetParent(window.transform, false);
+            var footerLayout = footer.AddComponent<HorizontalLayoutGroup>();
+            footerLayout.spacing = 16f;
+            footerLayout.childControlWidth = true;
+            footerLayout.childControlHeight = true;
+            footerLayout.childForceExpandWidth = false;
+            footerLayout.childForceExpandHeight = true;
+            AddLayoutHeight(footer, 90f);
+            Button start = CreateButton(footer.transform, "StartButton", sprite, font, 44,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 90f),
+                new Color(0.85f, 0.35f, 0.2f, 0.95f), out Text startLabel);
+            start.gameObject.AddComponent<LayoutElement>().flexibleWidth = 2f;
+            Button close = CreateButton(footer.transform, "CancelButton", sprite, font, 32,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 90f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            close.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+            var loadout = canvas.AddComponent<LoadoutWindow>();
+            loadout.SetupInEditor(window, title, slots, row, empty, start, startLabel, close, closeLabel);
+            window.SetActive(false);
+            return loadout;
         }
 
         // ---------- Помощники раскладки ----------
