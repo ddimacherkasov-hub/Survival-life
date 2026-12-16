@@ -1,0 +1,61 @@
+# ===== Unity: згенеровані папки (Unity сам їх відтворить) =====
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Addressables (кеш збірки)
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# ===== IDE / редактори =====
+.vs/
+.vscode/
+.idea/
+.gradle/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+/[Aa]ssets/Plugins/Editor/JetBrains*
+ExportedObj/
+
+# ===== Сміття / тимчасове =====
+*.tmp
+sysinfo.txt
+mono_crash.*
+crashlytics-build.properties
+
+# ===== Готові білди (не тримаємо в репо, кидайте через Releases/Drive) =====
+*.apk
+*.aab
+*.ipa
+*.unitypackage
+*.unitypackage.meta
+
+# ===== ОС =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Сирі завантаження з Meshy (оригінали тримайте поза репо) =====
+/MeshyRaw/
