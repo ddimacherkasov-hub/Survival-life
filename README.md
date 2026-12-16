@@ -1,6 +1,6 @@
 # Survival life
 
-Гра на Unity з 3D-моделями з Meshy AI.
+Гра на Unity з 3D-моделями з Meshy AI. План розробки — у [ROADMAP.md](ROADMAP.md).
 
 ## Перед першим клоном (кожен робить один раз)
 
