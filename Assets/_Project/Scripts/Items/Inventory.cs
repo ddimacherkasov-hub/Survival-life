@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Save;
 using UnityEngine;
 
 namespace SurvivalLife.Items
@@ -37,8 +38,10 @@ namespace SurvivalLife.Items
     {
         [Tooltip("Сколько ячеек в рюкзаке")]
         [SerializeField] private int slotCount = 12;
-        [Tooltip("Что лежит в рюкзаке при старте")]
+        [Tooltip("Что лежит в рюкзаке при старте (если рейд запущен не с базы — для тестов в редакторе)")]
         [SerializeField] private List<ItemStack> startingItems = new List<ItemStack>();
+        [Tooltip("Брать содержимое из сборов на базе (GameSession), если они есть")]
+        [SerializeField] private bool useSessionLoadout = true;
 
         private readonly List<ItemStack> slots = new List<ItemStack>();
 
@@ -71,7 +74,17 @@ namespace SurvivalLife.Items
                 slots.Add(new ItemStack());
             }
 
-            foreach (ItemStack start in startingItems)
+            List<ItemStack> initial = startingItems;
+            if (useSessionLoadout)
+            {
+                List<ItemStack> loadout = GameSession.Instance.TakePendingLoadout();
+                if (loadout != null)
+                {
+                    initial = loadout;
+                }
+            }
+
+            foreach (ItemStack start in initial)
             {
                 if (start != null && !start.IsEmpty)
                 {

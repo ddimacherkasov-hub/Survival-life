@@ -54,6 +54,7 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("cloth", "Ткань", ItemCategory.Resource, 20, 0.6f, 0f, new Color(0.80f, 0.70f, 0.85f)),
                 new ItemSpec("fuel", "Топливо", ItemCategory.Resource, 10, 0.25f, 0f, new Color(0.25f, 0.45f, 0.25f)),
                 new ItemSpec("parts", "Детали", ItemCategory.Resource, 15, 0.3f, 0f, new Color(0.40f, 0.40f, 0.45f)),
+                new ItemSpec("grenade", "Граната", ItemCategory.Throwable, 3, 0.12f, 0f, new Color(0.20f, 0.32f, 0.18f)),
             };
         }
 

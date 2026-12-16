@@ -10,6 +10,7 @@ namespace SurvivalLife.Items
         Food,
         Weapon,
         Quest,
+        Throwable,
     }
 
     /// <summary>

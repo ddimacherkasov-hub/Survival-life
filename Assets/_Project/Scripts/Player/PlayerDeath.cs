@@ -1,18 +1,18 @@
 using System.Collections;
 using SurvivalLife.Combat;
+using SurvivalLife.Items;
+using SurvivalLife.Save;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace SurvivalLife.Player
 {
     /// <summary>
-    /// Смерть героя. Пока базы нет — после паузы просто перезапускаем рейд.
-    /// Позже здесь будет «возврат на базу без лута».
+    /// Смерть героя: всё, что было в рюкзаке, потеряно; через паузу — возврат на базу.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class PlayerDeath : MonoBehaviour
     {
-        [SerializeField] private float restartDelay = 2.5f;
+        [SerializeField] private float returnDelay = 2.5f;
 
         private Health health;
 
@@ -27,6 +27,9 @@ namespace SurvivalLife.Player
 
         private void OnDied()
         {
+            var inventory = GetComponent<Inventory>();
+            GameSession.Instance.CompleteRaid(false, inventory != null ? inventory.Slots : null);
+
             foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
             {
                 if (behaviour != this && !(behaviour is Health) && !(behaviour is HitFlash))
@@ -44,13 +47,13 @@ namespace SurvivalLife.Player
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position = new Vector3(transform.position.x, 0.5f, transform.position.z);
 
-            StartCoroutine(Restart());
+            StartCoroutine(ReturnToBase());
         }
 
-        private IEnumerator Restart()
+        private IEnumerator ReturnToBase()
         {
-            yield return new WaitForSeconds(restartDelay);
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            yield return new WaitForSeconds(returnDelay);
+            GameSession.Instance.ReturnToBase();
         }
     }
 }

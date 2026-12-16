@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+
+namespace SurvivalLife.Localization
+{
+    /// <summary>
+    /// ВРЕМЕННАЯ заглушка локализации: строки по ключам, пока только русский.
+    /// Весь код уже обращается к текстам по ключам (ui.base.title, item.wood.name...).
+    /// Когда подключим пакет Unity Localization, поменяется только тело <see cref="Get"/>,
+    /// а ключи переедут в String Tables (UI, Items, ...).
+    /// </summary>
+    [NoAutoStaticsCleanup]
+    public static partial class Loc
+    {
+        private static readonly Dictionary<string, string> Ru = new Dictionary<string, string>
+        {
+            // База
+            { "ui.base.title", "База — ферма деда" },
+            { "ui.base.stash", "Склад" },
+            { "ui.base.stash_empty", "Склад пуст" },
+            { "ui.base.loadout", "Берёшь в рейд" },
+            { "ui.base.to_raid", "В РЕЙД" },
+            { "ui.base.reset_save", "Сбросить сохранение" },
+            { "ui.base.raid_success", "Рейд успешен! Вынесено:" },
+            { "ui.base.raid_failed", "Ты погиб. Потеряно:" },
+            { "ui.base.nothing", "ничего" },
+            { "ui.base.first_visit", "Добро пожаловать на ферму.\nСходи в рейд за припасами." },
+
+            // Рейд
+            { "ui.raid.extracting", "Эвакуация… {0}" },
+            { "ui.raid.exit", "ВЫХОД" },
+
+            // Предметы
+            { "item.ammo_pistol.name", "Патроны 9 мм" },
+            { "item.medkit.name", "Аптечка" },
+            { "item.bandage.name", "Бинт" },
+            { "item.food_can.name", "Консервы" },
+            { "item.water.name", "Вода" },
+            { "item.wood.name", "Дерево" },
+            { "item.metal.name", "Металл" },
+            { "item.cloth.name", "Ткань" },
+            { "item.fuel.name", "Топливо" },
+            { "item.parts.name", "Детали" },
+            { "item.grenade.name", "Граната" },
+            { "item.pistol.name", "Пистолет" },
+        };
+
+        public static string Get(string key)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return string.Empty;
+            }
+            return Ru.TryGetValue(key, out string value) ? value : key;
+        }
+
+        public static string Format(string key, params object[] args)
+        {
+            return string.Format(Get(key), args);
+        }
+    }
+}
