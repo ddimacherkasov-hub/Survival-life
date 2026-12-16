@@ -87,6 +87,11 @@ namespace SurvivalLife.EditorTools
 
             WeaponData pistol = GetOrCreateWeapon(ammo);
             EnsureExtraWeapons(items);
+            LinkAltAmmo(items, "Assets/_Project/Data/Items/W_Pistol.asset", "ammo_pistol_ap");
+            LinkAltAmmo(items, "Assets/_Project/Data/Items/W_UziDual.asset", "ammo_pistol_ap");
+            LinkAltAmmo(items, "Assets/_Project/Data/Items/W_Rifle.asset", "ammo_rifle_ap", "ammo_rifle_inc");
+            LinkAltAmmo(items, "Assets/_Project/Data/Items/W_AssaultRifle.asset", "ammo_rifle_ap", "ammo_rifle_inc");
+            LinkAltAmmo(items, "Assets/_Project/Data/Items/W_Shotgun.asset", "ammo_shotgun_inc");
             Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
             Material tracerMat = GetOrCreateUnlitMaterial("Tracer", new Color(1f, 0.9f, 0.5f));
             Material muzzleMat = GetOrCreateUnlitMaterial("MuzzleFlash", new Color(1f, 0.85f, 0.35f));
@@ -94,10 +99,12 @@ namespace SurvivalLife.EditorTools
             Grenade grenadePrefab = CreateGrenadePrefab(grenadeMat, explosionMat);
             ZoneThrowable molotovPrefab = CreateZoneThrowablePrefab(MolotovPrefabPath, "P_Molotov", molotovMat, hazardMat,
                 radius: 3f, duration: 6f, dps: 22f, slow: 1f, noise: 10f,
-                outer: new Color(1f, 0.42f, 0.08f), inner: new Color(1f, 0.82f, 0.25f));
+                outer: new Color(1f, 0.42f, 0.08f), inner: new Color(1f, 0.82f, 0.25f),
+                type: DamageType.Fire, afterburnDps: 8f, afterburnDuration: 2f);
             ZoneThrowable acidPrefab = CreateZoneThrowablePrefab(AcidPrefabPath, "P_AcidGrenade", acidMat, hazardMat,
                 radius: 3.5f, duration: 7f, dps: 6f, slow: 0.35f, noise: 6f,
-                outer: new Color(0.45f, 0.85f, 0.15f), inner: new Color(0.75f, 1f, 0.35f));
+                outer: new Color(0.45f, 0.85f, 0.15f), inner: new Color(0.75f, 1f, 0.35f),
+                type: DamageType.Acid, afterburnDps: 0f, afterburnDuration: 0f);
             var throwables = new List<(ItemData item, ThrownProjectile prefab)>
             {
                 (grenadeItem, grenadePrefab), (molotovItem, molotovPrefab), (acidItem, acidPrefab),
@@ -110,7 +117,9 @@ namespace SurvivalLife.EditorTools
                 ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.5f), ("ammo_rifle", 4, 10, 0.4f),
                 ("shotgun", 1, 1, 0.06f), ("rifle", 1, 1, 0.05f),
                 ("assault_rifle", 1, 1, 0.04f), ("uzi_dual", 1, 1, 0.05f),
-                ("molotov", 1, 1, 0.1f), ("acid_grenade", 1, 1, 0.08f));
+                ("molotov", 1, 1, 0.1f), ("acid_grenade", 1, 1, 0.08f),
+                ("ammo_pistol_ap", 6, 12, 0.15f), ("ammo_rifle_ap", 4, 10, 0.12f),
+                ("ammo_rifle_inc", 4, 10, 0.12f), ("ammo_shotgun_inc", 3, 6, 0.12f));
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
                 ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
                 ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
@@ -324,6 +333,9 @@ namespace SurvivalLife.EditorTools
             public ZombieAttackKind Attack;
             public float Range, Damage, Cooldown, ProjectileSpeed, DropChance, Weight, Scale;
             public Color Body, Arms;
+            public float Armor, BurnOnHitDps, BurnOnHitDuration;
+            public float? FireMult, AcidMult, ExplosiveMult; // null = 1
+            public Color? ArmorColor;
         }
 
         // Типы по Docs/02_Design/Zombies_and_Enemies.md. Значения прототипные — крутить в Data/Enemies/Z_*.
@@ -362,6 +374,36 @@ namespace SurvivalLife.EditorTools
                     Attack = ZombieAttackKind.Ranged, Range = 9f, Damage = 12f, Cooldown = 2.2f, ProjectileSpeed = 11f,
                     DropChance = 0.6f, Weight = 1.5f, Scale = 0.95f,
                     Body = new Color(0.70f, 0.75f, 0.28f), Arms = new Color(0.50f, 0.55f, 0.18f),
+                },
+                new ZombieSpec
+                {
+                    // Бывший спецназовец: тяжёлая броня, против него — бронебойные, кислота, взрывы
+                    Id = "armored", DevName = "Бронированный", Hp = 120f, AimPriority = 1.2f,
+                    Wander = 1f, Investigate = 2f, Chase = 3f, Sight = 12f, SightAngle = 110f, Hearing = 0.9f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.7f, Damage = 18f, Cooldown = 1.3f,
+                    DropChance = 0.8f, Weight = 0.8f, Scale = 1.1f,
+                    Body = new Color(0.38f, 0.42f, 0.36f), Arms = new Color(0.26f, 0.29f, 0.24f),
+                    Armor = 0.55f, AcidMult = 1.3f, ArmorColor = new Color(0.18f, 0.20f, 0.24f),
+                },
+                new ZombieSpec
+                {
+                    // Полицейский: лёгкий жилет срезает ~18% урона пуль
+                    Id = "police", DevName = "Полицейский", Hp = 80f, AimPriority = 1f,
+                    Wander = 1.2f, Investigate = 2.4f, Chase = 3.7f, Sight = 13f, SightAngle = 120f, Hearing = 1f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.6f, Damage = 15f, Cooldown = 1.1f,
+                    DropChance = 0.6f, Weight = 1.5f, Scale = 1f,
+                    Body = new Color(0.42f, 0.52f, 0.40f), Arms = new Color(0.28f, 0.34f, 0.27f),
+                    Armor = 0.18f, ArmorColor = new Color(0.15f, 0.20f, 0.40f),
+                },
+                new ZombieSpec
+                {
+                    // Обугленный: огонь не берёт, удар поджигает героя, кислота — слабое место
+                    Id = "charred", DevName = "Обугленный", Hp = 80f, AimPriority = 1.1f,
+                    Wander = 1.3f, Investigate = 2.5f, Chase = 4f, Sight = 12f, SightAngle = 120f, Hearing = 1f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.6f, Damage = 12f, Cooldown = 1.1f,
+                    DropChance = 0.5f, Weight = 1f, Scale = 1f,
+                    Body = new Color(0.16f, 0.13f, 0.12f), Arms = new Color(0.55f, 0.18f, 0.08f),
+                    FireMult = 0f, AcidMult = 1.5f, BurnOnHitDps = 8f, BurnOnHitDuration = 2.5f,
                 },
             };
         }
@@ -417,6 +459,12 @@ namespace SurvivalLife.EditorTools
             data.scale = spec.Scale;
             data.bodyColor = spec.Body;
             data.armColor = spec.Arms;
+            data.armor = spec.Armor;
+            data.fireMultiplier = spec.FireMult ?? 1f;
+            data.acidMultiplier = spec.AcidMult ?? 1f;
+            data.explosiveMultiplier = spec.ExplosiveMult ?? 1f;
+            data.burnOnHitDps = spec.BurnOnHitDps;
+            data.burnOnHitDuration = spec.BurnOnHitDuration;
 
             AssetDatabase.CreateAsset(data, path);
             AssetDatabase.SaveAssets();
@@ -451,6 +499,21 @@ namespace SurvivalLife.EditorTools
                 new Vector3(0.16f, 0.16f, 0.8f) * s, armMat, keepCollider: true);
             armL.AddComponent<Hitbox>().Configure(HitboxZone.Body, 1f);
             armR.AddComponent<Hitbox>().Configure(HitboxZone.Body, 1f);
+
+            // Броня видна: жилет, у тяжёлой — ещё и шлем
+            if (data.armor > 0f)
+            {
+                Color armorColor = new Color(0.18f, 0.20f, 0.24f);
+                Material armorMat = GetOrCreateMaterial("Zombie_" + data.id + "_Armor",
+                    data.armor >= 0.4f ? armorColor : new Color(0.15f, 0.20f, 0.40f));
+                CreateVisualPart("Vest", zombie.transform, new Vector3(0f, 0.2f, 0f) * s,
+                    new Vector3(1.05f, 0.75f, 1.05f) * s, armorMat);
+                if (data.armor >= 0.4f)
+                {
+                    CreateVisualPart("Helmet", zombie.transform, new Vector3(0f, 0.85f, 0f) * s,
+                        new Vector3(0.75f, 0.3f, 0.75f) * s, armorMat);
+                }
+            }
 
             var health = zombie.AddComponent<Health>();
             var healthSo = new SerializedObject(health);
@@ -595,8 +658,8 @@ namespace SurvivalLife.EditorTools
             weaponRect.anchorMin = new Vector2(1f, 1f);
             weaponRect.anchorMax = new Vector2(1f, 1f);
             weaponRect.pivot = new Vector2(1f, 1f);
-            weaponRect.anchoredPosition = new Vector2(-40f, -100f);
-            weaponRect.sizeDelta = new Vector2(500f, 44f);
+            weaponRect.anchoredPosition = new Vector2(-40f, -95f);
+            weaponRect.sizeDelta = new Vector2(760f, 80f);
             var weaponText = weaponGo.GetComponent<Text>();
             weaponText.font = font;
             weaponText.fontSize = 30;
@@ -613,7 +676,7 @@ namespace SurvivalLife.EditorTools
             barRect.anchorMin = new Vector2(1f, 1f);
             barRect.anchorMax = new Vector2(1f, 1f);
             barRect.pivot = new Vector2(1f, 1f);
-            barRect.anchoredPosition = new Vector2(-40f, -150f);
+            barRect.anchoredPosition = new Vector2(-40f, -180f);
             barRect.sizeDelta = new Vector2(220f, 12f);
             var bar = barGo.GetComponent<Image>();
             bar.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
@@ -748,7 +811,7 @@ namespace SurvivalLife.EditorTools
             rect.anchorMin = new Vector2(1f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-40f, -175f);
+            rect.anchoredPosition = new Vector2(-40f, -200f);
             rect.sizeDelta = new Vector2(500f, 40f);
             var text = go.GetComponent<Text>();
             text.font = font;
@@ -768,7 +831,8 @@ namespace SurvivalLife.EditorTools
         }
 
         private static ZoneThrowable CreateZoneThrowablePrefab(string path, string prefabName, Material bottleMat,
-            Material zoneMat, float radius, float duration, float dps, float slow, float noise, Color outer, Color inner)
+            Material zoneMat, float radius, float duration, float dps, float slow, float noise, Color outer, Color inner,
+            DamageType type, float afterburnDps, float afterburnDuration)
         {
             GameObject bottle = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             bottle.name = prefabName;
@@ -786,6 +850,9 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("zoneMaterial").objectReferenceValue = zoneMat;
             so.FindProperty("outerColor").colorValue = outer;
             so.FindProperty("innerColor").colorValue = inner;
+            so.FindProperty("damageType").enumValueIndex = (int)type;
+            so.FindProperty("afterburnDps").floatValue = afterburnDps;
+            so.FindProperty("afterburnDuration").floatValue = afterburnDuration;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(bottle, path);
@@ -907,6 +974,11 @@ namespace SurvivalLife.EditorTools
                 ("ammo_pistol", 48, new Vector3(4.5f, 0.35f, -6f)),
                 ("molotov", 2, new Vector3(0f, 0.35f, -4f)),
                 ("acid_grenade", 2, new Vector3(1.5f, 0.35f, -4f)),
+                // Особые патроны для теста
+                ("ammo_pistol_ap", 24, new Vector3(-6f, 0.35f, -2f)),
+                ("ammo_rifle_ap", 20, new Vector3(-6f, 0.35f, 0f)),
+                ("ammo_rifle_inc", 20, new Vector3(-6f, 0.35f, 2f)),
+                ("ammo_shotgun_inc", 12, new Vector3(6f, 0.35f, 1f)),
                 ("parts", 2, new Vector3(2f, 0.35f, -24f)),
             };
 
@@ -936,7 +1008,7 @@ namespace SurvivalLife.EditorTools
             if (database == null || database.Items.Count == 0 ||
                 database.GetById("ammo_pistol") == null || database.GetById("grenade") == null ||
                 database.GetById("shotgun") == null || database.GetById("uzi_dual") == null ||
-                database.GetById("acid_grenade") == null)
+                database.GetById("acid_grenade") == null || database.GetById("ammo_rifle_ap") == null)
             {
                 ItemsMenu.CreateDefaultItems();
                 database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
@@ -1112,6 +1184,32 @@ namespace SurvivalLife.EditorTools
                 w.dualWield = true;
                 w.dualOffset = 0.32f;
             });
+        }
+
+        /// <summary>Добавляет оружию особые патроны (если их ещё нет в списке).</summary>
+        private static void LinkAltAmmo(ItemDatabase items, string weaponPath, params string[] ammoIds)
+        {
+            var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(weaponPath);
+            if (weapon == null)
+            {
+                return;
+            }
+            weapon.altAmmoItems ??= new List<ItemData>();
+            bool changed = false;
+            foreach (string id in ammoIds)
+            {
+                ItemData ammo = items.GetById(id);
+                if (ammo != null && !weapon.altAmmoItems.Contains(ammo))
+                {
+                    weapon.altAmmoItems.Add(ammo);
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                EditorUtility.SetDirty(weapon);
+                AssetDatabase.SaveAssets();
+            }
         }
 
         private static void LinkWeapon(ItemDatabase items, string itemId, string weaponPath, System.Action<WeaponData> setup)

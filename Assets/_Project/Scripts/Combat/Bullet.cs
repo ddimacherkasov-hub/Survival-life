@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Items;
 using UnityEngine;
 
 namespace SurvivalLife.Combat
@@ -25,6 +26,11 @@ namespace SurvivalLife.Combat
         private float maxDistance;
         private float traveled;
         private bool flying;
+        private bool armorPiercing;
+        private int piercesLeft;
+        private float burnDps;
+        private float burnDuration;
+        private Health lastHit;
         private Action<Bullet> release;
         private TrailRenderer trail;
 
@@ -33,16 +39,22 @@ namespace SurvivalLife.Combat
             trail = GetComponent<TrailRenderer>();
         }
 
-        public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, Action<Bullet> onRelease)
+        /// <param name="ammo">Чем заряжено (обычные/бронебойные/зажигательные). Может быть null.</param>
+        public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, ItemData ammo, Action<Bullet> onRelease)
         {
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(dir, Vector3.up));
             direction = dir.normalized;
             speed = weapon.bulletSpeed;
-            damage = weapon.damage;
+            damage = weapon.damage * (ammo != null ? ammo.ammoDamageMultiplier : 1f);
             headshotChance = weapon.headshotChance;
             headshotMultiplier = weapon.headshotMultiplier;
             legshotChance = weapon.legshotChance;
             maxDistance = weapon.range;
+            armorPiercing = ammo != null && ammo.IsArmorPiercing;
+            piercesLeft = ammo != null ? ammo.ammoPierce : 0;
+            burnDps = ammo != null ? ammo.ammoBurnDps : 0f;
+            burnDuration = ammo != null ? ammo.ammoBurnDuration : 0f;
+            lastHit = null;
             traveled = 0f;
             release = onRelease;
             flying = true;
@@ -59,18 +71,53 @@ namespace SurvivalLife.Combat
                 return;
             }
 
-            float step = speed * Time.deltaTime;
+            float remaining = speed * Time.deltaTime;
+            Vector3 origin = transform.position;
 
-            if (Physics.Raycast(transform.position, direction, out RaycastHit hit, step,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            // Несколько проверок за кадр — бронебойная пуля может пробить цель и лететь дальше
+            for (int guard = 0; guard < 6 && remaining > 0.0001f; guard++)
             {
-                ApplyHit(hit.collider);
+                if (!Physics.Raycast(origin, direction, out RaycastHit hit, remaining,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    break;
+                }
+
+                Health health = HealthOf(hit.collider, out Hitbox hitbox);
+                float advance = hit.distance + 0.02f;
+
+                if (health != null && health == lastHit)
+                {
+                    // Та же цель (например, рука, потом тело) — пролетаем дальше
+                    origin = hit.point + direction * 0.02f;
+                    remaining -= advance;
+                    continue;
+                }
+
+                if (health == null)
+                {
+                    Despawn(); // стена, ящик
+                    return;
+                }
+
+                ApplyHit(health, hitbox);
+                lastHit = health;
+
+                if (piercesLeft > 0 && health.Team == Team.Enemy)
+                {
+                    piercesLeft--;
+                    origin = hit.point + direction * 0.02f;
+                    remaining -= advance;
+                    continue;
+                }
+
                 Despawn();
                 return;
             }
 
-            transform.position += direction * step;
-            traveled += step;
+            float moved = speed * Time.deltaTime;
+            transform.position += direction * moved;
+            traveled += moved;
 
             if (traveled >= maxDistance)
             {
@@ -78,15 +125,14 @@ namespace SurvivalLife.Combat
             }
         }
 
-        private void ApplyHit(Collider target)
+        private static Health HealthOf(Collider target, out Hitbox hitbox)
         {
-            Hitbox hitbox = target.GetComponent<Hitbox>();
-            Health health = hitbox != null ? hitbox.Owner : target.GetComponentInParent<Health>();
-            if (health == null)
-            {
-                return;
-            }
+            hitbox = target.GetComponent<Hitbox>();
+            return hitbox != null ? hitbox.Owner : target.GetComponentInParent<Health>();
+        }
 
+        private void ApplyHit(Health health, Hitbox hitbox)
+        {
             float amount = damage * (hitbox != null ? hitbox.DamageMultiplier : 1f);
             HitboxZone zone = hitbox != null ? hitbox.Zone : HitboxZone.Body;
 
@@ -117,7 +163,12 @@ namespace SurvivalLife.Combat
                     break;
             }
 
-            health.TakeDamage(amount, kind);
+            DamageCalc.Apply(health, amount, DamageType.Physical, kind, armorPiercing);
+
+            if (burnDps > 0f)
+            {
+                BurnEffect.Apply(health, burnDps, burnDuration);
+            }
         }
 
         private void Despawn()

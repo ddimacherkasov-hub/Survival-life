@@ -64,6 +64,10 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("uzi_dual", "Два УЗИ", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.15f, 0.15f, 0.30f)),
                 new ItemSpec("molotov", "Коктейль Молотова", ItemCategory.Throwable, 3, 0.12f, 0f, new Color(0.95f, 0.45f, 0.10f)),
                 new ItemSpec("acid_grenade", "Кислотная граната", ItemCategory.Throwable, 3, 0.10f, 0f, new Color(0.55f, 0.95f, 0.20f)),
+                new ItemSpec("ammo_pistol_ap", "Бронебойные 9 мм", ItemCategory.Ammo, 60, 0.2f, 0f, new Color(0.55f, 0.60f, 0.75f)),
+                new ItemSpec("ammo_rifle_ap", "Бронебойные 7.62", ItemCategory.Ammo, 30, 0.15f, 0f, new Color(0.45f, 0.50f, 0.70f)),
+                new ItemSpec("ammo_rifle_inc", "Зажигательные 7.62", ItemCategory.Ammo, 30, 0.15f, 0f, new Color(0.95f, 0.35f, 0.15f)),
+                new ItemSpec("ammo_shotgun_inc", "Зажигательные 12 кал.", ItemCategory.Ammo, 24, 0.15f, 0f, new Color(1.00f, 0.55f, 0.10f)),
             };
         }
 
@@ -94,6 +98,7 @@ namespace SurvivalLife.EditorTools
                 item.lootWeight = spec.LootWeight;
                 item.healAmount = spec.Heal;
                 item.prototypeColor = spec.Color;
+                ConfigureAmmo(item);
 
                 AssetDatabase.CreateAsset(item, path);
                 created++;
@@ -106,6 +111,32 @@ namespace SurvivalLife.EditorTools
             EditorGUIUtility.PingObject(database);
             Debug.Log($"[Survival Life] Предметы: создано {created}, уже были {skipped}. " +
                       $"В базе всего {database.Items.Count}.");
+        }
+
+        /// <summary>Свойства особых патронов (только для только что созданных предметов).</summary>
+        private static void ConfigureAmmo(ItemData item)
+        {
+            switch (item.id)
+            {
+                case "ammo_pistol_ap":
+                case "ammo_rifle_ap":
+                    item.ammoType = AmmoType.ArmorPiercing;
+                    item.ammoDamageMultiplier = 1.1f;
+                    item.ammoPierce = 1;
+                    break;
+                case "ammo_rifle_inc":
+                    item.ammoType = AmmoType.Incendiary;
+                    item.ammoDamageMultiplier = 1.05f;
+                    item.ammoBurnDps = 10f;
+                    item.ammoBurnDuration = 3f;
+                    break;
+                case "ammo_shotgun_inc":
+                    item.ammoType = AmmoType.Incendiary;
+                    item.ammoDamageMultiplier = 1.05f;
+                    item.ammoBurnDps = 6f; // на дробину, горение не суммируется — берётся сильнейшее
+                    item.ammoBurnDuration = 3f;
+                    break;
+            }
         }
 
         [MenuItem("Survival Life/Refresh Item Database")]

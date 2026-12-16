@@ -50,7 +50,7 @@ namespace SurvivalLife.Enemies
                 offset.y *= 0.5f; // капсула героя высокая — по вертикали прощаем больше
                 if (offset.sqrMagnitude <= hitRadius * hitRadius)
                 {
-                    target.TakeDamage(damage);
+                    DamageCalc.Apply(target, damage, DamageType.Acid);
                     Destroy(gameObject);
                     return;
                 }

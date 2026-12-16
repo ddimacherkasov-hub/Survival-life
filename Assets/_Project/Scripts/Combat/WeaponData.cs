@@ -24,6 +24,8 @@ namespace SurvivalLife.Combat
         [Header("Магазин")]
         [Tooltip("Какие патроны берутся из рюкзака. Пусто — бесконечный запас (для тестов)")]
         public ItemData ammoItem;
+        [Tooltip("Особые патроны того же калибра (бронебойные, зажигательные). Переключение — B / долгое нажатие перезарядки")]
+        public System.Collections.Generic.List<ItemData> altAmmoItems = new System.Collections.Generic.List<ItemData>();
         public int magazineSize = 12;
         [Tooltip("Секунд на перезарядку")]
         public float reloadTime = 1.2f;
