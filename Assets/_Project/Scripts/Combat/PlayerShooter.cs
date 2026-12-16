@@ -375,7 +375,7 @@ namespace SurvivalLife.Combat
             {
                 Vector3 shotDirection = Quaternion.Euler(0f, Random.Range(-halfSpread, halfSpread), 0f) * direction;
                 Bullet bullet = bulletPool.Get();
-                bullet.Launch(spawn, shotDirection, current.bulletSpeed, current.damage, current.range, bulletPool.Release);
+                bullet.Launch(spawn, shotDirection, current, bulletPool.Release);
             }
 
             if (muzzleFlash != null)

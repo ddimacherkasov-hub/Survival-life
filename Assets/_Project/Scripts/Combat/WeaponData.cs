@@ -28,6 +28,14 @@ namespace SurvivalLife.Combat
         [Tooltip("Секунд на перезарядку")]
         public float reloadTime = 1.2f;
 
+        [Header("Части тела")]
+        [Tooltip("Шанс хедшота при попадании по телу (0..1)")]
+        [Range(0f, 1f)] public float headshotChance = 0.1f;
+        [Tooltip("Множитель урона при хедшоте")]
+        public float headshotMultiplier = 2f;
+        [Tooltip("Шанс попасть по ногам: меньше урона, но цель замедляется")]
+        [Range(0f, 1f)] public float legshotChance = 0.15f;
+
         [Header("Полёт пули")]
         [Tooltip("Полный угол разброса в градусах")]
         public float spreadAngle = 4f;

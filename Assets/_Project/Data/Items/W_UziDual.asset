@@ -26,3 +26,6 @@ MonoBehaviour:
   dualWield: 1
   dualOffset: 0.32
   noiseRadius: 18
+  headshotChance: 0.05
+  headshotMultiplier: 2
+  legshotChance: 0.15

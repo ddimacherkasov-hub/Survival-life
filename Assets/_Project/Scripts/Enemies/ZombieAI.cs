@@ -76,6 +76,7 @@ namespace SurvivalLife.Enemies
         private float nextWanderTime;
         private float nextAttackTime;
         private float bodyScale = 1f;
+        private readonly RaycastHit[] sightHits = new RaycastHit[8];
         private float stateSpeed;
         private float slowMultiplier = 1f;
         private float slowUntil;
@@ -379,13 +380,23 @@ namespace SurvivalLife.Enemies
                 }
             }
 
-            if (Physics.Raycast(eye, toTarget / distance, out RaycastHit hit, distance,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            // Луч может задеть собственные руки (они тоже коллайдеры) — свои части пропускаем
+            int count = Physics.RaycastNonAlloc(eye, toTarget / distance, sightHits, distance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            Collider blocker = null;
+            for (int i = 0; i < count; i++)
             {
-                return hit.collider.GetComponentInParent<Health>() == candidate;
+                RaycastHit hit = sightHits[i];
+                if (hit.collider.transform.IsChildOf(transform) || hit.distance >= nearest)
+                {
+                    continue;
+                }
+                nearest = hit.distance;
+                blocker = hit.collider;
             }
 
-            return true;
+            return blocker == null || blocker.GetComponentInParent<Health>() == candidate;
         }
 
         private void OnDied()
