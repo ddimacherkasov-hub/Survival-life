@@ -26,6 +26,9 @@ namespace SurvivalLife.Combat
             block = new MaterialPropertyBlock();
         }
 
+        /// <summary>Заново собрать, что мигает (на персонажа повесили 3D-модель).</summary>
+        public void Refresh() => renderers = GetComponentsInChildren<Renderer>();
+
         private void OnEnable() => health.Damaged += OnDamaged;
 
         private void OnDisable()

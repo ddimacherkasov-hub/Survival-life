@@ -60,5 +60,15 @@ namespace SurvivalLife.Combat
         public UnityEngine.GameObject muzzleEffect;
         [Tooltip("Гильзы (префаб с EffectBurst). Пусто — без гильз")]
         public UnityEngine.GameObject shellEffect;
+
+        [Header("3D-модель в руке (Survival Life → Models → Setup Skins)")]
+        [Tooltip("Art/Models/Weapons/<имя без W_>.fbx. Пусто — в руке ничего")]
+        public UnityEngine.GameObject model;
+        [Tooltip("Сдвиг от кисти, метры")]
+        public UnityEngine.Vector3 gripPosition = new UnityEngine.Vector3(0.05f, 0.03f, 0f);
+        [Tooltip("Поворот относительно кисти, градусы")]
+        public UnityEngine.Vector3 gripRotation;
+        [Tooltip("Размер (1 — как в файле)")]
+        [Min(0.01f)] public float modelScale = 1f;
     }
 }

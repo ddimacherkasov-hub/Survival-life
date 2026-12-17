@@ -82,6 +82,8 @@ namespace SurvivalLife.Enemies
         public Color armColor = new Color(0.30f, 0.36f, 0.26f);
         [Tooltip("Размер относительно обычного зомби")]
         [Min(0.3f)] public float scale = 1f;
+        [Tooltip("3D-модель (пусто — «кубики»). Меню Survival Life → Models → Setup Skins")]
+        public SurvivalLife.Visual.CharacterSkin skin;
         [Tooltip("Цвет крови (попадания, смерть): красная — обычная, зелёная — Матка, личинки, Плевун; тёмная — обугленные")]
         public Color bloodColor = new Color(0.58f, 0.04f, 0.04f);
 

@@ -4,6 +4,7 @@ using SurvivalLife.Items;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using SurvivalLife.Visual;
 
 namespace SurvivalLife.Combat
 {
@@ -162,6 +163,10 @@ namespace SurvivalLife.Combat
             ThrownProjectile projectile = Instantiate(entry.prefab, start, Quaternion.identity);
             projectile.DamageMultiplier = skills != null ? skills.ThrowMultiplier : 1f;
             projectile.Launch(start, target, flightTime);
+            if (TryGetComponent(out CharacterVisual visual))
+            {
+                visual.Throw();
+            }
 
             nextThrowTime = Time.time + cooldown;
             return true;

@@ -1,0 +1,119 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace SurvivalLife.EditorTools
+{
+    /// <summary>
+    /// Настройки импорта 3D-моделей и анимаций — сами, при первом импорте файла (ручные правки потом не затираются):
+    /// • Art/Models/** — FBX: оси и масштаб (Bake Axis Conversion), без камер и света, материалы через URP;
+    ///   Characters/ — скелет Humanoid; Weapons/, Props/ — без скелета и анимаций.
+    /// • Art/Animations/** — Humanoid, клипы на месте (корень не уезжает), Idle/Walk/Run/Aim — по кругу.
+    /// • Текстуры в Art/Models/** — карты нормалей по имени (normal, _n, nrm), 1024 на ПК,
+    ///   на телефоне ASTC 1024 (оружие и пропы — 512), карты металла/шероховатости/AO — линейные.
+    /// </summary>
+    public class ModelImportRules : AssetPostprocessor
+    {
+        public const string ModelsRoot = "Assets/_Project/Art/Models/";
+        public const string CharactersFolder = ModelsRoot + "Characters";
+        public const string WeaponsFolder = ModelsRoot + "Weapons";
+        public const string PropsFolder = ModelsRoot + "Props";
+        public const string AnimationsRoot = "Assets/_Project/Art/Animations/";
+
+        private void OnPreprocessModel()
+        {
+            bool character = assetPath.StartsWith(CharactersFolder + "/");
+            bool animation = assetPath.StartsWith(AnimationsRoot);
+            if (!animation && !assetPath.StartsWith(ModelsRoot))
+            {
+                return;
+            }
+            var importer = (ModelImporter)assetImporter;
+            if (!importer.importSettingsMissing)
+            {
+                return; // уже настроен (в .meta) — не трогаем
+            }
+
+            importer.bakeAxisConversion = true;
+            importer.useFileScale = true;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.isReadable = false;
+            importer.meshCompression = ModelImporterMeshCompression.Low;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+
+            if (character || animation)
+            {
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                importer.importAnimation = animation; // анимации — только из Art/Animations
+            }
+            else
+            {
+                importer.animationType = ModelImporterAnimationType.None;
+                importer.importAnimation = false;
+            }
+        }
+
+        private void OnPreprocessAnimation()
+        {
+            if (!assetPath.StartsWith(AnimationsRoot))
+            {
+                return;
+            }
+            var importer = (ModelImporter)assetImporter;
+            if (!importer.importSettingsMissing)
+            {
+                return;
+            }
+            bool loop = ModelsMenu.IsLoopRole(ModelsMenu.RoleOf(Path.GetFileNameWithoutExtension(assetPath)));
+            ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
+            for (int i = 0; i < clips.Length; i++)
+            {
+                clips[i].loopTime = loop;
+                // На месте: двигают NavMesh и контроллер, а не анимация. Высота — как в клипе (смерть падает на землю)
+                clips[i].lockRootRotation = true;
+                clips[i].keepOriginalOrientation = true;
+                clips[i].lockRootHeightY = true;
+                clips[i].keepOriginalPositionY = true;
+                clips[i].lockRootPositionXZ = true;
+                clips[i].keepOriginalPositionXZ = true;
+            }
+            importer.clipAnimations = clips;
+        }
+
+        private void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(ModelsRoot))
+            {
+                return;
+            }
+            var importer = (TextureImporter)assetImporter;
+            if (!importer.importSettingsMissing)
+            {
+                return;
+            }
+            string name = Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant();
+            if (name.Contains("normal") || name.Contains("nrm") || name.EndsWith("_n"))
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+            }
+            else if (name.Contains("metal") || name.Contains("rough") || name.Contains("occlusion") ||
+                     name.EndsWith("_ao") || name.Contains("mask"))
+            {
+                importer.sRGBTexture = false;
+            }
+
+            bool small = assetPath.StartsWith(WeaponsFolder + "/") || assetPath.StartsWith(PropsFolder + "/");
+            importer.maxTextureSize = 1024;
+            foreach (string platform in new[] { "Android", "iPhone" })
+            {
+                TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platform);
+                settings.overridden = true;
+                settings.maxTextureSize = small ? 512 : 1024;
+                settings.format = TextureImporterFormat.ASTC_6x6;
+                importer.SetPlatformTextureSettings(settings);
+            }
+        }
+    }
+}

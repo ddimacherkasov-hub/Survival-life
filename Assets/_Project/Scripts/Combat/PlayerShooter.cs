@@ -8,6 +8,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Pool;
 using Random = UnityEngine.Random;
+using SurvivalLife.Visual;
 
 namespace SurvivalLife.Combat
 {
@@ -31,6 +32,8 @@ namespace SurvivalLife.Combat
         [SerializeField] private Bullet bulletPrefab;
         [Tooltip("Вспышка у ствола (необязательно)")]
         [SerializeField] private MuzzleFlash muzzleFlash;
+
+        private CharacterVisual visual;
 
         [Header("Патроны")]
         [Tooltip("Рюкзак, из которого берутся патроны и оружие. Пусто — ищется на этом же объекте")]
@@ -169,6 +172,11 @@ namespace SurvivalLife.Combat
 
         private void Start()
         {
+            // Модель героя вешается в Awake движения — к Start она уже есть; оружие в руке меняется вместе с текущим
+            if (TryGetComponent(out visual))
+            {
+                WeaponChanged += visual.SetWeapon;
+            }
             // Рюкзак заполняется в своём Awake — к Start оружие из него уже видно
             RefreshWeapons();
             AmmoChanged?.Invoke();
@@ -209,6 +217,10 @@ namespace SurvivalLife.Combat
 
         private void OnDestroy()
         {
+            if (visual != null)
+            {
+                WeaponChanged -= visual.SetWeapon;
+            }
             fireAction.Dispose();
             reloadAction.Dispose();
             swapAction.Dispose();
@@ -499,6 +511,10 @@ namespace SurvivalLife.Combat
                     bulletPool.Release, crit);
             }
 
+            if (visual != null)
+            {
+                visual.Shoot();
+            }
             if (current.muzzleEffect != null)
             {
                 Burst(current.muzzleEffect)?.Fire(spawn, Quaternion.LookRotation(direction));
@@ -547,6 +563,10 @@ namespace SurvivalLife.Combat
             }
 
             isReloading = true;
+            if (visual != null)
+            {
+                visual.Reload();
+            }
             reloadStartTime = Time.time;
             reloadEndTime = Time.time + current.reloadTime * (skills != null ? skills.ReloadTimeMultiplier : 1f);
             AmmoChanged?.Invoke();

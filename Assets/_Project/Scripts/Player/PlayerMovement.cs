@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using SurvivalLife.Visual;
 
 namespace SurvivalLife.Player
 {
@@ -48,6 +49,8 @@ namespace SurvivalLife.Player
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            // 3D-модель героя (Resources/Skins/Skin_Hero — меню Survival Life → Models → Setup Skins); нет — капсула
+            CharacterVisual.AttachFromResources(gameObject, CharacterVisual.HeroSkinPath);
 
             if (cameraTransform == null && Camera.main != null)
             {

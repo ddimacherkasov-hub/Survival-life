@@ -6,6 +6,7 @@ using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.AI;
 using Random = UnityEngine.Random;
+using SurvivalLife.Visual;
 
 namespace SurvivalLife.Enemies
 {
@@ -75,6 +76,9 @@ namespace SurvivalLife.Enemies
         protected float CooldownMultiplier => IsEnraged ? enragedCooldownMultiplier : 1f;
         protected float BodyScale => data != null ? data.scale : 1f;
 
+        /// <summary>3D-модель (null — кубики). Наследники могут звать Visual.Attack() на своих атаках.</summary>
+        protected CharacterVisual Visual { get; private set; }
+
         protected virtual void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
@@ -86,6 +90,7 @@ namespace SurvivalLife.Enemies
                 {
                     hitEffect.SetTint(data.BloodTint); // зелёная у Матки, тёмная у Пиромана
                 }
+                Visual = CharacterVisual.Attach(gameObject, data.skin, BodyScale); // 3D-модель, если есть
             }
         }
 
@@ -245,8 +250,11 @@ namespace SurvivalLife.Enemies
             }
             IsometricCameraFollow.ShakeMain(0.4f, 0.6f);
 
-            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
-            transform.position = new Vector3(transform.position.x, 0.5f * BodyScale, transform.position.z);
+            if (Visual == null || !Visual.PlayDeath())
+            {
+                transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
+                transform.position = new Vector3(transform.position.x, 0.5f * BodyScale, transform.position.z);
+            }
             EffectPool.Death(transform.position, BodyScale * 1.3f, data != null ? data.BloodTint : null);
             OnBossDied();
             Defeated?.Invoke();

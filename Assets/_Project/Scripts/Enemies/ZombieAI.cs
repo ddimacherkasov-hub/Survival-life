@@ -4,6 +4,7 @@ using SurvivalLife.Core;
 using UnityEngine;
 using UnityEngine.AI;
 using Random = UnityEngine.Random;
+using SurvivalLife.Visual;
 
 namespace SurvivalLife.Enemies
 {
@@ -76,6 +77,7 @@ namespace SurvivalLife.Enemies
         private float nextWanderTime;
         private float nextAttackTime;
         private float bodyScale = 1f;
+        private CharacterVisual visual;
         private readonly RaycastHit[] sightHits = new RaycastHit[8];
         private float stateSpeed;
         private float slowMultiplier = 1f;
@@ -126,6 +128,7 @@ namespace SurvivalLife.Enemies
             {
                 hitEffect.SetTint(data.BloodTint); // зелёная/тёмная кровь у особых типов
             }
+            visual = CharacterVisual.Attach(gameObject, data.skin, bodyScale); // 3D-модель, если есть
 
             health.Configure(data.maxHealth, data.aimPriority);
         }
@@ -252,6 +255,10 @@ namespace SurvivalLife.Enemies
                         {
                             // Замедленный зомби и бьёт медленнее
                             nextAttackTime = Time.time + attackCooldown / slowMultiplier;
+                            if (visual != null)
+                            {
+                                visual.Attack();
+                            }
                             if (IsRanged)
                             {
                                 Spit();
@@ -491,9 +498,12 @@ namespace SurvivalLife.Enemies
                 c.enabled = false;
             }
 
-            // Падает на спину
-            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
-            transform.position = new Vector3(transform.position.x, 0.5f * bodyScale, transform.position.z);
+            // Падает: анимацией модели, а без неё — кубики на спину
+            if (visual == null || !visual.PlayDeath())
+            {
+                transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
+                transform.position = new Vector3(transform.position.x, 0.5f * bodyScale, transform.position.z);
+            }
             EffectPool.Death(transform.position, bodyScale, data != null ? data.BloodTint : null); // фонтан крови и лужа
 
             Destroy(gameObject, corpseLifetime);

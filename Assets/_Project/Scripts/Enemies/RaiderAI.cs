@@ -4,6 +4,7 @@ using SurvivalLife.Core;
 using SurvivalLife.Raid;
 using UnityEngine;
 using UnityEngine.AI;
+using SurvivalLife.Visual;
 
 namespace SurvivalLife.Enemies
 {
@@ -76,6 +77,7 @@ namespace SurvivalLife.Enemies
         private float Scale => data != null ? data.scale : 1f;
         /// <summary>Корень рейдера — в центре тела (как у зомби: baseOffset = scale), глаза чуть выше.</summary>
         private float EyeHeight => 0.6f * Scale;
+        private CharacterVisual visual;
 
         // ---------- Жизненный цикл ----------
 
@@ -87,6 +89,11 @@ namespace SurvivalLife.Enemies
             {
                 health.Configure(data.maxHealth, data.aimPriority);
                 ammo = data.magazineSize;
+                visual = CharacterVisual.Attach(gameObject, data.skin, Scale); // 3D-модель, если есть
+                if (visual != null)
+                {
+                    visual.SetWeapon(data.heldWeapon);
+                }
             }
             if (aimLine != null)
             {
@@ -506,11 +513,19 @@ namespace SurvivalLife.Enemies
             }
             reloading = true;
             reloadEnd = Time.time + data.reloadTime;
+            if (visual != null)
+            {
+                visual.Reload();
+            }
         }
 
         private void Shoot()
         {
             ammo--;
+            if (visual != null)
+            {
+                visual.Shoot();
+            }
             Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * 0.2f * Scale + transform.forward * 0.6f;
             origin.y = Ballistics.BulletHeight; // как у героя: укрытия держат пули с обеих сторон
             Vector3 aim = target.transform.position;
@@ -551,6 +566,10 @@ namespace SurvivalLife.Enemies
             }
             Vector3 start = transform.position + Vector3.up * 0.5f * Scale + transform.forward * 0.4f;
             ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
+            if (visual != null)
+            {
+                visual.Throw();
+            }
             grenade.Launch(start, lastSeenPosition + Vector3.up * 0.15f, 1f);
         }
 
@@ -820,8 +839,11 @@ namespace SurvivalLife.Enemies
             // Угроза банды падает (база учтёт по возвращении)
             SurvivalLife.Save.GameSession.Instance?.RegisterRaiderKill();
 
-            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
-            transform.position = new Vector3(transform.position.x, 0.4f * Scale, transform.position.z);
+            if (visual == null || !visual.PlayDeath())
+            {
+                transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
+                transform.position = new Vector3(transform.position.x, 0.4f * Scale, transform.position.z);
+            }
             EffectPool.Death(transform.position, Scale);
             Destroy(gameObject, 8f);
         }

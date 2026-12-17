@@ -75,5 +75,9 @@ namespace SurvivalLife.Enemies
         public Color bodyColor = new Color(0.25f, 0.27f, 0.30f);
         public Color accentColor = new Color(0.75f, 0.15f, 0.12f);
         [Min(0.3f)] public float scale = 1f;
+        [Tooltip("3D-модель (пусто — «кубики»). Меню Survival Life → Models → Setup Skins")]
+        public SurvivalLife.Visual.CharacterSkin skin;
+        [Tooltip("Модель оружия в руке (Art/Models/Weapons); пусто — без оружия в руке")]
+        public SurvivalLife.Combat.WeaponData heldWeapon;
     }
 }

@@ -1,0 +1,527 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using SurvivalLife.Combat;
+using SurvivalLife.Enemies;
+using SurvivalLife.Visual;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace SurvivalLife.EditorTools
+{
+    /// <summary>
+    /// 3D-модели (Docs/02_Design/Models_Plan.md):
+    /// • Create Model Folders — папки, куда класть FBX;
+    /// • Build Animators — аниматоры зомби и людей из клипов Art/Animations/Zombie и Human (Resources/Animators);
+    /// • Setup Skins — скины по файлам Art/Models/Characters/&lt;id&gt;.fbx и привязка к зомби, рейдерам, герою;
+    ///   модели оружия Art/Models/Weapons/&lt;Имя&gt;.fbx → W_&lt;Имя&gt;;
+    /// • Extract Materials (URP) — достать материалы выбранных FBX и перевести на URP/Lit, если пришли серыми.
+    /// </summary>
+    public static class ModelsMenu
+    {
+        private const string ResourcesAnimators = "Assets/_Project/Resources/Animators";
+        private const string ResourcesSkins = "Assets/_Project/Resources/Skins";
+        private const string SkinsFolder = "Assets/_Project/Data/Skins";
+        private const string HeroId = "hero";
+
+        /// <summary>Роли клипов. Порядок — приоритет при разборе имени файла (AimIdle — это Aim, а не Idle).</summary>
+        public enum Role
+        {
+            None,
+            Death,
+            Reload,
+            Throw,
+            Shoot,
+            Hit,
+            Attack,
+            Aim,
+            StrafeLeft,
+            StrafeRight,
+            WalkBack,
+            Run,
+            Walk,
+            Idle,
+        }
+
+        private static string[] Aliases(Role role)
+        {
+            switch (role)
+            {
+                case Role.Death: return new[] { "death", "dying", "dead" };
+                case Role.Reload: return new[] { "reload" };
+                case Role.Throw: return new[] { "throw", "toss" };
+                case Role.Shoot: return new[] { "shoot", "firing", "fire" };
+                case Role.Hit: return new[] { "hit", "impact", "damage" };
+                case Role.Attack: return new[] { "attack", "punch", "bite", "swipe", "melee" };
+                case Role.Aim: return new[] { "aim" };
+                case Role.StrafeLeft: return new[] { "strafeleft", "leftstrafe", "walkleft" };
+                case Role.StrafeRight: return new[] { "straferight", "rightstrafe", "walkright" };
+                case Role.WalkBack: return new[] { "walkback", "backward" };
+                case Role.Run: return new[] { "run", "sprint" };
+                case Role.Walk: return new[] { "walk" };
+                case Role.Idle: return new[] { "idle" };
+                default: return new string[0];
+            }
+        }
+
+        /// <summary>Роль клипа по имени файла: «Zombie Walk», «zombie_walk_inplace», «Walk» → Walk.</summary>
+        public static Role RoleOf(string fileName)
+        {
+            string name = fileName.ToLowerInvariant().Replace(" ", string.Empty).Replace("_", string.Empty)
+                .Replace("-", string.Empty);
+            foreach (Role role in (Role[])Enum.GetValues(typeof(Role)))
+            {
+                foreach (string alias in Aliases(role))
+                {
+                    if (name.Contains(alias))
+                    {
+                        return role;
+                    }
+                }
+            }
+            return Role.None;
+        }
+
+        public static bool IsLoopRole(Role role) =>
+            role == Role.Idle || role == Role.Walk || role == Role.Run || role == Role.WalkBack ||
+            role == Role.StrafeLeft || role == Role.StrafeRight || role == Role.Aim;
+
+        // ---------- Папки ----------
+
+        [MenuItem("Survival Life/Models/Create Model Folders")]
+        public static void CreateFolders()
+        {
+            EnsureFolderPath(ModelImportRules.CharactersFolder);
+            EnsureFolderPath(ModelImportRules.WeaponsFolder);
+            EnsureFolderPath(ModelImportRules.PropsFolder);
+            EnsureFolderPath(ModelImportRules.AnimationsRoot + "Zombie");
+            EnsureFolderPath(ModelImportRules.AnimationsRoot + "Human");
+            AssetDatabase.Refresh();
+            Debug.Log("[Survival Life] Папки моделей: Art/Models/Characters (<id>.fbx: hero, walker, raider_shooter, boss_brute...), " +
+                      "Art/Models/Weapons (<Имя>.fbx: Pistol, Shotgun...), Art/Models/Props, Art/Animations/Zombie и Human. " +
+                      "Подробно — Docs/02_Design/Models_Plan.md");
+        }
+
+        // ---------- Аниматоры ----------
+
+        [MenuItem("Survival Life/Models/Build Animators")]
+        public static void BuildAnimators()
+        {
+            EnsureFolderPath(ResourcesAnimators);
+            AvatarMask upper = UpperBodyMask();
+            string zombie = BuildController("Zombie", false, upper);
+            string human = BuildController("Human", true, upper);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Аниматоры:\n" + zombie + "\n" + human);
+        }
+
+        private static Dictionary<Role, AnimationClip> FindClips(string folder)
+        {
+            var clips = new Dictionary<Role, AnimationClip>();
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                return clips;
+            }
+            foreach (string guid in AssetDatabase.FindAssets(string.Empty, new[] { folder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                Role role = RoleOf(Path.GetFileNameWithoutExtension(path));
+                if (role == Role.None || clips.ContainsKey(role))
+                {
+                    continue;
+                }
+                foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+                {
+                    if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                    {
+                        clips[role] = clip;
+                        break;
+                    }
+                }
+            }
+            return clips;
+        }
+
+        private static string BuildController(string kind, bool human, AvatarMask upper)
+        {
+            string folder = ModelImportRules.AnimationsRoot + kind;
+            Dictionary<Role, AnimationClip> clips = FindClips(folder);
+            if (!clips.TryGetValue(Role.Idle, out AnimationClip idle))
+            {
+                return kind + ": нет клипа Idle в " + folder + " — аниматор не собран (модели будут стоять в T-позе).";
+            }
+            AnimationClip Get(Role role) => clips.TryGetValue(role, out AnimationClip c) ? c : null;
+            AnimationClip walk = Get(Role.Walk) ?? idle;
+            AnimationClip run = Get(Role.Run) ?? walk;
+
+            string path = ResourcesAnimators + "/AC_" + kind + ".controller";
+            AssetDatabase.DeleteAsset(path);
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("MoveX", AnimatorControllerParameterType.Float);
+            controller.AddParameter("MoveZ", AnimatorControllerParameterType.Float);
+            controller.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Dead", AnimatorControllerParameterType.Bool);
+            if (human)
+            {
+                controller.AddParameter("Shoot", AnimatorControllerParameterType.Trigger);
+                controller.AddParameter("Reload", AnimatorControllerParameterType.Trigger);
+                controller.AddParameter("Throw", AnimatorControllerParameterType.Trigger);
+            }
+
+            // Слой 0: ходьба/бег (+ смерть)
+            AnimatorStateMachine body = controller.layers[0].stateMachine;
+            AnimatorState locomotion = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
+            if (human)
+            {
+                // Герой ходит боком и спиной, пока целится: направление движения относительно взгляда
+                tree.blendType = BlendTreeType.FreeformDirectional2D;
+                tree.blendParameter = "MoveX";
+                tree.blendParameterY = "MoveZ";
+                tree.AddChild(idle, Vector2.zero);
+                tree.AddChild(walk, new Vector2(0f, 0.5f));
+                tree.AddChild(run, new Vector2(0f, 1f));
+                AnimationClip back = Get(Role.WalkBack);
+                tree.AddChild(back ?? walk, new Vector2(0f, -0.5f));
+                AnimationClip left = Get(Role.StrafeLeft);
+                AnimationClip right = Get(Role.StrafeRight);
+                tree.AddChild(left ?? right ?? walk, new Vector2(-0.5f, 0f));
+                tree.AddChild(right ?? left ?? walk, new Vector2(0.5f, 0f));
+                ChildMotion[] children = tree.children;
+                if (back == null)
+                {
+                    children[3].timeScale = -1f; // нет ходьбы назад — ходьба задом наперёд
+                }
+                if (left == null && right != null)
+                {
+                    children[4].mirror = true;
+                }
+                if (right == null && left != null)
+                {
+                    children[5].mirror = true;
+                }
+                tree.children = children;
+            }
+            else
+            {
+                tree.blendType = BlendTreeType.Simple1D;
+                tree.blendParameter = "Speed";
+                tree.useAutomaticThresholds = false;
+                tree.AddChild(idle, 0f);
+                tree.AddChild(walk, 0.5f);
+                tree.AddChild(run, 1f);
+            }
+            body.defaultState = locomotion;
+
+            var found = new List<string> { "Idle" };
+            AnimationClip death = Get(Role.Death);
+            if (death != null)
+            {
+                AnimatorState dying = body.AddState("Death");
+                dying.motion = death;
+                AnimatorStateTransition toDeath = body.AddAnyStateTransition(dying);
+                toDeath.AddCondition(AnimatorConditionMode.If, 0f, "Dead");
+                toDeath.hasExitTime = false;
+                toDeath.duration = 0.1f;
+                toDeath.canTransitionToSelf = false;
+                found.Add("Death");
+            }
+
+            // Слой 1: действия верхом тела (ноги продолжают идти)
+            controller.AddLayer("Actions");
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[1].avatarMask = upper;
+            layers[1].defaultWeight = 1f;
+            controller.layers = layers;
+            AnimatorStateMachine actions = controller.layers[1].stateMachine;
+            AnimationClip aim = human ? Get(Role.Aim) : null;
+            AnimatorState rest = actions.AddState(aim != null ? "Aim" : "Empty");
+            rest.motion = aim; // герой и рейдеры держат оружие наготове; пусто — руки как у ходьбы
+            rest.writeDefaultValues = false; // пустое состояние не трогает позу нижнего слоя
+            actions.defaultState = rest;
+            if (aim != null)
+            {
+                found.Add("Aim");
+            }
+
+            AddAction(actions, rest, "Attack", Get(Role.Attack), false, found);
+            AddAction(actions, rest, "Hit", Get(Role.Hit), false, found);
+            if (human)
+            {
+                AddAction(actions, rest, "Shoot", Get(Role.Shoot), true, found);
+                AddAction(actions, rest, "Reload", Get(Role.Reload), false, found);
+                AddAction(actions, rest, "Throw", Get(Role.Throw), false, found);
+            }
+            if (clips.ContainsKey(Role.Walk))
+            {
+                found.Add("Walk");
+            }
+            if (clips.ContainsKey(Role.Run))
+            {
+                found.Add("Run");
+            }
+            foreach (Role extra in new[] { Role.WalkBack, Role.StrafeLeft, Role.StrafeRight })
+            {
+                if (human && clips.ContainsKey(extra))
+                {
+                    found.Add(extra.ToString());
+                }
+            }
+            EditorUtility.SetDirty(controller);
+            return kind + ": " + path + " — клипы: " + string.Join(", ", found);
+        }
+
+        private static void AddAction(AnimatorStateMachine machine, AnimatorState rest, string name, AnimationClip clip,
+            bool restartable, List<string> found)
+        {
+            if (clip == null)
+            {
+                return;
+            }
+            found.Add(name);
+            AnimatorState state = machine.AddState(name);
+            state.motion = clip;
+            state.writeDefaultValues = false;
+            AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
+            enter.AddCondition(AnimatorConditionMode.If, 0f, name);
+            enter.hasExitTime = false;
+            enter.duration = 0.05f;
+            enter.canTransitionToSelf = restartable; // очередь — каждый выстрел заново
+            AnimatorStateTransition back = state.AddTransition(rest);
+            back.hasExitTime = true;
+            back.exitTime = 0.9f;
+            back.duration = 0.15f;
+        }
+
+        private static AvatarMask UpperBodyMask()
+        {
+            string path = ResourcesAnimators + "/Mask_UpperBody.mask";
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(path);
+            if (mask == null)
+            {
+                mask = new AvatarMask();
+                AssetDatabase.CreateAsset(mask, path);
+            }
+            for (var part = AvatarMaskBodyPart.Root; part < AvatarMaskBodyPart.LastBodyPart; part++)
+            {
+                bool on = part == AvatarMaskBodyPart.Body || part == AvatarMaskBodyPart.Head ||
+                          part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm ||
+                          part == AvatarMaskBodyPart.LeftFingers || part == AvatarMaskBodyPart.RightFingers ||
+                          part == AvatarMaskBodyPart.LeftHandIK || part == AvatarMaskBodyPart.RightHandIK;
+                mask.SetHumanoidBodyPartActive(part, on);
+            }
+            EditorUtility.SetDirty(mask);
+            return mask;
+        }
+
+        // ---------- Скины ----------
+
+        [MenuItem("Survival Life/Models/Setup Skins")]
+        public static void SetupSkins()
+        {
+            EnsureFolderPath(SkinsFolder);
+            EnsureFolderPath(ResourcesSkins);
+            var zombies = new Dictionary<string, ZombieData>();
+            foreach (ZombieData z in LoadAll<ZombieData>())
+            {
+                zombies[z.id] = z;
+            }
+            var raiders = new Dictionary<string, RaiderData>();
+            foreach (RaiderData r in LoadAll<RaiderData>())
+            {
+                raiders[r.id] = r;
+            }
+            var weapons = new Dictionary<string, WeaponData>();
+            foreach (WeaponData w in LoadAll<WeaponData>())
+            {
+                weapons[w.name.StartsWith("W_") ? w.name.Substring(2).ToLowerInvariant() : w.name.ToLowerInvariant()] = w;
+            }
+
+            var report = new List<string>();
+            foreach (string path in ModelFiles(ModelImportRules.CharactersFolder))
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (model == null)
+                {
+                    continue;
+                }
+                string id = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                bool isHero = id == HeroId;
+                bool isZombie = zombies.TryGetValue(id, out ZombieData zombie);
+                bool isRaider = raiders.TryGetValue(id, out RaiderData raider);
+                if (!isHero && !isZombie && !isRaider)
+                {
+                    report.Add("? " + id + " — нет такого зомби/рейдера (имя файла = id: walker, raider_shooter, boss_brute, hero)");
+                    continue;
+                }
+
+                string skinPath = isHero ? ResourcesSkins + "/Skin_Hero.asset" : SkinsFolder + "/Skin_" + id + ".asset";
+                var skin = AssetDatabase.LoadAssetAtPath<CharacterSkin>(skinPath);
+                if (skin == null)
+                {
+                    skin = ScriptableObject.CreateInstance<CharacterSkin>();
+                    // Люди: герой, рейдеры, главарь рейдеров; остальные — зомби
+                    skin.kind = isHero || isRaider || id == "boss_sorvanets" ? SkinKind.Human : SkinKind.Zombie;
+                    skin.runSpeed = skin.kind == SkinKind.Human ? 5f : 3.6f;
+                    AssetDatabase.CreateAsset(skin, skinPath);
+                }
+                skin.model = model;
+                EditorUtility.SetDirty(skin);
+
+                if (isZombie)
+                {
+                    zombie.skin = skin;
+                    EditorUtility.SetDirty(zombie);
+                }
+                if (isRaider)
+                {
+                    raider.skin = skin;
+                    if (raider.heldWeapon == null)
+                    {
+                        string weaponId = raider.role == RaiderRole.Sniper ? "rifle"
+                            : raider.role == RaiderRole.Brawler ? "shotgun" : "pistol";
+                        weapons.TryGetValue(weaponId, out WeaponData held);
+                        raider.heldWeapon = held;
+                    }
+                    EditorUtility.SetDirty(raider);
+                }
+                report.Add("✓ " + id + " → " + skinPath);
+            }
+
+            foreach (string path in ModelFiles(ModelImportRules.WeaponsFolder))
+            {
+                string id = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                if (!weapons.TryGetValue(id, out WeaponData weapon))
+                {
+                    report.Add("? оружие " + id + " — нет W_" + id + " (имя файла = имя без W_: Pistol, Shotgun, AssaultRifle)");
+                    continue;
+                }
+                weapon.model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                EditorUtility.SetDirty(weapon);
+                report.Add("✓ оружие " + id + " → " + weapon.name);
+            }
+
+            AssetDatabase.SaveAssets();
+            if (AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ResourcesAnimators + "/AC_Zombie.controller") == null &&
+                AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ResourcesAnimators + "/AC_Human.controller") == null)
+            {
+                report.Add("! Аниматоров ещё нет — Survival Life → Models → Build Animators (иначе модели в T-позе)");
+            }
+            Debug.Log("[Survival Life] Скины (" + report.Count + "):\n" + string.Join("\n", report) +
+                      "\nСцены пересоздавать не нужно — модели подхватятся при запуске.");
+        }
+
+        // ---------- Материалы ----------
+
+        [MenuItem("Survival Life/Models/Extract Materials (URP) for Selected")]
+        public static void ExtractMaterials()
+        {
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            int done = 0;
+            foreach (Object selected in Selection.objects)
+            {
+                string path = AssetDatabase.GetAssetPath(selected);
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter importer))
+                {
+                    continue;
+                }
+                string folder = Path.GetDirectoryName(path)?.Replace('\\', '/') + "/Materials";
+                EnsureFolderPath(folder);
+                importer.ExtractTextures(folder);
+                AssetDatabase.Refresh();
+                foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+                {
+                    if (!(asset is Material material))
+                    {
+                        continue;
+                    }
+                    string target = folder + "/" + material.name + ".mat";
+                    if (string.IsNullOrEmpty(AssetDatabase.ExtractAsset(material, target)))
+                    {
+                        AssetDatabase.WriteImportSettingsIfDirty(path);
+                    }
+                }
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { folder }))
+                {
+                    var material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (material == null || lit == null || material.shader == lit)
+                    {
+                        continue;
+                    }
+                    Texture baseMap = material.HasProperty("_BaseMap") ? material.GetTexture("_BaseMap")
+                        : material.HasProperty("_MainTex") ? material.GetTexture("_MainTex") : null;
+                    Texture normal = material.HasProperty("_BumpMap") ? material.GetTexture("_BumpMap") : null;
+                    Color color = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor")
+                        : material.HasProperty("_Color") ? material.GetColor("_Color") : Color.white;
+                    material.shader = lit;
+                    material.SetTexture("_BaseMap", baseMap);
+                    material.SetColor("_BaseColor", color);
+                    if (normal != null)
+                    {
+                        material.SetTexture("_BumpMap", normal);
+                        material.EnableKeyword("_NORMALMAP");
+                    }
+                    EditorUtility.SetDirty(material);
+                }
+                done++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Материалы достаны и переведены на URP/Lit: " + done + " моделей " +
+                      "(выдели FBX в Project перед командой).");
+        }
+
+        // ---------- Вспомогательное ----------
+
+        private static IEnumerable<string> ModelFiles(string folder)
+        {
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                yield break;
+            }
+            foreach (string guid in AssetDatabase.FindAssets(string.Empty, new[] { folder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                string extension = Path.GetExtension(path).ToLowerInvariant();
+                // Только сами модели в папке (не во вложенных Materials и т. п.)
+                if ((extension == ".fbx" || extension == ".prefab" || extension == ".obj") &&
+                    Path.GetDirectoryName(path)?.Replace('\\', '/') == folder)
+                {
+                    yield return path;
+                }
+            }
+        }
+
+        private static List<T> LoadAll<T>() where T : Object
+        {
+            var list = new List<T>();
+            foreach (string guid in AssetDatabase.FindAssets("t:" + typeof(T).Name))
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
+                if (asset != null)
+                {
+                    list.Add(asset);
+                }
+            }
+            return list;
+        }
+
+        private static void EnsureFolderPath(string path)
+        {
+            path = path.TrimEnd('/');
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+            string parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
+            if (!string.IsNullOrEmpty(parent))
+            {
+                EnsureFolderPath(parent);
+            }
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+        }
+    }
+}
