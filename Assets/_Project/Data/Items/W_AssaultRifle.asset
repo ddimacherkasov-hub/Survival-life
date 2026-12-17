@@ -32,3 +32,5 @@ MonoBehaviour:
   dualWield: 0
   dualOffset: 0.32
   noiseRadius: 26
+  muzzleEffect: {fileID: 1551641860299686760, guid: 645835b043672cf4db2b09c34b3906ec, type: 3}
+  shellEffect: {fileID: 4768173282930985455, guid: 133bd5efb13ffec43909526f73d9f6b2, type: 3}
