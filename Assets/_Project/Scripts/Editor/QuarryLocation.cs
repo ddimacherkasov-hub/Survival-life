@@ -10,22 +10,22 @@ using UnityEngine.AI;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Лагерь рейдеров — Старый карьер (этап 9.4, Docs/02_Design/Raiders.md), главарь Василий Форточник.
+    /// Лагерь рейдеров — Старый карьер (этап 9.4, Docs/02_Design/Raiders.md), главарь Сорванец.
     /// Карта 100×140: на юге въезд (старт, выход) и КПП из машин и мешков, по бокам — уступы карьера,
     /// в середине — брошенная техника (экскаватор, самосвалы, конвейер), кучи щебня, вагончики, посты охраны
     /// и вышки снайперов; на севере за баррикадой — штаб главаря, склад с украденным с базы.
     /// Засад нет — это их дом: охрана стоит на постах, главарь зовёт подкрепление.
-    /// Меню: Survival Life → Create Raider Camp Scene (Форточник).
+    /// Меню: Survival Life → Create Raider Camp Scene (Сорванец).
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
         private const string QuarryScenePath = "Assets/_Project/Scenes/Raid_RaiderCamp.unity";
-        private const string BossFortochnikDataPath = ZombieDataFolder + "/Z_BossFortochnik.asset";
+        private const string BossSorvanetsDataPath = ZombieDataFolder + "/Z_BossSorvanets.asset";
         private const float QuarryHalfWidth = 50f;
         private const float QuarryHalfLength = 70f;
         private const float QuarryBarricadeHeight = 1.6f; // выше полёта пуль (~1.5 м) — настоящее укрытие
 
-        [MenuItem("Survival Life/Create Raider Camp Scene (Форточник)")]
+        [MenuItem("Survival Life/Create Raider Camp Scene (Сорванец)")]
         public static void CreateRaiderCampScene()
         {
             BuildRaidScene(new RaidLayout
@@ -53,7 +53,7 @@ namespace SurvivalLife.EditorTools
                 RaiderAmbush = false, // это их лагерь — охрана расставлена на постах
                 NavMeshSize = new Vector3(QuarryHalfWidth * 2f + 4f, 10f, QuarryHalfLength * 2f + 4f),
                 TestContent = false,
-                BuildBoss = BuildBossFortochnikAndGuards,
+                BuildBoss = BuildBossSorvanetsAndGuards,
             });
         }
 
@@ -277,19 +277,19 @@ namespace SurvivalLife.EditorTools
             CreateLootCrate("Crate", new Vector3(0.6f, 0.5f, 2f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, t);
         }
 
-        // ---------- Форточник и охрана ----------
+        // ---------- Сорванец и охрана ----------
 
-        private static ZombieData GetOrCreateBossFortochnikData()
+        private static ZombieData GetOrCreateBossSorvanetsData()
         {
-            var data = AssetDatabase.LoadAssetAtPath<ZombieData>(BossFortochnikDataPath);
+            var data = AssetDatabase.LoadAssetAtPath<ZombieData>(BossSorvanetsDataPath);
             if (data != null)
             {
                 return data;
             }
             data = ScriptableObject.CreateInstance<ZombieData>();
-            data.id = "boss_fortochnik";
-            data.devName = "Василий Форточник (главарь рейдеров)";
-            data.nameKey = "enemy.boss_fortochnik.name";
+            data.id = "boss_sorvanets";
+            data.devName = "Сорванец (главарь рейдеров)";
+            data.nameKey = "enemy.boss_sorvanets.name";
             data.maxHealth = 1400f;
             data.aimPriority = 1.5f;
             data.armor = 0.3f;             // хороший бронежилет — бронебойные в помощь
@@ -306,32 +306,32 @@ namespace SurvivalLife.EditorTools
             data.scale = 1.2f;
             data.bodyColor = new Color(0.20f, 0.20f, 0.24f);
             data.armColor = new Color(0.55f, 0.12f, 0.10f);
-            AssetDatabase.CreateAsset(data, BossFortochnikDataPath);
+            AssetDatabase.CreateAsset(data, BossSorvanetsDataPath);
             AssetDatabase.SaveAssets();
             return data;
         }
 
-        private static BossBase BuildBossFortochnikAndGuards(BossContext ctx)
+        private static BossBase BuildBossSorvanetsAndGuards(BossContext ctx)
         {
             PlaceCampGuards(ctx.Raiders);
 
-            ZombieData data = GetOrCreateBossFortochnikData();
-            LootTable loot = SaveLootTable("LT_Boss_Fortochnik", 4, 6, ctx.Items,
+            ZombieData data = GetOrCreateBossSorvanetsData();
+            LootTable loot = SaveLootTable("LT_Boss_Sorvanets", 4, 6, ctx.Items,
                 ("ammo_rifle", 20, 40, 1f), ("ammo_rifle_ap", 15, 30, 0.8f), ("ammo_pistol_ap", 20, 40, 0.7f),
                 ("grenade", 2, 4, 0.7f), ("medkit", 2, 3, 0.8f), ("assault_rifle", 1, 1, 0.3f), ("uzi_dual", 1, 1, 0.3f),
                 ("rifle_fragment", 1, 3, 0.6f), ("assault_rifle_fragment", 1, 3, 0.6f));
 
             float s = data.scale;
-            Material jacket = GetOrCreateMaterial("Boss_Fortochnik_Jacket", data.bodyColor);
-            Material accent = GetOrCreateMaterial("Boss_Fortochnik_Accent", data.armColor);
+            Material jacket = GetOrCreateMaterial("Boss_Sorvanets_Jacket", data.bodyColor);
+            Material accent = GetOrCreateMaterial("Boss_Sorvanets_Accent", data.armColor);
             Material skin = GetOrCreateMaterial("Raider_Skin", new Color(0.80f, 0.62f, 0.50f));
-            Material cap = GetOrCreateMaterial("Boss_Fortochnik_Cap", new Color(0.10f, 0.10f, 0.12f));
+            Material cap = GetOrCreateMaterial("Boss_Sorvanets_Cap", new Color(0.10f, 0.10f, 0.12f));
             Material gun = GetOrCreateMaterial("Raider_Gun", new Color(0.12f, 0.12f, 0.13f));
             Material smoke = GetOrCreateUnlitMaterial("Smoke", new Color(0.55f, 0.55f, 0.58f));
             Material bulletMat = GetOrCreateUnlitMaterial("RaiderBullet", new Color(1f, 0.85f, 0.35f));
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
-            var boss = new GameObject("Boss_Fortochnik");
+            var boss = new GameObject("Boss_Sorvanets");
             boss.transform.position = new Vector3(0f, s, 50f);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             var capsule = boss.AddComponent<CapsuleCollider>();
@@ -380,7 +380,7 @@ namespace SurvivalLife.EditorTools
             agent.stoppingDistance = 0.3f;
             agent.enabled = false;
 
-            var boss2 = boss.AddComponent<BossFortochnik>();
+            var boss2 = boss.AddComponent<BossSorvanets>();
             var so = new SerializedObject(boss2);
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("nameKey").stringValue = data.nameKey;

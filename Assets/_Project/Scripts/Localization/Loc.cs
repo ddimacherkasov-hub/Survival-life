@@ -785,7 +785,7 @@ namespace SurvivalLife.Localization
             { "enemy.boss_pyro.name", "Пироман" },
             { "enemy.boss_matriarch.name", "Матка" },
             { "enemy.boss_ringmaster.name", "Конферансье" },
-            { "enemy.boss_fortochnik.name", "Сорванец" },
+            { "enemy.boss_sorvanets.name", "Сорванец" },
             { "enemy.raider_shooter.name", "Рейдер-стрелок" },
             { "enemy.raider_brawler.name", "Рейдер-штурмовик" },
             { "enemy.raider_sniper.name", "Рейдер-снайпер" },

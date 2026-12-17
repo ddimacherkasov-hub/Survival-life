@@ -8,14 +8,14 @@ using UnityEngine;
 namespace SurvivalLife.Enemies
 {
     /// <summary>
-    /// Василий Форточник — главарь рейдеров (Старый карьер, этап 9.4). Убить нельзя — только ранить:
+    /// Сорванец — главарь рейдеров (Старый карьер, этап 9.4). Убить нельзя — только ранить:
     /// здоровье падает до <see cref="woundThreshold"/> — бросает дымовую шашку и сбегает. Банда притихает
     /// (GameSession.RegisterRaiderLeaderWounded), лут и опыт — как за победу. Пока «зализывает раны»
     /// (IsRaiderLeaderRecovering) — в лагере его нет, охрана на месте.
     /// В бою: держит дистанцию 8–15 м, перебегает; очередь из автомата; вблизи — обрез веером;
     /// гранаты (красный круг); поднимает тревогу всем рейдерам лагеря; в ярости и по таймеру зовёт подкрепление.
     /// </summary>
-    public class BossFortochnik : BossBase
+    public class BossSorvanets : BossBase
     {
         [Header("Ранен — сбегает")]
         [Range(0.05f, 0.9f)] [SerializeField] private float woundThreshold = 0.2f;
@@ -86,7 +86,7 @@ namespace SurvivalLife.Enemies
             // Ещё зализывает раны после прошлой встречи — в лагере его нет
             if (GameSession.Instance.IsRaiderLeaderRecovering)
             {
-                Debug.Log("[Fortochnik] Главарь ранен и отлёживается — в лагере его нет");
+                Debug.Log("[Sorvanets] Главарь ранен и отлёживается — в лагере его нет");
                 gameObject.SetActive(false);
                 return;
             }
