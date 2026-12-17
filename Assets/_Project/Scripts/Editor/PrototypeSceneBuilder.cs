@@ -238,6 +238,7 @@ namespace SurvivalLife.EditorTools
             BuildAimMarker(shooter, markerMat);
             SetupCamera(player.transform);
             BuildHud(shooter, extraction);
+            BuildBagScreen(player, pickupPrefab);
             if (boss != null)
             {
                 BuildBossBar(boss);
@@ -800,7 +801,6 @@ namespace SurvivalLife.EditorTools
             bar.enabled = false;
 
             BuildHealthBar(canvasGo.transform, shooter.GetComponent<Health>());
-            BuildInventoryPanel(canvasGo.transform, shooter.GetComponent<Inventory>(), font);
             BuildSearchBar(canvasGo, shooter.GetComponent<LootSearcher>());
             BuildExtractionText(canvasGo, extraction, font);
             BuildThrowableText(canvasGo.transform, shooter.GetComponent<GrenadeThrower>(), font);
@@ -1012,30 +1012,33 @@ namespace SurvivalLife.EditorTools
             return prefab.GetComponent<Grenade>();
         }
 
-        private static void BuildInventoryPanel(Transform canvas, Inventory inventory, Font font)
+        /// <summary>Экран героя в рейде (рюкзак, экипировка) — свой Canvas поверх HUD и кнопок.</summary>
+        private static void BuildBagScreen(GameObject player, ItemPickup pickupPrefab)
         {
-            var go = new GameObject("InventoryDebug", typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(canvas, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(0f, 1f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = new Vector2(40f, -90f);
-            rect.sizeDelta = new Vector2(520f, 460f);
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.fontSize = 28;
-            text.alignment = TextAnchor.UpperLeft;
-            text.color = new Color(1f, 1f, 1f, 0.9f);
-            text.raycastTarget = false;
-            var outline = go.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            GameObject canvasGo = CreateCanvas("BagHUD", 30);
+            var screen = canvasGo.AddComponent<RaidInventoryScreen>();
+            var so = new SerializedObject(screen);
+            so.FindProperty("inventory").objectReferenceValue = player.GetComponent<Inventory>();
+            so.FindProperty("health").objectReferenceValue = player.GetComponent<Health>();
+            so.FindProperty("quickHeal").objectReferenceValue = player.GetComponent<QuickHeal>();
+            so.FindProperty("player").objectReferenceValue = player.transform;
+            so.FindProperty("pickupPrefab").objectReferenceValue = pickupPrefab;
+            so.FindProperty("panelSprite").objectReferenceValue =
+                AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
-            var panel = go.AddComponent<InventoryDebugPanel>();
-            var so = new SerializedObject(panel);
-            so.FindProperty("inventory").objectReferenceValue = inventory;
-            so.FindProperty("text").objectReferenceValue = text;
+            var disable = new List<Behaviour>
+            {
+                player.GetComponent<PlayerShooter>(), player.GetComponent<GrenadeThrower>(),
+                player.GetComponent<QuickHeal>(), player.GetComponent<PlayerMovement>(),
+                player.GetComponent<LootSearcher>(),
+            };
+            disable.RemoveAll(b => b == null);
+            SerializedProperty list = so.FindProperty("disableWhileOpen");
+            list.arraySize = disable.Count;
+            for (int i = 0; i < disable.Count; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = disable[i];
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -1597,6 +1600,8 @@ namespace SurvivalLife.EditorTools
                 new Color(0.6f, 0.75f, 0.5f, 0.5f), "<Gamepad>/dpad/up", knobSprite);
             CreateOnScreenButton("GrenadeButton", canvasGo.transform, new Vector2(-230f, 470f), 130f,
                 new Color(0.25f, 0.45f, 0.2f, 0.6f), "<Gamepad>/rightShoulder", knobSprite);
+            CreateOnScreenButton("BagButton", canvasGo.transform, new Vector2(-110f, 760f), 100f,
+                new Color(0.75f, 0.6f, 0.35f, 0.55f), "<Gamepad>/select", knobSprite);
             CreateOnScreenButton("HealButton", canvasGo.transform, new Vector2(-470f, 330f), 130f,
                 new Color(0.35f, 0.85f, 0.35f, 0.5f), "<Gamepad>/buttonNorth", knobSprite);
             CreateOnScreenButton("ReloadButton", canvasGo.transform, new Vector2(-470f, 140f), 130f,

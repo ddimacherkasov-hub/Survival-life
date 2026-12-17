@@ -159,8 +159,20 @@ namespace SurvivalLife.Items
 
             int remaining = amount;
             bool equippedNow = TryEquip(item, ref remaining);
+            remaining -= AddToList(ListFor(item), item, remaining);
 
-            List<ItemStack> list = ListFor(item);
+            int added = amount - remaining;
+            if (added > 0 || equippedNow)
+            {
+                Changed?.Invoke();
+            }
+            return added;
+        }
+
+        /// <summary>Разложить по стопкам списка (без надевания). Возвращает, сколько положили.</summary>
+        private static int AddToList(List<ItemStack> list, ItemData item, int amount)
+        {
+            int remaining = amount;
             int maxStack = Mathf.Max(1, item.maxStack);
 
             // Сначала докладываем в уже начатые стопки
@@ -194,12 +206,87 @@ namespace SurvivalLife.Items
                 }
             }
 
-            int added = amount - remaining;
-            if (added > 0 || equippedNow)
+            return amount - remaining;
+        }
+
+        // ---------- Экран рюкзака: надеть / снять / выбросить ----------
+
+        /// <summary>Снять вещь в рюкзак. false — в рюкзаке нет места.</summary>
+        public bool Unequip(int equipIndex)
+        {
+            if (equipIndex < 0 || equipIndex >= equipment.Length || equipment[equipIndex].IsEmpty)
             {
-                Changed?.Invoke();
+                return false;
             }
-            return added;
+            ItemData item = equipment[equipIndex].item;
+            if (AddToList(slots, item, 1) <= 0)
+            {
+                return false;
+            }
+            equipment[equipIndex].Clear();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Надеть вещь из ячейки рюкзака; надетая раньше в этом слоте уходит на её место.</summary>
+        public bool EquipFromBackpack(int slotIndex)
+        {
+            if (slotIndex < 0 || slotIndex >= slots.Count || slots[slotIndex].IsEmpty)
+            {
+                return false;
+            }
+            ItemStack stack = slots[slotIndex];
+            int equipIndex = EquipIndex(stack.item);
+            if (equipIndex < 0)
+            {
+                return false;
+            }
+
+            ItemData newItem = stack.item;
+            ItemData oldItem = equipment[equipIndex].IsEmpty ? null : equipment[equipIndex].item;
+            stack.count--;
+            if (stack.count <= 0)
+            {
+                stack.Clear();
+            }
+            equipment[equipIndex].item = newItem;
+            equipment[equipIndex].count = 1;
+            if (oldItem != null && AddToList(slots, oldItem, 1) <= 0)
+            {
+                // Некуда положить старую — откат
+                equipment[equipIndex].item = oldItem;
+                AddToList(slots, newItem, 1);
+                return false;
+            }
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Забрать всю стопку из ячейки (для «Выбросить»). ammoPouch — подсумок, иначе рюкзак.</summary>
+        public ItemStack TakeStack(bool ammoPouch, int index)
+        {
+            List<ItemStack> list = ammoPouch ? ammoSlots : slots;
+            if (index < 0 || index >= list.Count || list[index].IsEmpty)
+            {
+                return null;
+            }
+            var taken = new ItemStack(list[index].item, list[index].count);
+            list[index].Clear();
+            Changed?.Invoke();
+            return taken;
+        }
+
+        /// <summary>Снять и забрать надетое (для «Выбросить»).</summary>
+        public ItemStack TakeEquipped(int equipIndex)
+        {
+            if (equipIndex < 0 || equipIndex >= equipment.Length || equipment[equipIndex].IsEmpty)
+            {
+                return null;
+            }
+            var taken = new ItemStack(equipment[equipIndex].item, 1);
+            equipment[equipIndex].Clear();
+            Changed?.Invoke();
+            return taken;
         }
 
         /// <summary>Экипировка в пустой слот надевается сама; остальное — в рюкзак.</summary>
