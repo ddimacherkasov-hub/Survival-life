@@ -11,9 +11,20 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Кнопка «Задания» на базе (с числом готовых наград) и окно-журнал (этап 8.1): по заданию — название, описание,
     /// цели с прогрессом (✓), награда и «Забрать награду». Сверху — выполненные, ждущие награду.
+    /// Вкладки: все / сюжет / сезон / просьбы / заказы — с числом заданий и готовых наград («(1!)»).
     /// </summary>
     public class QuestWindow : MonoBehaviour
     {
+        /// <summary>Вкладка журнала (порядок = порядок кнопок).</summary>
+        public enum Tab
+        {
+            All,
+            Story,
+            Season,
+            Requests,
+            Contracts,
+        }
+
         [SerializeField] private QuestController quests;
         [SerializeField] private Button openButton;
         [SerializeField] private Text openLabel;
@@ -41,6 +52,12 @@ namespace SurvivalLife.UI
         [SerializeField] private Color seasonRowColor = new Color(0.16f, 0.24f, 0.32f, 0.95f);
         [SerializeField] private Color requestRowColor = new Color(0.2f, 0.27f, 0.18f, 0.95f);
         [SerializeField] private Color contractRowColor = new Color(0.32f, 0.16f, 0.14f, 0.95f);
+        [Header("Вкладки (по порядку Tab)")]
+        [SerializeField] private Button[] tabButtons = new Button[0];
+        [SerializeField] private Text[] tabLabels = new Text[0];
+        [SerializeField] private Color tabColor = new Color(0.22f, 0.22f, 0.25f, 0.95f);
+        [SerializeField] private Color tabSelectedColor = new Color(0.45f, 0.3f, 0.5f, 0.95f);
+        [SerializeField] private Color tabEmptyColor = new Color(0.15f, 0.15f, 0.16f, 0.9f);
         [Header("Прокрутка списка")]
         [SerializeField] private LayoutElement rowsViewport;
         [SerializeField] private RectTransform rowsContent;
@@ -53,8 +70,36 @@ namespace SurvivalLife.UI
         private InputAction cancelAction;
         private float nextRefresh;
         private string notice;
+        private Tab tab = Tab.All;
 
         public bool IsOpen => root != null && root.activeSelf;
+        public Tab CurrentTab => tab;
+
+        /// <summary>Надпись кнопки вкладки (для тестов).</summary>
+        public string TabLabel(Tab which) => (int)which < tabLabels.Length && tabLabels[(int)which] != null
+            ? tabLabels[(int)which].text : string.Empty;
+
+        /// <summary>Сколько строк видно сейчас (для тестов).</summary>
+        public int VisibleRows => rows.FindAll(r => r.root.activeSelf).Count;
+
+        /// <summary>Вкладка задания.</summary>
+        public static Tab TabOf(QuestData quest) =>
+            quest.raidContract ? Tab.Contracts
+            : quest.survivorRequest ? Tab.Requests
+            : quest.seasonal ? Tab.Season
+            : Tab.Story;
+
+        /// <summary>Открыть вкладку.</summary>
+        public void SelectTab(Tab which)
+        {
+            tab = which;
+            notice = null;
+            if (rowsContent != null)
+            {
+                rowsContent.anchoredPosition = Vector2.zero; // к началу списка
+            }
+            Refresh();
+        }
 
         private void Awake()
         {
@@ -136,6 +181,11 @@ namespace SurvivalLife.UI
                     }
                 });
             }
+            for (int i = 0; i < tabButtons.Length; i++)
+            {
+                var which = (Tab)i;
+                tabButtons[i]?.onClick.AddListener(() => SelectTab(which));
+            }
             SetText(titleText, Loc.Get("ui.quests.title"));
             SetText(closeLabel, Loc.Get("ui.common.close"));
             SetText(debugCompleteLabel, Loc.Get("ui.quests.debug_complete"));
@@ -193,9 +243,11 @@ namespace SurvivalLife.UI
                 return;
             }
 
-            List<QuestData> journal = quests.Journal();
+            List<QuestData> all = quests.Journal();
+            RefreshTabs(all);
+            List<QuestData> journal = tab == Tab.All ? all : all.FindAll(q => TabOf(q) == tab);
             builder.Clear();
-            builder.Append(Loc.Format("ui.quests.summary", journal.Count, quests.ClaimedCount));
+            builder.Append(Loc.Format("ui.quests.summary", all.Count, quests.ClaimedCount));
             if (!string.IsNullOrEmpty(notice))
             {
                 builder.Append('\n').Append(UiFormat.Warning(notice));
@@ -204,6 +256,7 @@ namespace SurvivalLife.UI
             if (emptyText != null)
             {
                 emptyText.gameObject.SetActive(journal.Count == 0);
+                emptyText.text = Loc.Get(tab == Tab.All ? "ui.quests.empty" : "ui.quests.empty_" + tab.ToString().ToLowerInvariant());
             }
             if (diaryButton != null)
             {
@@ -229,6 +282,46 @@ namespace SurvivalLife.UI
             FitRows();
         }
 
+        /// <summary>Надписи вкладок: «Заказы 2 (1!)»; выбранная — ярче, пустая — темнее.</summary>
+        private void RefreshTabs(List<QuestData> all)
+        {
+            for (int i = 0; i < tabButtons.Length; i++)
+            {
+                var which = (Tab)i;
+                int count = 0, ready = 0;
+                foreach (QuestData quest in all)
+                {
+                    if (which == Tab.All || TabOf(quest) == which)
+                    {
+                        count++;
+                        if (quests.IsCompleted(quest))
+                        {
+                            ready++;
+                        }
+                    }
+                }
+                string label = Loc.Get("ui.quests.tab." + which.ToString().ToLowerInvariant());
+                if (count > 0)
+                {
+                    label += " " + count;
+                }
+                if (ready > 0)
+                {
+                    label += " " + Loc.Format("ui.quests.tab_ready", ready);
+                }
+                if (i < tabLabels.Length)
+                {
+                    SetText(tabLabels[i], label);
+                }
+                if (tabButtons[i] != null)
+                {
+                    tabButtons[i].image.color = which == tab ? tabSelectedColor
+                        : ready > 0 ? alertColor
+                        : count == 0 ? tabEmptyColor : tabColor;
+                }
+            }
+        }
+
         /// <summary>Высота списка — по строкам, но не выше maxRowsHeight (дальше — прокрутка).</summary>
         private void FitRows()
         {
@@ -236,6 +329,8 @@ namespace SurvivalLife.UI
             {
                 return;
             }
+            // Спрятанный (пустая вкладка) не меряется — сначала показать, потом решать
+            rowsViewport.gameObject.SetActive(true);
             LayoutRebuilder.ForceRebuildLayoutImmediate(rowsContent);
             float height = LayoutUtility.GetPreferredHeight(rowsContent);
             rowsViewport.gameObject.SetActive(height > 0.5f);
@@ -333,6 +428,12 @@ namespace SurvivalLife.UI
             debugCompleteLabel = debugCompleteText;
             closeButton = close;
             closeLabel = closeText;
+        }
+
+        public void SetupTabsInEditor(Button[] buttons, Text[] labels)
+        {
+            tabButtons = buttons;
+            tabLabels = labels;
         }
 
         public void SetupScrollInEditor(LayoutElement viewport, RectTransform content, float maxHeight)

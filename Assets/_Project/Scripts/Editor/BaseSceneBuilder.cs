@@ -1535,6 +1535,26 @@ namespace SurvivalLife.EditorTools
             title.fontStyle = FontStyle.Bold;
             Text summary = CreateLayoutText(window.transform, "Summary", font, 24, TextAnchor.UpperLeft);
 
+            // Вкладки: все / сюжет / сезон / просьбы / заказы (QuestWindow.Tab)
+            var tabs = new GameObject("Tabs", typeof(RectTransform));
+            tabs.transform.SetParent(window.transform, false);
+            var tabsLayout = tabs.AddComponent<HorizontalLayoutGroup>();
+            tabsLayout.spacing = 8f;
+            tabsLayout.childControlWidth = true;
+            tabsLayout.childControlHeight = true;
+            tabsLayout.childForceExpandWidth = true;
+            tabsLayout.childForceExpandHeight = true;
+            AddLayoutHeight(tabs, 56f);
+            string[] tabNames = { "TabAll", "TabStory", "TabSeason", "TabRequests", "TabContracts" };
+            var tabButtons = new Button[tabNames.Length];
+            var tabLabels = new Text[tabNames.Length];
+            for (int i = 0; i < tabNames.Length; i++)
+            {
+                tabButtons[i] = CreateButton(tabs.transform, tabNames[i], sprite, font, 22,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(180f, 56f),
+                    new Color(0.22f, 0.22f, 0.25f, 0.95f), out tabLabels[i]);
+            }
+
             // Список заданий в окне прокрутки: высота по строкам, но не выше 640 (QuestWindow.FitRows)
             var scrollGo = new GameObject("RowsScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
             scrollGo.transform.SetParent(window.transform, false);
@@ -1650,7 +1670,8 @@ namespace SurvivalLife.EditorTools
             var questWindow = canvas.AddComponent<QuestWindow>();
             questWindow.SetupInEditor(quests, openButton, openLabel, window, title, summary, row, empty, debugComplete,
                 debugCompleteLabel, close, closeLabel, diary, diaryLabel, recordWindow);
-            questWindow.SetupScrollInEditor(scrollElement, rowsRect, 640f);
+            questWindow.SetupScrollInEditor(scrollElement, rowsRect, 580f);
+            questWindow.SetupTabsInEditor(tabButtons, tabLabels);
             window.SetActive(false);
 
             // Плашка сверху по центру (правее часов)
