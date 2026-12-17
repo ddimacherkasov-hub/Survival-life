@@ -375,6 +375,7 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(brute);
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("nameKey").stringValue = data.nameKey;
+            so.FindProperty("locationId").stringValue = "junkyard"; // = Data/Locations/L_Junkyard.asset
             so.FindProperty("lootTable").objectReferenceValue = loot;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
             so.FindProperty("radioPart").objectReferenceValue = ctx.Items.GetById("radio_power_unit");

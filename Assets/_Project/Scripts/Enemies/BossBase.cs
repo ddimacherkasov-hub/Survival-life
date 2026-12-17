@@ -24,6 +24,8 @@ namespace SurvivalLife.Enemies
         [SerializeField] protected ZombieData data;
         [Tooltip("Ключ имени босса для полоски здоровья")]
         [SerializeField] private string nameKey = "enemy.boss.name";
+        [Tooltip("id локации (LocationData.id) — после убийства босс отмечается побеждённым (вылазки выживших)")]
+        [SerializeField] private string locationId;
 
         [Header("Пробуждение")]
         [SerializeField] private float wakeRadius = 16f;
@@ -204,6 +206,10 @@ namespace SurvivalLife.Enemies
             }
 
             DropLoot();
+            if (!string.IsNullOrEmpty(locationId))
+            {
+                GameSession.Instance.MarkBossDefeated(locationId);
+            }
             IsometricCameraFollow.ShakeMain(0.4f, 0.6f);
 
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
@@ -239,7 +245,7 @@ namespace SurvivalLife.Enemies
             }
         }
 
-        /// <summary>Деталь уже есть (в рейде, в рюкзаке героя или на складе) — второй раз не выпадает.</summary>
+        /// <summary>Деталь уже есть (в рейде, в рюкзаке героя, на складе или стоит в радиовышке) — второй раз не выпадает.</summary>
         private bool PlayerHasRadioPart()
         {
             if (target != null && target.TryGetComponent(out Inventory inventory) && inventory.Count(radioPart) > 0)
@@ -248,7 +254,7 @@ namespace SurvivalLife.Enemies
             }
 
             GameSession session = GameSession.Instance;
-            if (session.CountInStash(radioPart) > 0)
+            if (session.IsRadioPartInstalled(radioPart) || session.CountInStash(radioPart) > 0)
             {
                 return true;
             }
@@ -259,7 +265,6 @@ namespace SurvivalLife.Enemies
                     return true;
                 }
             }
-            // TODO (лагерь): когда деталь установлена в радиовышку — тоже не выпадает
             return false;
         }
 

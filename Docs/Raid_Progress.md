@@ -39,7 +39,7 @@ _Обновлено: 17.12.2026. Лагерь — см. `PROGRESS.md`._
 - **Бугай** (`BossBrute.cs`, данные `Data/Enemies/Z_BossBrute.asset`): кидает обломки по дуге (в ярости — 3 веером), топот вблизи с отбрасыванием, удар рукой. Слабость — ноги: `legshotBonus` ×1.8 и накопительное замедление. Взрывы ×0.5.
 - `ZombieData.headshotBonus/legshotBonus` — доп. урон по зоне (пригодится Крикуну).
 - `PlayerMovement.AddImpulse` — отбрасывание героя (общий файл с базой, добавлен только метод).
-- Детали для радио: предметы `radio_power_unit`, `radio_copper_coil`, `radio_amplifier`, `radio_antenna_cable`, `radio_decoder` (категория Quest). **Установка в радиовышку и открытие локаций — сторона лагеря (друг).** Сейчас `GameSession.StartRaid` грузит только `Raid_Prototype` — нужен выбор локации на базе.
+- Детали для радио: предметы `radio_power_unit`, `radio_copper_coil`, `radio_amplifier`, `radio_antenna_cable`, `radio_decoder` (категория Quest). Установка в вышку и выбор локации — у лагеря (готово). Босс не роняет деталь, если она уже стоит в вышке (`IsRadioPartInstalled`), и после смерти вызывает `MarkBossDefeated(locationId)` (поле `locationId` у босса = id из `Data/Locations`).
 
 ## Открытое
 - **Экран сборов**: сейчас `GameSession.BuildLoadout` берёт только 9 мм, бинты, аптечку, гранату — найденное оружие, особые патроны, Молотов и кислота со склада в рейд не берутся.
