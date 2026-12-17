@@ -40,7 +40,7 @@ namespace SurvivalLife.EditorTools
                 BuildEnvironment = ctx => BuildHospitalEnvironment(ctx, fleePoints),
                 CrateLoot = items => SaveLootTable("LT_Hospital", 2, 3, items,
                     ("bandage", 1, 2, 0.9f), ("medkit", 1, 1, 0.35f), ("cloth", 1, 2, 0.4f), ("water", 1, 2, 0.3f),
-                    ("food_can", 1, 2, 0.25f), ("parts", 1, 2, 0.2f),
+                    ("food_can", 1, 2, 0.25f), ("parts", 1, 2, 0.2f), ("serum", 1, 1, 0.016f), // сыворотка — редко
                     ("ammo_pistol", 6, 12, 0.5f), ("ammo_rifle", 4, 10, 0.35f), ("ammo_shotgun", 3, 8, 0.3f),
                     ("ammo_pistol_ap", 6, 12, 0.12f), ("ammo_rifle_ap", 4, 10, 0.1f),
                     ("grenade", 1, 1, 0.06f), ("acid_grenade", 1, 1, 0.05f),
@@ -208,7 +208,8 @@ namespace SurvivalLife.EditorTools
             var rng = new System.Random(77);
 
             LootTable pharmacyLoot = SaveLootTable("LT_Hospital_Pharmacy", 3, 4, ctx.Items,
-                ("medkit", 1, 2, 1f), ("bandage", 2, 4, 1f), ("acid_grenade", 1, 1, 0.15f), ("water", 1, 2, 0.3f));
+                ("medkit", 1, 2, 1f), ("bandage", 2, 4, 1f), ("acid_grenade", 1, 1, 0.15f), ("water", 1, 2, 0.3f),
+                ("serum", 1, 1, 0.17f)); // сыворотка для деда (финал): ~1 за рейд вместе с ящиками и Крикуном
 
             // Колонки по X: (мин, макс, сторона двери: 2 — запад, 3 — восток, к какому коридору)
             var columns = new (float min, float max, int doorMain, int doorAlt)[]
@@ -400,7 +401,7 @@ namespace SurvivalLife.EditorTools
             LootTable loot = SaveLootTable("LT_Boss_Screamer", 3, 5, ctx.Items,
                 ("medkit", 2, 3, 1f), ("bandage", 3, 5, 1f), ("ammo_rifle", 15, 30, 0.8f),
                 ("ammo_rifle_ap", 10, 20, 0.7f), ("ammo_rifle_inc", 10, 20, 0.5f), ("grenade", 1, 2, 0.4f),
-                ("rifle_fragment", 1, 2, 0.4f), ("assault_rifle_fragment", 1, 2, 0.4f));
+                ("rifle_fragment", 1, 2, 0.4f), ("assault_rifle_fragment", 1, 2, 0.4f), ("serum", 1, 1, 0.6f));
 
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Screamer", data.bodyColor);
