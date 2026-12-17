@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Items;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -10,6 +11,8 @@ namespace SurvivalLife.Camp
     public class DayCycle : MonoBehaviour
     {
         [SerializeField] private DayCycleSettings settings;
+        [Tooltip("Сезоны (этап 6.5): календарь, длина ночи, множители")]
+        [SerializeField] private SeasonSettings seasons;
         [Tooltip("Солнце (Directional Light сцены)")]
         [SerializeField] private Light sun;
         [Tooltip("Наклон солнца по вертикали ночью (луна), градусы")]
@@ -34,7 +37,7 @@ namespace SurvivalLife.Camp
         public float Hour => HourAt(NowTicks);
 
         /// <summary>Часы базы «сейчас» в тиках UTC — с отладочным сдвигом (+3 ч сдвигает и их).</summary>
-        public long NowTicks => DateTime.UtcNow.Ticks + (long)(DebugOffsetHours * SecondsPerHour * TimeSpan.TicksPerSecond);
+        public long NowTicks => DateTime.UtcNow.Ticks + DebugOffsetTicks;
 
         /// <summary>Игровой час 0..24 в момент utcTicks (без отладочного сдвига — он уже в NowTicks).</summary>
         public float HourAt(long utcTicks)
@@ -57,7 +60,100 @@ namespace SurvivalLife.Camp
             return afterTicks + (long)(delta * SecondsPerHour * TimeSpan.TicksPerSecond);
         }
 
-        public bool IsNight => settings != null && settings.IsNight(Hour);
+        public bool IsNight => settings != null && IsNightHour(Hour, MorningHour, NightHour);
+
+        /// <summary>Утро и вечер текущего сезона (без сезонов — из DayCycleSettings).</summary>
+        public float MorningHour => CurrentSeasonData?.morningHour ?? (settings != null ? settings.morningHour : 6f);
+        public float NightHour => CurrentSeasonData?.nightHour ?? (settings != null ? settings.nightHour : 21f);
+
+        private static bool IsNightHour(float hour, float morning, float night)
+        {
+            return night > morning ? hour >= night || hour < morning : hour >= night && hour < morning;
+        }
+
+        // ---------- Сезоны и календарь (6.5) ----------
+
+        public SeasonSettings Seasons => seasons;
+
+        /// <summary>Отладочный сдвиг часов в тиках.</summary>
+        public long DebugOffsetTicks => (long)(DebugOffsetHours * SecondsPerHour * TimeSpan.TicksPerSecond);
+
+        private int DaysPerSeason => seasons != null ? Mathf.Max(1, seasons.daysPerSeason) : 7;
+
+        /// <summary>Сколько суток базы прошло к моменту (дробное; полночь — целое).</summary>
+        private double CyclesAt(long baseTicks)
+        {
+            double cycle = settings != null ? settings.CycleSeconds : 1440.0;
+            double offset = settings != null ? settings.hourOffset / 24.0 : 0.0;
+            return baseTicks / (double)TimeSpan.TicksPerSecond / cycle + offset;
+        }
+
+        /// <summary>Начало календаря: день 1 весны. Новая игра (или старое сохранение) — с сегодняшнего дня.</summary>
+        private long CalendarStart
+        {
+            get
+            {
+                var session = Save.GameSession.Instance;
+                if (session == null)
+                {
+                    return 0;
+                }
+                if (session.Camp.calendarStartUtcTicks == 0)
+                {
+                    session.Camp.calendarStartUtcTicks = NowTicks;
+                }
+                return session.Camp.calendarStartUtcTicks;
+            }
+        }
+
+        /// <summary>Номер суток с начала календаря (0 — первые) в момент часов базы.</summary>
+        public int DayIndexAt(long baseTicks)
+        {
+            long start = CalendarStart;
+            return Mathf.Max(0, (int)(Math.Floor(CyclesAt(baseTicks)) - Math.Floor(CyclesAt(start))));
+        }
+
+        public Season SeasonAt(long baseTicks) => (Season)(DayIndexAt(baseTicks) / DaysPerSeason % 4);
+
+        public Season CurrentSeason => SeasonAt(NowTicks);
+        public SeasonData CurrentSeasonData => SeasonDataAt(NowTicks);
+        public SeasonData SeasonDataAt(long baseTicks) => seasons != null ? seasons.Get(SeasonAt(baseTicks)) : null;
+
+        /// <summary>Сезон в момент реального времени (тики UTC) — для таймеров производства и еды.</summary>
+        public SeasonData SeasonDataAtReal(long utcTicks) => SeasonDataAt(utcTicks + DebugOffsetTicks);
+
+        /// <summary>День сезона 1..daysPerSeason.</summary>
+        public int DayOfSeason => DayIndexAt(NowTicks) % DaysPerSeason + 1;
+        public int DaysInSeason => DaysPerSeason;
+        public int Year => DayIndexAt(NowTicks) / (DaysPerSeason * 4) + 1;
+
+        /// <summary>Первая полночь следующего сезона (часы базы).</summary>
+        public long NextSeasonStartTicks(long baseTicks)
+        {
+            long start = CalendarStart;
+            double startDay = Math.Floor(CyclesAt(start));
+            int nextDay = (DayIndexAt(baseTicks) / DaysPerSeason + 1) * DaysPerSeason;
+            double cycle = settings != null ? settings.CycleSeconds : 1440.0;
+            double offset = settings != null ? settings.hourOffset / 24.0 : 0.0;
+            double seconds = (startDay + nextDay - offset) * cycle;
+            long ticks = (long)(seconds * TimeSpan.TicksPerSecond);
+            return Math.Max(ticks, baseTicks + 1);
+        }
+
+        /// <summary>То же в реальном времени (для производства по кускам).</summary>
+        public long NextSeasonChangeReal(long utcTicks) => NextSeasonStartTicks(utcTicks + DebugOffsetTicks) - DebugOffsetTicks;
+
+        public Season NextSeason => (Season)(((int)CurrentSeason + 1) % 4);
+
+        /// <summary>Сколько реальных секунд до смены сезона.</summary>
+        public float SecondsToNextSeason =>
+            Mathf.Max(0f, (float)((NextSeasonStartTicks(NowTicks) - NowTicks) / (double)TimeSpan.TicksPerSecond));
+
+        /// <summary>Скоро смена сезона (за warnHours игровых часов).</summary>
+        public bool SeasonChangeSoon => seasons != null && SecondsToNextSeason <= seasons.warnHours * SecondsPerHour;
+
+        /// <summary>Множитель производства предмета сейчас.</summary>
+        public float ProductionFactor(ItemData item) => CurrentSeasonData?.ProductionFactor(item) ?? 1f;
 
         /// <summary>«14:05».</summary>
         public string ClockText
@@ -126,8 +222,8 @@ namespace SurvivalLife.Camp
             if (sun != null)
             {
                 // Днём солнце идёт по небу (восход 6 → закат 21), ночью — «луна» сверху
-                float day = Mathf.InverseLerp(settings.morningHour - 0.5f, settings.nightHour + 0.5f, hour);
-                bool isDay = !settings.IsNight(hour);
+                float day = Mathf.InverseLerp(MorningHour - 0.5f, NightHour + 0.5f, hour);
+                bool isDay = !IsNightHour(hour, MorningHour, NightHour);
                 float pitch = isDay ? Mathf.Lerp(12f, 168f, day) : moonPitch;
                 sun.transform.rotation = Quaternion.Euler(pitch, baseYaw, 0f);
                 sun.intensity = baseIntensity * Mathf.Max(0f, settings.sunIntensity.Evaluate(hour));
@@ -149,8 +245,9 @@ namespace SurvivalLife.Camp
         private float nextEnvironmentUpdate;
 
 #if UNITY_EDITOR
-        public void SetupInEditor(DayCycleSettings cycleSettings, Light sunLight)
+        public void SetupInEditor(DayCycleSettings cycleSettings, Light sunLight, SeasonSettings seasonSettings)
         {
+            seasons = seasonSettings;
             settings = cycleSettings;
             sun = sunLight;
         }

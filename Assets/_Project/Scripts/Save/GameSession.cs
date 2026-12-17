@@ -42,7 +42,8 @@ namespace SurvivalLife.Save
         // 11 — + прочность обороны (LotState.damage — потеряно прочности; в старых — 0, целые)
         // 12 — + ночные нападения (CampState.attack: когда следующее, счёт, отчёт; в старых — назначится заново)
         // 13 — + риск радио (attack.broadcastSeconds, noiseUtcTicks, report.radioBonus; в старых — 0)
-        private const int SaveVersion = 13;
+        // 14 — + сезоны (calendarStartUtcTicks — начало календаря, долги сезонного расхода; в старых — весна с сегодня)
+        private const int SaveVersion = 14;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;

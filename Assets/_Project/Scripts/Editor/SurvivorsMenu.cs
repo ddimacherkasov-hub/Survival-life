@@ -37,6 +37,56 @@ namespace SurvivalLife.EditorTools
             Selection.activeObject = GetOrCreateSettings();
         }
 
+        private const string SeasonsPath = "Assets/_Project/Data/Seasons/SeasonSettings.asset";
+
+        /// <summary>
+        /// Сезоны (Data/Seasons/SeasonSettings.asset): создать, если нет (существующий не трогается — баланс в Inspector).
+        /// Весна обычная; лето — огород ×1.25, колодец ×0.75, воды ×1.25, ночь короче; осень — урожай ×1.5, ночь длиннее,
+        /// орда ×1.15; зима — огород не растёт, колодец ×0.75, еды ×1.25, обогрев топливом, длинная ночь, орда ×0.85.
+        /// </summary>
+        public static SeasonSettings GetOrCreateSeasons()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<SeasonSettings>(SeasonsPath);
+            if (settings != null)
+            {
+                return settings;
+            }
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/Seasons"))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project/Data", "Seasons");
+            }
+            var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            ItemData food = items != null ? items.GetById("food_can") : null;
+            ItemData water = items != null ? items.GetById("water") : null;
+            settings = ScriptableObject.CreateInstance<SeasonSettings>();
+            settings.heatingFuel = items != null ? items.GetById("fuel") : null;
+            SeasonProduction P(ItemData item, float factor) => new SeasonProduction { item = item, factor = factor };
+            settings.seasons = new List<SeasonData>
+            {
+                new SeasonData { season = Season.Spring, nameKey = "season.spring", morningHour = 6f, nightHour = 21f },
+                new SeasonData
+                {
+                    season = Season.Summer, nameKey = "season.summer", morningHour = 5f, nightHour = 22f,
+                    production = new List<SeasonProduction> { P(food, 1.25f), P(water, 0.75f) }, waterFactor = 1.25f,
+                },
+                new SeasonData
+                {
+                    season = Season.Autumn, nameKey = "season.autumn", morningHour = 6f, nightHour = 20f,
+                    production = new List<SeasonProduction> { P(food, 1.5f) }, hordeFactor = 1.15f,
+                },
+                new SeasonData
+                {
+                    season = Season.Winter, nameKey = "season.winter", morningHour = 7f, nightHour = 19f,
+                    production = new List<SeasonProduction> { P(food, 0f), P(water, 0.75f) }, foodFactor = 1.25f,
+                    heatingFuelPerMeal = 0.5f, moodCold = 10f, hordeFactor = 0.85f,
+                },
+            };
+            AssetDatabase.CreateAsset(settings, SeasonsPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Создан " + SeasonsPath);
+            return settings;
+        }
+
         /// <summary>Сутки базы (Data/Survivors/DayCycleSettings.asset): создать, если нет.</summary>
         public static DayCycleSettings GetOrCreateDayCycle()
         {

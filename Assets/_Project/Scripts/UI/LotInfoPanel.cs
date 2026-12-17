@@ -36,6 +36,7 @@ namespace SurvivalLife.UI
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private RadioBroadcast radio;
+        private DayCycle dayCycle;
         private InteriorWindow interiorWindow;
         private LivingRooms livingRooms;
         private BuildingLot shown;
@@ -537,6 +538,19 @@ namespace SurvivalLife.UI
                 if (!nextLevel && production.Active)
                 {
                     builder.Append(' ').Append(Loc.Format("ui.camp.stored", production.Stored, production.Capacity));
+                    // Сезон: «Зима: не растёт» / «Осень: ×1.5»
+                    if (dayCycle == null)
+                    {
+                        dayCycle = FindAnyObjectByType<DayCycle>();
+                    }
+                    if (!Mathf.Approximately(production.SeasonFactor, 1f) && dayCycle != null && dayCycle.CurrentSeasonData != null)
+                    {
+                        string season = Loc.Get(dayCycle.CurrentSeasonData.nameKey);
+                        string line = production.SeasonFactor <= 0f
+                            ? Loc.Format("ui.season.no_growth", season)
+                            : Loc.Format("ui.season.production", season, production.SeasonFactor.ToString("0.##"));
+                        builder.Append('\n').Append(production.SeasonFactor < 1f ? UiFormat.Warning(line) : line);
+                    }
                 }
             }
         }

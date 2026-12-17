@@ -39,7 +39,10 @@ namespace SurvivalLife.Camp
             {
                 camp = FindAnyObjectByType<CampController>();
             }
+            dayCycle = FindAnyObjectByType<DayCycle>();
         }
+
+        private DayCycle dayCycle;
 
         private void OnEnable()
         {
@@ -183,7 +186,7 @@ namespace SurvivalLife.Camp
                 while (now - survivor.lastMealUtcTicks >= interval)
                 {
                     survivor.lastMealUtcTicks += interval;
-                    Eat(survivor);
+                    Eat(survivor, dayCycle != null ? dayCycle.SeasonDataAtReal(survivor.lastMealUtcTicks) : null);
                     changed = true;
                 }
             }
@@ -231,11 +234,18 @@ namespace SurvivalLife.Camp
             }
         }
 
-        private void Eat(SurvivorState survivor)
+        private void Eat(SurvivorState survivor, SeasonData season)
         {
-            bool fed = Consume(settings.food, settings.foodPerMeal);
-            bool watered = Consume(settings.water, settings.waterPerMeal);
+            // Сезон: летом пьют больше, зимой едят больше и топят (дробное копится и списывается целыми)
+            bool fed = Consume(settings.food, settings.foodPerMeal * (season?.foodFactor ?? 1f), ref State.foodDebt);
+            bool watered = Consume(settings.water, settings.waterPerMeal * (season?.waterFactor ?? 1f), ref State.waterDebt);
             float delta = 0f;
+            ItemData fuel = dayCycle != null && dayCycle.Seasons != null ? dayCycle.Seasons.heatingFuel : null;
+            if (season != null && season.heatingFuelPerMeal > 0f && fuel != null &&
+                !Consume(fuel, season.heatingFuelPerMeal, ref State.fuelDebt))
+            {
+                delta -= season.moodCold; // мёрзнут
+            }
             if (fed && watered)
             {
                 delta += settings.moodFed;
@@ -249,6 +259,28 @@ namespace SurvivalLife.Camp
                 delta -= settings.moodNoWater;
             }
             survivor.mood = Mathf.Clamp(survivor.mood + delta, 0f, 100f);
+        }
+
+        /// <summary>Дробный расход: amount + долг прошлых раз, списывается целое; не хватило — долг не растёт.</summary>
+        private bool Consume(ItemData item, float amount, ref float debt)
+        {
+            if (item == null || amount <= 0f)
+            {
+                return true;
+            }
+            float need = amount + debt;
+            int count = Mathf.FloorToInt(need + 0.0001f);
+            if (count <= 0)
+            {
+                debt = need;
+                return true;
+            }
+            if (!Consume(item, count))
+            {
+                return false;
+            }
+            debt = Mathf.Max(0f, need - count);
+            return true;
         }
 
         private bool Consume(ItemData item, int count)
@@ -324,7 +356,11 @@ namespace SurvivalLife.Camp
             {
                 return -1f;
             }
-            int meals = Session.CountInStash(item) / (perMeal * count);
+            // Сезон сейчас: летом воды уходит больше, зимой — еды
+            SeasonData season = dayCycle != null ? dayCycle.CurrentSeasonData : null;
+            float factor = season == null ? 1f : item == settings.food ? season.foodFactor : item == settings.water ? season.waterFactor : 1f;
+            float perRound = perMeal * count * Mathf.Max(0.01f, factor);
+            int meals = Mathf.FloorToInt(Session.CountInStash(item) / perRound);
             return meals * settings.mealIntervalHours;
         }
 

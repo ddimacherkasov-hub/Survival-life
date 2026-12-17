@@ -47,7 +47,10 @@ namespace SurvivalLife.Camp
         /// <summary>Сколько целых штук можно забрать.</summary>
         public int Stored;
 
-        public bool Active => Item != null && PerHour > 0f && Capacity > 0;
+        /// <summary>Множитель сезона (огород зимой — 0: не растёт, но накопленное можно забрать).</summary>
+        public float SeasonFactor;
+
+        public bool Active => Item != null && Capacity > 0;
     }
 
     /// <summary>Крафт на участке: что делается, сколько осталось, готово ли.</summary>
@@ -89,6 +92,7 @@ namespace SurvivalLife.Camp
         [SerializeField] private float interactDistance = 1.2f;
 
         private readonly List<BuildingLot> lots = new List<BuildingLot>();
+        private DayCycle dayCycle;
         private readonly HashSet<string> readyCrafts = new HashSet<string>();
         private float nextTimerCheck;
 
@@ -123,6 +127,7 @@ namespace SurvivalLife.Camp
             {
                 cameraController = FindAnyObjectByType<BaseCameraController>();
             }
+            dayCycle = FindAnyObjectByType<DayCycle>();
         }
 
         private void OnEnable()
@@ -214,10 +219,12 @@ namespace SurvivalLife.Camp
             {
                 return default;
             }
+            float season = dayCycle != null ? dayCycle.ProductionFactor(level.producedItem) : 1f;
             return new ProductionInfo
             {
                 Item = level.producedItem,
-                PerHour = level.producedPerHour * (1f + WorkBonus(lot)),
+                SeasonFactor = season,
+                PerHour = level.producedPerHour * (1f + WorkBonus(lot)) * season,
                 Capacity = level.productionCapacity,
                 Stored = Mathf.FloorToInt(state.stored),
             };
@@ -871,8 +878,29 @@ namespace SurvivalLife.Camp
                 state.productionUtcTicks = untilTicks;
                 return;
             }
-            state.AccrueProduction(untilTicks, level.producedPerHour * (1f + WorkBonus(state.lotId)),
-                level.productionCapacity);
+            float perHour = level.producedPerHour * (1f + WorkBonus(state.lotId));
+            if (dayCycle == null || dayCycle.Seasons == null || state.productionUtcTicks <= 0)
+            {
+                state.AccrueProduction(untilTicks, perHour, level.productionCapacity);
+                return;
+            }
+            // По кускам между сменами сезона: у каждого куска свой множитель (и пока игра была закрыта)
+            int guard = 64;
+            while (state.productionUtcTicks < untilTicks && guard-- > 0)
+            {
+                long from = state.productionUtcTicks;
+                long segmentEnd = Math.Min(untilTicks, dayCycle.NextSeasonChangeReal(from));
+                if (segmentEnd <= from)
+                {
+                    segmentEnd = untilTicks;
+                }
+                float factor = dayCycle.SeasonDataAtReal(from)?.ProductionFactor(level.producedItem) ?? 1f;
+                state.AccrueProduction(segmentEnd, perHour * factor, level.productionCapacity);
+            }
+            if (state.productionUtcTicks < untilTicks)
+            {
+                state.productionUtcTicks = untilTicks;
+            }
         }
 
         // ---------- Работники ----------

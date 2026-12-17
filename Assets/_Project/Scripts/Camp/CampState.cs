@@ -212,6 +212,12 @@ namespace SurvivalLife.Camp
         public long broadcastUtcTicks;
         [Tooltip("Гости у ворот: ждут ответа (arrivedUtcTicks — когда пришли)")]
         public List<SurvivorState> visitors = new List<SurvivorState>();
+        [Tooltip("Начало календаря (тики UTC часов базы): день 1 весны. 0 — назначится при входе (с версии 14)")]
+        public long calendarStartUtcTicks;
+        [Tooltip("Дробные остатки сезонного расхода (×1.25 еды и т.п.): копятся и списываются целыми")]
+        public float foodDebt;
+        public float waterDebt;
+        public float fuelDebt;
         [Tooltip("Ночные нападения (этап 6): расписание, счёт, отчёт")]
         public NightAttackState attack = new NightAttackState();
 

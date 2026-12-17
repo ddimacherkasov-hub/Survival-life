@@ -161,7 +161,23 @@ namespace SurvivalLife.Camp
         /// <summary>Ожидаемая сила следующей орды (без разброса).</summary>
         public int ExpectedStrength => Mathf.RoundToInt(BaseStrength * (1f + RadioBonusFraction));
 
-        private float BaseStrength => Settings == null ? 0f : Settings.baseStrength + Settings.strengthPerAttack * State.attacks;
+        private float BaseStrength => Settings == null
+            ? 0f
+            : (Settings.baseStrength + Settings.strengthPerAttack * State.attacks) * SeasonHordeFactor;
+
+        /// <summary>Сезон в ночь нападения (6.5): осенью орда сильнее, зимой вялая.</summary>
+        public float SeasonHordeFactor
+        {
+            get
+            {
+                if (dayCycle == null || dayCycle.Seasons == null)
+                {
+                    return 1f;
+                }
+                long at = State.nextAttackUtcTicks != 0 ? State.nextAttackUtcTicks : Now;
+                return dayCycle.SeasonDataAt(at)?.hordeFactor ?? 1f;
+            }
+        }
 
         // ---------- Бой ----------
 
