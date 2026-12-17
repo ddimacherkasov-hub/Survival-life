@@ -18,6 +18,6 @@ MonoBehaviour:
   descriptionKey: location.hospital.desc
   bossNameKey: location.hospital.boss
   order: 3
-  sceneName: 
+  sceneName: Raid_Hospital
   requiredRadioPart: {fileID: 11400000, guid: dac43e2832f764249a73ec59ac2d5143, type: 2}
   radioPartReward: {fileID: 11400000, guid: 26b26e4f09d270b42b93d5573bd6d218, type: 2}

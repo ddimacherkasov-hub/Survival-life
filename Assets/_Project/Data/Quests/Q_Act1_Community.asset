@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Act1_Community
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: act1_community
+  devName: "\u0421\u0432\u043E\u044F \u043E\u0431\u0449\u0438\u043D\u0430"
+  titleKey: quest.act1_community.title
+  descriptionKey: quest.act1_community.desc
+  kind: 0
+  order: 60
+  requires:
+  - {fileID: 11400000, guid: 6bab51cf3ceded343a9881fba5f4d8ad, type: 2}
+  goals:
+  - type: 3
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: 
+    locationId: 
+    count: 3
+    textKey: 
+  rewards:
+  - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    count: 10
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    count: 5
+  - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+    count: 2
+  recordKey: 

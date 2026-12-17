@@ -12,8 +12,8 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Экран сборов в рейд: куда идти (локация: ‹ ›, закрытые — с подсказкой, какая деталь радио нужна),
-    /// что взять со склада (оружие, патроны, броски, медицина), кнопки −/+,
-    /// сколько ячеек рюкзака и подсумка занято. «В РЕЙД» — старт; если рюкзак героя не разгружен —
+    /// что взять со склада (оружие, экипировка, патроны, броски, медицина), кнопки −/+,
+    /// сколько ячеек рюкзака и подсумка занято, что герой наденет (по вещи на слот — не занимает ячеек). «В РЕЙД» — старт; если рюкзак героя не разгружен —
     /// сначала переспрашивает (неразгруженное уйдёт с героем и пропадёт, если он погибнет).
     /// </summary>
     public class LoadoutWindow : MonoBehaviour
@@ -274,6 +274,19 @@ namespace SurvivalLife.UI
             builder.Clear();
             builder.Append(Loc.Format("ui.loadout.slots", backpack, GameSession.RaidBackpackSlots,
                 pouch, GameSession.RaidPouchSlots));
+            ItemData[] worn = session.PlannedWorn();
+            var wornNames = new List<string>();
+            foreach (ItemData item in worn)
+            {
+                if (item != null)
+                {
+                    wornNames.Add(Loc.Get(item.nameKey));
+                }
+            }
+            if (wornNames.Count > 0)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.loadout.wear", string.Join(", ", wornNames)));
+            }
             if (backpack >= GameSession.RaidBackpackSlots)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.loadout.no_room_for_loot")));
@@ -285,7 +298,7 @@ namespace SurvivalLife.UI
             SetText(slotsText, builder.ToString());
         }
 
-        /// <summary>Что показываем: всё, что можно взять в рейд и что есть на складе. Оружие → патроны → броски → медицина.</summary>
+        /// <summary>Что показываем: всё, что можно взять в рейд и что есть на складе. Оружие → экипировка → патроны → броски → медицина.</summary>
         private void CollectItems()
         {
             shownItems.Clear();
@@ -293,7 +306,10 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            var order = new[] { ItemCategory.Weapon, ItemCategory.Ammo, ItemCategory.Throwable, ItemCategory.Medical };
+            var order = new[]
+            {
+                ItemCategory.Weapon, ItemCategory.Equipment, ItemCategory.Ammo, ItemCategory.Throwable, ItemCategory.Medical,
+            };
             foreach (ItemCategory category in order)
             {
                 foreach (ItemData item in database.Items)
@@ -312,7 +328,9 @@ namespace SurvivalLife.UI
             row.Root.SetActive(true);
             int stash = session.CountInStash(item);
             int planned = session.PlannedCount(item);
-            SetText(row.Name, Loc.Format("ui.loadout.row", Loc.Get(item.nameKey), stash));
+            SetText(row.Name, GameSession.IsWearable(item)
+                ? Loc.Format("ui.loadout.row_wear", Loc.Get(item.nameKey), stash, Mathf.RoundToInt(item.armor * 100f))
+                : Loc.Format("ui.loadout.row", Loc.Get(item.nameKey), stash));
             SetText(row.Count, planned.ToString());
 
             int step = item.category == ItemCategory.Ammo ? Mathf.Max(1, ammoStep) : 1;
@@ -328,15 +346,7 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Сколько получится, если попросить count (без изменения плана).</summary>
-        private int PreviewSet(ItemData item, int count)
-        {
-            session.PlannedSlots(out int backpack, out int pouch);
-            int mine = GameSession.SlotsFor(item, session.PlannedCount(item));
-            int free = item.category == ItemCategory.Ammo
-                ? GameSession.RaidPouchSlots - (pouch - mine)
-                : GameSession.RaidBackpackSlots - (backpack - mine);
-            return Mathf.Min(count, Mathf.Max(0, free) * Mathf.Max(1, item.maxStack));
-        }
+        private int PreviewSet(ItemData item, int count) => Mathf.Min(count, session.PlanCapacity(item));
 
         private Row GetRow(int index)
         {

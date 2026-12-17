@@ -80,6 +80,8 @@ namespace SurvivalLife.Enemies
         private float stateSpeed;
         private float slowMultiplier = 1f;
         private float slowUntil;
+        private float hasteMultiplier = 1f;
+        private float hasteUntil;
 
         public State CurrentState { get; private set; } = State.Wander;
 
@@ -162,7 +164,12 @@ namespace SurvivalLife.Enemies
             if (slowMultiplier < 1f && Time.time >= slowUntil)
             {
                 slowMultiplier = 1f;
-                agent.speed = stateSpeed;
+                agent.speed = stateSpeed * SpeedFactor;
+            }
+            if (hasteMultiplier > 1f && Time.time >= hasteUntil)
+            {
+                hasteMultiplier = 1f;
+                agent.speed = stateSpeed * SpeedFactor;
             }
 
             if (target == null || !target.IsAlive)
@@ -333,7 +340,24 @@ namespace SurvivalLife.Enemies
         private void SetSpeed(float speed)
         {
             stateSpeed = speed;
-            agent.speed = speed * slowMultiplier;
+            agent.speed = speed * SpeedFactor;
+        }
+
+        private float SpeedFactor => slowMultiplier * hasteMultiplier;
+
+        /// <summary>Ускорение (крик Крикуна): multiplier > 1 — во сколько раз быстрее, duration — секунд.</summary>
+        public void ApplyHaste(float multiplier, float duration)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+            hasteMultiplier = Mathf.Max(hasteMultiplier, Mathf.Clamp(multiplier, 1f, 3f));
+            hasteUntil = Mathf.Max(hasteUntil, Time.time + duration);
+            if (agent.enabled)
+            {
+                agent.speed = stateSpeed * SpeedFactor;
+            }
         }
 
         /// <summary>Замедление (кислота): multiplier — доля скорости, duration — секунд.</summary>
@@ -348,7 +372,7 @@ namespace SurvivalLife.Enemies
             slowUntil = Mathf.Max(slowUntil, Time.time + duration);
             if (agent.enabled)
             {
-                agent.speed = stateSpeed * slowMultiplier;
+                agent.speed = stateSpeed * SpeedFactor;
             }
         }
 

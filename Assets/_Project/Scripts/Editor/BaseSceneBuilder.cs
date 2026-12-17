@@ -1473,8 +1473,26 @@ namespace SurvivalLife.EditorTools
             title.fontStyle = FontStyle.Bold;
             Text summary = CreateLayoutText(window.transform, "Summary", font, 24, TextAnchor.UpperLeft);
 
+            // Список заданий в окне прокрутки: высота по строкам, но не выше 640 (QuestWindow.FitRows)
+            var scrollGo = new GameObject("RowsScroll", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+            scrollGo.transform.SetParent(window.transform, false);
+            scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+            var scrollElement = scrollGo.AddComponent<LayoutElement>();
+            scrollElement.preferredHeight = 400f;
             var rowsGo = new GameObject("Rows", typeof(RectTransform));
-            rowsGo.transform.SetParent(window.transform, false);
+            rowsGo.transform.SetParent(scrollGo.transform, false);
+            var rowsRect = (RectTransform)rowsGo.transform;
+            rowsRect.anchorMin = new Vector2(0f, 1f);
+            rowsRect.anchorMax = new Vector2(1f, 1f);
+            rowsRect.pivot = new Vector2(0.5f, 1f);
+            rowsRect.offsetMin = Vector2.zero;
+            rowsRect.offsetMax = Vector2.zero;
+            rowsGo.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = scrollGo.AddComponent<ScrollRect>();
+            scroll.content = rowsRect;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
             var rowsLayout = rowsGo.AddComponent<VerticalLayoutGroup>();
             rowsLayout.spacing = 8f;
             rowsLayout.childControlWidth = true;
@@ -1570,6 +1588,7 @@ namespace SurvivalLife.EditorTools
             var questWindow = canvas.AddComponent<QuestWindow>();
             questWindow.SetupInEditor(quests, openButton, openLabel, window, title, summary, row, empty, debugComplete,
                 debugCompleteLabel, close, closeLabel, diary, diaryLabel, recordWindow);
+            questWindow.SetupScrollInEditor(scrollElement, rowsRect, 640f);
             window.SetActive(false);
 
             // Плашка сверху по центру (правее часов)

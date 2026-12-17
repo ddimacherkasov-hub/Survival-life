@@ -38,6 +38,11 @@ namespace SurvivalLife.UI
         [SerializeField] private Color rowColor = new Color(0.18f, 0.2f, 0.26f, 0.95f);
         [Tooltip("Строка личной истории Вилли")]
         [SerializeField] private Color personalRowColor = new Color(0.32f, 0.22f, 0.12f, 0.95f);
+        [Header("Прокрутка списка")]
+        [SerializeField] private LayoutElement rowsViewport;
+        [SerializeField] private RectTransform rowsContent;
+        [Tooltip("Список заданий выше — прокручивается")]
+        [SerializeField] private float maxRowsHeight = 640f;
 
         private readonly List<(GameObject root, Text info, Button claim, Text claimLabel)> rows =
             new List<(GameObject, Text, Button, Text)>();
@@ -218,6 +223,20 @@ namespace SurvivalLife.UI
                     FillRow(rows[i], journal[i]);
                 }
             }
+            FitRows();
+        }
+
+        /// <summary>Высота списка — по строкам, но не выше maxRowsHeight (дальше — прокрутка).</summary>
+        private void FitRows()
+        {
+            if (rowsViewport == null || rowsContent == null)
+            {
+                return;
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rowsContent);
+            float height = LayoutUtility.GetPreferredHeight(rowsContent);
+            rowsViewport.gameObject.SetActive(height > 0.5f);
+            rowsViewport.preferredHeight = Mathf.Min(height, maxRowsHeight);
         }
 
         private void FillRow((GameObject root, Text info, Button claim, Text claimLabel) row, QuestData quest)
@@ -303,6 +322,13 @@ namespace SurvivalLife.UI
             debugCompleteLabel = debugCompleteText;
             closeButton = close;
             closeLabel = closeText;
+        }
+
+        public void SetupScrollInEditor(LayoutElement viewport, RectTransform content, float maxHeight)
+        {
+            rowsViewport = viewport;
+            rowsContent = content;
+            maxRowsHeight = maxHeight;
         }
 #endif
     }

@@ -70,6 +70,21 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
+                    Id = "personal_cellar", DevName = "Погреб деда", File = "Q_Personal_1b_Cellar",
+                    Kind = QuestKind.Personal, Order = 15, Record = true, Requires = new[] { "personal_empty_house" },
+                    Goals = new[]
+                    {
+                        new QuestGoal
+                        {
+                            type = QuestGoalType.Build, building = Building("house"), level = 2,
+                            textKey = "quest.goal.repair_house",
+                        },
+                    },
+                    // Уникальная награда — дедово ружьё (дробовик раньше мастерской) и запасы
+                    Rewards = new[] { ("shotgun", 1), ("ammo_shotgun", 12), ("food_can", 5), ("fuel", 3) },
+                },
+                new Spec
+                {
                     Id = "personal_tower", DevName = "Вышка деда", File = "Q_Personal_2_Tower",
                     Kind = QuestKind.Personal, Order = 20, Record = true, Requires = new[] { "personal_empty_house" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Build, building = Building("radio_tower") } },
@@ -103,7 +118,7 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = "amusement_park" } },
                 },
 
-                // Стартовые задания (основа акта 1, этап 8.2 дополнит цепочку)
+                // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
                 new Spec
                 {
                     Id = "act1_garden", DevName = "Своя еда", File = "Q_Act1_Garden", Order = 10,
@@ -133,6 +148,27 @@ namespace SurvivalLife.EditorTools
                         new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatAttacksRepelled },
                     },
                     Rewards = new[] { ("metal", 5), ("parts", 3) },
+                },
+                new Spec
+                {
+                    Id = "act1_well", DevName = "Вода", File = "Q_Act1_Well", Order = 25,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Build, building = Building("well") } },
+                    Rewards = new[] { ("wood", 10), ("cloth", 5) },
+                },
+                new Spec
+                {
+                    Id = "act1_first_survivor", DevName = "Не один", File = "Q_Act1_FirstSurvivor", Order = 50,
+                    Requires = new[] { "act1_first_night" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Survivors, count = 1 } },
+                    Rewards = new[] { ("food_can", 5), ("bandage", 2) },
+                },
+                new Spec
+                {
+                    Id = "act1_community", DevName = "Своя община", File = "Q_Act1_Community", Order = 60,
+                    Requires = new[] { "act1_first_survivor" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Survivors, count = 3 } },
+                    Rewards = new[] { ("metal", 10), ("parts", 5), ("medkit", 2) },
                 },
             };
 
