@@ -60,3 +60,7 @@ desktop.ini
 
 # ===== Сирі завантаження з Meshy (оригінали тримайте поза репо) =====
 /MeshyRaw/
+
+# Python (Tools/*.py)
+__pycache__/
+*.pyc
