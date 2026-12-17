@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SurvivalLife.Enemies
 {
-    /// <summary>Дымовая шашка: серые клубы раздуваются и тают (Форточник уходит в дыму).</summary>
+    /// <summary>Дымовая шашка: серые клубы раздуваются и тают (Сорванец уходит в дыму).</summary>
     public class SmokeCloud : MonoBehaviour
     {
         private const float Lifetime = 4f;
