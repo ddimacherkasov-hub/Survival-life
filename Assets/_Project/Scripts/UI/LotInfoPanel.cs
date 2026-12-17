@@ -394,6 +394,7 @@ namespace SurvivalLife.UI
                 if (Debug.isDebugBuild && attacks != null)
                 {
                     SetButton(index++, Loc.Get("ui.attack.debug_now"), true, () => attacks.DebugAttackNow());
+                    SetButton(index++, Loc.Get("ui.attack.debug_battle"), !attacks.IsBattle, () => attacks.DebugBattleNow());
                 }
             }
             // Жильё: зайти внутрь (герой у постройки) — там отдыхают выжившие

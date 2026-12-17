@@ -74,6 +74,11 @@ namespace SurvivalLife.UI
                     text += " " + Loc.Format("ui.attack.warning_radio", attacks.RadioBonus);
                 }
                 label.text = fire < strength ? UiFormat.Warning(text + ". " + Loc.Get("ui.attack.warning_weak")) : text;
+                if (attacks.IsBattle)
+                {
+                    label.text = UiFormat.Warning(Loc.Format(fire > 0 ? "ui.attack.battle" : "ui.attack.battle_nobody",
+                        UiFormat.Time(attacks.SecondsToAttack)));
+                }
             }
             // Отчёт — утром
             bool night = dayCycle != null && dayCycle.IsNight;

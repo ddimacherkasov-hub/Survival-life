@@ -666,8 +666,49 @@ namespace SurvivalLife.EditorTools
                 light.enabled = false;
                 posts[i] = post;
             }
-            lifeGo.AddComponent<CampLife>().SetupInEditor(camp, survivors, dayCycle, rooms, bubbles,
-                SurvivorsMenu.GetOrCreateChatter(), figure, posts);
+            var campLife = lifeGo.AddComponent<CampLife>();
+            campLife.SetupInEditor(camp, survivors, dayCycle, rooms, bubbles, SurvivorsMenu.GetOrCreateChatter(), figure, posts);
+            BuildNightBattle(camp, campLife);
+        }
+
+        /// <summary>
+        /// Ночь нападения (этап 6.3): заглушка зомби (тёмная капсула с вытянутыми руками) и яркий трассер выстрела.
+        /// Позже — 3D-зомби напарника.
+        /// </summary>
+        private static void BuildNightBattle(CampController camp, CampLife campLife)
+        {
+            var root = new GameObject("NightBattle");
+            var template = new GameObject("HordeZombieTemplate");
+            template.transform.SetParent(root.transform, false);
+            Material skin = PrototypeSceneBuilder.GetOrCreateMaterial("Horde", new Color(0.45f, 0.55f, 0.36f));
+            Material rags = PrototypeSceneBuilder.GetOrCreateMaterial("HordeRags", new Color(0.36f, 0.3f, 0.26f));
+            AddPart(template.transform, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.85f, 0f), new Vector3(0.55f, 0.75f, 0.45f), rags);
+            AddPart(template.transform, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.78f, 0.06f), new Vector3(0.36f, 0.38f, 0.36f), skin);
+            AddPart(template.transform, PrimitiveType.Cube, "ArmL", new Vector3(-0.22f, 1.3f, 0.35f), new Vector3(0.12f, 0.12f, 0.65f), skin);
+            AddPart(template.transform, PrimitiveType.Cube, "ArmR", new Vector3(0.22f, 1.25f, 0.38f), new Vector3(0.12f, 0.12f, 0.65f), skin);
+            template.SetActive(false);
+
+            const string tracerPath = "Assets/_Project/Art/Materials/Prototype/M_Proto_Tracer.mat";
+            var tracer = AssetDatabase.LoadAssetAtPath<Material>(tracerPath);
+            if (tracer == null)
+            {
+                tracer = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                tracer.SetColor("_BaseColor", new Color(1f, 0.85f, 0.4f));
+                AssetDatabase.CreateAsset(tracer, tracerPath);
+            }
+            root.AddComponent<NightBattleView>().SetupInEditor(camp.GetComponent<NightAttackController>(), camp, campLife,
+                template, tracer, FenceHalf);
+        }
+
+        private static void AddPart(Transform parent, PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = name;
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            part.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         /// <summary>Полоса сверху: название базы, ресурсы (значок + число), заполненность склада.</summary>

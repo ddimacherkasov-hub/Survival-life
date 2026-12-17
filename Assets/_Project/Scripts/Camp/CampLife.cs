@@ -664,7 +664,7 @@ namespace SurvivalLife.Camp
             foreach (Figure figure in figures)
             {
                 if (figure.Activity == Activity.Working && figure.TargetLotId != null &&
-                    figure.TargetLotId.StartsWith(PostPrefix) && chatter.guardKeys.Count > 0)
+                    figure.TargetLotId.StartsWith(PostPrefix) && chatter.guardKeys.Count > 0 && !BattleMode)
                 {
                     if (figure.NextMumble <= 0f)
                     {
@@ -741,6 +741,26 @@ namespace SurvivalLife.Camp
             foreach (Figure figure in figures)
             {
                 figure.NextMumble = 0f;
+            }
+        }
+
+        /// <summary>Идёт ночной бой (NightBattleView): охрана кричит свои реплики боя, а не обычные «на посту».</summary>
+        public bool BattleMode { get; set; }
+
+        /// <summary>Охранник стоит на посту (ночью) — фигура для ночного боя; иначе null.</summary>
+        public Transform GuardOnPost(SurvivorState survivor)
+        {
+            Figure figure = figures.Find(f => f.Survivor == survivor);
+            return figure != null && survivor.IsGuard && figure.Activity == Activity.Working ? figure.Go.transform : null;
+        }
+
+        /// <summary>Сказать реплику (ключ Loc) от имени выжившего — пузырь над фигурой.</summary>
+        public void SayLine(SurvivorState survivor, string key)
+        {
+            Figure figure = figures.Find(f => f.Survivor == survivor);
+            if (figure != null && figure.Go.activeInHierarchy)
+            {
+                Say(figure, key, false);
             }
         }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -31,6 +32,16 @@ namespace SurvivalLife.Camp
         [Tooltip("Эфир слышат и зомби: если вещание шло весь промежуток между нападениями, орда сильнее на эту долю " +
                  "(шло половину времени — на половину от неё)")]
         [Range(0f, 3f)] public float broadcastStrengthBonus = 0.5f;
+
+        [Header("Ночь нападения на базе (6.3)")]
+        [Tooltip("Бой виден на базе столько игровых часов до расчёта (орда у стен, охрана и турели стреляют)")]
+        [Min(0f)] public float battleHours = 1f;
+        [Tooltip("Реплики охранников в бою (ключи Loc)")]
+        public List<string> battleKeys = new List<string>
+        {
+            "chatter.battle.1", "chatter.battle.2", "chatter.battle.3", "chatter.battle.4",
+            "chatter.battle.5", "chatter.battle.6", "chatter.battle.7", "chatter.battle.8",
+        };
 
         [Header("Бой")]
         [Tooltip("Сколько прочности снимает 1 непогашенная огнём единица силы орды")]

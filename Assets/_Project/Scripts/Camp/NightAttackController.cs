@@ -140,6 +140,15 @@ namespace SurvivalLife.Camp
             return (long)(seconds * TimeSpan.TicksPerSecond);
         }
 
+        /// <summary>Идёт бой на базе: последние battleHours игровых часов перед расчётом (6.3).</summary>
+        public bool IsBattle => Settings != null && State.nextAttackUtcTicks != 0 && Now < State.nextAttackUtcTicks &&
+                                SecondsToAttack <= Settings.battleHours * SecondsPerHour;
+
+        /// <summary>Сколько секунд длится бой.</summary>
+        public float BattleSeconds => Settings != null ? Settings.battleHours * SecondsPerHour : 0f;
+
+        public IReadOnlyList<string> BattleKeys => Settings != null ? Settings.battleKeys : new List<string>();
+
         /// <summary>Сколько реальных секунд до нападения (0 — не назначено или уже).</summary>
         public float SecondsToAttack => State.nextAttackUtcTicks == 0
             ? 0f
@@ -334,6 +343,12 @@ namespace SurvivalLife.Camp
         {
             State.nextAttackUtcTicks = Now;
             Check(false);
+        }
+
+        /// <summary>Ночь нападения (отладка): бой начинается сейчас, расчёт — через battleHours игровых часов.</summary>
+        public void DebugBattleNow()
+        {
+            State.nextAttackUtcTicks = Now + (long)(Mathf.Max(1f, BattleSeconds - 0.2f) * TimeSpan.TicksPerSecond);
         }
 
 #if UNITY_EDITOR

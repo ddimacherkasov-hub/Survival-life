@@ -1,0 +1,518 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>
+    /// Ночь нападения на базе (этап 6.3) — только вид, исход считает NightAttackController на цифрах.
+    /// Пока идёт бой: заглушки-зомби бредут из темноты к ограде и бьются в неё (частокол и турели вспыхивают),
+    /// охранники на постах и турели стреляют (трассер + вспышка), попавшие падают, на их место приходят новые;
+    /// охрана кричит. После расчёта: отбились — орда редеет и отходит; прорыв — оставшиеся лезут в лагерь и исчезают.
+    /// Позже вместо заглушек — 3D-зомби из рейда (напарник).
+    /// </summary>
+    public class NightBattleView : MonoBehaviour
+    {
+        private enum ZState { Walking, AtFence, Dying, Leaving }
+
+        private class Zombie
+        {
+            public GameObject Go;
+            public ZState State;
+            public Vector3 Target;
+            public float Speed;
+            public float Timer;
+            public float Phase;
+        }
+
+        private class Shooter
+        {
+            public Transform Source;
+            public Vector3 Muzzle;
+            public float NextShot;
+            public bool Turret;
+        }
+
+        [SerializeField] private NightAttackController attacks;
+        [SerializeField] private CampController camp;
+        [SerializeField] private CampLife life;
+        [Tooltip("Заглушка зомби (неактивная): копии бредут к ограде")]
+        [SerializeField] private GameObject zombieTemplate;
+        [Tooltip("Материал трассера (неосвещённый, яркий)")]
+        [SerializeField] private Material tracerMaterial;
+        [Tooltip("Половина стороны ограды (м)")]
+        [SerializeField] private float fenceHalf = 16f;
+        [Tooltip("Откуда выходит орда — расстояние от центра (м)")]
+        [SerializeField] private float spawnRadius = 23f;
+        [SerializeField] private Vector2Int zombieCount = new Vector2Int(5, 22);
+        [SerializeField] private float shootRange = 16f;
+
+        private readonly List<Zombie> zombies = new List<Zombie>();
+        private readonly List<Shooter> shooters = new List<Shooter>();
+        private readonly List<Vector3> focusPoints = new List<Vector3>();
+        private readonly List<(LineRenderer line, Light light, float until)> flashes =
+            new List<(LineRenderer, Light, float)>();
+        private bool active;
+        private bool ending;
+        private float endAt;
+        private float nextShooterRefresh;
+        private float nextLine;
+        private float killChance = 0.3f;
+
+        public bool IsActive => active;
+        public int ZombieCount => zombies.Count;
+        public int ShotsFired { get; private set; }
+        public int WallHits { get; private set; }
+
+        private void Start()
+        {
+            if (attacks != null)
+            {
+                attacks.Resolved += OnResolved;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (attacks != null)
+            {
+                attacks.Resolved -= OnResolved;
+            }
+        }
+
+        private void Update()
+        {
+            if (attacks == null)
+            {
+                return;
+            }
+            if (!active && attacks.IsBattle)
+            {
+                Begin();
+            }
+            if (!active)
+            {
+                return;
+            }
+            float dt = Time.deltaTime;
+            if (!ending)
+            {
+                if (Time.time >= nextShooterRefresh)
+                {
+                    RefreshShooters();
+                }
+                Shoot();
+                Chatter();
+            }
+            else if (Time.time >= endAt)
+            {
+                Clear();
+                return;
+            }
+            for (int i = zombies.Count - 1; i >= 0; i--)
+            {
+                MoveZombie(zombies[i], dt);
+            }
+            UpdateFlashes();
+        }
+
+        // ---------- Начало и конец ----------
+
+        private void Begin()
+        {
+            active = true;
+            ending = false;
+            if (life != null)
+            {
+                life.BattleMode = true;
+            }
+            int count = Mathf.Clamp(attacks.ExpectedStrength, zombieCount.x, zombieCount.y);
+            focusPoints.Clear();
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                focusPoints.Add(Flat(lot.transform.position));
+            }
+            if (life != null)
+            {
+                foreach (SurvivorState guard in camp.Guards)
+                {
+                    Transform figure = life.GuardOnPost(guard);
+                    if (figure != null)
+                    {
+                        focusPoints.Add(Flat(figure.position));
+                    }
+                }
+            }
+            int fire = camp.NightFirePower;
+            // Насколько огонь «тянет» орду — так часто и падают (только вид)
+            killChance = Mathf.Lerp(0.12f, 0.6f, Mathf.Clamp01(fire / (float)Mathf.Max(1, attacks.ExpectedStrength)));
+            for (int i = 0; i < count; i++)
+            {
+                Spawn(Random.Range(0f, 6f));
+            }
+            RefreshShooters();
+            nextLine = Time.time + 1.5f;
+            Debug.Log($"[Camp] Ночь нападения: зомби {count}, стрелков {shooters.Count}");
+        }
+
+        private void OnResolved(NightAttackReport report)
+        {
+            if (!active)
+            {
+                return;
+            }
+            ending = true;
+            endAt = Time.time + 6f;
+            foreach (Zombie z in zombies)
+            {
+                if (z.State == ZState.Dying)
+                {
+                    continue;
+                }
+                if (report.breach)
+                {
+                    // Прорыв: лезут в лагерь
+                    z.State = ZState.Leaving;
+                    z.Target = new Vector3(Random.Range(-8f, 8f), 0f, Random.Range(-8f, 8f));
+                    z.Speed *= 1.6f;
+                }
+                else if (Random.value < 0.5f)
+                {
+                    Kill(z);
+                }
+                else
+                {
+                    z.State = ZState.Leaving; // отходят в темноту
+                    Vector3 dir = Flat(z.Go.transform.position).normalized;
+                    z.Target = dir * (spawnRadius + 6f);
+                }
+            }
+            SayBattleLine(report.breach ? "chatter.battle.7" : "chatter.battle.8");
+        }
+
+        private void Clear()
+        {
+            foreach (Zombie z in zombies)
+            {
+                Destroy(z.Go);
+            }
+            zombies.Clear();
+            foreach (var flash in flashes)
+            {
+                flash.line.enabled = false;
+                flash.light.enabled = false;
+            }
+            active = false;
+            ending = false;
+            if (life != null)
+            {
+                life.BattleMode = false;
+            }
+        }
+
+        // ---------- Орда ----------
+
+        private void Spawn(float delay)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            // Большинство идёт на свет и шум: к частоколу, турелям и постам охраны
+            if (focusPoints.Count > 0 && Random.value < 0.75f)
+            {
+                Vector3 focus = focusPoints[Random.Range(0, focusPoints.Count)];
+                angle = Mathf.Atan2(focus.z, focus.x) + Random.Range(-0.2f, 0.2f);
+            }
+            Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            Vector3 start = dir * (spawnRadius + Random.Range(-1.5f, 3f));
+            GameObject go = Instantiate(zombieTemplate, start, Quaternion.LookRotation(-dir), transform);
+            go.name = "HordeZombie";
+            go.SetActive(true);
+            zombies.Add(new Zombie
+            {
+                Go = go,
+                State = ZState.Walking,
+                Target = FencePoint(dir),
+                Speed = Random.Range(0.6f, 1.1f),
+                Timer = delay, // ждёт в темноте, прежде чем пойти
+                Phase = Random.Range(0f, 10f),
+            });
+        }
+
+        /// <summary>Точка у ограды снаружи по направлению из центра (ограда — квадрат).</summary>
+        private Vector3 FencePoint(Vector3 dir)
+        {
+            float max = Mathf.Max(Mathf.Abs(dir.x), Mathf.Abs(dir.z));
+            return dir / Mathf.Max(0.01f, max) * (fenceHalf + 0.9f);
+        }
+
+        private void MoveZombie(Zombie z, float dt)
+        {
+            Transform t = z.Go.transform;
+            z.Phase += dt;
+            switch (z.State)
+            {
+                case ZState.Walking:
+                case ZState.Leaving:
+                {
+                    if (z.Timer > 0f)
+                    {
+                        z.Timer -= dt;
+                        return;
+                    }
+                    Vector3 pos = Vector3.MoveTowards(Flat(t.position), z.Target, z.Speed * dt);
+                    Vector3 step = z.Target - Flat(t.position);
+                    if (step.sqrMagnitude > 0.01f)
+                    {
+                        t.rotation = Quaternion.LookRotation(step);
+                    }
+                    // Шаркающая походка: покачивание
+                    t.position = pos + Vector3.up * Mathf.Abs(Mathf.Sin(z.Phase * 5f)) * 0.06f;
+                    t.localRotation = t.rotation * Quaternion.Euler(0f, 0f, Mathf.Sin(z.Phase * 2.5f) * 8f);
+                    if ((pos - z.Target).sqrMagnitude < 0.04f)
+                    {
+                        if (z.State == ZState.Leaving)
+                        {
+                            Kill(z);
+                        }
+                        else
+                        {
+                            z.State = ZState.AtFence;
+                            z.Timer = Random.Range(0.5f, 2.5f);
+                        }
+                    }
+                    break;
+                }
+                case ZState.AtFence:
+                {
+                    // Бьётся в ограду
+                    t.position = z.Target - Flat(z.Target).normalized * (Mathf.Sin(z.Phase * 6f) * 0.12f); // в ограду и назад
+                    z.Timer -= dt;
+                    if (z.Timer <= 0f && !ending)
+                    {
+                        z.Timer = Random.Range(1.5f, 3.5f);
+                        HitFence(z.Target);
+                    }
+                    break;
+                }
+                case ZState.Dying:
+                {
+                    z.Timer -= dt;
+                    t.position += Vector3.down * dt * 0.9f;
+                    t.localRotation = Quaternion.Slerp(t.localRotation, t.localRotation * Quaternion.Euler(70f, 0f, 0f), dt * 3f);
+                    if (z.Timer <= 0f)
+                    {
+                        zombies.Remove(z);
+                        Destroy(z.Go);
+                        if (!ending)
+                        {
+                            Spawn(Random.Range(1f, 4f)); // из темноты подходят новые
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        private void Kill(Zombie z)
+        {
+            z.State = ZState.Dying;
+            z.Timer = 1.2f;
+        }
+
+        private void HitFence(Vector3 point)
+        {
+            BuildingLot nearest = null;
+            float best = 5f * 5f;
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                float d = (Flat(lot.transform.position) - point).sqrMagnitude;
+                if (d < best && !camp.IsBroken(lot))
+                {
+                    best = d;
+                    nearest = lot;
+                }
+            }
+            if (nearest != null)
+            {
+                nearest.FlashHit();
+                WallHits++;
+            }
+        }
+
+        // ---------- Стрельба ----------
+
+        private void RefreshShooters()
+        {
+            nextShooterRefresh = Time.time + 1f;
+            var list = new List<Shooter>();
+            foreach (SurvivorState guard in camp.Guards)
+            {
+                Transform figure = life != null && !guard.IsInjuredNow ? life.GuardOnPost(guard) : null;
+                if (figure != null)
+                {
+                    list.Add(Keep(figure, false));
+                }
+            }
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                if (camp.FirePower(lot) > 0)
+                {
+                    list.Add(Keep(lot.transform, true));
+                }
+            }
+            shooters.Clear();
+            shooters.AddRange(list);
+        }
+
+        private Shooter Keep(Transform source, bool turret)
+        {
+            Shooter old = shooters.Find(s => s.Source == source);
+            return old ?? new Shooter { Source = source, Turret = turret, NextShot = Time.time + Random.Range(0.2f, 1.5f) };
+        }
+
+        private void Shoot()
+        {
+            foreach (Shooter shooter in shooters)
+            {
+                if (shooter.Source == null || Time.time < shooter.NextShot)
+                {
+                    continue;
+                }
+                shooter.NextShot = Time.time + (shooter.Turret ? Random.Range(0.25f, 0.5f) : Random.Range(0.8f, 1.7f));
+                Vector3 muzzle = shooter.Source.position + Vector3.up * (shooter.Turret ? 1.5f : 1.2f);
+                Zombie target = NearestTarget(muzzle);
+                if (target == null)
+                {
+                    continue;
+                }
+                Vector3 hit = target.Go.transform.position + Vector3.up * 1f + Random.insideUnitSphere * 0.25f;
+                if (!shooter.Turret)
+                {
+                    Vector3 look = Flat(hit - shooter.Source.position);
+                    if (look.sqrMagnitude > 0.01f)
+                    {
+                        shooter.Source.rotation = Quaternion.LookRotation(look); // целится
+                    }
+                }
+                ShowShot(muzzle, hit);
+                ShotsFired++;
+                if (Random.value < killChance)
+                {
+                    Kill(target);
+                }
+                else
+                {
+                    target.Go.transform.position += Flat(target.Go.transform.position - muzzle).normalized * 0.2f; // отбросило
+                }
+            }
+        }
+
+        private Zombie NearestTarget(Vector3 from)
+        {
+            Zombie best = null;
+            float bestDistance = shootRange * shootRange;
+            foreach (Zombie z in zombies)
+            {
+                if (z.State == ZState.Dying || z.Timer > 0f && z.State == ZState.Walking)
+                {
+                    continue;
+                }
+                float d = (Flat(z.Go.transform.position) - Flat(from)).sqrMagnitude;
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = z;
+                }
+            }
+            return best;
+        }
+
+        private void ShowShot(Vector3 from, Vector3 to)
+        {
+            int index = flashes.FindIndex(f => Time.time >= f.until);
+            LineRenderer line;
+            Light light;
+            if (index >= 0)
+            {
+                (line, light, _) = flashes[index];
+            }
+            else
+            {
+                var go = new GameObject("Shot");
+                go.transform.SetParent(transform, false);
+                line = go.AddComponent<LineRenderer>();
+                line.positionCount = 2;
+                line.widthMultiplier = 0.05f;
+                line.sharedMaterial = tracerMaterial;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                light = go.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.color = new Color(1f, 0.8f, 0.4f);
+                light.range = 5f;
+                light.intensity = 4f;
+                flashes.Add((line, light, 0f));
+                index = flashes.Count - 1;
+            }
+            line.SetPosition(0, from);
+            line.SetPosition(1, to);
+            line.enabled = true;
+            light.transform.position = from;
+            light.enabled = true;
+            flashes[index] = (line, light, Time.time + 0.07f);
+        }
+
+        private void UpdateFlashes()
+        {
+            foreach (var flash in flashes)
+            {
+                if (Time.time >= flash.until && flash.line.enabled)
+                {
+                    flash.line.enabled = false;
+                    flash.light.enabled = false;
+                }
+            }
+        }
+
+        // ---------- Реплики ----------
+
+        private void Chatter()
+        {
+            if (Time.time < nextLine)
+            {
+                return;
+            }
+            nextLine = Time.time + Random.Range(5f, 9f);
+            IReadOnlyList<string> keys = attacks.BattleKeys;
+            if (keys.Count > 0)
+            {
+                SayBattleLine(keys[Random.Range(0, keys.Count)]);
+            }
+        }
+
+        private void SayBattleLine(string key)
+        {
+            if (life == null)
+            {
+                return;
+            }
+            List<SurvivorState> onPost = camp.Guards.FindAll(g => life.GuardOnPost(g) != null);
+            if (onPost.Count > 0)
+            {
+                life.SayLine(onPost[Random.Range(0, onPost.Count)], key);
+            }
+        }
+
+        private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+#if UNITY_EDITOR
+        public void SetupInEditor(NightAttackController controller, CampController campController, CampLife campLife,
+            GameObject template, Material tracer, float fence)
+        {
+            attacks = controller;
+            camp = campController;
+            life = campLife;
+            zombieTemplate = template;
+            tracerMaterial = tracer;
+            fenceHalf = fence;
+        }
+#endif
+    }
+}

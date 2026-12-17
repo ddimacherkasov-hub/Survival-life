@@ -140,6 +140,18 @@ namespace SurvivalLife.Camp
                 RefreshPlate(); // мигание
             }
 
+            if (flashUntil > 0f && visual != null)
+            {
+                bool flashing = Time.time < flashUntil;
+                visual.transform.localPosition = new Vector3(flashing ? Random.Range(-0.05f, 0.05f) : 0f,
+                    visual.transform.localPosition.y, 0f);
+                if (!flashing)
+                {
+                    flashUntil = -1f;
+                    SetColor(visual.GetComponent<Renderer>(), DamagedColor);
+                }
+            }
+
             if (readyMarker != null && readyMarker.activeSelf)
             {
                 // Покачивается и крутится над крышей, чтобы было заметно
@@ -184,12 +196,28 @@ namespace SurvivalLife.Camp
         /// <summary>Повреждена (0..1): коробка темнеет и краснеет; 1 — разрушена.</summary>
         public void SetDamage(float fraction)
         {
+            damageFraction = Mathf.Clamp01(fraction);
             if (visual == null || Building == null || IsConstructing && Level == 0)
             {
                 return;
             }
-            Color broken = new Color(0.25f, 0.12f, 0.08f);
-            SetColor(visual.GetComponent<Renderer>(), Color.Lerp(Building.prototypeColor, broken, Mathf.Clamp01(fraction) * 0.75f));
+            SetColor(visual.GetComponent<Renderer>(), DamagedColor);
+        }
+
+        private float damageFraction;
+        private float flashUntil = -1f;
+
+        private Color DamagedColor => Color.Lerp(Building.prototypeColor, new Color(0.25f, 0.12f, 0.08f), damageFraction * 0.75f);
+
+        /// <summary>Удар по постройке (ночной бой): коробка на миг вспыхивает красным и вздрагивает.</summary>
+        public void FlashHit()
+        {
+            if (visual == null || Building == null)
+            {
+                return;
+            }
+            SetColor(visual.GetComponent<Renderer>(), new Color(0.9f, 0.2f, 0.12f));
+            flashUntil = Time.time + 0.15f;
         }
 
         private void RefreshPlate()
