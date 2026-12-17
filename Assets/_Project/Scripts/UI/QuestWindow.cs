@@ -38,6 +38,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Color rowColor = new Color(0.18f, 0.2f, 0.26f, 0.95f);
         [Tooltip("Строка личной истории Вилли")]
         [SerializeField] private Color personalRowColor = new Color(0.32f, 0.22f, 0.12f, 0.95f);
+        [SerializeField] private Color seasonRowColor = new Color(0.16f, 0.24f, 0.32f, 0.95f);
+        [SerializeField] private Color requestRowColor = new Color(0.2f, 0.27f, 0.18f, 0.95f);
         [Header("Прокрутка списка")]
         [SerializeField] private LayoutElement rowsViewport;
         [SerializeField] private RectTransform rowsContent;
@@ -249,6 +251,11 @@ namespace SurvivalLife.UI
                 builder.Append("  <color=#9ccc65>").Append(Loc.Get("ui.quests.completed")).Append("</color>");
             }
             builder.Append('\n').Append(quests.Description(quest));
+            string deadline = quests.DeadlineText(quest);
+            if (deadline.Length > 0)
+            {
+                builder.Append('\n').Append("<color=#ffb74d>").Append(deadline).Append("</color>");
+            }
             for (int i = 0; i < quest.goals.Count; i++)
             {
                 bool done = quests.GoalDone(quest, i);
@@ -265,7 +272,9 @@ namespace SurvivalLife.UI
             }
             row.info.text = builder.ToString();
             row.root.GetComponent<Image>().color = completed ? doneRowColor
-                : quest.kind == QuestKind.Personal ? personalRowColor : rowColor;
+                : quest.kind == QuestKind.Personal ? personalRowColor
+                : quest.survivorRequest ? requestRowColor
+                : quest.seasonal ? seasonRowColor : rowColor;
 
             row.claim.gameObject.SetActive(completed);
             row.claim.onClick.RemoveAllListeners();

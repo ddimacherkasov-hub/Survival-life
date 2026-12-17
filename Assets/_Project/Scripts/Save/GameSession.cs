@@ -47,7 +47,8 @@ namespace SurvivalLife.Save
         // 15 — + задания (CampState.quests) и счётчики игры (CampState.stats); в старых — нет, задания начнутся сначала
         // 16 — + события радиовышки (CampState.radioEvent, nextRadioEventUtcTicks, radioLog); в старых — сигналов ещё не было
         // 17 — + торговец (CampState.trader); в старых — ещё не приезжал
-        private const int SaveVersion = 17;
+        // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
+        private const int SaveVersion = 18;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -915,6 +916,7 @@ namespace SurvivalLife.Save
                 Camp.trader ??= new TraderState(); // до версии 17
                 Camp.trader.barters ??= new List<ItemCount>();
                 Camp.trader.specials ??= new List<ItemCount>();
+                Camp.stories ??= new StoriesState(); // до версии 18
                 Camp.visitors ??= new List<SurvivorState>(); // до версии 7
                 foreach (LotState lot in Camp.lots)
                 {

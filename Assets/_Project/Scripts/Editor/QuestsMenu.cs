@@ -32,7 +32,43 @@ namespace SurvivalLife.EditorTools
             public (string item, int count)[] Rewards = new (string, int)[0];
             /// <summary>Есть запись (quest.&lt;id&gt;.record) — страница дневника и т.п.</summary>
             public bool Record;
+            // 8.4: сезонное / просьба выжившего
+            public bool Seasonal;
+            public Season Season;
+            public bool Request;
+            public float ExpireHours = 8f;
+            public SurvivorStat RewardStat;
+            public int RewardStatAmount;
+            public float RewardMood;
+            public float FailMood;
         }
+
+        private const string StorySettingsPath = Folder + "/SurvivorStorySettings.asset";
+
+        /// <summary>Настройки историй выживших (8.4): создаёт, если нет; существующие не трогает.</summary>
+        public static SurvivorStorySettings GetOrCreateStorySettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<SurvivorStorySettings>(StorySettingsPath);
+            if (settings != null)
+            {
+                return settings;
+            }
+            GetOrCreateDatabase(); // папка и шаблоны просьб
+            settings = ScriptableObject.CreateInstance<SurvivorStorySettings>();
+            var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            ItemData food = items != null ? items.GetById("food_can") : null;
+            if (food != null)
+            {
+                settings.reconcileCost.Add(new ItemStack(food, 3));
+            }
+            AssetDatabase.CreateAsset(settings, StorySettingsPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Созданы настройки историй выживших " + StorySettingsPath);
+            return settings;
+        }
+
+        private static QuestGoal HandIn(ItemData item, int count) =>
+            new QuestGoal { type = QuestGoalType.HaveItems, item = item, count = count, consume = true };
 
         [MenuItem("Survival Life/Create Default Quests")]
         public static void CreateDefaultQuests()
@@ -170,6 +206,112 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Survivors, count = 3 } },
                     Rewards = new[] { ("metal", 10), ("parts", 5), ("medkit", 2) },
                 },
+
+                // ---------- Сезонные (8.4): каждый год в свой сезон, после «Своей еды» ----------
+                new Spec
+                {
+                    Id = "season_spring_repair", DevName = "Весна: после зимы", File = "Q_Season_Spring_Repair",
+                    Kind = QuestKind.Season, Order = 10, Seasonal = true, Season = Season.Spring, FailMood = 5f,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[] { HandIn(Item("wood"), 15), HandIn(Item("metal"), 5) },
+                    Rewards = new[] { ("food_can", 6), ("parts", 3) },
+                },
+                new Spec
+                {
+                    Id = "season_spring_scout", DevName = "Весна: разведка", File = "Q_Season_Spring_Scout",
+                    Kind = QuestKind.Season, Order = 11, Seasonal = true, Season = Season.Spring, FailMood = 5f,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatRaidsSurvived, count = 2 } },
+                    Rewards = new[] { ("ammo_pistol", 30), ("bandage", 3) },
+                },
+                new Spec
+                {
+                    Id = "season_summer_drought", DevName = "Лето: засуха", File = "Q_Season_Summer_Drought",
+                    Kind = QuestKind.Season, Order = 20, Seasonal = true, Season = Season.Summer, FailMood = 10f,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[] { HandIn(Item("water"), 12) },
+                    Rewards = new[] { ("food_can", 10) },
+                },
+                new Spec
+                {
+                    Id = "season_summer_nights", DevName = "Лето: жаркие ночи", File = "Q_Season_Summer_Nights",
+                    Kind = QuestKind.Season, Order = 21, Seasonal = true, Season = Season.Summer, FailMood = 5f,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatAttacksRepelled, count = 2 } },
+                    Rewards = new[] { ("ammo_shotgun", 10), ("metal", 6) },
+                },
+                new Spec
+                {
+                    Id = "season_autumn_stock", DevName = "Осень: запасы на зиму", File = "Q_Season_Autumn_Stock",
+                    Kind = QuestKind.Season, Order = 30, Seasonal = true, Season = Season.Autumn, FailMood = 10f,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("food_can"), count = 20 },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("fuel"), count = 10 },
+                    },
+                    Rewards = new[] { ("cloth", 6), ("medkit", 1) },
+                },
+                new Spec
+                {
+                    Id = "season_autumn_warm", DevName = "Осень: утепление", File = "Q_Season_Autumn_Warm",
+                    Kind = QuestKind.Season, Order = 31, Seasonal = true, Season = Season.Autumn, FailMood = 5f,
+                    RewardMood = 10f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { HandIn(Item("cloth"), 8) },
+                    Rewards = new[] { ("fuel", 6) },
+                },
+                new Spec
+                {
+                    Id = "season_winter_heat", DevName = "Зима: тепло в доме", File = "Q_Season_Winter_Heat",
+                    Kind = QuestKind.Season, Order = 40, Seasonal = true, Season = Season.Winter, FailMood = 15f,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[] { HandIn(Item("fuel"), 8), new QuestGoal { type = QuestGoalType.SurviveDays, count = 3 } },
+                    Rewards = new[] { ("parts", 6), ("ammo_rifle", 10) },
+                },
+                new Spec
+                {
+                    Id = "season_winter_hunger", DevName = "Зима: голод", File = "Q_Season_Winter_Hunger",
+                    Kind = QuestKind.Season, Order = 41, Seasonal = true, Season = Season.Winter, FailMood = 15f,
+                    RewardMood = 15f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { HandIn(Item("food_can"), 12) },
+                },
+
+                // ---------- Просьбы выживших (8.4): шаблоны, выдаёт SurvivorStories; {0} — имя ----------
+                new Spec
+                {
+                    Id = "request_medicine", DevName = "Просьба: лекарство", File = "Q_Request_Medicine",
+                    Kind = QuestKind.Survivor, Order = 10, Request = true, ExpireHours = 6f,
+                    RewardMood = 25f, FailMood = 15f, RewardStat = SurvivorStat.Endurance, RewardStatAmount = 1,
+                    Goals = new[] { HandIn(Item("medkit"), 1) },
+                },
+                new Spec
+                {
+                    Id = "request_warm", DevName = "Просьба: тёплая одежда", File = "Q_Request_Warm",
+                    Kind = QuestKind.Survivor, Order = 11, Request = true, ExpireHours = 8f,
+                    RewardMood = 20f, FailMood = 10f, RewardStat = SurvivorStat.Strength, RewardStatAmount = 1,
+                    Goals = new[] { HandIn(Item("cloth"), 6) },
+                },
+                new Spec
+                {
+                    Id = "request_dinner", DevName = "Просьба: нормальный ужин", File = "Q_Request_Dinner",
+                    Kind = QuestKind.Survivor, Order = 12, Request = true, ExpireHours = 6f,
+                    RewardMood = 25f, FailMood = 10f,
+                    Goals = new[] { HandIn(Item("food_can"), 5), HandIn(Item("water"), 3) },
+                },
+                new Spec
+                {
+                    Id = "request_practice", DevName = "Просьба: потренироваться в стрельбе", File = "Q_Request_Practice",
+                    Kind = QuestKind.Survivor, Order = 13, Request = true, ExpireHours = 8f,
+                    RewardMood = 15f, FailMood = 10f, RewardStat = SurvivorStat.Aim, RewardStatAmount = 1,
+                    Goals = new[] { HandIn(Item("ammo_pistol"), 20) },
+                },
+                new Spec
+                {
+                    Id = "request_tinker", DevName = "Просьба: детали для поделки", File = "Q_Request_Tinker",
+                    Kind = QuestKind.Survivor, Order = 14, Request = true, ExpireHours = 8f,
+                    RewardMood = 15f, FailMood = 10f, RewardStat = SurvivorStat.Wits, RewardStatAmount = 1,
+                    Goals = new[] { HandIn(Item("parts"), 4), HandIn(Item("metal"), 4) },
+                },
             };
 
             var database = AssetDatabase.LoadAssetAtPath<QuestDatabase>(DatabasePath);
@@ -205,6 +347,14 @@ namespace SurvivalLife.EditorTools
                     quest.order = spec.Order;
                     quest.goals = new List<QuestGoal>(spec.Goals);
                     quest.recordKey = spec.Record ? "quest." + spec.Id + ".record" : null;
+                    quest.seasonal = spec.Seasonal;
+                    quest.season = spec.Season;
+                    quest.survivorRequest = spec.Request;
+                    quest.expireHours = spec.ExpireHours;
+                    quest.rewardStat = spec.RewardStat;
+                    quest.rewardStatAmount = spec.RewardStatAmount;
+                    quest.rewardMood = spec.RewardMood;
+                    quest.failMood = spec.FailMood;
                     foreach (var (id, count) in spec.Rewards)
                     {
                         ItemData item = Item(id);

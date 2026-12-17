@@ -84,6 +84,24 @@ namespace SurvivalLife.Camp
         /// <summary>id участка, где работает, или null.</summary>
         public string WorkLotId => job != null && job.StartsWith(LotJobPrefix) ? job.Substring(LotJobPrefix.Length) : null;
 
+        /// <summary>Самый высокий стат выжившего (прибавки — до него).</summary>
+        public const int MaxStat = 10;
+
+        /// <summary>Прибавить к стату (не выше MaxStat, не ниже 1).</summary>
+        public void AddToStat(SurvivorStat stat, int amount)
+        {
+            switch (stat)
+            {
+                case SurvivorStat.Strength: strength = Mathf.Clamp(strength + amount, 1, MaxStat); break;
+                case SurvivorStat.Aim: aim = Mathf.Clamp(aim + amount, 1, MaxStat); break;
+                case SurvivorStat.Wits: wits = Mathf.Clamp(wits + amount, 1, MaxStat); break;
+                case SurvivorStat.Endurance: endurance = Mathf.Clamp(endurance + amount, 1, MaxStat); break;
+            }
+        }
+
+        /// <summary>Изменить настроение (0..100).</summary>
+        public void AddMood(float delta) => mood = Mathf.Clamp(mood + delta, 0f, 100f);
+
         public int GetStat(SurvivorStat stat)
         {
             switch (stat)

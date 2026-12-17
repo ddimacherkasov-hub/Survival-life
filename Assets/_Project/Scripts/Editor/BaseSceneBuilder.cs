@@ -630,6 +630,7 @@ namespace SurvivalLife.EditorTools
             BuildRadioEventWindow(canvas, camp, font, sprite);
             BuildTrader(canvas, camp, font, sprite);
             BuildHeroSkills(canvas, font, sprite);
+            BuildConflictWindow(canvas, camp, font, sprite);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1492,6 +1493,8 @@ namespace SurvivalLife.EditorTools
         {
             var quests = camp.gameObject.AddComponent<QuestController>();
             quests.SetupInEditor(QuestsMenu.GetOrCreateDatabase(), dayCycle);
+            // Истории выживших (8.4): просьбы и ссоры
+            camp.gameObject.AddComponent<SurvivorStories>().SetupInEditor(quests, QuestsMenu.GetOrCreateStorySettings());
 
             Button openButton = CreateButton(canvas.transform, "QuestsButton", sprite, font, 30,
                 new Vector2(0f, 0f), new Vector2(190f, 725f), new Vector2(300f, 70f),
@@ -1766,6 +1769,49 @@ namespace SurvivalLife.EditorTools
                 new Vector2(1f, 1f), new Vector2(-180f, -400f), new Vector2(300f, 70f),
                 new Color(0.3f, 0.3f, 0.42f, 0.95f), out Text label);
             canvas.AddComponent<HeroButton>().SetupInEditor(progression, window, open, label);
+        }
+
+        /// <summary>
+        /// Ссора выживших (8.4): окно по центру (повод, три решения, «Закрыть») и кнопка «Ссора — рассудить»
+        /// в окне выживших под сводкой (видна, пока ссора идёт).
+        /// </summary>
+        private static void BuildConflictWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        {
+            GameObject window = CreateWindow(canvas.transform, "ConflictWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(0.5f, 0.5f), 960f);
+            window.GetComponent<Image>().color = new Color(0.12f, 0.07f, 0.07f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            title.color = new Color(1f, 0.6f, 0.5f);
+            Text body = CreateLayoutText(window.transform, "Body", font, 26, TextAnchor.UpperLeft);
+            var buttons = new Button[3];
+            var labels = new Text[3];
+            var colors = new[]
+            {
+                new Color(0.25f, 0.4f, 0.55f, 0.95f), new Color(0.25f, 0.4f, 0.55f, 0.95f), new Color(0.25f, 0.5f, 0.3f, 0.95f),
+            };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                buttons[i] = CreateButton(window.transform, "Answer" + i, sprite, font, 26,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(500f, 64f), colors[i], out labels[i]);
+                AddLayoutHeight(buttons[i].gameObject, 64f);
+            }
+            Button close = CreateButton(window.transform, "CloseButton", sprite, font, 28,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 60f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            AddLayoutHeight(close.gameObject, 60f);
+            window.SetActive(false);
+
+            Transform survivorsWindow = canvas.transform.Find("SurvivorsWindow");
+            Button alert = CreateButton(survivorsWindow, "ConflictButton", sprite, font, 26,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(500f, 60f),
+                new Color(0.7f, 0.3f, 0.2f, 0.95f), out Text alertLabel);
+            AddLayoutHeight(alert.gameObject, 60f);
+            alert.transform.SetSiblingIndex(2); // под заголовком и сводкой
+            alert.gameObject.SetActive(false);
+
+            canvas.AddComponent<SurvivorConflictWindow>().SetupInEditor(camp.GetComponent<SurvivorStories>(), window, title,
+                body, buttons, labels, close, closeLabel, alert, alertLabel, canvas.GetComponent<QuestToast>());
         }
 
         /// <summary>Строка окна торговца: текст слева (растягивается), кнопка справа.</summary>

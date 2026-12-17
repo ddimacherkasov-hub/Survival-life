@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35af9de58ae14f1e8a25763825a9bcdd, type: 3}
+  m_Name: SurvivorStorySettings
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.SurvivorStorySettings
+  firstRequestHours: 1
+  requestMinHours: 4
+  requestMaxHours: 8
+  maxActiveRequests: 2
+  firstConflictHours: 3
+  conflictMinHours: 8
+  conflictMaxHours: 14
+  conflictAnswerHours: 12
+  winnerMood: 10
+  loserMood: 12
+  reconcileMood: 5
+  reconcileCost:
+  - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+    count: 3
+  ignoreMood: 10
+  conflictTopics:
+  - food
+  - snoring
+  - work
+  - radio
+  - stove

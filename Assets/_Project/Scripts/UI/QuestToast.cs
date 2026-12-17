@@ -64,6 +64,7 @@ namespace SurvivalLife.UI
             {
                 quests.Started += OnStarted;
                 quests.Completed += OnCompleted;
+                quests.Failed += OnFailed;
             }
         }
 
@@ -73,6 +74,7 @@ namespace SurvivalLife.UI
             {
                 quests.Started -= OnStarted;
                 quests.Completed -= OnCompleted;
+                quests.Failed -= OnFailed;
             }
         }
 
@@ -96,8 +98,24 @@ namespace SurvivalLife.UI
             }
         }
 
-        private void OnStarted(QuestData quest) => queue.Enqueue((Loc.Format(
-            quest.kind == QuestKind.Personal ? "ui.quests.toast_new_personal" : "ui.quests.toast_new", quests.Title(quest)), null));
+        private void OnStarted(QuestData quest)
+        {
+            string key = quest.kind == QuestKind.Personal ? "ui.quests.toast_new_personal"
+                : quest.survivorRequest ? "ui.quests.toast_new_request"
+                : quest.seasonal ? "ui.quests.toast_new_season"
+                : "ui.quests.toast_new";
+            string name = quests.RequestSurvivor(quest)?.name ?? string.Empty;
+            queue.Enqueue((Loc.Format(key, quests.Title(quest), name), null));
+        }
+
+        // Провал — показываем, только если есть последствия (настроение)
+        private void OnFailed(QuestData quest)
+        {
+            if (quest.failMood > 0f)
+            {
+                queue.Enqueue((Loc.Format("ui.quests.toast_failed", quests.Title(quest)), null));
+            }
+        }
 
         private void OnCompleted(QuestData quest) =>
             queue.Enqueue((Loc.Format("ui.quests.toast_done", quests.Title(quest)), null));

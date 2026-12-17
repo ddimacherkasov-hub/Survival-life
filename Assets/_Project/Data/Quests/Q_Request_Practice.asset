@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Request_Practice
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: request_practice
+  devName: "\u041F\u0440\u043E\u0441\u044C\u0431\u0430: \u043F\u043E\u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F \u0432 \u0441\u0442\u0440\u0435\u043B\u044C\u0431\u0435"
+  titleKey: quest.request_practice.title
+  descriptionKey: quest.request_practice.desc
+  kind: 3
+  order: 13
+  requires: []
+  goals:
+  - type: 1
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    consume: 1
+    stat: 
+    locationId: 
+    count: 20
+    textKey: 
+  rewards: []
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 1
+  expireHours: 8
+  rewardStat: 2
+  rewardStatAmount: 1
+  rewardMood: 15
+  failMood: 10

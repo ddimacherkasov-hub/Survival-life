@@ -82,5 +82,25 @@ namespace SurvivalLife.Quests
         [Tooltip("Запись (страница дневника, перехват эфира…), открывается при получении награды и остаётся " +
                  "в «Дневнике деда». Пусто — без записи")]
         public string recordKey;
+
+        [Header("Сезонное задание (8.4)")]
+        [Tooltip("Открывается в начале своего сезона каждый год; не выполнил до конца сезона — провал (failMood всем)")]
+        public bool seasonal;
+        public Season season;
+
+        [Header("Просьба выжившего (8.4)")]
+        [Tooltip("Шаблон просьбы: его выдаёт SurvivorStories конкретному выжившему ({0} в текстах — имя). Сам не открывается")]
+        public bool survivorRequest;
+        [Tooltip("Сколько часов реального времени есть на выполнение просьбы")]
+        [Min(0.5f)] public float expireHours = 8f;
+        [Tooltip("Награда выжившему: прибавка к стату")]
+        public SurvivorStat rewardStat;
+        [Min(0)] public int rewardStatAmount;
+
+        [Header("Настроение (8.4)")]
+        [Tooltip("При получении награды: просьба — выжившему, иначе — всем в лагере")]
+        [Min(0f)] public float rewardMood;
+        [Tooltip("При провале (не успели): просьба — выжившему, сезонное — всем в лагере")]
+        [Min(0f)] public float failMood;
     }
 }

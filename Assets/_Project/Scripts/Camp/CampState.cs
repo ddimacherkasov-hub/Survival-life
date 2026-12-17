@@ -153,6 +153,23 @@ namespace SurvivalLife.Camp
     /// Торговец (8.3): когда приехал и уедет, когда приедет снова, что привёз в этот раз. barters — id обмена и сколько
     /// раз ещё можно обменять; specials — id предмета и 1 (ещё можно взять) / 0 (уже взяли).
     /// </summary>
+    /// <summary>Истории выживших (8.4): когда следующая просьба и ссора, текущая ссора (topic пустой — нет).</summary>
+    [Serializable]
+    public class StoriesState
+    {
+        public long nextRequestUtcTicks;
+        public long nextConflictUtcTicks;
+        public string conflictTopic;
+        public string conflictA;
+        public string conflictB;
+        public long conflictUtcTicks;
+        [Tooltip("Чем кончилась последняя ссора (ключ текста ui.conflict.result_*) и с кем")]
+        public string lastResult;
+        public string lastA;
+        public string lastB;
+        public bool HasConflict => !string.IsNullOrEmpty(conflictTopic);
+    }
+
     [Serializable]
     public class TraderState
     {
@@ -242,6 +259,8 @@ namespace SurvivalLife.Camp
         public const int Active = 0;
         public const int Completed = 1;
         public const int Claimed = 2;
+        /// <summary>Не успели (сезон кончился, срок просьбы вышел). Сезонное/просьба может открыться снова.</summary>
+        public const int Failed = 3;
 
         [Tooltip("id задания (QuestData.id)")]
         public string id;
@@ -251,6 +270,12 @@ namespace SurvivalLife.Camp
         public int startDay;
         [Tooltip("Значение счётчика игры на старте — по цели (цели «счётчик вырос на N»)")]
         public List<int> baseline = new List<int>();
+        [Tooltip("Сезонное: номер сезона с начала игры, в котором открылось")]
+        public int seasonIndex;
+        [Tooltip("Просьба: id выжившего")]
+        public string survivorId;
+        [Tooltip("Просьба: когда открылась (UTC)")]
+        public long startUtcTicks;
     }
 
     /// <summary>
@@ -304,6 +329,9 @@ namespace SurvivalLife.Camp
 
         [Header("Торговец (этап 8.3, с версии сохранения 17)")]
         public TraderState trader = new TraderState();
+
+        [Header("Истории выживших (этап 8.4, с версии сохранения 18)")]
+        public StoriesState stories = new StoriesState();
 
         public LotState Get(string lotId)
         {
