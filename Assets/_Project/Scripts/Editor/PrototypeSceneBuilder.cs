@@ -61,6 +61,8 @@ namespace SurvivalLife.EditorTools
             public LootTable ZombieLoot;
             /// <summary>Зомби этой локации (для призыва миньонов боссом).</summary>
             public List<(ZombieAI prefab, float weight)> Zombies;
+            /// <summary>Плевок (для боссов-плевунов).</summary>
+            public SpitProjectile SpitPrefab;
 
             public ZombieAI FindZombie(string id)
             {
@@ -243,7 +245,7 @@ namespace SurvivalLife.EditorTools
             BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize);
             BossBase boss = layout.BuildBoss?.Invoke(new BossContext
             {
-                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies,
+                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies, SpitPrefab = spitPrefab,
             });
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);
@@ -413,6 +415,8 @@ namespace SurvivalLife.EditorTools
         private static void BuildNavMeshAndZombies(List<(ZombieAI prefab, float weight)> zombies,
             Vector3[] spawnPoints, int maxAlive, Vector3 navMeshSize)
         {
+            // Вес 0 — только для призыва боссами (личинки), спавнер их не выпускает
+            zombies = zombies.FindAll(z => z.weight > 0f);
             var navMesh = new GameObject("NavMesh (bakes on Play)");
             var baker = navMesh.AddComponent<RuntimeNavMeshBaker>();
             var bakerSo = new SerializedObject(baker);
@@ -469,6 +473,7 @@ namespace SurvivalLife.EditorTools
                 case "brute": return 20;
                 case "armored": return 20;
                 case "charred": return 15;
+                case "larva": return 2;
                 default: return 5;
             }
         }
@@ -529,6 +534,16 @@ namespace SurvivalLife.EditorTools
                     DropChance = 0.6f, Weight = 1.5f, Scale = 1f,
                     Body = new Color(0.42f, 0.52f, 0.40f), Arms = new Color(0.28f, 0.34f, 0.27f),
                     Armor = 0.18f, ArmorColor = new Color(0.15f, 0.20f, 0.40f),
+                },
+                new ZombieSpec
+                {
+                    // Личинка: выводится из кладок Матки (вес 0 — спавнер не выпускает). Мелкая, быстрая, хилая
+                    Id = "larva", DevName = "Личинка", Hp = 15f, AimPriority = 1.4f,
+                    Wander = 2f, Investigate = 4f, Chase = 5.5f, Sight = 14f, SightAngle = 160f, Hearing = 1.4f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.2f, Damage = 5f, Cooldown = 0.7f,
+                    DropChance = 0.1f, Weight = 0f, Scale = 0.55f,
+                    Body = new Color(0.82f, 0.85f, 0.55f), Arms = new Color(0.62f, 0.66f, 0.35f),
+                    AcidMult = 0f, FireMult = 1.5f,
                 },
                 new ZombieSpec
                 {

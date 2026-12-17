@@ -689,6 +689,7 @@ namespace SurvivalLife.Localization
             { "enemy.boss_butcher.name", "Мясник" },
             { "enemy.boss_screamer.name", "Крикун" },
             { "enemy.boss_pyro.name", "Пироман" },
+            { "enemy.boss_matriarch.name", "Матка" },
 
             // Предметы
             { "item.ammo_pistol.name", "Патроны 9 мм" },
