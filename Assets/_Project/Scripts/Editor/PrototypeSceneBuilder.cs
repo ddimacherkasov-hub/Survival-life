@@ -670,6 +670,14 @@ namespace SurvivalLife.EditorTools
             capsule.radius = 0.5f * s;
             capsule.height = 2f * s;
             capsule.center = Vector3.zero;
+            // Пули героя летят на высоте ~1.5 м: у мелких (личинка) хитбокс выше модельки — от земли до 2 м
+            const float minHitTop = 2f;
+            if (2f * s < minHitTop)
+            {
+                capsule.radius = Mathf.Max(capsule.radius, 0.35f);
+                capsule.height = minHitTop;
+                capsule.center = new Vector3(0f, minHitTop * 0.5f - s, 0f);
+            }
 
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Body";

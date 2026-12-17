@@ -291,6 +291,10 @@ namespace SurvivalLife.EditorTools
             b.transform.localPosition = position + Vector3.up * 0.55f;
             b.transform.localScale = new Vector3(0.75f, 0.55f, 0.75f);
             b.GetComponent<Renderer>().sharedMaterial = barrelMat;
+            // Бочка 1.1 м, а пули героя летят на ~1.5 м: коллайдер выше бочки — от земли до 2.2 м
+            var barrelCol = b.GetComponent<CapsuleCollider>();
+            barrelCol.height = 4f;              // в своих (сжатых по Y) единицах: 4 × 0.55 = 2.2 м
+            barrelCol.center = new Vector3(0f, 1f, 0f);
 
             var health = b.AddComponent<Health>();
             var healthSo = new SerializedObject(health);
