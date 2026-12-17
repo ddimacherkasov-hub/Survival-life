@@ -295,6 +295,7 @@ namespace SurvivalLife.EditorTools
             var barrelCol = b.GetComponent<CapsuleCollider>();
             barrelCol.height = 4f;              // в своих (сжатых по Y) единицах: 4 × 0.55 = 2.2 м
             barrelCol.center = new Vector3(0f, 1f, 0f);
+            barrelCol.radius = 0.85f;           // ×0.75 = ~0.65 м — шире бочки, легче попасть
 
             var health = b.AddComponent<Health>();
             var healthSo = new SerializedObject(health);

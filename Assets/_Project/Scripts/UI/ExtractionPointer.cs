@@ -55,10 +55,25 @@ namespace SurvivalLife.UI
             SetVisible(true);
 
             Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            Vector2 dir = (Vector2)screen - center;
-            if (screen.z < 0f)
+
+            // Направление считаем по земле от героя к выходу и переводим в экран через две близкие к герою точки.
+            // (Проекция самой дальней точки ломается, когда она «за спиной» камеры — стрелка смотрела не туда.)
+            Vector2 dir;
+            if (player != null)
             {
-                dir = -dir;
+                Vector3 flat = zone.transform.position - player.position;
+                flat.y = 0f;
+                Vector3 a = cam.WorldToScreenPoint(player.position);
+                Vector3 b = cam.WorldToScreenPoint(player.position + flat.normalized * 2f);
+                dir = (Vector2)(b - a);
+            }
+            else
+            {
+                dir = (Vector2)screen - center;
+                if (screen.z < 0f)
+                {
+                    dir = -dir;
+                }
             }
             if (dir.sqrMagnitude < 0.01f)
             {

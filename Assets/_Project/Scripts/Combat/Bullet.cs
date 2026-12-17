@@ -23,6 +23,8 @@ namespace SurvivalLife.Combat
         private float headshotChance;
         private float headshotMultiplier = 2f;
         private float critChance;
+        [Tooltip("Радиус пули для попадания, м: задела краем — засчитано")]
+        [SerializeField] private float hitRadius = 0.15f;
         private float legshotChance;
         private float maxDistance;
         private float traveled;
@@ -80,7 +82,8 @@ namespace SurvivalLife.Combat
             // Несколько проверок за кадр — бронебойная пуля может пробить цель и лететь дальше
             for (int guard = 0; guard < 6 && remaining > 0.0001f; guard++)
             {
-                if (!Physics.Raycast(origin, direction, out RaycastHit hit, remaining,
+                // «Толстая» пуля: задела цель краем (hitRadius) — попадание. Так легче по мелким (личинки, бочки)
+                if (!Physics.SphereCast(origin, hitRadius, direction, out RaycastHit hit, remaining,
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     break;

@@ -674,7 +674,7 @@ namespace SurvivalLife.EditorTools
             const float minHitTop = 2f;
             if (2f * s < minHitTop)
             {
-                capsule.radius = Mathf.Max(capsule.radius, 0.35f);
+                capsule.radius = Mathf.Max(capsule.radius, 0.6f); // мелкие и быстрые — зона попадания пошире
                 capsule.height = minHitTop;
                 capsule.center = new Vector3(0f, minHitTop * 0.5f - s, 0f);
             }

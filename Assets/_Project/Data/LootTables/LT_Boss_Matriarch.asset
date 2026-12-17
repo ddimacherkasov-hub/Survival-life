@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9521029610694912bff87c5df6237f23, type: 3}
+  m_Name: LT_Boss_Matriarch
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.LootTable
+  minRolls: 3
+  maxRolls: 5
+  entries:
+  - item: {fileID: 11400000, guid: 0c704b7ba149715469fe5262eb964698, type: 2}
+    minAmount: 2
+    maxAmount: 3
+    weight: 0.8
+  - item: {fileID: 11400000, guid: 0220aaa7338e59748915249bda3d3a52, type: 2}
+    minAmount: 15
+    maxAmount: 25
+    weight: 0.7
+  - item: {fileID: 11400000, guid: 694d15bf83ee789419730d37c75ae4e2, type: 2}
+    minAmount: 10
+    maxAmount: 20
+    weight: 0.7
+  - item: {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
+    minAmount: 15
+    maxAmount: 25
+    weight: 0.7
+  - item: {fileID: 11400000, guid: c2f1622779d894b4f9aa6744e2c16f34, type: 2}
+    minAmount: 2
+    maxAmount: 3
+    weight: 0.6
+  - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.6
+  - item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.4
+  - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.4

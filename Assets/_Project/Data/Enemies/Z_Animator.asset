@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f39b28808f4e478f3623ce376385cb, type: 3}
+  m_Name: Z_Animator
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.ZombieData
+  id: animator
+  devName: "\u0410\u043D\u0438\u043C\u0430\u0442\u043E\u0440"
+  nameKey: enemy.animator.name
+  maxHealth: 90
+  aimPriority: 1
+  armor: 0.18
+  fireMultiplier: 1
+  acidMultiplier: 1
+  explosiveMultiplier: 1
+  headshotBonus: 1
+  legshotBonus: 1
+  wanderSpeed: 1.2
+  investigateSpeed: 2.3
+  chaseSpeed: 3.4
+  sightDistance: 12
+  sightAngle: 110
+  hearingMultiplier: 1
+  attackKind: 0
+  attackRange: 1.7
+  attackDamage: 14
+  attackCooldown: 1.2
+  projectileSpeed: 12
+  burnOnHitDps: 0
+  burnOnHitDuration: 0
+  lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
+  dropChance: 0.6
+  xpReward: 12
+  spawnWeight: 1.2
+  bodyColor: {r: 0.9, g: 0.45, b: 0.65, a: 1}
+  armColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
+  scale: 1.15

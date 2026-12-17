@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a95e3e907aa74498bad1a5473c75cc5c, type: 3}
+  m_Name: R_brawler
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.RaiderData
+  id: raider_brawler
+  devName: "\u0420\u0435\u0439\u0434\u0435\u0440-\u0448\u0442\u0443\u0440\u043C\u043E\u0432\u0438\u043A"
+  nameKey: enemy.raider_brawler.name
+  role: 1
+  maxHealth: 110
+  aimPriority: 1.2
+  armor: 0.2
+  retreatHealthFraction: 0.35
+  walkSpeed: 2.4
+  runSpeed: 5
+  sightDistance: 18
+  sightAngle: 140
+  hearingMultiplier: 1.2
+  damage: 6
+  pellets: 6
+  fireRate: 0.9
+  burstSize: 1
+  magazineSize: 4
+  reloadTime: 2.6
+  spreadAngle: 18
+  range: 10
+  preferredMinRange: 0
+  preferredMaxRange: 6
+  bulletSpeed: 45
+  aimTime: 0
+  shotNoiseRadius: 18
+  grenadeChance: 0.2
+  grenadeCooldown: 12
+  lootTable: {fileID: 11400000, guid: 86b487da06d1b9741974c21e6070ad29, type: 2}
+  dropChance: 0.85
+  xpReward: 18
+  bodyColor: {r: 0.35, g: 0.25, b: 0.18, a: 1}
+  accentColor: {r: 0.95, g: 0.55, b: 0.1, a: 1}
+  scale: 1.1
