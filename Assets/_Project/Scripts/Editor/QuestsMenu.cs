@@ -464,6 +464,23 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:treatment_plant", count = 1, textKey = "quest.goal.contract_boss_treatment_plant" } },
                     Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 15) },
                 },
+                // Луна-парк — финальная локация: заказы дороже, зрителей больше
+                new Spec
+                {
+                    Id = "contract_amusement_park", DevName = "Заказ: луна-парк", File = "Q_Contract_AmusementPark",
+                    Kind = QuestKind.Raid, Order = 28, Contract = true, ContractLocation = "amusement_park", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:amusement_park", count = 30, textKey = "quest.goal.contract_amusement_park" } },
+                    Rewards = new[] { ("ammo_rifle_inc", 15), ("medkit", 2), ("parts", 6) },
+                },
+                new Spec
+                {
+                    Id = "contract_boss_amusement_park", DevName = "Заказ: снова Конферансье", File = "Q_Contract_Boss_AmusementPark",
+                    Kind = QuestKind.Raid, Order = 29, Contract = true, ContractLocation = "amusement_park", BossAgain = true,
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:amusement_park", count = 1, textKey = "quest.goal.contract_boss_amusement_park" } },
+                    Rewards = new[] { ("armor_scavenger", 1), ("ammo_shotgun_inc", 12), ("grenade", 2) },
+                },
                 // Лагерь рейдеров (9.5): только когда его выследили (карьер открыт)
                 new Spec
                 {
