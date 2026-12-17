@@ -210,22 +210,34 @@ namespace SurvivalLife.Player
             }
         }
 
-#if UNITY_EDITOR
-        /// <summary>Отладка: сбросить прогресс героя (уровень 1, всё по нулям).</summary>
-        [UnityEditor.MenuItem("Survival Life/Debug/Reset Hero Progress")]
-        private static void DebugReset()
+        /// <summary>Новая игра: уровень 1, опыт и навыки по нулям, файл героя удалён.</summary>
+        public void ResetProgress()
         {
             if (File.Exists(SavePath))
             {
                 File.Delete(SavePath);
             }
+            Level = 1;
+            Xp = 0;
+            UnspentPoints = 0;
+            LastRaidXp = 0;
+            LastRaidLevels = 0;
+            skillPoints.Clear();
+            Changed?.Invoke();
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Отладка: сбросить прогресс героя (уровень 1, всё по нулям).</summary>
+        [UnityEditor.MenuItem("Survival Life/Debug/Reset Hero Progress")]
+        private static void DebugReset()
+        {
             if (instance != null)
             {
-                instance.Level = 1;
-                instance.Xp = 0;
-                instance.UnspentPoints = 0;
-                instance.skillPoints.Clear();
-                instance.Changed?.Invoke();
+                instance.ResetProgress();
+            }
+            else if (File.Exists(SavePath))
+            {
+                File.Delete(SavePath);
             }
             Debug.Log("[HeroProgress] Прогресс героя сброшен");
         }

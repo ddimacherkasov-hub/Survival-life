@@ -74,7 +74,7 @@ namespace SurvivalLife.UI
 
         private void OnDamaged(Health target, float amount, HitKind kind)
         {
-            if (this == null || target == null)
+            if (this == null || target == null || !SurvivalLife.Core.GameSettings.DamageNumbers)
             {
                 return;
             }
