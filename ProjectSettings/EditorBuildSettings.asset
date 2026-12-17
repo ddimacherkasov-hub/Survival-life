@@ -29,5 +29,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Raid_RaiderCamp.unity
     guid: d4d807853f90aab43ac7237ccdce0a28
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_OilDepot.unity
+    guid: 7bd7b02c6e142c7428c87298e6548c8c
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_AmusementPark.unity
+    guid: 21ad87c81600994438144c91ac263e65
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
