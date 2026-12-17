@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f39b28808f4e478f3623ce376385cb, type: 3}
+  m_Name: Z_BossBrute
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.ZombieData
+  id: boss_brute
+  devName: "\u0411\u0443\u0433\u0430\u0439 (\u0431\u043E\u0441\u0441)"
+  nameKey: enemy.boss_brute.name
+  maxHealth: 1100
+  aimPriority: 1.5
+  armor: 0.15
+  fireMultiplier: 1
+  acidMultiplier: 1
+  explosiveMultiplier: 0.5
+  headshotBonus: 1
+  legshotBonus: 1.8
+  wanderSpeed: 1.2
+  investigateSpeed: 1.8
+  chaseSpeed: 2.1
+  sightDistance: 12
+  sightAngle: 120
+  hearingMultiplier: 1
+  attackKind: 0
+  attackRange: 2.8
+  attackDamage: 25
+  attackCooldown: 1.6
+  projectileSpeed: 12
+  burnOnHitDps: 0
+  burnOnHitDuration: 0
+  lootTable: {fileID: 0}
+  dropChance: 1
+  spawnWeight: 0
+  bodyColor: {r: 0.4, g: 0.46, b: 0.34, a: 1}
+  armColor: {r: 0.28, g: 0.32, b: 0.24, a: 1}
+  scale: 2.2
