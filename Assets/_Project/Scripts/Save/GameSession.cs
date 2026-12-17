@@ -575,11 +575,40 @@ namespace SurvivalLife.Save
         /// <summary>План сборов изменился.</summary>
         public event Action LoadoutChanged;
 
-        /// <summary>Что вообще можно взять в рейд: оружие, патроны, медицина, броски.</summary>
+        /// <summary>Что вообще можно взять в рейд: оружие, патроны, медицина, броски, экипировка.</summary>
         public static bool IsRaidItem(ItemData item)
         {
             return item != null && (item.category == ItemCategory.Weapon || item.category == ItemCategory.Ammo ||
-                                    item.category == ItemCategory.Medical || item.category == ItemCategory.Throwable);
+                                    item.category == ItemCategory.Medical || item.category == ItemCategory.Throwable ||
+                                    item.category == ItemCategory.Equipment);
+        }
+
+        /// <summary>Надевается на героя (шлем, броня, штаны, ботинки).</summary>
+        public static bool IsWearable(ItemData item)
+        {
+            return item != null && item.category == ItemCategory.Equipment && item.equipSlot != EquipmentSlot.None;
+        }
+
+        /// <summary>
+        /// Что герой наденет по плану сборов: по слоту (индекс = (int)EquipmentSlot) — первая вещь в порядке базы
+        /// предметов (в этом порядке сборы попадают в рейд и надеваются). Надетое не занимает ячейку рюкзака.
+        /// </summary>
+        public ItemData[] PlannedWorn(ItemData exclude = null)
+        {
+            var worn = new ItemData[5];
+            if (database == null)
+            {
+                return worn;
+            }
+            EnsureLoadoutPlan();
+            foreach (ItemData item in database.Items)
+            {
+                if (item != exclude && IsWearable(item) && worn[(int)item.equipSlot] == null && PlannedCount(item) > 0)
+                {
+                    worn[(int)item.equipSlot] = item;
+                }
+            }
+            return worn;
         }
 
         /// <summary>Сколько этого предмета возьмём (не больше, чем на складе).</summary>
@@ -592,14 +621,28 @@ namespace SurvivalLife.Save
         }
 
         /// <summary>Занято ячеек рюкзака и подсумка по плану (без аварийных патронов).</summary>
-        public void PlannedSlots(out int backpack, out int pouch)
+        public void PlannedSlots(out int backpack, out int pouch) => PlannedSlots(null, out backpack, out pouch);
+
+        /// <summary>То же без одного предмета (сколько места останется ему).</summary>
+        private void PlannedSlots(ItemData exclude, out int backpack, out int pouch)
         {
             EnsureLoadoutPlan();
             backpack = 0;
             pouch = 0;
+            ItemData[] worn = PlannedWorn(exclude);
             foreach (KeyValuePair<ItemData, int> pair in loadoutPlan)
             {
-                int slots = SlotsFor(pair.Key, Mathf.Min(pair.Value, CountInStash(pair.Key)));
+                if (pair.Key == exclude)
+                {
+                    continue;
+                }
+                int count = Mathf.Min(pair.Value, CountInStash(pair.Key));
+                // Надетое — не в рюкзаке
+                if (count > 0 && IsWearable(pair.Key) && worn[(int)pair.Key.equipSlot] == pair.Key)
+                {
+                    count--;
+                }
+                int slots = SlotsFor(pair.Key, count);
                 if (pair.Key.category == ItemCategory.Ammo)
                 {
                     pouch += slots;
@@ -623,19 +666,34 @@ namespace SurvivalLife.Save
             }
             EnsureLoadoutPlan();
             count = Mathf.Clamp(count, 0, CountInStash(item));
-
-            // Сколько ячеек свободно без этого предмета
+            count = Mathf.Min(count, PlanCapacity(item));
             loadoutPlan.Remove(item);
-            PlannedSlots(out int backpack, out int pouch);
-            int freeSlots = item.category == ItemCategory.Ammo ? RaidPouchSlots - pouch : RaidBackpackSlots - backpack;
-            count = Mathf.Min(count, Mathf.Max(0, freeSlots) * Mathf.Max(1, item.maxStack));
-
             if (count > 0)
             {
                 loadoutPlan[item] = count;
             }
             LoadoutChanged?.Invoke();
             return count;
+        }
+
+        /// <summary>
+        /// Сколько штук предмета влезет в сборы при остальном плане (склад не учитывает): свободные ячейки рюкзака
+        /// или подсумка + одна штука, если это надеваемое и его слот ещё свободен.
+        /// </summary>
+        public int PlanCapacity(ItemData item)
+        {
+            if (!IsRaidItem(item))
+            {
+                return 0;
+            }
+            PlannedSlots(item, out int backpack, out int pouch);
+            int freeSlots = item.category == ItemCategory.Ammo ? RaidPouchSlots - pouch : RaidBackpackSlots - backpack;
+            int capacity = Mathf.Max(0, freeSlots) * Mathf.Max(1, item.maxStack);
+            if (IsWearable(item) && PlannedWorn(item)[(int)item.equipSlot] == null)
+            {
+                capacity++;
+            }
+            return capacity;
         }
 
         /// <summary>Очистить план (ничего не брать, кроме аварийных патронов).</summary>
