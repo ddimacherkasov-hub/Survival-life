@@ -50,7 +50,7 @@ namespace SurvivalLife.Save
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
-        private const int SaveVersion = 21;
+        private const int SaveVersion = 22;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -1007,6 +1007,12 @@ namespace SurvivalLife.Save
                 Camp.raiders ??= new RaiderState(); // до версии 20
                 Camp.raiders.tribute ??= new List<ItemCount>();
                 Camp.raiders.marketLots ??= new List<ItemCount>(); // до версии 21 (чёрный рынок)
+                Camp.tutorial ??= new TutorialState(); // до версии 22 (обучение)
+                Camp.tutorial.done ??= new List<string>();
+                if (data.version < 22 && GetStat(StatRaids) > 0)
+                {
+                    Camp.tutorial.skipped = true; // игра уже идёт — обучение не показываем
+                }
                 Camp.raiders.stolen ??= new List<ItemCount>();
                 Camp.raiders.report ??= new RaiderRaidReport();
                 Camp.visitors ??= new List<SurvivorState>(); // до версии 7

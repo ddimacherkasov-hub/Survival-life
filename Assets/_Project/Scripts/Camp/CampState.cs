@@ -149,6 +149,16 @@ namespace SurvivalLife.Camp
         public int count;
     }
 
+    /// <summary>Обучение на базе (10А): какие подсказки уже пройдены. id шагов — в сохранениях, не менять.</summary>
+    [Serializable]
+    public class TutorialState
+    {
+        [Tooltip("Игрок пропустил обучение (или сохранение старше обучения)")]
+        public bool skipped;
+        [Tooltip("Пройденные шаги: first_raid, unload, build_garden, collect, survivor_work, night_prepare, night_report, radio_tower, radio_signal")]
+        public List<string> done = new List<string>();
+    }
+
     /// <summary>Рейдеры (этап 9): угроза, гонец у ворот, назначенный налёт, украденное. Время — DateTime.UtcNow.Ticks.</summary>
     [Serializable]
     public class RaiderState
@@ -404,6 +414,9 @@ namespace SurvivalLife.Camp
 
         [Header("Рейдеры (этап 9, с версии сохранения 20)")]
         public RaiderState raiders = new RaiderState();
+
+        [Header("Обучение на базе (10А, с версии сохранения 22)")]
+        public TutorialState tutorial = new TutorialState();
 
         [Header("Заказы на рейд (этап 8.5, с версии сохранения 19)")]
         [Tooltip("Когда придёт следующий заказ (0 — заказы ещё не открылись)")]

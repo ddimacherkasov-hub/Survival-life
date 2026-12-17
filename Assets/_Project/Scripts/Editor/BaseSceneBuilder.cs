@@ -645,6 +645,7 @@ namespace SurvivalLife.EditorTools
             BuildHeroSkills(canvas, font, sprite);
             BuildConflictWindow(canvas, camp, font, sprite);
             BuildRaiders(canvas, camp, dayCycle, font, sprite);
+            BuildTutorial(canvas, camp, font, sprite);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1870,6 +1871,97 @@ namespace SurvivalLife.EditorTools
                 canvas.GetComponent<QuestToast>());
             raiderWindow.SetupCampDebugInEditor(debugCamp, debugCampLabel);
             raiderWindow.SetupMarketInEditor(marketButtons, marketLabels, debugMarket, debugMarketLabel);
+        }
+
+        /// <summary>
+        /// Обучение на базе (10А): карточка подсказки сверху справа от центра (записка деда / мысль Вилли,
+        /// «Понятно», «Пропустить обучение»), рамка вокруг нужной кнопки и стрелка над участком. Окна ищет по именам.
+        /// </summary>
+        private static void BuildTutorial(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        {
+            // Слой на весь экран, клики не ловит: карточка, поверх неё рамка и стрелка (скрипт держит слой поверх окон)
+            var layer = new GameObject("Tutorial", typeof(RectTransform));
+            layer.transform.SetParent(canvas.transform, false);
+            var layerRect = layer.GetComponent<RectTransform>();
+            layerRect.anchorMin = Vector2.zero;
+            layerRect.anchorMax = Vector2.one;
+            layerRect.offsetMin = layerRect.offsetMax = Vector2.zero;
+
+            GameObject card = CreateWindow(layer.transform, "TutorialCard", sprite,
+                new Vector2(0.5f, 1f), new Vector2(300f, -190f), new Vector2(0.5f, 1f), 620f);
+            Text title = CreateLayoutText(card.transform, "Title", font, 26, TextAnchor.UpperLeft);
+            Text body = CreateLayoutText(card.transform, "Body", font, 24, TextAnchor.UpperLeft);
+            var row = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            row.transform.SetParent(card.transform, false);
+            var rowLayout = row.GetComponent<HorizontalLayoutGroup>();
+            rowLayout.spacing = 12f;
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = true;
+            rowLayout.childForceExpandHeight = true;
+            AddLayoutHeight(row, 50f);
+            Button skip = CreateButton(row.transform, "SkipButton", sprite, font, 20,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260f, 50f), new Color(0f, 0f, 0f, 0.12f), out Text skipLabel);
+            skipLabel.fontStyle = FontStyle.Normal;
+            StretchLabel(skipLabel);
+            Button ok = CreateButton(row.transform, "OkButton", sprite, font, 24,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260f, 50f), new Color(0.3f, 0.45f, 0.3f, 0.95f), out Text okLabel);
+            StretchLabel(okLabel);
+            // На «бумаге» записки обводка текста грязнит — убрать (у «Понятно» оставить)
+            foreach (Text text in new[] { title, body, skipLabel })
+            {
+                Object.DestroyImmediate(text.GetComponent<Outline>());
+            }
+            card.SetActive(false);
+
+            // Рамка: четыре полосы, мигает через CanvasGroup; клики не ловит
+            var frame = new GameObject("TutorialHighlight", typeof(RectTransform), typeof(CanvasGroup));
+            frame.transform.SetParent(layer.transform, false);
+            var frameRect = frame.GetComponent<RectTransform>();
+            frameRect.anchorMin = frameRect.anchorMax = frameRect.pivot = new Vector2(0.5f, 0.5f);
+            frameRect.sizeDelta = new Vector2(100f, 100f);
+            var group = frame.GetComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            foreach ((string name, Vector2 min, Vector2 max, Vector2 size) in new[]
+                     {
+                         ("Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 6f)),
+                         ("Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 6f)),
+                         ("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(6f, 0f)),
+                         ("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(6f, 0f)),
+                     })
+            {
+                var bar = new GameObject(name, typeof(RectTransform), typeof(Image));
+                bar.transform.SetParent(frame.transform, false);
+                var rect = bar.GetComponent<RectTransform>();
+                rect.anchorMin = min;
+                rect.anchorMax = max;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = size;
+                var image = bar.GetComponent<Image>();
+                image.color = new Color(1f, 0.85f, 0.2f, 1f);
+                image.raycastTarget = false;
+            }
+            frame.SetActive(false);
+
+            Text arrow = CreateText(layer.transform, "TutorialArrow", font, 80, TextAnchor.LowerCenter,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, 110f), new Vector2(0.5f, 0f));
+            arrow.text = "▼";
+            arrow.color = new Color(1f, 0.85f, 0.2f);
+            arrow.raycastTarget = false;
+            var outline = arrow.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            outline.effectDistance = new Vector2(3f, -3f);
+            arrow.gameObject.SetActive(false);
+
+            Transform Find(string name) => canvas.transform.Find(name);
+            GameObject FindGo(string name) => Find(name) != null ? Find(name).gameObject : null;
+            canvas.AddComponent<TutorialGuide>().SetupInEditor(camp, canvas.GetComponent<LotInfoPanel>(), card, title, body,
+                ok, okLabel, skip, skipLabel, canvas.GetComponent<RectTransform>(), frameRect, arrow.rectTransform,
+                Find("RaidButton") as RectTransform, Find("InteractButton") as RectTransform,
+                FindGo("LoadoutWindow"), FindGo("RadioEventWindow"),
+                new[] { FindGo("RaidResultWindow"), FindGo("NightReportWindow"), FindGo("QuestRecordWindow") });
         }
 
         private static Button WindowButton(GameObject window, string name, Font font, Sprite sprite, Color color, float height,

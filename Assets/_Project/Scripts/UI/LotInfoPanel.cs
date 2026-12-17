@@ -33,6 +33,7 @@ namespace SurvivalLife.UI
         [SerializeField] private CraftWindow craftWindow;
 
         private readonly List<(Button button, Text label)> buttons = new List<(Button, Text)>();
+        private readonly List<string> buttonTags = new List<string>();
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private RadioBroadcast radio;
@@ -226,7 +227,7 @@ namespace SurvivalLife.UI
                 }
 
                 BuildingData captured = data;
-                SetButton(index++, label, check.Ok && shownNear, () => camp.TryBuild(lot, captured));
+                SetButton(index++, label, check.Ok && shownNear, () => camp.TryBuild(lot, captured), "build:" + data.id);
             }
             return index;
         }
@@ -336,7 +337,7 @@ namespace SurvivalLife.UI
                 string label = full
                     ? Loc.Get("ui.camp.stash_full")
                     : Loc.Format("ui.camp.unload", session.CarriedTotal);
-                SetButton(index++, label, !full && shownNear, () => camp.Unload(lot));
+                SetButton(index++, label, !full && shownNear, () => camp.Unload(lot), "unload");
             }
 
             if (production.Active)
@@ -345,7 +346,7 @@ namespace SurvivalLife.UI
                 string label = stashFull
                     ? Loc.Get("ui.camp.stash_full")
                     : Loc.Format("ui.camp.collect", production.Stored, Loc.Get(production.Item.nameKey));
-                SetButton(index++, label, production.Stored > 0 && !stashFull && shownNear, () => camp.Collect(lot));
+                SetButton(index++, label, production.Stored > 0 && !stashFull && shownNear, () => camp.Collect(lot), "collect");
             }
 
             if (lot.IsConstructing)
@@ -397,7 +398,7 @@ namespace SurvivalLife.UI
                 if (repair != RepairCheck.NotDamaged)
                 {
                     SetButton(index++, Loc.Format("ui.defense.repair", UiFormat.Cost(camp.RepairCost(lot), session)),
-                        repair == RepairCheck.Ok, () => camp.TryRepair(lot));
+                        repair == RepairCheck.Ok, () => camp.TryRepair(lot), "repair");
                 }
                 if (Debug.isDebugBuild && !camp.IsBroken(lot))
                 {
@@ -424,7 +425,7 @@ namespace SurvivalLife.UI
             if (BroadcastShown && radioEventWindow != null && radioEvents != null)
             {
                 SetButton(index++, Loc.Get(radioEvents.IsOffered ? "ui.radio_event.open_signal" : "ui.radio_event.open"),
-                    true, radioEventWindow.Open);
+                    true, radioEventWindow.Open, "radio_events");
             }
             // Вещание включается издалека
             if (BroadcastShown)
@@ -439,7 +440,7 @@ namespace SurvivalLife.UI
                     string label = !this.radio.HasFuelForBroadcast
                         ? Loc.Get("ui.broadcast.no_fuel")
                         : Loc.Format("ui.broadcast.turn_on", BroadcastCost(settings), settings.broadcastIntervalHours.ToString("0.#"));
-                    SetButton(index++, label, this.radio.CanTurnOn, () => this.radio.TurnOn());
+                    SetButton(index++, label, this.radio.CanTurnOn, () => this.radio.TurnOn(), "broadcast_on");
                 }
                 if (Debug.isDebugBuild)
                 {
@@ -456,7 +457,7 @@ namespace SurvivalLife.UI
                         ? Loc.Get("ui.camp.worker_full")
                         : Loc.Format("ui.camp.worker_add", nextWorker.name,
                             Mathf.RoundToInt(camp.WorkerBonus(nextWorker, camp.WorkStatOf(lot)) * 100f));
-                SetButton(index++, addLabel, nextWorker != null && hasPlace, () => camp.TryAssignWorker(lot));
+                SetButton(index++, addLabel, nextWorker != null && hasPlace, () => camp.TryAssignWorker(lot), "assign");
                 if (workers.Count > 0)
                 {
                     SetButton(index++, Loc.Get("ui.camp.worker_remove"), true, () => camp.RemoveWorker(lot));
@@ -587,7 +588,28 @@ namespace SurvivalLife.UI
 
         // ---------- Кнопки ----------
 
-        private void SetButton(int index, string label, bool interactable, UnityEngine.Events.UnityAction onClick)
+        /// <summary>
+        /// Кнопка действия на открытой панели по метке (обучение подсвечивает её): build:&lt;id постройки&gt;, unload,
+        /// collect, repair, assign, broadcast_on, radio_events. null — панель закрыта или такой кнопки нет.
+        /// </summary>
+        public RectTransform Option(string tag)
+        {
+            if (root == null || !root.activeInHierarchy)
+            {
+                return null;
+            }
+            for (int i = 0; i < buttons.Count && i < buttonTags.Count; i++)
+            {
+                if (buttonTags[i] == tag && buttons[i].button.gameObject.activeSelf)
+                {
+                    return (RectTransform)buttons[i].button.transform;
+                }
+            }
+            return null;
+        }
+
+        private void SetButton(int index, string label, bool interactable, UnityEngine.Events.UnityAction onClick,
+            string tag = null)
         {
             if (buttonTemplate == null)
             {
@@ -599,6 +621,11 @@ namespace SurvivalLife.UI
                 created.name = "Option_" + buttons.Count;
                 buttons.Add((created, created.GetComponentInChildren<Text>(true)));
             }
+            while (buttonTags.Count <= index)
+            {
+                buttonTags.Add(null);
+            }
+            buttonTags[index] = tag;
 
             (Button button, Text text) = buttons[index];
             button.gameObject.SetActive(true);
