@@ -106,8 +106,12 @@ namespace SurvivalLife.Combat
                     return;
                 }
 
-                ApplyHit(health, hitbox);
+                HitKind hitKind = ApplyHit(health, hitbox);
                 lastHit = health;
+                if (health.TryGetComponent(out HitEffect effect))
+                {
+                    effect.Play(hit.point, direction, hitKind); // кровь и т. п. — от точки попадания по ходу пули
+                }
 
                 if (piercesLeft > 0 && health.Team == Team.Enemy)
                 {
@@ -137,7 +141,7 @@ namespace SurvivalLife.Combat
             return hitbox != null ? hitbox.Owner : target.GetComponentInParent<Health>();
         }
 
-        private void ApplyHit(Health health, Hitbox hitbox)
+        private HitKind ApplyHit(Health health, Hitbox hitbox)
         {
             float amount = damage * (hitbox != null ? hitbox.DamageMultiplier : 1f);
             HitboxZone zone = hitbox != null ? hitbox.Zone : HitboxZone.Body;
@@ -183,6 +187,7 @@ namespace SurvivalLife.Combat
             {
                 BurnEffect.Apply(health, burnDps, burnDuration);
             }
+            return kind;
         }
 
         private void Despawn()

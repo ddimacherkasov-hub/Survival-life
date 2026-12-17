@@ -749,6 +749,7 @@ namespace SurvivalLife.EditorTools
             dropSo.FindProperty("dropChance").floatValue = data.dropChance;
             dropSo.ApplyModifiedPropertiesWithoutUndo();
 
+            AddBloodHit(zombie, LoadBloodHit()); // кровь при попадании (если эффект уже создан — Survival Life → Effects)
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(zombie, "Assets/_Project/Prefabs/" + name + ".prefab");
             Object.DestroyImmediate(zombie);
             return prefab.GetComponent<ZombieAI>();
