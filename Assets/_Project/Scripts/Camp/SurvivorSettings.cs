@@ -64,6 +64,17 @@ namespace SurvivalLife.Camp
             return arrivalChanceByLevel[Mathf.Min(towerLevel, arrivalChanceByLevel.Count) - 1];
         }
 
+        [Header("Вещи на выживших и охрана")]
+        [Tooltip("Бонусы вещей выжившим: предмет → стат +N; у оружия — ещё сила в охране. Вещь без строки надевается без бонуса")]
+        public List<SurvivorGearBonus> gear = new List<SurvivorGearBonus>();
+        [Tooltip("Сколько выживших может быть в охране периметра")]
+        [Min(0)] public int maxGuards = 4;
+        [Tooltip("Сила охранника = (меткость + сила с вещами) × это + сила оружия")]
+        [Min(0f)] public float guardStatWeight = 1f;
+
+        /// <summary>Бонус вещи (null — нет строки).</summary>
+        public SurvivorGearBonus GearFor(ItemData item) => item == null ? null : gear.Find(g => g.item == item);
+
         [Header("Статы новичка (1..10)")]
         [Range(1, 10)] public int statMin = 1;
         [Range(1, 10)] public int statMax = 5;

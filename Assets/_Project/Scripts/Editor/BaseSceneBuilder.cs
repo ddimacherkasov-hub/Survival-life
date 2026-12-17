@@ -466,6 +466,7 @@ namespace SurvivalLife.EditorTools
 
             BuildSurvivorsWindow(canvas, survivors, survivorsButton, survivorsLabel, font, sprite);
             BuildInteriorWindow(canvas, camp, font, sprite);
+            BuildSurvivorGearWindow(canvas, camp, font, sprite);
             LoadoutWindow loadoutWindow = BuildLoadoutWindow(canvas, font, sprite);
 
             var screen = canvas.AddComponent<BaseScreen>();
@@ -587,9 +588,60 @@ namespace SurvivalLife.EditorTools
             head.transform.localPosition = new Vector3(0f, 0.55f, 0.42f);
             head.transform.localScale = new Vector3(0.35f, 0.15f, 0.15f);
             head.GetComponent<MeshRenderer>().sharedMaterial = material;
+            // Оружие в руках (видно, если выдано)
+            GameObject gun = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            gun.name = "Gun";
+            Object.DestroyImmediate(gun.GetComponent<Collider>());
+            gun.transform.SetParent(figure.transform, false);
+            gun.transform.localPosition = new Vector3(0.45f, 0.05f, 0.35f);
+            gun.transform.localScale = new Vector3(0.12f, 0.14f, 0.8f);
+            gun.GetComponent<MeshRenderer>().sharedMaterial = PrototypeSceneBuilder.GetOrCreateMaterial("Gun", new Color(0.15f, 0.15f, 0.15f));
+            gun.SetActive(false);
             figure.SetActive(false);
+
+            // Посты охраны у ограды (в промежутках между участками), смотрят наружу; ночью горит фонарь
+            var postsRoot = new GameObject("GuardPosts").transform;
+            var postSpecs = new (Vector3 pos, float yaw)[]
+            {
+                (new Vector3(0f, 0f, FenceHalf - 1.4f), 0f),
+                (new Vector3(FenceHalf - 1.4f, 0f, -0.8f), 90f),
+                (new Vector3(0f, 0f, -FenceHalf + 1.4f), 180f),
+                (new Vector3(-FenceHalf + 1.4f, 0f, 0f), 270f),
+            };
+            var posts = new Transform[postSpecs.Length];
+            Material postMat = PrototypeSceneBuilder.GetOrCreateMaterial("GuardPost", new Color(0.42f, 0.32f, 0.2f));
+            for (int i = 0; i < postSpecs.Length; i++)
+            {
+                var post = new GameObject("GuardPost_" + (i + 1)).transform;
+                post.SetParent(postsRoot, false);
+                post.SetPositionAndRotation(postSpecs[i].pos, Quaternion.Euler(0f, postSpecs[i].yaw, 0f));
+                GameObject deck = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                deck.name = "Deck";
+                Object.DestroyImmediate(deck.GetComponent<Collider>());
+                deck.transform.SetParent(post, false);
+                deck.transform.localPosition = new Vector3(0f, 0.04f, 0f);
+                deck.transform.localScale = new Vector3(1.2f, 0.08f, 1.2f);
+                deck.GetComponent<MeshRenderer>().sharedMaterial = postMat;
+                GameObject pole = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                pole.name = "Torch";
+                Object.DestroyImmediate(pole.GetComponent<Collider>());
+                pole.transform.SetParent(post, false);
+                pole.transform.localPosition = new Vector3(-0.7f, 0.9f, 0.3f);
+                pole.transform.localScale = new Vector3(0.1f, 1.8f, 0.1f);
+                pole.GetComponent<MeshRenderer>().sharedMaterial = postMat;
+                var lightGo = new GameObject("Light");
+                lightGo.transform.SetParent(post, false);
+                lightGo.transform.localPosition = new Vector3(-0.7f, 2f, 0.3f);
+                var light = lightGo.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.color = new Color(1f, 0.65f, 0.3f);
+                light.range = 6f;
+                light.intensity = 3f;
+                light.enabled = false;
+                posts[i] = post;
+            }
             lifeGo.AddComponent<CampLife>().SetupInEditor(camp, survivors, dayCycle, rooms, bubbles,
-                SurvivorsMenu.GetOrCreateChatter(), figure);
+                SurvivorsMenu.GetOrCreateChatter(), figure, posts);
         }
 
         /// <summary>Полоса сверху: название базы, ресурсы (значок + число), заполненность склада.</summary>
@@ -927,6 +979,58 @@ namespace SurvivalLife.EditorTools
             window.SetActive(false);
         }
 
+        /// <summary>Окно вещей выжившего: статы, 5 мест (надеть/сменить/снять), охрана.</summary>
+        private static void BuildSurvivorGearWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        {
+            GameObject window = CreateWindow(canvas.transform, "SurvivorGearWindow", sprite,
+                new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(0.5f, 1f), 860f);
+            window.GetComponent<Image>().color = new Color(0.07f, 0.08f, 0.07f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            Text stats = CreateLayoutText(window.transform, "Stats", font, 24, TextAnchor.UpperLeft);
+
+            var slotsGo = new GameObject("Slots", typeof(RectTransform));
+            slotsGo.transform.SetParent(window.transform, false);
+            var slotsLayout = slotsGo.AddComponent<VerticalLayoutGroup>();
+            slotsLayout.spacing = 6f;
+            slotsLayout.childControlWidth = true;
+            slotsLayout.childControlHeight = true;
+            slotsLayout.childForceExpandWidth = true;
+            slotsLayout.childForceExpandHeight = false;
+            var slot = new GameObject("SlotTemplate", typeof(RectTransform), typeof(Image));
+            slot.transform.SetParent(slotsGo.transform, false);
+            AddLayoutHeight(slot, 66f);
+            var slotImage = slot.GetComponent<Image>();
+            slotImage.sprite = sprite;
+            slotImage.type = Image.Type.Sliced;
+            slotImage.color = new Color(0.18f, 0.22f, 0.2f, 0.95f);
+            Text slotInfo = CreateText(slot.transform, "Info", font, 24, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(440f, 62f), new Vector2(0f, 0.5f));
+            slotInfo.supportRichText = true;
+            CreateButton(slot.transform, "ChangeButton", sprite, font, 24,
+                new Vector2(1f, 0.5f), new Vector2(-280f, 0f), new Vector2(170f, 54f),
+                new Color(0.25f, 0.45f, 0.55f, 0.95f), out _);
+            CreateButton(slot.transform, "RemoveButton", sprite, font, 24,
+                new Vector2(1f, 0.5f), new Vector2(-98f, 0f), new Vector2(170f, 54f),
+                new Color(0.45f, 0.3f, 0.22f, 0.95f), out _);
+            slot.SetActive(false);
+
+            Button guard = CreateButton(window.transform, "GuardButton", sprite, font, 28,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 70f),
+                new Color(0.5f, 0.4f, 0.15f, 0.95f), out Text guardLabel);
+            AddLayoutHeight(guard.gameObject, 70f);
+            Text message = CreateLayoutText(window.transform, "Message", font, 22, TextAnchor.UpperLeft);
+            message.color = new Color(1f, 0.8f, 0.45f);
+            Button close = CreateButton(window.transform, "CloseButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 66f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            AddLayoutHeight(close.gameObject, 66f);
+
+            canvas.AddComponent<SurvivorGearWindow>().SetupInEditor(camp, window, title, stats, slot, guard, guardLabel,
+                message, close, closeLabel);
+            window.SetActive(false);
+        }
+
         /// <summary>Подпись кнопки растягивается на всю кнопку (кнопки меняют размер в игре).</summary>
         private static void StretchLabel(Text label)
         {
@@ -964,9 +1068,13 @@ namespace SurvivalLife.EditorTools
             rowImage.type = Image.Type.Sliced;
             rowImage.color = new Color(0.18f, 0.22f, 0.26f, 0.95f);
             Text info = CreateText(row.transform, "Info", font, 22, TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(450f, 92f), new Vector2(0f, 0.5f));
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(350f, 92f), new Vector2(0f, 0.5f));
             info.supportRichText = true;
             info.lineSpacing = 0.9f;
+            info.horizontalOverflow = HorizontalWrapMode.Overflow;
+            CreateButton(row.transform, "GearButton", sprite, font, 22,
+                new Vector2(1f, 0.5f), new Vector2(-62f, 0f), new Vector2(108f, 64f),
+                new Color(0.3f, 0.42f, 0.3f, 0.95f), out _);
             row.SetActive(false);
 
             Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);

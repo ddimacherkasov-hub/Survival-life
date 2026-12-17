@@ -40,6 +40,7 @@ namespace SurvivalLife.UI
         private readonly List<(GameObject root, Text info, Button accept, Button decline)> visitorRows =
             new List<(GameObject, Text, Button, Button)>();
         private RadioBroadcast radio;
+        private SurvivorGearWindow gearWindow;
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private InputAction cancelAction;
@@ -62,6 +63,7 @@ namespace SurvivalLife.UI
                 survivors = FindAnyObjectByType<SurvivorController>();
             }
             radio = FindAnyObjectByType<RadioBroadcast>();
+            gearWindow = FindAnyObjectByType<SurvivorGearWindow>();
             cancelAction = new InputAction("CloseSurvivors", InputActionType.Button, "<Keyboard>/escape");
             cancelAction.AddBinding("<Gamepad>/buttonEast");
         }
@@ -163,7 +165,8 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
-            if (IsOpen && cancelAction.WasPressedThisFrame())
+            // Esc сначала закрывает окно вещей поверх
+            if (IsOpen && cancelAction.WasPressedThisFrame() && (gearWindow == null || !gearWindow.IsOpen))
             {
                 Close();
                 return;
@@ -189,6 +192,10 @@ namespace SurvivalLife.UI
             if (root != null)
             {
                 root.SetActive(false);
+            }
+            if (gearWindow != null)
+            {
+                gearWindow.Close();
             }
             notices.Clear();
             Refresh();
@@ -266,6 +273,12 @@ namespace SurvivalLife.UI
                 float water = survivors.SupplyHours(settings.water, settings.waterPerMeal);
                 string line = Loc.Format("ui.survivors.supply", Hours(food), Hours(water));
                 builder.Append('\n').Append(Mathf.Min(food, water) < settings.mealIntervalHours ? UiFormat.Warning(line) : line);
+            }
+            // Охрана периметра
+            CampController camp = survivors.Camp;
+            if (camp != null && list.Count > 0)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.survivors.guards", camp.Guards.Count, camp.MaxGuards, camp.DefensePower));
             }
             foreach (SurvivorState survivor in list)
             {
@@ -355,12 +368,27 @@ namespace SurvivalLife.UI
             builder.Append("<b>").Append(survivor.name).Append("</b>  ");
             string mood = Loc.Format("ui.survivors.mood", Mathf.RoundToInt(survivor.mood));
             builder.Append(survivors.IsUnhappy(survivor) ? UiFormat.Warning(mood) : mood);
-            builder.Append("\n<size=19>").Append(Loc.Format("ui.survivors.stats", survivor.strength, survivor.aim,
-                survivor.wits, survivor.endurance)).Append("</size>");
+            // Статы с вещами
+            CampController camp = survivors.Camp;
+            builder.Append("\n<size=19>").Append(camp != null
+                ? Loc.Format("ui.survivors.stats", camp.StatWithGear(survivor, SurvivorStat.Strength),
+                    camp.StatWithGear(survivor, SurvivorStat.Aim), camp.StatWithGear(survivor, SurvivorStat.Wits),
+                    camp.StatWithGear(survivor, SurvivorStat.Endurance))
+                : Loc.Format("ui.survivors.stats", survivor.strength, survivor.aim, survivor.wits, survivor.endurance))
+                .Append("</size>");
             builder.Append("\n<size=19>").Append(Loc.Format("ui.survivors.meal_in", UiFormat.Time(survivors.SecondsToMeal(survivor))))
                 .Append(" · ").Append(survivors.JobText(survivor))
                 .Append("</size>");
             return builder.ToString();
+        }
+
+        /// <summary>Окно вещей выжившего из строки списка.</summary>
+        public void OpenGear(int index)
+        {
+            if (gearWindow != null && index < survivors.Survivors.Count)
+            {
+                gearWindow.Open(survivors.Survivors[index]);
+            }
         }
 
         private static string Hours(float hours)
@@ -373,8 +401,15 @@ namespace SurvivalLife.UI
             while (rows.Count <= index)
             {
                 GameObject go = Instantiate(rowTemplate, rowTemplate.transform.parent);
-                go.name = "Row_" + rows.Count;
+                int captured = rows.Count;
+                go.name = "Row_" + captured;
                 rows.Add(go.transform.Find("Info").GetComponent<Text>());
+                Transform gear = go.transform.Find("GearButton");
+                if (gear != null)
+                {
+                    gear.GetComponentInChildren<Text>().text = Loc.Get("ui.survivors.gear");
+                    gear.GetComponent<Button>().onClick.AddListener(() => OpenGear(captured));
+                }
             }
             return rows[index];
         }

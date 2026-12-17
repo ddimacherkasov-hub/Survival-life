@@ -64,8 +64,18 @@ MonoBehaviour:
   - chatter.sleep.10
   - chatter.sleep.11
   - chatter.sleep.12
+  guardKeys:
+  - chatter.guard.1
+  - chatter.guard.2
+  - chatter.guard.3
+  - chatter.guard.4
+  - chatter.guard.5
+  - chatter.guard.6
+  - chatter.guard.7
+  - chatter.guard.8
   workInterval: {x: 7, y: 14}
   replyChance: 0.6
   replyDelay: 2.5
   sleepInterval: {x: 6, y: 14}
+  guardInterval: {x: 18, y: 35}
   bubbleSeconds: 4

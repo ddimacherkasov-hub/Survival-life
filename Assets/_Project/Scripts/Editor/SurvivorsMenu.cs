@@ -18,7 +18,7 @@ namespace SurvivalLife.EditorTools
         private const string ChatterPath = Folder + "/SurvivorChatter.asset";
 
         /// <summary>Сколько реплик каждой темы в Loc.cs (chatter.work.1..N и т.д.).</summary>
-        private const int WorkLines = 20, ReplyLines = 10, UnhappyLines = 6, SleepLines = 12;
+        private const int WorkLines = 20, ReplyLines = 10, UnhappyLines = 6, SleepLines = 12, GuardLines = 8;
         private const string ItemDatabasePath = "Assets/_Project/Data/Items/ItemDatabase.asset";
 
         private static readonly string[] DefaultNames =
@@ -61,7 +61,8 @@ namespace SurvivalLife.EditorTools
                 chatter = ScriptableObject.CreateInstance<SurvivorChatter>();
             }
             bool changed = Fill(chatter.workKeys, "work", WorkLines) | Fill(chatter.replyKeys, "reply", ReplyLines) |
-                           Fill(chatter.unhappyKeys, "unhappy", UnhappyLines) | Fill(chatter.sleepKeys, "sleep", SleepLines);
+                           Fill(chatter.unhappyKeys, "unhappy", UnhappyLines) | Fill(chatter.sleepKeys, "sleep", SleepLines) |
+                           Fill(chatter.guardKeys, "guard", GuardLines);
             if (created)
             {
                 AssetDatabase.CreateAsset(chatter, ChatterPath);
@@ -102,10 +103,20 @@ namespace SurvivalLife.EditorTools
             if (settings != null)
             {
                 // Поля, добавленные позже (настройки в Inspector не трогаем — только пустые)
+                var db = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+                bool dirty = false;
                 if (settings.fuel == null)
                 {
-                    var db = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
                     settings.fuel = db != null ? db.GetById("fuel") : null;
+                    dirty = true;
+                }
+                if (settings.gear.Count == 0)
+                {
+                    FillGear(settings, db);
+                    dirty = settings.gear.Count > 0 || dirty;
+                }
+                if (dirty)
+                {
                     EditorUtility.SetDirty(settings);
                     AssetDatabase.SaveAssets();
                 }
@@ -121,10 +132,37 @@ namespace SurvivalLife.EditorTools
             settings.water = items != null ? items.GetById("water") : null;
             settings.fuel = items != null ? items.GetById("fuel") : null;
             settings.names = new List<string>(DefaultNames);
+            FillGear(settings, items);
             AssetDatabase.CreateAsset(settings, SettingsPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Создан " + SettingsPath);
             return settings;
+        }
+
+        /// <summary>Бонусы вещей выжившим по умолчанию: экипировка мародёра — +1 к стату, оружие — меткость/сила и сила в охране.</summary>
+        private static void FillGear(SurvivorSettings settings, ItemDatabase items)
+        {
+            if (items == null)
+            {
+                return;
+            }
+            void Add(string id, SurvivorStat stat, int bonus, int guardPower)
+            {
+                ItemData item = items.GetById(id);
+                if (item != null)
+                {
+                    settings.gear.Add(new SurvivorGearBonus { item = item, stat = stat, bonus = bonus, guardPower = guardPower });
+                }
+            }
+            Add("helmet_scavenger", SurvivorStat.Wits, 1, 0);
+            Add("armor_scavenger", SurvivorStat.Strength, 1, 0);
+            Add("pants_scavenger", SurvivorStat.Endurance, 1, 0);
+            Add("boots_scavenger", SurvivorStat.Endurance, 1, 0);
+            Add("pistol", SurvivorStat.Aim, 1, 2);
+            Add("shotgun", SurvivorStat.Strength, 1, 4);
+            Add("uzi_dual", SurvivorStat.Aim, 1, 4);
+            Add("rifle", SurvivorStat.Aim, 2, 5);
+            Add("assault_rifle", SurvivorStat.Aim, 2, 6);
         }
     }
 }

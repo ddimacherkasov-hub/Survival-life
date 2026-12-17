@@ -24,6 +24,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private SurvivorChatter chatter;
         [Tooltip("Неактивная фигура выжившего (капсула без коллайдера)")]
         [SerializeField] private GameObject figureTemplate;
+        [Tooltip("Посты охраны у ограды (порядок = номер охранника); у поста может быть свет — горит ночью")]
+        [SerializeField] private Transform[] guardPosts;
 
         [Header("Движение")]
         [SerializeField] private float walkSpeed = 2.2f;
@@ -146,6 +148,36 @@ namespace SurvivalLife.Camp
         private void OnSurvivorsChanged()
         {
             SyncFigures();
+            foreach (Figure figure in figures)
+            {
+                ShowWeapon(figure);
+            }
+        }
+
+        private void SetPostLights(bool on)
+        {
+            if (guardPosts == null)
+            {
+                return;
+            }
+            foreach (Transform post in guardPosts)
+            {
+                Light light = post != null ? post.GetComponentInChildren<Light>(true) : null;
+                if (light != null && light.enabled != on)
+                {
+                    light.enabled = on;
+                }
+            }
+        }
+
+        /// <summary>Оружие в руках фигуры (ребёнок «Gun» образца) — если выдано.</summary>
+        private void ShowWeapon(Figure figure)
+        {
+            Transform gun = figure.Go.transform.Find("Gun");
+            if (gun != null)
+            {
+                gun.gameObject.SetActive(camp != null && camp.HasWeapon(figure.Survivor));
+            }
         }
 
         private void OnLotChanged(BuildingLot lot)
@@ -180,6 +212,7 @@ namespace SurvivalLife.Camp
                 {
                     Think(figure);
                 }
+                SetPostLights(IsNight);
             }
             foreach (Figure figure in figures)
             {
@@ -218,6 +251,7 @@ namespace SurvivalLife.Camp
                 Tint(go, survivor);
                 var figure = new Figure { Survivor = survivor, Go = go };
                 figures.Add(figure);
+                ShowWeapon(figure);
                 // Новенький входит через ворота и идёт по своим делам (при входе на базу SnapAll расставит сразу)
                 Place(figure, gatePoint);
             }
@@ -239,6 +273,10 @@ namespace SurvivalLife.Camp
                     figure.Activity = plan.Working ? Activity.Working : Activity.Idle;
                     figure.Target = plan.Point;
                     figure.TargetLotId = plan.LotId;
+                    if (plan.Working)
+                    {
+                        Face(figure, plan.Face);
+                    }
                 }
             }
         }
@@ -249,21 +287,40 @@ namespace SurvivalLife.Camp
             public bool Working;
             public Vector3 Point;
             public string LotId;
+            public Vector3 Face;
         }
+
+        /// <summary>Префикс «места работы» охранника: post:номер.</summary>
+        private const string PostPrefix = "post:";
+
+        private bool IsNight => dayCycle != null && dayCycle.IsNight;
 
         /// <summary>Где выжившему надо быть сейчас.</summary>
         private Plan PlanFor(Figure figure)
         {
             BedSlot bed = BedOf(figure);
-            if (dayCycle != null && dayCycle.IsNight && bed.Lot != null)
+            bool guard = figure.Survivor.IsGuard;
+            // Охрана наоборот: спит днём, ночью на посту
+            bool sleepTime = guard ? !IsNight : IsNight;
+            if (sleepTime && bed.Lot != null)
             {
                 return new Plan { Sleep = true, Point = rooms.DoorOutside(bed.Lot), LotId = bed.Lot.Id };
+            }
+            if (guard && guardPosts != null && guardPosts.Length > 0)
+            {
+                int index = Mathf.Max(0, camp.Guards.IndexOf(figure.Survivor)) % guardPosts.Length;
+                Transform post = guardPosts[index];
+                return new Plan
+                {
+                    Working = true, Point = new Vector3(post.position.x, 0f, post.position.z), LotId = PostPrefix + index,
+                    Face = post.position + post.forward * 5f, // смотрит за ограду
+                };
             }
             string lotId = figure.Survivor.WorkLotId;
             BuildingLot lot = lotId != null ? camp.GetLot(lotId) : null;
             if (lot != null && !lot.IsEmpty)
             {
-                return new Plan { Working = true, Point = WorkSpot(lot, figure), LotId = lotId };
+                return new Plan { Working = true, Point = WorkSpot(lot, figure), LotId = lotId, Face = lot.Center };
             }
             return new Plan { Point = figure.Activity == Activity.Asleep || figure.Target == Vector3.zero
                 ? RandomYardPoint() : figure.Target };
@@ -310,7 +367,7 @@ namespace SurvivalLife.Camp
                     if (figure.Activity != Activity.Working)
                     {
                         figure.Activity = Activity.Working;
-                        Face(figure, camp.GetLot(plan.LotId).Center);
+                        Face(figure, plan.Face);
                     }
                 }
                 else
@@ -540,6 +597,24 @@ namespace SurvivalLife.Camp
                     nextChat[pair.Key] = now + Random.Range(chatter.workInterval.x, chatter.workInterval.y);
                 }
             }
+            // Охрана на посту ночью иногда что-то говорит
+            foreach (Figure figure in figures)
+            {
+                if (figure.Activity == Activity.Working && figure.TargetLotId != null &&
+                    figure.TargetLotId.StartsWith(PostPrefix) && chatter.guardKeys.Count > 0)
+                {
+                    if (figure.NextMumble <= 0f)
+                    {
+                        figure.NextMumble = now + Random.Range(2f, chatter.guardInterval.x);
+                    }
+                    else if (now >= figure.NextMumble)
+                    {
+                        figure.NextMumble = now + Random.Range(chatter.guardInterval.x, chatter.guardInterval.y);
+                        Say(figure, SurvivorChatter.Pick(chatter.guardKeys), false);
+                    }
+                }
+            }
+
             // Спящие бормочут — только в комнате, где герой
             BuildingLot room = rooms != null ? rooms.InsideLot : null;
             if (room == null)
@@ -624,8 +699,12 @@ namespace SurvivalLife.Camp
             int hash = (survivor.id ?? survivor.name).GetHashCode();
             Color color = Color.HSVToRGB(Mathf.Abs(hash % 360) / 360f, 0.45f, 0.8f);
             block ??= new MaterialPropertyBlock();
-            foreach (Renderer renderer in go.GetComponentsInChildren<Renderer>())
+            foreach (Renderer renderer in go.GetComponentsInChildren<Renderer>(true))
             {
+                if (renderer.name == "Gun")
+                {
+                    continue;
+                }
                 renderer.GetPropertyBlock(block);
                 block.SetColor("_BaseColor", color);
                 block.SetColor("_Color", color);
@@ -635,8 +714,9 @@ namespace SurvivalLife.Camp
 
 #if UNITY_EDITOR
         public void SetupInEditor(CampController controller, SurvivorController survivorController, DayCycle cycle,
-            LivingRooms livingRooms, SpeechBubbles speech, SurvivorChatter lines, GameObject template)
+            LivingRooms livingRooms, SpeechBubbles speech, SurvivorChatter lines, GameObject template, Transform[] posts)
         {
+            guardPosts = posts;
             camp = controller;
             survivors = survivorController;
             dayCycle = cycle;

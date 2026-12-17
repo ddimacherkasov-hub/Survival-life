@@ -213,6 +213,7 @@ namespace SurvivalLife.Camp
                     if (camp != null)
                     {
                         camp.ClearJob(survivor); // производство досчитывается по старой скорости
+                        camp.ReturnGear(survivor); // вещи остаются на складе
                     }
                     State.survivors.RemoveAt(i);
                     changed = true;
@@ -270,6 +271,10 @@ namespace SurvivalLife.Camp
             if (lot != null && lot.Building != null)
             {
                 return Localization.Loc.Format("ui.survivors.works_at", Localization.Loc.Get(lot.Building.nameKey));
+            }
+            if (survivor.IsGuard)
+            {
+                return Localization.Loc.Get("ui.survivors.guard_job");
             }
             return Localization.Loc.Get(survivor.HasJob ? "ui.survivors.has_job" : "ui.survivors.no_job");
         }

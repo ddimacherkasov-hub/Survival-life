@@ -20,12 +20,15 @@ namespace SurvivalLife.Camp
         public List<string> unhappyKeys = new List<string>();
         [Tooltip("Бормочут во сне")]
         public List<string> sleepKeys = new List<string>();
+        [Tooltip("Охранник на посту ночью")]
+        public List<string> guardKeys = new List<string>();
 
         [Header("Как часто (секунды реального времени)")]
         public Vector2 workInterval = new Vector2(7f, 14f);
         [Range(0f, 1f)] public float replyChance = 0.6f;
         public float replyDelay = 2.5f;
         public Vector2 sleepInterval = new Vector2(6f, 14f);
+        public Vector2 guardInterval = new Vector2(18f, 35f);
         [Tooltip("Сколько секунд висит облачко")]
         public float bubbleSeconds = 4f;
 

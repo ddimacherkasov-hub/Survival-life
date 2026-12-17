@@ -34,6 +34,45 @@ MonoBehaviour:
   maxVisitors: 2
   visitorWaitHours: 24
   gateRadius: 3.5
+  gear:
+  - item: {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}
+    stat: 3
+    bonus: 1
+    guardPower: 0
+  - item: {fileID: 11400000, guid: 11a43e7c86f0b8a4bbc8317b097b1ac3, type: 2}
+    stat: 1
+    bonus: 1
+    guardPower: 0
+  - item: {fileID: 11400000, guid: bb3af8fd3a0e0ee46b949e197093ebb8, type: 2}
+    stat: 4
+    bonus: 1
+    guardPower: 0
+  - item: {fileID: 11400000, guid: f52e7c497271ce847bbb3d32b64f98fd, type: 2}
+    stat: 4
+    bonus: 1
+    guardPower: 0
+  - item: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}
+    stat: 2
+    bonus: 1
+    guardPower: 2
+  - item: {fileID: 11400000, guid: 1d2bc5217387be74c95001137ad0ddae, type: 2}
+    stat: 1
+    bonus: 1
+    guardPower: 4
+  - item: {fileID: 11400000, guid: da72ddf5623bc40479eed8041cd488a4, type: 2}
+    stat: 2
+    bonus: 1
+    guardPower: 4
+  - item: {fileID: 11400000, guid: 32fac46a44680bb43abf6087d737739c, type: 2}
+    stat: 2
+    bonus: 2
+    guardPower: 5
+  - item: {fileID: 11400000, guid: fed1674709e589f42a92033f3a0a5aa6, type: 2}
+    stat: 2
+    bonus: 2
+    guardPower: 6
+  maxGuards: 4
+  guardStatWeight: 1
   statMin: 1
   statMax: 5
   names:

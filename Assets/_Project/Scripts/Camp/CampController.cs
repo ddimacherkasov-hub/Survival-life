@@ -912,7 +912,7 @@ namespace SurvivalLife.Camp
             {
                 return 0f;
             }
-            return survivorSettings.workBonusBase + survivorSettings.workBonusPerStat * survivor.GetStat(stat);
+            return survivorSettings.workBonusBase + survivorSettings.workBonusPerStat * StatWithGear(survivor, stat);
         }
 
         /// <summary>Суммарное ускорение постройки от работников (0.5 = +50%).</summary>
@@ -946,7 +946,7 @@ namespace SurvivalLife.Camp
             SurvivorState best = null;
             foreach (SurvivorState survivor in State.survivors)
             {
-                if (!survivor.HasJob && (best == null || survivor.GetStat(stat) > best.GetStat(stat)))
+                if (!survivor.HasJob && (best == null || StatWithGear(survivor, stat) > StatWithGear(best, stat)))
                 {
                     best = survivor;
                 }
@@ -976,7 +976,7 @@ namespace SurvivalLife.Camp
             SurvivorState weakest = null;
             foreach (SurvivorState survivor in WorkersOf(lot))
             {
-                if (weakest == null || survivor.GetStat(stat) < weakest.GetStat(stat))
+                if (weakest == null || StatWithGear(survivor, stat) < StatWithGear(weakest, stat))
                 {
                     weakest = survivor;
                 }

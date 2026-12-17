@@ -37,7 +37,8 @@ namespace SurvivalLife.Save
         // 6 — + выжившие (CampState.survivors, pendingSurvivors, defeatedBosses; в старых нет — никого);
         // 7 — + радиовещание (CampState.broadcastOn, broadcastUtcTicks, visitors; в старых — выключено, гостей нет);
         // 8 — + интерьер Дома (LotState.furniture, interiorReady; в старых — нет, база расставит кровати по уровню Дома)
-        private const int SaveVersion = 8;
+        // 9 — + вещи на выживших (SurvivorState.gear) и охрана (job = "guard"); в старых gear нет — пустой
+        private const int SaveVersion = 9;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -761,6 +762,14 @@ namespace SurvivalLife.Save
                 foreach (LotState lot in Camp.lots)
                 {
                     lot.furniture ??= new List<FurnitureState>(); // до версии 8
+                }
+                foreach (SurvivorState survivor in Camp.survivors)
+                {
+                    survivor.gear ??= new List<string>(); // до версии 9
+                }
+                foreach (SurvivorState visitor in Camp.visitors)
+                {
+                    visitor.gear ??= new List<string>();
                 }
                 selectedLocationId = data.selectedLocation;
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база

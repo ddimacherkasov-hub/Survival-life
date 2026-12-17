@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -40,11 +41,18 @@ namespace SurvivalLife.Camp
         [Tooltip("Работа: пусто — без работы (назначения — шаг 3.2+)")]
         public string job;
         public long arrivedUtcTicks;
+        [Tooltip("Надетые вещи и оружие: id предметов (по одной на место, см. GearSlot). Сняты — вернулись на склад")]
+        public List<string> gear = new List<string>();
 
         /// <summary>Префикс работы «в постройке»: job = "lot:" + id участка.</summary>
         public const string LotJobPrefix = "lot:";
 
+        /// <summary>Работа «охрана периметра».</summary>
+        public const string GuardJob = "guard";
+
         public bool HasJob => !string.IsNullOrEmpty(job);
+
+        public bool IsGuard => job == GuardJob;
 
         /// <summary>id участка, где работает, или null.</summary>
         public string WorkLotId => job != null && job.StartsWith(LotJobPrefix) ? job.Substring(LotJobPrefix.Length) : null;
