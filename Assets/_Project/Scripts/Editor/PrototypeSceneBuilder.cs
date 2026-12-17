@@ -107,6 +107,8 @@ namespace SurvivalLife.EditorTools
             public Vector3[] ExtraExits;
             /// <summary>id локации (Data/Locations) — для счётчиков заданий (kills_at:…).</summary>
             public string LocationId;
+            /// <summary>Шанс найти связанного выжившего (0–1). Точки — у ящиков вдали от старта и босса.</summary>
+            public float RescueChance = 0.35f;
             /// <summary>Создать босса на сцене; null = без босса.</summary>
             public System.Func<BossContext, BossBase> BuildBoss;
         }
@@ -243,6 +245,7 @@ namespace SurvivalLife.EditorTools
             AddHeroProgression(player, heroSettings);
             ExtractionZone extraction = BuildExtractionZone(extractionMat);
             extraction.transform.position = layout.ExtractionPosition;
+            var exits = new List<ExtractionZone> { extraction };
             if (layout.ExtraExits != null)
             {
                 for (int i = 0; i < layout.ExtraExits.Length; i++)
@@ -250,6 +253,7 @@ namespace SurvivalLife.EditorTools
                     ExtractionZone extra = BuildExtractionZone(extractionMat);
                     extra.name = "ExtractionZone_" + (i + 2);
                     extra.transform.position = layout.ExtraExits[i];
+                    exits.Add(extra);
                 }
             }
             if (layout.TestContent)
@@ -267,6 +271,7 @@ namespace SurvivalLife.EditorTools
             {
                 Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies, SpitPrefab = spitPrefab, Raiders = raiders,
             });
+            BuildRescue(layout, boss, exits);
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);
             SetupCamera(player.transform);

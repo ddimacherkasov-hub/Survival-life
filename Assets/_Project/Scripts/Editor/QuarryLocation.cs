@@ -51,6 +51,7 @@ namespace SurvivalLife.EditorTools
                 MaxAlive = 4,
                 ZombieIds = new[] { "walker", "runner" },
                 RaiderAmbush = false, // это их лагерь — охрана расставлена на постах
+                RescueChance = 0.5f,  // пленник банды
                 NavMeshSize = new Vector3(QuarryHalfWidth * 2f + 4f, 10f, QuarryHalfLength * 2f + 4f),
                 TestContent = false,
                 BuildBoss = BuildBossSorvanetsAndGuards,

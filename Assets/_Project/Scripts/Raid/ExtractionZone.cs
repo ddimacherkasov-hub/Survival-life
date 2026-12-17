@@ -14,6 +14,9 @@ namespace SurvivalLife.Raid
         [SerializeField] private float radius = 3f;
         [SerializeField] private float extractTime = 3f;
 
+        [Tooltip("Выживший этого рейда: идёт за героем и рядом — выходит вместе с ним (база получает его)")]
+        [SerializeField] private RescueSpawner rescue;
+
         [Header("Пульсация кольца")]
         [SerializeField] private Transform ring;
         [SerializeField] private float pulseSpeed = 2f;
@@ -64,6 +67,10 @@ namespace SurvivalLife.Raid
             {
                 completed = true;
                 PlayerInside = false;
+                if (rescue != null)
+                {
+                    rescue.TryRescue(player.position); // до Commit: опыт за спасение входит в рейд
+                }
                 if (player.TryGetComponent(out SurvivalLife.Player.RaidXp raidXp))
                 {
                     raidXp.Commit(); // опыт за рейд засчитывается только при выходе
