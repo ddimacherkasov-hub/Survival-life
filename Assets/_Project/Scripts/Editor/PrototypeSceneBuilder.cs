@@ -97,6 +97,8 @@ namespace SurvivalLife.EditorTools
             public string[] ZombieIds;
             /// <summary>Тестовое оружие на земле и манекены.</summary>
             public bool TestContent;
+            /// <summary>id локации (Data/Locations) — для счётчиков заданий (kills_at:…).</summary>
+            public string LocationId;
             /// <summary>Создать босса на сцене; null = без босса.</summary>
             public System.Func<BossContext, BossBase> BuildBoss;
         }
@@ -112,6 +114,7 @@ namespace SurvivalLife.EditorTools
             return new RaidLayout
             {
                 ScenePath = PrototypeSceneBuilder.ScenePath,
+                LocationId = "farm_outskirts",
                 Title = "Raid_Prototype",
                 BuildEnvironment = ctx => BuildEnvironment(ctx.Ground, ctx.Wall, ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab),
                 PlayerStart = Vector3.zero,
@@ -219,6 +222,12 @@ namespace SurvivalLife.EditorTools
                 CrateLoot = crateLoot, PickupPrefab = pickupPrefab, Items = items,
             });
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
+            if (!string.IsNullOrEmpty(layout.LocationId))
+            {
+                var locationSo = new SerializedObject(new GameObject("RaidLocation").AddComponent<RaidLocation>());
+                locationSo.FindProperty("locationId").stringValue = layout.LocationId;
+                locationSo.ApplyModifiedPropertiesWithoutUndo();
+            }
             GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab, ammo, bandage,
                 throwables, muzzleMat);
             player.transform.position = layout.PlayerStart + Vector3.up;

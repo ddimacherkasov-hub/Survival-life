@@ -221,6 +221,7 @@ namespace SurvivalLife.Enemies
 
             DropLoot();
             SurvivalLife.Player.RaidXp.ReportKill(data);
+            SurvivalLife.Raid.RaidStats.RecordKill(data, true, locationId);
             if (!string.IsNullOrEmpty(locationId))
             {
                 GameSession.Instance.MarkBossDefeated(locationId);

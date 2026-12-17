@@ -47,6 +47,14 @@ _Обновлено: 17.12.2026. Лагерь — см. `PROGRESS.md`._
 - UI: строка «Ур. N · опыт · +N за рейд» под здоровьем (`UI/XpHud`), кнопка «Навыки» в экране рюкзака → `UI/HeroSkillsWindow` (самостоятельное окно, можно повесить и на базе).
 - **База (сделано, LoGGerty):** `HeroSkillsWindow` на Canvas базы + кнопка «Герой · ур. N (+очки)» (`UI/HeroButton`, вызывает `SetSettings`); сборы считают `GameSession.RaidBackpackCapacity` = 12 + `CarryBonusSlots`; в итогах рейда — `LastRaidXp` / `LastRaidLevels` («сгорел» при гибели). `Data/Hero/HeroProgression.asset` закоммичен.
 
+## Счётчики для заданий базы (`Raid/RaidStats.cs`)
+- Через `GameSession.AddStat`, пишутся **сразу при убийстве** (даже если герой потом погиб). Ключи не менять:
+  - `kills` — все убийства; `kills:<id зомби>` — по типу (`kills:walker`, `kills:runner`, `kills:boss_screamer`…);
+  - `kills_at:<id локации>` — убийства на локации (`kills_at:hospital`);
+  - `boss_kills` — убийства боссов (повторные тоже); `boss_kills:<id локации>` — босс этой локации.
+- Первая зачистка локации — как и было: `MarkBossDefeated` / `IsBossDefeated` / счётчик `bosses`.
+- id локации в сцене — компонент `Raid/RaidLocation` (ставит генератор по `RaidLayout.LocationId`: `farm_outskirts`, `junkyard`, `meat_plant`, `hospital`).
+
 ## Экран героя в рейде (`UI/RaidInventoryScreen.cs`)
 - Tab / I / Select геймпада / кнопка-рюкзак на телефоне. **Игра на паузе** (`Time.timeScale = 0`), стрельба/ходьба/броски/лечение/обыск выключены.
 - Слева — здоровье, броня, 4 слота экипировки; в центре — рюкзак 6×2 и подсумок 6×1; справа — выбранный предмет: Надеть/Снять (`Inventory.EquipFromBackpack` / `Unequip`, старая вещь меняется местами), Использовать (лечение, `QuickHeal.UseItem`), Выбросить (вся стопка на землю перед героем; `ItemPickup.MarkDropped` — не подбирается, пока герой не отойдёт).

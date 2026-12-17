@@ -31,6 +31,7 @@ namespace SurvivalLife.EditorTools
             {
                 ScenePath = MeatPlantScenePath,
                 Title = "Raid_MeatPlant",
+                LocationId = "meat_plant",
                 BuildEnvironment = BuildMeatPlantEnvironment,
                 CrateLoot = items => SaveLootTable("LT_MeatPlant", 2, 3, items,
                     ("food_can", 1, 3, 0.9f), ("water", 1, 2, 0.4f), ("metal", 2, 4, 0.6f), ("parts", 1, 2, 0.4f),

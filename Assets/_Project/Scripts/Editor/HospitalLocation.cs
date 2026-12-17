@@ -35,6 +35,7 @@ namespace SurvivalLife.EditorTools
             {
                 ScenePath = HospitalScenePath,
                 Title = "Raid_Hospital",
+                LocationId = "hospital",
                 BuildEnvironment = ctx => BuildHospitalEnvironment(ctx, fleePoints),
                 CrateLoot = items => SaveLootTable("LT_Hospital", 2, 3, items,
                     ("bandage", 1, 2, 0.9f), ("medkit", 1, 1, 0.35f), ("cloth", 1, 2, 0.4f), ("water", 1, 2, 0.3f),

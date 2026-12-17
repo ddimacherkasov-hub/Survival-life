@@ -468,6 +468,7 @@ namespace SurvivalLife.Enemies
         private void OnDied()
         {
             SurvivalLife.Player.RaidXp.ReportKill(data);
+            SurvivalLife.Raid.RaidStats.RecordKill(data, false);
             SetState(State.Dead);
             CurrentState = State.Dead;
 
