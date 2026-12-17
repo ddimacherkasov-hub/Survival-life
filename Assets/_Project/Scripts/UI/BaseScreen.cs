@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using SurvivalLife.Core;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
@@ -61,6 +62,7 @@ namespace SurvivalLife.UI
             session.StashChanged += Refresh;
             session.CarriedChanged += Refresh;
             session.LoadoutChanged += Refresh;
+            session.LocationsChanged += Refresh;
         }
 
         private void OnDisable()
@@ -70,6 +72,7 @@ namespace SurvivalLife.UI
                 session.StashChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
                 session.LoadoutChanged -= Refresh;
+                session.LocationsChanged -= Refresh;
             }
         }
 
@@ -198,8 +201,12 @@ namespace SurvivalLife.UI
                 }
             }
             current.PlannedSlots(out int backpack, out int pouch);
+            LocationData location = current.SelectedLocation;
+            string where = location == null ? "—"
+                : current.CanStartRaid(location) ? Loc.Get(location.nameKey)
+                : UiFormat.Warning(Loc.Format("ui.base.location_closed", Loc.Get(location.nameKey)));
             SetText(loadoutText, Loc.Format("ui.base.loadout_summary", items, backpack, GameSession.RaidBackpackSlots,
-                pouch, GameSession.RaidPouchSlots));
+                pouch, GameSession.RaidPouchSlots, where));
         }
 
         private void AppendItems(IEnumerable<ItemStack> items)

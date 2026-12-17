@@ -14,6 +14,8 @@ namespace SurvivalLife.Save
     public class RaidResult
     {
         public bool Survived;
+        /// <summary>id локации рейда (может быть пустым, если рейд запущен прямо из сцены).</summary>
+        public string LocationId;
         public List<ItemStack> Items = new List<ItemStack>();
         /// <summary>Погиб — пропало и то, что лежало в рюкзаке неразгруженным с прошлых рейдов.</summary>
         public List<ItemStack> Lost = new List<ItemStack>();
@@ -30,8 +32,9 @@ namespace SurvivalLife.Save
     {
         private const string SaveFileName = "survival_life_save.json";
         // 1 — склад; 2 — + лагерь (постройки, стройки, производство); 3 — + рюкзак героя (неразгруженная добыча);
-        // 4 — + крафт в постройках (поля craft* в LotState; в старых сохранениях их нет — крафта нет)
-        private const int SaveVersion = 4;
+        // 4 — + крафт в постройках (поля craft* в LotState; в старых сохранениях их нет — крафта нет);
+        // 5 — + детали радио в вышке (CampState.radioParts) и выбранная локация (в старых нет — ничего не установлено)
+        private const int SaveVersion = 5;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -39,6 +42,9 @@ namespace SurvivalLife.Save
         private readonly List<ItemStack> stash = new List<ItemStack>();
         private readonly List<ItemStack> carried = new List<ItemStack>();
         private ItemDatabase database;
+        private LocationDatabase locationDatabase;
+        private string selectedLocationId;
+        private string currentLocationId;
         private List<ItemStack> pendingLoadout;
         private bool loaded;
 
@@ -83,11 +89,15 @@ namespace SurvivalLife.Save
         private static string TempSavePath => SavePath + ".tmp";
 
         /// <summary>Вызывается из SessionBootstrap в каждой сцене.</summary>
-        public void Initialize(ItemDatabase itemDatabase)
+        public void Initialize(ItemDatabase itemDatabase, LocationDatabase locations = null)
         {
             if (itemDatabase != null)
             {
                 database = itemDatabase;
+            }
+            if (locations != null)
+            {
+                locationDatabase = locations;
             }
             if (!loaded && database != null)
             {
@@ -101,12 +111,124 @@ namespace SurvivalLife.Save
         /// <summary>Сколько и чего возьмём в рейд со склада (без изменения склада).</summary>
         public List<ItemStack> PreviewLoadout() => BuildLoadout(false);
 
-        public void StartRaid()
+        /// <summary>
+        /// В рейд: списать сборы со склада и загрузить сцену выбранной локации
+        /// (нет базы локаций — тестовая Raid_Prototype). Закрытую или несделанную локацию не запускает.
+        /// </summary>
+        public bool StartRaid()
         {
+            LocationData location = SelectedLocation;
+            string scene = SceneNames.Raid;
+            if (location != null)
+            {
+                if (!CanStartRaid(location))
+                {
+                    Debug.LogWarning("[GameSession] Локация недоступна: " + location.id);
+                    return false;
+                }
+                scene = location.sceneName;
+            }
             pendingLoadout = BuildLoadout(true);
             LastRaid = null;
+            currentLocationId = location != null ? location.id : null;
             Save();
-            SceneManager.LoadScene(SceneNames.Raid);
+            SceneManager.LoadScene(scene);
+            return true;
+        }
+
+        // ---------- Локации ----------
+
+        /// <summary>База локаций (задаёт SessionBootstrap сцены базы). В рейде может быть null.</summary>
+        public LocationDatabase Locations => locationDatabase;
+
+        /// <summary>Выбор локации изменился (или открылась новая — после установки детали радио).</summary>
+        public event Action LocationsChanged;
+
+        /// <summary>Куда пойдём: выбранная игроком; если её нет или она недоступна — первая доступная.</summary>
+        public LocationData SelectedLocation
+        {
+            get
+            {
+                if (locationDatabase == null)
+                {
+                    return null;
+                }
+                LocationData selected = locationDatabase.GetById(selectedLocationId);
+                if (selected != null)
+                {
+                    return selected;
+                }
+                foreach (LocationData location in locationDatabase.Locations)
+                {
+                    if (CanStartRaid(location))
+                    {
+                        return location;
+                    }
+                }
+                return locationDatabase.Locations.Count > 0 ? locationDatabase.Locations[0] : null;
+            }
+        }
+
+        public void SelectLocation(LocationData location)
+        {
+            if (location == null || location.id == selectedLocationId)
+            {
+                return;
+            }
+            selectedLocationId = location.id;
+            LocationsChanged?.Invoke();
+            Save();
+        }
+
+        /// <summary>Открыта ли локация: без требований — сразу, иначе — когда нужная деталь стоит в радиовышке.</summary>
+        public bool IsLocationUnlocked(LocationData location)
+        {
+            return location != null && (location.requiredRadioPart == null || IsRadioPartInstalled(location.requiredRadioPart));
+        }
+
+        /// <summary>Можно идти: открыта и сцена уже сделана (есть в Build Settings).</summary>
+        public bool CanStartRaid(LocationData location)
+        {
+            return IsLocationUnlocked(location) && location.HasScene;
+        }
+
+        // ---------- Радиовышка ----------
+
+        /// <summary>
+        /// Установлена ли деталь радио в радиовышку. Только чтение — для босса (не ронять деталь второй раз)
+        /// и для открытия локаций.
+        /// </summary>
+        public bool IsRadioPartInstalled(ItemData part)
+        {
+            return part != null && Camp.radioParts != null && Camp.radioParts.Contains(part.id);
+        }
+
+        /// <summary>id установленных деталей радио.</summary>
+        public IReadOnlyList<string> InstalledRadioParts => Camp.radioParts;
+
+        /// <summary>
+        /// Поставить деталь радио со склада в вышку (проверки «вышка построена, герой рядом» — у CampController).
+        /// Деталь списывается со склада. Возвращает false, если её нет на складе или она уже стоит.
+        /// </summary>
+        public bool InstallRadioPart(ItemData part)
+        {
+            if (part == null || IsRadioPartInstalled(part) || CountInStash(part) <= 0)
+            {
+                return false;
+            }
+            if (!TryPayFromStash(new List<ItemStack> { new ItemStack(part, 1) }))
+            {
+                return false;
+            }
+            if (Camp.radioParts == null)
+            {
+                Camp.radioParts = new List<string>();
+            }
+            Camp.radioParts.Add(part.id);
+            Debug.Log("[GameSession] Деталь радио установлена: " + part.id);
+            LocationsChanged?.Invoke();
+            Save();
+            return true;
         }
 
         /// <summary>Рюкзак забирает сборы один раз при старте рейда.</summary>
@@ -124,7 +246,8 @@ namespace SurvivalLife.Save
         /// </summary>
         public void CompleteRaid(bool survived, IEnumerable<ItemStack> raidInventory)
         {
-            var result = new RaidResult { Survived = survived };
+            var result = new RaidResult { Survived = survived, LocationId = currentLocationId };
+            currentLocationId = null;
             if (!survived)
             {
                 foreach (ItemStack stack in carried)
@@ -308,6 +431,8 @@ namespace SurvivalLife.Save
             Camp = new CampState();
             LastRaid = null;
             pendingLoadout = null;
+            selectedLocationId = null;
+            currentLocationId = null;
             loadoutPlan.Clear();
             loadoutPlanned = false;
             foreach (string path in new[] { SavePath, TempSavePath })
@@ -518,6 +643,8 @@ namespace SurvivalLife.Save
             public CampState camp;
             /// <summary>С версии 3: рюкзак героя (неразгруженная добыча). В старых сохранениях нет — пустой.</summary>
             public List<SavedStack> carried = new List<SavedStack>();
+            /// <summary>С версии 5: какую локацию выбрал игрок на экране сборов.</summary>
+            public string selectedLocation;
         }
 
         [Serializable]
@@ -529,7 +656,7 @@ namespace SurvivalLife.Save
 
         public void Save()
         {
-            var data = new SaveData { version = SaveVersion, camp = Camp };
+            var data = new SaveData { version = SaveVersion, camp = Camp, selectedLocation = selectedLocationId };
             WriteStacks(stash, data.stash);
             WriteStacks(carried, data.carried);
 
@@ -579,6 +706,11 @@ namespace SurvivalLife.Save
                 {
                     Camp = data.camp;
                 }
+                if (Camp.radioParts == null)
+                {
+                    Camp.radioParts = new List<string>(); // сохранения до версии 5
+                }
+                selectedLocationId = data.selectedLocation;
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
                 ReadStacks(data.carried, carried);
             }

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e92a9a6b8074fbabdefd44627b388d8, type: 3}
+  m_Name: L_Junkyard
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.LocationData
+  id: junkyard
+  devName: "\u0410\u0432\u0442\u043E\u0441\u0432\u0430\u043B\u043A\u0430"
+  nameKey: location.junkyard.name
+  descriptionKey: location.junkyard.desc
+  bossNameKey: location.junkyard.boss
+  order: 1
+  sceneName: Raid_Junkyard
+  requiredRadioPart: {fileID: 0}
+  radioPartReward: {fileID: 11400000, guid: cbcc8c8ae3627874c995121cf1d357c3, type: 2}

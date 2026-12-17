@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using SurvivalLife.Core;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
@@ -10,7 +11,8 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Экран сборов в рейд: что взять со склада (оружие, патроны, броски, медицина), кнопки −/+,
+    /// Экран сборов в рейд: куда идти (локация: ‹ ›, закрытые — с подсказкой, какая деталь радио нужна),
+    /// что взять со склада (оружие, патроны, броски, медицина), кнопки −/+,
     /// сколько ячеек рюкзака и подсумка занято. «В РЕЙД» — старт; если рюкзак героя не разгружен —
     /// сначала переспрашивает (неразгруженное уйдёт с героем и пропадёт, если он погибнет).
     /// </summary>
@@ -19,6 +21,10 @@ namespace SurvivalLife.UI
         [SerializeField] private GameObject root;
         [SerializeField] private Text titleText;
         [SerializeField] private Text slotsText;
+        [Header("Локация")]
+        [SerializeField] private Text locationText;
+        [SerializeField] private Button locationPrev;
+        [SerializeField] private Button locationNext;
         [Tooltip("Неактивный образец строки: дети Name (Text), Minus (Button), Count (Text), Plus (Button)")]
         [SerializeField] private GameObject rowTemplate;
         [SerializeField] private Text emptyText;
@@ -47,6 +53,7 @@ namespace SurvivalLife.UI
         private InputAction cancelAction;
         private float confirmUntil;
         private int startFontSize;
+        private Color startColor;
 
         public bool IsOpen => root != null && root.activeSelf;
 
@@ -67,6 +74,7 @@ namespace SurvivalLife.UI
             session.StashChanged += Refresh;
             session.LoadoutChanged += Refresh;
             session.CarriedChanged += Refresh;
+            session.LocationsChanged += Refresh;
         }
 
         private void OnDisable()
@@ -77,6 +85,7 @@ namespace SurvivalLife.UI
                 session.StashChanged -= Refresh;
                 session.LoadoutChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
+                session.LocationsChanged -= Refresh;
             }
         }
 
@@ -93,9 +102,21 @@ namespace SurvivalLife.UI
             {
                 closeButton.onClick.AddListener(Close);
             }
+            if (locationPrev != null)
+            {
+                locationPrev.onClick.AddListener(() => StepLocation(-1));
+            }
+            if (locationNext != null)
+            {
+                locationNext.onClick.AddListener(() => StepLocation(1));
+            }
             if (startLabel != null)
             {
                 startFontSize = startLabel.fontSize;
+            }
+            if (startButton != null)
+            {
+                startColor = startButton.image.color;
             }
             SetText(titleText, Loc.Get("ui.loadout.title"));
             SetText(closeLabel, Loc.Get("ui.loadout.cancel"));
@@ -149,6 +170,72 @@ namespace SurvivalLife.UI
             session.StartRaid();
         }
 
+        /// <summary>Листать локации (по кругу), в том числе закрытые — чтобы было видно, что впереди.</summary>
+        private void StepLocation(int step)
+        {
+            LocationDatabase locations = session.Locations;
+            if (locations == null || locations.Locations.Count == 0)
+            {
+                return;
+            }
+            int count = locations.Locations.Count;
+            int index = Mathf.Max(0, locations.IndexOf(session.SelectedLocation));
+            index = ((index + step) % count + count) % count;
+            session.SelectLocation(locations.Locations[index]);
+        }
+
+        private void RefreshLocation()
+        {
+            LocationData location = session.SelectedLocation;
+            bool canGo = location == null || session.CanStartRaid(location);
+            if (startButton != null)
+            {
+                startButton.interactable = canGo;
+                // Закрытая локация — кнопка серая (стандартное затемнение на красном почти не видно)
+                startButton.image.color = canGo ? startColor : new Color(0.32f, 0.32f, 0.32f, startColor.a);
+            }
+            bool many = session.Locations != null && session.Locations.Locations.Count > 1;
+            if (locationPrev != null)
+            {
+                locationPrev.interactable = many;
+            }
+            if (locationNext != null)
+            {
+                locationNext.interactable = many;
+            }
+            if (location == null)
+            {
+                SetText(locationText, string.Empty);
+                return;
+            }
+
+            builder.Clear();
+            builder.Append("<b>").Append(Loc.Get(location.nameKey)).Append("</b>");
+            if (!string.IsNullOrEmpty(location.bossNameKey))
+            {
+                builder.Append("  <size=22>").Append(Loc.Format("ui.location.boss", Loc.Get(location.bossNameKey))).Append("</size>");
+            }
+            builder.Append("\n<size=22>");
+            if (!session.IsLocationUnlocked(location))
+            {
+                builder.Append(UiFormat.Warning(Loc.Format("ui.location.locked", Loc.Get(location.requiredRadioPart.nameKey))));
+            }
+            else if (!location.HasScene)
+            {
+                builder.Append(UiFormat.Warning(Loc.Get("ui.location.in_development")));
+            }
+            else
+            {
+                builder.Append(Loc.Get(location.descriptionKey));
+                if (location.radioPartReward != null && !session.IsRadioPartInstalled(location.radioPartReward))
+                {
+                    builder.Append(" · ").Append(Loc.Format("ui.location.reward", Loc.Get(location.radioPartReward.nameKey)));
+                }
+            }
+            builder.Append("</size>");
+            SetText(locationText, builder.ToString());
+        }
+
         private void ResetConfirm()
         {
             confirmUntil = 0f;
@@ -167,6 +254,7 @@ namespace SurvivalLife.UI
             {
                 return;
             }
+            RefreshLocation();
             CollectItems();
 
             for (int i = 0; i < shownItems.Count; i++)
@@ -279,8 +367,11 @@ namespace SurvivalLife.UI
 #if UNITY_EDITOR
         /// <summary>Для генератора сцены базы.</summary>
         public void SetupInEditor(GameObject windowRoot, Text title, Text slots, GameObject template, Text empty,
-            Button start, Text startText, Button close, Text closeText)
+            Button start, Text startText, Button close, Text closeText, Text location, Button prev, Button next)
         {
+            locationText = location;
+            locationPrev = prev;
+            locationNext = next;
             root = windowRoot;
             titleText = title;
             slotsText = slots;

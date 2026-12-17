@@ -50,7 +50,9 @@ namespace SurvivalLife.EditorTools
             Material metalMat = PrototypeSceneBuilder.GetOrCreateMaterial("Metal", new Color(0.50f, 0.52f, 0.55f));
 
             ItemDatabase items = PrototypeSceneBuilder.GetItemDatabase();
-            new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
+            var bootstrap = new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>();
+            bootstrap.SetDatabaseInEditor(items);
+            bootstrap.SetLocationsInEditor(LocationsMenu.GetOrCreateDatabase());
 
             Material lotMat = PrototypeSceneBuilder.GetOrCreateMaterial("Lot", new Color(0.78f, 0.72f, 0.55f));
             Material buildingMat = PrototypeSceneBuilder.GetOrCreateMaterial("Building", Color.white);
@@ -738,12 +740,33 @@ namespace SurvivalLife.EditorTools
             window.GetComponent<Image>().color = new Color(0.06f, 0.06f, 0.06f, 0.95f);
             Text title = CreateLayoutText(window.transform, "Title", font, 38, TextAnchor.UpperLeft);
             title.fontStyle = FontStyle.Bold;
+            // Куда: ‹ локация › (под заголовком)
+            var locationRow = new GameObject("Location", typeof(RectTransform), typeof(Image));
+            locationRow.transform.SetParent(window.transform, false);
+            var locationImage = locationRow.GetComponent<Image>();
+            locationImage.sprite = sprite;
+            locationImage.type = Image.Type.Sliced;
+            locationImage.color = new Color(0.16f, 0.2f, 0.24f, 0.95f);
+            AddLayoutHeight(locationRow, 84f);
+            Button prev = CreateButton(locationRow.transform, "Prev", sprite, font, 48,
+                new Vector2(0f, 0.5f), new Vector2(46f, 0f), new Vector2(72f, 66f),
+                new Color(0.3f, 0.36f, 0.42f, 0.95f), out Text prevLabel);
+            prevLabel.text = "‹";
+            Button next = CreateButton(locationRow.transform, "Next", sprite, font, 48,
+                new Vector2(1f, 0.5f), new Vector2(-46f, 0f), new Vector2(72f, 66f),
+                new Color(0.3f, 0.36f, 0.42f, 0.95f), out Text nextLabel);
+            nextLabel.text = "›";
+            Text locationText = CreateText(locationRow.transform, "LocationText", font, 30, TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 80f), new Vector2(0.5f, 0.5f));
+            locationText.supportRichText = true;
+            locationText.lineSpacing = 0.9f;
+
             Text slots = CreateLayoutText(window.transform, "Slots", font, 24, TextAnchor.UpperLeft);
 
             var rowsGo = new GameObject("Rows", typeof(RectTransform));
             rowsGo.transform.SetParent(window.transform, false);
             var grid = rowsGo.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(474f, 72f);
+            grid.cellSize = new Vector2(474f, 66f);
             grid.spacing = new Vector2(12f, 6f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
@@ -756,7 +779,7 @@ namespace SurvivalLife.EditorTools
             rowImage.type = Image.Type.Sliced;
             rowImage.color = new Color(0.2f, 0.22f, 0.2f, 0.95f);
             Text rowName = CreateText(row.transform, "Name", font, 21, TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(270f, 70f), new Vector2(0f, 0.5f));
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(270f, 64f), new Vector2(0f, 0.5f));
             rowName.supportRichText = true;
             rowName.lineSpacing = 0.9f;
             Button minus = CreateButton(row.transform, "Minus", sprite, font, 36,
@@ -793,7 +816,8 @@ namespace SurvivalLife.EditorTools
             close.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
             var loadout = canvas.AddComponent<LoadoutWindow>();
-            loadout.SetupInEditor(window, title, slots, row, empty, start, startLabel, close, closeLabel);
+            loadout.SetupInEditor(window, title, slots, row, empty, start, startLabel, close, closeLabel,
+                locationText, prev, next);
             window.SetActive(false);
             return loadout;
         }

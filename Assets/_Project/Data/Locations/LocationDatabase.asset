@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a3a007074c947abb444ac3a7d7fef66, type: 3}
+  m_Name: LocationDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.LocationDatabase
+  locations:
+  - {fileID: 11400000, guid: a50aff09c931acd40931db734d8445de, type: 2}
+  - {fileID: 11400000, guid: 6172e106f08b9654b9224e22bcab9303, type: 2}
+  - {fileID: 11400000, guid: 855dd7cb47de0cf49abe1847e356cfc1, type: 2}
+  - {fileID: 11400000, guid: c50d6e84ad00a494eac4844bd5b1799e, type: 2}
+  - {fileID: 11400000, guid: 9518d6feec98e4e4a9de3568787bc507, type: 2}
+  - {fileID: 11400000, guid: e92b5d3069e76064099b126fafca051e, type: 2}
+  - {fileID: 11400000, guid: a9d9dc172c9942540aa9ebfb760b6889, type: 2}

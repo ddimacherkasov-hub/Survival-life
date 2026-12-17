@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e92a9a6b8074fbabdefd44627b388d8, type: 3}
+  m_Name: L_Hospital
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.LocationData
+  id: hospital
+  devName: "\u0411\u043E\u043B\u044C\u043D\u0438\u0446\u0430"
+  nameKey: location.hospital.name
+  descriptionKey: location.hospital.desc
+  bossNameKey: location.hospital.boss
+  order: 3
+  sceneName: 
+  requiredRadioPart: {fileID: 11400000, guid: dac43e2832f764249a73ec59ac2d5143, type: 2}
+  radioPartReward: {fileID: 11400000, guid: 26b26e4f09d270b42b93d5573bd6d218, type: 2}

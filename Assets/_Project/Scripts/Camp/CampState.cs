@@ -144,6 +144,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Вместимость склада по достроенным постройкам. Пересчитывает база (CampController). 0 — без лимита")]
         public int storageCapacity;
         public List<LotState> lots = new List<LotState>();
+        [Tooltip("id деталей радио, установленных в радиовышку (открывают локации). С версии сохранения 5")]
+        public List<string> radioParts = new List<string>();
 
         public LotState Get(string lotId)
         {

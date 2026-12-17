@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using SurvivalLife.Camp;
+using SurvivalLife.Core;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
@@ -229,16 +230,49 @@ namespace SurvivalLife.UI
                     : Loc.Format("ui.camp.craft_in_progress", item, craft.Count, UiFormat.Time(craft.RemainingSeconds),
                         Mathf.FloorToInt(craft.Progress * 100f)));
             }
+            // Радиовышка: сколько деталей стоит и что откроет следующая
+            List<(ItemData part, LocationData opens)> radio = camp.IsRadioTower(lot)
+                ? camp.RadioPartsInOrder()
+                : new List<(ItemData part, LocationData opens)>();
+            bool canInstall = false;
+            if (radio.Count > 0 && session != null)
+            {
+                int installed = radio.FindAll(p => session.IsRadioPartInstalled(p.part)).Count;
+                builder.Append('\n').Append(Loc.Format("ui.radio.status", installed, radio.Count));
+                int nextIndex = radio.FindIndex(p => !session.IsRadioPartInstalled(p.part));
+                if (nextIndex >= 0)
+                {
+                    builder.Append('\n').Append(Loc.Format("ui.radio.next", Loc.Get(radio[nextIndex].part.nameKey),
+                        Loc.Get(radio[nextIndex].opens.nameKey)));
+                }
+                else
+                {
+                    builder.Append('\n').Append(Loc.Get("ui.radio.all_installed"));
+                }
+                canInstall = radio.Exists(p => !session.IsRadioPartInstalled(p.part) && session.CountInStash(p.part) > 0);
+            }
             bool hasAction = production.Active || (next != null && !lot.IsConstructing) ||
                              (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0) ||
-                             recipes.Count > 0;
+                             recipes.Count > 0 || canInstall;
             if (hasAction && !shownNear)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.camp.come_closer")));
             }
             SetText(detailsText, builder.ToString());
 
-            // Кнопки. Склад: сначала «Разгрузить рюкзак»
+            // Кнопки. Радиовышка: «Установить» для каждой детали, что лежит на складе
+            foreach ((ItemData part, LocationData opens) in radio)
+            {
+                if (session.IsRadioPartInstalled(part) || session.CountInStash(part) <= 0)
+                {
+                    continue;
+                }
+                ItemData captured = part;
+                SetButton(index++, Loc.Format("ui.radio.install", Loc.Get(part.nameKey), Loc.Get(opens.nameKey)),
+                    shownNear, () => camp.TryInstallRadioPart(lot, captured));
+            }
+
+            // Склад: сначала «Разгрузить рюкзак»
             if (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0)
             {
                 bool full = session.StashFree <= 0;

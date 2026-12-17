@@ -246,6 +246,48 @@ namespace SurvivalLife.Camp
             return added;
         }
 
+        // ---------- Радиовышка ----------
+
+        /// <summary>id постройки, в которую ставят детали радио.</summary>
+        public const string RadioTowerId = "radio_tower";
+
+        /// <summary>Радиовышка, достроенная хотя бы до 1-го уровня, — сюда ставят детали радио.</summary>
+        public bool IsRadioTower(BuildingLot lot)
+        {
+            return lot != null && !lot.IsEmpty && lot.Level >= 1 && lot.Building.id == RadioTowerId;
+        }
+
+        /// <summary>Детали радио по порядку открытия локаций (из базы локаций): деталь → какую локацию откроет.</summary>
+        public List<(ItemData part, LocationData opens)> RadioPartsInOrder()
+        {
+            var list = new List<(ItemData, LocationData)>();
+            LocationDatabase locations = Session.Locations;
+            if (locations == null)
+            {
+                return list;
+            }
+            foreach (LocationData location in locations.Locations)
+            {
+                if (location != null && location.requiredRadioPart != null)
+                {
+                    list.Add((location.requiredRadioPart, location));
+                }
+            }
+            return list;
+        }
+
+        /// <summary>Поставить деталь радио со склада в вышку (герой должен стоять у вышки).</summary>
+        public bool TryInstallRadioPart(BuildingLot lot, ItemData part)
+        {
+            if (!IsRadioTower(lot) || !IsHeroNear(lot) || !RadioPartsInOrder().Exists(p => p.part == part) ||
+                !Session.InstallRadioPart(part))
+            {
+                return false;
+            }
+            LotChanged?.Invoke(lot);
+            return true;
+        }
+
         /// <summary>Склад (постройка, дающая вместимость), достроенный хотя бы до 1-го уровня — сюда разгружают рюкзак.</summary>
         public bool IsStorage(BuildingLot lot)
         {
