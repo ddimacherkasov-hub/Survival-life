@@ -60,9 +60,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.425
-  m_Height: 1.7
+  m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.14999998, z: 0}
 --- !u!114 &5785966101731411090
 MonoBehaviour:
   m_ObjectHideFlags: 0
