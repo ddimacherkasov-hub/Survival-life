@@ -23,9 +23,13 @@ namespace SurvivalLife.Items
         private Inventory target;
         private Vector3 visualBasePosition;
         private float phase;
+        private bool waitForLeave;
 
         public ItemData Item => item;
         public int Amount => amount;
+
+        /// <summary>Выброшено героем: не подбирать, пока он не отойдёт.</summary>
+        public void MarkDropped() => waitForLeave = true;
 
         public void Setup(ItemData newItem, int newAmount)
         {
@@ -63,6 +67,14 @@ namespace SurvivalLife.Items
 
             Vector3 offset = target.transform.position - transform.position;
             offset.y = 0f;
+            if (waitForLeave)
+            {
+                if (offset.sqrMagnitude > pickupRadius * pickupRadius * 4f)
+                {
+                    waitForLeave = false;
+                }
+                return;
+            }
             if (offset.sqrMagnitude > pickupRadius * pickupRadius)
             {
                 return;

@@ -69,6 +69,21 @@ namespace SurvivalLife.Player
             return true;
         }
 
+        /// <summary>Вылечиться конкретным предметом (экран рюкзака). false — здоровье полное или предмета нет.</summary>
+        public bool UseItem(ItemData item)
+        {
+            if (item == null || item.healAmount <= 0f || !health.IsAlive || health.Max - health.Current <= 0.01f)
+            {
+                return false;
+            }
+            if (inventory.Remove(item, 1) <= 0)
+            {
+                return false;
+            }
+            health.Heal(item.healAmount);
+            return true;
+        }
+
         private ItemData PickHealingItem(float missing)
         {
             ItemData smallestEnough = null;
