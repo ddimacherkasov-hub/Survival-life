@@ -49,6 +49,12 @@ namespace SurvivalLife.EditorTools
             var settings = AssetDatabase.LoadAssetAtPath<SeasonSettings>(SeasonsPath);
             if (settings != null)
             {
+                if (FillSeasonVisuals(settings))
+                {
+                    EditorUtility.SetDirty(settings);
+                    AssetDatabase.SaveAssets();
+                    Debug.Log("[Survival Life] Сезоны: добавлен вид (свет, земля, погода)");
+                }
                 return settings;
             }
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/Seasons"))
@@ -81,10 +87,47 @@ namespace SurvivalLife.EditorTools
                     heatingFuelPerMeal = 0.5f, moodCold = 10f, hordeFactor = 0.85f,
                 },
             };
+            FillSeasonVisuals(settings);
             AssetDatabase.CreateAsset(settings, SeasonsPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Создан " + SeasonsPath);
             return settings;
+        }
+
+        /// <summary>
+        /// Вид сезонов (6.5б) — один раз (visualsVersion): лето — тёплый свет, выгоревшая трава; осень — рыжая земля,
+        /// листопад; зима — холодный свет, снег на земле и в воздухе. Дальше правится в Inspector.
+        /// </summary>
+        private static bool FillSeasonVisuals(SeasonSettings settings)
+        {
+            if (settings.visualsVersion >= 1)
+            {
+                return false;
+            }
+            foreach (SeasonData s in settings.seasons)
+            {
+                switch (s.season)
+                {
+                    case Season.Spring:
+                        s.sunTint = Color.white; s.sunIntensity = 1f; s.ambientIntensity = 1f;
+                        s.groundColor = new Color(0.4f, 0.6f, 0.3f); s.groundAmount = 0.3f; s.weather = SeasonWeather.None;
+                        break;
+                    case Season.Summer:
+                        s.sunTint = new Color(1f, 0.96f, 0.86f); s.sunIntensity = 1.1f; s.ambientIntensity = 1.05f;
+                        s.groundColor = new Color(0.62f, 0.62f, 0.32f); s.groundAmount = 0.45f; s.weather = SeasonWeather.None;
+                        break;
+                    case Season.Autumn:
+                        s.sunTint = new Color(1f, 0.84f, 0.68f); s.sunIntensity = 0.9f; s.ambientIntensity = 0.95f;
+                        s.groundColor = new Color(0.58f, 0.42f, 0.22f); s.groundAmount = 0.6f; s.weather = SeasonWeather.Leaves;
+                        break;
+                    case Season.Winter:
+                        s.sunTint = new Color(0.82f, 0.9f, 1f); s.sunIntensity = 0.8f; s.ambientIntensity = 1.1f;
+                        s.groundColor = new Color(0.9f, 0.93f, 0.97f); s.groundAmount = 0.85f; s.weather = SeasonWeather.Snow;
+                        break;
+                }
+            }
+            settings.visualsVersion = 1;
+            return true;
         }
 
         /// <summary>Сутки базы (Data/Survivors/DayCycleSettings.asset): создать, если нет.</summary>

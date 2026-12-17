@@ -26,6 +26,12 @@ MonoBehaviour:
     heatingFuelPerMeal: 0
     moodCold: 10
     hordeFactor: 1
+    sunTint: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    ambientIntensity: 1
+    groundColor: {r: 0.4, g: 0.6, b: 0.3, a: 1}
+    groundAmount: 0.3
+    weather: 0
   - season: 1
     nameKey: season.summer
     morningHour: 5
@@ -40,6 +46,12 @@ MonoBehaviour:
     heatingFuelPerMeal: 0
     moodCold: 10
     hordeFactor: 1
+    sunTint: {r: 1, g: 0.96, b: 0.86, a: 1}
+    sunIntensity: 1.1
+    ambientIntensity: 1.05
+    groundColor: {r: 0.62, g: 0.62, b: 0.32, a: 1}
+    groundAmount: 0.45
+    weather: 0
   - season: 2
     nameKey: season.autumn
     morningHour: 6
@@ -52,6 +64,12 @@ MonoBehaviour:
     heatingFuelPerMeal: 0
     moodCold: 10
     hordeFactor: 1.15
+    sunTint: {r: 1, g: 0.84, b: 0.68, a: 1}
+    sunIntensity: 0.9
+    ambientIntensity: 0.95
+    groundColor: {r: 0.58, g: 0.42, b: 0.22, a: 1}
+    groundAmount: 0.6
+    weather: 2
   - season: 3
     nameKey: season.winter
     morningHour: 7
@@ -66,3 +84,11 @@ MonoBehaviour:
     heatingFuelPerMeal: 0.5
     moodCold: 10
     hordeFactor: 0.85
+    sunTint: {r: 0.82, g: 0.9, b: 1, a: 1}
+    sunIntensity: 0.8
+    ambientIntensity: 1.1
+    groundColor: {r: 0.9, g: 0.93, b: 0.97, a: 1}
+    groundAmount: 0.85
+    weather: 1
+  blendHours: 12
+  visualsVersion: 1

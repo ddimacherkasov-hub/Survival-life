@@ -675,6 +675,85 @@ namespace SurvivalLife.EditorTools
             var campLife = lifeGo.AddComponent<CampLife>();
             campLife.SetupInEditor(camp, survivors, dayCycle, rooms, bubbles, SurvivorsMenu.GetOrCreateChatter(), figure, posts);
             BuildNightBattle(camp, campLife);
+            BuildSeasonView(dayCycle, camp, rooms);
+        }
+
+        /// <summary>
+        /// Вид сезонов (6.5б): земля перекрашивается по сезону, над героем — снегопад (зима) и листопад (осень).
+        /// Частицы — круглые «хлопья» (встроенная текстура частиц, альфа-отсечение), цвет — из частицы.
+        /// </summary>
+        private static void BuildSeasonView(DayCycle dayCycle, CampController camp, LivingRooms rooms)
+        {
+            const string particlePath = "Assets/_Project/Art/Materials/Prototype/M_Proto_Particle.mat";
+            var particle = AssetDatabase.LoadAssetAtPath<Material>(particlePath);
+            if (particle == null)
+            {
+                particle = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                Texture2D flake = AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd");
+                if (flake != null)
+                {
+                    particle.SetTexture("_BaseMap", flake);
+                }
+                particle.SetFloat("_AlphaClip", 1f);
+                particle.SetFloat("_Cutoff", 0.35f);
+                particle.EnableKeyword("_ALPHATEST_ON");
+                AssetDatabase.CreateAsset(particle, particlePath);
+            }
+
+            var root = new GameObject("SeasonView");
+            ParticleSystem snow = CreateWeather(root.transform, "Snow", particle, 220f, 9f, new Vector2(0.2f, 0.34f),
+                new Color(1f, 1f, 1f), new Color(0.9f, 0.94f, 1f), new Vector2(-1.9f, -1.3f), 0.35f, false);
+            ParticleSystem leaves = CreateWeather(root.transform, "Leaves", particle, 40f, 14f, new Vector2(0.32f, 0.5f),
+                new Color(0.95f, 0.55f, 0.15f), new Color(0.75f, 0.32f, 0.1f), new Vector2(-1.1f, -0.7f), 0.8f, true);
+            GameObject groundGo = GameObject.Find("Ground");
+            root.AddComponent<SeasonView>().SetupInEditor(dayCycle, camp, rooms,
+                groundGo != null ? groundGo.GetComponent<Renderer>() : null, snow, leaves);
+        }
+
+        private static ParticleSystem CreateWeather(Transform parent, string name, Material material, float rate, float lifetime,
+            Vector2 size, Color colorA, Color colorB, Vector2 fallSpeed, float drift, bool spin)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 14f, 0f);
+            var system = go.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ParticleSystem.MainModule main = system.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.startLifetime = lifetime;
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+            main.startColor = new ParticleSystem.MinMaxGradient(colorA, colorB);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 2000;
+            if (spin)
+            {
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            }
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = rate;
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(46f, 0.5f, 46f);
+            ParticleSystem.VelocityOverLifetimeModule velocity = system.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(-drift, drift);
+            velocity.y = new ParticleSystem.MinMaxCurve(fallSpeed.x, fallSpeed.y);
+            velocity.z = new ParticleSystem.MinMaxCurve(-drift, drift);
+            if (spin)
+            {
+                ParticleSystem.RotationOverLifetimeModule rotation = system.rotationOverLifetime;
+                rotation.enabled = true;
+                rotation.z = new ParticleSystem.MinMaxCurve(-3f, 3f);
+            }
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return system;
         }
 
         /// <summary>

@@ -152,6 +152,88 @@ namespace SurvivalLife.Camp
         /// <summary>Скоро смена сезона (за warnHours игровых часов).</summary>
         public bool SeasonChangeSoon => seasons != null && SecondsToNextSeason <= seasons.warnHours * SecondsPerHour;
 
+        // ---------- Вид сезона (6.5б): плавный переход за blendHours от начала сезона ----------
+
+        /// <summary>Прошлый и текущий сезон и доля перехода 0..1 (1 — вид целиком нового сезона).</summary>
+        public float SeasonBlend(out SeasonData previous, out SeasonData current)
+        {
+            current = CurrentSeasonData;
+            previous = current;
+            if (current == null || seasons == null)
+            {
+                return 1f;
+            }
+            previous = seasons.Get((Season)(((int)current.season + 3) % 4));
+            int dayIndex = DayIndexAt(NowTicks);
+            if (dayIndex < DaysPerSeason || seasons.blendHours <= 0f)
+            {
+                return 1f; // самый первый сезон игры — без перехода
+            }
+            float hoursIn = (dayIndex % DaysPerSeason) * 24f + Hour;
+            return Mathf.Clamp01(hoursIn / seasons.blendHours);
+        }
+
+        public Color SeasonSunTint => BlendSeason(s => s.sunTint, Color.white);
+        public float SeasonSunIntensity => BlendSeason(s => s.sunIntensity, 1f);
+        public float SeasonAmbient => BlendSeason(s => s.ambientIntensity, 1f);
+
+        /// <summary>Цвет земли сезона и сколько он перекрывает обычный.</summary>
+        public Color SeasonGround(Color baseColor)
+        {
+            float t = SeasonBlend(out SeasonData previous, out SeasonData current);
+            if (current == null)
+            {
+                return baseColor;
+            }
+            Color from = Color.Lerp(baseColor, previous.groundColor, previous.groundAmount);
+            Color to = Color.Lerp(baseColor, current.groundColor, current.groundAmount);
+            return Color.Lerp(from, to, t);
+        }
+
+        /// <summary>Сила погоды 0..1 (снег, листопад) с учётом перехода.</summary>
+        public float WeatherAmount(SeasonWeather weather)
+        {
+            float t = SeasonBlend(out SeasonData previous, out SeasonData current);
+            if (current == null)
+            {
+                return 0f;
+            }
+            return (current.weather == weather ? t : 0f) + (previous.weather == weather ? 1f - t : 0f);
+        }
+
+        private float BlendSeason(Func<SeasonData, float> get, float fallback)
+        {
+            float t = SeasonBlend(out SeasonData previous, out SeasonData current);
+            return current == null ? fallback : Mathf.Lerp(get(previous), get(current), t);
+        }
+
+        private Color BlendSeason(Func<SeasonData, Color> get, Color fallback)
+        {
+            float t = SeasonBlend(out SeasonData previous, out SeasonData current);
+            return current == null ? fallback : Color.Lerp(get(previous), get(current), t);
+        }
+
+        /// <summary>
+        /// Час для кривых света: сезонные утро и вечер растягиваются на обычные (6 и 21), чтобы рассвет и закат
+        /// приходились на сезонные часы (зимой темнеет в 19, летом — в 22).
+        /// </summary>
+        private float LightHour(float hour)
+        {
+            float m = MorningHour, n = NightHour;
+            float m0 = settings.morningHour, n0 = settings.nightHour;
+            if (n <= m || n0 <= m0)
+            {
+                return hour;
+            }
+            if (hour >= m && hour < n)
+            {
+                return m0 + (hour - m) / (n - m) * (n0 - m0);
+            }
+            float nightLength = 24f - (n - m);
+            float into = Mathf.Repeat(hour - n, 24f);
+            return Mathf.Repeat(n0 + into / nightLength * (24f - (n0 - m0)), 24f);
+        }
+
         /// <summary>Множитель производства предмета сейчас.</summary>
         public float ProductionFactor(ItemData item) => CurrentSeasonData?.ProductionFactor(item) ?? 1f;
 
@@ -219,6 +301,7 @@ namespace SurvivalLife.Camp
                 return;
             }
             float hour = Hour;
+            float lightHour = LightHour(hour); // кривые света — по сезонным рассвету и закату
             if (sun != null)
             {
                 // Днём солнце идёт по небу (восход 6 → закат 21), ночью — «луна» сверху
@@ -226,13 +309,13 @@ namespace SurvivalLife.Camp
                 bool isDay = !IsNightHour(hour, MorningHour, NightHour);
                 float pitch = isDay ? Mathf.Lerp(12f, 168f, day) : moonPitch;
                 sun.transform.rotation = Quaternion.Euler(pitch, baseYaw, 0f);
-                sun.intensity = baseIntensity * Mathf.Max(0f, settings.sunIntensity.Evaluate(hour));
-                sun.color = settings.sunColor.Evaluate(hour / 24f);
+                sun.intensity = baseIntensity * Mathf.Max(0f, settings.sunIntensity.Evaluate(lightHour)) * SeasonSunIntensity;
+                sun.color = settings.sunColor.Evaluate(lightHour / 24f) * SeasonSunTint;
             }
-            RenderSettings.ambientIntensity = Mathf.Max(0f, settings.ambientIntensity.Evaluate(hour));
+            RenderSettings.ambientIntensity = Mathf.Max(0f, settings.ambientIntensity.Evaluate(lightHour)) * SeasonAmbient;
             if (sky != null && sky.HasProperty("_Exposure"))
             {
-                sky.SetFloat("_Exposure", baseExposure * Mathf.Max(0f, settings.skyExposure.Evaluate(hour)));
+                sky.SetFloat("_Exposure", baseExposure * Mathf.Max(0f, settings.skyExposure.Evaluate(lightHour)));
             }
             // Рассеянный свет от неба пересчитывается не каждый кадр (дорого)
             if (Time.unscaledTime >= nextEnvironmentUpdate)

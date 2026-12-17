@@ -14,6 +14,14 @@ namespace SurvivalLife.Camp
         Winter,
     }
 
+    /// <summary>Погода на базе (только вид). Новые — только в конец.</summary>
+    public enum SeasonWeather
+    {
+        None,
+        Snow,
+        Leaves,
+    }
+
     /// <summary>Сезонный множитель производства предмета (огород — консервы, колодец — вода).</summary>
     [Serializable]
     public class SeasonProduction
@@ -45,6 +53,17 @@ namespace SurvivalLife.Camp
         [Tooltip("Сила орды ×")]
         [Min(0f)] public float hordeFactor = 1f;
 
+        [Header("Вид (6.5б)")]
+        [Tooltip("Оттенок солнца (умножается на цвет по часам)")]
+        public Color sunTint = Color.white;
+        [Min(0f)] public float sunIntensity = 1f;
+        [Tooltip("Рассеянный свет ×")]
+        [Min(0f)] public float ambientIntensity = 1f;
+        [Tooltip("Цвет земли в этот сезон и насколько он перекрывает обычный (0 — обычная трава, 1 — целиком)")]
+        public Color groundColor = new Color(0.42f, 0.55f, 0.32f);
+        [Range(0f, 1f)] public float groundAmount;
+        public SeasonWeather weather = SeasonWeather.None;
+
         public float ProductionFactor(ItemData item)
         {
             SeasonProduction entry = item != null ? production.Find(p => p.item == item) : null;
@@ -68,6 +87,9 @@ namespace SurvivalLife.Camp
         public ItemData heatingFuel;
         [Tooltip("Весна, лето, осень, зима — по порядку")]
         public List<SeasonData> seasons = new List<SeasonData>();
+        [Tooltip("Сколько игровых часов вид плавно переходит от прошлого сезона к новому")]
+        [Min(0f)] public float blendHours = 12f;
+        [HideInInspector] public int visualsVersion;
 
         public SeasonData Get(Season season)
         {
