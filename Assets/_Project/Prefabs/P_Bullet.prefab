@@ -107,6 +107,7 @@ MonoBehaviour:
   legDamageMultiplier: 0.8
   legSlowMultiplier: 0.6
   legSlowDuration: 1.2
+  hitRadius: 0.15
 --- !u!96 &5485044397316020450
 TrailRenderer:
   serializedVersion: 4
