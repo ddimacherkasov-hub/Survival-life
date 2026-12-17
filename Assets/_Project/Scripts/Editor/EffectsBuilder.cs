@@ -576,6 +576,225 @@ namespace SurvivalLife.EditorTools
             Debug.Log("[Survival Life] Попадания в стены и ящики: " + ImpactResourcePath + ". Сцены пересоздавать не нужно.");
         }
 
+        // ---------- Взрыв ----------
+
+        private const string ExplosionResourcePath = "Assets/_Project/Resources/Effects/FX_Explosion.prefab";
+
+        [MenuItem("Survival Life/Effects/Create Explosions")]
+        public static void CreateExplosions()
+        {
+            EnsureFolder("Assets/_Project", "Resources");
+            EnsureFolder("Assets/_Project/Resources", "Effects");
+            EnsureFolder("Assets/_Project/Art", "Effects");
+            Material flash = EffectMaterial("M_FX_Flash", EffectTexture("T_FX_Flash", 64, FlashAlpha), true);
+            Material spark = EffectMaterial("M_FX_Spark", EffectTexture("T_FX_Drop", 64, DropAlpha), true);
+            Material puff = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
+            Material chip = EffectMaterial("M_FX_Chip", EffectTexture("T_FX_Chip", 32, ChipAlpha));
+            Material ring = EffectMaterial("M_FX_Ring", EffectTexture("T_FX_Ring", 128, RingAlpha), true);
+            Material scorch = EffectMaterial("M_FX_Scorch", EffectTexture("T_FX_Splat", 128, SplatAlpha));
+
+            var root = new GameObject("FX_Explosion");
+
+            // Вспышка — на долю секунды белое ядро
+            ParticleSystem core = BurstSystem(root.transform, "Flash", flash, true);
+            {
+                var main = core.main;
+                main.startLifetime = 0.09f;
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(4.5f, 5.5f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(1f, 0.95f, 0.8f);
+                main.maxParticles = 10;
+                var shape = core.shape;
+                shape.enabled = false;
+                var size = core.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.1f));
+            }
+
+            // Огненный шар: плотные клубы, жёлто-белые → оранжевые → тёмно-красные → гаснут (мультяшно-сочно)
+            ParticleSystem fire = BurstSystem(root.transform, "Fireball", puff);
+            {
+                var main = fire.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.55f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5f);
+                main.startSize = new ParticleSystem.MinMaxCurve(1.4f, 2.4f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = Color.white;
+                main.maxParticles = 60;
+                var shape = fire.shape;
+                shape.shapeType = ParticleSystemShapeType.Sphere;
+                shape.radius = 0.5f;
+                var size = fire.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.8f, 1f, 1.6f));
+                var color = fire.colorOverLifetime;
+                color.enabled = true;
+                var g = new Gradient();
+                g.SetKeys(
+                    new[]
+                    {
+                        new GradientColorKey(new Color(1f, 0.95f, 0.7f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.1f), 0.25f),
+                        new GradientColorKey(new Color(0.75f, 0.15f, 0.05f), 0.6f), new GradientColorKey(new Color(0.2f, 0.12f, 0.1f), 1f),
+                    },
+                    new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.95f, 0.6f), new GradientAlphaKey(0f, 1f) });
+                color.color = new ParticleSystem.MinMaxGradient(g);
+                var velocity = fire.limitVelocityOverLifetime;
+                velocity.enabled = true;
+                velocity.limit = 1.5f;
+                velocity.dampen = 0.25f;
+            }
+
+            // Ударная волна — светлое кольцо по земле
+            ParticleSystem wave = BurstSystem(root.transform, "Shockwave", ring);
+            {
+                var main = wave.main;
+                main.startLifetime = 0.3f;
+                main.startSpeed = 0f;
+                main.startSize = 9f;
+                main.startColor = new Color(1f, 0.85f, 0.6f, 0.7f);
+                main.maxParticles = 10;
+                var shape = wave.shape;
+                shape.enabled = false;
+                var size = wave.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.1f, 0f, 3f), new Keyframe(1f, 1f)));
+                var color = wave.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.3f, 0f));
+                wave.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.HorizontalBillboard;
+            }
+
+            // Дым — тёмные клубы медленно поднимаются и тают
+            ParticleSystem smoke = BurstSystem(root.transform, "Smoke", puff);
+            {
+                var main = smoke.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2.5f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2f);
+                main.startSize = new ParticleSystem.MinMaxCurve(1.8f, 2.8f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.18f, 0.16f, 0.15f, 0.7f), new Color(0.32f, 0.3f, 0.28f, 0.6f));
+                main.gravityModifier = -0.12f;
+                main.maxParticles = 80;
+                var shape = smoke.shape;
+                shape.shapeType = ParticleSystemShapeType.Hemisphere;
+                shape.radius = 0.8f;
+                shape.rotation = new Vector3(-90f, 0f, 0f); // полусфера — вверх
+                var size = smoke.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.7f, 1f, 2f));
+                var color = smoke.colorOverLifetime;
+                color.enabled = true;
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.8f, 0.5f), new GradientAlphaKey(0f, 1f) });
+                color.color = new ParticleSystem.MinMaxGradient(g);
+                var velocity = smoke.limitVelocityOverLifetime;
+                velocity.enabled = true;
+                velocity.limit = 0.6f;
+                velocity.dampen = 0.15f;
+            }
+
+            // Искры и угольки
+            ParticleSystem embers = BurstSystem(root.transform, "Embers", spark);
+            {
+                var main = embers.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 14f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.09f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.75f, 0.3f), new Color(1f, 0.45f, 0.1f));
+                main.gravityModifier = 1.2f;
+                main.maxParticles = 200;
+                var shape = embers.shape;
+                shape.shapeType = ParticleSystemShapeType.Hemisphere;
+                shape.radius = 0.3f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);
+                var renderer = embers.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = 0.025f;
+                renderer.lengthScale = 1f;
+            }
+
+            // Обломки — тёмные куски, падают и кувыркаются
+            ParticleSystem debris = BurstSystem(root.transform, "Debris", chip);
+            {
+                var main = debris.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.3f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(5f, 10f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.1f, 0.22f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.15f, 0.13f, 0.12f), new Color(0.35f, 0.28f, 0.2f));
+                main.gravityModifier = 2.5f;
+                main.maxParticles = 120;
+                var shape = debris.shape;
+                shape.shapeType = ParticleSystemShapeType.Hemisphere;
+                shape.radius = 0.3f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);
+                var rotation = debris.rotationOverLifetime;
+                rotation.enabled = true;
+                rotation.z = new ParticleSystem.MinMaxCurve(-Mathf.PI * 5f, Mathf.PI * 5f);
+                var color = debris.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.75f, 0f));
+            }
+
+            // Пятно гари — лежит на земле и медленно тает
+            ParticleSystem burn = BurstSystem(root.transform, "Scorch", scorch);
+            {
+                var main = burn.main;
+                main.startLifetime = 15f;
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(3.5f, 4.5f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(0.08f, 0.07f, 0.06f, 0.8f);
+                main.maxParticles = 30;
+                var shape = burn.shape;
+                shape.enabled = false;
+                var color = burn.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.7f, 0f));
+                var renderer = burn.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
+                renderer.sortingFudge = 10f; // под остальными частицами
+            }
+
+            var lightGo = new GameObject("Light");
+            lightGo.transform.SetParent(root.transform, false);
+            lightGo.transform.localPosition = Vector3.up * 1f;
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.65f, 0.3f);
+            light.range = 14f;
+            light.intensity = 8f;
+            light.shadows = LightShadows.None;
+            light.enabled = false;
+
+            var burst = root.AddComponent<EffectBurst>();
+            burst.SetupInEditor(new[]
+            {
+                new EffectBurst.Part { system = core, min = 1, max = 1 },
+                new EffectBurst.Part { system = fire, min = 10, max = 14 },
+                new EffectBurst.Part { system = wave, min = 1, max = 1, onGround = true },
+                new EffectBurst.Part { system = smoke, min = 8, max = 12, skipOnLow = true },
+                new EffectBurst.Part { system = embers, min = 20, max = 30 },
+                new EffectBurst.Part { system = debris, min = 8, max = 12 },
+                new EffectBurst.Part { system = burn, min = 1, max = 1, onGround = true },
+            }, light, 0.15f);
+            PrefabUtility.SaveAsPrefabAsset(root, ExplosionResourcePath);
+            Object.DestroyImmediate(root);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Взрывы: " + ExplosionResourcePath +
+                      " — гранаты, бочки, сюрпризы Конферансье, гранаты рейдеров и Шибеника. Сцены пересоздавать не нужно.");
+        }
+
+        /// <summary>Кольцо ударной волны: светлая полоса у края.</summary>
+        private static float RingAlpha(float x, float y)
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            float d = Mathf.Abs(r - 0.82f);
+            return Mathf.Clamp01(1f - d / 0.12f) * Mathf.Clamp01((1f - r) / 0.05f);
+        }
+
         /// <summary>Крошка: неровный квадратик.</summary>
         private static float ChipAlpha(float x, float y)
         {

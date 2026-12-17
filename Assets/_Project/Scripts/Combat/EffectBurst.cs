@@ -23,6 +23,8 @@ namespace SurvivalLife.Combat
             public bool skipOnLow;
             [Tooltip("Красить в цвет поверхности (пыль, крошки) — если Fire вызван с цветом")]
             public bool tintable;
+            [Tooltip("Рождается на земле под точкой (пятно гари, ударная волна)")]
+            public bool onGround;
         }
 
         [SerializeField] private Part[] parts = new Part[0];
@@ -54,7 +56,16 @@ namespace SurvivalLife.Combat
                 {
                     continue;
                 }
-                if (tint.HasValue && part.tintable)
+                if (part.onGround)
+                {
+                    var ground = new ParticleSystem.EmitParams
+                    {
+                        position = new Vector3(position.x, 0.04f, position.z),
+                        applyShapeToPosition = false,
+                    };
+                    part.system.Emit(ground, count);
+                }
+                else if (tint.HasValue && part.tintable)
                 {
                     var emit = new ParticleSystem.EmitParams { applyShapeToPosition = true };
                     for (int i = 0; i < count; i++)
@@ -87,10 +98,11 @@ namespace SurvivalLife.Combat
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(Part[] value, Light light)
+        public void SetupInEditor(Part[] value, Light light, float lightSeconds = 0.045f)
         {
             parts = value;
             flashLight = light;
+            lightTime = lightSeconds;
         }
 #endif
     }

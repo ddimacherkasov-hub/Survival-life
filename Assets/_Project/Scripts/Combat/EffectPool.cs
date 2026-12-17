@@ -13,6 +13,8 @@ namespace SurvivalLife.Combat
     public static partial class EffectPool
     {
         public const string ImpactPath = "Effects/FX_Impact";
+        public const string ExplosionPath = "Effects/FX_Explosion";
+        private const float ExplosionBaseRadius = 4.5f;
 
         private static readonly Dictionary<string, EffectBurst> instances = new Dictionary<string, EffectBurst>();
         private static readonly HashSet<string> missing = new HashSet<string>();
@@ -53,6 +55,21 @@ namespace SurvivalLife.Combat
                 normal = Vector3.up;
             }
             burst.Fire(point + normal * 0.03f, Quaternion.LookRotation(normal), 1f, SurfaceColor(surface));
+        }
+
+        /// <summary>
+        /// Взрыв: вспышка, огненный шар, ударная волна по земле, дым, искры, обломки, пятно гари, свет.
+        /// Размер — по радиусу урона. false — эффекта нет (не создан), вызывающий покажет старую вспышку-шар.
+        /// </summary>
+        public static bool Explosion(Vector3 center, float radius)
+        {
+            EffectBurst burst = Get(ExplosionPath);
+            if (burst == null)
+            {
+                return false;
+            }
+            burst.Fire(center, Quaternion.identity, Mathf.Max(0.3f, radius / ExplosionBaseRadius));
+            return true;
         }
 
         private static Color SurfaceColor(Collider surface)
