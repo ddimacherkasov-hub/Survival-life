@@ -387,6 +387,30 @@ namespace SurvivalLife.EditorTools
             // События вышки (8.3): бедствие, караван, тайник
             camp.gameObject.AddComponent<RadioEventController>().SetupInEditor(camp, survivors, broadcast,
                 RadioEventsMenu.GetOrCreateSettings());
+
+            // Торговец (8.3): фургон снаружи у ворот, виден, пока торговец здесь
+            var van = new GameObject("TraderVan");
+            van.transform.SetParent(gate.transform, false);
+            van.transform.localPosition = new Vector3(4.5f, 0f, -4.5f);
+            Material vanBody = PrototypeSceneBuilder.GetOrCreateMaterial("TraderVan", new Color(0.55f, 0.42f, 0.25f));
+            Material vanCab = PrototypeSceneBuilder.GetOrCreateMaterial("TraderVanCab", new Color(0.25f, 0.3f, 0.32f));
+            AddVanPart(van.transform, "Body", new Vector3(0f, 1.15f, -0.6f), new Vector3(2.2f, 1.9f, 3.2f), vanBody);
+            AddVanPart(van.transform, "Cab", new Vector3(0f, 0.85f, 1.6f), new Vector3(2.1f, 1.3f, 1.3f), vanCab);
+            AddVanPart(van.transform, "Awning", new Vector3(-1.5f, 2.0f, -0.6f), new Vector3(0.9f, 0.08f, 2.8f),
+                PrototypeSceneBuilder.GetOrCreateMaterial("TraderAwning", new Color(0.75f, 0.3f, 0.2f)));
+            van.SetActive(false);
+            camp.gameObject.AddComponent<TraderController>().SetupInEditor(TraderMenu.GetOrCreateSettings(), van);
+        }
+
+        private static void AddVanPart(Transform parent, string name, Vector3 position, Vector3 size, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = size;
+            part.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         // ---------- Интерфейс базы ----------
@@ -604,6 +628,7 @@ namespace SurvivalLife.EditorTools
 
             BuildQuests(canvas, camp, dayCycle, font, sprite, report);
             BuildRadioEventWindow(canvas, camp, font, sprite);
+            BuildTrader(canvas, camp, font, sprite);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1651,6 +1676,102 @@ namespace SurvivalLife.EditorTools
 
             canvas.AddComponent<RadioEventWindow>().SetupInEditor(camp.GetComponent<RadioEventController>(), window,
                 title, body, buttons, labels, close, closeLabel, canvas.GetComponent<QuestToast>());
+        }
+
+        /// <summary>
+        /// Торговец (8.3): кнопка «Торговец» слева над «Заданиями», окно по центру (статус, обмены, спецпредложения
+        /// за рекламу), затемнение-заглушка видеорекламы поверх всего.
+        /// </summary>
+        private static void BuildTrader(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        {
+            Button openButton = CreateButton(canvas.transform, "TraderButton", sprite, font, 30,
+                new Vector2(0f, 0f), new Vector2(190f, 805f), new Vector2(300f, 70f),
+                new Color(0.4f, 0.35f, 0.25f, 0.95f), out Text openLabel);
+
+            GameObject window = CreateWindow(canvas.transform, "TraderWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(0.5f, 0.5f), 1000f);
+            window.GetComponent<Image>().color = new Color(0.1f, 0.08f, 0.06f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            title.color = new Color(1f, 0.8f, 0.45f);
+            Text status = CreateLayoutText(window.transform, "Status", font, 26, TextAnchor.UpperLeft);
+            Text barterHeader = CreateLayoutText(window.transform, "BarterHeader", font, 26, TextAnchor.UpperLeft);
+            barterHeader.fontStyle = FontStyle.Bold;
+            var barterTexts = new Text[4];
+            var barterButtons = new Button[4];
+            var barterLabels = new Text[4];
+            for (int i = 0; i < barterTexts.Length; i++)
+            {
+                barterTexts[i] = CreateTraderRow(window.transform, "Barter" + i, font, sprite,
+                    new Color(0.25f, 0.5f, 0.3f, 0.95f), out barterButtons[i], out barterLabels[i]);
+            }
+            Text specialHeader = CreateLayoutText(window.transform, "SpecialHeader", font, 26, TextAnchor.UpperLeft);
+            specialHeader.fontStyle = FontStyle.Bold;
+            var specialTexts = new Text[2];
+            var specialButtons = new Button[2];
+            var specialLabels = new Text[2];
+            for (int i = 0; i < specialTexts.Length; i++)
+            {
+                specialTexts[i] = CreateTraderRow(window.transform, "Special" + i, font, sprite,
+                    new Color(0.7f, 0.5f, 0.15f, 0.95f), out specialButtons[i], out specialLabels[i]);
+            }
+            Button debug = CreateButton(window.transform, "DebugArriveButton", sprite, font, 24,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 54f),
+                new Color(0.2f, 0.28f, 0.45f, 0.95f), out Text debugLabel);
+            AddLayoutHeight(debug.gameObject, 54f);
+            Button close = CreateButton(window.transform, "CloseButton", sprite, font, 28,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 64f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            AddLayoutHeight(close.gameObject, 64f);
+            window.SetActive(false);
+
+            // Заглушка видеорекламы: затемнение на весь экран, отсчёт, «Пропустить»
+            var overlay = new GameObject("AdOverlay", typeof(RectTransform), typeof(Image));
+            overlay.transform.SetParent(canvas.transform, false);
+            var overlayRect = overlay.GetComponent<RectTransform>();
+            overlayRect.anchorMin = Vector2.zero;
+            overlayRect.anchorMax = Vector2.one;
+            overlayRect.offsetMin = Vector2.zero;
+            overlayRect.offsetMax = Vector2.zero;
+            overlay.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.92f);
+            Text adText = CreateText(overlay.transform, "Text", font, 44, TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(1400f, 300f));
+            Button skip = CreateButton(overlay.transform, "SkipButton", sprite, font, 28,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -180f), new Vector2(460f, 70f),
+                new Color(0.35f, 0.35f, 0.35f, 0.95f), out Text skipLabel);
+            overlay.SetActive(false);
+            var ads = canvas.AddComponent<RewardedAdsStub>();
+            ads.SetupInEditor(overlay, adText, skip, skipLabel);
+
+            canvas.AddComponent<TraderWindow>().SetupInEditor(camp.GetComponent<TraderController>(), ads, window, title,
+                status, barterHeader, barterTexts, barterButtons, barterLabels, specialHeader, specialTexts, specialButtons,
+                specialLabels, debug, debugLabel, close, closeLabel, openButton, openLabel, canvas.GetComponent<QuestToast>());
+        }
+
+        /// <summary>Строка окна торговца: текст слева (растягивается), кнопка справа.</summary>
+        private static Text CreateTraderRow(Transform parent, string name, Font font, Sprite sprite, Color buttonColor,
+            out Button button, out Text label)
+        {
+            var row = new GameObject(name, typeof(RectTransform));
+            row.transform.SetParent(parent, false);
+            var layout = row.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 14f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            AddLayoutHeight(row, 64f);
+            Text text = CreateLayoutText(row.transform, "Text", font, 24, TextAnchor.MiddleLeft);
+            var textElement = text.gameObject.AddComponent<LayoutElement>();
+            textElement.preferredWidth = 100f;
+            textElement.flexibleWidth = 1f;
+            button = CreateButton(row.transform, "Button", sprite, font, 24,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 64f), buttonColor, out label);
+            var element = button.gameObject.AddComponent<LayoutElement>();
+            element.minWidth = 300f;
+            element.preferredWidth = 300f;
+            return text;
         }
 
         /// <summary>Текст внутри окна: высота по содержимому, ширина — по окну.</summary>

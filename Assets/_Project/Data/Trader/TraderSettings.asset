@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5131d2c56ac94741aa20a84a722c2e0b, type: 3}
+  m_Name: TraderSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.TraderSettings
+  firstArrivalHours: 0.25
+  intervalHours: 12
+  stayHours: 4
+  barterSlots: 4
+  barters:
+  - id: ammo_pistol
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 1
+    get:
+      item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+      count: 20
+    stock: 3
+  - id: ammo_shotgun
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 2
+    get:
+      item: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
+      count: 8
+    stock: 3
+  - id: ammo_rifle
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    get:
+      item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+      count: 10
+    stock: 2
+  - id: bandage
+    give:
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 4
+    get:
+      item: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
+      count: 3
+    stock: 3
+  - id: medkit
+    give:
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 2
+    get:
+      item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+      count: 1
+    stock: 2
+  - id: molotov
+    give:
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 2
+    get:
+      item: {fileID: 11400000, guid: 0c704b7ba149715469fe5262eb964698, type: 2}
+      count: 2
+    stock: 2
+  - id: grenade
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 2
+    get:
+      item: {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
+      count: 1
+    stock: 2
+  - id: fuel
+    give:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 12
+    get:
+      item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 4
+    stock: 3
+  - id: metal
+    give:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 15
+    get:
+      item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    stock: 3
+  - id: parts
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    get:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    stock: 3
+  specialWeapons:
+  - {fileID: 11400000, guid: 1d2bc5217387be74c95001137ad0ddae, type: 2}
+  - {fileID: 11400000, guid: 32fac46a44680bb43abf6087d737739c, type: 2}
+  - {fileID: 11400000, guid: fed1674709e589f42a92033f3a0a5aa6, type: 2}
+  - {fileID: 11400000, guid: da72ddf5623bc40479eed8041cd488a4, type: 2}
+  specialArmor:
+  - {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}
+  - {fileID: 11400000, guid: 11a43e7c86f0b8a4bbc8317b097b1ac3, type: 2}
+  - {fileID: 11400000, guid: bb3af8fd3a0e0ee46b949e197093ebb8, type: 2}
+  - {fileID: 11400000, guid: f52e7c497271ce847bbb3d32b64f98fd, type: 2}

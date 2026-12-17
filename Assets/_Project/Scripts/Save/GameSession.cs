@@ -45,7 +45,8 @@ namespace SurvivalLife.Save
         // 14 — + сезоны (calendarStartUtcTicks — начало календаря, долги сезонного расхода; в старых — весна с сегодня)
         // 15 — + задания (CampState.quests) и счётчики игры (CampState.stats); в старых — нет, задания начнутся сначала
         // 16 — + события радиовышки (CampState.radioEvent, nextRadioEventUtcTicks, radioLog); в старых — сигналов ещё не было
-        private const int SaveVersion = 16;
+        // 17 — + торговец (CampState.trader); в старых — ещё не приезжал
+        private const int SaveVersion = 17;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -263,6 +264,8 @@ namespace SurvivalLife.Save
         public const string StatHouseEntered = "house_entered";
         /// <summary>Ответы на сигналы вышки, доведённые до конца (8.3).</summary>
         public const string StatRadioEvents = "radio_events";
+        /// <summary>Обменов и спецпредложений у торговца.</summary>
+        public const string StatTrades = "trades";
         /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
         public const string StatRaidsSurvivedAtPrefix = StatRaidsSurvived + ":";
 
@@ -899,6 +902,9 @@ namespace SurvivalLife.Save
                 Camp.radioEvent ??= new RadioEventState(); // до версии 16
                 Camp.radioLog ??= new RadioEventLog();
                 Camp.radioLog.loot ??= new List<ItemCount>();
+                Camp.trader ??= new TraderState(); // до версии 17
+                Camp.trader.barters ??= new List<ItemCount>();
+                Camp.trader.specials ??= new List<ItemCount>();
                 Camp.visitors ??= new List<SurvivorState>(); // до версии 7
                 foreach (LotState lot in Camp.lots)
                 {

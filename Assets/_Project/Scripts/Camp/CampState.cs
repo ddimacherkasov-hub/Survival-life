@@ -149,6 +149,21 @@ namespace SurvivalLife.Camp
         public int count;
     }
 
+    /// <summary>
+    /// Торговец (8.3): когда приехал и уедет, когда приедет снова, что привёз в этот раз. barters — id обмена и сколько
+    /// раз ещё можно обменять; specials — id предмета и 1 (ещё можно взять) / 0 (уже взяли).
+    /// </summary>
+    [Serializable]
+    public class TraderState
+    {
+        public long arrivedUtcTicks;
+        public long leaveUtcTicks;
+        [Tooltip("Когда приедет в следующий раз (0 — расписание ещё не начато)")]
+        public long nextUtcTicks;
+        public List<ItemCount> barters = new List<ItemCount>();
+        public List<ItemCount> specials = new List<ItemCount>();
+    }
+
     /// <summary>Событие радиовышки (8.3): пойманный сигнал и ответ на него. id пустой — сигнала нет.</summary>
     [Serializable]
     public class RadioEventState
@@ -286,6 +301,9 @@ namespace SurvivalLife.Camp
         [Tooltip("Когда поймается следующий сигнал (0 — вышки ещё нет)")]
         public long nextRadioEventUtcTicks;
         public RadioEventLog radioLog = new RadioEventLog();
+
+        [Header("Торговец (этап 8.3, с версии сохранения 17)")]
+        public TraderState trader = new TraderState();
 
         public LotState Get(string lotId)
         {

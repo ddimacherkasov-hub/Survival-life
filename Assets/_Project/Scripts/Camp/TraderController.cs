@@ -1,0 +1,282 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Items;
+using SurvivalLife.Save;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>Можно ли обменять / взять спецпредложение.</summary>
+    public enum TradeCheck
+    {
+        Ok,
+        NotHere,
+        SoldOut,
+        NotEnough,
+        StashFull,
+    }
+
+    /// <summary>
+    /// Торговец (этап 8.3, на объекте Camp). Раз в intervalHours реального времени (и пока игра закрыта) приезжает
+    /// к воротам и стоит stayHours. Привозит несколько случайных обменов «ресурсы → расходка» (у каждого свой запас
+    /// на приезд) и два спецпредложения — случайное оружие и случайную броню, которые отдаёт за просмотр рекламы
+    /// (рекламу показывает окно торговца, сюда приходит уже «досмотрел»). Данные — <see cref="TraderSettings"/>.
+    /// </summary>
+    [DefaultExecutionOrder(27)]
+    public class TraderController : MonoBehaviour
+    {
+        [SerializeField] private TraderSettings settings;
+        [Tooltip("Фургон у ворот — виден, пока торговец здесь")]
+        [SerializeField] private GameObject van;
+
+        private float nextCheck;
+
+        public event Action Arrived;
+        public event Action Left;
+        /// <summary>Что-то изменилось (для окон).</summary>
+        public event Action Changed;
+
+        public TraderSettings Settings => settings;
+        private GameSession Session => GameSession.Instance;
+        private TraderState State => Session.Camp.trader;
+
+        public bool IsHere => settings != null && State.leaveUtcTicks > DateTime.UtcNow.Ticks;
+        public float SecondsToLeave => IsHere ? Seconds(State.leaveUtcTicks) : 0f;
+        public float SecondsToArrival => !IsHere && State.nextUtcTicks > 0 ? Seconds(State.nextUtcTicks) : 0f;
+
+        private void Start()
+        {
+            Process(); // приезжал ли, пока игра была закрыта
+            UpdateVan();
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledTime >= nextCheck)
+            {
+                nextCheck = Time.unscaledTime + 1f;
+                Process();
+            }
+        }
+
+        public void Process()
+        {
+            if (settings == null || Session == null)
+            {
+                return;
+            }
+            long now = DateTime.UtcNow.Ticks;
+            if (State.leaveUtcTicks > 0 && now >= State.leaveUtcTicks)
+            {
+                State.leaveUtcTicks = 0;
+                State.barters.Clear();
+                State.specials.Clear();
+                UpdateVan();
+                Left?.Invoke();
+                Changed?.Invoke();
+            }
+            if (State.leaveUtcTicks > 0)
+            {
+                return;
+            }
+            if (State.nextUtcTicks == 0)
+            {
+                State.nextUtcTicks = now + Hours(settings.firstArrivalHours);
+                Changed?.Invoke();
+            }
+            else if (now >= State.nextUtcTicks)
+            {
+                Arrive(now);
+            }
+        }
+
+        /// <summary>Приезд: сейчас (если игра была закрыта дольше интервала — всё равно ждёт игрока полный срок).</summary>
+        private void Arrive(long now)
+        {
+            State.arrivedUtcTicks = now;
+            State.leaveUtcTicks = now + Hours(settings.stayHours);
+            State.nextUtcTicks = now + Hours(settings.intervalHours);
+            State.barters.Clear();
+            State.specials.Clear();
+
+            var pool = new List<TraderBarter>();
+            foreach (TraderBarter barter in settings.barters)
+            {
+                if (barter != null && !string.IsNullOrEmpty(barter.id) && barter.get != null && barter.get.item != null)
+                {
+                    pool.Add(barter);
+                }
+            }
+            for (int i = 0; i < settings.barterSlots && pool.Count > 0; i++)
+            {
+                int index = UnityEngine.Random.Range(0, pool.Count);
+                State.barters.Add(new ItemCount { id = pool[index].id, count = Mathf.Max(1, pool[index].stock) });
+                pool.RemoveAt(index);
+            }
+            AddSpecial(settings.specialWeapons);
+            AddSpecial(settings.specialArmor);
+
+            UpdateVan();
+            Arrived?.Invoke();
+            Changed?.Invoke();
+        }
+
+        private void AddSpecial(List<ItemData> pool)
+        {
+            var items = pool.FindAll(i => i != null);
+            if (items.Count > 0)
+            {
+                State.specials.Add(new ItemCount { id = items[UnityEngine.Random.Range(0, items.Count)].id, count = 1 });
+            }
+        }
+
+        private void UpdateVan()
+        {
+            if (van != null && Session != null)
+            {
+                van.SetActive(IsHere);
+            }
+        }
+
+        // ---------- Обмен ----------
+
+        /// <summary>Обмены этого приезда: что и сколько раз ещё можно.</summary>
+        public List<(TraderBarter barter, int left)> Barters
+        {
+            get
+            {
+                var list = new List<(TraderBarter, int)>();
+                if (IsHere)
+                {
+                    foreach (ItemCount entry in State.barters)
+                    {
+                        TraderBarter barter = settings.GetBarter(entry.id);
+                        if (barter != null)
+                        {
+                            list.Add((barter, entry.count));
+                        }
+                    }
+                }
+                return list;
+            }
+        }
+
+        public TradeCheck CanBarter(string barterId)
+        {
+            ItemCount entry = IsHere ? State.barters.Find(b => b.id == barterId) : null;
+            TraderBarter barter = entry != null ? settings.GetBarter(barterId) : null;
+            if (barter == null)
+            {
+                return TradeCheck.NotHere;
+            }
+            if (entry.count <= 0)
+            {
+                return TradeCheck.SoldOut;
+            }
+            if (!Session.HasInStash(barter.give))
+            {
+                return TradeCheck.NotEnough;
+            }
+            int freed = 0;
+            foreach (ItemStack stack in barter.give)
+            {
+                freed += stack != null && stack.item != null ? stack.count : 0;
+            }
+            return Session.StashFree + freed < barter.get.count ? TradeCheck.StashFull : TradeCheck.Ok;
+        }
+
+        public bool Barter(string barterId)
+        {
+            if (CanBarter(barterId) != TradeCheck.Ok)
+            {
+                return false;
+            }
+            TraderBarter barter = settings.GetBarter(barterId);
+            if (!Session.TryPayFromStash(barter.give))
+            {
+                return false;
+            }
+            Session.AddToStash(barter.get.item, barter.get.count);
+            State.barters.Find(b => b.id == barterId).count--;
+            Session.AddStat(GameSession.StatTrades);
+            Changed?.Invoke();
+            return true;
+        }
+
+        // ---------- Спецпредложения (за рекламу) ----------
+
+        public int SpecialCount => IsHere ? State.specials.Count : 0;
+
+        public ItemData Special(int index) =>
+            index >= 0 && index < SpecialCount ? Session.Items.GetById(State.specials[index].id) : null;
+
+        public bool IsSpecialTaken(int index) => index >= 0 && index < SpecialCount && State.specials[index].count <= 0;
+
+        public TradeCheck CanTakeSpecial(int index)
+        {
+            if (Special(index) == null)
+            {
+                return TradeCheck.NotHere;
+            }
+            if (IsSpecialTaken(index))
+            {
+                return TradeCheck.SoldOut;
+            }
+            return Session.StashFree < 1 ? TradeCheck.StashFull : TradeCheck.Ok;
+        }
+
+        /// <summary>Отдать спецпредложение — вызывать, когда реклама досмотрена.</summary>
+        public bool TakeSpecial(int index)
+        {
+            if (CanTakeSpecial(index) != TradeCheck.Ok)
+            {
+                return false;
+            }
+            Session.AddToStash(Special(index), 1);
+            State.specials[index].count = 0;
+            Session.AddStat(GameSession.StatTrades);
+            Changed?.Invoke();
+            return true;
+        }
+
+        // ---------- Время и отладка ----------
+
+        private static long Hours(float hours) => (long)(hours * TimeSpan.TicksPerHour);
+
+        private static float Seconds(long untilTicks) =>
+            Mathf.Max(0f, (float)((untilTicks - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+
+        /// <summary>Отладка: приехать прямо сейчас (если уже здесь — привезти новый товар).</summary>
+        public void DebugArriveNow()
+        {
+            if (settings != null)
+            {
+                Arrive(DateTime.UtcNow.Ticks);
+            }
+        }
+
+        /// <summary>Отладка и тесты: сдвинуть расписание на часы вперёд.</summary>
+        public void DebugSkipHours(float hours)
+        {
+            long shift = Hours(hours);
+            if (State.nextUtcTicks > 0)
+            {
+                State.nextUtcTicks -= shift;
+            }
+            if (State.leaveUtcTicks > 0)
+            {
+                State.leaveUtcTicks -= shift;
+                State.arrivedUtcTicks -= shift;
+            }
+            Process();
+        }
+
+#if UNITY_EDITOR
+        public void SetupInEditor(TraderSettings traderSettings, GameObject traderVan)
+        {
+            settings = traderSettings;
+            van = traderVan;
+        }
+#endif
+    }
+}
