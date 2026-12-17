@@ -42,6 +42,11 @@ namespace SurvivalLife.UI
         [SerializeField] private Text debugCampLabel;
         [SerializeField] private Button closeButton;
         [SerializeField] private Text closeLabel;
+        [Header("Чёрный рынок (9.6)")]
+        [SerializeField] private Button[] marketButtons = new Button[0];
+        [SerializeField] private Text[] marketLabels = new Text[0];
+        [SerializeField] private Button debugMarketButton;
+        [SerializeField] private Text debugMarketLabel;
         [Header("Кнопка на экране базы")]
         [SerializeField] private Button openButton;
         [SerializeField] private Text openLabel;
@@ -115,6 +120,12 @@ namespace SurvivalLife.UI
             debugEnvoyButton?.onClick.AddListener(() => raiders?.DebugEnvoyNow());
             debugRaidButton?.onClick.AddListener(() => raiders?.DebugRaidNow());
             debugCampButton?.onClick.AddListener(() => raiders?.DebugFindCamp());
+            debugMarketButton?.onClick.AddListener(() => raiders?.DebugMarketNow());
+            for (int i = 0; i < marketButtons.Length; i++)
+            {
+                int index = i;
+                marketButtons[i]?.onClick.AddListener(() => PressMarket(index));
+            }
             SetText(titleText, Loc.Get("ui.raiders.title"));
             SetText(refuseLabel, Loc.Get("ui.raiders.refuse"));
             SetText(shootLabel, Loc.Get("ui.raiders.shoot"));
@@ -122,6 +133,7 @@ namespace SurvivalLife.UI
             SetText(debugEnvoyLabel, Loc.Get("ui.raiders.debug_envoy"));
             SetText(debugRaidLabel, Loc.Get("ui.raiders.debug_raid"));
             SetText(debugCampLabel, Loc.Get("ui.raiders.debug_camp"));
+            SetText(debugMarketLabel, Loc.Get("ui.raiders.debug_market"));
             SetText(closeLabel, Loc.Get("ui.common.close"));
             if (root != null)
             {
@@ -155,7 +167,8 @@ namespace SurvivalLife.UI
         private void OnEnvoyArrived()
         {
             UpdateOpenButton();
-            toast?.Show(Loc.Format("ui.raiders.toast_envoy", UiFormat.Time(raiders.SecondsToAnswer)), Open);
+            toast?.Show(Loc.Format(raiders.IsMarket ? "ui.raiders.toast_market" : "ui.raiders.toast_envoy",
+                UiFormat.Time(raiders.SecondsToAnswer)), Open);
         }
 
         private void OnAnswered(RaiderController.Answer answer)
@@ -167,6 +180,7 @@ namespace SurvivalLife.UI
                 RaiderController.Answer.HaggleLost => "ui.raiders.toast_haggle_lost",
                 RaiderController.Answer.Shot => "ui.raiders.toast_shot",
                 RaiderController.Answer.Ignored => "ui.raiders.toast_ignored",
+                RaiderController.Answer.MarketLeft => "ui.raiders.toast_market_left",
                 _ => "ui.raiders.toast_refused",
             };
             toast?.Show(Loc.Format(key, UiFormat.Time(raiders.SecondsToRaid)), Open);
@@ -195,7 +209,7 @@ namespace SurvivalLife.UI
             Color color;
             if (raiders.EnvoyHere)
             {
-                label = Loc.Get("ui.raiders.button_envoy");
+                label = Loc.Get(raiders.IsMarket ? "ui.raiders.button_market" : "ui.raiders.button_envoy");
                 color = AlertColor;
             }
             else if (raiders.RaidPending)
@@ -254,22 +268,28 @@ namespace SurvivalLife.UI
             }
             bool report = raiders.HasReport;
             bool envoy = raiders.EnvoyHere && !report;
-            SetText(titleText, report ? raiders.ReportTitle(raiders.Report) : Loc.Get("ui.raiders.title"));
+            bool market = envoy && raiders.IsMarket;
+            SetText(titleText, report ? raiders.ReportTitle(raiders.Report)
+                : Loc.Get(market ? "ui.raiders.market_title" : "ui.raiders.title"));
             if (titleText != null)
             {
                 titleText.color = report && !raiders.Report.breach ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.45f);
             }
-            SetActive(debugThreatButton, !report);
-            SetActive(debugEnvoyButton, !report);
-            SetActive(debugRaidButton, !report);
-            SetActive(debugCampButton, !report && raiders.IsActive && !raiders.CampIsFound);
+            SetActive(debugThreatButton, !report && !market);
+            SetActive(debugEnvoyButton, !report && !market);
+            SetActive(debugRaidButton, !report && !market);
+            SetActive(debugCampButton, !report && !market && raiders.IsActive && !raiders.CampIsFound);
+            SetActive(debugMarketButton, !report && !envoy && raiders.IsActive);
             SetText(closeLabel, Loc.Get(report ? "ui.attack.report_ok" : "ui.common.close"));
-            SetActive(payButton, envoy);
-            SetActive(haggleButton, envoy);
+            SetActive(payButton, envoy && !market);
+            SetActive(haggleButton, envoy && !market);
             SetActive(refuseButton, envoy);
             SetActive(shootButton, envoy);
-            SetText(bodyText, report ? raiders.ReportText(raiders.Report) : envoy ? EnvoyText() : StatusText());
-            if (!envoy)
+            SetText(refuseLabel, Loc.Get(market ? "ui.raiders.market_leave" : "ui.raiders.refuse"));
+            RefreshMarket(market);
+            SetText(bodyText, report ? raiders.ReportText(raiders.Report)
+                : market ? MarketText() : envoy ? EnvoyText() : StatusText());
+            if (!envoy || market)
             {
                 return;
             }
@@ -358,6 +378,58 @@ namespace SurvivalLife.UI
             return builder.ToString();
         }
 
+        // ---------- Чёрный рынок (9.6) ----------
+
+        private void RefreshMarket(bool market)
+        {
+            for (int i = 0; i < marketButtons.Length; i++)
+            {
+                Button button = marketButtons[i];
+                TraderBarter lot = market ? raiders.MarketLot(i) : null;
+                SetActive(button, lot != null);
+                if (lot == null || button == null)
+                {
+                    continue;
+                }
+                TradeCheck check = raiders.CanBuyMarket(i);
+                button.interactable = check == TradeCheck.Ok;
+                builder.Clear();
+                builder.Append("<b>").Append(lot.get.count).Append(' ').Append(UiFormat.ItemName(lot.get.item)).Append("</b>");
+                if (lot.get.item.category == ItemCategory.WeaponFragment)
+                {
+                    builder.Append(' ').Append(Loc.Format("ui.raiders.market_have", GameSession.Instance.CountInStash(lot.get.item)));
+                }
+                builder.Append("\n<size=20>");
+                builder.Append(check switch
+                {
+                    TradeCheck.SoldOut => Loc.Get("ui.raiders.market_sold"),
+                    TradeCheck.StashFull => Loc.Get("ui.trader.stash_full"),
+                    _ => "← " + UiFormat.Cost(lot.give, GameSession.Instance),
+                });
+                builder.Append("</size>");
+                SetText(i < marketLabels.Length ? marketLabels[i] : null, builder.ToString());
+            }
+        }
+
+        private string MarketText()
+        {
+            builder.Clear();
+            builder.Append(Loc.Get("ui.raiders.market_speech"));
+            builder.Append("\n").Append(Loc.Format("ui.raiders.market_left", UiFormat.Time(raiders.SecondsToAnswer)));
+            builder.Append("\n<size=22>").Append(Loc.Get("ui.raiders.market_hint")).Append("</size>");
+            return builder.ToString();
+        }
+
+        /// <summary>Купить лот чёрного рынка (для тестов тоже).</summary>
+        public void PressMarket(int index)
+        {
+            TraderBarter lot = raiders != null ? raiders.MarketLot(index) : null;
+            if (lot != null && raiders.BuyMarket(index))
+            {
+                toast?.Show(Loc.Format("ui.raiders.toast_market_bought", Loc.Get(lot.get.item.nameKey), lot.get.count), Open);
+            }
+        }
+
         // ---------- Ответы (для тестов тоже) ----------
 
         public void PressPay() => raiders?.Pay();
@@ -410,6 +482,14 @@ namespace SurvivalLife.UI
             openButton = open;
             openLabel = openText;
             toast = questToast;
+        }
+
+        public void SetupMarketInEditor(Button[] lots, Text[] lotTexts, Button debugMarket, Text debugMarketText)
+        {
+            marketButtons = lots;
+            marketLabels = lotTexts;
+            debugMarketButton = debugMarket;
+            debugMarketLabel = debugMarketText;
         }
 
         public void SetupCampDebugInEditor(Button debugCamp, Text debugCampText)

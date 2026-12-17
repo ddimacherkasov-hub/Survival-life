@@ -76,6 +76,18 @@ namespace SurvivalLife.Camp
         [Range(0f, 0.2f)] public float haggleChancePerWits = 0.06f;
         [Range(0f, 1f)] public float haggleMaxChance = 0.85f;
 
+        [Header("Чёрный рынок (9.6): гонец вместо дани приносит товар")]
+        [Tooltip("Сколько раз подряд надо заплатить дань, чтобы гонец мог прийти торговать")]
+        [Min(1)] public int marketMinPaid = 2;
+        [Tooltip("Шанс, что такой гонец придёт с товаром, а не за данью")]
+        [Range(0f, 1f)] public float marketChance = 0.6f;
+        [Tooltip("Сколько разных лотов он приносит")]
+        [Min(1)] public int marketOffers = 3;
+        [Tooltip("Угроза падает за каждую сделку")]
+        [Min(0f)] public float marketDealThreatDrop = 5f;
+        [Tooltip("Товар: редкое, чего нет у торговца; курс хуже торговца. id лотов хранятся в сохранениях — не менять")]
+        public List<TraderBarter> marketLots = new List<TraderBarter>();
+
         [Header("Налёт (9.2): когда")]
         [Tooltip("После отказа — в этот час базы, не раньше чем через minRaidDelayGameHours")]
         [Range(0f, 24f)] public float raidHour = 12f;
@@ -108,6 +120,8 @@ namespace SurvivalLife.Camp
         {
             "chatter.raid.1", "chatter.raid.2", "chatter.raid.3", "chatter.raid.4", "chatter.raid.5", "chatter.raid.6",
         };
+
+        public TraderBarter GetMarketLot(string id) => marketLots.Find(l => l != null && l.id == id);
 
         public bool IsValuable(ItemData item) =>
             item != null && (valuableCategories.Contains(item.category) || extraValuables.Contains(item));

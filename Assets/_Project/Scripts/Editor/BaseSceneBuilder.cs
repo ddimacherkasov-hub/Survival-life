@@ -1841,6 +1841,16 @@ namespace SurvivalLife.EditorTools
             title.color = new Color(1f, 0.55f, 0.45f);
             Text body = CreateLayoutText(window.transform, "Body", font, 26, TextAnchor.UpperLeft);
             body.supportRichText = true;
+            // Чёрный рынок (9.6): до трёх лотов — видны, только когда гонец пришёл торговать
+            var marketButtons = new Button[3];
+            var marketLabels = new Text[3];
+            for (int i = 0; i < marketButtons.Length; i++)
+            {
+                marketButtons[i] = WindowButton(window, "MarketLot" + i, font, sprite, new Color(0.35f, 0.25f, 0.4f, 0.95f), 76f,
+                    out marketLabels[i]);
+                marketLabels[i].fontSize = 24;
+                marketLabels[i].supportRichText = true;
+            }
             Button pay = WindowButton(window, "PayButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 64f, out Text payLabel);
             Button haggle = WindowButton(window, "HaggleButton", font, sprite, new Color(0.6f, 0.45f, 0.15f, 0.95f), 64f, out Text haggleLabel);
             Button refuse = WindowButton(window, "RefuseButton", font, sprite, new Color(0.55f, 0.2f, 0.15f, 0.95f), 64f, out Text refuseLabel);
@@ -1849,6 +1859,7 @@ namespace SurvivalLife.EditorTools
             Button debugEnvoy = WindowButton(window, "DebugEnvoyButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugEnvoyLabel);
             Button debugRaid = WindowButton(window, "DebugRaidButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugRaidLabel);
             Button debugCamp = WindowButton(window, "DebugCampButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugCampLabel);
+            Button debugMarket = WindowButton(window, "DebugMarketButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugMarketLabel);
             Button close = WindowButton(window, "CloseButton", font, sprite, new Color(0.3f, 0.3f, 0.3f, 0.95f), 64f, out Text closeLabel);
             window.SetActive(false);
 
@@ -1858,6 +1869,7 @@ namespace SurvivalLife.EditorTools
                 debugEnvoy, debugEnvoyLabel, debugRaid, debugRaidLabel, close, closeLabel, openButton, openLabel,
                 canvas.GetComponent<QuestToast>());
             raiderWindow.SetupCampDebugInEditor(debugCamp, debugCampLabel);
+            raiderWindow.SetupMarketInEditor(marketButtons, marketLabels, debugMarket, debugMarketLabel);
         }
 
         private static Button WindowButton(GameObject window, string name, Font font, Sprite sprite, Color color, float height,

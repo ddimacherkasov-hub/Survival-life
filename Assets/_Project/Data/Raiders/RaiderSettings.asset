@@ -24,6 +24,10 @@ MonoBehaviour:
   payThreatDrop: 30
   killThreatDrop: 1
   leaderWoundedPauseHours: 36
+  scoutBaseChance: 0.1
+  scoutChancePerStat: 0.015
+  scoutChancePerRaid: 0.1
+  scoutMaxChance: 0.6
   watchThreshold: 25
   angryThreshold: 60
   envoyThreshold: 40
@@ -37,6 +41,85 @@ MonoBehaviour:
   haggleBaseChance: 0.25
   haggleChancePerWits: 0.06
   haggleMaxChance: 0.85
+  marketMinPaid: 2
+  marketChance: 0.6
+  marketOffers: 3
+  marketDealThreatDrop: 5
+  marketLots:
+  - id: bm_ammo_pistol_ap
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    get:
+      item: {fileID: 11400000, guid: 12e6c988dfb892440a9fc82e010607d3, type: 2}
+      count: 15
+    stock: 1
+  - id: bm_ammo_rifle_ap
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    get:
+      item: {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
+      count: 10
+    stock: 1
+  - id: bm_ammo_rifle_inc
+    give:
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    get:
+      item: {fileID: 11400000, guid: 0220aaa7338e59748915249bda3d3a52, type: 2}
+      count: 10
+    stock: 1
+  - id: bm_ammo_shotgun_inc
+    give:
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    get:
+      item: {fileID: 11400000, guid: 694d15bf83ee789419730d37c75ae4e2, type: 2}
+      count: 8
+    stock: 1
+  - id: bm_acid_grenade
+    give:
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+      count: 1
+    get:
+      item: {fileID: 11400000, guid: c2f1622779d894b4f9aa6744e2c16f34, type: 2}
+      count: 2
+    stock: 1
+  - id: bm_rifle_fragment
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 15
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 6
+    get:
+      item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
+      count: 1
+    stock: 1
+  - id: bm_assault_rifle_fragment
+    give:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 4
+    get:
+      item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+      count: 1
+    stock: 1
   raidHour: 12
   minRaidDelayGameHours: 12
   angryRaidGameHours: 1

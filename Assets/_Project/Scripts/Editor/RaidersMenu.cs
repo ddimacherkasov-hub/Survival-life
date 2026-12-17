@@ -26,8 +26,10 @@ namespace SurvivalLife.EditorTools
             var settings = AssetDatabase.LoadAssetAtPath<RaiderSettings>(SettingsPath);
             if (settings != null)
             {
-                // Ассет из 9.1 — без трофеев (9.2): дописать, остальное не трогать
-                if (settings.trophies.Count == 0 && AddTrophies(settings))
+                // Ассет из 9.1 — без трофеев (9.2), до 9.6 — без чёрного рынка: дописать, остальное не трогать
+                bool dirty = settings.trophies.Count == 0 && AddTrophies(settings);
+                dirty |= settings.marketLots.Count == 0 && AddMarketLots(settings);
+                if (dirty)
                 {
                     EditorUtility.SetDirty(settings);
                     AssetDatabase.SaveAssets();
@@ -46,6 +48,7 @@ namespace SurvivalLife.EditorTools
                 settings.extraValuables.Add(fuel);
             }
             AddTrophies(settings);
+            AddMarketLots(settings);
             AssetDatabase.CreateAsset(settings, SettingsPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Созданы настройки рейдеров " + SettingsPath);
@@ -72,6 +75,50 @@ namespace SurvivalLife.EditorTools
                 }
             }
             return settings.trophies.Count > 0;
+        }
+
+        /// <summary>
+        /// Чёрный рынок (9.6): то, чего нет у торговца (особые патроны, кислотные гранаты, фрагменты оружия),
+        /// по курсу хуже торговца. По одному лоту каждого вида за визит. id лотов — в сохранениях, не менять.
+        /// </summary>
+        private static bool AddMarketLots(RaiderSettings settings)
+        {
+            var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            if (items == null)
+            {
+                return false;
+            }
+            AddLot(settings, items, "bm_ammo_pistol_ap", "ammo_pistol_ap", 15, ("metal", 8), ("parts", 3));
+            AddLot(settings, items, "bm_ammo_rifle_ap", "ammo_rifle_ap", 10, ("metal", 12), ("parts", 4));
+            AddLot(settings, items, "bm_ammo_rifle_inc", "ammo_rifle_inc", 10, ("fuel", 6), ("parts", 4));
+            AddLot(settings, items, "bm_ammo_shotgun_inc", "ammo_shotgun_inc", 8, ("fuel", 5), ("metal", 6));
+            AddLot(settings, items, "bm_acid_grenade", "acid_grenade", 2, ("fuel", 4), ("parts", 4), ("medkit", 1));
+            AddLot(settings, items, "bm_rifle_fragment", "rifle_fragment", 1, ("metal", 15), ("parts", 6));
+            AddLot(settings, items, "bm_assault_rifle_fragment", "assault_rifle_fragment", 1, ("metal", 20), ("parts", 8), ("fuel", 4));
+            return settings.marketLots.Count > 0;
+        }
+
+        private static void AddLot(RaiderSettings settings, ItemDatabase items, string id, string getId, int getCount,
+            params (string item, int count)[] give)
+        {
+            ItemData get = items.GetById(getId);
+            if (get == null)
+            {
+                Debug.LogWarning("[Survival Life] Чёрный рынок: нет предмета " + getId);
+                return;
+            }
+            var lot = new TraderBarter { id = id, get = new ItemStack(get, getCount), stock = 1 };
+            foreach ((string itemId, int count) in give)
+            {
+                ItemData item = items.GetById(itemId);
+                if (item == null)
+                {
+                    Debug.LogWarning("[Survival Life] Чёрный рынок: нет предмета " + itemId);
+                    return;
+                }
+                lot.give.Add(new ItemStack(item, count));
+            }
+            settings.marketLots.Add(lot);
         }
     }
 }

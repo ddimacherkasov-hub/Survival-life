@@ -173,6 +173,13 @@ namespace SurvivalLife.Camp
         public List<ItemCount> tribute = new List<ItemCount>();
         [Tooltip("С этим гонцом уже торговались (успешно — дань вдвое меньше)")]
         public bool haggled;
+        [Tooltip("Дань платили столько раз подряд (отказ, выстрел, молчание, провал торга, чёрный рынок — сброс). " +
+                 "С RaiderSettings.marketMinPaid гонец может прийти торговать (9.6)")]
+        public int paidStreak;
+        [Tooltip("Этот гонец пришёл с чёрным рынком: дани не требует")]
+        public bool market;
+        [Tooltip("Лоты чёрного рынка у гонца: id лота (RaiderSettings.marketLots) и сколько осталось")]
+        public List<ItemCount> marketLots = new List<ItemCount>();
 
         [Tooltip("Назначенный налёт (0 — нет); расчёт — шаг 9.2")]
         public long raidUtcTicks;

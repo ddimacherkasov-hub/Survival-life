@@ -47,6 +47,8 @@ namespace SurvivalLife.Camp
             Refused,
             Shot,
             Ignored,
+            /// <summary>Гонец с чёрным рынком ушёл (отпустили или не дождался) — без налёта.</summary>
+            MarketLeft,
         }
 
         [SerializeField] private RaiderSettings settings;
@@ -211,10 +213,17 @@ namespace SurvivalLife.Camp
             bool changed = ApplyRaidNews(now);
             changed |= Grow(now);
 
-            // Гонец ждёт ответа — не дождался
+            // Гонец ждёт ответа — не дождался (торговец с чёрного рынка просто уходит)
             if (State.envoyUntilUtcTicks > 0 && now >= State.envoyUntilUtcTicks)
             {
-                EndEnvoy(Answer.Ignored, RaidReason.Ignored, false);
+                if (State.market)
+                {
+                    EndEnvoy(Answer.MarketLeft, RaidReason.None, false);
+                }
+                else
+                {
+                    EndEnvoy(Answer.Ignored, RaidReason.Ignored, false);
+                }
                 changed = true;
             }
             // Налёт
@@ -349,9 +358,18 @@ namespace SurvivalLife.Camp
             return true;
         }
 
-        /// <summary>Гонец у ворот: посчитать дань. false — на складе нечего брать.</summary>
-        private bool Arrive(long now)
+        /// <summary>
+        /// Гонец у ворот: посчитать дань. false — на складе нечего брать.
+        /// Платили дань marketMinPaid раз подряд — с шансом marketChance он приходит с чёрным рынком (market: 1 — всегда, 0 — никогда).
+        /// </summary>
+        private bool Arrive(long now, float marketRoll = -1f)
         {
+            float roll = marketRoll >= 0f ? marketRoll : UnityEngine.Random.value;
+            if (State.paidStreak >= settings.marketMinPaid && settings.marketLots.Count > 0 && roll < settings.marketChance)
+            {
+                ArriveWithMarket(now);
+                return true;
+            }
             List<ItemCount> tribute = ComputeTribute();
             if (tribute.Count == 0)
             {
@@ -427,7 +445,7 @@ namespace SurvivalLife.Camp
             }
         }
 
-        public bool CanPay => EnvoyHere && Session.HasInStash(Tribute);
+        public bool CanPay => EnvoyHere && !State.market && Session.HasInStash(Tribute);
 
         /// <summary>Отдать дань: ресурсы уходят, угроза падает, гонец уходит.</summary>
         public bool Pay()
@@ -437,6 +455,7 @@ namespace SurvivalLife.Camp
                 return false;
             }
             State.threat = Mathf.Max(0f, State.threat - settings.payThreatDrop);
+            State.paidStreak++;
             Session.AddStat(GameSession.StatRaiderTributes);
             EndEnvoy(Answer.Paid, RaidReason.None, false);
             return true;
@@ -471,7 +490,7 @@ namespace SurvivalLife.Camp
             }
         }
 
-        public bool CanHaggle => EnvoyHere && !State.haggled;
+        public bool CanHaggle => EnvoyHere && !State.market && !State.haggled;
 
         /// <summary>
         /// Поторговаться: успех — дань вдвое меньше (гонец ждёт ответа дальше), провал — гонец уходит злым,
@@ -499,10 +518,14 @@ namespace SurvivalLife.Camp
             return false;
         }
 
-        /// <summary>Отказать — налёт на следующий день.</summary>
+        /// <summary>Отказать — налёт на следующий день. Гонца с чёрным рынком — просто отпустить.</summary>
         public void Refuse()
         {
-            if (EnvoyHere)
+            if (IsMarket)
+            {
+                EndEnvoy(Answer.MarketLeft, RaidReason.None, false);
+            }
+            else if (EnvoyHere)
             {
                 EndEnvoy(Answer.Refused, RaidReason.Refused, false);
             }
@@ -524,6 +547,12 @@ namespace SurvivalLife.Camp
             State.envoyUntilUtcTicks = 0;
             State.tribute.Clear();
             State.haggled = false;
+            State.market = false;
+            State.marketLots.Clear();
+            if (answer != Answer.Paid)
+            {
+                State.paidStreak = 0; // отказ, выстрел, молчание, провал торга, чёрный рынок — копить заново
+            }
             if (raid != RaidReason.None)
             {
                 State.raidUtcTicks = RaidTime(now, soon);
@@ -538,6 +567,95 @@ namespace SurvivalLife.Camp
             UpdateEnvoy();
             Answered?.Invoke(answer);
             Changed?.Invoke();
+        }
+
+        // ---------- Чёрный рынок (9.6) ----------
+
+        /// <summary>У ворот гонец с товаром, а не за данью.</summary>
+        public bool IsMarket => EnvoyHere && State.market;
+        public int PaidStreak => State.paidStreak;
+        public int MarketLotCount => IsMarket ? State.marketLots.Count : 0;
+
+        private void ArriveWithMarket(long now)
+        {
+            State.tribute.Clear();
+            State.haggled = false;
+            State.market = true;
+            State.marketLots.Clear();
+            var pool = new List<TraderBarter>(settings.marketLots.FindAll(l => l != null && l.get != null && l.get.item != null));
+            for (int i = 0; i < settings.marketOffers && pool.Count > 0; i++)
+            {
+                int pick = UnityEngine.Random.Range(0, pool.Count);
+                State.marketLots.Add(new ItemCount { id = pool[pick].id, count = pool[pick].stock });
+                pool.RemoveAt(pick);
+            }
+            State.envoyUntilUtcTicks = now + Hours(settings.answerHours);
+            Session.Save();
+            UpdateEnvoy();
+            EnvoyArrived?.Invoke();
+        }
+
+        /// <summary>Лот гонца по номеру (null — нет такого).</summary>
+        public TraderBarter MarketLot(int index) =>
+            index >= 0 && index < MarketLotCount ? settings.GetMarketLot(State.marketLots[index].id) : null;
+
+        /// <summary>Сколько этого лота у гонца осталось.</summary>
+        public int MarketLotLeft(int index) => index >= 0 && index < MarketLotCount ? State.marketLots[index].count : 0;
+
+        public TradeCheck CanBuyMarket(int index)
+        {
+            TraderBarter lot = MarketLot(index);
+            if (lot == null)
+            {
+                return TradeCheck.NotHere;
+            }
+            if (MarketLotLeft(index) <= 0)
+            {
+                return TradeCheck.SoldOut;
+            }
+            if (!Session.HasInStash(lot.give))
+            {
+                return TradeCheck.NotEnough;
+            }
+            int freed = 0;
+            foreach (ItemStack stack in lot.give)
+            {
+                freed += stack != null && stack.item != null ? stack.count : 0;
+            }
+            return Session.StashFree + freed < lot.get.count ? TradeCheck.StashFull : TradeCheck.Ok;
+        }
+
+        /// <summary>Купить лот: ресурсы уходят, товар — на склад, угроза чуть падает. Гонец ждёт дальше.</summary>
+        public bool BuyMarket(int index)
+        {
+            if (CanBuyMarket(index) != TradeCheck.Ok)
+            {
+                return false;
+            }
+            TraderBarter lot = MarketLot(index);
+            if (!Session.TryPayFromStash(lot.give))
+            {
+                return false;
+            }
+            Session.AddToStash(lot.get.item, lot.get.count);
+            State.marketLots[index].count--;
+            State.threat = Mathf.Max(0f, State.threat - settings.marketDealThreatDrop);
+            Session.AddStat(GameSession.StatRaiderMarketDeals);
+            Session.Save();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Отладка: гонец с чёрным рынком сейчас.</summary>
+        public void DebugMarketNow()
+        {
+            if (IsActive && !EnvoyHere && settings.marketLots.Count > 0)
+            {
+                State.raidUtcTicks = 0;
+                State.raidReason = 0;
+                ArriveWithMarket(DateTime.UtcNow.Ticks);
+                Changed?.Invoke();
+            }
         }
 
         /// <summary>Когда налёт: провал торга — через angryRaidGameHours; иначе — в raidHour следующего дня базы.</summary>
@@ -827,6 +945,8 @@ namespace SurvivalLife.Camp
             }
             State.envoyUntilUtcTicks = 0;
             State.tribute.Clear();
+            State.market = false;
+            State.marketLots.Clear();
             UpdateEnvoy();
             State.raidReason = (int)RaidReason.Refused;
             State.raidUtcTicks = DateTime.UtcNow.Ticks + (long)(Mathf.Max(1f, settings.battleGameHours * GameHourSeconds - 0.2f) * TimeSpan.TicksPerSecond);
