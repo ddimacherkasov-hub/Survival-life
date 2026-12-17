@@ -125,6 +125,9 @@ namespace SurvivalLife.Combat
             }
         }
 
+        /// <summary>Сменить сторону (спасённый выживший в рейде создаётся кодом и должен быть «своим»).</summary>
+        public void SetTeam(Team newTeam) => team = newTeam;
+
         public void Configure(float newMaxHealth, float newAimPriority)
         {
             maxHealth = Mathf.Max(1f, newMaxHealth);
