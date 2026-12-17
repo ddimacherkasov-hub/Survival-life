@@ -21,10 +21,16 @@ namespace SurvivalLife.Camp
         [Min(0f)] public float warnHours = 12f;
 
         [Header("Орда")]
-        [Tooltip("Сила первой орды")]
-        [Min(0f)] public float baseStrength = 8f;
-        [Tooltip("Прибавка силы за каждое прошлое нападение")]
-        [Min(0f)] public float strengthPerAttack = 4f;
+        // Баланс 17.12: сила орды — по размеру лагеря (выжившие + уровни построек), а не по числу ночей.
+        // Большой лагерь шумнее и заметнее; полная оборона (4 охранника + 4 турели) держит полностью отстроенную базу.
+        [Tooltip("Сила орды на пустую базу")]
+        [Min(0f)] public float baseStrength = 2f;
+        [Tooltip("+ к силе за каждого выжившего в лагере")]
+        [Min(0f)] public float strengthPerSurvivor = 2f;
+        [Tooltip("+ к силе за каждый уровень построек (кроме обороны: частокол и турели не считаются)")]
+        [Min(0f)] public float strengthPerBuildingLevel = 1f;
+        [Tooltip("+ к силе за каждое прошлое нападение (0 — не растёт от числа ночей)")]
+        [Min(0f)] public float strengthPerAttack = 0f;
         [Tooltip("Разброс силы: ±доля")]
         [Range(0f, 0.5f)] public float strengthSpread = 0.15f;
 

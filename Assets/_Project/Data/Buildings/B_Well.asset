@@ -30,8 +30,8 @@ MonoBehaviour:
     buildTimeSeconds: 60
     storageCapacity: 0
     producedItem: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
-    producedPerHour: 3
-    productionCapacity: 12
+    producedPerHour: 0.5
+    productionCapacity: 6
     survivorSlots: 1
     defenseHealth: 0
   - cost:
@@ -42,8 +42,8 @@ MonoBehaviour:
     buildTimeSeconds: 240
     storageCapacity: 0
     producedItem: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
-    producedPerHour: 6
-    productionCapacity: 24
+    producedPerHour: 1.4
+    productionCapacity: 16
     survivorSlots: 2
     defenseHealth: 0
   recipes: []

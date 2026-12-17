@@ -123,9 +123,10 @@ namespace SurvivalLife.EditorTools
                     Color = new Color(0.40f, 0.65f, 0.30f), Height = 0.4f, WorkStat = SurvivorStat.Endurance,
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 8), ("cloth", 2)), Time = 45f, Produces = "food_can", PerHour = 2f, Buffer = 10, Slots = 1 },
-                        new LevelSpec { Cost = C(("wood", 15), ("water", 5)), Time = 180f, Produces = "food_can", PerHour = 4f, Buffer = 20, Slots = 2 },
-                        new LevelSpec { Cost = C(("wood", 25), ("parts", 3)), Time = 600f, Produces = "food_can", PerHour = 7f, Buffer = 35, Slots = 3 },
+                        // Баланс 17.12 (лёгкое давление): 1 ур. кормит ~4–5 выживших, 3 ур. с работниками — ~18. Буфер ≈ полсуток
+                        new LevelSpec { Cost = C(("wood", 8), ("cloth", 2)), Time = 45f, Produces = "food_can", PerHour = 0.5f, Buffer = 6, Slots = 1 },
+                        new LevelSpec { Cost = C(("wood", 15), ("water", 5)), Time = 180f, Produces = "food_can", PerHour = 1f, Buffer = 12, Slots = 2 },
+                        new LevelSpec { Cost = C(("wood", 25), ("parts", 3)), Time = 600f, Produces = "food_can", PerHour = 1.5f, Buffer = 18, Slots = 3 },
                     },
                 },
                 new Spec
@@ -134,8 +135,19 @@ namespace SurvivalLife.EditorTools
                     Color = new Color(0.35f, 0.55f, 0.80f), Height = 1.2f, WorkStat = SurvivorStat.Endurance,
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 5), ("metal", 5)), Time = 60f, Produces = "water", PerHour = 3f, Buffer = 12, Slots = 1 },
-                        new LevelSpec { Cost = C(("metal", 10), ("parts", 2)), Time = 240f, Produces = "water", PerHour = 6f, Buffer = 24, Slots = 2 },
+                        new LevelSpec { Cost = C(("wood", 5), ("metal", 5)), Time = 60f, Produces = "water", PerHour = 0.5f, Buffer = 6, Slots = 1 },
+                        new LevelSpec { Cost = C(("metal", 10), ("parts", 2)), Time = 240f, Produces = "water", PerHour = 1.4f, Buffer = 16, Slots = 2 },
+                    },
+                },
+                // Дровяник (баланс 17.12): дерево на базе больше нигде не производится. Свободный большой участок
+                new Spec
+                {
+                    Id = "woodpile", DevName = "Дровяник", Category = BuildingCategory.Production, Lot = LotSize.Large,
+                    Color = new Color(0.55f, 0.38f, 0.22f), Height = 1.1f, WorkStat = SurvivorStat.Strength,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 5), ("metal", 4)), Time = 60f, Produces = "wood", PerHour = 2f, Buffer = 20, Slots = 1 },
+                        new LevelSpec { Cost = C(("metal", 10), ("parts", 3)), Time = 300f, Produces = "wood", PerHour = 3.5f, Buffer = 35, Slots = 2 },
                     },
                 },
                 new Spec
@@ -147,8 +159,9 @@ namespace SurvivalLife.EditorTools
                     {
                         new LevelSpec { Cost = C(("wood", 15), ("metal", 10)), Time = 90f, Slots = 1 },
                         new LevelSpec { Cost = C(("metal", 20), ("parts", 5)), Time = 300f, Slots = 2 },
-                        new LevelSpec { Cost = C(("wood", 20), ("metal", 40), ("parts", 15)), Time = 900f, Slots = 3 },
-                        new LevelSpec { Cost = C(("wood", 30), ("metal", 60), ("parts", 25)), Time = 1800f, Slots = 4 },
+                        // Баланс 17.12: Мастерская 4 (оружие из фрагментов) — к 5–6 рейду
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 30), ("parts", 10)), Time = 900f, Slots = 3 },
+                        new LevelSpec { Cost = C(("wood", 25), ("metal", 40), ("parts", 15)), Time = 1200f, Slots = 4 },
                     },
                     // Три раздела; новое открывается с уровнем Мастерской. id рецептов идут в сохранение — не менять
                     Recipes = new[]

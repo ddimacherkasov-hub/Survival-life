@@ -66,6 +66,25 @@ namespace SurvivalLife.Camp
             return taken;
         }
 
+        /// <summary>«Уровень лагеря» для силы ночной орды: сумма достроенных уровней всех построек, кроме обороны.</summary>
+        public int CampLevel
+        {
+            get
+            {
+                int sum = 0;
+                foreach (LotState state in State.lots)
+                {
+                    BuildingData data = state != null && state.level > 0 && buildingDatabase != null
+                        ? buildingDatabase.GetById(state.buildingId) : null;
+                    if (data != null && data.category != BuildingCategory.Defense)
+                    {
+                        sum += state.level;
+                    }
+                }
+                return sum;
+            }
+        }
+
         /// <summary>Все постройки с прочностью (по порядку участков).</summary>
         public List<BuildingLot> DefenseLots()
         {

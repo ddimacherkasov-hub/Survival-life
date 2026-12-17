@@ -30,8 +30,8 @@ MonoBehaviour:
     buildTimeSeconds: 45
     storageCapacity: 0
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
-    producedPerHour: 2
-    productionCapacity: 10
+    producedPerHour: 0.5
+    productionCapacity: 6
     survivorSlots: 1
     defenseHealth: 0
   - cost:
@@ -42,8 +42,8 @@ MonoBehaviour:
     buildTimeSeconds: 180
     storageCapacity: 0
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
-    producedPerHour: 4
-    productionCapacity: 20
+    producedPerHour: 1
+    productionCapacity: 12
     survivorSlots: 2
     defenseHealth: 0
   - cost:
@@ -54,8 +54,8 @@ MonoBehaviour:
     buildTimeSeconds: 600
     storageCapacity: 0
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
-    producedPerHour: 7
-    productionCapacity: 35
+    producedPerHour: 1.5
+    productionCapacity: 18
     survivorSlots: 3
     defenseHealth: 0
   recipes: []

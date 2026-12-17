@@ -138,6 +138,7 @@ namespace SurvivalLife.UI
             camp.CancelPlacement();
             camp.ClearSelection();
             menuRoot.SetActive(true);
+            menuRoot.transform.SetAsLastSibling(); // поверх кнопок экрана (Торговец, Задания…)
             Refresh();
         }
 

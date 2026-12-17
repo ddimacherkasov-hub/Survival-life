@@ -838,6 +838,7 @@ namespace SurvivalLife.Localization
             { "building.storage.name", "Склад" },
             { "building.garden.name", "Огород" },
             { "building.well.name", "Колодец" },
+            { "building.woodpile.name", "Дровяник" },
             { "building.workshop.name", "Мастерская" },
             { "building.infirmary.name", "Лазарет" },
             { "building.generator.name", "Генератор" },
