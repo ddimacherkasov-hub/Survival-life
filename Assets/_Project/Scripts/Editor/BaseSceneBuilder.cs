@@ -830,8 +830,20 @@ namespace SurvivalLife.EditorTools
                 tracer.SetColor("_BaseColor", new Color(1f, 0.85f, 0.4f));
                 AssetDatabase.CreateAsset(tracer, tracerPath);
             }
-            root.AddComponent<NightBattleView>().SetupInEditor(camp.GetComponent<NightAttackController>(), camp, campLife,
-                template, tracer, FenceHalf);
+            var view = root.AddComponent<NightBattleView>();
+            view.SetupInEditor(camp.GetComponent<NightAttackController>(), camp, campLife, template, tracer, FenceHalf);
+
+            // Налёт рейдеров днём (9.2): тёмная фигура в красной повязке с винтовкой
+            var raider = new GameObject("RaiderTemplate");
+            raider.transform.SetParent(root.transform, false);
+            Material coat = PrototypeSceneBuilder.GetOrCreateMaterial("RaiderEnvoy", new Color(0.18f, 0.17f, 0.16f));
+            Material bandana = PrototypeSceneBuilder.GetOrCreateMaterial("RaiderBandana", new Color(0.7f, 0.12f, 0.1f));
+            Material gun = PrototypeSceneBuilder.GetOrCreateMaterial("RaiderRifle", new Color(0.1f, 0.1f, 0.1f));
+            AddPart(raider.transform, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.85f, 0f), new Vector3(0.5f, 0.75f, 0.42f), coat);
+            AddPart(raider.transform, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.78f, 0f), new Vector3(0.34f, 0.36f, 0.34f), bandana);
+            AddPart(raider.transform, PrimitiveType.Cube, "Rifle", new Vector3(0.2f, 1.3f, 0.45f), new Vector3(0.08f, 0.08f, 0.9f), gun);
+            raider.SetActive(false);
+            view.SetupRaidInEditor(camp.GetComponent<RaiderController>(), raider);
         }
 
         private static void AddPart(Transform parent, PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
@@ -1814,12 +1826,14 @@ namespace SurvivalLife.EditorTools
             Button shoot = WindowButton(window, "ShootButton", font, sprite, new Color(0.35f, 0.1f, 0.08f, 0.95f), 64f, out Text shootLabel);
             Button debugThreat = WindowButton(window, "DebugThreatButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugThreatLabel);
             Button debugEnvoy = WindowButton(window, "DebugEnvoyButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugEnvoyLabel);
+            Button debugRaid = WindowButton(window, "DebugRaidButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugRaidLabel);
             Button close = WindowButton(window, "CloseButton", font, sprite, new Color(0.3f, 0.3f, 0.3f, 0.95f), 64f, out Text closeLabel);
             window.SetActive(false);
 
             canvas.AddComponent<RaiderWindow>().SetupInEditor(camp.GetComponent<RaiderController>(), window, title, body,
                 pay, payLabel, haggle, haggleLabel, refuse, refuseLabel, shoot, shootLabel, debugThreat, debugThreatLabel,
-                debugEnvoy, debugEnvoyLabel, close, closeLabel, openButton, openLabel, canvas.GetComponent<QuestToast>());
+                debugEnvoy, debugEnvoyLabel, debugRaid, debugRaidLabel, close, closeLabel, openButton, openLabel,
+                canvas.GetComponent<QuestToast>());
         }
 
         private static Button WindowButton(GameObject window, string name, Font font, Sprite sprite, Color color, float height,

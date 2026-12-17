@@ -183,6 +183,32 @@ namespace SurvivalLife.Camp
         public List<ItemCount> stolen = new List<ItemCount>();
         [Tooltip("Лагерь рейдеров найден (разведка, 9.5)")]
         public bool campFound;
+
+        [Tooltip("Налётов всего / отбито")]
+        public int raids;
+        public int raidsRepelled;
+        [Tooltip("Отчёт о последнем налёте ждёт, пока его закроют")]
+        public bool hasReport;
+        public RaiderRaidReport report = new RaiderRaidReport();
+    }
+
+    /// <summary>Отчёт о налёте рейдеров (9.2).</summary>
+    [Serializable]
+    public class RaiderRaidReport
+    {
+        public long utcTicks;
+        [Tooltip("RaiderController.RaidReason")]
+        public int reason;
+        public int strength;
+        public int fire;
+        public bool breach;
+        public int damage;
+        public int broken;
+        public int ammoSpent;
+        public bool offline;
+        public List<ItemCount> stolen = new List<ItemCount>();
+        public List<ItemCount> trophies = new List<ItemCount>();
+        public List<string> injured = new List<string>();
     }
 
     /// <summary>

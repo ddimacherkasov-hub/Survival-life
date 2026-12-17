@@ -14,6 +14,7 @@ namespace SurvivalLife.UI
     /// Рейдеры на базе (этап 9.1): кнопка справа («Рейдеры: присматриваются» / «Гонец у ворот!» / «Налёт через …»),
     /// окно — что с бандой, а когда у ворот гонец — его требование и ответы: отдать дань, поторговаться (шанс по
     /// смекалке), отказать, застрелить. Плашка при приходе гонца, итог разговора — плашкой.
+    /// После налёта (9.2) окно само открывается с отчётом; «Закрыть» — отчёт прочитан.
     /// </summary>
     public class RaiderWindow : MonoBehaviour
     {
@@ -35,6 +36,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Text debugThreatLabel;
         [SerializeField] private Button debugEnvoyButton;
         [SerializeField] private Text debugEnvoyLabel;
+        [SerializeField] private Button debugRaidButton;
+        [SerializeField] private Text debugRaidLabel;
         [SerializeField] private Button closeButton;
         [SerializeField] private Text closeLabel;
         [Header("Кнопка на экране базы")]
@@ -57,6 +60,8 @@ namespace SurvivalLife.UI
         /// <summary>Надпись кнопки на экране (для тестов).</summary>
         public string ButtonText => openLabel != null ? openLabel.text : string.Empty;
         public bool ButtonVisible => openButton != null && openButton.gameObject.activeSelf;
+        /// <summary>Заголовок окна (для тестов).</summary>
+        public string Title => titleText != null ? titleText.text : string.Empty;
 
         private void Awake()
         {
@@ -102,11 +107,13 @@ namespace SurvivalLife.UI
             shootButton?.onClick.AddListener(PressShoot);
             debugThreatButton?.onClick.AddListener(() => raiders?.DebugAddThreat(20f));
             debugEnvoyButton?.onClick.AddListener(() => raiders?.DebugEnvoyNow());
+            debugRaidButton?.onClick.AddListener(() => raiders?.DebugRaidNow());
             SetText(titleText, Loc.Get("ui.raiders.title"));
             SetText(refuseLabel, Loc.Get("ui.raiders.refuse"));
             SetText(shootLabel, Loc.Get("ui.raiders.shoot"));
             SetText(debugThreatLabel, Loc.Get("ui.raiders.debug_threat"));
             SetText(debugEnvoyLabel, Loc.Get("ui.raiders.debug_envoy"));
+            SetText(debugRaidLabel, Loc.Get("ui.raiders.debug_raid"));
             SetText(closeLabel, Loc.Get("ui.common.close"));
             if (root != null)
             {
@@ -126,6 +133,10 @@ namespace SurvivalLife.UI
             {
                 nextRefresh = Time.unscaledTime + 1f;
                 UpdateOpenButton();
+                if (raiders != null && raiders.HasReport && !IsOpen)
+                {
+                    Open(); // отчёт о налёте — сразу
+                }
                 if (IsOpen)
                 {
                     Refresh();
@@ -181,7 +192,8 @@ namespace SurvivalLife.UI
             }
             else if (raiders.RaidPending)
             {
-                label = Loc.Format("ui.raiders.button_raid", UiFormat.Time(raiders.SecondsToRaid));
+                label = raiders.IsBattle ? Loc.Get("ui.raiders.button_battle")
+                    : Loc.Format("ui.raiders.button_raid", UiFormat.Time(raiders.SecondsToRaid));
                 color = AlertColor;
             }
             else if (raiders.IsPaused)
@@ -219,6 +231,10 @@ namespace SurvivalLife.UI
             {
                 root.SetActive(false);
             }
+            if (raiders != null && raiders.HasReport)
+            {
+                raiders.DismissReport();
+            }
         }
 
         private void Refresh()
@@ -228,12 +244,22 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            bool envoy = raiders.EnvoyHere;
+            bool report = raiders.HasReport;
+            bool envoy = raiders.EnvoyHere && !report;
+            SetText(titleText, report ? raiders.ReportTitle(raiders.Report) : Loc.Get("ui.raiders.title"));
+            if (titleText != null)
+            {
+                titleText.color = report && !raiders.Report.breach ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.45f);
+            }
+            SetActive(debugThreatButton, !report);
+            SetActive(debugEnvoyButton, !report);
+            SetActive(debugRaidButton, !report);
+            SetText(closeLabel, Loc.Get(report ? "ui.attack.report_ok" : "ui.common.close"));
             SetActive(payButton, envoy);
             SetActive(haggleButton, envoy);
             SetActive(refuseButton, envoy);
             SetActive(shootButton, envoy);
-            SetText(bodyText, envoy ? EnvoyText() : StatusText());
+            SetText(bodyText, report ? raiders.ReportText(raiders.Report) : envoy ? EnvoyText() : StatusText());
             if (!envoy)
             {
                 return;
@@ -273,8 +299,14 @@ namespace SurvivalLife.UI
             }
             if (raiders.RaidPending)
             {
-                builder.Append("\n\n").Append(UiFormat.Warning(Loc.Format("ui.raiders.raid_pending",
-                    UiFormat.Time(raiders.SecondsToRaid))));
+                int strength = raiders.ExpectedStrength, fire = raiders.RaidFirePower;
+                string line = Loc.Format(raiders.IsBattle ? "ui.raiders.raid_battle" : "ui.raiders.raid_pending",
+                    UiFormat.Time(raiders.SecondsToRaid), strength, fire);
+                if (fire < strength)
+                {
+                    line += " " + Loc.Get("ui.raiders.raid_weak");
+                }
+                builder.Append("\n\n").Append(UiFormat.Warning(line));
             }
             builder.Append("\n\n<size=22>").Append(Loc.Get("ui.raiders.hint")).Append("</size>");
             return builder.ToString();
@@ -343,7 +375,7 @@ namespace SurvivalLife.UI
         public void SetupInEditor(RaiderController controller, GameObject window, Text title, Text body,
             Button pay, Text payText, Button haggle, Text haggleText, Button refuse, Text refuseText,
             Button shoot, Text shootText, Button debugThreat, Text debugThreatText, Button debugEnvoy, Text debugEnvoyText,
-            Button close, Text closeText, Button open, Text openText, QuestToast questToast)
+            Button debugRaid, Text debugRaidText, Button close, Text closeText, Button open, Text openText, QuestToast questToast)
         {
             raiders = controller;
             root = window;
@@ -361,6 +393,8 @@ namespace SurvivalLife.UI
             debugThreatLabel = debugThreatText;
             debugEnvoyButton = debugEnvoy;
             debugEnvoyLabel = debugEnvoyText;
+            debugRaidButton = debugRaid;
+            debugRaidLabel = debugRaidText;
             closeButton = close;
             closeLabel = closeText;
             openButton = open;

@@ -40,3 +40,33 @@ MonoBehaviour:
   raidHour: 12
   minRaidDelayGameHours: 12
   angryRaidGameHours: 1
+  battleGameHours: 1
+  raidBaseStrength: 10
+  raidStrengthPerThreat: 0.3
+  raidStrengthSpread: 0.15
+  nonGuardFireFactor: 0.5
+  wallEffectiveness: 0.5
+  maxStolen: 0.4
+  guardInjuryOnWin: 0.15
+  repelThreatDrop: 20
+  trophyRolls: 2
+  trophies:
+  - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    count: 15
+  - item: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
+    count: 6
+  - item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+    count: 8
+  - item: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: 0c704b7ba149715469fe5262eb964698, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}
+    count: 1
+  battleKeys:
+  - chatter.raid.1
+  - chatter.raid.2
+  - chatter.raid.3
+  - chatter.raid.4
+  - chatter.raid.5
+  - chatter.raid.6

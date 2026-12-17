@@ -318,8 +318,8 @@ namespace SurvivalLife.Camp
                 return new Plan { Sleep = true, Point = rooms.DoorOutside(bed.Lot), LotId = bed.Lot.Id };
             }
             bool guard = figure.Survivor.IsGuard;
-            // Охрана наоборот: спит днём, ночью на посту
-            bool sleepTime = guard ? !IsNight : IsNight;
+            // Охрана наоборот: спит днём, ночью на посту; днём бой (налёт рейдеров, 9.2) — тоже на пост
+            bool sleepTime = guard ? !IsNight && !BattleMode : IsNight;
             if (sleepTime && bed.Lot != null)
             {
                 return new Plan { Sleep = true, Point = rooms.DoorOutside(bed.Lot), LotId = bed.Lot.Id };

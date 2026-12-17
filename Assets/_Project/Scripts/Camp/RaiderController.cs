@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SurvivalLife.Items;
+using SurvivalLife.Localization;
 using SurvivalLife.Save;
 using UnityEngine;
 
@@ -11,7 +12,10 @@ namespace SurvivalLife.Camp
     /// растёт в реальном времени (и пока игра закрыта) — быстрее, если склад богатый и идёт радиовещание. Угроза
     /// не ниже порога — днём к воротам приходит гонец и требует дань (долю ценного со склада). Ответы: отдать (угроза
     /// падает), поторговаться (смекалка; успех — дань вдвое меньше, провал — налёт почти сразу), отказать или
-    /// застрелить гонца (налёт на следующий день). Не ответили за answerHours — отказ. Сам налёт — шаг 9.2.
+    /// застрелить гонца (налёт на следующий день). Не ответили за answerHours — отказ.
+    /// Налёт (9.2) — днём, на цифрах: сила банды (растёт с угрозой) против огня лагеря — охрана, все остальные
+    /// «к оружию» вполсилы, турели. Частокол держит людей хуже. Отбились — трофеи, угроза падает, но охранника могут
+    /// ранить; прорыв — уносят ценное (оно лежит в лагере рейдеров), раненые. Пока игра закрыта — при входе.
     /// Из рейда: убитые рейдеры снижают угрозу, раненый главарь — угроза 0 и тишина (GameSession.Register…).
     /// </summary>
     [DefaultExecutionOrder(28)]
@@ -46,18 +50,20 @@ namespace SurvivalLife.Camp
         }
 
         [SerializeField] private RaiderSettings settings;
+        [SerializeField] private CampController camp;
         [SerializeField] private DayCycle dayCycle;
         [Tooltip("Гонец у ворот — виден, пока ждёт ответа")]
         [SerializeField] private GameObject envoy;
 
         private float nextCheck;
+        private bool starting;
 
         /// <summary>Гонец пришёл к воротам.</summary>
         public event Action EnvoyArrived;
         /// <summary>Разговор с гонцом кончился (и как).</summary>
         public event Action<Answer> Answered;
-        /// <summary>Пришло время налёта (расчёт — шаг 9.2).</summary>
-        public event Action<RaidReason> RaidDue;
+        /// <summary>Налёт посчитан (отчёт — Report).</summary>
+        public event Action<RaiderRaidReport> RaidResolved;
         /// <summary>Что-то изменилось (для окон).</summary>
         public event Action Changed;
 
@@ -75,6 +81,10 @@ namespace SurvivalLife.Camp
         public float SecondsToRaid => RaidPending ? Seconds(State.raidUtcTicks) : 0f;
         public RaidReason PendingRaidReason => (RaidReason)State.raidReason;
         public bool Haggled => State.haggled;
+        public bool HasReport => IsActive && State.hasReport;
+        public RaiderRaidReport Report => State.report;
+        public int Raids => State.raids;
+        public int RaidsRepelled => State.raidsRepelled;
 
         public Mood CurrentMood => Threat >= settings.angryThreshold ? Mood.Angry
             : Threat >= settings.watchThreshold ? Mood.Watching : Mood.Calm;
@@ -85,11 +95,17 @@ namespace SurvivalLife.Camp
             {
                 dayCycle = FindAnyObjectByType<DayCycle>();
             }
+            if (camp == null)
+            {
+                camp = GetComponent<CampController>();
+            }
         }
 
         private void Start()
         {
+            starting = true;
             Process(); // что было, пока игра закрыта
+            starting = false;
             UpdateEnvoy();
         }
 
@@ -138,8 +154,7 @@ namespace SurvivalLife.Camp
                 State.raidUtcTicks = 0;
                 State.raidReason = 0;
                 State.nextEnvoyUtcTicks = now + Hours(UnityEngine.Random.Range(settings.envoyMinHours, settings.envoyMaxHours));
-                Session.Save();
-                RaidDue?.Invoke(reason);
+                Resolve(reason, starting);
                 changed = true;
             }
             changed |= ProcessEnvoySchedule(now);
@@ -487,6 +502,268 @@ namespace SurvivalLife.Camp
             return state != null && state.status == QuestState.Claimed;
         }
 
+        // ---------- Налёт (9.2) ----------
+
+        private float GameHourSeconds => dayCycle != null ? dayCycle.SecondsPerHour : 60f;
+
+        /// <summary>Идёт бой на базе (вид): последние battleGameHours часов базы перед расчётом.</summary>
+        public bool IsBattle => RaidPending && SecondsToRaid <= settings.battleGameHours * GameHourSeconds;
+
+        public IReadOnlyList<string> BattleKeys => settings != null ? settings.battleKeys : new List<string>();
+
+        /// <summary>Ожидаемая сила банды (без разброса) — растёт с угрозой.</summary>
+        public int ExpectedStrength => settings == null ? 0
+            : Mathf.RoundToInt(settings.raidBaseStrength + Threat * settings.raidStrengthPerThreat);
+
+        /// <summary>Огонь лагеря днём: охрана + все остальные «к оружию» (вполсилы) + турели.</summary>
+        public int RaidFirePower => camp == null ? 0 : camp.GuardsPower + NonGuardsPower + camp.TurretsPower;
+
+        /// <summary>Кто не в охране, не ранен и не на вылазке — стреляет с долей силы охранника.</summary>
+        public int NonGuardsPower
+        {
+            get
+            {
+                if (camp == null)
+                {
+                    return 0;
+                }
+                float power = 0f;
+                foreach (SurvivorState survivor in Session.Camp.survivors)
+                {
+                    if (survivor != null && !survivor.IsGuard && !survivor.IsAway && !survivor.IsInjuredNow)
+                    {
+                        power += camp.GuardPower(survivor) * settings.nonGuardFireFactor;
+                    }
+                }
+                return Mathf.RoundToInt(power);
+            }
+        }
+
+        /// <summary>Посчитать налёт (по расписанию, при входе — офлайн, или отладка).</summary>
+        public RaiderRaidReport Resolve(RaidReason reason, bool offline)
+        {
+            NightAttackSettings night = camp.AttackSettings;
+            var report = new RaiderRaidReport { utcTicks = DateTime.UtcNow.Ticks, reason = (int)reason, offline = offline };
+            float roll = UnityEngine.Random.Range(1f - settings.raidStrengthSpread, 1f + settings.raidStrengthSpread);
+            report.strength = Mathf.Max(1, Mathf.RoundToInt(ExpectedStrength * roll));
+            report.fire = RaidFirePower;
+            report.ammoSpent = camp.SpendTurretAmmo();
+
+            // Урон по обороне: царапины + непогашенное; частокол принимает его хуже (wallEffectiveness)
+            int overflow = Mathf.Max(0, report.strength - report.fire);
+            float overflowDamage = overflow * night.damagePerStrength;
+            float scratch = report.strength * night.damagePerStrength * night.scratchFactor;
+            float effectiveness = Mathf.Max(0.1f, settings.wallEffectiveness);
+            float raw = scratch + overflowDamage / effectiveness;
+            List<BuildingLot> defense = camp.DefenseLots();
+            int brokenBefore = defense.FindAll(camp.IsBroken).Count;
+            float leftRaw = DistributeDamage(defense, raw);
+            report.damage = Mathf.RoundToInt(raw - leftRaw);
+            report.broken = defense.FindAll(camp.IsBroken).Count - brokenBefore;
+            float left = Mathf.Min(overflowDamage, leftRaw * effectiveness);
+            report.breach = overflow > 0 && left > 0.5f;
+
+            List<SurvivorState> inCamp = Session.Camp.survivors.FindAll(x => x != null && !x.IsAway);
+            long injuredUntil = DateTime.UtcNow.Ticks + Hours(night.injuryHours);
+            if (report.breach)
+            {
+                Steal(Mathf.Clamp01(left / Mathf.Max(1f, overflowDamage)) * settings.maxStolen, report);
+                foreach (SurvivorState survivor in inCamp)
+                {
+                    Injure(survivor, survivor.IsGuard ? night.guardInjuryChance : night.campInjuryChance, injuredUntil, report);
+                    survivor.mood = Mathf.Clamp(survivor.mood - night.breachMood, 0f, 100f);
+                }
+            }
+            else
+            {
+                foreach (SurvivorState survivor in inCamp)
+                {
+                    if (survivor.IsGuard)
+                    {
+                        Injure(survivor, settings.guardInjuryOnWin, injuredUntil, report);
+                    }
+                    survivor.mood = Mathf.Clamp(survivor.mood + night.victoryMood, 0f, 100f);
+                }
+                State.threat = Mathf.Max(0f, State.threat - settings.repelThreatDrop);
+                GiveTrophies(report);
+                State.raidsRepelled++;
+                Session.AddStat(GameSession.StatRaiderRaidsRepelled, 1, false);
+            }
+            State.raids++;
+            Session.AddStat(GameSession.StatRaiderRaids, 1, false);
+            State.report = report;
+            State.hasReport = true;
+            Session.Save();
+            Debug.Log($"[Camp] Налёт рейдеров: сила {report.strength}, огонь {report.fire}, урон {report.damage}, " +
+                      $"разрушено {report.broken}, прорыв {report.breach}, офлайн {offline}");
+            RaidResolved?.Invoke(report);
+            Changed?.Invoke();
+            return report;
+        }
+
+        private static void Injure(SurvivorState survivor, float chance, long until, RaiderRaidReport report)
+        {
+            if (!survivor.IsInjuredNow && UnityEngine.Random.value < chance)
+            {
+                survivor.injuredUntilUtcTicks = until;
+                report.injured.Add(survivor.name);
+            }
+        }
+
+        /// <summary>Урон кусками по случайным неразрушенным постройкам обороны. Возвращает, сколько не принято.</summary>
+        private float DistributeDamage(List<BuildingLot> defense, float damage)
+        {
+            if (defense.Count == 0)
+            {
+                return damage;
+            }
+            float chunk = Mathf.Max(5f, damage / (defense.Count * 2f));
+            int guard = 1000;
+            while (damage > 0.01f && guard-- > 0)
+            {
+                List<BuildingLot> standing = defense.FindAll(l => !camp.IsBroken(l));
+                if (standing.Count == 0)
+                {
+                    break;
+                }
+                damage -= camp.DamageLot(standing[UnityEngine.Random.Range(0, standing.Count)], Mathf.Min(chunk, damage));
+            }
+            return Mathf.Max(0f, damage);
+        }
+
+        /// <summary>Прорыв: уносят долю ценного и оружия со склада — к себе в лагерь (RaiderStolen).</summary>
+        private void Steal(float fraction, RaiderRaidReport report)
+        {
+            if (fraction <= 0f)
+            {
+                return;
+            }
+            foreach (ItemStack stack in new List<ItemStack>(Session.Stash))
+            {
+                if (stack == null || stack.item == null ||
+                    !settings.IsValuable(stack.item) && stack.item.category != ItemCategory.Weapon)
+                {
+                    continue;
+                }
+                // Дробная часть — шансом: одиночное оружие тоже могут унести
+                float exact = stack.count * fraction;
+                int take = Mathf.FloorToInt(exact) + (UnityEngine.Random.value < exact - Mathf.Floor(exact) ? 1 : 0);
+                if (take <= 0)
+                {
+                    continue;
+                }
+                take = Session.RemoveFromStash(stack.item, take);
+                if (take > 0)
+                {
+                    Session.AddRaiderStolen(stack.item, take);
+                    ItemCount entry = report.stolen.Find(s => s.id == stack.item.id);
+                    if (entry != null)
+                    {
+                        entry.count += take;
+                    }
+                    else
+                    {
+                        report.stolen.Add(new ItemCount { id = stack.item.id, count = take });
+                    }
+                }
+            }
+        }
+
+        /// <summary>Отбились: трофеи с убитых (сколько влезет на склад).</summary>
+        private void GiveTrophies(RaiderRaidReport report)
+        {
+            var pool = settings.trophies.FindAll(t => t != null && t.item != null && t.count > 0);
+            for (int i = 0; i < settings.trophyRolls && pool.Count > 0; i++)
+            {
+                ItemStack pick = pool[UnityEngine.Random.Range(0, pool.Count)];
+                int added = Session.AddToStash(pick.item, pick.count);
+                if (added > 0)
+                {
+                    report.trophies.Add(new ItemCount { id = pick.item.id, count = added });
+                }
+            }
+        }
+
+        /// <summary>Отчёт прочитан.</summary>
+        public void DismissReport()
+        {
+            State.hasReport = false;
+            Session.Save();
+            Changed?.Invoke();
+        }
+
+        public string ReportTitle(RaiderRaidReport report) =>
+            Loc.Get(report.breach ? "ui.raiders.report_breach" : "ui.raiders.report_held");
+
+        public string ReportText(RaiderRaidReport report)
+        {
+            var lines = new List<string>();
+            if (report.offline)
+            {
+                lines.Add(Loc.Get("ui.raiders.report_offline"));
+            }
+            lines.Add(Loc.Format("ui.raiders.report_battle", report.strength, report.fire));
+            if (report.ammoSpent > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_ammo", report.ammoSpent));
+            }
+            if (report.damage > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_damage", report.damage));
+            }
+            if (report.broken > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_broken", report.broken));
+            }
+            if (report.breach)
+            {
+                lines.Add(report.stolen.Count > 0
+                    ? Loc.Format("ui.raiders.report_stolen", ItemList(report.stolen))
+                    : Loc.Get("ui.raiders.report_stolen_none"));
+            }
+            else
+            {
+                if (report.trophies.Count > 0)
+                {
+                    lines.Add(Loc.Format("ui.raiders.report_trophies", ItemList(report.trophies)));
+                }
+                lines.Add(Loc.Get("ui.raiders.report_threat_down"));
+            }
+            if (report.injured.Count > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_injured", string.Join(", ", report.injured)));
+            }
+            lines.Add(Loc.Get(report.breach ? "ui.attack.report_mood_down" : "ui.attack.report_mood_up"));
+            return string.Join("\n", lines);
+        }
+
+        private string ItemList(List<ItemCount> items)
+        {
+            var parts = new List<string>();
+            foreach (ItemCount entry in items)
+            {
+                ItemData data = Session.Items != null ? Session.Items.GetById(entry.id) : null;
+                parts.Add((data != null ? Loc.Get(data.nameKey) : entry.id) + " " + entry.count);
+            }
+            return string.Join(", ", parts);
+        }
+
+        /// <summary>Отладка: налёт сейчас (как после отказа) — бой на базе, расчёт через battleGameHours.</summary>
+        public void DebugRaidNow()
+        {
+            if (!IsActive)
+            {
+                return;
+            }
+            State.envoyUntilUtcTicks = 0;
+            State.tribute.Clear();
+            UpdateEnvoy();
+            State.raidReason = (int)RaidReason.Refused;
+            State.raidUtcTicks = DateTime.UtcNow.Ticks + (long)(Mathf.Max(1f, settings.battleGameHours * GameHourSeconds - 0.2f) * TimeSpan.TicksPerSecond);
+            Session.Save();
+            Changed?.Invoke();
+        }
+
         // ---------- Время и отладка ----------
 
         private static long Hours(float hours) => (long)(hours * TimeSpan.TicksPerHour);
@@ -547,6 +824,7 @@ namespace SurvivalLife.Camp
 #if UNITY_EDITOR
         public void SetupInEditor(RaiderSettings raiderSettings, DayCycle cycle, GameObject envoyFigure)
         {
+            camp = GetComponent<CampController>();
             settings = raiderSettings;
             dayCycle = cycle;
             envoy = envoyFigure;

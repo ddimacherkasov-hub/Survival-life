@@ -49,7 +49,7 @@ namespace SurvivalLife.Save
         // 17 — + торговец (CampState.trader); в старых — ещё не приезжал
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
-        // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное); в старых — ещё не заметили лагерь
+        // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
         private const int SaveVersion = 20;
         private const int EmergencyAmmo = 12;
 
@@ -327,6 +327,9 @@ namespace SurvivalLife.Save
         public const string StatTrades = "trades";
         /// <summary>Отдано дани рейдерам (этап 9).</summary>
         public const string StatRaiderTributes = "raider_tributes";
+        /// <summary>Налётов рейдеров на лагерь / отбито.</summary>
+        public const string StatRaiderRaids = "raider_raids";
+        public const string StatRaiderRaidsRepelled = "raider_raids_repelled";
         /// <summary>Застрелено гонцов рейдеров.</summary>
         public const string StatRaiderEnvoysShot = "raider_envoys_shot";
         /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
@@ -981,6 +984,7 @@ namespace SurvivalLife.Save
                 Camp.raiders ??= new RaiderState(); // до версии 20
                 Camp.raiders.tribute ??= new List<ItemCount>();
                 Camp.raiders.stolen ??= new List<ItemCount>();
+                Camp.raiders.report ??= new RaiderRaidReport();
                 Camp.visitors ??= new List<SurvivorState>(); // до версии 7
                 foreach (LotState lot in Camp.lots)
                 {

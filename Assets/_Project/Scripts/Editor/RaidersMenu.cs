@@ -26,6 +26,12 @@ namespace SurvivalLife.EditorTools
             var settings = AssetDatabase.LoadAssetAtPath<RaiderSettings>(SettingsPath);
             if (settings != null)
             {
+                // Ассет из 9.1 — без трофеев (9.2): дописать, остальное не трогать
+                if (settings.trophies.Count == 0 && AddTrophies(settings))
+                {
+                    EditorUtility.SetDirty(settings);
+                    AssetDatabase.SaveAssets();
+                }
                 return settings;
             }
             if (!AssetDatabase.IsValidFolder(Folder))
@@ -39,10 +45,33 @@ namespace SurvivalLife.EditorTools
             {
                 settings.extraValuables.Add(fuel);
             }
+            AddTrophies(settings);
             AssetDatabase.CreateAsset(settings, SettingsPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Созданы настройки рейдеров " + SettingsPath);
             return settings;
+        }
+
+        /// <summary>Трофеи с убитых рейдеров (отбили налёт): что они носят.</summary>
+        private static bool AddTrophies(RaiderSettings settings)
+        {
+            var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            if (items == null)
+            {
+                return false;
+            }
+            foreach ((string id, int count) in new[]
+                     {
+                         ("ammo_pistol", 15), ("ammo_shotgun", 6), ("ammo_rifle", 8), ("bandage", 2), ("molotov", 1), ("pistol", 1),
+                     })
+            {
+                ItemData item = items.GetById(id);
+                if (item != null)
+                {
+                    settings.trophies.Add(new ItemStack(item, count));
+                }
+            }
+            return settings.trophies.Count > 0;
         }
     }
 }

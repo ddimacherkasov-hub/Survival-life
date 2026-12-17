@@ -9,6 +9,8 @@ namespace SurvivalLife.Camp
     /// охранники на постах и турели стреляют (трассер + вспышка), попавшие падают, на их место приходят новые;
     /// охрана кричит. После расчёта: отбились — орда редеет и отходит; прорыв — оставшиеся лезут в лагерь и исчезают.
     /// Позже вместо заглушек — 3D-зомби из рейда (напарник).
+    /// Днём так же показывается налёт рейдеров (9.2, RaiderController): люди останавливаются поодаль от ограды
+    /// и стреляют по обороне, охрана отвечает; прорыв — бегут в лагерь.
     /// </summary>
     public class NightBattleView : MonoBehaviour
     {
@@ -33,6 +35,10 @@ namespace SurvivalLife.Camp
         }
 
         [SerializeField] private NightAttackController attacks;
+        [Tooltip("Налёт рейдеров днём (9.2) — тот же бой, другие фигуры")]
+        [SerializeField] private RaiderController raiders;
+        [Tooltip("Заглушка рейдера (неактивная)")]
+        [SerializeField] private GameObject raiderTemplate;
         [SerializeField] private CampController camp;
         [SerializeField] private CampLife life;
         [Tooltip("Заглушка зомби (неактивная): копии бредут к ограде")]
@@ -57,8 +63,12 @@ namespace SurvivalLife.Camp
         private float nextShooterRefresh;
         private float nextLine;
         private float killChance = 0.3f;
+        private bool raidMode;
 
         public bool IsActive => active;
+        /// <summary>Идёт налёт рейдеров (а не ночная орда).</summary>
+        public bool IsRaid => active && raidMode;
+        public int RaiderShots { get; private set; }
         public int ZombieCount => zombies.Count;
         public int ShotsFired { get; private set; }
         public int WallHits { get; private set; }
@@ -69,6 +79,10 @@ namespace SurvivalLife.Camp
             {
                 attacks.Resolved += OnResolved;
             }
+            if (raiders != null)
+            {
+                raiders.RaidResolved += OnRaidResolved;
+            }
         }
 
         private void OnDestroy()
@@ -76,6 +90,10 @@ namespace SurvivalLife.Camp
             if (attacks != null)
             {
                 attacks.Resolved -= OnResolved;
+            }
+            if (raiders != null)
+            {
+                raiders.RaidResolved -= OnRaidResolved;
             }
         }
 
@@ -87,7 +105,11 @@ namespace SurvivalLife.Camp
             }
             if (!active && attacks.IsBattle)
             {
-                Begin();
+                Begin(false);
+            }
+            else if (!active && raiders != null && raiderTemplate != null && raiders.IsBattle)
+            {
+                Begin(true);
             }
             if (!active)
             {
@@ -117,15 +139,17 @@ namespace SurvivalLife.Camp
 
         // ---------- Начало и конец ----------
 
-        private void Begin()
+        private void Begin(bool raid)
         {
             active = true;
             ending = false;
+            raidMode = raid;
             if (life != null)
             {
                 life.BattleMode = true;
             }
-            int count = Mathf.Clamp(attacks.ExpectedStrength, zombieCount.x, zombieCount.y);
+            int expected = raid ? raiders.ExpectedStrength : attacks.ExpectedStrength;
+            int count = raid ? Mathf.Clamp(expected / 2, 4, 12) : Mathf.Clamp(expected, zombieCount.x, zombieCount.y);
             focusPoints.Clear();
             foreach (BuildingLot lot in camp.DefenseLots())
             {
@@ -142,24 +166,37 @@ namespace SurvivalLife.Camp
                     }
                 }
             }
-            int fire = camp.NightFirePower;
-            // Насколько огонь «тянет» орду — так часто и падают (только вид)
-            killChance = Mathf.Lerp(0.12f, 0.6f, Mathf.Clamp01(fire / (float)Mathf.Max(1, attacks.ExpectedStrength)));
+            int fire = raid ? raiders.RaidFirePower : camp.NightFirePower;
+            // Насколько огонь «тянет» орду — так часто и падают (только вид); люди за укрытиями падают реже
+            killChance = Mathf.Lerp(0.12f, 0.6f, Mathf.Clamp01(fire / (float)Mathf.Max(1, expected))) * (raid ? 0.5f : 1f);
             for (int i = 0; i < count; i++)
             {
                 Spawn(Random.Range(0f, 6f));
             }
             RefreshShooters();
             nextLine = Time.time + 1.5f;
-            Debug.Log($"[Camp] Ночь нападения: зомби {count}, стрелков {shooters.Count}");
+            Debug.Log(raid ? $"[Camp] Налёт рейдеров: рейдеров {count}, стрелков {shooters.Count}"
+                : $"[Camp] Ночь нападения: зомби {count}, стрелков {shooters.Count}");
         }
 
         private void OnResolved(NightAttackReport report)
         {
-            if (!active)
+            if (active && !raidMode)
             {
-                return;
+                End(report.breach);
             }
+        }
+
+        private void OnRaidResolved(RaiderRaidReport report)
+        {
+            if (active && raidMode)
+            {
+                End(report.breach);
+            }
+        }
+
+        private void End(bool breach)
+        {
             ending = true;
             endAt = Time.time + 6f;
             foreach (Zombie z in zombies)
@@ -168,7 +205,7 @@ namespace SurvivalLife.Camp
                 {
                     continue;
                 }
-                if (report.breach)
+                if (breach)
                 {
                     // Прорыв: лезут в лагерь
                     z.State = ZState.Leaving;
@@ -186,7 +223,9 @@ namespace SurvivalLife.Camp
                     z.Target = dir * (spawnRadius + 6f);
                 }
             }
-            SayBattleLine(report.breach ? "chatter.battle.7" : "chatter.battle.8");
+            SayBattleLine(raidMode
+                ? (breach ? "chatter.raid.7" : "chatter.raid.8")
+                : (breach ? "chatter.battle.7" : "chatter.battle.8"));
         }
 
         private void Clear()
@@ -222,15 +261,16 @@ namespace SurvivalLife.Camp
             }
             Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
             Vector3 start = dir * (spawnRadius + Random.Range(-1.5f, 3f));
-            GameObject go = Instantiate(zombieTemplate, start, Quaternion.LookRotation(-dir), transform);
-            go.name = "HordeZombie";
+            GameObject go = Instantiate(raidMode ? raiderTemplate : zombieTemplate, start, Quaternion.LookRotation(-dir), transform);
+            go.name = raidMode ? "RaidRaider" : "HordeZombie";
             go.SetActive(true);
             zombies.Add(new Zombie
             {
                 Go = go,
                 State = ZState.Walking,
-                Target = FencePoint(dir),
-                Speed = Random.Range(0.6f, 1.1f),
+                // Рейдеры встают поодаль и стреляют, зомби лезут к самой ограде
+                Target = raidMode ? FencePoint(dir) + dir * Random.Range(3f, 5.5f) : FencePoint(dir),
+                Speed = raidMode ? Random.Range(1.4f, 2.2f) : Random.Range(0.6f, 1.1f),
                 Timer = delay, // ждёт в темноте, прежде чем пойти
                 Phase = Random.Range(0f, 10f),
             });
@@ -263,9 +303,9 @@ namespace SurvivalLife.Camp
                     {
                         t.rotation = Quaternion.LookRotation(step);
                     }
-                    // Шаркающая походка: покачивание
-                    t.position = pos + Vector3.up * Mathf.Abs(Mathf.Sin(z.Phase * 5f)) * 0.06f;
-                    t.localRotation = t.rotation * Quaternion.Euler(0f, 0f, Mathf.Sin(z.Phase * 2.5f) * 8f);
+                    // Шаркающая походка (зомби) / бег (рейдеры)
+                    t.position = pos + Vector3.up * Mathf.Abs(Mathf.Sin(z.Phase * (raidMode ? 9f : 5f))) * 0.06f;
+                    t.localRotation = t.rotation * Quaternion.Euler(0f, 0f, Mathf.Sin(z.Phase * 2.5f) * (raidMode ? 2f : 8f));
                     if ((pos - z.Target).sqrMagnitude < 0.04f)
                     {
                         if (z.State == ZState.Leaving)
@@ -277,6 +317,17 @@ namespace SurvivalLife.Camp
                             z.State = ZState.AtFence;
                             z.Timer = Random.Range(0.5f, 2.5f);
                         }
+                    }
+                    break;
+                }
+                case ZState.AtFence when raidMode:
+                {
+                    // Рейдер на позиции: стреляет по обороне
+                    z.Timer -= dt;
+                    if (z.Timer <= 0f && !ending)
+                    {
+                        z.Timer = Random.Range(1f, 2.5f);
+                        RaiderShoot(z);
                     }
                     break;
                 }
@@ -315,6 +366,24 @@ namespace SurvivalLife.Camp
         {
             z.State = ZState.Dying;
             z.Timer = 1.2f;
+        }
+
+        /// <summary>Рейдер стреляет по ближайшей постройке обороны (или в сторону лагеря).</summary>
+        private void RaiderShoot(Zombie z)
+        {
+            Vector3 from = z.Go.transform.position + Vector3.up * 1.2f;
+            Vector3 aim = focusPoints.Count > 0 ? focusPoints[Random.Range(0, focusPoints.Count)] : Vector3.zero;
+            Vector3 look = Flat(aim - z.Go.transform.position);
+            if (look.sqrMagnitude > 0.01f)
+            {
+                z.Go.transform.rotation = Quaternion.LookRotation(look);
+            }
+            ShowShot(from, aim + Vector3.up * 1f + Random.insideUnitSphere * 0.4f);
+            RaiderShots++;
+            if (Random.value < 0.5f)
+            {
+                HitFence(FencePoint(Flat(z.Go.transform.position).normalized));
+            }
         }
 
         private void HitFence(Vector3 point)
@@ -480,7 +549,7 @@ namespace SurvivalLife.Camp
                 return;
             }
             nextLine = Time.time + Random.Range(5f, 9f);
-            IReadOnlyList<string> keys = attacks.BattleKeys;
+            IReadOnlyList<string> keys = raidMode ? raiders.BattleKeys : attacks.BattleKeys;
             if (keys.Count > 0)
             {
                 SayBattleLine(keys[Random.Range(0, keys.Count)]);
@@ -512,6 +581,12 @@ namespace SurvivalLife.Camp
             zombieTemplate = template;
             tracerMaterial = tracer;
             fenceHalf = fence;
+        }
+
+        public void SetupRaidInEditor(RaiderController raiderController, GameObject template)
+        {
+            raiders = raiderController;
+            raiderTemplate = template;
         }
 #endif
     }
