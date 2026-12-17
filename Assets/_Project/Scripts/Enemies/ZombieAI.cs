@@ -419,7 +419,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
-            if (Vector3.Distance(transform.position, position) <= radius * hearingMultiplier)
+            if (Vector3.Distance(transform.position, position) <= radius * hearingMultiplier * StealthFactor())
             {
                 investigatePoint = position;
                 SetState(State.Investigate);
@@ -432,7 +432,7 @@ namespace SurvivalLife.Enemies
             Vector3 toTarget = candidate.transform.position - eye;
             float distance = toTarget.magnitude;
 
-            if (distance > sightDistance || distance < 0.01f)
+            if (distance > sightDistance * StealthFactor() || distance < 0.01f)
             {
                 return false;
             }
@@ -467,6 +467,7 @@ namespace SurvivalLife.Enemies
 
         private void OnDied()
         {
+            SurvivalLife.Player.RaidXp.ReportKill(data);
             SetState(State.Dead);
             CurrentState = State.Dead;
 
@@ -489,6 +490,20 @@ namespace SurvivalLife.Enemies
             transform.position = new Vector3(transform.position.x, 0.5f * bodyScale, transform.position.z);
 
             Destroy(gameObject, corpseLifetime);
+        }
+
+        private SurvivalLife.Player.PlayerSkills playerSkills;
+        private bool playerSkillsSearched;
+
+        /// <summary>Скрытность героя: во сколько раз хуже зомби видят и слышат (1 — без навыка).</summary>
+        private float StealthFactor()
+        {
+            if (!playerSkillsSearched)
+            {
+                playerSkillsSearched = true;
+                playerSkills = FindAnyObjectByType<SurvivalLife.Player.PlayerSkills>();
+            }
+            return playerSkills != null ? playerSkills.StealthMultiplier : 1f;
         }
 
         private Health FindPlayer()

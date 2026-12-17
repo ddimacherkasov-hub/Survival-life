@@ -66,7 +66,7 @@ namespace SurvivalLife.Combat
                 }
 
                 float t = Mathf.Clamp01(distance / radius);
-                DamageCalc.Apply(health, damage * Mathf.Lerp(1f, edgeDamageFraction, t), DamageType.Explosive);
+                DamageCalc.Apply(health, damage * DamageMultiplier * Mathf.Lerp(1f, edgeDamageFraction, t), DamageType.Explosive);
                 damaged.Add(health);
             }
 

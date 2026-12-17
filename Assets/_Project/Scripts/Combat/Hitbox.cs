@@ -8,6 +8,8 @@ namespace SurvivalLife.Combat
         Normal,
         Headshot,
         Legshot,
+        /// <summary>Крит (навык героя): урон ×2. Хедшот/ноги важнее — крит ставится только на обычное попадание.</summary>
+        Critical,
     }
 
     public enum HitboxZone

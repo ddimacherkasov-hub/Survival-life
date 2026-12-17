@@ -105,7 +105,7 @@ namespace SurvivalLife.Items
             }
         }
 
-        public int SlotCount => slotCount;
+        public int SlotCount => slots.Count;
         public int AmmoSlotCount => ammoSlotCount;
         public int UsedSlots => CountUsed(slots);
         public int UsedAmmoSlots => CountUsed(ammoSlots);
@@ -115,9 +115,10 @@ namespace SurvivalLife.Items
 
         private void Awake()
         {
-            for (int i = 0; i < slotCount; i++)
+            // Доп. ячейки навыка могли добавиться раньше (PlayerSkills работает первым)
+            while (slots.Count < slotCount)
             {
-                slots.Add(new ItemStack());
+                slots.Insert(0, new ItemStack());
             }
             for (int i = 0; i < ammoSlotCount; i++)
             {
@@ -147,6 +148,21 @@ namespace SurvivalLife.Items
         private List<ItemStack> ListFor(ItemData item)
         {
             return item != null && item.category == ItemCategory.Ammo ? ammoSlots : slots;
+        }
+
+        /// <summary>Доп. ячейки рюкзака (навык «Грузоподъёмность»). Только добавляет — вещи не теряются.</summary>
+        public void SetBonusSlots(int bonus)
+        {
+            int target = slotCount + Mathf.Max(0, bonus);
+            if (slots.Count >= target)
+            {
+                return;
+            }
+            while (slots.Count < target)
+            {
+                slots.Add(new ItemStack());
+            }
+            Changed?.Invoke();
         }
 
         /// <summary>Положить предметы. Возвращает, сколько реально поместилось.</summary>

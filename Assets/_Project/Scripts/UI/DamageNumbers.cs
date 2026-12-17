@@ -25,6 +25,7 @@ namespace SurvivalLife.UI
         [SerializeField] private float bigDamage = 60f;
         [SerializeField] private Color headshotColor = new Color(1f, 0.25f, 0.25f);
         [SerializeField] private Color legshotColor = new Color(0.55f, 0.8f, 1f);
+        [SerializeField] private Color critColor = new Color(1f, 0.85f, 0.1f);
 
         private class Entry
         {
@@ -109,10 +110,12 @@ namespace SurvivalLife.UI
         private void UpdateText(Entry e)
         {
             bool head = e.Kind == HitKind.Headshot;
-            e.Text.text = Mathf.RoundToInt(e.Amount) + (head ? "!" : string.Empty);
-            bool big = head || e.Amount >= bigDamage;
+            bool crit = e.Kind == HitKind.Critical;
+            e.Text.text = Mathf.RoundToInt(e.Amount) + (head ? "!" : crit ? "!!" : string.Empty);
+            bool big = head || crit || e.Amount >= bigDamage;
             e.Text.fontSize = big ? Mathf.RoundToInt(fontSize * 1.35f) : fontSize;
             e.Text.color = head ? headshotColor
+                : crit ? critColor
                 : e.Kind == HitKind.Legshot ? legshotColor
                 : big ? bigColor : normalColor;
         }
@@ -191,6 +194,10 @@ namespace SurvivalLife.UI
             if (a == HitKind.Headshot || b == HitKind.Headshot)
             {
                 return HitKind.Headshot;
+            }
+            if (a == HitKind.Critical || b == HitKind.Critical)
+            {
+                return HitKind.Critical;
             }
             return a == HitKind.Legshot || b == HitKind.Legshot ? HitKind.Legshot : HitKind.Normal;
         }

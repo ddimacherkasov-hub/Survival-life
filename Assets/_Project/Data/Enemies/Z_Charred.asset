@@ -36,6 +36,7 @@ MonoBehaviour:
   burnOnHitDuration: 2.5
   lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
   dropChance: 0.5
+  xpReward: 15
   spawnWeight: 1
   bodyColor: {r: 0.16, g: 0.13, b: 0.12, a: 1}
   armColor: {r: 0.55, g: 0.18, b: 0.08, a: 1}

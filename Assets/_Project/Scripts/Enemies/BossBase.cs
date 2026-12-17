@@ -172,7 +172,21 @@ namespace SurvivalLife.Enemies
 
         public virtual float ModifyDamage(float amount, DamageType type, bool armorPiercing, HitKind kind)
         {
-            return ZombieAI.ApplyResistances(data, amount, type, armorPiercing, kind);
+            return ZombieAI.ApplyResistances(data, amount, type, armorPiercing, kind) * BossHunterMultiplier();
+        }
+
+        private SurvivalLife.Player.PlayerSkills playerSkills;
+        private bool playerSkillsSearched;
+
+        /// <summary>Навык героя «Охотник на боссов».</summary>
+        private float BossHunterMultiplier()
+        {
+            if (!playerSkillsSearched)
+            {
+                playerSkillsSearched = true;
+                playerSkills = FindAnyObjectByType<SurvivalLife.Player.PlayerSkills>();
+            }
+            return playerSkills != null ? playerSkills.BossDamageMultiplier : 1f;
         }
 
         public virtual void ApplySlow(float multiplier, float duration)
@@ -206,6 +220,7 @@ namespace SurvivalLife.Enemies
             }
 
             DropLoot();
+            SurvivalLife.Player.RaidXp.ReportKill(data);
             if (!string.IsNullOrEmpty(locationId))
             {
                 GameSession.Instance.MarkBossDefeated(locationId);

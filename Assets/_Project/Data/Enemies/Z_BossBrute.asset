@@ -38,6 +38,7 @@ MonoBehaviour:
   burnOnHitDuration: 0
   lootTable: {fileID: 0}
   dropChance: 1
+  xpReward: 300
   spawnWeight: 0
   bodyColor: {r: 0.4, g: 0.46, b: 0.34, a: 1}
   armColor: {r: 0.28, g: 0.32, b: 0.24, a: 1}

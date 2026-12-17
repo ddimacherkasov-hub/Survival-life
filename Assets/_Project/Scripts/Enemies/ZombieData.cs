@@ -70,6 +70,8 @@ namespace SurvivalLife.Enemies
         [Header("Лут")]
         public LootTable lootTable;
         [Range(0f, 1f)] public float dropChance = 0.5f;
+        [Tooltip("Опыт герою за убийство (засчитывается при выходе из рейда)")]
+        [Min(0)] public int xpReward = 5;
 
         [Header("Спавн")]
         [Tooltip("Насколько часто появляется относительно других типов")]

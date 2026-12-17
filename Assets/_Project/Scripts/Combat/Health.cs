@@ -113,6 +113,18 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>Задать максимум здоровья (и вылечить до полного). Для настройки из данных (ZombieData).</summary>
+        /// <summary>Поменять максимум здоровья (прокачка героя). Текущее сдвигается на ту же разницу.</summary>
+        public void SetMaxHealth(float newMaxHealth)
+        {
+            newMaxHealth = Mathf.Max(1f, newMaxHealth);
+            float delta = newMaxHealth - maxHealth;
+            maxHealth = newMaxHealth;
+            if (Current > 0f)
+            {
+                Current = Mathf.Clamp(Current + delta, 1f, maxHealth);
+            }
+        }
+
         public void Configure(float newMaxHealth, float newAimPriority)
         {
             maxHealth = Mathf.Max(1f, newMaxHealth);

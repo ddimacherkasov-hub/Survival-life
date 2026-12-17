@@ -64,6 +64,10 @@ namespace SurvivalLife.Raid
             {
                 completed = true;
                 PlayerInside = false;
+                if (player.TryGetComponent(out SurvivalLife.Player.RaidXp raidXp))
+                {
+                    raidXp.Commit(); // опыт за рейд засчитывается только при выходе
+                }
                 GameSession.Instance.CompleteRaid(true, playerInventory != null ? playerInventory.AllStacks : null);
                 GameSession.Instance.ReturnToBase();
             }

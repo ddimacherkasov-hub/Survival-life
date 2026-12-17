@@ -23,8 +23,11 @@ namespace SurvivalLife.Items
 
         public event Action<LootContainer> ContainerOpened;
 
+        private SurvivalLife.Player.PlayerSkills skills;
+
         private void Awake()
         {
+            skills = GetComponent<SurvivalLife.Player.PlayerSkills>();
             inventory = GetComponent<Inventory>();
         }
 
@@ -42,7 +45,7 @@ namespace SurvivalLife.Items
                 return;
             }
 
-            elapsed += Time.deltaTime;
+            elapsed += Time.deltaTime * (skills != null ? skills.SearchSpeedMultiplier : 1f);
             if (elapsed >= current.SearchTime)
             {
                 LootContainer opened = current;

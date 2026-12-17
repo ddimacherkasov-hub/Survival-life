@@ -25,6 +25,9 @@ namespace SurvivalLife.Player
         private float verticalVelocity;
         private Vector3 impulse;
 
+        /// <summary>Множитель скорости (навык «Выносливость» в рейде). По умолчанию 1.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
         /// <summary>Направление движения в мире (длина 0..1).</summary>
         public Vector3 MoveDirection { get; private set; }
 
@@ -94,7 +97,7 @@ namespace SurvivalLife.Player
             // Толчок (отбрасывание боссом) — быстро затухает
             impulse = Vector3.MoveTowards(impulse, Vector3.zero, 25f * Time.deltaTime);
 
-            Vector3 velocity = MoveDirection * moveSpeed + impulse + Vector3.up * verticalVelocity;
+            Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier) + impulse + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }
 

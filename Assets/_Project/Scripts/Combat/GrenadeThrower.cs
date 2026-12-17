@@ -50,8 +50,11 @@ namespace SurvivalLife.Combat
         /// <summary>Сменился выбранный бросок или его количество.</summary>
         public event Action SelectionChanged;
 
+        private SurvivalLife.Player.PlayerSkills skills;
+
         private void Awake()
         {
+            skills = GetComponent<SurvivalLife.Player.PlayerSkills>();
             inventory = GetComponent<Inventory>();
             shooter = GetComponent<PlayerShooter>();
             cam = Camera.main;
@@ -157,6 +160,7 @@ namespace SurvivalLife.Combat
             Vector3 target = ResolveTarget();
 
             ThrownProjectile projectile = Instantiate(entry.prefab, start, Quaternion.identity);
+            projectile.DamageMultiplier = skills != null ? skills.ThrowMultiplier : 1f;
             projectile.Launch(start, target, flightTime);
 
             nextThrowTime = Time.time + cooldown;
@@ -206,7 +210,8 @@ namespace SurvivalLife.Combat
                 distance = 0f;
             }
 
-            float clamped = Mathf.Clamp(distance, minThrowDistance, maxThrowDistance);
+            float maxDistance = maxThrowDistance * (skills != null ? skills.ThrowMultiplier : 1f);
+            float clamped = Mathf.Clamp(distance, minThrowDistance, maxDistance);
             return origin + offset.normalized * clamped + Vector3.up * 0.15f;
         }
 

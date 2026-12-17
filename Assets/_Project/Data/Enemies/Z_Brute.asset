@@ -30,6 +30,7 @@ MonoBehaviour:
   projectileSpeed: 12
   lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
   dropChance: 1
+  xpReward: 20
   spawnWeight: 1
   bodyColor: {r: 0.36, g: 0.44, b: 0.32, a: 1}
   armColor: {r: 0.24, g: 0.29, b: 0.21, a: 1}

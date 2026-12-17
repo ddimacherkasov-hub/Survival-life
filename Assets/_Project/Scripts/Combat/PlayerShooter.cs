@@ -122,8 +122,11 @@ namespace SurvivalLife.Combat
 
         private Vector3 MuzzleOrigin => transform.position + Vector3.up * muzzleHeight;
 
+        private PlayerSkills skills;
+
         private void Awake()
         {
+            skills = GetComponent<PlayerSkills>();
             movement = GetComponent<PlayerMovement>();
             if (inventory == null)
             {
@@ -478,13 +481,14 @@ namespace SurvivalLife.Combat
             nextFireTime = Time.time + 1f / Mathf.Max(0.01f, current.fireRate);
 
             int pellets = Mathf.Max(1, current.pelletsPerShot);
-            float halfSpread = current.spreadAngle * 0.5f;
+            float halfSpread = current.spreadAngle * 0.5f * (skills != null ? skills.SpreadMultiplier : 1f);
+            float crit = skills != null ? skills.CritChance : 0f;
             for (int i = 0; i < pellets; i++)
             {
                 Vector3 shotDirection = Quaternion.Euler(0f, Random.Range(-halfSpread, halfSpread), 0f) * direction;
                 Bullet bullet = bulletPool.Get();
                 bullet.Launch(spawn, shotDirection, current, loadedAmmo.TryGetValue(current, out ItemData ammoInGun) ? ammoInGun : null,
-                    bulletPool.Release);
+                    bulletPool.Release, crit);
             }
 
             if (muzzleFlash != null)
@@ -525,7 +529,7 @@ namespace SurvivalLife.Combat
 
             isReloading = true;
             reloadStartTime = Time.time;
-            reloadEndTime = Time.time + current.reloadTime;
+            reloadEndTime = Time.time + current.reloadTime * (skills != null ? skills.ReloadTimeMultiplier : 1f);
             AmmoChanged?.Invoke();
         }
 
