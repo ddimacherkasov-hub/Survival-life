@@ -298,7 +298,7 @@ namespace SurvivalLife.EditorTools
             data.id = "boss_brute";
             data.devName = "Бугай (босс)";
             data.nameKey = "enemy.boss_brute.name";
-            data.maxHealth = 1100f;
+            data.maxHealth = 1500f; // баланс 17.12
             data.aimPriority = 1.5f;
             data.armor = 0.15f;              // толстая шкура: бронебойные чуть лучше
             data.explosiveMultiplier = 0.5f; // взрывы держит

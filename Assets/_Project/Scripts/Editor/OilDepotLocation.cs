@@ -352,7 +352,7 @@ namespace SurvivalLife.EditorTools
             data.id = "boss_pyro";
             data.devName = "Пироман (босс)";
             data.nameKey = "enemy.boss_pyro.name";
-            data.maxHealth = 1800f;
+            data.maxHealth = 2700f; // баланс 17.12
             data.aimPriority = 1.5f;
             data.armor = 0.2f;
             data.fireMultiplier = 0f;   // огонь не берёт

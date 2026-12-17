@@ -369,7 +369,7 @@ namespace SurvivalLife.EditorTools
             data.id = "boss_screamer";
             data.devName = "Крикун (босс)";
             data.nameKey = "enemy.boss_screamer.name";
-            data.maxHealth = 450f;
+            data.maxHealth = 1200f; // баланс 17.12
             data.aimPriority = 1.3f;       // автоприцел чаще берёт толпу — Крикуна выцеливать мышью/винтовкой
             data.armor = 0f;
             data.headshotBonus = 1.5f;     // винтовка: ×2 хедшот × 1.5 = ×3

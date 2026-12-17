@@ -68,7 +68,7 @@ namespace SurvivalLife.EditorTools
         private static (string, int)[] C(params (string, int)[] cost) => cost;
 
         /// <summary>Сколько фрагментов нужно на сборку оружия.</summary>
-        private const int FragmentsPerWeapon = 8;
+        private const int FragmentsPerWeapon = 6; // баланс 17.12
 
         private static RecipeSpec R(CraftCategory category, string id, string output, int count, float time, int minLevel,
             params (string, int)[] cost)

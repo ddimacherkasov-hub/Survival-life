@@ -15,7 +15,7 @@ MonoBehaviour:
   id: boss_screamer
   devName: "\u041A\u0440\u0438\u043A\u0443\u043D (\u0431\u043E\u0441\u0441)"
   nameKey: enemy.boss_screamer.name
-  maxHealth: 450
+  maxHealth: 1200
   aimPriority: 1.3
   armor: 0
   fireMultiplier: 1.2

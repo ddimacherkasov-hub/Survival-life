@@ -290,7 +290,7 @@ namespace SurvivalLife.EditorTools
             data.id = "boss_sorvanets";
             data.devName = "Сорванец (главарь рейдеров)";
             data.nameKey = "enemy.boss_sorvanets.name";
-            data.maxHealth = 1400f;
+            data.maxHealth = 2200f; // баланс 17.12
             data.aimPriority = 1.5f;
             data.armor = 0.3f;             // хороший бронежилет — бронебойные в помощь
             data.wanderSpeed = 2f;

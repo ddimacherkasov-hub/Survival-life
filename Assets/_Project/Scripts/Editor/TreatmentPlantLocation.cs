@@ -255,7 +255,7 @@ namespace SurvivalLife.EditorTools
             data.id = "boss_matriarch";
             data.devName = "Матка (босс)";
             data.nameKey = "enemy.boss_matriarch.name";
-            data.maxHealth = 2200f;
+            data.maxHealth = 3300f; // баланс 17.12
             data.aimPriority = 1.5f;
             data.armor = 0.1f;
             data.fireMultiplier = 2f;   // огонь ×2

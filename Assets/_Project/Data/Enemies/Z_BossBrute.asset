@@ -15,7 +15,7 @@ MonoBehaviour:
   id: boss_brute
   devName: "\u0411\u0443\u0433\u0430\u0439 (\u0431\u043E\u0441\u0441)"
   nameKey: enemy.boss_brute.name
-  maxHealth: 1100
+  maxHealth: 1500
   aimPriority: 1.5
   armor: 0.15
   fireMultiplier: 1

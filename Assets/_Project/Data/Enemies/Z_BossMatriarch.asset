@@ -15,7 +15,7 @@ MonoBehaviour:
   id: boss_matriarch
   devName: "\u041C\u0430\u0442\u043A\u0430 (\u0431\u043E\u0441\u0441)"
   nameKey: enemy.boss_matriarch.name
-  maxHealth: 2200
+  maxHealth: 3300
   aimPriority: 1.5
   armor: 0.1
   fireMultiplier: 2
