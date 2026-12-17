@@ -70,7 +70,7 @@ namespace SurvivalLife.Camp
     /// Действия (строить, улучшить, собрать) — только когда герой рядом с участком;
     /// смотреть окно постройки можно издалека.
     /// </summary>
-    public class CampController : MonoBehaviour
+    public partial class CampController : MonoBehaviour
     {
         [SerializeField] private BaseCameraController cameraController;
         [SerializeField] private BuildingDatabase buildingDatabase;
@@ -147,6 +147,7 @@ namespace SurvivalLife.Camp
             WarnUnknownLots();
             CompleteFinishedConstructions(); // то, что достроилось, пока были в рейде / игра была закрыта
             UpdateProduction();               // и что наросло за это время
+            EnsureInteriors();
             RecalculateStorageCapacity();
             foreach (BuildingLot lot in lots)
             {
@@ -836,6 +837,7 @@ namespace SurvivalLife.Camp
             }
             if (anyCompleted)
             {
+                EnsureInteriors();
                 RecalculateStorageCapacity();
                 Session.Save();
             }
@@ -1033,7 +1035,8 @@ namespace SurvivalLife.Camp
                     BuildingData data = buildingDatabase.GetById(state.buildingId);
                     if (data != null && data.category == BuildingCategory.Living)
                     {
-                        beds += level.survivorSlots;
+                        // С интерьером (Дом) — по расставленной мебели, иначе (Палатка) — по уровню
+                        beds += InteriorLayout.HasInterior(level) ? InteriorLayout.Beds(state, data) : level.survivorSlots;
                     }
                 }
             }

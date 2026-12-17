@@ -76,6 +76,10 @@ namespace SurvivalLife.UI
             {
                 survivors.SurvivorLeft += OnLeft;
             }
+            if (survivors != null && survivors.Camp != null)
+            {
+                survivors.Camp.BedsChanged += Refresh; // кровати в интерьере / постройки
+            }
             if (radio != null)
             {
                 radio.Changed += Refresh;
@@ -95,6 +99,10 @@ namespace SurvivalLife.UI
             if (survivors != null)
             {
                 survivors.SurvivorLeft -= OnLeft;
+            }
+            if (survivors != null && survivors.Camp != null)
+            {
+                survivors.Camp.BedsChanged -= Refresh;
             }
             if (radio != null)
             {

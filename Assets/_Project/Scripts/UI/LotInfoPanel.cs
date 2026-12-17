@@ -36,6 +36,7 @@ namespace SurvivalLife.UI
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private RadioBroadcast radio;
+        private InteriorWindow interiorWindow;
         private BuildingLot shown;
         private bool shownNear;
         private float nextTimerRefresh;
@@ -51,6 +52,7 @@ namespace SurvivalLife.UI
                 buttonTemplate.gameObject.SetActive(false);
             }
             radio = FindAnyObjectByType<RadioBroadcast>();
+            interiorWindow = FindAnyObjectByType<InteriorWindow>();
         }
 
         private void OnEnable()
@@ -101,11 +103,14 @@ namespace SurvivalLife.UI
         /// <summary>Пока открыто окно крафта, панель постройки спрятана (иначе окна наезжают).</summary>
         private bool CraftOpen => craftWindow != null && craftWindow.IsOpen;
 
+        /// <summary>Открыто окно крафта или интерьера — панель прячется.</summary>
+        private bool OtherWindowOpen => CraftOpen || (interiorWindow != null && interiorWindow.IsOpen);
+
         private void Update()
         {
-            if (root != null && root.activeSelf != (shown != null && !CraftOpen))
+            if (root != null && root.activeSelf != (shown != null && !OtherWindowOpen))
             {
-                root.SetActive(shown != null && !CraftOpen);
+                root.SetActive(shown != null && !OtherWindowOpen);
             }
             // Герой подошёл / отошёл — включаем или выключаем кнопки
             if (shown != null && camp != null && camp.IsHeroNear(shown) != shownNear)
@@ -143,7 +148,7 @@ namespace SurvivalLife.UI
         {
             if (root != null)
             {
-                root.SetActive(shown != null && !CraftOpen);
+                root.SetActive(shown != null && !OtherWindowOpen);
             }
             int used = 0;
             shownNear = shown != null && camp != null && camp.IsHeroNear(shown);
@@ -368,6 +373,11 @@ namespace SurvivalLife.UI
             if (recipes.Count > 0 && craftWindow != null)
             {
                 SetButton(index++, Loc.Get("ui.camp.craft_open"), true, () => craftWindow.Open(lot));
+            }
+            // Интерьер (Дом): схема с мебелью — смотреть можно издалека, расставлять — подойдя
+            if (interiorWindow != null && camp.HasInterior(lot))
+            {
+                SetButton(index++, Loc.Get("ui.interior.open"), true, () => interiorWindow.Open(lot));
             }
             // Вещание включается издалека
             if (BroadcastShown)

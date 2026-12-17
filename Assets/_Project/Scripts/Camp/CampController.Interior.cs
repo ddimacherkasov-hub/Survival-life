@@ -1,0 +1,166 @@
+using System.Collections.Generic;
+using SurvivalLife.Items;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>
+    /// Интерьер построек (Дом): сетка клеток по уровню, мебель (кровати 1×2) ставит игрок, клетка (0,0) — дверь.
+    /// Кровати Дома = кровати расставленной мебели. Дизайн — Docs/02_Design/Survivors.md (шаг 3.4).
+    /// </summary>
+    public partial class CampController
+    {
+        /// <summary>Интерьер построек изменился (мебель поставили / убрали).</summary>
+        public event System.Action<BuildingLot> InteriorChanged;
+
+        /// <summary>Есть ли у постройки интерьер на текущем (достроенном) уровне.</summary>
+        public bool HasInterior(BuildingLot lot) => InteriorLayout.HasInterior(LevelData(GetState(lot)));
+
+        public Vector2Int InteriorSize(BuildingLot lot) => InteriorLayout.Size(LevelData(GetState(lot)));
+
+        public IReadOnlyList<FurnitureState> FurnitureOf(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            return state != null ? state.furniture : new List<FurnitureState>();
+        }
+
+        /// <summary>Какую мебель можно ставить.</summary>
+        public IReadOnlyList<FurnitureData> FurnitureOptions(BuildingLot lot)
+        {
+            return lot != null && lot.Building != null ? lot.Building.interiorFurniture : new List<FurnitureData>();
+        }
+
+        public FurnitureData FurnitureDataOf(BuildingLot lot, FurnitureState item)
+        {
+            return lot != null && lot.Building != null && item != null ? lot.Building.GetFurniture(item.id) : null;
+        }
+
+        /// <summary>Индекс мебели в клетке, -1 — пусто, -2 — дверь.</summary>
+        public int FurnitureAt(BuildingLot lot, int x, int y)
+        {
+            LotState state = GetState(lot);
+            Vector2Int size = InteriorSize(lot);
+            if (state == null || x < 0 || y < 0 || x >= size.x || y >= size.y)
+            {
+                return -1;
+            }
+            return InteriorLayout.Occupancy(state, lot.Building, size)[x, y];
+        }
+
+        public FurnitureCheck CanPlaceFurniture(BuildingLot lot, FurnitureData data, int x, int y, bool rotated)
+        {
+            LotState state = GetState(lot);
+            if (state == null || lot.IsEmpty || data == null || !lot.Building.interiorFurniture.Contains(data))
+            {
+                return FurnitureCheck.NoInterior;
+            }
+            FurnitureCheck fits = InteriorLayout.Fits(state, lot.Building, LevelData(state), data, x, y, rotated);
+            if (fits != FurnitureCheck.Ok)
+            {
+                return fits;
+            }
+            if (!Session.HasInStash(data.cost))
+            {
+                return FurnitureCheck.NotEnoughResources;
+            }
+            return IsHeroNear(lot) ? FurnitureCheck.Ok : FurnitureCheck.TooFar;
+        }
+
+        /// <summary>Поставить мебель (левый нижний угол — x, y): списать цену со склада. Герой — у постройки.</summary>
+        public bool TryPlaceFurniture(BuildingLot lot, FurnitureData data, int x, int y, bool rotated)
+        {
+            if (CanPlaceFurniture(lot, data, x, y, rotated) != FurnitureCheck.Ok || !Session.TryPayFromStash(data.cost))
+            {
+                return false;
+            }
+            GetState(lot).furniture.Add(new FurnitureState { id = data.id, x = x, y = y, rotated = rotated });
+            Debug.Log($"[Camp] Мебель {data.id} в {lot.Id}: ({x},{y}){(rotated ? " повёрнута" : string.Empty)}");
+            OnInteriorChanged(lot);
+            return true;
+        }
+
+        public FurnitureCheck CanRemoveFurniture(BuildingLot lot, int index)
+        {
+            LotState state = GetState(lot);
+            if (state == null || index < 0 || index >= state.furniture.Count)
+            {
+                return FurnitureCheck.NoInterior;
+            }
+            FurnitureData data = lot.Building.GetFurniture(state.furniture[index].id);
+            // Нельзя оставить выживших без кровати
+            if (data != null && data.beds > 0 && State.bedCapacity - data.beds < State.survivors.Count)
+            {
+                return FurnitureCheck.BedInUse;
+            }
+            int refund = 0;
+            if (data != null)
+            {
+                foreach (ItemStack stack in data.cost)
+                {
+                    refund += stack.count;
+                }
+            }
+            if (refund > Session.StashFree)
+            {
+                return FurnitureCheck.StashFull;
+            }
+            return IsHeroNear(lot) ? FurnitureCheck.Ok : FurnitureCheck.TooFar;
+        }
+
+        /// <summary>Убрать мебель: цена возвращается на склад целиком.</summary>
+        public bool TryRemoveFurniture(BuildingLot lot, int index)
+        {
+            if (CanRemoveFurniture(lot, index) != FurnitureCheck.Ok)
+            {
+                return false;
+            }
+            LotState state = GetState(lot);
+            FurnitureState item = state.furniture[index];
+            FurnitureData data = lot.Building.GetFurniture(item.id);
+            state.furniture.RemoveAt(index);
+            if (data != null)
+            {
+                foreach (ItemStack stack in data.cost)
+                {
+                    Session.AddToStash(stack.item, stack.count);
+                }
+            }
+            Debug.Log($"[Camp] Убрана мебель {item.id} из {lot.Id}");
+            OnInteriorChanged(lot);
+            return true;
+        }
+
+        private void OnInteriorChanged(BuildingLot lot)
+        {
+            RecalculateStorageCapacity(); // кровати
+            InteriorChanged?.Invoke(lot);
+            LotChanged?.Invoke(lot);
+            Session.Save();
+        }
+
+        /// <summary>
+        /// Постройки с интерьером, где мебель ещё не расставлялась (новая игра, сохранение до версии 8):
+        /// бесплатно ставим кровати по survivorSlots уровня — столько же, сколько кроватей было раньше.
+        /// </summary>
+        private void EnsureInteriors()
+        {
+            foreach (LotState state in State.lots)
+            {
+                BuildingLevel level = LevelData(state);
+                if (state.interiorReady || !InteriorLayout.HasInterior(level))
+                {
+                    continue;
+                }
+                BuildingData data = buildingDatabase.GetById(state.buildingId);
+                FurnitureData bed = data != null ? data.interiorFurniture.Find(f => f != null && f.beds > 0) : null;
+                if (bed != null && level.survivorSlots > 0)
+                {
+                    int need = Mathf.CeilToInt(level.survivorSlots / (float)bed.beds);
+                    int placed = InteriorLayout.AutoPlace(state, data, level, bed, need);
+                    Debug.Log($"[Camp] Интерьер {state.lotId}: расставлено кроватей {placed}");
+                }
+                state.interiorReady = true;
+            }
+        }
+    }
+}

@@ -38,6 +38,12 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько штук ещё не забрали (после окончания крафта)")]
         public int craftCount;
 
+        [Header("Интерьер (с версии сохранения 8)")]
+        [Tooltip("Мебель внутри (Дом)")]
+        public List<FurnitureState> furniture = new List<FurnitureState>();
+        [Tooltip("Стартовая мебель уже расставлена (в старых сохранениях — нет, расставится по кроватям уровня)")]
+        public bool interiorReady;
+
         public bool IsConstructing => targetLevel > level;
         public bool HasCraft => !string.IsNullOrEmpty(craftRecipeId);
 

@@ -51,8 +51,12 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько продукции копится в постройке до сбора (дальше производство стоит)")]
         [Min(0)] public int productionCapacity;
         [Tooltip("Места для выживших: у жилья (категория Living) — кровати, у остальных — рабочие места " +
-                 "(работают только там, где есть производство или крафт)")]
+                 "(работают только там, где есть производство или крафт). У жилья с интерьером кровати — из мебели, " +
+                 "а это число — сколько кроватей ставится бесплатно, когда интерьер появляется (новая игра, старое сохранение)")]
         [Min(0)] public int survivorSlots;
+        [Header("Интерьер (Дом): сетка в клетках, 0 — нет интерьера")]
+        [Min(0)] public int interiorWidth;
+        [Min(0)] public int interiorHeight;
         [Tooltip("Прочность для обороны (стены, турели) — пригодится на этапе 6")]
         [Min(0)] public float defenseHealth;
     }
@@ -120,6 +124,12 @@ namespace SurvivalLife.Camp
         [Header("Крафт (Мастерская)")]
         [Tooltip("Что можно изготовить в этой постройке. Пусто — постройка не крафтит")]
         public List<CraftRecipe> recipes = new List<CraftRecipe>();
+
+        [Header("Интерьер")]
+        [Tooltip("Какую мебель можно ставить внутрь (если у уровня есть сетка)")]
+        public List<FurnitureData> interiorFurniture = new List<FurnitureData>();
+
+        public FurnitureData GetFurniture(string furnitureId) => interiorFurniture.Find(f => f != null && f.id == furnitureId);
 
         [Header("Работники")]
         [Tooltip("Какой стат выжившего лучше ускоряет эту постройку")]

@@ -30,6 +30,8 @@ namespace SurvivalLife.EditorTools
             public int Buffer;
             public int Slots;
             public float Defense;
+            public int InteriorW;
+            public int InteriorH;
         }
 
         private class Spec
@@ -46,6 +48,7 @@ namespace SurvivalLife.EditorTools
             public LevelSpec[] Levels;
             public RecipeSpec[] Recipes = new RecipeSpec[0];
             public SurvivorStat WorkStat = SurvivorStat.None;
+            public string[] Furniture = new string[0];
         }
 
         private class RecipeSpec
@@ -82,11 +85,13 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "house", DevName = "Дом деда", Category = BuildingCategory.Living, Lot = LotSize.Large,
                     BuiltAtStart = true, Color = new Color(0.62f, 0.45f, 0.32f), Height = 3f,
+                    Furniture = new[] { "bed" },
+                    // Кровати — из мебели в интерьере; Slots — сколько ставится бесплатно (новая игра / старое сохранение)
                     Levels = new[]
                     {
-                        new LevelSpec { Time = 0f, Slots = 2 },
-                        new LevelSpec { Cost = C(("wood", 20), ("metal", 5)), Time = 60f, Slots = 4 },
-                        new LevelSpec { Cost = C(("wood", 40), ("metal", 15), ("parts", 5)), Time = 300f, Slots = 6 },
+                        new LevelSpec { Time = 0f, Slots = 2, InteriorW = 3, InteriorH = 2 },
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 5)), Time = 60f, Slots = 4, InteriorW = 4, InteriorH = 3 },
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 15), ("parts", 5)), Time = 300f, Slots = 6, InteriorW = 5, InteriorH = 4 },
                     },
                 },
                 new Spec
@@ -231,6 +236,7 @@ namespace SurvivalLife.EditorTools
             ItemsMenu.CreateDefaultItems();
             var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
 
+            CreateDefaultFurniture(items);
             Spec[] specs = DefaultBuildings();
             var created = new List<(Spec spec, BuildingData data)>();
             int skipped = 0;
@@ -255,7 +261,7 @@ namespace SurvivalLife.EditorTools
                     if (SyncWorkplaces(data, spec))
                     {
                         EditorUtility.SetDirty(data);
-                        Debug.Log($"[Survival Life] {spec.Id}: добавлены рабочие места / стат работы");
+                        Debug.Log($"[Survival Life] {spec.Id}: обновлены рабочие места, стат работы, интерьер");
                     }
                     int addedRecipes = AddMissingRecipes(data, spec, items);
                     if (addedRecipes > 0)
@@ -308,6 +314,7 @@ namespace SurvivalLife.EditorTools
             data.prototypeColor = spec.Color;
             data.prototypeHeight = spec.Height;
             data.workStat = spec.WorkStat;
+            data.interiorFurniture = FurnitureList(spec);
 
             data.levels = new List<BuildingLevel>();
             foreach (LevelSpec l in spec.Levels)
@@ -328,6 +335,8 @@ namespace SurvivalLife.EditorTools
                     producedPerHour = l.PerHour,
                     productionCapacity = l.Buffer,
                     survivorSlots = l.Slots,
+                    interiorWidth = l.InteriorW,
+                    interiorHeight = l.InteriorH,
                     defenseHealth = l.Defense,
                 };
                 foreach (var (id, count) in l.Cost)
@@ -360,8 +369,76 @@ namespace SurvivalLife.EditorTools
                     data.levels[i].survivorSlots = spec.Levels[i].Slots;
                     changed = true;
                 }
+                if (data.levels[i].interiorWidth == 0 && spec.Levels[i].InteriorW > 0)
+                {
+                    data.levels[i].interiorWidth = spec.Levels[i].InteriorW;
+                    data.levels[i].interiorHeight = spec.Levels[i].InteriorH;
+                    changed = true;
+                }
+            }
+            if (data.interiorFurniture.Count == 0 && spec.Furniture.Length > 0)
+            {
+                data.interiorFurniture = FurnitureList(spec);
+                changed = true;
             }
             return changed;
+        }
+
+        // ---------- Мебель ----------
+
+        private const string FurnitureFolder = "Assets/_Project/Data/Furniture";
+
+        /// <summary>Мебель по умолчанию: создаётся, если нет (существующую не трогаем).</summary>
+        private static void CreateDefaultFurniture(ItemDatabase items)
+        {
+            if (!AssetDatabase.IsValidFolder(FurnitureFolder))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project/Data", "Furniture");
+            }
+            CreateFurniture(items, "bed", "Кровать", 1, 2, 1, new Color(0.45f, 0.55f, 0.75f), ("wood", 5), ("cloth", 3));
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void CreateFurniture(ItemDatabase items, string id, string devName, int width, int height, int beds,
+            Color color, params (string id, int count)[] cost)
+        {
+            string path = FurnitureFolder + "/F_" + ToPascal(id) + ".asset";
+            if (AssetDatabase.LoadAssetAtPath<FurnitureData>(path) != null)
+            {
+                return;
+            }
+            var data = ScriptableObject.CreateInstance<FurnitureData>();
+            data.id = id;
+            data.devName = devName;
+            data.nameKey = "furniture." + id + ".name";
+            data.width = width;
+            data.height = height;
+            data.beds = beds;
+            data.color = color;
+            foreach (var (itemId, count) in cost)
+            {
+                ItemData item = items.GetById(itemId);
+                if (item != null)
+                {
+                    data.cost.Add(new ItemStack(item, count));
+                }
+            }
+            AssetDatabase.CreateAsset(data, path);
+            Debug.Log("[Survival Life] Создана мебель " + path);
+        }
+
+        private static List<FurnitureData> FurnitureList(Spec spec)
+        {
+            var list = new List<FurnitureData>();
+            foreach (string id in spec.Furniture)
+            {
+                var data = AssetDatabase.LoadAssetAtPath<FurnitureData>(FurnitureFolder + "/F_" + ToPascal(id) + ".asset");
+                if (data != null)
+                {
+                    list.Add(data);
+                }
+            }
+            return list;
         }
 
         private static void FillRecipes(BuildingData data, Spec spec, ItemDatabase items)
