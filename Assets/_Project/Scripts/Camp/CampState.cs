@@ -28,7 +28,50 @@ namespace SurvivalLife.Camp
         [Tooltip("До какого момента производство уже посчитано: DateTime.UtcNow.Ticks. 0 — ещё не начиналось")]
         public long productionUtcTicks;
 
+        [Header("Крафт")]
+        [Tooltip("Какой рецепт в работе или готов к выдаче (пусто — крафта нет)")]
+        public string craftRecipeId;
+        [Tooltip("Когда крафт закончится: DateTime.UtcNow.Ticks")]
+        public long craftFinishUtcTicks;
+        [Tooltip("Полное время крафта в секундах (защита от перевода часов)")]
+        public float craftDurationSeconds;
+        [Tooltip("Сколько штук ещё не забрали (после окончания крафта)")]
+        public int craftCount;
+
         public bool IsConstructing => targetLevel > level;
+        public bool HasCraft => !string.IsNullOrEmpty(craftRecipeId);
+
+        /// <summary>Сколько секунд крафта осталось (0 — готово). Перевод часов назад не даёт больше полного времени.</summary>
+        public float CraftRemainingSeconds(DateTime utcNow)
+        {
+            if (!HasCraft)
+            {
+                return 0f;
+            }
+            double remaining = (new DateTime(craftFinishUtcTicks, DateTimeKind.Utc) - utcNow).TotalSeconds;
+            if (remaining > craftDurationSeconds)
+            {
+                craftFinishUtcTicks = utcNow.AddSeconds(craftDurationSeconds).Ticks;
+                remaining = craftDurationSeconds;
+            }
+            return remaining > 0 ? (float)remaining : 0f;
+        }
+
+        public void StartCraft(string recipeId, int count, float seconds, DateTime utcNow)
+        {
+            craftRecipeId = recipeId;
+            craftCount = count;
+            craftDurationSeconds = Math.Max(0f, seconds);
+            craftFinishUtcTicks = utcNow.AddSeconds(craftDurationSeconds).Ticks;
+        }
+
+        public void ClearCraft()
+        {
+            craftRecipeId = null;
+            craftCount = 0;
+            craftFinishUtcTicks = 0;
+            craftDurationSeconds = 0f;
+        }
 
         /// <summary>Сколько секунд осталось (0 — готово). Перевод часов назад не даёт больше полного времени.</summary>
         public float RemainingSeconds(DateTime utcNow)

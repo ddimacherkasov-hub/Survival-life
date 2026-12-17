@@ -29,8 +29,9 @@ namespace SurvivalLife.Save
     public partial class GameSession : MonoBehaviour
     {
         private const string SaveFileName = "survival_life_save.json";
-        // 1 — склад; 2 — + лагерь (постройки, стройки, производство); 3 — + рюкзак героя (неразгруженная добыча)
-        private const int SaveVersion = 3;
+        // 1 — склад; 2 — + лагерь (постройки, стройки, производство); 3 — + рюкзак героя (неразгруженная добыча);
+        // 4 — + крафт в постройках (поля craft* в LotState; в старых сохранениях их нет — крафта нет)
+        private const int SaveVersion = 4;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;

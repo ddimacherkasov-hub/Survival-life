@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using SurvivalLife.Combat;
 using SurvivalLife.Items;
 using UnityEditor;
 using UnityEngine;
@@ -74,6 +75,16 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("radio_amplifier", "Усилитель сигнала (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.40f, 0.85f, 0.95f)),
                 new ItemSpec("radio_antenna_cable", "Антенный кабель (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.30f, 0.30f, 0.35f)),
                 new ItemSpec("radio_decoder", "Декодер (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.65f, 0.40f, 0.90f)),
+                // Крафт в Мастерской (база). Пистолет-предмет = стартовый пистолет (W_Pistol); позже — варианты по редкости
+                new ItemSpec("pistol", "Пистолет", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.30f, 0.30f, 0.32f)),
+                // Экипировка: сет «Мародёр» (обычная редкость). Броня в рейде пока не действует
+                new ItemSpec("helmet_scavenger", "Шлем мародёра", ItemCategory.Equipment, 1, 0.04f, 0f, new Color(0.45f, 0.50f, 0.40f)),
+                new ItemSpec("armor_scavenger", "Броня мародёра", ItemCategory.Equipment, 1, 0.03f, 0f, new Color(0.40f, 0.45f, 0.35f)),
+                new ItemSpec("pants_scavenger", "Штаны мародёра", ItemCategory.Equipment, 1, 0.04f, 0f, new Color(0.35f, 0.40f, 0.45f)),
+                new ItemSpec("boots_scavenger", "Ботинки мародёра", ItemCategory.Equipment, 1, 0.04f, 0f, new Color(0.35f, 0.28f, 0.22f)),
+                // Фрагменты оружия: падают в рейде (шанс — в таблицах лута рейда), 8 шт. → оружие в Мастерской ур. 4
+                new ItemSpec("assault_rifle_fragment", "Фрагмент автомата", ItemCategory.WeaponFragment, 8, 0.05f, 0f, new Color(0.30f, 0.30f, 0.30f)),
+                new ItemSpec("rifle_fragment", "Фрагмент винтовки", ItemCategory.WeaponFragment, 8, 0.05f, 0f, new Color(0.35f, 0.38f, 0.30f)),
             };
         }
 
@@ -105,6 +116,11 @@ namespace SurvivalLife.EditorTools
                 item.healAmount = spec.Heal;
                 item.prototypeColor = spec.Color;
                 ConfigureAmmo(item);
+                ConfigureEquipment(item);
+                if (item.id == "pistol")
+                {
+                    item.weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(ItemsFolder + "/W_Pistol.asset");
+                }
 
                 AssetDatabase.CreateAsset(item, path);
                 created++;
@@ -143,6 +159,26 @@ namespace SurvivalLife.EditorTools
                     item.ammoBurnDuration = 3f;
                     break;
             }
+        }
+
+        /// <summary>Слот, броня и сет экипировки (только для только что созданных предметов).</summary>
+        private static void ConfigureEquipment(ItemData item)
+        {
+            switch (item.id)
+            {
+                case "helmet_scavenger": Equip(item, EquipmentSlot.Head, 0.05f, "scavenger"); break;
+                case "armor_scavenger": Equip(item, EquipmentSlot.Body, 0.12f, "scavenger"); break;
+                case "pants_scavenger": Equip(item, EquipmentSlot.Legs, 0.06f, "scavenger"); break;
+                case "boots_scavenger": Equip(item, EquipmentSlot.Feet, 0.03f, "scavenger"); break;
+            }
+        }
+
+        private static void Equip(ItemData item, EquipmentSlot slot, float armor, string setId)
+        {
+            item.equipSlot = slot;
+            item.armor = armor;
+            item.setId = setId;
+            item.rarity = ItemRarity.Common;
         }
 
         [MenuItem("Survival Life/Refresh Item Database")]

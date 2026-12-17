@@ -56,6 +56,35 @@ namespace SurvivalLife.Camp
         [Min(0)] public float defenseHealth;
     }
 
+    /// <summary>Раздел крафта (вкладка в окне Мастерской). Новые — только в конец (сериализуются числом).</summary>
+    public enum CraftCategory
+    {
+        /// <summary>Патроны всех типов и броски.</summary>
+        Ammo,
+        Weapons,
+        /// <summary>Шлем, броня, штаны, ботинки.</summary>
+        Equipment,
+    }
+
+    /// <summary>Рецепт крафта в постройке (Мастерская): что тратим, что получаем, сколько ждать.</summary>
+    [Serializable]
+    public class CraftRecipe
+    {
+        [Tooltip("Уникальный id рецепта латиницей. Идёт в сохранение (идущий крафт) — не менять!")]
+        public string id = "craft_new";
+        [Tooltip("Раздел (вкладка) в окне крафта")]
+        public CraftCategory category = CraftCategory.Ammo;
+        [Tooltip("Что получаем (редкость — у самого предмета)")]
+        public ItemData output;
+        [Min(1)] public int outputCount = 1;
+        [Tooltip("Что тратим со склада")]
+        public List<ItemStack> cost = new List<ItemStack>();
+        [Tooltip("Время крафта в секундах (реальное время, идёт и когда игра закрыта)")]
+        [Min(0)] public float craftTimeSeconds = 60f;
+        [Tooltip("С какого уровня постройки доступен")]
+        [Min(1)] public int minLevel = 1;
+    }
+
     /// <summary>
     /// Описание постройки лагеря со всеми уровнями.
     /// Создаётся через Assets → Create → Survival Life → Building или меню Survival Life → Create Default Buildings.
@@ -87,6 +116,10 @@ namespace SurvivalLife.Camp
         [Header("Уровни (элемент 0 = уровень 1)")]
         public List<BuildingLevel> levels = new List<BuildingLevel>();
 
+        [Header("Крафт (Мастерская)")]
+        [Tooltip("Что можно изготовить в этой постройке. Пусто — постройка не крафтит")]
+        public List<CraftRecipe> recipes = new List<CraftRecipe>();
+
         [Header("Внешний вид (прототип)")]
         public Color prototypeColor = Color.gray;
         [Tooltip("Высота коробки-заглушки")]
@@ -98,6 +131,11 @@ namespace SurvivalLife.Camp
         public BuildingLevel GetLevel(int level)
         {
             return level >= 1 && level <= levels.Count ? levels[level - 1] : null;
+        }
+
+        public CraftRecipe GetRecipe(string recipeId)
+        {
+            return string.IsNullOrEmpty(recipeId) ? null : recipes.Find(r => r != null && r.id == recipeId);
         }
 
         private void OnValidate()

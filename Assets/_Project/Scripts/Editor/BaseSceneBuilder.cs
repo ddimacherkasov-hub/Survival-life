@@ -414,6 +414,7 @@ namespace SurvivalLife.EditorTools
             interactLabel.color = new Color(0.15f, 0.12f, 0.05f);
             canvas.AddComponent<InteractButton>().SetupInEditor(camp, interact.gameObject, interact, interactLabel);
             interact.gameObject.SetActive(false);
+            BuildCraftWindow(canvas, camp, font, sprite);
             BuildBuildMenu(canvas, camp, font, sprite, buildButton, buildLabel);
 
             // Окно склада (по центру)
@@ -582,8 +583,9 @@ namespace SurvivalLife.EditorTools
 
             Button close = CreateCornerClose(panel.transform, panelSprite, font);
 
+            // Окно крафта строится позже (поверх кнопки «Действие») и само привязывается к панели
             canvas.AddComponent<LotInfoPanel>().SetupInEditor(camp, panel, title, details, template, close,
-                progress, progressFill);
+                progress, progressFill, null);
             panel.SetActive(false);
         }
 
@@ -633,6 +635,99 @@ namespace SurvivalLife.EditorTools
                 card, hint, hintText, cancel, cancelLabel);
             menu.SetActive(false);
             hint.SetActive(false);
+        }
+
+        /// <summary>
+        /// Окно крафта Мастерской (по центру, под верхней полосой): заголовок, что делается, вкладки разделов,
+        /// рецепты в 2 колонки (название/цена/время + «Сделать»), внизу «Забрать» и «Закрыть».
+        /// </summary>
+        private static void BuildCraftWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        {
+            GameObject window = CreateWindow(canvas.transform, "CraftWindow", sprite,
+                new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(0.5f, 1f), 1240f);
+            window.GetComponent<Image>().color = new Color(0.06f, 0.06f, 0.06f, 0.95f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 38, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            Text status = CreateLayoutText(window.transform, "Status", font, 26, TextAnchor.UpperLeft);
+
+            // Вкладки: боеприпасы, оружие, экипировка (порядок = CraftCategory)
+            var tabsGo = new GameObject("Tabs", typeof(RectTransform));
+            tabsGo.transform.SetParent(window.transform, false);
+            var tabsLayout = tabsGo.AddComponent<HorizontalLayoutGroup>();
+            tabsLayout.spacing = 12f;
+            tabsLayout.childControlWidth = true;
+            tabsLayout.childControlHeight = true;
+            tabsLayout.childForceExpandWidth = true;
+            tabsLayout.childForceExpandHeight = true;
+            AddLayoutHeight(tabsGo, 64f);
+            var tabs = new Button[3];
+            string[] tabNames = { "TabAmmo", "TabWeapons", "TabEquipment" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                tabs[i] = CreateButton(tabsGo.transform, tabNames[i], sprite, font, 30,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(390f, 64f),
+                    new Color(0.25f, 0.27f, 0.25f, 0.95f), out _);
+            }
+
+            var rowsGo = new GameObject("Rows", typeof(RectTransform));
+            rowsGo.transform.SetParent(window.transform, false);
+            var grid = rowsGo.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(594f, 90f);
+            grid.spacing = new Vector2(12f, 6f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+
+            // Образец строки: текст слева (название, свойства, цена · время), справа «Сделать»
+            var row = new GameObject("RowTemplate", typeof(RectTransform), typeof(Image));
+            row.transform.SetParent(rowsGo.transform, false);
+            var rowImage = row.GetComponent<Image>();
+            rowImage.sprite = sprite;
+            rowImage.type = Image.Type.Sliced;
+            rowImage.color = new Color(0.2f, 0.22f, 0.2f, 0.95f);
+            Text rowName = CreateText(row.transform, "Name", font, 21, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(428f, 88f), new Vector2(0f, 0.5f));
+            rowName.supportRichText = true;
+            rowName.lineSpacing = 0.9f;
+            rowName.horizontalOverflow = HorizontalWrapMode.Wrap;
+            rowName.verticalOverflow = VerticalWrapMode.Overflow;
+            CreateButton(row.transform, "Make", sprite, font, 26,
+                new Vector2(1f, 0.5f), new Vector2(-80f, 0f), new Vector2(140f, 64f),
+                new Color(0.25f, 0.5f, 0.3f, 0.95f), out _);
+            row.SetActive(false);
+
+            Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);
+
+            // Низ: «Забрать» (когда готово) и «Закрыть»
+            var footer = new GameObject("Footer", typeof(RectTransform));
+            footer.transform.SetParent(window.transform, false);
+            var footerLayout = footer.AddComponent<HorizontalLayoutGroup>();
+            footerLayout.spacing = 16f;
+            footerLayout.childControlWidth = true;
+            footerLayout.childControlHeight = true;
+            footerLayout.childForceExpandWidth = false;
+            footerLayout.childForceExpandHeight = true;
+            AddLayoutHeight(footer, 76f);
+            Button collect = CreateButton(footer.transform, "CollectButton", sprite, font, 28,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 76f),
+                new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text collectLabel);
+            collect.gameObject.AddComponent<LayoutElement>().flexibleWidth = 2f;
+            collectLabel.supportRichText = true;
+            Button close = CreateButton(footer.transform, "CloseButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(320f, 76f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            close.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+            var craft = canvas.AddComponent<CraftWindow>();
+            craft.SetupInEditor(camp, window, title, status, tabs, row, empty, collect, collectLabel, close, closeLabel);
+            window.SetActive(false);
+
+            var panel = canvas.GetComponent<LotInfoPanel>();
+            if (panel != null)
+            {
+                var so = new SerializedObject(panel);
+                so.FindProperty("craftWindow").objectReferenceValue = craft;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         /// <summary>Экран сборов в рейд (по центру, поверх всего): строки «предмет — −/кол-во/+», ячейки, «В РЕЙД».</summary>

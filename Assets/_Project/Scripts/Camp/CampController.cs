@@ -50,6 +50,18 @@ namespace SurvivalLife.Camp
         public bool Active => Item != null && PerHour > 0f && Capacity > 0;
     }
 
+    /// <summary>Крафт на участке: что делается, сколько осталось, готово ли.</summary>
+    public struct CraftInfo
+    {
+        public CraftRecipe Recipe;
+        public int Count;
+        public float RemainingSeconds;
+        public float Progress;
+
+        public bool Active => Recipe != null;
+        public bool Ready => Active && RemainingSeconds <= 0f;
+    }
+
     /// <summary>
     /// Лагерь на сцене базы: участки, выбор тапом, строительство и улучшения,
     /// эффекты построек (вместимость склада, производство).
@@ -75,6 +87,7 @@ namespace SurvivalLife.Camp
         [SerializeField] private float interactDistance = 1.2f;
 
         private readonly List<BuildingLot> lots = new List<BuildingLot>();
+        private readonly HashSet<string> readyCrafts = new HashSet<string>();
         private float nextTimerCheck;
 
         public IReadOnlyList<BuildingLot> Lots => lots;
@@ -147,6 +160,7 @@ namespace SurvivalLife.Camp
                 nextTimerCheck = Time.unscaledTime + timerCheckInterval;
                 CompleteFinishedConstructions();
                 UpdateProduction();
+                UpdateCrafts();
             }
         }
 
@@ -254,6 +268,137 @@ namespace SurvivalLife.Camp
             Debug.Log($"[Camp] Разгружено на склад: {moved} шт., осталось в рюкзаке {Session.CarriedTotal}");
             LotChanged?.Invoke(lot);
             return moved;
+        }
+
+        // ---------- Крафт ----------
+
+        /// <summary>Рецепты постройки на участке (пусто — не крафтит).</summary>
+        public IReadOnlyList<CraftRecipe> RecipesOf(BuildingLot lot)
+        {
+            return lot != null && !lot.IsEmpty ? lot.Building.recipes : (IReadOnlyList<CraftRecipe>)Array.Empty<CraftRecipe>();
+        }
+
+        public CraftInfo GetCraft(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            if (state == null || !state.HasCraft || lot.IsEmpty)
+            {
+                return default;
+            }
+            CraftRecipe recipe = lot.Building.GetRecipe(state.craftRecipeId);
+            if (recipe == null)
+            {
+                return default;
+            }
+            float remaining = state.CraftRemainingSeconds(DateTime.UtcNow);
+            return new CraftInfo
+            {
+                Recipe = recipe,
+                Count = state.craftCount,
+                RemainingSeconds = remaining,
+                Progress = state.craftDurationSeconds > 0f ? 1f - remaining / state.craftDurationSeconds : 1f,
+            };
+        }
+
+        /// <summary>Можно ли начать крафт: постройка достроена до нужного уровня, свободна, хватает ресурсов (без проверки расстояния).</summary>
+        public BuildCheckResult CanCraft(BuildingLot lot, CraftRecipe recipe)
+        {
+            if (lot == null || lot.IsEmpty || recipe == null || !lot.Building.recipes.Contains(recipe))
+            {
+                return new BuildCheckResult(BuildCheck.WrongLot);
+            }
+            if (lot.Level < recipe.minLevel)
+            {
+                return new BuildCheckResult(BuildCheck.Requirement,
+                    new BuildingRequirement { building = lot.Building, level = recipe.minLevel });
+            }
+            LotState state = GetState(lot);
+            if (lot.IsConstructing || (state != null && state.HasCraft))
+            {
+                return new BuildCheckResult(BuildCheck.LotBusy);
+            }
+            if (!Session.HasInStash(recipe.cost))
+            {
+                return new BuildCheckResult(BuildCheck.NotEnoughResources);
+            }
+            return new BuildCheckResult(BuildCheck.Ok);
+        }
+
+        /// <summary>Начать крафт: списать цену со склада, запустить таймер (реальное время).</summary>
+        public bool TryCraft(BuildingLot lot, CraftRecipe recipe)
+        {
+            if (!IsHeroNear(lot) || !CanCraft(lot, recipe).Ok || !Session.TryPayFromStash(recipe.cost))
+            {
+                return false;
+            }
+            LotState state = State.GetOrCreate(lot.Id);
+            state.StartCraft(recipe.id, recipe.outputCount, recipe.craftTimeSeconds, DateTime.UtcNow);
+            Debug.Log($"[Camp] Крафт: {recipe.id} ×{recipe.outputCount} на {lot.Id}, {recipe.craftTimeSeconds:0} с");
+            readyCrafts.Remove(lot.Id);
+            ShowLot(lot);
+            LotChanged?.Invoke(lot);
+            Session.Save();
+            UpdateCrafts(); // время 0 — готово сразу
+            return true;
+        }
+
+        /// <summary>Забрать готовое на склад (сколько влезет). Возвращает, сколько забрали.</summary>
+        public int CollectCraft(BuildingLot lot)
+        {
+            CraftInfo info = GetCraft(lot);
+            if (!IsHeroNear(lot) || !info.Ready)
+            {
+                return 0;
+            }
+            LotState state = GetState(lot);
+            int added = Session.AddToStash(info.Recipe.output, info.Count);
+            if (added <= 0)
+            {
+                return 0;
+            }
+            state.craftCount -= added;
+            if (state.craftCount <= 0)
+            {
+                state.ClearCraft();
+                readyCrafts.Remove(lot.Id);
+            }
+            Debug.Log($"[Camp] Забрано из крафта: {info.Recipe.output.id} ×{added} с {lot.Id}");
+            ShowLot(lot);
+            LotChanged?.Invoke(lot);
+            Session.Save();
+            return added;
+        }
+
+        /// <summary>Отладка: доделать крафт мгновенно.</summary>
+        public void DebugFinishCraft(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            if (state != null && state.HasCraft)
+            {
+                state.craftFinishUtcTicks = DateTime.UtcNow.Ticks;
+                UpdateCrafts();
+            }
+        }
+
+        /// <summary>Крафт, закончившийся только что (в том числе пока были в рейде), — значок «готово» и событие.</summary>
+        private void UpdateCrafts()
+        {
+            DateTime now = DateTime.UtcNow;
+            foreach (LotState state in State.lots)
+            {
+                if (!state.HasCraft || state.CraftRemainingSeconds(now) > 0f || readyCrafts.Contains(state.lotId))
+                {
+                    continue;
+                }
+                readyCrafts.Add(state.lotId);
+                BuildingLot lot = GetLot(state.lotId);
+                if (lot != null)
+                {
+                    Debug.Log($"[Camp] Крафт готов: {state.craftRecipeId} на {state.lotId}");
+                    ShowLot(lot);
+                    LotChanged?.Invoke(lot);
+                }
+            }
         }
 
         /// <summary>Отладка: промотать производство постройки на N часов вперёд.</summary>
@@ -711,7 +856,15 @@ namespace SurvivalLife.Camp
         {
             BuildingLevel level = LevelData(state);
             bool ready = level != null && level.producedItem != null && state.stored >= 1f;
-            lot.SetReadyMarker(ready, ready ? level.producedItem.prototypeColor : Color.white);
+            Color color = ready ? level.producedItem.prototypeColor : Color.white;
+            // Готовый крафт — тоже значок (цвет — цвет изделия)
+            CraftInfo craft = GetCraft(lot);
+            if (!ready && craft.Ready)
+            {
+                ready = true;
+                color = craft.Recipe.output.prototypeColor;
+            }
+            lot.SetReadyMarker(ready, color);
         }
 
         private void AfterChange(BuildingLot lot, LotState state)

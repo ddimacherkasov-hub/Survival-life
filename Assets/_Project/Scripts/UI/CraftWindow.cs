@@ -1,0 +1,444 @@
+using System.Collections.Generic;
+using System.Text;
+using SurvivalLife.Camp;
+using SurvivalLife.Items;
+using SurvivalLife.Localization;
+using SurvivalLife.Save;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace SurvivalLife.UI
+{
+    /// <summary>
+    /// Окно крафта постройки (Мастерская): вкладки-разделы (боеприпасы, оружие, экипировка), список рецептов
+    /// с ценой и временем, закрытые по уровню — с подсказкой, что нужно. Сверху — что делается сейчас и «Забрать».
+    /// Смотреть можно издалека, начать и забрать — только подойдя (как стройка).
+    /// </summary>
+    public class CraftWindow : MonoBehaviour
+    {
+        [SerializeField] private CampController camp;
+        [SerializeField] private GameObject root;
+        [SerializeField] private Text titleText;
+        [SerializeField] private Text statusText;
+        [Tooltip("Вкладки по порядку CraftCategory: боеприпасы, оружие, экипировка")]
+        [SerializeField] private Button[] tabButtons;
+        [Tooltip("Неактивный образец строки: дети Name (Text), Make (Button с Text)")]
+        [SerializeField] private GameObject rowTemplate;
+        [SerializeField] private Text emptyText;
+        [SerializeField] private Button collectButton;
+        [SerializeField] private Text collectLabel;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private Text closeLabel;
+        [SerializeField] private Color tabColor = new Color(0.25f, 0.27f, 0.25f, 0.95f);
+        [SerializeField] private Color tabSelectedColor = new Color(0.85f, 0.6f, 0.2f, 0.95f);
+        [SerializeField] private Color rowColor = new Color(0.2f, 0.22f, 0.2f, 0.95f);
+        [SerializeField] private Color rowLockedColor = new Color(0.14f, 0.14f, 0.14f, 0.95f);
+        [SerializeField] private Color makeColor = new Color(0.25f, 0.5f, 0.3f, 0.95f);
+        [SerializeField] private Color makeDisabledColor = new Color(0.32f, 0.32f, 0.32f, 0.95f);
+
+        private static readonly CraftCategory[] Categories =
+            { CraftCategory.Ammo, CraftCategory.Weapons, CraftCategory.Equipment };
+
+        private class Row
+        {
+            public GameObject Root;
+            public Image Background;
+            public Text Name;
+            public Button Make;
+            public Text MakeLabel;
+        }
+
+        private readonly List<Row> rows = new List<Row>();
+        private readonly List<CraftRecipe> shown = new List<CraftRecipe>();
+        private readonly StringBuilder builder = new StringBuilder();
+        private GameSession session;
+        private BuildingLot lot;
+        private CraftCategory tab;
+        private InputAction cancelAction;
+        private bool shownNear;
+        private float nextRefresh;
+
+        public bool IsOpen => root != null && root.activeSelf;
+        public BuildingLot Lot => lot;
+        public CraftCategory Tab => tab;
+
+        private void Awake()
+        {
+            if (rowTemplate != null)
+            {
+                rowTemplate.SetActive(false);
+            }
+            cancelAction = new InputAction("CloseCraft", InputActionType.Button, "<Keyboard>/escape");
+            cancelAction.AddBinding("<Gamepad>/buttonEast");
+        }
+
+        private void OnEnable()
+        {
+            cancelAction.Enable();
+            session = GameSession.Instance;
+            session.StashChanged += Refresh;
+            if (camp == null)
+            {
+                camp = FindAnyObjectByType<CampController>();
+            }
+            if (camp != null)
+            {
+                camp.LotChanged += OnLotChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            cancelAction.Disable();
+            if (session != null)
+            {
+                session.StashChanged -= Refresh;
+            }
+            if (camp != null)
+            {
+                camp.LotChanged -= OnLotChanged;
+            }
+        }
+
+        private void OnDestroy() => cancelAction.Dispose();
+
+        private void Start()
+        {
+            for (int i = 0; i < tabButtons.Length && i < Categories.Length; i++)
+            {
+                CraftCategory category = Categories[i];
+                if (tabButtons[i] != null)
+                {
+                    tabButtons[i].onClick.AddListener(() => SelectTab(category));
+                }
+            }
+            if (collectButton != null)
+            {
+                collectButton.onClick.AddListener(() =>
+                {
+                    if (lot != null)
+                    {
+                        camp.CollectCraft(lot);
+                    }
+                });
+            }
+            if (closeButton != null)
+            {
+                closeButton.onClick.AddListener(Close);
+            }
+            SetText(closeLabel, Loc.Get("ui.craft.close"));
+            SetText(emptyText, Loc.Get("ui.craft.empty"));
+            if (!IsOpen)
+            {
+                Close();
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsOpen)
+            {
+                return;
+            }
+            if (cancelAction.WasPressedThisFrame())
+            {
+                Close();
+                return;
+            }
+            // Таймер крафта и «подошёл/отошёл» — раз в полсекунды
+            if (Time.unscaledTime >= nextRefresh || camp.IsHeroNear(lot) != shownNear)
+            {
+                Refresh();
+            }
+        }
+
+        public void Open(BuildingLot target)
+        {
+            if (target == null || target.IsEmpty || camp.RecipesOf(target).Count == 0)
+            {
+                return;
+            }
+            lot = target;
+            // Первый раздел, где есть рецепты
+            tab = Categories[0];
+            foreach (CraftCategory category in Categories)
+            {
+                if (HasRecipes(category))
+                {
+                    tab = category;
+                    break;
+                }
+            }
+            if (root != null)
+            {
+                root.SetActive(true);
+            }
+            Refresh();
+        }
+
+        public void Close()
+        {
+            if (root != null)
+            {
+                root.SetActive(false);
+            }
+            lot = null;
+        }
+
+        public void SelectTab(CraftCategory category)
+        {
+            tab = category;
+            Refresh();
+        }
+
+        private void OnLotChanged(BuildingLot changed)
+        {
+            if (changed == lot)
+            {
+                Refresh();
+            }
+        }
+
+        private bool HasRecipes(CraftCategory category)
+        {
+            foreach (CraftRecipe recipe in camp.RecipesOf(lot))
+            {
+                if (recipe != null && recipe.output != null && recipe.category == category)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // ---------- Содержимое ----------
+
+        private void Refresh()
+        {
+            if (!IsOpen || lot == null || camp == null)
+            {
+                return;
+            }
+            if (lot.IsEmpty || camp.RecipesOf(lot).Count == 0)
+            {
+                Close();
+                return;
+            }
+            nextRefresh = Time.unscaledTime + 0.5f;
+            shownNear = camp.IsHeroNear(lot);
+
+            SetText(titleText, Loc.Format("ui.craft.title", Loc.Get(lot.Building.nameKey), lot.Level, lot.Building.MaxLevel));
+            RefreshTabs();
+            RefreshStatus();
+            RefreshRows();
+        }
+
+        private void RefreshTabs()
+        {
+            for (int i = 0; i < tabButtons.Length && i < Categories.Length; i++)
+            {
+                Button button = tabButtons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+                CraftCategory category = Categories[i];
+                button.gameObject.SetActive(HasRecipes(category));
+                button.image.color = category == tab ? tabSelectedColor : tabColor;
+                SetText(button.GetComponentInChildren<Text>(), Loc.Get(TabKey(category)));
+            }
+        }
+
+        private void RefreshStatus()
+        {
+            CraftInfo craft = camp.GetCraft(lot);
+            builder.Clear();
+            if (!craft.Active)
+            {
+                builder.Append(Loc.Get("ui.craft.idle"));
+            }
+            else
+            {
+                string item = UiFormat.ItemName(craft.Recipe.output);
+                builder.Append(craft.Ready
+                    ? Loc.Format("ui.camp.craft_ready", item, craft.Count)
+                    : Loc.Format("ui.camp.craft_in_progress", item, craft.Count, UiFormat.Time(craft.RemainingSeconds),
+                        Mathf.FloorToInt(craft.Progress * 100f)));
+            }
+            if (!shownNear)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.camp.come_closer")));
+            }
+            SetText(statusText, builder.ToString());
+
+            if (collectButton != null)
+            {
+                collectButton.gameObject.SetActive(craft.Ready);
+                if (craft.Ready)
+                {
+                    bool full = session.StashFree <= 0;
+                    collectButton.interactable = !full && shownNear;
+                    SetText(collectLabel, full
+                        ? Loc.Get("ui.camp.stash_full")
+                        : Loc.Format("ui.camp.craft_collect", craft.Count, UiFormat.ItemName(craft.Recipe.output)));
+                }
+            }
+        }
+
+        private void RefreshRows()
+        {
+            shown.Clear();
+            foreach (CraftRecipe recipe in camp.RecipesOf(lot))
+            {
+                if (recipe != null && recipe.output != null && recipe.category == tab)
+                {
+                    shown.Add(recipe);
+                }
+            }
+            // Сначала доступные, потом по уровню открытия (порядок внутри уровня — как в данных)
+            var order = new List<CraftRecipe>(shown);
+            shown.Sort((a, b) => a.minLevel != b.minLevel
+                ? a.minLevel.CompareTo(b.minLevel)
+                : order.IndexOf(a).CompareTo(order.IndexOf(b)));
+
+            for (int i = 0; i < shown.Count; i++)
+            {
+                FillRow(GetRow(i), shown[i]);
+            }
+            for (int i = shown.Count; i < rows.Count; i++)
+            {
+                rows[i].Root.SetActive(false);
+            }
+            if (emptyText != null)
+            {
+                emptyText.gameObject.SetActive(shown.Count == 0);
+            }
+        }
+
+        private void FillRow(Row row, CraftRecipe recipe)
+        {
+            row.Root.SetActive(true);
+            BuildCheckResult check = camp.CanCraft(lot, recipe);
+            bool locked = check.Code == BuildCheck.Requirement;
+            ItemData item = recipe.output;
+
+            builder.Clear();
+            builder.Append("<b>").Append(UiFormat.ItemName(item)).Append("</b>");
+            if (recipe.outputCount > 1)
+            {
+                builder.Append(" ×").Append(recipe.outputCount);
+            }
+            builder.Append("  <size=17>").Append(Loc.Format("ui.craft.in_stash", session.CountInStash(item))).Append("</size>");
+            builder.Append('\n');
+            string extra = ItemDetails(item);
+            if (!string.IsNullOrEmpty(extra))
+            {
+                builder.Append(extra).Append('\n');
+            }
+            if (locked)
+            {
+                builder.Append(UiFormat.Warning(Loc.Format("ui.craft.locked", Loc.Get(lot.Building.nameKey), recipe.minLevel)));
+            }
+            else
+            {
+                builder.Append(UiFormat.Cost(recipe.cost, session)).Append(" · ").Append(UiFormat.Time(recipe.craftTimeSeconds));
+            }
+            SetText(row.Name, builder.ToString());
+
+            row.Background.color = locked ? rowLockedColor : rowColor;
+            row.Make.interactable = check.Ok && shownNear;
+            // Недоступная кнопка — серая (стандартное затемнение почти не видно на зелёном)
+            row.Make.image.color = row.Make.interactable ? makeColor : makeDisabledColor;
+            SetText(row.MakeLabel, locked
+                ? Loc.Format("ui.craft.level_short", recipe.minLevel)
+                : Loc.Get(check.Code == BuildCheck.LotBusy ? "ui.craft.busy" : "ui.craft.make"));
+            row.Make.onClick.RemoveAllListeners();
+            row.Make.onClick.AddListener(() =>
+            {
+                if (lot != null)
+                {
+                    camp.TryCraft(lot, recipe);
+                }
+            });
+        }
+
+        /// <summary>Строка свойств: для экипировки — слот, броня, сет; для оружия — редкость (задел).</summary>
+        private static string ItemDetails(ItemData item)
+        {
+            switch (item.category)
+            {
+                case ItemCategory.Equipment:
+                {
+                    string text = Loc.Get("ui.equip.slot." + item.equipSlot.ToString().ToLowerInvariant()) + " · " +
+                                  Loc.Format("ui.craft.armor", Mathf.RoundToInt(item.armor * 100f));
+                    if (!string.IsNullOrEmpty(item.setId))
+                    {
+                        text += " · " + Loc.Format("ui.craft.set", Loc.Get("set." + item.setId + ".name"));
+                    }
+                    return "<size=18>" + text + "</size>";
+                }
+                case ItemCategory.Weapon:
+                    return "<size=18>" + Loc.Get("ui.rarity." + item.rarity.ToString().ToLowerInvariant()) + "</size>";
+                default:
+                    return null;
+            }
+        }
+
+        private static string TabKey(CraftCategory category)
+        {
+            switch (category)
+            {
+                case CraftCategory.Weapons: return "ui.craft.tab_weapons";
+                case CraftCategory.Equipment: return "ui.craft.tab_equipment";
+                default: return "ui.craft.tab_ammo";
+            }
+        }
+
+        private Row GetRow(int index)
+        {
+            while (rows.Count <= index)
+            {
+                GameObject go = Instantiate(rowTemplate, rowTemplate.transform.parent);
+                go.name = "Row_" + rows.Count;
+                Button make = go.transform.Find("Make").GetComponent<Button>();
+                rows.Add(new Row
+                {
+                    Root = go,
+                    Background = go.GetComponent<Image>(),
+                    Name = go.transform.Find("Name").GetComponent<Text>(),
+                    Make = make,
+                    MakeLabel = make.GetComponentInChildren<Text>(),
+                });
+            }
+            return rows[index];
+        }
+
+        private static void SetText(Text target, string value)
+        {
+            if (target != null)
+            {
+                target.text = value;
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Для генератора сцены базы.</summary>
+        public void SetupInEditor(CampController controller, GameObject windowRoot, Text title, Text status, Button[] tabs,
+            GameObject template, Text empty, Button collect, Text collectText, Button close, Text closeText)
+        {
+            camp = controller;
+            root = windowRoot;
+            titleText = title;
+            statusText = status;
+            tabButtons = tabs;
+            rowTemplate = template;
+            emptyText = empty;
+            collectButton = collect;
+            collectLabel = collectText;
+            closeButton = close;
+            closeLabel = closeText;
+        }
+#endif
+    }
+}

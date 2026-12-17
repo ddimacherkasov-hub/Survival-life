@@ -9,7 +9,8 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Survival Life → Create Default Buildings — создаёт НЕДОСТАЮЩИЕ постройки стартового набора
-    /// (существующие не трогает — их можно настраивать в Inspector).
+    /// (существующие не трогает — их можно настраивать в Inspector; исключения: если у существующей постройки
+    /// меньше уровней, чем в наборе, — недостающие добавляются в конец; рецепты крафта, которых у неё нет (по id), — добавляются).
     /// Survival Life → Refresh Building Database — собирает все постройки в BuildingDatabase.
     /// Цены и время — ПРОТОТИПНЫЕ (короткие, чтобы удобно тестировать), баланс потом.
     /// </summary>
@@ -43,9 +44,33 @@ namespace SurvivalLife.EditorTools
             public float Height = 2f;
             public (string id, int level)[] Requires = new (string, int)[0];
             public LevelSpec[] Levels;
+            public RecipeSpec[] Recipes = new RecipeSpec[0];
+        }
+
+        private class RecipeSpec
+        {
+            public CraftCategory Category;
+            public string Id;
+            public string Output;
+            public int Count = 1;
+            public (string id, int count)[] Cost = new (string, int)[0];
+            public float Time;
+            public int MinLevel = 1;
         }
 
         private static (string, int)[] C(params (string, int)[] cost) => cost;
+
+        /// <summary>Сколько фрагментов нужно на сборку оружия.</summary>
+        private const int FragmentsPerWeapon = 8;
+
+        private static RecipeSpec R(CraftCategory category, string id, string output, int count, float time, int minLevel,
+            params (string, int)[] cost)
+        {
+            return new RecipeSpec
+            {
+                Category = category, Id = id, Output = output, Count = count, Time = time, MinLevel = minLevel, Cost = cost,
+            };
+        }
 
         // Набор по Docs/02_Design/Mechanics.md (раздел «Лагерь»)
         private static Spec[] DefaultBuildings()
@@ -104,6 +129,34 @@ namespace SurvivalLife.EditorTools
                     {
                         new LevelSpec { Cost = C(("wood", 15), ("metal", 10)), Time = 90f, Slots = 1 },
                         new LevelSpec { Cost = C(("metal", 20), ("parts", 5)), Time = 300f, Slots = 2 },
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 40), ("parts", 15)), Time = 900f, Slots = 3 },
+                        new LevelSpec { Cost = C(("wood", 30), ("metal", 60), ("parts", 25)), Time = 1800f, Slots = 4 },
+                    },
+                    // Три раздела; новое открывается с уровнем Мастерской. id рецептов идут в сохранение — не менять
+                    Recipes = new[]
+                    {
+                        // Боеприпасы: обычные → особые
+                        R(CraftCategory.Ammo, "craft_ammo_pistol", "ammo_pistol", 20, 45f, 1, ("metal", 3), ("parts", 1)),
+                        R(CraftCategory.Ammo, "craft_ammo_shotgun", "ammo_shotgun", 10, 60f, 1, ("metal", 3), ("fuel", 1)),
+                        R(CraftCategory.Ammo, "craft_molotov", "molotov", 2, 45f, 1, ("fuel", 2), ("cloth", 1)),
+                        R(CraftCategory.Ammo, "craft_ammo_rifle", "ammo_rifle", 15, 60f, 2, ("metal", 4), ("parts", 1)),
+                        R(CraftCategory.Ammo, "craft_ammo_pistol_ap", "ammo_pistol_ap", 15, 60f, 2, ("metal", 4), ("parts", 2)),
+                        R(CraftCategory.Ammo, "craft_ammo_shotgun_inc", "ammo_shotgun_inc", 10, 90f, 2, ("fuel", 2), ("metal", 2)),
+                        R(CraftCategory.Ammo, "craft_grenade", "grenade", 1, 90f, 2, ("metal", 3), ("fuel", 1), ("parts", 1)),
+                        R(CraftCategory.Ammo, "craft_ammo_rifle_ap", "ammo_rifle_ap", 15, 120f, 3, ("metal", 5), ("parts", 3)),
+                        R(CraftCategory.Ammo, "craft_ammo_rifle_inc", "ammo_rifle_inc", 15, 120f, 3, ("fuel", 3), ("metal", 3)),
+                        // Оружие (позже — варианты по редкости)
+                        R(CraftCategory.Weapons, "craft_pistol", "pistol", 1, 180f, 1, ("metal", 8), ("parts", 4)),
+                        R(CraftCategory.Weapons, "craft_shotgun", "shotgun", 1, 300f, 2, ("wood", 5), ("metal", 15), ("parts", 8)),
+                        R(CraftCategory.Weapons, "craft_uzi_dual", "uzi_dual", 1, 420f, 3, ("metal", 20), ("parts", 12)),
+                        // Ур. 4: сборка из фрагментов, найденных в рейде (8 шт.)
+                        R(CraftCategory.Weapons, "craft_assault_rifle", "assault_rifle", 1, 600f, 4, ("assault_rifle_fragment", FragmentsPerWeapon)),
+                        R(CraftCategory.Weapons, "craft_rifle", "rifle", 1, 600f, 4, ("rifle_fragment", FragmentsPerWeapon)),
+                        // Экипировка: сет «Мародёр»
+                        R(CraftCategory.Equipment, "craft_helmet_scavenger", "helmet_scavenger", 1, 120f, 1, ("metal", 6), ("cloth", 2)),
+                        R(CraftCategory.Equipment, "craft_boots_scavenger", "boots_scavenger", 1, 90f, 1, ("cloth", 4), ("metal", 2)),
+                        R(CraftCategory.Equipment, "craft_pants_scavenger", "pants_scavenger", 1, 120f, 2, ("cloth", 6), ("metal", 2)),
+                        R(CraftCategory.Equipment, "craft_armor_scavenger", "armor_scavenger", 1, 240f, 2, ("metal", 12), ("cloth", 4), ("parts", 2)),
                     },
                 },
                 new Spec
@@ -164,12 +217,9 @@ namespace SurvivalLife.EditorTools
         [MenuItem("Survival Life/Create Default Buildings")]
         public static void CreateDefaultBuildings()
         {
+            // Недостающие предметы (цены, продукция, изделия крафта) — существующие не трогаются
+            ItemsMenu.CreateDefaultItems();
             var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
-            if (items == null || items.Items.Count == 0)
-            {
-                ItemsMenu.CreateDefaultItems();
-                items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
-            }
 
             Spec[] specs = DefaultBuildings();
             var created = new List<(Spec spec, BuildingData data)>();
@@ -183,6 +233,21 @@ namespace SurvivalLife.EditorTools
                 if (data != null)
                 {
                     skipped++;
+                    if (data.levels.Count < spec.Levels.Length)
+                    {
+                        for (int i = data.levels.Count; i < spec.Levels.Length; i++)
+                        {
+                            data.levels.Add(MakeLevel(spec.Levels[i], spec, items));
+                        }
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: добавлены уровни, теперь {data.levels.Count}");
+                    }
+                    int addedRecipes = AddMissingRecipes(data, spec, items);
+                    if (addedRecipes > 0)
+                    {
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: добавлены рецепты ({addedRecipes})");
+                    }
                     continue;
                 }
 
@@ -231,6 +296,14 @@ namespace SurvivalLife.EditorTools
             data.levels = new List<BuildingLevel>();
             foreach (LevelSpec l in spec.Levels)
             {
+                data.levels.Add(MakeLevel(l, spec, items));
+            }
+            FillRecipes(data, spec, items);
+        }
+
+        private static BuildingLevel MakeLevel(LevelSpec l, Spec spec, ItemDatabase items)
+        {
+            {
                 var level = new BuildingLevel
                 {
                     buildTimeSeconds = l.Time,
@@ -251,8 +324,59 @@ namespace SurvivalLife.EditorTools
                     }
                     level.cost.Add(new ItemStack(item, count));
                 }
-                data.levels.Add(level);
+                return level;
             }
+        }
+
+        private static void FillRecipes(BuildingData data, Spec spec, ItemDatabase items)
+        {
+            data.recipes = new List<CraftRecipe>();
+            AddMissingRecipes(data, spec, items);
+        }
+
+        /// <summary>Добавить рецепты из набора, которых ещё нет у постройки (по id). Существующие не трогает.</summary>
+        private static int AddMissingRecipes(BuildingData data, Spec spec, ItemDatabase items)
+        {
+            if (data.recipes == null)
+            {
+                data.recipes = new List<CraftRecipe>();
+            }
+            int added = 0;
+            foreach (RecipeSpec r in spec.Recipes)
+            {
+                if (data.GetRecipe(r.Id) != null)
+                {
+                    continue;
+                }
+                ItemData output = items.GetById(r.Output);
+                if (output == null)
+                {
+                    Debug.LogWarning("[Survival Life] Нет предмета " + r.Output + " для рецепта " + r.Id);
+                    continue;
+                }
+                var recipe = new CraftRecipe
+                {
+                    id = r.Id,
+                    category = r.Category,
+                    output = output,
+                    outputCount = r.Count,
+                    craftTimeSeconds = r.Time,
+                    minLevel = r.MinLevel,
+                };
+                foreach (var (id, count) in r.Cost)
+                {
+                    ItemData item = items.GetById(id);
+                    if (item == null)
+                    {
+                        Debug.LogWarning("[Survival Life] Нет предмета " + id + " для цены рецепта " + r.Id);
+                        continue;
+                    }
+                    recipe.cost.Add(new ItemStack(item, count));
+                }
+                data.recipes.Add(recipe);
+                added++;
+            }
+            return added;
         }
 
         [MenuItem("Survival Life/Refresh Building Database")]

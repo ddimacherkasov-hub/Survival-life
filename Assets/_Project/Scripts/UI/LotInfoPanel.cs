@@ -28,6 +28,8 @@ namespace SurvivalLife.UI
         [SerializeField] private GameObject progressRoot;
         [Tooltip("Заполнение полосы: ширина задаётся через anchorMax.x")]
         [SerializeField] private RectTransform progressFill;
+        [Tooltip("Окно крафта (Мастерская)")]
+        [SerializeField] private CraftWindow craftWindow;
 
         private readonly List<(Button button, Text label)> buttons = new List<(Button, Text)>();
         private readonly StringBuilder builder = new StringBuilder();
@@ -83,8 +85,15 @@ namespace SurvivalLife.UI
             Show(camp != null ? camp.Selected : null);
         }
 
+        /// <summary>Пока открыто окно крафта, панель постройки спрятана (иначе окна наезжают).</summary>
+        private bool CraftOpen => craftWindow != null && craftWindow.IsOpen;
+
         private void Update()
         {
+            if (root != null && root.activeSelf != (shown != null && !CraftOpen))
+            {
+                root.SetActive(shown != null && !CraftOpen);
+            }
             // Герой подошёл / отошёл — включаем или выключаем кнопки
             if (shown != null && camp != null && camp.IsHeroNear(shown) != shownNear)
             {
@@ -93,7 +102,7 @@ namespace SurvivalLife.UI
             }
             // Таймер стройки и накопление продукции меняются сами — обновляем плашку понемногу
             if (shown != null && !shown.IsEmpty && Time.unscaledTime >= nextTimerRefresh &&
-                (shown.IsConstructing || camp.GetProduction(shown).Active))
+                (shown.IsConstructing || camp.GetProduction(shown).Active || camp.GetCraft(shown).Active))
             {
                 nextTimerRefresh = Time.unscaledTime + timerRefreshInterval;
                 Refresh();
@@ -116,7 +125,7 @@ namespace SurvivalLife.UI
         {
             if (root != null)
             {
-                root.SetActive(shown != null);
+                root.SetActive(shown != null && !CraftOpen);
             }
             int used = 0;
             shownNear = shown != null && camp != null && camp.IsHeroNear(shown);
@@ -124,14 +133,18 @@ namespace SurvivalLife.UI
             {
                 used = shown.IsEmpty ? FillEmptyLot(shown) : FillBuiltLot(shown);
             }
+            // Полоса: стройка, а если её нет — идущий крафт
             bool constructing = shown != null && shown.IsConstructing && camp != null;
+            CraftInfo craft = shown != null && camp != null ? camp.GetCraft(shown) : default;
+            bool crafting = !constructing && craft.Active && !craft.Ready;
             if (progressRoot != null)
             {
-                progressRoot.SetActive(constructing);
+                progressRoot.SetActive(constructing || crafting);
             }
-            if (constructing && progressFill != null)
+            if ((constructing || crafting) && progressFill != null)
             {
-                progressFill.anchorMax = new Vector2(Mathf.Clamp01(camp.Progress(shown)), progressFill.anchorMax.y);
+                float progress = constructing ? camp.Progress(shown) : craft.Progress;
+                progressFill.anchorMax = new Vector2(Mathf.Clamp01(progress), progressFill.anchorMax.y);
             }
             for (int i = used; i < buttons.Count; i++)
             {
@@ -206,8 +219,19 @@ namespace SurvivalLife.UI
             {
                 AppendEffects(next, default, true);
             }
+            IReadOnlyList<CraftRecipe> recipes = camp.RecipesOf(lot);
+            CraftInfo craft = camp.GetCraft(lot);
+            if (craft.Active)
+            {
+                string item = Loc.Get(craft.Recipe.output.nameKey);
+                builder.Append('\n').Append(craft.Ready
+                    ? Loc.Format("ui.camp.craft_ready", item, craft.Count)
+                    : Loc.Format("ui.camp.craft_in_progress", item, craft.Count, UiFormat.Time(craft.RemainingSeconds),
+                        Mathf.FloorToInt(craft.Progress * 100f)));
+            }
             bool hasAction = production.Active || (next != null && !lot.IsConstructing) ||
-                             (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0);
+                             (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0) ||
+                             recipes.Count > 0;
             if (hasAction && !shownNear)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.camp.come_closer")));
@@ -255,6 +279,25 @@ namespace SurvivalLife.UI
             if (production.Active && Debug.isDebugBuild)
             {
                 SetButton(index++, Loc.Get("ui.camp.debug_skip_hour"), true, () => camp.DebugSkipProduction(lot, 1f));
+            }
+
+            // Крафт: «Забрать» (готово) / «Доделать» (отладка), потом все рецепты
+            if (craft.Ready)
+            {
+                bool full = session != null && session.StashFree <= 0;
+                string label = full
+                    ? Loc.Get("ui.camp.stash_full")
+                    : Loc.Format("ui.camp.craft_collect", craft.Count, Loc.Get(craft.Recipe.output.nameKey));
+                SetButton(index++, label, !full && shownNear, () => camp.CollectCraft(lot));
+            }
+            else if (craft.Active && Debug.isDebugBuild)
+            {
+                SetButton(index++, Loc.Get("ui.camp.debug_finish_craft"), true, () => camp.DebugFinishCraft(lot));
+            }
+            // Рецепты — в отдельном окне с разделами (смотреть можно издалека, делать — подойдя)
+            if (recipes.Count > 0 && craftWindow != null)
+            {
+                SetButton(index++, Loc.Get("ui.camp.craft_open"), true, () => craftWindow.Open(lot));
             }
             return index;
         }
@@ -328,8 +371,9 @@ namespace SurvivalLife.UI
 #if UNITY_EDITOR
         /// <summary>Для генератора сцены базы.</summary>
         public void SetupInEditor(CampController controller, GameObject panelRoot, Text title, Text details,
-            Button template, Button close, GameObject progress, RectTransform fill)
+            Button template, Button close, GameObject progress, RectTransform fill, CraftWindow craft)
         {
+            craftWindow = craft;
             closeButton = close;
             progressRoot = progress;
             progressFill = fill;

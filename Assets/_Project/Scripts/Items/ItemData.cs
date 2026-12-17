@@ -12,6 +12,30 @@ namespace SurvivalLife.Items
         Weapon,
         Quest,
         Throwable,
+        /// <summary>Надеваемое: шлем, броня, штаны, ботинки (см. equipSlot). Новые категории — только в конец (сериализуются числом).</summary>
+        Equipment,
+        /// <summary>Фрагмент оружия из рейда: N штук собираются в Мастерской в целое оружие.</summary>
+        WeaponFragment,
+    }
+
+    /// <summary>Редкость предмета. Сейчас у всех Common; каждая редкость — отдельный ассет со своим id (helmet_scavenger_rare...).</summary>
+    public enum ItemRarity
+    {
+        Common,
+        Uncommon,
+        Rare,
+        Epic,
+        Legendary,
+    }
+
+    /// <summary>Куда надевается экипировка.</summary>
+    public enum EquipmentSlot
+    {
+        None,
+        Head,
+        Body,
+        Legs,
+        Feet,
     }
 
     public enum AmmoType
@@ -47,6 +71,8 @@ namespace SurvivalLife.Items
         [Min(1)] public int maxStack = 20;
         [Tooltip("Редкость 0..1 — для таблиц лута (1 = часто, 0.1 = редко)")]
         [Range(0.01f, 1f)] public float lootWeight = 0.5f;
+        [Tooltip("Редкость: цвет названия в интерфейсе; позже — разные статы у вариантов одного предмета")]
+        public ItemRarity rarity = ItemRarity.Common;
 
         [Header("Оружие")]
         [Tooltip("Если это оружие (категория Weapon) — его параметры. Герой может стрелять из него, пока оно в рюкзаке")]
@@ -63,6 +89,13 @@ namespace SurvivalLife.Items
         [Min(0)] public float ammoBurnDuration;
 
         public bool IsArmorPiercing => ammoType == AmmoType.ArmorPiercing;
+
+        [Header("Экипировка (для категории Equipment)")]
+        public EquipmentSlot equipSlot = EquipmentSlot.None;
+        [Tooltip("Доля снижения урона 0..0.9 (0.05 = −5%). В рейде пока не действует — подключит рейд")]
+        [Range(0f, 0.9f)] public float armor;
+        [Tooltip("id сета (scavenger...). Бонус за полный сет — позже (данные сетов). Пусто — не из сета")]
+        public string setId;
 
         [Header("Использование")]
         [Tooltip("Сколько здоровья лечит (для категории Medical/Food)")]

@@ -30,8 +30,12 @@ namespace SurvivalLife.UI
                     {
                         builder.Append(", ");
                     }
-                    string part = Loc.Format("ui.camp.cost_item", Loc.Get(stack.item.nameKey), stack.count);
-                    bool enough = session == null || session.CountInStash(stack.item) >= stack.count;
+                    int have = session != null ? session.CountInStash(stack.item) : 0;
+                    // Фрагменты копятся рейд за рейдом — показываем, сколько уже есть: «Фрагмент автомата 5/8»
+                    string part = session != null && stack.item.category == ItemCategory.WeaponFragment
+                        ? Loc.Format("ui.camp.cost_progress", Loc.Get(stack.item.nameKey), Mathf.Min(have, stack.count), stack.count)
+                        : Loc.Format("ui.camp.cost_item", Loc.Get(stack.item.nameKey), stack.count);
+                    bool enough = session == null || have >= stack.count;
                     if (enough)
                     {
                         builder.Append(part);
@@ -63,6 +67,31 @@ namespace SurvivalLife.UI
                 case LotSize.Perimeter: return "ui.camp.lot_perimeter";
                 default: return "ui.camp.lot_small";
             }
+        }
+
+        /// <summary>Цвет редкости (null — обычная, без цвета).</summary>
+        public static string RarityColor(ItemRarity rarity)
+        {
+            switch (rarity)
+            {
+                case ItemRarity.Uncommon: return "#8bd26b";
+                case ItemRarity.Rare: return "#5ab4ff";
+                case ItemRarity.Epic: return "#c38cff";
+                case ItemRarity.Legendary: return "#ffb340";
+                default: return null;
+            }
+        }
+
+        /// <summary>Название предмета; необычные и реже — цветом редкости.</summary>
+        public static string ItemName(ItemData item)
+        {
+            if (item == null)
+            {
+                return string.Empty;
+            }
+            string name = Loc.Get(item.nameKey);
+            string color = RarityColor(item.rarity);
+            return color == null ? name : "<color=" + color + ">" + name + "</color>";
         }
 
         /// <summary>Текст-предупреждение (оранжевый).</summary>
