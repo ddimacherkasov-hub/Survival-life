@@ -27,6 +27,11 @@ namespace SurvivalLife.Camp
         [Tooltip("Разброс силы: ±доля")]
         [Range(0f, 0.5f)] public float strengthSpread = 0.15f;
 
+        [Header("Риск радио (этап 6.4)")]
+        [Tooltip("Эфир слышат и зомби: если вещание шло весь промежуток между нападениями, орда сильнее на эту долю " +
+                 "(шло половину времени — на половину от неё)")]
+        [Range(0f, 3f)] public float broadcastStrengthBonus = 0.5f;
+
         [Header("Бой")]
         [Tooltip("Сколько прочности снимает 1 непогашенная огнём единица силы орды")]
         [Min(0f)] public float damagePerStrength = 10f;

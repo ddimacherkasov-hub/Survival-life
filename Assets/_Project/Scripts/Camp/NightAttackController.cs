@@ -19,6 +19,7 @@ namespace SurvivalLife.Camp
     {
         [SerializeField] private CampController camp;
         [SerializeField] private DayCycle dayCycle;
+        [SerializeField] private RadioBroadcast radio;
 
         private float nextCheck;
 
@@ -45,6 +46,12 @@ namespace SurvivalLife.Camp
             {
                 dayCycle = FindAnyObjectByType<DayCycle>();
             }
+            if (radio == null)
+            {
+                radio = GetComponent<RadioBroadcast>();
+            }
+            // Пока игра была закрыта: вещание было включено — шло всё это время (до того, как радио досчитает топливо)
+            AccrueNoise(Session != null && Session.Camp.broadcastOn);
         }
 
         private void Start()
@@ -65,9 +72,41 @@ namespace SurvivalLife.Camp
             if (Time.unscaledTime >= nextCheck)
             {
                 nextCheck = Time.unscaledTime + 1f;
+                AccrueNoise(radio != null && radio.IsOn);
                 Check(false);
             }
         }
+
+        // ---------- Риск радио (6.4) ----------
+
+        /// <summary>Учесть время с прошлого учёта: шло вещание — копится «шум» для следующей орды.</summary>
+        private void AccrueNoise(bool broadcasting)
+        {
+            if (Session == null)
+            {
+                return;
+            }
+            long now = DateTime.UtcNow.Ticks;
+            if (broadcasting && State.noiseUtcTicks > 0 && now > State.noiseUtcTicks)
+            {
+                State.broadcastSeconds += (float)((now - State.noiseUtcTicks) / (double)TimeSpan.TicksPerSecond);
+                State.broadcastSeconds = Mathf.Min(State.broadcastSeconds, IntervalSeconds);
+            }
+            State.noiseUtcTicks = now;
+        }
+
+        private float IntervalSeconds => Settings != null ? Mathf.Max(1f, Settings.hoursBetweenAttacks * 3600f) : 7200f;
+
+        /// <summary>Насколько орда сильнее из-за эфира (доля, 0..broadcastStrengthBonus).</summary>
+        public float RadioBonusFraction => Settings == null
+            ? 0f
+            : Mathf.Clamp01(State.broadcastSeconds / IntervalSeconds) * Settings.broadcastStrengthBonus;
+
+        /// <summary>Сколько силы прибавит эфир к следующей орде (если вещание дальше не пойдёт).</summary>
+        public int RadioBonus => Mathf.RoundToInt(BaseStrength * RadioBonusFraction);
+
+        /// <summary>Шло бы вещание весь промежуток — на столько процентов сильнее (для подсказки у вышки).</summary>
+        public int MaxRadioBonusPercent => Settings != null ? Mathf.RoundToInt(Settings.broadcastStrengthBonus * 100f) : 0;
 
         private void Check(bool atStart)
         {
@@ -111,7 +150,7 @@ namespace SurvivalLife.Camp
                                      SecondsToAttack > 0f && SecondsToAttack <= Settings.warnHours * SecondsPerHour;
 
         /// <summary>Ожидаемая сила следующей орды (без разброса).</summary>
-        public int ExpectedStrength => Mathf.RoundToInt(BaseStrength);
+        public int ExpectedStrength => Mathf.RoundToInt(BaseStrength * (1f + RadioBonusFraction));
 
         private float BaseStrength => Settings == null ? 0f : Settings.baseStrength + Settings.strengthPerAttack * State.attacks;
 
@@ -123,8 +162,11 @@ namespace SurvivalLife.Camp
             NightAttackSettings s = Settings;
             var report = new NightAttackReport { utcTicks = Now, offline = offline };
             float spread = s.strengthSpread;
-            float strength = BaseStrength * UnityEngine.Random.Range(1f - spread, 1f + spread);
+            float roll = UnityEngine.Random.Range(1f - spread, 1f + spread);
+            float strength = BaseStrength * (1f + RadioBonusFraction) * roll;
             report.strength = Mathf.Max(1, Mathf.RoundToInt(strength));
+            report.radioBonus = Mathf.RoundToInt(BaseStrength * RadioBonusFraction * roll);
+            State.broadcastSeconds = 0f; // эфир «услышан» — копится заново
             report.fire = camp.NightFirePower;
             report.ammoSpent = camp.SpendTurretAmmo();
 
@@ -245,6 +287,10 @@ namespace SurvivalLife.Camp
                 lines.Add(Loc.Get("ui.attack.report_offline"));
             }
             lines.Add(Loc.Format("ui.attack.report_battle", report.strength, report.fire));
+            if (report.radioBonus > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_radio", report.radioBonus));
+            }
             if (report.ammoSpent > 0)
             {
                 lines.Add(Loc.Format("ui.attack.report_ammo", report.ammoSpent));
@@ -291,10 +337,11 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(CampController controller, DayCycle cycle)
+        public void SetupInEditor(CampController controller, DayCycle cycle, RadioBroadcast broadcast)
         {
             camp = controller;
             dayCycle = cycle;
+            radio = broadcast;
         }
 #endif
     }

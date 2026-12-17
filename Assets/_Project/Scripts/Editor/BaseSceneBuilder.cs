@@ -569,7 +569,7 @@ namespace SurvivalLife.EditorTools
 
             // Ночные нападения (этап 6.2): расчёт на Camp, предупреждение под часами, отчёт утром по центру
             var attacks = camp.gameObject.AddComponent<NightAttackController>();
-            attacks.SetupInEditor(camp, dayCycle);
+            attacks.SetupInEditor(camp, dayCycle, camp.GetComponent<RadioBroadcast>());
             GameObject warning = CreateWindow(canvas.transform, "AttackWarning", sprite,
                 new Vector2(0f, 1f), new Vector2(24f, -172f), new Vector2(0f, 1f), 620f);
             warning.GetComponent<Image>().color = new Color(0.35f, 0.08f, 0.06f, 0.85f);

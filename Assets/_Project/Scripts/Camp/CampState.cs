@@ -159,6 +159,10 @@ namespace SurvivalLife.Camp
         public int breaches;
         [Tooltip("Есть непоказанный отчёт")]
         public bool hasReport;
+        [Tooltip("Сколько реальных секунд шло радиовещание с прошлого нападения (эфир привлекает орду)")]
+        public float broadcastSeconds;
+        [Tooltip("До какого момента (тики UTC) учтено вещание")]
+        public long noiseUtcTicks;
         public NightAttackReport report = new NightAttackReport();
     }
 
@@ -173,6 +177,8 @@ namespace SurvivalLife.Camp
         public int broken;
         public int ammoSpent;
         public bool offline;
+        [Tooltip("Сколько силы добавило радиовещание")]
+        public int radioBonus;
         public List<ItemCount> lost = new List<ItemCount>();
         public List<string> injured = new List<string>();
     }

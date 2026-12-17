@@ -69,6 +69,10 @@ namespace SurvivalLife.UI
                 int strength = attacks.ExpectedStrength;
                 int fire = camp != null ? camp.NightFirePower : 0;
                 string text = Loc.Format("ui.attack.warning", UiFormat.Time(attacks.SecondsToAttack), strength, fire);
+                if (attacks.RadioBonus > 0)
+                {
+                    text += " " + Loc.Format("ui.attack.warning_radio", attacks.RadioBonus);
+                }
                 label.text = fire < strength ? UiFormat.Warning(text + ". " + Loc.Get("ui.attack.warning_weak")) : text;
             }
             // Отчёт — утром

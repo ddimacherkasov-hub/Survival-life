@@ -462,6 +462,13 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.broadcast.off", chance));
             }
+            // Риск радио (6.4): эфир слышат и зомби — видно, пока вещание идёт или уже накопило силу орде
+            NightAttackController attacks = camp.GetComponent<NightAttackController>();
+            if (attacks != null && attacks.MaxRadioBonusPercent > 0 && (radio.IsOn || attacks.RadioBonusFraction > 0f))
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.broadcast.horde_risk",
+                    Mathf.RoundToInt(attacks.RadioBonusFraction * 100f), attacks.MaxRadioBonusPercent)));
+            }
             if (radio.Visitors.Count > 0)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.broadcast.visitors", radio.Visitors.Count)));
