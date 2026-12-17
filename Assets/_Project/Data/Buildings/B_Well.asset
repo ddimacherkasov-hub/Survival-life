@@ -32,7 +32,7 @@ MonoBehaviour:
     producedItem: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
     producedPerHour: 3
     productionCapacity: 12
-    survivorSlots: 0
+    survivorSlots: 1
     defenseHealth: 0
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -44,7 +44,9 @@ MonoBehaviour:
     producedItem: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
     producedPerHour: 6
     productionCapacity: 24
-    survivorSlots: 0
+    survivorSlots: 2
     defenseHealth: 0
+  recipes: []
+  workStat: 4
   prototypeColor: {r: 0.35, g: 0.55, b: 0.8, a: 1}
   prototypeHeight: 1.2

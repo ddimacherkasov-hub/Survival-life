@@ -62,6 +62,7 @@ namespace SurvivalLife.EditorTools
             CampController camp = BuildLots(lotMat, buildingMat, cameraController);
             var survivors = camp.gameObject.AddComponent<SurvivorController>();
             survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
+            camp.SetSurvivorSettingsInEditor(SurvivorsMenu.GetOrCreateSettings());
             BuildHero(cameraController, camp);
             BuildUi(camp, items, survivors);
             BuildTouchControls();

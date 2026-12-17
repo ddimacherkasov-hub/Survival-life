@@ -33,6 +33,12 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько часов недовольства до ухода (отсчёт — не раньше, чем игрок вернулся в игру)")]
         [Min(0f)] public float leaveAfterHours = 24f;
 
+        [Header("Работа в постройках")]
+        [Tooltip("Ускорение от одного работника (0.1 = +10%), независимо от стата")]
+        [Min(0f)] public float workBonusBase = 0.1f;
+        [Tooltip("Плюс за каждое очко подходящего постройке стата (0.05 × смекалка 4 = +20%)")]
+        [Min(0f)] public float workBonusPerStat = 0.05f;
+
         [Header("Статы новичка (1..10)")]
         [Range(1, 10)] public int statMin = 1;
         [Range(1, 10)] public int statMax = 5;

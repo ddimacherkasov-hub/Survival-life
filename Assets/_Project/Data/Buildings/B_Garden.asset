@@ -32,7 +32,7 @@ MonoBehaviour:
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
     producedPerHour: 2
     productionCapacity: 10
-    survivorSlots: 0
+    survivorSlots: 1
     defenseHealth: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
@@ -44,7 +44,7 @@ MonoBehaviour:
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
     producedPerHour: 4
     productionCapacity: 20
-    survivorSlots: 0
+    survivorSlots: 2
     defenseHealth: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
@@ -56,7 +56,9 @@ MonoBehaviour:
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
     producedPerHour: 7
     productionCapacity: 35
-    survivorSlots: 0
+    survivorSlots: 3
     defenseHealth: 0
+  recipes: []
+  workStat: 4
   prototypeColor: {r: 0.4, g: 0.65, b: 0.3, a: 1}
   prototypeHeight: 0.4

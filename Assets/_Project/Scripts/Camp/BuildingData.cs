@@ -50,7 +50,8 @@ namespace SurvivalLife.Camp
         [Min(0)] public float producedPerHour;
         [Tooltip("Сколько продукции копится в постройке до сбора (дальше производство стоит)")]
         [Min(0)] public int productionCapacity;
-        [Tooltip("Места для выживших: у жилья (категория Living) — кровати, у остальных — рабочие места")]
+        [Tooltip("Места для выживших: у жилья (категория Living) — кровати, у остальных — рабочие места " +
+                 "(работают только там, где есть производство или крафт)")]
         [Min(0)] public int survivorSlots;
         [Tooltip("Прочность для обороны (стены, турели) — пригодится на этапе 6")]
         [Min(0)] public float defenseHealth;
@@ -119,6 +120,10 @@ namespace SurvivalLife.Camp
         [Header("Крафт (Мастерская)")]
         [Tooltip("Что можно изготовить в этой постройке. Пусто — постройка не крафтит")]
         public List<CraftRecipe> recipes = new List<CraftRecipe>();
+
+        [Header("Работники")]
+        [Tooltip("Какой стат выжившего лучше ускоряет эту постройку")]
+        public SurvivorStat workStat = SurvivorStat.None;
 
         [Header("Внешний вид (прототип)")]
         public Color prototypeColor = Color.gray;

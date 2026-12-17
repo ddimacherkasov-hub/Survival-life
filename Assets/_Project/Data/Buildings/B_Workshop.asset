@@ -277,5 +277,6 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 600
     minLevel: 4
+  workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}
   prototypeHeight: 2.4

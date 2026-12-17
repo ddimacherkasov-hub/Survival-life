@@ -3,6 +3,16 @@ using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
+    /// <summary>Стат выжившего. None — постройке подходит любой (бонус только базовый).</summary>
+    public enum SurvivorStat
+    {
+        None,
+        Strength,
+        Aim,
+        Wits,
+        Endurance,
+    }
+
     /// <summary>Один выживший в лагере. Только данные — сохраняется в JSON вместе с лагерем (CampState).</summary>
     [Serializable]
     public class SurvivorState
@@ -30,5 +40,25 @@ namespace SurvivalLife.Camp
         [Tooltip("Работа: пусто — без работы (назначения — шаг 3.2+)")]
         public string job;
         public long arrivedUtcTicks;
+
+        /// <summary>Префикс работы «в постройке»: job = "lot:" + id участка.</summary>
+        public const string LotJobPrefix = "lot:";
+
+        public bool HasJob => !string.IsNullOrEmpty(job);
+
+        /// <summary>id участка, где работает, или null.</summary>
+        public string WorkLotId => job != null && job.StartsWith(LotJobPrefix) ? job.Substring(LotJobPrefix.Length) : null;
+
+        public int GetStat(SurvivorStat stat)
+        {
+            switch (stat)
+            {
+                case SurvivorStat.Strength: return strength;
+                case SurvivorStat.Aim: return aim;
+                case SurvivorStat.Wits: return wits;
+                case SurvivorStat.Endurance: return endurance;
+                default: return 0;
+            }
+        }
     }
 }

@@ -342,7 +342,7 @@ namespace SurvivalLife.UI
             }
             else
             {
-                builder.Append(UiFormat.Cost(recipe.cost, session)).Append(" · ").Append(UiFormat.Time(recipe.craftTimeSeconds));
+                builder.Append(UiFormat.Cost(recipe.cost, session)).Append(" · ").Append(UiFormat.Time(camp.CraftTime(lot, recipe)));
             }
             SetText(row.Name, builder.ToString());
 

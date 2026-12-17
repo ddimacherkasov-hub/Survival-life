@@ -45,6 +45,7 @@ namespace SurvivalLife.EditorTools
             public (string id, int level)[] Requires = new (string, int)[0];
             public LevelSpec[] Levels;
             public RecipeSpec[] Recipes = new RecipeSpec[0];
+            public SurvivorStat WorkStat = SurvivorStat.None;
         }
 
         private class RecipeSpec
@@ -111,28 +112,28 @@ namespace SurvivalLife.EditorTools
                 new Spec
                 {
                     Id = "garden", DevName = "Огород", Category = BuildingCategory.Production, MaxCount = 2,
-                    Color = new Color(0.40f, 0.65f, 0.30f), Height = 0.4f,
+                    Color = new Color(0.40f, 0.65f, 0.30f), Height = 0.4f, WorkStat = SurvivorStat.Endurance,
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 8), ("cloth", 2)), Time = 45f, Produces = "food_can", PerHour = 2f, Buffer = 10 },
-                        new LevelSpec { Cost = C(("wood", 15), ("water", 5)), Time = 180f, Produces = "food_can", PerHour = 4f, Buffer = 20 },
-                        new LevelSpec { Cost = C(("wood", 25), ("parts", 3)), Time = 600f, Produces = "food_can", PerHour = 7f, Buffer = 35 },
+                        new LevelSpec { Cost = C(("wood", 8), ("cloth", 2)), Time = 45f, Produces = "food_can", PerHour = 2f, Buffer = 10, Slots = 1 },
+                        new LevelSpec { Cost = C(("wood", 15), ("water", 5)), Time = 180f, Produces = "food_can", PerHour = 4f, Buffer = 20, Slots = 2 },
+                        new LevelSpec { Cost = C(("wood", 25), ("parts", 3)), Time = 600f, Produces = "food_can", PerHour = 7f, Buffer = 35, Slots = 3 },
                     },
                 },
                 new Spec
                 {
                     Id = "well", DevName = "Колодец", Category = BuildingCategory.Production,
-                    Color = new Color(0.35f, 0.55f, 0.80f), Height = 1.2f,
+                    Color = new Color(0.35f, 0.55f, 0.80f), Height = 1.2f, WorkStat = SurvivorStat.Endurance,
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 5), ("metal", 5)), Time = 60f, Produces = "water", PerHour = 3f, Buffer = 12 },
-                        new LevelSpec { Cost = C(("metal", 10), ("parts", 2)), Time = 240f, Produces = "water", PerHour = 6f, Buffer = 24 },
+                        new LevelSpec { Cost = C(("wood", 5), ("metal", 5)), Time = 60f, Produces = "water", PerHour = 3f, Buffer = 12, Slots = 1 },
+                        new LevelSpec { Cost = C(("metal", 10), ("parts", 2)), Time = 240f, Produces = "water", PerHour = 6f, Buffer = 24, Slots = 2 },
                     },
                 },
                 new Spec
                 {
                     Id = "workshop", DevName = "Мастерская", Category = BuildingCategory.Utility, Lot = LotSize.Large,
-                    Color = new Color(0.50f, 0.42f, 0.35f), Height = 2.4f,
+                    Color = new Color(0.50f, 0.42f, 0.35f), Height = 2.4f, WorkStat = SurvivorStat.Wits,
                     Requires = new[] { ("house", 2) },
                     Levels = new[]
                     {
@@ -251,6 +252,11 @@ namespace SurvivalLife.EditorTools
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: добавлены уровни, теперь {data.levels.Count}");
                     }
+                    if (SyncWorkplaces(data, spec))
+                    {
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: добавлены рабочие места / стат работы");
+                    }
                     int addedRecipes = AddMissingRecipes(data, spec, items);
                     if (addedRecipes > 0)
                     {
@@ -301,6 +307,7 @@ namespace SurvivalLife.EditorTools
             data.builtAtStart = spec.BuiltAtStart;
             data.prototypeColor = spec.Color;
             data.prototypeHeight = spec.Height;
+            data.workStat = spec.WorkStat;
 
             data.levels = new List<BuildingLevel>();
             foreach (LevelSpec l in spec.Levels)
@@ -335,6 +342,26 @@ namespace SurvivalLife.EditorTools
                 }
                 return level;
             }
+        }
+
+        /// <summary>Старые ассеты: проставить рабочие места и стат, только если их не было (настройки в Inspector не трогаем).</summary>
+        private static bool SyncWorkplaces(BuildingData data, Spec spec)
+        {
+            bool changed = false;
+            if (data.workStat == SurvivorStat.None && spec.WorkStat != SurvivorStat.None)
+            {
+                data.workStat = spec.WorkStat;
+                changed = true;
+            }
+            for (int i = 0; i < data.levels.Count && i < spec.Levels.Length; i++)
+            {
+                if (data.levels[i].survivorSlots == 0 && spec.Levels[i].Slots > 0)
+                {
+                    data.levels[i].survivorSlots = spec.Levels[i].Slots;
+                    changed = true;
+                }
+            }
+            return changed;
         }
 
         private static void FillRecipes(BuildingData data, Spec spec, ItemDatabase items)

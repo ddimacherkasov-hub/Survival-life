@@ -198,6 +198,10 @@ namespace SurvivalLife.Camp
                 }
                 else if (now - survivor.lowMoodSinceUtcTicks >= leaveAfter)
                 {
+                    if (camp != null)
+                    {
+                        camp.ClearJob(survivor); // производство досчитывается по старой скорости
+                    }
                     State.survivors.RemoveAt(i);
                     changed = true;
                     Debug.Log($"[Survivors] Покинул(а) лагерь: {survivor.name}");
@@ -243,6 +247,20 @@ namespace SurvivalLife.Camp
         }
 
         // ---------- Для интерфейса ----------
+
+        public CampController Camp => camp;
+
+        /// <summary>Где работает: название постройки или «без работы».</summary>
+        public string JobText(SurvivorState survivor)
+        {
+            string lotId = survivor.WorkLotId;
+            BuildingLot lot = lotId != null && camp != null ? camp.GetLot(lotId) : null;
+            if (lot != null && lot.Building != null)
+            {
+                return Localization.Loc.Format("ui.survivors.works_at", Localization.Loc.Get(lot.Building.nameKey));
+            }
+            return Localization.Loc.Get(survivor.HasJob ? "ui.survivors.has_job" : "ui.survivors.no_job");
+        }
 
         public bool IsUnhappy(SurvivorState survivor) => settings != null && survivor.mood < settings.leaveMoodThreshold;
 

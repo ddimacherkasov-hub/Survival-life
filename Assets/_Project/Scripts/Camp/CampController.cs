@@ -74,6 +74,8 @@ namespace SurvivalLife.Camp
     {
         [SerializeField] private BaseCameraController cameraController;
         [SerializeField] private BuildingDatabase buildingDatabase;
+        [Tooltip("Баланс выживших: бонус работников")]
+        [SerializeField] private SurvivorSettings survivorSettings;
         [Tooltip("Какие слои считаются при тапе по миру")]
         [SerializeField] private LayerMask tapMask = ~0;
         [SerializeField] private float tapMaxDistance = 200f;
@@ -214,7 +216,7 @@ namespace SurvivalLife.Camp
             return new ProductionInfo
             {
                 Item = level.producedItem,
-                PerHour = level.producedPerHour,
+                PerHour = level.producedPerHour * (1f + WorkBonus(lot)),
                 Capacity = level.productionCapacity,
                 Stored = Mathf.FloorToInt(state.stored),
             };
@@ -374,8 +376,9 @@ namespace SurvivalLife.Camp
                 return false;
             }
             LotState state = State.GetOrCreate(lot.Id);
-            state.StartCraft(recipe.id, recipe.outputCount, recipe.craftTimeSeconds, DateTime.UtcNow);
-            Debug.Log($"[Camp] Крафт: {recipe.id} ×{recipe.outputCount} на {lot.Id}, {recipe.craftTimeSeconds:0} с");
+            float seconds = CraftTime(lot, recipe); // скорость — по работникам на момент запуска
+            state.StartCraft(recipe.id, recipe.outputCount, seconds, DateTime.UtcNow);
+            Debug.Log($"[Camp] Крафт: {recipe.id} ×{recipe.outputCount} на {lot.Id}, {seconds:0} с");
             readyCrafts.Remove(lot.Id);
             ShowLot(lot);
             LotChanged?.Invoke(lot);
@@ -865,7 +868,152 @@ namespace SurvivalLife.Camp
                 state.productionUtcTicks = untilTicks;
                 return;
             }
-            state.AccrueProduction(untilTicks, level.producedPerHour, level.productionCapacity);
+            state.AccrueProduction(untilTicks, level.producedPerHour * (1f + WorkBonus(state.lotId)),
+                level.productionCapacity);
+        }
+
+        // ---------- Работники ----------
+
+        /// <summary>Сколько рабочих мест: у не-жилых построек с производством или крафтом — survivorSlots уровня.</summary>
+        public int WorkplacesOf(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            BuildingLevel level = LevelData(state);
+            BuildingData data = lot != null ? lot.Building : null;
+            if (level == null || data == null || data.category == BuildingCategory.Living)
+            {
+                return 0;
+            }
+            bool useful = (level.producedItem != null && level.producedPerHour > 0f) || data.recipes.Count > 0;
+            return useful ? level.survivorSlots : 0;
+        }
+
+        public List<SurvivorState> WorkersOf(BuildingLot lot)
+        {
+            return lot == null ? new List<SurvivorState>() : WorkersOf(lot.Id);
+        }
+
+        private List<SurvivorState> WorkersOf(string lotId)
+        {
+            return State.survivors.FindAll(s => s.WorkLotId == lotId);
+        }
+
+        /// <summary>Подходящий постройке стат работника.</summary>
+        public SurvivorStat WorkStatOf(BuildingLot lot) => lot != null && lot.Building != null ? lot.Building.workStat : SurvivorStat.None;
+
+        /// <summary>Ускорение от одного работника (0.3 = +30%).</summary>
+        public float WorkerBonus(SurvivorState survivor, SurvivorStat stat)
+        {
+            if (survivorSettings == null || survivor == null)
+            {
+                return 0f;
+            }
+            return survivorSettings.workBonusBase + survivorSettings.workBonusPerStat * survivor.GetStat(stat);
+        }
+
+        /// <summary>Суммарное ускорение постройки от работников (0.5 = +50%).</summary>
+        public float WorkBonus(BuildingLot lot) => lot == null ? 0f : WorkBonus(lot.Id);
+
+        private float WorkBonus(string lotId)
+        {
+            BuildingLot lot = GetLot(lotId);
+            SurvivorStat stat = WorkStatOf(lot);
+            float bonus = 0f;
+            foreach (SurvivorState survivor in State.survivors)
+            {
+                if (survivor.WorkLotId == lotId)
+                {
+                    bonus += WorkerBonus(survivor, stat);
+                }
+            }
+            return bonus;
+        }
+
+        /// <summary>Время крафта с учётом работников.</summary>
+        public float CraftTime(BuildingLot lot, CraftRecipe recipe)
+        {
+            return recipe == null ? 0f : recipe.craftTimeSeconds / (1f + WorkBonus(lot));
+        }
+
+        /// <summary>Кто встанет на работу следующим: свободный выживший с лучшим подходящим статом. null — некого.</summary>
+        public SurvivorState BestFreeWorker(BuildingLot lot)
+        {
+            SurvivorStat stat = WorkStatOf(lot);
+            SurvivorState best = null;
+            foreach (SurvivorState survivor in State.survivors)
+            {
+                if (!survivor.HasJob && (best == null || survivor.GetStat(stat) > best.GetStat(stat)))
+                {
+                    best = survivor;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Поставить на работу лучшего свободного выжившего.</summary>
+        public bool TryAssignWorker(BuildingLot lot)
+        {
+            SurvivorState survivor = BestFreeWorker(lot);
+            if (survivor == null || WorkersOf(lot).Count >= WorkplacesOf(lot))
+            {
+                return false;
+            }
+            AccrueProduction(State.GetOrCreate(lot.Id), DateTime.UtcNow.Ticks); // до смены скорости — по старой
+            survivor.job = SurvivorState.LotJobPrefix + lot.Id;
+            Debug.Log($"[Camp] {survivor.name} работает: {lot.Building.id} ({lot.Id})");
+            OnWorkersChanged(lot);
+            return true;
+        }
+
+        /// <summary>Снять с работы самого слабого (по подходящему стату) работника постройки.</summary>
+        public bool RemoveWorker(BuildingLot lot)
+        {
+            SurvivorStat stat = WorkStatOf(lot);
+            SurvivorState weakest = null;
+            foreach (SurvivorState survivor in WorkersOf(lot))
+            {
+                if (weakest == null || survivor.GetStat(stat) < weakest.GetStat(stat))
+                {
+                    weakest = survivor;
+                }
+            }
+            if (weakest == null)
+            {
+                return false;
+            }
+            ClearJob(weakest);
+            return true;
+        }
+
+        /// <summary>Снять выжившего с работы (перед уходом из лагеря, переназначением).</summary>
+        public void ClearJob(SurvivorState survivor)
+        {
+            string lotId = survivor != null ? survivor.WorkLotId : null;
+            if (lotId == null)
+            {
+                if (survivor != null)
+                {
+                    survivor.job = string.Empty;
+                }
+                return;
+            }
+            LotState state = State.lots.Find(l => l.lotId == lotId);
+            if (state != null)
+            {
+                AccrueProduction(state, DateTime.UtcNow.Ticks);
+            }
+            survivor.job = string.Empty;
+            OnWorkersChanged(GetLot(lotId));
+        }
+
+        private void OnWorkersChanged(BuildingLot lot)
+        {
+            if (lot != null)
+            {
+                LotChanged?.Invoke(lot);
+            }
+            Session.NotifySurvivorsChanged();
+            Session.Save();
         }
 
         /// <summary>Вместимость склада = сумма вместимостей достроенных уровней всех построек.</summary>
@@ -988,6 +1136,11 @@ namespace SurvivalLife.Camp
         {
             cameraController = controller;
             buildingDatabase = database;
+        }
+
+        public void SetSurvivorSettingsInEditor(SurvivorSettings settings)
+        {
+            survivorSettings = settings;
         }
 
         public void SetHeroInEditor(Transform heroTransform)

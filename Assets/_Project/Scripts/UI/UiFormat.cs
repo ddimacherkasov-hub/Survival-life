@@ -83,6 +83,12 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Название предмета; необычные и реже — цветом редкости.</summary>
+        /// <summary>Ключ названия стата выжившего.</summary>
+        public static string StatKey(SurvivalLife.Camp.SurvivorStat stat)
+        {
+            return "ui.stat." + stat.ToString().ToLowerInvariant();
+        }
+
         public static string ItemName(ItemData item)
         {
             if (item == null)

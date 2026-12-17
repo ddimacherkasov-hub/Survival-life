@@ -61,6 +61,7 @@ namespace SurvivalLife.UI
             session = GameSession.Instance;
             session.StashChanged += Refresh;
             session.CarriedChanged += Refresh;
+            session.SurvivorsChanged += Refresh;
         }
 
         private void OnDisable()
@@ -74,6 +75,7 @@ namespace SurvivalLife.UI
             {
                 session.StashChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
+                session.SurvivorsChanged -= Refresh;
             }
         }
 
@@ -230,6 +232,21 @@ namespace SurvivalLife.UI
                     : Loc.Format("ui.camp.craft_in_progress", item, craft.Count, UiFormat.Time(craft.RemainingSeconds),
                         Mathf.FloorToInt(craft.Progress * 100f)));
             }
+            // Работники: сколько мест, кто работает, насколько быстрее
+            int workplaces = camp.WorkplacesOf(lot);
+            List<SurvivorState> workers = workplaces > 0 ? camp.WorkersOf(lot) : null;
+            SurvivorState nextWorker = workplaces > 0 ? camp.BestFreeWorker(lot) : null;
+            if (workplaces > 0)
+            {
+                SurvivorStat stat = camp.WorkStatOf(lot);
+                string names = workers.Count > 0 ? string.Join(", ", workers.ConvertAll(w => w.name)) : "—";
+                builder.Append('\n').Append(Loc.Format("ui.camp.workers", workers.Count, workplaces, names,
+                    Mathf.RoundToInt(camp.WorkBonus(lot) * 100f)));
+                if (stat != SurvivorStat.None)
+                {
+                    builder.Append(' ').Append(Loc.Format("ui.camp.workers_stat", Loc.Get(UiFormat.StatKey(stat))));
+                }
+            }
             // Радиовышка: сколько деталей стоит и что откроет следующая
             List<(ItemData part, LocationData opens)> radio = camp.IsRadioTower(lot)
                 ? camp.RadioPartsInOrder()
@@ -333,6 +350,22 @@ namespace SurvivalLife.UI
             {
                 SetButton(index++, Loc.Get("ui.camp.craft_open"), true, () => craftWindow.Open(lot));
             }
+            // Работники назначаются издалека: лучший свободный по стату постройки / снять самого слабого
+            if (workplaces > 0)
+            {
+                bool hasPlace = workers.Count < workplaces;
+                string addLabel = nextWorker == null
+                    ? Loc.Get("ui.camp.worker_none")
+                    : !hasPlace
+                        ? Loc.Get("ui.camp.worker_full")
+                        : Loc.Format("ui.camp.worker_add", nextWorker.name,
+                            Mathf.RoundToInt(camp.WorkerBonus(nextWorker, camp.WorkStatOf(lot)) * 100f));
+                SetButton(index++, addLabel, nextWorker != null && hasPlace, () => camp.TryAssignWorker(lot));
+                if (workers.Count > 0)
+                {
+                    SetButton(index++, Loc.Get("ui.camp.worker_remove"), true, () => camp.RemoveWorker(lot));
+                }
+            }
             return index;
         }
 
@@ -351,8 +384,10 @@ namespace SurvivalLife.UI
             }
             if (level.producedItem != null && level.producedPerHour > 0f)
             {
+                // Текущий уровень — с работниками (production.PerHour), следующий — базовая скорость
+                float perHour = !nextLevel && production.Active ? production.PerHour : level.producedPerHour;
                 builder.Append('\n').Append(prefix).Append(Loc.Format("ui.camp.effect_production",
-                    Loc.Get(level.producedItem.nameKey), level.producedPerHour.ToString("0.#"),
+                    Loc.Get(level.producedItem.nameKey), perHour.ToString("0.#"),
                     level.productionCapacity));
                 if (!nextLevel && production.Active)
                 {

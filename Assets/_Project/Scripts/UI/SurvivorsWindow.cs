@@ -245,7 +245,7 @@ namespace SurvivalLife.UI
             builder.Append("\n<size=19>").Append(Loc.Format("ui.survivors.stats", survivor.strength, survivor.aim,
                 survivor.wits, survivor.endurance)).Append("</size>");
             builder.Append("\n<size=19>").Append(Loc.Format("ui.survivors.meal_in", UiFormat.Time(survivors.SecondsToMeal(survivor))))
-                .Append(" · ").Append(Loc.Get(string.IsNullOrEmpty(survivor.job) ? "ui.survivors.no_job" : "ui.survivors.has_job"))
+                .Append(" · ").Append(survivors.JobText(survivor))
                 .Append("</size>");
             return builder.ToString();
         }
