@@ -6,8 +6,8 @@ namespace SurvivalLife.Combat
     /// <summary>
     /// Опасная зона на земле (огонь от Молотова, кислота...): несколько секунд
     /// наносит урон всем Health внутри радиуса (и героя тоже) и может замедлять тех,
-    /// кто умеет замедляться (<see cref="ISlowable"/> — зомби). Огонь дополнительно показывает
-    /// живое пламя <see cref="FireArea"/>.
+    /// кто умеет замедляться (<see cref="ISlowable"/> — зомби). Огонь и кислота дополнительно
+    /// показывают живые частицы <see cref="FireArea"/>.
     /// </summary>
     public class HazardZone : MonoBehaviour
     {
@@ -51,6 +51,15 @@ namespace SurvivalLife.Combat
             if (type == DamageType.Fire)
             {
                 FireArea.SpawnGround(transform.position, zoneRadius, duration);
+            }
+            else if (type == DamageType.Acid)
+            {
+                // Пузыри и пар (меню Survival Life → Effects → Create Acid); свежая лужа ещё и плещет брызгами
+                FireArea.SpawnGround(transform.position, zoneRadius, duration, FireArea.AcidPath);
+                if (duration < 1000f)
+                {
+                    EffectPool.AcidSplash(transform.position, zoneRadius);
+                }
             }
         }
 

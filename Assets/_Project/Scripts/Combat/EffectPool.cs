@@ -15,6 +15,8 @@ namespace SurvivalLife.Combat
         public const string ImpactPath = "Effects/FX_Impact";
         public const string ExplosionPath = "Effects/FX_Explosion";
         public const string FlameShotPath = "Effects/FX_FlameShot";
+        public const string AcidSplashPath = "Effects/FX_AcidSplash";
+        public const string AcidDripPath = "Effects/FX_AcidDrip";
         private const float ExplosionBaseRadius = 4.5f;
 
         private static readonly Dictionary<string, EffectBurst> instances = new Dictionary<string, EffectBurst>();
@@ -87,6 +89,29 @@ namespace SurvivalLife.Combat
             }
             burst.FireAt(from, to);
             return true;
+        }
+
+        /// <summary>
+        /// Шлепок кислоты: зелёные брызги во все стороны, клякса на земле, облачко пара.
+        /// <paramref name="radius"/> — размер лужи (плевок — около 0.6).
+        /// </summary>
+        public static void AcidSplash(Vector3 point, float radius)
+        {
+            EffectBurst burst = Get(AcidSplashPath);
+            if (burst != null)
+            {
+                burst.Fire(point, Quaternion.identity, Mathf.Clamp(radius, 0.4f, 3f));
+            }
+        }
+
+        /// <summary>Капля из летящего плевка: зелёный след и падающие капли. Звать часто (раз в 0.04 с).</summary>
+        public static void AcidDrip(Vector3 point)
+        {
+            EffectBurst burst = Get(AcidDripPath);
+            if (burst != null)
+            {
+                burst.Fire(point, Quaternion.identity);
+            }
         }
 
         private static Color SurfaceColor(Collider surface)

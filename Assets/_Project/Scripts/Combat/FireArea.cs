@@ -5,7 +5,8 @@ using UnityEngine;
 namespace SurvivalLife.Combat
 {
     /// <summary>
-    /// Живой огонь из частиц (префаб Resources/Effects/FX_Fire, меню Survival Life → Effects → Create Fire):
+    /// Живой огонь из частиц (префаб Resources/Effects/FX_Fire, меню Survival Life → Effects → Create Fire;
+    /// кислота — тот же компонент в FX_Acid, меню Create Acid):
     /// языки пламени, угольки, дым, мерцающий свет. На земле (<see cref="SpawnGround"/>) — Молотов, след Пиромана,
     /// горящая бочка, сюрпризы Конферансье, вечный огонь Нефтебазы; гаснет и оставляет пятно гари.
     /// На теле (<see cref="SpawnOnBody"/>) — горящий зомби/герой.
@@ -15,6 +16,8 @@ namespace SurvivalLife.Combat
     public partial class FireArea : MonoBehaviour
     {
         public const string ResourcePath = "Effects/FX_Fire";
+        /// <summary>Кислотная лужа на том же компоненте: пузыри, брызги, ядовитый пар, зеленоватый свет, разъеденное пятно.</summary>
+        public const string AcidPath = "Effects/FX_Acid";
 
         /// <summary>Больше светящихся костров одновременно не надо: дорого для телефона.</summary>
         private const int MaxLights = 6;
@@ -43,10 +46,13 @@ namespace SurvivalLife.Combat
 
         public bool IsBurning => burning;
 
-        /// <summary>Огонь на земле на <paramref name="duration"/> секунд, потом гаснет и оставляет гарь.</summary>
-        public static FireArea SpawnGround(Vector3 position, float radius, float duration)
+        /// <summary>
+        /// Огонь (или кислота — <paramref name="resourcePath"/> = <see cref="AcidPath"/>) на земле
+        /// на <paramref name="duration"/> секунд, потом гаснет и оставляет пятно.
+        /// </summary>
+        public static FireArea SpawnGround(Vector3 position, float radius, float duration, string resourcePath = ResourcePath)
         {
-            FireArea prefab = Resources.Load<FireArea>(ResourcePath);
+            FireArea prefab = Resources.Load<FireArea>(resourcePath);
             if (prefab == null)
             {
                 return null;
