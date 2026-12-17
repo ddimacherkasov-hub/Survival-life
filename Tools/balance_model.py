@@ -8,6 +8,9 @@
 
 Запуск из корня репо: python3 Tools/balance_model.py   (нужен только Python 3).
 Допущения и цели — Docs/02_Design/Balance.md. Это грубая модель, а не замена тестам в Play.
+
+ВНИМАНИЕ: Tools/base_balance_model.py (база, LoGGerty) импортирует отсюда LOCATIONS, BOSS_LOOT, KILLS и expect() —
+не переименовывать и не менять их формат без согласования.
 """
 import glob
 import math
