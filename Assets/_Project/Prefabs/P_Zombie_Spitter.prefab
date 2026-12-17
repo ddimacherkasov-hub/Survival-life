@@ -142,6 +142,7 @@ GameObject:
   - component: {fileID: 4087077669254191956}
   - component: {fileID: 3749021814833294004}
   - component: {fileID: 4732994127990100751}
+  - component: {fileID: 8591955049258437758}
   m_Layer: 0
   m_Name: P_Zombie_Spitter
   m_TagString: Untagged
@@ -287,6 +288,22 @@ MonoBehaviour:
   lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
   dropChance: 0.6
   pickupPrefab: {fileID: 8376332287603248398, guid: 1acbc044cc7d3424198cab295d566e6d, type: 3}
+--- !u!114 &8591955049258437758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662918754366112197}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8729a9ea3be4431ea5a66c74a8254722, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.HitEffect
+  effectPrefab: {fileID: 675211489528195452, guid: ca65c8741a0a16840af02ac684a41deb, type: 3}
+  minInterval: 0.06
+  headshotScale: 1.5
+  lifetime: 8
 --- !u!1 &2362638305308690830
 GameObject:
   m_ObjectHideFlags: 0

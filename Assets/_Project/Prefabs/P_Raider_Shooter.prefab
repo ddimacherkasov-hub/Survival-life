@@ -173,6 +173,7 @@ GameObject:
   - component: {fileID: 7859763232596594377}
   - component: {fileID: 6376313360364566662}
   - component: {fileID: 2564453074937968641}
+  - component: {fileID: 1180332752947444067}
   m_Layer: 0
   m_Name: P_Raider_Shooter
   m_TagString: Untagged
@@ -309,6 +310,22 @@ MonoBehaviour:
   lootTable: {fileID: 11400000, guid: 86b487da06d1b9741974c21e6070ad29, type: 2}
   dropChance: 0.85
   pickupPrefab: {fileID: 8376332287603248398, guid: 1acbc044cc7d3424198cab295d566e6d, type: 3}
+--- !u!114 &1180332752947444067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3046970072847572032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8729a9ea3be4431ea5a66c74a8254722, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.HitEffect
+  effectPrefab: {fileID: 675211489528195452, guid: ca65c8741a0a16840af02ac684a41deb, type: 3}
+  minInterval: 0.06
+  headshotScale: 1.5
+  lifetime: 8
 --- !u!1 &3744909168179663017
 GameObject:
   m_ObjectHideFlags: 0

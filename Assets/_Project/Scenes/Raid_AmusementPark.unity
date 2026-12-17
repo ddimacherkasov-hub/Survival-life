@@ -7487,6 +7487,7 @@ GameObject:
   - component: {fileID: 397078829}
   - component: {fileID: 397078828}
   - component: {fileID: 397078827}
+  - component: {fileID: 397078833}
   m_Layer: 0
   m_Name: Boss_Ringmaster
   m_TagString: Untagged
@@ -7669,6 +7670,22 @@ Transform:
   - {fileID: 1415870992}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &397078833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 397078826}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8729a9ea3be4431ea5a66c74a8254722, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.HitEffect
+  effectPrefab: {fileID: 675211489528195452, guid: ca65c8741a0a16840af02ac684a41deb, type: 3}
+  minInterval: 0.06
+  headshotScale: 1.5
+  lifetime: 8
 --- !u!1 &399701321
 GameObject:
   m_ObjectHideFlags: 0
@@ -22989,6 +23006,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ExtractionZone
   radius: 3
   extractTime: 3
+  rescue: {fileID: 0}
   ring: {fileID: 2105016706}
   pulseSpeed: 2
   pulseAmount: 0.06
@@ -23936,7 +23954,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 56
     m_Alignment: 2
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -26230,7 +26248,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 60
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -29039,6 +29057,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ExtractionZone
   radius: 3
   extractTime: 3
+  rescue: {fileID: 0}
   ring: {fileID: 1431586209}
   pulseSpeed: 2
   pulseAmount: 0.06
