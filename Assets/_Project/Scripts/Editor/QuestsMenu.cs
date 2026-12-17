@@ -450,6 +450,22 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
+                    Id = "contract_treatment_plant", DevName = "Заказ: очистные", File = "Q_Contract_TreatmentPlant",
+                    Kind = QuestKind.Raid, Order = 24, Contract = true, ContractLocation = "treatment_plant", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:treatment_plant", count = 25, textKey = "quest.goal.contract_treatment_plant" } },
+                    Rewards = new[] { ("water", 15), ("acid_grenade", 2) },
+                },
+                new Spec
+                {
+                    Id = "contract_boss_treatment_plant", DevName = "Заказ: снова Матка", File = "Q_Contract_Boss_TreatmentPlant",
+                    Kind = QuestKind.Raid, Order = 25, Contract = true, ContractLocation = "treatment_plant", BossAgain = true,
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:treatment_plant", count = 1, textKey = "quest.goal.contract_boss_treatment_plant" } },
+                    Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 15) },
+                },
+                new Spec
+                {
                     Id = "contract_fragment", DevName = "Заказ: обломок винтовки", File = "Q_Contract_Fragment",
                     Kind = QuestKind.Raid, Order = 30, Contract = true, ContractLocation = "junkyard",
                     ExpireHours = 48f, Requires = new[] { "act1_garden" },
