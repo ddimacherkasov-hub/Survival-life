@@ -71,6 +71,7 @@ namespace SurvivalLife.EditorTools
             GameObject canvas = BuildUi(camp, items, survivors);
             BuildCampLife(canvas, camp, survivors, cameraController, buildingMat);
             BuildTouchControls();
+            BuildPause();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             MakeStartScene(ScenePath);
@@ -2190,12 +2191,29 @@ namespace SurvivalLife.EditorTools
             return go.GetComponent<Button>();
         }
 
+        /// <summary>
+        /// Пауза напарника (UI/PauseMenu): на базе — «сохранить и выйти в меню», Esc не открывает (закрывает окна построек).
+        /// Кнопка «II» — в верхней полосе между ресурсами и складом (стандартное место справа занято кнопками базы).
+        /// </summary>
+        private static void BuildPause()
+        {
+            PrototypeSceneBuilder.AddPauseMenu(false, false);
+            var pause = Object.FindAnyObjectByType<PauseMenu>();
+            var so = new SerializedObject(pause);
+            so.FindProperty("buttonOffset").vector2Value = new Vector2(-340f, -3f);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>База — первая сцена сборки; если есть главное меню — сразу после него (с меню стартует игра).</summary>
         private static void MakeStartScene(string path)
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             scenes.RemoveAll(s => s.path == path);
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+            int index = scenes.Count > 0 && scenes[0].path == MainMenuScenePath ? 1 : 0;
+            scenes.Insert(index, new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
+
+        private const string MainMenuScenePath = "Assets/_Project/Scenes/MainMenu.unity";
     }
 }
