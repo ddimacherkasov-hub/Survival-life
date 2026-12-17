@@ -413,6 +413,19 @@ namespace SurvivalLife.EditorTools
                 PrototypeSceneBuilder.GetOrCreateMaterial("RaiderRifle", new Color(0.1f, 0.1f, 0.1f)));
             envoy.SetActive(false);
             camp.gameObject.AddComponent<RaiderController>().SetupInEditor(RaidersMenu.GetOrCreateSettings(), null, envoy);
+
+            // Судьба деда (финал личной линии): могила за домом у дальней ограды — видна, если деда отпустили / не спасли
+            var grave = new GameObject("GrandpaGrave");
+            grave.transform.position = new Vector3(-6f, 0f, 13.2f);
+            Material earth = PrototypeSceneBuilder.GetOrCreateMaterial("GraveEarth", new Color(0.30f, 0.22f, 0.15f));
+            Material cross = PrototypeSceneBuilder.GetOrCreateMaterial("GraveCross", new Color(0.45f, 0.35f, 0.22f));
+            AddVanPart(grave.transform, "Mound", new Vector3(0f, 0.12f, 0f), new Vector3(1.0f, 0.25f, 1.8f), earth);
+            AddVanPart(grave.transform, "Post", new Vector3(0f, 0.6f, 0.85f), new Vector3(0.12f, 1.2f, 0.12f), cross);
+            AddVanPart(grave.transform, "Bar", new Vector3(0f, 0.9f, 0.85f), new Vector3(0.6f, 0.1f, 0.1f), cross);
+            AddVanPart(grave.transform, "Headphones", new Vector3(0f, 1.25f, 0.85f), new Vector3(0.3f, 0.1f, 0.12f),
+                PrototypeSceneBuilder.GetOrCreateMaterial("GraveHeadphones", new Color(0.12f, 0.12f, 0.12f)));
+            grave.SetActive(false);
+            camp.gameObject.AddComponent<GrandpaController>().SetupInEditor(camp, grave);
         }
 
         private static void AddVanPart(Transform parent, string name, Vector3 position, Vector3 size, Material material)
@@ -645,6 +658,7 @@ namespace SurvivalLife.EditorTools
             BuildHeroSkills(canvas, font, sprite);
             BuildConflictWindow(canvas, camp, font, sprite);
             BuildRaiders(canvas, camp, dayCycle, font, sprite);
+            BuildGrandpa(canvas, camp, font, sprite);
             BuildTutorial(canvas, camp, font, sprite);
 
             // Выйти на улицу (пока герой в комнате)
@@ -1871,6 +1885,34 @@ namespace SurvivalLife.EditorTools
                 canvas.GetComponent<QuestToast>());
             raiderWindow.SetupCampDebugInEditor(debugCamp, debugCampLabel);
             raiderWindow.SetupMarketInEditor(marketButtons, marketLabels, debugMarket, debugMarketLabel);
+        }
+
+        /// <summary>Окно «Дед» (финал личной линии): лечить или отпустить, курс лечения. Кнопка — под кнопкой рейдеров.</summary>
+        private static void BuildGrandpa(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        {
+            Button openButton = CreateButton(canvas.transform, "GrandpaButton", sprite, font, 24,
+                new Vector2(1f, 1f), new Vector2(-180f, -545f), new Vector2(300f, 60f),
+                new Color(0.35f, 0.3f, 0.22f, 0.95f), out Text openLabel);
+            openButton.gameObject.SetActive(false);
+
+            GameObject window = CreateWindow(canvas.transform, "GrandpaWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(0.5f, 0.5f), 860f);
+            window.GetComponent<Image>().color = new Color(0.13f, 0.11f, 0.08f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            title.color = new Color(0.95f, 0.85f, 0.6f);
+            Text body = CreateLayoutText(window.transform, "Body", font, 26, TextAnchor.UpperLeft);
+            body.supportRichText = true;
+            Button treat = WindowButton(window, "TreatButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 64f, out Text treatLabel);
+            Button dose = WindowButton(window, "DoseButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 64f, out Text doseLabel);
+            Button letGo = WindowButton(window, "LetGoButton", font, sprite, new Color(0.4f, 0.32f, 0.3f, 0.95f), 64f, out Text letGoLabel);
+            Button debugSkip = WindowButton(window, "DebugSkipButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugSkipLabel);
+            Button close = WindowButton(window, "CloseButton", font, sprite, new Color(0.3f, 0.3f, 0.3f, 0.95f), 64f, out Text closeLabel);
+            window.SetActive(false);
+
+            canvas.AddComponent<GrandpaWindow>().SetupInEditor(camp.GetComponent<GrandpaController>(), window, title, body,
+                treat, treatLabel, dose, doseLabel, letGo, letGoLabel, debugSkip, debugSkipLabel,
+                close, closeLabel, openButton, openLabel, canvas.GetComponent<QuestToast>());
         }
 
         /// <summary>

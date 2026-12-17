@@ -52,7 +52,7 @@ namespace SurvivalLife.Save
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
-        private const int SaveVersion = 22;
+        private const int SaveVersion = 23;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -361,6 +361,10 @@ namespace SurvivalLife.Save
         public const string StatRaiderEnvoysShot = "raider_envoys_shot";
         /// <summary>Сделок на чёрном рынке рейдеров (9.6).</summary>
         public const string StatRaiderMarketDeals = "raider_market_deals";
+        /// <summary>Судьба деда (финал личной линии): вылечили / отпустили / не спасли — по 1.</summary>
+        public const string StatGrandpaCured = "grandpa_cured";
+        public const string StatGrandpaFarewell = "grandpa_farewell";
+        public const string StatGrandpaLost = "grandpa_lost";
         /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
         public const string StatRaidsSurvivedAtPrefix = StatRaidsSurvived + ":";
 
@@ -1016,6 +1020,7 @@ namespace SurvivalLife.Save
                 Camp.raiders.marketLots ??= new List<ItemCount>(); // до версии 21 (чёрный рынок)
                 Camp.tutorial ??= new TutorialState(); // до версии 22 (обучение)
                 Camp.tutorial.done ??= new List<string>();
+                Camp.grandpa ??= new GrandpaState(); // до версии 23 (судьба деда)
                 if (data.version < 22 && GetStat(StatRaids) > 0)
                 {
                     Camp.tutorial.skipped = true; // игра уже идёт — обучение не показываем

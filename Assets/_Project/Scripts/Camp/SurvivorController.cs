@@ -30,7 +30,7 @@ namespace SurvivalLife.Camp
         public SurvivorSettings Settings => settings;
         public IReadOnlyList<SurvivorState> Survivors => State.survivors;
         public int Beds => camp != null ? camp.BedCapacity : State.bedCapacity;
-        public int FreeBeds => Mathf.Max(0, Beds - State.survivors.Count);
+        public int FreeBeds => Mathf.Max(0, Beds - State.SurvivorsInBeds);
         public int Pending => State.pendingSurvivors;
 
         private void Awake()
@@ -196,7 +196,7 @@ namespace SurvivalLife.Camp
             for (int i = State.survivors.Count - 1; i >= 0; i--)
             {
                 SurvivorState survivor = State.survivors[i];
-                if (survivor.mood >= settings.leaveMoodThreshold)
+                if (survivor.mood >= settings.leaveMoodThreshold || survivor.IsGrandpa) // дед никуда не уйдёт
                 {
                     if (survivor.lowMoodSinceUtcTicks != 0)
                     {

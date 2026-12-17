@@ -273,7 +273,27 @@ namespace SurvivalLife.Camp
         }
 
         private long NextInterval() =>
-            Hours(UnityEngine.Random.Range(settings.minIntervalHours, Mathf.Max(settings.minIntervalHours, settings.maxIntervalHours)));
+            (long)(Hours(UnityEngine.Random.Range(settings.minIntervalHours, Mathf.Max(settings.minIntervalHours, settings.maxIntervalHours))) *
+                   GrandpaIntervalFactor);
+
+        /// <summary>Дед в лагере (или его наушники на складе) — сигналы ловятся чаще.</summary>
+        public float GrandpaIntervalFactor
+        {
+            get
+            {
+                SurvivorSettings survivorSettings = camp != null ? camp.SurvivorSettings : null;
+                if (survivorSettings == null)
+                {
+                    return 1f;
+                }
+                if (State.survivors.Exists(s => s != null && s.IsGrandpa && !s.IsAway))
+                {
+                    return survivorSettings.grandpaRadioFactor;
+                }
+                ItemData headphones = Session.Items != null ? Session.Items.GetById(survivorSettings.headphonesItemId) : null;
+                return headphones != null && Session.CountInStash(headphones) > 0 ? survivorSettings.headphonesRadioFactor : 1f;
+            }
+        }
 
         private void Finish(RadioEventLog log, long now)
         {
@@ -298,7 +318,7 @@ namespace SurvivalLife.Camp
             SurvivorState best = null;
             foreach (SurvivorState survivor in State.survivors)
             {
-                if (survivor.IsFree && (best == null || PickScore(survivor) > PickScore(best)))
+                if (survivor.IsFree && !survivor.IsGrandpa && (best == null || PickScore(survivor) > PickScore(best)))
                 {
                     best = survivor;
                 }

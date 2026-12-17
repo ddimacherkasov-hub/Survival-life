@@ -45,6 +45,8 @@ namespace SurvivalLife.EditorTools
             public bool Contract;
             public string ContractLocation;
             public bool BossAgain;
+            // Исход выбора: скрыто, пока не выполнено
+            public bool Hidden;
         }
 
         private const string ContractSettingsPath = Folder + "/RaidContractSettings.asset";
@@ -174,6 +176,28 @@ namespace SurvivalLife.EditorTools
                     Id = "personal_finale", DevName = "Звезда шоу", File = "Q_Personal_6_Finale",
                     Kind = QuestKind.Personal, Order = 60, Record = true, Requires = new[] { "personal_decoder" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = "amusement_park" } },
+                },
+
+                // Судьба деда (финал): исходы выбора — скрыты, пока не случились (GrandpaController ставит счётчик)
+                new Spec
+                {
+                    Id = "personal_fate_cured", DevName = "Дед дома", File = "Q_Personal_7_Cured",
+                    Kind = QuestKind.Personal, Order = 70, Record = true, Hidden = true, Requires = new[] { "personal_finale" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatGrandpaCured } },
+                },
+                new Spec
+                {
+                    Id = "personal_fate_farewell", DevName = "Прощание", File = "Q_Personal_7_Farewell",
+                    Kind = QuestKind.Personal, Order = 71, Record = true, Hidden = true, Requires = new[] { "personal_finale" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatGrandpaFarewell } },
+                    Rewards = new[] { ("grandpa_headphones", 1) },
+                },
+                new Spec
+                {
+                    Id = "personal_fate_lost", DevName = "Не успели", File = "Q_Personal_7_Lost",
+                    Kind = QuestKind.Personal, Order = 72, Record = true, Hidden = true, Requires = new[] { "personal_finale" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatGrandpaLost } },
+                    Rewards = new[] { ("grandpa_headphones", 1) },
                 },
 
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
@@ -552,6 +576,7 @@ namespace SurvivalLife.EditorTools
                     quest.raidContract = spec.Contract;
                     quest.contractLocationId = spec.ContractLocation;
                     quest.requiresBossDefeated = spec.BossAgain;
+                    quest.hiddenUntilDone = spec.Hidden;
                     foreach (var (id, count) in spec.Rewards)
                     {
                         ItemData item = Item(id);

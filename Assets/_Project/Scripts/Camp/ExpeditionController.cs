@@ -100,7 +100,7 @@ namespace SurvivalLife.Camp
             SurvivorState best = null;
             foreach (SurvivorState survivor in Survivors)
             {
-                if (survivor.IsFree && (best == null || PickScore(survivor) > PickScore(best)))
+                if (survivor.IsFree && !survivor.IsGrandpa && (best == null || PickScore(survivor) > PickScore(best)))
                 {
                     best = survivor;
                 }

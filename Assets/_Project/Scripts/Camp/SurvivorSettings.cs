@@ -79,6 +79,27 @@ namespace SurvivalLife.Camp
         [Range(1, 10)] public int statMin = 1;
         [Range(1, 10)] public int statMax = 5;
 
+        [Header("Дед (финал личной линии): лечение")]
+        [Tooltip("Первая доза — этот предмет (ищут в Больнице)")]
+        public string serumItemId = "serum";
+        [Tooltip("Остальные дозы")]
+        public string doseItemId = "medkit";
+        [Min(1)] public int grandpaDoses = 3;
+        [Tooltip("Доза раз в столько реальных часов; не дали ещё столько же — пропуск")]
+        [Min(0.1f)] public float grandpaDoseHours = 24f;
+        [Tooltip("Столько пропусков подряд — деда не спасти")]
+        [Min(1)] public int grandpaMaxMisses = 2;
+        [Header("Дед: статы (сила, меткость, смекалка, выносливость) и бонус к вышке")]
+        public int grandpaStrength = 3;
+        public int grandpaAim = 6;
+        public int grandpaWits = 9;
+        public int grandpaEndurance = 4;
+        [Tooltip("Дед в лагере: интервал сигналов вышки ×")]
+        [Range(0.1f, 1f)] public float grandpaRadioFactor = 0.7f;
+        [Tooltip("Дедовы наушники на складе (деда отпустили / не спасли): интервал сигналов ×")]
+        public string headphonesItemId = "grandpa_headphones";
+        [Range(0.1f, 1f)] public float headphonesRadioFactor = 0.85f;
+
         [Header("Имена (пока без локализации)")]
         public List<string> names = new List<string>();
     }

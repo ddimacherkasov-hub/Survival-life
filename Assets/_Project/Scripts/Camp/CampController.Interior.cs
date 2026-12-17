@@ -88,7 +88,7 @@ namespace SurvivalLife.Camp
             }
             FurnitureData data = lot.Building.GetFurniture(state.furniture[index].id);
             // Нельзя оставить выживших без кровати
-            if (data != null && data.beds > 0 && State.bedCapacity - data.beds < State.survivors.Count)
+            if (data != null && data.beds > 0 && State.bedCapacity - data.beds < State.SurvivorsInBeds)
             {
                 return FurnitureCheck.BedInUse;
             }

@@ -81,6 +81,8 @@ namespace SurvivalLife.Quests
         public List<QuestGoal> goals = new List<QuestGoal>();
         [Tooltip("Награда — на склад")]
         public List<ItemStack> rewards = new List<ItemStack>();
+        [Tooltip("Скрыто, пока не выполнено: появляется сразу выполненным (исходы выбора — судьба деда)")]
+        public bool hiddenUntilDone;
         [Tooltip("Запись (страница дневника, перехват эфира…), открывается при получении награды и остаётся " +
                  "в «Дневнике деда». Пусто — без записи")]
         public string recordKey;

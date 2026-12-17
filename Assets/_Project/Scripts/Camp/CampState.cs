@@ -149,6 +149,30 @@ namespace SurvivalLife.Camp
         public int count;
     }
 
+    /// <summary>
+    /// Судьба деда после финала «Где дед?»: дед укушен — лечить (Лазарет, Сыворотка, потом аптечки раз в сутки)
+    /// или отпустить. Время — DateTime.UtcNow.Ticks.
+    /// </summary>
+    [Serializable]
+    public class GrandpaState
+    {
+        public const int None = 0;
+        public const int Choice = 1;
+        public const int Treatment = 2;
+        public const int Cured = 3;
+        public const int Farewell = 4;
+        public const int Lost = 5;
+
+        [Tooltip("0 — ещё не было, 1 — ждёт решения, 2 — лечится, 3 — вылечен, 4 — отпустили, 5 — не спасли")]
+        public int stage;
+        [Tooltip("Сколько доз уже дали")]
+        public int doses;
+        [Tooltip("С этого момента можно дать следующую дозу; через doseHours после — пропуск")]
+        public long doseDueUtcTicks;
+        [Tooltip("Пропущено доз подряд")]
+        public int misses;
+    }
+
     /// <summary>Обучение на базе (10А): какие подсказки уже пройдены. id шагов — в сохранениях, не менять.</summary>
     [Serializable]
     public class TutorialState
@@ -417,6 +441,26 @@ namespace SurvivalLife.Camp
 
         [Header("Обучение на базе (10А, с версии сохранения 22)")]
         public TutorialState tutorial = new TutorialState();
+
+        [Header("Судьба деда (финал личной линии, с версии сохранения 23)")]
+        public GrandpaState grandpa = new GrandpaState();
+
+        /// <summary>Сколько выживших спит на кроватях: дед живёт в своём доме, кровать ему не нужна.</summary>
+        public int SurvivorsInBeds
+        {
+            get
+            {
+                int count = 0;
+                foreach (SurvivorState survivor in survivors)
+                {
+                    if (survivor != null && !survivor.IsGrandpa)
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+        }
 
         [Header("Заказы на рейд (этап 8.5, с версии сохранения 19)")]
         [Tooltip("Когда придёт следующий заказ (0 — заказы ещё не открылись)")]

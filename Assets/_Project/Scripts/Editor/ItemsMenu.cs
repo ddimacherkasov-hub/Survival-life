@@ -75,6 +75,9 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("radio_amplifier", "Усилитель сигнала (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.40f, 0.85f, 0.95f)),
                 new ItemSpec("radio_antenna_cable", "Антенный кабель (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.30f, 0.30f, 0.35f)),
                 new ItemSpec("radio_decoder", "Декодер (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.65f, 0.40f, 0.90f)),
+                // Судьба деда (финал): Сыворотка — первая доза лечения (лут Больницы, напарник), наушники — память о деде
+                new ItemSpec("serum", "Сыворотка", ItemCategory.Quest, 3, 0.01f, 0f, new Color(0.55f, 0.90f, 0.75f)),
+                new ItemSpec("grandpa_headphones", "Дедовы наушники", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.35f, 0.30f, 0.25f)),
                 // Крафт в Мастерской (база). Пистолет-предмет = стартовый пистолет (W_Pistol); позже — варианты по редкости
                 new ItemSpec("pistol", "Пистолет", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.30f, 0.30f, 0.32f)),
                 // Экипировка: сет «Мародёр» (обычная редкость). Броня в рейде пока не действует

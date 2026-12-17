@@ -54,6 +54,11 @@ namespace SurvivalLife.Camp
         /// <summary>Работа «охрана периметра».</summary>
         public const string GuardJob = "guard";
 
+        /// <summary>id деда (вылечили в финале): не уходит из лагеря, на вылазки и по сигналам не ходит.</summary>
+        public const string GrandpaId = "grandpa";
+
+        public bool IsGrandpa => id == GrandpaId;
+
         public bool HasJob => !string.IsNullOrEmpty(job);
 
         public bool IsGuard => job == GuardJob;

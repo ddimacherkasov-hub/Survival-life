@@ -155,7 +155,8 @@ namespace SurvivalLife.Quests
                 : a.order.CompareTo(b.order));
             foreach (QuestData quest in order)
             {
-                if (CanStart(quest))
+                // Скрытое (исход выбора) — открывается, только когда уже выполнено
+                if (CanStart(quest) && (!quest.hiddenUntilDone || AllGoalsMet(quest, null)))
                 {
                     Begin(quest);
                     changed = true;
@@ -234,11 +235,14 @@ namespace SurvivalLife.Quests
             };
             foreach (QuestGoal goal in quest.goals)
             {
-                state.baseline.Add(goal.type == QuestGoalType.Stat ? Session.GetStat(goal.stat) : 0);
+                state.baseline.Add(goal.type == QuestGoalType.Stat && !quest.hiddenUntilDone ? Session.GetStat(goal.stat) : 0);
             }
             States.Add(state);
             Debug.Log("[Quests] Новое задание: " + quest.id);
-            Started?.Invoke(quest);
+            if (!quest.hiddenUntilDone)
+            {
+                Started?.Invoke(quest); // скрытое сразу выполняется — плашка «Выполнено» и так будет
+            }
         }
 
         private int DayIndex => dayCycle != null ? dayCycle.DayIndexAt(dayCycle.NowTicks) : 0;
