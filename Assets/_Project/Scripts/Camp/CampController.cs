@@ -825,6 +825,7 @@ namespace SurvivalLife.Camp
                 AccrueProduction(state, finishedAt);
                 state.CompleteConstruction();
                 state.productionUtcTicks = finishedAt;
+                state.damage = 0f; // новый уровень — целая
                 anyCompleted = true;
 
                 BuildingLot lot = GetLot(state.lotId);
@@ -1101,6 +1102,7 @@ namespace SurvivalLife.Camp
                 Debug.LogWarning($"[Camp] Неизвестная постройка «{state.buildingId}» на участке {lot.Id}", lot);
             }
             lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing);
+            lot.SetDamage(DamageFraction(lot));
             UpdateReadyMarker(lot, state);
         }
 

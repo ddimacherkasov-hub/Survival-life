@@ -30,6 +30,9 @@ namespace SurvivalLife.EditorTools
             public int Buffer;
             public int Slots;
             public float Defense;
+            public int Fire;
+            public string Ammo;
+            public int AmmoPerAttack;
             public int InteriorW;
             public int InteriorH;
         }
@@ -223,10 +226,32 @@ namespace SurvivalLife.EditorTools
                     Requires = new[] { ("workshop", 1) },
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("metal", 15), ("parts", 6), ("ammo_pistol", 30)), Time = 300f, Defense = 150f },
+                        new LevelSpec { Cost = C(("metal", 15), ("parts", 6), ("ammo_pistol", 30)), Time = 300f, Defense = 150f,
+                            Fire = 8, Ammo = "ammo_pistol", AmmoPerAttack = 10 },
                     },
                 },
             };
+        }
+
+        private const string AttackSettingsPath = "Assets/_Project/Data/Defense/NightAttackSettings.asset";
+
+        /// <summary>Ночные атаки и починка (Data/Defense/NightAttackSettings.asset): создать, если нет.</summary>
+        public static NightAttackSettings GetOrCreateAttackSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<NightAttackSettings>(AttackSettingsPath);
+            if (settings != null)
+            {
+                return settings;
+            }
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/Defense"))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project/Data", "Defense");
+            }
+            settings = ScriptableObject.CreateInstance<NightAttackSettings>();
+            AssetDatabase.CreateAsset(settings, AttackSettingsPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Создан " + AttackSettingsPath);
+            return settings;
         }
 
         [MenuItem("Survival Life/Create Default Buildings")]
@@ -257,6 +282,11 @@ namespace SurvivalLife.EditorTools
                         }
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: добавлены уровни, теперь {data.levels.Count}");
+                    }
+                    if (SyncDefense(data, spec, items))
+                    {
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: обновлены огонь и патроны обороны");
                     }
                     if (SyncWorkplaces(data, spec))
                     {
@@ -338,6 +368,9 @@ namespace SurvivalLife.EditorTools
                     interiorWidth = l.InteriorW,
                     interiorHeight = l.InteriorH,
                     defenseHealth = l.Defense,
+                    defensePower = l.Fire,
+                    ammoItem = string.IsNullOrEmpty(l.Ammo) ? null : items.GetById(l.Ammo),
+                    ammoPerAttack = l.AmmoPerAttack,
                 };
                 foreach (var (id, count) in l.Cost)
                 {
@@ -354,6 +387,25 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Старые ассеты: проставить рабочие места и стат, только если их не было (настройки в Inspector не трогаем).</summary>
+        /// <summary>Огонь и патроны обороны (этап 6) — в существующие ассеты, если там ещё пусто.</summary>
+        private static bool SyncDefense(BuildingData data, Spec spec, ItemDatabase items)
+        {
+            bool changed = false;
+            for (int i = 0; i < data.levels.Count && i < spec.Levels.Length; i++)
+            {
+                LevelSpec l = spec.Levels[i];
+                BuildingLevel level = data.levels[i];
+                if (level.defensePower == 0 && l.Fire > 0)
+                {
+                    level.defensePower = l.Fire;
+                    level.ammoItem = string.IsNullOrEmpty(l.Ammo) ? null : items.GetById(l.Ammo);
+                    level.ammoPerAttack = l.AmmoPerAttack;
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
         private static bool SyncWorkplaces(BuildingData data, Spec spec)
         {
             bool changed = false;

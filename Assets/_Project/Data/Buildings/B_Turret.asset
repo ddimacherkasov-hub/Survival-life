@@ -37,6 +37,14 @@ MonoBehaviour:
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 150
+    defensePower: 8
+    ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    ammoPerAttack: 10
+  recipes: []
+  interiorFurniture: []
+  workStat: 0
   prototypeColor: {r: 0.3, g: 0.32, b: 0.35, a: 1}
   prototypeHeight: 1.6

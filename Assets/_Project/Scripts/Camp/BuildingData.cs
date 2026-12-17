@@ -57,8 +57,14 @@ namespace SurvivalLife.Camp
         [Header("Интерьер (Дом): сетка в клетках, 0 — нет интерьера")]
         [Min(0)] public int interiorWidth;
         [Min(0)] public int interiorHeight;
-        [Tooltip("Прочность для обороны (стены, турели) — пригодится на этапе 6")]
+        [Header("Оборона (этап 6, ночные атаки)")]
+        [Tooltip("Прочность (частокол, турели): принимает удар орды; 0 — не повреждается")]
         [Min(0)] public float defenseHealth;
+        [Tooltip("Огневая мощь в ночном бою (турели)")]
+        [Min(0)] public int defensePower;
+        [Tooltip("Чем стреляет: за одно нападение тратит ammoPerAttack со склада; нет патронов — не стреляет")]
+        public ItemData ammoItem;
+        [Min(0)] public int ammoPerAttack;
     }
 
     /// <summary>Раздел крафта (вкладка в окне Мастерской). Новые — только в конец (сериализуются числом).</summary>

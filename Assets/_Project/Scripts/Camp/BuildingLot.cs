@@ -181,6 +181,17 @@ namespace SurvivalLife.Camp
             SetColor(renderer, foundation ? Color.Lerp(Building.prototypeColor, Color.black, 0.5f) : Building.prototypeColor);
         }
 
+        /// <summary>Повреждена (0..1): коробка темнеет и краснеет; 1 — разрушена.</summary>
+        public void SetDamage(float fraction)
+        {
+            if (visual == null || Building == null || IsConstructing && Level == 0)
+            {
+                return;
+            }
+            Color broken = new Color(0.25f, 0.12f, 0.08f);
+            SetColor(visual.GetComponent<Renderer>(), Color.Lerp(Building.prototypeColor, broken, Mathf.Clamp01(fraction) * 0.75f));
+        }
+
         private void RefreshPlate()
         {
             if (plate == null)

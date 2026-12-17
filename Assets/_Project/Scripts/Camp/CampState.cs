@@ -13,6 +13,8 @@ namespace SurvivalLife.Camp
     {
         public string lotId;
         public string buildingId;
+        [Tooltip("Сколько прочности потеряно (частокол, турели); 0 — целая")]
+        public float damage;
         [Tooltip("Достроенный уровень. 0 — постройка ещё возводится впервые")]
         public int level;
         [Tooltip("До какого уровня идёт стройка. Равен level — стройки нет")]

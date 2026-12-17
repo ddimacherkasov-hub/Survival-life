@@ -272,8 +272,8 @@ namespace SurvivalLife.Camp
                    (weapon != null ? weapon.guardPower : 0);
         }
 
-        /// <summary>Оборона лагеря ночью — сумма сил охранников (понадобится с ночными нападениями, этап 6).</summary>
-        public int DefensePower
+        /// <summary>Сила охраны — сумма сил охранников (часть огня в ночном бою, этап 6).</summary>
+        public int GuardsPower
         {
             get
             {

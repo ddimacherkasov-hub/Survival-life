@@ -39,7 +39,8 @@ namespace SurvivalLife.Save
         // 8 — + интерьер Дома (LotState.furniture, interiorReady; в старых — нет, база расставит кровати по уровню Дома)
         // 9 — + вещи на выживших (SurvivorState.gear) и охрана (job = "guard"); в старых gear нет — пустой
         // 10 — + вылазки и ранения (SurvivorState.expeditionStartUtcTicks, injuredUntilUtcTicks; job = "expedition:локация"); в старых — 0
-        private const int SaveVersion = 10;
+        // 11 — + прочность обороны (LotState.damage — потеряно прочности; в старых — 0, целые)
+        private const int SaveVersion = 11;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;

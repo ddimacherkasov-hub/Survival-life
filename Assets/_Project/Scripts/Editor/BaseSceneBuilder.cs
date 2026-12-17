@@ -63,6 +63,7 @@ namespace SurvivalLife.EditorTools
             var survivors = camp.gameObject.AddComponent<SurvivorController>();
             survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
             camp.SetSurvivorSettingsInEditor(SurvivorsMenu.GetOrCreateSettings());
+            camp.SetAttackSettingsInEditor(BuildingsMenu.GetOrCreateAttackSettings());
             camp.gameObject.AddComponent<ExpeditionController>().SetupInEditor(camp, SurvivorsMenu.GetOrCreateExpeditions());
             BuildGate(camp, survivors);
             BuildHero(cameraController, camp);

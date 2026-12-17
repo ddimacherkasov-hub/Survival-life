@@ -240,6 +240,7 @@ namespace SurvivalLife.UI
                     Loc.Get(UiFormat.LotNameKey(lot.Size))));
             }
             AppendEffects(current, production, false);
+            AppendDefense(lot);
             if (next != null && !lot.IsConstructing)
             {
                 AppendEffects(next, default, true);
@@ -376,6 +377,20 @@ namespace SurvivalLife.UI
             {
                 SetButton(index++, Loc.Get("ui.camp.craft_open"), true, () => craftWindow.Open(lot));
             }
+            // Оборона: починка (подойдя), отладочное «Повредить»
+            if (camp.HasDurability(lot))
+            {
+                RepairCheck repair = camp.CanRepair(lot);
+                if (repair != RepairCheck.NotDamaged)
+                {
+                    SetButton(index++, Loc.Format("ui.defense.repair", UiFormat.Cost(camp.RepairCost(lot), session)),
+                        repair == RepairCheck.Ok, () => camp.TryRepair(lot));
+                }
+                if (Debug.isDebugBuild && !camp.IsBroken(lot))
+                {
+                    SetButton(index++, Loc.Get("ui.defense.debug_damage"), true, () => camp.DebugDamage(lot));
+                }
+            }
             // Жильё: зайти внутрь (герой у постройки) — там отдыхают выжившие
             if (livingRooms != null && !lot.IsEmpty && lot.Level > 0 && lot.Building.category == BuildingCategory.Living)
             {
@@ -457,6 +472,29 @@ namespace SurvivalLife.UI
             return settings.fuelPerBroadcast + " " + Loc.Get(settings.fuel.nameKey);
         }
 
+        /// <summary>Оборона: прочность (разрушена — предупреждение), огонь турели и патроны на нападение.</summary>
+        private void AppendDefense(BuildingLot lot)
+        {
+            if (!camp.HasDurability(lot))
+            {
+                return;
+            }
+            float max = camp.MaxDurability(lot);
+            string line = Loc.Format("ui.defense.durability", Mathf.CeilToInt(camp.Durability(lot)), Mathf.CeilToInt(max));
+            builder.Append('\n').Append(camp.IsBroken(lot)
+                ? UiFormat.Warning(line + " — " + Loc.Get("ui.defense.broken"))
+                : camp.DamageFraction(lot) > 0f ? UiFormat.Warning(line) : line);
+            BuildingLevel level = lot.Building.GetLevel(lot.Level);
+            if (level != null && level.defensePower > 0)
+            {
+                string fire = level.ammoItem != null && level.ammoPerAttack > 0
+                    ? Loc.Format("ui.defense.fire_ammo", level.defensePower, level.ammoPerAttack, Loc.Get(level.ammoItem.nameKey))
+                    : Loc.Format("ui.defense.fire", level.defensePower);
+                builder.Append('\n').Append(camp.FirePower(lot) > 0 ? fire : UiFormat.Warning(fire + " — " + Loc.Get("ui.defense.silent")));
+            }
+            builder.Append('\n').Append(Loc.Format("ui.defense.total", camp.NightFirePower, Mathf.CeilToInt(camp.TotalDurability)));
+        }
+
         /// <summary>Строки эффектов уровня: вместимость склада, производство. nextLevel — «Ур. N+1: ...».</summary>
         private void AppendEffects(BuildingLevel level, ProductionInfo production, bool nextLevel)
         {
@@ -469,6 +507,12 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(prefix)
                     .Append(Loc.Format("ui.camp.effect_storage", level.storageCapacity));
+            }
+            if (nextLevel && level.defenseHealth > 0f)
+            {
+                builder.Append('\n').Append(prefix).Append(level.defensePower > 0
+                    ? Loc.Format("ui.defense.effect_fire", Mathf.CeilToInt(level.defenseHealth), level.defensePower)
+                    : Loc.Format("ui.defense.effect", Mathf.CeilToInt(level.defenseHealth)));
             }
             if (level.producedItem != null && level.producedPerHour > 0f)
             {

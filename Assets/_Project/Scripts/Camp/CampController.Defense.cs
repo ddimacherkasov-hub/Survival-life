@@ -1,0 +1,211 @@
+using System.Collections.Generic;
+using SurvivalLife.Items;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>Почему нельзя починить.</summary>
+    public enum RepairCheck
+    {
+        Ok,
+        NotDamaged,
+        Constructing,
+        TooFar,
+        NotEnoughResources,
+    }
+
+    /// <summary>
+    /// Оборона (этап 6, шаг 6.1): прочность частокола и турелей, починка, огневая мощь турелей (с патронами со склада).
+    /// Ночной бой (6.2) берёт отсюда огонь (охрана + турели) и прочность.
+    /// </summary>
+    public partial class CampController
+    {
+        [Header("Оборона (этап 6)")]
+        [SerializeField] private NightAttackSettings attackSettings;
+
+        public NightAttackSettings AttackSettings => attackSettings;
+
+        // ---------- Прочность ----------
+
+        /// <summary>Есть ли у постройки прочность (частокол, турели — достроенный уровень).</summary>
+        public bool HasDurability(BuildingLot lot) => MaxDurability(lot) > 0f;
+
+        public float MaxDurability(BuildingLot lot)
+        {
+            BuildingLevel level = LevelData(GetState(lot));
+            return level != null ? level.defenseHealth : 0f;
+        }
+
+        public float Durability(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            return state != null ? Mathf.Max(0f, MaxDurability(lot) - state.damage) : 0f;
+        }
+
+        /// <summary>Доля поломки 0..1 (для вида и подписей).</summary>
+        public float DamageFraction(BuildingLot lot)
+        {
+            float max = MaxDurability(lot);
+            return max > 0f ? Mathf.Clamp01(GetState(lot).damage / max) : 0f;
+        }
+
+        /// <summary>Разрушена: стоит, но не защищает и не стреляет, пока не починят.</summary>
+        public bool IsBroken(BuildingLot lot) => HasDurability(lot) && Durability(lot) <= 0f;
+
+        /// <summary>Повредить (ночной бой, отладка). Возвращает, сколько урона постройка приняла.</summary>
+        public float DamageLot(BuildingLot lot, float amount)
+        {
+            if (!HasDurability(lot) || amount <= 0f)
+            {
+                return 0f;
+            }
+            float taken = Mathf.Min(amount, Durability(lot));
+            GetState(lot).damage += taken;
+            ShowLot(lot);
+            LotChanged?.Invoke(lot);
+            return taken;
+        }
+
+        /// <summary>Все постройки с прочностью (по порядку участков).</summary>
+        public List<BuildingLot> DefenseLots()
+        {
+            var list = new List<BuildingLot>();
+            foreach (BuildingLot lot in lots)
+            {
+                if (HasDurability(lot))
+                {
+                    list.Add(lot);
+                }
+            }
+            return list;
+        }
+
+        /// <summary>Сколько прочности у обороны всего (принимает удар орды).</summary>
+        public float TotalDurability
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (BuildingLot lot in DefenseLots())
+                {
+                    sum += Durability(lot);
+                }
+                return sum;
+            }
+        }
+
+        // ---------- Починка ----------
+
+        /// <summary>Цена починки: доля цены уровня, пропорционально поломке (каждый ресурс — с округлением вверх).
+        /// Боезапас турели (её ammoItem) в починку не входит.</summary>
+        public List<ItemStack> RepairCost(BuildingLot lot)
+        {
+            var cost = new List<ItemStack>();
+            BuildingLevel level = LevelData(GetState(lot));
+            float fraction = DamageFraction(lot);
+            if (level == null || fraction <= 0f)
+            {
+                return cost;
+            }
+            float factor = (attackSettings != null ? attackSettings.repairCostFactor : 0.5f) * fraction;
+            foreach (ItemStack stack in level.cost)
+            {
+                int count = Mathf.CeilToInt(stack.count * factor - 0.001f);
+                if (stack.item != null && count > 0 && stack.item != level.ammoItem)
+                {
+                    cost.Add(new ItemStack(stack.item, count));
+                }
+            }
+            return cost;
+        }
+
+        public RepairCheck CanRepair(BuildingLot lot)
+        {
+            if (DamageFraction(lot) <= 0f)
+            {
+                return RepairCheck.NotDamaged;
+            }
+            if (lot.IsConstructing)
+            {
+                return RepairCheck.Constructing;
+            }
+            if (!IsHeroNear(lot))
+            {
+                return RepairCheck.TooFar;
+            }
+            return Session.HasInStash(RepairCost(lot)) ? RepairCheck.Ok : RepairCheck.NotEnoughResources;
+        }
+
+        /// <summary>Починить сразу (герой рядом, ресурсы со склада).</summary>
+        public bool TryRepair(BuildingLot lot)
+        {
+            if (CanRepair(lot) != RepairCheck.Ok || !Session.TryPayFromStash(RepairCost(lot)))
+            {
+                return false;
+            }
+            GetState(lot).damage = 0f;
+            Debug.Log($"[Camp] Починено: {lot.Building.id} на {lot.Id}");
+            ShowLot(lot);
+            LotChanged?.Invoke(lot);
+            Session.Save();
+            return true;
+        }
+
+        public void DebugDamage(BuildingLot lot)
+        {
+            float fraction = attackSettings != null ? attackSettings.debugDamageFraction : 0.4f;
+            DamageLot(lot, MaxDurability(lot) * fraction);
+            Session.Save();
+        }
+
+        // ---------- Огонь ----------
+
+        /// <summary>Огневая мощь постройки сейчас (0 — не стреляет: разрушена или не хватит патронов на нападение).</summary>
+        public int FirePower(BuildingLot lot) => FirePower(lot, new Dictionary<ItemData, int>());
+
+        // reserved — сколько патронов уже «занято» турелями раньше по списку (патроны общие на складе)
+        private int FirePower(BuildingLot lot, Dictionary<ItemData, int> reserved)
+        {
+            BuildingLevel level = LevelData(GetState(lot));
+            if (level == null || level.defensePower <= 0 || IsBroken(lot))
+            {
+                return 0;
+            }
+            if (level.ammoItem != null && level.ammoPerAttack > 0)
+            {
+                reserved.TryGetValue(level.ammoItem, out int used);
+                if (Session.CountInStash(level.ammoItem) - used < level.ammoPerAttack)
+                {
+                    return 0;
+                }
+                reserved[level.ammoItem] = used + level.ammoPerAttack;
+            }
+            return level.defensePower;
+        }
+
+        /// <summary>Огонь турелей (с учётом общих патронов на складе).</summary>
+        public int TurretsPower
+        {
+            get
+            {
+                var reserved = new Dictionary<ItemData, int>();
+                int power = 0;
+                foreach (BuildingLot lot in DefenseLots())
+                {
+                    power += FirePower(lot, reserved);
+                }
+                return power;
+            }
+        }
+
+        /// <summary>Огонь лагеря ночью: охрана + турели.</summary>
+        public int NightFirePower => GuardsPower + TurretsPower;
+
+#if UNITY_EDITOR
+        public void SetAttackSettingsInEditor(NightAttackSettings settings)
+        {
+            attackSettings = settings;
+        }
+#endif
+    }
+}

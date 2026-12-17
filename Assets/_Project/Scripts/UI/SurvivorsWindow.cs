@@ -307,7 +307,7 @@ namespace SurvivalLife.UI
             CampController camp = survivors.Camp;
             if (camp != null && list.Count > 0)
             {
-                builder.Append('\n').Append(Loc.Format("ui.survivors.guards", camp.Guards.Count, camp.MaxGuards, camp.DefensePower));
+                builder.Append('\n').Append(Loc.Format("ui.survivors.guards", camp.Guards.Count, camp.MaxGuards, camp.NightFirePower));
             }
             foreach (SurvivorState survivor in list)
             {
