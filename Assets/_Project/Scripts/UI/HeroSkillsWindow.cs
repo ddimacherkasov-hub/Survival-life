@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Localization;
 using SurvivalLife.Player;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SurvivalLife.UI
@@ -16,6 +17,8 @@ namespace SurvivalLife.UI
     {
         [SerializeField] private HeroProgressionSettings settings;
         [SerializeField] private Sprite panelSprite;
+        [Tooltip("Закрывать по Esc / B на геймпаде. В рейде выключено — там закрывает экран рюкзака")]
+        [SerializeField] private bool closeOnEscape = true;
 
         private Font font;
         private GameObject root;
@@ -24,6 +27,7 @@ namespace SurvivalLife.UI
         private RectTransform list;
         private readonly List<Row> rows = new List<Row>();
         private HeroProgress progress;
+        private InputAction closeAction;
 
         public bool IsOpen => root != null && root.activeSelf;
 
@@ -44,6 +48,23 @@ namespace SurvivalLife.UI
             progress.SetSettings(settings);
             BuildUi();
             root.SetActive(false);
+
+            closeAction = new InputAction("CloseSkills", InputActionType.Button);
+            closeAction.AddBinding("<Keyboard>/escape");
+            closeAction.AddBinding("<Gamepad>/buttonEast");
+        }
+
+        private void Update()
+        {
+            if (closeOnEscape && IsOpen && closeAction.WasPressedThisFrame())
+            {
+                Close();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            closeAction?.Dispose();
         }
 
         private void OnEnable()
@@ -52,6 +73,7 @@ namespace SurvivalLife.UI
             {
                 progress.Changed += Refresh;
             }
+            closeAction?.Enable();
         }
 
         private void OnDisable()
@@ -60,6 +82,7 @@ namespace SurvivalLife.UI
             {
                 progress.Changed -= Refresh;
             }
+            closeAction?.Disable();
         }
 
         public void Open()

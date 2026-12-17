@@ -1079,6 +1079,7 @@ namespace SurvivalLife.EditorTools
             var skillsSo = new SerializedObject(skillsWindow);
             skillsSo.FindProperty("settings").objectReferenceValue = heroSettings;
             skillsSo.FindProperty("panelSprite").objectReferenceValue = uiSprite;
+            skillsSo.FindProperty("closeOnEscape").boolValue = false; // в рейде Esc обрабатывает экран рюкзака
             skillsSo.ApplyModifiedPropertiesWithoutUndo();
 
             var screen = canvasGo.AddComponent<RaidInventoryScreen>();
