@@ -26,7 +26,7 @@ namespace SurvivalLife.EditorTools
     /// зомби (спавнер + NavMesh при старте), манекены-мишени, изометрическая камера,
     /// HUD (патроны, здоровье) и экранное управление для телефона.
     /// </summary>
-    public static class PrototypeSceneBuilder
+    public static partial class PrototypeSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Raid_Prototype.unity";
         private const string MaterialsRoot = "Assets/_Project/Art/Materials";
@@ -44,17 +44,84 @@ namespace SurvivalLife.EditorTools
         private const string LootTablesFolder = "Assets/_Project/Data/LootTables";
         private const int IgnoreRaycastLayer = 2;
 
+        /// <summary>Общие материалы/предметы, которые получает генератор окружения локации.</summary>
+        internal class EnvContext
+        {
+            public Material Ground, Wall, Crate;
+            public LootTable CrateLoot;
+            public ItemPickup PickupPrefab;
+            public ItemDatabase Items;
+        }
+
+        /// <summary>Что получает генератор босса.</summary>
+        internal class BossContext
+        {
+            public ItemDatabase Items;
+            public ItemPickup PickupPrefab;
+            public LootTable ZombieLoot;
+        }
+
+        /// <summary>
+        /// Описание локации рейда. Тестовый полигон и все локации с боссами собираются одним кодом
+        /// (<see cref="BuildRaidScene"/>), отличаются только этим описанием.
+        /// </summary>
+        internal class RaidLayout
+        {
+            public string ScenePath;
+            public string Title;
+            public System.Action<EnvContext> BuildEnvironment;
+            /// <summary>Таблица лута ящиков; null = LT_Crate.</summary>
+            public System.Func<ItemDatabase, LootTable> CrateLoot;
+            public Vector3 PlayerStart = Vector3.zero;
+            public Vector3 ExtractionPosition = new Vector3(0f, 0f, -25f);
+            public Vector3[] SpawnPoints;
+            public int MaxAlive = 5;
+            /// <summary>Размер области NavMesh (должен накрывать всю карту).</summary>
+            public Vector3 NavMeshSize = new Vector3(64f, 10f, 64f);
+            /// <summary>Какие зомби водятся (id из ZombieSpecs); null = все.</summary>
+            public string[] ZombieIds;
+            /// <summary>Тестовое оружие на земле и манекены.</summary>
+            public bool TestContent;
+            /// <summary>Создать босса на сцене; null = без босса.</summary>
+            public System.Func<BossContext, BossBase> BuildBoss;
+        }
+
         [MenuItem("Survival Life/Create Raid Prototype Scene")]
         public static void CreateScene()
+        {
+            BuildRaidScene(PrototypeLayout());
+        }
+
+        private static RaidLayout PrototypeLayout()
+        {
+            return new RaidLayout
+            {
+                ScenePath = PrototypeSceneBuilder.ScenePath,
+                Title = "Raid_Prototype",
+                BuildEnvironment = ctx => BuildEnvironment(ctx.Ground, ctx.Wall, ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab),
+                PlayerStart = Vector3.zero,
+                ExtractionPosition = new Vector3(0f, 0f, -25f),
+                SpawnPoints = new[]
+                {
+                    new Vector3(-24f, 0f, 24f), new Vector3(0f, 0f, 25f), new Vector3(24f, 0f, 24f),
+                    new Vector3(25f, 0f, 0f), new Vector3(24f, 0f, -24f),
+                    new Vector3(-24f, 0f, -24f), new Vector3(-25f, 0f, 0f),
+                },
+                MaxAlive = 5,
+                TestContent = true,
+            };
+        }
+
+        internal static void BuildRaidScene(RaidLayout layout)
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 return;
             }
 
-            if (File.Exists(ScenePath) &&
-                !EditorUtility.DisplayDialog("Raid Prototype",
-                    "Сцена Raid_Prototype уже существует. Пересоздать её?", "Пересоздать", "Отмена"))
+            if (File.Exists(layout.ScenePath) &&
+                !EditorUtility.DisplayDialog(layout.Title,
+                    "Сцена " + layout.Title + " уже существует. Пересоздать её?", "Пересоздать", "Отмена"))
             {
                 return;
             }
@@ -124,27 +191,49 @@ namespace SurvivalLife.EditorTools
                 ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
                 ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
             SpitProjectile spitPrefab = CreateSpitPrefab(spitMat);
-            List<(ZombieAI prefab, float weight)> zombies = CreateZombieVariants(zombieLoot, pickupPrefab, spitPrefab);
+            List<(ZombieAI prefab, float weight)> zombies = CreateZombieVariants(zombieLoot, pickupPrefab, spitPrefab,
+                layout.ZombieIds);
+            if (layout.CrateLoot != null)
+            {
+                crateLoot = layout.CrateLoot(items);
+            }
 
-            BuildEnvironment(groundMat, wallMat, crateMat, crateLoot, pickupPrefab);
+            layout.BuildEnvironment?.Invoke(new EnvContext
+            {
+                Ground = groundMat, Wall = wallMat, Crate = crateMat,
+                CrateLoot = crateLoot, PickupPrefab = pickupPrefab, Items = items,
+            });
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
             GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab, ammo, bandage,
                 throwables, muzzleMat);
+            player.transform.position = layout.PlayerStart + Vector3.up;
             ExtractionZone extraction = BuildExtractionZone(extractionMat);
-            BuildPickups(items, pickupPrefab);
-            BuildTargetDummies(enemyMat);
-            BuildNavMeshAndZombies(zombies);
+            extraction.transform.position = layout.ExtractionPosition;
+            if (layout.TestContent)
+            {
+                BuildPickups(items, pickupPrefab);
+                BuildTargetDummies(enemyMat);
+            }
+            BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize);
+            BossBase boss = layout.BuildBoss?.Invoke(new BossContext
+            {
+                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot,
+            });
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);
             SetupCamera(player.transform);
             BuildHud(shooter, extraction);
+            if (boss != null)
+            {
+                BuildBossBar(boss);
+            }
             BuildTouchControls();
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            AddSceneToBuildSettings(ScenePath);
+            EditorSceneManager.SaveScene(scene, layout.ScenePath);
+            AddSceneToBuildSettings(layout.ScenePath);
 
             Selection.activeGameObject = player;
-            Debug.Log("[Survival Life] Сцена Raid_Prototype создана: " + ScenePath + ". Нажми Play.");
+            Debug.Log("[Survival Life] Сцена " + layout.Title + " создана: " + layout.ScenePath + ". Нажми Play.");
         }
 
         private static void BuildEnvironment(Material groundMat, Material wallMat, Material crateMat,
@@ -289,23 +378,21 @@ namespace SurvivalLife.EditorTools
             return player;
         }
 
-        private static void BuildNavMeshAndZombies(List<(ZombieAI prefab, float weight)> zombies)
+        private static void BuildNavMeshAndZombies(List<(ZombieAI prefab, float weight)> zombies,
+            Vector3[] spawnPoints, int maxAlive, Vector3 navMeshSize)
         {
             var navMesh = new GameObject("NavMesh (bakes on Play)");
-            navMesh.AddComponent<RuntimeNavMeshBaker>();
+            var baker = navMesh.AddComponent<RuntimeNavMeshBaker>();
+            var bakerSo = new SerializedObject(baker);
+            bakerSo.FindProperty("size").vector3Value = navMeshSize;
+            bakerSo.ApplyModifiedPropertiesWithoutUndo();
 
             var spawnerGo = new GameObject("ZombieSpawner");
-            var spawnPoints = new[]
-            {
-                new Vector3(-24f, 0f, 24f), new Vector3(0f, 0f, 25f), new Vector3(24f, 0f, 24f),
-                new Vector3(25f, 0f, 0f), new Vector3(24f, 0f, -24f),
-                new Vector3(-24f, 0f, -24f), new Vector3(-25f, 0f, 0f),
-            };
 
             var spawner = spawnerGo.AddComponent<ZombieSpawner>();
             var so = new SerializedObject(spawner);
             so.FindProperty("zombiePrefab").objectReferenceValue = zombies.Count > 0 ? zombies[0].prefab : null;
-            so.FindProperty("maxAlive").intValue = 5;
+            so.FindProperty("maxAlive").intValue = maxAlive;
             SerializedProperty variants = so.FindProperty("variants");
             variants.arraySize = zombies.Count;
             for (int i = 0; i < zombies.Count; i++)
@@ -409,7 +496,7 @@ namespace SurvivalLife.EditorTools
         }
 
         private static List<(ZombieAI prefab, float weight)> CreateZombieVariants(LootTable loot,
-            ItemPickup pickupPrefab, SpitProjectile spitPrefab)
+            ItemPickup pickupPrefab, SpitProjectile spitPrefab, string[] onlyIds = null)
         {
             // Старый единый префаб больше не нужен
             if (AssetDatabase.LoadAssetAtPath<GameObject>(LegacyZombiePrefabPath) != null)
@@ -420,6 +507,10 @@ namespace SurvivalLife.EditorTools
             var result = new List<(ZombieAI, float)>();
             foreach (ZombieSpec spec in ZombieSpecs())
             {
+                if (onlyIds != null && System.Array.IndexOf(onlyIds, spec.Id) < 0)
+                {
+                    continue;
+                }
                 ZombieData data = GetOrCreateZombieData(spec, loot);
                 ZombieAI prefab = CreateZombiePrefab(data, pickupPrefab, spitPrefab);
                 result.Add((prefab, data.spawnWeight));
@@ -1008,7 +1099,8 @@ namespace SurvivalLife.EditorTools
             if (database == null || database.Items.Count == 0 ||
                 database.GetById("ammo_pistol") == null || database.GetById("grenade") == null ||
                 database.GetById("shotgun") == null || database.GetById("uzi_dual") == null ||
-                database.GetById("acid_grenade") == null || database.GetById("ammo_rifle_ap") == null)
+                database.GetById("acid_grenade") == null || database.GetById("ammo_rifle_ap") == null ||
+                database.GetById("radio_power_unit") == null)
             {
                 ItemsMenu.CreateDefaultItems();
                 database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);

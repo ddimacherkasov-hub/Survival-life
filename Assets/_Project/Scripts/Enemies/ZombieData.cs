@@ -37,6 +37,10 @@ namespace SurvivalLife.Enemies
         [Min(0f)] public float acidMultiplier = 1f;
         [Tooltip("Множитель урона взрывом")]
         [Min(0f)] public float explosiveMultiplier = 1f;
+        [Tooltip("Доп. множитель урона при хедшоте (Крикун — 1.5, т.е. ×3 вместо ×2)")]
+        [Min(0f)] public float headshotBonus = 1f;
+        [Tooltip("Доп. множитель урона при попадании по ногам (Бугай — слабые ноги)")]
+        [Min(0f)] public float legshotBonus = 1f;
 
         [Header("Скорость (м/с; герой бегает 5)")]
         public float wanderSpeed = 1.2f;

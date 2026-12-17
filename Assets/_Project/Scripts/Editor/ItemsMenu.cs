@@ -68,6 +68,12 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("ammo_rifle_ap", "Бронебойные 7.62", ItemCategory.Ammo, 30, 0.15f, 0f, new Color(0.45f, 0.50f, 0.70f)),
                 new ItemSpec("ammo_rifle_inc", "Зажигательные 7.62", ItemCategory.Ammo, 30, 0.15f, 0f, new Color(0.95f, 0.35f, 0.15f)),
                 new ItemSpec("ammo_shotgun_inc", "Зажигательные 12 кал.", ItemCategory.Ammo, 24, 0.15f, 0f, new Color(1.00f, 0.55f, 0.10f)),
+                // Детали для радио (сюжет): падают с боссов, усиливают сигнал → открывают следующую локацию
+                new ItemSpec("radio_power_unit", "Блок питания (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.95f, 0.85f, 0.30f)),
+                new ItemSpec("radio_copper_coil", "Медная обмотка (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.85f, 0.50f, 0.25f)),
+                new ItemSpec("radio_amplifier", "Усилитель сигнала (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.40f, 0.85f, 0.95f)),
+                new ItemSpec("radio_antenna_cable", "Антенный кабель (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.30f, 0.30f, 0.35f)),
+                new ItemSpec("radio_decoder", "Декодер (радио)", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.65f, 0.40f, 0.90f)),
             };
         }
 

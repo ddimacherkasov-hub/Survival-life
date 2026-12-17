@@ -293,11 +293,26 @@ namespace SurvivalLife.Enemies
         }
 
         /// <summary>Броня и сопротивления из ZombieData.</summary>
-        public float ModifyDamage(float amount, DamageType type, bool armorPiercing)
+        public float ModifyDamage(float amount, DamageType type, bool armorPiercing, HitKind kind)
+        {
+            return ApplyResistances(data, amount, type, armorPiercing, kind);
+        }
+
+        /// <summary>Общая формула брони/сопротивлений по ZombieData (используют и боссы).</summary>
+        public static float ApplyResistances(ZombieData data, float amount, DamageType type, bool armorPiercing, HitKind kind)
         {
             if (data == null)
             {
                 return amount;
+            }
+
+            if (kind == HitKind.Headshot)
+            {
+                amount *= data.headshotBonus;
+            }
+            else if (kind == HitKind.Legshot)
+            {
+                amount *= data.legshotBonus;
             }
 
             switch (type)

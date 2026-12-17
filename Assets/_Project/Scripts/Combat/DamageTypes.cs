@@ -19,17 +19,19 @@ namespace SurvivalLife.Combat
     public interface IDamageModifier
     {
         /// <param name="armorPiercing">Бронебойный (игнорирует броню).</param>
-        float ModifyDamage(float amount, DamageType type, bool armorPiercing);
+        /// <param name="kind">Куда попали (хедшот / по ногам) — для особых слабостей.</param>
+        float ModifyDamage(float amount, DamageType type, bool armorPiercing, HitKind kind);
     }
 
     /// <summary>Итоговый урон по цели с учётом её брони и сопротивлений.</summary>
     public static class DamageCalc
     {
-        public static float Resolve(Health target, float amount, DamageType type, bool armorPiercing = false)
+        public static float Resolve(Health target, float amount, DamageType type, bool armorPiercing = false,
+            HitKind kind = HitKind.Normal)
         {
             if (target != null && target.TryGetComponent(out IDamageModifier modifier))
             {
-                return modifier.ModifyDamage(amount, type, armorPiercing);
+                return modifier.ModifyDamage(amount, type, armorPiercing, kind);
             }
             return amount;
         }
@@ -42,7 +44,7 @@ namespace SurvivalLife.Combat
             {
                 return 0f;
             }
-            float final = Resolve(target, amount, type, armorPiercing);
+            float final = Resolve(target, amount, type, armorPiercing, kind);
             if (final > 0f)
             {
                 target.TakeDamage(final, kind);

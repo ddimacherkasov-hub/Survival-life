@@ -91,6 +91,9 @@ namespace SurvivalLife.Localization
             { "ui.raid.extracting", "Эвакуация… {0}" },
             { "ui.raid.exit", "ВЫХОД" },
             { "ui.raid.exit_distance", "ВЫХОД {0} м" },
+            { "ui.boss.enraged", "ЯРОСТЬ" },
+            { "ui.boss.defeated", "ПОВЕРЖЕН" },
+            { "enemy.boss_brute.name", "Бугай" },
 
             // Предметы
             { "item.ammo_pistol.name", "Патроны 9 мм" },
@@ -112,6 +115,11 @@ namespace SurvivalLife.Localization
             { "item.water.name", "Вода" },
             { "item.wood.name", "Дерево" },
             { "item.metal.name", "Металл" },
+            { "item.radio_power_unit.name", "Блок питания (радио)" },
+            { "item.radio_copper_coil.name", "Медная обмотка (радио)" },
+            { "item.radio_amplifier.name", "Усилитель сигнала (радио)" },
+            { "item.radio_antenna_cable.name", "Антенный кабель (радио)" },
+            { "item.radio_decoder.name", "Декодер (радио)" },
             { "item.cloth.name", "Ткань" },
             { "item.fuel.name", "Топливо" },
             { "item.parts.name", "Детали" },

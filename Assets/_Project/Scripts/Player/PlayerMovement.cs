@@ -23,6 +23,7 @@ namespace SurvivalLife.Player
         private CharacterController controller;
         private InputAction moveAction;
         private float verticalVelocity;
+        private Vector3 impulse;
 
         /// <summary>Направление движения в мире (длина 0..1).</summary>
         public Vector3 MoveDirection { get; private set; }
@@ -33,6 +34,13 @@ namespace SurvivalLife.Player
         /// Куда смотреть вместо направления бега (прицел). Vector3.zero — смотреть по ходу движения.
         /// </summary>
         public Vector3 LookDirectionOverride { get; set; }
+
+        /// <summary>Отбросить героя (м/с по горизонтали). Используют боссы (топот).</summary>
+        public void AddImpulse(Vector3 velocity)
+        {
+            velocity.y = 0f;
+            impulse += velocity;
+        }
 
         private void Awake()
         {
@@ -83,7 +91,10 @@ namespace SurvivalLife.Player
             }
             verticalVelocity += gravity * Time.deltaTime;
 
-            Vector3 velocity = MoveDirection * moveSpeed + Vector3.up * verticalVelocity;
+            // Толчок (отбрасывание боссом) — быстро затухает
+            impulse = Vector3.MoveTowards(impulse, Vector3.zero, 25f * Time.deltaTime);
+
+            Vector3 velocity = MoveDirection * moveSpeed + impulse + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }
 
