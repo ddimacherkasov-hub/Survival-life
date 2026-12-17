@@ -1,4 +1,6 @@
 using System.IO;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 using SurvivalLife.Combat;
 using SurvivalLife.Enemies;
 using UnityEditor;
@@ -23,20 +25,56 @@ namespace SurvivalLife.EditorTools
         [MenuItem("Survival Life/Effects/Create Blood Hit (sample)")]
         public static void CreateBloodHitSample()
         {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
             GameObject prefab = CreateBloodHitPrefab();
             int patched = 0;
-            foreach (string guid in AssetDatabase.FindAssets("P_Zombie_ t:Prefab", new[] { "Assets/_Project/Prefabs" }))
+            foreach (string filter in new[] { "P_Zombie_ t:Prefab", "P_Raider_ t:Prefab" })
             {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                GameObject contents = PrefabUtility.LoadPrefabContents(path);
-                AddBloodHit(contents, prefab);
-                PrefabUtility.SaveAsPrefabAsset(contents, path);
-                PrefabUtility.UnloadPrefabContents(contents);
-                patched++;
+                foreach (string guid in AssetDatabase.FindAssets(filter, new[] { "Assets/_Project/Prefabs" }))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    GameObject contents = PrefabUtility.LoadPrefabContents(path);
+                    AddBloodHit(contents, prefab);
+                    PrefabUtility.SaveAsPrefabAsset(contents, path);
+                    PrefabUtility.UnloadPrefabContents(contents);
+                    patched++;
+                }
             }
+            int bosses = PatchBossesInRaidScenes(prefab);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Survival Life] Кровь при попадании: " + BloodHitPath + ", добавлена зомби: " + patched +
-                      ". Сцены пересоздавать не нужно — открой рейд и постреляй.");
+            Debug.Log("[Survival Life] Кровь при попадании: " + BloodHitPath + " — зомби и рейдерам: " + patched +
+                      ", боссам в сценах рейдов: " + bosses + ". Пересоздавать сцены не нужно — открой рейд и постреляй.");
+        }
+
+        /// <summary>Боссы — объекты в сценах локаций: открыть каждую сцену рейда, добавить кровь боссу, сохранить.</summary>
+        private static int PatchBossesInRaidScenes(GameObject effect)
+        {
+            string current = SceneManager.GetActiveScene().path;
+            int count = 0;
+            foreach (EditorBuildSettingsScene entry in EditorBuildSettings.scenes)
+            {
+                if (!entry.path.Contains("/Raid_"))
+                {
+                    continue;
+                }
+                Scene scene = EditorSceneManager.OpenScene(entry.path, OpenSceneMode.Single);
+                BossBase boss = Object.FindAnyObjectByType<BossBase>();
+                if (boss != null)
+                {
+                    AddBloodHit(boss.gameObject, effect);
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                    count++;
+                }
+            }
+            if (!string.IsNullOrEmpty(current))
+            {
+                EditorSceneManager.OpenScene(current, OpenSceneMode.Single);
+            }
+            return count;
         }
 
         /// <summary>Повесить кровь на цель (зовёт и генератор зомби, если эффект уже создан).</summary>

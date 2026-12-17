@@ -223,6 +223,7 @@ namespace SurvivalLife.EditorTools
             dropSo.FindProperty("dropChance").floatValue = data.dropChance;
             dropSo.ApplyModifiedPropertiesWithoutUndo();
 
+            AddBloodHit(raider, LoadBloodHit()); // кровь при попадании (Survival Life → Effects)
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(raider, "Assets/_Project/Prefabs/" + name + ".prefab");
             Object.DestroyImmediate(raider);
             return prefab.GetComponent<RaiderAI>();

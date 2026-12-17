@@ -271,6 +271,10 @@ namespace SurvivalLife.EditorTools
             {
                 Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies, SpitPrefab = spitPrefab, Raiders = raiders,
             });
+            if (boss != null)
+            {
+                AddBloodHit(boss.gameObject, LoadBloodHit()); // кровь при попадании по боссу
+            }
             BuildRescue(layout, boss, exits);
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);
