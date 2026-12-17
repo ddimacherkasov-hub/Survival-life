@@ -19,6 +19,20 @@ namespace SurvivalLife.Items
         [SerializeField] private Color searchedColor = new Color(0.32f, 0.27f, 0.22f);
 
         public bool IsSearched { get; private set; }
+
+        /// <summary>Ящик открыт (обыскан).</summary>
+        public event System.Action<LootContainer> Opened;
+
+        private readonly System.Collections.Generic.List<ItemStack> extraItems = new System.Collections.Generic.List<ItemStack>();
+
+        /// <summary>Положить в ящик конкретные вещи сверх таблицы лута (склад украденного у рейдеров).</summary>
+        public void AddExtra(ItemData item, int count)
+        {
+            if (item != null && count > 0)
+            {
+                extraItems.Add(new ItemStack(item, count));
+            }
+        }
         public float SearchTime => searchTime;
 
         public void Open(Inventory inventory)
@@ -55,8 +69,19 @@ namespace SurvivalLife.Items
                 }
             }
 
+            foreach (ItemStack extra in extraItems)
+            {
+                int added = inventory != null ? inventory.Add(extra.item, extra.count) : 0;
+                if (extra.count - added > 0)
+                {
+                    DropNearby(extra.item, extra.count - added);
+                }
+            }
+            extraItems.Clear();
+
             MarkSearched();
             NoiseEvents.Emit(transform.position, openNoiseRadius);
+            Opened?.Invoke(this);
         }
 
         private void DropNearby(ItemData item, int amount)
