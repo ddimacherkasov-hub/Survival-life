@@ -282,7 +282,8 @@ namespace SurvivalLife.EditorTools
                 BuildBossBar(boss);
             }
             BuildTouchControls();
-            AddPauseMenu(true, true); // выход в меню = провал рейда (с предупреждением)
+            AddPauseMenu(true, true); // «Покинуть рейд» = провал рейда (с предупреждением), назад на базу
+            AddRaidTutorial(exits);
 
             EditorSceneManager.SaveScene(scene, layout.ScenePath);
             AddSceneToBuildSettings(layout.ScenePath);

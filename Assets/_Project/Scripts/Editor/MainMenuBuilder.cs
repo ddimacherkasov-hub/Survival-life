@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SurvivalLife.Core;
+using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
 using UnityEditor;
@@ -57,6 +58,20 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(pause);
             so.FindProperty("isRaid").boolValue = isRaid;
             so.FindProperty("escapeOpens").boolValue = escapeOpens;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Обучение в рейде (10А, шаги 1–2): карточка Вилли, рамка у кнопок, стрелка к ящику и выходу.</summary>
+        private static void AddRaidTutorial(List<ExtractionZone> exits)
+        {
+            var tutorial = new GameObject("RaidTutorial").AddComponent<RaidTutorial>();
+            var so = new SerializedObject(tutorial);
+            SerializedProperty arr = so.FindProperty("exits");
+            arr.arraySize = exits.Count;
+            for (int i = 0; i < exits.Count; i++)
+            {
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = exits[i];
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
