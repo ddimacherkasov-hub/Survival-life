@@ -33,6 +33,8 @@ namespace SurvivalLife.Camp
 
         private MaterialPropertyBlock block;
         private GameObject visual;
+        // Стволы турели (не дети коробки — та масштабирована)
+        private GameObject barrels;
         private GameObject readyMarker;
         private bool selected;
         private bool placementHighlight;
@@ -47,6 +49,8 @@ namespace SurvivalLife.Camp
         /// <summary>Достроенный уровень (0 — ещё строится впервые).</summary>
         public int Level { get; private set; }
         public bool IsConstructing { get; private set; }
+        /// <summary>Ветка улучшения (турель 3 ур.); пусто — основные уровни.</summary>
+        public string Branch { get; private set; }
         public bool IsEmpty => Building == null;
 
         /// <summary>Центр участка на земле — сюда наводится камера.</summary>
@@ -66,7 +70,7 @@ namespace SurvivalLife.Camp
         /// Показать постройку: data = null — пусто; level = 0 и constructing — первая стройка;
         /// constructing при level ≥ 1 — идёт улучшение.
         /// </summary>
-        public void Show(BuildingData data, int level, bool constructing)
+        public void Show(BuildingData data, int level, bool constructing, string branch = null)
         {
             if (data != null && !CanHost(data))
             {
@@ -74,10 +78,13 @@ namespace SurvivalLife.Camp
                 data = null;
             }
 
-            bool changed = data != Building || level != Level || constructing != IsConstructing;
+            // Ветка видна только выше основных уровней (на время переоборудования — основной вид)
+            string shownBranch = data != null && level > data.levels.Count ? branch : null;
+            bool changed = data != Building || level != Level || constructing != IsConstructing || shownBranch != Branch;
             Building = data;
             Level = data != null ? Mathf.Clamp(level, 0, Mathf.Max(1, data.MaxLevel)) : 0;
             IsConstructing = data != null && constructing;
+            Branch = shownBranch;
             if (changed)
             {
                 RebuildVisual();
@@ -169,6 +176,11 @@ namespace SurvivalLife.Camp
                 Destroy(visual);
                 visual = null;
             }
+            if (barrels != null)
+            {
+                Destroy(barrels);
+                barrels = null;
+            }
             if (Building == null)
             {
                 return;
@@ -190,7 +202,82 @@ namespace SurvivalLife.Camp
             {
                 renderer.sharedMaterial = buildingMaterial;
             }
-            SetColor(renderer, foundation ? Color.Lerp(Building.prototypeColor, Color.black, 0.5f) : Building.prototypeColor);
+            SetColor(renderer, foundation ? Color.Lerp(BaseColor, Color.black, 0.5f) : BaseColor);
+            if (!foundation)
+            {
+                BuildBarrels(height);
+            }
+        }
+
+        /// <summary>Цвет заглушки: у ветки (огнемёт, миниган) — свой.</summary>
+        private Color BaseColor
+        {
+            get
+            {
+                BuildingBranch branch = Building != null ? Building.GetBranch(Branch) : null;
+                return branch != null ? branch.prototypeColor : Building != null ? Building.prototypeColor : Color.gray;
+            }
+        }
+
+        /// <summary>Турель: стволы наружу от центра базы по стилю уровня (1, 2, кольцо из 6, сопло с баком).</summary>
+        private void BuildBarrels(float top)
+        {
+            BuildingLevel level = Building.GetLevel(Level, Branch);
+            if (level == null || level.defensePower <= 0)
+            {
+                return;
+            }
+            barrels = new GameObject("Barrels");
+            barrels.transform.SetParent(transform, false);
+            Vector3 outward = new Vector3(transform.position.x, 0f, transform.position.z);
+            outward = Mathf.Abs(outward.x) > Mathf.Abs(outward.z)
+                ? new Vector3(Mathf.Sign(outward.x), 0f, 0f)
+                : new Vector3(0f, 0f, outward.z >= 0f ? 1f : -1f);
+            barrels.transform.position = transform.position + Vector3.up * (top + 0.25f);
+            barrels.transform.rotation = Quaternion.LookRotation(outward);
+            Color steel = new Color(0.18f, 0.18f, 0.2f);
+            switch (level.turretStyle)
+            {
+                case TurretStyle.Twin:
+                    Barrel(new Vector3(-0.22f, 0f, 0.5f), 0.11f, 1.2f, steel);
+                    Barrel(new Vector3(0.22f, 0f, 0.5f), 0.11f, 1.2f, steel);
+                    break;
+                case TurretStyle.Minigun:
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i * Mathf.PI / 3f;
+                        Barrel(new Vector3(Mathf.Cos(a) * 0.16f, Mathf.Sin(a) * 0.16f, 0.6f), 0.05f, 1.4f, steel);
+                    }
+                    Barrel(new Vector3(0f, 0f, 0.05f), 0.24f, 0.35f, steel); // казённик
+                    break;
+                case TurretStyle.Flamethrower:
+                    Barrel(new Vector3(0f, 0f, 0.45f), 0.2f, 0.9f, steel);
+                    Barrel(new Vector3(0f, 0f, 0.95f), 0.26f, 0.12f, new Color(0.9f, 0.45f, 0.1f)); // раструб
+                    GameObject tank = Barrel(new Vector3(0f, 0.15f, -0.45f), 0.3f, 0.7f, new Color(0.7f, 0.15f, 0.1f));
+                    tank.transform.localRotation = Quaternion.identity; // бак стоит
+                    break;
+                default:
+                    Barrel(new Vector3(0f, 0f, 0.5f), 0.12f, 1.1f, steel);
+                    break;
+            }
+        }
+
+        private GameObject Barrel(Vector3 localPosition, float radius, float length, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            part.name = "Barrel";
+            Destroy(part.GetComponent<Collider>());
+            part.transform.SetParent(barrels.transform, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); // цилиндр вдоль Z
+            part.transform.localScale = new Vector3(radius * 2f, length * 0.5f, radius * 2f);
+            var renderer = part.GetComponent<Renderer>();
+            if (buildingMaterial != null)
+            {
+                renderer.sharedMaterial = buildingMaterial;
+            }
+            SetColor(renderer, color);
+            return part;
         }
 
         /// <summary>Повреждена (0..1): коробка темнеет и краснеет; 1 — разрушена.</summary>
@@ -207,7 +294,7 @@ namespace SurvivalLife.Camp
         private float damageFraction;
         private float flashUntil = -1f;
 
-        private Color DamagedColor => Color.Lerp(Building.prototypeColor, new Color(0.25f, 0.12f, 0.08f), damageFraction * 0.75f);
+        private Color DamagedColor => Color.Lerp(BaseColor, new Color(0.25f, 0.12f, 0.08f), damageFraction * 0.75f);
 
         /// <summary>Удар по постройке (ночной бой): коробка на миг вспыхивает красным и вздрагивает.</summary>
         public void FlashHit()

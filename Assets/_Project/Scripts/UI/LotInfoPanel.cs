@@ -236,11 +236,16 @@ namespace SurvivalLife.UI
 
         private int FillBuiltLot(BuildingLot lot)
         {
-            SetText(titleText, Loc.Get(lot.Building.nameKey));
+            BuildingBranch branch = lot.Building.GetBranch(lot.Branch);
+            SetText(titleText, branch != null
+                ? Loc.Format("ui.camp.title_branch", Loc.Get(lot.Building.nameKey), Loc.Get(branch.nameKey))
+                : Loc.Get(lot.Building.nameKey));
             int index = 0;
             ProductionInfo production = camp.GetProduction(lot);
-            BuildingLevel current = lot.Building.GetLevel(lot.Level);
-            BuildingLevel next = lot.Building.GetLevel(lot.Level + 1);
+            BuildingLevel current = camp.LevelOf(lot);
+            // Развилка (турель 2 → 3): следующий уровень — на выбор, по ветке
+            bool fork = lot.Building.BranchesAfter(lot.Level);
+            BuildingLevel next = fork ? null : lot.Building.GetLevel(lot.Level + 1, lot.Branch);
 
             // Текст: уровень или стройка, эффекты, что даст следующий уровень
             builder.Clear();
@@ -250,7 +255,8 @@ namespace SurvivalLife.UI
             }
             else
             {
-                builder.Append(Loc.Format("ui.camp.lot_built", lot.Level, lot.Building.MaxLevel,
+                builder.Append(Loc.Format("ui.camp.lot_built", lot.Level,
+                    branch != null ? lot.Building.MaxLevelOn(lot.Branch) : lot.Building.MaxLevel,
                     Loc.Get(UiFormat.LotNameKey(lot.Size))));
             }
             AppendEffects(current, production, false);
@@ -258,6 +264,14 @@ namespace SurvivalLife.UI
             if (next != null && !lot.IsConstructing)
             {
                 AppendEffects(next, default, true);
+            }
+            if (fork && !lot.IsConstructing)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.camp.branch_choice", lot.Level + 1));
+                foreach (BuildingBranch option in lot.Building.branches)
+                {
+                    AppendBranch(option);
+                }
             }
             IReadOnlyList<CraftRecipe> recipes = camp.RecipesOf(lot);
             CraftInfo craft = camp.GetCraft(lot);
@@ -309,7 +323,7 @@ namespace SurvivalLife.UI
             {
                 AppendBroadcast();
             }
-            bool hasAction = production.Active || (next != null && !lot.IsConstructing) ||
+            bool hasAction = production.Active || ((next != null || fork) && !lot.IsConstructing) ||
                              (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0) ||
                              recipes.Count > 0 || canInstall;
             if (hasAction && !shownNear)
@@ -356,9 +370,42 @@ namespace SurvivalLife.UI
                     SetButton(index++, Loc.Get("ui.camp.debug_finish"), true, () => camp.DebugFinishNow(lot));
                 }
             }
+            else if (fork)
+            {
+                // Развилка: по кнопке на ветку
+                foreach (BuildingBranch option in lot.Building.branches)
+                {
+                    BuildingLevel first = option.levels.Count > 0 ? option.levels[0] : null;
+                    if (first == null)
+                    {
+                        continue;
+                    }
+                    BuildCheckResult check = camp.CanUpgrade(lot, option.id);
+                    string label = Loc.Format("ui.camp.upgrade_branch", lot.Level + 1, Loc.Get(option.nameKey),
+                        UiFormat.Cost(first.cost, session), UiFormat.Time(first.buildTimeSeconds));
+                    string id = option.id;
+                    SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot, id), "branch:" + id);
+                }
+            }
             else if (next == null)
             {
                 SetButton(index++, Loc.Get("ui.camp.max_level"), false, null);
+                // На ветке: переоборудовать в другую (цена и время её уровня)
+                if (branch != null)
+                {
+                    foreach (BuildingBranch option in lot.Building.branches)
+                    {
+                        if (option.id == lot.Branch || option.levels.Count == 0)
+                        {
+                            continue;
+                        }
+                        BuildingLevel first = option.levels[0];
+                        string label = Loc.Format("ui.camp.refit", Loc.Get(option.nameKey),
+                            UiFormat.Cost(first.cost, session), UiFormat.Time(first.buildTimeSeconds));
+                        string id = option.id;
+                        SetButton(index++, label, camp.CanRefit(lot, id).Ok && shownNear, () => camp.TryRefit(lot, id), "refit:" + id);
+                    }
+                }
             }
             else
             {
@@ -522,12 +569,16 @@ namespace SurvivalLife.UI
             builder.Append('\n').Append(camp.IsBroken(lot)
                 ? UiFormat.Warning(line + " — " + Loc.Get("ui.defense.broken"))
                 : camp.DamageFraction(lot) > 0f ? UiFormat.Warning(line) : line);
-            BuildingLevel level = lot.Building.GetLevel(lot.Level);
+            BuildingLevel level = camp.LevelOf(lot);
             if (level != null && level.defensePower > 0)
             {
                 string fire = level.ammoItem != null && level.ammoPerAttack > 0
                     ? Loc.Format("ui.defense.fire_ammo", level.defensePower, level.ammoPerAttack, Loc.Get(level.ammoItem.nameKey))
                     : Loc.Format("ui.defense.fire", level.defensePower);
+                if (level.RaidFirePower != level.defensePower)
+                {
+                    fire += " · " + Loc.Format("ui.defense.fire_raid", level.RaidFirePower);
+                }
                 builder.Append('\n').Append(camp.FirePower(lot) > 0 ? fire : UiFormat.Warning(fire + " — " + Loc.Get("ui.defense.silent")));
             }
             builder.Append('\n').Append(Loc.Format("ui.defense.total", camp.NightFirePower, Mathf.CeilToInt(camp.TotalDurability)));
@@ -582,8 +633,24 @@ namespace SurvivalLife.UI
         private string ConstructionText(BuildingLot lot)
         {
             int target = lot.Level + 1;
-            return Loc.Format("ui.camp.constructing", target, UiFormat.Time(camp.RemainingSeconds(lot)),
+            string text = Loc.Format("ui.camp.constructing", target, UiFormat.Time(camp.RemainingSeconds(lot)),
                 Mathf.FloorToInt(camp.Progress(lot) * 100f));
+            BuildingBranch targetBranch = lot.Building.GetBranch(camp.GetState(lot)?.targetBranch);
+            return targetBranch != null ? text + " · " + Loc.Get(targetBranch.nameKey) : text;
+        }
+
+        /// <summary>Вариант на развилке: название, что даёт (огонь ночью и днём, патроны), короткое описание.</summary>
+        private void AppendBranch(BuildingBranch option)
+        {
+            BuildingLevel first = option.levels.Count > 0 ? option.levels[0] : null;
+            if (first == null)
+            {
+                return;
+            }
+            string ammo = first.ammoItem != null ? Loc.Get(first.ammoItem.nameKey) : "—";
+            builder.Append('\n').Append(Loc.Format("ui.camp.branch_line", Loc.Get(option.nameKey), first.defensePower,
+                first.RaidFirePower, first.ammoPerAttack, ammo, Mathf.CeilToInt(first.defenseHealth)));
+            builder.Append('\n').Append(Loc.Get(option.descriptionKey));
         }
 
         // ---------- Кнопки ----------
@@ -628,6 +695,14 @@ namespace SurvivalLife.UI
             buttonTags[index] = tag;
 
             (Button button, Text text) = buttons[index];
+            if (text != null && !text.resizeTextForBestFit)
+            {
+                // Длинная цена (3 ресурса и время) — ужать шрифт, а не обрезать
+                text.resizeTextMaxSize = text.fontSize;
+                text.resizeTextMinSize = Mathf.Min(14, text.fontSize);
+                text.verticalOverflow = VerticalWrapMode.Truncate;
+                text.resizeTextForBestFit = true;
+            }
             button.gameObject.SetActive(true);
             button.interactable = interactable;
             button.onClick.RemoveAllListeners();

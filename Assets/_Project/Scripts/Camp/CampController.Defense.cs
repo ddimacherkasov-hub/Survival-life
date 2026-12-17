@@ -182,8 +182,11 @@ namespace SurvivalLife.Camp
         /// <summary>Огневая мощь постройки сейчас (0 — не стреляет: разрушена или не хватит патронов на нападение).</summary>
         public int FirePower(BuildingLot lot) => FirePower(lot, new Dictionary<ItemData, int>());
 
+        /// <summary>Огонь постройки против рейдеров (днём): огнемёт слабее, миниган сильнее.</summary>
+        public int RaidFirePower(BuildingLot lot) => FirePower(lot, new Dictionary<ItemData, int>(), true);
+
         // reserved — сколько патронов уже «занято» турелями раньше по списку (патроны общие на складе)
-        private int FirePower(BuildingLot lot, Dictionary<ItemData, int> reserved)
+        private int FirePower(BuildingLot lot, Dictionary<ItemData, int> reserved, bool raid = false)
         {
             BuildingLevel level = LevelData(GetState(lot));
             if (level == null || level.defensePower <= 0 || IsBroken(lot))
@@ -199,7 +202,7 @@ namespace SurvivalLife.Camp
                 }
                 reserved[level.ammoItem] = used + level.ammoPerAttack;
             }
-            return level.defensePower;
+            return raid ? level.RaidFirePower : level.defensePower;
         }
 
         /// <summary>Огонь турелей (с учётом общих патронов на складе).</summary>
@@ -212,6 +215,21 @@ namespace SurvivalLife.Camp
                 foreach (BuildingLot lot in DefenseLots())
                 {
                     power += FirePower(lot, reserved);
+                }
+                return power;
+            }
+        }
+
+        /// <summary>Огонь турелей против рейдеров днём (те же патроны, другой множитель).</summary>
+        public int TurretsRaidPower
+        {
+            get
+            {
+                var reserved = new Dictionary<ItemData, int>();
+                int power = 0;
+                foreach (BuildingLot lot in DefenseLots())
+                {
+                    power += FirePower(lot, reserved, true);
                 }
                 return power;
             }

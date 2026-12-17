@@ -35,6 +35,16 @@ namespace SurvivalLife.EditorTools
             public int AmmoPerAttack;
             public int InteriorW;
             public int InteriorH;
+            public float RaidFactor;
+            public TurretStyle Style;
+        }
+
+        /// <summary>Ветка улучшения (турель 3 ур.): уровни после основных, на выбор.</summary>
+        private class BranchSpec
+        {
+            public string Id;
+            public Color Color = Color.gray;
+            public LevelSpec[] Levels;
         }
 
         private class Spec
@@ -52,6 +62,7 @@ namespace SurvivalLife.EditorTools
             public RecipeSpec[] Recipes = new RecipeSpec[0];
             public SurvivorStat WorkStat = SurvivorStat.None;
             public string[] Furniture = new string[0];
+            public BranchSpec[] Branches = new BranchSpec[0];
         }
 
         private class RecipeSpec
@@ -230,6 +241,9 @@ namespace SurvivalLife.EditorTools
                     {
                         new LevelSpec { Cost = C(("wood", 6)), Time = 20f, Defense = 100f },
                         new LevelSpec { Cost = C(("wood", 6), ("metal", 4)), Time = 90f, Defense = 250f },
+                        // 3–4: середина и поздняя игра — запас на ночи без починки (урон за ночь ~100–350)
+                        new LevelSpec { Cost = C(("wood", 10), ("metal", 10), ("parts", 2)), Time = 300f, Defense = 450f },
+                        new LevelSpec { Cost = C(("wood", 10), ("metal", 20), ("parts", 6)), Time = 900f, Defense = 800f },
                     },
                 },
                 new Spec
@@ -241,6 +255,32 @@ namespace SurvivalLife.EditorTools
                     {
                         new LevelSpec { Cost = C(("metal", 15), ("parts", 6), ("ammo_pistol", 30)), Time = 300f, Defense = 150f,
                             Fire = 8, Ammo = "ammo_pistol", AmmoPerAttack = 10 },
+                        // 2: спаренный ствол — два пулемёта в одной турели
+                        new LevelSpec { Cost = C(("metal", 15), ("parts", 8), ("ammo_pistol", 30)), Time = 600f, Defense = 250f,
+                            Fire = 14, Ammo = "ammo_pistol", AmmoPerAttack = 16, Style = TurretStyle.Twin },
+                    },
+                    // 3: на выбор. Огнемёт — по орде сильнее всех, по рейдерам (держат дистанцию) вдвое слабее, жжёт топливо.
+                    // Миниган — по орде средне, по рейдерам сильнее всех, но много 9 мм. Переделать — за цену другой ветки
+                    Branches = new[]
+                    {
+                        new BranchSpec
+                        {
+                            Id = "flamethrower", Color = new Color(0.55f, 0.22f, 0.12f),
+                            Levels = new[]
+                            {
+                                new LevelSpec { Cost = C(("metal", 20), ("parts", 10), ("fuel", 10)), Time = 1200f, Defense = 350f,
+                                    Fire = 28, Ammo = "fuel", AmmoPerAttack = 2, RaidFactor = 0.5f, Style = TurretStyle.Flamethrower },
+                            },
+                        },
+                        new BranchSpec
+                        {
+                            Id = "minigun", Color = new Color(0.22f, 0.24f, 0.28f),
+                            Levels = new[]
+                            {
+                                new LevelSpec { Cost = C(("metal", 25), ("parts", 12), ("ammo_pistol", 60)), Time = 1200f, Defense = 350f,
+                                    Fire = 20, Ammo = "ammo_pistol", AmmoPerAttack = 24, RaidFactor = 1.5f, Style = TurretStyle.Minigun },
+                            },
+                        },
                     },
                 },
             };
@@ -295,6 +335,12 @@ namespace SurvivalLife.EditorTools
                         }
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: добавлены уровни, теперь {data.levels.Count}");
+                    }
+                    if (data.branches.Count == 0 && spec.Branches.Length > 0)
+                    {
+                        data.branches = MakeBranches(spec, items);
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: добавлены ветки ({data.branches.Count})");
                     }
                     if (SyncDefense(data, spec, items))
                     {
@@ -365,6 +411,28 @@ namespace SurvivalLife.EditorTools
                 data.levels.Add(MakeLevel(l, spec, items));
             }
             FillRecipes(data, spec, items);
+            data.branches = MakeBranches(spec, items);
+        }
+
+        private static List<BuildingBranch> MakeBranches(Spec spec, ItemDatabase items)
+        {
+            var list = new List<BuildingBranch>();
+            foreach (BranchSpec b in spec.Branches)
+            {
+                var branch = new BuildingBranch
+                {
+                    id = b.Id,
+                    nameKey = "building." + spec.Id + "." + b.Id + ".name",
+                    descriptionKey = "building." + spec.Id + "." + b.Id + ".desc",
+                    prototypeColor = b.Color,
+                };
+                foreach (LevelSpec l in b.Levels)
+                {
+                    branch.levels.Add(MakeLevel(l, spec, items));
+                }
+                list.Add(branch);
+            }
+            return list;
         }
 
         private static BuildingLevel MakeLevel(LevelSpec l, Spec spec, ItemDatabase items)
@@ -384,6 +452,8 @@ namespace SurvivalLife.EditorTools
                     defensePower = l.Fire,
                     ammoItem = string.IsNullOrEmpty(l.Ammo) ? null : items.GetById(l.Ammo),
                     ammoPerAttack = l.AmmoPerAttack,
+                    raidFireFactor = l.RaidFactor,
+                    turretStyle = l.Style,
                 };
                 foreach (var (id, count) in l.Cost)
                 {

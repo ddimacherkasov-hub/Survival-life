@@ -703,8 +703,8 @@ namespace SurvivalLife.Camp
         public int ExpectedStrength => settings == null ? 0
             : Mathf.RoundToInt(settings.raidBaseStrength + Threat * settings.raidStrengthPerThreat);
 
-        /// <summary>Огонь лагеря днём: охрана + все остальные «к оружию» (вполсилы) + турели.</summary>
-        public int RaidFirePower => camp == null ? 0 : camp.GuardsPower + NonGuardsPower + camp.TurretsPower;
+        /// <summary>Огонь лагеря днём: охрана + все остальные «к оружию» (вполсилы) + турели (огнемёт слабее, миниган сильнее).</summary>
+        public int RaidFirePower => camp == null ? 0 : camp.GuardsPower + NonGuardsPower + camp.TurretsRaidPower;
 
         /// <summary>Кто не в охране, не ранен и не на вылазке — стреляет с долей силы охранника.</summary>
         public int NonGuardsPower

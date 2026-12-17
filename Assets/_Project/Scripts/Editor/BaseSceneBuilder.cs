@@ -848,6 +848,16 @@ namespace SurvivalLife.EditorTools
             }
             var view = root.AddComponent<NightBattleView>();
             view.SetupInEditor(camp.GetComponent<NightAttackController>(), camp, campLife, template, tracer, FenceHalf);
+            // Струя огнемёта (турель 3 ур.)
+            const string flamePath = "Assets/_Project/Art/Materials/Prototype/M_Proto_Flame.mat";
+            var flameMat = AssetDatabase.LoadAssetAtPath<Material>(flamePath);
+            if (flameMat == null)
+            {
+                flameMat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                flameMat.SetColor("_BaseColor", new Color(1f, 0.45f, 0.1f));
+                AssetDatabase.CreateAsset(flameMat, flamePath);
+            }
+            view.SetFlameMaterialInEditor(flameMat);
 
             // Налёт рейдеров днём (9.2): тёмная фигура в красной повязке с винтовкой
             var raider = new GameObject("RaiderTemplate");

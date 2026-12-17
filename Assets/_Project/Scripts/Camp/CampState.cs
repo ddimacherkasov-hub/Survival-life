@@ -23,6 +23,10 @@ namespace SurvivalLife.Camp
         public long finishUtcTicks;
         [Tooltip("Полное время стройки в секундах (защита от перевода часов)")]
         public float durationSeconds;
+        [Tooltip("Ветка улучшения (турель 3 ур.: flamethrower / minigun); пусто — основные уровни. С версии сохранения 24")]
+        public string branch;
+        [Tooltip("На какую ветку идёт стройка (улучшение или переоборудование); пусто — ветка не меняется")]
+        public string targetBranch;
 
         [Header("Производство")]
         [Tooltip("Сколько продукции накоплено в постройке (дробное — копится понемногу)")]
@@ -136,6 +140,11 @@ namespace SurvivalLife.Camp
         public void CompleteConstruction()
         {
             level = targetLevel;
+            if (!string.IsNullOrEmpty(targetBranch))
+            {
+                branch = targetBranch;
+                targetBranch = null;
+            }
             finishUtcTicks = 0;
             durationSeconds = 0f;
         }

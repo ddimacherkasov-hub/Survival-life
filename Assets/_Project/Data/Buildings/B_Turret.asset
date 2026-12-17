@@ -43,6 +43,82 @@ MonoBehaviour:
     defensePower: 8
     ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
     ammoPerAttack: 10
+    raidFireFactor: 0
+    turretStyle: 0
+  - cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 15
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+      count: 30
+    buildTimeSeconds: 600
+    storageCapacity: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    defenseHealth: 250
+    defensePower: 14
+    ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    ammoPerAttack: 16
+    raidFireFactor: 0
+    turretStyle: 1
+  branches:
+  - id: flamethrower
+    nameKey: building.turret.flamethrower.name
+    descriptionKey: building.turret.flamethrower.desc
+    prototypeColor: {r: 0.55, g: 0.22, b: 0.12, a: 1}
+    levels:
+    - cost:
+      - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+        count: 20
+      - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+        count: 10
+      - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+        count: 10
+      buildTimeSeconds: 1200
+      storageCapacity: 0
+      producedItem: {fileID: 0}
+      producedPerHour: 0
+      productionCapacity: 0
+      survivorSlots: 0
+      interiorWidth: 0
+      interiorHeight: 0
+      defenseHealth: 350
+      defensePower: 28
+      ammoItem: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      ammoPerAttack: 2
+      raidFireFactor: 0.5
+      turretStyle: 2
+  - id: minigun
+    nameKey: building.turret.minigun.name
+    descriptionKey: building.turret.minigun.desc
+    prototypeColor: {r: 0.22, g: 0.24, b: 0.28, a: 1}
+    levels:
+    - cost:
+      - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+        count: 25
+      - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+        count: 12
+      - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+        count: 60
+      buildTimeSeconds: 1200
+      storageCapacity: 0
+      producedItem: {fileID: 0}
+      producedPerHour: 0
+      productionCapacity: 0
+      survivorSlots: 0
+      interiorWidth: 0
+      interiorHeight: 0
+      defenseHealth: 350
+      defensePower: 20
+      ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+      ammoPerAttack: 24
+      raidFireFactor: 1.5
+      turretStyle: 3
   recipes: []
   interiorFurniture: []
   workStat: 0

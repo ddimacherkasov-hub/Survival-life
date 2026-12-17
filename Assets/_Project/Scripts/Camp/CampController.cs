@@ -21,6 +21,10 @@ namespace SurvivalLife.Camp
         NoFreeLot,
         /// <summary>Герой далеко от участка — нужно подойти.</summary>
         TooFar,
+        /// <summary>Следующий уровень — на выбор (ветки): нужно указать ветку.</summary>
+        BranchRequired,
+        /// <summary>Переоборудование: уже на этой ветке.</summary>
+        SameBranch,
     }
 
     public struct BuildCheckResult
@@ -305,7 +309,7 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
-            BuildingLevel level = lot.Building.GetLevel(lot.Level);
+            BuildingLevel level = lot.Building.GetLevel(lot.Level, lot.Branch);
             return level != null && level.storageCapacity > 0;
         }
 
@@ -556,7 +560,8 @@ namespace SurvivalLife.Camp
             return new BuildCheckResult(BuildCheck.Ok);
         }
 
-        public BuildCheckResult CanUpgrade(BuildingLot lot)
+        /// <summary>Можно ли улучшить. На развилке (ветки) нужно указать branchId.</summary>
+        public BuildCheckResult CanUpgrade(BuildingLot lot, string branchId = null)
         {
             if (lot == null || lot.IsEmpty)
             {
@@ -566,7 +571,12 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.LotBusy);
             }
-            BuildingLevel next = lot.Building.GetLevel(lot.Level + 1);
+            bool fork = lot.Building.BranchesAfter(lot.Level);
+            if (fork && lot.Building.GetBranch(branchId) == null)
+            {
+                return new BuildCheckResult(BuildCheck.BranchRequired);
+            }
+            BuildingLevel next = lot.Building.GetLevel(lot.Level + 1, fork ? branchId : lot.Branch);
             if (next == null)
             {
                 return new BuildCheckResult(BuildCheck.MaxLevel);
@@ -601,24 +611,80 @@ namespace SurvivalLife.Camp
             return true;
         }
 
-        /// <summary>Начать улучшение до следующего уровня.</summary>
-        public bool TryUpgrade(BuildingLot lot)
+        /// <summary>Начать улучшение до следующего уровня (на развилке — по ветке branchId).</summary>
+        public bool TryUpgrade(BuildingLot lot, string branchId = null)
         {
-            if (!IsHeroNear(lot) || !CanUpgrade(lot).Ok)
+            if (!IsHeroNear(lot) || !CanUpgrade(lot, branchId).Ok)
             {
                 return false;
             }
-            BuildingLevel next = lot.Building.GetLevel(lot.Level + 1);
+            bool fork = lot.Building.BranchesAfter(lot.Level);
+            BuildingLevel next = lot.Building.GetLevel(lot.Level + 1, fork ? branchId : lot.Branch);
             if (!Session.TryPayFromStash(next.cost))
             {
                 return false;
             }
 
             LotState state = State.GetOrCreate(lot.Id);
+            state.targetBranch = fork ? branchId : null;
             state.StartConstruction(lot.Level + 1, next.buildTimeSeconds, DateTime.UtcNow);
             AfterChange(lot, state);
             return true;
         }
+
+        /// <summary>
+        /// Переоборудовать на другую ветку (огнемёт ↔ миниган): цена и время первого уровня той ветки.
+        /// Пока идёт переделка, постройка работает как последний основной уровень (турель — спаренная).
+        /// </summary>
+        public BuildCheckResult CanRefit(BuildingLot lot, string branchId)
+        {
+            if (lot == null || lot.IsEmpty || string.IsNullOrEmpty(lot.Branch))
+            {
+                return new BuildCheckResult(BuildCheck.WrongLot);
+            }
+            if (lot.IsConstructing)
+            {
+                return new BuildCheckResult(BuildCheck.LotBusy);
+            }
+            BuildingBranch branch = lot.Building.GetBranch(branchId);
+            if (branch == null || branch.levels.Count == 0)
+            {
+                return new BuildCheckResult(BuildCheck.WrongLot);
+            }
+            if (branchId == lot.Branch)
+            {
+                return new BuildCheckResult(BuildCheck.SameBranch);
+            }
+            if (!Session.HasInStash(branch.levels[0].cost))
+            {
+                return new BuildCheckResult(BuildCheck.NotEnoughResources);
+            }
+            return new BuildCheckResult(BuildCheck.Ok);
+        }
+
+        public bool TryRefit(BuildingLot lot, string branchId)
+        {
+            if (!IsHeroNear(lot) || !CanRefit(lot, branchId).Ok)
+            {
+                return false;
+            }
+            BuildingLevel first = lot.Building.GetBranch(branchId).levels[0];
+            if (!Session.TryPayFromStash(first.cost))
+            {
+                return false;
+            }
+            LotState state = State.GetOrCreate(lot.Id);
+            int forkLevel = lot.Building.levels.Count;
+            state.level = forkLevel; // на время переделки — последний основной уровень
+            state.targetBranch = branchId;
+            state.StartConstruction(forkLevel + 1, first.buildTimeSeconds, DateTime.UtcNow);
+            Debug.Log($"[Camp] Переоборудование {state.buildingId} на {lot.Id}: {state.branch} → {branchId}");
+            AfterChange(lot, state);
+            return true;
+        }
+
+        /// <summary>Данные текущего уровня постройки на участке (с учётом ветки). null — пусто или строится впервые.</summary>
+        public BuildingLevel LevelOf(BuildingLot lot) => LevelData(GetState(lot));
 
         /// <summary>Отладка: достроить мгновенно.</summary>
         public void DebugFinishNow(BuildingLot lot)
@@ -1092,7 +1158,7 @@ namespace SurvivalLife.Camp
                 return null;
             }
             BuildingData data = buildingDatabase.GetById(state.buildingId);
-            return data != null ? data.GetLevel(state.level) : null;
+            return data != null ? data.GetLevel(state.level, state.branch) : null;
         }
 
         private void UpdateReadyMarker(BuildingLot lot, LotState state)
@@ -1130,7 +1196,7 @@ namespace SurvivalLife.Camp
             {
                 Debug.LogWarning($"[Camp] Неизвестная постройка «{state.buildingId}» на участке {lot.Id}", lot);
             }
-            lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing);
+            lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing, state?.branch);
             lot.SetDamage(DamageFraction(lot));
             UpdateReadyMarker(lot, state);
         }

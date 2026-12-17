@@ -32,6 +32,7 @@ namespace SurvivalLife.Camp
             public Vector3 Muzzle;
             public float NextShot;
             public bool Turret;
+            public TurretStyle Style;
         }
 
         [SerializeField] private NightAttackController attacks;
@@ -45,6 +46,10 @@ namespace SurvivalLife.Camp
         [SerializeField] private GameObject zombieTemplate;
         [Tooltip("Материал трассера (неосвещённый, яркий)")]
         [SerializeField] private Material tracerMaterial;
+        [Tooltip("Материал струи огнемёта (неосвещённый, оранжевый)")]
+        [SerializeField] private Material flameMaterial;
+        [Tooltip("Дальность огнемёта (м) — бьёт только подошедших к ограде")]
+        [SerializeField] private float flameRange = 7f;
         [Tooltip("Половина стороны ограды (м)")]
         [SerializeField] private float fenceHalf = 16f;
         [Tooltip("Откуда выходит орда — расстояние от центра (м)")]
@@ -424,7 +429,10 @@ namespace SurvivalLife.Camp
             {
                 if (camp.FirePower(lot) > 0)
                 {
-                    list.Add(Keep(lot.transform, true));
+                    Shooter turret = Keep(lot.transform, true);
+                    BuildingLevel level = camp.LevelOf(lot);
+                    turret.Style = level != null ? level.turretStyle : TurretStyle.Single;
+                    list.Add(turret);
                 }
             }
             shooters.Clear();
@@ -445,9 +453,10 @@ namespace SurvivalLife.Camp
                 {
                     continue;
                 }
-                shooter.NextShot = Time.time + (shooter.Turret ? Random.Range(0.25f, 0.5f) : Random.Range(0.8f, 1.7f));
+                shooter.NextShot = Time.time + ShotInterval(shooter);
                 Vector3 muzzle = shooter.Source.position + Vector3.up * (shooter.Turret ? 1.5f : 1.2f);
-                Zombie target = NearestTarget(muzzle);
+                bool flame = shooter.Turret && shooter.Style == TurretStyle.Flamethrower;
+                Zombie target = NearestTarget(muzzle, flame ? flameRange : shootRange);
                 if (target == null)
                 {
                     continue;
@@ -461,9 +470,23 @@ namespace SurvivalLife.Camp
                         shooter.Source.rotation = Quaternion.LookRotation(look); // целится
                     }
                 }
-                ShowShot(muzzle, hit);
+                ShowShot(muzzle, hit, flame);
+                if (shooter.Turret && shooter.Style == TurretStyle.Twin)
+                {
+                    ShowShot(muzzle + Vector3.up * 0.15f, hit + Random.insideUnitSphere * 0.2f, false); // второй ствол
+                }
                 ShotsFired++;
-                if (Random.value < killChance)
+                // Огнемёт по зомби — почти наверняка, по рейдерам (держат дистанцию) — хуже; миниган — наоборот
+                float chance = killChance;
+                if (flame)
+                {
+                    chance = raidMode ? killChance * 0.5f : 0.6f;
+                }
+                else if (shooter.Turret && shooter.Style == TurretStyle.Minigun)
+                {
+                    chance = raidMode ? 0.35f : killChance * 0.6f; // часто и много, но вразброс
+                }
+                if (Random.value < chance)
                 {
                     Kill(target);
                 }
@@ -474,10 +497,26 @@ namespace SurvivalLife.Camp
             }
         }
 
-        private Zombie NearestTarget(Vector3 from)
+        /// <summary>Пауза между выстрелами: охранник — редко, турель — очередью, миниган — сплошным огнём.</summary>
+        private static float ShotInterval(Shooter shooter)
+        {
+            if (!shooter.Turret)
+            {
+                return Random.Range(0.8f, 1.7f);
+            }
+            switch (shooter.Style)
+            {
+                case TurretStyle.Twin: return Random.Range(0.2f, 0.4f);
+                case TurretStyle.Minigun: return Random.Range(0.06f, 0.1f);
+                case TurretStyle.Flamethrower: return Random.Range(0.12f, 0.2f);
+                default: return Random.Range(0.25f, 0.5f);
+            }
+        }
+
+        private Zombie NearestTarget(Vector3 from, float range)
         {
             Zombie best = null;
-            float bestDistance = shootRange * shootRange;
+            float bestDistance = range * range;
             foreach (Zombie z in zombies)
             {
                 if (z.State == ZState.Dying || z.Timer > 0f && z.State == ZState.Walking)
@@ -494,7 +533,7 @@ namespace SurvivalLife.Camp
             return best;
         }
 
-        private void ShowShot(Vector3 from, Vector3 to)
+        private void ShowShot(Vector3 from, Vector3 to, bool flame = false)
         {
             int index = flashes.FindIndex(f => Time.time >= f.until);
             LineRenderer line;
@@ -520,12 +559,17 @@ namespace SurvivalLife.Camp
                 flashes.Add((line, light, 0f));
                 index = flashes.Count - 1;
             }
+            // Огнемёт — толстая оранжевая струя и рыжий свет, остальные — тонкий трассер
+            line.sharedMaterial = flame && flameMaterial != null ? flameMaterial : tracerMaterial;
+            line.widthMultiplier = flame ? 0.35f : 0.05f;
+            light.color = flame ? new Color(1f, 0.5f, 0.15f) : new Color(1f, 0.8f, 0.4f);
+            light.range = flame ? 8f : 5f;
             line.SetPosition(0, from);
             line.SetPosition(1, to);
             line.enabled = true;
             light.transform.position = from;
             light.enabled = true;
-            flashes[index] = (line, light, Time.time + 0.07f);
+            flashes[index] = (line, light, Time.time + (flame ? 0.15f : 0.07f));
         }
 
         private void UpdateFlashes()
@@ -582,6 +626,8 @@ namespace SurvivalLife.Camp
             tracerMaterial = tracer;
             fenceHalf = fence;
         }
+
+        public void SetFlameMaterialInEditor(Material flame) => flameMaterial = flame;
 
         public void SetupRaidInEditor(RaiderController raiderController, GameObject template)
         {

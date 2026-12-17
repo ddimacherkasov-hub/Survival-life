@@ -65,6 +65,39 @@ namespace SurvivalLife.Camp
         [Tooltip("Чем стреляет: за одно нападение тратит ammoPerAttack со склада; нет патронов — не стреляет")]
         public ItemData ammoItem;
         [Min(0)] public int ammoPerAttack;
+        [Tooltip("Огонь против рейдеров днём = defensePower × это (0 — как ночью, ×1). Огнемёт < 1, миниган > 1")]
+        [Min(0)] public float raidFireFactor;
+        [Tooltip("Как выглядит и стреляет турель (стволы на заглушке, очереди в ночном бою)")]
+        public TurretStyle turretStyle;
+
+        /// <summary>Огонь против рейдеров (днём).</summary>
+        public int RaidFirePower => Mathf.RoundToInt(defensePower * (raidFireFactor > 0f ? raidFireFactor : 1f));
+    }
+
+    /// <summary>Вид турели: стволы на заглушке и стрельба в ночном бою. Новые — только в конец (сериализуются числом).</summary>
+    public enum TurretStyle
+    {
+        Single,
+        Twin,
+        Flamethrower,
+        Minigun,
+    }
+
+    /// <summary>
+    /// Ветка улучшения (турель 3 ур.: огнемёт или миниган): с уровня levels.Count + 1 постройка идёт по выбранной ветке.
+    /// Выбор хранится на участке (LotState.branch); переоборудовать в другую ветку — за цену её уровня.
+    /// </summary>
+    [Serializable]
+    public class BuildingBranch
+    {
+        [Tooltip("id ветки латиницей. Идёт в сохранение — не менять!")]
+        public string id = "branch";
+        public string nameKey = "building.new_building.branch.name";
+        public string descriptionKey = "building.new_building.branch.desc";
+        [Tooltip("Цвет заглушки на этой ветке")]
+        public Color prototypeColor = Color.gray;
+        [Tooltip("Уровни ветки: элемент 0 = уровень levels.Count + 1 постройки")]
+        public List<BuildingLevel> levels = new List<BuildingLevel>();
     }
 
     /// <summary>Раздел крафта (вкладка в окне Мастерской). Новые — только в конец (сериализуются числом).</summary>
@@ -127,6 +160,9 @@ namespace SurvivalLife.Camp
         [Header("Уровни (элемент 0 = уровень 1)")]
         public List<BuildingLevel> levels = new List<BuildingLevel>();
 
+        [Header("Ветки улучшения (после основных уровней — на выбор)")]
+        public List<BuildingBranch> branches = new List<BuildingBranch>();
+
         [Header("Крафт (Мастерская)")]
         [Tooltip("Что можно изготовить в этой постройке. Пусто — постройка не крафтит")]
         public List<CraftRecipe> recipes = new List<CraftRecipe>();
@@ -146,13 +182,53 @@ namespace SurvivalLife.Camp
         [Tooltip("Высота коробки-заглушки")]
         public float prototypeHeight = 2f;
 
-        public int MaxLevel => levels.Count;
+        /// <summary>Наибольший уровень (с ветками — по самой длинной).</summary>
+        public int MaxLevel
+        {
+            get
+            {
+                int branchMax = 0;
+                foreach (BuildingBranch branch in branches)
+                {
+                    if (branch != null)
+                    {
+                        branchMax = Mathf.Max(branchMax, branch.levels.Count);
+                    }
+                }
+                return levels.Count + branchMax;
+            }
+        }
 
-        /// <summary>Данные уровня (1..MaxLevel), иначе null.</summary>
+        /// <summary>Наибольший уровень на ветке (пусто — без ветки).</summary>
+        public int MaxLevelOn(string branchId)
+        {
+            BuildingBranch branch = GetBranch(branchId);
+            return levels.Count + (branch != null ? branch.levels.Count : 0);
+        }
+
+        /// <summary>Данные основного уровня (1..levels.Count), иначе null. С ветками — GetLevel(level, branch).</summary>
         public BuildingLevel GetLevel(int level)
         {
             return level >= 1 && level <= levels.Count ? levels[level - 1] : null;
         }
+
+        /// <summary>Данные уровня: основные — как GetLevel(level), выше — уровень выбранной ветки (нет ветки — null).</summary>
+        public BuildingLevel GetLevel(int level, string branchId)
+        {
+            if (level <= levels.Count)
+            {
+                return GetLevel(level);
+            }
+            BuildingBranch branch = GetBranch(branchId);
+            int index = level - levels.Count - 1;
+            return branch != null && index < branch.levels.Count ? branch.levels[index] : null;
+        }
+
+        public BuildingBranch GetBranch(string branchId) =>
+            string.IsNullOrEmpty(branchId) ? null : branches.Find(b => b != null && b.id == branchId);
+
+        /// <summary>Следующий уровень после level — выбор ветки (на основном уровне последнего перед ветками).</summary>
+        public bool BranchesAfter(int level) => branches.Count > 0 && level == levels.Count;
 
         public CraftRecipe GetRecipe(string recipeId)
         {
