@@ -180,6 +180,8 @@ namespace SurvivalLife.Core
                 runtimePipeline.supportsHDR = p.hdr;
                 QualitySettings.renderPipeline = runtimePipeline;
             }
+            // Контуры комикс-стиля (ComicOutline): на низком качестве выключены — экономим телефон
+            Shader.SetGlobalFloat("_ComicOutlineOff", quality == 0 ? 1f : 0f);
 
             if (IsDesktop)
             {

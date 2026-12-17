@@ -1,6 +1,7 @@
 # 3D-модели и анимации
 
-Стиль: **реалистично с мультяшными отголосками** (чуть утрированные пропорции, читаемый силуэт сверху, стилизованные текстуры без мелкого шума).
+Стиль: **графическая новелла / комикс** (решено 17.12, по мотивам The Walking Dead от Telltale; раньше — «реалистично с мультяшными отголосками»): жирные чёрные контуры «тушью», рисованные текстуры с плоскими пятнами цвета и нарисованными тенями, реалистичные, чуть упрощённые пропорции, приглушённая тёплая палитра (охра, ржавчина, выцветшая олива, пыльный бурый, тёплые тени), читаемый силуэт сверху, без мелкого шума.
+В игре стиль доводят шейдеры: `SurvivalLife/Toon` (свет и тень ступенькой, тёплая тень, контровой свет; материалы моделей переводятся на него сами при импорте) и экранные контуры `ComicOutline` по силуэтам и изломам (на низком качестве выключены). Меню **Survival Life → Graphics → Setup Comic Style** / **Revert to URP Lit**.
 Источник — Meshy (Image-to-3D по «якорному» концепту), анимации — Meshy или Mixamo.
 
 ## Как это устроено в игре
@@ -44,8 +45,13 @@
 
 ## Meshy: как генерировать
 
-1. «Якорный» концепт героя (Text-to-Image): `stylized semi-realistic zombie apocalypse survivor, slightly exaggerated chunky proportions, bold readable silhouette for top-down isometric view, clean hand-painted textures, no micro-noise, A-pose, arms away from body, legs apart, facing camera, neutral solid background`.
-2. Остальные — Image-to-Image от героя, описываем только отличия: `zombie runner in ripped sports hoodie, decaying skin, same art style and proportions, A-pose`.
+Модель картинок — **Nano Banana Pro**, соотношение **1:1**; на какой модели сделан «якорь», на той и все остальные. Название игры в промпт не пишем — описываем стиль.
+
+1. Общая часть стиля (в начало каждого промпта): `... drawn in a graphic-novel comic book art style: bold black ink outlines, hand-painted cel-shaded look with flat color areas and painted ink-hatched shadows, realistic proportions slightly simplified and stylized, gritty but clean. Muted warm earthy palette: ochre, rust, faded olive, dusty brown, deep warm shadows. Simple large shapes, readable silhouette from above, no fine noise.`
+2. Общая часть позы (в конец): `Strict A-pose: arms straight and angled 45 degrees away from the body, legs apart, hands open, fingers separated, standing straight, facing the camera at eye level, symmetrical front view. Neutral flat light-grey background, even soft lighting, no ground shadows, no weapons, single character, centered.`
+3. Первый «якорь» — ходок (готовый промпт ниже) или герой; остальные — Image-to-Image от якоря, в середине описываем только отличия.
+
+Ходок (`walker`): `Full-body character concept of a shambling zombie "walker" for an isometric top-down survival game, <стиль>. Average-build adult man, rural town civilian: torn plaid flannel shirt, dirty work jeans, worn boots. Pale grey-green decaying skin with a warm tint, sunken eyes, messy hair, dark dried blood stains and rips, no exposed organs. <поза>`
 3. Image-to-3D → **Remesh** (персонаж 5–8 тыс. треугольников, босс до 10–12 тыс., оружие/проп 1–3 тыс.) → **Rigging** (humanoid, скелет Mixamo) → экспорт **FBX** без анимаций.
 4. Анимации — отдельными FBX (In Place), из Meshy или Mixamo, имена по таблице выше.
 5. Вариации зомби (полицейский, обугленный, рабочий) — **Retexture** базового тела; каски/жилеты — деталями на костях (`CharacterSkin.attachments`).

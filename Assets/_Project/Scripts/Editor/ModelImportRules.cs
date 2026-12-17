@@ -55,6 +55,15 @@ namespace SurvivalLife.EditorTools
             }
         }
 
+        /// <summary>Материалы моделей — сразу в комикс-стиль (Toon), с той же текстурой и нормалями.</summary>
+        private void OnPostprocessMaterial(Material material)
+        {
+            if (assetPath.StartsWith(ModelsRoot))
+            {
+                ComicStyleMenu.ToToon(material, Shader.Find(ComicStyleMenu.ToonShaderName));
+            }
+        }
+
         private void OnPreprocessAnimation()
         {
             if (!assetPath.StartsWith(AnimationsRoot))

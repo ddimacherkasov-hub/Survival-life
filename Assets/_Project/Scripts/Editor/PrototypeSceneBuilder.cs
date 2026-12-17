@@ -1779,7 +1779,8 @@ namespace SurvivalLife.EditorTools
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                // Комикс-стиль (если шейдер есть); иначе обычный URP/Lit
+                Shader shader = Shader.Find(ComicStyleMenu.ToonShaderName) ?? Shader.Find("Universal Render Pipeline/Lit");
                 if (shader == null)
                 {
                     shader = Shader.Find("Standard");
