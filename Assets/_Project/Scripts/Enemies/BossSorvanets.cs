@@ -209,7 +209,8 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
-            Vector3 origin = transform.position + Vector3.up * 0.2f * BodyScale + transform.forward * 0.8f;
+            Vector3 origin = transform.position + transform.forward * 0.8f;
+            origin.y = Ballistics.BulletHeight;
             Vector3 aim = target.transform.position;
             aim.y = origin.y;
             Vector3 dir = aim - origin;
@@ -236,7 +237,8 @@ namespace SurvivalLife.Enemies
 
         private bool HasLineOfSight(Vector3 targetPos)
         {
-            Vector3 eye = transform.position + Vector3.up * 0.6f * BodyScale;
+            // На высоте пуль: если между ним и героем ящик, стрелять бесполезно — перебежит
+            Vector3 eye = new Vector3(transform.position.x, Ballistics.BulletHeight, transform.position.z);
             Vector3 to = new Vector3(targetPos.x, eye.y, targetPos.z) - eye;
             float distance = to.magnitude;
             if (distance < 0.1f)

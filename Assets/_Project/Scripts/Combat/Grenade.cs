@@ -77,6 +77,10 @@ namespace SurvivalLife.Combat
 
         private void SpawnFlash(Vector3 center)
         {
+            if (EffectPool.Explosion(center, radius))
+            {
+                return;
+            }
             GameObject flash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             flash.name = "ExplosionFlash";
             Destroy(flash.GetComponent<Collider>());

@@ -310,6 +310,11 @@ namespace SurvivalLife.Enemies
                     DamageCalc.Apply(h, surpriseExplosionDamage, DamageType.Explosive);
                 }
             }
+            if (EffectPool.Explosion(point, surpriseRadius))
+            {
+                IsometricCameraFollow.ShakeMain(0.3f, 0.3f);
+                return;
+            }
             GameObject flash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             flash.name = "SurpriseExplosion";
             Destroy(flash.GetComponent<Collider>());

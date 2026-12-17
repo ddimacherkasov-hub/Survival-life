@@ -17,6 +17,7 @@ namespace SurvivalLife.Combat
         private float nextTick;
         private Transform flame;
         private Renderer flameRenderer;
+        private FireArea fire;
 
         public bool IsBurning => Time.time < endTime;
 
@@ -72,6 +73,20 @@ namespace SurvivalLife.Combat
 
         private void EnsureFlame()
         {
+            if (fire != null)
+            {
+                fire.Play();
+                return;
+            }
+            if (flame == null)
+            {
+                // Частицы огня (меню Survival Life → Effects → Create Fire); нет — старый огонёк-шарик
+                fire = FireArea.SpawnOnBody(transform, FlameTop() * 0.55f);
+                if (fire != null)
+                {
+                    return;
+                }
+            }
             if (flame != null)
             {
                 flame.gameObject.SetActive(true);
@@ -90,6 +105,17 @@ namespace SurvivalLife.Combat
             flameRenderer.SetPropertyBlock(block);
         }
 
+        /// <summary>Высота макушки над точкой цели (по коллайдеру).</summary>
+        private float FlameTop()
+        {
+            var col = GetComponent<Collider>();
+            if (col != null && col.enabled)
+            {
+                return col.bounds.max.y - transform.position.y + 0.15f;
+            }
+            return 1.2f;
+        }
+
         private void AnimateFlame()
         {
             if (flame == null)
@@ -97,12 +123,7 @@ namespace SurvivalLife.Combat
                 return;
             }
 
-            float top = 1.2f;
-            var col = GetComponent<Collider>();
-            if (col != null && col.enabled)
-            {
-                top = col.bounds.max.y - transform.position.y + 0.15f;
-            }
+            float top = FlameTop();
             float flicker = 0.35f + Mathf.Sin(Time.time * 25f) * 0.06f + Mathf.Sin(Time.time * 11f) * 0.05f;
             flame.position = transform.position + Vector3.up * top;
             flame.localScale = Vector3.one * flicker / Mathf.Max(0.01f, transform.lossyScale.x);
@@ -111,6 +132,10 @@ namespace SurvivalLife.Combat
         private void Extinguish()
         {
             damagePerSecond = 0f;
+            if (fire != null)
+            {
+                fire.Stop();
+            }
             if (flame != null)
             {
                 flame.gameObject.SetActive(false);

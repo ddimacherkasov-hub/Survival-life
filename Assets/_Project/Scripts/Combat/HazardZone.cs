@@ -6,7 +6,8 @@ namespace SurvivalLife.Combat
     /// <summary>
     /// Опасная зона на земле (огонь от Молотова, кислота...): несколько секунд
     /// наносит урон всем Health внутри радиуса (и героя тоже) и может замедлять тех,
-    /// кто умеет замедляться (<see cref="ISlowable"/> — зомби).
+    /// кто умеет замедляться (<see cref="ISlowable"/> — зомби). Огонь дополнительно показывает
+    /// живое пламя <see cref="FireArea"/>.
     /// </summary>
     public class HazardZone : MonoBehaviour
     {
@@ -45,6 +46,12 @@ namespace SurvivalLife.Combat
 
             outer = CreateDisc("Outer", 0.03f, material, outerColor);
             inner = CreateDisc("Inner", 0.05f, material, innerColor);
+
+            // Живое пламя поверх диска (меню Survival Life → Effects → Create Fire); нет эффекта — только диск
+            if (type == DamageType.Fire)
+            {
+                FireArea.SpawnGround(transform.position, zoneRadius, duration);
+            }
         }
 
         private Transform CreateDisc(string discName, float height, Material material, Color color)

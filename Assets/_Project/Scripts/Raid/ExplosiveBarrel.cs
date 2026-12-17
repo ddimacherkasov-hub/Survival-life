@@ -72,18 +72,10 @@ namespace SurvivalLife.Raid
                 DamageCalc.Apply(target, damage * Mathf.Lerp(1f, edgeDamageFraction, t), DamageType.Explosive);
             }
 
-            GameObject flash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            flash.name = "BarrelExplosion";
-            Destroy(flash.GetComponent<Collider>());
-            flash.transform.position = center;
-            var rend = flash.GetComponent<Renderer>();
-            if (explosionMaterial != null)
+            if (!SurvivalLife.Combat.EffectPool.Explosion(center, radius))
             {
-                rend.sharedMaterial = explosionMaterial;
+                SpawnOldFlash(center);
             }
-            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            flash.AddComponent<ExplosionFlash>().Play(radius * 2f);
-
             if (fireDps > 0f && fireDuration > 0f)
             {
                 var zone = new GameObject("BarrelFire");
@@ -95,6 +87,22 @@ namespace SurvivalLife.Raid
             NoiseEvents.Emit(center, noiseRadius);
             IsometricCameraFollow.ShakeMain(0.45f, 0.35f);
             Destroy(gameObject);
+        }
+
+        /// <summary>Старая вспышка-шар — если эффект взрыва не создан (Survival Life → Effects).</summary>
+        private void SpawnOldFlash(Vector3 center)
+        {
+            GameObject flash = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            flash.name = "BarrelExplosion";
+            Destroy(flash.GetComponent<Collider>());
+            flash.transform.position = center;
+            var rend = flash.GetComponent<Renderer>();
+            if (explosionMaterial != null)
+            {
+                rend.sharedMaterial = explosionMaterial;
+            }
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            flash.AddComponent<ExplosionFlash>().Play(radius * 2f);
         }
     }
 }

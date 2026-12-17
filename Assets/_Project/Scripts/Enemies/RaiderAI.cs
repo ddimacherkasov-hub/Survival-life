@@ -512,6 +512,7 @@ namespace SurvivalLife.Enemies
         {
             ammo--;
             Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * 0.2f * Scale + transform.forward * 0.6f;
+            origin.y = Ballistics.BulletHeight; // как у героя: укрытия держат пули с обеих сторон
             Vector3 aim = target.transform.position;
             aim.y = origin.y;
             Vector3 dir = aim - origin;
@@ -629,8 +630,8 @@ namespace SurvivalLife.Enemies
                     continue;
                 }
                 Vector3 p = hit.position;
-                Vector3 eyeAt = p + Vector3.up * 1.5f * Scale; // p — на земле
-                if (!InPreferredRange(targetPos, p) || !HasLineOfSight(eyeAt, new Vector3(targetPos.x, eyeAt.y - 0.3f, targetPos.z)))
+                Vector3 eyeAt = new Vector3(p.x, Ballistics.BulletHeight, p.z); // откуда полетят пули
+                if (!InPreferredRange(targetPos, p) || !HasLineOfSight(eyeAt, new Vector3(targetPos.x, Ballistics.BulletHeight, targetPos.z)))
                 {
                     continue;
                 }
