@@ -61,6 +61,8 @@ namespace SurvivalLife.EditorTools
             public LootTable ZombieLoot;
             /// <summary>Зомби этой локации (для призыва миньонов боссом).</summary>
             public List<(ZombieAI prefab, float weight)> Zombies;
+            /// <summary>Префабы рейдеров по id (raider_shooter…).</summary>
+            public Dictionary<string, RaiderAI> Raiders;
             /// <summary>Плевок (для боссов-плевунов).</summary>
             public SpitProjectile SpitPrefab;
 
@@ -99,6 +101,10 @@ namespace SurvivalLife.EditorTools
             public string[] ZombieIds;
             /// <summary>Тестовое оружие на земле и манекены.</summary>
             public bool TestContent;
+            /// <summary>Засада рейдеров на этой локации (шанс от угрозы банды). В лагере рейдеров — выключить.</summary>
+            public bool RaiderAmbush = true;
+            /// <summary>Дополнительные точки выхода (без стрелки на экране).</summary>
+            public Vector3[] ExtraExits;
             /// <summary>id локации (Data/Locations) — для счётчиков заданий (kills_at:…).</summary>
             public string LocationId;
             /// <summary>Создать босса на сцене; null = без босса.</summary>
@@ -237,15 +243,29 @@ namespace SurvivalLife.EditorTools
             AddHeroProgression(player, heroSettings);
             ExtractionZone extraction = BuildExtractionZone(extractionMat);
             extraction.transform.position = layout.ExtractionPosition;
+            if (layout.ExtraExits != null)
+            {
+                for (int i = 0; i < layout.ExtraExits.Length; i++)
+                {
+                    ExtractionZone extra = BuildExtractionZone(extractionMat);
+                    extra.name = "ExtractionZone_" + (i + 2);
+                    extra.transform.position = layout.ExtraExits[i];
+                }
+            }
             if (layout.TestContent)
             {
                 BuildPickups(items, pickupPrefab);
                 BuildTargetDummies(enemyMat);
             }
             BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize);
+            Dictionary<string, RaiderAI> raiders = CreateRaiderPrefabs(items, pickupPrefab, grenadePrefab);
+            if (layout.RaiderAmbush)
+            {
+                BuildRaiderAmbush(raiders, layout.SpawnPoints);
+            }
             BossBase boss = layout.BuildBoss?.Invoke(new BossContext
             {
-                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies, SpitPrefab = spitPrefab,
+                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies, SpitPrefab = spitPrefab, Raiders = raiders,
             });
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);
@@ -474,6 +494,7 @@ namespace SurvivalLife.EditorTools
                 case "armored": return 20;
                 case "charred": return 15;
                 case "larva": return 2;
+                case "animator": return 12;
                 default: return 5;
             }
         }
@@ -534,6 +555,16 @@ namespace SurvivalLife.EditorTools
                     DropChance = 0.6f, Weight = 1.5f, Scale = 1f,
                     Body = new Color(0.42f, 0.52f, 0.40f), Arms = new Color(0.28f, 0.34f, 0.27f),
                     Armor = 0.18f, ArmorColor = new Color(0.15f, 0.20f, 0.40f),
+                },
+                new ZombieSpec
+                {
+                    // Аниматор Луна-парка: ростовой костюм держит ~18% урона пуль
+                    Id = "animator", DevName = "Аниматор", Hp = 90f, AimPriority = 1f,
+                    Wander = 1.2f, Investigate = 2.3f, Chase = 3.4f, Sight = 12f, SightAngle = 110f, Hearing = 1f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.7f, Damage = 14f, Cooldown = 1.2f,
+                    DropChance = 0.6f, Weight = 1.2f, Scale = 1.15f,
+                    Body = new Color(0.90f, 0.45f, 0.65f), Arms = new Color(0.95f, 0.85f, 0.30f),
+                    Armor = 0.18f, ArmorColor = new Color(0.95f, 0.85f, 0.30f),
                 },
                 new ZombieSpec
                 {

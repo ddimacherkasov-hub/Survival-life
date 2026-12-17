@@ -33,6 +33,20 @@ namespace SurvivalLife.Player
             }
         }
 
+        /// <summary>Опыт за убийство не-зомби (рейдер и т. п.).</summary>
+        public static void ReportXp(int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+            RaidXp tracker = FindAnyObjectByType<RaidXp>();
+            if (tracker != null)
+            {
+                tracker.Add(amount);
+            }
+        }
+
         public void Add(int amount)
         {
             if (committed || amount <= 0)

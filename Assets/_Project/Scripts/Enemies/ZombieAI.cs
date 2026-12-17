@@ -172,9 +172,10 @@ namespace SurvivalLife.Enemies
                 agent.speed = stateSpeed * SpeedFactor;
             }
 
-            if (target == null || !target.IsAlive)
+            if (target == null || !target.IsAlive || Time.time >= nextRetarget)
             {
-                target = FindPlayer();
+                nextRetarget = Time.time + 0.75f;
+                target = FindTarget();
             }
 
             bool seesTarget = target != null && target.IsAlive && CanSee(target);
@@ -505,6 +506,40 @@ namespace SurvivalLife.Enemies
                 playerSkills = FindAnyObjectByType<SurvivalLife.Player.PlayerSkills>();
             }
             return playerSkills != null ? playerSkills.StealthMultiplier : 1f;
+        }
+
+        private float nextRetarget;
+
+        /// <summary>
+        /// Цель: ближайший видимый из героя и рейдеров (зомби и рейдеры враждуют).
+        /// Никого не видно — герой (чтобы идти на шум и т. п.).
+        /// </summary>
+        private Health FindTarget()
+        {
+            Health playerHealth = FindPlayer();
+            Health best = null;
+            float bestDistance = float.MaxValue;
+            var all = Health.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Health h = all[i];
+                if (h == null || !h.IsAlive)
+                {
+                    continue;
+                }
+                bool candidate = h.Team == Team.Player || (h.Team == Team.Enemy && h.TryGetComponent(out RaiderAI _));
+                if (!candidate)
+                {
+                    continue;
+                }
+                float d = FlatDistanceTo(h.transform.position);
+                if (d < bestDistance && CanSee(h))
+                {
+                    bestDistance = d;
+                    best = h;
+                }
+            }
+            return best != null ? best : playerHealth;
         }
 
         private Health FindPlayer()

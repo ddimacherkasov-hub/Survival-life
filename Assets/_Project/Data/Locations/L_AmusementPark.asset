@@ -18,6 +18,6 @@ MonoBehaviour:
   descriptionKey: location.amusement_park.desc
   bossNameKey: location.amusement_park.boss
   order: 6
-  sceneName: 
+  sceneName: Raid_AmusementPark
   requiredRadioPart: {fileID: 11400000, guid: 7e993e5764fa86244b19b7d6dbc7ebcd, type: 2}
   radioPartReward: {fileID: 0}
