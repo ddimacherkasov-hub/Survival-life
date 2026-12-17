@@ -110,10 +110,18 @@ namespace SurvivalLife.UI
                 Loc.Get("ui.settings.cancel"), StartNewGame);
         }
 
-        private static void StartNewGame()
+        /// <summary>Новая игра: стереть прогресс, показать вступление (если есть Resources/Intro), потом — база.</summary>
+        private void StartNewGame()
         {
             WipeProgress();
-            SceneManager.LoadScene(SceneNames.Base);
+            var intro = Resources.Load<IntroData>(IntroData.ResourcePath);
+            if (intro == null || intro.slides.Count == 0)
+            {
+                SceneManager.LoadScene(SceneNames.Base);
+                return;
+            }
+            main.SetActive(false);
+            IntroScreen.Play(canvas.transform, intro, () => SceneManager.LoadScene(SceneNames.Base));
         }
 
         /// <summary>Стереть всё: лагерь, склад, рюкзак, задания (GameSession) и прогресс героя.</summary>

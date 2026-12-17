@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SurvivalLife.Core;
+using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
 using UnityEditor;
@@ -31,6 +32,7 @@ namespace SurvivalLife.EditorTools
                 return;
             }
             EnsureGraphicsPresets();
+            EnsureIntro();
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(GetItemDatabase());
@@ -58,6 +60,46 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("isRaid").boolValue = isRaid;
             so.FindProperty("escapeOpens").boolValue = escapeOpens;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Обучение в рейде (10А, шаги 1–2): карточка Вилли, рамка у кнопок, стрелка к ящику и выходу.</summary>
+        private static void AddRaidTutorial(List<ExtractionZone> exits)
+        {
+            var tutorial = new GameObject("RaidTutorial").AddComponent<RaidTutorial>();
+            var so = new SerializedObject(tutorial);
+            SerializedProperty arr = so.FindProperty("exits");
+            arr.arraySize = exits.Count;
+            for (int i = 0; i < exits.Count; i++)
+            {
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = exits[i];
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private const string IntroPath = "Assets/_Project/Resources/Intro.asset";
+
+        /// <summary>Вступление при новой игре (тексты — ключи intro.*; картинки комикса — позже, в Inspector).</summary>
+        [MenuItem("Survival Life/Create Intro (story)")]
+        public static void EnsureIntro()
+        {
+            if (AssetDatabase.LoadAssetAtPath<IntroData>(IntroPath) != null)
+            {
+                return;
+            }
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Resources"))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project", "Resources");
+            }
+            var intro = ScriptableObject.CreateInstance<IntroData>();
+            var light = new Color(0.92f, 0.9f, 0.85f);
+            intro.slides.Add(new IntroSlide { textKey = "intro.1", textColor = light });
+            intro.slides.Add(new IntroSlide { textKey = "intro.2", textColor = light });
+            intro.slides.Add(new IntroSlide { textKey = "intro.3", textColor = light });
+            intro.slides.Add(new IntroSlide { textKey = "intro.4", textColor = new Color(0.85f, 0.12f, 0.1f), big = true, flash = true });
+            intro.slides.Add(new IntroSlide { textKey = "intro.5", textColor = light });
+            AssetDatabase.CreateAsset(intro, IntroPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Вступление создано: " + IntroPath);
         }
 
         private static void EnsureGraphicsPresets()
