@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01d70715840648f2af3f90f3511cbaaf, type: 3}
+  m_Name: SurvivorSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.SurvivorSettings
+  food: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+  water: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
+  foodPerMeal: 1
+  waterPerMeal: 1
+  mealIntervalHours: 8
+  startMood: 70
+  moodFed: 5
+  moodNoFood: 15
+  moodNoWater: 15
+  leaveMoodThreshold: 20
+  leaveAfterHours: 24
+  statMin: 1
+  statMax: 5
+  names:
+  - "\u0410\u043D\u044F"
+  - "\u0411\u043E\u0440\u0438\u0441"
+  - "\u0412\u0435\u0440\u0430"
+  - "\u0413\u0440\u0438\u0448\u0430"
+  - "\u0414\u0430\u0448\u0430"
+  - "\u0415\u0433\u043E\u0440"
+  - "\u0416\u0430\u043D\u043D\u0430"
+  - "\u0417\u043E\u044F"
+  - "\u0418\u0433\u043E\u0440\u044C"
+  - "\u041A\u0430\u0442\u044F"
+  - "\u041B\u0451\u0448\u0430"
+  - "\u041C\u0430\u0448\u0430"
+  - "\u041D\u0438\u043A\u0438\u0442\u0430"
+  - "\u041E\u043B\u044F"
+  - "\u041F\u0430\u0448\u0430"
+  - "\u0420\u0438\u0442\u0430"
+  - "\u0421\u0430\u0448\u0430"
+  - "\u0422\u0430\u043D\u044F"
+  - "\u0423\u043B\u044F"
+  - "\u0424\u0435\u0434\u044F"
+  - "\u0425\u0440\u0438\u0441\u0442\u044F"
+  - "\u042E\u0440\u0430"
+  - "\u042F\u043D\u0430"
+  - "\u041E\u0441\u0442\u0430\u043F"
+  - "\u0411\u043E\u0433\u0434\u0430\u043D\u0430"
+  - "\u0422\u0430\u0440\u0430\u0441"
+  - "\u041E\u043A\u0441\u0430\u043D\u0430"
+  - "\u0421\u0442\u0435\u043F\u0430\u043D"
+  - "\u0417\u043B\u0430\u0442\u0430"
+  - "\u041C\u0430\u0442\u0432\u0435\u0439"

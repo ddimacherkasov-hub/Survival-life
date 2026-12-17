@@ -147,6 +147,15 @@ namespace SurvivalLife.Camp
         [Tooltip("id деталей радио, установленных в радиовышку (открывают локации). С версии сохранения 5")]
         public List<string> radioParts = new List<string>();
 
+        [Header("Выжившие (с версии сохранения 6)")]
+        public List<SurvivorState> survivors = new List<SurvivorState>();
+        [Tooltip("Кроватей по достроенным жилым постройкам. Пересчитывает база (CampController)")]
+        public int bedCapacity;
+        [Tooltip("Спасённые в рейде, ждут у ворот свободную кровать")]
+        public int pendingSurvivors;
+        [Tooltip("id локаций, где босс побеждён (для вылазок)")]
+        public List<string> defeatedBosses = new List<string>();
+
         public LotState Get(string lotId)
         {
             return lots.Find(l => l.lotId == lotId);

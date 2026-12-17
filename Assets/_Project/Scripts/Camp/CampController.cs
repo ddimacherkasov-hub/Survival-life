@@ -869,19 +869,37 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Вместимость склада = сумма вместимостей достроенных уровней всех построек.</summary>
+        /// <summary>Вместимость склада и число кроватей (жильё) по достроенным постройкам.</summary>
         private void RecalculateStorageCapacity()
         {
             int capacity = 0;
+            int beds = 0;
             foreach (LotState state in State.lots)
             {
                 BuildingLevel level = LevelData(state);
                 if (level != null)
                 {
                     capacity += level.storageCapacity;
+                    BuildingData data = buildingDatabase.GetById(state.buildingId);
+                    if (data != null && data.category == BuildingCategory.Living)
+                    {
+                        beds += level.survivorSlots;
+                    }
                 }
             }
             Session.SetStashCapacity(capacity);
+            if (State.bedCapacity != beds)
+            {
+                State.bedCapacity = beds;
+                BedsChanged?.Invoke();
+            }
         }
+
+        /// <summary>Кроватей в лагере (Дом, Палатки — достроенные уровни).</summary>
+        public int BedCapacity => State.bedCapacity;
+
+        /// <summary>Число кроватей изменилось (достроили жильё).</summary>
+        public event Action BedsChanged;
 
         /// <summary>Данные достроенного уровня постройки на участке (null — пусто или ещё строится впервые).</summary>
         private BuildingLevel LevelData(LotState state)

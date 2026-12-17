@@ -33,8 +33,9 @@ namespace SurvivalLife.Save
         private const string SaveFileName = "survival_life_save.json";
         // 1 — склад; 2 — + лагерь (постройки, стройки, производство); 3 — + рюкзак героя (неразгруженная добыча);
         // 4 — + крафт в постройках (поля craft* в LotState; в старых сохранениях их нет — крафта нет);
-        // 5 — + детали радио в вышке (CampState.radioParts) и выбранная локация (в старых нет — ничего не установлено)
-        private const int SaveVersion = 5;
+        // 5 — + детали радио в вышке (CampState.radioParts) и выбранная локация (в старых нет — ничего не установлено);
+        // 6 — + выжившие (CampState.survivors, pendingSurvivors, defeatedBosses; в старых нет — никого)
+        private const int SaveVersion = 6;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -191,6 +192,48 @@ namespace SurvivalLife.Save
         {
             return IsLocationUnlocked(location) && location.HasScene;
         }
+
+        // ---------- Выжившие (для рейда) ----------
+
+        /// <summary>Сколько выживших живёт в лагере.</summary>
+        public int SurvivorCount => Camp.survivors != null ? Camp.survivors.Count : 0;
+
+        /// <summary>Сколько спасённых ждут у ворот свободную кровать.</summary>
+        public int PendingSurvivors => Camp.pendingSurvivors;
+
+        /// <summary>Выжившие изменились (пришёл, ушёл, ждёт у ворот).</summary>
+        public event Action SurvivorsChanged;
+
+        /// <summary>
+        /// Рейд: герой вывел спасённого выжившего. Он придёт к воротам лагеря и поселится,
+        /// как только освободится кровать (лагерь сам разберётся). Вызывать после успешной эвакуации.
+        /// </summary>
+        public void RegisterRescuedSurvivor()
+        {
+            Camp.pendingSurvivors++;
+            Debug.Log("[GameSession] Спасён выживший, ждёт у ворот: " + Camp.pendingSurvivors);
+            NotifySurvivorsChanged();
+            Save();
+        }
+
+        /// <summary>Рейд: босс локации побеждён (нужно для вылазок выживших на зачищенные локации).</summary>
+        public void MarkBossDefeated(string locationId)
+        {
+            if (string.IsNullOrEmpty(locationId) || IsBossDefeated(locationId))
+            {
+                return;
+            }
+            Camp.defeatedBosses.Add(locationId);
+            Save();
+        }
+
+        public bool IsBossDefeated(string locationId)
+        {
+            return !string.IsNullOrEmpty(locationId) && Camp.defeatedBosses != null && Camp.defeatedBosses.Contains(locationId);
+        }
+
+        /// <summary>Для лагеря: сообщить подписчикам, что выжившие изменились.</summary>
+        public void NotifySurvivorsChanged() => SurvivorsChanged?.Invoke();
 
         // ---------- Радиовышка ----------
 
@@ -710,6 +753,8 @@ namespace SurvivalLife.Save
                 {
                     Camp.radioParts = new List<string>(); // сохранения до версии 5
                 }
+                Camp.survivors ??= new List<SurvivorState>(); // до версии 6
+                Camp.defeatedBosses ??= new List<string>();
                 selectedLocationId = data.selectedLocation;
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
                 ReadStacks(data.carried, carried);

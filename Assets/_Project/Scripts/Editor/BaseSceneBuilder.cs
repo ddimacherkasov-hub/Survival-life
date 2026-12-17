@@ -60,8 +60,10 @@ namespace SurvivalLife.EditorTools
             BuildFarm(groundMat, wallMat, metalMat);
             BaseCameraController cameraController = SetupCamera();
             CampController camp = BuildLots(lotMat, buildingMat, cameraController);
+            var survivors = camp.gameObject.AddComponent<SurvivorController>();
+            survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
             BuildHero(cameraController, camp);
-            BuildUi(camp, items);
+            BuildUi(camp, items, survivors);
             BuildTouchControls();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -365,7 +367,7 @@ namespace SurvivalLife.EditorTools
 
         private static Color DarkPanel => new Color(0.08f, 0.08f, 0.08f, 0.82f);
 
-        private static void BuildUi(CampController camp, ItemDatabase items)
+        private static void BuildUi(CampController camp, ItemDatabase items, SurvivorController survivors)
         {
             GameObject canvas = PrototypeSceneBuilder.CreateCanvas("BaseUI", 10);
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -380,6 +382,9 @@ namespace SurvivalLife.EditorTools
             Button stashButton = CreateButton(canvas.transform, "StashButton", sprite, font, 32,
                 new Vector2(0f, 0f), new Vector2(190f, 580f), new Vector2(300f, 76f),
                 new Color(0.45f, 0.38f, 0.28f, 0.95f), out Text stashLabel);
+            Button survivorsButton = CreateButton(canvas.transform, "SurvivorsButton", sprite, font, 30,
+                new Vector2(0f, 0f), new Vector2(190f, 670f), new Vector2(300f, 76f),
+                new Color(0.25f, 0.4f, 0.55f, 0.95f), out Text survivorsLabel);
 
             // Справа внизу: сборы и «В рейд»
             GameObject loadoutPanel = CreatePanel(canvas.transform, "LoadoutPanel", sprite,
@@ -437,6 +442,7 @@ namespace SurvivalLife.EditorTools
                 new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text resultOkLabel);
             AddLayoutHeight(resultOk.gameObject, 70f);
 
+            BuildSurvivorsWindow(canvas, survivors, survivorsButton, survivorsLabel, font, sprite);
             LoadoutWindow loadoutWindow = BuildLoadoutWindow(canvas, font, sprite);
 
             var screen = canvas.AddComponent<BaseScreen>();
@@ -730,6 +736,63 @@ namespace SurvivalLife.EditorTools
                 so.FindProperty("craftWindow").objectReferenceValue = craft;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
+        }
+
+        /// <summary>Окно выживших (по центру): сводка (кровати, ждущие, запас еды/воды, недовольные), список в 2 колонки.</summary>
+        private static void BuildSurvivorsWindow(GameObject canvas, SurvivorController survivors, Button openButton,
+            Text openLabel, Font font, Sprite sprite)
+        {
+            GameObject window = CreateWindow(canvas.transform, "SurvivorsWindow", sprite,
+                new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(0.5f, 1f), 1000f);
+            window.GetComponent<Image>().color = new Color(0.06f, 0.06f, 0.06f, 0.95f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 38, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            Text summary = CreateLayoutText(window.transform, "Summary", font, 24, TextAnchor.UpperLeft);
+            summary.supportRichText = true;
+
+            var rowsGo = new GameObject("Rows", typeof(RectTransform));
+            rowsGo.transform.SetParent(window.transform, false);
+            var grid = rowsGo.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(474f, 96f);
+            grid.spacing = new Vector2(12f, 6f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            var row = new GameObject("RowTemplate", typeof(RectTransform), typeof(Image));
+            row.transform.SetParent(rowsGo.transform, false);
+            var rowImage = row.GetComponent<Image>();
+            rowImage.sprite = sprite;
+            rowImage.type = Image.Type.Sliced;
+            rowImage.color = new Color(0.18f, 0.22f, 0.26f, 0.95f);
+            Text info = CreateText(row.transform, "Info", font, 22, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(450f, 92f), new Vector2(0f, 0.5f));
+            info.supportRichText = true;
+            info.lineSpacing = 0.9f;
+            row.SetActive(false);
+
+            Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);
+
+            var footer = new GameObject("Footer", typeof(RectTransform));
+            footer.transform.SetParent(window.transform, false);
+            var footerLayout = footer.AddComponent<HorizontalLayoutGroup>();
+            footerLayout.spacing = 12f;
+            footerLayout.childControlWidth = true;
+            footerLayout.childControlHeight = true;
+            footerLayout.childForceExpandWidth = true;
+            footerLayout.childForceExpandHeight = true;
+            AddLayoutHeight(footer, 70f);
+            Button debugAdd = CreateButton(footer.transform, "DebugAddButton", sprite, font, 24,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
+                new Color(0.15f, 0.35f, 0.2f, 0.9f), out Text debugAddLabel);
+            Button debugSkip = CreateButton(footer.transform, "DebugSkipButton", sprite, font, 24,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
+                new Color(0.15f, 0.35f, 0.2f, 0.9f), out Text debugSkipLabel);
+            Button close = CreateButton(footer.transform, "CloseButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+
+            canvas.AddComponent<SurvivorsWindow>().SetupInEditor(survivors, openButton, openLabel, window, title, summary,
+                row, empty, debugAdd, debugAddLabel, debugSkip, debugSkipLabel, close, closeLabel);
+            window.SetActive(false);
         }
 
         /// <summary>Экран сборов в рейд (по центру, поверх всего): строки «предмет — −/кол-во/+», ячейки, «В РЕЙД».</summary>

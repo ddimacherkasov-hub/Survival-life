@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BuildingDatabase
   buildings:
   - {fileID: 11400000, guid: 9d606dc4663cc084385b8ba3a6aabb78, type: 2}
+  - {fileID: 11400000, guid: fb3d65d2470f78c4bad6a90383a239cb, type: 2}
   - {fileID: 11400000, guid: 8dbd9787a58c95440a43f752c54987b9, type: 2}
   - {fileID: 11400000, guid: 341b74bc512614d4eb4498a75885b0ed, type: 2}
   - {fileID: 11400000, guid: 6bc945d8787086f48b327097ff46450d, type: 2}

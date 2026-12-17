@@ -90,6 +90,15 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
+                    Id = "tent", DevName = "Палатка", Category = BuildingCategory.Living, MaxCount = 4,
+                    Color = new Color(0.55f, 0.62f, 0.40f), Height = 1.2f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 6), ("cloth", 4)), Time = 45f, Slots = 2 },
+                    },
+                },
+                new Spec
+                {
                     Id = "storage", DevName = "Склад", Category = BuildingCategory.Storage, Lot = LotSize.Large,
                     BuiltAtStart = true, Color = new Color(0.55f, 0.47f, 0.38f), Height = 2.2f,
                     Levels = new[]
