@@ -26,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Raid_TreatmentPlant.unity
     guid: 95c6913f3a6b03c4fa8413a8834ded53
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_RaiderCamp.unity
+    guid: d4d807853f90aab43ac7237ccdce0a28
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
