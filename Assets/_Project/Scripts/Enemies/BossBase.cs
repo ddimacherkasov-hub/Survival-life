@@ -58,6 +58,15 @@ namespace SurvivalLife.Enemies
         public bool IsEnraged { get; private set; }
         public bool IsDead => health != null && !health.IsAlive;
 
+        /// <summary>Бой окончен без смерти (главарь рейдеров ранен и сбежал).</summary>
+        public bool IsFinished { get; private set; }
+
+        /// <summary>Ключ подписи после боя на полоске здоровья («ПОВЕРЖЕН» / «РАНЕН И СБЕЖАЛ»).</summary>
+        public virtual string DefeatedTextKey => "ui.boss.defeated";
+
+        /// <summary>Отмечать ли локацию «босс побеждён» (MarkBossDefeated). Главаря рейдеров — нет: он возвращается.</summary>
+        protected virtual bool MarksLocationDefeated => true;
+
         public event Action Awakened;
         public event Action Enraged;
         public event Action Defeated;
@@ -104,7 +113,7 @@ namespace SurvivalLife.Enemies
 
         private void Update()
         {
-            if (IsDead)
+            if (IsDead || IsFinished)
             {
                 return;
             }
@@ -206,6 +215,10 @@ namespace SurvivalLife.Enemies
 
         private void OnDied()
         {
+            if (IsFinished)
+            {
+                return; // уже «ранен и сбежал» — второй раз не награждаем
+            }
             if (agent.enabled)
             {
                 if (agent.isOnNavMesh)
@@ -222,7 +235,7 @@ namespace SurvivalLife.Enemies
             DropLoot();
             SurvivalLife.Player.RaidXp.ReportKill(data);
             SurvivalLife.Raid.RaidStats.RecordKill(data, true, locationId);
-            if (!string.IsNullOrEmpty(locationId))
+            if (!string.IsNullOrEmpty(locationId) && MarksLocationDefeated)
             {
                 GameSession.Instance.MarkBossDefeated(locationId);
             }
@@ -239,7 +252,27 @@ namespace SurvivalLife.Enemies
         {
         }
 
-        private void DropLoot()
+        /// <summary>
+        /// Конец боя без смерти (убить нельзя — только ранить): лут, опыт, счётчики (boss_kills:&lt;локация&gt;),
+        /// событие Defeated. Сам босс дальше ведёт себя как хочет (убегает и т. п.) — его логика.
+        /// </summary>
+        protected void FinishWithoutDeath()
+        {
+            if (IsFinished || IsDead)
+            {
+                return;
+            }
+            IsFinished = true;
+            DropLoot();
+            if (data != null)
+            {
+                SurvivalLife.Player.RaidXp.ReportXp(data.xpReward);
+            }
+            SurvivalLife.Raid.RaidStats.RecordKill(data, true, locationId);
+            Defeated?.Invoke();
+        }
+
+        protected void DropLoot()
         {
             if (pickupPrefab == null)
             {

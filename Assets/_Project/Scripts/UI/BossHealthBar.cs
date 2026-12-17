@@ -78,7 +78,7 @@ namespace SurvivalLife.UI
             }
             if (nameText != null)
             {
-                nameText.text = Loc.Get(boss.NameKey) + " — " + Loc.Get("ui.boss.defeated");
+                nameText.text = Loc.Get(boss.NameKey) + " — " + Loc.Get(boss.DefeatedTextKey);
             }
             hideAt = Time.time + 3f;
         }
