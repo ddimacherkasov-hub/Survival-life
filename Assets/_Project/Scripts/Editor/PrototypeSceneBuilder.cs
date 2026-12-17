@@ -59,6 +59,21 @@ namespace SurvivalLife.EditorTools
             public ItemDatabase Items;
             public ItemPickup PickupPrefab;
             public LootTable ZombieLoot;
+            /// <summary>Зомби этой локации (для призыва миньонов боссом).</summary>
+            public List<(ZombieAI prefab, float weight)> Zombies;
+
+            public ZombieAI FindZombie(string id)
+            {
+                string prefabName = "P_Zombie_" + char.ToUpperInvariant(id[0]) + id.Substring(1);
+                foreach (var z in Zombies)
+                {
+                    if (z.prefab != null && z.prefab.name == prefabName)
+                    {
+                        return z.prefab;
+                    }
+                }
+                return null;
+            }
         }
 
         /// <summary>
@@ -217,7 +232,7 @@ namespace SurvivalLife.EditorTools
             BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize);
             BossBase boss = layout.BuildBoss?.Invoke(new BossContext
             {
-                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot,
+                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies,
             });
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);

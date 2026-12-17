@@ -18,6 +18,6 @@ MonoBehaviour:
   descriptionKey: location.meat_plant.desc
   bossNameKey: location.meat_plant.boss
   order: 2
-  sceneName: 
+  sceneName: Raid_MeatPlant
   requiredRadioPart: {fileID: 11400000, guid: cbcc8c8ae3627874c995121cf1d357c3, type: 2}
   radioPartReward: {fileID: 11400000, guid: dac43e2832f764249a73ec59ac2d5143, type: 2}

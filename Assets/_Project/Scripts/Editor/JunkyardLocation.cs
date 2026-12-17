@@ -1,6 +1,7 @@
 using SurvivalLife.Combat;
 using SurvivalLife.Enemies;
 using SurvivalLife.Items;
+using SurvivalLife.Raid;
 using SurvivalLife.UI;
 using UnityEditor;
 using UnityEngine;
@@ -37,7 +38,8 @@ namespace SurvivalLife.EditorTools
                     ("ammo_pistol", 6, 12, 0.6f), ("ammo_shotgun", 3, 8, 0.4f), ("ammo_rifle", 4, 10, 0.3f),
                     ("bandage", 1, 1, 0.35f), ("cloth", 1, 2, 0.3f), ("medkit", 1, 1, 0.06f),
                     ("grenade", 1, 1, 0.08f), ("molotov", 1, 1, 0.08f),
-                    ("ammo_pistol_ap", 6, 12, 0.12f), ("ammo_rifle_ap", 4, 10, 0.1f)),
+                    ("ammo_pistol_ap", 6, 12, 0.12f), ("ammo_rifle_ap", 4, 10, 0.1f),
+                    ("rifle_fragment", 1, 1, 0.05f), ("assault_rifle_fragment", 1, 1, 0.04f)),
                 PlayerStart = new Vector3(0f, 0f, -68f),
                 ExtractionPosition = new Vector3(-36f, 0f, -68f),
                 SpawnPoints = new[]
@@ -172,9 +174,9 @@ namespace SurvivalLife.EditorTools
 
             BuildBruteArena(environment, fence, cars, tire);
 
-            // ТЕСТ: пока нет выбора локации на базе, сцену открывают напрямую — подкинем оружие у старта.
-            // Убрать, когда в рейд будут приходить со своим снаряжением.
-            var test = new GameObject("TestLoot (убрать потом)").transform;
+            // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
+            var test = new GameObject("TestLoot (только при запуске сцены напрямую)").transform;
+            test.gameObject.AddComponent<DevTestLoot>();
             var testItems = new (string id, int amount, Vector3 position)[]
             {
                 ("shotgun", 1, new Vector3(3f, 0.35f, -66f)),
@@ -320,7 +322,8 @@ namespace SurvivalLife.EditorTools
             LootTable loot = SaveLootTable("LT_Boss_Brute", 3, 4, ctx.Items,
                 ("metal", 4, 8, 1f), ("parts", 2, 5, 1f), ("ammo_rifle", 10, 20, 0.7f),
                 ("ammo_shotgun", 8, 16, 0.7f), ("ammo_rifle_ap", 8, 15, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f),
-                ("medkit", 1, 1, 0.5f), ("grenade", 1, 2, 0.4f));
+                ("medkit", 1, 1, 0.5f), ("grenade", 1, 2, 0.4f),
+                ("rifle_fragment", 1, 2, 0.4f), ("assault_rifle_fragment", 1, 2, 0.4f));
 
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Brute", data.bodyColor);
@@ -375,6 +378,7 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(brute);
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("nameKey").stringValue = data.nameKey;
+            so.FindProperty("locationId").stringValue = "junkyard"; // = Data/Locations/L_Junkyard.asset
             so.FindProperty("lootTable").objectReferenceValue = loot;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
             so.FindProperty("radioPart").objectReferenceValue = ctx.Items.GetById("radio_power_unit");

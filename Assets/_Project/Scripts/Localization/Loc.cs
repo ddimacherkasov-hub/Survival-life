@@ -432,6 +432,7 @@ namespace SurvivalLife.Localization
             { "ui.boss.enraged", "ЯРОСТЬ" },
             { "ui.boss.defeated", "ПОВЕРЖЕН" },
             { "enemy.boss_brute.name", "Бугай" },
+            { "enemy.boss_butcher.name", "Мясник" },
 
             // Предметы
             { "item.ammo_pistol.name", "Патроны 9 мм" },
