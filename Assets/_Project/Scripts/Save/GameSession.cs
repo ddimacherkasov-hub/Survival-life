@@ -52,7 +52,7 @@ namespace SurvivalLife.Save
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
-        private const int SaveVersion = 24;
+        private const int SaveVersion = 25;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -529,6 +529,18 @@ namespace SurvivalLife.Save
                 Save();
             }
             return moved;
+        }
+
+        /// <summary>Положить в рюкзак героя (неразгруженное): возврат за отменённую стройку, когда склад полон.</summary>
+        public void AddToCarried(ItemData item, int count)
+        {
+            if (item == null || count <= 0)
+            {
+                return;
+            }
+            Merge(carried, item, count);
+            CarriedChanged?.Invoke();
+            Save();
         }
 
         public void ReturnToBase()
@@ -1024,6 +1036,10 @@ namespace SurvivalLife.Save
                 Camp.tutorial ??= new TutorialState(); // до версии 22 (обучение)
                 Camp.tutorial.done ??= new List<string>();
                 Camp.grandpa ??= new GrandpaState(); // до версии 23 (судьба деда)
+                if (data.version < 25 && Camp.initialized)
+                {
+                    Camp.allLotsOpen = true; // игра уже идёт — участки по уровню Дома не закрываем
+                }
                 if (data.version < 22 && GetStat(StatRaids) > 0)
                 {
                     Camp.tutorial.skipped = true; // игра уже идёт — обучение не показываем

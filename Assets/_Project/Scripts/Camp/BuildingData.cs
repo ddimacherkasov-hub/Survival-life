@@ -44,6 +44,8 @@ namespace SurvivalLife.Camp
         [Header("Эффекты уровня")]
         [Tooltip("Сколько добавляет к вместимости склада (в штуках предметов)")]
         [Min(0)] public int storageCapacity;
+        [Tooltip("Дом: сколько строек и улучшений может идти одновременно (строители). 0 — не влияет")]
+        [Min(0)] public int buildSlots;
         [Tooltip("Что производит (еда, вода...). Пусто — ничего")]
         public ItemData producedItem;
         [Tooltip("Сколько штук в час")]

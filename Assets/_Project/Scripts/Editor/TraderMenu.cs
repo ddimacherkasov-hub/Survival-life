@@ -27,6 +27,7 @@ namespace SurvivalLife.EditorTools
             var settings = AssetDatabase.LoadAssetAtPath<TraderSettings>(SettingsPath);
             if (settings != null)
             {
+                SyncBarters(settings); // новые обмены (17.12: еда, вода, металл из деталей) — в старый ассет
                 return settings;
             }
             if (!AssetDatabase.IsValidFolder(Folder))
@@ -35,18 +36,8 @@ namespace SurvivalLife.EditorTools
             }
             var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
             settings = ScriptableObject.CreateInstance<TraderSettings>();
-
-            // id, что получаешь, сколько, запас на приезд, что отдаёшь
-            Add(settings, items, "ammo_pistol", "ammo_pistol", 20, 3, ("metal", 4), ("parts", 1));
-            Add(settings, items, "ammo_shotgun", "ammo_shotgun", 8, 3, ("metal", 5), ("parts", 2));
-            Add(settings, items, "ammo_rifle", "ammo_rifle", 10, 2, ("metal", 6), ("parts", 3));
-            Add(settings, items, "bandage", "bandage", 3, 3, ("cloth", 4));
-            Add(settings, items, "medkit", "medkit", 1, 2, ("cloth", 4), ("parts", 2));
-            Add(settings, items, "molotov", "molotov", 2, 2, ("fuel", 3), ("cloth", 2));
-            Add(settings, items, "grenade", "grenade", 1, 2, ("metal", 6), ("fuel", 2));
-            Add(settings, items, "fuel", "fuel", 4, 3, ("wood", 12));
-            Add(settings, items, "metal", "metal", 6, 3, ("wood", 15));
-            Add(settings, items, "parts", "parts", 3, 3, ("metal", 6));
+            settings.barterSlots = 5;
+            AddDefaultBarters(settings, items);
 
             foreach (string id in new[] { "shotgun", "rifle", "assault_rifle", "uzi_dual" })
             {
@@ -61,6 +52,53 @@ namespace SurvivalLife.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Создан торговец " + SettingsPath);
             return settings;
+        }
+
+        /// <summary>
+        /// Обмены по умолчанию (баланс — Docs/02_Design/Balance.md, «Торговец»). Лишнее (дерево с дровяника, ткань,
+        /// детали) — на дефицитное (металл, топливо, патроны); еда и вода — дорого, на чёрный день, а не вместо огорода.
+        /// </summary>
+        private static void AddDefaultBarters(TraderSettings settings, ItemDatabase items)
+        {
+            // id, что получаешь, сколько, запас на приезд, что отдаёшь
+            Add(settings, items, "ammo_pistol", "ammo_pistol", 20, 3, ("metal", 4), ("parts", 1));
+            Add(settings, items, "ammo_shotgun", "ammo_shotgun", 8, 3, ("metal", 5), ("parts", 2));
+            Add(settings, items, "ammo_rifle", "ammo_rifle", 10, 2, ("metal", 6), ("parts", 3));
+            Add(settings, items, "bandage", "bandage", 3, 3, ("cloth", 4));
+            Add(settings, items, "medkit", "medkit", 1, 2, ("cloth", 4), ("parts", 2));
+            Add(settings, items, "molotov", "molotov", 2, 2, ("fuel", 3), ("cloth", 2));
+            Add(settings, items, "grenade", "grenade", 1, 2, ("metal", 6), ("fuel", 2));
+            Add(settings, items, "fuel", "fuel", 4, 4, ("wood", 12));
+            Add(settings, items, "metal", "metal", 6, 3, ("wood", 15));
+            Add(settings, items, "parts", "parts", 3, 3, ("metal", 6));
+            // 17.12: под новую экономику базы
+            Add(settings, items, "food", "food_can", 3, 2, ("cloth", 6));
+            Add(settings, items, "water", "water", 3, 2, ("cloth", 4), ("wood", 3));
+            Add(settings, items, "metal_scrap", "metal", 4, 2, ("parts", 3));
+        }
+
+        /// <summary>Добавить в существующий ассет обмены, которых в нём ещё нет (по id); имеющиеся не трогает.</summary>
+        private static void SyncBarters(TraderSettings settings)
+        {
+            var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            var defaults = ScriptableObject.CreateInstance<TraderSettings>();
+            AddDefaultBarters(defaults, items);
+            int added = 0;
+            foreach (TraderBarter barter in defaults.barters)
+            {
+                if (settings.GetBarter(barter.id) == null)
+                {
+                    settings.barters.Add(barter);
+                    added++;
+                }
+            }
+            Object.DestroyImmediate(defaults);
+            if (added > 0)
+            {
+                EditorUtility.SetDirty(settings);
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[Survival Life] Торговец: добавлены обмены ({added})");
+            }
         }
 
         private static void Add(TraderSettings settings, ItemDatabase items, string id, string getId, int getCount, int stock,

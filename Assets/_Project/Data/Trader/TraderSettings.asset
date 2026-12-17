@@ -15,7 +15,7 @@ MonoBehaviour:
   firstArrivalHours: 0.25
   intervalHours: 12
   stayHours: 4
-  barterSlots: 4
+  barterSlots: 5
   barters:
   - id: ammo_pistol
     give:
@@ -92,7 +92,7 @@ MonoBehaviour:
     get:
       item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
       count: 4
-    stock: 3
+    stock: 4
   - id: metal
     give:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
@@ -109,6 +109,32 @@ MonoBehaviour:
       item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 3
     stock: 3
+  - id: food
+    give:
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 6
+    get:
+      item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+      count: 3
+    stock: 2
+  - id: water
+    give:
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 3
+    get:
+      item: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
+      count: 3
+    stock: 2
+  - id: metal_scrap
+    give:
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    get:
+      item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 4
+    stock: 2
   specialWeapons:
   - {fileID: 11400000, guid: 1d2bc5217387be74c95001137ad0ddae, type: 2}
   - {fileID: 11400000, guid: 32fac46a44680bb43abf6087d737739c, type: 2}

@@ -175,6 +175,9 @@ namespace SurvivalLife.UI
             {
                 return;
             }
+            // Заголовок: сколько строителей занято (лимит строек — по уровню Дома)
+            SetText(menuTitle, Loc.Get("ui.build.title") + "  <size=24>" +
+                               Loc.Format("ui.camp.builders", camp.ActiveConstructions, camp.BuildSlots) + "</size>");
             int index = 0;
             foreach (BuildingData data in camp.Buildings.Buildings)
             {
@@ -220,6 +223,10 @@ namespace SurvivalLife.UI
                         Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level));
                 case BuildCheck.NoFreeLot:
                     return UiFormat.Warning(Loc.Format("ui.build.reason_no_lot", lotName));
+                case BuildCheck.LotLocked:
+                    return UiFormat.Warning(Loc.Format("ui.build.reason_locked", lotName, camp.LockedLotHomeLevel(data)));
+                case BuildCheck.BuildersBusy:
+                    return UiFormat.Warning(Loc.Format("ui.camp.reason_builders", camp.ActiveConstructions, camp.BuildSlots));
                 case BuildCheck.NotEnoughResources:
                     return UiFormat.Warning(Loc.Get("ui.build.reason_resources"));
                 default:

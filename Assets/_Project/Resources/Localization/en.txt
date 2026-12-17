@@ -713,6 +713,15 @@ ui.camp.lot_small	Small plot
 ui.camp.lot_large	Large plot
 ui.camp.lot_perimeter	Spot by the fence
 ui.camp.lot_empty	Free. What to build?
+ui.build.reason_locked	No spot ({0}) — House lvl {1} opens more
+ui.camp.lot_locked	Lot is closed. Opens with House lvl {0} (now {1}).
+ui.camp.reason_builders	All builders busy ({0}/{1})
+ui.camp.builders_busy	Builders busy: {0}/{1}. Wait for a build to finish or cancel it.
+ui.camp.builders	Builders: {0}/{1}
+ui.camp.cancel_build	Cancel construction\nrefund: {0}
+ui.camp.gain_lots	lots +{0}
+ui.camp.gain_builders	builders {0}
+ui.camp.toast_lots_opened	House lvl {0}: {1} new lots opened
 ui.camp.no_options	Nothing to build here yet
 ui.camp.lot_built	Level {0} of {1} · {2}
 ui.camp.build_option	{0}\n{1} · {2}

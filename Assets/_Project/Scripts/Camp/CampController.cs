@@ -25,6 +25,10 @@ namespace SurvivalLife.Camp
         BranchRequired,
         /// <summary>Переоборудование: уже на этой ветке.</summary>
         SameBranch,
+        /// <summary>Участок закрыт: откроется с более высоким уровнем Дома.</summary>
+        LotLocked,
+        /// <summary>Все строители заняты: одновременно идёт столько строек, сколько позволяет Дом.</summary>
+        BuildersBusy,
     }
 
     public struct BuildCheckResult
@@ -124,6 +128,9 @@ namespace SurvivalLife.Camp
         /// <summary>Герой подошёл к другому участку (null — отошёл от всех).</summary>
         public event Action<BuildingLot> NearbyLotChanged;
 
+        /// <summary>Дом улучшен и открылись новые участки: (уровень Дома, сколько участков открылось).</summary>
+        public event Action<int, int> LotsOpened;
+
         private void Awake()
         {
             GetComponentsInChildren(true, lots);
@@ -162,6 +169,7 @@ namespace SurvivalLife.Camp
             {
                 ShowLot(lot);
             }
+            lastHomeLevel = HomeLevel;
         }
 
         private void Update()
@@ -500,6 +508,10 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.LotBusy);
             }
+            if (!IsLotOpen(lot))
+            {
+                return new BuildCheckResult(BuildCheck.LotLocked);
+            }
             return CheckBuildingRules(data);
         }
 
@@ -517,23 +529,114 @@ namespace SurvivalLife.Camp
             }
             if (CountFreeLots(data) == 0)
             {
-                return new BuildCheckResult(BuildCheck.NoFreeLot);
+                // Свободные есть, но закрыты — подскажем, какой Дом нужен
+                return new BuildCheckResult(LockedLotHomeLevel(data) > 0 ? BuildCheck.LotLocked : BuildCheck.NoFreeLot);
             }
             return rules;
         }
 
-        /// <summary>Сколько свободных участков подходит постройке.</summary>
+        /// <summary>Сколько свободных открытых участков подходит постройке.</summary>
         public int CountFreeLots(BuildingData data)
         {
             int count = 0;
             foreach (BuildingLot lot in lots)
             {
-                if (lot.IsEmpty && lot.CanHost(data))
+                if (lot.IsEmpty && lot.CanHost(data) && IsLotOpen(lot))
                 {
                     count++;
                 }
             }
             return count;
+        }
+
+        // ---------- Участки по уровню Дома и строители ----------
+
+        public const string HouseId = "house";
+
+        private int lastHomeLevel;
+
+        /// <summary>Уровень Дома (достроенный; не меньше 1).</summary>
+        public int HomeLevel => Mathf.Max(1, State.MaxBuiltLevel(HouseId));
+
+        /// <summary>
+        /// Открыт ли участок: занятый — всегда; свободный — если Дом не ниже <see cref="BuildingLot.HomeLevel"/>.
+        /// В играх, начатых до версии сохранения 25, все участки открыты (<see cref="CampState.allLotsOpen"/>).
+        /// </summary>
+        public bool IsLotOpen(BuildingLot lot)
+        {
+            return lot != null && (!lot.IsEmpty || State.allLotsOpen || lot.HomeLevel <= HomeLevel);
+        }
+
+        /// <summary>Какой уровень Дома откроет ближайший закрытый свободный участок под постройку (0 — таких нет).</summary>
+        public int LockedLotHomeLevel(BuildingData data)
+        {
+            int best = 0;
+            foreach (BuildingLot lot in lots)
+            {
+                if (lot.IsEmpty && lot.CanHost(data) && !IsLotOpen(lot) && (best == 0 || lot.HomeLevel < best))
+                {
+                    best = lot.HomeLevel;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Сколько участков откроет Дом этого уровня (для подписи кнопки улучшения Дома).</summary>
+        public int LotsOpenedAt(int homeLevel)
+        {
+            if (State.allLotsOpen)
+            {
+                return 0;
+            }
+            int count = 0;
+            foreach (BuildingLot lot in lots)
+            {
+                if (lot.HomeLevel == homeLevel)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>Сколько строек может идти одновременно: столько строителей даёт уровень Дома (не меньше 1).</summary>
+        public int BuildSlots
+        {
+            get
+            {
+                LotState house = State.lots.Find(l => l.buildingId == HouseId && l.level > 0);
+                BuildingLevel level = LevelData(house);
+                return Mathf.Max(1, level != null ? level.buildSlots : 1);
+            }
+        }
+
+        /// <summary>Сколько строек и улучшений идёт сейчас.</summary>
+        public int ActiveConstructions => State.lots.FindAll(l => l.IsConstructing).Count;
+
+        /// <summary>Все строители заняты — новую стройку не начать.</summary>
+        public bool BuildersBusy => ActiveConstructions >= BuildSlots;
+
+        /// <summary>Дом улучшили — перекрасить участки и сообщить, сколько открылось.</summary>
+        private void RefreshLocks()
+        {
+            foreach (BuildingLot lot in lots)
+            {
+                lot.SetLocked(!IsLotOpen(lot));
+            }
+            int home = HomeLevel;
+            if (home > lastHomeLevel && lastHomeLevel > 0)
+            {
+                int opened = 0;
+                for (int level = lastHomeLevel + 1; level <= home; level++)
+                {
+                    opened += LotsOpenedAt(level);
+                }
+                if (opened > 0)
+                {
+                    LotsOpened?.Invoke(home, opened);
+                }
+            }
+            lastHomeLevel = home;
         }
 
         /// <summary>Сколько таких построек уже есть (включая строящиеся).</summary>
@@ -552,6 +655,10 @@ namespace SurvivalLife.Camp
                 {
                     return new BuildCheckResult(BuildCheck.Requirement, req);
                 }
+            }
+            if (BuildersBusy)
+            {
+                return new BuildCheckResult(BuildCheck.BuildersBusy);
             }
             if (!Session.HasInStash(data.GetLevel(1).cost))
             {
@@ -580,6 +687,10 @@ namespace SurvivalLife.Camp
             if (next == null)
             {
                 return new BuildCheckResult(BuildCheck.MaxLevel);
+            }
+            if (BuildersBusy)
+            {
+                return new BuildCheckResult(BuildCheck.BuildersBusy);
             }
             if (!Session.HasInStash(next.cost))
             {
@@ -655,6 +766,10 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.SameBranch);
             }
+            if (BuildersBusy)
+            {
+                return new BuildCheckResult(BuildCheck.BuildersBusy);
+            }
             if (!Session.HasInStash(branch.levels[0].cost))
             {
                 return new BuildCheckResult(BuildCheck.NotEnoughResources);
@@ -680,6 +795,69 @@ namespace SurvivalLife.Camp
             state.StartConstruction(forkLevel + 1, first.buildTimeSeconds, DateTime.UtcNow);
             Debug.Log($"[Camp] Переоборудование {state.buildingId} на {lot.Id}: {state.branch} → {branchId}");
             AfterChange(lot, state);
+            return true;
+        }
+
+        /// <summary>
+        /// Что вернётся на склад при отмене стройки: полная цена того, что строится (первый уровень, улучшение,
+        /// ветка или переоборудование). Пусто — отменять нечего.
+        /// </summary>
+        public List<ItemStack> CancelRefund(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            BuildingData data = lot != null ? lot.Building : null;
+            if (state == null || data == null || !state.IsConstructing)
+            {
+                return new List<ItemStack>();
+            }
+            BuildingLevel building = data.GetLevel(state.targetLevel,
+                !string.IsNullOrEmpty(state.targetBranch) ? state.targetBranch : state.branch);
+            return building != null ? building.cost : new List<ItemStack>();
+        }
+
+        /// <summary>
+        /// Отменить стройку: ресурсы — обратно на склад (что не влезло — в рюкзак героя), участок — как был:
+        /// первая стройка — пустой, улучшение — прежний уровень, переоборудование — прежняя ветка. Нужно подойти.
+        /// </summary>
+        public bool TryCancelConstruction(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            if (state == null || !state.IsConstructing || !IsHeroNear(lot))
+            {
+                return false;
+            }
+            List<ItemStack> refund = new List<ItemStack>(CancelRefund(lot));
+            int forkLevel = lot.Building.levels.Count;
+            bool refit = !string.IsNullOrEmpty(state.branch) && !string.IsNullOrEmpty(state.targetBranch) &&
+                         state.level == forkLevel;
+            if (state.level == 0)
+            {
+                State.lots.Remove(state); // первая стройка — участок снова пуст
+            }
+            else
+            {
+                if (refit)
+                {
+                    state.level = forkLevel + 1; // переоборудование — прежняя ветка
+                }
+                state.targetLevel = state.level;
+                state.targetBranch = null;
+                state.finishUtcTicks = 0;
+                state.durationSeconds = 0f;
+            }
+            foreach (ItemStack stack in refund)
+            {
+                int added = Session.AddToStash(stack.item, stack.count);
+                if (added < stack.count)
+                {
+                    Session.AddToCarried(stack.item, stack.count - added); // склад полон — в рюкзак, не пропадёт
+                }
+            }
+            Debug.Log($"[Camp] Стройка отменена: {lot.Building.id} на {lot.Id}");
+            ShowLot(lot);
+            RefreshLocks();
+            LotChanged?.Invoke(lot);
+            Session.Save();
             return true;
         }
 
@@ -716,7 +894,7 @@ namespace SurvivalLife.Camp
             Vector3 focus = cameraController != null ? cameraController.Focus : Vector3.zero;
             foreach (BuildingLot lot in lots)
             {
-                bool fits = lot.IsEmpty && lot.CanHost(data);
+                bool fits = lot.IsEmpty && lot.CanHost(data) && IsLotOpen(lot);
                 lot.SetPlacementHighlight(fits);
                 float distance = (lot.Center - focus).sqrMagnitude;
                 if (fits && distance < best)
@@ -788,7 +966,7 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            if (Placing != null && lot.IsEmpty && lot.CanHost(Placing))
+            if (Placing != null && lot.IsEmpty && lot.CanHost(Placing) && IsLotOpen(lot))
             {
                 BuildingData data = Placing;
                 CancelPlacement();
@@ -809,7 +987,8 @@ namespace SurvivalLife.Camp
         public bool CanUnloadAtNearby => IsStorage(NearbyLot) && Session.CarriedTotal > 0 && Session.StashFree > 0;
 
         /// <summary>Действие «Построить здесь» доступно (режим выбора участка + герой у подходящего участка).</summary>
-        public bool CanPlaceAtNearby => Placing != null && NearbyLot != null && NearbyLot.IsEmpty && NearbyLot.CanHost(Placing);
+        public bool CanPlaceAtNearby => Placing != null && NearbyLot != null && NearbyLot.IsEmpty && NearbyLot.CanHost(Placing) &&
+                                        IsLotOpen(NearbyLot);
 
         // ---------- Внутреннее ----------
 
@@ -914,6 +1093,7 @@ namespace SurvivalLife.Camp
             {
                 EnsureInteriors();
                 RecalculateStorageCapacity();
+                RefreshLocks(); // Дом подрос — новые участки
                 Session.Save();
             }
         }
@@ -1197,6 +1377,7 @@ namespace SurvivalLife.Camp
                 Debug.LogWarning($"[Camp] Неизвестная постройка «{state.buildingId}» на участке {lot.Id}", lot);
             }
             lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing, state?.branch);
+            lot.SetLocked(!IsLotOpen(lot));
             lot.SetDamage(DamageFraction(lot));
             UpdateReadyMarker(lot, state);
         }
@@ -1219,7 +1400,7 @@ namespace SurvivalLife.Camp
             if (Placing != null)
             {
                 // Режим выбора участка: реагируем только на подходящие свободные участки
-                if (lot != null && lot.IsEmpty && lot.CanHost(Placing))
+                if (lot != null && lot.IsEmpty && lot.CanHost(Placing) && IsLotOpen(lot))
                 {
                     BuildingData data = Placing;
                     CancelPlacement();

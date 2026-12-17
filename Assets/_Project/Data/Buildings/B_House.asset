@@ -25,6 +25,7 @@ MonoBehaviour:
   - cost: []
     buildTimeSeconds: 0
     storageCapacity: 0
+    buildSlots: 2
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
@@ -32,6 +33,11 @@ MonoBehaviour:
     interiorWidth: 3
     interiorHeight: 2
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 20
@@ -39,6 +45,7 @@ MonoBehaviour:
       count: 5
     buildTimeSeconds: 60
     storageCapacity: 0
+    buildSlots: 3
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
@@ -46,6 +53,11 @@ MonoBehaviour:
     interiorWidth: 4
     interiorHeight: 3
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 40
@@ -55,6 +67,7 @@ MonoBehaviour:
       count: 5
     buildTimeSeconds: 300
     storageCapacity: 0
+    buildSlots: 4
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
@@ -62,6 +75,12 @@ MonoBehaviour:
     interiorWidth: 5
     interiorHeight: 4
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+  branches: []
   recipes: []
   interiorFurniture:
   - {fileID: 11400000, guid: e0f6ff75c503b8f49ab227d284d01fa1, type: 2}

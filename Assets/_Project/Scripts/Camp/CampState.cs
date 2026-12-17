@@ -398,6 +398,8 @@ namespace SurvivalLife.Camp
     {
         [Tooltip("Стартовые постройки (дом, склад) уже расставлены")]
         public bool initialized;
+        [Tooltip("Все участки открыты, уровень Дома не важен: игры, начатые до версии сохранения 25")]
+        public bool allLotsOpen;
         [Tooltip("Вместимость склада по достроенным постройкам. Пересчитывает база (CampController). 0 — без лимита")]
         public int storageCapacity;
         public List<LotState> lots = new List<LotState>();

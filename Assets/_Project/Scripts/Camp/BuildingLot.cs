@@ -19,6 +19,8 @@ namespace SurvivalLife.Camp
         [Header("Старт новой игры")]
         [Tooltip("Что стоит на участке с начала игры (дом, склад). Пусто — участок свободен")]
         [SerializeField] private BuildingData startBuilding;
+        [Tooltip("С какого уровня Дома участок открыт под стройку (1 — с начала игры)")]
+        [Min(1)] [SerializeField] private int homeLevel = 1;
 
         [Header("Вид")]
         [SerializeField] private Renderer plate;
@@ -30,6 +32,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Подсветка участков, куда можно поставить выбранную в меню постройку (мигает)")]
         [SerializeField] private Color placementColor = new Color(0.35f, 0.95f, 0.45f);
         [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.25f);
+        [Tooltip("Закрытый участок (нужен Дом выше)")]
+        [SerializeField] private Color lockedColor = new Color(0.28f, 0.27f, 0.25f);
 
         private MaterialPropertyBlock block;
         private GameObject visual;
@@ -39,11 +43,17 @@ namespace SurvivalLife.Camp
         private bool selected;
         private bool placementHighlight;
         private bool nearby;
+        private bool locked;
+        // Знак «закрыто» на закрытом участке: косой крест из двух брусков
+        private GameObject lockMark;
 
         public string Id => id;
         public LotSize Size => size;
         public Vector2 Footprint => footprint;
         public BuildingData StartBuilding => startBuilding;
+        public int HomeLevel => homeLevel;
+        /// <summary>Закрыт (свободен, но Дом ещё мал). Решает <see cref="CampController.IsLotOpen"/>.</summary>
+        public bool IsLocked => locked;
         /// <summary>Постройка на участке (в том числе та, что ещё возводится впервые).</summary>
         public BuildingData Building { get; private set; }
         /// <summary>Достроенный уровень (0 — ещё строится впервые).</summary>
@@ -102,6 +112,39 @@ namespace SurvivalLife.Camp
         public void SetNearby(bool value)
         {
             nearby = value;
+            RefreshPlate();
+        }
+
+        /// <summary>Закрыт ли участок: тёмная плита и крест из брусков.</summary>
+        public void SetLocked(bool value)
+        {
+            locked = value && IsEmpty;
+            if (locked && lockMark == null)
+            {
+                lockMark = new GameObject("LockMark");
+                lockMark.transform.SetParent(transform, false);
+                float length = Mathf.Min(footprint.x, footprint.y) * 0.8f;
+                for (int i = 0; i < 2; i++)
+                {
+                    GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    bar.name = "Bar";
+                    Destroy(bar.GetComponent<Collider>());
+                    bar.transform.SetParent(lockMark.transform, false);
+                    bar.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+                    bar.transform.localRotation = Quaternion.Euler(0f, i == 0 ? 45f : -45f, 0f);
+                    bar.transform.localScale = new Vector3(length, 0.08f, 0.25f);
+                    var barRenderer = bar.GetComponent<Renderer>();
+                    if (buildingMaterial != null)
+                    {
+                        barRenderer.sharedMaterial = buildingMaterial;
+                    }
+                    SetColor(barRenderer, new Color(0.45f, 0.33f, 0.2f));
+                }
+            }
+            if (lockMark != null)
+            {
+                lockMark.SetActive(locked);
+            }
             RefreshPlate();
         }
 
@@ -316,6 +359,7 @@ namespace SurvivalLife.Camp
             Color color = selected ? selectedColor
                 : placementHighlight ? Color.Lerp(freeColor, placementColor, 0.55f + 0.45f * Mathf.Sin(Time.time * 6f))
                 : IsConstructing ? constructionColor
+                : locked ? lockedColor
                 : IsEmpty ? freeColor : builtColor;
             if (nearby && !selected)
             {
@@ -336,8 +380,9 @@ namespace SurvivalLife.Camp
 #if UNITY_EDITOR
         /// <summary>Для генератора сцены базы.</summary>
         public void SetupInEditor(string lotId, LotSize lotSize, Vector2 lotFootprint, Renderer plateRenderer,
-            Material material, BuildingData start)
+            Material material, BuildingData start, int openAtHomeLevel = 1)
         {
+            homeLevel = Mathf.Max(1, openAtHomeLevel);
             id = lotId;
             size = lotSize;
             footprint = lotFootprint;

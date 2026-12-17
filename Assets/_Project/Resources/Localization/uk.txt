@@ -713,6 +713,15 @@ ui.camp.lot_small	Мала ділянка
 ui.camp.lot_large	Велика ділянка
 ui.camp.lot_perimeter	Місце біля огорожі
 ui.camp.lot_empty	Вільно. Що збудувати?
+ui.build.reason_locked	Немає місця ({0}) — нові відкриє Дім {1} рів.
+ui.camp.lot_locked	Ділянка закрита. Відкриється, коли Дім буде {0} рів. (зараз {1}).
+ui.camp.reason_builders	Усі будівельники зайняті ({0}/{1})
+ui.camp.builders_busy	Будівельники зайняті: {0}/{1}. Дочекайся кінця будівництва або скасуй його.
+ui.camp.builders	Будівельники: {0}/{1}
+ui.camp.cancel_build	Скасувати будівництво\nповернеться: {0}
+ui.camp.gain_lots	ділянок +{0}
+ui.camp.gain_builders	будівельників {0}
+ui.camp.toast_lots_opened	Дім {0} рів.: відкрито нових ділянок — {1}
 ui.camp.no_options	Сюди поки нічого поставити
 ui.camp.lot_built	Рівень {0} з {1} · {2}
 ui.camp.build_option	{0}\n{1} · {2}

@@ -133,7 +133,7 @@ namespace SurvivalLife.UI
             Add("build_garden", Voice.Note,
                 () => Raids > 0 && Session.CarriedTotal <= 0,
                 () => Has("garden"),
-                () => GoTo(lot => lot.IsEmpty && lot.Size == LotSize.Small, "build:garden"));
+                () => GoTo(lot => lot.IsEmpty && lot.Size == LotSize.Small && camp.IsLotOpen(lot), "build:garden"));
             Add("collect", Voice.Thought,
                 () => FindLot(HasHarvest) != null,
                 () => FindLot(HasHarvest) == null,
@@ -149,7 +149,7 @@ namespace SurvivalLife.UI
             Add("night_prepare", Voice.Note,
                 () => attacks != null && attacks.Attacks == 0 && Has("garden"),
                 () => attacks == null || attacks.Attacks > 0 || Has("wall"),
-                () => GoTo(lot => lot.IsEmpty && lot.Size == LotSize.Perimeter, "build:wall"));
+                () => GoTo(lot => lot.IsEmpty && lot.Size == LotSize.Perimeter && camp.IsLotOpen(lot), "build:wall"));
             Add("night_report", Voice.Thought,
                 () => attacks != null && attacks.Attacks > 0 && !attacks.HasReport,
                 null,

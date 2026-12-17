@@ -31,6 +31,8 @@ namespace SurvivalLife.UI
         [SerializeField] private RectTransform progressFill;
         [Tooltip("Окно крафта (Мастерская)")]
         [SerializeField] private CraftWindow craftWindow;
+        [Tooltip("Плашка «Дом улучшен — открылись участки» (пусто — берётся с того же объекта)")]
+        [SerializeField] private QuestToast toast;
 
         private readonly List<(Button button, Text label)> buttons = new List<(Button, Text)>();
         private readonly List<string> buttonTags = new List<string>();
@@ -69,6 +71,7 @@ namespace SurvivalLife.UI
             {
                 camp.SelectionChanged += Show;
                 camp.LotChanged += OnLotChanged;
+                camp.LotsOpened += OnLotsOpened;
             }
             session = GameSession.Instance;
             session.StashChanged += Refresh;
@@ -90,6 +93,7 @@ namespace SurvivalLife.UI
             {
                 camp.SelectionChanged -= Show;
                 camp.LotChanged -= OnLotChanged;
+                camp.LotsOpened -= OnLotsOpened;
             }
             if (session != null)
             {
@@ -154,6 +158,15 @@ namespace SurvivalLife.UI
             Refresh();
         }
 
+        private void OnLotsOpened(int homeLevel, int count)
+        {
+            if (toast == null)
+            {
+                toast = GetComponent<QuestToast>();
+            }
+            toast?.Show(Loc.Format("ui.camp.toast_lots_opened", homeLevel, count), null);
+        }
+
         private void Show(BuildingLot lot)
         {
             shown = lot;
@@ -196,8 +209,18 @@ namespace SurvivalLife.UI
         private int FillEmptyLot(BuildingLot lot)
         {
             SetText(titleText, Loc.Get(UiFormat.LotNameKey(lot.Size)));
+            if (!camp.IsLotOpen(lot))
+            {
+                // Закрыт: что откроет (кнопок стройки нет)
+                SetText(detailsText, UiFormat.Warning(Loc.Format("ui.camp.lot_locked", lot.HomeLevel, camp.HomeLevel)));
+                return 0;
+            }
             List<BuildingData> options = camp.BuildingsFor(lot);
             string details = Loc.Get(options.Count > 0 ? "ui.camp.lot_empty" : "ui.camp.no_options");
+            if (options.Count > 0 && camp.BuildersBusy)
+            {
+                details += "\n" + UiFormat.Warning(Loc.Format("ui.camp.builders_busy", camp.ActiveConstructions, camp.BuildSlots));
+            }
             if (options.Count > 0 && !shownNear)
             {
                 details += "\n" + UiFormat.Warning(Loc.Get("ui.camp.come_closer"));
@@ -221,6 +244,7 @@ namespace SurvivalLife.UI
                             Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level);
                         break;
                     default:
+                        // Строители заняты — цена всё равно видна, кнопка неактивна (причина — в тексте выше)
                         label = Loc.Format("ui.camp.build_option", name, UiFormat.Cost(first.cost, session),
                             UiFormat.Time(first.buildTimeSeconds));
                         break;
@@ -252,6 +276,7 @@ namespace SurvivalLife.UI
             if (lot.IsConstructing)
             {
                 builder.Append(ConstructionText(lot));
+                builder.Append('\n').Append(Loc.Format("ui.camp.builders", camp.ActiveConstructions, camp.BuildSlots));
             }
             else
             {
@@ -316,6 +341,11 @@ namespace SurvivalLife.UI
             {
                 AppendBroadcast();
             }
+            if ((next != null || fork) && !lot.IsConstructing && camp.BuildersBusy)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.camp.builders_busy", camp.ActiveConstructions,
+                    camp.BuildSlots)));
+            }
             bool hasAction = production.Active || ((next != null || fork) && !lot.IsConstructing) ||
                              (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0) ||
                              recipes.Count > 0 || canInstall;
@@ -358,6 +388,9 @@ namespace SurvivalLife.UI
 
             if (lot.IsConstructing)
             {
+                // Отмена: всё, что заплатили, — обратно на склад
+                SetButton(index++, Loc.Format("ui.camp.cancel_build", UiFormat.Cost(camp.CancelRefund(lot), null)),
+                    shownNear, () => camp.TryCancelConstruction(lot), "cancel");
                 if (Debug.isDebugBuild)
                 {
                     SetButton(index++, Loc.Get("ui.camp.debug_finish"), true, () => camp.DebugFinishNow(lot));
@@ -404,7 +437,9 @@ namespace SurvivalLife.UI
             else
             {
                 BuildCheckResult check = camp.CanUpgrade(lot);
-                string gain = NextLevelGain(next);
+                string gain = NextLevelGain(next, lot.Building.id == CampController.HouseId
+                    ? camp.LotsOpenedAt(lot.Level + 1)
+                    : 0);
                 string label = string.IsNullOrEmpty(gain)
                     ? Loc.Format("ui.camp.upgrade", lot.Level + 1, UiFormat.Cost(next.cost, session),
                         UiFormat.Time(next.buildTimeSeconds))
@@ -649,9 +684,17 @@ namespace SurvivalLife.UI
                 : Loc.Format("ui.defense.effect", Mathf.CeilToInt(level.defenseHealth));
 
         /// <summary>Что даст следующий уровень — коротко, для кнопки «Улучшить» (прочность и огонь, склад, производство).</summary>
-        private static string NextLevelGain(BuildingLevel level)
+        private static string NextLevelGain(BuildingLevel level, int opensLots = 0)
         {
             var parts = new List<string>();
+            if (opensLots > 0)
+            {
+                parts.Add(Loc.Format("ui.camp.gain_lots", opensLots)); // Дом: новые участки
+            }
+            if (level.buildSlots > 0)
+            {
+                parts.Add(Loc.Format("ui.camp.gain_builders", level.buildSlots));
+            }
             if (level.defenseHealth > 0f)
             {
                 parts.Add(level.defensePower > 0

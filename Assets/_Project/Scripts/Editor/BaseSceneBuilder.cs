@@ -142,14 +142,18 @@ namespace SurvivalLife.EditorTools
             public Vector2 Position; // X, Z
             public Vector2 Footprint; // X, Z
             public string StartBuilding;
+            /// <summary>С какого уровня Дома участок открыт (1 — сразу).</summary>
+            public int HomeLevel;
 
-            public LotSpec(string id, LotSize size, float x, float z, float sizeX, float sizeZ, string start = null)
+            public LotSpec(string id, LotSize size, float x, float z, float sizeX, float sizeZ, string start = null,
+                int homeLevel = 1)
             {
                 Id = id;
                 Size = size;
                 Position = new Vector2(x, z);
                 Footprint = new Vector2(sizeX, sizeZ);
                 StartBuilding = start;
+                HomeLevel = homeLevel;
             }
 
             public Rect Rect => new Rect(Position - Footprint * 0.5f, Footprint);
@@ -171,17 +175,17 @@ namespace SurvivalLife.EditorTools
                 new LotSpec("lot_large_1", LotSize.Large, -8f, 9f, 8f, 6f, "house"),
                 new LotSpec("lot_large_2", LotSize.Large, 4f, 9f, 8f, 6f, "storage"),
                 new LotSpec("lot_large_3", LotSize.Large, -8f, 1f, 8f, 6f),
-                new LotSpec("lot_large_4", LotSize.Large, 4f, 1f, 8f, 6f),
+                new LotSpec("lot_large_4", LotSize.Large, 4f, 1f, 8f, 6f, homeLevel: 2),
 
                 // Малые 4×4: колонка справа и ряд снизу
                 new LotSpec("lot_small_1", LotSize.Small, 12f, 9f, 4f, 4f),
                 new LotSpec("lot_small_2", LotSize.Small, 12f, 2.5f, 4f, 4f),
                 new LotSpec("lot_small_3", LotSize.Small, 12f, -4f, 4f, 4f),
                 new LotSpec("lot_small_4", LotSize.Small, 12f, -10f, 4f, 4f),
-                new LotSpec("lot_small_5", LotSize.Small, -11f, -9f, 4f, 4f),
-                new LotSpec("lot_small_6", LotSize.Small, -5f, -9f, 4f, 4f),
-                new LotSpec("lot_small_7", LotSize.Small, 1f, -9f, 4f, 4f),
-                new LotSpec("lot_small_8", LotSize.Small, 7f, -9f, 4f, 4f),
+                new LotSpec("lot_small_5", LotSize.Small, -11f, -9f, 4f, 4f, homeLevel: 2),
+                new LotSpec("lot_small_6", LotSize.Small, -5f, -9f, 4f, 4f, homeLevel: 2),
+                new LotSpec("lot_small_7", LotSize.Small, 1f, -9f, 4f, 4f, homeLevel: 3),
+                new LotSpec("lot_small_8", LotSize.Small, 7f, -9f, 4f, 4f, homeLevel: 3),
             };
 
             // У ограды 3×1.5 (вдоль забора)
@@ -194,13 +198,14 @@ namespace SurvivalLife.EditorTools
             {
                 lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, -p, 3f, 1.5f));
             }
+            // Боковые — с Домом 2 (сначала держим север и юг)
             foreach (float z in new[] { -5f, 5f })
             {
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f, homeLevel: 2));
             }
             foreach (float z in new[] { -5f, 5f })
             {
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: 2));
             }
             return lots;
         }
@@ -242,7 +247,8 @@ namespace SurvivalLife.EditorTools
                 }
 
                 var lot = lotGo.AddComponent<BuildingLot>();
-                lot.SetupInEditor(spec.Id, spec.Size, spec.Footprint, plate.GetComponent<Renderer>(), buildingMat, start);
+                lot.SetupInEditor(spec.Id, spec.Size, spec.Footprint, plate.GetComponent<Renderer>(), buildingMat, start,
+                    spec.HomeLevel);
             }
 
             return camp;
@@ -1926,9 +1932,11 @@ namespace SurvivalLife.EditorTools
             Text status = CreateLayoutText(window.transform, "Status", font, 26, TextAnchor.UpperLeft);
             Text barterHeader = CreateLayoutText(window.transform, "BarterHeader", font, 26, TextAnchor.UpperLeft);
             barterHeader.fontStyle = FontStyle.Bold;
-            var barterTexts = new Text[4];
-            var barterButtons = new Button[4];
-            var barterLabels = new Text[4];
+            // Строк — сколько обменов за приезд (TraderSettings.barterSlots, с 17.12 — 5)
+            int barterRows = Mathf.Max(4, TraderMenu.GetOrCreateSettings().barterSlots);
+            var barterTexts = new Text[barterRows];
+            var barterButtons = new Button[barterRows];
+            var barterLabels = new Text[barterRows];
             for (int i = 0; i < barterTexts.Length; i++)
             {
                 barterTexts[i] = CreateTraderRow(window.transform, "Barter" + i, font, sprite,

@@ -25,6 +25,8 @@ namespace SurvivalLife.EditorTools
             public (string id, int count)[] Cost = new (string, int)[0];
             public float Time;
             public int Storage;
+            /// <summary>Дом: сколько строек одновременно (строители).</summary>
+            public int BuildSlots;
             public string Produces;
             public float PerHour;
             public int Buffer;
@@ -103,9 +105,10 @@ namespace SurvivalLife.EditorTools
                     // Кровати — из мебели в интерьере; Slots — сколько ставится бесплатно (новая игра / старое сохранение)
                     Levels = new[]
                     {
-                        new LevelSpec { Time = 0f, Slots = 2, InteriorW = 3, InteriorH = 2 },
-                        new LevelSpec { Cost = C(("wood", 20), ("metal", 5)), Time = 60f, Slots = 4, InteriorW = 4, InteriorH = 3 },
-                        new LevelSpec { Cost = C(("wood", 40), ("metal", 15), ("parts", 5)), Time = 300f, Slots = 6, InteriorW = 5, InteriorH = 4 },
+                        // BuildSlots — строек одновременно; уровень Дома открывает участки (BaseSceneBuilder.LotLayout)
+                        new LevelSpec { Time = 0f, Slots = 2, InteriorW = 3, InteriorH = 2, BuildSlots = 2 },
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 5)), Time = 60f, Slots = 4, InteriorW = 4, InteriorH = 3, BuildSlots = 3 },
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 15), ("parts", 5)), Time = 300f, Slots = 6, InteriorW = 5, InteriorH = 4, BuildSlots = 4 },
                     },
                 },
                 new Spec
@@ -442,6 +445,7 @@ namespace SurvivalLife.EditorTools
                 {
                     buildTimeSeconds = l.Time,
                     storageCapacity = l.Storage,
+                    buildSlots = l.BuildSlots,
                     producedItem = string.IsNullOrEmpty(l.Produces) ? null : items.GetById(l.Produces),
                     producedPerHour = l.PerHour,
                     productionCapacity = l.Buffer,
@@ -502,6 +506,11 @@ namespace SurvivalLife.EditorTools
                 if (data.levels[i].survivorSlots == 0 && spec.Levels[i].Slots > 0)
                 {
                     data.levels[i].survivorSlots = spec.Levels[i].Slots;
+                    changed = true;
+                }
+                if (data.levels[i].buildSlots == 0 && spec.Levels[i].BuildSlots > 0)
+                {
+                    data.levels[i].buildSlots = spec.Levels[i].BuildSlots; // строители Дома (с 17.12)
                     changed = true;
                 }
                 if (data.levels[i].interiorWidth == 0 && spec.Levels[i].InteriorW > 0)
