@@ -429,10 +429,42 @@ namespace SurvivalLife.Core
             return false;
         }
 
+        /// <summary>Временные границы камеры (герой зашёл в комнату вдали от базы). Снять — ClearBoundsOverride.</summary>
+        public void SetBoundsOverride(Vector2 min, Vector2 max)
+        {
+            boundsOverride = true;
+            overrideMin = min;
+            overrideMax = max;
+        }
+
+        public void ClearBoundsOverride()
+        {
+            boundsOverride = false;
+        }
+
+        /// <summary>Приближение камеры (ортографический размер, в пределах minZoom..maxZoom).</summary>
+        public float Zoom
+        {
+            get => zoom;
+            set
+            {
+                zoom = value;
+                Apply();
+            }
+        }
+
+        public float MinZoom => minZoom;
+
+        private bool boundsOverride;
+        private Vector2 overrideMin;
+        private Vector2 overrideMax;
+
         private void Apply()
         {
-            focus.x = Mathf.Clamp(focus.x, boundsMin.x, boundsMax.x);
-            focus.z = Mathf.Clamp(focus.z, boundsMin.y, boundsMax.y);
+            Vector2 min = boundsOverride ? overrideMin : boundsMin;
+            Vector2 max = boundsOverride ? overrideMax : boundsMax;
+            focus.x = Mathf.Clamp(focus.x, min.x, max.x);
+            focus.z = Mathf.Clamp(focus.z, min.y, max.y);
             focus.y = 0f;
             zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
 

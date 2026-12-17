@@ -37,6 +37,7 @@ namespace SurvivalLife.UI
         private GameSession session;
         private RadioBroadcast radio;
         private InteriorWindow interiorWindow;
+        private LivingRooms livingRooms;
         private BuildingLot shown;
         private bool shownNear;
         private float nextTimerRefresh;
@@ -53,6 +54,7 @@ namespace SurvivalLife.UI
             }
             radio = FindAnyObjectByType<RadioBroadcast>();
             interiorWindow = FindAnyObjectByType<InteriorWindow>();
+            livingRooms = FindAnyObjectByType<LivingRooms>();
         }
 
         private void OnEnable()
@@ -373,6 +375,11 @@ namespace SurvivalLife.UI
             if (recipes.Count > 0 && craftWindow != null)
             {
                 SetButton(index++, Loc.Get("ui.camp.craft_open"), true, () => craftWindow.Open(lot));
+            }
+            // Жильё: зайти внутрь (герой у постройки) — там отдыхают выжившие
+            if (livingRooms != null && !lot.IsEmpty && lot.Level > 0 && lot.Building.category == BuildingCategory.Living)
+            {
+                SetButton(index++, Loc.Get("ui.room.enter"), livingRooms.CanEnter(lot), () => livingRooms.Enter(lot));
             }
             // Интерьер (Дом): схема с мебелью — смотреть можно издалека, расставлять — подойдя
             if (interiorWindow != null && camp.HasInterior(lot))

@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aed97e84de749efa382ed14005dc3a9, type: 3}
+  m_Name: SurvivorChatter
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.SurvivorChatter
+  workKeys:
+  - chatter.work.1
+  - chatter.work.2
+  - chatter.work.3
+  - chatter.work.4
+  - chatter.work.5
+  - chatter.work.6
+  - chatter.work.7
+  - chatter.work.8
+  - chatter.work.9
+  - chatter.work.10
+  - chatter.work.11
+  - chatter.work.12
+  - chatter.work.13
+  - chatter.work.14
+  - chatter.work.15
+  - chatter.work.16
+  - chatter.work.17
+  - chatter.work.18
+  - chatter.work.19
+  - chatter.work.20
+  replyKeys:
+  - chatter.reply.1
+  - chatter.reply.2
+  - chatter.reply.3
+  - chatter.reply.4
+  - chatter.reply.5
+  - chatter.reply.6
+  - chatter.reply.7
+  - chatter.reply.8
+  - chatter.reply.9
+  - chatter.reply.10
+  unhappyKeys:
+  - chatter.unhappy.1
+  - chatter.unhappy.2
+  - chatter.unhappy.3
+  - chatter.unhappy.4
+  - chatter.unhappy.5
+  - chatter.unhappy.6
+  sleepKeys:
+  - chatter.sleep.1
+  - chatter.sleep.2
+  - chatter.sleep.3
+  - chatter.sleep.4
+  - chatter.sleep.5
+  - chatter.sleep.6
+  - chatter.sleep.7
+  - chatter.sleep.8
+  - chatter.sleep.9
+  - chatter.sleep.10
+  - chatter.sleep.11
+  - chatter.sleep.12
+  workInterval: {x: 7, y: 14}
+  replyChance: 0.6
+  replyDelay: 2.5
+  sleepInterval: {x: 6, y: 14}
+  bubbleSeconds: 4

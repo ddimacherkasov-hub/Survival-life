@@ -65,7 +65,8 @@ namespace SurvivalLife.EditorTools
             camp.SetSurvivorSettingsInEditor(SurvivorsMenu.GetOrCreateSettings());
             BuildGate(camp, survivors);
             BuildHero(cameraController, camp);
-            BuildUi(camp, items, survivors);
+            GameObject canvas = BuildUi(camp, items, survivors);
+            BuildCampLife(canvas, camp, survivors, cameraController, buildingMat);
             BuildTouchControls();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -388,7 +389,7 @@ namespace SurvivalLife.EditorTools
 
         private static Color DarkPanel => new Color(0.08f, 0.08f, 0.08f, 0.82f);
 
-        private static void BuildUi(CampController camp, ItemDatabase items, SurvivorController survivors)
+        private static GameObject BuildUi(CampController camp, ItemDatabase items, SurvivorController survivors)
         {
             GameObject canvas = PrototypeSceneBuilder.CreateCanvas("BaseUI", 10);
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -496,6 +497,99 @@ namespace SurvivalLife.EditorTools
             {
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             }
+            return canvas;
+        }
+
+        /// <summary>
+        /// Жизнь лагеря: сутки (свет), комнаты жилья (герой заходит), фигуры выживших (работа, сон, разговоры),
+        /// облачка реплик (под всеми окнами), часы и кнопка «Выйти на улицу».
+        /// </summary>
+        private static void BuildCampLife(GameObject canvas, CampController camp, SurvivorController survivors,
+            BaseCameraController cameraController, Material material)
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Sprite sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            Light sun = null;
+            foreach (Light light in Object.FindObjectsByType<Light>())
+            {
+                if (light.type == LightType.Directional)
+                {
+                    sun = light;
+                }
+            }
+            var dayCycle = new GameObject("DayCycle").AddComponent<DayCycle>();
+            dayCycle.SetupInEditor(SurvivorsMenu.GetOrCreateDayCycle(), sun);
+
+            // Облачка реплик — первым ребёнком холста, чтобы окна были поверх
+            var bubbleLayer = new GameObject("SpeechBubbles", typeof(RectTransform));
+            bubbleLayer.transform.SetParent(canvas.transform, false);
+            bubbleLayer.transform.SetAsFirstSibling();
+            var layerRect = bubbleLayer.GetComponent<RectTransform>();
+            layerRect.anchorMin = Vector2.zero;
+            layerRect.anchorMax = Vector2.one;
+            layerRect.sizeDelta = Vector2.zero;
+            var bubble = new GameObject("BubbleTemplate", typeof(RectTransform), typeof(Image));
+            bubble.transform.SetParent(bubbleLayer.transform, false);
+            var bubbleRect = bubble.GetComponent<RectTransform>();
+            bubbleRect.anchorMin = bubbleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            bubbleRect.pivot = new Vector2(0.5f, 0f);
+            bubbleRect.sizeDelta = new Vector2(300f, 60f);
+            var bubbleImage = bubble.GetComponent<Image>();
+            bubbleImage.sprite = sprite;
+            bubbleImage.type = Image.Type.Sliced;
+            bubbleImage.color = new Color(0.97f, 0.95f, 0.88f, 0.94f);
+            bubbleImage.raycastTarget = false;
+            Text bubbleText = CreateText(bubble.transform, "Text", font, 24, TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 60f));
+            StretchLabel(bubbleText);
+            var textRect = bubbleText.GetComponent<RectTransform>();
+            textRect.offsetMin = new Vector2(14f, 9f);
+            textRect.offsetMax = new Vector2(-14f, -9f);
+            bubbleText.color = new Color(0.12f, 0.1f, 0.08f);
+            bubbleText.fontStyle = FontStyle.Normal;
+            bubbleText.supportRichText = true;
+            bubbleText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            bubble.SetActive(false);
+            var bubbles = bubbleLayer.AddComponent<SpeechBubbles>();
+            bubbles.SetupInEditor(bubbleRect);
+
+            // Часы под полосой ресурсов слева; отладка «+3 ч» — справа под другими отладочными кнопками
+            GameObject clockPanel = CreatePanel(canvas.transform, "ClockPanel", sprite,
+                new Vector2(0f, 1f), new Vector2(24f, -112f), new Vector2(380f, 52f), new Vector2(0f, 1f));
+            Text clock = CreateText(clockPanel.transform, "ClockText", font, 30, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(360f, 48f), new Vector2(0f, 0.5f));
+            Button debugTime = CreateButton(canvas.transform, "DebugTimeButton", sprite, font, 22,
+                new Vector2(1f, 1f), new Vector2(-180f, -255f), new Vector2(280f, 50f),
+                new Color(0.15f, 0.25f, 0.4f, 0.85f), out Text debugTimeLabel);
+            clockPanel.AddComponent<DayClockHud>().SetupInEditor(dayCycle, clock, debugTime, debugTimeLabel);
+
+            // Выйти на улицу (пока герой в комнате)
+            Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
+                new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(420f, 96f),
+                new Color(0.75f, 0.55f, 0.2f, 0.95f), out Text exitLabel);
+
+            var rooms = camp.gameObject.AddComponent<LivingRooms>();
+            rooms.SetupInEditor(camp, cameraController, material, exit, exitLabel);
+
+            // Фигура выжившего: капсула поменьше героя, без коллайдера (цвет — по выжившему)
+            var lifeGo = new GameObject("CampLife");
+            GameObject figure = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            figure.name = "SurvivorTemplate";
+            Object.DestroyImmediate(figure.GetComponent<Collider>());
+            figure.transform.SetParent(lifeGo.transform, false);
+            figure.transform.localScale = Vector3.one * 0.8f;
+            figure.GetComponent<MeshRenderer>().sharedMaterial = material;
+            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            head.name = "Face";
+            Object.DestroyImmediate(head.GetComponent<Collider>());
+            head.transform.SetParent(figure.transform, false);
+            head.transform.localPosition = new Vector3(0f, 0.55f, 0.42f);
+            head.transform.localScale = new Vector3(0.35f, 0.15f, 0.15f);
+            head.GetComponent<MeshRenderer>().sharedMaterial = material;
+            figure.SetActive(false);
+            lifeGo.AddComponent<CampLife>().SetupInEditor(camp, survivors, dayCycle, rooms, bubbles,
+                SurvivorsMenu.GetOrCreateChatter(), figure);
         }
 
         /// <summary>Полоса сверху: название базы, ресурсы (значок + число), заполненность склада.</summary>

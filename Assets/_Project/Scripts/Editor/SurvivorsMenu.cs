@@ -14,6 +14,11 @@ namespace SurvivalLife.EditorTools
     {
         private const string Folder = "Assets/_Project/Data/Survivors";
         private const string SettingsPath = Folder + "/SurvivorSettings.asset";
+        private const string DayCyclePath = Folder + "/DayCycleSettings.asset";
+        private const string ChatterPath = Folder + "/SurvivorChatter.asset";
+
+        /// <summary>Сколько реплик каждой темы в Loc.cs (chatter.work.1..N и т.д.).</summary>
+        private const int WorkLines = 20, ReplyLines = 10, UnhappyLines = 6, SleepLines = 12;
         private const string ItemDatabasePath = "Assets/_Project/Data/Items/ItemDatabase.asset";
 
         private static readonly string[] DefaultNames =
@@ -27,6 +32,68 @@ namespace SurvivalLife.EditorTools
         private static void CreateMenu()
         {
             Selection.activeObject = GetOrCreateSettings();
+        }
+
+        /// <summary>Сутки базы (Data/Survivors/DayCycleSettings.asset): создать, если нет.</summary>
+        public static DayCycleSettings GetOrCreateDayCycle()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<DayCycleSettings>(DayCyclePath);
+            if (settings != null)
+            {
+                return settings;
+            }
+            EnsureFolder();
+            settings = ScriptableObject.CreateInstance<DayCycleSettings>();
+            AssetDatabase.CreateAsset(settings, DayCyclePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Создан " + DayCyclePath);
+            return settings;
+        }
+
+        /// <summary>Реплики выживших (Data/Survivors/SurvivorChatter.asset): создать, если нет; пустые списки — заполнить.</summary>
+        public static SurvivorChatter GetOrCreateChatter()
+        {
+            var chatter = AssetDatabase.LoadAssetAtPath<SurvivorChatter>(ChatterPath);
+            bool created = chatter == null;
+            if (created)
+            {
+                EnsureFolder();
+                chatter = ScriptableObject.CreateInstance<SurvivorChatter>();
+            }
+            bool changed = Fill(chatter.workKeys, "work", WorkLines) | Fill(chatter.replyKeys, "reply", ReplyLines) |
+                           Fill(chatter.unhappyKeys, "unhappy", UnhappyLines) | Fill(chatter.sleepKeys, "sleep", SleepLines);
+            if (created)
+            {
+                AssetDatabase.CreateAsset(chatter, ChatterPath);
+                Debug.Log("[Survival Life] Создан " + ChatterPath);
+            }
+            else if (changed)
+            {
+                EditorUtility.SetDirty(chatter);
+            }
+            AssetDatabase.SaveAssets();
+            return chatter;
+        }
+
+        private static bool Fill(List<string> keys, string topic, int count)
+        {
+            if (keys.Count > 0)
+            {
+                return false;
+            }
+            for (int i = 1; i <= count; i++)
+            {
+                keys.Add("chatter." + topic + "." + i);
+            }
+            return true;
+        }
+
+        private static void EnsureFolder()
+        {
+            if (!AssetDatabase.IsValidFolder(Folder))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project/Data", "Survivors");
+            }
         }
 
         public static SurvivorSettings GetOrCreateSettings()

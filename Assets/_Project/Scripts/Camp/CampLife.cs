@@ -1,0 +1,650 @@
+using System.Collections.Generic;
+using SurvivalLife.Localization;
+using SurvivalLife.Save;
+using SurvivalLife.UI;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>
+    /// Жизнь лагеря: каждый выживший — фигура на базе. Днём работник стоит у своей постройки, без работы — бродит по двору;
+    /// вечером (DayCycle) все идут к своему жилью и ложатся на кровать в комнате (LivingRooms), утром выходят.
+    /// Работники одной постройки болтают (реплики — SurvivorChatter), спящие бормочут, когда герой у них в комнате.
+    /// Ходят по навигационной сетке, которая строится в игре по коллайдерам базы (и перестраивается после стройки).
+    /// </summary>
+    [DefaultExecutionOrder(30)] // после CampController, SurvivorController, LivingRooms
+    public class CampLife : MonoBehaviour
+    {
+        [SerializeField] private CampController camp;
+        [SerializeField] private SurvivorController survivors;
+        [SerializeField] private DayCycle dayCycle;
+        [SerializeField] private LivingRooms rooms;
+        [SerializeField] private SpeechBubbles bubbles;
+        [SerializeField] private SurvivorChatter chatter;
+        [Tooltip("Неактивная фигура выжившего (капсула без коллайдера)")]
+        [SerializeField] private GameObject figureTemplate;
+
+        [Header("Движение")]
+        [SerializeField] private float walkSpeed = 2.2f;
+        [SerializeField] private float thinkInterval = 0.4f;
+        [Tooltip("Двор для прогулок (XZ), безработные бродят тут")]
+        [SerializeField] private Vector2 yardMin = new Vector2(-13f, -13f);
+        [SerializeField] private Vector2 yardMax = new Vector2(13f, 13f);
+        [Tooltip("Где строить навигационную сетку (база)")]
+        [SerializeField] private Vector3 navCenter = new Vector3(0f, 1f, 0f);
+        [SerializeField] private Vector3 navSize = new Vector3(40f, 8f, 40f);
+        [Tooltip("Откуда приходят новенькие (у ворот, внутри ограды)")]
+        [SerializeField] private Vector3 gatePoint = new Vector3(0f, 0f, -13f);
+
+        private enum Activity
+        {
+            Walking,
+            Working,
+            Idle,
+            Asleep,
+        }
+
+        private class Figure
+        {
+            public SurvivorState Survivor;
+            public GameObject Go;
+            public NavMeshAgent Agent;
+            public Activity Activity;
+            public Vector3 Target;
+            public string TargetLotId;
+            public float NextWander;
+            public float NextMumble;
+        }
+
+        private readonly List<Figure> figures = new List<Figure>();
+        private readonly Dictionary<string, float> nextChat = new Dictionary<string, float>();
+        private readonly List<(float at, Figure who, string key)> pendingReplies = new List<(float, Figure, string)>();
+        private MaterialPropertyBlock block;
+        private NavMeshData navData;
+        private NavMeshDataInstance navInstance;
+        private bool navDirty = true;
+        private float navRebuildAt;
+        private float nextThink;
+        private GameSession session;
+
+        public int FigureCount => figures.Count;
+
+        private void Awake()
+        {
+            if (camp == null)
+            {
+                camp = FindAnyObjectByType<CampController>();
+            }
+            if (survivors == null)
+            {
+                survivors = FindAnyObjectByType<SurvivorController>();
+            }
+            if (dayCycle == null)
+            {
+                dayCycle = FindAnyObjectByType<DayCycle>();
+            }
+            if (rooms == null)
+            {
+                rooms = FindAnyObjectByType<LivingRooms>();
+            }
+            if (bubbles == null)
+            {
+                bubbles = FindAnyObjectByType<SpeechBubbles>();
+            }
+            if (figureTemplate != null)
+            {
+                figureTemplate.SetActive(false);
+            }
+        }
+
+        private void OnEnable()
+        {
+            session = GameSession.Instance;
+            session.SurvivorsChanged += OnSurvivorsChanged;
+            if (camp != null)
+            {
+                camp.LotChanged += OnLotChanged;
+            }
+            if (rooms != null)
+            {
+                rooms.RoomsChanged += OnRoomsChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (session != null)
+            {
+                session.SurvivorsChanged -= OnSurvivorsChanged;
+            }
+            if (camp != null)
+            {
+                camp.LotChanged -= OnLotChanged;
+            }
+            if (rooms != null)
+            {
+                rooms.RoomsChanged -= OnRoomsChanged;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (navInstance.valid)
+            {
+                navInstance.Remove();
+            }
+        }
+
+        private void Start()
+        {
+            BuildNavMesh();
+            SyncFigures();
+            SnapAll();
+        }
+
+        private void OnSurvivorsChanged()
+        {
+            SyncFigures();
+        }
+
+        private void OnLotChanged(BuildingLot lot)
+        {
+            // Стройка поменяла препятствия — пересобрать сетку чуть позже (несколько изменений подряд — один раз)
+            navDirty = true;
+            navRebuildAt = Time.unscaledTime + 0.5f;
+        }
+
+        private void OnRoomsChanged()
+        {
+            // Кровати могли сдвинуться — спящих перекладываем
+            foreach (Figure figure in figures)
+            {
+                if (figure.Activity == Activity.Asleep)
+                {
+                    LieDown(figure);
+                }
+            }
+        }
+
+        private void Update()
+        {
+            if (navDirty && Time.unscaledTime >= navRebuildAt)
+            {
+                BuildNavMesh();
+            }
+            if (Time.unscaledTime >= nextThink)
+            {
+                nextThink = Time.unscaledTime + thinkInterval;
+                foreach (Figure figure in figures)
+                {
+                    Think(figure);
+                }
+            }
+            foreach (Figure figure in figures)
+            {
+                Move(figure);
+            }
+            UpdateChatter();
+        }
+
+        // ---------- Фигуры ----------
+
+        /// <summary>Фигуры = выжившие в лагере (пришёл — появился, ушёл — пропал).</summary>
+        public void SyncFigures()
+        {
+            if (figureTemplate == null || session == null)
+            {
+                return;
+            }
+            List<SurvivorState> list = session.Camp.survivors;
+            for (int i = figures.Count - 1; i >= 0; i--)
+            {
+                if (!list.Contains(figures[i].Survivor))
+                {
+                    Destroy(figures[i].Go);
+                    figures.RemoveAt(i);
+                }
+            }
+            foreach (SurvivorState survivor in list)
+            {
+                if (figures.Exists(f => f.Survivor == survivor))
+                {
+                    continue;
+                }
+                GameObject go = Instantiate(figureTemplate, figureTemplate.transform.parent);
+                go.name = "Survivor_" + survivor.name;
+                go.SetActive(true);
+                Tint(go, survivor);
+                var figure = new Figure { Survivor = survivor, Go = go };
+                figures.Add(figure);
+                // Новенький входит через ворота и идёт по своим делам (при входе на базу SnapAll расставит сразу)
+                Place(figure, gatePoint);
+            }
+        }
+
+        /// <summary>Сразу расставить всех по местам (вход на базу, отладочная перемотка времени).</summary>
+        public void SnapAll()
+        {
+            foreach (Figure figure in figures)
+            {
+                Plan plan = PlanFor(figure);
+                if (plan.Sleep)
+                {
+                    LieDown(figure);
+                }
+                else
+                {
+                    StandUp(figure, plan.Point);
+                    figure.Activity = plan.Working ? Activity.Working : Activity.Idle;
+                    figure.Target = plan.Point;
+                    figure.TargetLotId = plan.LotId;
+                }
+            }
+        }
+
+        private struct Plan
+        {
+            public bool Sleep;
+            public bool Working;
+            public Vector3 Point;
+            public string LotId;
+        }
+
+        /// <summary>Где выжившему надо быть сейчас.</summary>
+        private Plan PlanFor(Figure figure)
+        {
+            BedSlot bed = BedOf(figure);
+            if (dayCycle != null && dayCycle.IsNight && bed.Lot != null)
+            {
+                return new Plan { Sleep = true, Point = rooms.DoorOutside(bed.Lot), LotId = bed.Lot.Id };
+            }
+            string lotId = figure.Survivor.WorkLotId;
+            BuildingLot lot = lotId != null ? camp.GetLot(lotId) : null;
+            if (lot != null && !lot.IsEmpty)
+            {
+                return new Plan { Working = true, Point = WorkSpot(lot, figure), LotId = lotId };
+            }
+            return new Plan { Point = figure.Activity == Activity.Asleep || figure.Target == Vector3.zero
+                ? RandomYardPoint() : figure.Target };
+        }
+
+        private BedSlot BedOf(Figure figure)
+        {
+            int index = session.Camp.survivors.IndexOf(figure.Survivor);
+            IReadOnlyList<BedSlot> beds = rooms != null ? rooms.BedSlots : null;
+            return beds != null && index >= 0 && index < beds.Count ? beds[index] : default;
+        }
+
+        private void Think(Figure figure)
+        {
+            Plan plan = PlanFor(figure);
+            if (plan.Sleep)
+            {
+                if (figure.Activity == Activity.Asleep)
+                {
+                    return;
+                }
+                // Идёт к своему жилью; дошёл — внутрь, на кровать
+                if (Arrived(figure, plan.Point))
+                {
+                    LieDown(figure);
+                }
+                else
+                {
+                    GoTo(figure, plan.Point, Activity.Walking, plan.LotId);
+                }
+                return;
+            }
+            if (figure.Activity == Activity.Asleep)
+            {
+                // Утро: выходит из жилья
+                BedSlot bed = BedOf(figure);
+                StandUp(figure, bed.Lot != null ? rooms.DoorOutside(bed.Lot) : RandomYardPoint());
+                figure.Activity = Activity.Walking;
+            }
+            if (plan.Working)
+            {
+                if (Arrived(figure, plan.Point))
+                {
+                    if (figure.Activity != Activity.Working)
+                    {
+                        figure.Activity = Activity.Working;
+                        Face(figure, camp.GetLot(plan.LotId).Center);
+                    }
+                }
+                else
+                {
+                    GoTo(figure, plan.Point, Activity.Walking, plan.LotId);
+                }
+                return;
+            }
+            // Без работы: бродит по двору
+            if (Time.unscaledTime >= figure.NextWander || figure.Activity == Activity.Working)
+            {
+                figure.NextWander = Time.unscaledTime + Random.Range(5f, 11f);
+                GoTo(figure, RandomYardPoint(), Activity.Walking, null);
+            }
+            else if (Arrived(figure, figure.Target))
+            {
+                figure.Activity = Activity.Idle;
+            }
+        }
+
+        /// <summary>Место у постройки: на краю участка со стороны двора, работники — рядом друг с другом.</summary>
+        private Vector3 WorkSpot(BuildingLot lot, Figure figure)
+        {
+            List<SurvivorState> workers = camp.WorkersOf(lot);
+            int index = Mathf.Max(0, workers.IndexOf(figure.Survivor));
+            Vector3 door = rooms != null ? rooms.DoorOutside(lot) : lot.Center;
+            Vector3 along = Mathf.Abs(door.x - lot.Center.x) > Mathf.Abs(door.z - lot.Center.z) ? Vector3.forward : Vector3.right;
+            float offset = (index - (workers.Count - 1) * 0.5f) * 1.1f;
+            return door + along * offset;
+        }
+
+        private Vector3 RandomYardPoint()
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                var point = new Vector3(Random.Range(yardMin.x, yardMax.x), 0f, Random.Range(yardMin.y, yardMax.y));
+                if (NavMesh.SamplePosition(point, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+                {
+                    return hit.position;
+                }
+            }
+            return new Vector3(0f, 0f, -6f);
+        }
+
+        // ---------- Движение ----------
+
+        private void GoTo(Figure figure, Vector3 point, Activity activity, string lotId)
+        {
+            figure.Activity = activity;
+            figure.TargetLotId = lotId;
+            if ((figure.Target - point).sqrMagnitude < 0.01f && figure.Agent != null && figure.Agent.hasPath)
+            {
+                return;
+            }
+            figure.Target = point;
+            if (figure.Agent != null && figure.Agent.enabled && figure.Agent.isOnNavMesh)
+            {
+                figure.Agent.SetDestination(point);
+            }
+        }
+
+        private void Move(Figure figure)
+        {
+            if (figure.Activity == Activity.Asleep || (figure.Agent != null && figure.Agent.enabled && figure.Agent.isOnNavMesh))
+            {
+                return;
+            }
+            // Без сетки — напрямик
+            Vector3 position = figure.Go.transform.position;
+            Vector3 target = new Vector3(figure.Target.x, position.y, figure.Target.z);
+            figure.Go.transform.position = Vector3.MoveTowards(position, target, walkSpeed * Time.deltaTime);
+        }
+
+        private bool Arrived(Figure figure, Vector3 point)
+        {
+            Vector3 delta = figure.Go.transform.position - point;
+            delta.y = 0f;
+            return delta.magnitude < 0.7f;
+        }
+
+        private void Face(Figure figure, Vector3 point)
+        {
+            Vector3 dir = point - figure.Go.transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.01f)
+            {
+                figure.Go.transform.rotation = Quaternion.LookRotation(dir);
+            }
+        }
+
+        /// <summary>Поставить фигуру на землю в точку (включить ходьбу).</summary>
+        private void Place(Figure figure, Vector3 ground)
+        {
+            StandUp(figure, ground);
+            figure.Target = ground;
+        }
+
+        private void StandUp(Figure figure, Vector3 ground)
+        {
+            Transform t = figure.Go.transform;
+            t.rotation = Quaternion.identity;
+            if (figure.Agent == null)
+            {
+                figure.Agent = figure.Go.GetComponent<NavMeshAgent>();
+            }
+            if (figure.Agent == null && navInstance.valid)
+            {
+                figure.Agent = figure.Go.AddComponent<NavMeshAgent>();
+                figure.Agent.radius = 0.3f;
+                figure.Agent.height = 2f;
+                figure.Agent.baseOffset = 1f;
+                figure.Agent.speed = walkSpeed;
+                figure.Agent.angularSpeed = 540f;
+                figure.Agent.acceleration = 12f;
+                figure.Agent.stoppingDistance = 0.2f;
+                figure.Agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            }
+            if (figure.Agent != null)
+            {
+                figure.Agent.enabled = true;
+                if (NavMesh.SamplePosition(ground, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+                {
+                    figure.Agent.Warp(hit.position);
+                }
+                else
+                {
+                    figure.Agent.enabled = false;
+                    t.position = ground + Vector3.up;
+                }
+            }
+            else
+            {
+                t.position = ground + Vector3.up;
+            }
+        }
+
+        /// <summary>Лечь на свою кровать в комнате жилья.</summary>
+        private void LieDown(Figure figure)
+        {
+            BedSlot bed = BedOf(figure);
+            if (bed.Lot == null)
+            {
+                return;
+            }
+            if (figure.Agent != null)
+            {
+                figure.Agent.enabled = false;
+            }
+            figure.Go.transform.SetPositionAndRotation(bed.Position, bed.Rotation);
+            figure.Activity = Activity.Asleep;
+            figure.NextMumble = Time.unscaledTime + Random.Range(1.5f, 5f);
+        }
+
+        // ---------- Сетка ----------
+
+        private void BuildNavMesh()
+        {
+            navDirty = false;
+            var bounds = new Bounds(navCenter, navSize);
+            var sources = new List<NavMeshBuildSource>();
+            // Герой (Ignore Raycast) — не препятствие
+            int mask = ~(1 << 2);
+            NavMeshBuilder.CollectSources(bounds, mask, NavMeshCollectGeometry.PhysicsColliders, 0,
+                new List<NavMeshBuildMarkup>(), sources);
+            NavMeshBuildSettings settings = NavMesh.GetSettingsByID(0);
+            settings.agentRadius = 0.3f;
+            if (navData == null)
+            {
+                navData = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
+                navInstance = NavMesh.AddNavMeshData(navData);
+            }
+            else
+            {
+                NavMeshBuilder.UpdateNavMeshData(navData, settings, sources, bounds);
+            }
+        }
+
+        // ---------- Разговоры ----------
+
+        private void UpdateChatter()
+        {
+            if (chatter == null || bubbles == null)
+            {
+                return;
+            }
+            float now = Time.unscaledTime;
+            // Ответы напарников
+            for (int i = pendingReplies.Count - 1; i >= 0; i--)
+            {
+                if (now >= pendingReplies[i].at)
+                {
+                    var (_, who, key) = pendingReplies[i];
+                    pendingReplies.RemoveAt(i);
+                    if (who.Activity == Activity.Working)
+                    {
+                        Say(who, key, false);
+                    }
+                }
+            }
+            // Работники одной постройки
+            var groups = new Dictionary<string, List<Figure>>();
+            foreach (Figure figure in figures)
+            {
+                if (figure.Activity == Activity.Working && figure.TargetLotId != null)
+                {
+                    if (!groups.TryGetValue(figure.TargetLotId, out List<Figure> group))
+                    {
+                        groups[figure.TargetLotId] = group = new List<Figure>();
+                    }
+                    group.Add(figure);
+                }
+            }
+            foreach (KeyValuePair<string, List<Figure>> pair in groups)
+            {
+                if (pair.Value.Count < 2)
+                {
+                    continue;
+                }
+                if (!nextChat.TryGetValue(pair.Key, out float at))
+                {
+                    nextChat[pair.Key] = now + Random.Range(1.5f, chatter.workInterval.x);
+                    continue;
+                }
+                if (now >= at)
+                {
+                    ChatAt(pair.Value);
+                    nextChat[pair.Key] = now + Random.Range(chatter.workInterval.x, chatter.workInterval.y);
+                }
+            }
+            // Спящие бормочут — только в комнате, где герой
+            BuildingLot room = rooms != null ? rooms.InsideLot : null;
+            if (room == null)
+            {
+                return;
+            }
+            foreach (Figure figure in figures)
+            {
+                if (figure.Activity == Activity.Asleep && BedOf(figure).Lot == room && now >= figure.NextMumble)
+                {
+                    figure.NextMumble = now + Random.Range(chatter.sleepInterval.x, chatter.sleepInterval.y);
+                    Say(figure, SurvivorChatter.Pick(chatter.sleepKeys), true);
+                }
+            }
+        }
+
+        /// <summary>Кто-то из работников говорит; напарник, может быть, ответит.</summary>
+        private void ChatAt(List<Figure> group)
+        {
+            Figure speaker = group[Random.Range(0, group.Count)];
+            bool unhappy = survivors != null && survivors.IsUnhappy(speaker.Survivor) && chatter.unhappyKeys.Count > 0;
+            string key = SurvivorChatter.Pick(unhappy && Random.value < 0.7f ? chatter.unhappyKeys : chatter.workKeys);
+            Say(speaker, key, false);
+            if (Random.value < chatter.replyChance)
+            {
+                Figure other = group[(group.IndexOf(speaker) + Random.Range(1, group.Count)) % group.Count];
+                pendingReplies.Add((Time.unscaledTime + chatter.replyDelay, other, SurvivorChatter.Pick(chatter.replyKeys)));
+            }
+        }
+
+        private void Say(Figure figure, string key, bool asleep)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return;
+            }
+            string text = Loc.Get(key);
+            string line = asleep
+                ? "<i>" + figure.Survivor.name + ": " + text + "</i>"
+                : "<b>" + figure.Survivor.name + ":</b> " + text;
+            bubbles.Say(figure.Go.transform, line, chatter.bubbleSeconds);
+        }
+
+        // ---------- Отладка и тесты ----------
+
+        /// <summary>Отладка: сразу заговорить у постройки (если там двое и больше).</summary>
+        public bool DebugChatNow(string lotId)
+        {
+            List<Figure> group = figures.FindAll(f => f.Activity == Activity.Working && f.TargetLotId == lotId);
+            if (group.Count < 2 || chatter == null)
+            {
+                return false;
+            }
+            ChatAt(group);
+            return true;
+        }
+
+        /// <summary>Отладка: спящие в комнате героя бормочут сейчас же.</summary>
+        public void DebugMumbleNow()
+        {
+            foreach (Figure figure in figures)
+            {
+                figure.NextMumble = 0f;
+            }
+        }
+
+        public string ActivityOf(SurvivorState survivor)
+        {
+            Figure figure = figures.Find(f => f.Survivor == survivor);
+            return figure != null ? figure.Activity.ToString() : "None";
+        }
+
+        public Vector3 PositionOf(SurvivorState survivor)
+        {
+            Figure figure = figures.Find(f => f.Survivor == survivor);
+            return figure != null ? figure.Go.transform.position : Vector3.zero;
+        }
+
+        private void Tint(GameObject go, SurvivorState survivor)
+        {
+            // Цвет одежды — по id, чтобы каждый был узнаваем
+            int hash = (survivor.id ?? survivor.name).GetHashCode();
+            Color color = Color.HSVToRGB(Mathf.Abs(hash % 360) / 360f, 0.45f, 0.8f);
+            block ??= new MaterialPropertyBlock();
+            foreach (Renderer renderer in go.GetComponentsInChildren<Renderer>())
+            {
+                renderer.GetPropertyBlock(block);
+                block.SetColor("_BaseColor", color);
+                block.SetColor("_Color", color);
+                renderer.SetPropertyBlock(block);
+            }
+        }
+
+#if UNITY_EDITOR
+        public void SetupInEditor(CampController controller, SurvivorController survivorController, DayCycle cycle,
+            LivingRooms livingRooms, SpeechBubbles speech, SurvivorChatter lines, GameObject template)
+        {
+            camp = controller;
+            survivors = survivorController;
+            dayCycle = cycle;
+            rooms = livingRooms;
+            bubbles = speech;
+            chatter = lines;
+            figureTemplate = template;
+        }
+#endif
+    }
+}
