@@ -13,7 +13,8 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Пауза: кнопка «II» на экране, Esc (если включено) и Start геймпада. «Продолжить / Настройки / Выйти в меню».
-    /// В рейде выход = провал рейда (рюкзак и опыт за рейд пропадают) — с предупреждением. На базе — сохранить и выйти:
+    /// В рейде «Покинуть рейд» = провал рейда (рюкзак и опыт за рейд пропадают), с предупреждением — и назад на базу
+    /// (там окно «Рейд провален»). На базе — сохранить и выйти в главное меню:
     /// стройки, еда и сезоны идут в реальном времени, пауза останавливает только картинку.
     /// Свернул игру на телефоне посреди рейда — при возврате открыта пауза.
     /// </summary>
@@ -205,7 +206,14 @@ namespace SurvivalLife.UI
             }
             Time.timeScale = 1f;
             AudioListener.pause = false;
-            SceneManager.LoadScene(SceneNames.MainMenu);
+            if (isRaid)
+            {
+                GameSession.Instance.ReturnToBase(); // сбежал из рейда — в лагерь, там итог «Рейд провален»
+            }
+            else
+            {
+                SceneManager.LoadScene(SceneNames.MainMenu);
+            }
         }
 
         private static void Stretch(RectTransform rect)
