@@ -66,6 +66,10 @@ namespace SurvivalLife.Camp
         public event Action<RaiderRaidReport> RaidResolved;
         /// <summary>Что-то изменилось (для окон).</summary>
         public event Action Changed;
+        /// <summary>Разведка нашла лагерь банды (имя разведчика).</summary>
+        public event Action<string> CampFound;
+
+        private ExpeditionController expeditions;
 
         public RaiderSettings Settings => settings;
         private GameSession Session => GameSession.Instance;
@@ -98,6 +102,72 @@ namespace SurvivalLife.Camp
             if (camp == null)
             {
                 camp = GetComponent<CampController>();
+            }
+            expeditions = GetComponent<ExpeditionController>();
+        }
+
+        private void OnEnable()
+        {
+            if (expeditions != null)
+            {
+                expeditions.Returned += OnExpeditionReturned;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (expeditions != null)
+            {
+                expeditions.Returned -= OnExpeditionReturned;
+            }
+        }
+
+        // ---------- Разведка лагеря (9.5) ----------
+
+        public bool CampIsFound => Session != null && Session.IsRaiderCampFound;
+
+        /// <summary>Шанс, что выживший выследит лагерь на вылазке.</summary>
+        public float ScoutChance(SurvivorState survivor)
+        {
+            if (!IsActive || CampIsFound || survivor == null)
+            {
+                return 0f;
+            }
+            int stats = camp != null
+                ? camp.StatWithGear(survivor, SurvivorStat.Aim) + camp.StatWithGear(survivor, SurvivorStat.Wits)
+                : survivor.GetStat(SurvivorStat.Aim) + survivor.GetStat(SurvivorStat.Wits);
+            return Mathf.Min(settings.scoutMaxChance,
+                settings.scoutBaseChance + stats * settings.scoutChancePerStat + State.raids * settings.scoutChancePerRaid);
+        }
+
+        private void OnExpeditionReturned(ExpeditionReport report) => TryScout(report.Survivor, UnityEngine.Random.value);
+
+        /// <summary>Бросок разведки (roll 0–1): меньше шанса — лагерь найден.</summary>
+        public bool TryScout(SurvivorState survivor, float roll)
+        {
+            float chance = ScoutChance(survivor);
+            if (chance <= 0f || roll >= chance)
+            {
+                return false;
+            }
+            FindCamp(survivor.name);
+            return true;
+        }
+
+        private void FindCamp(string scout)
+        {
+            Session.MarkRaiderCampFound();
+            Debug.Log($"[Camp] Выследили лагерь рейдеров ({scout})");
+            CampFound?.Invoke(scout);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Отладка: лагерь найден сразу.</summary>
+        public void DebugFindCamp()
+        {
+            if (IsActive && !CampIsFound)
+            {
+                FindCamp("—");
             }
         }
 

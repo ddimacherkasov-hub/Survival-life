@@ -172,7 +172,8 @@ namespace SurvivalLife.UI
             session.StartRaid();
         }
 
-        /// <summary>Листать локации (по кругу), в том числе закрытые — чтобы было видно, что впереди.</summary>
+        /// <summary>Листать локации (по кругу), в том числе закрытые — чтобы было видно, что впереди.
+        /// Лагерь рейдеров не показывается, пока его не выследили.</summary>
         private void StepLocation(int step)
         {
             LocationDatabase locations = session.Locations;
@@ -182,7 +183,14 @@ namespace SurvivalLife.UI
             }
             int count = locations.Locations.Count;
             int index = Mathf.Max(0, locations.IndexOf(session.SelectedLocation));
-            index = ((index + step) % count + count) % count;
+            for (int tries = 0; tries < count; tries++)
+            {
+                index = ((index + step) % count + count) % count;
+                if (!session.IsLocationHidden(locations.Locations[index]))
+                {
+                    break;
+                }
+            }
             session.SelectLocation(locations.Locations[index]);
         }
 
@@ -220,7 +228,9 @@ namespace SurvivalLife.UI
             builder.Append("\n<size=22>");
             if (!session.IsLocationUnlocked(location))
             {
-                builder.Append(UiFormat.Warning(Loc.Format("ui.location.locked", Loc.Get(location.requiredRadioPart.nameKey))));
+                builder.Append(UiFormat.Warning(location.requiredRadioPart != null
+                    ? Loc.Format("ui.location.locked", Loc.Get(location.requiredRadioPart.nameKey))
+                    : Loc.Get("ui.location.locked_scout")));
             }
             else if (!location.HasScene)
             {
@@ -242,6 +252,11 @@ namespace SurvivalLife.UI
                 {
                     builder.Append(" · ").Append(UiFormat.Warning(Loc.Get("ui.location.radio_cache")));
                 }
+                // Лагерь рейдеров (9.5): там лежит украденное с базы; главарь может зализывать раны
+                if (location.id == GameSession.RaiderCampId)
+                {
+                    AppendRaiderCampHints();
+                }
                 // Заказы на рейд (8.5) на этой локации
                 if (quests == null)
                 {
@@ -257,6 +272,38 @@ namespace SurvivalLife.UI
             }
             builder.Append("</size>");
             SetText(locationText, builder.ToString());
+        }
+
+        private void AppendRaiderCampHints()
+        {
+            var stolen = new List<string>();
+            var hints = new List<string>();
+            foreach (SurvivalLife.Camp.ItemCount entry in session.RaiderStolen)
+            {
+                ItemData item = session.Items != null ? session.Items.GetById(entry.id) : null;
+                if (item != null && entry.count > 0)
+                {
+                    stolen.Add(Loc.Get(item.nameKey) + " " + entry.count);
+                }
+            }
+            if (stolen.Count > 0)
+            {
+                const int shown = 4;
+                string list = string.Join(", ", stolen.GetRange(0, Mathf.Min(shown, stolen.Count)));
+                if (stolen.Count > shown)
+                {
+                    list += " " + Loc.Format("ui.location.stolen_more", stolen.Count - shown);
+                }
+                hints.Add(UiFormat.Warning(Loc.Format("ui.location.stolen", list)));
+            }
+            if (session.IsRaiderLeaderRecovering)
+            {
+                hints.Add(Loc.Get("ui.location.leader_away"));
+            }
+            if (hints.Count > 0)
+            {
+                builder.Append('\n').Append(string.Join(" · ", hints)); // своей строкой — описание не обрезается
+            }
         }
 
         private void ResetConfirm()

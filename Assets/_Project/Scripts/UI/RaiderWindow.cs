@@ -38,6 +38,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Text debugEnvoyLabel;
         [SerializeField] private Button debugRaidButton;
         [SerializeField] private Text debugRaidLabel;
+        [SerializeField] private Button debugCampButton;
+        [SerializeField] private Text debugCampLabel;
         [SerializeField] private Button closeButton;
         [SerializeField] private Text closeLabel;
         [Header("Кнопка на экране базы")]
@@ -81,6 +83,7 @@ namespace SurvivalLife.UI
                 raiders.Changed += Refresh;
                 raiders.EnvoyArrived += OnEnvoyArrived;
                 raiders.Answered += OnAnswered;
+                raiders.CampFound += OnCampFound;
             }
         }
 
@@ -92,8 +95,11 @@ namespace SurvivalLife.UI
                 raiders.Changed -= Refresh;
                 raiders.EnvoyArrived -= OnEnvoyArrived;
                 raiders.Answered -= OnAnswered;
+                raiders.CampFound -= OnCampFound;
             }
         }
+
+        private void OnCampFound(string scout) => toast?.Show(Loc.Format("ui.raiders.toast_camp_found", scout), Open);
 
         private void OnDestroy() => cancelAction.Dispose();
 
@@ -108,12 +114,14 @@ namespace SurvivalLife.UI
             debugThreatButton?.onClick.AddListener(() => raiders?.DebugAddThreat(20f));
             debugEnvoyButton?.onClick.AddListener(() => raiders?.DebugEnvoyNow());
             debugRaidButton?.onClick.AddListener(() => raiders?.DebugRaidNow());
+            debugCampButton?.onClick.AddListener(() => raiders?.DebugFindCamp());
             SetText(titleText, Loc.Get("ui.raiders.title"));
             SetText(refuseLabel, Loc.Get("ui.raiders.refuse"));
             SetText(shootLabel, Loc.Get("ui.raiders.shoot"));
             SetText(debugThreatLabel, Loc.Get("ui.raiders.debug_threat"));
             SetText(debugEnvoyLabel, Loc.Get("ui.raiders.debug_envoy"));
             SetText(debugRaidLabel, Loc.Get("ui.raiders.debug_raid"));
+            SetText(debugCampLabel, Loc.Get("ui.raiders.debug_camp"));
             SetText(closeLabel, Loc.Get("ui.common.close"));
             if (root != null)
             {
@@ -254,6 +262,7 @@ namespace SurvivalLife.UI
             SetActive(debugThreatButton, !report);
             SetActive(debugEnvoyButton, !report);
             SetActive(debugRaidButton, !report);
+            SetActive(debugCampButton, !report && raiders.IsActive && !raiders.CampIsFound);
             SetText(closeLabel, Loc.Get(report ? "ui.attack.report_ok" : "ui.common.close"));
             SetActive(payButton, envoy);
             SetActive(haggleButton, envoy);
@@ -308,6 +317,7 @@ namespace SurvivalLife.UI
                 }
                 builder.Append("\n\n").Append(UiFormat.Warning(line));
             }
+            builder.Append("\n\n").Append(Loc.Get(raiders.CampIsFound ? "ui.raiders.camp_found" : "ui.raiders.camp_unknown"));
             builder.Append("\n\n<size=22>").Append(Loc.Get("ui.raiders.hint")).Append("</size>");
             return builder.ToString();
         }
@@ -400,6 +410,12 @@ namespace SurvivalLife.UI
             openButton = open;
             openLabel = openText;
             toast = questToast;
+        }
+
+        public void SetupCampDebugInEditor(Button debugCamp, Text debugCampText)
+        {
+            debugCampButton = debugCamp;
+            debugCampLabel = debugCampText;
         }
 #endif
     }

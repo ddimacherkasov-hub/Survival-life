@@ -199,8 +199,16 @@ namespace SurvivalLife.Save
         /// <summary>Открыта ли локация: без требований — сразу, иначе — когда нужная деталь стоит в радиовышке.</summary>
         public bool IsLocationUnlocked(LocationData location)
         {
+            if (location != null && location.id == RaiderCampId && !IsRaiderCampFound)
+            {
+                return false; // лагерь рейдеров — не по радио, его надо выследить (9.5)
+            }
             return location != null && (location.requiredRadioPart == null || IsRadioPartInstalled(location.requiredRadioPart));
         }
+
+        /// <summary>Не показывать в выборе рейда: лагерь рейдеров, пока его не нашли.</summary>
+        public bool IsLocationHidden(LocationData location) =>
+            location != null && location.id == RaiderCampId && !IsRaiderCampFound;
 
         /// <summary>Можно идти: открыта и сцена уже сделана (есть в Build Settings).</summary>
         public bool CanStartRaid(LocationData location)
@@ -262,6 +270,19 @@ namespace SurvivalLife.Save
 
         /// <summary>Лагерь рейдеров найден (разведка, шаг 9.5) — можно идти.</summary>
         public bool IsRaiderCampFound => Camp.raiders.campFound;
+
+        /// <summary>id локации «Старый карьер» (лагерь рейдеров). В сохранениях — не менять.</summary>
+        public const string RaiderCampId = "raider_camp";
+
+        /// <summary>Разведка нашла лагерь рейдеров (вызывает RaiderController).</summary>
+        public void MarkRaiderCampFound()
+        {
+            if (!Camp.raiders.campFound)
+            {
+                Camp.raiders.campFound = true;
+                Save();
+            }
+        }
 
         // ---------- Выжившие (для рейда) ----------
 

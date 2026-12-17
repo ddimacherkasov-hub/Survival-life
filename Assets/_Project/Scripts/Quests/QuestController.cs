@@ -386,6 +386,12 @@ namespace SurvivalLife.Quests
                 return true;
             }
             LocationData location = Session.Locations != null ? Session.Locations.GetById(quest.contractLocationId) : null;
+            // Главарь рейдеров зализывает раны — в карьере его нет, «ранить» некого
+            if (quest.contractLocationId == GameSession.RaiderCampId && Session.IsRaiderLeaderRecovering &&
+                quest.goals.Exists(g => g.stat == "boss_kills:" + GameSession.RaiderCampId))
+            {
+                return false;
+            }
             return location != null && Session.CanStartRaid(location) &&
                    (!quest.requiresBossDefeated || Session.IsBossDefeated(quest.contractLocationId));
         }

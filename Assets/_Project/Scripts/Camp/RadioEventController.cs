@@ -263,7 +263,7 @@ namespace SurvivalLife.Camp
             {
                 foreach (LocationData location in Session.Locations.Locations)
                 {
-                    if (location != null && Session.CanStartRaid(location))
+                    if (location != null && Session.CanStartRaid(location) && location.id != GameSession.RaiderCampId)
                     {
                         list.Add(location);
                     }

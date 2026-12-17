@@ -464,6 +464,23 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:treatment_plant", count = 1, textKey = "quest.goal.contract_boss_treatment_plant" } },
                     Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 15) },
                 },
+                // Лагерь рейдеров (9.5): только когда его выследили (карьер открыт)
+                new Spec
+                {
+                    Id = "contract_raiders", DevName = "Заказ: перебить рейдеров", File = "Q_Contract_Raiders",
+                    Kind = QuestKind.Raid, Order = 26, Contract = true, ContractLocation = "raider_camp",
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:raider", count = 8, textKey = "quest.goal.contract_raiders" } },
+                    Rewards = new[] { ("food_can", 6), ("ammo_rifle", 20), ("medkit", 1) },
+                },
+                new Spec
+                {
+                    Id = "contract_boss_raider_camp", DevName = "Заказ: ранить Сорванца", File = "Q_Contract_Boss_RaiderCamp",
+                    Kind = QuestKind.Raid, Order = 27, Contract = true, ContractLocation = "raider_camp",
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:raider_camp", count = 1, textKey = "quest.goal.contract_boss_raider_camp" } },
+                    Rewards = new[] { ("medkit", 2), ("grenade", 2), ("ammo_rifle_ap", 15) },
+                },
                 new Spec
                 {
                     Id = "contract_fragment", DevName = "Заказ: обломок винтовки", File = "Q_Contract_Fragment",

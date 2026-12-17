@@ -166,7 +166,9 @@ namespace SurvivalLife.EditorTools
             {
                 foreach (SurvivalLife.Core.LocationData location in locations.Locations)
                 {
-                    if (location == null || string.IsNullOrEmpty(location.bossNameKey) || settings.RouteTo(location.id) != null)
+                    // Лагерь рейдеров — не для вылазок: банда там живёт, главарь не побеждается (9.5)
+                    if (location == null || string.IsNullOrEmpty(location.bossNameKey) || settings.RouteTo(location.id) != null ||
+                        location.id == SurvivalLife.Save.GameSession.RaiderCampId)
                     {
                         continue;
                     }

@@ -12,6 +12,8 @@ namespace SurvivalLife.Camp
     public class ExpeditionReport
     {
         public string SurvivorName;
+        /// <summary>Кто ходил (для разведки лагеря рейдеров).</summary>
+        public SurvivorState Survivor;
         public string LocationId;
         public bool Injured;
         public readonly List<ItemStack> Loot = new List<ItemStack>();
@@ -200,7 +202,7 @@ namespace SurvivalLife.Camp
 
         private void Return(SurvivorState survivor, ExpeditionRoute route, long endTicks, long now)
         {
-            var report = new ExpeditionReport { SurvivorName = survivor.name, LocationId = survivor.ExpeditionLocationId };
+            var report = new ExpeditionReport { SurvivorName = survivor.name, Survivor = survivor, LocationId = survivor.ExpeditionLocationId };
             survivor.job = string.Empty;
             survivor.expeditionStartUtcTicks = 0;
             if (route != null && route.loot != null)

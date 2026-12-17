@@ -1413,7 +1413,7 @@ namespace SurvivalLife.EditorTools
             locationImage.sprite = sprite;
             locationImage.type = Image.Type.Sliced;
             locationImage.color = new Color(0.16f, 0.2f, 0.24f, 0.95f);
-            AddLayoutHeight(locationRow, 84f);
+            AddLayoutHeight(locationRow, 108f); // название + описание + строка подсказок (украденное, заказы)
             Button prev = CreateButton(locationRow.transform, "Prev", sprite, font, 48,
                 new Vector2(0f, 0.5f), new Vector2(46f, 0f), new Vector2(72f, 66f),
                 new Color(0.3f, 0.36f, 0.42f, 0.95f), out Text prevLabel);
@@ -1423,7 +1423,7 @@ namespace SurvivalLife.EditorTools
                 new Color(0.3f, 0.36f, 0.42f, 0.95f), out Text nextLabel);
             nextLabel.text = "›";
             Text locationText = CreateText(locationRow.transform, "LocationText", font, 30, TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 80f), new Vector2(0.5f, 0.5f));
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 104f), new Vector2(0.5f, 0.5f));
             locationText.supportRichText = true;
             locationText.lineSpacing = 0.9f;
 
@@ -1848,13 +1848,16 @@ namespace SurvivalLife.EditorTools
             Button debugThreat = WindowButton(window, "DebugThreatButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugThreatLabel);
             Button debugEnvoy = WindowButton(window, "DebugEnvoyButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugEnvoyLabel);
             Button debugRaid = WindowButton(window, "DebugRaidButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugRaidLabel);
+            Button debugCamp = WindowButton(window, "DebugCampButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugCampLabel);
             Button close = WindowButton(window, "CloseButton", font, sprite, new Color(0.3f, 0.3f, 0.3f, 0.95f), 64f, out Text closeLabel);
             window.SetActive(false);
 
-            canvas.AddComponent<RaiderWindow>().SetupInEditor(camp.GetComponent<RaiderController>(), window, title, body,
+            var raiderWindow = canvas.AddComponent<RaiderWindow>();
+            raiderWindow.SetupInEditor(camp.GetComponent<RaiderController>(), window, title, body,
                 pay, payLabel, haggle, haggleLabel, refuse, refuseLabel, shoot, shootLabel, debugThreat, debugThreatLabel,
                 debugEnvoy, debugEnvoyLabel, debugRaid, debugRaidLabel, close, closeLabel, openButton, openLabel,
                 canvas.GetComponent<QuestToast>());
+            raiderWindow.SetupCampDebugInEditor(debugCamp, debugCampLabel);
         }
 
         private static Button WindowButton(GameObject window, string name, Font font, Sprite sprite, Color color, float height,

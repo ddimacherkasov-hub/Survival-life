@@ -39,6 +39,16 @@ namespace SurvivalLife.Camp
         [Tooltip("Главарь ранен (лагерь рейдеров): угроза в 0 и столько реальных часов тишины — ни роста, ни гонцов, ни налётов")]
         [Min(0f)] public float leaderWoundedPauseHours = 36f;
 
+        [Header("Разведка лагеря (вылазки выживших, 9.5)")]
+        [Tooltip("Шанс, что вернувшийся с вылазки выживший выследил лагерь банды (пока он не найден)")]
+        [Range(0f, 1f)] public float scoutBaseChance = 0.1f;
+        [Tooltip("+ к шансу за каждое очко меткости и смекалки разведчика")]
+        [Range(0f, 0.2f)] public float scoutChancePerStat = 0.015f;
+        [Tooltip("+ к шансу за каждый налёт на базу (следы банды свежие)")]
+        [Range(0f, 0.5f)] public float scoutChancePerRaid = 0.1f;
+        [Tooltip("Потолок шанса")]
+        [Range(0f, 1f)] public float scoutMaxChance = 0.6f;
+
         [Header("Как показывать")]
         [Tooltip("Ниже — «спокойно», выше — «присматриваются»")]
         [Range(0f, 100f)] public float watchThreshold = 25f;

@@ -40,6 +40,8 @@ namespace SurvivalLife.EditorTools
                 new Spec { Id = "oil_depot", DevName = "Нефтебаза", Boss = true, Requires = "radio_amplifier", Reward = "radio_antenna_cable" },
                 new Spec { Id = "treatment_plant", DevName = "Очистные сооружения", Boss = true, Requires = "radio_antenna_cable", Reward = "radio_decoder" },
                 new Spec { Id = "amusement_park", DevName = "Луна-парк", Boss = true, Requires = "radio_decoder" },
+                // Не в цепочке радио: открывается, когда выжившие выследят лагерь (GameSession.IsRaiderCampFound, 9.5)
+                new Spec { Id = "raider_camp", DevName = "Старый карьер (лагерь рейдеров)", Scene = "Raid_RaiderCamp", Boss = true },
             };
         }
 
