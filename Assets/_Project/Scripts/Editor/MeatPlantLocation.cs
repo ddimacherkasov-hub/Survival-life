@@ -108,6 +108,10 @@ namespace SurvivalLife.EditorTools
                 ("shotgun", 1, new Vector3(4.5f, 0.35f, -62f)),
                 ("ammo_shotgun", 24, new Vector3(6f, 0.35f, -62f)),
                 ("medkit", 3, new Vector3(0f, 0.35f, -60.5f)),
+                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -59f)),
+                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -59f)),
+                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -59f)),
+                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -59f)),
             });
         }
 

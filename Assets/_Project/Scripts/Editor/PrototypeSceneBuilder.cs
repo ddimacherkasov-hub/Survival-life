@@ -388,6 +388,11 @@ namespace SurvivalLife.EditorTools
 
             player.AddComponent<PlayerDeath>();
 
+            var armor = player.AddComponent<PlayerArmor>();
+            var armorSo = new SerializedObject(armor);
+            armorSo.FindProperty("inventory").objectReferenceValue = player.GetComponent<Inventory>();
+            armorSo.ApplyModifiedPropertiesWithoutUndo();
+
             // Слой Ignore Raycast: свои пули и проверка видимости цели не упираются в героя
             SetLayerRecursively(player, IgnoreRaycastLayer);
             return player;
@@ -849,6 +854,29 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("health").objectReferenceValue = health;
             so.FindProperty("fill").objectReferenceValue = fill;
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // «Броня N%» справа от полоски
+            var armorGo = new GameObject("ArmorText", typeof(RectTransform), typeof(Text));
+            armorGo.transform.SetParent(background.transform, false);
+            var armorRect = armorGo.GetComponent<RectTransform>();
+            armorRect.anchorMin = new Vector2(1f, 0f);
+            armorRect.anchorMax = new Vector2(1f, 1f);
+            armorRect.pivot = new Vector2(0f, 0.5f);
+            armorRect.anchoredPosition = new Vector2(12f, 0f);
+            armorRect.sizeDelta = new Vector2(220f, 0f);
+            var armorText = armorGo.GetComponent<Text>();
+            armorText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            armorText.fontSize = 26;
+            armorText.fontStyle = FontStyle.Bold;
+            armorText.alignment = TextAnchor.MiddleLeft;
+            armorText.color = new Color(0.65f, 0.8f, 1f);
+            armorText.raycastTarget = false;
+            armorGo.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
+            var armorHud = armorGo.AddComponent<ArmorHud>();
+            var armorHudSo = new SerializedObject(armorHud);
+            armorHudSo.FindProperty("inventory").objectReferenceValue = health.GetComponent<Inventory>();
+            armorHudSo.FindProperty("text").objectReferenceValue = armorText;
+            armorHudSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static ExtractionZone BuildExtractionZone(Material material)
