@@ -32,6 +32,7 @@ namespace SurvivalLife.EditorTools
             {
                 ScenePath = JunkyardScenePath,
                 Title = "Raid_Junkyard",
+                LocationId = "junkyard",
                 BuildEnvironment = BuildJunkyardEnvironment,
                 CrateLoot = items => SaveLootTable("LT_Junkyard", 2, 3, items,
                     ("metal", 2, 5, 0.9f), ("parts", 1, 3, 0.7f), ("fuel", 1, 1, 0.3f),
