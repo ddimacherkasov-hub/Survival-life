@@ -280,6 +280,10 @@ namespace SurvivalLife.Camp
                 int power = 0;
                 foreach (SurvivorState guard in Guards)
                 {
+                    if (guard.IsInjuredNow)
+                    {
+                        continue; // раненый лежит, на пост не выходит
+                    }
                     power += GuardPower(guard);
                 }
                 return power;

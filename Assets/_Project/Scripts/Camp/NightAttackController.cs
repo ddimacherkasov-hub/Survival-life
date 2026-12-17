@@ -1,0 +1,301 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Items;
+using SurvivalLife.Localization;
+using SurvivalLife.Save;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>
+    /// Ночные нападения на цифрах (этап 6.2, на объекте Camp). Орда приходит в attackHour часов базы — в ближайшую ночь
+    /// не раньше чем через hoursBetweenAttacks реальных часов после прошлой. Бой: огонь (охрана + турели с патронами)
+    /// против силы орды; непогашенное бьёт по частоколу и турелям; не выдержали — прорыв: пропадает часть склада,
+    /// ранения, настроение. Пока игра закрыта — одно нападение за отсутствие, считается при входе.
+    /// Отчёт сохраняется и показывается утром (NightReportWindow).
+    /// </summary>
+    [DefaultExecutionOrder(26)]
+    public class NightAttackController : MonoBehaviour
+    {
+        [SerializeField] private CampController camp;
+        [SerializeField] private DayCycle dayCycle;
+
+        private float nextCheck;
+
+        /// <summary>Нападение посчитано (отчёт в State.report).</summary>
+        public event Action<NightAttackReport> Resolved;
+
+        private GameSession Session => GameSession.Instance;
+        private NightAttackState State => Session.Camp.attack;
+        private NightAttackSettings Settings => camp != null ? camp.AttackSettings : null;
+        private long Now => dayCycle != null ? dayCycle.NowTicks : DateTime.UtcNow.Ticks;
+        private float SecondsPerHour => dayCycle != null ? dayCycle.SecondsPerHour : 60f;
+
+        public int Attacks => State.attacks;
+        public bool HasReport => State.hasReport;
+        public NightAttackReport Report => State.report;
+
+        private void Awake()
+        {
+            if (camp == null)
+            {
+                camp = GetComponent<CampController>();
+            }
+            if (dayCycle == null)
+            {
+                dayCycle = FindAnyObjectByType<DayCycle>();
+            }
+        }
+
+        private void Start()
+        {
+            if (State.nextAttackUtcTicks == 0)
+            {
+                // Новая игра или сохранение до нападений: первое — не сразу
+                Schedule(Now + HoursToTicks(Settings != null ? Settings.firstAttackDelayHours : 1f, true));
+            }
+            else
+            {
+                Check(true);
+            }
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledTime >= nextCheck)
+            {
+                nextCheck = Time.unscaledTime + 1f;
+                Check(false);
+            }
+        }
+
+        private void Check(bool atStart)
+        {
+            if (Settings == null || State.nextAttackUtcTicks == 0 || Now < State.nextAttackUtcTicks)
+            {
+                return;
+            }
+            long attackAt = State.nextAttackUtcTicks;
+            Resolve(atStart);
+            // Следующее — через интервал после этого; если и оно уже прошло (долго не было) — от сейчас, не подряд
+            long next = attackAt + HoursToTicks(Settings.hoursBetweenAttacks, true);
+            if (next <= Now)
+            {
+                next = Now + HoursToTicks(Settings.hoursBetweenAttacks * 0.5f, true);
+            }
+            Schedule(next);
+            Session.Save();
+        }
+
+        // ---------- Расписание и предупреждение ----------
+
+        private void Schedule(long notBefore)
+        {
+            float hour = Settings != null ? Settings.attackHour : 2f;
+            State.nextAttackUtcTicks = dayCycle != null ? dayCycle.NextHourTicks(hour, notBefore) : notBefore;
+        }
+
+        private long HoursToTicks(float hours, bool realHours)
+        {
+            double seconds = realHours ? hours * 3600.0 : hours * SecondsPerHour;
+            return (long)(seconds * TimeSpan.TicksPerSecond);
+        }
+
+        /// <summary>Сколько реальных секунд до нападения (0 — не назначено или уже).</summary>
+        public float SecondsToAttack => State.nextAttackUtcTicks == 0
+            ? 0f
+            : Mathf.Max(0f, (float)((State.nextAttackUtcTicks - Now) / (double)TimeSpan.TicksPerSecond));
+
+        /// <summary>Нападение скоро — показать предупреждение (за warnHours игровых часов).</summary>
+        public bool WarningActive => Settings != null && State.nextAttackUtcTicks != 0 &&
+                                     SecondsToAttack > 0f && SecondsToAttack <= Settings.warnHours * SecondsPerHour;
+
+        /// <summary>Ожидаемая сила следующей орды (без разброса).</summary>
+        public int ExpectedStrength => Mathf.RoundToInt(BaseStrength);
+
+        private float BaseStrength => Settings == null ? 0f : Settings.baseStrength + Settings.strengthPerAttack * State.attacks;
+
+        // ---------- Бой ----------
+
+        /// <summary>Посчитать нападение сейчас (по расписанию, при входе — офлайн, или отладка).</summary>
+        public NightAttackReport Resolve(bool offline)
+        {
+            NightAttackSettings s = Settings;
+            var report = new NightAttackReport { utcTicks = Now, offline = offline };
+            float spread = s.strengthSpread;
+            float strength = BaseStrength * UnityEngine.Random.Range(1f - spread, 1f + spread);
+            report.strength = Mathf.Max(1, Mathf.RoundToInt(strength));
+            report.fire = camp.NightFirePower;
+            report.ammoSpent = camp.SpendTurretAmmo();
+
+            // Урон по обороне: царапины от любой орды + всё, что не погасил огонь
+            int overflow = Mathf.Max(0, report.strength - report.fire);
+            float overflowDamage = overflow * s.damagePerStrength;
+            float total = report.strength * s.damagePerStrength * s.scratchFactor + overflowDamage;
+            List<BuildingLot> defense = camp.DefenseLots();
+            int brokenBefore = defense.FindAll(camp.IsBroken).Count;
+            float left = DistributeDamage(defense, total);
+            report.damage = Mathf.RoundToInt(total - left);
+            report.broken = defense.FindAll(camp.IsBroken).Count - brokenBefore;
+
+            report.breach = overflow > 0 && left > 0.5f;
+            List<SurvivorState> inCamp = Session.Camp.survivors.FindAll(x => !x.IsAway);
+            if (report.breach)
+            {
+                float fraction = Mathf.Clamp01(left / Mathf.Max(1f, overflowDamage)) * s.maxStashLoss;
+                LoseStash(fraction, report);
+                long injuredUntil = DateTime.UtcNow.Ticks + (long)(s.injuryHours * TimeSpan.TicksPerHour);
+                foreach (SurvivorState survivor in inCamp)
+                {
+                    float chance = survivor.IsGuard ? s.guardInjuryChance : s.campInjuryChance;
+                    if (!survivor.IsInjuredNow && UnityEngine.Random.value < chance)
+                    {
+                        survivor.injuredUntilUtcTicks = injuredUntil;
+                        report.injured.Add(survivor.name);
+                    }
+                    survivor.mood = Mathf.Clamp(survivor.mood - s.breachMood, 0f, 100f);
+                }
+                State.breaches++;
+            }
+            else
+            {
+                foreach (SurvivorState survivor in inCamp)
+                {
+                    survivor.mood = Mathf.Clamp(survivor.mood + s.victoryMood, 0f, 100f);
+                }
+            }
+
+            State.attacks++;
+            State.report = report;
+            State.hasReport = true;
+            Debug.Log($"[Camp] Нападение: орда {report.strength}, огонь {report.fire}, урон {report.damage}, " +
+                      $"разрушено {report.broken}, прорыв {report.breach}, офлайн {offline}");
+            Resolved?.Invoke(report);
+            return report;
+        }
+
+        /// <summary>Урон кусками по случайным неразрушенным постройкам обороны. Возвращает, сколько не принято (некому).</summary>
+        private float DistributeDamage(List<BuildingLot> defense, float damage)
+        {
+            if (defense.Count == 0)
+            {
+                return damage;
+            }
+            float chunk = Mathf.Max(5f, damage / (defense.Count * 2f));
+            int guard = 1000;
+            while (damage > 0.01f && guard-- > 0)
+            {
+                List<BuildingLot> standing = defense.FindAll(l => !camp.IsBroken(l));
+                if (standing.Count == 0)
+                {
+                    break;
+                }
+                BuildingLot target = standing[UnityEngine.Random.Range(0, standing.Count)];
+                damage -= camp.DamageLot(target, Mathf.Min(chunk, damage));
+            }
+            return Mathf.Max(0f, damage);
+        }
+
+        /// <summary>Прорыв: со склада пропадает доля ресурсов, еды, патронов и медицины.</summary>
+        private void LoseStash(float fraction, NightAttackReport report)
+        {
+            if (fraction <= 0f)
+            {
+                return;
+            }
+            var stacks = new List<ItemStack>(Session.Stash);
+            foreach (ItemStack stack in stacks)
+            {
+                if (stack.item == null)
+                {
+                    continue;
+                }
+                ItemCategory category = stack.item.category;
+                if (category != ItemCategory.Resource && category != ItemCategory.Food &&
+                    category != ItemCategory.Ammo && category != ItemCategory.Medical)
+                {
+                    continue;
+                }
+                int lose = Mathf.RoundToInt(stack.count * fraction);
+                if (lose > 0)
+                {
+                    lose = Session.RemoveFromStash(stack.item, lose);
+                    report.lost.Add(new ItemCount { id = stack.item.id, count = lose });
+                }
+            }
+        }
+
+        // ---------- Отчёт ----------
+
+        /// <summary>Отчёт показан и закрыт.</summary>
+        public void DismissReport()
+        {
+            State.hasReport = false;
+            Session.Save();
+        }
+
+        public string ReportTitle(NightAttackReport report) =>
+            Loc.Get(report.breach ? "ui.attack.report_breach" : "ui.attack.report_held");
+
+        public string ReportText(NightAttackReport report)
+        {
+            var lines = new List<string>();
+            if (report.offline)
+            {
+                lines.Add(Loc.Get("ui.attack.report_offline"));
+            }
+            lines.Add(Loc.Format("ui.attack.report_battle", report.strength, report.fire));
+            if (report.ammoSpent > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_ammo", report.ammoSpent));
+            }
+            if (report.damage > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_damage", report.damage));
+            }
+            if (report.broken > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_broken", report.broken));
+            }
+            if (report.breach)
+            {
+                var lost = new List<string>();
+                foreach (ItemCount item in report.lost)
+                {
+                    ItemData data = Session.Items != null ? Session.Items.GetById(item.id) : null;
+                    lost.Add((data != null ? Loc.Get(data.nameKey) : item.id) + " " + item.count);
+                }
+                lines.Add(lost.Count > 0
+                    ? Loc.Format("ui.attack.report_lost", string.Join(", ", lost))
+                    : Loc.Get("ui.attack.report_lost_none"));
+                if (report.injured.Count > 0)
+                {
+                    lines.Add(Loc.Format("ui.attack.report_injured", string.Join(", ", report.injured)));
+                }
+                lines.Add(Loc.Get("ui.attack.report_mood_down"));
+            }
+            else
+            {
+                lines.Add(Loc.Get("ui.attack.report_mood_up"));
+            }
+            return string.Join("\n", lines);
+        }
+
+        // ---------- Отладка ----------
+
+        /// <summary>Орда сейчас (отладка): посчитать и назначить следующее как обычно.</summary>
+        public void DebugAttackNow()
+        {
+            State.nextAttackUtcTicks = Now;
+            Check(false);
+        }
+
+#if UNITY_EDITOR
+        public void SetupInEditor(CampController controller, DayCycle cycle)
+        {
+            camp = controller;
+            dayCycle = cycle;
+        }
+#endif
+    }
+}

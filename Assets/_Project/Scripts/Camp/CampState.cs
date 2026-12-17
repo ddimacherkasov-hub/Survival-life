@@ -141,6 +141,42 @@ namespace SurvivalLife.Camp
         }
     }
 
+    /// <summary>Предмет и количество (по id) — для отчётов в сохранении.</summary>
+    [Serializable]
+    public class ItemCount
+    {
+        public string id;
+        public int count;
+    }
+
+    /// <summary>Ночные нападения: когда следующее, сколько было, отчёт о последнем (показывается утром).</summary>
+    [Serializable]
+    public class NightAttackState
+    {
+        [Tooltip("Когда придёт орда (тики UTC часов базы); 0 — ещё не назначено")]
+        public long nextAttackUtcTicks;
+        public int attacks;
+        public int breaches;
+        [Tooltip("Есть непоказанный отчёт")]
+        public bool hasReport;
+        public NightAttackReport report = new NightAttackReport();
+    }
+
+    [Serializable]
+    public class NightAttackReport
+    {
+        public long utcTicks;
+        public int strength;
+        public int fire;
+        public bool breach;
+        public int damage;
+        public int broken;
+        public int ammoSpent;
+        public bool offline;
+        public List<ItemCount> lost = new List<ItemCount>();
+        public List<string> injured = new List<string>();
+    }
+
     /// <summary>
     /// Состояние лагеря между сценами. Живёт в GameSession, сцена базы (CampController) его показывает и меняет.
     /// </summary>
@@ -170,6 +206,8 @@ namespace SurvivalLife.Camp
         public long broadcastUtcTicks;
         [Tooltip("Гости у ворот: ждут ответа (arrivedUtcTicks — когда пришли)")]
         public List<SurvivorState> visitors = new List<SurvivorState>();
+        [Tooltip("Ночные нападения (этап 6): расписание, счёт, отчёт")]
+        public NightAttackState attack = new NightAttackState();
 
         public LotState Get(string lotId)
         {

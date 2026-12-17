@@ -198,6 +198,22 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Турели отстреляли нападение: патроны со склада (только тем, кто стрелял). Возвращает, сколько потрачено.</summary>
+        public int SpendTurretAmmo()
+        {
+            var reserved = new Dictionary<ItemData, int>();
+            foreach (BuildingLot lot in DefenseLots())
+            {
+                FirePower(lot, reserved);
+            }
+            int spent = 0;
+            foreach (KeyValuePair<ItemData, int> pair in reserved)
+            {
+                spent += Session.RemoveFromStash(pair.Key, pair.Value);
+            }
+            return spent;
+        }
+
         /// <summary>Огонь лагеря ночью: охрана + турели.</summary>
         public int NightFirePower => GuardsPower + TurretsPower;
 

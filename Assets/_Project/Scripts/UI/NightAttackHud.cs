@@ -1,0 +1,122 @@
+using SurvivalLife.Camp;
+using SurvivalLife.Localization;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SurvivalLife.UI
+{
+    /// <summary>
+    /// Предупреждение под часами: «Ночью — нападение орды через 6:30: сила ~12, огонь лагеря 8».
+    /// Красное, если огня меньше силы (стенам придётся принять удар). И окно отчёта утром (NightReportWindow).
+    /// </summary>
+    public class NightAttackHud : MonoBehaviour
+    {
+        [SerializeField] private NightAttackController attacks;
+        [SerializeField] private CampController camp;
+        [SerializeField] private DayCycle dayCycle;
+        [SerializeField] private GameObject root;
+        [SerializeField] private Text label;
+        [Header("Отчёт утром")]
+        [SerializeField] private GameObject reportRoot;
+        [SerializeField] private Text reportTitle;
+        [SerializeField] private Text reportText;
+        [SerializeField] private Button reportOk;
+        [SerializeField] private Text reportOkLabel;
+
+        private float nextRefresh;
+
+        public bool ReportOpen => reportRoot != null && reportRoot.activeSelf;
+
+        private void Start()
+        {
+            if (reportOk != null)
+            {
+                reportOk.onClick.AddListener(CloseReport);
+            }
+            if (reportOkLabel != null)
+            {
+                reportOkLabel.text = Loc.Get("ui.attack.report_ok");
+            }
+            if (reportRoot != null)
+            {
+                reportRoot.SetActive(false);
+            }
+            Refresh();
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledTime >= nextRefresh)
+            {
+                Refresh();
+            }
+        }
+
+        private void Refresh()
+        {
+            nextRefresh = Time.unscaledTime + 0.5f;
+            if (attacks == null)
+            {
+                return;
+            }
+            bool warn = attacks.WarningActive;
+            if (root != null)
+            {
+                root.SetActive(warn);
+            }
+            if (warn && label != null)
+            {
+                int strength = attacks.ExpectedStrength;
+                int fire = camp != null ? camp.NightFirePower : 0;
+                string text = Loc.Format("ui.attack.warning", UiFormat.Time(attacks.SecondsToAttack), strength, fire);
+                label.text = fire < strength ? UiFormat.Warning(text + ". " + Loc.Get("ui.attack.warning_weak")) : text;
+            }
+            // Отчёт — утром
+            bool night = dayCycle != null && dayCycle.IsNight;
+            if (attacks.HasReport && !night && !ReportOpen)
+            {
+                ShowReport();
+            }
+        }
+
+        private void ShowReport()
+        {
+            if (reportRoot == null)
+            {
+                return;
+            }
+            NightAttackReport report = attacks.Report;
+            reportTitle.text = attacks.ReportTitle(report);
+            reportTitle.color = report.breach ? new Color(1f, 0.55f, 0.5f) : new Color(0.6f, 1f, 0.6f);
+            reportText.text = attacks.ReportText(report);
+            reportRoot.SetActive(true);
+            reportRoot.transform.SetAsLastSibling();
+        }
+
+        public void CloseReport()
+        {
+            if (reportRoot != null)
+            {
+                reportRoot.SetActive(false);
+            }
+            attacks.DismissReport();
+        }
+
+#if UNITY_EDITOR
+        public void SetupInEditor(NightAttackController controller, CampController campController, DayCycle cycle,
+            GameObject warningRoot, Text warningText, GameObject window, Text title, Text text, Button ok, Text okLabel)
+        {
+            attacks = controller;
+            camp = campController;
+            dayCycle = cycle;
+            root = warningRoot;
+            label = warningText;
+            reportRoot = window;
+            reportTitle = title;
+            reportText = text;
+            reportOk = ok;
+            reportOkLabel = okLabel;
+        }
+#endif
+    }
+}

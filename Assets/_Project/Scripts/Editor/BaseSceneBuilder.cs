@@ -559,13 +559,37 @@ namespace SurvivalLife.EditorTools
 
             // Часы под полосой ресурсов слева; отладка «+3 ч» — справа под другими отладочными кнопками
             GameObject clockPanel = CreatePanel(canvas.transform, "ClockPanel", sprite,
-                new Vector2(0f, 1f), new Vector2(24f, -112f), new Vector2(380f, 52f), new Vector2(0f, 1f));
+                new Vector2(0f, 1f), new Vector2(24f, -112f), new Vector2(480f, 52f), new Vector2(0f, 1f));
             Text clock = CreateText(clockPanel.transform, "ClockText", font, 30, TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(360f, 48f), new Vector2(0f, 0.5f));
+                new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(460f, 48f), new Vector2(0f, 0.5f));
             Button debugTime = CreateButton(canvas.transform, "DebugTimeButton", sprite, font, 22,
                 new Vector2(1f, 1f), new Vector2(-180f, -255f), new Vector2(280f, 50f),
                 new Color(0.15f, 0.25f, 0.4f, 0.85f), out Text debugTimeLabel);
             clockPanel.AddComponent<DayClockHud>().SetupInEditor(dayCycle, clock, debugTime, debugTimeLabel);
+
+            // Ночные нападения (этап 6.2): расчёт на Camp, предупреждение под часами, отчёт утром по центру
+            var attacks = camp.gameObject.AddComponent<NightAttackController>();
+            attacks.SetupInEditor(camp, dayCycle);
+            GameObject warning = CreateWindow(canvas.transform, "AttackWarning", sprite,
+                new Vector2(0f, 1f), new Vector2(24f, -172f), new Vector2(0f, 1f), 620f);
+            warning.GetComponent<Image>().color = new Color(0.35f, 0.08f, 0.06f, 0.85f);
+            warning.GetComponent<Image>().raycastTarget = false;
+            var warningLayout = warning.GetComponent<VerticalLayoutGroup>();
+            warningLayout.padding = new RectOffset(16, 16, 8, 8);
+            Text warningText = CreateLayoutText(warning.transform, "WarningText", font, 24, TextAnchor.MiddleLeft);
+            warning.SetActive(false);
+            GameObject report = CreateWindow(canvas.transform, "NightReportWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(0.5f, 0.5f), 760f);
+            Text reportTitle = CreateLayoutText(report.transform, "ReportTitle", font, 38, TextAnchor.UpperCenter);
+            Text reportText = CreateLayoutText(report.transform, "ReportText", font, 28, TextAnchor.UpperLeft);
+            Button reportOk = CreateButton(report.transform, "OkButton", sprite, font, 32,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720f, 70f),
+                new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text reportOkLabel);
+            AddLayoutHeight(reportOk.gameObject, 70f);
+            report.SetActive(false);
+            // Скрипт — на часах (всегда активны), окна он сам показывает и прячет
+            clockPanel.AddComponent<NightAttackHud>().SetupInEditor(attacks, camp, dayCycle, warning, warningText,
+                report, reportTitle, reportText, reportOk, reportOkLabel);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,

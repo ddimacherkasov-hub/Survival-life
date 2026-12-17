@@ -390,6 +390,11 @@ namespace SurvivalLife.UI
                 {
                     SetButton(index++, Loc.Get("ui.defense.debug_damage"), true, () => camp.DebugDamage(lot));
                 }
+                NightAttackController attacks = camp.GetComponent<NightAttackController>();
+                if (Debug.isDebugBuild && attacks != null)
+                {
+                    SetButton(index++, Loc.Get("ui.attack.debug_now"), true, () => attacks.DebugAttackNow());
+                }
             }
             // Жильё: зайти внутрь (герой у постройки) — там отдыхают выжившие
             if (livingRooms != null && !lot.IsEmpty && lot.Level > 0 && lot.Building.category == BuildingCategory.Living)

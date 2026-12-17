@@ -31,20 +31,30 @@ namespace SurvivalLife.Camp
         public DayCycleSettings Settings => settings;
 
         /// <summary>Игровой час 0..24.</summary>
-        public float Hour
+        public float Hour => HourAt(NowTicks);
+
+        /// <summary>Часы базы «сейчас» в тиках UTC — с отладочным сдвигом (+3 ч сдвигает и их).</summary>
+        public long NowTicks => DateTime.UtcNow.Ticks + (long)(DebugOffsetHours * SecondsPerHour * TimeSpan.TicksPerSecond);
+
+        /// <summary>Игровой час 0..24 в момент utcTicks (без отладочного сдвига — он уже в NowTicks).</summary>
+        public float HourAt(long utcTicks)
         {
-            get
+            if (settings == null)
             {
-                if (settings == null)
-                {
-                    return 12f;
-                }
-                double seconds = DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond;
-                double phase = seconds / settings.CycleSeconds;
-                double hour = (phase - Math.Floor(phase)) * 24.0 + settings.hourOffset + DebugOffsetHours;
-                hour %= 24.0;
-                return (float)(hour < 0 ? hour + 24.0 : hour);
+                return 12f;
             }
+            double seconds = utcTicks / (double)TimeSpan.TicksPerSecond;
+            double phase = seconds / settings.CycleSeconds;
+            double hour = (phase - Math.Floor(phase)) * 24.0 + settings.hourOffset;
+            hour %= 24.0;
+            return (float)(hour < 0 ? hour + 24.0 : hour);
+        }
+
+        /// <summary>Первый момент не раньше afterTicks, когда на часах базы hour.</summary>
+        public long NextHourTicks(float hour, long afterTicks)
+        {
+            float delta = Mathf.Repeat(hour - HourAt(afterTicks), 24f);
+            return afterTicks + (long)(delta * SecondsPerHour * TimeSpan.TicksPerSecond);
         }
 
         public bool IsNight => settings != null && settings.IsNight(Hour);

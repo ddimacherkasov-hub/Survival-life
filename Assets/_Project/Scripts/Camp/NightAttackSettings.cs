@@ -4,11 +4,48 @@ namespace SurvivalLife.Camp
 {
     /// <summary>
     /// Ночные атаки и оборона (этап 6). Data/Defense/NightAttackSettings.asset.
-    /// Шаг 6.1 — починка; шаг 6.2 добавит расписание и силу орды. Дизайн — Docs/02_Design/Night_Attacks.md.
+    /// Расписание, сила орды, бой на цифрах, последствия, починка. Дизайн — Docs/02_Design/Night_Attacks.md.
     /// </summary>
     [CreateAssetMenu(fileName = "NightAttackSettings", menuName = "Survival Life/Night Attack Settings")]
     public class NightAttackSettings : ScriptableObject
     {
+        [Header("Расписание (реальное время)")]
+        [Tooltip("Первое нападение в новой игре — не раньше, чем через столько реальных часов")]
+        [Min(0f)] public float firstAttackDelayHours = 1f;
+        [Tooltip("Между нападениями — не меньше стольких реальных часов (нападение — в ближайшую ночь после)")]
+        [Min(0.1f)] public float hoursBetweenAttacks = 2f;
+        [Tooltip("В котором часу ночи (часы базы) приходит орда")]
+        [Range(0f, 24f)] public float attackHour = 2f;
+        [Tooltip("За сколько игровых часов до нападения появляется предупреждение")]
+        [Min(0f)] public float warnHours = 12f;
+
+        [Header("Орда")]
+        [Tooltip("Сила первой орды")]
+        [Min(0f)] public float baseStrength = 8f;
+        [Tooltip("Прибавка силы за каждое прошлое нападение")]
+        [Min(0f)] public float strengthPerAttack = 4f;
+        [Tooltip("Разброс силы: ±доля")]
+        [Range(0f, 0.5f)] public float strengthSpread = 0.15f;
+
+        [Header("Бой")]
+        [Tooltip("Сколько прочности снимает 1 непогашенная огнём единица силы орды")]
+        [Min(0f)] public float damagePerStrength = 10f;
+        [Tooltip("Даже отбитая орда царапает оборону: эта доля от (сила × урон за единицу)")]
+        [Range(0f, 1f)] public float scratchFactor = 0.1f;
+
+        [Header("Прорыв (обороны не хватило)")]
+        [Tooltip("Сколько ресурсов, еды, патронов и медицины со склада пропадает при полном прорыве (доля каждого)")]
+        [Range(0f, 1f)] public float maxStashLoss = 0.3f;
+        [Tooltip("Шанс ранения охранника на посту")]
+        [Range(0f, 1f)] public float guardInjuryChance = 0.5f;
+        [Tooltip("Шанс ранения остальных в лагере")]
+        [Range(0f, 1f)] public float campInjuryChance = 0.15f;
+        [Min(0f)] public float injuryHours = 12f;
+        [Tooltip("Настроение всех в лагере после прорыва: минус")]
+        [Min(0f)] public float breachMood = 15f;
+        [Tooltip("Настроение всех в лагере после отбитой орды: плюс")]
+        [Min(0f)] public float victoryMood = 5f;
+
         [Header("Починка")]
         [Tooltip("Полная починка разрушенной постройки стоит эту долю цены её уровня (поломка наполовину — половину от этого)")]
         [Range(0f, 2f)] public float repairCostFactor = 0.5f;

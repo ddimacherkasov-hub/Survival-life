@@ -40,7 +40,8 @@ namespace SurvivalLife.Save
         // 9 — + вещи на выживших (SurvivorState.gear) и охрана (job = "guard"); в старых gear нет — пустой
         // 10 — + вылазки и ранения (SurvivorState.expeditionStartUtcTicks, injuredUntilUtcTicks; job = "expedition:локация"); в старых — 0
         // 11 — + прочность обороны (LotState.damage — потеряно прочности; в старых — 0, целые)
-        private const int SaveVersion = 11;
+        // 12 — + ночные нападения (CampState.attack: когда следующее, счёт, отчёт; в старых — назначится заново)
+        private const int SaveVersion = 12;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
