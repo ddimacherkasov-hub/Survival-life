@@ -43,10 +43,10 @@ namespace SurvivalLife.Raid
             SpawnSquad();
         }
 
-        /// <summary>Угроза банды 0–100. TODO (9.1, LoGGerty): брать GameSession.RaiderThreat, когда появится.</summary>
+        /// <summary>Угроза банды 0–100 — считает база (GameSession.RaiderThreat).</summary>
         private static float CurrentThreat()
         {
-            return 0f;
+            return SurvivalLife.Save.GameSession.Instance != null ? SurvivalLife.Save.GameSession.Instance.RaiderThreat : 0f;
         }
 
         private void SpawnSquad()

@@ -400,6 +400,19 @@ namespace SurvivalLife.EditorTools
                 PrototypeSceneBuilder.GetOrCreateMaterial("TraderAwning", new Color(0.75f, 0.3f, 0.2f)));
             van.SetActive(false);
             camp.gameObject.AddComponent<TraderController>().SetupInEditor(TraderMenu.GetOrCreateSettings(), van);
+
+            // Рейдеры (9.1): гонец снаружи у ворот (тёмная фигура в красной повязке), виден, пока ждёт ответа
+            var envoy = new GameObject("RaiderEnvoy");
+            envoy.transform.SetParent(gate.transform, false);
+            envoy.transform.localPosition = new Vector3(1.2f, 0f, -3f);
+            AddVanPart(envoy.transform, "Body", new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 1.5f, 0.4f),
+                PrototypeSceneBuilder.GetOrCreateMaterial("RaiderEnvoy", new Color(0.18f, 0.17f, 0.16f)));
+            AddVanPart(envoy.transform, "Bandana", new Vector3(0f, 1.62f, 0f), new Vector3(0.42f, 0.28f, 0.42f),
+                PrototypeSceneBuilder.GetOrCreateMaterial("RaiderBandana", new Color(0.7f, 0.12f, 0.1f)));
+            AddVanPart(envoy.transform, "Rifle", new Vector3(0.35f, 0.9f, 0.1f), new Vector3(0.08f, 0.08f, 1.0f),
+                PrototypeSceneBuilder.GetOrCreateMaterial("RaiderRifle", new Color(0.1f, 0.1f, 0.1f)));
+            envoy.SetActive(false);
+            camp.gameObject.AddComponent<RaiderController>().SetupInEditor(RaidersMenu.GetOrCreateSettings(), null, envoy);
         }
 
         private static void AddVanPart(Transform parent, string name, Vector3 position, Vector3 size, Material material)
@@ -631,6 +644,7 @@ namespace SurvivalLife.EditorTools
             BuildTrader(canvas, camp, font, sprite);
             BuildHeroSkills(canvas, font, sprite);
             BuildConflictWindow(canvas, camp, font, sprite);
+            BuildRaiders(canvas, camp, dayCycle, font, sprite);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1777,6 +1791,46 @@ namespace SurvivalLife.EditorTools
         /// Ссора выживших (8.4): окно по центру (повод, три решения, «Закрыть») и кнопка «Ссора — рассудить»
         /// в окне выживших под сводкой (видна, пока ссора идёт).
         /// </summary>
+        /// <summary>Рейдеры (9.1): кнопка справа под «Героем» и окно гонца / состояния банды по центру.</summary>
+        private static void BuildRaiders(GameObject canvas, CampController camp, DayCycle dayCycle, Font font, Sprite sprite)
+        {
+            camp.GetComponent<RaiderController>().SetDayCycleInEditor(dayCycle);
+            Button openButton = CreateButton(canvas.transform, "RaiderButton", sprite, font, 24,
+                new Vector2(1f, 1f), new Vector2(-180f, -475f), new Vector2(300f, 60f),
+                new Color(0.32f, 0.3f, 0.28f, 0.95f), out Text openLabel);
+            openButton.gameObject.SetActive(false);
+
+            GameObject window = CreateWindow(canvas.transform, "RaiderWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(0.5f, 0.5f), 900f);
+            window.GetComponent<Image>().color = new Color(0.12f, 0.07f, 0.06f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            title.color = new Color(1f, 0.55f, 0.45f);
+            Text body = CreateLayoutText(window.transform, "Body", font, 26, TextAnchor.UpperLeft);
+            body.supportRichText = true;
+            Button pay = WindowButton(window, "PayButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 64f, out Text payLabel);
+            Button haggle = WindowButton(window, "HaggleButton", font, sprite, new Color(0.6f, 0.45f, 0.15f, 0.95f), 64f, out Text haggleLabel);
+            Button refuse = WindowButton(window, "RefuseButton", font, sprite, new Color(0.55f, 0.2f, 0.15f, 0.95f), 64f, out Text refuseLabel);
+            Button shoot = WindowButton(window, "ShootButton", font, sprite, new Color(0.35f, 0.1f, 0.08f, 0.95f), 64f, out Text shootLabel);
+            Button debugThreat = WindowButton(window, "DebugThreatButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugThreatLabel);
+            Button debugEnvoy = WindowButton(window, "DebugEnvoyButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugEnvoyLabel);
+            Button close = WindowButton(window, "CloseButton", font, sprite, new Color(0.3f, 0.3f, 0.3f, 0.95f), 64f, out Text closeLabel);
+            window.SetActive(false);
+
+            canvas.AddComponent<RaiderWindow>().SetupInEditor(camp.GetComponent<RaiderController>(), window, title, body,
+                pay, payLabel, haggle, haggleLabel, refuse, refuseLabel, shoot, shootLabel, debugThreat, debugThreatLabel,
+                debugEnvoy, debugEnvoyLabel, close, closeLabel, openButton, openLabel, canvas.GetComponent<QuestToast>());
+        }
+
+        private static Button WindowButton(GameObject window, string name, Font font, Sprite sprite, Color color, float height,
+            out Text label)
+        {
+            Button button = CreateButton(window.transform, name, sprite, font, height > 55f ? 28 : 22,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, height), color, out label);
+            AddLayoutHeight(button.gameObject, height);
+            return button;
+        }
+
         private static void BuildConflictWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
         {
             GameObject window = CreateWindow(canvas.transform, "ConflictWindow", sprite,

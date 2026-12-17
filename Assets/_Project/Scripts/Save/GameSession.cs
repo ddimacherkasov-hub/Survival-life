@@ -49,7 +49,8 @@ namespace SurvivalLife.Save
         // 17 — + торговец (CampState.trader); в старых — ещё не приезжал
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
-        private const int SaveVersion = 19;
+        // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное); в старых — ещё не заметили лагерь
+        private const int SaveVersion = 20;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -207,6 +208,61 @@ namespace SurvivalLife.Save
             return IsLocationUnlocked(location) && location.HasScene;
         }
 
+        // ---------- Рейдеры (этап 9; база считает угрозу, рейд читает и сообщает) ----------
+
+        /// <summary>Угроза банды 0–100 (шанс засады в рейде). Считает база (RaiderController), в рейде не меняется.</summary>
+        public float RaiderThreat => Camp.raiders != null ? Mathf.Clamp(Camp.raiders.threat, 0f, 100f) : 0f;
+
+        /// <summary>Рейд: убит рейдер — угроза упадёт (учтёт база по возвращении). Счётчики заданий пишет RaidStats.</summary>
+        public void RegisterRaiderKill()
+        {
+            Camp.raiders.pendingKills++;
+        }
+
+        /// <summary>
+        /// Рейд: главарь ранен и сбежал (убить его нельзя) — угроза в 0 и тишина на RaiderSettings.leaderWoundedPauseHours
+        /// (учтёт база). Счётчик boss_kills:raider_camp пишет рейд. MarkBossDefeated для лагеря рейдеров не вызывать.
+        /// </summary>
+        public void RegisterRaiderLeaderWounded()
+        {
+            Camp.raiders.leaderWoundedUtcTicks = DateTime.UtcNow.Ticks;
+            Save();
+        }
+
+        /// <summary>Главарь ещё зализывает раны (тишина после ранения) — для рейда, если нужно (например, лагерь без главаря).</summary>
+        public bool IsRaiderLeaderRecovering =>
+            Camp.raiders.leaderWoundedUtcTicks > 0 || Camp.raiders.pauseUntilUtcTicks > DateTime.UtcNow.Ticks;
+
+        /// <summary>Что рейдеры унесли с базы (лежит у них в лагере): id предмета и сколько.</summary>
+        public IReadOnlyList<ItemCount> RaiderStolen => Camp.raiders.stolen;
+
+        /// <summary>Налёт: рейдеры унесли (шаг 9.2).</summary>
+        public void AddRaiderStolen(ItemData item, int count)
+        {
+            if (item == null || count <= 0)
+            {
+                return;
+            }
+            ItemCount entry = Camp.raiders.stolen.Find(s => s.id == item.id);
+            if (entry != null)
+            {
+                entry.count += count;
+            }
+            else
+            {
+                Camp.raiders.stolen.Add(new ItemCount { id = item.id, count = count });
+            }
+        }
+
+        /// <summary>Рейд: украденное разложено по ящикам лагеря рейдеров — у рейдеров его больше нет.</summary>
+        public void ClearRaiderStolen()
+        {
+            Camp.raiders.stolen.Clear();
+        }
+
+        /// <summary>Лагерь рейдеров найден (разведка, шаг 9.5) — можно идти.</summary>
+        public bool IsRaiderCampFound => Camp.raiders.campFound;
+
         // ---------- Выжившие (для рейда) ----------
 
         /// <summary>Сколько выживших живёт в лагере.</summary>
@@ -269,6 +325,10 @@ namespace SurvivalLife.Save
         public const string StatRadioEvents = "radio_events";
         /// <summary>Обменов и спецпредложений у торговца.</summary>
         public const string StatTrades = "trades";
+        /// <summary>Отдано дани рейдерам (этап 9).</summary>
+        public const string StatRaiderTributes = "raider_tributes";
+        /// <summary>Застрелено гонцов рейдеров.</summary>
+        public const string StatRaiderEnvoysShot = "raider_envoys_shot";
         /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
         public const string StatRaidsSurvivedAtPrefix = StatRaidsSurvived + ":";
 
@@ -918,6 +978,9 @@ namespace SurvivalLife.Save
                 Camp.trader.barters ??= new List<ItemCount>();
                 Camp.trader.specials ??= new List<ItemCount>();
                 Camp.stories ??= new StoriesState(); // до версии 18
+                Camp.raiders ??= new RaiderState(); // до версии 20
+                Camp.raiders.tribute ??= new List<ItemCount>();
+                Camp.raiders.stolen ??= new List<ItemCount>();
                 Camp.visitors ??= new List<SurvivorState>(); // до версии 7
                 foreach (LotState lot in Camp.lots)
                 {

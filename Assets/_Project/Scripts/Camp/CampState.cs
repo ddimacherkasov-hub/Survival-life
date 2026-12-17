@@ -149,6 +149,42 @@ namespace SurvivalLife.Camp
         public int count;
     }
 
+    /// <summary>Рейдеры (этап 9): угроза, гонец у ворот, назначенный налёт, украденное. Время — DateTime.UtcNow.Ticks.</summary>
+    [Serializable]
+    public class RaiderState
+    {
+        [Tooltip("Рейдеры уже заметили лагерь (после задания из RaiderSettings.requiredQuestId)")]
+        public bool active;
+        [Tooltip("Угроза 0–100 (на момент lastUtcTicks)")]
+        public float threat;
+        public long lastUtcTicks;
+        [Tooltip("Главарь ранен: до этого момента — тишина (ни роста, ни гонцов, ни налётов)")]
+        public long pauseUntilUtcTicks;
+        [Tooltip("Рейд: убито рейдеров, ещё не учтено базой (угроза −killThreatDrop за каждого)")]
+        public int pendingKills;
+        [Tooltip("Рейд: главарь ранен, база ещё не учла (момент ранения)")]
+        public long leaderWoundedUtcTicks;
+
+        [Tooltip("Когда придёт следующий гонец (0 — не назначен)")]
+        public long nextEnvoyUtcTicks;
+        [Tooltip("Гонец у ворот ждёт ответа до этого момента (0 — гонца нет)")]
+        public long envoyUntilUtcTicks;
+        [Tooltip("Чего требует гонец")]
+        public List<ItemCount> tribute = new List<ItemCount>();
+        [Tooltip("С этим гонцом уже торговались (успешно — дань вдвое меньше)")]
+        public bool haggled;
+
+        [Tooltip("Назначенный налёт (0 — нет); расчёт — шаг 9.2")]
+        public long raidUtcTicks;
+        [Tooltip("Почему налёт: RaiderController.RaidReason")]
+        public int raidReason;
+
+        [Tooltip("Что рейдеры унесли с базы — лежит у них в лагере (рейд, 9.4)")]
+        public List<ItemCount> stolen = new List<ItemCount>();
+        [Tooltip("Лагерь рейдеров найден (разведка, 9.5)")]
+        public bool campFound;
+    }
+
     /// <summary>
     /// Торговец (8.3): когда приехал и уедет, когда приедет снова, что привёз в этот раз. barters — id обмена и сколько
     /// раз ещё можно обменять; specials — id предмета и 1 (ещё можно взять) / 0 (уже взяли).
@@ -332,6 +368,9 @@ namespace SurvivalLife.Camp
 
         [Header("Истории выживших (этап 8.4, с версии сохранения 18)")]
         public StoriesState stories = new StoriesState();
+
+        [Header("Рейдеры (этап 9, с версии сохранения 20)")]
+        public RaiderState raiders = new RaiderState();
 
         [Header("Заказы на рейд (этап 8.5, с версии сохранения 19)")]
         [Tooltip("Когда придёт следующий заказ (0 — заказы ещё не открылись)")]

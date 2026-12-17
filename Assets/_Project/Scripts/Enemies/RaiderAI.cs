@@ -816,7 +816,8 @@ namespace SurvivalLife.Enemies
                 SurvivalLife.Player.RaidXp.ReportXp(data.xpReward);
                 RaidStats.RecordRaiderKill(data.id);
             }
-            // TODO (9.1, LoGGerty): GameSession.RegisterRaiderKill() — угроза −1, когда появится API
+            // Угроза банды падает (база учтёт по возвращении)
+            SurvivalLife.Save.GameSession.Instance?.RegisterRaiderKill();
 
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position = new Vector3(transform.position.x, 0.4f * Scale, transform.position.z);
