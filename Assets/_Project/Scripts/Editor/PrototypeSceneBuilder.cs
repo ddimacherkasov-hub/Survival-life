@@ -61,6 +61,8 @@ namespace SurvivalLife.EditorTools
             public LootTable ZombieLoot;
             /// <summary>Зомби этой локации (для призыва миньонов боссом).</summary>
             public List<(ZombieAI prefab, float weight)> Zombies;
+            /// <summary>Префабы рейдеров по id (raider_shooter…).</summary>
+            public Dictionary<string, RaiderAI> Raiders;
             /// <summary>Плевок (для боссов-плевунов).</summary>
             public SpitProjectile SpitPrefab;
 
@@ -99,6 +101,8 @@ namespace SurvivalLife.EditorTools
             public string[] ZombieIds;
             /// <summary>Тестовое оружие на земле и манекены.</summary>
             public bool TestContent;
+            /// <summary>Засада рейдеров на этой локации (шанс от угрозы банды). В лагере рейдеров — выключить.</summary>
+            public bool RaiderAmbush = true;
             /// <summary>Дополнительные точки выхода (без стрелки на экране).</summary>
             public Vector3[] ExtraExits;
             /// <summary>id локации (Data/Locations) — для счётчиков заданий (kills_at:…).</summary>
@@ -254,9 +258,14 @@ namespace SurvivalLife.EditorTools
                 BuildTargetDummies(enemyMat);
             }
             BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize);
+            Dictionary<string, RaiderAI> raiders = CreateRaiderPrefabs(items, pickupPrefab, grenadePrefab);
+            if (layout.RaiderAmbush)
+            {
+                BuildRaiderAmbush(raiders, layout.SpawnPoints);
+            }
             BossBase boss = layout.BuildBoss?.Invoke(new BossContext
             {
-                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies, SpitPrefab = spitPrefab,
+                Items = items, PickupPrefab = pickupPrefab, ZombieLoot = zombieLoot, Zombies = zombies, SpitPrefab = spitPrefab, Raiders = raiders,
             });
             PlayerShooter shooter = player.GetComponent<PlayerShooter>();
             BuildAimMarker(shooter, markerMat);

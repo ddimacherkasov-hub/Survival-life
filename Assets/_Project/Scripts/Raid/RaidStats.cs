@@ -23,6 +23,8 @@ namespace SurvivalLife.Raid
         public const string KillsAtPrefix = "kills_at:";
         public const string BossKills = "boss_kills";
         public const string BossKillsAtPrefix = "boss_kills:";
+        /// <summary>Все рейдеры (любого типа). По типу — kills:raider_shooter и т. д.</summary>
+        public const string RaiderKills = "kills:raider";
 
         /// <summary>Зомби или босс убит.</summary>
         /// <param name="bossLocationId">Для босса — его локация (если известна); иначе берётся из сцены.</param>
@@ -46,6 +48,23 @@ namespace SurvivalLife.Raid
                 // Босс — редкое событие, сохраняем сразу
                 session.AddStat(BossKills, 1, false);
                 session.AddStat(BossKillsAtPrefix + (locationId ?? "unknown"), 1, true);
+            }
+        }
+
+        /// <summary>Рейдер убит: kills, kills:raider, kills:&lt;id типа&gt;, kills_at:&lt;локация&gt;.</summary>
+        public static void RecordRaiderKill(string raiderId)
+        {
+            GameSession session = GameSession.Instance;
+            string locationId = CurrentLocationId();
+            session.AddStat(Kills, 1, false);
+            session.AddStat(RaiderKills, 1, false);
+            if (!string.IsNullOrEmpty(raiderId))
+            {
+                session.AddStat(KillsByTypePrefix + raiderId, 1, false);
+            }
+            if (!string.IsNullOrEmpty(locationId))
+            {
+                session.AddStat(KillsAtPrefix + locationId, 1, false);
             }
         }
 

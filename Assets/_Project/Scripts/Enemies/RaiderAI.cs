@@ -1,0 +1,826 @@
+using System.Collections.Generic;
+using SurvivalLife.Combat;
+using SurvivalLife.Core;
+using SurvivalLife.Raid;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace SurvivalLife.Enemies
+{
+    /// <summary>
+    /// Рейдер — человек с оружием (этап 9.3). Умнее зомби:
+    /// - стоит на посту, слышит шум (как зомби), идёт проверить; заметив врага — зовёт своих рядом;
+    /// - стрелок/снайпер: укрытие → высунулся (точка, откуда видно цель) → очередь → обратно в укрытие, там перезарядка;
+    /// - штурмовик: бежит вплотную и бьёт из дробовика;
+    /// - снайпер перед выстрелом целится — видна красная линия;
+    /// - раненый отступает в дальнее укрытие; спрятался герой — может кинуть гранату;
+    /// - враждует с зомби: стреляет в тех, кто рядом, а его выстрелы шумят и стягивают мертвецов.
+    /// Укрытия ищет сам: точки вокруг, откуда линия на врага упирается в препятствие (стену, машину, трубу).
+    /// </summary>
+    [RequireComponent(typeof(Health))]
+    [RequireComponent(typeof(NavMeshAgent))]
+    public class RaiderAI : MonoBehaviour, IDamageModifier, ISlowable
+    {
+        private enum State
+        {
+            Guard,
+            Investigate,
+            Combat,
+            Dead,
+        }
+
+        private enum CombatPhase
+        {
+            Hide,
+            MoveToFire,
+            Aim,
+            Fire,
+        }
+
+        [SerializeField] private RaiderData data;
+        [SerializeField] private ThrownProjectile grenadePrefab;
+        [SerializeField] private Material bulletMaterial;
+        [Tooltip("Линия прицела снайпера")]
+        [SerializeField] private LineRenderer aimLine;
+        [Tooltip("Откуда вылетают пули (дуло)")]
+        [SerializeField] private Transform muzzle;
+
+        private readonly RaycastHit[] losHits = new RaycastHit[16];
+
+        private NavMeshAgent agent;
+        private Health health;
+        private Health player;
+        private Health target;
+        private State state = State.Guard;
+        private CombatPhase phase = CombatPhase.Hide;
+        private Vector3 home;
+        private Vector3 investigatePoint;
+        private Vector3 lastSeenPosition;
+        private float lastSeenTime = -999f;
+        private float phaseEndTime;
+        private int ammo;
+        private bool reloading;
+        private float reloadEnd;
+        private int shotsLeftInBurst;
+        private float nextShot;
+        private float nextRetarget;
+        private float nextGrenade;
+        private bool retreated;
+        private float slowFactor = 1f;
+        private float slowUntil;
+        private float nextGuardMove;
+
+        public RaiderData Data => data;
+        public bool IsDead => state == State.Dead;
+
+        private float Scale => data != null ? data.scale : 1f;
+        /// <summary>Корень рейдера — в центре тела (как у зомби: baseOffset = scale), глаза чуть выше.</summary>
+        private float EyeHeight => 0.6f * Scale;
+
+        // ---------- Жизненный цикл ----------
+
+        private void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+            health = GetComponent<Health>();
+            if (data != null)
+            {
+                health.Configure(data.maxHealth, data.aimPriority);
+                ammo = data.magazineSize;
+            }
+            if (aimLine != null)
+            {
+                aimLine.enabled = false;
+            }
+        }
+
+        private void OnEnable()
+        {
+            health.Damaged += OnDamaged;
+            health.Died += OnDied;
+            NoiseEvents.NoiseMade += OnNoise;
+        }
+
+        private void OnDisable()
+        {
+            health.Damaged -= OnDamaged;
+            health.Died -= OnDied;
+            NoiseEvents.NoiseMade -= OnNoise;
+        }
+
+        private void Start()
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 4f, NavMesh.AllAreas))
+            {
+                agent.enabled = true;
+                agent.Warp(hit.position);
+            }
+            else
+            {
+                Debug.LogWarning("[RaiderAI] Нет NavMesh рядом с " + name, this);
+            }
+            home = transform.position;
+            GameObject p = GameObject.FindWithTag("Player");
+            player = p != null ? p.GetComponent<Health>() : null;
+        }
+
+        private void Update()
+        {
+            if (state == State.Dead || data == null || !agent.enabled || !agent.isOnNavMesh)
+            {
+                return;
+            }
+
+            if (slowFactor < 1f && Time.time >= slowUntil)
+            {
+                slowFactor = 1f;
+            }
+
+            if (reloading && Time.time >= reloadEnd)
+            {
+                reloading = false;
+                ammo = data.magazineSize;
+            }
+
+            if (Time.time >= nextRetarget)
+            {
+                nextRetarget = Time.time + 0.5f;
+                PickTarget();
+            }
+
+            bool sees = target != null && target.IsAlive && CanSee(target);
+            if (sees)
+            {
+                if (state != State.Combat)
+                {
+                    EnterCombat();
+                }
+                lastSeenTime = Time.time;
+                lastSeenPosition = target.transform.position;
+            }
+
+            switch (state)
+            {
+                case State.Guard:
+                    TickGuard();
+                    break;
+                case State.Investigate:
+                    SetSpeed(data.runSpeed * 0.8f);
+                    if (!agent.pathPending && agent.remainingDistance < 1.5f)
+                    {
+                        home = transform.position;
+                        state = State.Guard;
+                    }
+                    break;
+                case State.Combat:
+                    TickCombat(sees);
+                    break;
+            }
+        }
+
+        // ---------- Пост и шум ----------
+
+        private void TickGuard()
+        {
+            SetSpeed(data.walkSpeed);
+            if (Time.time >= nextGuardMove)
+            {
+                nextGuardMove = Time.time + Random.Range(3f, 7f);
+                Vector2 offset = Random.insideUnitCircle * 4f;
+                if (NavMesh.SamplePosition(home + new Vector3(offset.x, 0f, offset.y), out NavMeshHit hit, 2f, NavMesh.AllAreas))
+                {
+                    agent.isStopped = false;
+                    agent.SetDestination(hit.position);
+                }
+            }
+        }
+
+        private void OnNoise(Vector3 position, float radius)
+        {
+            if (state == State.Dead || state == State.Combat || data == null)
+            {
+                return;
+            }
+            if (Vector3.Distance(transform.position, position) > radius * data.hearingMultiplier)
+            {
+                return;
+            }
+            investigatePoint = position;
+            state = State.Investigate;
+            if (agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = false;
+                agent.SetDestination(SnapToNavMesh(position));
+            }
+        }
+
+        /// <summary>Свои подняли тревогу: враг там-то.</summary>
+        public void Alert(Vector3 enemyPosition)
+        {
+            if (state == State.Dead || state == State.Combat)
+            {
+                return;
+            }
+            lastSeenPosition = enemyPosition;
+            lastSeenTime = Time.time;
+            EnterCombat();
+        }
+
+        private void EnterCombat()
+        {
+            bool wasCalm = state != State.Combat;
+            state = State.Combat;
+            phase = CombatPhase.Hide;
+            phaseEndTime = Time.time + Random.Range(0.2f, 0.8f); // секунда на реакцию
+            agent.isStopped = false;
+            if (wasCalm)
+            {
+                AlertAllies();
+            }
+        }
+
+        private void AlertAllies()
+        {
+            var all = Health.All;
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                Health h = all[i];
+                if (h == null || h == health || !h.IsAlive || !h.TryGetComponent(out RaiderAI other))
+                {
+                    continue;
+                }
+                if (Vector3.Distance(other.transform.position, transform.position) < 22f)
+                {
+                    other.Alert(lastSeenPosition);
+                }
+            }
+        }
+
+        private void OnDamaged(float amount)
+        {
+            if (state != State.Combat && state != State.Dead)
+            {
+                lastSeenPosition = player != null ? player.transform.position : transform.position;
+                lastSeenTime = Time.time;
+                EnterCombat();
+            }
+        }
+
+        // ---------- Выбор цели ----------
+
+        /// <summary>Герой — если видно; иначе ближайший видимый зомби рядом (враждуют).</summary>
+        private void PickTarget()
+        {
+            if (player != null && player.IsAlive && CanSee(player))
+            {
+                target = player;
+                return;
+            }
+
+            Health best = null;
+            float bestDistance = 14f;
+            var all = Health.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Health h = all[i];
+                if (h == null || !h.IsAlive || h.Team != Team.Enemy || h.GetComponent<RaiderAI>() != null)
+                {
+                    continue;
+                }
+                if (!h.TryGetComponent(out ZombieAI _) && !h.TryGetComponent(out BossBase _))
+                {
+                    continue; // манекены, кладки и т. п. — не цели
+                }
+                float d = FlatDistance(h.transform.position);
+                if (d < bestDistance && CanSee(h))
+                {
+                    bestDistance = d;
+                    best = h;
+                }
+            }
+            target = best != null ? best : (player != null && player.IsAlive ? player : null);
+        }
+
+        // ---------- Бой ----------
+
+        private void TickCombat(bool sees)
+        {
+            if (target == null || !target.IsAlive)
+            {
+                StopAim();
+                state = State.Guard;
+                home = transform.position;
+                return;
+            }
+
+            // Давно не видел — идёт проверять последнюю точку
+            if (!sees && Time.time - lastSeenTime > 10f)
+            {
+                StopAim();
+                investigatePoint = lastSeenPosition;
+                state = State.Investigate;
+                agent.isStopped = false;
+                agent.SetDestination(SnapToNavMesh(lastSeenPosition));
+                return;
+            }
+
+            // Раненый — один раз отходит в дальнее укрытие
+            if (!retreated && health.Current <= health.Max * data.retreatHealthFraction)
+            {
+                retreated = true;
+                StopAim();
+                if (TryFindCover(lastSeenPosition, true, out Vector3 retreatPoint))
+                {
+                    MoveTo(retreatPoint, data.runSpeed);
+                    phase = CombatPhase.Hide;
+                    phaseEndTime = Time.time + 3f;
+                    return;
+                }
+            }
+
+            TryThrowGrenade(sees);
+
+            if (data.role == RaiderRole.Brawler)
+            {
+                TickBrawler(sees);
+                return;
+            }
+
+            switch (phase)
+            {
+                case CombatPhase.Hide:
+                    if (Time.time < phaseEndTime || reloading)
+                    {
+                        return;
+                    }
+                    phase = CombatPhase.MoveToFire;
+                    phaseEndTime = Time.time + 4f;
+                    if (!sees || !InPreferredRange(target.transform.position))
+                    {
+                        if (TryFindFirePoint(target.transform.position, out Vector3 firePoint))
+                        {
+                            MoveTo(firePoint, data.runSpeed);
+                        }
+                        else
+                        {
+                            MoveTo(target.transform.position, data.runSpeed);
+                        }
+                    }
+                    break;
+
+                case CombatPhase.MoveToFire:
+                    if (sees && (InPreferredRange(target.transform.position) || ArrivedOrStuck()))
+                    {
+                        agent.isStopped = true;
+                        StartFiring();
+                    }
+                    else if (Time.time >= phaseEndTime || ArrivedOrStuck())
+                    {
+                        MoveTo(sees ? transform.position : lastSeenPosition, data.runSpeed);
+                        phaseEndTime = Time.time + 3f;
+                    }
+                    break;
+
+                case CombatPhase.Aim:
+                    agent.isStopped = true;
+                    Face(target.transform.position);
+                    UpdateAimLine();
+                    if (!sees)
+                    {
+                        StopAim();
+                        GoHide();
+                    }
+                    else if (Time.time >= phaseEndTime)
+                    {
+                        StopAim();
+                        phase = CombatPhase.Fire;
+                        shotsLeftInBurst = 1;
+                        nextShot = Time.time;
+                    }
+                    break;
+
+                case CombatPhase.Fire:
+                    agent.isStopped = true;
+                    Face(target.transform.position);
+                    if (!sees)
+                    {
+                        GoHide();
+                        break;
+                    }
+                    if (Time.time >= nextShot && shotsLeftInBurst > 0 && ammo > 0)
+                    {
+                        Shoot();
+                        shotsLeftInBurst--;
+                        nextShot = Time.time + 1f / data.fireRate;
+                    }
+                    if (shotsLeftInBurst <= 0 || ammo <= 0)
+                    {
+                        GoHide();
+                    }
+                    break;
+            }
+        }
+
+        private void TickBrawler(bool sees)
+        {
+            Vector3 targetPos = target.transform.position;
+            float distance = FlatDistance(targetPos);
+            if (reloading)
+            {
+                // Перезарядка — отходит за ближайшее укрытие, если рядом
+                if (phase != CombatPhase.Hide && TryFindCover(targetPos, false, out Vector3 cover))
+                {
+                    MoveTo(cover, data.runSpeed);
+                }
+                phase = CombatPhase.Hide;
+                return;
+            }
+            phase = CombatPhase.Fire;
+
+            if (!sees || distance > data.range * 0.8f)
+            {
+                MoveTo(sees ? targetPos : lastSeenPosition, data.runSpeed);
+                return;
+            }
+
+            if (distance > 3f)
+            {
+                MoveTo(targetPos, data.runSpeed);
+            }
+            else
+            {
+                agent.isStopped = true;
+            }
+            Face(targetPos);
+            if (Time.time >= nextShot && ammo > 0)
+            {
+                Shoot();
+                nextShot = Time.time + 1f / data.fireRate;
+            }
+            if (ammo <= 0)
+            {
+                StartReload();
+            }
+        }
+
+        private void StartFiring()
+        {
+            if (data.aimTime > 0f)
+            {
+                phase = CombatPhase.Aim;
+                phaseEndTime = Time.time + data.aimTime;
+                if (aimLine != null)
+                {
+                    aimLine.enabled = true;
+                }
+                return;
+            }
+            phase = CombatPhase.Fire;
+            shotsLeftInBurst = data.burstSize;
+            nextShot = Time.time + 0.15f;
+        }
+
+        private void GoHide()
+        {
+            phase = CombatPhase.Hide;
+            phaseEndTime = Time.time + Random.Range(1f, 2.5f);
+            if (ammo < Mathf.Max(1, data.magazineSize / 3))
+            {
+                StartReload();
+            }
+            if (TryFindCover(target != null ? target.transform.position : lastSeenPosition, false, out Vector3 cover))
+            {
+                MoveTo(cover, data.runSpeed);
+            }
+            else
+            {
+                agent.isStopped = true;
+            }
+        }
+
+        private void StartReload()
+        {
+            if (reloading)
+            {
+                return;
+            }
+            reloading = true;
+            reloadEnd = Time.time + data.reloadTime;
+        }
+
+        private void Shoot()
+        {
+            ammo--;
+            Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * 0.2f * Scale + transform.forward * 0.6f;
+            Vector3 aim = target.transform.position;
+            aim.y = origin.y;
+            Vector3 dir = aim - origin;
+            if (dir.sqrMagnitude < 0.01f)
+            {
+                dir = transform.forward;
+            }
+            float half = data.spreadAngle * 0.5f;
+            for (int i = 0; i < Mathf.Max(1, data.pellets); i++)
+            {
+                Vector3 shot = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * dir;
+                RaiderBullet.Fire(origin, shot, data.bulletSpeed, data.damage, data.range, player, bulletMaterial);
+            }
+            NoiseEvents.Emit(transform.position, data.shotNoiseRadius); // стрельба стягивает зомби
+            if (ammo <= 0)
+            {
+                StartReload();
+            }
+        }
+
+        private void TryThrowGrenade(bool sees)
+        {
+            if (grenadePrefab == null || sees || Time.time < nextGrenade || target != player)
+            {
+                return;
+            }
+            float hiddenFor = Time.time - lastSeenTime;
+            if (hiddenFor < 2.5f || hiddenFor > 8f || FlatDistance(lastSeenPosition) > 16f || FlatDistance(lastSeenPosition) < 5f)
+            {
+                return;
+            }
+            nextGrenade = Time.time + data.grenadeCooldown;
+            if (Random.value > data.grenadeChance)
+            {
+                return;
+            }
+            Vector3 start = transform.position + Vector3.up * 0.5f * Scale + transform.forward * 0.4f;
+            ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
+            grenade.Launch(start, lastSeenPosition + Vector3.up * 0.15f, 1f);
+        }
+
+        // ---------- Укрытия и видимость ----------
+
+        /// <summary>
+        /// Укрытие: точка рядом, откуда линия на угрозу упирается в препятствие в 0.5–3 м.
+        /// far — для отступления (подальше от угрозы).
+        /// </summary>
+        private bool TryFindCover(Vector3 threat, bool far, out Vector3 best)
+        {
+            best = Vector3.zero;
+            float bestScore = float.MaxValue;
+            Vector3 me = transform.position;
+            float threatDistance = FlatDistance(threat);
+            for (int i = 0; i < 20; i++)
+            {
+                float angle = i * 18f + Random.Range(-6f, 6f);
+                float radius = far ? Random.Range(8f, 16f) : Random.Range(2.5f, 10f);
+                Vector3 candidate = me + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius;
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+                {
+                    continue;
+                }
+                Vector3 p = hit.position;
+                Vector3 toThreat = threat - p;
+                toThreat.y = 0f;
+                float candidateThreatDistance = toThreat.magnitude;
+                if (candidateThreatDistance < 4f)
+                {
+                    continue;
+                }
+                if (far && candidateThreatDistance < threatDistance)
+                {
+                    continue;
+                }
+                if (!IsCovered(p, threat))
+                {
+                    continue;
+                }
+                float travel = (p - me).magnitude;
+                float score = far ? -candidateThreatDistance + travel * 0.3f : travel;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = p;
+                }
+            }
+            return bestScore < float.MaxValue;
+        }
+
+        private bool IsCovered(Vector3 point, Vector3 threat)
+        {
+            Vector3 eye = point + Vector3.up * 1.1f; // point — на земле (NavMesh)
+            Vector3 dir = new Vector3(threat.x, eye.y, threat.z) - eye;
+            float distance = dir.magnitude;
+            if (distance < 0.1f)
+            {
+                return false;
+            }
+            float blockAt = FirstObstacle(eye, dir / distance, Mathf.Min(3f, distance));
+            return blockAt >= 0.4f && blockAt <= 3f;
+        }
+
+        /// <summary>Точка, откуда цель видно и дистанция подходящая.</summary>
+        private bool TryFindFirePoint(Vector3 targetPos, out Vector3 best)
+        {
+            best = Vector3.zero;
+            float bestTravel = float.MaxValue;
+            Vector3 me = transform.position;
+            for (int i = 0; i < 14; i++)
+            {
+                float angle = i * 25.7f + Random.Range(-8f, 8f);
+                Vector3 candidate = me + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * Random.Range(1.5f, 7f);
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+                {
+                    continue;
+                }
+                Vector3 p = hit.position;
+                Vector3 eyeAt = p + Vector3.up * 1.5f * Scale; // p — на земле
+                if (!InPreferredRange(targetPos, p) || !HasLineOfSight(eyeAt, new Vector3(targetPos.x, eyeAt.y - 0.3f, targetPos.z)))
+                {
+                    continue;
+                }
+                float travel = (p - me).magnitude;
+                if (travel < bestTravel)
+                {
+                    bestTravel = travel;
+                    best = p;
+                }
+            }
+            return bestTravel < float.MaxValue;
+        }
+
+        private bool CanSee(Health other)
+        {
+            if (other == null || data == null)
+            {
+                return false;
+            }
+            Vector3 eye = transform.position + Vector3.up * EyeHeight;
+            Vector3 targetPoint = other.transform.position + Vector3.up * 0.3f;
+            Vector3 to = targetPoint - eye;
+            float distance = to.magnitude;
+            if (distance > data.sightDistance)
+            {
+                return false;
+            }
+            // В бою видит во все стороны (вертит головой), на посту — в секторе
+            if (state != State.Combat)
+            {
+                Vector3 flat = new Vector3(to.x, 0f, to.z);
+                if (flat.sqrMagnitude > 0.01f && Vector3.Angle(transform.forward, flat) > data.sightAngle * 0.5f && distance > 4f)
+                {
+                    return false;
+                }
+            }
+            return HasLineOfSight(eye, targetPoint);
+        }
+
+        private bool HasLineOfSight(Vector3 from, Vector3 to)
+        {
+            Vector3 dir = to - from;
+            float distance = dir.magnitude;
+            if (distance < 0.1f)
+            {
+                return true;
+            }
+            return FirstObstacle(from, dir / distance, distance) < 0f;
+        }
+
+        /// <summary>Расстояние до первого «глухого» препятствия (стены, машины), или -1. Существа не мешают.</summary>
+        private float FirstObstacle(Vector3 from, Vector3 dir, float maxDistance)
+        {
+            int count = Physics.RaycastNonAlloc(from, dir, losHits, maxDistance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            float best = -1f;
+            for (int i = 0; i < count; i++)
+            {
+                Collider c = losHits[i].collider;
+                if (c.GetComponentInParent<Health>() != null)
+                {
+                    continue;
+                }
+                if (best < 0f || losHits[i].distance < best)
+                {
+                    best = losHits[i].distance;
+                }
+            }
+            return best;
+        }
+
+        private bool InPreferredRange(Vector3 targetPos) => InPreferredRange(targetPos, transform.position);
+
+        private bool InPreferredRange(Vector3 targetPos, Vector3 from)
+        {
+            Vector3 d = targetPos - from;
+            d.y = 0f;
+            float distance = d.magnitude;
+            return distance >= data.preferredMinRange && distance <= data.preferredMaxRange && distance <= data.range;
+        }
+
+        // ---------- Движение ----------
+
+        private void MoveTo(Vector3 point, float speed)
+        {
+            if (!agent.enabled || !agent.isOnNavMesh)
+            {
+                return;
+            }
+            SetSpeed(speed);
+            agent.isStopped = false;
+            agent.SetDestination(SnapToNavMesh(point));
+        }
+
+        private bool ArrivedOrStuck()
+        {
+            return !agent.pathPending && agent.remainingDistance < 0.8f;
+        }
+
+        private void SetSpeed(float speed)
+        {
+            agent.speed = speed * slowFactor;
+        }
+
+        private void Face(Vector3 point)
+        {
+            Vector3 d = point - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude > 0.01f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 540f * Time.deltaTime);
+            }
+        }
+
+        private float FlatDistance(Vector3 point)
+        {
+            Vector3 d = point - transform.position;
+            d.y = 0f;
+            return d.magnitude;
+        }
+
+        private static Vector3 SnapToNavMesh(Vector3 point)
+        {
+            return NavMesh.SamplePosition(point, out NavMeshHit hit, 4f, NavMesh.AllAreas) ? hit.position : point;
+        }
+
+        private void UpdateAimLine()
+        {
+            if (aimLine == null || target == null)
+            {
+                return;
+            }
+            Vector3 from = muzzle != null ? muzzle.position : transform.position + Vector3.up * 0.2f * Scale;
+            Vector3 to = target.transform.position;
+            aimLine.SetPosition(0, from);
+            aimLine.SetPosition(1, to);
+        }
+
+        private void StopAim()
+        {
+            if (aimLine != null)
+            {
+                aimLine.enabled = false;
+            }
+        }
+
+        // ---------- Урон, замедление, смерть ----------
+
+        public float ModifyDamage(float amount, DamageType type, bool armorPiercing, HitKind kind)
+        {
+            if (data == null || type != DamageType.Physical || armorPiercing)
+            {
+                return amount;
+            }
+            return amount * (1f - data.armor);
+        }
+
+        public void ApplySlow(float multiplier, float duration)
+        {
+            slowFactor = Mathf.Min(slowFactor, Mathf.Clamp(multiplier, 0.05f, 1f));
+            slowUntil = Mathf.Max(slowUntil, Time.time + duration);
+        }
+
+        private void OnDied()
+        {
+            state = State.Dead;
+            StopAim();
+            if (agent.enabled)
+            {
+                if (agent.isOnNavMesh)
+                {
+                    agent.isStopped = true;
+                }
+                agent.enabled = false;
+            }
+            foreach (Collider c in GetComponentsInChildren<Collider>())
+            {
+                c.enabled = false;
+            }
+
+            if (data != null)
+            {
+                SurvivalLife.Player.RaidXp.ReportXp(data.xpReward);
+                RaidStats.RecordRaiderKill(data.id);
+            }
+            // TODO (9.1, LoGGerty): GameSession.RegisterRaiderKill() — угроза −1, когда появится API
+
+            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
+            transform.position = new Vector3(transform.position.x, 0.4f * Scale, transform.position.z);
+            Destroy(gameObject, 8f);
+        }
+    }
+}
