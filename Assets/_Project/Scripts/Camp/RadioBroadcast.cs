@@ -295,6 +295,7 @@ namespace SurvivalLife.Camp
             }
             State.visitors.Remove(visitor);
             survivors.Admit(visitor);
+            Session.AddStat(GameSession.StatRecruited, 1, false);
             OnChanged();
             return true;
         }

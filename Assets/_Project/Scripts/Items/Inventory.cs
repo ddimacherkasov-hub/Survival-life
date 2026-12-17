@@ -32,7 +32,8 @@ namespace SurvivalLife.Items
     }
 
     /// <summary>
-    /// Рюкзак героя в рейде: ячейки рюкзака (<see cref="Slots"/>) для всего, кроме патронов,
+    /// Рюкзак героя в рейде: экипировка (по слоту на шлем/броню/штаны/ботинки — <see cref="Equipped"/>),
+    /// ячейки рюкзака (<see cref="Slots"/>) для всего, кроме патронов,
     /// и отдельный подсумок (<see cref="AmmoSlots"/>) только для патронов (категория Ammo).
     /// В каждой ячейке — стопка одного предмета (до maxStack).
     /// </summary>
@@ -49,6 +50,14 @@ namespace SurvivalLife.Items
 
         private readonly List<ItemStack> slots = new List<ItemStack>();
         private readonly List<ItemStack> ammoSlots = new List<ItemStack>();
+        // Индекс = (int)EquipmentSlot - 1: Head, Body, Legs, Feet
+        private readonly ItemStack[] equipment =
+        {
+            new ItemStack(), new ItemStack(), new ItemStack(), new ItemStack(),
+        };
+
+        [Tooltip("Максимальное суммарное снижение урона бронёй")]
+        [Range(0f, 0.9f)] [SerializeField] private float maxArmor = 0.75f;
 
         /// <summary>Ячейки рюкзака (без патронов).</summary>
         public IReadOnlyList<ItemStack> Slots => slots;
@@ -56,11 +65,35 @@ namespace SurvivalLife.Items
         /// <summary>Ячейки подсумка для патронов.</summary>
         public IReadOnlyList<ItemStack> AmmoSlots => ammoSlots;
 
-        /// <summary>Всё содержимое: рюкзак + подсумок (для итогов рейда).</summary>
+        /// <summary>Надетая экипировка (пустые ячейки — IsEmpty).</summary>
+        public IReadOnlyList<ItemStack> Equipped => equipment;
+
+        /// <summary>Суммарное снижение урона от надетого (0..maxArmor).</summary>
+        public float TotalArmor
+        {
+            get
+            {
+                float total = 0f;
+                foreach (ItemStack s in equipment)
+                {
+                    if (!s.IsEmpty)
+                    {
+                        total += s.item.armor;
+                    }
+                }
+                return Mathf.Clamp(total, 0f, maxArmor);
+            }
+        }
+
+        /// <summary>Всё содержимое: надетое + рюкзак + подсумок (для итогов рейда).</summary>
         public IEnumerable<ItemStack> AllStacks
         {
             get
             {
+                foreach (ItemStack s in equipment)
+                {
+                    yield return s;
+                }
                 foreach (ItemStack s in slots)
                 {
                     yield return s;
@@ -124,8 +157,10 @@ namespace SurvivalLife.Items
                 return 0;
             }
 
-            List<ItemStack> list = ListFor(item);
             int remaining = amount;
+            bool equippedNow = TryEquip(item, ref remaining);
+
+            List<ItemStack> list = ListFor(item);
             int maxStack = Mathf.Max(1, item.maxStack);
 
             // Сначала докладываем в уже начатые стопки
@@ -160,11 +195,35 @@ namespace SurvivalLife.Items
             }
 
             int added = amount - remaining;
-            if (added > 0)
+            if (added > 0 || equippedNow)
             {
                 Changed?.Invoke();
             }
             return added;
+        }
+
+        /// <summary>Экипировка в пустой слот надевается сама; остальное — в рюкзак.</summary>
+        private bool TryEquip(ItemData item, ref int remaining)
+        {
+            int index = EquipIndex(item);
+            if (index < 0 || remaining <= 0 || !equipment[index].IsEmpty)
+            {
+                return false;
+            }
+            equipment[index].item = item;
+            equipment[index].count = 1;
+            remaining--;
+            return true;
+        }
+
+        private static int EquipIndex(ItemData item)
+        {
+            if (item == null || item.category != ItemCategory.Equipment || item.equipSlot == EquipmentSlot.None)
+            {
+                return -1;
+            }
+            int index = (int)item.equipSlot - 1;
+            return index >= 0 && index < 4 ? index : -1;
         }
 
         /// <summary>Забрать предметы. Возвращает, сколько реально забрали.</summary>
@@ -218,6 +277,11 @@ namespace SurvivalLife.Items
                     total += slot.count;
                 }
             }
+            int equipIndex = EquipIndex(item);
+            if (equipIndex >= 0 && equipment[equipIndex].item == item)
+            {
+                total += equipment[equipIndex].count;
+            }
             return total;
         }
 
@@ -231,6 +295,11 @@ namespace SurvivalLife.Items
 
             int maxStack = Mathf.Max(1, item.maxStack);
             int space = 0;
+            int equipIndex = EquipIndex(item);
+            if (equipIndex >= 0 && equipment[equipIndex].IsEmpty)
+            {
+                space += 1; // наденется сам
+            }
             foreach (ItemStack slot in ListFor(item))
             {
                 if (slot.IsEmpty)
@@ -252,6 +321,10 @@ namespace SurvivalLife.Items
                 slot.Clear();
             }
             foreach (ItemStack slot in ammoSlots)
+            {
+                slot.Clear();
+            }
+            foreach (ItemStack slot in equipment)
             {
                 slot.Clear();
             }

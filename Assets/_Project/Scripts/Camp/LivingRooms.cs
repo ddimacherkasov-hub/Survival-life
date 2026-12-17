@@ -184,6 +184,10 @@ namespace SurvivalLife.Camp
                 exitButton.gameObject.SetActive(true);
             }
             Debug.Log("[Camp] Герой зашёл: " + lot.Building.id);
+            if (lot.Building.id == "house")
+            {
+                Save.GameSession.Instance.AddStat(Save.GameSession.StatHouseEntered); // «Пустой дом» (личная история)
+            }
             InsideChanged?.Invoke(true);
             return true;
         }

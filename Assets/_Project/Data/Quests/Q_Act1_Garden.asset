@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Act1_Garden
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: act1_garden
+  devName: "\u0421\u0432\u043E\u044F \u0435\u0434\u0430"
+  titleKey: quest.act1_garden.title
+  descriptionKey: quest.act1_garden.desc
+  kind: 0
+  order: 10
+  requires: []
+  goals:
+  - type: 0
+    building: {fileID: 11400000, guid: 341b74bc512614d4eb4498a75885b0ed, type: 2}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: 
+    locationId: 
+    count: 1
+    textKey: 
+  rewards:
+  - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+    count: 10
+  - item: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
+    count: 5

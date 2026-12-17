@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Personal_4_Voice
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: personal_voice
+  devName: "\u0413\u043E\u043B\u043E\u0441 \u0432 \u044D\u0444\u0438\u0440\u0435"
+  titleKey: quest.personal_voice.title
+  descriptionKey: quest.personal_voice.desc
+  kind: 5
+  order: 40
+  requires:
+  - {fileID: 11400000, guid: 94df8bb0936245a4dbc483c6dc6bfc33, type: 2}
+  goals:
+  - type: 4
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: 
+    locationId: 
+    count: 3
+    textKey: 
+  rewards:
+  - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+    count: 2
+  recordKey: quest.personal_voice.record

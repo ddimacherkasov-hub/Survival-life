@@ -3,6 +3,7 @@ using System.IO;
 using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
+using SurvivalLife.Quests;
 using SurvivalLife.Player;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
@@ -404,10 +405,10 @@ namespace SurvivalLife.EditorTools
                 new Vector2(0f, 0f), new Vector2(190f, 470f), new Vector2(300f, 100f),
                 new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text buildLabel);
             Button stashButton = CreateButton(canvas.transform, "StashButton", sprite, font, 32,
-                new Vector2(0f, 0f), new Vector2(190f, 580f), new Vector2(300f, 76f),
+                new Vector2(0f, 0f), new Vector2(190f, 565f), new Vector2(300f, 70f),
                 new Color(0.45f, 0.38f, 0.28f, 0.95f), out Text stashLabel);
             Button survivorsButton = CreateButton(canvas.transform, "SurvivorsButton", sprite, font, 30,
-                new Vector2(0f, 0f), new Vector2(190f, 670f), new Vector2(300f, 76f),
+                new Vector2(0f, 0f), new Vector2(190f, 645f), new Vector2(300f, 70f),
                 new Color(0.25f, 0.4f, 0.55f, 0.95f), out Text survivorsLabel);
 
             // Справа внизу: сборы и «В рейд»
@@ -596,6 +597,8 @@ namespace SurvivalLife.EditorTools
             // Скрипт — на часах (всегда активны), окна он сам показывает и прячет
             clockPanel.AddComponent<NightAttackHud>().SetupInEditor(attacks, camp, dayCycle, warning, warningText,
                 report, reportTitle, reportText, reportOk, reportOkLabel);
+
+            BuildQuests(canvas, camp, dayCycle, font, sprite, report);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1447,6 +1450,141 @@ namespace SurvivalLife.EditorTools
             layout.childForceExpandHeight = false;
             window.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             return window;
+        }
+
+        /// <summary>
+        /// Задания (этап 8.1): QuestController на Camp, кнопка «Задания» слева над «Выжившими», окно-журнал сверху
+        /// по центру и плашка «Новое задание / выполнено» сверху (ждёт, пока открыт итог рейда или отчёт о ночи).
+        /// </summary>
+        private static void BuildQuests(GameObject canvas, CampController camp, DayCycle dayCycle, Font font, Sprite sprite,
+            GameObject nightReport)
+        {
+            var quests = camp.gameObject.AddComponent<QuestController>();
+            quests.SetupInEditor(QuestsMenu.GetOrCreateDatabase(), dayCycle);
+
+            Button openButton = CreateButton(canvas.transform, "QuestsButton", sprite, font, 30,
+                new Vector2(0f, 0f), new Vector2(190f, 725f), new Vector2(300f, 70f),
+                new Color(0.45f, 0.3f, 0.5f, 0.95f), out Text openLabel);
+
+            GameObject window = CreateWindow(canvas.transform, "QuestWindow", sprite,
+                new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(0.5f, 1f), 1000f);
+            window.GetComponent<Image>().color = new Color(0.06f, 0.06f, 0.06f, 0.95f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 38, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            Text summary = CreateLayoutText(window.transform, "Summary", font, 24, TextAnchor.UpperLeft);
+
+            var rowsGo = new GameObject("Rows", typeof(RectTransform));
+            rowsGo.transform.SetParent(window.transform, false);
+            var rowsLayout = rowsGo.AddComponent<VerticalLayoutGroup>();
+            rowsLayout.spacing = 8f;
+            rowsLayout.childControlWidth = true;
+            rowsLayout.childControlHeight = true;
+            rowsLayout.childForceExpandWidth = true;
+            rowsLayout.childForceExpandHeight = false;
+            // Строка: текст задания слева (по содержимому), «Забрать награду» справа
+            var row = new GameObject("RowTemplate", typeof(RectTransform), typeof(Image));
+            row.transform.SetParent(rowsGo.transform, false);
+            var rowImage = row.GetComponent<Image>();
+            rowImage.sprite = sprite;
+            rowImage.type = Image.Type.Sliced;
+            rowImage.color = new Color(0.18f, 0.2f, 0.26f, 0.95f);
+            var rowLayout = row.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.padding = new RectOffset(16, 16, 10, 12);
+            rowLayout.spacing = 12f;
+            rowLayout.childAlignment = TextAnchor.MiddleLeft;
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = false;
+            Text info = CreateLayoutText(row.transform, "Info", font, 24, TextAnchor.UpperLeft);
+            info.lineSpacing = 1.05f;
+            info.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            Button claim = CreateButton(row.transform, "ClaimButton", sprite, font, 24,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220f, 70f),
+                new Color(0.25f, 0.55f, 0.3f, 0.95f), out _);
+            var claimElement = claim.gameObject.AddComponent<LayoutElement>();
+            claimElement.minWidth = 220f;
+            claimElement.preferredWidth = 220f;
+            claimElement.minHeight = 70f;
+            claimElement.preferredHeight = 70f;
+            row.SetActive(false);
+
+            Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);
+
+            var footer = new GameObject("Footer", typeof(RectTransform));
+            footer.transform.SetParent(window.transform, false);
+            var footerLayout = footer.AddComponent<HorizontalLayoutGroup>();
+            footerLayout.spacing = 12f;
+            footerLayout.childControlWidth = true;
+            footerLayout.childControlHeight = true;
+            footerLayout.childForceExpandWidth = true;
+            footerLayout.childForceExpandHeight = true;
+            AddLayoutHeight(footer, 70f);
+            Button diary = CreateButton(footer.transform, "DiaryButton", sprite, font, 26,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
+                new Color(0.5f, 0.38f, 0.2f, 0.95f), out Text diaryLabel);
+            Button debugComplete = CreateButton(footer.transform, "DebugCompleteButton", sprite, font, 24,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
+                new Color(0.15f, 0.35f, 0.2f, 0.9f), out Text debugCompleteLabel);
+            Button close = CreateButton(footer.transform, "CloseButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+
+            // Дневник деда: лист бумаги по центру, тёмный текст без обводки
+            GameObject paper = CreateWindow(canvas.transform, "QuestRecordWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(0.5f, 0.5f), 860f);
+            paper.GetComponent<Image>().color = new Color(0.92f, 0.87f, 0.74f, 0.98f);
+            paper.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 28, 24);
+            var ink = new Color(0.2f, 0.15f, 0.1f);
+            Text recordTitle = CreateLayoutText(paper.transform, "Title", font, 36, TextAnchor.UpperCenter);
+            recordTitle.fontStyle = FontStyle.Bold;
+            Text recordBody = CreateLayoutText(paper.transform, "Body", font, 28, TextAnchor.UpperLeft);
+            recordBody.lineSpacing = 1.1f;
+            Text recordPage = CreateLayoutText(paper.transform, "Page", font, 22, TextAnchor.UpperCenter);
+            foreach (Text inkText in new[] { recordTitle, recordBody, recordPage })
+            {
+                inkText.color = ink;
+                Object.DestroyImmediate(inkText.GetComponent<Outline>());
+            }
+            var paperFooter = new GameObject("Footer", typeof(RectTransform));
+            paperFooter.transform.SetParent(paper.transform, false);
+            var paperFooterLayout = paperFooter.AddComponent<HorizontalLayoutGroup>();
+            paperFooterLayout.spacing = 12f;
+            paperFooterLayout.childControlWidth = true;
+            paperFooterLayout.childControlHeight = true;
+            paperFooterLayout.childForceExpandWidth = true;
+            paperFooterLayout.childForceExpandHeight = true;
+            AddLayoutHeight(paperFooter, 64f);
+            var paperButton = new Color(0.45f, 0.33f, 0.2f, 0.95f);
+            Button prev = CreateButton(paperFooter.transform, "PrevButton", sprite, font, 26,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240f, 64f), paperButton, out Text prevLabel);
+            Button next = CreateButton(paperFooter.transform, "NextButton", sprite, font, 26,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240f, 64f), paperButton, out Text nextLabel);
+            Button paperClose = CreateButton(paperFooter.transform, "CloseButton", sprite, font, 26,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240f, 64f), paperButton, out Text paperCloseLabel);
+            var recordWindow = canvas.AddComponent<QuestRecordWindow>();
+            recordWindow.SetupInEditor(quests, paper, recordTitle, recordBody, recordPage, prev, prevLabel, next, nextLabel,
+                paperClose, paperCloseLabel);
+            paper.SetActive(false);
+
+            var questWindow = canvas.AddComponent<QuestWindow>();
+            questWindow.SetupInEditor(quests, openButton, openLabel, window, title, summary, row, empty, debugComplete,
+                debugCompleteLabel, close, closeLabel, diary, diaryLabel, recordWindow);
+            window.SetActive(false);
+
+            // Плашка сверху по центру (правее часов)
+            GameObject toast = CreatePanel(canvas.transform, "QuestToast", sprite,
+                new Vector2(0.5f, 1f), new Vector2(40f, -112f), new Vector2(640f, 60f), new Vector2(0.5f, 1f));
+            toast.GetComponent<Image>().color = new Color(0.3f, 0.2f, 0.38f, 0.92f);
+            toast.GetComponent<Image>().raycastTarget = true;
+            Button toastButton = toast.AddComponent<Button>();
+            Text toastText = CreateText(toast.transform, "ToastText", font, 26, TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 56f));
+            toastText.supportRichText = true;
+            toast.SetActive(false);
+            Transform raidResult = canvas.transform.Find("RaidResultWindow");
+            canvas.AddComponent<QuestToast>().SetupInEditor(quests, questWindow, toast, toastText, toastButton,
+                new[] { raidResult != null ? raidResult.gameObject : null, nightReport, paper });
         }
 
         /// <summary>Текст внутри окна: высота по содержимому, ширина — по окну.</summary>

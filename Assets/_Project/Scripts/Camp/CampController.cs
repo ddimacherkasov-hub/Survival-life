@@ -410,6 +410,7 @@ namespace SurvivalLife.Camp
                 return 0;
             }
             state.craftCount -= added;
+            Session.AddStat(GameSession.StatCrafted, added, false);
             if (state.craftCount <= 0)
             {
                 state.ClearCraft();
