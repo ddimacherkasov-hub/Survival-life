@@ -218,6 +218,13 @@ namespace SurvivalLife.Combat
                 a.Dispose();
             }
             bulletPool?.Dispose();
+            foreach (EffectBurst burst in bursts.Values)
+            {
+                if (burst != null)
+                {
+                    Destroy(burst.gameObject);
+                }
+            }
         }
 
         private void OnInventoryChanged()
@@ -492,9 +499,20 @@ namespace SurvivalLife.Combat
                     bulletPool.Release, crit);
             }
 
-            if (muzzleFlash != null)
+            if (current.muzzleEffect != null)
+            {
+                Burst(current.muzzleEffect)?.Fire(spawn, Quaternion.LookRotation(direction));
+            }
+            else if (muzzleFlash != null)
             {
                 muzzleFlash.Flash(spawn, direction);
+            }
+            if (current.shellEffect != null)
+            {
+                // Гильза вылетает вправо-вверх от героя
+                Vector3 right = Vector3.Cross(Vector3.up, direction).normalized;
+                Vector3 port = transform.position + Vector3.up * 0.35f + direction * 0.25f + right * 0.15f;
+                Burst(current.shellEffect)?.Fire(port, Quaternion.LookRotation(right + Vector3.up * 0.7f - direction * 0.2f));
             }
 
             // Отдача камеры — сильнее у мощных выстрелов (дробовик, винтовка)
@@ -631,6 +649,22 @@ namespace SurvivalLife.Combat
 
             direction = Flat(ray.GetPoint(enter) - transform.position);
             return direction.sqrMagnitude > 0.01f;
+        }
+
+        // Эффекты выстрела: по одному экземпляру на префаб (вспышки, гильзы), переиспользуются
+        private readonly Dictionary<GameObject, EffectBurst> bursts = new Dictionary<GameObject, EffectBurst>();
+
+        private EffectBurst Burst(GameObject prefab)
+        {
+            if (bursts.TryGetValue(prefab, out EffectBurst burst) && burst != null)
+            {
+                return burst;
+            }
+            GameObject instance = Instantiate(prefab);
+            instance.name = prefab.name + " (" + name + ")";
+            burst = instance.GetComponent<EffectBurst>();
+            bursts[prefab] = burst;
+            return burst;
         }
 
         private Health FindAutoAimTarget(float maxRange)

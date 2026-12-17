@@ -215,6 +215,276 @@ namespace SurvivalLife.EditorTools
             return prefab;
         }
 
+        // ---------- Вспышки выстрела и гильзы ----------
+
+        private struct MuzzleSpec
+        {
+            public string Name;
+            public float FlashSize;
+            public int Flames;
+            public float FlameAngle;
+            public float FlameLength;
+            public int SparksMin, SparksMax;
+            public float SparkAngle;
+            public int SmokeMin, SmokeMax;
+            public float SmokeSize;
+            public float Light;
+        }
+
+        private struct ShellSpec
+        {
+            public string Name;
+            public float Size;
+            public Color Color;
+        }
+
+        [MenuItem("Survival Life/Effects/Create Muzzle Flashes and Shells")]
+        public static void CreateMuzzleAndShells()
+        {
+            EnsureFolder("Assets/_Project/Prefabs", "Effects");
+            EnsureFolder("Assets/_Project/Art", "Effects");
+            Material flash = EffectMaterial("M_FX_Flash", EffectTexture("T_FX_Flash", 64, FlashAlpha), true);
+            Material spark = EffectMaterial("M_FX_Spark", EffectTexture("T_FX_Drop", 64, DropAlpha), true);
+            Material smoke = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
+            Material shell = EffectMaterial("M_FX_Shell", EffectTexture("T_FX_Shell", 32, ShellAlpha));
+
+            GameObject pistol = CreateMuzzle(new MuzzleSpec
+            {
+                Name = "FX_Muzzle_Pistol", FlashSize = 0.35f, Flames = 3, FlameAngle = 12f, FlameLength = 1f,
+                SparksMin = 2, SparksMax = 3, SparkAngle = 15f, SmokeMin = 1, SmokeMax = 1, SmokeSize = 0.4f, Light = 2.5f,
+            }, flash, spark, smoke);
+            GameObject shotgun = CreateMuzzle(new MuzzleSpec
+            {
+                Name = "FX_Muzzle_Shotgun", FlashSize = 0.6f, Flames = 6, FlameAngle = 26f, FlameLength = 1.1f,
+                SparksMin = 6, SparksMax = 9, SparkAngle = 28f, SmokeMin = 2, SmokeMax = 3, SmokeSize = 0.65f, Light = 3.5f,
+            }, flash, spark, smoke);
+            GameObject rifle = CreateMuzzle(new MuzzleSpec
+            {
+                Name = "FX_Muzzle_Rifle", FlashSize = 0.45f, Flames = 3, FlameAngle = 5f, FlameLength = 2.2f,
+                SparksMin = 3, SparksMax = 4, SparkAngle = 8f, SmokeMin = 2, SmokeMax = 2, SmokeSize = 0.5f, Light = 3f,
+            }, flash, spark, smoke);
+            GameObject auto = CreateMuzzle(new MuzzleSpec
+            {
+                Name = "FX_Muzzle_Auto", FlashSize = 0.3f, Flames = 2, FlameAngle = 10f, FlameLength = 1.2f,
+                SparksMin = 1, SparksMax = 2, SparkAngle = 12f, SmokeMin = 0, SmokeMax = 1, SmokeSize = 0.35f, Light = 2f,
+            }, flash, spark, smoke);
+
+            var brass = new Color(0.86f, 0.66f, 0.26f);
+            GameObject shellPistol = CreateShell(new ShellSpec { Name = "FX_Shell_Pistol", Size = 0.07f, Color = brass }, shell);
+            GameObject shellRifle = CreateShell(new ShellSpec { Name = "FX_Shell_Rifle", Size = 0.09f, Color = brass }, shell);
+            GameObject shellShotgun = CreateShell(new ShellSpec
+            {
+                Name = "FX_Shell_Shotgun", Size = 0.11f, Color = new Color(0.72f, 0.16f, 0.12f),
+            }, shell);
+
+            AssignWeaponEffects("W_Pistol", pistol, shellPistol);
+            AssignWeaponEffects("W_UziDual", auto, shellPistol);
+            AssignWeaponEffects("W_Shotgun", shotgun, shellShotgun);
+            AssignWeaponEffects("W_Rifle", rifle, shellRifle);
+            AssignWeaponEffects("W_AssaultRifle", auto, shellRifle);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Вспышки выстрела и гильзы созданы и назначены оружию (W_*). Сцены пересоздавать не нужно.");
+        }
+
+        private static void AssignWeaponEffects(string weapon, GameObject muzzle, GameObject shells)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/_Project/Data/Items/" + weapon + ".asset");
+            if (data == null)
+            {
+                Debug.LogWarning("[Survival Life] Нет оружия " + weapon);
+                return;
+            }
+            data.muzzleEffect = muzzle;
+            data.shellEffect = shells;
+            EditorUtility.SetDirty(data);
+        }
+
+        /// <summary>Многоразовая система: крутится всегда, сама не излучает — частицы выпускает EffectBurst.Emit.</summary>
+        private static ParticleSystem BurstSystem(Transform parent, string name, Material material, bool root = false)
+        {
+            ParticleSystem ps = root ? parent.gameObject.AddComponent<ParticleSystem>() : ChildSystem(parent, name);
+            var main = ps.main;
+            main.loop = true;
+            main.duration = 1f;
+            main.playOnAwake = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return ps;
+        }
+
+        private static GameObject CreateMuzzle(MuzzleSpec spec, Material flash, Material spark, Material smoke)
+        {
+            var root = new GameObject(spec.Name);
+
+            // Ядро — звёздочка-вспышка
+            ParticleSystem core = BurstSystem(root.transform, "Core", flash, true);
+            {
+                var main = core.main;
+                main.startLifetime = 0.05f;
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(spec.FlashSize * 0.8f, spec.FlashSize * 1.1f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(1f, 0.95f, 0.72f);
+                main.maxParticles = 20;
+                var shape = core.shape;
+                shape.enabled = false;
+            }
+
+            // Языки пламени — вытянуты вперёд по стволу
+            ParticleSystem flames = BurstSystem(root.transform, "Flames", flash);
+            {
+                var main = flames.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.04f, 0.06f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(5f, 8f);
+                main.startSize = spec.FlashSize * 0.55f;
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.12f), new Color(1f, 0.78f, 0.3f));
+                main.maxParticles = 60;
+                var shape = flames.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = spec.FlameAngle;
+                shape.radius = 0.02f;
+                var size = flames.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
+                var renderer = flames.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = 0.05f * spec.FlameLength;
+                renderer.lengthScale = 1.5f;
+            }
+
+            // Искры
+            ParticleSystem sparks = BurstSystem(root.transform, "Sparks", spark);
+            {
+                var main = sparks.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.1f, 0.25f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 12f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.05f);
+                main.startColor = new Color(1f, 0.82f, 0.45f);
+                main.gravityModifier = 0.5f;
+                main.maxParticles = 80;
+                var shape = sparks.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = spec.SparkAngle;
+                shape.radius = 0.02f;
+                var renderer = sparks.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = 0.02f;
+                renderer.lengthScale = 1f;
+            }
+
+            // Дымок — медленно расходится и тает
+            ParticleSystem smokePs = BurstSystem(root.transform, "Smoke", smoke);
+            {
+                var main = smokePs.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.8f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1f);
+                main.startSize = spec.SmokeSize;
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(0.62f, 0.6f, 0.58f, 0.35f);
+                main.maxParticles = 60;
+                var shape = smokePs.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = 15f;
+                shape.radius = 0.05f;
+                var size = smokePs.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.6f));
+                var color = smokePs.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.3f, 0f));
+            }
+
+            var lightGo = new GameObject("Light");
+            lightGo.transform.SetParent(root.transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0f, 0.15f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.72f, 0.38f);
+            light.range = 4f;
+            light.intensity = spec.Light;
+            light.shadows = LightShadows.None;
+            light.enabled = false;
+
+            var burst = root.AddComponent<EffectBurst>();
+            burst.SetupInEditor(new[]
+            {
+                new EffectBurst.Part { system = core, min = 1, max = 1 },
+                new EffectBurst.Part { system = flames, min = spec.Flames, max = spec.Flames },
+                new EffectBurst.Part { system = sparks, min = spec.SparksMin, max = spec.SparksMax },
+                new EffectBurst.Part { system = smokePs, min = spec.SmokeMin, max = spec.SmokeMax, skipOnLow = true },
+            }, light);
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, EffectsPrefabFolder + "/" + spec.Name + ".prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>Гильза: вылетает вбок, кувыркается, падает, звякает о землю (отскок) и через пару секунд тает.</summary>
+        private static GameObject CreateShell(ShellSpec spec, Material material)
+        {
+            var root = new GameObject(spec.Name);
+            ParticleSystem ps = BurstSystem(root.transform, "Shells", material, true);
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 3.2f);
+            main.startSize = spec.Size;
+            main.startColor = spec.Color;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.gravityModifier = 1.6f;
+            main.maxParticles = 40;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 15f;
+            shape.radius = 0.01f;
+            // Кувыркается в полёте, на земле успокаивается
+            var rotation = ps.rotationOverLifetime;
+            rotation.enabled = true;
+            rotation.z = new ParticleSystem.MinMaxCurve(Mathf.PI * 6f, new AnimationCurve(
+                new Keyframe(0f, 1f), new Keyframe(0.25f, 1f), new Keyframe(0.35f, 0f), new Keyframe(1f, 0f)));
+            var color = ps.colorOverLifetime;
+            color.enabled = true;
+            color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.75f, 0f));
+            var collision = ps.collision;
+            collision.enabled = true;
+            collision.type = ParticleSystemCollisionType.World;
+            collision.mode = ParticleSystemCollisionMode.Collision3D;
+            collision.quality = ParticleSystemCollisionQuality.Low;
+            collision.bounce = 0.35f;
+            collision.dampen = 0.6f;
+            collision.radiusScale = 0.5f;
+
+            var burst = root.AddComponent<EffectBurst>();
+            burst.SetupInEditor(new[] { new EffectBurst.Part { system = ps, min = 1, max = 1 } }, null);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, EffectsPrefabFolder + "/" + spec.Name + ".prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>Вспышка: яркое ядро и 6 лучей.</summary>
+        private static float FlashAlpha(float x, float y)
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            float angle = Mathf.Atan2(y, x);
+            float core = Mathf.Clamp01(1f - r / 0.45f);
+            float rays = Mathf.Pow(Mathf.Abs(Mathf.Cos(angle * 3f)), 12f) * Mathf.Clamp01(1f - r);
+            return Mathf.Clamp01(core * core * 1.4f + rays);
+        }
+
+        /// <summary>Гильза: вытянутый прямоугольник со скруглёнными концами.</summary>
+        private static float ShellAlpha(float x, float y)
+        {
+            float dx = Mathf.Max(0f, Mathf.Abs(x) - 0.12f);
+            float dy = Mathf.Max(0f, Mathf.Abs(y) - 0.62f);
+            float d = Mathf.Sqrt(dx * dx + dy * dy);
+            return Mathf.Clamp01((0.2f - d) / 0.06f);
+        }
+
         private static ParticleSystem ChildSystem(Transform parent, string name)
         {
             var go = new GameObject(name);
@@ -302,7 +572,7 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Материал частиц URP: без освещения, прозрачный (альфа-смешивание).</summary>
-        private static Material EffectMaterial(string name, Texture2D texture)
+        private static Material EffectMaterial(string name, Texture2D texture, bool additive = false)
         {
             string path = EffectsArtFolder + "/" + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -315,10 +585,10 @@ namespace SurvivalLife.EditorTools
             material.SetTexture("_BaseMap", texture);
             material.mainTexture = texture;
             material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_Blend", additive ? 2f : 0f); // 2 — Additive (свечение), 0 — Alpha
             material.SetOverrideTag("RenderType", "Transparent");
             material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-            material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_DstBlend", (int)(additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
             material.SetInt("_ZWrite", 0);
             material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             material.renderQueue = (int)RenderQueue.Transparent;

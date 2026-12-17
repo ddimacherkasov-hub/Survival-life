@@ -54,5 +54,11 @@ namespace SurvivalLife.Combat
         [Header("Шум")]
         [Tooltip("Радиус, в котором зомби слышат выстрел")]
         public float noiseRadius = 15f;
+
+        [Header("Эффекты (Survival Life → Effects)")]
+        [Tooltip("Вспышка у ствола (префаб с EffectBurst). Пусто — старая простая вспышка")]
+        public UnityEngine.GameObject muzzleEffect;
+        [Tooltip("Гильзы (префаб с EffectBurst). Пусто — без гильз")]
+        public UnityEngine.GameObject shellEffect;
     }
 }
