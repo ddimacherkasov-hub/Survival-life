@@ -18,9 +18,10 @@ namespace SurvivalLife.Enemies
         private float damage;
         private float startTime;
         private Vector3 spin;
+        private System.Action<Vector3> onLanded;
 
         public static void Launch(Vector3 from, Vector3 to, float flightTime, float radius, float damage,
-            Material material, float size)
+            Material material, float size, System.Action<Vector3> landed = null)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "BossDebris";
@@ -41,6 +42,7 @@ namespace SurvivalLife.Enemies
             debris.damage = damage;
             debris.startTime = Time.time;
             debris.spin = Random.onUnitSphere * 360f;
+            debris.onLanded = landed;
         }
 
         private void Update()
@@ -76,6 +78,7 @@ namespace SurvivalLife.Enemies
                 }
             }
 
+            onLanded?.Invoke(to);
             NoiseEvents.Emit(to, 12f);
             IsometricCameraFollow.ShakeMain(0.25f, 0.3f);
             Destroy(gameObject);
