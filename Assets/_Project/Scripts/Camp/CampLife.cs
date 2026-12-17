@@ -45,6 +45,8 @@ namespace SurvivalLife.Camp
             Working,
             Idle,
             Asleep,
+            /// <summary>На вылазке — фигуры на базе нет.</summary>
+            Away,
         }
 
         private class Figure
@@ -263,12 +265,18 @@ namespace SurvivalLife.Camp
             foreach (Figure figure in figures)
             {
                 Plan plan = PlanFor(figure);
-                if (plan.Sleep)
+                if (plan.Away)
                 {
+                    Hide(figure);
+                }
+                else if (plan.Sleep)
+                {
+                    Show(figure);
                     LieDown(figure);
                 }
                 else
                 {
+                    Show(figure);
                     StandUp(figure, plan.Point);
                     figure.Activity = plan.Working ? Activity.Working : Activity.Idle;
                     figure.Target = plan.Point;
@@ -284,6 +292,7 @@ namespace SurvivalLife.Camp
         private struct Plan
         {
             public bool Sleep;
+            public bool Away;
             public bool Working;
             public Vector3 Point;
             public string LotId;
@@ -299,6 +308,15 @@ namespace SurvivalLife.Camp
         private Plan PlanFor(Figure figure)
         {
             BedSlot bed = BedOf(figure);
+            if (figure.Survivor.IsAway)
+            {
+                return new Plan { Away = true, Point = gatePoint };
+            }
+            // Раненый лежит в кровати и днём, и ночью
+            if (figure.Survivor.IsInjuredNow && bed.Lot != null)
+            {
+                return new Plan { Sleep = true, Point = rooms.DoorOutside(bed.Lot), LotId = bed.Lot.Id };
+            }
             bool guard = figure.Survivor.IsGuard;
             // Охрана наоборот: спит днём, ночью на посту
             bool sleepTime = guard ? !IsNight : IsNight;
@@ -336,6 +354,35 @@ namespace SurvivalLife.Camp
         private void Think(Figure figure)
         {
             Plan plan = PlanFor(figure);
+            if (plan.Away)
+            {
+                // Уходит на вылазку: из жилья — к воротам, за ворота
+                if (figure.Activity == Activity.Away)
+                {
+                    return;
+                }
+                if (figure.Activity == Activity.Asleep)
+                {
+                    BedSlot from = BedOf(figure);
+                    StandUp(figure, from.Lot != null ? rooms.DoorOutside(from.Lot) : gatePoint);
+                }
+                if (Arrived(figure, gatePoint))
+                {
+                    Hide(figure);
+                }
+                else
+                {
+                    GoTo(figure, gatePoint, Activity.Walking, null);
+                }
+                return;
+            }
+            if (figure.Activity == Activity.Away)
+            {
+                // Вернулся с вылазки — входит через ворота
+                Show(figure);
+                StandUp(figure, gatePoint);
+                figure.Activity = Activity.Walking;
+            }
             if (plan.Sleep)
             {
                 if (figure.Activity == Activity.Asleep)
@@ -431,7 +478,8 @@ namespace SurvivalLife.Camp
 
         private void Move(Figure figure)
         {
-            if (figure.Activity == Activity.Asleep || (figure.Agent != null && figure.Agent.enabled && figure.Agent.isOnNavMesh))
+            if (figure.Activity == Activity.Asleep || figure.Activity == Activity.Away ||
+                (figure.Agent != null && figure.Agent.enabled && figure.Agent.isOnNavMesh))
             {
                 return;
             }
@@ -501,6 +549,21 @@ namespace SurvivalLife.Camp
             else
             {
                 t.position = ground + Vector3.up;
+            }
+        }
+
+        private void Hide(Figure figure)
+        {
+            figure.Go.SetActive(false);
+            figure.Activity = Activity.Away;
+        }
+
+        private void Show(Figure figure)
+        {
+            if (!figure.Go.activeSelf)
+            {
+                figure.Go.SetActive(true);
+                ShowWeapon(figure);
             }
         }
 

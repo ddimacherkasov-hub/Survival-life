@@ -19,6 +19,7 @@ namespace SurvivalLife.Camp
     /// в окне интерьера, у Палатки — по числу мест). Герой заходит («Зайти внутрь» у постройки) — переносится в комнату,
     /// камера следует за ним по комнате; выходит через дверь (или кнопкой). Ночью на кроватях спят выжившие (CampLife).
     /// </summary>
+    [DefaultExecutionOrder(15)] // после CampController: постройки уже загружены, интерьеры расставлены
     public class LivingRooms : MonoBehaviour
     {
         [SerializeField] private CampController camp;
@@ -97,6 +98,7 @@ namespace SurvivalLife.Camp
             {
                 camp.LotChanged += MarkDirty;
                 camp.InteriorChanged += MarkDirty;
+                camp.BedsChanged += MarkAllDirty;
             }
         }
 
@@ -106,6 +108,7 @@ namespace SurvivalLife.Camp
             {
                 camp.LotChanged -= MarkDirty;
                 camp.InteriorChanged -= MarkDirty;
+                camp.BedsChanged -= MarkAllDirty;
             }
         }
 
@@ -122,6 +125,8 @@ namespace SurvivalLife.Camp
             }
             RebuildIfDirty();
         }
+
+        private void MarkAllDirty() => dirty = true;
 
         private void MarkDirty(BuildingLot lot)
         {

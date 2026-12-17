@@ -214,6 +214,7 @@ namespace SurvivalLife.Camp
                     {
                         camp.ClearJob(survivor); // производство досчитывается по старой скорости
                         camp.ReturnGear(survivor); // вещи остаются на складе
+                        survivor.job = string.Empty; // с вылазки тоже не вернётся
                     }
                     State.survivors.RemoveAt(i);
                     changed = true;
@@ -275,6 +276,18 @@ namespace SurvivalLife.Camp
             if (survivor.IsGuard)
             {
                 return Localization.Loc.Get("ui.survivors.guard_job");
+            }
+            if (survivor.IsAway)
+            {
+                var expeditions = camp != null ? camp.GetComponent<ExpeditionController>() : null;
+                return Localization.Loc.Format("ui.survivors.away", expeditions != null
+                    ? expeditions.LocationName(survivor.ExpeditionLocationId) : survivor.ExpeditionLocationId,
+                    UI.UiFormat.Time(expeditions != null ? expeditions.SecondsToReturn(survivor) : 0f));
+            }
+            if (survivor.IsInjuredNow)
+            {
+                return UI.UiFormat.Warning(Localization.Loc.Format("ui.survivors.injured",
+                    UI.UiFormat.Time((float)TimeSpan.FromTicks(survivor.injuredUntilUtcTicks - DateTime.UtcNow.Ticks).TotalSeconds)));
             }
             return Localization.Loc.Get(survivor.HasJob ? "ui.survivors.has_job" : "ui.survivors.no_job");
         }

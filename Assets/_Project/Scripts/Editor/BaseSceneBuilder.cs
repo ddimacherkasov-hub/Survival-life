@@ -63,6 +63,7 @@ namespace SurvivalLife.EditorTools
             var survivors = camp.gameObject.AddComponent<SurvivorController>();
             survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
             camp.SetSurvivorSettingsInEditor(SurvivorsMenu.GetOrCreateSettings());
+            camp.gameObject.AddComponent<ExpeditionController>().SetupInEditor(camp, SurvivorsMenu.GetOrCreateExpeditions());
             BuildGate(camp, survivors);
             BuildHero(cameraController, camp);
             GameObject canvas = BuildUi(camp, items, survivors);
@@ -979,6 +980,55 @@ namespace SurvivalLife.EditorTools
             window.SetActive(false);
         }
 
+        /// <summary>Окно вылазок: сводка (кто где), строки маршрутов: «Отправить» и отладочное «Босс побеждён».</summary>
+        private static void BuildExpeditionsWindow(GameObject canvas, ExpeditionController expeditions, Button openButton,
+            Text openLabel, Font font, Sprite sprite, GameObject replaced)
+        {
+            GameObject window = CreateWindow(canvas.transform, "ExpeditionsWindow", sprite,
+                new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(0.5f, 1f), 1000f);
+            window.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.05f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            Text summary = CreateLayoutText(window.transform, "Summary", font, 24, TextAnchor.UpperLeft);
+
+            var rowsGo = new GameObject("Routes", typeof(RectTransform));
+            rowsGo.transform.SetParent(window.transform, false);
+            var rowsLayout = rowsGo.AddComponent<VerticalLayoutGroup>();
+            rowsLayout.spacing = 6f;
+            rowsLayout.childControlWidth = true;
+            rowsLayout.childControlHeight = true;
+            rowsLayout.childForceExpandWidth = true;
+            rowsLayout.childForceExpandHeight = false;
+            var row = new GameObject("RouteTemplate", typeof(RectTransform), typeof(Image));
+            row.transform.SetParent(rowsGo.transform, false);
+            AddLayoutHeight(row, 78f);
+            var rowImage = row.GetComponent<Image>();
+            rowImage.sprite = sprite;
+            rowImage.type = Image.Type.Sliced;
+            rowImage.color = new Color(0.22f, 0.2f, 0.15f, 0.95f);
+            Text info = CreateText(row.transform, "Info", font, 24, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(560f, 74f), new Vector2(0f, 0.5f));
+            info.supportRichText = true;
+            info.lineSpacing = 0.9f;
+            CreateButton(row.transform, "SendButton", sprite, font, 26,
+                new Vector2(1f, 0.5f), new Vector2(-96f, 0f), new Vector2(170f, 60f),
+                new Color(0.25f, 0.5f, 0.3f, 0.95f), out _);
+            Button debug = CreateButton(row.transform, "DebugBossButton", sprite, font, 18,
+                new Vector2(1f, 0.5f), new Vector2(-290f, 0f), new Vector2(200f, 60f),
+                new Color(0.15f, 0.25f, 0.4f, 0.9f), out Text debugLabel);
+            debugLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            row.SetActive(false);
+
+            Button close = CreateButton(window.transform, "CloseButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 66f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            AddLayoutHeight(close.gameObject, 66f);
+
+            canvas.AddComponent<ExpeditionsWindow>().SetupInEditor(expeditions, openButton, openLabel, window, title, summary,
+                row, close, closeLabel, replaced);
+            window.SetActive(false);
+        }
+
         /// <summary>Окно вещей выжившего: статы, 5 мест (надеть/сменить/снять), охрана.</summary>
         private static void BuildSurvivorGearWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
         {
@@ -1122,9 +1172,14 @@ namespace SurvivalLife.EditorTools
             Button debugSkip = CreateButton(footer.transform, "DebugSkipButton", sprite, font, 24,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
                 new Color(0.15f, 0.35f, 0.2f, 0.9f), out Text debugSkipLabel);
+            Button expeditionsButton = CreateButton(footer.transform, "ExpeditionsButton", sprite, font, 28,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
+                new Color(0.45f, 0.35f, 0.15f, 0.95f), out Text expeditionsLabel);
             Button close = CreateButton(footer.transform, "CloseButton", sprite, font, 30,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
                 new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            BuildExpeditionsWindow(canvas, survivors.GetComponent<ExpeditionController>(), expeditionsButton, expeditionsLabel,
+                font, sprite, window);
 
             canvas.AddComponent<SurvivorsWindow>().SetupInEditor(survivors, openButton, openLabel, window, title, summary,
                 row, empty, visitorRow, debugAdd, debugAddLabel, debugSkip, debugSkipLabel, close, closeLabel);

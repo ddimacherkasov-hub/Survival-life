@@ -41,12 +41,15 @@ namespace SurvivalLife.UI
             new List<(GameObject, Text, Button, Button)>();
         private RadioBroadcast radio;
         private SurvivorGearWindow gearWindow;
+        private ExpeditionController expeditions;
+        private ExpeditionsWindow expeditionsWindow;
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private InputAction cancelAction;
         private float nextRefresh;
 
-        public bool IsOpen => root != null && root.activeSelf;
+        /// <summary>Открыто (или спрятано под окном вылазок).</summary>
+        public bool IsOpen => (root != null && root.activeSelf) || (expeditionsWindow != null && expeditionsWindow.IsOpen);
 
         private void Awake()
         {
@@ -64,6 +67,8 @@ namespace SurvivalLife.UI
             }
             radio = FindAnyObjectByType<RadioBroadcast>();
             gearWindow = FindAnyObjectByType<SurvivorGearWindow>();
+            expeditions = FindAnyObjectByType<ExpeditionController>();
+            expeditionsWindow = FindAnyObjectByType<ExpeditionsWindow>();
             cancelAction = new InputAction("CloseSurvivors", InputActionType.Button, "<Keyboard>/escape");
             cancelAction.AddBinding("<Gamepad>/buttonEast");
         }
@@ -81,6 +86,10 @@ namespace SurvivalLife.UI
             if (survivors != null && survivors.Camp != null)
             {
                 survivors.Camp.BedsChanged += Refresh; // кровати в интерьере / постройки
+            }
+            if (expeditions != null)
+            {
+                expeditions.Returned += OnExpeditionReturned;
             }
             if (radio != null)
             {
@@ -105,6 +114,10 @@ namespace SurvivalLife.UI
             if (survivors != null && survivors.Camp != null)
             {
                 survivors.Camp.BedsChanged -= Refresh;
+            }
+            if (expeditions != null)
+            {
+                expeditions.Returned -= OnExpeditionReturned;
             }
             if (radio != null)
             {
@@ -152,6 +165,10 @@ namespace SurvivalLife.UI
                     {
                         radio.DebugSkipHours(8f);
                     }
+                    if (expeditions != null)
+                    {
+                        expeditions.DebugSkipHours(8f);
+                    }
                 });
             }
             SetText(titleText, Loc.Get("ui.survivors.title"));
@@ -166,7 +183,8 @@ namespace SurvivalLife.UI
         private void Update()
         {
             // Esc сначала закрывает окно вещей поверх
-            if (IsOpen && cancelAction.WasPressedThisFrame() && (gearWindow == null || !gearWindow.IsOpen))
+            if (IsOpen && cancelAction.WasPressedThisFrame() && (gearWindow == null || !gearWindow.IsOpen) &&
+                (expeditionsWindow == null || !expeditionsWindow.IsOpen))
             {
                 Close();
                 return;
@@ -189,13 +207,18 @@ namespace SurvivalLife.UI
 
         public void Close()
         {
-            if (root != null)
-            {
-                root.SetActive(false);
-            }
+            // Сначала окна поверх (вылазки возвращают окно выживших — потом его и прячем)
             if (gearWindow != null)
             {
                 gearWindow.Close();
+            }
+            if (expeditionsWindow != null)
+            {
+                expeditionsWindow.Close();
+            }
+            if (root != null)
+            {
+                root.SetActive(false);
             }
             notices.Clear();
             Refresh();
@@ -204,6 +227,12 @@ namespace SurvivalLife.UI
         private void OnLeft(string survivorName)
         {
             notices.Add(Loc.Format("ui.survivors.left", survivorName));
+            Refresh();
+        }
+
+        private void OnExpeditionReturned(ExpeditionReport report)
+        {
+            notices.Add(expeditions.ReportText(report));
             Refresh();
         }
 

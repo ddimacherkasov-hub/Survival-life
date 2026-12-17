@@ -203,6 +203,9 @@ namespace SurvivalLife.UI
                 case GuardCheck.Full:
                     Message(Loc.Format("ui.gear.guard_full", camp.MaxGuards));
                     return;
+                case GuardCheck.Busy:
+                    Message(Loc.Get("ui.gear.guard_busy"));
+                    return;
             }
             camp.TryMakeGuard(survivor);
             Message(Loc.Get("ui.gear.guard_ok"));
@@ -249,7 +252,7 @@ namespace SurvivalLife.UI
                 string name = worn != null ? Loc.Get(worn.nameKey) + BonusText(worn) : "—";
                 row.info.text = "<b>" + Loc.Get(SurvivorGear.SlotKey(slot)) + ":</b> " + name;
                 ItemData next = camp.NextGearOption(survivor, slot);
-                row.change.interactable = next != null;
+                row.change.interactable = next != null && !survivor.IsAway; // на вылазке — вещи с собой
                 row.changeLabel.text = Loc.Get(worn != null ? "ui.gear.change" : "ui.gear.equip");
                 row.remove.gameObject.SetActive(worn != null);
                 row.remove.interactable = camp.CanUnequip(survivor, slot);

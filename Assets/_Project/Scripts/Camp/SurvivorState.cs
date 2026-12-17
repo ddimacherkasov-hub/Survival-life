@@ -43,6 +43,10 @@ namespace SurvivalLife.Camp
         public long arrivedUtcTicks;
         [Tooltip("Надетые вещи и оружие: id предметов (по одной на место, см. GearSlot). Сняты — вернулись на склад")]
         public List<string> gear = new List<string>();
+        [Tooltip("Когда ушёл на вылазку (job = expedition:локация)")]
+        public long expeditionStartUtcTicks;
+        [Tooltip("До какого момента ранен (0 — здоров): лежит в кровати, не работает")]
+        public long injuredUntilUtcTicks;
 
         /// <summary>Префикс работы «в постройке»: job = "lot:" + id участка.</summary>
         public const string LotJobPrefix = "lot:";
@@ -53,6 +57,21 @@ namespace SurvivalLife.Camp
         public bool HasJob => !string.IsNullOrEmpty(job);
 
         public bool IsGuard => job == GuardJob;
+
+        /// <summary>Префикс вылазки: job = "expedition:" + id локации.</summary>
+        public const string ExpeditionJobPrefix = "expedition:";
+
+        public bool IsAway => job != null && job.StartsWith(ExpeditionJobPrefix);
+
+        /// <summary>id локации вылазки или null.</summary>
+        public string ExpeditionLocationId => IsAway ? job.Substring(ExpeditionJobPrefix.Length) : null;
+
+        public bool IsInjuredAt(long utcTicks) => injuredUntilUtcTicks > utcTicks;
+
+        public bool IsInjuredNow => IsInjuredAt(DateTime.UtcNow.Ticks);
+
+        /// <summary>Можно занять делом: без работы, не на вылазке и не ранен.</summary>
+        public bool IsFree => !HasJob && !IsInjuredNow;
 
         /// <summary>id участка, где работает, или null.</summary>
         public string WorkLotId => job != null && job.StartsWith(LotJobPrefix) ? job.Substring(LotJobPrefix.Length) : null;

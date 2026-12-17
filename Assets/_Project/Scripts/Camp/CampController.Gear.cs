@@ -12,6 +12,8 @@ namespace SurvivalLife.Camp
         NoWeapon,
         Full,
         AlreadyGuard,
+        /// <summary>На вылазке или ранен.</summary>
+        Busy,
     }
 
     /// <summary>
@@ -103,7 +105,7 @@ namespace SurvivalLife.Camp
         {
             GearSlot slot = SurvivorGear.SlotOf(item);
             if (survivor == null || slot == GearSlot.None || Session.CountInStash(item) <= 0 ||
-                !State.survivors.Contains(survivor))
+                !State.survivors.Contains(survivor) || survivor.IsAway)
             {
                 return false;
             }
@@ -123,7 +125,8 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Снять вещь можно, если на складе есть место.</summary>
-        public bool CanUnequip(SurvivorState survivor, GearSlot slot) => GearIn(survivor, slot) != null && Session.StashFree > 0;
+        public bool CanUnequip(SurvivorState survivor, GearSlot slot) =>
+            GearIn(survivor, slot) != null && Session.StashFree > 0 && !survivor.IsAway;
 
         /// <summary>Снять вещь на склад. Сняли оружие у охранника — он уходит с поста.</summary>
         public bool TryUnequip(SurvivorState survivor, GearSlot slot)
@@ -219,6 +222,10 @@ namespace SurvivalLife.Camp
             if (survivor.IsGuard)
             {
                 return GuardCheck.AlreadyGuard;
+            }
+            if (survivor.IsAway || survivor.IsInjuredNow)
+            {
+                return GuardCheck.Busy;
             }
             if (!HasWeapon(survivor))
             {

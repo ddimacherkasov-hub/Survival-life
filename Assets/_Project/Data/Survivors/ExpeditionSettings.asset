@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc7c9359db4d4e1fbb0ecf7508a57e9e, type: 3}
+  m_Name: ExpeditionSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.ExpeditionSettings
+  maxExpeditions: 2
+  routes:
+  - location: {fileID: 11400000, guid: 6172e106f08b9654b9224e22bcab9303, type: 2}
+    hours: 4
+    loot: {fileID: 11400000, guid: c566981008969514692ba0a468a20794, type: 2}
+    injuryChance: 0.3
+  - location: {fileID: 11400000, guid: 855dd7cb47de0cf49abe1847e356cfc1, type: 2}
+    hours: 5
+    loot: {fileID: 11400000, guid: b773bd7de00616840ae37ba272580395, type: 2}
+    injuryChance: 0.35
+  - location: {fileID: 11400000, guid: c50d6e84ad00a494eac4844bd5b1799e, type: 2}
+    hours: 6
+    loot: {fileID: 11400000, guid: 46e6f9441b89d1f4eaf6619e08fc9c3a, type: 2}
+    injuryChance: 0.4
+  - location: {fileID: 11400000, guid: 9518d6feec98e4e4a9de3568787bc507, type: 2}
+    hours: 6
+    loot: {fileID: 11400000, guid: 1ce75120e6e7b8f4e9e10c90544a217d, type: 2}
+    injuryChance: 0.4
+  - location: {fileID: 11400000, guid: e92b5d3069e76064099b126fafca051e, type: 2}
+    hours: 7
+    loot: {fileID: 11400000, guid: 54878b0d0fc0fbd4e94f16aec43d4818, type: 2}
+    injuryChance: 0.45
+  - location: {fileID: 11400000, guid: a9d9dc172c9942540aa9ebfb760b6889, type: 2}
+    hours: 8
+    loot: {fileID: 11400000, guid: af2714aa5dc16404cb54a86ac46b3d22, type: 2}
+    injuryChance: 0.5
+  pickStatA: 2
+  pickStatB: 4
+  lootPerEndurance: 0.05
+  injuryPerStat: 0.02
+  minInjuryChance: 0.05
+  injuredLootFactor: 0.5
+  injuryHours: 12
+  injuryMood: 15

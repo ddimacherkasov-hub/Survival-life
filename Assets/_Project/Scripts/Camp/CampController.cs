@@ -946,7 +946,7 @@ namespace SurvivalLife.Camp
             SurvivorState best = null;
             foreach (SurvivorState survivor in State.survivors)
             {
-                if (!survivor.HasJob && (best == null || StatWithGear(survivor, stat) > StatWithGear(best, stat)))
+                if (survivor.IsFree && (best == null || StatWithGear(survivor, stat) > StatWithGear(best, stat)))
                 {
                     best = survivor;
                 }

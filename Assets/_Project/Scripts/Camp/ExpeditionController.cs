@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Core;
+using SurvivalLife.Items;
+using SurvivalLife.Localization;
+using SurvivalLife.Save;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>Чем кончилась вылазка (для окон и уведомлений).</summary>
+    public class ExpeditionReport
+    {
+        public string SurvivorName;
+        public string LocationId;
+        public bool Injured;
+        public readonly List<ItemStack> Loot = new List<ItemStack>();
+        /// <summary>Не поместилось на склад — пропало.</summary>
+        public int Lost;
+    }
+
+    /// <summary>
+    /// Вылазки (на объекте Camp): «Отправить» на локацию с побеждённым боссом — уходит свободный выживший с лучшими
+    /// меткостью и выносливостью, через N часов реального времени (и пока игра закрыта) возвращается с добычей на склад;
+    /// может вернуться раненым. Одновременно — до maxExpeditions.
+    /// </summary>
+    [DefaultExecutionOrder(25)]
+    public class ExpeditionController : MonoBehaviour
+    {
+        [SerializeField] private CampController camp;
+        [SerializeField] private ExpeditionSettings settings;
+
+        private float nextCheck;
+
+        /// <summary>Вернулся с вылазки.</summary>
+        public event Action<ExpeditionReport> Returned;
+        /// <summary>Кто-то ушёл, вернулся, поправился.</summary>
+        public event Action Changed;
+
+        public ExpeditionSettings Settings => settings;
+        private GameSession Session => GameSession.Instance;
+        private List<SurvivorState> Survivors => Session.Camp.survivors;
+
+        public int MaxExpeditions => settings != null ? settings.maxExpeditions : 0;
+        public List<SurvivorState> Away => Survivors.FindAll(s => s.IsAway);
+
+        /// <summary>Маршруты по порядку локаций.</summary>
+        public IReadOnlyList<ExpeditionRoute> Routes => settings != null ? settings.routes : new List<ExpeditionRoute>();
+
+        private void Awake()
+        {
+            if (camp == null)
+            {
+                camp = GetComponent<CampController>();
+            }
+        }
+
+        private void Start()
+        {
+            Process(); // вернувшиеся, пока игра была закрыта
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledTime >= nextCheck)
+            {
+                nextCheck = Time.unscaledTime + 1f;
+                Process();
+            }
+        }
+
+        // ---------- Отправка ----------
+
+        public bool CanSendTo(ExpeditionRoute route) => Check(route) == null;
+
+        /// <summary>Почему нельзя отправить (ключ Loc) или null.</summary>
+        public string Check(ExpeditionRoute route)
+        {
+            if (route == null || route.location == null)
+            {
+                return "ui.expeditions.no_route";
+            }
+            if (!Session.IsBossDefeated(route.location.id))
+            {
+                return "ui.expeditions.boss_alive";
+            }
+            if (Away.Count >= MaxExpeditions)
+            {
+                return "ui.expeditions.full";
+            }
+            return BestCandidate() == null ? "ui.expeditions.nobody" : null;
+        }
+
+        /// <summary>Кто пойдёт: свободный (без работы, не ранен) с лучшей суммой двух статов.</summary>
+        public SurvivorState BestCandidate()
+        {
+            SurvivorState best = null;
+            foreach (SurvivorState survivor in Survivors)
+            {
+                if (survivor.IsFree && (best == null || PickScore(survivor) > PickScore(best)))
+                {
+                    best = survivor;
+                }
+            }
+            return best;
+        }
+
+        private int PickScore(SurvivorState survivor) =>
+            camp.StatWithGear(survivor, settings.pickStatA) + camp.StatWithGear(survivor, settings.pickStatB);
+
+        public bool TrySend(ExpeditionRoute route)
+        {
+            if (!CanSendTo(route))
+            {
+                return false;
+            }
+            SurvivorState survivor = BestCandidate();
+            survivor.job = SurvivorState.ExpeditionJobPrefix + route.location.id;
+            survivor.expeditionStartUtcTicks = DateTime.UtcNow.Ticks;
+            Debug.Log($"[Camp] {survivor.name} ушёл(ла) на вылазку: {route.location.id} ({route.hours} ч)");
+            Session.NotifySurvivorsChanged();
+            Session.Save();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Шанс ранения выжившего на маршруте.</summary>
+        public float InjuryChance(SurvivorState survivor, ExpeditionRoute route)
+        {
+            int stats = camp.StatWithGear(survivor, SurvivorStat.Aim) + camp.StatWithGear(survivor, SurvivorStat.Strength);
+            return Mathf.Max(settings.minInjuryChance, route.injuryChance - settings.injuryPerStat * stats);
+        }
+
+        public float SecondsToReturn(SurvivorState survivor)
+        {
+            ExpeditionRoute route = settings != null ? settings.RouteTo(survivor.ExpeditionLocationId) : null;
+            if (route == null)
+            {
+                return 0f;
+            }
+            long end = survivor.expeditionStartUtcTicks + (long)(route.hours * TimeSpan.TicksPerHour);
+            return Mathf.Max(0f, (float)TimeSpan.FromTicks(end - DateTime.UtcNow.Ticks).TotalSeconds);
+        }
+
+        public string LocationName(string locationId)
+        {
+            LocationData location = Session.Locations != null ? Session.Locations.GetById(locationId) : null;
+            return location != null ? Loc.Get(location.nameKey) : locationId;
+        }
+
+        // ---------- Возвращение ----------
+
+        private void Process()
+        {
+            if (settings == null)
+            {
+                return;
+            }
+            long now = DateTime.UtcNow.Ticks;
+            bool changed = false;
+            foreach (SurvivorState survivor in Survivors.ToArray())
+            {
+                // Поправился
+                if (survivor.injuredUntilUtcTicks != 0 && !survivor.IsInjuredAt(now))
+                {
+                    survivor.injuredUntilUtcTicks = 0;
+                    Debug.Log($"[Camp] {survivor.name} поправился(ась)");
+                    changed = true;
+                }
+                if (!survivor.IsAway)
+                {
+                    continue;
+                }
+                ExpeditionRoute route = settings.RouteTo(survivor.ExpeditionLocationId);
+                long end = route != null ? survivor.expeditionStartUtcTicks + (long)(route.hours * TimeSpan.TicksPerHour) : now;
+                if (now >= end)
+                {
+                    Return(survivor, route, end, now);
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                Session.NotifySurvivorsChanged();
+                Session.Save();
+                Changed?.Invoke();
+            }
+        }
+
+        private void Return(SurvivorState survivor, ExpeditionRoute route, long endTicks, long now)
+        {
+            var report = new ExpeditionReport { SurvivorName = survivor.name, LocationId = survivor.ExpeditionLocationId };
+            survivor.job = string.Empty;
+            survivor.expeditionStartUtcTicks = 0;
+            if (route != null && route.loot != null)
+            {
+                report.Injured = UnityEngine.Random.value < InjuryChance(survivor, route);
+                float factor = 1f + settings.lootPerEndurance * camp.StatWithGear(survivor, SurvivorStat.Endurance);
+                if (report.Injured)
+                {
+                    factor *= settings.injuredLootFactor;
+                }
+                foreach (ItemStack stack in route.loot.Roll())
+                {
+                    int count = Mathf.Max(report.Injured ? 0 : 1, Mathf.RoundToInt(stack.count * factor));
+                    if (count <= 0)
+                    {
+                        continue;
+                    }
+                    int added = Session.AddToStash(stack.item, count);
+                    report.Lost += count - added;
+                    if (added > 0)
+                    {
+                        report.Loot.Add(new ItemStack(stack.item, added));
+                    }
+                }
+            }
+            if (report.Injured)
+            {
+                // Раненый лежит с момента возвращения (пока игра была закрыта — тоже)
+                survivor.injuredUntilUtcTicks = endTicks + (long)(settings.injuryHours * TimeSpan.TicksPerHour);
+                survivor.mood = Mathf.Max(0f, survivor.mood - settings.injuryMood);
+                if (!survivor.IsInjuredAt(now))
+                {
+                    survivor.injuredUntilUtcTicks = 0;
+                }
+            }
+            Debug.Log($"[Camp] {survivor.name} вернулся(ась) с вылазки {report.LocationId}: {report.Loot.Count} видов добычи" +
+                      (report.Injured ? ", ранен(а)" : string.Empty) + (report.Lost > 0 ? $", не влезло {report.Lost}" : string.Empty));
+            Returned?.Invoke(report);
+        }
+
+        /// <summary>Текст отчёта: «Имя вернулся(лась) с вылазки (Автосвалка): металл +4, детали +2».</summary>
+        public string ReportText(ExpeditionReport report)
+        {
+            var parts = new List<string>();
+            foreach (ItemStack stack in report.Loot)
+            {
+                parts.Add(Loc.Get(stack.item.nameKey) + " +" + stack.count);
+            }
+            string text = Loc.Format("ui.expeditions.returned", report.SurvivorName, LocationName(report.LocationId),
+                parts.Count > 0 ? string.Join(", ", parts) : Loc.Get("ui.expeditions.nothing"));
+            if (report.Injured)
+            {
+                text += " " + Loc.Get("ui.expeditions.injured");
+            }
+            if (report.Lost > 0)
+            {
+                text += " " + Loc.Format("ui.expeditions.lost", report.Lost);
+            }
+            return text;
+        }
+
+        // ---------- Отладка ----------
+
+        public void DebugSkipHours(float hours)
+        {
+            long shift = (long)(hours * TimeSpan.TicksPerHour);
+            foreach (SurvivorState survivor in Survivors)
+            {
+                if (survivor.IsAway)
+                {
+                    survivor.expeditionStartUtcTicks -= shift;
+                }
+                if (survivor.injuredUntilUtcTicks != 0)
+                {
+                    survivor.injuredUntilUtcTicks -= shift;
+                }
+            }
+            Process();
+        }
+
+        /// <summary>Отладка: отметить босса локации побеждённым (пока рейд не вызывает MarkBossDefeated сам).</summary>
+        public void DebugDefeatBoss(LocationData location)
+        {
+            if (location != null)
+            {
+                Session.MarkBossDefeated(location.id);
+                Changed?.Invoke();
+            }
+        }
+
+#if UNITY_EDITOR
+        public void SetupInEditor(CampController controller, ExpeditionSettings expeditionSettings)
+        {
+            camp = controller;
+            settings = expeditionSettings;
+        }
+#endif
+    }
+}
