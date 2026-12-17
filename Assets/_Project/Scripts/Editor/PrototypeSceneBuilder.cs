@@ -1728,7 +1728,8 @@ namespace SurvivalLife.EditorTools
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!scenes.Exists(s => s.path == path))
             {
-                scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+                // В конец: первой должна оставаться сцена базы (с неё стартует игра)
+                scenes.Add(new EditorBuildSettingsScene(path, true));
                 EditorBuildSettings.scenes = scenes.ToArray();
             }
         }
