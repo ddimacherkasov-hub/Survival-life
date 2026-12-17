@@ -184,6 +184,10 @@ namespace SurvivalLife.EditorTools
                 ("rifle", 1, new Vector3(-3f, 0.35f, -66f)),
                 ("ammo_rifle_ap", 30, new Vector3(-4.5f, 0.35f, -66f)),
                 ("medkit", 2, new Vector3(0f, 0.35f, -64.5f)),
+                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -63f)),
+                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -63f)),
+                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -63f)),
+                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -63f)),
             };
             foreach (var t in testItems)
             {

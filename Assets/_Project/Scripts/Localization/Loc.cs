@@ -440,6 +440,7 @@ namespace SurvivalLife.Localization
             { "ui.raid.exit", "ВЫХОД" },
             { "ui.raid.exit_distance", "ВЫХОД {0} м" },
             { "ui.boss.enraged", "ЯРОСТЬ" },
+            { "ui.raid.armor", "Броня {0}%" },
             { "ui.boss.defeated", "ПОВЕРЖЕН" },
             { "enemy.boss_brute.name", "Бугай" },
             { "enemy.boss_butcher.name", "Мясник" },

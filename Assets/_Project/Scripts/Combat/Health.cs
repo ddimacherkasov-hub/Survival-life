@@ -13,6 +13,15 @@ namespace SurvivalLife.Combat
     }
 
     /// <summary>
+    /// Снижение любого входящего урона (броня героя). Ищется на том же объекте, что и Health.
+    /// Не путать с <see cref="IDamageModifier"/> (сопротивления по типу урона у зомби/боссов).
+    /// </summary>
+    public interface IIncomingDamageReducer
+    {
+        float ReduceIncoming(float amount);
+    }
+
+    /// <summary>
     /// Здоровье любого существа или объекта, который можно ранить.
     /// Все активные экземпляры доступны через <see cref="All"/> (нужно автоприцелу и ИИ).
     /// </summary>
@@ -45,9 +54,12 @@ namespace SurvivalLife.Combat
         /// <summary>Вылечился (величина лечения).</summary>
         public event Action<float> Healed;
 
+        private IIncomingDamageReducer reducer;
+
         private void Awake()
         {
             Current = maxHealth;
+            TryGetComponent(out reducer);
         }
 
         private void OnEnable() => ActiveList.Add(this);
@@ -61,6 +73,15 @@ namespace SurvivalLife.Combat
             if (!IsAlive || amount <= 0f)
             {
                 return;
+            }
+
+            if (reducer != null)
+            {
+                amount = reducer.ReduceIncoming(amount);
+                if (amount <= 0f)
+                {
+                    return;
+                }
             }
 
             Current = Mathf.Max(0f, Current - amount);
