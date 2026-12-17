@@ -513,6 +513,7 @@ namespace SurvivalLife.Localization
             { "ui.hero.button", "Герой · ур. {0}" },
             { "ui.hero.button_points", "Герой · ур. {0} (+{1})" },
             { "ui.base.raid_xp", "Опыт героя за рейд: +{0}" },
+            { "ui.base.raid_rescued", "Спасён выживший ({0}) — ждёт у ворот лагеря" },
             { "ui.base.raid_level_up", "Новый уровень: {0}! Очков навыков: +{1} — кнопка «Герой»" },
             { "ui.base.raid_xp_lost", "Опыт за рейд сгорел." },
             { "ui.loadout.carry_bonus", "Рюкзак больше на {0} — навык «Грузоподъёмность»" },

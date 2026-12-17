@@ -20,6 +20,8 @@ namespace SurvivalLife.Save
         public List<ItemStack> Items = new List<ItemStack>();
         /// <summary>Погиб — пропало и то, что лежало в рюкзаке неразгруженным с прошлых рейдов.</summary>
         public List<ItemStack> Lost = new List<ItemStack>();
+        /// <summary>Сколько выживших герой вывел из этого рейда (ждут у ворот).</summary>
+        public int Rescued;
     }
 
     /// <summary>
@@ -99,6 +101,9 @@ namespace SurvivalLife.Save
         /// <summary>Сколько всего штук в рюкзаке.</summary>
         public int CarriedTotal => Total(carried);
         public RaidResult LastRaid { get; private set; }
+
+        // Выжившие, выведенные в текущем рейде (RegisterRescuedSurvivor до CompleteRaid) — для итога рейда
+        private int rescuedThisRaid;
         public bool HasPendingLoadout => pendingLoadout != null;
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
@@ -301,6 +306,7 @@ namespace SurvivalLife.Save
         /// </summary>
         public void RegisterRescuedSurvivor()
         {
+            rescuedThisRaid++;
             Camp.pendingSurvivors++;
             AddStat(StatRescued, 1, false);
             Debug.Log("[GameSession] Спасён выживший, ждёт у ворот: " + Camp.pendingSurvivors);
@@ -453,7 +459,8 @@ namespace SurvivalLife.Save
         /// </summary>
         public void CompleteRaid(bool survived, IEnumerable<ItemStack> raidInventory)
         {
-            var result = new RaidResult { Survived = survived, LocationId = currentLocationId };
+            var result = new RaidResult { Survived = survived, LocationId = currentLocationId, Rescued = rescuedThisRaid };
+            rescuedThisRaid = 0;
             currentLocationId = null;
             if (!survived)
             {

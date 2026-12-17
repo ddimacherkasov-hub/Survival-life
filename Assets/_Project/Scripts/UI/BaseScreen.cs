@@ -163,6 +163,10 @@ namespace SurvivalLife.UI
                 builder.Append("\n\n").Append(Loc.Get("ui.base.raid_lost_backpack"));
                 AppendItems(last.Lost);
             }
+            if (last.Rescued > 0)
+            {
+                builder.Append("\n\n<color=#8CD9FF>").Append(Loc.Format("ui.base.raid_rescued", last.Rescued)).Append("</color>");
+            }
             AppendHeroXp(last.Survived);
             SetText(resultText, builder.ToString());
             if (resultText != null)
