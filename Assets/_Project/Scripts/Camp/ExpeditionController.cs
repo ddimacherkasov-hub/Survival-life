@@ -42,7 +42,8 @@ namespace SurvivalLife.Camp
         private List<SurvivorState> Survivors => Session.Camp.survivors;
 
         public int MaxExpeditions => settings != null ? settings.maxExpeditions : 0;
-        public List<SurvivorState> Away => Survivors.FindAll(s => s.IsAway);
+        /// <summary>На вылазках (без ушедших по сигналу вышки — у них своё окно).</summary>
+        public List<SurvivorState> Away => Survivors.FindAll(s => s.IsAway && !s.IsRadioTrip);
 
         /// <summary>Маршруты по порядку локаций.</summary>
         public IReadOnlyList<ExpeditionRoute> Routes => settings != null ? settings.routes : new List<ExpeditionRoute>();
@@ -133,6 +134,11 @@ namespace SurvivalLife.Camp
 
         public float SecondsToReturn(SurvivorState survivor)
         {
+            if (survivor.IsRadioTrip)
+            {
+                RadioEventController radio = GetComponent<RadioEventController>();
+                return radio != null ? radio.SecondsToReturn : 0f;
+            }
             ExpeditionRoute route = settings != null ? settings.RouteTo(survivor.ExpeditionLocationId) : null;
             if (route == null)
             {
@@ -144,6 +150,11 @@ namespace SurvivalLife.Camp
 
         public string LocationName(string locationId)
         {
+            if (locationId != null && locationId.StartsWith("radio:"))
+            {
+                RadioEventController radio = GetComponent<RadioEventController>();
+                return radio != null ? radio.TripName : locationId;
+            }
             LocationData location = Session.Locations != null ? Session.Locations.GetById(locationId) : null;
             return location != null ? Loc.Get(location.nameKey) : locationId;
         }
@@ -167,7 +178,7 @@ namespace SurvivalLife.Camp
                     Debug.Log($"[Camp] {survivor.name} поправился(ась)");
                     changed = true;
                 }
-                if (!survivor.IsAway)
+                if (!survivor.IsAway || survivor.IsRadioTrip) // по сигналу вышки — возвращает RadioEventController
                 {
                     continue;
                 }

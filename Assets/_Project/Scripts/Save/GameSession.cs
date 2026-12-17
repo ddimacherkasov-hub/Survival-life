@@ -44,7 +44,8 @@ namespace SurvivalLife.Save
         // 13 — + риск радио (attack.broadcastSeconds, noiseUtcTicks, report.radioBonus; в старых — 0)
         // 14 — + сезоны (calendarStartUtcTicks — начало календаря, долги сезонного расхода; в старых — весна с сегодня)
         // 15 — + задания (CampState.quests) и счётчики игры (CampState.stats); в старых — нет, задания начнутся сначала
-        private const int SaveVersion = 15;
+        // 16 — + события радиовышки (CampState.radioEvent, nextRadioEventUtcTicks, radioLog); в старых — сигналов ещё не было
+        private const int SaveVersion = 16;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -260,6 +261,13 @@ namespace SurvivalLife.Save
         public const string StatCrafted = "crafted";
         public const string StatRecruited = "recruited";
         public const string StatHouseEntered = "house_entered";
+        /// <summary>Ответы на сигналы вышки, доведённые до конца (8.3).</summary>
+        public const string StatRadioEvents = "radio_events";
+        /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
+        public const string StatRaidsSurvivedAtPrefix = StatRaidsSurvived + ":";
+
+        /// <summary>Сколько раз вернулся живым с этой локации.</summary>
+        public int RaidsSurvivedAt(string locationId) => GetStat(StatRaidsSurvivedAtPrefix + locationId);
 
         /// <summary>Счётчик изменился (ключ).</summary>
         public event Action<string> StatChanged;
@@ -385,6 +393,10 @@ namespace SurvivalLife.Save
             if (survived)
             {
                 AddStat(StatRaidsSurvived, 1, false);
+                if (!string.IsNullOrEmpty(result.LocationId))
+                {
+                    AddStat(StatRaidsSurvivedAtPrefix + result.LocationId, 1, false);
+                }
             }
             CarriedChanged?.Invoke();
             Save();
@@ -884,6 +896,9 @@ namespace SurvivalLife.Save
                 Camp.defeatedBosses ??= new List<string>();
                 Camp.quests ??= new List<QuestState>(); // до версии 15
                 Camp.stats ??= new List<ItemCount>();
+                Camp.radioEvent ??= new RadioEventState(); // до версии 16
+                Camp.radioLog ??= new RadioEventLog();
+                Camp.radioLog.loot ??= new List<ItemCount>();
                 Camp.visitors ??= new List<SurvivorState>(); // до версии 7
                 foreach (LotState lot in Camp.lots)
                 {

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c0ca5a9ff14de0aa7cc71eb77684c5, type: 3}
+  m_Name: RE_Caravan_Bridge
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.RadioEventData
+  id: caravan_bridge
+  devName: "\u041A\u0430\u0440\u0430\u0432\u0430\u043D \u0443 \u043C\u043E\u0441\u0442\u0430"
+  titleKey: radio_event.caravan_bridge.title
+  textKey: radio_event.caravan_bridge.text
+  type: 1
+  minTowerLevel: 1
+  weight: 10
+  answerHours: 12
+  tripHours: 5
+  injuryChance: 0.35
+  rescued: 0
+  rewards:
+  - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+    count: 8
+  - item: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
+    count: 6
+  - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+    count: 4

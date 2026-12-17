@@ -240,6 +240,20 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Привести гостя к воротам (спасённый по сигналу бедствия, 8.3): ждёт ответа, как пришедший на вещание.</summary>
+        public void AddVisitor(SurvivorState visitor, long atTicks)
+        {
+            if (visitor == null)
+            {
+                return;
+            }
+            visitor.arrivedUtcTicks = atTicks;
+            State.visitors.Add(visitor);
+            Debug.Log($"[Radio] У ворот спасённый: {visitor.name}");
+            VisitorArrived?.Invoke(visitor.name);
+            OnChanged();
+        }
+
         private bool ExpireVisitors(long nowTicks)
         {
             long wait = (long)(Settings.visitorWaitHours * TimeSpan.TicksPerHour);

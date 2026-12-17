@@ -382,7 +382,11 @@ namespace SurvivalLife.EditorTools
             visitor.GetComponent<MeshRenderer>().sharedMaterial =
                 PrototypeSceneBuilder.GetOrCreateMaterial("Visitor", new Color(0.85f, 0.75f, 0.35f));
             visitor.SetActive(false);
-            camp.gameObject.AddComponent<RadioBroadcast>().SetupInEditor(camp, survivors, gate.transform, visitor);
+            var broadcast = camp.gameObject.AddComponent<RadioBroadcast>();
+            broadcast.SetupInEditor(camp, survivors, gate.transform, visitor);
+            // События вышки (8.3): бедствие, караван, тайник
+            camp.gameObject.AddComponent<RadioEventController>().SetupInEditor(camp, survivors, broadcast,
+                RadioEventsMenu.GetOrCreateSettings());
         }
 
         // ---------- Интерфейс базы ----------
@@ -599,6 +603,7 @@ namespace SurvivalLife.EditorTools
                 report, reportTitle, reportText, reportOk, reportOkLabel);
 
             BuildQuests(canvas, camp, dayCycle, font, sprite, report);
+            BuildRadioEventWindow(canvas, camp, font, sprite);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1604,6 +1609,48 @@ namespace SurvivalLife.EditorTools
             Transform raidResult = canvas.transform.Find("RaidResultWindow");
             canvas.AddComponent<QuestToast>().SetupInEditor(quests, questWindow, toast, toastText, toastButton,
                 new[] { raidResult != null ? raidResult.gameObject : null, nightReport, paper });
+        }
+
+        /// <summary>
+        /// Окно «Эфир» (события вышки, 8.3) по центру: перехват сигнала, награда, ответ (основная кнопка, «не отвечать»),
+        /// внизу «Закрыть». Открывается кнопкой на панели вышки и нажатием на плашку сверху.
+        /// </summary>
+        private static void BuildRadioEventWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        {
+            GameObject window = CreateWindow(canvas.transform, "RadioEventWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(0.5f, 0.5f), 900f);
+            window.GetComponent<Image>().color = new Color(0.07f, 0.09f, 0.08f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
+            title.fontStyle = FontStyle.Bold;
+            title.color = new Color(0.55f, 0.95f, 0.6f);
+            Text body = CreateLayoutText(window.transform, "Body", font, 26, TextAnchor.UpperLeft);
+            body.lineSpacing = 1.08f;
+
+            var answers = new GameObject("Answers", typeof(RectTransform));
+            answers.transform.SetParent(window.transform, false);
+            var answersLayout = answers.AddComponent<HorizontalLayoutGroup>();
+            answersLayout.spacing = 12f;
+            answersLayout.childControlWidth = true;
+            answersLayout.childControlHeight = true;
+            answersLayout.childForceExpandWidth = true;
+            answersLayout.childForceExpandHeight = true;
+            AddLayoutHeight(answers, 72f);
+            var buttons = new Button[2];
+            var labels = new Text[2];
+            var colors = new[] { new Color(0.25f, 0.55f, 0.3f, 0.95f), new Color(0.45f, 0.3f, 0.25f, 0.95f) };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                buttons[i] = CreateButton(answers.transform, "Answer" + i, sprite, font, 26,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 72f), colors[i], out labels[i]);
+            }
+            Button close = CreateButton(window.transform, "CloseButton", sprite, font, 28,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 64f),
+                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
+            AddLayoutHeight(close.gameObject, 64f);
+            window.SetActive(false);
+
+            canvas.AddComponent<RadioEventWindow>().SetupInEditor(camp.GetComponent<RadioEventController>(), window,
+                title, body, buttons, labels, close, closeLabel, canvas.GetComponent<QuestToast>());
         }
 
         /// <summary>Текст внутри окна: высота по содержимому, ширина — по окну.</summary>

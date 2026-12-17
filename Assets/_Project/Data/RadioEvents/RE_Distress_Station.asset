@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c0ca5a9ff14de0aa7cc71eb77684c5, type: 3}
+  m_Name: RE_Distress_Station
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.RadioEventData
+  id: distress_station
+  devName: "\u0411\u0435\u0434\u0441\u0442\u0432\u0438\u0435: \u0437\u0430\u043F\u0440\u0430\u0432\u043A\u0430"
+  titleKey: radio_event.distress_station.title
+  textKey: radio_event.distress_station.text
+  type: 0
+  minTowerLevel: 1
+  weight: 10
+  answerHours: 12
+  tripHours: 3
+  injuryChance: 0.25
+  rescued: 1
+  rewards:
+  - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+    count: 2

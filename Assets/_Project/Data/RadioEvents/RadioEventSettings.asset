@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46af61bf1eb34be19329c21b09080640, type: 3}
+  m_Name: RadioEventSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.RadioEventSettings
+  firstSignalHours: 0.5
+  minIntervalHours: 6
+  maxIntervalHours: 10
+  injuryPerStat: 0.02
+  minInjuryChance: 0.05
+  injuredRewardFactor: 0.5
+  injuryHours: 12
+  injuryMood: 15
+  events:
+  - {fileID: 11400000, guid: 390ba8221ad181b418928b248f745e33, type: 2}
+  - {fileID: 11400000, guid: f949274906137524d92e9feaaf2fc4e6, type: 2}
+  - {fileID: 11400000, guid: f897bf927a86f654f94e02db6ce171fd, type: 2}
+  - {fileID: 11400000, guid: 6155a5d1518e08643a383200b3fc0973, type: 2}
+  - {fileID: 11400000, guid: c2ab276b78781fb40af0a724771329e3, type: 2}
+  - {fileID: 11400000, guid: a8383bca9e21cc341bddb4ea4cbf7b57, type: 2}

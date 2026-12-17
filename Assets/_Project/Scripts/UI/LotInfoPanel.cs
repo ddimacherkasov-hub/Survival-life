@@ -36,6 +36,8 @@ namespace SurvivalLife.UI
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private RadioBroadcast radio;
+        private RadioEventController radioEvents;
+        private RadioEventWindow radioEventWindow;
         private DayCycle dayCycle;
         private InteriorWindow interiorWindow;
         private LivingRooms livingRooms;
@@ -54,6 +56,8 @@ namespace SurvivalLife.UI
                 buttonTemplate.gameObject.SetActive(false);
             }
             radio = FindAnyObjectByType<RadioBroadcast>();
+            radioEvents = FindAnyObjectByType<RadioEventController>();
+            radioEventWindow = FindAnyObjectByType<RadioEventWindow>();
             interiorWindow = FindAnyObjectByType<InteriorWindow>();
             livingRooms = FindAnyObjectByType<LivingRooms>();
         }
@@ -73,6 +77,10 @@ namespace SurvivalLife.UI
             {
                 radio.Changed += Refresh;
             }
+            if (radioEvents != null)
+            {
+                radioEvents.Changed += Refresh;
+            }
         }
 
         private void OnDisable()
@@ -91,6 +99,10 @@ namespace SurvivalLife.UI
             if (radio != null)
             {
                 radio.Changed -= Refresh;
+            }
+            if (radioEvents != null)
+            {
+                radioEvents.Changed -= Refresh;
             }
         }
 
@@ -408,6 +420,12 @@ namespace SurvivalLife.UI
             {
                 SetButton(index++, Loc.Get("ui.interior.open"), true, () => interiorWindow.Open(lot));
             }
+            // Эфир (события вышки, 8.3) — окно открывается издалека
+            if (BroadcastShown && radioEventWindow != null && radioEvents != null)
+            {
+                SetButton(index++, Loc.Get(radioEvents.IsOffered ? "ui.radio_event.open_signal" : "ui.radio_event.open"),
+                    true, radioEventWindow.Open);
+            }
             // Вещание включается издалека
             if (BroadcastShown)
             {
@@ -449,6 +467,11 @@ namespace SurvivalLife.UI
 
         private void AppendBroadcast()
         {
+            if (radioEvents != null && radioEvents.IsOffered)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.radio_event.panel_signal",
+                    radioEvents.Title(radioEvents.Current))));
+            }
             int chance = Mathf.RoundToInt(radio.ArrivalChance * 100f);
             if (radio.IsOn)
             {

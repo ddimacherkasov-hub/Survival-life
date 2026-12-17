@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c0ca5a9ff14de0aa7cc71eb77684c5, type: 3}
+  m_Name: RE_Cache_Military
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.RadioEventData
+  id: cache_military
+  devName: "\u0412\u043E\u0435\u043D\u043D\u044B\u0439 \u0441\u0445\u0440\u043E\u043D"
+  titleKey: radio_event.cache_military.title
+  textKey: radio_event.cache_military.text
+  type: 2
+  minTowerLevel: 2
+  weight: 6
+  answerHours: 48
+  tripHours: 4
+  injuryChance: 0.3
+  rescued: 0
+  rewards:
+  - item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+    count: 20
+  - item: {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: 11a43e7c86f0b8a4bbc8317b097b1ac3, type: 2}
+    count: 1

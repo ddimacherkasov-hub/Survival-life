@@ -63,6 +63,14 @@ namespace SurvivalLife.Camp
 
         public bool IsAway => job != null && job.StartsWith(ExpeditionJobPrefix);
 
+        /// <summary>Ушёл по сигналу вышки (8.3): job = "expedition:radio:" + id события. Тоже IsAway.</summary>
+        public const string RadioJobPrefix = ExpeditionJobPrefix + "radio:";
+
+        public bool IsRadioTrip => job != null && job.StartsWith(RadioJobPrefix);
+
+        /// <summary>id события вышки или null.</summary>
+        public string RadioEventId => IsRadioTrip ? job.Substring(RadioJobPrefix.Length) : null;
+
         /// <summary>id локации вылазки или null.</summary>
         public string ExpeditionLocationId => IsAway ? job.Substring(ExpeditionJobPrefix.Length) : null;
 

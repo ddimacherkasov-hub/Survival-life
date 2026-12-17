@@ -53,6 +53,7 @@ namespace SurvivalLife.UI
         private InputAction cancelAction;
         private float confirmUntil;
         private int startFontSize;
+        private SurvivalLife.Camp.RadioEventController radioEvents;
         private Color startColor;
 
         public bool IsOpen => root != null && root.activeSelf;
@@ -230,6 +231,15 @@ namespace SurvivalLife.UI
                 if (location.radioPartReward != null && !session.IsRadioPartInstalled(location.radioPartReward))
                 {
                     builder.Append(" · ").Append(Loc.Format("ui.location.reward", Loc.Get(location.radioPartReward.nameKey)));
+                }
+                // Записаны координаты тайника (вышка, 8.3) — вернись отсюда живым
+                if (radioEvents == null)
+                {
+                    radioEvents = FindAnyObjectByType<SurvivalLife.Camp.RadioEventController>();
+                }
+                if (radioEvents != null && radioEvents.CacheLocationId == location.id)
+                {
+                    builder.Append(" · ").Append(UiFormat.Warning(Loc.Get("ui.location.radio_cache")));
                 }
             }
             builder.Append("</size>");

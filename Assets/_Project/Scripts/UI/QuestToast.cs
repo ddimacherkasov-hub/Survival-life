@@ -8,7 +8,8 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Плашка сверху по центру (этап 8.1): «Новое задание: …» / «Задание выполнено: … — забери награду».
-    /// По очереди, по несколько секунд; нажатие открывает окно заданий.
+    /// По очереди, по несколько секунд; нажатие открывает окно заданий. Другие системы могут показать своё
+    /// сообщение через <see cref="Show"/> (вышка: «Вышка поймала сигнал» — нажатие открывает окно эфира).
     /// </summary>
     public class QuestToast : MonoBehaviour
     {
@@ -21,11 +22,29 @@ namespace SurvivalLife.UI
         [Tooltip("Пока открыто что-то из этого (итог рейда, отчёт о ночи) — плашка ждёт")]
         [SerializeField] private GameObject[] waitWhileActive = new GameObject[0];
 
-        private readonly Queue<string> queue = new Queue<string>();
+        private readonly Queue<(string text, System.Action tap)> queue = new Queue<(string, System.Action)>();
+        private System.Action currentTap;
         private float hideAt;
 
         /// <summary>Что показано сейчас (для тестов).</summary>
         public string Current => root != null && root.activeSelf && text != null ? text.text : string.Empty;
+
+        /// <summary>Показано сейчас или ждёт в очереди сообщение с этим текстом (для тестов).</summary>
+        public bool Has(string part)
+        {
+            if (Current.Contains(part))
+            {
+                return true;
+            }
+            foreach (var item in queue)
+            {
+                if (item.text.Contains(part))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         private void Awake()
         {
@@ -63,27 +82,50 @@ namespace SurvivalLife.UI
             {
                 button.onClick.AddListener(() =>
                 {
-                    if (window != null)
+                    System.Action tap = currentTap;
+                    Hide();
+                    if (tap != null)
+                    {
+                        tap();
+                    }
+                    else if (window != null)
                     {
                         window.Open();
                     }
-                    Hide();
                 });
             }
         }
 
-        private void OnStarted(QuestData quest) => queue.Enqueue(Loc.Format(
-            quest.kind == QuestKind.Personal ? "ui.quests.toast_new_personal" : "ui.quests.toast_new", quests.Title(quest)));
+        private void OnStarted(QuestData quest) => queue.Enqueue((Loc.Format(
+            quest.kind == QuestKind.Personal ? "ui.quests.toast_new_personal" : "ui.quests.toast_new", quests.Title(quest)), null));
 
         private void OnCompleted(QuestData quest) =>
-            queue.Enqueue(Loc.Format("ui.quests.toast_done", quests.Title(quest)));
+            queue.Enqueue((Loc.Format("ui.quests.toast_done", quests.Title(quest)), null));
+
+        /// <summary>Показать своё сообщение в очереди; tap — что сделать по нажатию (null — открыть журнал заданий).</summary>
+        public void Show(string message, System.Action tap)
+        {
+            if (!string.IsNullOrEmpty(message))
+            {
+                queue.Enqueue((message, tap));
+            }
+        }
 
         private void Update()
         {
             // Журнал открыт — всё и так видно: плашку прячем, очередь сбрасываем
             if (window != null && window.IsOpen)
             {
-                queue.Clear();
+                // Про задания — и так видно в журнале; чужие сообщения (вышка) ждут
+                int count = queue.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    var item = queue.Dequeue();
+                    if (item.tap != null)
+                    {
+                        queue.Enqueue(item);
+                    }
+                }
                 Hide();
                 return;
             }
@@ -95,7 +137,9 @@ namespace SurvivalLife.UI
             }
             if (!shown && queue.Count > 0 && root != null && !Blocked)
             {
-                text.text = queue.Dequeue();
+                (string message, System.Action tap) = queue.Dequeue();
+                text.text = message;
+                currentTap = tap;
                 root.SetActive(true);
                 hideAt = Time.unscaledTime + showSeconds;
             }
@@ -118,6 +162,7 @@ namespace SurvivalLife.UI
 
         private void Hide()
         {
+            currentTap = null;
             if (root != null)
             {
                 root.SetActive(false);

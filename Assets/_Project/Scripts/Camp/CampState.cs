@@ -149,6 +149,43 @@ namespace SurvivalLife.Camp
         public int count;
     }
 
+    /// <summary>Событие радиовышки (8.3): пойманный сигнал и ответ на него. id пустой — сигнала нет.</summary>
+    [Serializable]
+    public class RadioEventState
+    {
+        public const int Offered = 1;
+        /// <summary>Выживший ушёл (бедствие, караван): job = SurvivorState.RadioJobPrefix + id события.</summary>
+        public const int SurvivorSent = 2;
+        /// <summary>Координаты записаны: герой идёт в рейд на locationId.</summary>
+        public const int CacheAccepted = 3;
+
+        public string id;
+        public int status;
+        public long offeredUtcTicks;
+        public long startUtcTicks;
+        [Tooltip("Тайник: на какой локации")]
+        public string locationId;
+        [Tooltip("Тайник: счётчик «рейдов живым на локации» в момент «записать» (GameSession.RaidsSurvivedAt)")]
+        public int baseline;
+
+        public bool IsEmpty => string.IsNullOrEmpty(id) || status == 0;
+    }
+
+    /// <summary>Чем кончилось последнее событие вышки (показывается в окне эфира).</summary>
+    [Serializable]
+    public class RadioEventLog
+    {
+        public string id;
+        public string survivorName;
+        public bool injured;
+        public int rescued;
+        public List<ItemCount> loot = new List<ItemCount>();
+        public int lost;
+        /// <summary>Не дождались ответа / не дошли до тайника.</summary>
+        public bool missed;
+        public long utcTicks;
+    }
+
     /// <summary>Ночные нападения: когда следующее, сколько было, отчёт о последнем (показывается утром).</summary>
     [Serializable]
     public class NightAttackState
@@ -243,6 +280,12 @@ namespace SurvivalLife.Camp
         public List<QuestState> quests = new List<QuestState>();
         [Tooltip("Счётчики игры (рейды, нападения, крафт...) — для заданий. Ключи — GameSession.Stat*")]
         public List<ItemCount> stats = new List<ItemCount>();
+
+        [Header("События радиовышки (этап 8.3, с версии сохранения 16)")]
+        public RadioEventState radioEvent = new RadioEventState();
+        [Tooltip("Когда поймается следующий сигнал (0 — вышки ещё нет)")]
+        public long nextRadioEventUtcTicks;
+        public RadioEventLog radioLog = new RadioEventLog();
 
         public LotState Get(string lotId)
         {
