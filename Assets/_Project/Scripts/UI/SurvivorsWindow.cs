@@ -24,6 +24,8 @@ namespace SurvivalLife.UI
         [Tooltip("Неактивный образец строки: ребёнок Text (Info)")]
         [SerializeField] private GameObject rowTemplate;
         [SerializeField] private Text emptyText;
+        [Tooltip("Неактивный образец строки гостя у ворот: дети Info, AcceptButton, DeclineButton")]
+        [SerializeField] private GameObject visitorTemplate;
         [SerializeField] private Button debugAddButton;
         [SerializeField] private Text debugAddLabel;
         [SerializeField] private Button debugSkipButton;
@@ -34,7 +36,10 @@ namespace SurvivalLife.UI
         [SerializeField] private Color alertColor = new Color(0.85f, 0.5f, 0.15f, 0.95f);
 
         private readonly List<Text> rows = new List<Text>();
-        private readonly List<string> leftNames = new List<string>();
+        private readonly List<string> notices = new List<string>();
+        private readonly List<(GameObject root, Text info, Button accept, Button decline)> visitorRows =
+            new List<(GameObject, Text, Button, Button)>();
+        private RadioBroadcast radio;
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private InputAction cancelAction;
@@ -48,10 +53,15 @@ namespace SurvivalLife.UI
             {
                 rowTemplate.SetActive(false);
             }
+            if (visitorTemplate != null)
+            {
+                visitorTemplate.SetActive(false);
+            }
             if (survivors == null)
             {
                 survivors = FindAnyObjectByType<SurvivorController>();
             }
+            radio = FindAnyObjectByType<RadioBroadcast>();
             cancelAction = new InputAction("CloseSurvivors", InputActionType.Button, "<Keyboard>/escape");
             cancelAction.AddBinding("<Gamepad>/buttonEast");
         }
@@ -66,6 +76,12 @@ namespace SurvivalLife.UI
             {
                 survivors.SurvivorLeft += OnLeft;
             }
+            if (radio != null)
+            {
+                radio.Changed += Refresh;
+                radio.VisitorLeft += OnVisitorLeft;
+                radio.GateApproached += Open;
+            }
         }
 
         private void OnDisable()
@@ -79,6 +95,12 @@ namespace SurvivalLife.UI
             if (survivors != null)
             {
                 survivors.SurvivorLeft -= OnLeft;
+            }
+            if (radio != null)
+            {
+                radio.Changed -= Refresh;
+                radio.VisitorLeft -= OnVisitorLeft;
+                radio.GateApproached -= Open;
             }
         }
 
@@ -113,7 +135,14 @@ namespace SurvivalLife.UI
             if (debugSkipButton != null)
             {
                 debugSkipButton.gameObject.SetActive(debug);
-                debugSkipButton.onClick.AddListener(() => survivors.DebugSkipHours(8f));
+                debugSkipButton.onClick.AddListener(() =>
+                {
+                    survivors.DebugSkipHours(8f);
+                    if (radio != null)
+                    {
+                        radio.DebugSkipHours(8f);
+                    }
+                });
             }
             SetText(titleText, Loc.Get("ui.survivors.title"));
             SetText(closeLabel, Loc.Get("ui.survivors.close"));
@@ -153,15 +182,23 @@ namespace SurvivalLife.UI
             {
                 root.SetActive(false);
             }
-            leftNames.Clear();
+            notices.Clear();
             Refresh();
         }
 
         private void OnLeft(string survivorName)
         {
-            leftNames.Add(survivorName);
+            notices.Add(Loc.Format("ui.survivors.left", survivorName));
             Refresh();
         }
+
+        private void OnVisitorLeft(string visitorName)
+        {
+            notices.Add(Loc.Format("ui.survivors.visitor_left", visitorName));
+            Refresh();
+        }
+
+        private IReadOnlyList<SurvivorState> VisitorList => radio != null ? radio.Visitors : new List<SurvivorState>();
 
         private void Refresh()
         {
@@ -171,7 +208,7 @@ namespace SurvivalLife.UI
             }
             nextRefresh = Time.unscaledTime + 1f;
             IReadOnlyList<SurvivorState> list = survivors.Survivors;
-            bool alert = leftNames.Count > 0 || survivors.Pending > 0;
+            bool alert = notices.Count > 0 || survivors.Pending > 0 || VisitorList.Count > 0;
             foreach (SurvivorState survivor in list)
             {
                 alert |= survivors.IsUnhappy(survivor);
@@ -189,6 +226,7 @@ namespace SurvivalLife.UI
             }
 
             SetText(summaryText, Summary(list));
+            RefreshVisitors();
             for (int i = 0; i < list.Count; i++)
             {
                 Text row = GetRow(i);
@@ -201,7 +239,7 @@ namespace SurvivalLife.UI
             }
             if (emptyText != null)
             {
-                emptyText.gameObject.SetActive(list.Count == 0);
+                emptyText.gameObject.SetActive(list.Count == 0 && VisitorList.Count == 0);
             }
         }
 
@@ -229,11 +267,78 @@ namespace SurvivalLife.UI
                         Hours(survivors.HoursToLeave(survivor)))));
                 }
             }
-            foreach (string name in leftNames)
+            // Гости у ворот: почему нельзя принять
+            if (VisitorList.Count > 0)
             {
-                builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.survivors.left", name)));
+                if (survivors.FreeBeds <= 0)
+                {
+                    builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.survivors.visitor_hint_beds")));
+                }
+                else if (!radio.IsHeroNearGate)
+                {
+                    builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.survivors.visitor_hint_gate")));
+                }
+            }
+            foreach (string notice in notices)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(notice));
             }
             return builder.ToString();
+        }
+
+        private void RefreshVisitors()
+        {
+            IReadOnlyList<SurvivorState> visitors = VisitorList;
+            for (int i = 0; i < visitors.Count && visitorTemplate != null; i++)
+            {
+                var row = GetVisitorRow(i);
+                SurvivorState visitor = visitors[i];
+                row.root.SetActive(true);
+                row.info.text = "<b>" + Loc.Format("ui.survivors.visitor", visitor.name,
+                                    Hours(radio.HoursToLeave(visitor))) + "</b>\n<size=19>" +
+                                Loc.Format("ui.survivors.stats", visitor.strength, visitor.aim, visitor.wits, visitor.endurance) +
+                                "</size>";
+                row.accept.interactable = radio.CanAccept(visitor);
+            }
+            for (int i = visitors.Count; i < visitorRows.Count; i++)
+            {
+                visitorRows[i].root.SetActive(false);
+            }
+        }
+
+        private (GameObject root, Text info, Button accept, Button decline) GetVisitorRow(int index)
+        {
+            while (visitorRows.Count <= index)
+            {
+                int captured = visitorRows.Count;
+                GameObject go = Instantiate(visitorTemplate, visitorTemplate.transform.parent);
+                go.name = "Visitor_" + captured;
+                var accept = go.transform.Find("AcceptButton").GetComponent<Button>();
+                var decline = go.transform.Find("DeclineButton").GetComponent<Button>();
+                accept.GetComponentInChildren<Text>().text = Loc.Get("ui.survivors.accept");
+                decline.GetComponentInChildren<Text>().text = Loc.Get("ui.survivors.decline");
+                accept.onClick.AddListener(() => OnVisitor(captured, true));
+                decline.onClick.AddListener(() => OnVisitor(captured, false));
+                visitorRows.Add((go, go.transform.Find("Info").GetComponent<Text>(), accept, decline));
+            }
+            return visitorRows[index];
+        }
+
+        private void OnVisitor(int index, bool accept)
+        {
+            IReadOnlyList<SurvivorState> visitors = VisitorList;
+            if (index >= visitors.Count)
+            {
+                return;
+            }
+            if (accept)
+            {
+                radio.Accept(visitors[index]);
+            }
+            else
+            {
+                radio.Decline(visitors[index]);
+            }
         }
 
         private string RowText(SurvivorState survivor)
@@ -276,7 +381,7 @@ namespace SurvivalLife.UI
 
 #if UNITY_EDITOR
         public void SetupInEditor(SurvivorController controller, Button open, Text openText, GameObject windowRoot, Text title,
-            Text summary, GameObject template, Text empty, Button debugAdd, Text debugAddText, Button debugSkip,
+            Text summary, GameObject template, Text empty, GameObject visitorRow, Button debugAdd, Text debugAddText, Button debugSkip,
             Text debugSkipText, Button close, Text closeText)
         {
             survivors = controller;
@@ -287,6 +392,7 @@ namespace SurvivalLife.UI
             summaryText = summary;
             rowTemplate = template;
             emptyText = empty;
+            visitorTemplate = visitorRow;
             debugAddButton = debugAdd;
             debugAddLabel = debugAddText;
             debugSkipButton = debugSkip;

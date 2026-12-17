@@ -35,6 +35,7 @@ namespace SurvivalLife.UI
         private readonly List<(Button button, Text label)> buttons = new List<(Button, Text)>();
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
+        private RadioBroadcast radio;
         private BuildingLot shown;
         private bool shownNear;
         private float nextTimerRefresh;
@@ -49,6 +50,7 @@ namespace SurvivalLife.UI
             {
                 buttonTemplate.gameObject.SetActive(false);
             }
+            radio = FindAnyObjectByType<RadioBroadcast>();
         }
 
         private void OnEnable()
@@ -62,6 +64,10 @@ namespace SurvivalLife.UI
             session.StashChanged += Refresh;
             session.CarriedChanged += Refresh;
             session.SurvivorsChanged += Refresh;
+            if (radio != null)
+            {
+                radio.Changed += Refresh;
+            }
         }
 
         private void OnDisable()
@@ -76,6 +82,10 @@ namespace SurvivalLife.UI
                 session.StashChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
                 session.SurvivorsChanged -= Refresh;
+            }
+            if (radio != null)
+            {
+                radio.Changed -= Refresh;
             }
         }
 
@@ -105,12 +115,17 @@ namespace SurvivalLife.UI
             }
             // Таймер стройки и накопление продукции меняются сами — обновляем плашку понемногу
             if (shown != null && !shown.IsEmpty && Time.unscaledTime >= nextTimerRefresh &&
-                (shown.IsConstructing || camp.GetProduction(shown).Active || camp.GetCraft(shown).Active))
+                (shown.IsConstructing || camp.GetProduction(shown).Active || camp.GetCraft(shown).Active ||
+                 BroadcastShown))
             {
                 nextTimerRefresh = Time.unscaledTime + timerRefreshInterval;
                 Refresh();
             }
         }
+
+        /// <summary>Открыта достроенная радиовышка — показываем вещание (таймер сигнала).</summary>
+        private bool BroadcastShown => radio != null && shown != null && !shown.IsEmpty && camp.IsRadioTower(shown) &&
+                                       shown.Level > 0;
 
         private void OnLotChanged(BuildingLot lot)
         {
@@ -268,6 +283,10 @@ namespace SurvivalLife.UI
                 }
                 canInstall = radio.Exists(p => !session.IsRadioPartInstalled(p.part) && session.CountInStash(p.part) > 0);
             }
+            if (BroadcastShown)
+            {
+                AppendBroadcast();
+            }
             bool hasAction = production.Active || (next != null && !lot.IsConstructing) ||
                              (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0) ||
                              recipes.Count > 0 || canInstall;
@@ -350,6 +369,26 @@ namespace SurvivalLife.UI
             {
                 SetButton(index++, Loc.Get("ui.camp.craft_open"), true, () => craftWindow.Open(lot));
             }
+            // Вещание включается издалека
+            if (BroadcastShown)
+            {
+                if (this.radio.IsOn)
+                {
+                    SetButton(index++, Loc.Get("ui.broadcast.turn_off"), true, () => this.radio.TurnOff());
+                }
+                else
+                {
+                    SurvivorSettings settings = camp.SurvivorSettings;
+                    string label = !this.radio.HasFuelForBroadcast
+                        ? Loc.Get("ui.broadcast.no_fuel")
+                        : Loc.Format("ui.broadcast.turn_on", BroadcastCost(settings), settings.broadcastIntervalHours.ToString("0.#"));
+                    SetButton(index++, label, this.radio.CanTurnOn, () => this.radio.TurnOn());
+                }
+                if (Debug.isDebugBuild)
+                {
+                    SetButton(index++, Loc.Get("ui.broadcast.debug_signal"), true, () => this.radio.DebugSignalNow());
+                }
+            }
             // Работники назначаются издалека: лучший свободный по стату постройки / снять самого слабого
             if (workplaces > 0)
             {
@@ -367,6 +406,38 @@ namespace SurvivalLife.UI
                 }
             }
             return index;
+        }
+
+        private void AppendBroadcast()
+        {
+            int chance = Mathf.RoundToInt(radio.ArrivalChance * 100f);
+            if (radio.IsOn)
+            {
+                float fuelHours = radio.FuelHours;
+                builder.Append('\n').Append(Loc.Format("ui.broadcast.on", UiFormat.Time(radio.SecondsToSignal), chance));
+                if (fuelHours >= 0f)
+                {
+                    string fuel = Loc.Format("ui.broadcast.fuel_left", Mathf.FloorToInt(fuelHours + radio.SecondsToSignal / 3600f));
+                    builder.Append(' ').Append(fuelHours < camp.SurvivorSettings.broadcastIntervalHours ? UiFormat.Warning(fuel) : fuel);
+                }
+            }
+            else
+            {
+                builder.Append('\n').Append(Loc.Format("ui.broadcast.off", chance));
+            }
+            if (radio.Visitors.Count > 0)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.broadcast.visitors", radio.Visitors.Count)));
+            }
+        }
+
+        private string BroadcastCost(SurvivorSettings settings)
+        {
+            if (settings == null || settings.fuel == null || settings.fuelPerBroadcast <= 0)
+            {
+                return Loc.Get("ui.broadcast.free");
+            }
+            return settings.fuelPerBroadcast + " " + Loc.Get(settings.fuel.nameKey);
         }
 
         /// <summary>Строки эффектов уровня: вместимость склада, производство. nextLevel — «Ур. N+1: ...».</summary>

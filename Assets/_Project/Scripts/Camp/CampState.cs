@@ -156,6 +156,13 @@ namespace SurvivalLife.Camp
         [Tooltip("id локаций, где босс побеждён (для вылазок)")]
         public List<string> defeatedBosses = new List<string>();
 
+        [Header("Радиовещание (с версии сохранения 7)")]
+        public bool broadcastOn;
+        [Tooltip("Когда был последний сигнал (оплачен период до следующего): DateTime.UtcNow.Ticks")]
+        public long broadcastUtcTicks;
+        [Tooltip("Гости у ворот: ждут ответа (arrivedUtcTicks — когда пришли)")]
+        public List<SurvivorState> visitors = new List<SurvivorState>();
+
         public LotState Get(string lotId)
         {
             return lots.Find(l => l.lotId == lotId);

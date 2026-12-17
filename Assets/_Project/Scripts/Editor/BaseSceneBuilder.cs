@@ -63,6 +63,7 @@ namespace SurvivalLife.EditorTools
             var survivors = camp.gameObject.AddComponent<SurvivorController>();
             survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
             camp.SetSurvivorSettingsInEditor(SurvivorsMenu.GetOrCreateSettings());
+            BuildGate(camp, survivors);
             BuildHero(cameraController, camp);
             BuildUi(camp, items, survivors);
             BuildTouchControls();
@@ -359,6 +360,25 @@ namespace SurvivalLife.EditorTools
             var stick = knob.GetComponent<OnScreenStick>();
             stick.controlPath = "<Gamepad>/leftStick";
             stick.movementRange = 100f;
+        }
+
+        /// <summary>
+        /// Ворота для гостей радиовещания: точка «Gate» у ворот изнутри (герой подходит — принять гостя)
+        /// и неактивная фигура гостя снаружи (RadioBroadcast ставит копии по числу гостей).
+        /// </summary>
+        private static void BuildGate(CampController camp, SurvivorController survivors)
+        {
+            var gate = new GameObject("Gate");
+            gate.transform.position = new Vector3(0f, 0f, -FenceHalf + 0.5f);
+            GameObject visitor = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visitor.name = "VisitorTemplate";
+            Object.DestroyImmediate(visitor.GetComponent<Collider>());
+            visitor.transform.SetParent(gate.transform, false);
+            visitor.transform.localPosition = new Vector3(-0.6f, 1f, -2.2f);
+            visitor.GetComponent<MeshRenderer>().sharedMaterial =
+                PrototypeSceneBuilder.GetOrCreateMaterial("Visitor", new Color(0.85f, 0.75f, 0.35f));
+            visitor.SetActive(false);
+            camp.gameObject.AddComponent<RadioBroadcast>().SetupInEditor(camp, survivors, gate.transform, visitor);
         }
 
         // ---------- Интерфейс базы ----------
@@ -772,6 +792,34 @@ namespace SurvivalLife.EditorTools
 
             Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);
 
+            // Гости у ворот: строка = текст + «Принять» + «Отказать»
+            var visitorsGo = new GameObject("Visitors", typeof(RectTransform));
+            visitorsGo.transform.SetParent(window.transform, false);
+            var visitorsLayout = visitorsGo.AddComponent<VerticalLayoutGroup>();
+            visitorsLayout.spacing = 6f;
+            visitorsLayout.childControlWidth = true;
+            visitorsLayout.childControlHeight = true;
+            visitorsLayout.childForceExpandWidth = true;
+            visitorsLayout.childForceExpandHeight = false;
+            var visitorRow = new GameObject("VisitorTemplate", typeof(RectTransform), typeof(Image));
+            visitorRow.transform.SetParent(visitorsGo.transform, false);
+            AddLayoutHeight(visitorRow, 84f);
+            var visitorImage = visitorRow.GetComponent<Image>();
+            visitorImage.sprite = sprite;
+            visitorImage.type = Image.Type.Sliced;
+            visitorImage.color = new Color(0.4f, 0.32f, 0.12f, 0.95f);
+            Text visitorInfo = CreateText(visitorRow.transform, "Info", font, 22, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(560f, 80f), new Vector2(0f, 0.5f));
+            visitorInfo.supportRichText = true;
+            CreateButton(visitorRow.transform, "AcceptButton", sprite, font, 26,
+                new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(180f, 64f),
+                new Color(0.25f, 0.55f, 0.3f, 0.95f), out _);
+            CreateButton(visitorRow.transform, "DeclineButton", sprite, font, 26,
+                new Vector2(1f, 0.5f), new Vector2(-104f, 0f), new Vector2(180f, 64f),
+                new Color(0.55f, 0.25f, 0.2f, 0.95f), out _);
+            visitorRow.SetActive(false);
+            visitorsGo.transform.SetSiblingIndex(summary.transform.GetSiblingIndex() + 1);
+
             var footer = new GameObject("Footer", typeof(RectTransform));
             footer.transform.SetParent(window.transform, false);
             var footerLayout = footer.AddComponent<HorizontalLayoutGroup>();
@@ -792,7 +840,7 @@ namespace SurvivalLife.EditorTools
                 new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
 
             canvas.AddComponent<SurvivorsWindow>().SetupInEditor(survivors, openButton, openLabel, window, title, summary,
-                row, empty, debugAdd, debugAddLabel, debugSkip, debugSkipLabel, close, closeLabel);
+                row, empty, visitorRow, debugAdd, debugAddLabel, debugSkip, debugSkipLabel, close, closeLabel);
             window.SetActive(false);
         }
 

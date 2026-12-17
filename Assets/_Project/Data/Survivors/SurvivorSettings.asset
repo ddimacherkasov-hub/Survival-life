@@ -23,6 +23,17 @@ MonoBehaviour:
   moodNoWater: 15
   leaveMoodThreshold: 20
   leaveAfterHours: 24
+  workBonusBase: 0.1
+  workBonusPerStat: 0.05
+  fuel: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+  fuelPerBroadcast: 1
+  broadcastIntervalHours: 4
+  arrivalChanceByLevel:
+  - 0.35
+  - 0.6
+  maxVisitors: 2
+  visitorWaitHours: 24
+  gateRadius: 3.5
   statMin: 1
   statMax: 5
   names:

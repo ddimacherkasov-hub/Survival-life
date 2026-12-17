@@ -874,6 +874,8 @@ namespace SurvivalLife.Camp
 
         // ---------- Работники ----------
 
+        public SurvivorSettings SurvivorSettings => survivorSettings;
+
         /// <summary>Сколько рабочих мест: у не-жилых построек с производством или крафтом — survivorSlots уровня.</summary>
         public int WorkplacesOf(BuildingLot lot)
         {

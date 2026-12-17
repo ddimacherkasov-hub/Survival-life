@@ -99,15 +99,26 @@ namespace SurvivalLife.Camp
                 return null;
             }
             SurvivorState survivor = Generate();
+            Admit(survivor);
+            return survivor;
+        }
+
+        /// <summary>Поселить готового выжившего (гость у ворот). Кровать проверяет вызывающий.</summary>
+        public void Admit(SurvivorState survivor)
+        {
+            long now = DateTime.UtcNow.Ticks;
+            survivor.lastMealUtcTicks = now; // первая еда — через интервал после заселения
+            survivor.arrivedUtcTicks = now;
+            survivor.job = string.Empty;
             State.survivors.Add(survivor);
             Debug.Log($"[Survivors] Новый выживший {survivor.name}: сила {survivor.strength}, меткость {survivor.aim}, " +
                       $"смекалка {survivor.wits}, выносливость {survivor.endurance}");
             Session.NotifySurvivorsChanged();
             Session.Save();
-            return survivor;
         }
 
-        private SurvivorState Generate()
+        /// <summary>Новый выживший со случайными именем и статами (ещё не в лагере).</summary>
+        public SurvivorState Generate()
         {
             long now = DateTime.UtcNow.Ticks;
             return new SurvivorState
@@ -139,7 +150,8 @@ namespace SurvivalLife.Camp
             {
                 return "#" + (State.survivors.Count + 1);
             }
-            var free = settings.names.FindAll(n => !State.survivors.Exists(s => s.name == n));
+            var free = settings.names.FindAll(n => !State.survivors.Exists(s => s.name == n) &&
+                                                   !State.visitors.Exists(s => s.name == n));
             List<string> pool = free.Count > 0 ? free : settings.names;
             return pool[UnityEngine.Random.Range(0, pool.Count)];
         }

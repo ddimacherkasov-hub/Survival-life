@@ -34,6 +34,14 @@ namespace SurvivalLife.EditorTools
             var settings = AssetDatabase.LoadAssetAtPath<SurvivorSettings>(SettingsPath);
             if (settings != null)
             {
+                // Поля, добавленные позже (настройки в Inspector не трогаем — только пустые)
+                if (settings.fuel == null)
+                {
+                    var db = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+                    settings.fuel = db != null ? db.GetById("fuel") : null;
+                    EditorUtility.SetDirty(settings);
+                    AssetDatabase.SaveAssets();
+                }
                 return settings;
             }
             if (!AssetDatabase.IsValidFolder(Folder))
@@ -44,6 +52,7 @@ namespace SurvivalLife.EditorTools
             settings = ScriptableObject.CreateInstance<SurvivorSettings>();
             settings.food = items != null ? items.GetById("food_can") : null;
             settings.water = items != null ? items.GetById("water") : null;
+            settings.fuel = items != null ? items.GetById("fuel") : null;
             settings.names = new List<string>(DefaultNames);
             AssetDatabase.CreateAsset(settings, SettingsPath);
             AssetDatabase.SaveAssets();

@@ -34,8 +34,9 @@ namespace SurvivalLife.Save
         // 1 — склад; 2 — + лагерь (постройки, стройки, производство); 3 — + рюкзак героя (неразгруженная добыча);
         // 4 — + крафт в постройках (поля craft* в LotState; в старых сохранениях их нет — крафта нет);
         // 5 — + детали радио в вышке (CampState.radioParts) и выбранная локация (в старых нет — ничего не установлено);
-        // 6 — + выжившие (CampState.survivors, pendingSurvivors, defeatedBosses; в старых нет — никого)
-        private const int SaveVersion = 6;
+        // 6 — + выжившие (CampState.survivors, pendingSurvivors, defeatedBosses; в старых нет — никого);
+        // 7 — + радиовещание (CampState.broadcastOn, broadcastUtcTicks, visitors; в старых — выключено, гостей нет)
+        private const int SaveVersion = 7;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -755,6 +756,7 @@ namespace SurvivalLife.Save
                 }
                 Camp.survivors ??= new List<SurvivorState>(); // до версии 6
                 Camp.defeatedBosses ??= new List<string>();
+                Camp.visitors ??= new List<SurvivorState>(); // до версии 7
                 selectedLocationId = data.selectedLocation;
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
                 ReadStacks(data.carried, carried);
