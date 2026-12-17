@@ -4,6 +4,7 @@ using System.IO;
 using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
+using SurvivalLife.Player;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -583,6 +584,15 @@ namespace SurvivalLife.Save
         /// <summary>Ячеек подсумка для патронов. Должно совпадать с Inventory в сцене рейда.</summary>
         public const int RaidPouchSlots = 6;
 
+        /// <summary>
+        /// Ячеек рейдового рюкзака с навыком героя «Грузоподъёмность» (+1 за каждые 5 очков, до +4) — как считает
+        /// PlayerSkills в рейде. Значение навыка — после HeroProgress.SetSettings (на базе его вызывает кнопка «Герой»).
+        /// </summary>
+        public int RaidBackpackCapacity => RaidBackpackSlots + CarryBonusSlots;
+
+        /// <summary>Сколько ячеек рюкзака добавляет «Грузоподъёмность».</summary>
+        public int CarryBonusSlots => Mathf.FloorToInt(HeroProgress.Instance.Value(HeroSkills.Carry) + 0.001f);
+
         private const string EmergencyAmmoId = "ammo_pistol";
         private readonly Dictionary<ItemData, int> loadoutPlan = new Dictionary<ItemData, int>();
         private bool loadoutPlanned;
@@ -702,7 +712,7 @@ namespace SurvivalLife.Save
                 return 0;
             }
             PlannedSlots(item, out int backpack, out int pouch);
-            int freeSlots = item.category == ItemCategory.Ammo ? RaidPouchSlots - pouch : RaidBackpackSlots - backpack;
+            int freeSlots = item.category == ItemCategory.Ammo ? RaidPouchSlots - pouch : RaidBackpackCapacity - backpack;
             int capacity = Mathf.Max(0, freeSlots) * Mathf.Max(1, item.maxStack);
             if (IsWearable(item) && PlannedWorn(item)[(int)item.equipSlot] == null)
             {

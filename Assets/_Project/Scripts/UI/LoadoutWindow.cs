@@ -282,8 +282,12 @@ namespace SurvivalLife.UI
 
             session.PlannedSlots(out int backpack, out int pouch);
             builder.Clear();
-            builder.Append(Loc.Format("ui.loadout.slots", backpack, GameSession.RaidBackpackSlots,
+            builder.Append(Loc.Format("ui.loadout.slots", backpack, session.RaidBackpackCapacity,
                 pouch, GameSession.RaidPouchSlots));
+            if (session.CarryBonusSlots > 0)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.loadout.carry_bonus", session.CarryBonusSlots));
+            }
             ItemData[] worn = session.PlannedWorn();
             var wornNames = new List<string>();
             foreach (ItemData item in worn)
@@ -297,7 +301,7 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.loadout.wear", string.Join(", ", wornNames)));
             }
-            if (backpack >= GameSession.RaidBackpackSlots)
+            if (backpack >= session.RaidBackpackCapacity)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.loadout.no_room_for_loot")));
             }

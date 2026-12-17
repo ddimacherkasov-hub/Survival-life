@@ -3,6 +3,7 @@ using System.Text;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
+using SurvivalLife.Player;
 using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -55,6 +56,7 @@ namespace SurvivalLife.UI
 
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
+        private HeroProgress hero;
 
         private void OnEnable()
         {
@@ -63,6 +65,8 @@ namespace SurvivalLife.UI
             session.CarriedChanged += Refresh;
             session.LoadoutChanged += Refresh;
             session.LocationsChanged += Refresh;
+            hero = HeroProgress.Instance;
+            hero.Changed += Refresh; // «Грузоподъёмность» меняет число ячеек
         }
 
         private void OnDisable()
@@ -73,6 +77,10 @@ namespace SurvivalLife.UI
                 session.CarriedChanged -= Refresh;
                 session.LoadoutChanged -= Refresh;
                 session.LocationsChanged -= Refresh;
+            }
+            if (hero != null)
+            {
+                hero.Changed -= Refresh;
             }
         }
 
@@ -155,6 +163,7 @@ namespace SurvivalLife.UI
                 builder.Append("\n\n").Append(Loc.Get("ui.base.raid_lost_backpack"));
                 AppendItems(last.Lost);
             }
+            AppendHeroXp(last.Survived);
             SetText(resultText, builder.ToString());
             if (resultText != null)
             {
@@ -205,8 +214,29 @@ namespace SurvivalLife.UI
             string where = location == null ? "—"
                 : current.CanStartRaid(location) ? Loc.Get(location.nameKey)
                 : UiFormat.Warning(Loc.Format("ui.base.location_closed", Loc.Get(location.nameKey)));
-            SetText(loadoutText, Loc.Format("ui.base.loadout_summary", items, backpack, GameSession.RaidBackpackSlots,
+            SetText(loadoutText, Loc.Format("ui.base.loadout_summary", items, backpack, current.RaidBackpackCapacity,
                 pouch, GameSession.RaidPouchSlots, where));
+        }
+
+        /// <summary>Опыт героя за рейд (прокачка напарника): при выходе — сколько и новые уровни, погиб — сгорел.</summary>
+        private void AppendHeroXp(bool survived)
+        {
+            HeroProgress progress = HeroProgress.Instance;
+            if (!survived)
+            {
+                builder.Append("\n\n").Append(Loc.Get("ui.base.raid_xp_lost"));
+                return;
+            }
+            if (progress.LastRaidXp <= 0)
+            {
+                return;
+            }
+            builder.Append("\n\n").Append(Loc.Format("ui.base.raid_xp", progress.LastRaidXp));
+            if (progress.LastRaidLevels > 0)
+            {
+                int points = progress.LastRaidLevels * (progress.Settings != null ? progress.Settings.pointsPerLevel : 0);
+                builder.Append('\n').Append(Loc.Format("ui.base.raid_level_up", progress.Level, points));
+            }
         }
 
         private void AppendItems(IEnumerable<ItemStack> items)

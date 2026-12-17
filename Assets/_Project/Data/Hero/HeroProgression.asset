@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e0838506af540dd9e0bdc5bf1d99b11, type: 3}
+  m_Name: HeroProgression
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Player.HeroProgressionSettings
+  maxLevel: 100
+  pointsPerLevel: 3
+  xpBase: 100
+  xpGrowth: 40
+  extractionBonusXp: 50
+  baseHealth: 100
+  regenDelay: 5
+  maxDamageReduction: 0.75
+  skills:
+  - id: health
+    nameKey: skill.health.name
+    descriptionKey: skill.health.desc
+    perPoint: 10
+    maxPoints: 20
+    format: 1
+  - id: dodge
+    nameKey: skill.dodge.name
+    descriptionKey: skill.dodge.desc
+    perPoint: 0.005
+    maxPoints: 40
+    format: 0
+  - id: crit
+    nameKey: skill.crit.name
+    descriptionKey: skill.crit.desc
+    perPoint: 0.005
+    maxPoints: 50
+    format: 0
+  - id: reload
+    nameKey: skill.reload.name
+    descriptionKey: skill.reload.desc
+    perPoint: 0.04
+    maxPoints: 10
+    format: 0
+  - id: accuracy
+    nameKey: skill.accuracy.name
+    descriptionKey: skill.accuracy.desc
+    perPoint: 0.025
+    maxPoints: 16
+    format: 0
+  - id: stamina
+    nameKey: skill.stamina.name
+    descriptionKey: skill.stamina.desc
+    perPoint: 0.02
+    maxPoints: 20
+    format: 0
+  - id: regen
+    nameKey: skill.regen.name
+    descriptionKey: skill.regen.desc
+    perPoint: 0.05
+    maxPoints: 40
+    format: 2
+  - id: looting
+    nameKey: skill.looting.name
+    descriptionKey: skill.looting.desc
+    perPoint: 0.05
+    maxPoints: 10
+    format: 0
+  - id: luck
+    nameKey: skill.luck.name
+    descriptionKey: skill.luck.desc
+    perPoint: 0.005
+    maxPoints: 50
+    format: 0
+  - id: boss_hunter
+    nameKey: skill.boss_hunter.name
+    descriptionKey: skill.boss_hunter.desc
+    perPoint: 0.01
+    maxPoints: 30
+    format: 0
+  - id: carry
+    nameKey: skill.carry.name
+    descriptionKey: skill.carry.desc
+    perPoint: 0.2
+    maxPoints: 20
+    format: 3
+  - id: stealth
+    nameKey: skill.stealth.name
+    descriptionKey: skill.stealth.desc
+    perPoint: 0.02
+    maxPoints: 15
+    format: 0
+  - id: throwing
+    nameKey: skill.throwing.name
+    descriptionKey: skill.throwing.desc
+    perPoint: 0.03
+    maxPoints: 10
+    format: 0
+  - id: toughness
+    nameKey: skill.toughness.name
+    descriptionKey: skill.toughness.desc
+    perPoint: 0.005
+    maxPoints: 20
+    format: 0

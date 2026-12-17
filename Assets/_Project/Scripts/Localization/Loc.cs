@@ -288,6 +288,14 @@ namespace SurvivalLife.Localization
             { "ui.radio_event.away", "Ушли на сигнал. Вернутся через {0}." },
             { "ui.radio_event.trip", "сигнал «{0}»" },
 
+            // Прокачка героя на базе (окно навыков — напарника)
+            { "ui.hero.button", "Герой · ур. {0}" },
+            { "ui.hero.button_points", "Герой · ур. {0} (+{1})" },
+            { "ui.base.raid_xp", "Опыт героя за рейд: +{0}" },
+            { "ui.base.raid_level_up", "Новый уровень: {0}! Очков навыков: +{1} — кнопка «Герой»" },
+            { "ui.base.raid_xp_lost", "Опыт за рейд сгорел." },
+            { "ui.loadout.carry_bonus", "Рюкзак больше на {0} — навык «Грузоподъёмность»" },
+
             // Торговец (8.3)
             { "ui.trader.button", "Торговец" },
             { "ui.trader.button_here", "Торговец здесь!" },

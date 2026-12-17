@@ -629,6 +629,7 @@ namespace SurvivalLife.EditorTools
             BuildQuests(canvas, camp, dayCycle, font, sprite, report);
             BuildRadioEventWindow(canvas, camp, font, sprite);
             BuildTrader(canvas, camp, font, sprite);
+            BuildHeroSkills(canvas, font, sprite);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1746,6 +1747,25 @@ namespace SurvivalLife.EditorTools
             canvas.AddComponent<TraderWindow>().SetupInEditor(camp.GetComponent<TraderController>(), ads, window, title,
                 status, barterHeader, barterTexts, barterButtons, barterLabels, specialHeader, specialTexts, specialButtons,
                 specialLabels, debug, debugLabel, close, closeLabel, openButton, openLabel, canvas.GetComponent<QuestToast>());
+        }
+
+        /// <summary>
+        /// Прокачка героя (сделал напарник): окно навыков HeroSkillsWindow строит себя само, генератор только вешает
+        /// компонент и даёт настройки; кнопка «Герой · ур. N» справа под отладочными кнопками.
+        /// </summary>
+        private static void BuildHeroSkills(GameObject canvas, Font font, Sprite sprite)
+        {
+            HeroProgressionSettings progression = HeroProgressionMenu.GetOrCreate();
+            var window = canvas.AddComponent<HeroSkillsWindow>();
+            var so = new SerializedObject(window);
+            so.FindProperty("settings").objectReferenceValue = progression;
+            so.FindProperty("panelSprite").objectReferenceValue = sprite;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Button open = CreateButton(canvas.transform, "HeroButton", sprite, font, 28,
+                new Vector2(1f, 1f), new Vector2(-180f, -400f), new Vector2(300f, 70f),
+                new Color(0.3f, 0.3f, 0.42f, 0.95f), out Text label);
+            canvas.AddComponent<HeroButton>().SetupInEditor(progression, window, open, label);
         }
 
         /// <summary>Строка окна торговца: текст слева (растягивается), кнопка справа.</summary>
