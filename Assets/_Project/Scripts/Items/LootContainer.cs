@@ -31,7 +31,20 @@ namespace SurvivalLife.Items
 
             if (lootTable != null)
             {
-                foreach (ItemStack stack in lootTable.Roll())
+                var rolled = new System.Collections.Generic.List<ItemStack>(lootTable.Roll());
+
+                // Удача (навык): шанс на лишний предмет
+                var skills = inventory != null ? inventory.GetComponent<SurvivalLife.Player.PlayerSkills>() : null;
+                if (skills != null && skills.LuckChance > 0f && Random.value < skills.LuckChance)
+                {
+                    foreach (ItemStack extra in lootTable.Roll())
+                    {
+                        rolled.Add(extra);
+                        break;
+                    }
+                }
+
+                foreach (ItemStack stack in rolled)
                 {
                     int added = inventory != null ? inventory.Add(stack.item, stack.count) : 0;
                     int leftover = stack.count - added;

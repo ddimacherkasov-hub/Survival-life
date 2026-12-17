@@ -31,7 +31,21 @@ namespace SurvivalLife.Items
                 return;
             }
 
-            foreach (ItemStack stack in lootTable.Roll())
+            var rolled = new System.Collections.Generic.List<ItemStack>(lootTable.Roll());
+
+            // Удача героя: шанс на лишний предмет
+            GameObject player = GameObject.FindWithTag("Player");
+            var skills = player != null ? player.GetComponent<SurvivalLife.Player.PlayerSkills>() : null;
+            if (skills != null && skills.LuckChance > 0f && Random.value < skills.LuckChance)
+            {
+                foreach (ItemStack extra in lootTable.Roll())
+                {
+                    rolled.Add(extra);
+                    break;
+                }
+            }
+
+            foreach (ItemStack stack in rolled)
             {
                 Vector2 offset = Random.insideUnitCircle * 0.8f;
                 Vector3 position = new Vector3(transform.position.x + offset.x, 0.35f, transform.position.z + offset.y);

@@ -31,6 +31,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Transform player;
         [SerializeField] private ItemPickup pickupPrefab;
         [SerializeField] private Sprite panelSprite;
+        [Tooltip("Окно навыков (кнопка «Навыки»)")]
+        [SerializeField] private HeroSkillsWindow skillsWindow;
         [Tooltip("Что выключить, пока экран открыт (стрельба, ходьба, броски, лечение, обыск)")]
         [SerializeField] private Behaviour[] disableWhileOpen = new Behaviour[0];
 
@@ -58,6 +60,7 @@ namespace SurvivalLife.UI
         private Button useButton;
         private Button dropButton;
         private Text equipButtonText;
+        private Text skillsButtonText;
 
         private readonly List<Cell> equipCells = new List<Cell>();
         private readonly List<Cell> backpackCells = new List<Cell>();
@@ -126,6 +129,16 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
+            if (IsOpen && skillsWindow != null && skillsWindow.IsOpen)
+            {
+                if (toggleAction.WasPressedThisFrame() || closeAction.WasPressedThisFrame())
+                {
+                    skillsWindow.Close();
+                    Refresh();
+                }
+                return;
+            }
+
             if (toggleAction.WasPressedThisFrame())
             {
                 if (IsOpen)
@@ -175,6 +188,10 @@ namespace SurvivalLife.UI
             if (!IsOpen)
             {
                 return;
+            }
+            if (skillsWindow != null)
+            {
+                skillsWindow.Close();
             }
             root.SetActive(false);
             Time.timeScale = savedTimeScale;
@@ -238,8 +255,19 @@ namespace SurvivalLife.UI
             }
             for (int i = 0; i < backpackCells.Count; i++)
             {
-                ItemStack s = i < inventory.Slots.Count ? inventory.Slots[i] : null;
-                FillCell(backpackCells[i], s, selectedSource == Source.Backpack && selectedIndex == i, null);
+                bool exists = i < inventory.Slots.Count;
+                backpackCells[i].Background.gameObject.SetActive(exists);
+                if (exists)
+                {
+                    FillCell(backpackCells[i], inventory.Slots[i], selectedSource == Source.Backpack && selectedIndex == i, null);
+                }
+            }
+            if (skillsButtonText != null)
+            {
+                int points = HeroProgress.Instance.UnspentPoints;
+                skillsButtonText.text = points > 0
+                    ? Loc.Format("ui.raid.bag.skills_points", points)
+                    : Loc.Get("ui.raid.bag.skills");
             }
             for (int i = 0; i < pouchCells.Count; i++)
             {
@@ -333,6 +361,14 @@ namespace SurvivalLife.UI
             }
         }
 
+        private void OpenSkills()
+        {
+            if (skillsWindow != null)
+            {
+                skillsWindow.Open();
+            }
+        }
+
         private void OnUsePressed()
         {
             ItemStack stack = SelectedStack();
@@ -379,7 +415,7 @@ namespace SurvivalLife.UI
         {
             // Подсказка в углу (видна всегда)
             Text hint = CreateText("BagHint", transform, Loc.Get("ui.raid.bag.hint"), 24, TextAnchor.UpperLeft);
-            SetRect(hint.rectTransform, new Vector2(0f, 1f), new Vector2(40f, -90f), new Vector2(420f, 36f), new Vector2(0f, 1f));
+            SetRect(hint.rectTransform, new Vector2(0f, 1f), new Vector2(40f, -126f), new Vector2(420f, 36f), new Vector2(0f, 1f));
             hint.color = new Color(1f, 1f, 1f, 0.6f);
 
             root = new GameObject("BagScreen", typeof(RectTransform), typeof(Image));
@@ -401,7 +437,11 @@ namespace SurvivalLife.UI
 
             Text title = CreateText("Title", t, Loc.Get("ui.raid.bag.title"), 40, TextAnchor.MiddleLeft);
             title.fontStyle = FontStyle.Bold;
-            Place(title.rectTransform, 30f, -20f, 600f, 56f);
+            Place(title.rectTransform, 30f, -20f, 260f, 56f);
+
+            Button skills = CreateButton("Skills", t, Loc.Get("ui.raid.bag.skills"), new Color(0.55f, 0.45f, 0.15f), OpenSkills);
+            skillsButtonText = skills.GetComponentInChildren<Text>();
+            Place((RectTransform)skills.transform, 300f, -18f, 320f, 60f);
 
             Text closeHint = CreateText("CloseHint", t, Loc.Get("ui.raid.bag.close_hint"), 22, TextAnchor.MiddleRight);
             closeHint.color = new Color(1f, 1f, 1f, 0.5f);
@@ -432,7 +472,8 @@ namespace SurvivalLife.UI
             backpackLabel = CreateText("BackpackLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
             backpackLabel.fontStyle = FontStyle.Bold;
             Place(backpackLabel.rectTransform, gridX, -90f, 600f, 40f);
-            for (int i = 0; i < 12; i++)
+            // До 18 ячеек: 12 + «Грузоподъёмность»; лишние прячутся
+            for (int i = 0; i < 18; i++)
             {
                 int index = i;
                 backpackCells.Add(CreateCell("Backpack_" + i, t, gridX + (i % 6) * step, -140f - (i / 6) * step,
@@ -440,11 +481,11 @@ namespace SurvivalLife.UI
             }
             pouchLabel = CreateText("PouchLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
             pouchLabel.fontStyle = FontStyle.Bold;
-            Place(pouchLabel.rectTransform, gridX, -420f, 600f, 40f);
+            Place(pouchLabel.rectTransform, gridX, -540f, 600f, 40f);
             for (int i = 0; i < 6; i++)
             {
                 int index = i;
-                pouchCells.Add(CreateCell("Pouch_" + i, t, gridX + i * step, -470f, cell, cell,
+                pouchCells.Add(CreateCell("Pouch_" + i, t, gridX + i * step, -590f, cell, cell,
                     () => Select(Source.Pouch, index), wide: false));
             }
 

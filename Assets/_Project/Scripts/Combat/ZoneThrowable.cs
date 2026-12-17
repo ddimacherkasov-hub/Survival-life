@@ -36,7 +36,7 @@ namespace SurvivalLife.Combat
 
             var zone = new GameObject("HazardZone_" + name.Replace("(Clone)", string.Empty));
             zone.transform.position = ground;
-            zone.AddComponent<HazardZone>().Setup(radius, duration, damagePerSecond, slowMultiplier,
+            zone.AddComponent<HazardZone>().Setup(radius, duration, damagePerSecond * DamageMultiplier, slowMultiplier,
                 zoneMaterial, outerColor, innerColor, damageType, afterburnDps, afterburnDuration);
 
             NoiseEvents.Emit(ground, noiseRadius);

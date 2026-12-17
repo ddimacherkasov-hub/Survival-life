@@ -1,0 +1,244 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace SurvivalLife.Player
+{
+    /// <summary>
+    /// Прогресс героя между рейдами: уровень, опыт, свободные очки, вложенные очки навыков.
+    /// Живёт всю игру (DontDestroyOnLoad), хранится ОТДЕЛЬНО от сохранения лагеря —
+    /// в <c>persistentDataPath/survival_life_hero.json</c> (поле version, сейчас 1).
+    /// Настройки (<see cref="HeroProgressionSettings"/>) задаёт тот, у кого есть ссылка: в рейде — PlayerSkills,
+    /// на базе — сцена базы (вызвать <see cref="SetSettings"/>).
+    /// </summary>
+    [AutoStaticsCleanup]
+    public partial class HeroProgress : MonoBehaviour
+    {
+        private const int SaveVersion = 1;
+        private const string FileName = "survival_life_hero.json";
+
+        private static HeroProgress instance;
+
+        private HeroProgressionSettings settings;
+        private readonly Dictionary<string, int> skillPoints = new Dictionary<string, int>();
+        private bool loaded;
+
+        public static HeroProgress Instance
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    var go = new GameObject("[HeroProgress]");
+                    DontDestroyOnLoad(go);
+                    instance = go.AddComponent<HeroProgress>();
+                    instance.Load();
+                }
+                return instance;
+            }
+        }
+
+        public HeroProgressionSettings Settings => settings;
+        public int Level { get; private set; } = 1;
+        /// <summary>Опыт внутри текущего уровня.</summary>
+        public int Xp { get; private set; }
+        public int UnspentPoints { get; private set; }
+        public bool IsMaxLevel => settings != null && Level >= settings.maxLevel;
+        public int XpToNext => settings != null ? settings.XpToNext(Level) : 100;
+
+        /// <summary>Сколько опыта и уровней дал последний рейд (для экрана итогов на базе).</summary>
+        public int LastRaidXp { get; private set; }
+        public int LastRaidLevels { get; private set; }
+
+        /// <summary>Изменились уровень, опыт или навыки.</summary>
+        public event Action Changed;
+
+        public void SetSettings(HeroProgressionSettings value)
+        {
+            if (value != null && settings != value)
+            {
+                settings = value;
+                Changed?.Invoke();
+            }
+        }
+
+        public int GetPoints(string skillId)
+        {
+            return skillId != null && skillPoints.TryGetValue(skillId, out int p) ? p : 0;
+        }
+
+        /// <summary>Итоговое значение навыка (очки × прибавка). Нет настроек или навыка — 0.</summary>
+        public float Value(string skillId)
+        {
+            HeroSkillDefinition def = settings != null ? settings.Find(skillId) : null;
+            return def != null ? def.ValueAt(GetPoints(skillId)) : 0f;
+        }
+
+        public bool CanAddPoint(string skillId)
+        {
+            HeroSkillDefinition def = settings != null ? settings.Find(skillId) : null;
+            return def != null && UnspentPoints > 0 && GetPoints(skillId) < def.maxPoints;
+        }
+
+        public bool TryAddPoint(string skillId)
+        {
+            if (!CanAddPoint(skillId))
+            {
+                return false;
+            }
+            skillPoints[skillId] = GetPoints(skillId) + 1;
+            UnspentPoints--;
+            Save();
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Добавить опыт (в рейде — только при выходе). Возвращает, сколько уровней получено.</summary>
+        public int AddXp(int amount)
+        {
+            if (amount <= 0 || settings == null)
+            {
+                return 0;
+            }
+            int levels = 0;
+            Xp += amount;
+            while (Level < settings.maxLevel && Xp >= settings.XpToNext(Level))
+            {
+                Xp -= settings.XpToNext(Level);
+                Level++;
+                UnspentPoints += settings.pointsPerLevel;
+                levels++;
+            }
+            if (Level >= settings.maxLevel)
+            {
+                Xp = 0;
+            }
+            Save();
+            Changed?.Invoke();
+            return levels;
+        }
+
+        /// <summary>Итог рейда: записать, сколько опыта и уровней получено (для базы).</summary>
+        public void RecordRaid(int xp, int levels)
+        {
+            LastRaidXp = xp;
+            LastRaidLevels = levels;
+        }
+
+        // ---------- Сохранение ----------
+
+        [Serializable]
+        private class SaveData
+        {
+            public int version;
+            public int level = 1;
+            public int xp;
+            public int unspentPoints;
+            public List<SkillEntry> skills = new List<SkillEntry>();
+        }
+
+        [Serializable]
+        private class SkillEntry
+        {
+            public string id;
+            public int points;
+        }
+
+        private static string SavePath => Path.Combine(Application.persistentDataPath, FileName);
+
+        private void Load()
+        {
+            loaded = true;
+            if (!File.Exists(SavePath))
+            {
+                return;
+            }
+            try
+            {
+                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
+                if (data == null)
+                {
+                    return;
+                }
+                Level = Mathf.Max(1, data.level);
+                Xp = Mathf.Max(0, data.xp);
+                UnspentPoints = Mathf.Max(0, data.unspentPoints);
+                skillPoints.Clear();
+                if (data.skills != null)
+                {
+                    foreach (SkillEntry e in data.skills)
+                    {
+                        if (e != null && !string.IsNullOrEmpty(e.id) && e.points > 0)
+                        {
+                            skillPoints[e.id] = e.points;
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[HeroProgress] Не удалось прочитать " + SavePath + ": " + e.Message);
+            }
+        }
+
+        public void Save()
+        {
+            if (!loaded)
+            {
+                return;
+            }
+            var data = new SaveData
+            {
+                version = SaveVersion,
+                level = Level,
+                xp = Xp,
+                unspentPoints = UnspentPoints,
+            };
+            foreach (KeyValuePair<string, int> pair in skillPoints)
+            {
+                data.skills.Add(new SkillEntry { id = pair.Key, points = pair.Value });
+            }
+            try
+            {
+                File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[HeroProgress] Не удалось сохранить: " + e.Message);
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Отладка: сбросить прогресс героя (уровень 1, всё по нулям).</summary>
+        [UnityEditor.MenuItem("Survival Life/Debug/Reset Hero Progress")]
+        private static void DebugReset()
+        {
+            if (File.Exists(SavePath))
+            {
+                File.Delete(SavePath);
+            }
+            if (instance != null)
+            {
+                instance.Level = 1;
+                instance.Xp = 0;
+                instance.UnspentPoints = 0;
+                instance.skillPoints.Clear();
+                instance.Changed?.Invoke();
+            }
+            Debug.Log("[HeroProgress] Прогресс героя сброшен");
+        }
+
+        /// <summary>Отладка: +1 уровень (в Play).</summary>
+        [UnityEditor.MenuItem("Survival Life/Debug/Hero +1 Level (Play)")]
+        private static void DebugLevelUp()
+        {
+            if (instance != null && instance.settings != null)
+            {
+                instance.AddXp(instance.XpToNext - instance.Xp);
+            }
+        }
+#endif
+    }
+}

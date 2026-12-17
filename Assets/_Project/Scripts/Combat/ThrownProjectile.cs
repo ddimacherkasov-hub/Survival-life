@@ -14,6 +14,9 @@ namespace SurvivalLife.Combat
 
         protected bool Flying { get; private set; }
 
+        /// <summary>Множитель урона (навык «Метание»). Задаёт тот, кто бросил.</summary>
+        public float DamageMultiplier { get; set; } = 1f;
+
         /// <summary>Бросок так, чтобы снаряд упал в точку target через flightTime секунд.</summary>
         public void Launch(Vector3 start, Vector3 target, float flightTime)
         {

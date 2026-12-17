@@ -310,6 +310,7 @@ namespace SurvivalLife.EditorTools
             data.attackDamage = 25f;
             data.attackCooldown = 1.6f;
             data.dropChance = 1f;
+            data.xpReward = 300;
             data.spawnWeight = 0f;
             data.scale = 2.2f;
             data.bodyColor = new Color(0.40f, 0.46f, 0.34f);

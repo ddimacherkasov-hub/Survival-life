@@ -28,6 +28,10 @@ namespace SurvivalLife.Player
         private void OnDied()
         {
             var inventory = GetComponent<Inventory>();
+            if (TryGetComponent(out RaidXp raidXp))
+            {
+                raidXp.Discard(); // погиб — опыт за рейд пропал
+            }
             GameSession.Instance.CompleteRaid(false, inventory != null ? inventory.AllStacks : null);
 
             foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())

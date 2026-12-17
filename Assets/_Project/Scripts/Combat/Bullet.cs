@@ -22,6 +22,7 @@ namespace SurvivalLife.Combat
         private float damage;
         private float headshotChance;
         private float headshotMultiplier = 2f;
+        private float critChance;
         private float legshotChance;
         private float maxDistance;
         private float traveled;
@@ -40,8 +41,10 @@ namespace SurvivalLife.Combat
         }
 
         /// <param name="ammo">Чем заряжено (обычные/бронебойные/зажигательные). Может быть null.</param>
-        public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, ItemData ammo, Action<Bullet> onRelease)
+        public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, ItemData ammo, Action<Bullet> onRelease,
+            float critChance = 0f)
         {
+            this.critChance = critChance;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(dir, Vector3.up));
             direction = dir.normalized;
             speed = weapon.bulletSpeed;
@@ -149,8 +152,16 @@ namespace SurvivalLife.Combat
                 }
             }
 
+            if (kind == HitKind.Normal && critChance > 0f && UnityEngine.Random.value < critChance)
+            {
+                kind = HitKind.Critical;
+            }
+
             switch (kind)
             {
+                case HitKind.Critical:
+                    amount *= 2f;
+                    break;
                 case HitKind.Headshot:
                     amount *= headshotMultiplier;
                     break;

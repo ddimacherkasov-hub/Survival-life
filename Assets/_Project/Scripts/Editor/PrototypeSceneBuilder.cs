@@ -222,6 +222,8 @@ namespace SurvivalLife.EditorTools
             GameObject player = BuildPlayer(playerMat, accentMat, pistol, bulletPrefab, ammo, bandage,
                 throwables, muzzleMat);
             player.transform.position = layout.PlayerStart + Vector3.up;
+            HeroProgressionSettings heroSettings = HeroProgressionMenu.GetOrCreate();
+            AddHeroProgression(player, heroSettings);
             ExtractionZone extraction = BuildExtractionZone(extractionMat);
             extraction.transform.position = layout.ExtractionPosition;
             if (layout.TestContent)
@@ -238,7 +240,7 @@ namespace SurvivalLife.EditorTools
             BuildAimMarker(shooter, markerMat);
             SetupCamera(player.transform);
             BuildHud(shooter, extraction);
-            BuildBagScreen(player, pickupPrefab);
+            BuildBagScreen(player, pickupPrefab, heroSettings);
             if (boss != null)
             {
                 BuildBossBar(boss);
@@ -446,6 +448,22 @@ namespace SurvivalLife.EditorTools
             public Color? ArmorColor;
         }
 
+        /// <summary>Опыт за убийство по типу (крутить потом в Data/Enemies/Z_*.xpReward).</summary>
+        private static int XpReward(string id)
+        {
+            switch (id)
+            {
+                case "walker": return 5;
+                case "runner": return 4;
+                case "spitter": return 8;
+                case "police": return 10;
+                case "brute": return 20;
+                case "armored": return 20;
+                case "charred": return 15;
+                default: return 5;
+            }
+        }
+
         // Типы по Docs/02_Design/Zombies_and_Enemies.md. Значения прототипные — крутить в Data/Enemies/Z_*.
         private static ZombieSpec[] ZombieSpecs()
         {
@@ -567,6 +585,7 @@ namespace SurvivalLife.EditorTools
             data.projectileSpeed = spec.ProjectileSpeed > 0f ? spec.ProjectileSpeed : 12f;
             data.lootTable = loot;
             data.dropChance = spec.DropChance;
+            data.xpReward = XpReward(spec.Id);
             data.spawnWeight = spec.Weight;
             data.scale = spec.Scale;
             data.bodyColor = spec.Body;
@@ -1013,11 +1032,58 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Экран героя в рейде (рюкзак, экипировка) — свой Canvas поверх HUD и кнопок.</summary>
-        private static void BuildBagScreen(GameObject player, ItemPickup pickupPrefab)
+        /// <summary>Прокачка героя: навыки (PlayerSkills) и опыт за рейд (RaidXp).</summary>
+        private static void AddHeroProgression(GameObject player, HeroProgressionSettings settings)
+        {
+            var skills = player.AddComponent<PlayerSkills>();
+            var skillsSo = new SerializedObject(skills);
+            skillsSo.FindProperty("settings").objectReferenceValue = settings;
+            skillsSo.FindProperty("health").objectReferenceValue = player.GetComponent<Health>();
+            skillsSo.FindProperty("inventory").objectReferenceValue = player.GetComponent<Inventory>();
+            skillsSo.FindProperty("movement").objectReferenceValue = player.GetComponent<PlayerMovement>();
+            skillsSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var raidXp = player.AddComponent<RaidXp>();
+            var xpSo = new SerializedObject(raidXp);
+            xpSo.FindProperty("skills").objectReferenceValue = skills;
+            xpSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildBagScreen(GameObject player, ItemPickup pickupPrefab, HeroProgressionSettings heroSettings)
         {
             GameObject canvasGo = CreateCanvas("BagHUD", 30);
+            Sprite uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            // Строка уровня/опыта под полоской здоровья
+            var xpGo = new GameObject("XpText", typeof(RectTransform), typeof(Text));
+            xpGo.transform.SetParent(canvasGo.transform, false);
+            var xpRect = xpGo.GetComponent<RectTransform>();
+            xpRect.anchorMin = xpRect.anchorMax = new Vector2(0f, 1f);
+            xpRect.pivot = new Vector2(0f, 1f);
+            xpRect.anchoredPosition = new Vector2(40f, -82f);
+            xpRect.sizeDelta = new Vector2(900f, 38f);
+            var xpText = xpGo.GetComponent<Text>();
+            xpText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            xpText.fontSize = 26;
+            xpText.alignment = TextAnchor.MiddleLeft;
+            xpText.color = new Color(1f, 0.88f, 0.5f);
+            xpText.raycastTarget = false;
+            xpGo.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
+            var xpHud = xpGo.AddComponent<XpHud>();
+            var xpHudSo = new SerializedObject(xpHud);
+            xpHudSo.FindProperty("raidXp").objectReferenceValue = player.GetComponent<RaidXp>();
+            xpHudSo.FindProperty("text").objectReferenceValue = xpText;
+            xpHudSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var skillsWindow = canvasGo.AddComponent<HeroSkillsWindow>();
+            var skillsSo = new SerializedObject(skillsWindow);
+            skillsSo.FindProperty("settings").objectReferenceValue = heroSettings;
+            skillsSo.FindProperty("panelSprite").objectReferenceValue = uiSprite;
+            skillsSo.ApplyModifiedPropertiesWithoutUndo();
+
             var screen = canvasGo.AddComponent<RaidInventoryScreen>();
             var so = new SerializedObject(screen);
+            so.FindProperty("skillsWindow").objectReferenceValue = skillsWindow;
             so.FindProperty("inventory").objectReferenceValue = player.GetComponent<Inventory>();
             so.FindProperty("health").objectReferenceValue = player.GetComponent<Health>();
             so.FindProperty("quickHeal").objectReferenceValue = player.GetComponent<QuickHeal>();
