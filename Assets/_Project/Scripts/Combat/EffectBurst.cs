@@ -65,6 +65,12 @@ namespace SurvivalLife.Combat
                         position = new Vector3(position.x, 0.04f, position.z),
                         applyShapeToPosition = false,
                     };
+                    if (tint.HasValue && part.tintable)
+                    {
+                        Color c = tint.Value * 0.7f; // пятна на земле темнее
+                        c.a = part.system.main.startColor.color.a;
+                        ground.startColor = c;
+                    }
                     part.system.Emit(ground, count);
                 }
                 else if (tint.HasValue && part.tintable)

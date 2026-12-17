@@ -655,6 +655,7 @@ namespace SurvivalLife.EditorTools
             data.spawnWeight = spec.Weight;
             data.scale = spec.Scale;
             data.bodyColor = spec.Body;
+            data.bloodColor = ZombieData.BloodColorFor(spec.Id);
             data.armColor = spec.Arms;
             data.armor = spec.Armor;
             data.fireMultiplier = spec.FireMult ?? 1f;

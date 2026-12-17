@@ -822,6 +822,7 @@ namespace SurvivalLife.Enemies
 
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position = new Vector3(transform.position.x, 0.4f * Scale, transform.position.z);
+            EffectPool.Death(transform.position, Scale);
             Destroy(gameObject, 8f);
         }
     }
