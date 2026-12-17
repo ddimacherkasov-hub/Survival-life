@@ -39,7 +39,6 @@ namespace SurvivalLife.Combat
         [SerializeField] private int reserveAmmo = 60;
 
         [Header("Точка вылета пули (относительно центра героя)")]
-        [SerializeField] private float muzzleHeight = 0.5f;
         [SerializeField] private float muzzleForward = 0.7f;
 
         [Header("Прицел")]
@@ -120,7 +119,8 @@ namespace SurvivalLife.Combat
         /// <summary>Сменилось оружие в руках.</summary>
         public event Action<WeaponData> WeaponChanged;
 
-        private Vector3 MuzzleOrigin => transform.position + Vector3.up * muzzleHeight;
+        // Пули летят на общей высоте (Ballistics.BulletHeight): ящики и машины — укрытия
+        private Vector3 MuzzleOrigin => new Vector3(transform.position.x, Ballistics.BulletHeight, transform.position.z);
 
         private PlayerSkills skills;
 
