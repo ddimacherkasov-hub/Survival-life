@@ -16,6 +16,8 @@ namespace SurvivalLife.Quests
         Radio,
         /// <summary>Личная история Вилли («Где дед?») — всегда сверху журнала.</summary>
         Personal,
+        /// <summary>Заказ на рейд (8.5): перебить, зачистить, принести.</summary>
+        Raid,
     }
 
     /// <summary>Тип цели. Новые — только в конец (в ассетах хранится число).</summary>
@@ -83,6 +85,9 @@ namespace SurvivalLife.Quests
                  "в «Дневнике деда». Пусто — без записи")]
         public string recordKey;
 
+        /// <summary>Шаблон (просьба выжившего или заказ на рейд): выдаётся кодом, может повторяться.</summary>
+        public bool IsTemplate => survivorRequest || raidContract;
+
         [Header("Сезонное задание (8.4)")]
         [Tooltip("Открывается в начале своего сезона каждый год; не выполнил до конца сезона — провал (failMood всем)")]
         public bool seasonal;
@@ -96,6 +101,14 @@ namespace SurvivalLife.Quests
         [Tooltip("Награда выжившему: прибавка к стату")]
         public SurvivorStat rewardStat;
         [Min(0)] public int rewardStatAmount;
+
+        [Header("Заказ на рейд (8.5)")]
+        [Tooltip("Шаблон заказа: его выдаёт RaidContracts по расписанию (срок — expireHours). Сам не открывается")]
+        public bool raidContract;
+        [Tooltip("Локация заказа: выдаётся, только когда туда можно идти; в сборах у неё — подсказка. Пусто — любая")]
+        public string contractLocationId;
+        [Tooltip("Выдаётся, только если босс этой локации уже побеждён (повторная охота)")]
+        public bool requiresBossDefeated;
 
         [Header("Настроение (8.4)")]
         [Tooltip("При получении награды: просьба — выжившему, иначе — всем в лагере")]

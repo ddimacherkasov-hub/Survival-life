@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Contract_Boss_Junkyard
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: contract_boss_junkyard
+  devName: "\u0417\u0430\u043A\u0430\u0437: \u0441\u043D\u043E\u0432\u0430 \u0411\u0443\u0433\u0430\u0439"
+  titleKey: quest.contract_boss_junkyard.title
+  descriptionKey: quest.contract_boss_junkyard.desc
+  kind: 6
+  order: 20
+  requires:
+  - {fileID: 11400000, guid: fc92a4a78bee30e4099ff835f057e585, type: 2}
+  goals:
+  - type: 2
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: boss_kills:junkyard
+    locationId: 
+    count: 1
+    textKey: quest.goal.contract_boss_junkyard
+  rewards:
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    count: 8
+  - item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+    count: 20
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 48
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 1
+  contractLocationId: junkyard
+  requiresBossDefeated: 1
+  rewardMood: 0
+  failMood: 0

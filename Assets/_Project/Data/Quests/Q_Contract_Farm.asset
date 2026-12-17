@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Contract_Farm
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: contract_farm
+  devName: "\u0417\u0430\u043A\u0430\u0437: \u043E\u043A\u0440\u0435\u0441\u0442\u043D\u043E\u0441\u0442\u0438 \u0444\u0435\u0440\u043C\u044B"
+  titleKey: quest.contract_farm.title
+  descriptionKey: quest.contract_farm.desc
+  kind: 6
+  order: 11
+  requires:
+  - {fileID: 11400000, guid: fc92a4a78bee30e4099ff835f057e585, type: 2}
+  goals:
+  - type: 2
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: kills_at:farm_outskirts
+    locationId: 
+    count: 20
+    textKey: quest.goal.contract_farm
+  rewards:
+  - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+    count: 6
+  - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    count: 20
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 24
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 1
+  contractLocationId: farm_outskirts
+  requiresBossDefeated: 0
+  rewardMood: 0
+  failMood: 0

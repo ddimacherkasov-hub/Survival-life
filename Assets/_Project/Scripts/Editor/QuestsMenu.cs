@@ -41,6 +41,28 @@ namespace SurvivalLife.EditorTools
             public int RewardStatAmount;
             public float RewardMood;
             public float FailMood;
+            // 8.5: заказ на рейд
+            public bool Contract;
+            public string ContractLocation;
+            public bool BossAgain;
+        }
+
+        private const string ContractSettingsPath = Folder + "/RaidContractSettings.asset";
+
+        /// <summary>Настройки заказов на рейд (8.5): создаёт, если нет; существующие не трогает.</summary>
+        public static RaidContractSettings GetOrCreateContractSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<RaidContractSettings>(ContractSettingsPath);
+            if (settings != null)
+            {
+                return settings;
+            }
+            GetOrCreateDatabase();
+            settings = ScriptableObject.CreateInstance<RaidContractSettings>();
+            AssetDatabase.CreateAsset(settings, ContractSettingsPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Созданы настройки заказов на рейд " + ContractSettingsPath);
+            return settings;
         }
 
         private const string StorySettingsPath = Folder + "/SurvivorStorySettings.asset";
@@ -312,6 +334,128 @@ namespace SurvivalLife.EditorTools
                     RewardMood = 15f, FailMood = 10f, RewardStat = SurvivorStat.Wits, RewardStatAmount = 1,
                     Goals = new[] { HandIn(Item("parts"), 4), HandIn(Item("metal"), 4) },
                 },
+
+                // ---------- Заказы на рейд (8.5): шаблоны, выдаёт RaidContracts; цели — счётчики Raid/RaidStats ----------
+                new Spec
+                {
+                    Id = "contract_kills", DevName = "Заказ: расчистка округи", File = "Q_Contract_Kills",
+                    Kind = QuestKind.Raid, Order = 10, Contract = true, ContractLocation = null, BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills", count = 25, textKey = "quest.goal.contract_kills" } },
+                    Rewards = new[] { ("ammo_pistol", 30), ("bandage", 2) },
+                },
+                new Spec
+                {
+                    Id = "contract_farm", DevName = "Заказ: окрестности фермы", File = "Q_Contract_Farm",
+                    Kind = QuestKind.Raid, Order = 11, Contract = true, ContractLocation = "farm_outskirts", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:farm_outskirts", count = 20, textKey = "quest.goal.contract_farm" } },
+                    Rewards = new[] { ("food_can", 6), ("ammo_pistol", 20) },
+                },
+                new Spec
+                {
+                    Id = "contract_junkyard", DevName = "Заказ: чистка свалки", File = "Q_Contract_Junkyard",
+                    Kind = QuestKind.Raid, Order = 12, Contract = true, ContractLocation = "junkyard", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:junkyard", count = 25, textKey = "quest.goal.contract_junkyard" } },
+                    Rewards = new[] { ("metal", 10), ("parts", 5) },
+                },
+                new Spec
+                {
+                    Id = "contract_brutes", DevName = "Заказ: толстяки", File = "Q_Contract_Brutes",
+                    Kind = QuestKind.Raid, Order = 13, Contract = true, ContractLocation = "junkyard", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:brute", count = 4, textKey = "quest.goal.contract_brutes" } },
+                    Rewards = new[] { ("ammo_shotgun", 12), ("grenade", 1) },
+                },
+                new Spec
+                {
+                    Id = "contract_meat_plant", DevName = "Заказ: холодильники", File = "Q_Contract_MeatPlant",
+                    Kind = QuestKind.Raid, Order = 14, Contract = true, ContractLocation = "meat_plant", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:meat_plant", count = 25, textKey = "quest.goal.contract_meat_plant" } },
+                    Rewards = new[] { ("food_can", 10), ("ammo_shotgun", 10) },
+                },
+                new Spec
+                {
+                    Id = "contract_runners", DevName = "Заказ: бегуны", File = "Q_Contract_Runners",
+                    Kind = QuestKind.Raid, Order = 15, Contract = true, ContractLocation = "meat_plant", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:runner", count = 10, textKey = "quest.goal.contract_runners" } },
+                    Rewards = new[] { ("ammo_rifle", 15), ("bandage", 3) },
+                },
+                new Spec
+                {
+                    Id = "contract_hospital", DevName = "Заказ: палаты", File = "Q_Contract_Hospital",
+                    Kind = QuestKind.Raid, Order = 16, Contract = true, ContractLocation = "hospital", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:hospital", count = 25, textKey = "quest.goal.contract_hospital" } },
+                    Rewards = new[] { ("medkit", 2), ("bandage", 4) },
+                },
+                new Spec
+                {
+                    Id = "contract_police", DevName = "Заказ: полицейские", File = "Q_Contract_Police",
+                    Kind = QuestKind.Raid, Order = 17, Contract = true, ContractLocation = "hospital", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:police", count = 6, textKey = "quest.goal.contract_police" } },
+                    Rewards = new[] { ("ammo_rifle", 15), ("helmet_scavenger", 1) },
+                },
+                new Spec
+                {
+                    Id = "contract_oil_depot", DevName = "Заказ: нефтебаза", File = "Q_Contract_OilDepot",
+                    Kind = QuestKind.Raid, Order = 18, Contract = true, ContractLocation = "oil_depot", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:oil_depot", count = 25, textKey = "quest.goal.contract_oil_depot" } },
+                    Rewards = new[] { ("fuel", 10), ("molotov", 3) },
+                },
+                new Spec
+                {
+                    Id = "contract_charred", DevName = "Заказ: обугленные", File = "Q_Contract_Charred",
+                    Kind = QuestKind.Raid, Order = 19, Contract = true, ContractLocation = "oil_depot", BossAgain = false,
+                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:charred", count = 8, textKey = "quest.goal.contract_charred" } },
+                    Rewards = new[] { ("fuel", 6), ("ammo_rifle_inc", 10) },
+                },
+                new Spec
+                {
+                    Id = "contract_boss_junkyard", DevName = "Заказ: снова Бугай", File = "Q_Contract_Boss_Junkyard",
+                    Kind = QuestKind.Raid, Order = 20, Contract = true, ContractLocation = "junkyard", BossAgain = true,
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:junkyard", count = 1, textKey = "quest.goal.contract_boss_junkyard" } },
+                    Rewards = new[] { ("parts", 8), ("ammo_rifle", 20) },
+                },
+                new Spec
+                {
+                    Id = "contract_boss_meat_plant", DevName = "Заказ: снова Мясник", File = "Q_Contract_Boss_MeatPlant",
+                    Kind = QuestKind.Raid, Order = 21, Contract = true, ContractLocation = "meat_plant", BossAgain = true,
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:meat_plant", count = 1, textKey = "quest.goal.contract_boss_meat_plant" } },
+                    Rewards = new[] { ("medkit", 2), ("ammo_rifle_ap", 10) },
+                },
+                new Spec
+                {
+                    Id = "contract_boss_hospital", DevName = "Заказ: снова Крикун", File = "Q_Contract_Boss_Hospital",
+                    Kind = QuestKind.Raid, Order = 22, Contract = true, ContractLocation = "hospital", BossAgain = true,
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:hospital", count = 1, textKey = "quest.goal.contract_boss_hospital" } },
+                    Rewards = new[] { ("medkit", 3), ("grenade", 2) },
+                },
+                new Spec
+                {
+                    Id = "contract_boss_oil_depot", DevName = "Заказ: снова Пироман", File = "Q_Contract_Boss_OilDepot",
+                    Kind = QuestKind.Raid, Order = 23, Contract = true, ContractLocation = "oil_depot", BossAgain = true,
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:oil_depot", count = 1, textKey = "quest.goal.contract_boss_oil_depot" } },
+                    Rewards = new[] { ("acid_grenade", 2), ("armor_scavenger", 1) },
+                },
+                new Spec
+                {
+                    Id = "contract_fragment", DevName = "Заказ: обломок винтовки", File = "Q_Contract_Fragment",
+                    Kind = QuestKind.Raid, Order = 30, Contract = true, ContractLocation = "junkyard",
+                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    Goals = new[] { HandIn(Item("rifle_fragment"), 1) },
+                    Rewards = new[] { ("ammo_rifle", 20), ("parts", 6) },
+                },
             };
 
             var database = AssetDatabase.LoadAssetAtPath<QuestDatabase>(DatabasePath);
@@ -355,6 +499,9 @@ namespace SurvivalLife.EditorTools
                     quest.rewardStatAmount = spec.RewardStatAmount;
                     quest.rewardMood = spec.RewardMood;
                     quest.failMood = spec.FailMood;
+                    quest.raidContract = spec.Contract;
+                    quest.contractLocationId = spec.ContractLocation;
+                    quest.requiresBossDefeated = spec.BossAgain;
                     foreach (var (id, count) in spec.Rewards)
                     {
                         ItemData item = Item(id);

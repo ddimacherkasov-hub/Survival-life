@@ -1495,6 +1495,8 @@ namespace SurvivalLife.EditorTools
             quests.SetupInEditor(QuestsMenu.GetOrCreateDatabase(), dayCycle);
             // Истории выживших (8.4): просьбы и ссоры
             camp.gameObject.AddComponent<SurvivorStories>().SetupInEditor(quests, QuestsMenu.GetOrCreateStorySettings());
+            // Заказы на рейд (8.5)
+            camp.gameObject.AddComponent<RaidContracts>().SetupInEditor(quests, QuestsMenu.GetOrCreateContractSettings());
 
             Button openButton = CreateButton(canvas.transform, "QuestsButton", sprite, font, 30,
                 new Vector2(0f, 0f), new Vector2(190f, 725f), new Vector2(300f, 70f),

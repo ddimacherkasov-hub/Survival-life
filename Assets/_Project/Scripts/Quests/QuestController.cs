@@ -183,9 +183,9 @@ namespace SurvivalLife.Quests
 
         private bool CanStart(QuestData quest)
         {
-            if (quest.survivorRequest)
+            if (quest.IsTemplate)
             {
-                return false; // просьбы выдаёт SurvivorStories
+                return false; // просьбы выдаёт SurvivorStories, заказы — RaidContracts
             }
             QuestState state = GetState(quest);
             if (quest.seasonal)
@@ -274,6 +274,14 @@ namespace SurvivalLife.Quests
                         changed = true;
                     }
                 }
+                else if (quest.raidContract)
+                {
+                    if (state.status == QuestState.Active && now >= RequestDeadline(quest, state))
+                    {
+                        Fail(quest, state, null); // просрочен (без последствий, если failMood = 0)
+                        changed = true;
+                    }
+                }
                 else if (quest.seasonal && state.status == QuestState.Active && state.seasonIndex != SeasonIndex)
                 {
                     Fail(quest, state, null);
@@ -314,9 +322,9 @@ namespace SurvivalLife.Quests
         public SurvivorState RequestSurvivor(QuestData quest) =>
             quest != null && quest.survivorRequest ? FindSurvivor(GetState(quest)?.survivorId) : null;
 
-        /// <summary>Шаблон свободен: просьба не идёт сейчас.</summary>
+        /// <summary>Шаблон свободен: просьба / заказ не идёт сейчас.</summary>
         public bool IsRequestFree(QuestData quest) =>
-            quest != null && quest.survivorRequest &&
+            quest != null && quest.IsTemplate &&
             !(GetState(quest) is { status: QuestState.Active } || GetState(quest) is { status: QuestState.Completed });
 
         /// <summary>У выжившего уже есть просьба.</summary>
@@ -349,10 +357,71 @@ namespace SurvivalLife.Quests
             }
         }
 
+        /// <summary>Сколько заказов на рейд идёт (выполненные, но не полученные — тоже).</summary>
+        public int ActiveContracts
+        {
+            get
+            {
+                int count = 0;
+                foreach (QuestData quest in database.Quests)
+                {
+                    if (quest != null && quest.raidContract && !IsRequestFree(quest))
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+        }
+
+        /// <summary>Заказ можно выдать: свободен, открыт по цепочке, локация доступна, босс (если нужно) уже побеждён.</summary>
+        public bool IsContractAvailable(QuestData quest)
+        {
+            if (quest == null || !quest.raidContract || !IsRequestFree(quest) || !RequirementsMet(quest))
+            {
+                return false;
+            }
+            if (string.IsNullOrEmpty(quest.contractLocationId))
+            {
+                return true;
+            }
+            LocationData location = Session.Locations != null ? Session.Locations.GetById(quest.contractLocationId) : null;
+            return location != null && Session.CanStartRaid(location) &&
+                   (!quest.requiresBossDefeated || Session.IsBossDefeated(quest.contractLocationId));
+        }
+
+        /// <summary>Идущие заказы на этой локации (для подсказки в сборах).</summary>
+        public List<QuestData> ContractsAt(string locationId)
+        {
+            var list = new List<QuestData>();
+            foreach (QuestData quest in database.Quests)
+            {
+                if (quest != null && quest.raidContract && IsActive(quest) && quest.contractLocationId == locationId)
+                {
+                    list.Add(quest);
+                }
+            }
+            return list;
+        }
+
+        /// <summary>Выдать заказ на рейд (вызывает RaidContracts).</summary>
+        public bool StartContract(QuestData template)
+        {
+            if (!IsContractAvailable(template))
+            {
+                return false;
+            }
+            Begin(template);
+            Session.Save();
+            Changed?.Invoke();
+            Check();
+            return true;
+        }
+
         /// <summary>Выдать просьбу выжившему (вызывает SurvivorStories).</summary>
         public bool StartRequest(QuestData template, SurvivorState survivor)
         {
-            if (!IsRequestFree(template) || survivor == null || !RequirementsMet(template))
+            if (!IsRequestFree(template) || !template.survivorRequest || survivor == null || !RequirementsMet(template))
             {
                 return false;
             }
@@ -371,7 +440,7 @@ namespace SurvivalLife.Quests
             {
                 return -1f;
             }
-            if (quest.survivorRequest)
+            if (quest.IsTemplate)
             {
                 return Mathf.Max(0f, (float)((RequestDeadline(quest, state) - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
             }
@@ -382,12 +451,25 @@ namespace SurvivalLife.Quests
             return -1f;
         }
 
-        /// <summary>Отладка и тесты: сдвинуть сроки просьб на часы.</summary>
+        private QuestData ById(string id)
+        {
+            foreach (QuestData quest in database.Quests)
+            {
+                if (quest != null && quest.id == id)
+                {
+                    return quest;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Отладка и тесты: сдвинуть сроки просьб и заказов на часы.</summary>
         public void DebugSkipRequestHours(float hours)
         {
             foreach (QuestState state in States)
             {
-                if (!string.IsNullOrEmpty(state.survivorId))
+                QuestData quest = ById(state.id);
+                if (quest != null && quest.IsTemplate)
                 {
                     state.startUtcTicks -= (long)(hours * TimeSpan.TicksPerHour);
                 }

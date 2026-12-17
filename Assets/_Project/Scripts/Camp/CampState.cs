@@ -333,6 +333,10 @@ namespace SurvivalLife.Camp
         [Header("Истории выживших (этап 8.4, с версии сохранения 18)")]
         public StoriesState stories = new StoriesState();
 
+        [Header("Заказы на рейд (этап 8.5, с версии сохранения 19)")]
+        [Tooltip("Когда придёт следующий заказ (0 — заказы ещё не открылись)")]
+        public long nextRaidContractUtcTicks;
+
         public LotState Get(string lotId)
         {
             return lots.Find(l => l.lotId == lotId);

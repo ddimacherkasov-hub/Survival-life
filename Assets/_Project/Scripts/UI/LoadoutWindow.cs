@@ -54,6 +54,7 @@ namespace SurvivalLife.UI
         private float confirmUntil;
         private int startFontSize;
         private SurvivalLife.Camp.RadioEventController radioEvents;
+        private SurvivalLife.Quests.QuestController quests;
         private Color startColor;
 
         public bool IsOpen => root != null && root.activeSelf;
@@ -240,6 +241,18 @@ namespace SurvivalLife.UI
                 if (radioEvents != null && radioEvents.CacheLocationId == location.id)
                 {
                     builder.Append(" · ").Append(UiFormat.Warning(Loc.Get("ui.location.radio_cache")));
+                }
+                // Заказы на рейд (8.5) на этой локации
+                if (quests == null)
+                {
+                    quests = FindAnyObjectByType<SurvivalLife.Quests.QuestController>();
+                }
+                if (quests != null)
+                {
+                    foreach (SurvivalLife.Quests.QuestData contract in quests.ContractsAt(location.id))
+                    {
+                        builder.Append(" · ").Append(UiFormat.Warning(Loc.Format("ui.location.contract", quests.Title(contract))));
+                    }
                 }
             }
             builder.Append("</size>");

@@ -48,7 +48,8 @@ namespace SurvivalLife.Save
         // 16 — + события радиовышки (CampState.radioEvent, nextRadioEventUtcTicks, radioLog); в старых — сигналов ещё не было
         // 17 — + торговец (CampState.trader); в старых — ещё не приезжал
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
-        private const int SaveVersion = 18;
+        // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
+        private const int SaveVersion = 19;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;

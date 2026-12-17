@@ -40,6 +40,7 @@ namespace SurvivalLife.UI
         [SerializeField] private Color personalRowColor = new Color(0.32f, 0.22f, 0.12f, 0.95f);
         [SerializeField] private Color seasonRowColor = new Color(0.16f, 0.24f, 0.32f, 0.95f);
         [SerializeField] private Color requestRowColor = new Color(0.2f, 0.27f, 0.18f, 0.95f);
+        [SerializeField] private Color contractRowColor = new Color(0.32f, 0.16f, 0.14f, 0.95f);
         [Header("Прокрутка списка")]
         [SerializeField] private LayoutElement rowsViewport;
         [SerializeField] private RectTransform rowsContent;
@@ -274,6 +275,7 @@ namespace SurvivalLife.UI
             row.root.GetComponent<Image>().color = completed ? doneRowColor
                 : quest.kind == QuestKind.Personal ? personalRowColor
                 : quest.survivorRequest ? requestRowColor
+                : quest.raidContract ? contractRowColor
                 : quest.seasonal ? seasonRowColor : rowColor;
 
             row.claim.gameObject.SetActive(completed);
