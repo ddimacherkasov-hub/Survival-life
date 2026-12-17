@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using SurvivalLife.Core;
 using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
 
 namespace SurvivalLife.Localization
 {
@@ -923,7 +925,7 @@ namespace SurvivalLife.Localization
             { "ui.settings.lang.ru", "Русский" },
             { "ui.settings.lang.uk", "Українська" },
             { "ui.settings.lang.en", "English" },
-            { "ui.settings.lang_soon", "(скоро)" },
+            { "ui.settings.language_note", "Уже открытые окна в игре сменят язык после выхода в главное меню" },
             { "ui.settings.damage_numbers", "Цифры урона" },
             { "ui.settings.reset_progress", "Сбросить прогресс" },
             { "ui.settings.reset_confirm1", "Стереть весь прогресс?\nЛагерь, склад, выжившие, задания и прокачка Вилли пропадут." },
@@ -1017,14 +1019,82 @@ namespace SurvivalLife.Localization
             { "building.turret.name", "Турель" },
         };
 
+        // Переводы (этап 10Б): русский — здесь, в коде (источник); украинский и английский — таблицы
+        // Resources/Localization/uk.txt и en.txt («ключ<TAB>текст», \n — перенос строки, # — комментарий).
+        // Нет перевода — показываем русский, нет и его — ключ. Проверка: Survival Life → Localization → Check Translations.
+        public const string ResourceFolder = "Localization/";
+
+        private static string loadedLanguage;
+        private static Dictionary<string, string> translation;
+
+        /// <summary>Текущий язык: ru / uk / en (выбирается в настройках, по умолчанию — язык устройства).</summary>
+        public static string Language => GameSettings.Language;
+
+        /// <summary>Русские тексты (источник) — для проверки переводов в редакторе.</summary>
+        public static IReadOnlyDictionary<string, string> Russian => Ru;
+
         public static string Get(string key)
         {
             if (string.IsNullOrEmpty(key))
             {
                 return string.Empty;
             }
+            string lang = Language;
+            if (lang != "ru")
+            {
+                Dictionary<string, string> table = Translation(lang);
+                if (table != null && table.TryGetValue(key, out string translated) && !string.IsNullOrEmpty(translated))
+                {
+                    return translated;
+                }
+            }
             return Ru.TryGetValue(key, out string value) ? value : key;
         }
+
+        private static Dictionary<string, string> Translation(string lang)
+        {
+            if (lang == loadedLanguage)
+            {
+                return translation;
+            }
+            loadedLanguage = lang;
+            var asset = Resources.Load<TextAsset>(ResourceFolder + lang);
+            translation = asset != null ? Parse(asset.text) : null;
+            if (asset == null)
+            {
+                Debug.LogWarning("[Loc] Нет файла перевода Resources/" + ResourceFolder + lang + ".txt — показываю русский");
+            }
+            return translation;
+        }
+
+        /// <summary>Разобрать таблицу перевода: «ключ&lt;TAB&gt;текст» в строке.</summary>
+        public static Dictionary<string, string> Parse(string text)
+        {
+            var result = new Dictionary<string, string>();
+            if (string.IsNullOrEmpty(text))
+            {
+                return result;
+            }
+            foreach (string raw in text.Split('\n'))
+            {
+                string line = raw.TrimEnd('\r');
+                if (line.Length == 0 || line[0] == '#')
+                {
+                    continue;
+                }
+                int tab = line.IndexOf('\t');
+                if (tab <= 0)
+                {
+                    continue;
+                }
+                result[line.Substring(0, tab)] = Unescape(line.Substring(tab + 1));
+            }
+            return result;
+        }
+
+        public static string Unescape(string value) => value.Replace("\\n", "\n").Replace("\\t", "\t");
+
+        public static string Escape(string value) => value.Replace("\r", string.Empty).Replace("\n", "\\n").Replace("\t", "\\t");
 
         public static string Format(string key, params object[] args)
         {

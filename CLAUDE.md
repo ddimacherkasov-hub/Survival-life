@@ -25,7 +25,7 @@
 
 ## Правила кода
 - **Данные — в ScriptableObject** (`ItemData`, `WeaponData`, `LootTable`, `BuildingData`...), баланс не хардкодить в логике.
-- **Тексты только по ключам** через `Loc.Get("ключ")` / `Loc.Format(...)` (`Scripts/Localization/Loc.cs` — временная заглушка, позже Unity Localization). Ключи: `ui.<экран>.<что>`, `item.<id>.name`, `building.<id>.name`. `devName` у ассетов — только для редактора/отладки.
+- **Тексты только по ключам** через `Loc.Get("ключ")` / `Loc.Format(...)`. Русский (источник) — в `Scripts/Localization/Loc.cs`; украинский и английский — `Resources/Localization/uk.txt` и `en.txt` («ключ<TAB>текст», `\n` — перенос). Новый текст добавляй только в `Loc.cs` — пока нет перевода, показывается русский; недостающее — **Survival Life → Localization → Check Translations**. Ключи: `ui.<экран>.<что>`, `item.<id>.name`, `building.<id>.name`. `devName` у ассетов — только для редактора/отладки.
 - **Статические поля/события/автосвойства**: Unity 6.7 требует `[AutoStaticsCleanup]` или `[NoAutoStaticsCleanup]` (`using Unity.Scripting.LifecycleManagement;`) **и** `partial` у класса — иначе предупреждения UAL0010/UAL0013, а без `partial` — ошибка компиляции. Лучше вообще избегать статики.
 - `Object.FindFirstObjectByType` устарел — использовать `FindAnyObjectByType`.
 - Ввод: `InputAction` в коде (клавиатура/мышь + геймпад). Экранные кнопки телефона — `OnScreenButton`/`OnScreenStick`, эмулирующие геймпад.

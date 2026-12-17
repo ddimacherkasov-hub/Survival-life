@@ -24,6 +24,7 @@ namespace SurvivalLife.UI
         private Button continueButton;
         private Text continueInfo;
         private GameObject about;
+        private string builtLanguage;
 
         private void Start()
         {
@@ -32,10 +33,28 @@ namespace SurvivalLife.UI
             canvas = MenuUi.CreateCanvas(transform, "MainMenuCanvas", 10);
             BuildMain();
             Refresh();
+            GameSettings.Changed += OnSettingsChanged;
+        }
+
+        private void OnDestroy() => GameSettings.Changed -= OnSettingsChanged;
+
+        /// <summary>Сменили язык в настройках — перестроить меню (за окном настроек его не видно, но вернуться — уже на новом).</summary>
+        private void OnSettingsChanged()
+        {
+            if (builtLanguage == GameSettings.Language || main == null)
+            {
+                return;
+            }
+            bool wasActive = main.activeSelf;
+            Destroy(main);
+            BuildMain();
+            Refresh();
+            main.SetActive(wasActive);
         }
 
         private void BuildMain()
         {
+            builtLanguage = GameSettings.Language;
             main = new GameObject("Main", typeof(RectTransform));
             main.transform.SetParent(canvas.transform, false);
             Stretch(main.GetComponent<RectTransform>());

@@ -1,0 +1,971 @@
+# Survival Life — переклад: українська. Формат: ключ<TAB>текст, \n — перенос рядка.
+# Російський текст-джерело — у Scripts/Localization/Loc.cs. Чого бракує — Survival Life → Localization → Check Translations.
+ui.base.title	База — ферма діда
+ui.base.stash	Склад
+ui.base.stash_capacity	Склад {0}/{1}
+ui.base.raid_lost_backpack	Пропало й те, що лежало в рюкзаку нерозвантаженим:
+ui.base.raid_unload_hint	Здобич у тебе в рюкзаку — віднеси її на склад.
+ui.loadout.title	Збори в рейд
+ui.loadout.cancel	Скасувати
+ui.loadout.empty	На складі немає ні зброї, ні броні, ні набоїв, ні медицини. Візьмеш лише пістолет і аварійні набої.
+ui.loadout.row	<b>{0}</b>\nна складі {1}
+ui.loadout.row_wear	<b>{0}</b>\nна складі {1} · броня {2}%
+ui.loadout.wear	Вдягне (без комірок): {0}
+ui.loadout.slots	Рюкзак: {0}/{1} комірок · Підсумок (набої): {2}/{3}
+ui.loadout.no_room_for_loot	Рюкзак забитий — для здобичі місця не залишиться
+ui.loadout.emergency_ammo	Пістолет із тобою завжди; 12 набоїв 9 мм дамо безкоштовно
+ui.base.raid_confirm	Рюкзак не розвантажений!\nНатисни ще раз — у рейд
+ui.base.backpack_banner	Рюкзак: {0} шт. — віднеси на склад
+ui.base.carried	У рюкзаку героя (не розвантажено):
+ui.base.interact_unload	Розвантажити рюкзак\n{0} шт.
+ui.camp.unload	Розвантажити рюкзак\n{0} шт.
+ui.base.stash_empty	Склад порожній
+ui.base.loadout_summary	Куди: <b>{5}</b>\nБереш у рейд: {0} шт.\nРюкзак {1}/{2} · підсумок {3}/{4}
+ui.location.boss	бос: {0}
+ui.survivors.title	Вцілілі
+ui.survivors.button	Вцілілі {0}/{1}
+ui.survivors.beds	Ліжок зайнято: {0} з {1}
+ui.survivors.pending	чекають біля воріт: {0} (потрібні ліжка — Намет, Дім)
+ui.survivors.supply	Їжі вистачить на {0} год, води — на {1} год
+ui.survivors.unhappy_warning	{0}: поганий настрій — піде через {1} год, якщо не нагодувати
+ui.survivors.left	Залишив(ла) табір: {0}
+ui.survivors.mood	настрій {0}
+ui.survivors.stats	Сила {0} · влучність {1} · кмітливість {2} · витрив. {3}
+ui.survivors.meal_in	поїсть через {0}
+ui.survivors.no_job	без роботи
+ui.survivors.works_at	працює: {0}
+ui.interior.open	Інтер'єр: ліжка
+ui.interior.title	{0} — інтер'єр (рів. {1}, {2}×{3})
+ui.interior.status	Ліжок у таборі: {0} · вцілілих: {1}
+ui.interior.selected	Ставимо: {0} {1} — {2}. Натисни клітинку (лівий нижній кут)
+ui.interior.option	{0} {1}\n{2}
+ui.interior.rotate	Повернути: {0}
+ui.interior.remove	Прибрати (повернути ресурси)
+ui.interior.remove_hint	Натисни меблі, щоб прибрати
+ui.interior.close	Закрити
+ui.interior.door	Двері
+ui.interior.come_closer	Підійди до Дому, щоб розставляти меблі
+ui.interior.no_room	Не вміщується: виходить за стіни
+ui.interior.blocked	Місце зайняте (меблі або двері)
+ui.interior.no_resources	Не вистачає ресурсів
+ui.interior.bed_in_use	Ліжко зайняте: вцілілим ніде буде спати
+ui.interior.stash_full	Склад повний — нікуди повернути ресурси
+ui.interior.cant	Не можна
+furniture.bed.name	Ліжко
+ui.room.enter	Зайти всередину
+ui.defense.durability	Міцність {0}/{1}
+ui.defense.broken	зруйновано, не захищає
+ui.defense.fire	Вогонь {0}
+ui.defense.fire_ammo	Вогонь {0} · за напад {1} шт.: {2}
+ui.defense.silent	не стріляє (зруйнована або немає набоїв)
+ui.defense.total	Оборона табору: вогонь {0} (охорона + турелі), міцність {1}
+ui.defense.effect	міцність {0}
+ui.defense.effect_fire	міцність {0}, вогонь {1}
+ui.defense.repair	Полагодити: {0}
+ui.defense.debug_damage	Пошкодити (налагодження)
+ui.attack.warning	Уночі — напад орди через {0}: сила ~{1}, вогонь табору {2}
+ui.attack.warning_weak	Вогню мало — удар приймуть частокіл і турелі
+ui.attack.warning_radio	(радіо +{0})
+ui.quests.button	Завдання
+ui.quests.button_ready	Завдання ({0}!)
+ui.quests.title	Завдання
+ui.quests.summary	Триває: {0} · виконано: {1}
+ui.quests.empty	Завдань поки немає.
+ui.quests.tab.all	Усі
+ui.quests.tab.story	Сюжет
+ui.quests.tab.season	Сезон
+ui.quests.tab.requests	Прохання
+ui.quests.tab.contracts	Замовлення
+ui.quests.tab_ready	({0}!)
+ui.quests.empty_story	Сюжетних завдань зараз немає.
+ui.quests.empty_season	Завдань сезону немає — вони відкриються після «Своєї їжі», у кожному сезоні свої.
+ui.quests.empty_requests	Вцілілі ні про що не просять. Прохання приходять самі, раз на кілька годин.
+ui.quests.empty_contracts	Замовлень немає — сусіди надішлють їх по рації, раз на кілька годин.
+ui.quests.completed	виконано!
+ui.quests.claim	Забрати нагороду
+ui.quests.reward	Нагорода: {0}
+ui.quests.stash_full	Нагорода не влізе на склад — звільни місце.
+ui.quests.missing_items	Потрібних предметів уже немає на складі.
+ui.quests.debug_complete	Виконати (налагодження)
+ui.quests.toast_new	Нове завдання: «{0}»
+ui.quests.toast_done	Завдання виконано: «{0}» — забери нагороду
+ui.quests.goal.build	Збудувати: {0} — {1}/{2}
+ui.quests.goal.build_level	Збудувати: {0} рів. {1} — {2}/{3}
+ui.quests.goal.have	На складі: {0} — {1}/{2}
+ui.quests.goal.hand_in	Здати: {0} — {1}/{2}
+ui.quests.goal.survivors	Вцілілих у таборі: {0}/{1}
+ui.quests.goal.radio_parts	Деталей радіо у вежі: {0}/{1}
+ui.quests.goal.boss	Перемогти: {0} ({1})
+ui.quests.goal.days	Прожити діб: {0}/{1}
+quest.stat.raids	Сходити в рейд: {0}/{1}
+quest.stat.raids_survived	Повернутися з рейду живим: {0}/{1}
+quest.stat.rescued	Врятувати вцілілих у рейді: {0}/{1}
+quest.stat.bosses	Перемогти босів: {0}/{1}
+quest.stat.attacks	Пережити напади орди: {0}/{1}
+quest.stat.attacks_repelled	Відбити напади орди: {0}/{1}
+quest.stat.crafted	Зробити в майстерні: {0}/{1}
+quest.stat.recruited	Прийняти гостей із радіо: {0}/{1}
+quest.stat.radio_events	Відповісти на сигнали вежі: {0}/{1}
+hero.name	Віллі
+ui.tutorial.note_title	Записка діда
+ui.tutorial.ok	Зрозуміло
+ui.tutorial.skip	Пропустити навчання
+tutorial.first_raid	«У домі порожньо, у сараї теж. Ні їжі, ні інструменту… Треба пошукати по околицях — татів пістолет при мені.»
+tutorial.unload	«Рюкзак набитий. Треба дотягти все до складу й вивантажити.»
+tutorial.build_garden	Онучку! Якщо читаєш, а мене немає — не чекай, облаштовуйся. Насамперед їжа: город став на малій ділянці, дошки й ганчір'я знайдеш по околицях. Підійди до ділянки — і будуй.
+tutorial.collect	«Перший урожай! Треба зібрати — більше, ніж уміщується на грядці, не виросте.»
+tutorial.survivor_work	«Тепер нас більше. Хай хтось займеться городом — із працівником усе росте швидше.»
+tutorial.night_prepare	Вони приходять уночі — на шум і на світло. Постав частокіл біля огорожі, а хто вміє стріляти — хай стоїть на посту. Що більше господарство, то більше їх сповзається.
+tutorial.night_report	«Пережили ніч. Що поламали — треба лагодити, підійшовши до огорожі. І розслаблятися рано: росте табір — росте й орда.»
+tutorial.radio_tower	Вежу я ставив не для музики. Увімкнеш мовлення — до воріт потягнуться люди, яким потрібна допомога. Тільки пам'ятай: чують усі. І мертві, і живі з рушницями.
+tutorial.radio_signal	«Вежа щось упіймала! Треба послухати — раптом комусь потрібна допомога.»
+tutorial.raid_move.touch	«Тихо… Піду обережно. Рухатися — стіком зліва.»
+tutorial.raid_move.pc	«Тихо… Піду обережно. Рухатися — W A S D, дивлюся туди, де миша.»
+tutorial.raid_shoot.touch	«Мрець! Тисну „Вогонь“ праворуч — приціл сам наведеться на найближчого.»
+tutorial.raid_shoot.pc	«Мрець! Цілюся мишею і стріляю лівою кнопкою. Краще в голову.»
+tutorial.raid_reload.touch	«Набоїв у магазині майже немає. Перезарядитися — жовта кнопка, поки ніхто не лізе.»
+tutorial.raid_reload.pc	«Набоїв у магазині майже немає. Перезарядитися — R, поки ніхто не лізе.»
+tutorial.raid_loot.touch	«Ящик! Підійду й постою поруч — обшукаю. Тільки гучно: мерці почують.»
+tutorial.raid_loot.pc	«Ящик! Підійду й постою поруч — обшукаю. Тільки гучно: мерці почують.»
+tutorial.raid_bag.touch	«Глянути, що набрав, — рюкзак, кнопка праворуч угорі. Там же вдягнути броню й викинути зайве.»
+tutorial.raid_bag.pc	«Глянути, що набрав, — рюкзак, Tab. Там же вдягнути броню й викинути зайве.»
+tutorial.raid_heal.touch	«Зачепили… Бинт є — зелена кнопка, перев'яжуся.»
+tutorial.raid_heal.pc	«Зачепили… Бинт є — H, перев'яжуся.»
+tutorial.raid_extract.touch	«Час додому. Вихід — зелене коло, стрілка біля краю екрана покаже. Постою в ньому — і я на фермі. Загину — усе з рюкзака пропаде.»
+tutorial.raid_extract.pc	«Час додому. Вихід — зелене коло, стрілка біля краю екрана покаже. Постою в ньому — і я на фермі. Загину — усе з рюкзака пропаде.»
+ui.quests.toast_new_personal	Віллі: «{0}»
+ui.quests.diary	Щоденник діда
+ui.quests.record_page	{0} з {1}
+ui.quests.record_prev	‹ Назад
+ui.quests.record_next	Далі ›
+quest.goal.enter_house	Зайти в Дім діда — {0}/{1}
+quest.personal_empty_house.title	Порожній дім
+quest.personal_empty_house.desc	Дід не виходить на зв'язок із початку літа. Двері не замкнені, у домі порожньо. Зайди всередину — може, він щось залишив.
+quest.personal_empty_house.record	<i>Щоденник діда. Уціліла одна сторінка, решта вирвані.</i>\n\n«3 липня. Третю ніч приймач ловить одне й те саме: музика зі старого шоу, сміх і цифри. Частота не цивільна. Віллі сказав би: діду, це перешкоди. Ні, онучку. Перешкоди не повторюються слово в слово.\n\nВирвані сторінки я сховаю дорогою. Якщо не повернуся — хай хоч хтось дізнається, що я зрозумів. Вежу розібрав на деталі, креслення — на звороті».\n\n— Дідусю… куди ти пішов?
+quest.goal.repair_house	Відремонтувати Дім діда до рів. 2 — {0}/{1}
+quest.personal_cellar.title	Льох діда
+quest.personal_cellar.desc	Під дошкою підлоги в домі — люк у льох, але його завалило: просіла балка. Відремонтуй дім до другого рівня — тоді розбереш завал.
+quest.personal_cellar.record	<i>Записка на кришці ящика в льоху.</i>\n\n«Онучку! Якщо ти тут — значить, дістався. Рушниця змащена, набої сухі, консерви — на чорний день. Батько твій стріляє краще за мене, хай навчить, як приїдете.\n\nА я ненадовго. Повернуся до серпня — обіцяю».\n\n— Тато вже не навчить, дідусю. Сам навчуся.
+quest.personal_tower.title	Вежа діда
+quest.personal_tower.desc	На звороті сторінки — креслення радіовежі, нерівним дідовим почерком. Збудуй її за кресленням.
+quest.personal_tower.record	<i>Позначки на кресленні.</i>\n\n«Щоглу тягнути на північ, антену — вище. Якщо зібрано правильно, на 14,2 їх почуєш. Тільки не відповідай одразу. Спершу послухай, хто ще відповідає».\n\nІз динаміка — шурхіт, уривок музики і сміх. Той самий.
+quest.personal_junkyard.title	Сторінка зі звалища
+quest.personal_junkyard.desc	Дід писав, що шукав деталі для вежі на автозвалищі. Тепер там хазяйнує Бугай.
+quest.personal_junkyard.record	<i>Сторінка з кабіни крана.</i>\n\n«12 липня. Знайшов на звалищі підсилювач, але й мене знайшли: здоровенний, повільний, жбурляє ящики й уламки. Ледь утік. Сторінку залишу тут. Якщо читаєш — значить, ти сильніший за старого. Сигнал веде далі, у місто».
+quest.personal_voice.title	Голос в ефірі
+quest.personal_voice.desc	Встанови у вежу три деталі радіо — сигнал стане чистішим.
+quest.personal_voice.record	<i>Перехоплення ефіру, 14,2.</i>\n\n«…пані та панове, наш найкращий номер!» — сміх, оплески. Клацання. Інший голос, тихий і хрипкий:\n«…Віллі? Якщо це ти — не йди сюди! Чуєш? Сиди на фермі, тримай ворота…»\nМузика, клацання, тиша.\n\n— Це дід. Він живий.
+quest.personal_decoder.title	Розшифровка
+quest.personal_decoder.desc	П'ята деталь — декодер. Він розповість, звідки йде сигнал.
+quest.personal_decoder.record	<i>Роздруківка декодера.</i>\n\nКоординати: старий луна-парк за річкою, радіорубка за цирком-шапіто. Сигнал не просто йде звідти — його ведуть. Ведучий там не один: на задньому плані знайомий кашель.\n\n— Тримайся, дідусю. Я вже йду.
+quest.personal_finale.title	Зірка шоу
+quest.personal_finale.desc	Конферансьє тримає діда в радіорубці луна-парку і змушує говорити в ефір. Іди за ним.
+quest.personal_finale.record	<i>Радіорубка луна-парку.</i>\n\n— Віллі?.. Ти виріс. І очі в тебе батькові.\n\nДід сидить біля пульта, рукав у бурих плямах. Спіймавши твій погляд, він посміхається:\n«Вкусив мене один із його „глядачів“, позавчора. Думав — усе, до ранку встану, як вони. А я все сиджу й говорю в мікрофон. Видно, злість тримає.\nВези мене додому, онучку. Там і вирішимо, що зі мною робити».\n\n— Вирішимо, дідусю. Тільки вдома.
+quest.personal_fate_cured.title	Дід удома
+quest.personal_fate_cured.desc	Дід пройшов лікування й залишився на фермі.
+quest.personal_fate_cured.record	<i>Нова сторінка в щоденнику діда.</i>\n\n«Укус затягнувся, руки слухаються, ночами до воріт більше не тягне. Онук витягнув мене двічі: спершу з луна-парку, потім — з того світу. Сироватка гірка, як батькові нотації, а допомогла.\n\nВежу я підкручу: на 14,2 ще багато хто кличе. Тепер відповідатимемо вдвох».
+quest.personal_fate_farewell.title	Прощання
+quest.personal_fate_farewell.desc	Дід попросив відпустити його, поки він ще він сам.
+quest.personal_fate_farewell.record	<i>Останній вечір на фермі.</i>\n\nДід сидить на ґанку в навушниках і слухає ефір.\n«Не треба мене лікувати, онучку. Ліки — живим, а я своє відговорив. Поховай за домом, біля огорожі: звідти вежу видно».\nВін знімає навушники й простягає тобі:\n«Тримай. Тепер голос в ефірі — ти».\n\nЗранку ти копаєш біля дальньої огорожі. Навушники ще теплі.
+quest.personal_fate_lost.title	Не встигли
+quest.personal_fate_lost.desc	Лікування запізнилося.
+quest.personal_fate_lost.record	<i>Ніч у Лазареті.</i>\n\nДоза запізнилася. Дід дихає важко й усе дивиться на двері.\n«Не вини себе, Віллі. Я й так украв у них кілька зайвих днів — і всі провів із тобою».\nПеред світанком він просить навушники, слухає шурхіт на 14,2 й усміхається.\n\nТи ховаєш його за домом, біля дальньої огорожі. Навушники залишаєш собі.
+quest.stat.grandpa_cured	Вилікувати діда: {0}/{1}
+quest.stat.grandpa_farewell	Попрощатися з дідом: {0}/{1}
+quest.stat.grandpa_lost	Діда не врятували: {0}/{1}
+grandpa.name	Дід
+ui.grandpa.title	Дід
+ui.grandpa.treat	Лікувати
+ui.grandpa.let_go	Відпустити
+ui.grandpa.dose	Дати дозу: {0}
+ui.grandpa.debug_skip	Налагодження: +24 год
+ui.grandpa.button_choice	Дід чекає рішення
+ui.grandpa.button_due	Дідові час лікуватися!
+ui.grandpa.button_wait	Дід: доза через {0}
+ui.grandpa.choice_text	Діда вкусили. Він тримається — на злості й упертості, — але довго так не протягне.\n\n<b>Лікувати</b> — Сироватка з Лікарні, потім аптечки раз на добу. Якщо не встигнути — його не врятувати.\n<b>Відпустити</b> — попрощатися, поки він ще він сам.
+ui.grandpa.treat_needs	Щоб почати лікування:
+ui.grandpa.need_infirmary	Лазарет
+ui.grandpa.need_item	{0}: {1}/{2}
+ui.grandpa.treat_course	Курс — {0} дози, по одній на добу. Пропущено {1} поспіль — діда не врятувати.
+ui.grandpa.treatment	Дід у Лазареті. Лікування: доз {0}/{1}.
+ui.grandpa.misses	Пропущено доз поспіль: {0}/{1} — дідові гірше
+ui.grandpa.next_dose	Наступна доза — через {0}
+ui.grandpa.dose_due	Час дати дозу! Залишилося {0}, потім — пропуск
+ui.grandpa.toast_choice	Дід на фермі. Його вкусили — треба вирішити, що робити
+ui.grandpa.toast_missed	Дід пропустив дозу ({0}/{1}) — йому гірше
+ui.grandpa.toast_lost	Діда не врятували…
+ui.grandpa.toast_cured	Дід здоровий і залишається в таборі!
+quest.act1_garden.title	Своя їжа
+quest.act1_garden.desc	Консерви з рейдів колись закінчаться. Постав город на малій ділянці — він годує табір сам.
+quest.act1_supplies.title	Запас на чорний день
+quest.act1_supplies.desc	Збери на складі десяток консерв — з городу або з рейдів.
+quest.act1_palisade.title	Стіни
+quest.act1_palisade.desc	Уночі до ферми тягнуться мерці. Постав частокіл на ділянці біля огорожі.
+quest.act1_first_night.title	Перша ніч
+quest.act1_first_night.desc	Орда прийде вночі. Відбийся й не дай їй прорватися в табір.
+quest.act1_well.title	Вода
+quest.act1_well.desc	Без води не протягнути й тижня. Викопай колодязь — він сам наповнює склад.
+quest.act1_first_survivor.title	Не сам
+quest.act1_first_survivor.desc	Самому ферму не втримати. Врятуй вцілілого в рейді або прийми гостя біля воріт, коли запрацює вежа. Новачкові потрібне вільне ліжко в домі.
+quest.act1_community.title	Своя громада
+quest.act1_community.desc	Збери в таборі трьох вцілілих. Кожному потрібне ліжко: розстав ліжка в домі (після ремонту місця більше) або постав намет.
+ui.quests.season_left	До кінця сезону: {0}
+ui.quests.request_left	Залишилося: {0}
+ui.quests.reward_mood_one	настрій +{0}
+ui.quests.reward_mood_all	настрій усім +{0}
+ui.quests.reward_stat	{0} +{1}
+ui.quests.toast_new_request	{1} просить: «{0}»
+ui.quests.toast_new_season	Завдання сезону: «{0}»
+ui.quests.toast_new_contract	Нове замовлення: «{0}»
+ui.raiders.title	Рейдери
+ui.raiders.button	Рейдери: {0}
+ui.raiders.button_envoy	Гонець біля воріт!
+ui.raiders.button_raid	Наліт через {0}
+ui.raiders.button_paused	Рейдери притихли
+ui.raiders.mood.calm	спокійно
+ui.raiders.mood.watching	придивляються
+ui.raiders.mood.angry	злі
+ui.raiders.inactive	Про табір поки ніхто не знає.
+ui.raiders.raid_weak	Вогню мало — частокіл людей не втримає!
+ui.raiders.status.calm	Банда в окрузі знає про табір, але поки не цікавиться.
+ui.raiders.status.watching	Рейдери придивляються до табору. Скоро прийдуть по данину.
+ui.raiders.status.angry	Рейдери злі й голодні. Чекайте гінця — і не одного.
+ui.raiders.rich	Склад ломиться від цінного — це видно здалеку.
+ui.raiders.radio	Ефір чують не тільки вцілілі.
+ui.raiders.paused	Шибеник поранений і зализує рани — банда притихла ще на {0}.
+ui.raiders.raid_pending	Наліт рейдерів через {0}: банда ~{1}, вогонь табору {2} (охорона, усі інші впівсили, турелі).
+ui.raiders.hint	Загрозу знижують: данина, відбиті нальоти, убиті в рейдах рейдери. Багатий склад і радіоефір її підвищують.
+ui.raiders.envoy_speech	Біля воріт — чоловік із гвинтівкою та червоною пов'язкою. «Гарне у вас тут місце. Буде прикро, якщо згорить. Поділіться — і ми підемо».
+ui.raiders.envoy_speech_haggled	Гонець сплюнув: «Гаразд, умовили. Але це останнє слово».
+ui.raiders.tribute	Данина:
+ui.raiders.answer_left	Чекає відповіді ще {0}. Не відповісте — значить, відмова.
+ui.raiders.haggle_who	Торгуватися буде {0} (кмітливість {1}).
+ui.raiders.haggle_hero	Торгуватися нікому, крім тебе: шанс невеликий.
+ui.raiders.refuse_hint	Відмова чи постріл — наліт наступного дня. Провал торгу — наліт майже одразу.
+ui.raiders.pay	Віддати данину
+ui.raiders.pay_not_enough	Не вистачає на складі
+ui.raiders.haggle	Поторгуватися (шанс {0}%)
+ui.raiders.haggled	Уже торгувалися
+ui.raiders.refuse	Відмовити
+ui.raiders.shoot	Застрелити гінця
+ui.raiders.debug_threat	+20 загрози (налагодження)
+ui.raiders.debug_envoy	Гонець зараз (налагодження)
+ui.raiders.debug_raid	Наліт зараз (налагодження)
+ui.raiders.debug_camp	Знайти їхній табір (налагодження)
+ui.raiders.toast_camp_found	{0} вистежив(ла) рейдерів: їхній табір — у Старому кар'єрі. Він з'явився у виборі рейду.
+ui.raiders.camp_found	Їхній табір — <b>Старий кар'єр</b> (є у виборі рейду). Усе, що вони винесли, лежить там.
+ui.raiders.camp_unknown	Де їхній табір — невідомо. Вцілілі на вилазках можуть вистежити банду: допомагають влучність і кмітливість, а сліди нальотів — свіжі.
+ui.raiders.button_battle	Рейдери біля воріт!
+ui.raiders.raid_battle	Рейдери біля воріт — бій триває ({0})! Банда ~{1}, вогонь табору {2}.
+ui.raiders.report_held	Відбилися від рейдерів!
+ui.raiders.report_breach	Рейдери прорвалися й пограбували склад!
+ui.raiders.report_offline	Поки тебе не було, у табір нагрянули рейдери.
+ui.raiders.report_battle	Сила банди {0} · вогонь табору {1}
+ui.raiders.report_stolen	Винесли: {0}. Тепер це лежить у них у таборі.
+ui.raiders.report_stolen_none	Винести не було чого.
+ui.raiders.report_trophies	Трофеї з убитих: {0}
+ui.raiders.report_threat_down	Банда відступила й не скоро сунеться знову.
+ui.raiders.toast_envoy	Біля воріт гонець рейдерів — вимагає данину (чекає {0})
+ui.raiders.toast_paid	Рейдери забрали данину й пішли
+ui.raiders.toast_haggle_won	Сторгувалися: данина вдвічі менша
+ui.raiders.toast_haggle_lost	Торг не вдався — гонець пішов злим. Наліт через {0}!
+ui.raiders.toast_refused	Гонець пішов: «Пошкодуєте». Наліт через {0}
+ui.raiders.toast_shot	Гінця застрелено. Банда цього не пробачить — наліт через {0}
+ui.raiders.button_market	Рейдери: торгівля
+ui.raiders.market_title	Чорний ринок
+ui.raiders.market_speech	Гонець сьогодні без гвинтівки напоготові — за спиною мішок. «Ви платите справно, з вами можна мати справу. Є товар, якого в торгаша не знайдете. Данина цього разу не потрібна — міняємося?»
+ui.raiders.market_left	Піде через {0}.
+ui.raiders.market_hint	Курс гірший, ніж у торговця, зате такого більше ніде немає. Кожна угода трохи заспокоює банду. Відпустити гінця — без наслідків.
+ui.raiders.market_have	(на складі {0})
+ui.raiders.market_sold	Уже купили
+ui.raiders.market_leave	Відпустити гінця
+ui.raiders.debug_market	Чорний ринок зараз (налагодження)
+ui.raiders.toast_market	Біля воріт гонець рейдерів — цього разу з товаром (чекає {0})
+ui.raiders.toast_market_bought	Купили в рейдерів: {0} ×{1}
+ui.raiders.toast_market_left	Гонець закинув мішок на плече й пішов
+ui.raiders.toast_ignored	Гонець не дочекався відповіді. Наліт через {0}
+ui.location.contract	замовлення «{0}»
+quest.contract_kills.title	Розчищення округи
+quest.contract_kills.desc	Хутір за річкою просить по рації: мерців в окрузі дедалі більше. Прорідьте їх — будь-де.
+quest.goal.contract_kills	Убити зомбі: {0}/{1}
+quest.contract_farm.title	Околиці ферми
+quest.contract_farm.desc	Сусіди з хутора хочуть пройти полем до ферми — дорога має бути чистою.
+quest.goal.contract_farm	Убити в околицях ферми: {0}/{1}
+quest.contract_junkyard.title	Чистка звалища
+quest.contract_junkyard.desc	Майстерня з траси шукає метал на звалищі, але там не пройти. Допоможіть — поділяться.
+quest.goal.contract_junkyard	Убити на автозвалищі: {0}/{1}
+quest.contract_brutes.title	Товстуни
+quest.contract_brutes.desc	Товстуни на звалищі трощать машини, в яких ховаються люди. Покладіть їх.
+quest.goal.contract_brutes	Убити товстунів: {0}/{1}
+quest.contract_meat_plant.title	Холодильники
+quest.contract_meat_plant.desc	На м'ясокомбінаті залишилися консерви, але цехи кишать мерцями. Розчистіть шлях — консерви поділимо.
+quest.goal.contract_meat_plant	Убити на м'ясокомбінаті: {0}/{1}
+quest.contract_runners.title	Бігуни
+quest.contract_runners.desc	Бігуни загнали розвідників сусідів на дах цеху. Відверніть і переламайте їх.
+quest.goal.contract_runners	Убити бігунів: {0}/{1}
+quest.contract_hospital.title	Палати
+quest.contract_hospital.desc	Фельдшер із громади просить пройтися лікарнею: там ліки, а коридори забиті мерцями.
+quest.goal.contract_hospital	Убити в лікарні: {0}/{1}
+quest.contract_police.title	Поліцейські
+quest.contract_police.desc	Мертві поліцейські в бронежилетах — небезпечна мішень. Хтось має їх зупинити.
+quest.goal.contract_police	Убити поліцейських: {0}/{1}
+quest.contract_oil_depot.title	Нафтобаза
+quest.contract_oil_depot.desc	Без пального взимку не вижити. Розчистіть нафтобазу — каністри поділимо.
+quest.goal.contract_oil_depot	Убити на нафтобазі: {0}/{1}
+quest.contract_charred.title	Обвуглені
+quest.contract_charred.desc	Обвуглені бредуть від нафтобази до хуторів. Зупиніть їх, поки не дійшли.
+quest.goal.contract_charred	Убити обвуглених: {0}/{1}
+quest.contract_boss_junkyard.title	Бугай повернувся
+quest.contract_boss_junkyard.desc	На звалищі знову бачили громаддя, що жбурляє уламки. Розберіться з ним ще раз.
+quest.goal.contract_boss_junkyard	Перемогти Бугая: {0}/{1}
+quest.contract_boss_meat_plant.title	Знову М'ясник
+quest.contract_boss_meat_plant.desc	Із головного цеху знову чути дзенькіт ланцюга. М'ясник живий — або хтось дуже на нього схожий.
+quest.goal.contract_boss_meat_plant	Перемогти М'ясника: {0}/{1}
+quest.contract_boss_hospital.title	Знову Крикун
+quest.contract_boss_hospital.desc	Ночами з лікарні знову чути крик, і мерці стікаються на нього з усієї округи.
+quest.goal.contract_boss_hospital	Перемогти Крикуна: {0}/{1}
+quest.contract_boss_oil_depot.title	Знову Піроман
+quest.contract_boss_oil_depot.desc	Над нафтобазою знову дим. Піроман повернувся до насосної станції.
+quest.goal.contract_boss_oil_depot	Перемогти Піромана: {0}/{1}
+quest.contract_treatment_plant.title	Очисні
+quest.contract_treatment_plant.desc	Хутір п'є воду з річки нижче очисних — і вода псується. Розчистіть очисні, поки там не розплодилося ще більше.
+quest.goal.contract_treatment_plant	Убити на очисних: {0}/{1}
+quest.contract_boss_treatment_plant.title	Знову Матка
+quest.contract_boss_treatment_plant.desc	У відстійниках знову кладки. Матка повернулася — спаліть гніздо, поки личинки не виповзли до хуторів.
+quest.goal.contract_boss_treatment_plant	Перемогти Матку: {0}/{1}
+quest.contract_amusement_park.title	Антракт
+quest.contract_amusement_park.desc	Музика з луна-парку знову тягне мерців з усієї округи — хутір чує її ночами. Прорідьте «глядачів», поки натовп не пішов до річки.
+quest.goal.contract_amusement_park	Убити в луна-парку: {0}/{1}
+quest.contract_boss_amusement_park.title	Біс!
+quest.contract_boss_amusement_park.desc	По рації знову голос Конферансьє: «Друге відділення! Не розходьтеся!» Хтось знову вийшов на сцену — закрийте цей номер.
+quest.goal.contract_boss_amusement_park	Перемогти Конферансьє: {0}/{1}
+quest.contract_raiders.title	Провчити банду
+quest.contract_raiders.desc	Хутір за річкою платить за кожного з банди Шибеника — їхні люди грабують обози на дорозі. Будь-де, але краще — у них удома, в кар'єрі.
+quest.goal.contract_raiders	Убити рейдерів: {0}/{1}
+quest.contract_boss_raider_camp.title	Поранити Шибеника
+quest.contract_boss_raider_camp.desc	Сусіди хочуть, щоб Шибеник надовго заліг. Убити його не вийде — живучий, — але підстрельте так, щоб утік.
+quest.goal.contract_boss_raider_camp	Поранити Шибеника: {0}/{1}
+quest.contract_fragment.title	Уламок гвинтівки
+quest.contract_fragment.desc	Зброяр із траси збирає гвинтівку й шукає відсутню частину. Кажуть, такі трапляються в ящиках на звалищі.
+ui.quests.toast_failed	Не встигли: «{0}» — настрій упав
+ui.survivor_stat.strength	сила
+ui.survivor_stat.aim	влучність
+ui.survivor_stat.wits	кмітливість
+ui.survivor_stat.endurance	витривалість
+quest.season_spring_repair.title	Після зими
+quest.season_spring_repair.desc	Сніг зійшов, і видно, що зима накоїла: просів навіс, гниють дошки паркану. Треба лагодити, поки не полізли мерці.
+quest.season_spring_scout.title	Весняна розвідка
+quest.season_spring_scout.desc	Дороги підсохли. Саме час перевірити, що змінилося в окрузі за зиму.
+quest.season_summer_drought.title	Посуха
+quest.season_summer_drought.desc	Третій тиждень ані краплі дощу. Город сохне — потрібна вода для поливу.
+quest.season_summer_nights.title	Спекотні ночі
+quest.season_summer_nights.desc	У спеку мерці блукають усю ніч. Покажи їм, що до ферми краще не підходити.
+quest.season_autumn_stock.title	Запаси на зиму
+quest.season_autumn_stock.desc	Зима прийде швидко. До першого снігу на складі мають лежати їжа й пальне.
+quest.season_autumn_warm.title	Утеплення
+quest.season_autumn_warm.desc	Зі щілин дме. Потрібна тканина — заткнути вікна й пошити ковдри.
+quest.season_winter_heat.title	Тепло в домі
+quest.season_winter_heat.desc	Мороз міцнішає. Піч має горіти, доки не відпустить.
+quest.season_winter_hunger.title	Голодна зима
+quest.season_winter_hunger.desc	Город під снігом, люди злі й голодні. Влаштуй спільну вечерю — хай усі наїдяться досхочу.
+quest.request_medicine.title	Ліки для {0}
+quest.request_medicine.desc	{0} кашляє третій день і боїться, що це не застуда. Потрібна аптечка.
+quest.request_warm.title	{0} мерзне
+quest.request_warm.desc	{0} спить у куртці й однаково цокотить зубами. Хоче пошити щось тепле — потрібна тканина.
+quest.request_dinner.title	Нормальна вечеря
+quest.request_dinner.desc	{0}: «Тиждень їм холодну квасолю з банки. Можна хоч раз поїсти по-людськи?»
+quest.request_practice.title	{0} хоче стріляти
+quest.request_practice.desc	{0} просить набої — потренуватися за сараєм. Стрілятиме влучніше.
+quest.request_tinker.title	Майстерня для {0}
+quest.request_tinker.desc	{0} знайшов(ла) старий приймач і хоче його розібрати й зібрати наново. Потрібні деталі й метал.
+ui.conflict.title	Сварка в таборі
+ui.conflict.alert	Сварка — розсудити
+ui.conflict.toast	Сварка: {0} і {1} — розсуди
+ui.conflict.none	У таборі тихо, ніхто не свариться.
+ui.conflict.answer_in	Чекають рішення ще {0}. Не втрутишся — обом стане гірше.
+ui.conflict.hint	Чий бік приймеш — тому настрій +{0}, другому −{1}. Помирити — обом +{2}, але доведеться пригостити.
+ui.conflict.side	Прав(а) {0}
+ui.conflict.reconcile	Помирити: {0}
+ui.conflict.last	Минула сварка: {0}
+ui.conflict.result_side	ти став на бік: {0}, {1} образився(лася).
+ui.conflict.result_reconciled	{0} і {1} помирилися за спільною вечерею.
+ui.conflict.result_ignored	ніхто не втрутився — {0} і {1} досі дуються.
+ui.conflict.topic.food	{0} певен(на), що {1} ночами тягає консерви зі спільного запасу. {1} усе заперечує.
+ui.conflict.topic.snoring	{0} не може спати: {1} хропе так, що чути біля воріт. Дійшло до крику.
+ui.conflict.topic.work	{0} злиться, що працює за двох, поки {1} «відпочиває».
+ui.conflict.topic.radio	{0} хоче вимкнути вежу — сигнал, мовляв, приманює мерців. {1} проти: так до нас приходять люди.
+ui.conflict.topic.stove	{0} і {1} не поділили місце біля печі. Обоє мерзнуть і обоє певні, що мають рацію.
+season.spring	Весна
+season.summer	Літо
+season.autumn	Осінь
+season.winter	Зима
+ui.clock.season	{0} · доба {1} з {2} · рік {3}
+ui.clock.season_soon	скоро {0} (через {1})
+ui.clock.debug_season	+1 сезон (налагодження)
+ui.season.production	{0}: виробництво ×{1}
+ui.season.no_growth	{0}: не росте (накопичене можна забрати)
+ui.attack.report_radio	Радіоефір привабив більше зомбі: +{0} до сили
+ui.attack.report_held	Уночі напала орда — відбилися
+ui.attack.report_breach	Уночі напала орда — прорив!
+ui.attack.report_offline	Поки тебе не було, до табору приходила орда.
+ui.attack.report_battle	Сила орди {0} · вогонь табору {1}
+ui.attack.report_ammo	Турелі витратили набоїв: {0}
+ui.attack.report_damage	Оборона втратила міцності: {0}
+ui.attack.report_broken	Зруйновано споруд оборони: {0} — полагодь їх
+ui.attack.report_lost	Зі складу зникло: {0}
+ui.attack.report_lost_none	Зі складу нічого не зникло
+ui.attack.report_injured	Поранені: {0}
+ui.attack.report_mood_down	Усі в таборі налякані (настрій нижчий).
+ui.attack.report_mood_up	Табір вистояв — настрій вищий.
+ui.attack.report_ok	Зрозуміло
+ui.attack.debug_now	Напад зараз (налагодження)
+ui.attack.debug_battle	Ніч нападу (налагодження)
+ui.attack.battle	Орда біля стін! Охорона й турелі відбиваються · підсумок через {0}
+ui.attack.battle_nobody	Орда біля стін! Стріляти нікому — тримає лише частокіл · підсумок через {0}
+chatter.battle.1	Лізуть! Тримаємо стіну!
+chatter.battle.2	Набої! Де набої?!
+chatter.battle.3	Ліворуч, ліворуч ще!
+chatter.battle.4	Не підпускай їх до воріт!
+chatter.battle.5	Скільки ж їх...
+chatter.battle.6	Влучив! Наступний!
+chatter.battle.7	Частокіл тріщить!
+chatter.battle.8	Стоїмо до ранку!
+chatter.raid.1	Рейдери! Усі до зброї!
+chatter.raid.2	Голови нижче, вони стріляють!
+chatter.raid.3	Он той, за машиною!
+chatter.raid.4	Не дай їм підійти до складу!
+chatter.raid.5	Перезаряджаю, прикрий!
+chatter.raid.6	Це люди... але вибору немає.
+chatter.raid.7	Вони біля складу! Тягнуть усе!
+chatter.raid.8	Тікають! Відбилися!
+ui.room.exit	Вийти надвір
+ui.clock.day	{0} · день
+ui.clock.night	{0} · ніч — табір спить
+ui.clock.debug_skip	+{0} год (налагодження)
+chatter.work.1	Пам'ятаю, як у перший день усі думали — це навчання.
+chatter.work.2	Дядько завжди казав: тримай сокиру гострою. Хто ж знав...
+chatter.work.3	Учора за парканом вили до самого ранку. Який уже тут сон.
+chatter.work.4	Де зараз моя сестра... Сподіваюся, пішла на південь.
+chatter.work.5	Кажуть, консерви зберігаються років двадцять. Невже правда?
+chatter.work.6	Якось довелося всю ніч ховатися від них у порожньому холодильнику.
+chatter.work.7	Раніше в мене була робота в офісі. Папірці. А тепер ось...
+chatter.work.8	Коли все це скінчиться, відкрию кав'ярню. Справжню.
+chatter.work.9	Мені снилося, що я знову їду на роботу в метро.
+chatter.work.10	Кажуть, хтось іще веде мовлення по радіо з півночі.
+chatter.work.11	Раніше тиша дратувала. Тепер страшний будь-який шурхіт.
+chatter.work.12	Господар ферми, видно, був із головою — який паркан поставив.
+chatter.work.13	Рік тому й на думку б не спало, що чиста вода — це щастя.
+chatter.work.14	Ходить байка про собаку, що виводить людей до таборів.
+chatter.work.15	Не знаю, скільки ще протягнемо. Але сьогодні — живемо.
+chatter.work.16	Сусід пішов по цигарки в перший тиждень. Не повернувся.
+chatter.work.17	Тут хоч стіни є. У місті ми ночували на дахах.
+chatter.work.18	Головне — не думати про те, що за воротами.
+chatter.work.19	Руки болять. Зате знаю: цей цвях комусь життя врятує.
+chatter.work.20	Колись розповім онукам, як ми тут трималися.
+chatter.reply.1	Ага. І не кажи.
+chatter.reply.2	Краще не нагадуй.
+chatter.reply.3	Ну ти загнув!
+chatter.reply.4	Ха! Було діло.
+chatter.reply.5	Тихше, працюй давай.
+chatter.reply.6	Тримайся. Ми ще поживемо.
+chatter.reply.7	Я теж про це думаю.
+chatter.reply.8	Мріяти не шкідливо.
+chatter.reply.9	Не на ніч будь сказано...
+chatter.reply.10	Чули. Та не віриться.
+chatter.unhappy.1	Знову порожній казанок... Довго так не протягнемо.
+chatter.unhappy.2	Не для того ми вижили, щоб тут із голоду померти.
+chatter.unhappy.3	Якщо завтра не стане краще — піду.
+chatter.unhappy.4	Пити хочеться. Хоч би ковток.
+chatter.unhappy.5	Сил більше немає. Ні на що.
+chatter.unhappy.6	Кому ми тут узагалі потрібні?
+chatter.sleep.1	Мам... ще п'ять хвилин...
+chatter.sleep.2	Ммм... зачини двері... зачини...
+chatter.sleep.3	Не треба... не кусай...
+chatter.sleep.4	Хррр...
+chatter.sleep.5	Піца... з грибами...
+chatter.sleep.6	Де ключі?.. Ключі...
+chatter.sleep.7	Тікайте... тікайте...
+chatter.sleep.8	Ззз...
+chatter.sleep.9	Іспит... усе здано...
+chatter.sleep.10	Тихше... вони почують...
+chatter.sleep.11	Хр-р... пф-ф...
+chatter.sleep.12	Оце улов...
+chatter.guard.1	Тихо сьогодні. Надто тихо.
+chatter.guard.2	Там щось ворухнулося... Ні, здалося.
+chatter.guard.3	Ще пару годин — і зміна.
+chatter.guard.4	Які зорі. Раніше в місті їх не було видно.
+chatter.guard.5	Якщо полізуть — зустріну.
+chatter.guard.6	Холоднішає. Треба б багаття ближче.
+chatter.guard.7	Чути, як виють десь за полем.
+chatter.guard.8	Спіть спокійно, я на посту.
+ui.survivors.visitors_title	Біля воріт
+ui.survivors.visitor	{0} · піде через {1} год
+ui.survivors.visitor_left	Не дочекався(-лася) біля воріт: {0}
+ui.survivors.visitor_hint_gate	Щоб прийняти — підійди до воріт
+ui.survivors.visitor_hint_beds	Немає вільного ліжка — збудуй Намет
+ui.survivors.accept	Прийняти
+ui.survivors.decline	Відмовити
+ui.broadcast.on	Мовлення триває · сигнал через {0} · шанс гостя {1}%
+ui.broadcast.off	Мовлення вимкнене · шанс гостя {0}% за сигнал
+ui.broadcast.fuel_left	· пального на {0} год
+ui.broadcast.visitors	Гостей біля воріт: {0}
+ui.broadcast.turn_on	Увімкнути мовлення\n{0} / {1} год
+ui.broadcast.turn_off	Вимкнути мовлення
+ui.broadcast.no_fuel	Немає пального для мовлення
+ui.broadcast.free	безкоштовно
+ui.broadcast.debug_signal	Гість біля воріт (налагодження)
+ui.radio_event.title	Ефір · 14,2
+ui.radio_event.open	Ефір
+ui.radio_event.open_signal	Ефір: сигнал!
+ui.radio_event.panel_signal	Вежа впіймала сигнал: «{0}» — дай відповідь в ефірі
+ui.radio_event.no_tower	Немає радіовежі — ефіру не чути.
+ui.radio_event.quiet	В ефірі шурхіт і перешкоди. Наступний сигнал — приблизно через {0}.
+ui.radio_event.reward	Якщо відповісти: {0}
+ui.radio_event.reward_rescued	врятованих до воріт {0}
+ui.radio_event.answer_in	Відповісти можна ще {0}.
+ui.radio_event.send_hint	Піде {0}: {1} год, ризик поранення {2}%.
+ui.radio_event.send	Відправити: {0}
+ui.radio_event.nobody	Нікого відправити: усі зайняті, поранені або в таборі нікого.
+ui.radio_event.send_nobody	Нікого відправити
+ui.radio_event.cache_hint	Схованка — на локації «{0}». Запиши координати й повернися звідти живим.
+ui.radio_event.accept_cache	Записати координати
+ui.radio_event.cache_accepted	Координати записано: «{0}». Повернися звідти живим із рейду — схованка твоя. Залишилося {1}.
+ui.radio_event.forget	Забути про схованку
+ui.radio_event.decline	Не відповідати
+ui.radio_event.away	Пішли на сигнал. Повернуться через {0}.
+ui.radio_event.trip	сигнал «{0}»
+ui.hero.button	Герой · рів. {0}
+ui.hero.button_points	Герой · рів. {0} (+{1})
+ui.base.raid_xp	Досвід героя за рейд: +{0}
+ui.base.raid_rescued	Врятовано вцілілого ({0}) — чекає біля воріт табору
+ui.base.raid_level_up	Новий рівень: {0}! Очок навичок: +{1} — кнопка «Герой»
+ui.base.raid_xp_lost	Досвід за рейд згорів.
+ui.loadout.carry_bonus	Рюкзак більший на {0} — навичка «Вантажопідйомність»
+ui.trader.button	Торговець
+ui.trader.button_here	Торговець тут!
+ui.trader.title	Торговець
+ui.trader.away	Торговець у дорозі. Приїде приблизно через {0}.
+ui.trader.here	Фургон біля воріт. Поїде через {0}.
+ui.trader.barter_header	Обмін на ресурси зі складу:
+ui.trader.special_header	Спецпропозиції — за перегляд реклами:
+ui.trader.left	залишилося обмінів: {0}
+ui.trader.trade	Обміняти
+ui.trader.sold_out	Закінчилося
+ui.trader.not_enough	Не вистачає
+ui.trader.stash_full	Склад повний
+ui.trader.watch_ad	Дивитися рекламу
+ui.trader.ad_not_ready	Реклама не готова
+ui.trader.taken	Забрано
+ui.trader.special_weapon	зброя · одна за приїзд
+ui.trader.special_armor	спорядження · одне за приїзд
+ui.trader.toast_arrived	Приїхав торговець — поїде через {0}
+ui.trader.debug_arrive	Приїхати зараз (налагодження)
+ui.ads.playing	Реклама · {0}
+ui.ads.stub	Заглушка: тут буде відеореклама
+ui.ads.skip	Пропустити (без нагороди)
+quest.stat.trades	Угод із торговцем: {0}/{1}
+ui.radio_event.last	Минулий сигнал: {0}
+ui.radio_event.log_missed	«{0}» — ніхто не відповів.
+ui.radio_event.log_returned	{0} повернувся(лася) («{1}»): {2}.
+ui.radio_event.log_cache	Схованку знайдено («{0}»): {1}.
+ui.radio_event.log_rescued	біля воріт врятованих: {0}
+ui.radio_event.toast_signal	Вежа впіймала сигнал: «{0}»
+ui.radio_event.toast_done	Ефір: «{0}» — готово
+ui.radio_event.debug_signal	Сигнал зараз (налагодження)
+ui.radio_event.debug_skip	+3 год (налагодження)
+radio_event.distress_station.title	Заправка на трасі
+radio_event.distress_station.text	«…хто-небудь! Ми на заправці біля траси, замкнулися в коморі. Їх багато, вони шкребуться у двері… У нас дитина. Будь ласка…»
+radio_event.distress_pharmacy.title	Аптека на розі
+radio_event.distress_pharmacy.text	«Говорить медсестра з аптеки на Садовій. Я на даху, драбину скинула. Води на день. Можу перев'язати будь-кого, хто мене звідси забере».
+radio_event.caravan_bridge.title	Караван біля мосту
+radio_event.caravan_bridge.text	«…колона стала біля старого мосту. Людей немає, фургони цілі: консерви, вода, каністри. Хто перший — того й вантаж. Кінець зв'язку».
+radio_event.caravan_truck.title	Фура з інструментом
+radio_event.caravan_truck.text	«Водій фури, рейс на будбазу. Застряг у кюветі, кабіну не відчиню — надворі ці. У кузові метал і запчастини. Допоможіть вибратися — забирайте все».
+radio_event.cache_hunter.title	Схованка мисливця
+radio_event.cache_hunter.text	Механічний голос повторює цифри. Декодувати просто — це координати. Місце — «{0}». Наприкінці приписка: «Мисливська схованка. Беріть, мені вже не потрібно».
+radio_event.cache_military.title	Військова схованка
+radio_event.cache_military.text	Коротке армійське зведення на відкритій частоті: «Пункт постачання 7 залишено. Вантаж не вивезено». Координати вказують на «{0}».
+ui.broadcast.horde_risk	Ефір чують і зомбі: орда сильніша на {0}% (макс. +{1}%)
+ui.camp.workers	Працівники {0}/{1}: {2} · швидше на {3}%
+ui.camp.workers_stat	(важлива {0})
+ui.camp.worker_add	+ Працівник: {0} (+{1}%)
+ui.camp.worker_none	Немає вільних вцілілих
+ui.camp.worker_full	Усі місця зайняті
+ui.camp.worker_remove	Зняти працівника
+ui.stat.strength	сила
+ui.stat.aim	влучність
+ui.stat.wits	кмітливість
+ui.stat.endurance	витривалість
+ui.survivors.has_job	працює
+ui.survivors.guard_job	охорона периметра
+ui.survivors.guards	Охорона: {0}/{1} · оборона вночі {2}
+ui.survivors.gear	Речі
+ui.survivors.away	на вилазці: {0}, повернеться через {1}
+ui.survivors.injured	поранений(а) — лежить ще {0}
+ui.expeditions.open	Вилазки
+ui.expeditions.title	Вилазки
+ui.expeditions.close	Закрити
+ui.expeditions.count	На вилазках: {0}/{1}. Ходять лише туди, де боса вже переможено.
+ui.expeditions.away_line	{0} — {1}, повернеться через {2}
+ui.expeditions.hours	{0} год
+ui.expeditions.who	Піде: {0} · шанс поранення {1}%
+ui.expeditions.send	Відправити
+ui.expeditions.debug_boss	Боса переможено (налагодження)
+ui.expeditions.no_route	Немає маршруту
+ui.expeditions.boss_alive	Боса ще не переможено
+ui.expeditions.full	Усі місця на вилазках зайняті
+ui.expeditions.nobody	Нікого відправити: усі зайняті або поранені
+ui.expeditions.returned	{0} повернувся(лася) з вилазки ({1}): {2}.
+ui.expeditions.nothing	нічого не знайшов(ла)
+ui.expeditions.injured	Поранений(а) — поки лежить.
+ui.expeditions.lost	Не влізло на склад: {0}.
+ui.gear.title	Речі: {0}
+ui.gear.slot.head	Голова
+ui.gear.slot.body	Тіло
+ui.gear.slot.legs	Ноги
+ui.gear.slot.feet	Взуття
+ui.gear.slot.weapon	Зброя
+ui.gear.equip	Вдягнути
+ui.gear.change	Змінити
+ui.gear.remove	Зняти
+ui.gear.close	Закрити
+ui.gear.no_items	На складі немає відповідних речей.
+ui.gear.stash_full	Склад повний — нікуди покласти.
+ui.gear.equipped	Вдягнено: {0}.
+ui.gear.guard_on	В охорону ({0}/{1})
+ui.gear.guard_off	Зняти з охорони
+ui.gear.guard_ok	В охороні: удень спить, уночі на посту біля огорожі.
+ui.gear.guard_no_weapon	В охорону — лише зі зброєю.
+ui.gear.guard_full	Охорона вже повна ({0}).
+ui.gear.guard_lost	Без зброї — знятий(а) з охорони.
+ui.gear.guard_power	сила в охороні {0}
+ui.gear.guard_busy	На вилазці або поранений(а) — не зараз.
+ui.survivors.empty	Поки нікого. Рятуй людей у рейдах; для нових потрібні ліжка (Намет, Дім)
+ui.survivors.debug_add	+1 вцілілий (налагодження)
+ui.survivors.debug_skip	+8 годин (налагодження)
+ui.survivors.close	Закрити
+building.tent.name	Намет
+ui.base.location_closed	{0} (закрито)
+ui.location.locked	Закрито: встанови в радіовежу «{0}»
+ui.location.locked_scout	Закрито: спершу вистежте, де їхній табір
+ui.location.stolen	Там ваше: {0}
+ui.location.stolen_more	і ще {0}
+ui.location.leader_away	Шибеник поранений — його в таборі немає
+ui.location.in_development	Відкрито, але локація ще в розробці
+ui.location.reward	бос охороняє: {0}
+ui.location.radio_cache	тут схованка за координатами
+ui.radio.status	Деталей радіо встановлено: {0} з {1}
+ui.radio.next	Наступна: {0} → відкриє «{1}»
+ui.radio.all_installed	Сигнал розшифровано — усі деталі на місці
+ui.radio.install	Встановити: {0}\nвідкриє «{1}»
+location.farm_outskirts.name	Околиці ферми
+location.farm_outskirts.desc	Тихі поля й будинки навколо ферми
+location.junkyard.name	Автозвалище
+location.junkyard.desc	Лабіринт із машин; багато металу й деталей
+location.junkyard.boss	Бугай
+location.meat_plant.name	М'ясокомбінат
+location.meat_plant.desc	Холодильні камери й цехи; їжа та метал
+location.meat_plant.boss	М'ясник
+location.hospital.name	Лікарня
+location.hospital.desc	Довгі коридори; головне місце по ліки
+location.hospital.boss	Крикун
+location.oil_depot.name	Нафтобаза
+location.oil_depot.desc	Цистерни й пожежі; пальне та запальне
+location.oil_depot.boss	Піроман
+location.treatment_plant.name	Очисні споруди
+location.treatment_plant.desc	Кислотні відстійники й тунелі; хімікати
+location.treatment_plant.boss	Матка
+location.amusement_park.name	Луна-парк
+location.amusement_park.desc	Джерело сигналу. Фінал
+location.amusement_park.boss	Конферансьє
+location.raider_camp.name	Старий кар'єр
+location.raider_camp.desc	Табір банди Шибеника: уступи, техніка, вагончики
+location.raider_camp.boss	Шибеник
+ui.base.to_raid	У РЕЙД
+ui.base.reset_save	Скинути збереження
+ui.base.raid_success	Рейд успішний! Винесено:
+ui.base.raid_failed	Ти загинув. Втрачено:
+ui.base.nothing	нічого
+ui.base.first_visit	Ферма діда. Ворота навстіж, у домі тихо.\n— Дідусю, ти де?..
+ui.base.debug_resources	+{0} ресурсів (налагодження)
+ui.common.ok	Зрозуміло
+ui.common.close	Закрити
+ui.build.menu_button	БУДІВНИЦТВО
+ui.build.title	Будівлі
+ui.build.card	<b>{0}</b>  {1}\n{2}\n{3}
+ui.build.cost_line	{0} · {1}
+ui.build.built_at_start	Є на фермі з початку гри
+ui.build.count	{0}/{1}
+ui.build.status_ok	{0}: вільно {1}
+ui.build.reason_no_lot	Немає вільного місця ({0})
+ui.build.reason_resources	Не вистачає ресурсів
+ui.build.choose_lot	Куди поставити «{0}»? Підійди до ділянки, що блимає, і натисни «Збудувати тут» (E)
+ui.build.cancel	Скасувати
+ui.camp.lot_small	Мала ділянка
+ui.camp.lot_large	Велика ділянка
+ui.camp.lot_perimeter	Місце біля огорожі
+ui.camp.lot_empty	Вільно. Що збудувати?
+ui.camp.no_options	Сюди поки нічого поставити
+ui.camp.lot_built	Рівень {0} з {1} · {2}
+ui.camp.build_option	{0}\n{1} · {2}
+ui.camp.upgrade	Покращити до рів. {0}\n{1} · {2}
+ui.camp.max_level	Максимальний рівень
+ui.camp.title_branch	{0} — {1}
+ui.camp.branch_choice	<b>Рів. {0} — на вибір:</b>
+ui.camp.branch_line	<b>{0}</b>: вогонь по орді {1}, по рейдерах {2} · {3} шт. {4} за напад · міцність {5}
+ui.camp.upgrade_branch	Рів. {0}: {1}\n{2} · {3}
+ui.camp.refit	Переобладнати: {0}\n{1} · {2}
+ui.defense.fire_raid	по рейдерах {0}
+building.turret.flamethrower.name	Вогнемет
+building.turret.flamethrower.desc	Палить усіх, хто підійшов до огорожі. По орді — найсильніший; рейдери тримають дистанцію — по них удвічі слабший.
+building.turret.minigun.name	Мініган
+building.turret.minigun.desc	Суцільний вогонь на будь-яку дистанцію — найкращий проти рейдерів. По орді середньо, набоїв 9 мм іде багато.
+ui.camp.constructing	Будівництво до рів. {0}: залишилося {1} ({2}%)
+ui.camp.cost_item	{1} {0}
+ui.camp.cost_progress	{0} {1}/{2}
+ui.camp.free	безкоштовно
+ui.camp.reason_max_count	Уже збудовано (максимум {0})
+ui.camp.reason_requires	Потрібно: {0} рів. {1}
+ui.camp.debug_finish	Добудувати зараз\n(налагодження)
+ui.camp.debug_skip_hour	Промотати 1 годину\n(налагодження)
+ui.camp.next_level	Наст. рівень:
+ui.camp.effect_storage	склад +{0} місць
+ui.camp.effect_production	{0}: {1} на годину (запас до {2})
+ui.camp.stored	· накопичено {0}/{1}
+ui.camp.collect	Зібрати\n{0} × {1}
+ui.camp.stash_full	Склад повний\n(покращ склад)
+ui.camp.craft_open	Крафт\n(боєприпаси, зброя, спорядження)
+ui.craft.title	{0} — крафт (рів. {1} з {2})
+ui.craft.tab_ammo	Боєприпаси
+ui.craft.tab_weapons	Зброя
+ui.craft.tab_equipment	Спорядження
+ui.craft.idle	Зараз нічого не робиться
+ui.craft.in_stash	на складі {0}
+ui.craft.locked	Потрібна {0} рів. {1}
+ui.craft.level_short	Рів. {0}
+ui.craft.make	Зробити
+ui.craft.busy	Зайнято
+ui.craft.armor	броня {0}%
+ui.craft.set	сет «{0}»
+ui.craft.empty	Тут поки нічого не можна зробити
+ui.craft.close	Закрити
+ui.equip.slot.head	Голова
+ui.equip.slot.body	Тіло
+ui.equip.slot.legs	Ноги
+ui.equip.slot.feet	Ступні
+ui.equip.slot.none	—
+ui.rarity.common	Звичайне
+ui.rarity.uncommon	Незвичайне
+ui.rarity.rare	Рідкісне
+ui.rarity.epic	Епічне
+ui.rarity.legendary	Легендарне
+set.scavenger.name	Мародер
+ui.camp.craft_in_progress	Робиться: {0} ×{1} — залишилося {2} ({3}%)
+ui.camp.craft_ready	<color=#9be29b>Готово: {0} ×{1} — забери</color>
+ui.camp.craft_collect	Забрати\n{0} × {1}
+ui.camp.debug_finish_craft	Доробити зараз\n(налагодження)
+ui.camp.come_closer	Підійди ближче, щоб будувати чи збирати
+ui.base.interact_open	Відкрити\n{0}
+ui.base.interact_close	Закрити\n{0}
+ui.base.interact_build	Збудувати тут\n{0}
+ui.raid.extracting	Евакуація… {0}
+ui.raid.exit	ВИХІД
+ui.raid.exit_distance	ВИХІД {0} м
+ui.boss.enraged	ЛЮТЬ
+ui.raid.armor	Броня {0}%
+ui.raid.bag.hint	Рюкзак — Tab / I
+ui.raid.bag.title	РЮКЗАК
+ui.raid.bag.close_hint	Tab / Esc — закрити. Гра на паузі
+ui.raid.bag.hero	Герой
+ui.raid.bag.health	Здоров'я {0}/{1}
+ui.raid.bag.armor	Броня {0}%
+ui.raid.bag.backpack	Рюкзак {0}/{1}
+ui.raid.bag.pouch	Підсумок (набої) {0}/{1}
+ui.raid.bag.slot.head	Голова — порожньо
+ui.raid.bag.slot.body	Тіло — порожньо
+ui.raid.bag.slot.legs	Ноги — порожньо
+ui.raid.bag.slot.feet	Ступні — порожньо
+ui.raid.bag.select	Обери предмет
+ui.raid.bag.stat.armor	Захист: {0}%
+ui.raid.bag.stat.heal	Лікує: {0}
+ui.raid.bag.stat.count	Кількість: {0}
+ui.raid.bag.equip	Вдягнути
+ui.raid.bag.unequip	Зняти
+ui.raid.bag.use	Використати
+ui.raid.bag.drop	Викинути
+ui.raid.bag.no_space	У рюкзаку немає місця
+ui.raid.bag.skills	Навички
+ui.raid.bag.skills_points	Навички (+{0})
+ui.raid.xp	Рів. {0} · досвід {1}/{2} · +{3} за рейд
+ui.raid.xp_max	Рів. {0} (максимум) · +{1} за рейд
+ui.raid.xp_points	Очки навичок: {0} (Tab)
+ui.skills.title	НАВИЧКИ
+ui.skills.header	Рівень {0} · вільних очок: {1}
+ui.skills.xp	Досвід: {0}/{1} до наступного рівня. Досвід за рейд зараховується на виході
+ui.skills.max_level	Максимальний рівень
+skill.health.name	Здоров'я
+skill.health.desc	+10 до максимуму здоров'я за очко
+skill.dodge.name	Ухилення
+skill.dodge.desc	Шанс, що удар не пройшов зовсім
+skill.crit.name	Крит
+skill.crit.desc	Шанс на подвійну шкоду кулею
+skill.reload.name	Перезаряджання
+skill.reload.desc	Перезаряджання швидше
+skill.accuracy.name	Влучність
+skill.accuracy.desc	Менший розкид куль
+skill.stamina.name	Витривалість
+skill.stamina.desc	Біг швидший
+skill.regen.name	Регенерація
+skill.regen.desc	Здоров'я відновлюється, якщо 5 с не били
+skill.looting.name	Мародер
+skill.looting.desc	Обшук ящиків швидший
+skill.luck.name	Удача
+skill.luck.desc	Шанс на зайвий предмет з ящика чи із зомбі
+skill.boss_hunter.name	Мисливець на босів
+skill.boss_hunter.desc	Більше шкоди по босах
+skill.carry.name	Вантажопідйомність
+skill.carry.desc	+1 комірка рюкзака за кожні 5 очок
+skill.stealth.name	Скритність
+skill.stealth.desc	Зомбі гірше бачать і чують героя
+skill.throwing.name	Метання
+skill.throwing.desc	Кидки далі й сильніше
+skill.toughness.name	Загартування
+skill.toughness.desc	Зниження шкоди поверх броні
+ui.raid.bag.full_health	Здоров'я й так повне
+ui.boss.defeated	ПЕРЕМОЖЕНО
+ui.boss.escaped	ПОРАНЕНИЙ І ВТІК
+ui.menu.title	SURVIVAL LIFE
+ui.menu.subtitle	прототип · версія {0}
+ui.menu.continue	Продовжити
+ui.menu.continue_info	Віллі рів. {0} · вцілілих {1} · рейдів {2}
+ui.menu.new_game	Нова гра
+ui.menu.new_game_confirm	Почати нову гру?\nСтаре збереження видалиться: табір, склад, вцілілі й прокачка Віллі.
+ui.menu.new_game_yes	Почати заново
+ui.menu.settings	Налаштування
+ui.menu.about	Про гру
+ui.menu.quit	Вихід
+ui.menu.about_text	Survival Life — виживання на фермі діда.\n\nРоблять: ddimacherkasov-hub і LoGGerty.\n\nВерсія {0}. Це прототип: моделі, звук і музика — пізніше.\nТут з'являться автори моделей і звуків.
+ui.settings.title	Налаштування
+ui.settings.tab.graphics	Графіка
+ui.settings.tab.audio	Звук
+ui.settings.tab.controls	Керування
+ui.settings.tab.game	Гра
+ui.settings.close	Закрити
+ui.settings.cancel	Скасувати
+ui.settings.on	Увімк
+ui.settings.off	Вимк
+ui.settings.quality	Якість
+ui.settings.quality.low	Низька
+ui.settings.quality.medium	Середня
+ui.settings.quality.high	Висока
+ui.settings.render_scale	Чіткість
+ui.settings.shadows	Тіні
+ui.settings.vsync	V-Sync
+ui.settings.fps	Кадрів на секунду
+ui.settings.fps_vsync	як в екрана
+ui.settings.fps_note	30 кадрів береже батарею, 60 — плавніше
+ui.settings.window	Режим вікна
+ui.settings.fullscreen	Повний екран
+ui.settings.windowed	У вікні
+ui.settings.resolution	Роздільність
+ui.settings.vol_master	Загальна гучність
+ui.settings.vol_music	Музика
+ui.settings.vol_effects	Ефекти
+ui.settings.vol_ambient	Атмосфера
+ui.settings.audio_note	Звуків у грі поки немає — гучність застосується, коли вони з'являться
+ui.settings.auto_aim	Автоприціл
+ui.settings.buttons_scale	Розмір кнопок
+ui.settings.buttons_opacity	Прозорість кнопок
+ui.settings.left_handed	Кнопки для шульги
+ui.settings.vibration	Вібрація
+ui.settings.controls_note	Кнопки на екрані — для телефона; на ПК миша й клавіатура
+ui.settings.language	Мова
+ui.settings.lang.ru	Русский
+ui.settings.lang.uk	Українська
+ui.settings.lang.en	English
+ui.settings.language_note	Уже відкриті вікна в грі змінять мову після виходу в головне меню
+ui.settings.damage_numbers	Цифри шкоди
+ui.settings.reset_progress	Скинути прогрес
+ui.settings.reset_confirm1	Стерти весь прогрес?\nТабір, склад, вцілілі, завдання й прокачка Віллі зникнуть.
+ui.settings.reset_yes	Так, стерти
+ui.settings.reset_confirm2	Точно? Повернути буде не можна.
+ui.settings.reset_yes2	Стерти назавжди
+intro.1	Ранок. Батько вже у формі, але не снідає — слухає службову рацію.\n«…напади по всьому району… постраждалі кусаються…»\n\nВін вимикає її й дивиться на Віллі:\n— Збирайся. Поїдеш до діда на ферму. Сьогодні ж.
+intro.2	Шум у коридорі.\nУдар у двері.\n\nПостріл.\n\nКрик.
+intro.3	Батько лежить біля порога.\n\nЛюдина, в яку він стріляв, повільно підводиться з підлоги…
+intro.4	БАХ.
+intro.5	Віллі витирає кров з обличчя й піднімає батьків пістолет.\n\n— Дідусю… я вже йду.
+ui.intro.next	Далі
+ui.intro.start	Почати
+ui.intro.skip	Пропустити
+ui.pause.title	Пауза
+ui.pause.resume	Продовжити
+ui.pause.settings	Налаштування
+ui.pause.exit	Вийти в меню
+ui.pause.exit_raid	Покинути рейд
+ui.pause.exit_confirm	Вийти в головне меню?\nГра збережеться. Будівництво й сезони йдуть і без тебе.
+ui.pause.exit_raid_confirm	Покинути рейд і повернутися в табір?\nЦе як загибель: усе з рюкзака й нерозвантажена здобич пропадуть, досвід за рейд згорить.
+ui.pause.exit_yes	Вийти
+ui.raid.rescue.call	Хтось кличе на допомогу!
+ui.raid.rescue.freeing	Розв'язую… {0}%
+ui.raid.rescue.following	Вцілілий із тобою ({0}/{1}) — доведи до виходу
+ui.raid.rescue.waiting	Вцілілий відстав — повернися по нього
+ui.raid.rescue.dead	Вцілілий загинув
+enemy.boss_brute.name	Бугай
+enemy.boss_butcher.name	М'ясник
+enemy.boss_screamer.name	Крикун
+enemy.boss_pyro.name	Піроман
+enemy.boss_matriarch.name	Матка
+enemy.boss_ringmaster.name	Конферансьє
+enemy.boss_sorvanets.name	Шибеник
+enemy.raider_shooter.name	Рейдер-стрілець
+enemy.raider_brawler.name	Рейдер-штурмовик
+enemy.raider_sniper.name	Рейдер-снайпер
+item.ammo_pistol.name	Набої 9 мм
+item.medkit.name	Аптечка
+item.serum.name	Сироватка
+item.grandpa_headphones.name	Дідові навушники
+item.ammo_shotgun.name	Набої 12 калібру
+item.ammo_rifle.name	Набої 7.62
+item.shotgun.name	Дробовик
+item.rifle.name	Гвинтівка
+item.assault_rifle.name	Автомат
+item.uzi_dual.name	Два УЗІ
+item.molotov.name	Коктейль Молотова
+item.acid_grenade.name	Кислотна граната
+item.ammo_pistol_ap.name	Бронебійні 9 мм
+item.ammo_rifle_ap.name	Бронебійні 7.62
+item.ammo_rifle_inc.name	Запальні 7.62
+item.ammo_shotgun_inc.name	Запальні 12 кал.
+item.bandage.name	Бинт
+item.food_can.name	Консерви
+item.water.name	Вода
+item.wood.name	Деревина
+item.metal.name	Метал
+item.radio_power_unit.name	Блок живлення (радіо)
+item.radio_copper_coil.name	Мідна обмотка (радіо)
+item.radio_amplifier.name	Підсилювач сигналу (радіо)
+item.radio_antenna_cable.name	Антенний кабель (радіо)
+item.radio_decoder.name	Декодер (радіо)
+item.cloth.name	Тканина
+item.fuel.name	Пальне
+item.parts.name	Деталі
+item.grenade.name	Граната
+item.pistol.name	Пістолет
+item.helmet_scavenger.name	Шолом мародера
+item.armor_scavenger.name	Броня мародера
+item.pants_scavenger.name	Штани мародера
+item.boots_scavenger.name	Черевики мародера
+item.assault_rifle_fragment.name	Фрагмент автомата
+item.rifle_fragment.name	Фрагмент гвинтівки
+building.house.name	Дім діда
+building.storage.name	Склад
+building.garden.name	Город
+building.well.name	Колодязь
+building.woodpile.name	Дровітня
+building.workshop.name	Майстерня
+building.infirmary.name	Лазарет
+building.generator.name	Генератор
+building.radio_tower.name	Радіовежа
+building.wall.name	Частокіл
+building.turret.name	Турель

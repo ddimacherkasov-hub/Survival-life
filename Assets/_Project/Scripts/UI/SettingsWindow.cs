@@ -30,6 +30,9 @@ namespace SurvivalLife.UI
         private InputAction closeAction;
         private GameObject confirm;
         private List<Vector2Int> resolutions;
+        private string builtLanguage;
+        private GameObject dim;
+        private GameObject panelRoot;
 
         public bool IsOpen => this != null && gameObject.activeSelf;
 
@@ -52,8 +55,23 @@ namespace SurvivalLife.UI
 
         private void Build()
         {
-            MenuUi.Dim(transform, 0.55f);
+            BuildPanel(0);
+            closeAction = new InputAction("CloseSettings", InputActionType.Button);
+            closeAction.AddBinding("<Keyboard>/escape");
+            closeAction.AddBinding("<Gamepad>/buttonEast");
+            closeAction.Enable();
+            GameSettings.Changed += Refresh;
+        }
+
+        /// <summary>Окно целиком (тексты — на текущем языке). Сменили язык — строим заново на той же вкладке.</summary>
+        private void BuildPanel(int startTab)
+        {
+            builtLanguage = GameSettings.Language;
+            tabButtons.Clear();
+            refreshers.Clear();
+            dim = MenuUi.Dim(transform, 0.55f);
             GameObject panel = MenuUi.Panel(transform, "Panel", new Vector2(1400f, 960f));
+            panelRoot = panel;
             MenuUi.Label(panel.transform, "Title", Loc.Get("ui.settings.title"), 56, TextAnchor.MiddleCenter,
                 new Vector2(0f, 420f), new Vector2(1200f, 90f));
             for (int i = 0; i < Tabs.Length; i++)
@@ -67,13 +85,7 @@ namespace SurvivalLife.UI
             body = bodyGo.transform;
             MenuUi.Button(panel.transform, "Close", Loc.Get("ui.settings.close"), new Vector2(0f, -410f),
                 new Vector2(420f, 100f), Close, MenuUi.AccentColor);
-            ShowTab(0);
-
-            closeAction = new InputAction("CloseSettings", InputActionType.Button);
-            closeAction.AddBinding("<Keyboard>/escape");
-            closeAction.AddBinding("<Gamepad>/buttonEast");
-            closeAction.Enable();
-            GameSettings.Changed += Refresh;
+            ShowTab(startTab);
         }
 
         private void OnDestroy()
@@ -123,6 +135,14 @@ namespace SurvivalLife.UI
 
         private void Refresh()
         {
+            if (builtLanguage != GameSettings.Language && panelRoot != null)
+            {
+                // Новый язык — перестроить окно (тексты берутся при постройке)
+                Destroy(dim);
+                Destroy(panelRoot);
+                BuildPanel(tab);
+                return;
+            }
             foreach (Action refresh in refreshers)
             {
                 refresh();
@@ -220,8 +240,8 @@ namespace SurvivalLife.UI
         private void BuildGame()
         {
             AddStepper("ui.settings.language", () => StepLanguage(-1), () => StepLanguage(1),
-                () => Loc.Get("ui.settings.lang." + GameSettings.Language)
-                      + (GameSettings.Language == "ru" ? string.Empty : " " + Loc.Get("ui.settings.lang_soon")));
+                () => Loc.Get("ui.settings.lang." + GameSettings.Language));
+            AddNote("ui.settings.language_note");
             AddToggle("ui.settings.damage_numbers", () => GameSettings.DamageNumbers, GameSettings.SetDamageNumbers);
             if (onResetProgress != null)
             {

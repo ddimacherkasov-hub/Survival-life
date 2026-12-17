@@ -21,6 +21,7 @@ namespace SurvivalLife.Core
         private const string Prefix = "settings.";
 
         private static bool initialized;
+        private static bool valuesLoaded;
         private static GraphicsPresets presets;
         private static UniversalRenderPipelineAsset originalPipeline;
         private static UniversalRenderPipelineAsset runtimePipeline;
@@ -84,12 +85,17 @@ namespace SurvivalLife.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Init()
         {
-            if (initialized)
+            if (!valuesLoaded)
+            {
+                valuesLoaded = true;
+                Load();
+            }
+            // В редакторе вне Play (генераторы зовут Loc.Get → язык) — только читаем настройки, рендер не трогаем
+            if (initialized || !Application.isPlaying)
             {
                 return;
             }
             initialized = true;
-            Load();
             ApplyAll();
             Application.quitting += RestorePipeline;
         }
@@ -115,7 +121,22 @@ namespace SurvivalLife.Core
             vibration = PlayerPrefs.GetInt(Prefix + "vibration", 1) == 1;
             autoAim = PlayerPrefs.GetInt(Prefix + "auto_aim", 1) == 1;
             damageNumbers = PlayerPrefs.GetInt(Prefix + "damage_numbers", 1) == 1;
-            language = PlayerPrefs.GetString(Prefix + "language", "ru");
+            language = PlayerPrefs.GetString(Prefix + "language", SystemLanguageCode());
+        }
+
+        /// <summary>Язык по устройству: украинский → uk, русский/белорусский → ru, остальные → en.</summary>
+        private static string SystemLanguageCode()
+        {
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Ukrainian:
+                    return "uk";
+                case SystemLanguage.Russian:
+                case SystemLanguage.Belarusian:
+                    return "ru";
+                default:
+                    return "en";
+            }
         }
 
         /// <summary>Первый запуск: ПК — высокое, телефон — среднее, слабый телефон — низкое.</summary>

@@ -1,0 +1,971 @@
+# Survival Life — переклад: English. Формат: ключ<TAB>текст, \n — перенос рядка.
+# Російський текст-джерело — у Scripts/Localization/Loc.cs. Чого бракує — Survival Life → Localization → Check Translations.
+ui.base.title	Base — Grandpa's farm
+ui.base.stash	Storage
+ui.base.stash_capacity	Storage {0}/{1}
+ui.base.raid_lost_backpack	Also lost — what was still in your backpack, not unloaded:
+ui.base.raid_unload_hint	The loot is in your backpack — carry it to the storage.
+ui.loadout.title	Raid loadout
+ui.loadout.cancel	Cancel
+ui.loadout.empty	No weapons, armor, ammo or medicine in storage. You'll only take the pistol and emergency ammo.
+ui.loadout.row	<b>{0}</b>\nin storage {1}
+ui.loadout.row_wear	<b>{0}</b>\nin storage {1} · armor {2}%
+ui.loadout.wear	Will wear (no slots): {0}
+ui.loadout.slots	Backpack: {0}/{1} slots · Pouch (ammo): {2}/{3}
+ui.loadout.no_room_for_loot	Backpack is full — no room left for loot
+ui.loadout.emergency_ammo	The pistol is always with you; 12 rounds of 9 mm are free
+ui.base.raid_confirm	Backpack not unloaded!\nPress again to go raiding
+ui.base.backpack_banner	Backpack: {0} items — take it to storage
+ui.base.carried	In the hero's backpack (not unloaded):
+ui.base.interact_unload	Unload backpack\n{0} items
+ui.camp.unload	Unload backpack\n{0} items
+ui.base.stash_empty	Storage is empty
+ui.base.loadout_summary	Where: <b>{5}</b>\nTaking on the raid: {0} items\nBackpack {1}/{2} · pouch {3}/{4}
+ui.location.boss	boss: {0}
+ui.survivors.title	Survivors
+ui.survivors.button	Survivors {0}/{1}
+ui.survivors.beds	Beds taken: {0} of {1}
+ui.survivors.pending	waiting at the gate: {0} (need beds — Tent, House)
+ui.survivors.supply	Food will last {0} h, water — {1} h
+ui.survivors.unhappy_warning	{0}: in a bad mood — will leave in {1} h unless fed
+ui.survivors.left	Left the camp: {0}
+ui.survivors.mood	mood {0}
+ui.survivors.stats	Strength {0} · aim {1} · wits {2} · endur. {3}
+ui.survivors.meal_in	eats in {0}
+ui.survivors.no_job	no job
+ui.survivors.works_at	works at: {0}
+ui.interior.open	Interior: beds
+ui.interior.title	{0} — interior (lvl {1}, {2}×{3})
+ui.interior.status	Beds in camp: {0} · survivors: {1}
+ui.interior.selected	Placing: {0} {1} — {2}. Tap a cell (bottom-left corner)
+ui.interior.option	{0} {1}\n{2}
+ui.interior.rotate	Rotate: {0}
+ui.interior.remove	Remove (refund resources)
+ui.interior.remove_hint	Tap furniture to remove it
+ui.interior.close	Close
+ui.interior.door	Door
+ui.interior.come_closer	Go to the House to arrange furniture
+ui.interior.no_room	Doesn't fit: goes past the walls
+ui.interior.blocked	Spot is taken (furniture or door)
+ui.interior.no_resources	Not enough resources
+ui.interior.bed_in_use	The bed is in use: survivors would have nowhere to sleep
+ui.interior.stash_full	Storage is full — nowhere to return resources
+ui.interior.cant	Not allowed
+furniture.bed.name	Bed
+ui.room.enter	Go inside
+ui.defense.durability	Durability {0}/{1}
+ui.defense.broken	destroyed, gives no protection
+ui.defense.fire	Firepower {0}
+ui.defense.fire_ammo	Firepower {0} · per attack {1}: {2}
+ui.defense.silent	not firing (destroyed or out of ammo)
+ui.defense.total	Camp defense: firepower {0} (guards + turrets), durability {1}
+ui.defense.effect	durability {0}
+ui.defense.effect_fire	durability {0}, firepower {1}
+ui.defense.repair	Repair: {0}
+ui.defense.debug_damage	Damage (debug)
+ui.attack.warning	Horde attack tonight in {0}: strength ~{1}, camp firepower {2}
+ui.attack.warning_weak	Not enough firepower — the palisade and turrets will take the hit
+ui.attack.warning_radio	(radio +{0})
+ui.quests.button	Quests
+ui.quests.button_ready	Quests ({0}!)
+ui.quests.title	Quests
+ui.quests.summary	Active: {0} · done: {1}
+ui.quests.empty	No quests yet.
+ui.quests.tab.all	All
+ui.quests.tab.story	Story
+ui.quests.tab.season	Season
+ui.quests.tab.requests	Requests
+ui.quests.tab.contracts	Contracts
+ui.quests.tab_ready	({0}!)
+ui.quests.empty_story	No story quests right now.
+ui.quests.empty_season	No seasonal quests — they unlock after "Our Own Food", each season has its own.
+ui.quests.empty_requests	Survivors aren't asking for anything. Requests come on their own every few hours.
+ui.quests.empty_contracts	No contracts — neighbors will send them over the radio every few hours.
+ui.quests.completed	done!
+ui.quests.claim	Claim reward
+ui.quests.reward	Reward: {0}
+ui.quests.stash_full	The reward won't fit in storage — make some room.
+ui.quests.missing_items	The required items are no longer in storage.
+ui.quests.debug_complete	Complete (debug)
+ui.quests.toast_new	New quest: "{0}"
+ui.quests.toast_done	Quest complete: "{0}" — claim your reward
+ui.quests.goal.build	Build: {0} — {1}/{2}
+ui.quests.goal.build_level	Build: {0} lvl {1} — {2}/{3}
+ui.quests.goal.have	In storage: {0} — {1}/{2}
+ui.quests.goal.hand_in	Hand in: {0} — {1}/{2}
+ui.quests.goal.survivors	Survivors in camp: {0}/{1}
+ui.quests.goal.radio_parts	Radio parts in the tower: {0}/{1}
+ui.quests.goal.boss	Defeat: {0} ({1})
+ui.quests.goal.days	Survive days: {0}/{1}
+quest.stat.raids	Go on a raid: {0}/{1}
+quest.stat.raids_survived	Return from a raid alive: {0}/{1}
+quest.stat.rescued	Rescue survivors on raids: {0}/{1}
+quest.stat.bosses	Defeat bosses: {0}/{1}
+quest.stat.attacks	Survive horde attacks: {0}/{1}
+quest.stat.attacks_repelled	Repel horde attacks: {0}/{1}
+quest.stat.crafted	Craft in the workshop: {0}/{1}
+quest.stat.recruited	Take in radio guests: {0}/{1}
+quest.stat.radio_events	Answer tower signals: {0}/{1}
+hero.name	Willy
+ui.tutorial.note_title	Grandpa's note
+ui.tutorial.ok	Got it
+ui.tutorial.skip	Skip tutorial
+tutorial.first_raid	"The house is empty, so is the barn. No food, no tools… I need to search the area — I still have Dad's pistol."
+tutorial.unload	"The backpack is stuffed. I need to haul it all to the storage and unload."
+tutorial.build_garden	Kiddo! If you're reading this and I'm not here — don't wait, settle in. Food first: put a garden on a small plot, you'll find boards and rags around. Walk up to the plot and build.
+tutorial.collect	"First harvest! Time to collect — the bed won't grow more than it can hold."
+tutorial.survivor_work	"There are more of us now. Let someone tend the garden — with a worker everything grows faster."
+tutorial.night_prepare	They come at night — to noise and light. Build a palisade by the fence, and whoever can shoot should stand guard. The bigger the farm, the more of them crawl in.
+tutorial.night_report	"We made it through the night. Whatever they broke needs fixing — walk up to the fence. And no time to relax: the camp grows, so does the horde."
+tutorial.radio_tower	I didn't build the tower for music. Turn on the broadcast — people in need will come to the gate. Just remember: everyone hears it. The dead, and the living with guns.
+tutorial.radio_signal	"The tower picked something up! I should listen — maybe someone needs help."
+tutorial.raid_move.touch	"Quiet… I'll move carefully. Move with the stick on the left."
+tutorial.raid_move.pc	"Quiet… I'll move carefully. Move with W A S D, I look where the mouse is."
+tutorial.raid_shoot.touch	"A dead one! I press "Fire" on the right — the aim locks onto the nearest."
+tutorial.raid_shoot.pc	"A dead one! Aim with the mouse, shoot with the left button. Headshots are best."
+tutorial.raid_reload.touch	"The magazine is almost empty. Reload with the yellow button while nobody's close."
+tutorial.raid_reload.pc	"The magazine is almost empty. Reload with R while nobody's close."
+tutorial.raid_loot.touch	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
+tutorial.raid_loot.pc	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
+tutorial.raid_bag.touch	"To check what I've got — the backpack, button at the top right. I can put on armor and drop junk there too."
+tutorial.raid_bag.pc	"To check what I've got — the backpack, Tab. I can put on armor and drop junk there too."
+tutorial.raid_heal.touch	"Got hit… I have a bandage — the green button, I'll patch up."
+tutorial.raid_heal.pc	"Got hit… I have a bandage — H, I'll patch up."
+tutorial.raid_extract.touch	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, everything in the backpack is lost."
+tutorial.raid_extract.pc	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, everything in the backpack is lost."
+ui.quests.toast_new_personal	Willy: "{0}"
+ui.quests.diary	Grandpa's diary
+ui.quests.record_page	{0} of {1}
+ui.quests.record_prev	‹ Back
+ui.quests.record_next	Next ›
+quest.goal.enter_house	Enter Grandpa's house — {0}/{1}
+quest.personal_empty_house.title	The Empty House
+quest.personal_empty_house.desc	Grandpa hasn't been in touch since early summer. The door isn't locked, the house is empty. Go inside — maybe he left something.
+quest.personal_empty_house.record	<i>Grandpa's diary. One page survived, the rest are torn out.</i>\n\n"July 3. Third night the receiver picks up the same thing: music from an old show, laughter and numbers. Not a civilian frequency. Willy would say: Grandpa, it's just static. No, kiddo. Static doesn't repeat word for word.\n\nI'll hide the torn pages along the way. If I don't come back, at least someone will know what I figured out. I took the tower apart for parts, the blueprint is on the back."\n\n— Grandpa… where did you go?
+quest.goal.repair_house	Repair Grandpa's house to lvl 2 — {0}/{1}
+quest.personal_cellar.title	Grandpa's Cellar
+quest.personal_cellar.desc	Under a floorboard in the house is a hatch to the cellar, but it's blocked: a beam has sagged. Repair the house to level two to clear the rubble.
+quest.personal_cellar.record	<i>A note on the lid of a crate in the cellar.</i>\n\n"Kiddo! If you're here, you made it. The shotgun is oiled, the shells are dry, the cans are for a rainy day. Your father shoots better than me, let him teach you when you come.\n\nAs for me, I won't be long. I'll be back before August — I promise."\n\n— Dad can't teach me anymore, Grandpa. I'll learn myself.
+quest.personal_tower.title	Grandpa's Tower
+quest.personal_tower.desc	On the back of the page is a radio tower blueprint in Grandpa's shaky handwriting. Build it by the blueprint.
+quest.personal_tower.record	<i>Notes on the blueprint.</i>\n\n"Run the mast to the north, antenna higher. If it's built right, you'll hear them on 14.2. Just don't answer right away. First listen to who else is answering."\n\nFrom the speaker — static, a scrap of music and laughter. The same one.
+quest.personal_junkyard.title	A Page from the Junkyard
+quest.personal_junkyard.desc	Grandpa wrote that he looked for tower parts at the junkyard. Now the Brute runs the place.
+quest.personal_junkyard.record	<i>A page from the crane's cab.</i>\n\n"July 12. Found an amplifier at the junkyard, but something found me too: huge, slow, hurls crates and debris. Barely got away. I'll leave this page here. If you're reading it, you're stronger than the old man. The signal leads further, into town."
+quest.personal_voice.title	A Voice on the Air
+quest.personal_voice.desc	Install three radio parts in the tower — the signal will get clearer.
+quest.personal_voice.record	<i>Intercepted broadcast, 14.2.</i>\n\n"…ladies and gentlemen, our finest act!" — laughter, applause. A click. Another voice, quiet and hoarse:\n"…Willy? If that's you — don't come here! You hear me? Stay at the farm, hold the gate…"\nMusic, a click, silence.\n\n— That's Grandpa. He's alive.
+quest.personal_decoder.title	Decoding
+quest.personal_decoder.desc	The fifth part is the decoder. It will tell you where the signal comes from.
+quest.personal_decoder.record	<i>Decoder printout.</i>\n\nCoordinates: the old amusement park across the river, the radio room behind the circus tent. The signal doesn't just come from there — someone is hosting it. And the host isn't alone: a familiar cough in the background.\n\n— Hold on, Grandpa. I'm coming.
+quest.personal_finale.title	Star of the Show
+quest.personal_finale.desc	The Ringmaster is holding Grandpa in the amusement park radio room and forcing him to speak on air. Go get him.
+quest.personal_finale.record	<i>The amusement park radio room.</i>\n\n— Willy?.. You've grown. And you have your father's eyes.\n\nGrandpa sits by the console, his sleeve stained brown. Catching your look, he smirks:\n"One of his 'audience' bit me, day before yesterday. I thought that was it — by morning I'd get up like them. But here I am, still talking into the mic. Must be spite keeping me going.\nTake me home, kiddo. We'll decide what to do with me there."\n\n— We'll decide, Grandpa. But at home.
+quest.personal_fate_cured.title	Grandpa Is Home
+quest.personal_fate_cured.desc	Grandpa went through the treatment and stayed at the farm.
+quest.personal_fate_cured.record	<i>A new page in Grandpa's diary.</i>\n\n"The bite has healed, my hands obey me, and at night I no longer feel drawn to the gate. My grandson pulled me out twice: first from the amusement park, then from the other side. The serum is bitter as a father's lecture, but it worked.\n\nI'll tune up the tower: many are still calling on 14.2. Now we'll answer together."
+quest.personal_fate_farewell.title	Farewell
+quest.personal_fate_farewell.desc	Grandpa asked to be let go while he's still himself.
+quest.personal_fate_farewell.record	<i>The last evening at the farm.</i>\n\nGrandpa sits on the porch with headphones on, listening to the air.\n"Don't treat me, kiddo. Medicine is for the living, and I've said my piece. Bury me behind the house, by the fence: you can see the tower from there."\nHe takes off the headphones and hands them to you:\n"Here. Now you're the voice on the air."\n\nIn the morning you dig by the far fence. The headphones are still warm.
+quest.personal_fate_lost.title	Too Late
+quest.personal_fate_lost.desc	The treatment came too late.
+quest.personal_fate_lost.record	<i>A night in the Infirmary.</i>\n\nThe dose came too late. Grandpa breathes heavily and keeps looking at the door.\n"Don't blame yourself, Willy. I stole a few extra days from them as it is — and spent them all with you."\nBefore dawn he asks for the headphones, listens to the static on 14.2 and smiles.\n\nYou bury him behind the house, by the far fence. You keep the headphones.
+quest.stat.grandpa_cured	Cure Grandpa: {0}/{1}
+quest.stat.grandpa_farewell	Say goodbye to Grandpa: {0}/{1}
+quest.stat.grandpa_lost	Grandpa wasn't saved: {0}/{1}
+grandpa.name	Grandpa
+ui.grandpa.title	Grandpa
+ui.grandpa.treat	Treat
+ui.grandpa.let_go	Let go
+ui.grandpa.dose	Give a dose: {0}
+ui.grandpa.debug_skip	Debug: +24 h
+ui.grandpa.button_choice	Grandpa awaits a decision
+ui.grandpa.button_due	Grandpa's treatment is due!
+ui.grandpa.button_wait	Grandpa: dose in {0}
+ui.grandpa.choice_text	Grandpa has been bitten. He's holding on — on spite and stubbornness — but he won't last long like this.\n\n<b>Treat</b> — Serum from the Hospital, then a medkit once a day. Miss it and he can't be saved.\n<b>Let go</b> — say goodbye while he's still himself.
+ui.grandpa.treat_needs	To start the treatment:
+ui.grandpa.need_infirmary	Infirmary
+ui.grandpa.need_item	{0}: {1}/{2}
+ui.grandpa.treat_course	The course is {0} doses, one per day. Miss {1} in a row and Grandpa can't be saved.
+ui.grandpa.treatment	Grandpa is in the Infirmary. Treatment: doses {0}/{1}.
+ui.grandpa.misses	Doses missed in a row: {0}/{1} — Grandpa is getting worse
+ui.grandpa.next_dose	Next dose in {0}
+ui.grandpa.dose_due	Time for a dose! {0} left, then it's missed
+ui.grandpa.toast_choice	Grandpa is at the farm. He's been bitten — you need to decide what to do
+ui.grandpa.toast_missed	Grandpa missed a dose ({0}/{1}) — he's getting worse
+ui.grandpa.toast_lost	Grandpa couldn't be saved…
+ui.grandpa.toast_cured	Grandpa is healthy and stays in the camp!
+quest.act1_garden.title	Our Own Food
+quest.act1_garden.desc	Canned food from raids will run out someday. Put a garden on a small plot — it feeds the camp by itself.
+quest.act1_supplies.title	Supplies for a Rainy Day
+quest.act1_supplies.desc	Collect a dozen cans in storage — from the garden or from raids.
+quest.act1_palisade.title	Walls
+quest.act1_palisade.desc	At night the dead drag themselves to the farm. Build a palisade on a plot by the fence.
+quest.act1_first_night.title	The First Night
+quest.act1_first_night.desc	The horde will come at night. Fight it off and don't let it break into the camp.
+quest.act1_well.title	Water
+quest.act1_well.desc	Without water you won't last a week. Dig a well — it fills the storage by itself.
+quest.act1_first_survivor.title	Not Alone
+quest.act1_first_survivor.desc	You can't hold the farm alone. Rescue a survivor on a raid or take in a guest at the gate once the tower works. A newcomer needs a free bed in the house.
+quest.act1_community.title	Our Own Community
+quest.act1_community.desc	Gather three survivors in the camp. Each needs a bed: place beds in the house (more room after repairs) or put up a tent.
+ui.quests.season_left	Until the end of the season: {0}
+ui.quests.request_left	Time left: {0}
+ui.quests.reward_mood_one	mood +{0}
+ui.quests.reward_mood_all	everyone's mood +{0}
+ui.quests.reward_stat	{0} +{1}
+ui.quests.toast_new_request	{1} asks: "{0}"
+ui.quests.toast_new_season	Seasonal quest: "{0}"
+ui.quests.toast_new_contract	New contract: "{0}"
+ui.raiders.title	Raiders
+ui.raiders.button	Raiders: {0}
+ui.raiders.button_envoy	Envoy at the gate!
+ui.raiders.button_raid	Raid in {0}
+ui.raiders.button_paused	Raiders went quiet
+ui.raiders.mood.calm	calm
+ui.raiders.mood.watching	watching
+ui.raiders.mood.angry	angry
+ui.raiders.inactive	Nobody knows about the camp yet.
+ui.raiders.raid_weak	Not enough firepower — the palisade won't hold people back!
+ui.raiders.status.calm	The local gang knows about the camp but isn't interested yet.
+ui.raiders.status.watching	The raiders are eyeing the camp. They'll come for tribute soon.
+ui.raiders.status.angry	The raiders are angry and hungry. Expect an envoy — more than one.
+ui.raiders.rich	The storage is bursting with valuables — it shows from afar.
+ui.raiders.radio	Survivors aren't the only ones listening to the air.
+ui.raiders.paused	Rascal is wounded and licking his wounds — the gang is quiet for another {0}.
+ui.raiders.raid_pending	Raider attack in {0}: gang ~{1}, camp firepower {2} (guards, everyone else at half strength, turrets).
+ui.raiders.hint	Threat goes down with: tribute, repelled raids, raiders killed on raids. A rich storage and radio broadcasts raise it.
+ui.raiders.envoy_speech	At the gate stands a man with a rifle and a red armband. "Nice little place you've got. Shame if it burned down. Share a bit and we'll be on our way."
+ui.raiders.envoy_speech_haggled	The envoy spat: "Fine, you talked me into it. But that's my final word."
+ui.raiders.tribute	Tribute:
+ui.raiders.answer_left	Waiting for an answer for another {0}. No answer means refusal.
+ui.raiders.haggle_who	{0} will haggle (wits {1}).
+ui.raiders.haggle_hero	Nobody but you can haggle: the chance is small.
+ui.raiders.refuse_hint	Refusal or a shot means a raid the next day. A failed haggle means a raid almost right away.
+ui.raiders.pay	Pay tribute
+ui.raiders.pay_not_enough	Not enough in storage
+ui.raiders.haggle	Haggle ({0}% chance)
+ui.raiders.haggled	Already haggled
+ui.raiders.refuse	Refuse
+ui.raiders.shoot	Shoot the envoy
+ui.raiders.debug_threat	+20 threat (debug)
+ui.raiders.debug_envoy	Envoy now (debug)
+ui.raiders.debug_raid	Raid now (debug)
+ui.raiders.debug_camp	Find their camp (debug)
+ui.raiders.toast_camp_found	{0} tracked the raiders: their camp is in the Old Quarry. It's now in the raid selection.
+ui.raiders.camp_found	Their camp is the <b>Old Quarry</b> (in the raid selection). Everything they took is there.
+ui.raiders.camp_unknown	Their camp's location is unknown. Survivors on expeditions can track the gang: aim and wits help, and the raid tracks are fresh.
+ui.raiders.button_battle	Raiders at the gate!
+ui.raiders.raid_battle	Raiders at the gate — the fight is on ({0})! Gang ~{1}, camp firepower {2}.
+ui.raiders.report_held	We fought off the raiders!
+ui.raiders.report_breach	The raiders broke through and robbed the storage!
+ui.raiders.report_offline	While you were away, raiders hit the camp.
+ui.raiders.report_battle	Gang strength {0} · camp firepower {1}
+ui.raiders.report_stolen	They took: {0}. It's now in their camp.
+ui.raiders.report_stolen_none	There was nothing to take.
+ui.raiders.report_trophies	Trophies from the dead: {0}
+ui.raiders.report_threat_down	The gang retreated and won't be back soon.
+ui.raiders.toast_envoy	A raider envoy is at the gate demanding tribute (waiting {0})
+ui.raiders.toast_paid	The raiders took the tribute and left
+ui.raiders.toast_haggle_won	Deal made: half the tribute
+ui.raiders.toast_haggle_lost	Haggling failed — the envoy left angry. Raid in {0}!
+ui.raiders.toast_refused	The envoy left: "You'll regret this." Raid in {0}
+ui.raiders.toast_shot	The envoy is shot. The gang won't forgive this — raid in {0}
+ui.raiders.button_market	Raiders: trade
+ui.raiders.market_title	Black Market
+ui.raiders.market_speech	The envoy isn't holding his rifle ready today — there's a sack on his back. "You pay on time, you can be dealt with. I've got goods the trader won't have. No tribute this time — want to trade?"
+ui.raiders.market_left	Leaves in {0}.
+ui.raiders.market_hint	Worse rates than the trader, but you won't find this anywhere else. Every deal calms the gang a little. Letting the envoy go has no consequences.
+ui.raiders.market_have	(in storage {0})
+ui.raiders.market_sold	Already bought
+ui.raiders.market_leave	Let the envoy go
+ui.raiders.debug_market	Black market now (debug)
+ui.raiders.toast_market	A raider envoy is at the gate — with goods this time (waiting {0})
+ui.raiders.toast_market_bought	Bought from the raiders: {0} ×{1}
+ui.raiders.toast_market_left	The envoy threw the sack over his shoulder and left
+ui.raiders.toast_ignored	The envoy didn't get an answer. Raid in {0}
+ui.location.contract	contract "{0}"
+quest.contract_kills.title	Clearing the Area
+quest.contract_kills.desc	The homestead across the river is calling on the radio: more and more dead in the area. Thin them out — anywhere.
+quest.goal.contract_kills	Kill zombies: {0}/{1}
+quest.contract_farm.title	Farm Outskirts
+quest.contract_farm.desc	The neighbors from the homestead want to cross the field to the farm — the road must be clear.
+quest.goal.contract_farm	Kill in the farm outskirts: {0}/{1}
+quest.contract_junkyard.title	Junkyard Cleanup
+quest.contract_junkyard.desc	The roadside workshop is looking for metal at the junkyard, but it's impassable. Help them and they'll share.
+quest.goal.contract_junkyard	Kill at the junkyard: {0}/{1}
+quest.contract_brutes.title	Bloaters
+quest.contract_brutes.desc	Bloaters at the junkyard are smashing cars where people are hiding. Put them down.
+quest.goal.contract_brutes	Kill bloaters: {0}/{1}
+quest.contract_meat_plant.title	Cold Storage
+quest.contract_meat_plant.desc	There's canned food left at the meat plant, but the halls are crawling with the dead. Clear the way and we'll split the cans.
+quest.goal.contract_meat_plant	Kill at the meat plant: {0}/{1}
+quest.contract_runners.title	Runners
+quest.contract_runners.desc	Runners chased the neighbors' scouts onto a workshop roof. Distract them and take them out.
+quest.goal.contract_runners	Kill runners: {0}/{1}
+quest.contract_hospital.title	The Wards
+quest.contract_hospital.desc	The community medic asks you to sweep the hospital: there's medicine, but the halls are packed with the dead.
+quest.goal.contract_hospital	Kill at the hospital: {0}/{1}
+quest.contract_police.title	Cops
+quest.contract_police.desc	Dead cops in body armor are a dangerous target. Someone has to stop them.
+quest.goal.contract_police	Kill cops: {0}/{1}
+quest.contract_oil_depot.title	Oil Depot
+quest.contract_oil_depot.desc	You won't survive winter without fuel. Clear the oil depot and we'll split the canisters.
+quest.goal.contract_oil_depot	Kill at the oil depot: {0}/{1}
+quest.contract_charred.title	The Charred
+quest.contract_charred.desc	The charred are shambling from the oil depot toward the homesteads. Stop them before they get there.
+quest.goal.contract_charred	Kill the charred: {0}/{1}
+quest.contract_boss_junkyard.title	The Brute Is Back
+quest.contract_boss_junkyard.desc	The hulk hurling debris has been seen at the junkyard again. Deal with him once more.
+quest.goal.contract_boss_junkyard	Defeat the Brute: {0}/{1}
+quest.contract_boss_meat_plant.title	The Butcher Again
+quest.contract_boss_meat_plant.desc	The clink of a chain is heard from the main hall again. The Butcher is alive — or someone very much like him.
+quest.goal.contract_boss_meat_plant	Defeat the Butcher: {0}/{1}
+quest.contract_boss_hospital.title	The Screamer Again
+quest.contract_boss_hospital.desc	At night a scream comes from the hospital again, and the dead flock to it from all around.
+quest.goal.contract_boss_hospital	Defeat the Screamer: {0}/{1}
+quest.contract_boss_oil_depot.title	The Pyro Again
+quest.contract_boss_oil_depot.desc	Smoke over the oil depot again. The Pyro is back at the pump station.
+quest.goal.contract_boss_oil_depot	Defeat the Pyro: {0}/{1}
+quest.contract_treatment_plant.title	Treatment Plant
+quest.contract_treatment_plant.desc	The homestead drinks river water downstream from the treatment plant — and the water is going bad. Clear the plant before even more breed there.
+quest.goal.contract_treatment_plant	Kill at the treatment plant: {0}/{1}
+quest.contract_boss_treatment_plant.title	The Matriarch Again
+quest.contract_boss_treatment_plant.desc	More egg clutches in the settling tanks. The Matriarch is back — burn the nest before the larvae crawl to the homesteads.
+quest.goal.contract_boss_treatment_plant	Defeat the Matriarch: {0}/{1}
+quest.contract_amusement_park.title	Intermission
+quest.contract_amusement_park.desc	Music from the amusement park is drawing the dead from all around again — the homestead hears it at night. Thin out the "audience" before the crowd heads for the river.
+quest.goal.contract_amusement_park	Kill at the amusement park: {0}/{1}
+quest.contract_boss_amusement_park.title	Encore!
+quest.contract_boss_amusement_park.desc	The Ringmaster's voice is on the radio again: "Second act! Don't go anywhere!" Someone's on stage again — close that act.
+quest.goal.contract_boss_amusement_park	Defeat the Ringmaster: {0}/{1}
+quest.contract_raiders.title	Teach the Gang a Lesson
+quest.contract_raiders.desc	The homestead across the river pays for every member of Rascal's gang — his men rob convoys on the road. Anywhere, but best at their home in the quarry.
+quest.goal.contract_raiders	Kill raiders: {0}/{1}
+quest.contract_boss_raider_camp.title	Wound Rascal
+quest.contract_boss_raider_camp.desc	The neighbors want Rascal laid up for a long time. You can't kill him — he's too tough — but shoot him enough that he runs.
+quest.goal.contract_boss_raider_camp	Wound Rascal: {0}/{1}
+quest.contract_fragment.title	Rifle Fragment
+quest.contract_fragment.desc	The roadside gunsmith is building a rifle and looking for a missing part. They say such parts turn up in crates at the junkyard.
+ui.quests.toast_failed	Missed: "{0}" — mood dropped
+ui.survivor_stat.strength	strength
+ui.survivor_stat.aim	aim
+ui.survivor_stat.wits	wits
+ui.survivor_stat.endurance	endurance
+quest.season_spring_repair.title	After the Winter
+quest.season_spring_repair.desc	The snow is gone, and you can see what winter did: the awning sagged, the fence boards are rotting. Fix it before the dead come crawling.
+quest.season_spring_scout.title	Spring Scouting
+quest.season_spring_scout.desc	The roads have dried. Time to check what changed in the area over the winter.
+quest.season_summer_drought.title	Drought
+quest.season_summer_drought.desc	Third week without a drop of rain. The garden is drying out — water is needed.
+quest.season_summer_nights.title	Hot Nights
+quest.season_summer_nights.desc	In the heat the dead roam all night. Show them the farm is best avoided.
+quest.season_autumn_stock.title	Winter Stock
+quest.season_autumn_stock.desc	Winter will come fast. Before the first snow there must be food and fuel in storage.
+quest.season_autumn_warm.title	Insulation
+quest.season_autumn_warm.desc	There's a draft from the cracks. Cloth is needed to stuff the windows and sew blankets.
+quest.season_winter_heat.title	Warm House
+quest.season_winter_heat.desc	The frost is getting harsher. The stove must burn until it lets up.
+quest.season_winter_hunger.title	Hungry Winter
+quest.season_winter_hunger.desc	The garden is under snow, people are angry and hungry. Throw a shared dinner — let everyone eat their fill.
+quest.request_medicine.title	Medicine for {0}
+quest.request_medicine.desc	{0} has been coughing for three days and fears it's not a cold. A medkit is needed.
+quest.request_warm.title	{0} Is Freezing
+quest.request_warm.desc	{0} sleeps in a jacket and still has chattering teeth. Wants to sew something warm — cloth is needed.
+quest.request_dinner.title	A Proper Dinner
+quest.request_dinner.desc	{0}: "A week of cold beans from a can. Can we eat like people just once?"
+quest.request_practice.title	{0} Wants to Shoot
+quest.request_practice.desc	{0} asks for ammo to practice behind the barn. Will shoot more accurately.
+quest.request_tinker.title	A Workshop for {0}
+quest.request_tinker.desc	{0} found an old receiver and wants to take it apart and put it back together. Parts and metal are needed.
+ui.conflict.title	Quarrel in the Camp
+ui.conflict.alert	Quarrel — settle it
+ui.conflict.toast	Quarrel: {0} and {1} — settle it
+ui.conflict.none	The camp is quiet, nobody's quarreling.
+ui.conflict.answer_in	Waiting for a decision for another {0}. If you don't step in, both will feel worse.
+ui.conflict.hint	Whoever you side with gets mood +{0}, the other −{1}. Reconcile — both +{2}, but you'll have to treat them.
+ui.conflict.side	{0} is right
+ui.conflict.reconcile	Reconcile: {0}
+ui.conflict.last	Last quarrel: {0}
+ui.conflict.result_side	you sided with {0}, {1} is offended.
+ui.conflict.result_reconciled	{0} and {1} made up over a shared dinner.
+ui.conflict.result_ignored	nobody stepped in — {0} and {1} are still sulking.
+ui.conflict.topic.food	{0} is sure that {1} steals cans from the shared stock at night. {1} denies everything.
+ui.conflict.topic.snoring	{0} can't sleep: {1} snores so loud you can hear it at the gate. It came to shouting.
+ui.conflict.topic.work	{0} is angry about working for two while {1} is "resting".
+ui.conflict.topic.radio	{0} wants to turn off the tower — supposedly the signal lures the dead. {1} disagrees: that's how people find us.
+ui.conflict.topic.stove	{0} and {1} can't share the spot by the stove. Both are freezing and both are sure they're right.
+season.spring	Spring
+season.summer	Summer
+season.autumn	Autumn
+season.winter	Winter
+ui.clock.season	{0} · day {1} of {2} · year {3}
+ui.clock.season_soon	{0} soon (in {1})
+ui.clock.debug_season	+1 season (debug)
+ui.season.production	{0}: production ×{1}
+ui.season.no_growth	{0}: not growing (stored output can be collected)
+ui.attack.report_radio	The radio broadcast drew more zombies: +{0} strength
+ui.attack.report_held	The horde attacked at night — we held
+ui.attack.report_breach	The horde attacked at night — breach!
+ui.attack.report_offline	While you were away, the horde came to the camp.
+ui.attack.report_battle	Horde strength {0} · camp firepower {1}
+ui.attack.report_ammo	Turrets used ammo: {0}
+ui.attack.report_damage	Defense durability lost: {0}
+ui.attack.report_broken	Defenses destroyed: {0} — repair them
+ui.attack.report_lost	Lost from storage: {0}
+ui.attack.report_lost_none	Nothing was lost from storage
+ui.attack.report_injured	Injured: {0}
+ui.attack.report_mood_down	Everyone in the camp is scared (lower mood).
+ui.attack.report_mood_up	The camp held — higher mood.
+ui.attack.report_ok	Got it
+ui.attack.debug_now	Attack now (debug)
+ui.attack.debug_battle	Attack night (debug)
+ui.attack.battle	The horde is at the walls! Guards and turrets are fighting · result in {0}
+ui.attack.battle_nobody	The horde is at the walls! Nobody to shoot — only the palisade holds · result in {0}
+chatter.battle.1	They're coming! Hold the wall!
+chatter.battle.2	Ammo! Where's the ammo?!
+chatter.battle.3	Left, more on the left!
+chatter.battle.4	Keep them away from the gate!
+chatter.battle.5	So many of them...
+chatter.battle.6	Got one! Next!
+chatter.battle.7	The palisade is cracking!
+chatter.battle.8	We hold till morning!
+chatter.raid.1	Raiders! Everyone to arms!
+chatter.raid.2	Heads down, they're shooting!
+chatter.raid.3	That one, behind the car!
+chatter.raid.4	Don't let them near the storage!
+chatter.raid.5	Reloading, cover me!
+chatter.raid.6	These are people... but there's no choice.
+chatter.raid.7	They're at the storage! Taking everything!
+chatter.raid.8	They're running! We held!
+ui.room.exit	Go outside
+ui.clock.day	{0} · day
+ui.clock.night	{0} · night — the camp sleeps
+ui.clock.debug_skip	+{0} h (debug)
+chatter.work.1	I remember the first day everyone thought it was a drill.
+chatter.work.2	My uncle always said: keep your axe sharp. Who knew...
+chatter.work.3	Last night they howled behind the fence till morning. So much for sleep.
+chatter.work.4	Where's my sister now... I hope she went south.
+chatter.work.5	They say canned food keeps for twenty years. Is that true?
+chatter.work.6	Once I had to hide from them all night in an empty fridge.
+chatter.work.7	I used to have an office job. Paperwork. And now look...
+chatter.work.8	When this is all over, I'll open a coffee shop. A real one.
+chatter.work.9	I dreamed I was taking the subway to work again.
+chatter.work.10	They say someone's still broadcasting on the radio from the north.
+chatter.work.11	Silence used to annoy me. Now any rustle is scary.
+chatter.work.12	The farm's owner must've been smart — look at that fence.
+chatter.work.13	A year ago I'd never have thought clean water was happiness.
+chatter.work.14	There's a story about a dog that leads people to camps.
+chatter.work.15	I don't know how long we'll last. But today — we live.
+chatter.work.16	My neighbor went out for cigarettes the first week. Never came back.
+chatter.work.17	At least there are walls here. In the city we slept on rooftops.
+chatter.work.18	The main thing is not to think about what's outside the gate.
+chatter.work.19	My hands hurt. But I know this nail will save someone's life.
+chatter.work.20	Someday I'll tell my grandkids how we held on here.
+chatter.reply.1	Yeah. Tell me about it.
+chatter.reply.2	Better not remind me.
+chatter.reply.3	Oh come on!
+chatter.reply.4	Ha! Been there.
+chatter.reply.5	Quiet, get back to work.
+chatter.reply.6	Hang in there. We'll live a while yet.
+chatter.reply.7	I think about that too.
+chatter.reply.8	No harm in dreaming.
+chatter.reply.9	Don't say that at night...
+chatter.reply.10	Heard it. Hard to believe though.
+chatter.unhappy.1	An empty pot again... We won't last long like this.
+chatter.unhappy.2	We didn't survive just to starve to death here.
+chatter.unhappy.3	If it's not better tomorrow — I'm leaving.
+chatter.unhappy.4	So thirsty. Just one sip.
+chatter.unhappy.5	No strength left. For anything.
+chatter.unhappy.6	Who even needs us here?
+chatter.sleep.1	Mom... five more minutes...
+chatter.sleep.2	Mmm... close the door... close it...
+chatter.sleep.3	Don't... don't bite...
+chatter.sleep.4	Zzzz...
+chatter.sleep.5	Pizza... with mushrooms...
+chatter.sleep.6	Where are the keys?.. Keys...
+chatter.sleep.7	Run... run...
+chatter.sleep.8	Zzz...
+chatter.sleep.9	The exam... all passed...
+chatter.sleep.10	Quiet... they'll hear...
+chatter.sleep.11	Hrr... pff...
+chatter.sleep.12	What a catch...
+chatter.guard.1	Quiet tonight. Too quiet.
+chatter.guard.2	Something moved out there... No, just imagining it.
+chatter.guard.3	A couple more hours and it's shift change.
+chatter.guard.4	Look at those stars. You couldn't see them in the city.
+chatter.guard.5	If they come, I'll meet them.
+chatter.guard.6	Getting colder. Should move the fire closer.
+chatter.guard.7	You can hear them howling somewhere past the field.
+chatter.guard.8	Sleep tight, I'm on watch.
+ui.survivors.visitors_title	At the gate
+ui.survivors.visitor	{0} · leaves in {1} h
+ui.survivors.visitor_left	Didn't wait at the gate: {0}
+ui.survivors.visitor_hint_gate	To take them in, go to the gate
+ui.survivors.visitor_hint_beds	No free bed — build a Tent
+ui.survivors.accept	Accept
+ui.survivors.decline	Decline
+ui.broadcast.on	Broadcasting · signal in {0} · guest chance {1}%
+ui.broadcast.off	Broadcast off · guest chance {0}% per signal
+ui.broadcast.fuel_left	· fuel for {0} h
+ui.broadcast.visitors	Guests at the gate: {0}
+ui.broadcast.turn_on	Turn on broadcast\n{0} / {1} h
+ui.broadcast.turn_off	Turn off broadcast
+ui.broadcast.no_fuel	No fuel for broadcasting
+ui.broadcast.free	free
+ui.broadcast.debug_signal	Guest at the gate (debug)
+ui.radio_event.title	On Air · 14.2
+ui.radio_event.open	On Air
+ui.radio_event.open_signal	On Air: signal!
+ui.radio_event.panel_signal	The tower caught a signal: "{0}" — answer on air
+ui.radio_event.no_tower	No radio tower — can't hear the air.
+ui.radio_event.quiet	Just static and noise on the air. Next signal in about {0}.
+ui.radio_event.reward	If you answer: {0}
+ui.radio_event.reward_rescued	rescued to the gate {0}
+ui.radio_event.answer_in	You can answer for another {0}.
+ui.radio_event.send_hint	{0} will go: {1} h, injury risk {2}%.
+ui.radio_event.send	Send: {0}
+ui.radio_event.nobody	Nobody to send: everyone is busy, injured, or the camp is empty.
+ui.radio_event.send_nobody	Nobody to send
+ui.radio_event.cache_hint	The cache is at "{0}". Write down the coordinates and come back from there alive.
+ui.radio_event.accept_cache	Write down coordinates
+ui.radio_event.cache_accepted	Coordinates noted: "{0}". Return from a raid there alive and the cache is yours. {1} left.
+ui.radio_event.forget	Forget the cache
+ui.radio_event.decline	Don't answer
+ui.radio_event.away	Went after the signal. Back in {0}.
+ui.radio_event.trip	signal "{0}"
+ui.hero.button	Hero · lvl {0}
+ui.hero.button_points	Hero · lvl {0} (+{1})
+ui.base.raid_xp	Hero XP from the raid: +{0}
+ui.base.raid_rescued	Survivor rescued ({0}) — waiting at the camp gate
+ui.base.raid_level_up	New level: {0}! Skill points: +{1} — "Hero" button
+ui.base.raid_xp_lost	Raid XP was lost.
+ui.loadout.carry_bonus	Backpack bigger by {0} — "Carry capacity" skill
+ui.trader.button	Trader
+ui.trader.button_here	Trader is here!
+ui.trader.title	Trader
+ui.trader.away	The trader is on the road. Arrives in about {0}.
+ui.trader.here	The van is at the gate. Leaves in {0}.
+ui.trader.barter_header	Trade for resources from storage:
+ui.trader.special_header	Special offers — for watching an ad:
+ui.trader.left	trades left: {0}
+ui.trader.trade	Trade
+ui.trader.sold_out	Sold out
+ui.trader.not_enough	Not enough
+ui.trader.stash_full	Storage full
+ui.trader.watch_ad	Watch ad
+ui.trader.ad_not_ready	Ad not ready
+ui.trader.taken	Taken
+ui.trader.special_weapon	weapon · one per visit
+ui.trader.special_armor	gear · one per visit
+ui.trader.toast_arrived	The trader arrived — leaves in {0}
+ui.trader.debug_arrive	Arrive now (debug)
+ui.ads.playing	Ad · {0}
+ui.ads.stub	Placeholder: a video ad will play here
+ui.ads.skip	Skip (no reward)
+quest.stat.trades	Trades with the trader: {0}/{1}
+ui.radio_event.last	Last signal: {0}
+ui.radio_event.log_missed	"{0}" — nobody answered.
+ui.radio_event.log_returned	{0} returned ("{1}"): {2}.
+ui.radio_event.log_cache	Cache found ("{0}"): {1}.
+ui.radio_event.log_rescued	rescued at the gate: {0}
+ui.radio_event.toast_signal	The tower caught a signal: "{0}"
+ui.radio_event.toast_done	On air: "{0}" — done
+ui.radio_event.debug_signal	Signal now (debug)
+ui.radio_event.debug_skip	+3 h (debug)
+radio_event.distress_station.title	Gas Station on the Highway
+radio_event.distress_station.text	"…anyone! We're at the gas station by the highway, locked in the storeroom. There are lots of them, they're scratching at the door… We have a child. Please…"
+radio_event.distress_pharmacy.title	Corner Pharmacy
+radio_event.distress_pharmacy.text	"This is a nurse from the pharmacy on Garden Street. I'm on the roof, I kicked the ladder away. Water for one day. I can patch up anyone who gets me out of here."
+radio_event.caravan_bridge.title	Caravan by the Bridge
+radio_event.caravan_bridge.text	"…the convoy stopped at the old bridge. No people, the vans are intact: cans, water, canisters. First come, first served. Over and out."
+radio_event.caravan_truck.title	Truck Full of Tools
+radio_event.caravan_truck.text	"Truck driver, run to the building yard. Stuck in a ditch, can't open the cab — those things are outside. Metal and spare parts in the back. Help me out and take it all."
+radio_event.cache_hunter.title	Hunter's Cache
+radio_event.cache_hunter.text	A mechanical voice repeats numbers. Easy to decode — they're coordinates. The place: "{0}". A note at the end: "Hunter's stash. Take it, I don't need it anymore."
+radio_event.cache_military.title	Military Cache
+radio_event.cache_military.text	A short army report on an open frequency: "Supply point 7 abandoned. Cargo not evacuated." The coordinates point to "{0}".
+ui.broadcast.horde_risk	Zombies hear the air too: the horde is {0}% stronger (max +{1}%)
+ui.camp.workers	Workers {0}/{1}: {2} · {3}% faster
+ui.camp.workers_stat	({0} matters)
+ui.camp.worker_add	+ Worker: {0} (+{1}%)
+ui.camp.worker_none	No free survivors
+ui.camp.worker_full	All slots taken
+ui.camp.worker_remove	Remove worker
+ui.stat.strength	strength
+ui.stat.aim	aim
+ui.stat.wits	wits
+ui.stat.endurance	endurance
+ui.survivors.has_job	working
+ui.survivors.guard_job	perimeter guard
+ui.survivors.guards	Guards: {0}/{1} · night defense {2}
+ui.survivors.gear	Gear
+ui.survivors.away	on an expedition: {0}, back in {1}
+ui.survivors.injured	injured — resting for another {0}
+ui.expeditions.open	Expeditions
+ui.expeditions.title	Expeditions
+ui.expeditions.close	Close
+ui.expeditions.count	On expeditions: {0}/{1}. They only go where the boss is already defeated.
+ui.expeditions.away_line	{0} — {1}, back in {2}
+ui.expeditions.hours	{0} h
+ui.expeditions.who	Going: {0} · injury chance {1}%
+ui.expeditions.send	Send
+ui.expeditions.debug_boss	Boss defeated (debug)
+ui.expeditions.no_route	No route
+ui.expeditions.boss_alive	The boss isn't defeated yet
+ui.expeditions.full	All expedition slots are taken
+ui.expeditions.nobody	Nobody to send: everyone is busy or injured
+ui.expeditions.returned	{0} returned from the expedition ({1}): {2}.
+ui.expeditions.nothing	found nothing
+ui.expeditions.injured	Injured — resting for now.
+ui.expeditions.lost	Didn't fit in storage: {0}.
+ui.gear.title	Gear: {0}
+ui.gear.slot.head	Head
+ui.gear.slot.body	Body
+ui.gear.slot.legs	Legs
+ui.gear.slot.feet	Feet
+ui.gear.slot.weapon	Weapon
+ui.gear.equip	Equip
+ui.gear.change	Change
+ui.gear.remove	Remove
+ui.gear.close	Close
+ui.gear.no_items	No suitable items in storage.
+ui.gear.stash_full	Storage is full — nowhere to put it.
+ui.gear.equipped	Equipped: {0}.
+ui.gear.guard_on	To guard duty ({0}/{1})
+ui.gear.guard_off	Remove from guard duty
+ui.gear.guard_ok	On guard: sleeps by day, stands watch by the fence at night.
+ui.gear.guard_no_weapon	Guard duty requires a weapon.
+ui.gear.guard_full	Guard duty is full ({0}).
+ui.gear.guard_lost	No weapon — removed from guard duty.
+ui.gear.guard_power	guard power {0}
+ui.gear.guard_busy	On an expedition or injured — not now.
+ui.survivors.empty	Nobody yet. Rescue people on raids; newcomers need beds (Tent, House)
+ui.survivors.debug_add	+1 survivor (debug)
+ui.survivors.debug_skip	+8 hours (debug)
+ui.survivors.close	Close
+building.tent.name	Tent
+ui.base.location_closed	{0} (locked)
+ui.location.locked	Locked: install "{0}" in the radio tower
+ui.location.locked_scout	Locked: first track down where their camp is
+ui.location.stolen	Your stuff is there: {0}
+ui.location.stolen_more	and {0} more
+ui.location.leader_away	Rascal is wounded — he's not in the camp
+ui.location.in_development	Unlocked, but the location is still in development
+ui.location.reward	the boss guards: {0}
+ui.location.radio_cache	a cache by coordinates is here
+ui.radio.status	Radio parts installed: {0} of {1}
+ui.radio.next	Next: {0} → unlocks "{1}"
+ui.radio.all_installed	Signal decoded — all parts in place
+ui.radio.install	Install: {0}\nunlocks "{1}"
+location.farm_outskirts.name	Farm Outskirts
+location.farm_outskirts.desc	Quiet fields and houses around the farm
+location.junkyard.name	Junkyard
+location.junkyard.desc	A maze of cars; lots of metal and parts
+location.junkyard.boss	The Brute
+location.meat_plant.name	Meat Plant
+location.meat_plant.desc	Cold rooms and halls; food and metal
+location.meat_plant.boss	The Butcher
+location.hospital.name	Hospital
+location.hospital.desc	Long corridors; the main place for medicine
+location.hospital.boss	The Screamer
+location.oil_depot.name	Oil Depot
+location.oil_depot.desc	Tanks and fires; fuel and incendiaries
+location.oil_depot.boss	The Pyro
+location.treatment_plant.name	Treatment Plant
+location.treatment_plant.desc	Acid settling tanks and tunnels; chemicals
+location.treatment_plant.boss	The Matriarch
+location.amusement_park.name	Amusement Park
+location.amusement_park.desc	The source of the signal. The finale
+location.amusement_park.boss	The Ringmaster
+location.raider_camp.name	Old Quarry
+location.raider_camp.desc	Rascal's gang camp: ledges, machinery, trailers
+location.raider_camp.boss	Rascal
+ui.base.to_raid	RAID
+ui.base.reset_save	Reset save
+ui.base.raid_success	Raid successful! Brought back:
+ui.base.raid_failed	You died. Lost:
+ui.base.nothing	nothing
+ui.base.first_visit	Grandpa's farm. The gate is wide open, the house is silent.\n— Grandpa, where are you?..
+ui.base.debug_resources	+{0} resources (debug)
+ui.common.ok	Got it
+ui.common.close	Close
+ui.build.menu_button	BUILD
+ui.build.title	Buildings
+ui.build.card	<b>{0}</b>  {1}\n{2}\n{3}
+ui.build.cost_line	{0} · {1}
+ui.build.built_at_start	On the farm from the start
+ui.build.count	{0}/{1}
+ui.build.status_ok	{0}: {1} free
+ui.build.reason_no_lot	No free spot ({0})
+ui.build.reason_resources	Not enough resources
+ui.build.choose_lot	Where to place "{0}"? Walk up to a blinking plot and press "Build here" (E)
+ui.build.cancel	Cancel
+ui.camp.lot_small	Small plot
+ui.camp.lot_large	Large plot
+ui.camp.lot_perimeter	Spot by the fence
+ui.camp.lot_empty	Free. What to build?
+ui.camp.no_options	Nothing to build here yet
+ui.camp.lot_built	Level {0} of {1} · {2}
+ui.camp.build_option	{0}\n{1} · {2}
+ui.camp.upgrade	Upgrade to lvl {0}\n{1} · {2}
+ui.camp.max_level	Max level
+ui.camp.title_branch	{0} — {1}
+ui.camp.branch_choice	<b>Lvl {0} — choose one:</b>
+ui.camp.branch_line	<b>{0}</b>: firepower vs horde {1}, vs raiders {2} · {3} {4} per attack · durability {5}
+ui.camp.upgrade_branch	Lvl {0}: {1}\n{2} · {3}
+ui.camp.refit	Refit: {0}\n{1} · {2}
+ui.defense.fire_raid	vs raiders {0}
+building.turret.flamethrower.name	Flamethrower
+building.turret.flamethrower.desc	Burns everyone who comes up to the fence. The strongest against the horde; raiders keep their distance — half as effective against them.
+building.turret.minigun.name	Minigun
+building.turret.minigun.desc	Constant fire at any range — the best against raiders. Average against the horde, burns through a lot of 9 mm ammo.
+ui.camp.constructing	Building to lvl {0}: {1} left ({2}%)
+ui.camp.cost_item	{1} {0}
+ui.camp.cost_progress	{0} {1}/{2}
+ui.camp.free	free
+ui.camp.reason_max_count	Already built (max {0})
+ui.camp.reason_requires	Requires: {0} lvl {1}
+ui.camp.debug_finish	Finish now\n(debug)
+ui.camp.debug_skip_hour	Skip 1 hour\n(debug)
+ui.camp.next_level	Next level:
+ui.camp.effect_storage	storage +{0} slots
+ui.camp.effect_production	{0}: {1} per hour (stores up to {2})
+ui.camp.stored	· stored {0}/{1}
+ui.camp.collect	Collect\n{0} × {1}
+ui.camp.stash_full	Storage full\n(upgrade storage)
+ui.camp.craft_open	Craft\n(ammo, weapons, gear)
+ui.craft.title	{0} — crafting (lvl {1} of {2})
+ui.craft.tab_ammo	Ammo
+ui.craft.tab_weapons	Weapons
+ui.craft.tab_equipment	Gear
+ui.craft.idle	Nothing in progress
+ui.craft.in_stash	in storage {0}
+ui.craft.locked	Requires {0} lvl {1}
+ui.craft.level_short	Lvl {0}
+ui.craft.make	Craft
+ui.craft.busy	Busy
+ui.craft.armor	armor {0}%
+ui.craft.set	set "{0}"
+ui.craft.empty	Nothing can be crafted here yet
+ui.craft.close	Close
+ui.equip.slot.head	Head
+ui.equip.slot.body	Body
+ui.equip.slot.legs	Legs
+ui.equip.slot.feet	Feet
+ui.equip.slot.none	—
+ui.rarity.common	Common
+ui.rarity.uncommon	Uncommon
+ui.rarity.rare	Rare
+ui.rarity.epic	Epic
+ui.rarity.legendary	Legendary
+set.scavenger.name	Scavenger
+ui.camp.craft_in_progress	In progress: {0} ×{1} — {2} left ({3}%)
+ui.camp.craft_ready	<color=#9be29b>Ready: {0} ×{1} — collect it</color>
+ui.camp.craft_collect	Collect\n{0} × {1}
+ui.camp.debug_finish_craft	Finish now\n(debug)
+ui.camp.come_closer	Come closer to build or collect
+ui.base.interact_open	Open\n{0}
+ui.base.interact_close	Close\n{0}
+ui.base.interact_build	Build here\n{0}
+ui.raid.extracting	Extracting… {0}
+ui.raid.exit	EXIT
+ui.raid.exit_distance	EXIT {0} m
+ui.boss.enraged	ENRAGED
+ui.raid.armor	Armor {0}%
+ui.raid.bag.hint	Backpack — Tab / I
+ui.raid.bag.title	BACKPACK
+ui.raid.bag.close_hint	Tab / Esc — close. Game paused
+ui.raid.bag.hero	Hero
+ui.raid.bag.health	Health {0}/{1}
+ui.raid.bag.armor	Armor {0}%
+ui.raid.bag.backpack	Backpack {0}/{1}
+ui.raid.bag.pouch	Pouch (ammo) {0}/{1}
+ui.raid.bag.slot.head	Head — empty
+ui.raid.bag.slot.body	Body — empty
+ui.raid.bag.slot.legs	Legs — empty
+ui.raid.bag.slot.feet	Feet — empty
+ui.raid.bag.select	Select an item
+ui.raid.bag.stat.armor	Protection: {0}%
+ui.raid.bag.stat.heal	Heals: {0}
+ui.raid.bag.stat.count	Amount: {0}
+ui.raid.bag.equip	Equip
+ui.raid.bag.unequip	Unequip
+ui.raid.bag.use	Use
+ui.raid.bag.drop	Drop
+ui.raid.bag.no_space	No room in the backpack
+ui.raid.bag.skills	Skills
+ui.raid.bag.skills_points	Skills (+{0})
+ui.raid.xp	Lvl {0} · XP {1}/{2} · +{3} this raid
+ui.raid.xp_max	Lvl {0} (max) · +{1} this raid
+ui.raid.xp_points	Skill points: {0} (Tab)
+ui.skills.title	SKILLS
+ui.skills.header	Level {0} · free points: {1}
+ui.skills.xp	XP: {0}/{1} to next level. Raid XP counts when you extract
+ui.skills.max_level	Max level
+skill.health.name	Health
+skill.health.desc	+10 max health per point
+skill.dodge.name	Dodge
+skill.dodge.desc	Chance a hit misses completely
+skill.crit.name	Crit
+skill.crit.desc	Chance for double bullet damage
+skill.reload.name	Reload
+skill.reload.desc	Faster reloads
+skill.accuracy.name	Accuracy
+skill.accuracy.desc	Less bullet spread
+skill.stamina.name	Stamina
+skill.stamina.desc	Faster running
+skill.regen.name	Regeneration
+skill.regen.desc	Health regenerates after 5 s without taking hits
+skill.looting.name	Looter
+skill.looting.desc	Faster crate searching
+skill.luck.name	Luck
+skill.luck.desc	Chance for an extra item from crates or zombies
+skill.boss_hunter.name	Boss Hunter
+skill.boss_hunter.desc	More damage to bosses
+skill.carry.name	Carry Capacity
+skill.carry.desc	+1 backpack slot per 5 points
+skill.stealth.name	Stealth
+skill.stealth.desc	Zombies see and hear the hero worse
+skill.throwing.name	Throwing
+skill.throwing.desc	Throws go farther and hit harder
+skill.toughness.name	Toughness
+skill.toughness.desc	Damage reduction on top of armor
+ui.raid.bag.full_health	Health is already full
+ui.boss.defeated	DEFEATED
+ui.boss.escaped	WOUNDED AND FLED
+ui.menu.title	SURVIVAL LIFE
+ui.menu.subtitle	prototype · version {0}
+ui.menu.continue	Continue
+ui.menu.continue_info	Willy lvl {0} · survivors {1} · raids {2}
+ui.menu.new_game	New Game
+ui.menu.new_game_confirm	Start a new game?\nThe old save will be deleted: camp, storage, survivors and Willy's progress.
+ui.menu.new_game_yes	Start over
+ui.menu.settings	Settings
+ui.menu.about	About
+ui.menu.quit	Quit
+ui.menu.about_text	Survival Life — survival on Grandpa's farm.\n\nMade by: ddimacherkasov-hub and LoGGerty.\n\nVersion {0}. This is a prototype: models, sound and music come later.\nModel and sound authors will be credited here.
+ui.settings.title	Settings
+ui.settings.tab.graphics	Graphics
+ui.settings.tab.audio	Audio
+ui.settings.tab.controls	Controls
+ui.settings.tab.game	Game
+ui.settings.close	Close
+ui.settings.cancel	Cancel
+ui.settings.on	On
+ui.settings.off	Off
+ui.settings.quality	Quality
+ui.settings.quality.low	Low
+ui.settings.quality.medium	Medium
+ui.settings.quality.high	High
+ui.settings.render_scale	Sharpness
+ui.settings.shadows	Shadows
+ui.settings.vsync	V-Sync
+ui.settings.fps	Frames per second
+ui.settings.fps_vsync	match display
+ui.settings.fps_note	30 fps saves battery, 60 is smoother
+ui.settings.window	Window mode
+ui.settings.fullscreen	Fullscreen
+ui.settings.windowed	Windowed
+ui.settings.resolution	Resolution
+ui.settings.vol_master	Master volume
+ui.settings.vol_music	Music
+ui.settings.vol_effects	Effects
+ui.settings.vol_ambient	Ambience
+ui.settings.audio_note	The game has no sounds yet — volume will apply once they're added
+ui.settings.auto_aim	Auto-aim
+ui.settings.buttons_scale	Button size
+ui.settings.buttons_opacity	Button opacity
+ui.settings.left_handed	Left-handed layout
+ui.settings.vibration	Vibration
+ui.settings.controls_note	On-screen buttons are for phones; on PC use mouse and keyboard
+ui.settings.language	Language
+ui.settings.lang.ru	Русский
+ui.settings.lang.uk	Українська
+ui.settings.lang.en	English
+ui.settings.language_note	Windows already open in the game will switch language after returning to the main menu
+ui.settings.damage_numbers	Damage numbers
+ui.settings.reset_progress	Reset progress
+ui.settings.reset_confirm1	Erase all progress?\nThe camp, storage, survivors, quests and Willy's progress will be lost.
+ui.settings.reset_yes	Yes, erase
+ui.settings.reset_confirm2	Are you sure? It can't be undone.
+ui.settings.reset_yes2	Erase forever
+intro.1	Morning. Dad is already in uniform, but he isn't eating — he's listening to the police radio.\n"…attacks all over the district… the victims are biting…"\n\nHe switches it off and looks at Willy:\n— Pack up. You're going to Grandpa's farm. Today.
+intro.2	A noise in the hallway.\nA blow against the door.\n\nA gunshot.\n\nA scream.
+intro.3	Dad lies at the doorstep.\n\nThe man he shot slowly gets up off the floor…
+intro.4	BANG.
+intro.5	Willy wipes the blood off his face and picks up his father's pistol.\n\n— Grandpa… I'm coming.
+ui.intro.next	Next
+ui.intro.start	Start
+ui.intro.skip	Skip
+ui.pause.title	Paused
+ui.pause.resume	Resume
+ui.pause.settings	Settings
+ui.pause.exit	Exit to menu
+ui.pause.exit_raid	Leave raid
+ui.pause.exit_confirm	Exit to the main menu?\nThe game will be saved. Construction and seasons keep going without you.
+ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: everything in the backpack and unloaded loot will be lost, raid XP will be gone.
+ui.pause.exit_yes	Exit
+ui.raid.rescue.call	Someone is calling for help!
+ui.raid.rescue.freeing	Untying… {0}%
+ui.raid.rescue.following	Survivor with you ({0}/{1}) — get them to the exit
+ui.raid.rescue.waiting	The survivor fell behind — go back for them
+ui.raid.rescue.dead	The survivor died
+enemy.boss_brute.name	The Brute
+enemy.boss_butcher.name	The Butcher
+enemy.boss_screamer.name	The Screamer
+enemy.boss_pyro.name	The Pyro
+enemy.boss_matriarch.name	The Matriarch
+enemy.boss_ringmaster.name	The Ringmaster
+enemy.boss_sorvanets.name	Rascal
+enemy.raider_shooter.name	Raider Gunner
+enemy.raider_brawler.name	Raider Brawler
+enemy.raider_sniper.name	Raider Sniper
+item.ammo_pistol.name	9 mm Ammo
+item.medkit.name	Medkit
+item.serum.name	Serum
+item.grandpa_headphones.name	Grandpa's Headphones
+item.ammo_shotgun.name	12 Gauge Shells
+item.ammo_rifle.name	7.62 Ammo
+item.shotgun.name	Shotgun
+item.rifle.name	Rifle
+item.assault_rifle.name	Assault Rifle
+item.uzi_dual.name	Dual Uzis
+item.molotov.name	Molotov Cocktail
+item.acid_grenade.name	Acid Grenade
+item.ammo_pistol_ap.name	9 mm AP Ammo
+item.ammo_rifle_ap.name	7.62 AP Ammo
+item.ammo_rifle_inc.name	7.62 Incendiary Ammo
+item.ammo_shotgun_inc.name	12 ga Incendiary Shells
+item.bandage.name	Bandage
+item.food_can.name	Canned Food
+item.water.name	Water
+item.wood.name	Wood
+item.metal.name	Metal
+item.radio_power_unit.name	Power Unit (radio)
+item.radio_copper_coil.name	Copper Coil (radio)
+item.radio_amplifier.name	Signal Amplifier (radio)
+item.radio_antenna_cable.name	Antenna Cable (radio)
+item.radio_decoder.name	Decoder (radio)
+item.cloth.name	Cloth
+item.fuel.name	Fuel
+item.parts.name	Parts
+item.grenade.name	Grenade
+item.pistol.name	Pistol
+item.helmet_scavenger.name	Scavenger Helmet
+item.armor_scavenger.name	Scavenger Armor
+item.pants_scavenger.name	Scavenger Pants
+item.boots_scavenger.name	Scavenger Boots
+item.assault_rifle_fragment.name	Assault Rifle Fragment
+item.rifle_fragment.name	Rifle Fragment
+building.house.name	Grandpa's House
+building.storage.name	Storage
+building.garden.name	Garden
+building.well.name	Well
+building.woodpile.name	Woodpile
+building.workshop.name	Workshop
+building.infirmary.name	Infirmary
+building.generator.name	Generator
+building.radio_tower.name	Radio Tower
+building.wall.name	Palisade
+building.turret.name	Turret
