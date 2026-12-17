@@ -11,7 +11,7 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Локация 1 — Автосвалка, босс Бугай (Docs/02_Design/Locations_and_Bosses.md).
-    /// Карта 50×90: старт и выход на юге, ряды разбитых машин (укрытия/лабиринт),
+    /// Карта 90×150: старт и выход на юге, ряды разбитых машин (укрытия/лабиринт),
     /// кран, пресс, на севере — огороженная арена Бугая.
     /// Меню: Survival Life → Create Junkyard Scene.
     /// </summary>
@@ -19,8 +19,10 @@ namespace SurvivalLife.EditorTools
     {
         private const string JunkyardScenePath = "Assets/_Project/Scenes/Raid_Junkyard.unity";
         private const string BossBruteDataPath = ZombieDataFolder + "/Z_BossBrute.asset";
-        private const float JunkHalfWidth = 25f;
-        private const float JunkHalfLength = 45f;
+        private const float JunkHalfWidth = 45f;   // карта 90 × 150 м
+        private const float JunkHalfLength = 75f;
+        private const float ArenaSouthZ = 40f;     // арена Бугая: z от 40 до северного забора
+        private const float ArenaHalfWidth = 24f;
 
         [MenuItem("Survival Life/Create Junkyard Scene (Бугай)")]
         public static void CreateJunkyardScene()
@@ -36,15 +38,18 @@ namespace SurvivalLife.EditorTools
                     ("bandage", 1, 1, 0.35f), ("cloth", 1, 2, 0.3f), ("medkit", 1, 1, 0.06f),
                     ("grenade", 1, 1, 0.08f), ("molotov", 1, 1, 0.08f),
                     ("ammo_pistol_ap", 6, 12, 0.12f), ("ammo_rifle_ap", 4, 10, 0.1f)),
-                PlayerStart = new Vector3(0f, 0f, -38f),
-                ExtractionPosition = new Vector3(-17f, 0f, -39f),
+                PlayerStart = new Vector3(0f, 0f, -68f),
+                ExtractionPosition = new Vector3(-36f, 0f, -68f),
                 SpawnPoints = new[]
                 {
-                    new Vector3(-20f, 0f, -28f), new Vector3(20f, 0f, -26f),
-                    new Vector3(-20f, 0f, -8f), new Vector3(20f, 0f, -10f),
-                    new Vector3(-21f, 0f, 10f), new Vector3(21f, 0f, 12f), new Vector3(0f, 0f, 2f),
+                    // Между рядами машин (ряды на z = -58, -48 ... 62)
+                    new Vector3(-38f, 0f, -53f), new Vector3(38f, 0f, -53f), new Vector3(0f, 0f, -43f),
+                    new Vector3(-38f, 0f, -33f), new Vector3(38f, 0f, -23f), new Vector3(-15f, 0f, -13f),
+                    new Vector3(30f, 0f, -3f), new Vector3(-38f, 0f, 7f), new Vector3(38f, 0f, 7f),
+                    new Vector3(0f, 0f, 27f), new Vector3(-36f, 0f, 37f), new Vector3(36f, 0f, 37f),
+                    new Vector3(-36f, 0f, 57f), new Vector3(36f, 0f, 67f),
                 },
-                MaxAlive = 6,
+                MaxAlive = 11,
                 ZombieIds = new[] { "walker", "brute" },
                 NavMeshSize = new Vector3(JunkHalfWidth * 2f + 4f, 10f, JunkHalfLength * 2f + 4f),
                 TestContent = false,
@@ -68,7 +73,7 @@ namespace SurvivalLife.EditorTools
                 GetOrCreateMaterial("Junk_CarGray", new Color(0.50f, 0.50f, 0.48f)),
             };
 
-            // Земля 50×90 (Plane 1×1 = 10×10 м)
+            // Земля 90×150 (Plane 1×1 = 10×10 м)
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.SetParent(environment, false);
@@ -83,74 +88,100 @@ namespace SurvivalLife.EditorTools
             CreateBox("Fence_East", new Vector3(w, 1.25f, 0f), new Vector3(1f, 2.5f, l * 2f + 1f), fence, environment);
             CreateBox("Fence_West", new Vector3(-w, 1.25f, 0f), new Vector3(1f, 2.5f, l * 2f + 1f), fence, environment);
 
-            // Ряды машин: в каждом ряду проход в другом месте — получается лабиринт
+            // Детерминированный «рандом»: карта одинаковая у обоих при пересоздании
+            var rng = new System.Random(1337);
+
+            // Ряды машин: в каждом ряду 2 прохода в разных местах — лабиринт.
+            // Выше z = 32 ряды только по бокам от арены.
             var carsRoot = new GameObject("Cars").transform;
             carsRoot.SetParent(environment, false);
             int carIndex = 0;
-            float[] rowZ = { -28f, -17f, -6f, 5f };
-            float[] gapX = { -8f, 10f, -14f, 4f };
-            for (int r = 0; r < rowZ.Length; r++)
+            for (float z = -58f; z <= 66f; z += 10f)
             {
-                for (float x = -21f; x <= 21f; x += 5.5f)
+                bool besideArena = z > ArenaSouthZ - 6f;
+                float gapA = -w + 6f + (float)rng.NextDouble() * (w - 10f);
+                float gapB = 4f + (float)rng.NextDouble() * (w - 10f);
+                for (float x = -w + 4f; x <= w - 4f; x += 5.5f)
                 {
-                    if (Mathf.Abs(x - gapX[r]) < 4f)
+                    if (Mathf.Abs(x - gapA) < 4f || Mathf.Abs(x - gapB) < 4f)
                     {
                         continue; // проход
                     }
-                    float jitterZ = ((carIndex * 37) % 7 - 3) * 0.25f;
-                    float angle = ((carIndex * 53) % 21 - 10) * 1.5f;
-                    CreateCar(carsRoot, new Vector3(x, 0f, rowZ[r] + jitterZ), angle, cars[carIndex % cars.Length],
-                        stacked: carIndex % 5 == 2, carIndex++);
+                    if (besideArena && Mathf.Abs(x) < ArenaHalfWidth + 4f)
+                    {
+                        continue; // на месте арены
+                    }
+                    if (z < -50f && Mathf.Abs(x) < 8f)
+                    {
+                        continue; // площадка старта
+                    }
+                    float jitterZ = ((float)rng.NextDouble() - 0.5f) * 1.6f;
+                    float angle = ((float)rng.NextDouble() - 0.5f) * 30f;
+                    CreateCar(carsRoot, new Vector3(x, 0f, z + jitterZ), angle, cars[carIndex % cars.Length],
+                        stacked: rng.NextDouble() < 0.22, carIndex++);
                 }
             }
 
-            // Груды покрышек — низкие укрытия
+            // Между рядами: груды покрышек (низкие укрытия) и ящики с лутом
             var tiresRoot = new GameObject("Tires").transform;
             tiresRoot.SetParent(environment, false);
-            Vector3[] tirePiles =
+            int tireIndex = 0;
+            int crateIndex = 0;
+            for (float z = -53f; z <= 70f; z += 10f)
             {
-                new Vector3(-6f, 0f, -33f), new Vector3(9f, 0f, -22f), new Vector3(-13f, 0f, -11f),
-                new Vector3(14f, 0f, 0f), new Vector3(-3f, 0f, 11f), new Vector3(17f, 0f, -34f),
-            };
-            for (int i = 0; i < tirePiles.Length; i++)
-            {
-                CreateTirePile(tiresRoot, "TirePile_" + (i + 1), tirePiles[i], tire, i % 2 == 0 ? 3 : 2);
+                bool besideArena = z > ArenaSouthZ - 2f;
+                int count = 2 + rng.Next(2);
+                for (int i = 0; i < count; i++)
+                {
+                    float x = -w + 5f + (float)rng.NextDouble() * (w * 2f - 10f);
+                    if (besideArena && Mathf.Abs(x) < ArenaHalfWidth + 3f)
+                    {
+                        continue;
+                    }
+                    if (Mathf.Abs(x - 19f) < 5f && Mathf.Abs(z + 2f) < 5f)
+                    {
+                        continue; // кран
+                    }
+                    if (Mathf.Abs(x + 30f) < 6f && Mathf.Abs(z - 18f) < 5f)
+                    {
+                        continue; // пресс
+                    }
+                    var position = new Vector3(x, 0f, z + ((float)rng.NextDouble() - 0.5f) * 2f);
+                    if (i == 0 || rng.NextDouble() < 0.35)
+                    {
+                        CreateLootCrate("Crate_" + (++crateIndex), position + Vector3.up * 0.5f,
+                            ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, environment);
+                    }
+                    else
+                    {
+                        CreateTirePile(tiresRoot, "TirePile_" + (++tireIndex), position, tire, 2 + rng.Next(2));
+                    }
+                }
             }
 
             // Кран: башня + стрела над свалкой
-            CreateBox("Crane_Tower", new Vector3(19f, 4f, -1f), new Vector3(2f, 8f, 2f), crane, environment);
-            GameObject arm = CreateBox("Crane_Arm", new Vector3(13f, 8.3f, -1f), new Vector3(14f, 0.6f, 0.8f), crane, environment);
+            CreateBox("Crane_Tower", new Vector3(19f, 5f, -2f), new Vector3(2.5f, 10f, 2.5f), crane, environment);
+            GameObject arm = CreateBox("Crane_Arm", new Vector3(11f, 10.3f, -2f), new Vector3(18f, 0.7f, 1f), crane, environment);
             Object.DestroyImmediate(arm.GetComponent<Collider>()); // висит в воздухе — не мешает
-            CreateBox("Crane_Base", new Vector3(19f, 0.3f, -1f), new Vector3(4f, 0.6f, 4f), crane, environment);
+            CreateBox("Crane_Base", new Vector3(19f, 0.3f, -2f), new Vector3(5f, 0.6f, 5f), crane, environment);
 
             // Пресс для машин
-            CreateBox("CarPress", new Vector3(-17f, 1.5f, 13f), new Vector3(6f, 3f, 4f), press, environment);
-            CreateBox("CarPress_Cubes", new Vector3(-12.5f, 0.6f, 13.5f), new Vector3(2f, 1.2f, 2f), cars[0], environment);
+            CreateBox("CarPress", new Vector3(-30f, 1.75f, 18f), new Vector3(8f, 3.5f, 5f), press, environment);
+            CreateBox("CarPress_Cubes", new Vector3(-24.5f, 0.6f, 18.5f), new Vector3(2f, 1.2f, 2f), cars[0], environment);
+            CreateBox("CarPress_Cubes_2", new Vector3(-24.5f, 1.8f, 18.3f), new Vector3(2f, 1.2f, 2f), cars[2], environment);
 
             BuildBruteArena(environment, fence, cars, tire);
-
-            // Ящики с лутом между рядами
-            var crates = new[]
-            {
-                new Vector3(-10f, 0.5f, -36f), new Vector3(12f, 0.5f, -30f), new Vector3(-18f, 0.5f, -22f),
-                new Vector3(3f, 0.5f, -12f), new Vector3(20f, 0.5f, -5f), new Vector3(-8f, 0.5f, 0f),
-                new Vector3(8f, 0.5f, 10f), new Vector3(-20f, 0.5f, 18f),
-            };
-            for (int i = 0; i < crates.Length; i++)
-            {
-                CreateLootCrate("Crate_" + (i + 1), crates[i], ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, environment);
-            }
 
             // ТЕСТ: пока нет выбора локации на базе, сцену открывают напрямую — подкинем оружие у старта.
             // Убрать, когда в рейд будут приходить со своим снаряжением.
             var test = new GameObject("TestLoot (убрать потом)").transform;
             var testItems = new (string id, int amount, Vector3 position)[]
             {
-                ("shotgun", 1, new Vector3(3f, 0.35f, -36f)),
-                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -36f)),
-                ("rifle", 1, new Vector3(-3f, 0.35f, -36f)),
-                ("ammo_rifle_ap", 30, new Vector3(-4.5f, 0.35f, -36f)),
-                ("medkit", 2, new Vector3(0f, 0.35f, -34.5f)),
+                ("shotgun", 1, new Vector3(3f, 0.35f, -66f)),
+                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -66f)),
+                ("rifle", 1, new Vector3(-3f, 0.35f, -66f)),
+                ("ammo_rifle_ap", 30, new Vector3(-4.5f, 0.35f, -66f)),
+                ("medkit", 2, new Vector3(0f, 0.35f, -64.5f)),
             };
             foreach (var t in testItems)
             {
@@ -174,18 +205,26 @@ namespace SurvivalLife.EditorTools
             var arena = new GameObject("BruteArena").transform;
             arena.SetParent(environment, false);
 
-            // Забор арены: z от 20 до северного края, вход по центру (x от -4 до 4)
-            const float southZ = 20f;
-            CreateBox("ArenaFence_SW", new Vector3(-14.5f, 1.5f, southZ), new Vector3(21f, 3f, 0.6f), fence, arena);
-            CreateBox("ArenaFence_SE", new Vector3(14.5f, 1.5f, southZ), new Vector3(21f, 3f, 0.6f), fence, arena);
-            CreateBox("ArenaGate_L", new Vector3(-4.3f, 1.75f, southZ), new Vector3(0.5f, 3.5f, 0.8f), fence, arena);
-            CreateBox("ArenaGate_R", new Vector3(4.3f, 1.75f, southZ), new Vector3(0.5f, 3.5f, 0.8f), fence, arena);
+            // Забор арены: южная стена с воротами по центру (x от -4 до 4) + боковые стены до северного забора
+            float z0 = ArenaSouthZ, hw = ArenaHalfWidth;
+            float sideLen = JunkHalfLength - z0;
+            float southPart = hw - 4.5f;
+            CreateBox("ArenaFence_SW", new Vector3(-(4.5f + southPart * 0.5f), 1.5f, z0), new Vector3(southPart, 3f, 0.6f), fence, arena);
+            CreateBox("ArenaFence_SE", new Vector3(4.5f + southPart * 0.5f, 1.5f, z0), new Vector3(southPart, 3f, 0.6f), fence, arena);
+            CreateBox("ArenaFence_W", new Vector3(-hw, 1.5f, z0 + sideLen * 0.5f), new Vector3(0.6f, 3f, sideLen), fence, arena);
+            CreateBox("ArenaFence_E", new Vector3(hw, 1.5f, z0 + sideLen * 0.5f), new Vector3(0.6f, 3f, sideLen), fence, arena);
+            CreateBox("ArenaGate_L", new Vector3(-4.3f, 1.75f, z0), new Vector3(0.5f, 3.5f, 0.8f), fence, arena);
+            CreateBox("ArenaGate_R", new Vector3(4.3f, 1.75f, z0), new Vector3(0.5f, 3.5f, 0.8f), fence, arena);
 
-            // Внутри — пара укрытий от обломков
-            CreateCar(arena, new Vector3(-10f, 0f, 29f), 25f, cars[1], false, 100);
-            CreateCar(arena, new Vector3(11f, 0f, 31f), -15f, cars[2], false, 101);
-            CreateTirePile(arena, "ArenaTires_1", new Vector3(-3f, 0f, 38f), tire, 2);
-            CreateTirePile(arena, "ArenaTires_2", new Vector3(5f, 0f, 25f), tire, 2);
+            // Внутри — укрытия от обломков
+            CreateCar(arena, new Vector3(-14f, 0f, 50f), 25f, cars[1], false, 100);
+            CreateCar(arena, new Vector3(15f, 0f, 53f), -15f, cars[2], false, 101);
+            CreateCar(arena, new Vector3(-8f, 0f, 66f), 70f, cars[3], true, 102);
+            CreateCar(arena, new Vector3(12f, 0f, 68f), -60f, cars[0], false, 103);
+            CreateTirePile(arena, "ArenaTires_1", new Vector3(-4f, 0f, 60f), tire, 2);
+            CreateTirePile(arena, "ArenaTires_2", new Vector3(6f, 0f, 46f), tire, 2);
+            CreateTirePile(arena, "ArenaTires_3", new Vector3(-18f, 0f, 62f), tire, 3);
+            CreateTirePile(arena, "ArenaTires_4", new Vector3(19f, 0f, 44f), tire, 2);
         }
 
         private static void CreateCar(Transform parent, Vector3 position, float angle, Material material, bool stacked, int index)
@@ -291,7 +330,7 @@ namespace SurvivalLife.EditorTools
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
             var boss = new GameObject("Boss_Brute");
-            boss.transform.position = new Vector3(0f, s, 35f);
+            boss.transform.position = new Vector3(0f, s, 58f);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // смотрит на вход
             var capsule = boss.AddComponent<CapsuleCollider>();
             capsule.radius = 0.55f * s;
