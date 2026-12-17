@@ -14,6 +14,7 @@ namespace SurvivalLife.Combat
     {
         public const string ImpactPath = "Effects/FX_Impact";
         public const string ExplosionPath = "Effects/FX_Explosion";
+        public const string FlameShotPath = "Effects/FX_FlameShot";
         private const float ExplosionBaseRadius = 4.5f;
 
         private static readonly Dictionary<string, EffectBurst> instances = new Dictionary<string, EffectBurst>();
@@ -69,6 +70,22 @@ namespace SurvivalLife.Combat
                 return false;
             }
             burst.Fire(center, Quaternion.identity, Mathf.Max(0.3f, radius / ExplosionBaseRadius));
+            return true;
+        }
+
+        /// <summary>
+        /// Струя огнемёта от ствола до цели: языки пламени, клубы огня, искры, дымок, свет у ствола.
+        /// Вызывать на каждый «выстрел» (раз в 0.1–0.2 с) — струя выходит сплошной.
+        /// false — эффекта нет (не создан), вызывающий покажет свою старую линию.
+        /// </summary>
+        public static bool FlameShot(Vector3 from, Vector3 to)
+        {
+            EffectBurst burst = Get(FlameShotPath);
+            if (burst == null)
+            {
+                return false;
+            }
+            burst.FireAt(from, to);
             return true;
         }
 

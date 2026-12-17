@@ -9,7 +9,7 @@ namespace SurvivalLife.Combat
     /// Многоразовый эффект (вспышка выстрела, гильзы): один экземпляр на стрелка, на каждый выстрел
     /// <see cref="Fire"/> переносит его к стволу и выпускает частицы (Emit) — без создания объектов на каждый выстрел.
     /// Частицы в мировых координатах, так что старые не дёргаются вслед за стволом.
-    /// На низком качестве графики частиц вдвое меньше и без света.
+    /// На низком качестве графики частиц вдвое меньше и без света. Струя огнемёта — <see cref="FireAt"/>.
     /// </summary>
     public class EffectBurst : MonoBehaviour
     {
@@ -25,6 +25,8 @@ namespace SurvivalLife.Combat
             public bool tintable;
             [Tooltip("Рождается на земле под точкой (пятно гари, ударная волна)")]
             public bool onGround;
+            [Tooltip("Летит к цели (FireAt): струя огнемёта")]
+            public bool aimed;
         }
 
         [SerializeField] private Part[] parts = new Part[0];
@@ -84,6 +86,63 @@ namespace SurvivalLife.Combat
             }
             if (flashLight != null && !low)
             {
+                flashLight.enabled = true;
+                lightOff = Time.time + lightTime;
+            }
+        }
+
+        /// <summary>
+        /// Струя (огнемёт): частицы с aimed летят от <paramref name="from"/> к <paramref name="to"/> и долетают
+        /// к концу жизни, остальные части вспыхивают у ствола.
+        /// </summary>
+        public void FireAt(Vector3 from, Vector3 to)
+        {
+            Vector3 path = to - from;
+            float distance = path.magnitude;
+            if (distance < 0.05f)
+            {
+                return;
+            }
+            Vector3 dir = path / distance;
+            transform.SetPositionAndRotation(from, Quaternion.LookRotation(dir));
+            transform.localScale = Vector3.one;
+            bool low = GameSettings.Quality == 0;
+            foreach (Part part in parts)
+            {
+                if (part.system == null || (low && part.skipOnLow))
+                {
+                    continue;
+                }
+                int count = Random.Range(part.min, part.max + 1);
+                if (low)
+                {
+                    count = Mathf.Max(part.min > 0 ? 1 : 0, count / 2);
+                }
+                if (!part.aimed)
+                {
+                    part.system.Emit(count);
+                    continue;
+                }
+                ParticleSystem.MinMaxCurve life = part.system.main.startLifetime;
+                var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+                for (int i = 0; i < count; i++)
+                {
+                    float lifetime = Random.Range(life.constantMin, Mathf.Max(life.constantMin, life.constantMax));
+                    if (lifetime <= 0f)
+                    {
+                        lifetime = life.constant > 0f ? life.constant : 0.4f;
+                    }
+                    float speed = distance / lifetime * Random.Range(0.85f, 1.05f);
+                    Vector3 spread = (dir + Random.insideUnitSphere * 0.09f).normalized;
+                    emit.position = from + dir * Random.Range(0f, 0.25f);
+                    emit.velocity = spread * speed;
+                    emit.startLifetime = lifetime;
+                    part.system.Emit(emit, 1);
+                }
+            }
+            if (flashLight != null && !low)
+            {
+                flashLight.transform.position = from + dir * Mathf.Min(distance * 0.5f, 3f);
                 flashLight.enabled = true;
                 lightOff = Time.time + lightTime;
             }
