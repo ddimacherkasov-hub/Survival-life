@@ -311,23 +311,23 @@ namespace SurvivalLife.EditorTools
 
         /// <summary>Стена вдоль X (на z) от xMin до xMax с проёмами (центр, ширина).</summary>
         private static void CreateWallAlongX(Transform parent, string name, float z, float xMin, float xMax,
-            (float center, float width)[] gaps, Material material)
+            (float center, float width)[] gaps, Material material, float height = HospWallHeight)
         {
             foreach (var (from, to, i) in WallPieces(xMin, xMax, gaps))
             {
-                CreateBox(name + "_" + i, new Vector3((from + to) * 0.5f, HospWallHeight * 0.5f, z),
-                    new Vector3(to - from, HospWallHeight, 0.8f), material, parent);
+                CreateBox(name + "_" + i, new Vector3((from + to) * 0.5f, height * 0.5f, z),
+                    new Vector3(to - from, height, 0.8f), material, parent);
             }
         }
 
         /// <summary>Стена вдоль Z (на x) от zMin до zMax с проёмами (центр, ширина).</summary>
         private static void CreateWallAlongZ(Transform parent, string name, float x, float zMin, float zMax,
-            (float center, float width)[] gaps, Material material)
+            (float center, float width)[] gaps, Material material, float height = HospWallHeight)
         {
             foreach (var (from, to, i) in WallPieces(zMin, zMax, gaps))
             {
-                CreateBox(name + "_" + i, new Vector3(x, HospWallHeight * 0.5f, (from + to) * 0.5f),
-                    new Vector3(0.8f, HospWallHeight, to - from), material, parent);
+                CreateBox(name + "_" + i, new Vector3(x, height * 0.5f, (from + to) * 0.5f),
+                    new Vector3(0.8f, height, to - from), material, parent);
             }
         }
 
