@@ -243,6 +243,7 @@ namespace SurvivalLife.Enemies
 
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position = new Vector3(transform.position.x, 0.5f * BodyScale, transform.position.z);
+            EffectPool.Death(transform.position, BodyScale * 1.3f);
             OnBossDied();
             Defeated?.Invoke();
             Destroy(gameObject, 8f);

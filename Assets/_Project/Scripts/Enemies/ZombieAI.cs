@@ -490,6 +490,7 @@ namespace SurvivalLife.Enemies
             // Падает на спину
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position = new Vector3(transform.position.x, 0.5f * bodyScale, transform.position.z);
+            EffectPool.Death(transform.position, bodyScale); // фонтан крови и лужа (если эффект создан)
 
             Destroy(gameObject, corpseLifetime);
         }

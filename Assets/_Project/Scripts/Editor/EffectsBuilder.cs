@@ -1377,6 +1377,133 @@ namespace SurvivalLife.EditorTools
             return Mathf.Max(Mathf.Max(rim, fill), highlight);
         }
 
+        // ---------- Смерть ----------
+
+        private const string DeathResourcePath = "Assets/_Project/Resources/Effects/FX_Death.prefab";
+
+        [MenuItem("Survival Life/Effects/Create Death Blood")]
+        public static void CreateDeathBlood()
+        {
+            EnsureFolder("Assets/_Project", "Resources");
+            EnsureFolder("Assets/_Project/Resources", "Effects");
+            EnsureFolder("Assets/_Project/Art", "Effects");
+            Material drop = EffectMaterial("M_FX_BloodDrop", EffectTexture("T_FX_Drop", 64, DropAlpha));
+            Material mist = EffectMaterial("M_FX_BloodMist", EffectTexture("T_FX_Mist", 64, MistAlpha));
+            Material splat = EffectMaterial("M_FX_BloodSplat", EffectTexture("T_FX_Splat", 128, SplatAlpha));
+            Material chip = EffectMaterial("M_FX_Chip", EffectTexture("T_FX_Chip", 32, ChipAlpha));
+            var dark = new Color(0.36f, 0.02f, 0.03f);
+            var fresh = new Color(0.58f, 0.04f, 0.04f);
+
+            var root = new GameObject("FX_Death");
+
+            // Фонтан: струя капель вверх, падает дугами
+            ParticleSystem fountain = BurstSystem(root.transform, "Fountain", drop, true);
+            {
+                var main = fountain.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 7f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.2f);
+                main.startColor = new ParticleSystem.MinMaxGradient(dark, fresh);
+                main.gravityModifier = 2f;
+                main.maxParticles = 600;
+                var shape = fountain.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = 25f;
+                shape.radius = 0.15f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);
+                var size = fountain.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.5f));
+                var renderer = fountain.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = 0.03f;
+                renderer.lengthScale = 1f;
+            }
+
+            // Облачко брызг (на низком качестве нет)
+            ParticleSystem spray = BurstSystem(root.transform, "Spray", mist);
+            {
+                var main = spray.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.8f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.5f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(fresh.r, fresh.g, fresh.b, 0.5f);
+                main.maxParticles = 100;
+                var shape = spray.shape;
+                shape.shapeType = ParticleSystemShapeType.Hemisphere;
+                shape.radius = 0.3f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);
+                var size = spray.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.5f));
+                var color = spray.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.2f, 0f));
+            }
+
+            // Ошмётки
+            ParticleSystem gore = BurstSystem(root.transform, "Gore", chip);
+            {
+                var main = gore.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.16f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new ParticleSystem.MinMaxGradient(dark * 0.8f, dark);
+                main.gravityModifier = 2.5f;
+                main.maxParticles = 150;
+                var shape = gore.shape;
+                shape.shapeType = ParticleSystemShapeType.Hemisphere;
+                shape.radius = 0.25f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);
+                var rotation = gore.rotationOverLifetime;
+                rotation.enabled = true;
+                rotation.z = new ParticleSystem.MinMaxCurve(-Mathf.PI * 4f, Mathf.PI * 4f);
+                var color = gore.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.8f, 0f));
+            }
+
+            // Лужа: растекается за ~1.5 с, лежит и тает к 10-й секунде
+            ParticleSystem puddle = BurstSystem(root.transform, "Puddle", splat);
+            {
+                var main = puddle.main;
+                main.startLifetime = 10f;
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(1.4f, 1.8f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(dark.r, dark.g, dark.b, 0.9f);
+                main.maxParticles = 80;
+                var shape = puddle.shape;
+                shape.enabled = false;
+                var size = puddle.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                    new Keyframe(0f, 0.25f), new Keyframe(0.12f, 0.9f), new Keyframe(0.2f, 1f), new Keyframe(1f, 1f)));
+                var color = puddle.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.75f, 0f));
+                var renderer = puddle.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
+                renderer.sortingFudge = 8f;
+            }
+
+            var burst = root.AddComponent<EffectBurst>();
+            burst.SetupInEditor(new[]
+            {
+                new EffectBurst.Part { system = fountain, min = 20, max = 30, tintable = true },
+                new EffectBurst.Part { system = spray, min = 3, max = 5, skipOnLow = true, tintable = true },
+                new EffectBurst.Part { system = gore, min = 4, max = 7, tintable = true },
+                new EffectBurst.Part { system = puddle, min = 1, max = 1, onGround = true, tintable = true },
+            }, null);
+            PrefabUtility.SaveAsPrefabAsset(root, DeathResourcePath);
+            Object.DestroyImmediate(root);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Смерть: " + DeathResourcePath +
+                      " — фонтан крови и лужа у зомби, рейдеров и боссов. Сцены пересоздавать не нужно.");
+        }
+
         /// <summary>Кольцо ударной волны: светлая полоса у края.</summary>
         private static float RingAlpha(float x, float y)
         {

@@ -17,6 +17,7 @@ namespace SurvivalLife.Combat
         public const string FlameShotPath = "Effects/FX_FlameShot";
         public const string AcidSplashPath = "Effects/FX_AcidSplash";
         public const string AcidDripPath = "Effects/FX_AcidDrip";
+        public const string DeathPath = "Effects/FX_Death";
         private const float ExplosionBaseRadius = 4.5f;
 
         private static readonly Dictionary<string, EffectBurst> instances = new Dictionary<string, EffectBurst>();
@@ -111,6 +112,21 @@ namespace SurvivalLife.Combat
             if (burst != null)
             {
                 burst.Fire(point, Quaternion.identity);
+            }
+        }
+
+        /// <summary>
+        /// Смерть: фонтан крови вверх, облачко брызг, ошмётки и лужа, которая растекается под телом и через
+        /// ~10 с тает. <paramref name="scale"/> — размер тела (1 — обычный зомби), <paramref name="blood"/> —
+        /// цвет крови (null — красная).
+        /// </summary>
+        public static void Death(Vector3 position, float scale, Color? blood = null)
+        {
+            EffectBurst burst = Get(DeathPath);
+            if (burst != null)
+            {
+                burst.Fire(new Vector3(position.x, Mathf.Max(0.3f, position.y), position.z), Quaternion.identity,
+                    Mathf.Clamp(scale, 0.5f, 2.5f), blood);
             }
         }
 
