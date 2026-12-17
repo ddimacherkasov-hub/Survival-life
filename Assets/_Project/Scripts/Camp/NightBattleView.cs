@@ -25,6 +25,19 @@ namespace SurvivalLife.Camp
             public float Speed;
             public float Timer;
             public float Phase;
+            /// <summary>Пламя на теле (убит огнемётом) — догорает отдельно, когда тело исчезнет.</summary>
+            public FireArea Fire;
+        }
+
+        /// <summary>Граната или Молотов рейдера в полёте: светящаяся точка по дуге к ограде.</summary>
+        private class Throw
+        {
+            public LineRenderer Line;
+            public Vector3 From;
+            public Vector3 To;
+            public float Start;
+            public float Duration;
+            public bool Molotov;
         }
 
         private class Shooter
@@ -60,6 +73,14 @@ namespace SurvivalLife.Camp
         [SerializeField] private GameObject bloodPrefab;
         [Tooltip("Горящая лужа от огнемёта — не чаще раза в столько секунд (на каждый выстрел — слишком много объектов)")]
         [SerializeField] private float groundFireCooldown = 2f;
+        [Tooltip("Сколько горит тело, убитое огнемётом (с)")]
+        [SerializeField] private float burningBodySeconds = 3f;
+        [Tooltip("Больше горящих тел одновременно не поджигаем — дорого для телефона")]
+        [SerializeField] private int maxBurningBodies = 8;
+        [Tooltip("Налёт: рейдер бросает гранату или Молотов в ограду — шанс на каждый его выстрел")]
+        [SerializeField] private float raiderThrowChance = 0.08f;
+        [Tooltip("Налёт: не чаще одного броска в столько секунд на весь отряд")]
+        [SerializeField] private float raiderThrowCooldown = 6f;
         [Tooltip("Дальность огнемёта (м) — бьёт только подошедших к ограде")]
         [SerializeField] private float flameRange = 7f;
         [Tooltip("Половина стороны ограды (м)")]
@@ -86,6 +107,8 @@ namespace SurvivalLife.Camp
         private EffectBurst shells;
         private float nextGroundFire;
         private float nextBlood;
+        private float nextThrow;
+        private readonly List<Throw> throws = new List<Throw>();
 
         public bool IsActive => active;
         /// <summary>Идёт налёт рейдеров (а не ночная орда).</summary>
@@ -94,6 +117,10 @@ namespace SurvivalLife.Camp
         public int ZombieCount => zombies.Count;
         public int ShotsFired { get; private set; }
         public int WallHits { get; private set; }
+        /// <summary>Сколько гранат/Молотовых бросили рейдеры за бой (для проверки).</summary>
+        public int RaiderThrows { get; private set; }
+        /// <summary>Сколько тел горит прямо сейчас (для проверки).</summary>
+        public int BurningBodies => zombies.FindAll(z => z.Fire != null).Count;
 
         private void Start()
         {
@@ -156,6 +183,7 @@ namespace SurvivalLife.Camp
             {
                 MoveZombie(zombies[i], dt);
             }
+            UpdateThrows();
             UpdateFlashes();
         }
 
@@ -236,7 +264,8 @@ namespace SurvivalLife.Camp
                 }
                 else if (Random.value < 0.5f)
                 {
-                    Kill(z);
+                    Vector3 at = z.Go.transform.position + Vector3.up;
+                    Die(z, at, -Flat(at), false); // последние выстрелы
                 }
                 else
                 {
@@ -254,9 +283,15 @@ namespace SurvivalLife.Camp
         {
             foreach (Zombie z in zombies)
             {
+                PutOutBody(z);
                 Destroy(z.Go);
             }
             zombies.Clear();
+            foreach (Throw thrown in throws)
+            {
+                Destroy(thrown.Line.gameObject);
+            }
+            throws.Clear();
             foreach (var flash in flashes)
             {
                 flash.line.enabled = false;
@@ -361,18 +396,24 @@ namespace SurvivalLife.Camp
                     if (z.Timer <= 0f && !ending)
                     {
                         z.Timer = Random.Range(1.5f, 3.5f);
-                        HitFence(z.Target);
+                        BuildingLot lot = HitFence(z.Target);
+                        // Щепки и пыль от удара по ограде
+                        Vector3 outward = Flat(z.Target).normalized;
+                        EffectPool.Impact(z.Target - outward * 0.7f + Vector3.up * Random.Range(0.5f, 1.2f), outward,
+                            lot != null ? lot.GetComponentInChildren<Collider>() : null);
                     }
                     break;
                 }
                 case ZState.Dying:
                 {
                     z.Timer -= dt;
-                    t.position += Vector3.down * dt * 0.9f;
+                    // Горящее тело падает и уходит в землю медленнее — видно, как догорает
+                    t.position += Vector3.down * dt * (z.Fire != null ? 0.3f : 0.9f);
                     t.localRotation = Quaternion.Slerp(t.localRotation, t.localRotation * Quaternion.Euler(70f, 0f, 0f), dt * 3f);
                     if (z.Timer <= 0f)
                     {
                         zombies.Remove(z);
+                        PutOutBody(z);
                         Destroy(z.Go);
                         if (!ending)
                         {
@@ -390,6 +431,36 @@ namespace SurvivalLife.Camp
             z.Timer = 1.2f;
         }
 
+        /// <summary>
+        /// Убит: фонтан крови с лужей (<see cref="EffectPool.Death"/>) и брызги по ходу пули;
+        /// огнемёт — тело горит <see cref="burningBodySeconds"/> и изредка оставляет горящую лужу.
+        /// </summary>
+        private void Die(Zombie z, Vector3 point, Vector3 direction, bool flame)
+        {
+            Kill(z);
+            if (flame)
+            {
+                z.Timer = burningBodySeconds;
+                Burn(z);
+                return;
+            }
+            EffectPool.Death(z.Go.transform.position, 1f);
+            Blood(point, direction);
+        }
+
+        /// <summary>Тело исчезает — пламя отцепляется и догорает само (новые языки не появляются).</summary>
+        private static void PutOutBody(Zombie z)
+        {
+            if (z.Fire == null)
+            {
+                return;
+            }
+            z.Fire.transform.SetParent(null, true);
+            z.Fire.Stop();
+            Destroy(z.Fire.gameObject, 2.5f);
+            z.Fire = null;
+        }
+
         /// <summary>Рейдер стреляет по ближайшей постройке обороны (или в сторону лагеря).</summary>
         private void RaiderShoot(Zombie z)
         {
@@ -401,7 +472,14 @@ namespace SurvivalLife.Camp
                 z.Go.transform.rotation = Quaternion.LookRotation(look);
             }
             Vector3 to = aim + Vector3.up * 1f + Random.insideUnitSphere * 0.4f;
+            if (Time.time >= nextThrow && Random.value < raiderThrowChance)
+            {
+                nextThrow = Time.time + raiderThrowCooldown;
+                ThrowAtFence(z, from);
+                return;
+            }
             Muzzle(Burst(ref rifleMuzzle, rifleMuzzlePrefab), from, to, 0.45f);
+            Muzzle(Burst(ref shells, shellPrefab), from, to, 0.8f);
             ShowShot(from, to);
             RaiderShots++;
             if (Random.value < 0.5f)
@@ -522,12 +600,19 @@ namespace SurvivalLife.Camp
                 }
                 if (Random.value < chance)
                 {
-                    Kill(target);
-                    Wound(target, hit, hit - muzzle, flame);
+                    Die(target, hit, hit - muzzle, flame);
                 }
                 else
                 {
                     target.Go.transform.position += Flat(target.Go.transform.position - muzzle).normalized * 0.2f; // отбросило
+                    if (flame)
+                    {
+                        Burn(target); // подожгли, но ещё идёт — горит на ходу
+                    }
+                    else
+                    {
+                        Blood(hit, hit - muzzle); // ранен
+                    }
                 }
             }
         }
@@ -633,23 +718,27 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Убитый: брызги крови (не чаще 10 раз в секунду); огнемёт — тело горит, изредка лужа огня с гарью.</summary>
-        private void Wound(Zombie z, Vector3 point, Vector3 direction, bool flame)
+        /// <summary>Поджечь фигуру (один огонь на тело); изредка под ней — горящая лужа с гарью.</summary>
+        private void Burn(Zombie z)
         {
             if (z?.Go == null)
             {
                 return;
             }
-            if (flame)
+            if (z.Fire == null && BurningBodies < maxBurningBodies)
             {
-                FireArea.SpawnOnBody(z.Go.transform, 1f); // гаснет вместе с телом
-                if (Time.time >= nextGroundFire)
-                {
-                    nextGroundFire = Time.time + groundFireCooldown;
-                    FireArea.SpawnGround(z.Go.transform.position, 0.9f, 4f);
-                }
-                return;
+                z.Fire = FireArea.SpawnOnBody(z.Go.transform, 1f);
             }
+            if (Time.time >= nextGroundFire)
+            {
+                nextGroundFire = Time.time + groundFireCooldown;
+                FireArea.SpawnGround(z.Go.transform.position, 0.9f, 4f);
+            }
+        }
+
+        /// <summary>Брызги крови по ходу пули и пятна на земле (не чаще 10 раз в секунду на весь бой).</summary>
+        private void Blood(Vector3 point, Vector3 direction)
+        {
             if (bloodPrefab == null || Time.time < nextBlood)
             {
                 return;
@@ -669,6 +758,61 @@ namespace SurvivalLife.Camp
                 ps.Play(false);
             }
             Destroy(fx, 6f);
+        }
+
+        // ---------- Гранаты и Молотовы рейдеров ----------
+
+        /// <summary>Рейдер бросает гранату или Молотов в ограду: дуга 0.9 с, потом взрыв или лужа огня.</summary>
+        private void ThrowAtFence(Zombie z, Vector3 from)
+        {
+            Vector3 outward = Flat(z.Go.transform.position).normalized;
+            Vector3 to = FencePoint(outward) - outward * Random.Range(0.3f, 1.5f) +
+                         Vector3.Cross(Vector3.up, outward) * Random.Range(-1.5f, 1.5f);
+            var go = new GameObject("RaiderThrow");
+            go.transform.SetParent(transform, false);
+            var line = go.AddComponent<LineRenderer>();
+            line.positionCount = 2;
+            line.widthMultiplier = 0.12f;
+            line.sharedMaterial = flameMaterial != null ? flameMaterial : tracerMaterial;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            bool molotov = Random.value < 0.5f;
+            throws.Add(new Throw { Line = line, From = from, To = to, Start = Time.time, Duration = 0.9f, Molotov = molotov });
+            RaiderThrows++;
+        }
+
+        private void UpdateThrows()
+        {
+            for (int i = throws.Count - 1; i >= 0; i--)
+            {
+                Throw thrown = throws[i];
+                float k = (Time.time - thrown.Start) / thrown.Duration;
+                if (k < 1f)
+                {
+                    // Дуга: горящий фитиль / тряпка — короткая светящаяся черта вдоль полёта
+                    thrown.Line.SetPosition(0, Arc(thrown, Mathf.Max(0f, k - 0.06f)));
+                    thrown.Line.SetPosition(1, Arc(thrown, k));
+                    continue;
+                }
+                Vector3 at = thrown.To;
+                if (thrown.Molotov)
+                {
+                    FireArea.SpawnGround(at, 1.4f, 5f); // Молотов: лужа огня у ограды, гаснет и оставляет гарь
+                }
+                else if (!EffectPool.Explosion(at + Vector3.up * 0.3f, 2.5f))
+                {
+                    EffectPool.Impact(at + Vector3.up * 0.5f, Vector3.up, null); // нет эффекта взрыва — хотя бы искры
+                }
+                HitFence(Flat(at));
+                Destroy(thrown.Line.gameObject);
+                throws.RemoveAt(i);
+            }
+        }
+
+        private static Vector3 Arc(Throw thrown, float k)
+        {
+            Vector3 p = Vector3.Lerp(thrown.From, thrown.To, k);
+            p.y += Mathf.Sin(k * Mathf.PI) * 3f;
+            return p;
         }
 
         private void UpdateFlashes()
