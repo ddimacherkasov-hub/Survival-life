@@ -109,6 +109,9 @@ namespace SurvivalLife.Save
         private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
         private static string TempSavePath => SavePath + ".tmp";
 
+        /// <summary>Есть сохранение на диске (главное меню: «Продолжить»).</summary>
+        public static bool HasSaveFile => File.Exists(SavePath) || File.Exists(TempSavePath);
+
         /// <summary>Вызывается из SessionBootstrap в каждой сцене.</summary>
         public void Initialize(ItemDatabase itemDatabase, LocationDatabase locations = null)
         {

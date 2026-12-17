@@ -301,7 +301,8 @@ namespace SurvivalLife.Combat
             }
             else
             {
-                CurrentTarget = FindAutoAimTarget(Mathf.Min(current.range, autoAimMaxRange));
+                // Автоприцел можно выключить в настройках — тогда стреляет туда, куда смотрит герой
+                CurrentTarget = GameSettings.AutoAim ? FindAutoAimTarget(Mathf.Min(current.range, autoAimMaxRange)) : null;
                 if (CurrentTarget != null && (fireHeld || !movement.IsMoving))
                 {
                     aimDirection = Flat(TargetPoint(CurrentTarget) - transform.position);

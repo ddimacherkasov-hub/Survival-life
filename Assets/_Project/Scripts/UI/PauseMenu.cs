@@ -1,0 +1,219 @@
+using SurvivalLife.Combat;
+using SurvivalLife.Core;
+using SurvivalLife.Items;
+using SurvivalLife.Localization;
+using SurvivalLife.Player;
+using SurvivalLife.Save;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace SurvivalLife.UI
+{
+    /// <summary>
+    /// Пауза: кнопка «II» на экране, Esc (если включено) и Start геймпада. «Продолжить / Настройки / Выйти в меню».
+    /// В рейде выход = провал рейда (рюкзак и опыт за рейд пропадают) — с предупреждением. На базе — сохранить и выйти:
+    /// стройки, еда и сезоны идут в реальном времени, пауза останавливает только картинку.
+    /// Свернул игру на телефоне посреди рейда — при возврате открыта пауза.
+    /// </summary>
+    public class PauseMenu : MonoBehaviour
+    {
+        [SerializeField] private bool isRaid = true;
+        [Tooltip("Открывать по Esc. На базе Esc закрывает окна построек — там выключено, пауза по кнопке и Start")]
+        [SerializeField] private bool escapeOpens = true;
+        [Tooltip("Кнопка «II»: отступ от правого верхнего угла")]
+        [SerializeField] private Vector2 buttonOffset = new Vector2(-60f, -300f);
+
+        private Canvas canvas;
+        private GameObject root;
+        private InputAction pauseAction;
+        private SettingsWindow settings;
+        private GameObject confirm;
+        private RaidInventoryScreen bag;
+        private bool bagOpenLastFrame;
+        private float previousTimeScale = 1f;
+        private Behaviour[] disabled = new Behaviour[0];
+
+        public bool IsOpen => root != null && root.activeSelf;
+
+        private void Awake()
+        {
+            canvas = MenuUi.CreateCanvas(transform, "PauseCanvas", 60);
+
+            Button pauseButton = MenuUi.Button(canvas.transform, "PauseButton", "II", Vector2.zero, new Vector2(90f, 90f), Open,
+                new Color(0.1f, 0.1f, 0.12f, 0.6f), 40);
+            MenuUi.Rect(pauseButton.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f), buttonOffset, new Vector2(90f, 90f));
+
+            root = new GameObject("Pause", typeof(RectTransform));
+            root.transform.SetParent(canvas.transform, false);
+            Stretch(root.GetComponent<RectTransform>());
+            MenuUi.Dim(root.transform, 0.6f);
+            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, 640f));
+            MenuUi.Label(panel.transform, "Title", Loc.Get("ui.pause.title"), 64, TextAnchor.MiddleCenter,
+                new Vector2(0f, 220f), new Vector2(700f, 100f));
+            MenuUi.Button(panel.transform, "Resume", Loc.Get("ui.pause.resume"), new Vector2(0f, 80f),
+                new Vector2(560f, 110f), Close, MenuUi.AccentColor);
+            MenuUi.Button(panel.transform, "Settings", Loc.Get("ui.pause.settings"), new Vector2(0f, -50f),
+                new Vector2(560f, 110f), OpenSettings);
+            MenuUi.Button(panel.transform, "Exit", Loc.Get(isRaid ? "ui.pause.exit_raid" : "ui.pause.exit"),
+                new Vector2(0f, -180f), new Vector2(560f, 110f), AskExit, isRaid ? MenuUi.DangerColor : MenuUi.ButtonColor);
+            root.SetActive(false);
+
+            pauseAction = new InputAction("Pause", InputActionType.Button);
+            if (escapeOpens)
+            {
+                pauseAction.AddBinding("<Keyboard>/escape");
+            }
+            pauseAction.AddBinding("<Gamepad>/start");
+        }
+
+        private void Start()
+        {
+            bag = FindAnyObjectByType<RaidInventoryScreen>();
+        }
+
+        private void OnEnable() => pauseAction.Enable();
+
+        private void OnDisable() => pauseAction.Disable();
+
+        private void OnDestroy()
+        {
+            pauseAction.Dispose();
+            if (IsOpen)
+            {
+                Time.timeScale = previousTimeScale;
+                AudioListener.pause = false;
+            }
+        }
+
+        private void Update()
+        {
+            bool bagOpen = bag != null && bag.IsOpen;
+            if (pauseAction.WasPressedThisFrame() && !bagOpen && !bagOpenLastFrame && settings == null && confirm == null)
+            {
+                if (IsOpen)
+                {
+                    Close();
+                }
+                else
+                {
+                    Open();
+                }
+            }
+            bagOpenLastFrame = bagOpen; // Esc, закрывший рюкзак, не открывает паузу в том же кадре
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && isRaid && !IsOpen)
+            {
+                Open();
+            }
+        }
+
+        public void Open()
+        {
+            if (IsOpen || (bag != null && bag.IsOpen))
+            {
+                return;
+            }
+            previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+            Time.timeScale = 0f;
+            AudioListener.pause = true;
+            DisablePlayerInput();
+            root.SetActive(true);
+        }
+
+        public void Close()
+        {
+            if (!IsOpen)
+            {
+                return;
+            }
+            root.SetActive(false);
+            Time.timeScale = previousTimeScale;
+            AudioListener.pause = false;
+            foreach (Behaviour b in disabled)
+            {
+                if (b != null)
+                {
+                    b.enabled = true;
+                }
+            }
+            disabled = new Behaviour[0];
+        }
+
+        private void DisablePlayerInput()
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player == null)
+            {
+                disabled = new Behaviour[0];
+                return;
+            }
+            Behaviour[] candidates =
+            {
+                player.GetComponent<PlayerShooter>(), player.GetComponent<GrenadeThrower>(), player.GetComponent<QuickHeal>(),
+                player.GetComponent<PlayerMovement>(), player.GetComponent<LootSearcher>(),
+            };
+            var list = new System.Collections.Generic.List<Behaviour>();
+            foreach (Behaviour b in candidates)
+            {
+                if (b != null && b.enabled)
+                {
+                    b.enabled = false;
+                    list.Add(b);
+                }
+            }
+            disabled = list.ToArray();
+        }
+
+        private void OpenSettings()
+        {
+            root.SetActive(false);
+            settings = SettingsWindow.Open(canvas.transform, () =>
+            {
+                settings = null;
+                root.SetActive(true);
+            });
+        }
+
+        private void AskExit()
+        {
+            string message = Loc.Get(isRaid ? "ui.pause.exit_raid_confirm" : "ui.pause.exit_confirm");
+            confirm = MenuUi.Confirm(canvas.transform, message, Loc.Get("ui.pause.exit_yes"), Loc.Get("ui.settings.cancel"),
+                () => { confirm = null; ExitToMenu(); }, () => confirm = null, isRaid);
+        }
+
+        private void ExitToMenu()
+        {
+            if (isRaid)
+            {
+                // Как гибель: рюкзак рейда и неразгруженное пропадают, опыт за рейд сгорает
+                GameObject player = GameObject.FindWithTag("Player");
+                if (player != null && player.TryGetComponent(out RaidXp raidXp))
+                {
+                    raidXp.Discard();
+                }
+                Inventory inventory = player != null ? player.GetComponent<Inventory>() : null;
+                GameSession.Instance.CompleteRaid(false, inventory != null ? inventory.AllStacks : null);
+            }
+            else
+            {
+                GameSession.Instance.Save();
+            }
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            SceneManager.LoadScene(SceneNames.MainMenu);
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+    }
+}

@@ -42,6 +42,10 @@ namespace SurvivalLife.UI
         {
             flash = Mathf.Max(flash, hitAlpha * Mathf.Clamp(amount / 15f, 0.5f, 1.5f));
             IsometricCameraFollow.ShakeMain(Mathf.Clamp(amount / 80f, 0.08f, 0.35f), 0.2f);
+            if (amount >= 8f)
+            {
+                GameSettings.Vibrate(); // телефон, если включено в настройках
+            }
         }
 
         private void Update()
