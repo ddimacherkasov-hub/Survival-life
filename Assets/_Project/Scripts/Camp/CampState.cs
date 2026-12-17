@@ -183,6 +183,24 @@ namespace SurvivalLife.Camp
         public List<string> injured = new List<string>();
     }
 
+    /// <summary>Задание в сохранении (этап 8): статус и отметки начала для целей «с начала задания».</summary>
+    [Serializable]
+    public class QuestState
+    {
+        public const int Active = 0;
+        public const int Completed = 1;
+        public const int Claimed = 2;
+
+        [Tooltip("id задания (QuestData.id)")]
+        public string id;
+        [Tooltip("0 — идёт, 1 — цели выполнены (ждёт «Забрать награду»), 2 — награда получена")]
+        public int status;
+        [Tooltip("Номер суток календаря базы, когда задание началось (цели «прожить N суток»)")]
+        public int startDay;
+        [Tooltip("Значение счётчика игры на старте — по цели (цели «счётчик вырос на N»)")]
+        public List<int> baseline = new List<int>();
+    }
+
     /// <summary>
     /// Состояние лагеря между сценами. Живёт в GameSession, сцена базы (CampController) его показывает и меняет.
     /// </summary>
@@ -220,6 +238,11 @@ namespace SurvivalLife.Camp
         public float fuelDebt;
         [Tooltip("Ночные нападения (этап 6): расписание, счёт, отчёт")]
         public NightAttackState attack = new NightAttackState();
+
+        [Header("Задания (этап 8, с версии сохранения 15)")]
+        public List<QuestState> quests = new List<QuestState>();
+        [Tooltip("Счётчики игры (рейды, нападения, крафт...) — для заданий. Ключи — GameSession.Stat*")]
+        public List<ItemCount> stats = new List<ItemCount>();
 
         public LotState Get(string lotId)
         {

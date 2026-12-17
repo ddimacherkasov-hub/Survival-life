@@ -11,7 +11,7 @@
 
 ## Структура
 - Всё своё — в `Assets/_Project/`: `Scripts/<Система>/`, `Data/` (ScriptableObject-ассеты), `Prefabs/`, `Scenes/`, `Art/`.
-- Неймспейсы: `SurvivalLife.<Папка>` (Core, Player, Combat, Enemies, Items, Raid, Camp, Save, UI, Localization, EditorTools).
+- Неймспейсы: `SurvivalLife.<Папка>` (Core, Player, Combat, Enemies, Items, Raid, Camp, Quests, Save, UI, Localization, EditorTools).
 - Скрипты редактора — в `Scripts/Editor/` (отдельная editor-сборка).
 
 ## Как устроены сцены (ВАЖНО)
@@ -32,7 +32,7 @@
 - **.meta-файлы** коммитить всегда. Если создаёшь .cs вне Unity — создай и `.meta` со случайным guid (иначе у двух людей Unity сгенерирует разные guid и сломаются ссылки).
 - Герой на слое `Ignore Raycast` (2): свои пули/лучи видимости в него не упираются.
 - Связь систем: события C# (`Health.Died`, `Inventory.Changed`, `NoiseEvents.NoiseMade`...).
-- Сохранение: `Scripts/Save/GameSession.cs` (JSON в `Application.persistentDataPath/survival_life_save.json`, поле `version`, сейчас 14: склад + лагерь `CampState` (с крафтом в постройках, прочностью обороны, ночными нападениями, календарём сезонов, деталями радио в вышке, выжившими (с вещами, охраной, вылазками и ранениями), радиовещанием с гостями у ворот и мебелью в интерьере Дома) + выбранная локация + рюкзак героя `carried` — неразгруженная добыча). id рецептов крафта тоже не менять. Меняешь формат — подними `version` и загружай старый. id предметов/построек/участков/локаций/мебели (`lot_large_1`, `junkyard`, `bed`...) в сохранениях — не менять. Таймеры — в реальном времени (UTC).
+- Сохранение: `Scripts/Save/GameSession.cs` (JSON в `Application.persistentDataPath/survival_life_save.json`, поле `version`, сейчас 15: склад + лагерь `CampState` (с крафтом в постройках, прочностью обороны, ночными нападениями, календарём сезонов, заданиями и счётчиками игры, деталями радио в вышке, выжившими (с вещами, охраной, вылазками и ранениями), радиовещанием с гостями у ворот и мебелью в интерьере Дома) + выбранная локация + рюкзак героя `carried` — неразгруженная добыча). id рецептов крафта тоже не менять. Меняешь формат — подними `version` и загружай старый. id предметов/построек/участков/локаций/мебели/заданий (`lot_large_1`, `junkyard`, `bed`, `act1_garden`...) в сохранениях — не менять. Таймеры — в реальном времени (UTC).
 
 ## Git
 - Перед работой: `git pull`. После: `git status` → `git add -A && git commit -m "..." && git push`.

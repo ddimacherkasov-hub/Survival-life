@@ -233,6 +233,11 @@ namespace SurvivalLife.Camp
             }
 
             State.attacks++;
+            Session.AddStat(GameSession.StatAttacks, 1, false);
+            if (!report.breach)
+            {
+                Session.AddStat(GameSession.StatAttacksRepelled, 1, false);
+            }
             State.report = report;
             State.hasReport = true;
             Debug.Log($"[Camp] Нападение: орда {report.strength}, огонь {report.fire}, урон {report.damage}, " +

@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Camp;
+using SurvivalLife.Items;
+using UnityEngine;
+
+namespace SurvivalLife.Quests
+{
+    /// <summary>Вид задания (для группировки в журнале). Новые — только в конец (в ассетах хранится число).</summary>
+    public enum QuestKind
+    {
+        Story,
+        Side,
+        Season,
+        Survivor,
+        Radio,
+        /// <summary>Личная история Вилли («Где дед?») — всегда сверху журнала.</summary>
+        Personal,
+    }
+
+    /// <summary>Тип цели. Новые — только в конец (в ассетах хранится число).</summary>
+    public enum QuestGoalType
+    {
+        /// <summary>Постройка building уровня ≥ level, count штук.</summary>
+        Build,
+        /// <summary>На складе count штук item (consume — сдать при получении награды).</summary>
+        HaveItems,
+        /// <summary>Счётчик игры stat вырос на count с начала задания (рейды, нападения, крафт...). Ключи — GameSession.Stat*.</summary>
+        Stat,
+        /// <summary>В лагере живёт count выживших.</summary>
+        Survivors,
+        /// <summary>В радиовышке установлено count деталей радио.</summary>
+        RadioParts,
+        /// <summary>Побеждён босс локации locationId.</summary>
+        BossDefeated,
+        /// <summary>Прожить count суток базы с начала задания.</summary>
+        SurviveDays,
+    }
+
+    [Serializable]
+    public class QuestGoal
+    {
+        public QuestGoalType type;
+        [Tooltip("Build: какая постройка")]
+        public BuildingData building;
+        [Tooltip("Build: какой уровень (≥)")]
+        [Min(1)] public int level = 1;
+        [Tooltip("HaveItems: какой предмет")]
+        public ItemData item;
+        [Tooltip("HaveItems: забрать предметы со склада при получении награды")]
+        public bool consume;
+        [Tooltip("Stat: ключ счётчика (raids_survived, attacks, attacks_repelled, rescued, crafted, recruited, bosses...)")]
+        public string stat;
+        [Tooltip("BossDefeated: id локации (junkyard...)")]
+        public string locationId;
+        [Tooltip("Сколько нужно (штук, раз, суток, выживших)")]
+        [Min(1)] public int count = 1;
+        [Tooltip("Свой текст цели (ключ, {0} — сейчас, {1} — нужно). Пусто — текст по типу")]
+        public string textKey;
+    }
+
+    /// <summary>
+    /// Задание (этап 8): цели, награда, после каких заданий открывается. Тексты — по ключам
+    /// quest.&lt;id&gt;.title / .desc. Состояние (идёт / выполнено / награда получена) — в сохранении (CampState.quests).
+    /// </summary>
+    [CreateAssetMenu(menuName = "Survival Life/Quest", fileName = "Q_NewQuest")]
+    public class QuestData : ScriptableObject
+    {
+        [Tooltip("Не менять после выхода: хранится в сохранениях")]
+        public string id = "new_quest";
+        public string devName = "Новое задание";
+        public string titleKey = "quest.new_quest.title";
+        public string descriptionKey = "quest.new_quest.desc";
+        public QuestKind kind = QuestKind.Story;
+        [Tooltip("Порядок в журнале (меньше — выше)")]
+        public int order;
+        [Tooltip("Откроется, когда за все эти задания получена награда. Пусто — сразу")]
+        public List<QuestData> requires = new List<QuestData>();
+        public List<QuestGoal> goals = new List<QuestGoal>();
+        [Tooltip("Награда — на склад")]
+        public List<ItemStack> rewards = new List<ItemStack>();
+        [Tooltip("Запись (страница дневника, перехват эфира…), открывается при получении награды и остаётся " +
+                 "в «Дневнике деда». Пусто — без записи")]
+        public string recordKey;
+    }
+}

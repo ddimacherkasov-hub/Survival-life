@@ -43,7 +43,8 @@ namespace SurvivalLife.Save
         // 12 — + ночные нападения (CampState.attack: когда следующее, счёт, отчёт; в старых — назначится заново)
         // 13 — + риск радио (attack.broadcastSeconds, noiseUtcTicks, report.radioBonus; в старых — 0)
         // 14 — + сезоны (calendarStartUtcTicks — начало календаря, долги сезонного расхода; в старых — весна с сегодня)
-        private const int SaveVersion = 14;
+        // 15 — + задания (CampState.quests) и счётчики игры (CampState.stats); в старых — нет, задания начнутся сначала
+        private const int SaveVersion = 15;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -219,6 +220,7 @@ namespace SurvivalLife.Save
         public void RegisterRescuedSurvivor()
         {
             Camp.pendingSurvivors++;
+            AddStat(StatRescued, 1, false);
             Debug.Log("[GameSession] Спасён выживший, ждёт у ворот: " + Camp.pendingSurvivors);
             NotifySurvivorsChanged();
             Save();
@@ -227,8 +229,14 @@ namespace SurvivalLife.Save
         /// <summary>Рейд: босс локации побеждён (нужно для вылазок выживших на зачищенные локации).</summary>
         public void MarkBossDefeated(string locationId)
         {
-            if (string.IsNullOrEmpty(locationId) || IsBossDefeated(locationId))
+            if (string.IsNullOrEmpty(locationId))
             {
+                return;
+            }
+            AddStat(StatBosses, 1, false);
+            if (IsBossDefeated(locationId))
+            {
+                Save();
                 return;
             }
             Camp.defeatedBosses.Add(locationId);
@@ -238,6 +246,54 @@ namespace SurvivalLife.Save
         public bool IsBossDefeated(string locationId)
         {
             return !string.IsNullOrEmpty(locationId) && Camp.defeatedBosses != null && Camp.defeatedBosses.Contains(locationId);
+        }
+
+        // ---------- Счётчики игры (для заданий, этап 8) ----------
+        // Рейд может добавлять свои: AddStat("kills") и т.п. — задание с целью Stat посчитает рост с начала задания.
+
+        public const string StatRaids = "raids";
+        public const string StatRaidsSurvived = "raids_survived";
+        public const string StatRescued = "rescued";
+        public const string StatBosses = "bosses";
+        public const string StatAttacks = "attacks";
+        public const string StatAttacksRepelled = "attacks_repelled";
+        public const string StatCrafted = "crafted";
+        public const string StatRecruited = "recruited";
+        public const string StatHouseEntered = "house_entered";
+
+        /// <summary>Счётчик изменился (ключ).</summary>
+        public event Action<string> StatChanged;
+
+        public int GetStat(string key)
+        {
+            if (string.IsNullOrEmpty(key) || Camp.stats == null)
+            {
+                return 0;
+            }
+            ItemCount entry = Camp.stats.Find(s => s.id == key);
+            return entry != null ? entry.count : 0;
+        }
+
+        /// <summary>Прибавить к счётчику игры (по умолчанию — и сохранить).</summary>
+        public void AddStat(string key, int amount = 1, bool save = true)
+        {
+            if (string.IsNullOrEmpty(key) || amount == 0)
+            {
+                return;
+            }
+            Camp.stats ??= new List<ItemCount>();
+            ItemCount entry = Camp.stats.Find(s => s.id == key);
+            if (entry == null)
+            {
+                entry = new ItemCount { id = key };
+                Camp.stats.Add(entry);
+            }
+            entry.count += amount;
+            StatChanged?.Invoke(key);
+            if (save)
+            {
+                Save();
+            }
         }
 
         /// <summary>Для лагеря: сообщить подписчикам, что выжившие изменились.</summary>
@@ -325,6 +381,11 @@ namespace SurvivalLife.Save
 
             LastRaid = result;
             pendingLoadout = null;
+            AddStat(StatRaids, 1, false);
+            if (survived)
+            {
+                AddStat(StatRaidsSurvived, 1, false);
+            }
             CarriedChanged?.Invoke();
             Save();
         }
@@ -763,6 +824,8 @@ namespace SurvivalLife.Save
                 }
                 Camp.survivors ??= new List<SurvivorState>(); // до версии 6
                 Camp.defeatedBosses ??= new List<string>();
+                Camp.quests ??= new List<QuestState>(); // до версии 15
+                Camp.stats ??= new List<ItemCount>();
                 Camp.visitors ??= new List<SurvivorState>(); // до версии 7
                 foreach (LotState lot in Camp.lots)
                 {
