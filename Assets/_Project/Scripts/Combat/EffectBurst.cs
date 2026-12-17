@@ -67,7 +67,7 @@ namespace SurvivalLife.Combat
                     };
                     if (tint.HasValue && part.tintable)
                     {
-                        Color c = tint.Value;
+                        Color c = tint.Value * 0.7f; // пятна на земле темнее
                         c.a = part.system.main.startColor.color.a;
                         ground.startColor = c;
                     }

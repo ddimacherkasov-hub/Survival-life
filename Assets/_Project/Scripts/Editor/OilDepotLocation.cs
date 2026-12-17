@@ -369,6 +369,7 @@ namespace SurvivalLife.EditorTools
             data.spawnWeight = 0f;
             data.scale = 2.4f;
             data.bodyColor = new Color(0.16f, 0.12f, 0.10f);
+            data.bloodColor = ZombieData.BloodColorFor(data.id);
             data.armColor = new Color(0.22f, 0.14f, 0.10f);
 
             AssetDatabase.CreateAsset(data, BossPyroDataPath);

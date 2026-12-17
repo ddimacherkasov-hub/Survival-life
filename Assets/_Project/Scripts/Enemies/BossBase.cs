@@ -82,6 +82,10 @@ namespace SurvivalLife.Enemies
             if (data != null)
             {
                 health.Configure(data.maxHealth, data.aimPriority);
+                if (TryGetComponent(out HitEffect hitEffect))
+                {
+                    hitEffect.SetTint(data.BloodTint); // зелёная у Матки, тёмная у Пиромана
+                }
             }
         }
 
@@ -243,7 +247,7 @@ namespace SurvivalLife.Enemies
 
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position = new Vector3(transform.position.x, 0.5f * BodyScale, transform.position.z);
-            EffectPool.Death(transform.position, BodyScale * 1.3f);
+            EffectPool.Death(transform.position, BodyScale * 1.3f, data != null ? data.BloodTint : null);
             OnBossDied();
             Defeated?.Invoke();
             Destroy(gameObject, 8f);

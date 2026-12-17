@@ -82,5 +82,31 @@ namespace SurvivalLife.Enemies
         public Color armColor = new Color(0.30f, 0.36f, 0.26f);
         [Tooltip("Размер относительно обычного зомби")]
         [Min(0.3f)] public float scale = 1f;
+        [Tooltip("Цвет крови (попадания, смерть): красная — обычная, зелёная — Матка, личинки, Плевун; тёмная — обугленные")]
+        public Color bloodColor = new Color(0.58f, 0.04f, 0.04f);
+
+        /// <summary>Цвет крови для эффектов; null — обычная красная (эффекты как в префабе).</summary>
+        public Color? BloodTint =>
+            Mathf.Abs(bloodColor.r - 0.58f) < 0.02f && Mathf.Abs(bloodColor.g - 0.04f) < 0.02f &&
+            Mathf.Abs(bloodColor.b - 0.04f) < 0.02f
+                ? (Color?)null
+                : bloodColor;
+
+        /// <summary>Цвет крови по id типа (для генераторов новых ассетов).</summary>
+        public static Color BloodColorFor(string zombieId)
+        {
+            switch (zombieId)
+            {
+                case "spitter":
+                case "larva":
+                case "boss_matriarch":
+                    return new Color(0.35f, 0.62f, 0.08f);
+                case "charred":
+                case "boss_pyro":
+                    return new Color(0.16f, 0.07f, 0.05f);
+                default:
+                    return new Color(0.58f, 0.04f, 0.04f);
+            }
+        }
     }
 }

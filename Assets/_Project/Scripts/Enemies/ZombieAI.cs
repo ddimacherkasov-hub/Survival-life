@@ -122,6 +122,10 @@ namespace SurvivalLife.Enemies
             projectileSpeed = data.projectileSpeed;
             bodyScale = data.scale;
             eyeOffset = 0.6f * bodyScale;
+            if (TryGetComponent(out HitEffect hitEffect))
+            {
+                hitEffect.SetTint(data.BloodTint); // зелёная/тёмная кровь у особых типов
+            }
 
             health.Configure(data.maxHealth, data.aimPriority);
         }
@@ -490,7 +494,7 @@ namespace SurvivalLife.Enemies
             // Падает на спину
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position = new Vector3(transform.position.x, 0.5f * bodyScale, transform.position.z);
-            EffectPool.Death(transform.position, bodyScale); // фонтан крови и лужа (если эффект создан)
+            EffectPool.Death(transform.position, bodyScale, data != null ? data.BloodTint : null); // фонтан крови и лужа
 
             Destroy(gameObject, corpseLifetime);
         }

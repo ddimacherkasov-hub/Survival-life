@@ -18,6 +18,10 @@ namespace SurvivalLife.Combat
         [SerializeField] private float lifetime = 8f;
 
         private float lastPlay = -1f;
+        private Color? tint;
+
+        /// <summary>Другой цвет крови (зелёная, тёмная); null — как в префабе.</summary>
+        public void SetTint(Color? color) => tint = color;
 
         public void Play(Vector3 point, Vector3 direction, HitKind kind)
         {
@@ -51,9 +55,37 @@ namespace SurvivalLife.Combat
             }
             foreach (ParticleSystem ps in fx.GetComponentsInChildren<ParticleSystem>())
             {
+                if (tint.HasValue)
+                {
+                    Recolor(ps, tint.Value);
+                }
                 ps.Play(false);
             }
             Destroy(fx, lifetime);
+        }
+
+        /// <summary>Цвет префаба (красный) → <paramref name="color"/>, сохраняя яркость и прозрачность каждой части.</summary>
+        private static void Recolor(ParticleSystem ps, Color color)
+        {
+            var main = ps.main;
+            ParticleSystem.MinMaxGradient start = main.startColor;
+            if (start.mode == ParticleSystemGradientMode.TwoColors)
+            {
+                main.startColor = new ParticleSystem.MinMaxGradient(Shade(start.colorMin, color), Shade(start.colorMax, color));
+            }
+            else if (start.mode == ParticleSystemGradientMode.Color)
+            {
+                main.startColor = Shade(start.color, color);
+            }
+        }
+
+        private static Color Shade(Color original, Color color)
+        {
+            const float RedReference = 0.58f; // «свежая» красная кровь префаба
+            float k = Mathf.Clamp(Mathf.Max(original.r, Mathf.Max(original.g, original.b)) / RedReference, 0.4f, 1.3f);
+            Color c = color * k;
+            c.a = original.a;
+            return c;
         }
     }
 }

@@ -41,3 +41,4 @@ MonoBehaviour:
   bodyColor: {r: 0.16, g: 0.13, b: 0.12, a: 1}
   armColor: {r: 0.55, g: 0.18, b: 0.08, a: 1}
   scale: 1
+  bloodColor: {r: 0.16, g: 0.07, b: 0.05, a: 1}
