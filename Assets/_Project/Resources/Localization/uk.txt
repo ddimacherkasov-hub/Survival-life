@@ -176,13 +176,20 @@ quest.stat.grandpa_lost	Діда не врятували: {0}/{1}
 grandpa.name	Дід
 ui.grandpa.title	Дід
 ui.grandpa.treat	Лікувати
+ui.grandpa.treat_hint	сироватка з Лікарні, потім аптечки раз на добу
+ui.grandpa.let_go_hint	попрощатися, поки він ще він сам
+ui.conflict.side_note	йому (їй) +{0}, другому −{1} до настрою
+ui.conflict.reconcile_note	обом +{0} до настрою
+ui.raiders.refuse_note	наліт — наступного дня
+ui.raiders.haggle_note	{0}, кмітливість {1} · провал — наліт майже одразу
+ui.raiders.haggle_note_hero	торгуєшся сам · провал — наліт майже одразу
 ui.grandpa.let_go	Відпустити
 ui.grandpa.dose	Дати дозу: {0}
 ui.grandpa.debug_skip	Налагодження: +24 год
 ui.grandpa.button_choice	Дід чекає рішення
 ui.grandpa.button_due	Дідові час лікуватися!
 ui.grandpa.button_wait	Дід: доза через {0}
-ui.grandpa.choice_text	Діда вкусили. Він тримається — на злості й упертості, — але довго так не протягне.\n\n<b>Лікувати</b> — Сироватка з Лікарні, потім аптечки раз на добу. Якщо не встигнути — його не врятувати.\n<b>Відпустити</b> — попрощатися, поки він ще він сам.
+ui.grandpa.choice_text	Діда вкусили. Він тримається — на злості й упертості, — але довго так не протягне. Якщо з лікуванням не встигнути — його не врятувати.
 ui.grandpa.treat_needs	Щоб почати лікування:
 ui.grandpa.need_infirmary	Лазарет
 ui.grandpa.need_item	{0}: {1}/{2}

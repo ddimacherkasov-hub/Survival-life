@@ -150,11 +150,9 @@ namespace SurvivalLife.UI
             string last = stories.LastResultText;
             if (conflict)
             {
+                // Что даёт каждое решение — внутри кнопок
                 string body = "<i>" + stories.ConflictText + "</i>\n\n" +
-                              Loc.Format("ui.conflict.answer_in", UiFormat.Time(stories.SecondsToAnswer)) + "\n" +
-                              "<size=22>" + Loc.Format("ui.conflict.hint", Mathf.RoundToInt(stories.Settings.winnerMood),
-                                  Mathf.RoundToInt(stories.Settings.loserMood), Mathf.RoundToInt(stories.Settings.reconcileMood)) +
-                              "</size>";
+                              Loc.Format("ui.conflict.answer_in", UiFormat.Time(stories.SecondsToAnswer));
                 SetText(bodyText, body);
             }
             else
@@ -162,11 +160,17 @@ namespace SurvivalLife.UI
                 SetText(bodyText, Loc.Get("ui.conflict.none") +
                                   (last.Length > 0 ? "\n\n<size=22>" + Loc.Format("ui.conflict.last", last) + "</size>" : string.Empty));
             }
+            string sideNote = conflict
+                ? "\n<size=20>" + Loc.Format("ui.conflict.side_note", Mathf.RoundToInt(stories.Settings.winnerMood),
+                    Mathf.RoundToInt(stories.Settings.loserMood)) + "</size>"
+                : string.Empty;
             string[] labels =
             {
-                conflict ? Loc.Format("ui.conflict.side", stories.A.name) : string.Empty,
-                conflict ? Loc.Format("ui.conflict.side", stories.B.name) : string.Empty,
-                conflict ? Loc.Format("ui.conflict.reconcile", stories.ReconcileCostText) : string.Empty,
+                conflict ? Loc.Format("ui.conflict.side", stories.A.name) + sideNote : string.Empty,
+                conflict ? Loc.Format("ui.conflict.side", stories.B.name) + sideNote : string.Empty,
+                conflict ? Loc.Format("ui.conflict.reconcile", stories.ReconcileCostText) + "\n<size=20>" +
+                           Loc.Format("ui.conflict.reconcile_note", Mathf.RoundToInt(stories.Settings.reconcileMood)) + "</size>"
+                    : string.Empty,
             };
             for (int i = 0; i < buttons.Length; i++)
             {

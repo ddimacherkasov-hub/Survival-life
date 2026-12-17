@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SurvivalLife.Combat;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -48,6 +49,17 @@ namespace SurvivalLife.Camp
         [SerializeField] private Material tracerMaterial;
         [Tooltip("Материал струи огнемёта (неосвещённый, оранжевый)")]
         [SerializeField] private Material flameMaterial;
+        [Header("Эффекты напарника (Prefabs/Effects, Resources/Effects). Нет префаба — остаётся трассер")]
+        [Tooltip("Вспышка турели (очередь): FX_Muzzle_Auto")]
+        [SerializeField] private EffectBurst turretMuzzlePrefab;
+        [Tooltip("Вспышка охранника и рейдера: FX_Muzzle_Rifle")]
+        [SerializeField] private EffectBurst rifleMuzzlePrefab;
+        [Tooltip("Гильзы турели и охраны: FX_Shell_Rifle")]
+        [SerializeField] private EffectBurst shellPrefab;
+        [Tooltip("Кровь при попадании (зомби и рейдеры): FX_BloodHit — только на убитых, не на каждый выстрел")]
+        [SerializeField] private GameObject bloodPrefab;
+        [Tooltip("Горящая лужа от огнемёта — не чаще раза в столько секунд (на каждый выстрел — слишком много объектов)")]
+        [SerializeField] private float groundFireCooldown = 2f;
         [Tooltip("Дальность огнемёта (м) — бьёт только подошедших к ограде")]
         [SerializeField] private float flameRange = 7f;
         [Tooltip("Половина стороны ограды (м)")]
@@ -69,6 +81,11 @@ namespace SurvivalLife.Camp
         private float nextLine;
         private float killChance = 0.3f;
         private bool raidMode;
+        private EffectBurst turretMuzzle;
+        private EffectBurst rifleMuzzle;
+        private EffectBurst shells;
+        private float nextGroundFire;
+        private float nextBlood;
 
         public bool IsActive => active;
         /// <summary>Идёт налёт рейдеров (а не ночная орда).</summary>
@@ -383,15 +400,21 @@ namespace SurvivalLife.Camp
             {
                 z.Go.transform.rotation = Quaternion.LookRotation(look);
             }
-            ShowShot(from, aim + Vector3.up * 1f + Random.insideUnitSphere * 0.4f);
+            Vector3 to = aim + Vector3.up * 1f + Random.insideUnitSphere * 0.4f;
+            Muzzle(Burst(ref rifleMuzzle, rifleMuzzlePrefab), from, to, 0.45f);
+            ShowShot(from, to);
             RaiderShots++;
             if (Random.value < 0.5f)
             {
-                HitFence(FencePoint(Flat(z.Go.transform.position).normalized));
+                Vector3 outward = Flat(z.Go.transform.position).normalized;
+                BuildingLot lot = HitFence(FencePoint(outward));
+                // Искры и щепки по ограде (цвет — по поверхности постройки)
+                Vector3 point = FencePoint(outward) + Vector3.up * Random.Range(0.4f, 1.3f) + outward * 0.2f;
+                EffectPool.Impact(point, outward, lot != null ? lot.GetComponentInChildren<Collider>() : null);
             }
         }
 
-        private void HitFence(Vector3 point)
+        private BuildingLot HitFence(Vector3 point)
         {
             BuildingLot nearest = null;
             float best = 5f * 5f;
@@ -409,6 +432,7 @@ namespace SurvivalLife.Camp
                 nearest.FlashHit();
                 WallHits++;
             }
+            return nearest;
         }
 
         // ---------- Стрельба ----------
@@ -470,10 +494,20 @@ namespace SurvivalLife.Camp
                         shooter.Source.rotation = Quaternion.LookRotation(look); // целится
                     }
                 }
-                ShowShot(muzzle, hit, flame);
+                Vector3 barrel = muzzle + Flat(hit - muzzle).normalized * (shooter.Turret ? 0.7f : 0.45f);
+                if (!flame)
+                {
+                    // Вспышка и гильзы у ствола (один экземпляр на всех — частицы в мире, объекты не плодятся)
+                    Muzzle(shooter.Turret ? Burst(ref turretMuzzle, turretMuzzlePrefab) : Burst(ref rifleMuzzle, rifleMuzzlePrefab),
+                        barrel, hit, 1f);
+                    Muzzle(Burst(ref shells, shellPrefab), barrel, hit, 1f);
+                }
+                ShowShot(flame ? barrel : muzzle, hit, flame);
                 if (shooter.Turret && shooter.Style == TurretStyle.Twin)
                 {
-                    ShowShot(muzzle + Vector3.up * 0.15f, hit + Random.insideUnitSphere * 0.2f, false); // второй ствол
+                    Vector3 second = barrel + Vector3.up * 0.15f;
+                    Muzzle(Burst(ref turretMuzzle, turretMuzzlePrefab), second, hit, 1f);
+                    ShowShot(second, hit + Random.insideUnitSphere * 0.2f, false); // второй ствол
                 }
                 ShotsFired++;
                 // Огнемёт по зомби — почти наверняка, по рейдерам (держат дистанцию) — хуже; миниган — наоборот
@@ -489,6 +523,7 @@ namespace SurvivalLife.Camp
                 if (Random.value < chance)
                 {
                     Kill(target);
+                    Wound(target, hit, hit - muzzle, flame);
                 }
                 else
                 {
@@ -535,6 +570,11 @@ namespace SurvivalLife.Camp
 
         private void ShowShot(Vector3 from, Vector3 to, bool flame = false)
         {
+            // Струя огнемёта напарника (клубы огня, сердцевина, искры, дым, свет у сопла); нет эффекта — старая линия
+            if (flame && EffectPool.FlameShot(from, to))
+            {
+                return;
+            }
             int index = flashes.FindIndex(f => Time.time >= f.until);
             LineRenderer line;
             Light light;
@@ -570,6 +610,65 @@ namespace SurvivalLife.Camp
             light.transform.position = from;
             light.enabled = true;
             flashes[index] = (line, light, Time.time + (flame ? 0.15f : 0.07f));
+        }
+
+        // ---------- Эффекты ----------
+
+        private EffectBurst Burst(ref EffectBurst instance, EffectBurst prefab)
+        {
+            if (instance == null && prefab != null)
+            {
+                instance = Instantiate(prefab, transform);
+                instance.name = prefab.name + " (battle)";
+            }
+            return instance;
+        }
+
+        private static void Muzzle(EffectBurst burst, Vector3 from, Vector3 to, float scale)
+        {
+            Vector3 dir = to - from;
+            if (burst != null && dir.sqrMagnitude > 0.001f)
+            {
+                burst.Fire(from, Quaternion.LookRotation(dir), scale);
+            }
+        }
+
+        /// <summary>Убитый: брызги крови (не чаще 10 раз в секунду); огнемёт — тело горит, изредка лужа огня с гарью.</summary>
+        private void Wound(Zombie z, Vector3 point, Vector3 direction, bool flame)
+        {
+            if (z?.Go == null)
+            {
+                return;
+            }
+            if (flame)
+            {
+                FireArea.SpawnOnBody(z.Go.transform, 1f); // гаснет вместе с телом
+                if (Time.time >= nextGroundFire)
+                {
+                    nextGroundFire = Time.time + groundFireCooldown;
+                    FireArea.SpawnGround(z.Go.transform.position, 0.9f, 4f);
+                }
+                return;
+            }
+            if (bloodPrefab == null || Time.time < nextBlood)
+            {
+                return;
+            }
+            nextBlood = Time.time + 0.1f;
+            direction.y = 0f;
+            GameObject fx = Instantiate(bloodPrefab, point,
+                direction.sqrMagnitude > 0.001f ? Quaternion.LookRotation(direction) : Quaternion.identity);
+            Transform splat = fx.transform.Find("Splat");
+            if (splat != null)
+            {
+                splat.position = new Vector3(point.x, 0.03f, point.z);
+                splat.rotation = Quaternion.identity;
+            }
+            foreach (ParticleSystem ps in fx.GetComponentsInChildren<ParticleSystem>())
+            {
+                ps.Play(false);
+            }
+            Destroy(fx, 6f);
         }
 
         private void UpdateFlashes()
@@ -628,6 +727,14 @@ namespace SurvivalLife.Camp
         }
 
         public void SetFlameMaterialInEditor(Material flame) => flameMaterial = flame;
+
+        public void SetEffectsInEditor(EffectBurst turretMuzzle, EffectBurst rifleMuzzle, EffectBurst shell, GameObject blood)
+        {
+            turretMuzzlePrefab = turretMuzzle;
+            rifleMuzzlePrefab = rifleMuzzle;
+            shellPrefab = shell;
+            bloodPrefab = blood;
+        }
 
         public void SetupRaidInEditor(RaiderController raiderController, GameObject template)
         {

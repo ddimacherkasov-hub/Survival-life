@@ -176,13 +176,20 @@ quest.stat.grandpa_lost	Grandpa wasn't saved: {0}/{1}
 grandpa.name	Grandpa
 ui.grandpa.title	Grandpa
 ui.grandpa.treat	Treat
+ui.grandpa.treat_hint	serum from the Hospital, then a medkit once a day
+ui.grandpa.let_go_hint	say goodbye while he is still himself
+ui.conflict.side_note	them +{0}, the other −{1} mood
+ui.conflict.reconcile_note	both +{0} mood
+ui.raiders.refuse_note	raid — the next day
+ui.raiders.haggle_note	{0}, wits {1} · fail — raid almost at once
+ui.raiders.haggle_note_hero	you haggle yourself · fail — raid almost at once
 ui.grandpa.let_go	Let go
 ui.grandpa.dose	Give a dose: {0}
 ui.grandpa.debug_skip	Debug: +24 h
 ui.grandpa.button_choice	Grandpa awaits a decision
 ui.grandpa.button_due	Grandpa's treatment is due!
 ui.grandpa.button_wait	Grandpa: dose in {0}
-ui.grandpa.choice_text	Grandpa has been bitten. He's holding on — on spite and stubbornness — but he won't last long like this.\n\n<b>Treat</b> — Serum from the Hospital, then a medkit once a day. Miss it and he can't be saved.\n<b>Let go</b> — say goodbye while he's still himself.
+ui.grandpa.choice_text	Grandpa has been bitten. He's holding on — on spite and stubbornness — but he won't last long like this. Miss the treatment and he can't be saved.
 ui.grandpa.treat_needs	To start the treatment:
 ui.grandpa.need_infirmary	Infirmary
 ui.grandpa.need_item	{0}: {1}/{2}

@@ -91,8 +91,9 @@ namespace SurvivalLife.UI
             letGoButton?.onClick.AddListener(PressLetGo);
             debugSkipButton?.onClick.AddListener(() => grandpa?.DebugSkipHours(24f));
             SetText(titleText, Loc.Get("ui.grandpa.title"));
-            SetText(treatLabel, Loc.Get("ui.grandpa.treat"));
-            SetText(letGoLabel, Loc.Get("ui.grandpa.let_go"));
+            // Что значит выбор — мелко внутри кнопки (компактно), а не абзацем над ними
+            SetText(treatLabel, Loc.Get("ui.grandpa.treat") + "\n<size=20>" + Loc.Get("ui.grandpa.treat_hint") + "</size>");
+            SetText(letGoLabel, Loc.Get("ui.grandpa.let_go") + "\n<size=20>" + Loc.Get("ui.grandpa.let_go_hint") + "</size>");
             SetText(debugSkipLabel, Loc.Get("ui.grandpa.debug_skip"));
             SetText(closeLabel, Loc.Get("ui.common.close"));
             lastStage = grandpa != null ? grandpa.Stage : -1;

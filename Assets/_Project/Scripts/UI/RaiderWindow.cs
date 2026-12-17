@@ -285,7 +285,8 @@ namespace SurvivalLife.UI
             SetActive(haggleButton, envoy && !market);
             SetActive(refuseButton, envoy);
             SetActive(shootButton, envoy);
-            SetText(refuseLabel, Loc.Get(market ? "ui.raiders.market_leave" : "ui.raiders.refuse"));
+            SetText(refuseLabel, market ? Loc.Get("ui.raiders.market_leave")
+                : Loc.Get("ui.raiders.refuse") + "\n<size=20>" + Loc.Get("ui.raiders.refuse_note") + "</size>");
             RefreshMarket(market);
             SetText(bodyText, report ? raiders.ReportText(raiders.Report)
                 : market ? MarketText() : envoy ? EnvoyText() : StatusText());
@@ -297,8 +298,12 @@ namespace SurvivalLife.UI
             payButton.interactable = canPay;
             SetText(payLabel, Loc.Get(canPay ? "ui.raiders.pay" : "ui.raiders.pay_not_enough"));
             haggleButton.interactable = raiders.CanHaggle;
+            SurvivorState haggler = raiders.BestHaggler;
+            string haggleNote = haggler != null
+                ? Loc.Format("ui.raiders.haggle_note", haggler.name, haggler.GetStat(SurvivorStat.Wits))
+                : Loc.Get("ui.raiders.haggle_note_hero");
             SetText(haggleLabel, raiders.CanHaggle
-                ? Loc.Format("ui.raiders.haggle", Mathf.RoundToInt(raiders.HaggleChance * 100f))
+                ? Loc.Format("ui.raiders.haggle", Mathf.RoundToInt(raiders.HaggleChance * 100f)) + "\n<size=20>" + haggleNote + "</size>"
                 : Loc.Get("ui.raiders.haggled"));
         }
 
@@ -367,14 +372,7 @@ namespace SurvivalLife.UI
                 }
             }
             builder.Append("\n").Append(Loc.Format("ui.raiders.answer_left", UiFormat.Time(raiders.SecondsToAnswer)));
-            if (raiders.CanHaggle)
-            {
-                SurvivorState best = raiders.BestHaggler;
-                builder.Append("\n<size=22>").Append(best != null
-                    ? Loc.Format("ui.raiders.haggle_who", best.name, best.GetStat(SurvivorStat.Wits))
-                    : Loc.Get("ui.raiders.haggle_hero")).Append("</size>");
-            }
-            builder.Append("\n<size=22>").Append(Loc.Get("ui.raiders.refuse_hint")).Append("</size>");
+            // Кто торгуется и чем грозит отказ — внутри кнопок «Поторговаться» / «Отказать»
             return builder.ToString();
         }
 

@@ -988,6 +988,12 @@ namespace SurvivalLife.EditorTools
                 AssetDatabase.CreateAsset(flameMat, flamePath);
             }
             view.SetFlameMaterialInEditor(flameMat);
+            // Эффекты выстрелов напарника (меню Survival Life → Effects); нет префабов — останутся трассеры
+            const string fx = "Assets/_Project/Prefabs/Effects/";
+            view.SetEffectsInEditor(AssetDatabase.LoadAssetAtPath<SurvivalLife.Combat.EffectBurst>(fx + "FX_Muzzle_Auto.prefab"),
+                AssetDatabase.LoadAssetAtPath<SurvivalLife.Combat.EffectBurst>(fx + "FX_Muzzle_Rifle.prefab"),
+                AssetDatabase.LoadAssetAtPath<SurvivalLife.Combat.EffectBurst>(fx + "FX_Shell_Rifle.prefab"),
+                AssetDatabase.LoadAssetAtPath<GameObject>(fx + "FX_BloodHit.prefab"));
 
             // Налёт рейдеров днём (9.2): тёмная фигура в красной повязке с винтовкой
             var raider = new GameObject("RaiderTemplate");
@@ -1238,6 +1244,7 @@ namespace SurvivalLife.EditorTools
             CreateButton(row.transform, "Make", sprite, font, 26,
                 new Vector2(1f, 0.5f), new Vector2(-80f, 0f), new Vector2(140f, 64f),
                 new Color(0.25f, 0.5f, 0.3f, 0.95f), out _);
+            SpreadButtonOverRow(row, "Make"); // рецепт целиком — кнопка «Сделать»
             row.SetActive(false);
 
             Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);
@@ -1385,6 +1392,7 @@ namespace SurvivalLife.EditorTools
                 new Vector2(1f, 0.5f), new Vector2(-290f, 0f), new Vector2(200f, 60f),
                 new Color(0.15f, 0.25f, 0.4f, 0.9f), out Text debugLabel);
             debugLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            SpreadButtonOverRow(row, "SendButton");
             row.SetActive(false);
 
             Button close = CreateButton(window.transform, "CloseButton", sprite, font, 30,
@@ -1431,6 +1439,7 @@ namespace SurvivalLife.EditorTools
             CreateButton(slot.transform, "RemoveButton", sprite, font, 24,
                 new Vector2(1f, 0.5f), new Vector2(-98f, 0f), new Vector2(170f, 54f),
                 new Color(0.45f, 0.3f, 0.22f, 0.95f), out _);
+            SpreadButtonOverRow(slot, "ChangeButton");
             slot.SetActive(false);
 
             Button guard = CreateButton(window.transform, "GuardButton", sprite, font, 28,
@@ -1493,6 +1502,17 @@ namespace SurvivalLife.EditorTools
             CreateButton(row.transform, "GearButton", sprite, font, 22,
                 new Vector2(1f, 0.5f), new Vector2(-62f, 0f), new Vector2(108f, 64f),
                 new Color(0.3f, 0.42f, 0.3f, 0.95f), out _);
+            SpreadButtonOverRow(row, "GearButton"); // карточка целиком — кнопка «Вещи»
+            // Подпись «Вещи» — мелко в правом верхнем углу, текст карточки — на всю ширину
+            var gearLabel = (RectTransform)row.transform.Find("GearButton/Label");
+            gearLabel.anchoredPosition = new Vector2(-48f, 30f);
+            gearLabel.sizeDelta = new Vector2(84f, 28f);
+            gearLabel.GetComponent<Text>().fontSize = 18;
+            info.rectTransform.sizeDelta = new Vector2(450f, 92f);
+            info.horizontalOverflow = HorizontalWrapMode.Wrap;
+            info.resizeTextForBestFit = true;
+            info.resizeTextMinSize = 15;
+            info.resizeTextMaxSize = 22;
             row.SetActive(false);
 
             Text empty = CreateLayoutText(window.transform, "Empty", font, 26, TextAnchor.UpperCenter);
@@ -1534,10 +1554,10 @@ namespace SurvivalLife.EditorTools
             footerLayout.childForceExpandWidth = true;
             footerLayout.childForceExpandHeight = true;
             AddLayoutHeight(footer, 70f);
-            Button debugAdd = CreateButton(footer.transform, "DebugAddButton", sprite, font, 24,
+            Button debugAdd = CreateButton(footer.transform, "DebugAddButton", sprite, font, 20,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
                 new Color(0.15f, 0.35f, 0.2f, 0.9f), out Text debugAddLabel);
-            Button debugSkip = CreateButton(footer.transform, "DebugSkipButton", sprite, font, 24,
+            Button debugSkip = CreateButton(footer.transform, "DebugSkipButton", sprite, font, 20,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 70f),
                 new Color(0.15f, 0.35f, 0.2f, 0.9f), out Text debugSkipLabel);
             Button expeditionsButton = CreateButton(footer.transform, "ExpeditionsButton", sprite, font, 28,
@@ -2008,8 +2028,8 @@ namespace SurvivalLife.EditorTools
                 marketLabels[i].supportRichText = true;
             }
             Button pay = WindowButton(window, "PayButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 64f, out Text payLabel);
-            Button haggle = WindowButton(window, "HaggleButton", font, sprite, new Color(0.6f, 0.45f, 0.15f, 0.95f), 64f, out Text haggleLabel);
-            Button refuse = WindowButton(window, "RefuseButton", font, sprite, new Color(0.55f, 0.2f, 0.15f, 0.95f), 64f, out Text refuseLabel);
+            Button haggle = WindowButton(window, "HaggleButton", font, sprite, new Color(0.6f, 0.45f, 0.15f, 0.95f), 78f, out Text haggleLabel);
+            Button refuse = WindowButton(window, "RefuseButton", font, sprite, new Color(0.55f, 0.2f, 0.15f, 0.95f), 78f, out Text refuseLabel);
             Button shoot = WindowButton(window, "ShootButton", font, sprite, new Color(0.35f, 0.1f, 0.08f, 0.95f), 64f, out Text shootLabel);
             Button debugThreat = WindowButton(window, "DebugThreatButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugThreatLabel);
             Button debugEnvoy = WindowButton(window, "DebugEnvoyButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugEnvoyLabel);
@@ -2044,9 +2064,9 @@ namespace SurvivalLife.EditorTools
             title.color = new Color(0.95f, 0.85f, 0.6f);
             Text body = CreateLayoutText(window.transform, "Body", font, 26, TextAnchor.UpperLeft);
             body.supportRichText = true;
-            Button treat = WindowButton(window, "TreatButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 64f, out Text treatLabel);
+            Button treat = WindowButton(window, "TreatButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 78f, out Text treatLabel);
             Button dose = WindowButton(window, "DoseButton", font, sprite, new Color(0.25f, 0.5f, 0.3f, 0.95f), 64f, out Text doseLabel);
-            Button letGo = WindowButton(window, "LetGoButton", font, sprite, new Color(0.4f, 0.32f, 0.3f, 0.95f), 64f, out Text letGoLabel);
+            Button letGo = WindowButton(window, "LetGoButton", font, sprite, new Color(0.4f, 0.32f, 0.3f, 0.95f), 78f, out Text letGoLabel);
             Button debugSkip = WindowButton(window, "DebugSkipButton", font, sprite, new Color(0.2f, 0.28f, 0.45f, 0.95f), 50f, out Text debugSkipLabel);
             Button close = WindowButton(window, "CloseButton", font, sprite, new Color(0.3f, 0.3f, 0.3f, 0.95f), 64f, out Text closeLabel);
             window.SetActive(false);
@@ -2147,12 +2167,66 @@ namespace SurvivalLife.EditorTools
                 new[] { FindGo("RaidResultWindow"), FindGo("NightReportWindow"), FindGo("QuestRecordWindow") });
         }
 
+        /// <summary>
+        /// Компактно (17.12): кнопка строки растягивается на всю строку и уходит под текст — нажать можно в любом месте,
+        /// подпись действия («Сделать», «Вещи», «Отправить») остаётся на прежнем месте справа. Другие кнопки строки
+        /// («Снять», отладка) — поверх, как были. Скрипты окон не меняются: имена и порядок поиска те же.
+        /// </summary>
+        private static void SpreadButtonOverRow(GameObject row, string buttonName)
+        {
+            var rect = (RectTransform)row.transform.Find(buttonName);
+            Vector2 oldPosition = rect.anchoredPosition;
+            Vector2 oldSize = rect.sizeDelta;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = Vector2.zero;
+            rect.SetAsFirstSibling();
+            var rowImage = row.GetComponent<Image>();
+            var buttonImage = rect.GetComponent<Image>();
+            if (rowImage != null && buttonImage != null)
+            {
+                Color c = rowImage.color;
+                buttonImage.color = new Color(Mathf.Min(1f, c.r * 1.25f + 0.03f), Mathf.Min(1f, c.g * 1.25f + 0.03f),
+                    Mathf.Min(1f, c.b * 1.25f + 0.03f), c.a);
+                rowImage.color = new Color(0f, 0f, 0f, 0f);
+            }
+            var label = rect.Find("Label") as RectTransform;
+            if (label != null)
+            {
+                label.anchorMin = label.anchorMax = new Vector2(1f, 0.5f);
+                label.anchoredPosition = oldPosition;
+                label.sizeDelta = oldSize;
+                var text = label.GetComponent<Text>();
+                text.color = new Color(0.75f, 1f, 0.7f);
+            }
+            foreach (Transform child in row.transform)
+            {
+                var text = child.GetComponent<Text>();
+                if (text != null)
+                {
+                    text.raycastTarget = false; // текст не перехватывает нажатие строки
+                }
+            }
+        }
+
+        private static void StretchLabel(Text label, float padding = 10f)
+        {
+            RectTransform rect = label.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(-padding * 2f, -4f);
+        }
+
         private static Button WindowButton(GameObject window, string name, Font font, Sprite sprite, Color color, float height,
             out Text label)
         {
             Button button = CreateButton(window.transform, name, sprite, font, height > 55f ? 28 : 22,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, height), color, out label);
             AddLayoutHeight(button.gameObject, height);
+            StretchLabel(label); // окно растягивает кнопку — подпись (с пояснением мелко) тоже на всю ширину
             return button;
         }
 
@@ -2175,7 +2249,8 @@ namespace SurvivalLife.EditorTools
             {
                 buttons[i] = CreateButton(window.transform, "Answer" + i, sprite, font, 26,
                     new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(500f, 64f), colors[i], out labels[i]);
-                AddLayoutHeight(buttons[i].gameObject, 64f);
+                AddLayoutHeight(buttons[i].gameObject, 78f);
+                StretchLabel(labels[i]);
             }
             Button close = CreateButton(window.transform, "CloseButton", sprite, font, 28,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 60f),
