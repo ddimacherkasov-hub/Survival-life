@@ -51,6 +51,7 @@ namespace SurvivalLife.Enemies
             // Ближайшее препятствие / цель на отрезке (кроме рейдеров)
             float hitDistance = float.MaxValue;
             Health hitHealth = null;
+            RaycastHit nearest = default;
             int count = Physics.RaycastNonAlloc(from, direction, hits, step, Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
@@ -62,6 +63,7 @@ namespace SurvivalLife.Enemies
                 }
                 if (hits[i].distance < hitDistance)
                 {
+                    nearest = hits[i];
                     hitDistance = hits[i].distance;
                     hitHealth = c.GetComponentInParent<Health>();
                 }
@@ -91,6 +93,10 @@ namespace SurvivalLife.Enemies
                 if (hitHealth != null)
                 {
                     DamageCalc.Apply(hitHealth, damage, DamageType.Physical);
+                }
+                if (hitHealth == null || !hitHealth.TryGetComponent(out HitEffect _))
+                {
+                    EffectPool.Impact(nearest.point, nearest.normal, nearest.collider);
                 }
                 Destroy(gameObject);
                 return;

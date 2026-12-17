@@ -102,6 +102,7 @@ namespace SurvivalLife.Combat
 
                 if (health == null)
                 {
+                    EffectPool.Impact(hit.point, hit.normal, hit.collider); // искры и пыль
                     Despawn(); // стена, ящик
                     return;
                 }
@@ -111,6 +112,10 @@ namespace SurvivalLife.Combat
                 if (health.TryGetComponent(out HitEffect effect))
                 {
                     effect.Play(hit.point, direction, hitKind); // кровь и т. п. — от точки попадания по ходу пули
+                }
+                else
+                {
+                    EffectPool.Impact(hit.point, hit.normal, hit.collider); // бочка, кладка, громкоговоритель — искры
                 }
 
                 if (piercesLeft > 0 && health.Team == Team.Enemy)

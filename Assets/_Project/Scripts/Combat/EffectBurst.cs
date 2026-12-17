@@ -21,6 +21,8 @@ namespace SurvivalLife.Combat
             public int max;
             [Tooltip("Пропускать на низком качестве (дым и т. п.)")]
             public bool skipOnLow;
+            [Tooltip("Красить в цвет поверхности (пыль, крошки) — если Fire вызван с цветом")]
+            public bool tintable;
         }
 
         [SerializeField] private Part[] parts = new Part[0];
@@ -29,7 +31,10 @@ namespace SurvivalLife.Combat
 
         private float lightOff;
 
-        public void Fire(Vector3 position, Quaternion rotation, float scale = 1f)
+        public void Fire(Vector3 position, Quaternion rotation, float scale = 1f) => Fire(position, rotation, scale, null);
+
+        /// <summary>То же, но частицы с tintable — в цвет <paramref name="tint"/> (с разбросом яркости).</summary>
+        public void Fire(Vector3 position, Quaternion rotation, float scale, Color? tint)
         {
             transform.SetPositionAndRotation(position, rotation);
             transform.localScale = Vector3.one * scale;
@@ -45,7 +50,23 @@ namespace SurvivalLife.Combat
                 {
                     count = Mathf.Max(part.min > 0 ? 1 : 0, count / 2);
                 }
-                if (count > 0)
+                if (count <= 0)
+                {
+                    continue;
+                }
+                if (tint.HasValue && part.tintable)
+                {
+                    var emit = new ParticleSystem.EmitParams { applyShapeToPosition = true };
+                    for (int i = 0; i < count; i++)
+                    {
+                        float shade = Random.Range(0.75f, 1.1f);
+                        Color c = tint.Value * shade;
+                        c.a = part.system.main.startColor.color.a;
+                        emit.startColor = c;
+                        part.system.Emit(emit, 1);
+                    }
+                }
+                else
                 {
                     part.system.Emit(count);
                 }

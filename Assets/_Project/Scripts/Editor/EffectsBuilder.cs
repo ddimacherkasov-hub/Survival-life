@@ -466,6 +466,123 @@ namespace SurvivalLife.EditorTools
             return prefab;
         }
 
+        // ---------- Попадание в стену / ящик ----------
+
+        private const string ImpactResourcePath = "Assets/_Project/Resources/Effects/FX_Impact.prefab";
+
+        [MenuItem("Survival Life/Effects/Create Bullet Impacts")]
+        public static void CreateBulletImpacts()
+        {
+            EnsureFolder("Assets/_Project", "Resources");
+            EnsureFolder("Assets/_Project/Resources", "Effects");
+            EnsureFolder("Assets/_Project/Art", "Effects");
+            Material flash = EffectMaterial("M_FX_Flash", EffectTexture("T_FX_Flash", 64, FlashAlpha), true);
+            Material spark = EffectMaterial("M_FX_Spark", EffectTexture("T_FX_Drop", 64, DropAlpha), true);
+            Material dust = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
+            Material chip = EffectMaterial("M_FX_Chip", EffectTexture("T_FX_Chip", 32, ChipAlpha));
+
+            var root = new GameObject("FX_Impact");
+
+            // Короткая вспышка в точке удара
+            ParticleSystem core = BurstSystem(root.transform, "Flash", flash, true);
+            {
+                var main = core.main;
+                main.startLifetime = 0.04f;
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.2f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(1f, 0.9f, 0.65f);
+                main.maxParticles = 30;
+                var shape = core.shape;
+                shape.enabled = false;
+            }
+
+            // Искры — от стены, по дуге вниз
+            ParticleSystem sparks = BurstSystem(root.transform, "Sparks", spark);
+            {
+                var main = sparks.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.1f, 0.25f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(3f, 7f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.045f);
+                main.startColor = new Color(1f, 0.8f, 0.4f);
+                main.gravityModifier = 1f;
+                main.maxParticles = 150;
+                var shape = sparks.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = 55f;
+                shape.radius = 0.02f;
+                var renderer = sparks.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = 0.02f;
+                renderer.lengthScale = 1f;
+            }
+
+            // Пыль цвета поверхности
+            ParticleSystem dustPs = BurstSystem(root.transform, "Dust", dust);
+            {
+                var main = dustPs.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.6f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.9f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.38f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(0.7f, 0.68f, 0.64f, 0.5f);
+                main.maxParticles = 80;
+                var shape = dustPs.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = 35f;
+                shape.radius = 0.04f;
+                var size = dustPs.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.8f));
+                var color = dustPs.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.2f, 0f));
+            }
+
+            // Крошки — кусочки поверхности, падают и кувыркаются
+            ParticleSystem chips = BurstSystem(root.transform, "Chips", chip);
+            {
+                var main = chips.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.8f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 4f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.08f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new Color(0.55f, 0.5f, 0.45f, 1f);
+                main.gravityModifier = 2.5f;
+                main.maxParticles = 120;
+                var shape = chips.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = 45f;
+                shape.radius = 0.03f;
+                var rotation = chips.rotationOverLifetime;
+                rotation.enabled = true;
+                rotation.z = new ParticleSystem.MinMaxCurve(-Mathf.PI * 4f, Mathf.PI * 4f);
+                var color = chips.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.7f, 0f));
+            }
+
+            var burst = root.AddComponent<EffectBurst>();
+            burst.SetupInEditor(new[]
+            {
+                new EffectBurst.Part { system = core, min = 1, max = 1 },
+                new EffectBurst.Part { system = sparks, min = 4, max = 7 },
+                new EffectBurst.Part { system = dustPs, min = 2, max = 3, skipOnLow = true, tintable = true },
+                new EffectBurst.Part { system = chips, min = 3, max = 5, tintable = true },
+            }, null);
+            PrefabUtility.SaveAsPrefabAsset(root, ImpactResourcePath);
+            Object.DestroyImmediate(root);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Попадания в стены и ящики: " + ImpactResourcePath + ". Сцены пересоздавать не нужно.");
+        }
+
+        /// <summary>Крошка: неровный квадратик.</summary>
+        private static float ChipAlpha(float x, float y)
+        {
+            float d = Mathf.Max(Mathf.Abs(x + 0.1f * y), Mathf.Abs(y - 0.15f * x));
+            return Mathf.Clamp01((0.75f - d) / 0.08f);
+        }
+
         /// <summary>Вспышка: яркое ядро и 6 лучей.</summary>
         private static float FlashAlpha(float x, float y)
         {
