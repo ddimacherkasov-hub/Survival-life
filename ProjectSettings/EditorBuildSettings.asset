@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/Raid_Hospital.unity
+    guid: e3b4d01d50c6a3c4480b3db51107e458
+  - enabled: 1
     path: Assets/_Project/Scenes/Raid_MeatPlant.unity
     guid: dddbe120565e60648b80211597fb9e63
   - enabled: 1
