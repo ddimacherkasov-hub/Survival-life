@@ -96,6 +96,7 @@ namespace SurvivalLife.UI
             {
                 trader.Changed += Refresh;
                 trader.Arrived += OnArrived;
+                trader.HeroAtVan += Open;
             }
         }
 
@@ -106,6 +107,7 @@ namespace SurvivalLife.UI
             {
                 trader.Changed -= Refresh;
                 trader.Arrived -= OnArrived;
+                trader.HeroAtVan -= Open;
             }
         }
 

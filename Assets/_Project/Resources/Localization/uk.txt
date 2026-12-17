@@ -20,7 +20,7 @@ ui.base.carried	У рюкзаку героя (не розвантажено):
 ui.base.interact_unload	Розвантажити рюкзак\n{0} шт.
 ui.camp.unload	Розвантажити рюкзак\n{0} шт.
 ui.base.stash_empty	Склад порожній
-ui.base.loadout_summary	Куди: <b>{5}</b>\nБереш у рейд: {0} шт.\nРюкзак {1}/{2} · підсумок {3}/{4}
+ui.base.loadout_summary	<b>{5}</b>\n{0} шт. · рюкзак {1}/{2} · підсумок {3}/{4}
 ui.location.boss	бос: {0}
 ui.survivors.title	Вцілілі
 ui.survivors.button	Вцілілі {0}/{1}
@@ -682,6 +682,7 @@ location.raider_camp.name	Старий кар'єр
 location.raider_camp.desc	Табір банди Шибеника: уступи, техніка, вагончики
 location.raider_camp.boss	Шибеник
 ui.base.to_raid	У РЕЙД
+ui.base.debug_fold	Налагодження
 ui.base.reset_save	Скинути збереження
 ui.base.raid_success	Рейд успішний! Винесено:
 ui.base.raid_failed	Ти загинув. Втрачено:
@@ -715,6 +716,12 @@ ui.camp.branch_choice	<b>Рів. {0} — на вибір:</b>
 ui.camp.branch_line	<b>{0}</b>: вогонь по орді {1}, по рейдерах {2} · {3} шт. {4} за напад · міцність {5}
 ui.camp.upgrade_branch	Рів. {0}: {1}\n{2} · {3}
 ui.camp.refit	Переобладнати: {0}\n{1} · {2}
+ui.camp.refit_with	Переобладнати: {0} ({1})\n{2} · {3}
+ui.camp.upgrade_with	Рів. {0}: {1}\n{2} · {3}
+ui.camp.upgrade_branch_with	Рів. {0}: <b>{1}</b> — {2}\n{3} · {5}\n{4}
+ui.camp.branch_stats	орда {0}, рейдери {1}
+ui.camp.branch_upkeep	витрата {0} шт. {1} за бій
+ui.camp.gain_production	{0}/год {1}
 ui.defense.fire_raid	по рейдерах {0}
 building.turret.flamethrower.name	Вогнемет
 building.turret.flamethrower.desc	Палить усіх, хто підійшов до огорожі. По орді — найсильніший; рейдери тримають дистанцію — по них удвічі слабший.

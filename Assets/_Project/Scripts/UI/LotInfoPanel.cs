@@ -261,17 +261,10 @@ namespace SurvivalLife.UI
             }
             AppendEffects(current, production, false);
             AppendDefense(lot);
-            if (next != null && !lot.IsConstructing)
-            {
-                AppendEffects(next, default, true);
-            }
+            // Что даст следующий уровень / ветка — внутри кнопок улучшения (экономим место)
             if (fork && !lot.IsConstructing)
             {
                 builder.Append('\n').Append(Loc.Format("ui.camp.branch_choice", lot.Level + 1));
-                foreach (BuildingBranch option in lot.Building.branches)
-                {
-                    AppendBranch(option);
-                }
             }
             IReadOnlyList<CraftRecipe> recipes = camp.RecipesOf(lot);
             CraftInfo craft = camp.GetCraft(lot);
@@ -381,8 +374,9 @@ namespace SurvivalLife.UI
                         continue;
                     }
                     BuildCheckResult check = camp.CanUpgrade(lot, option.id);
-                    string label = Loc.Format("ui.camp.upgrade_branch", lot.Level + 1, Loc.Get(option.nameKey),
-                        UiFormat.Cost(first.cost, session), UiFormat.Time(first.buildTimeSeconds));
+                    string label = Loc.Format("ui.camp.upgrade_branch_with", lot.Level + 1, Loc.Get(option.nameKey),
+                        BranchStats(first), BranchUpkeep(first), UiFormat.Cost(first.cost, session),
+                        UiFormat.Time(first.buildTimeSeconds));
                     string id = option.id;
                     SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot, id), "branch:" + id);
                 }
@@ -400,7 +394,7 @@ namespace SurvivalLife.UI
                             continue;
                         }
                         BuildingLevel first = option.levels[0];
-                        string label = Loc.Format("ui.camp.refit", Loc.Get(option.nameKey),
+                        string label = Loc.Format("ui.camp.refit_with", Loc.Get(option.nameKey), BranchStats(first),
                             UiFormat.Cost(first.cost, session), UiFormat.Time(first.buildTimeSeconds));
                         string id = option.id;
                         SetButton(index++, label, camp.CanRefit(lot, id).Ok && shownNear, () => camp.TryRefit(lot, id), "refit:" + id);
@@ -410,8 +404,12 @@ namespace SurvivalLife.UI
             else
             {
                 BuildCheckResult check = camp.CanUpgrade(lot);
-                string label = Loc.Format("ui.camp.upgrade", lot.Level + 1, UiFormat.Cost(next.cost, session),
-                    UiFormat.Time(next.buildTimeSeconds));
+                string gain = NextLevelGain(next);
+                string label = string.IsNullOrEmpty(gain)
+                    ? Loc.Format("ui.camp.upgrade", lot.Level + 1, UiFormat.Cost(next.cost, session),
+                        UiFormat.Time(next.buildTimeSeconds))
+                    : Loc.Format("ui.camp.upgrade_with", lot.Level + 1, gain, UiFormat.Cost(next.cost, session),
+                        UiFormat.Time(next.buildTimeSeconds));
                 SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot));
             }
 
@@ -570,6 +568,7 @@ namespace SurvivalLife.UI
                 ? UiFormat.Warning(line + " — " + Loc.Get("ui.defense.broken"))
                 : camp.DamageFraction(lot) > 0f ? UiFormat.Warning(line) : line);
             BuildingLevel level = camp.LevelOf(lot);
+            bool sameLine = true; // огонь — в той же строке, что прочность
             if (level != null && level.defensePower > 0)
             {
                 string fire = level.ammoItem != null && level.ammoPerAttack > 0
@@ -579,7 +578,8 @@ namespace SurvivalLife.UI
                 {
                     fire += " · " + Loc.Format("ui.defense.fire_raid", level.RaidFirePower);
                 }
-                builder.Append('\n').Append(camp.FirePower(lot) > 0 ? fire : UiFormat.Warning(fire + " — " + Loc.Get("ui.defense.silent")));
+                builder.Append(sameLine ? " · " : "\n")
+                    .Append(camp.FirePower(lot) > 0 ? fire : UiFormat.Warning(fire + " — " + Loc.Get("ui.defense.silent")));
             }
             builder.Append('\n').Append(Loc.Format("ui.defense.total", camp.NightFirePower, Mathf.CeilToInt(camp.TotalDurability)));
         }
@@ -640,17 +640,34 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Вариант на развилке: название, что даёт (огонь ночью и днём, патроны), короткое описание.</summary>
-        private void AppendBranch(BuildingBranch option)
+        private static string BranchStats(BuildingLevel level) =>
+            Loc.Format("ui.camp.branch_stats", level.defensePower, level.RaidFirePower);
+
+        private static string BranchUpkeep(BuildingLevel level) =>
+            level.ammoItem != null && level.ammoPerAttack > 0
+                ? Loc.Format("ui.camp.branch_upkeep", level.ammoPerAttack, Loc.Get(level.ammoItem.nameKey))
+                : Loc.Format("ui.defense.effect", Mathf.CeilToInt(level.defenseHealth));
+
+        /// <summary>Что даст следующий уровень — коротко, для кнопки «Улучшить» (прочность и огонь, склад, производство).</summary>
+        private static string NextLevelGain(BuildingLevel level)
         {
-            BuildingLevel first = option.levels.Count > 0 ? option.levels[0] : null;
-            if (first == null)
+            var parts = new List<string>();
+            if (level.defenseHealth > 0f)
             {
-                return;
+                parts.Add(level.defensePower > 0
+                    ? Loc.Format("ui.defense.effect_fire", Mathf.CeilToInt(level.defenseHealth), level.defensePower)
+                    : Loc.Format("ui.defense.effect", Mathf.CeilToInt(level.defenseHealth)));
             }
-            string ammo = first.ammoItem != null ? Loc.Get(first.ammoItem.nameKey) : "—";
-            builder.Append('\n').Append(Loc.Format("ui.camp.branch_line", Loc.Get(option.nameKey), first.defensePower,
-                first.RaidFirePower, first.ammoPerAttack, ammo, Mathf.CeilToInt(first.defenseHealth)));
-            builder.Append('\n').Append(Loc.Get(option.descriptionKey));
+            if (level.storageCapacity > 0)
+            {
+                parts.Add(Loc.Format("ui.camp.effect_storage", level.storageCapacity));
+            }
+            if (level.producedItem != null && level.producedPerHour > 0f)
+            {
+                parts.Add(Loc.Format("ui.camp.gain_production", level.producedPerHour.ToString("0.#"),
+                    Loc.Get(level.producedItem.nameKey)));
+            }
+            return string.Join(", ", parts);
         }
 
         // ---------- Кнопки ----------

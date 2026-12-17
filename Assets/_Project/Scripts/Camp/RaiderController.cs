@@ -699,9 +699,11 @@ namespace SurvivalLife.Camp
 
         public IReadOnlyList<string> BattleKeys => settings != null ? settings.battleKeys : new List<string>();
 
-        /// <summary>Ожидаемая сила банды (без разброса) — растёт с угрозой.</summary>
+        /// <summary>Ожидаемая сила банды (без разброса) — растёт с угрозой, числом выживших и прокачкой турелей.</summary>
         public int ExpectedStrength => settings == null ? 0
-            : Mathf.RoundToInt(settings.raidBaseStrength + Threat * settings.raidStrengthPerThreat);
+            : Mathf.RoundToInt(settings.raidBaseStrength + Threat * settings.raidStrengthPerThreat +
+                               settings.raidStrengthPerSurvivor * Session.Camp.survivors.Count +
+                               settings.raidStrengthPerTurretUpgrade * (camp != null ? camp.DefenseUpgrades(turrets: true) : 0));
 
         /// <summary>Огонь лагеря днём: охрана + все остальные «к оружию» (вполсилы) + турели (огнемёт слабее, миниган сильнее).</summary>
         public int RaidFirePower => camp == null ? 0 : camp.GuardsPower + NonGuardsPower + camp.TurretsRaidPower;

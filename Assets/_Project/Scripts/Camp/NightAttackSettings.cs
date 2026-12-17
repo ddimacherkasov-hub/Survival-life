@@ -31,6 +31,11 @@ namespace SurvivalLife.Camp
         [Min(0f)] public float strengthPerBuildingLevel = 1f;
         [Tooltip("+ к силе за каждое прошлое нападение (0 — не растёт от числа ночей)")]
         [Min(0f)] public float strengthPerAttack = 0f;
+        // Баланс 17.12 (2): частокол 3–4 ур. и турели 2–3 ур. сделали оборону в разы сильнее — орда идёт на шум обороны.
+        [Tooltip("+ к силе за каждый уровень частокола выше 1-го (крепкая ограда — заметный лагерь)")]
+        [Min(0f)] public float strengthPerWallUpgrade = 1f;
+        [Tooltip("+ к силе за каждый уровень турели выше 1-го (спаренные, огнемёты и миниганы шумят на всю округу)")]
+        [Min(0f)] public float strengthPerTurretUpgrade = 3f;
         [Tooltip("Разброс силы: ±доля")]
         [Range(0f, 0.5f)] public float strengthSpread = 0.15f;
 

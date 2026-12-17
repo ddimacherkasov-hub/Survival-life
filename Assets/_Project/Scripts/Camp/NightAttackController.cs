@@ -164,7 +164,9 @@ namespace SurvivalLife.Camp
         private float BaseStrength => Settings == null
             ? 0f
             : (Settings.baseStrength + Settings.strengthPerSurvivor * Session.Camp.survivors.Count +
-               Settings.strengthPerBuildingLevel * camp.CampLevel + Settings.strengthPerAttack * State.attacks) * SeasonHordeFactor;
+               Settings.strengthPerBuildingLevel * camp.CampLevel + Settings.strengthPerAttack * State.attacks +
+               Settings.strengthPerWallUpgrade * camp.DefenseUpgrades(turrets: false) +
+               Settings.strengthPerTurretUpgrade * camp.DefenseUpgrades(turrets: true)) * SeasonHordeFactor;
 
         /// <summary>Сезон в ночь нападения (6.5): осенью орда сильнее, зимой вялая.</summary>
         public float SeasonHordeFactor

@@ -70,6 +70,8 @@ namespace SurvivalLife.EditorTools
             BuildHero(cameraController, camp);
             GameObject canvas = BuildUi(camp, items, survivors);
             BuildCampLife(canvas, camp, survivors, cameraController, buildingMat);
+            BuildGateLeaves(camp);
+            FoldDebugButtons(canvas);
             BuildTouchControls();
             BuildPause();
 
@@ -82,6 +84,10 @@ namespace SurvivalLife.EditorTools
         // Ограда базы: квадрат ±FenceHalf, ворота на юге.
         private const float FenceHalf = 16f;
         private const float GateHalf = 1.5f;
+        // Площадка перед воротами (снаружи): торговец, гонец, гости. Ограничена баррикадой.
+        private const float YardHalfX = 9f;
+        private const float YardDepth = 8f;
+        private static float YardMinZ => -FenceHalf - YardDepth;
 
         private static void BuildFarm(Material ground, Material wall, Material metal)
         {
@@ -106,12 +112,23 @@ namespace SurvivalLife.EditorTools
             PrototypeSceneBuilder.CreateBox("Fence_S_East", new Vector3(GateHalf + sideLen * 0.5f, h, -FenceHalf),
                 new Vector3(sideLen, h * 2f, t), wall, farm);
 
-            // Ворота пока закрыты невидимой стенкой: в рейд уходят кнопкой, герой со двора не выходит
-            var gate = new GameObject("GateBlocker", typeof(BoxCollider));
-            gate.transform.SetParent(farm, false);
-            gate.transform.localPosition = new Vector3(0f, 1f, -FenceHalf);
-            gate.GetComponent<BoxCollider>().size = new Vector3(GateHalf * 2f, 2f, t);
-            gate.isStatic = true;
+            // Площадка перед воротами: утоптанная земля, дорога на юг, по краям — баррикада из брёвен (не пройти)
+            Material dirt = PrototypeSceneBuilder.GetOrCreateMaterial("YardDirt", new Color(0.48f, 0.42f, 0.30f));
+            Material logs = PrototypeSceneBuilder.GetOrCreateMaterial("Barricade", new Color(0.36f, 0.27f, 0.18f));
+            float yardMidZ = -FenceHalf - YardDepth * 0.5f;
+            GameObject yard = PrototypeSceneBuilder.CreateBox("GateYard", new Vector3(0f, 0.005f, yardMidZ),
+                new Vector3(YardHalfX * 2f, 0.01f, YardDepth), dirt, farm);
+            Object.DestroyImmediate(yard.GetComponent<Collider>());
+            GameObject road = PrototypeSceneBuilder.CreateBox("Road", new Vector3(0f, 0.004f, YardMinZ - 4f),
+                new Vector3(3.2f, 0.01f, 8f), dirt, farm);
+            Object.DestroyImmediate(road.GetComponent<Collider>());
+            const float bh = 0.4f;
+            PrototypeSceneBuilder.CreateBox("Barricade_W", new Vector3(-YardHalfX, bh, yardMidZ),
+                new Vector3(0.5f, bh * 2f, YardDepth), logs, farm);
+            PrototypeSceneBuilder.CreateBox("Barricade_E", new Vector3(YardHalfX, bh, yardMidZ),
+                new Vector3(0.5f, bh * 2f, YardDepth), logs, farm);
+            PrototypeSceneBuilder.CreateBox("Barricade_S", new Vector3(0f, bh, YardMinZ),
+                new Vector3(YardHalfX * 2f + 0.5f, bh * 2f, 0.5f), logs, farm);
 
             // Старая радиовышка деда — завязка сюжета (декорация, не участок)
             PrototypeSceneBuilder.CreateBox("OldRadioTower", new Vector3(-13.5f, 5f, -13.5f), new Vector3(0.4f, 10f, 0.4f), metal, farm);
@@ -272,7 +289,7 @@ namespace SurvivalLife.EditorTools
             Camera cam = Object.FindAnyObjectByType<Camera>();
             var controller = cam.gameObject.AddComponent<BaseCameraController>();
             controller.SetupInEditor(new Vector3(0f, 0f, 2f),
-                new Vector2(-FenceHalf, -FenceHalf), new Vector2(FenceHalf, FenceHalf), 12f);
+                new Vector2(-FenceHalf, YardMinZ), new Vector2(FenceHalf, FenceHalf), 12f);
             return controller;
         }
 
@@ -327,7 +344,7 @@ namespace SurvivalLife.EditorTools
             var cameraSo = new SerializedObject(cameraController);
             cameraSo.FindProperty("followTarget").objectReferenceValue = hero.transform;
             cameraSo.ApplyModifiedPropertiesWithoutUndo();
-            cameraController.SetupInEditor(homePoint, new Vector2(-FenceHalf, -FenceHalf),
+            cameraController.SetupInEditor(homePoint, new Vector2(-FenceHalf, YardMinZ),
                 new Vector2(FenceHalf, FenceHalf), 12f);
         }
 
@@ -399,8 +416,14 @@ namespace SurvivalLife.EditorTools
             AddVanPart(van.transform, "Cab", new Vector3(0f, 0.85f, 1.6f), new Vector3(2.1f, 1.3f, 1.3f), vanCab);
             AddVanPart(van.transform, "Awning", new Vector3(-1.5f, 2.0f, -0.6f), new Vector3(0.9f, 0.08f, 2.8f),
                 PrototypeSceneBuilder.GetOrCreateMaterial("TraderAwning", new Color(0.75f, 0.3f, 0.2f)));
+            // Фургон твёрдый: герой подходит к нему с площадки — открывается окно торговца
+            var vanCollider = van.AddComponent<BoxCollider>();
+            vanCollider.center = new Vector3(0f, 1f, 0.2f);
+            vanCollider.size = new Vector3(2.2f, 2f, 4.6f);
             van.SetActive(false);
-            camp.gameObject.AddComponent<TraderController>().SetupInEditor(TraderMenu.GetOrCreateSettings(), van);
+            var trader = camp.gameObject.AddComponent<TraderController>();
+            trader.SetupInEditor(TraderMenu.GetOrCreateSettings(), van);
+            trader.SetCampInEditor(camp);
 
             // Рейдеры (9.1): гонец снаружи у ворот (тёмная фигура в красной повязке), виден, пока ждёт ответа
             var envoy = new GameObject("RaiderEnvoy");
@@ -429,6 +452,90 @@ namespace SurvivalLife.EditorTools
             camp.gameObject.AddComponent<GrandpaController>().SetupInEditor(camp, grave);
         }
 
+        /// <summary>
+        /// Створки ворот (на петлях у столбов) и стенка в проёме. <see cref="BaseGate"/> закрывает их на время боя
+        /// (орда или налёт рейдеров), в остальное время ворота открыты наружу — можно выйти к торговцу.
+        /// </summary>
+        private static void BuildGateLeaves(CampController camp)
+        {
+            var root = new GameObject("BaseGate");
+            root.transform.position = new Vector3(0f, 0f, -FenceHalf);
+            Material wood = PrototypeSceneBuilder.GetOrCreateMaterial("GateWood", new Color(0.47f, 0.34f, 0.21f));
+            Material dark = PrototypeSceneBuilder.GetOrCreateMaterial("Barricade", new Color(0.36f, 0.27f, 0.18f));
+            Transform left = GateLeaf(root.transform, "Leaf_Left", -GateHalf, 1f, wood, dark);
+            Transform right = GateLeaf(root.transform, "Leaf_Right", GateHalf, -1f, wood, dark);
+            AddVanPart(root.transform, "Post_Left", new Vector3(-GateHalf - 0.1f, 0.85f, 0f), new Vector3(0.25f, 1.7f, 0.25f), dark);
+            AddVanPart(root.transform, "Post_Right", new Vector3(GateHalf + 0.1f, 0.85f, 0f), new Vector3(0.25f, 1.7f, 0.25f), dark);
+
+            var blocker = new GameObject("GateBlocker", typeof(BoxCollider));
+            blocker.transform.SetParent(root.transform, false);
+            blocker.transform.localPosition = new Vector3(0f, 1f, 0f);
+            blocker.GetComponent<BoxCollider>().size = new Vector3(GateHalf * 2f, 2f, 0.3f);
+
+            root.AddComponent<BaseGate>().SetupInEditor(camp, camp.GetComponent<NightAttackController>(),
+                camp.GetComponent<RaiderController>(), left, right, blocker.GetComponent<BoxCollider>(), -FenceHalf,
+                new Vector3(0f, 0f, -FenceHalf + 2f));
+        }
+
+        /// <summary>
+        /// Отладка базы (сброс, +ресурсы, +3 ч, +сезон) — в свёрнутом столбце слева от правых кнопок;
+        /// наверху справа одна маленькая кнопка «Отладка ▾» (в релизе её нет).
+        /// </summary>
+        private static void FoldDebugButtons(GameObject canvas)
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Sprite sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            var tray = new GameObject("DebugTray", typeof(RectTransform));
+            tray.transform.SetParent(canvas.transform, false);
+            var trayRect = tray.GetComponent<RectTransform>();
+            trayRect.anchorMin = trayRect.anchorMax = new Vector2(1f, 1f);
+            trayRect.pivot = new Vector2(1f, 1f);
+            trayRect.anchoredPosition = Vector2.zero;
+            trayRect.sizeDelta = Vector2.zero;
+            int row = 0;
+            foreach (string name in new[] { "ResetSaveButton", "DebugResourcesButton", "DebugTimeButton", "DebugSeasonButton" })
+            {
+                Transform button = canvas.transform.Find(name);
+                if (button == null)
+                {
+                    Debug.LogWarning("[Survival Life] Нет отладочной кнопки " + name);
+                    continue;
+                }
+                button.SetParent(tray.transform, false);
+                var rect = (RectTransform)button;
+                rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+                rect.anchoredPosition = new Vector2(RightColumnX - RightWidth - 30f, -140f - row * 56f);
+                rect.sizeDelta = new Vector2(280f, 50f);
+                row++;
+            }
+            Button toggle = CreateButton(canvas.transform, "DebugFoldButton", sprite, font, 22,
+                new Vector2(1f, 1f), new Vector2(RightColumnX, -140f), new Vector2(RightWidth, 48f),
+                new Color(0.2f, 0.2f, 0.2f, 0.8f), out Text label);
+            label.fontStyle = FontStyle.Normal;
+            canvas.AddComponent<DebugFold>().SetupInEditor(toggle, label, tray);
+        }
+
+        /// <summary>Створка: пивот на петле (x = hingeX), доска тянется к центру проёма (side = +1 вправо, −1 влево).</summary>
+        private static Transform GateLeaf(Transform parent, string name, float hingeX, float side, Material wood, Material brace)
+        {
+            var hinge = new GameObject(name).transform;
+            hinge.SetParent(parent, false);
+            hinge.localPosition = new Vector3(hingeX, 0f, 0f);
+            float w = GateHalf - 0.03f;
+            AddVanPart(hinge, "Boards", new Vector3(side * w * 0.5f, 0.75f, 0f), new Vector3(w, 1.4f, 0.12f), wood);
+            AddVanPart(hinge, "RailTop", new Vector3(side * w * 0.5f, 1.25f, -0.08f), new Vector3(w, 0.14f, 0.06f), brace);
+            AddVanPart(hinge, "RailBottom", new Vector3(side * w * 0.5f, 0.3f, -0.08f), new Vector3(w, 0.14f, 0.06f), brace);
+            GameObject diagonal = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            diagonal.name = "Brace";
+            Object.DestroyImmediate(diagonal.GetComponent<Collider>());
+            diagonal.transform.SetParent(hinge, false);
+            diagonal.transform.localPosition = new Vector3(side * w * 0.5f, 0.78f, -0.08f);
+            diagonal.transform.localRotation = Quaternion.Euler(0f, 0f, side * 35f);
+            diagonal.transform.localScale = new Vector3(w * 1.15f, 0.12f, 0.06f);
+            diagonal.GetComponent<MeshRenderer>().sharedMaterial = brace;
+            return hinge;
+        }
+
         private static void AddVanPart(Transform parent, string name, Vector3 position, Vector3 size, Material material)
         {
             GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -447,6 +554,19 @@ namespace SurvivalLife.EditorTools
 
         private static Color DarkPanel => new Color(0.08f, 0.08f, 0.08f, 0.82f);
 
+        // Столбец кнопок слева (над стиком): компактные, но крупнее пальца (54 px при 1080)
+        private const float LeftColumnX = 165f;
+        private const float LeftColumnWidth = 250f;
+        private const float LeftColumnBottom = 432f; // центр «Построек» (72 px)
+        private const float LeftHeight = 54f;
+        private const int LeftFont = 26;
+        private static float LeftRow(int row) => LeftColumnBottom + 36f + 6f + (row - 1) * (LeftHeight + 6f) + LeftHeight * 0.5f;
+
+        // Справа сверху, под полосой ресурсов: «Герой», «Рейдеры», «Дед»; отладка свёрнута в одну кнопку
+        private const float RightColumnX = -165f;
+        private const float RightWidth = 250f;
+        private static float RightRow(int row) => -140f - row * (LeftHeight + 6f);
+
         private static GameObject BuildUi(CampController camp, ItemDatabase items, SurvivorController survivors)
         {
             GameObject canvas = PrototypeSceneBuilder.CreateCanvas("BaseUI", 10);
@@ -455,25 +575,33 @@ namespace SurvivalLife.EditorTools
 
             Text title = BuildTopBar(canvas, items, font, sprite);
 
-            // Слева, над экранным стиком: «Постройки» (главная кнопка) и «Склад»
-            Button buildButton = CreateButton(canvas.transform, "BuildMenuButton", sprite, font, 40,
-                new Vector2(0f, 0f), new Vector2(190f, 470f), new Vector2(300f, 100f),
+            // Слева, над экранным стиком — столбец кнопок (компактный, 17.12): «Постройки» (главная) и выше
+            // «Склад», «Выжившие», «Задания», «Торговец» (шаг LeftStep от LeftColumnBottom)
+            Button buildButton = CreateButton(canvas.transform, "BuildMenuButton", sprite, font, 34,
+                new Vector2(0f, 0f), new Vector2(LeftColumnX, LeftColumnBottom), new Vector2(LeftColumnWidth, 72f),
                 new Color(0.25f, 0.55f, 0.3f, 0.95f), out Text buildLabel);
-            Button stashButton = CreateButton(canvas.transform, "StashButton", sprite, font, 32,
-                new Vector2(0f, 0f), new Vector2(190f, 565f), new Vector2(300f, 70f),
+            Button stashButton = CreateButton(canvas.transform, "StashButton", sprite, font, LeftFont,
+                new Vector2(0f, 0f), new Vector2(LeftColumnX, LeftRow(1)), new Vector2(LeftColumnWidth, LeftHeight),
                 new Color(0.45f, 0.38f, 0.28f, 0.95f), out Text stashLabel);
-            Button survivorsButton = CreateButton(canvas.transform, "SurvivorsButton", sprite, font, 30,
-                new Vector2(0f, 0f), new Vector2(190f, 645f), new Vector2(300f, 70f),
+            Button survivorsButton = CreateButton(canvas.transform, "SurvivorsButton", sprite, font, LeftFont,
+                new Vector2(0f, 0f), new Vector2(LeftColumnX, LeftRow(2)), new Vector2(LeftColumnWidth, LeftHeight),
                 new Color(0.25f, 0.4f, 0.55f, 0.95f), out Text survivorsLabel);
 
-            // Справа внизу: сборы и «В рейд»
-            GameObject loadoutPanel = CreatePanel(canvas.transform, "LoadoutPanel", sprite,
-                new Vector2(1f, 0f), new Vector2(-40f, 170f), new Vector2(420f, 120f), new Vector2(1f, 0f));
-            Text loadout = CreateText(loadoutPanel.transform, "LoadoutText", font, 24, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), new Vector2(16f, -10f), new Vector2(390f, 104f), new Vector2(0f, 1f));
-            Button raidButton = CreateButton(canvas.transform, "RaidButton", sprite, font, 48,
-                new Vector2(1f, 0f), new Vector2(-250f, 95f), new Vector2(420f, 110f),
+            // Справа внизу: «В рейд», сборы — внутри кнопки мелкой строкой (куда, сколько берёшь, рюкзак)
+            Button raidButton = CreateButton(canvas.transform, "RaidButton", sprite, font, 40,
+                new Vector2(1f, 0f), new Vector2(-250f, 100f), new Vector2(420f, 136f),
                 new Color(0.85f, 0.35f, 0.2f, 0.95f), out Text raidLabel);
+            var raidLabelRect = raidLabel.rectTransform;
+            raidLabelRect.anchorMin = new Vector2(0f, 0.56f);
+            raidLabelRect.anchorMax = new Vector2(1f, 1f);
+            raidLabelRect.sizeDelta = Vector2.zero;
+            raidLabelRect.anchoredPosition = Vector2.zero;
+            Text loadout = CreateText(raidButton.transform, "LoadoutText", font, 20, TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(400f, 74f), new Vector2(0.5f, 0f));
+            loadout.color = new Color(1f, 0.93f, 0.85f);
+            loadout.supportRichText = true;
+            loadout.lineSpacing = 0.95f;
+            loadout.raycastTarget = false;
 
             // Отладка: справа под полосой ресурсов, маленькие
             Button resetButton = CreateButton(canvas.transform, "ResetSaveButton", sprite, font, 22,
@@ -495,10 +623,11 @@ namespace SurvivalLife.EditorTools
             BuildLotPanel(canvas, camp, font, sprite);
 
             // «Действие» (E): справа, над сборами — под большой палец; видна, только когда герой у участка
-            Button interact = CreateButton(canvas.transform, "InteractButton", sprite, font, 32,
-                new Vector2(1f, 0f), new Vector2(-250f, 375f), new Vector2(420f, 110f),
+            Button interact = CreateButton(canvas.transform, "InteractButton", sprite, font, 28,
+                new Vector2(1f, 0f), new Vector2(-250f, 222f), new Vector2(420f, 84f),
                 new Color(0.95f, 0.75f, 0.25f, 0.95f), out Text interactLabel);
             interactLabel.color = new Color(0.15f, 0.12f, 0.05f);
+            interactLabel.lineSpacing = 0.9f;
             canvas.AddComponent<InteractButton>().SetupInEditor(camp, interact.gameObject, interact, interactLabel);
             interact.gameObject.SetActive(false);
             BuildCraftWindow(canvas, camp, font, sprite);
@@ -615,9 +744,9 @@ namespace SurvivalLife.EditorTools
 
             // Часы под полосой ресурсов слева; отладка «+3 ч» — справа под другими отладочными кнопками
             GameObject clockPanel = CreatePanel(canvas.transform, "ClockPanel", sprite,
-                new Vector2(0f, 1f), new Vector2(24f, -112f), new Vector2(620f, 84f), new Vector2(0f, 1f));
-            Text clock = CreateText(clockPanel.transform, "ClockText", font, 30, TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(600f, 80f), new Vector2(0f, 0.5f));
+                new Vector2(0f, 1f), new Vector2(24f, -108f), new Vector2(520f, 76f), new Vector2(0f, 1f));
+            Text clock = CreateText(clockPanel.transform, "ClockText", font, 27, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(500f, 72f), new Vector2(0f, 0.5f));
             clock.supportRichText = true; // вторая строка — сезон, мельче
             Button debugTime = CreateButton(canvas.transform, "DebugTimeButton", sprite, font, 22,
                 new Vector2(1f, 1f), new Vector2(-180f, -255f), new Vector2(280f, 50f),
@@ -631,13 +760,14 @@ namespace SurvivalLife.EditorTools
             // Ночные нападения (этап 6.2): расчёт на Camp, предупреждение под часами, отчёт утром по центру
             var attacks = camp.gameObject.AddComponent<NightAttackController>();
             attacks.SetupInEditor(camp, dayCycle, camp.GetComponent<RadioBroadcast>());
+            // Предупреждение — под часами; столбец кнопок слева начинается ниже (не перекрывает)
             GameObject warning = CreateWindow(canvas.transform, "AttackWarning", sprite,
-                new Vector2(0f, 1f), new Vector2(24f, -204f), new Vector2(0f, 1f), 620f);
+                new Vector2(0f, 1f), new Vector2(24f, -190f), new Vector2(0f, 1f), 520f);
             warning.GetComponent<Image>().color = new Color(0.35f, 0.08f, 0.06f, 0.85f);
             warning.GetComponent<Image>().raycastTarget = false;
             var warningLayout = warning.GetComponent<VerticalLayoutGroup>();
             warningLayout.padding = new RectOffset(16, 16, 8, 8);
-            Text warningText = CreateLayoutText(warning.transform, "WarningText", font, 24, TextAnchor.MiddleLeft);
+            Text warningText = CreateLayoutText(warning.transform, "WarningText", font, 22, TextAnchor.MiddleLeft);
             warning.SetActive(false);
             // Отчёт — выше центра, чтобы не наезжать на окно постройки снизу
             GameObject report = CreateWindow(canvas.transform, "NightReportWindow", sprite,
@@ -967,9 +1097,9 @@ namespace SurvivalLife.EditorTools
             GameObject panel = CreateWindow(canvas.transform, "LotPanel", panelSprite,
                 new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(0.5f, 0f), 920f);
 
-            Text title = CreateLayoutText(panel.transform, "LotTitle", font, 40, TextAnchor.UpperCenter);
+            Text title = CreateLayoutText(panel.transform, "LotTitle", font, 36, TextAnchor.UpperCenter);
             title.fontStyle = FontStyle.Bold;
-            Text details = CreateLayoutText(panel.transform, "LotDetails", font, 28, TextAnchor.UpperCenter);
+            Text details = CreateLayoutText(panel.transform, "LotDetails", font, 26, TextAnchor.UpperCenter);
 
             // Полоса прогресса стройки
             var progress = new GameObject("Progress", typeof(RectTransform), typeof(Image));
@@ -983,7 +1113,7 @@ namespace SurvivalLife.EditorTools
             var options = new GameObject("Options", typeof(RectTransform));
             options.transform.SetParent(panel.transform, false);
             var grid = options.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(430f, 92f);
+            grid.cellSize = new Vector2(430f, 96f);
             grid.spacing = new Vector2(12f, 10f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
@@ -1550,8 +1680,8 @@ namespace SurvivalLife.EditorTools
             // Заказы на рейд (8.5)
             camp.gameObject.AddComponent<RaidContracts>().SetupInEditor(quests, QuestsMenu.GetOrCreateContractSettings());
 
-            Button openButton = CreateButton(canvas.transform, "QuestsButton", sprite, font, 30,
-                new Vector2(0f, 0f), new Vector2(190f, 725f), new Vector2(300f, 70f),
+            Button openButton = CreateButton(canvas.transform, "QuestsButton", sprite, font, LeftFont,
+                new Vector2(0f, 0f), new Vector2(LeftColumnX, LeftRow(3)), new Vector2(LeftColumnWidth, LeftHeight),
                 new Color(0.45f, 0.3f, 0.5f, 0.95f), out Text openLabel);
 
             GameObject window = CreateWindow(canvas.transform, "QuestWindow", sprite,
@@ -1763,12 +1893,12 @@ namespace SurvivalLife.EditorTools
         /// </summary>
         private static void BuildTrader(GameObject canvas, CampController camp, Font font, Sprite sprite)
         {
-            Button openButton = CreateButton(canvas.transform, "TraderButton", sprite, font, 30,
-                new Vector2(0f, 0f), new Vector2(190f, 805f), new Vector2(300f, 70f),
+            Button openButton = CreateButton(canvas.transform, "TraderButton", sprite, font, LeftFont,
+                new Vector2(0f, 0f), new Vector2(LeftColumnX, LeftRow(4)), new Vector2(LeftColumnWidth, LeftHeight),
                 new Color(0.4f, 0.35f, 0.25f, 0.95f), out Text openLabel);
 
             GameObject window = CreateWindow(canvas.transform, "TraderWindow", sprite,
-                new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(0.5f, 0.5f), 1000f);
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(0.5f, 0.5f), 820f);
             window.GetComponent<Image>().color = new Color(0.1f, 0.08f, 0.06f, 0.97f);
             Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
             title.fontStyle = FontStyle.Bold;
@@ -1840,8 +1970,8 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("panelSprite").objectReferenceValue = sprite;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            Button open = CreateButton(canvas.transform, "HeroButton", sprite, font, 28,
-                new Vector2(1f, 1f), new Vector2(-180f, -400f), new Vector2(300f, 70f),
+            Button open = CreateButton(canvas.transform, "HeroButton", sprite, font, LeftFont,
+                new Vector2(1f, 1f), new Vector2(RightColumnX, RightRow(1)), new Vector2(RightWidth, LeftHeight),
                 new Color(0.3f, 0.3f, 0.42f, 0.95f), out Text label);
             canvas.AddComponent<HeroButton>().SetupInEditor(progression, window, open, label);
         }
@@ -1854,8 +1984,8 @@ namespace SurvivalLife.EditorTools
         private static void BuildRaiders(GameObject canvas, CampController camp, DayCycle dayCycle, Font font, Sprite sprite)
         {
             camp.GetComponent<RaiderController>().SetDayCycleInEditor(dayCycle);
-            Button openButton = CreateButton(canvas.transform, "RaiderButton", sprite, font, 24,
-                new Vector2(1f, 1f), new Vector2(-180f, -475f), new Vector2(300f, 60f),
+            Button openButton = CreateButton(canvas.transform, "RaiderButton", sprite, font, 22,
+                new Vector2(1f, 1f), new Vector2(RightColumnX, RightRow(2)), new Vector2(RightWidth, LeftHeight),
                 new Color(0.32f, 0.3f, 0.28f, 0.95f), out Text openLabel);
             openButton.gameObject.SetActive(false);
 
@@ -1901,8 +2031,8 @@ namespace SurvivalLife.EditorTools
         /// <summary>Окно «Дед» (финал личной линии): лечить или отпустить, курс лечения. Кнопка — под кнопкой рейдеров.</summary>
         private static void BuildGrandpa(GameObject canvas, CampController camp, Font font, Sprite sprite)
         {
-            Button openButton = CreateButton(canvas.transform, "GrandpaButton", sprite, font, 24,
-                new Vector2(1f, 1f), new Vector2(-180f, -545f), new Vector2(300f, 60f),
+            Button openButton = CreateButton(canvas.transform, "GrandpaButton", sprite, font, 22,
+                new Vector2(1f, 1f), new Vector2(RightColumnX, RightRow(3)), new Vector2(RightWidth, LeftHeight),
                 new Color(0.35f, 0.3f, 0.22f, 0.95f), out Text openLabel);
             openButton.gameObject.SetActive(false);
 
@@ -2066,28 +2196,28 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Строка окна торговца: текст слева (растягивается), кнопка справа.</summary>
+        /// <summary>
+        /// Строка торговца — одна широкая кнопка (17.12, компактно): слева что на что меняешь и сколько осталось,
+        /// справа мелко — действие («Обменять» / «Не хватает» / «Смотреть рекламу»).
+        /// </summary>
         private static Text CreateTraderRow(Transform parent, string name, Font font, Sprite sprite, Color buttonColor,
             out Button button, out Text label)
         {
-            var row = new GameObject(name, typeof(RectTransform));
-            row.transform.SetParent(parent, false);
-            var layout = row.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 14f;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
-            AddLayoutHeight(row, 64f);
-            Text text = CreateLayoutText(row.transform, "Text", font, 24, TextAnchor.MiddleLeft);
-            var textElement = text.gameObject.AddComponent<LayoutElement>();
-            textElement.preferredWidth = 100f;
-            textElement.flexibleWidth = 1f;
-            button = CreateButton(row.transform, "Button", sprite, font, 24,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 64f), buttonColor, out label);
-            var element = button.gameObject.AddComponent<LayoutElement>();
-            element.minWidth = 300f;
-            element.preferredWidth = 300f;
+            button = CreateButton(parent, name, sprite, font, 22,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(780f, 66f), buttonColor, out label);
+            AddLayoutHeight(button.gameObject, 66f);
+            RectTransform labelRect = label.rectTransform;
+            labelRect.anchorMin = new Vector2(0.72f, 0f);
+            labelRect.anchorMax = new Vector2(1f, 1f);
+            labelRect.sizeDelta = new Vector2(-16f, 0f);
+            labelRect.anchoredPosition = new Vector2(-8f, 0f);
+            label.alignment = TextAnchor.MiddleRight;
+            label.color = new Color(1f, 0.95f, 0.8f);
+            Text text = CreateText(button.transform, "Text", font, 23, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(560f, 62f), new Vector2(0f, 0.5f));
+            text.supportRichText = true;
+            text.lineSpacing = 0.92f;
+            text.raycastTarget = false;
             return text;
         }
 

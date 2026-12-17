@@ -29,7 +29,15 @@ namespace SurvivalLife.Camp
         [Tooltip("Фургон у ворот — виден, пока торговец здесь")]
         [SerializeField] private GameObject van;
 
+        [Tooltip("Лагерь — где герой (подошёл к фургону — открыть торговлю)")]
+        [SerializeField] private CampController camp;
+        [SerializeField] private float visitDistance = 3.5f;
+
         private float nextCheck;
+        private bool heroAtVan;
+
+        /// <summary>Герой подошёл к фургону (торговец здесь) — окно торговли.</summary>
+        public event Action HeroAtVan;
 
         public event Action Arrived;
         public event Action Left;
@@ -52,6 +60,7 @@ namespace SurvivalLife.Camp
 
         private void Update()
         {
+            CheckHeroAtVan();
             if (Time.unscaledTime >= nextCheck)
             {
                 nextCheck = Time.unscaledTime + 1f;
@@ -128,6 +137,22 @@ namespace SurvivalLife.Camp
             {
                 State.specials.Add(new ItemCount { id = items[UnityEngine.Random.Range(0, items.Count)].id, count = 1 });
             }
+        }
+
+        private void CheckHeroAtVan()
+        {
+            bool near = false;
+            if (camp != null && camp.Hero != null && van != null && van.activeInHierarchy)
+            {
+                Vector3 delta = camp.Hero.position - van.transform.position;
+                delta.y = 0f;
+                near = delta.magnitude <= visitDistance;
+            }
+            if (near && !heroAtVan)
+            {
+                HeroAtVan?.Invoke();
+            }
+            heroAtVan = near;
         }
 
         private void UpdateVan()
@@ -277,6 +302,8 @@ namespace SurvivalLife.Camp
             settings = traderSettings;
             van = traderVan;
         }
+
+        public void SetCampInEditor(CampController campController) => camp = campController;
 #endif
     }
 }

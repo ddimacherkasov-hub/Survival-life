@@ -101,6 +101,10 @@ namespace SurvivalLife.Camp
         [Tooltip("Сила банды = база + угроза × это, ± разброс")]
         [Min(0f)] public float raidBaseStrength = 10f;
         [Min(0f)] public float raidStrengthPerThreat = 0.3f;
+        [Tooltip("+ к силе банды за каждого выжившего в лагере (больше людей — больше добычи, больше стволов везут)")]
+        [Min(0f)] public float raidStrengthPerSurvivor = 1f;
+        [Tooltip("+ к силе банды за каждый уровень турели выше 1-го (гонец видел оборону — везут больше стрелков)")]
+        [Min(0f)] public float raidStrengthPerTurretUpgrade = 6f;
         [Range(0f, 0.5f)] public float raidStrengthSpread = 0.15f;
         [Tooltip("«Все к оружию»: кто не в охране (и не ранен, не на вылазке), стреляет с такой долей силы охранника")]
         [Range(0f, 1f)] public float nonGuardFireFactor = 0.5f;

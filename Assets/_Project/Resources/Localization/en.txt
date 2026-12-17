@@ -20,7 +20,7 @@ ui.base.carried	In the hero's backpack (not unloaded):
 ui.base.interact_unload	Unload backpack\n{0} items
 ui.camp.unload	Unload backpack\n{0} items
 ui.base.stash_empty	Storage is empty
-ui.base.loadout_summary	Where: <b>{5}</b>\nTaking on the raid: {0} items\nBackpack {1}/{2} · pouch {3}/{4}
+ui.base.loadout_summary	<b>{5}</b>\n{0} items · backpack {1}/{2} · pouch {3}/{4}
 ui.location.boss	boss: {0}
 ui.survivors.title	Survivors
 ui.survivors.button	Survivors {0}/{1}
@@ -682,6 +682,7 @@ location.raider_camp.name	Old Quarry
 location.raider_camp.desc	Rascal's gang camp: ledges, machinery, trailers
 location.raider_camp.boss	Rascal
 ui.base.to_raid	RAID
+ui.base.debug_fold	Debug
 ui.base.reset_save	Reset save
 ui.base.raid_success	Raid successful! Brought back:
 ui.base.raid_failed	You died. Lost:
@@ -715,6 +716,12 @@ ui.camp.branch_choice	<b>Lvl {0} — choose one:</b>
 ui.camp.branch_line	<b>{0}</b>: firepower vs horde {1}, vs raiders {2} · {3} {4} per attack · durability {5}
 ui.camp.upgrade_branch	Lvl {0}: {1}\n{2} · {3}
 ui.camp.refit	Refit: {0}\n{1} · {2}
+ui.camp.refit_with	Refit: {0} ({1})\n{2} · {3}
+ui.camp.upgrade_with	Lvl {0}: {1}\n{2} · {3}
+ui.camp.upgrade_branch_with	Lvl {0}: <b>{1}</b> — {2}\n{3} · {5}\n{4}
+ui.camp.branch_stats	horde {0}, raiders {1}
+ui.camp.branch_upkeep	uses {0} {1} per fight
+ui.camp.gain_production	{0}/h {1}
 ui.defense.fire_raid	vs raiders {0}
 building.turret.flamethrower.name	Flamethrower
 building.turret.flamethrower.desc	Burns everyone who comes up to the fence. The strongest against the horde; raiders keep their distance — half as effective against them.
