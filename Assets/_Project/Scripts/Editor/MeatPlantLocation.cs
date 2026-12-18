@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SurvivalLife.Combat;
 using SurvivalLife.Enemies;
 using SurvivalLife.Items;
@@ -9,20 +10,24 @@ using UnityEngine.AI;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Локация 2 — Мясокомбинат, босс Мясник (Docs/02_Design/Locations_and_Bosses.md).
-    /// Карта 80×140: на юге погрузочная зона (старт, выход, фуры), за стеной цеха —
-    /// слева холодильные камеры с узкими коридорами, справа цеха с конвейерами и тушами на крюках,
-    /// на севере главный цех с колоннами — арена Мясника (врезается в колонну на рывке → оглушён).
+    /// Локация 2 — Мясокомбинат, босс Мясник (Docs/02_Design/Locations_and_Bosses.md). Большая карта 210 × 450 м (18.12).
+    /// С юга на север: КПП и стоянка фур (старт) → скотный двор (загоны с низкими оградами — стреляй поверх) →
+    /// склад упаковки со стеллажами / котельная с газовыми баллонами → холодильные камеры, компрессорная с аммиаком /
+    /// цеха разделки (работающие ленты с рубильниками и дробилками) → административный корпус / стоки с кровавой жижей →
+    /// главный цех с колоннами — арена Мясника; рядом тайник (морозильник директора).
+    /// Зомби по зонам, 5 выходов, NavMesh запекается при генерации.
     /// Меню: Survival Life → Create Meat Plant Scene (Мясник).
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
         private const string MeatPlantScenePath = "Assets/_Project/Scenes/Raid_MeatPlant.unity";
         private const string BossButcherDataPath = ZombieDataFolder + "/Z_BossButcher.asset";
-        private const float MeatHalfWidth = 40f;
-        private const float MeatHalfLength = 70f;
-        private const float MeatFrontWallZ = -38f; // стена цехов (за ней — погрузка)
-        private const float MeatHallZ = 30f;       // стена главного цеха (арены)
+        private const float MeatHalfWidth = 105f;   // карта 210 × 450 м
+        private const float MeatHalfLength = 225f;
+        private const float MeatHallZ = 128f;       // южная стена главного цеха (арены)
+        private const float MeatHallHalfWidth = 60f;
+        private const float MeatBossZ = 175f;
+        private const string SmokeMaterialPath = "Assets/_Project/Art/Effects/M_FX_Smoke.mat";
 
         [MenuItem("Survival Life/Create Meat Plant Scene (Мясник)")]
         public static void CreateMeatPlantScene()
@@ -36,24 +41,44 @@ namespace SurvivalLife.EditorTools
                 CrateLoot = items => SaveLootTable("LT_MeatPlant", 2, 3, items,
                     ("food_can", 1, 3, 0.9f), ("water", 1, 2, 0.4f), ("metal", 2, 4, 0.6f), ("parts", 1, 2, 0.4f),
                     ("cloth", 1, 2, 0.4f), ("fuel", 1, 1, 0.25f),
-                    ("ammo_pistol", 6, 12, 0.5f), ("ammo_shotgun", 3, 8, 0.35f), ("ammo_rifle", 4, 10, 0.3f),
-                    ("ammo_pistol_ap", 6, 12, 0.2f), ("ammo_rifle_ap", 4, 10, 0.15f),
+                    ("ammo_pistol", 6, 12, 0.1f), ("ammo_shotgun", 3, 8, 0.22f), ("ammo_rifle", 4, 10, 0.3f),
+                    ("ammo_pistol_ap", 6, 12, 0.05f), ("ammo_rifle_ap", 4, 10, 0.15f),
                     ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.06f), ("grenade", 1, 1, 0.08f), ("molotov", 1, 1, 0.08f),
-                    ("rifle_fragment", 1, 1, 0.05f), ("assault_rifle_fragment", 1, 1, 0.04f)),
-                PlayerStart = new Vector3(0f, 0f, -64f),
-                ExtractionPosition = new Vector3(-34f, 0f, -65f),
+                    ("rifle_fragment", 1, 1, 0.03f), ("assault_rifle_fragment", 1, 1, 0.03f)),
+                PlayerStart = new Vector3(0f, 0f, -214f),
+                ExtractionPosition = new Vector3(-88f, 0f, -214f),
+                ExtraExits = new[]
+                {
+                    new Vector3(100f, 0f, -130f), // восток, по поперечному проходу скотного двора
+                    new Vector3(-101f, 0f, -50f), // запад, за складом
+                    new Vector3(100f, 0f, 95f),   // восток, за стоками
+                    new Vector3(-96f, 0f, 216f),  // северо-запад, за главным цехом
+                },
+                // Только для засады рейдеров: зомби живут по зонам
                 SpawnPoints = new[]
                 {
-                    // Погрузка
-                    new Vector3(-34f, 0f, -48f), new Vector3(34f, 0f, -60f),
-                    // Перекрёстки коридоров холодильников
-                    new Vector3(-28f, 0f, -25f), new Vector3(-17f, 0f, -3f), new Vector3(-28f, 0f, 8f),
-                    new Vector3(-17f, 0f, 19f),
-                    // Цеха (между конвейерами)
-                    new Vector3(13f, 0f, -27f), new Vector3(25f, 0f, -9f), new Vector3(37f, 0f, 3f),
-                    new Vector3(13f, 0f, 21f), new Vector3(-2f, 0f, 0f),
+                    new Vector3(-60f, 0f, -150f), new Vector3(60f, 0f, -120f), new Vector3(0f, 0f, -100f),
+                    new Vector3(-55f, 0f, -55f), new Vector3(55f, 0f, -40f), new Vector3(0f, 0f, -50f),
+                    new Vector3(-50f, 0f, 20f), new Vector3(55f, 0f, 30f), new Vector3(-60f, 0f, 95f),
+                    new Vector3(60f, 0f, 100f), new Vector3(-82f, 0f, 170f), new Vector3(82f, 0f, 140f),
                 },
-                MaxAlive = 10,
+                Zones = new[]
+                {
+                    JunkZone("Checkpoint", new Vector3(0f, 0f, -198f), new Vector2(200f, 45f), 6, 2, 3),
+                    JunkZone("PensSouth", new Vector3(0f, 0f, -145f), new Vector2(200f, 40f), 12, 3, 4),
+                    JunkZone("PensNorth", new Vector3(0f, 0f, -108f), new Vector2(200f, 30f), 10, 3, 4),
+                    JunkZone("Warehouse", new Vector3(-56f, 0f, -53f), new Vector2(80f, 58f), 10, 2, 4),
+                    JunkZone("MidYard", new Vector3(0f, 0f, -53f), new Vector2(28f, 60f), 4, 2, 3),
+                    JunkZone("Boiler", new Vector3(57f, 0f, -53f), new Vector2(84f, 58f), 8, 2, 4),
+                    JunkZone("ColdRooms", new Vector3(-56f, 0f, 25f), new Vector2(88f, 70f), 12, 2, 4),
+                    JunkZone("Compressor", new Vector3(0f, 0f, 25f), new Vector2(20f, 50f), 3, 2, 3),
+                    JunkZone("Workshops", new Vector3(57f, 0f, 25f), new Vector2(86f, 70f), 12, 3, 5),
+                    JunkZone("Admin", new Vector3(-60f, 0f, 95f), new Vector2(80f, 50f), 10, 2, 4),
+                    JunkZone("Drains", new Vector3(57f, 0f, 95f), new Vector2(86f, 50f), 10, 3, 5),
+                    JunkZone("HallWest", new Vector3(-82f, 0f, 178f), new Vector2(40f, 90f), 5, 2, 3),
+                    JunkZone("StashYard", new Vector3(83f, 0f, 140f), new Vector2(40f, 20f), 3, 2, 3),
+                },
+                ZoneActiveRadius = 55f,
                 ZombieIds = new[] { "walker", "brute", "runner" },
                 NavMeshSize = new Vector3(MeatHalfWidth * 2f + 4f, 10f, MeatHalfLength * 2f + 4f),
                 TestContent = false,
@@ -61,110 +86,158 @@ namespace SurvivalLife.EditorTools
             });
         }
 
+        /// <summary>Материалы Мясокомбината.</summary>
+        private class MeatMaterials
+        {
+            public Material Floor, Wall, Cold, Steel, Belt, Carcass, Truck, Cab, Pallet, Column, Fence, Rack, Boiler,
+                GasTank, Ammonia, Office, Wood, Locker, Blood, Machine, LampOn, LampOff, Slat, Barrel, Explosion, Hazard,
+                Gold, Concrete;
+            public Material Gas;
+        }
+
         private static void BuildMeatPlantEnvironment(EnvContext ctx)
         {
             var environment = new GameObject("Environment").transform;
-            Material floor = GetOrCreateMaterial("Meat_Floor", new Color(0.42f, 0.44f, 0.45f));
-            Material wall = GetOrCreateMaterial("Meat_Wall", new Color(0.62f, 0.60f, 0.56f));
-            Material cold = GetOrCreateMaterial("Meat_ColdRoom", new Color(0.78f, 0.84f, 0.88f));
-            Material steel = GetOrCreateMaterial("Meat_Steel", new Color(0.45f, 0.48f, 0.52f));
-            Material belt = GetOrCreateMaterial("Meat_Belt", new Color(0.15f, 0.15f, 0.16f));
-            Material carcass = GetOrCreateMaterial("Meat_Carcass", new Color(0.62f, 0.28f, 0.26f));
-            Material truck = GetOrCreateMaterial("Meat_Truck", new Color(0.80f, 0.80f, 0.78f));
-            Material cab = GetOrCreateMaterial("Meat_TruckCab", new Color(0.55f, 0.15f, 0.12f));
-            Material pallet = GetOrCreateMaterial("Meat_Pallet", new Color(0.55f, 0.42f, 0.26f));
-            Material column = GetOrCreateMaterial("Meat_Column", new Color(0.50f, 0.50f, 0.52f));
+            var m = new MeatMaterials
+            {
+                Floor = GetOrCreateMaterial("Meat_Floor", new Color(0.42f, 0.44f, 0.45f)),
+                Wall = GetOrCreateMaterial("Meat_Wall", new Color(0.62f, 0.60f, 0.56f)),
+                Cold = GetOrCreateMaterial("Meat_ColdRoom", new Color(0.78f, 0.84f, 0.88f)),
+                Steel = GetOrCreateMaterial("Meat_Steel", new Color(0.45f, 0.48f, 0.52f)),
+                Belt = GetOrCreateMaterial("Meat_Belt", new Color(0.15f, 0.15f, 0.16f)),
+                Carcass = GetOrCreateMaterial("Meat_Carcass", new Color(0.62f, 0.28f, 0.26f)),
+                Truck = GetOrCreateMaterial("Meat_Truck", new Color(0.80f, 0.80f, 0.78f)),
+                Cab = GetOrCreateMaterial("Meat_TruckCab", new Color(0.55f, 0.15f, 0.12f)),
+                Pallet = GetOrCreateMaterial("Meat_Pallet", new Color(0.55f, 0.42f, 0.26f)),
+                Column = GetOrCreateMaterial("Meat_Column", new Color(0.50f, 0.50f, 0.52f)),
+                Fence = GetOrCreateMaterial("Meat_PenFence", new Color(0.52f, 0.40f, 0.26f)),
+                Rack = GetOrCreateMaterial("Meat_Rack", new Color(0.30f, 0.38f, 0.55f)),
+                Boiler = GetOrCreateMaterial("Meat_Boiler", new Color(0.36f, 0.30f, 0.26f)),
+                GasTank = GetOrCreateMaterial("Meat_GasTank", new Color(0.22f, 0.38f, 0.62f)),
+                Ammonia = GetOrCreateMaterial("Meat_Ammonia", new Color(0.86f, 0.82f, 0.35f)),
+                Office = GetOrCreateMaterial("Meat_Office", new Color(0.66f, 0.62f, 0.54f)),
+                Wood = GetOrCreateMaterial("Meat_Wood", new Color(0.45f, 0.32f, 0.20f)),
+                Locker = GetOrCreateMaterial("Meat_Locker", new Color(0.40f, 0.48f, 0.44f)),
+                Blood = GetOrCreateMaterial("Hazard", Color.white),
+                Machine = GetOrCreateMaterial("Meat_Grinder", new Color(0.42f, 0.16f, 0.14f)),
+                LampOn = GetOrCreateUnlitMaterial("Meat_LampOn", new Color(0.3f, 1f, 0.35f)),
+                LampOff = GetOrCreateUnlitMaterial("Meat_LampOff", new Color(1f, 0.2f, 0.15f)),
+                Slat = GetOrCreateMaterial("Meat_BeltSlat", new Color(0.55f, 0.55f, 0.52f)),
+                Barrel = GetOrCreateMaterial("Junk_Barrel", new Color(0.70f, 0.18f, 0.12f)),
+                Explosion = GetOrCreateMaterial("Explosion", new Color(1.00f, 0.55f, 0.15f)),
+                Hazard = GetOrCreateMaterial("Hazard", Color.white),
+                Gold = GetOrCreateUnlitMaterial("Junk_Key", new Color(1f, 0.85f, 0.25f)),
+                Concrete = GetOrCreateMaterial("Junk_Concrete", new Color(0.52f, 0.52f, 0.50f)),
+                Gas = AssetDatabase.LoadAssetAtPath<Material>(SmokeMaterialPath),
+            };
 
             var rng = new System.Random(2024); // одинаковая карта у обоих
 
-            // Пол 80×140
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.SetParent(environment, false);
             ground.transform.localScale = new Vector3(MeatHalfWidth * 0.2f, 1f, MeatHalfLength * 0.2f);
-            ground.GetComponent<Renderer>().sharedMaterial = floor;
+            ground.GetComponent<Renderer>().sharedMaterial = m.Floor;
             ground.isStatic = true;
 
-            // Периметр
             float w = MeatHalfWidth, l = MeatHalfLength;
-            CreateBox("Wall_North", new Vector3(0f, 2f, l), new Vector3(w * 2f + 1f, 4f, 1f), wall, environment);
-            CreateBox("Fence_South", new Vector3(0f, 1.25f, -l), new Vector3(w * 2f + 1f, 2.5f, 1f), wall, environment);
-            CreateBox("Wall_East", new Vector3(w, 2f, 0f), new Vector3(1f, 4f, l * 2f + 1f), wall, environment);
-            CreateBox("Wall_West", new Vector3(-w, 2f, 0f), new Vector3(1f, 4f, l * 2f + 1f), wall, environment);
+            CreateBox("Wall_North", new Vector3(0f, 2f, l), new Vector3(w * 2f + 1f, 4f, 1f), m.Wall, environment);
+            CreateBox("Fence_South", new Vector3(0f, 1.25f, -l), new Vector3(w * 2f + 1f, 2.5f, 1f), m.Wall, environment);
+            CreateBox("Wall_East", new Vector3(w, 2f, 0f), new Vector3(1f, 4f, l * 2f + 1f), m.Wall, environment);
+            CreateBox("Wall_West", new Vector3(-w, 2f, 0f), new Vector3(1f, 4f, l * 2f + 1f), m.Wall, environment);
 
-            // Стена цехов с тремя воротами (x = -22, 0, 22)
-            CreateWallWithGaps("FrontWall", MeatFrontWallZ, new[] { -22f, 0f, 22f }, 5f, 4f, wall, environment);
-
-            BuildLoadingZone(environment, ctx, truck, cab, pallet);
-            BuildColdRooms(environment, ctx, cold, carcass, steel, rng);
-            BuildWorkshops(environment, ctx, steel, belt, carcass, rng);
-            BuildButcherHall(environment, wall, column, belt, carcass);
+            var keySpots = new List<Vector3>();
+            var crates = new Counter();
+            BuildMeatCheckpoint(environment, ctx, m, rng, crates, keySpots);
+            BuildMeatCattleYard(environment, ctx, m, rng, crates);
+            BuildMeatWarehouse(environment, ctx, m, rng, crates);
+            BuildMeatBoilerHouse(environment, ctx, m, crates);
+            BuildMeatColdRooms(environment, ctx, m, rng, crates);
+            BuildMeatCompressor(environment, m);
+            BuildMeatWorkshops(environment, ctx, m, rng, crates);
+            BuildMeatAdmin(environment, ctx, m, rng, crates, keySpots);
+            BuildMeatDrains(environment, ctx, m, crates);
+            BuildButcherHall(environment, ctx, m, crates);
+            Transform stash = JunkDistrict(environment, "Stash");
+            BuildStashCompound(stash, ctx, keySpots, new StashSpec
+            {
+                X0 = 64f, X1 = MeatHalfWidth - 3f, Z0 = 150f, Z1 = MeatHalfLength - 3f, GateZ = 186f,
+                Wall = m.Cold, Door = m.Steel, Gold = m.Gold, Barrel = m.Barrel, Explosion = m.Explosion, Hazard = m.Hazard,
+                LootName = "LT_MeatPlant_Stash",
+                Crates = new[] { new Vector3(90f, 0f, 210f), new Vector3(96f, 0f, 170f), new Vector3(76f, 0f, 160f) },
+                Barrels = new[] { new Vector3(70f, 0f, 205f), new Vector3(61.8f, 0f, 189f) },
+            });
 
             CreateTestLoot(ctx, new (string, int, Vector3)[]
             {
-                ("rifle", 1, new Vector3(-3f, 0.35f, -62f)),
-                ("ammo_rifle_ap", 40, new Vector3(-4.5f, 0.35f, -62f)),
-                ("ammo_pistol_ap", 36, new Vector3(-6f, 0.35f, -62f)),
-                ("grenade", 4, new Vector3(3f, 0.35f, -62f)),
-                ("shotgun", 1, new Vector3(4.5f, 0.35f, -62f)),
-                ("ammo_shotgun", 24, new Vector3(6f, 0.35f, -62f)),
-                ("medkit", 3, new Vector3(0f, 0.35f, -60.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -59f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -59f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -59f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -59f)),
+                ("rifle", 1, new Vector3(-3f, 0.35f, -212f)),
+                ("ammo_rifle_ap", 40, new Vector3(-4.5f, 0.35f, -212f)),
+                ("ammo_pistol_ap", 36, new Vector3(-6f, 0.35f, -212f)),
+                ("grenade", 4, new Vector3(3f, 0.35f, -212f)),
+                ("shotgun", 1, new Vector3(4.5f, 0.35f, -212f)),
+                ("ammo_shotgun", 24, new Vector3(6f, 0.35f, -212f)),
+                ("medkit", 3, new Vector3(0f, 0.35f, -210.5f)),
+                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
+                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
+                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
+                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
             });
+            Debug.Log("[Survival Life] Мясокомбинат: ящиков " + crates.Value + ", мест для ключа " + keySpots.Count + ".");
         }
 
-        /// <summary>Стена вдоль X на заданном z с проёмами (центры проёмов по X).</summary>
+        /// <summary>Стена вдоль X на заданном z с проёмами (центры проёмов по X), на всю ширину карты.</summary>
         private static void CreateWallWithGaps(string name, float z, float[] gapCenters, float gapWidth, float height,
             Material material, Transform parent)
         {
-            float left = -MeatHalfWidth;
-            int index = 0;
-            var points = new System.Collections.Generic.List<float>(gapCenters);
-            points.Sort();
-            foreach (float gap in points)
+            var pieces = new (float center, float width)[gapCenters.Length];
+            for (int i = 0; i < gapCenters.Length; i++)
             {
-                float right = gap - gapWidth * 0.5f;
-                if (right - left > 0.1f)
-                {
-                    CreateBox(name + "_" + (++index), new Vector3((left + right) * 0.5f, height * 0.5f, z),
-                        new Vector3(right - left, height, 0.8f), material, parent);
-                }
-                left = gap + gapWidth * 0.5f;
+                pieces[i] = (gapCenters[i], gapWidth);
             }
-            if (MeatHalfWidth - left > 0.1f)
-            {
-                CreateBox(name + "_" + (++index), new Vector3((left + MeatHalfWidth) * 0.5f, height * 0.5f, z),
-                    new Vector3(MeatHalfWidth - left, height, 0.8f), material, parent);
-            }
+            CreateWallAlongX(parent, name, z, -MeatHalfWidth, MeatHalfWidth, pieces, material, height);
         }
 
-        private static void BuildLoadingZone(Transform environment, EnvContext ctx, Material truck, Material cab,
-            Material pallet)
+        // ---------- КПП и стоянка фур (z −225…−172) ----------
+
+        private static void BuildMeatCheckpoint(Transform environment, EnvContext ctx, MeatMaterials m, System.Random rng,
+            Counter crates, List<Vector3> keySpots)
         {
-            var zone = new GameObject("LoadingZone").transform;
-            zone.SetParent(environment, false);
+            Transform d = JunkDistrict(environment, "Checkpoint");
+            var booth = new GameObject("GuardBooth").transform;
+            booth.SetParent(d, false);
+            booth.localPosition = new Vector3(-12f, 0f, -196f);
+            CreateRoomWalls(booth, 5f, 5f, 2.6f, 3, 1.6f, m.Office);
+            CreateBox("Desk", new Vector3(-1f, 0.45f, 1f), new Vector3(2f, 0.9f, 1f), m.Wood, booth);
+            keySpots.Add(booth.TransformPoint(new Vector3(-1f, 0.95f, 1f)));
+            GameObject barrier = CreateBox("Barrier", new Vector3(-3f, 1f, -188f), new Vector3(10f, 0.15f, 0.15f), m.Cab, d);
+            Object.DestroyImmediate(barrier.GetComponent<Collider>()); // шлагбаум поднят — проезд свободен
 
-            CreateTruck(zone, "Truck_1", new Vector3(-22f, 0f, -52f), 0f, truck, cab);
-            CreateTruck(zone, "Truck_2", new Vector3(14f, 0f, -55f), 15f, truck, cab);
-            CreateTruck(zone, "Truck_3", new Vector3(30f, 0f, -47f), -10f, truck, cab);
-
-            // Поддоны (низкие укрытия)
-            Vector3[] pallets =
+            for (int i = 0; i < 6; i++)
             {
-                new Vector3(-10f, 0f, -48f), new Vector3(-12f, 0f, -45f), new Vector3(6f, 0f, -44f),
-                new Vector3(24f, 0f, -62f), new Vector3(-30f, 0f, -58f),
-            };
-            for (int i = 0; i < pallets.Length; i++)
-            {
-                CreateBox("Pallets_" + (i + 1), pallets[i] + Vector3.up * 0.6f, new Vector3(2f, 1.2f, 1.6f), pallet, zone);
+                float x = 36f + (i % 3) * 20f;
+                float z = -214f + (i / 3) * 22f;
+                if (i == 1 || i == 4)
+                {
+                    CreateOpenTrailer(d, ctx, crates, "OpenTruck_" + i, new Vector3(x, 0f, z), m.Truck, m.Cab);
+                }
+                else
+                {
+                    CreateTruck(d, "Truck_" + i, new Vector3(x, 0f, z), ((float)rng.NextDouble() - 0.5f) * 10f, m.Truck, m.Cab);
+                }
+                if (i == 3)
+                {
+                    keySpots.Add(new Vector3(x + 2f, 0.35f, z - 6f)); // у кабины
+                }
             }
-
-            CreateLootCrate("Crate_Loading_1", new Vector3(-16f, 0.5f, -60f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, zone);
-            CreateLootCrate("Crate_Loading_2", new Vector3(20f, 0.5f, -42f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, zone);
-            CreateLootCrate("Crate_Loading_3", new Vector3(36f, 0.5f, -66f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, zone);
+            CreateBox("Weighbridge", new Vector3(-40f, 0.1f, -205f), new Vector3(4f, 0.2f, 14f), m.Steel, d);
+            for (int i = 0; i < 6; i++)
+            {
+                var p = new Vector3(-70f + i * 10f + (float)rng.NextDouble() * 3f, 0.6f, -182f - (float)rng.NextDouble() * 6f);
+                CreateBox("Pallets_" + i, p, new Vector3(2f, 1.2f, 1.6f), m.Pallet, d);
+            }
+            JunkCrate(d, ctx, crates, new Vector3(-60f, 0f, -200f));
+            JunkCrate(d, ctx, crates, new Vector3(20f, 0f, -186f));
+            CreateWallWithGaps("Divider_Checkpoint", -172f, new[] { -60f, 0f, 60f }, 8f, 2.4f, m.Wall, d);
         }
 
         private static void CreateTruck(Transform parent, string name, Vector3 position, float angle, Material body,
@@ -178,112 +251,253 @@ namespace SurvivalLife.EditorTools
             CreateBox("Cab", new Vector3(0f, 1.3f, -5.9f), new Vector3(2.4f, 2.4f, 2.6f), cabMaterial, truck);
         }
 
-        /// <summary>Холодильные камеры: сетка блоков 8×8 с коридорами по 3 м; часть — пустые комнаты с дверью и лутом.</summary>
-        private static void BuildColdRooms(Transform environment, EnvContext ctx, Material cold, Material carcass,
-            Material steel, System.Random rng)
+        /// <summary>Фура с открытым прицепом (вход сзади, внутри ящик).</summary>
+        private static void CreateOpenTrailer(Transform parent, EnvContext ctx, Counter crates, string name, Vector3 position,
+            Material body, Material cabMaterial)
         {
-            var block = new GameObject("ColdRooms").transform;
-            block.SetParent(environment, false);
+            var truck = new GameObject(name).transform;
+            truck.SetParent(parent, false);
+            truck.localPosition = position;
+            CreateRoomWalls(truck, 2.6f, 9f, 3f, 1, 2.2f, body); // вход — с севера (зад прицепа)
+            CreateBox("Cab", new Vector3(0f, 1.3f, -5.9f), new Vector3(2.4f, 2.4f, 2.6f), cabMaterial, truck);
+            JunkCrate(truck, ctx, crates, new Vector3(0f, 0f, -2.5f));
+        }
 
-            float[] xs = { -33.5f, -22.5f, -11.5f };
-            float[] zs = { -30.5f, -19.5f, -8.5f, 2.5f, 13.5f, 24.5f };
-            const float size = 8f;
-            const float height = 3.5f;
-            const float thickness = 0.4f;
-            int roomIndex = 0;
+        // ---------- Скотный двор: загоны с низкими оградами (z −165…−95) ----------
 
-            foreach (float z in zs)
+        private static void BuildMeatCattleYard(Transform environment, EnvContext ctx, MeatMaterials m, System.Random rng,
+            Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "CattleYard");
+            const float cell = 10f, fenceHeight = 0.8f, thickness = 0.25f, gate = 3f;
+            int pen = 0;
+            for (float x = -90f; x <= 90f; x += cell)
             {
-                foreach (float x in xs)
+                if (Mathf.Abs(x) < 1f || Mathf.Abs(Mathf.Abs(x) - 50f) < 1f)
+                {
+                    continue; // продольные проходы
+                }
+                for (float z = -160f; z <= -100f; z += cell)
+                {
+                    if (Mathf.Abs(z + 130f) < 1f)
+                    {
+                        continue; // поперечный проход (к восточному выходу)
+                    }
+                    var p = new GameObject("Pen_" + (++pen)).transform;
+                    p.SetParent(d, false);
+                    p.localPosition = new Vector3(x, 0f, z);
+                    int gateA = rng.Next(4);
+                    int gateB = rng.NextDouble() < 0.4 ? rng.Next(4) : gateA;
+                    for (int side = 0; side < 4; side++)
+                    {
+                        bool alongX = side < 2;
+                        float offset = side == 0 || side == 2 ? -cell * 0.5f : cell * 0.5f;
+                        Vector3 center = alongX ? new Vector3(0f, fenceHeight * 0.5f, offset) : new Vector3(offset, fenceHeight * 0.5f, 0f);
+                        if (side != gateA && side != gateB)
+                        {
+                            Vector3 size = alongX ? new Vector3(cell, fenceHeight, thickness) : new Vector3(thickness, fenceHeight, cell);
+                            CreateBox("Fence_" + side, center, size, m.Fence, p);
+                            continue;
+                        }
+                        float piece = (cell - gate) * 0.5f;
+                        float shift = gate * 0.5f + piece * 0.5f;
+                        Vector3 a = alongX ? new Vector3(shift, 0f, 0f) : new Vector3(0f, 0f, shift);
+                        Vector3 pieceSize = alongX ? new Vector3(piece, fenceHeight, thickness) : new Vector3(thickness, fenceHeight, piece);
+                        CreateBox("Fence_" + side + "_a", center + a, pieceSize, m.Fence, p);
+                        CreateBox("Fence_" + side + "_b", center - a, pieceSize, m.Fence, p);
+                    }
+                    double roll = rng.NextDouble();
+                    if (roll < 0.12)
+                    {
+                        JunkCrate(p, ctx, crates, new Vector3(2f, 0f, 2f));
+                    }
+                    else if (roll < 0.45)
+                    {
+                        CreateBox("Trough", new Vector3(0f, 0.3f, 3.5f), new Vector3(4f, 0.6f, 0.8f), m.Wood, p);
+                    }
+                }
+            }
+            CreateWallWithGaps("Divider_Yard", -90f, new[] { -70f, 0f, 70f }, 8f, 2.4f, m.Wall, d);
+        }
+
+        // ---------- Склад упаковки со стеллажами (запад, z −85…−20) ----------
+
+        private static void BuildMeatWarehouse(Transform environment, EnvContext ctx, MeatMaterials m, System.Random rng,
+            Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "Warehouse");
+            const float xMin = -96f, xMax = -15f, zMin = -82f, zMax = -24f, h = 4f;
+            CreateWallAlongX(d, "WH_S", zMin, xMin, xMax, new[] { (-75f, 5f), (-40f, 5f) }, m.Wall, h);
+            CreateWallAlongX(d, "WH_N", zMax, xMin, xMax, new[] { (-60f, 5f), (-28f, 5f) }, m.Wall, h);
+            CreateWallAlongZ(d, "WH_W", xMin, zMin, zMax, new[] { (-50f, 5f) }, m.Wall, h);
+            CreateWallAlongZ(d, "WH_E", xMax, zMin, zMax, new[] { (-50f, 5f) }, m.Wall, h);
+            int rack = 0;
+            for (float x = -90f; x <= -22f; x += 7f)
+            {
+                CreateBox("Rack_" + (++rack), new Vector3(x, 1.6f, -66.5f), new Vector3(1.2f, 3.2f, 27f), m.Rack, d);
+                CreateBox("Rack_" + (++rack), new Vector3(x, 1.6f, -38.5f), new Vector3(1.2f, 3.2f, 23f), m.Rack, d);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float x = -86.5f + rng.Next(9) * 7f;
+                CreateBox("Forklift_" + i, new Vector3(x, 0.9f, -60f + i * 9f), new Vector3(1.3f, 1.8f, 2.4f), m.Cab, d);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float x = -86.5f + rng.Next(10) * 7f;
+                JunkCrate(d, ctx, crates, new Vector3(x, 0f, -76f + rng.Next(6) * 9f));
+            }
+        }
+
+        // ---------- Котельная с газовыми баллонами (восток, z −85…−20) ----------
+
+        private static void BuildMeatBoilerHouse(Transform environment, EnvContext ctx, MeatMaterials m, Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "BoilerHouse");
+            const float xMin = 15f, xMax = 98f, zMin = -82f, zMax = -24f, h = 5f;
+            CreateWallAlongX(d, "BH_S", zMin, xMin, xMax, new[] { (35f, 5f), (75f, 5f) }, m.Wall, h);
+            CreateWallAlongX(d, "BH_N", zMax, xMin, xMax, new[] { (55f, 6f) }, m.Wall, h);
+            CreateWallAlongZ(d, "BH_W", xMin, zMin, zMax, new[] { (-50f, 5f) }, m.Wall, h);
+            CreateWallAlongZ(d, "BH_E", xMax, zMin, zMax, new (float, float)[0], m.Wall, h);
+            float[] boilers = { 32f, 55f, 78f };
+            foreach (float x in boilers)
+            {
+                GameObject boiler = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                boiler.name = "Boiler_" + x;
+                boiler.transform.SetParent(d, false);
+                boiler.transform.localPosition = new Vector3(x, 2.5f, -62f);
+                boiler.transform.localScale = new Vector3(5f, 2.5f, 5f);
+                boiler.GetComponent<Renderer>().sharedMaterial = m.Boiler;
+                boiler.isStatic = true;
+                GameObject pipe = CreateBox("Pipe_" + x, new Vector3(x, 4.2f, -48f), new Vector3(0.6f, 0.6f, 24f), m.Steel, d);
+                Object.DestroyImmediate(pipe.GetComponent<Collider>());
+            }
+            // Газовые баллоны — взрываются, как бочки
+            Vector3[] gas = { new Vector3(44f, 0f, -40f), new Vector3(45.2f, 0f, -40.6f), new Vector3(44.4f, 0f, -41.6f),
+                new Vector3(88f, 0f, -70f), new Vector3(89.2f, 0f, -70.4f), new Vector3(66f, 0f, -36f) };
+            for (int i = 0; i < gas.Length; i++)
+            {
+                CreateFuelBarrel(d, "GasTank_" + i, gas[i], m.GasTank, m.Explosion, m.Hazard);
+            }
+            JunkCrate(d, ctx, crates, new Vector3(22f, 0f, -75f));
+            JunkCrate(d, ctx, crates, new Vector3(92f, 0f, -30f));
+            JunkCrate(d, ctx, crates, new Vector3(66f, 0f, -76f));
+            // Двор между складом и котельной
+            JunkCrate(d, ctx, crates, new Vector3(-4f, 0f, -70f));
+            CreateBox("Dumpster", new Vector3(6f, 0.8f, -45f), new Vector3(2f, 1.6f, 4f), m.Locker, d);
+            CreateWallWithGaps("Divider_Mid", -15f, new[] { -60f, -20f, 0f, 25f, 70f }, 8f, 2.4f, m.Wall, d);
+        }
+
+        // ---------- Холодильные камеры (запад, z −10…60) ----------
+
+        private static void BuildMeatColdRooms(Transform environment, EnvContext ctx, MeatMaterials m, System.Random rng,
+            Counter crates)
+        {
+            Transform block = JunkDistrict(environment, "ColdRooms");
+            const float size = 8f, height = 3.5f, door = 2.4f;
+            int roomIndex = 0;
+            for (float z = -4.5f; z <= 55f; z += 11f)
+            {
+                for (float x = -95.5f; x <= -18f; x += 11f)
                 {
                     var cell = new GameObject("Cold_" + (++roomIndex)).transform;
                     cell.SetParent(block, false);
                     cell.localPosition = new Vector3(x, 0f, z);
-
                     if (rng.NextDouble() > 0.45)
                     {
-                        // Закрытая камера — сплошной блок
-                        CreateBox("Block", new Vector3(0f, height * 0.5f, 0f), new Vector3(size, height, size), cold, cell);
+                        CreateBox("Block", new Vector3(0f, height * 0.5f, 0f), new Vector3(size, height, size), m.Cold, cell);
                         continue;
                     }
-
-                    // Комната с дверью на случайной стороне
-                    int doorSide = rng.Next(4); // 0 юг, 1 север, 2 запад, 3 восток
-                    const float door = 2.4f;
-                    float half = size * 0.5f;
-                    for (int side = 0; side < 4; side++)
-                    {
-                        bool alongX = side < 2;
-                        float offset = side == 0 || side == 2 ? -half : half;
-                        Vector3 center = alongX ? new Vector3(0f, height * 0.5f, offset) : new Vector3(offset, height * 0.5f, 0f);
-                        if (side != doorSide)
-                        {
-                            Vector3 wallSize = alongX ? new Vector3(size, height, thickness) : new Vector3(thickness, height, size);
-                            CreateBox("Wall_" + side, center, wallSize, cold, cell);
-                            continue;
-                        }
-                        float piece = (size - door) * 0.5f;
-                        float shift = door * 0.5f + piece * 0.5f;
-                        Vector3 a = alongX ? new Vector3(-shift, 0f, 0f) : new Vector3(0f, 0f, -shift);
-                        Vector3 pieceSize = alongX ? new Vector3(piece, height, thickness) : new Vector3(thickness, height, piece);
-                        CreateBox("Wall_" + side + "_a", center + a, pieceSize, cold, cell);
-                        CreateBox("Wall_" + side + "_b", center - a, pieceSize, cold, cell);
-                    }
-
-                    // Туши на крюках и ящик
-                    CreateCarcass(cell, new Vector3(-2f, 0f, 2f), carcass, steel);
+                    CreateRoomWalls(cell, size, size, height, rng.Next(4), door, m.Cold);
+                    CreateCarcass(cell, new Vector3(-2f, 0f, 2f), m.Carcass, m.Steel);
                     if (rng.NextDouble() < 0.6)
                     {
-                        CreateCarcass(cell, new Vector3(2f, 0f, 2f), carcass, steel);
+                        CreateCarcass(cell, new Vector3(2f, 0f, 2f), m.Carcass, m.Steel);
                     }
-                    CreateLootCrate("Crate", new Vector3(0f, 0.5f, -1.5f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, cell);
+                    if (rng.NextDouble() < 0.6)
+                    {
+                        JunkCrate(cell, ctx, crates, new Vector3(0f, 0f, -1.5f));
+                    }
                 }
             }
+            // Пара баллонов аммиака прямо в коридорах холодильников
+            CreateAmmoniaTank(block, "Ammonia_Cold_1", new Vector3(-57.5f, 0f, 12f), m);
+            CreateAmmoniaTank(block, "Ammonia_Cold_2", new Vector3(-35.5f, 0f, 34f), m);
         }
 
-        /// <summary>Цеха: конвейеры вдоль Z (с разрывами для прохода), станки, ряды туш на крюках, ящики.</summary>
-        private static void BuildWorkshops(Transform environment, EnvContext ctx, Material steel, Material belt,
-            Material carcass, System.Random rng)
-        {
-            var shop = new GameObject("Workshops").transform;
-            shop.SetParent(environment, false);
+        // ---------- Компрессорная с аммиаком (центр, z 0…50) ----------
 
-            float[] conveyorX = { 4f, 16f, 28f };
+        private static void BuildMeatCompressor(Transform environment, MeatMaterials m)
+        {
+            Transform d = JunkDistrict(environment, "Compressor");
+            CreateWallAlongZ(d, "Comp_W", -10f, 0f, 50f, new[] { (25f, 4f) }, m.Wall, 3.5f);
+            CreateWallAlongZ(d, "Comp_E", 10f, 0f, 50f, new[] { (12f, 4f), (38f, 4f) }, m.Wall, 3.5f);
+            for (int i = 0; i < 6; i++)
+            {
+                CreateAmmoniaTank(d, "Ammonia_" + i, new Vector3(i % 2 == 0 ? -5f : 5f, 0f, 6f + i * 7f), m);
+            }
+            GameObject pipe = CreateBox("AmmoniaPipe", new Vector3(0f, 3.2f, 25f), new Vector3(0.5f, 0.5f, 48f), m.Ammonia, d);
+            Object.DestroyImmediate(pipe.GetComponent<Collider>());
+        }
+
+        private static void CreateAmmoniaTank(Transform parent, string name, Vector3 position, MeatMaterials m)
+        {
+            GameObject tank = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            tank.name = name;
+            tank.transform.SetParent(parent, false);
+            tank.transform.localPosition = position + Vector3.up * 1.1f;
+            tank.transform.localScale = new Vector3(1.2f, 1.1f, 1.2f);
+            tank.GetComponent<Renderer>().sharedMaterial = m.Ammonia;
+            var health = tank.AddComponent<Health>();
+            var healthSo = new SerializedObject(health);
+            healthSo.FindProperty("maxHealth").floatValue = 30f;
+            healthSo.FindProperty("team").enumValueIndex = (int)Team.Neutral;
+            healthSo.FindProperty("aimPriority").floatValue = 0.1f;
+            healthSo.ApplyModifiedPropertiesWithoutUndo();
+            tank.AddComponent<AmmoniaTank>().SetupInEditor(m.Hazard, m.Gas);
+        }
+
+        // ---------- Цеха разделки: конвейеры, работающие ленты с рубильниками и дробилками (восток, z −10…60) ----------
+
+        private static void BuildMeatWorkshops(Transform environment, EnvContext ctx, MeatMaterials m, System.Random rng,
+            Counter crates)
+        {
+            Transform shop = JunkDistrict(environment, "Workshops");
+            // Старые (стоят) — укрытия
+            float[] conveyorX = { 20f, 32f, 44f };
             foreach (float x in conveyorX)
             {
-                CreateConveyor(shop, "Conveyor_" + x + "_S", new Vector3(x, 0f, -21f), 22f, belt, steel);
-                CreateConveyor(shop, "Conveyor_" + x + "_N", new Vector3(x, 0f, 12f), 24f, belt, steel);
-                CreateBox("Machine_" + x, new Vector3(x, 1.25f, -34f), new Vector3(3f, 2.5f, 3f), steel, shop);
+                CreateConveyor(shop, "Conveyor_" + x + "_S", new Vector3(x, 0f, 8f), 22f, m.Belt, m.Steel);
+                CreateConveyor(shop, "Conveyor_" + x + "_N", new Vector3(x, 0f, 42f), 24f, m.Belt, m.Steel);
             }
+            // Работающие ленты в полу: сносят всех, в конце — дробилка, у начала — рубильник
+            CreateWorkingBelt(shop, "Belt_A", new Vector3(60f, 0f, 12f), 26f, 0f, m);
+            CreateWorkingBelt(shop, "Belt_B", new Vector3(76f, 0f, 30f), 30f, 180f, m);
+            CreateWorkingBelt(shop, "Belt_C", new Vector3(92f, 0f, 18f), 26f, 0f, m);
 
-            // Туши на крюках (рельс над головой + туши) между конвейерами
-            float[] railX = { 10f, 22f, 34f };
+            // Туши на крюках между старыми конвейерами
+            float[] railX = { 26f, 38f, 50f };
             int carcassIndex = 0;
             foreach (float x in railX)
             {
-                GameObject rail = CreateBox("Rail_" + x, new Vector3(x, 3.1f, -6f), new Vector3(0.15f, 0.15f, 56f), steel, shop);
+                GameObject rail = CreateBox("Rail_" + x, new Vector3(x, 3.1f, 25f), new Vector3(0.15f, 0.15f, 66f), m.Steel, shop);
                 Object.DestroyImmediate(rail.GetComponent<Collider>());
-                for (float z = -30f; z <= 20f; z += 6f)
+                for (float z = -6f; z <= 56f; z += 6f)
                 {
-                    if (rng.NextDouble() < 0.3)
+                    if (rng.NextDouble() < 0.35)
                     {
                         continue;
                     }
-                    CreateCarcass(shop, new Vector3(x, 0f, z), carcass, steel, "Carcass_" + (++carcassIndex));
+                    CreateCarcass(shop, new Vector3(x, 0f, z), m.Carcass, m.Steel, "Carcass_" + (++carcassIndex));
                 }
             }
-
-            // Ящики
-            Vector3[] crates =
+            Vector3[] spots = { new Vector3(23f, 0f, -4f), new Vector3(35f, 0f, 26f), new Vector3(47f, 0f, 55f),
+                new Vector3(68f, 0f, 48f), new Vector3(84f, 0f, -4f), new Vector3(98f, 0f, 50f) };
+            foreach (Vector3 p in spots)
             {
-                new Vector3(7f, 0.5f, -28f), new Vector3(19f, 0.5f, -15f), new Vector3(31f, 0.5f, -30f),
-                new Vector3(7f, 0.5f, 4f), new Vector3(19f, 0.5f, 22f), new Vector3(37f, 0.5f, 14f),
-                new Vector3(-1f, 0.5f, -20f),
-            };
-            for (int i = 0; i < crates.Length; i++)
-            {
-                CreateLootCrate("Crate_Shop_" + (i + 1), crates[i], ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, shop);
+                JunkCrate(shop, ctx, crates, p);
             }
+            CreateWallWithGaps("Divider_Shops", 65f, new[] { -70f, -30f, 0f, 40f, 80f }, 8f, 2.4f, m.Wall, shop);
         }
 
         private static void CreateConveyor(Transform parent, string name, Vector3 center, float length, Material belt,
@@ -297,6 +511,48 @@ namespace SurvivalLife.EditorTools
             Object.DestroyImmediate(top.GetComponent<Collider>());
         }
 
+        /// <summary>Лента в полу: angle 0 — везёт на север (+z), 180 — на юг. Дробилка в конце, рубильник у начала.</summary>
+        private static void CreateWorkingBelt(Transform parent, string name, Vector3 center, float length, float angle, MeatMaterials m)
+        {
+            var root = new GameObject(name).transform;
+            root.SetParent(parent, false);
+            root.localPosition = center;
+            root.localRotation = Quaternion.Euler(0f, angle, 0f);
+            const float width = 2.4f;
+
+            GameObject surface = CreateBox("Surface", new Vector3(0f, 0.03f, 0f), new Vector3(width, 0.06f, length), m.Belt, root);
+            Object.DestroyImmediate(surface.GetComponent<Collider>());
+            var slats = new List<Transform>();
+            for (float z = -length * 0.5f; z < length * 0.5f; z += 2.5f)
+            {
+                GameObject slat = CreateBox("Slat", new Vector3(0f, 0.07f, z), new Vector3(width - 0.1f, 0.03f, 0.3f), m.Slat, root);
+                Object.DestroyImmediate(slat.GetComponent<Collider>());
+                slat.isStatic = false;
+                slats.Add(slat.transform);
+            }
+            // Дробилка в конце
+            CreateBox("Grinder", new Vector3(0f, 1.1f, length * 0.5f + 0.9f), new Vector3(3.2f, 2.2f, 1.8f), m.Machine, root);
+            GameObject teeth = CreateBox("Teeth", new Vector3(0f, 0.5f, length * 0.5f), new Vector3(2.4f, 0.3f, 0.2f), m.Steel, root);
+            Object.DestroyImmediate(teeth.GetComponent<Collider>());
+            var belt = root.gameObject.AddComponent<ConveyorBelt>();
+            belt.SetupInEditor(new Vector2(width, length), 2.6f, 30f, slats.ToArray());
+
+            // Рубильник у начала ленты
+            var post = CreateBox("Switch", new Vector3(width * 0.5f + 1.2f, 0.8f, -length * 0.5f + 1f),
+                new Vector3(0.4f, 1.6f, 0.4f), m.Steel, root);
+            post.isStatic = false;
+            GameObject lamp = CreateBox("Lamp", new Vector3(0f, 0.6f, 0f), new Vector3(0.9f, 0.15f, 0.9f), m.LampOn, post.transform);
+            Object.DestroyImmediate(lamp.GetComponent<Collider>());
+            lamp.isStatic = false;
+            var health = post.AddComponent<Health>();
+            var healthSo = new SerializedObject(health);
+            healthSo.FindProperty("maxHealth").floatValue = 100000f;
+            healthSo.FindProperty("team").enumValueIndex = (int)Team.Neutral;
+            healthSo.FindProperty("aimPriority").floatValue = 0.1f;
+            healthSo.ApplyModifiedPropertiesWithoutUndo();
+            post.AddComponent<ConveyorSwitch>().SetupInEditor(belt, lamp.GetComponent<Renderer>(), m.LampOff);
+        }
+
         private static void CreateCarcass(Transform parent, Vector3 position, Material carcass, Material steel,
             string name = "Carcass")
         {
@@ -308,37 +564,116 @@ namespace SurvivalLife.EditorTools
             CreateBox("Body", new Vector3(0f, 1.6f, 0f), new Vector3(0.8f, 1.6f, 0.5f), carcass, c);
         }
 
-        /// <summary>Главный цех — арена: стена с воротами по центру и сетка колонн (в них врезается Мясник).</summary>
-        private static void BuildButcherHall(Transform environment, Material wall, Material column, Material belt,
-            Material carcass)
+        // ---------- Административный корпус (запад, z 70…120) ----------
+
+        private static void BuildMeatAdmin(Transform environment, EnvContext ctx, MeatMaterials m, System.Random rng,
+            Counter crates, List<Vector3> keySpots)
         {
-            var hall = new GameObject("ButcherHall").transform;
-            hall.SetParent(environment, false);
+            Transform d = JunkDistrict(environment, "AdminBuilding");
+            const float h = 3.4f;
+            int index = 0;
+            for (int row = 0; row < 2; row++)
+            {
+                float z = row == 0 ? 80f : 110f;
+                for (int col = 0; col < 7; col++)
+                {
+                    float x = -94f + col * 11.5f;
+                    var room = new GameObject("Room_" + (++index)).transform;
+                    room.SetParent(d, false);
+                    room.localPosition = new Vector3(x, 0f, z);
+                    CreateRoomWalls(room, 11f, 12f, h, row == 0 ? 1 : 0, 2f, m.Office); // двери в коридор (z = 95)
+                    if (row == 0 && col == 0)
+                    {
+                        // Кабинет директора: стол, сейф — ключ на столе
+                        CreateBox("DirectorDesk", new Vector3(0f, 0.45f, -2f), new Vector3(3f, 0.9f, 1.4f), m.Wood, room);
+                        CreateBox("Safe", new Vector3(4f, 0.6f, -4.5f), new Vector3(1.2f, 1.2f, 1f), m.Steel, room);
+                        keySpots.Add(room.TransformPoint(new Vector3(0f, 0.95f, -2f)));
+                        JunkCrate(room, ctx, crates, new Vector3(-3.5f, 0f, -4f));
+                    }
+                    else if (row == 1 && col == 2)
+                    {
+                        // Столовая: длинные столы
+                        for (int t = 0; t < 3; t++)
+                        {
+                            CreateBox("Table_" + t, new Vector3(-3f + t * 3f, 0.4f, 1f), new Vector3(1.2f, 0.8f, 6f), m.Wood, room);
+                        }
+                        JunkCrate(room, ctx, crates, new Vector3(4f, 0f, 4.5f));
+                    }
+                    else if (row == 1 && col == 4)
+                    {
+                        // Раздевалка: шкафчики вдоль стен — ключ в одном из них
+                        for (int t = 0; t < 4; t++)
+                        {
+                            CreateBox("Lockers_" + t, new Vector3(-4.6f, 1f, -4f + t * 2.6f), new Vector3(1f, 2f, 2.4f), m.Locker, room);
+                        }
+                        keySpots.Add(room.TransformPoint(new Vector3(-3.6f, 0.35f, 0f)));
+                    }
+                    else if (rng.NextDouble() < 0.55)
+                    {
+                        CreateBox("Desk", new Vector3(1f, 0.45f, 0f), new Vector3(2.4f, 0.9f, 1.2f), m.Wood, room);
+                        JunkCrate(room, ctx, crates, new Vector3(-3f, 0f, 3f));
+                    }
+                }
+            }
+        }
 
-            CreateWallWithGaps("HallWall", MeatHallZ, new[] { 0f }, 6f, 4f, wall, hall);
-            CreateBox("HallGate_L", new Vector3(-3.3f, 2.25f, MeatHallZ), new Vector3(0.6f, 4.5f, 1f), column, hall);
-            CreateBox("HallGate_R", new Vector3(3.3f, 2.25f, MeatHallZ), new Vector3(0.6f, 4.5f, 1f), column, hall);
+        // ---------- Стоки: кровавая жижа (не горит, вязнут) и яма с отходами (восток, z 70…120) ----------
 
-            float[] xs = { -28f, -14f, 0f, 14f, 28f };
-            float[] zs = { 40f, 52f, 64f };
+        private static void BuildMeatDrains(Transform environment, EnvContext ctx, MeatMaterials m, Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "Drains");
+            Vector3[] slicks = { new Vector3(28f, 0f, 78f), new Vector3(42f, 0f, 100f), new Vector3(80f, 0f, 76f),
+                new Vector3(88f, 0f, 112f), new Vector3(30f, 0f, 115f), new Vector3(52f, 0f, 78f), new Vector3(72f, 0f, 118f) };
+            for (int i = 0; i < slicks.Length; i++)
+            {
+                var slick = new GameObject("BloodSlick_" + (i + 1));
+                slick.transform.SetParent(d, false);
+                slick.transform.localPosition = slicks[i];
+                slick.AddComponent<OilPuddle>().SetupInEditor(3.2f, m.Hazard,
+                    new Color(0.30f, 0.05f, 0.05f), new Color(0.45f, 0.09f, 0.08f), 0.5f);
+            }
+            // Яма с отходами: кольцевой бортик с проходом, внутри ящики
+            CreateRing(d, "BonePit", new Vector3(62f, 0f, 96f), 8f, 1f, 0.6f, 28, 200f, 20f, m.Concrete, true);
+            JunkCrate(d, ctx, crates, new Vector3(60f, 0f, 98f));
+            JunkCrate(d, ctx, crates, new Vector3(65f, 0f, 93f));
+            GameObject pipe = CreateBox("DrainPipe", new Vector3(98f, 0.6f, 96f), new Vector3(10f, 1.2f, 1.2f), m.Steel, d);
+            pipe.isStatic = true;
+            JunkCrate(d, ctx, crates, new Vector3(96f, 0f, 74f));
+        }
+
+        // ---------- Главный цех — арена Мясника (x −60…60, z 128…225) ----------
+
+        private static void BuildButcherHall(Transform environment, EnvContext ctx, MeatMaterials m, Counter crates)
+        {
+            Transform hall = JunkDistrict(environment, "ButcherHall");
+            float hw = MeatHallHalfWidth, z0 = MeatHallZ, sideLen = MeatHalfLength - z0;
+            CreateWallAlongX(hall, "HallWall", z0, -hw, hw, new[] { (0f, 6f) }, m.Wall, 4.5f);
+            CreateBox("HallGate_L", new Vector3(-3.3f, 2.5f, z0), new Vector3(0.6f, 5f, 1f), m.Column, hall);
+            CreateBox("HallGate_R", new Vector3(3.3f, 2.5f, z0), new Vector3(0.6f, 5f, 1f), m.Column, hall);
+            CreateBox("HallWall_W", new Vector3(-hw, 2.25f, z0 + sideLen * 0.5f), new Vector3(0.8f, 4.5f, sideLen), m.Wall, hall);
+            CreateBox("HallWall_E", new Vector3(hw, 2.25f, z0 + sideLen * 0.5f), new Vector3(0.8f, 4.5f, sideLen), m.Wall, hall);
+
+            float[] xs = { -50f, -30f, -10f, 10f, 30f, 50f };
+            float[] zs = { 145f, 165f, 185f, 205f };
             int index = 0;
             foreach (float z in zs)
             {
                 foreach (float x in xs)
                 {
-                    if (Mathf.Approximately(x, 0f) && Mathf.Approximately(z, 52f))
-                    {
-                        continue; // тут стоит Мясник
-                    }
-                    GameObject pillar = CreateBox("Column_" + (++index), new Vector3(x, 3f, z),
-                        new Vector3(1.8f, 6f, 1.8f), column, hall);
+                    GameObject pillar = CreateBox("Column_" + (++index), new Vector3(x, 3f, z), new Vector3(1.8f, 6f, 1.8f), m.Column, hall);
                     pillar.AddComponent<StunPillar>();
                 }
             }
-
-            // Пара туш у стен — атмосфера (у стен рывок и так останавливается)
-            CreateCarcass(hall, new Vector3(-36f, 0f, 46f), carcass, column, "Carcass_Hall_1");
-            CreateCarcass(hall, new Vector3(36f, 0f, 58f), carcass, column, "Carcass_Hall_2");
+            for (int i = 0; i < 8; i++)
+            {
+                float z = 140f + i * 11f;
+                CreateCarcass(hall, new Vector3(-hw + 1.5f, 0f, z), m.Carcass, m.Column, "Carcass_HallW_" + i);
+                CreateCarcass(hall, new Vector3(hw - 1.5f, 0f, z + 5f), m.Carcass, m.Column, "Carcass_HallE_" + i);
+            }
+            // Северо-запад за цехом: выход и немного лута
+            JunkCrate(hall, ctx, crates, new Vector3(-82f, 0f, 150f));
+            JunkCrate(hall, ctx, crates, new Vector3(-90f, 0f, 195f));
+            CreateBox("Pallets_NW", new Vector3(-76f, 0.6f, 180f), new Vector3(2f, 1.2f, 1.6f), m.Pallet, hall);
         }
 
         /// <summary>Тестовое снаряжение у старта: только при запуске сцены напрямую (см. DevTestLoot).</summary>
@@ -418,7 +753,7 @@ namespace SurvivalLife.EditorTools
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
             var boss = new GameObject("Boss_Butcher");
-            boss.transform.position = new Vector3(0f, s, 52f);
+            boss.transform.position = new Vector3(0f, s, MeatBossZ);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // смотрит на ворота
             var capsule = boss.AddComponent<CapsuleCollider>();
             capsule.radius = 0.6f * s;

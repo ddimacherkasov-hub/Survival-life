@@ -800,6 +800,17 @@ ui.base.interact_close	Close\n{0}
 ui.base.interact_build	Build here\n{0}
 ui.raid.extracting	Extracting… {0}
 ui.raid.exit	EXIT
+ui.raid.conveyor_off	Conveyor stopped
+ui.map.zone.checkpoint	Checkpoint & trucks
+ui.map.zone.cattleyard	Cattle yard
+ui.map.zone.warehouse	Packing warehouse
+ui.map.zone.boilerhouse	Boiler house
+ui.map.zone.coldrooms	Cold rooms
+ui.map.zone.compressor	Compressor (ammonia)
+ui.map.zone.workshops	Butchering shops
+ui.map.zone.adminbuilding	Admin building
+ui.map.zone.drains	Drains
+ui.map.zone.butcherhall	Main hall
 ui.map.north	N
 ui.map.east	E
 ui.map.south	S

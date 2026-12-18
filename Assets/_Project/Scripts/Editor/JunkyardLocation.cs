@@ -637,72 +637,14 @@ namespace SurvivalLife.EditorTools
         private static void BuildJunkStash(Transform environment, EnvContext ctx, JunkMaterials m, List<Vector3> keySpots)
         {
             Transform d = JunkDistrict(environment, "Stash");
-            const float x0 = StashGateX, x1 = JunkHalfWidth - 3f, z0 = 186f, z1 = JunkHalfLength - 3f;
-            const float h = 3f, gateHalf = 2.2f;
-            CreateBox("StashWall_S", new Vector3((x0 + x1) * 0.5f, h * 0.5f, z0), new Vector3(x1 - x0, h, 0.6f), m.Concrete, d);
-            CreateBox("StashWall_N", new Vector3((x0 + x1) * 0.5f, h * 0.5f, z1), new Vector3(x1 - x0, h, 0.6f), m.Concrete, d);
-            CreateBox("StashWall_E", new Vector3(x1, h * 0.5f, (z0 + z1) * 0.5f), new Vector3(0.6f, h, z1 - z0), m.Concrete, d);
-            // Западная стена с воротами
-            float southLen = StashGateZ - gateHalf - z0;
-            float northLen = z1 - (StashGateZ + gateHalf);
-            CreateBox("StashWall_W_S", new Vector3(x0, h * 0.5f, z0 + southLen * 0.5f), new Vector3(0.6f, h, southLen), m.Concrete, d);
-            CreateBox("StashWall_W_N", new Vector3(x0, h * 0.5f, z1 - northLen * 0.5f), new Vector3(0.6f, h, northLen), m.Concrete, d);
-
-            // Створка (уезжает вдоль стены на север): своя преграда для NavMesh, в запечённую карту не входит
-            var gate = new GameObject("StashGate").transform;
-            gate.SetParent(d, false);
-            gate.localPosition = new Vector3(x0, 0f, StashGateZ);
-            GameObject door = CreateBox("Door", new Vector3(0f, h * 0.5f, 0f), new Vector3(0.5f, h, gateHalf * 2f), m.Steel, gate);
-            door.isStatic = false;
-            door.transform.localRotation = Quaternion.Euler(0f, -90f, 0f); // «право» створки — на север
-            door.transform.localScale = new Vector3(gateHalf * 2f, h, 0.5f);
-            var obstacle = door.AddComponent<NavMeshObstacle>();
-            obstacle.shape = NavMeshObstacleShape.Box;
-            obstacle.size = Vector3.one;
-            obstacle.carving = true;
-
-            // Замок снаружи (с запада): берёт только взрыв
-            GameObject lockGo = CreateBox("Lock", new Vector3(-0.55f, 1.2f, 0f), new Vector3(0.5f, 0.6f, 0.6f), m.Key, gate);
-            lockGo.isStatic = false;
-            var lockHealth = lockGo.AddComponent<Health>();
-            var healthSo = new SerializedObject(lockHealth);
-            healthSo.FindProperty("maxHealth").floatValue = 40f;
-            healthSo.FindProperty("team").enumValueIndex = (int)Team.Neutral;
-            healthSo.FindProperty("aimPriority").floatValue = 0.1f;
-            healthSo.ApplyModifiedPropertiesWithoutUndo();
-            lockGo.AddComponent<ExplosiveOnlyTarget>();
-
-            // Внутри — редкий лут и пара бочек
-            LootTable stashLoot = SaveLootTable("LT_Junkyard_Stash", 3, 4, ctx.Items,
-                ("shotgun", 1, 1, 0.35f), ("rifle", 1, 1, 0.25f), ("assault_rifle", 1, 1, 0.2f), ("uzi_dual", 1, 1, 0.3f),
-                ("rifle_fragment", 1, 2, 0.5f), ("assault_rifle_fragment", 1, 2, 0.5f),
-                ("ammo_rifle_ap", 10, 20, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f), ("ammo_rifle_inc", 8, 16, 0.4f),
-                ("medkit", 1, 2, 0.6f), ("grenade", 1, 2, 0.5f), ("molotov", 1, 2, 0.4f),
-                ("metal", 6, 12, 0.7f), ("parts", 4, 8, 0.7f));
-            var stashCrates = new[] { new Vector3(85f, 0f, 212f), new Vector3(92f, 0f, 196f), new Vector3(72f, 0f, 216f) };
-            for (int i = 0; i < stashCrates.Length; i++)
+            BuildStashCompound(d, ctx, keySpots, new StashSpec
             {
-                CreateLootCrate("StashCrate_" + (i + 1), stashCrates[i] + Vector3.up * 0.5f, m.Key, stashLoot, ctx.PickupPrefab, d);
-            }
-            CreateFuelBarrel(d, "StashBarrel_1", new Vector3(66f, 0f, 190f), m.Barrel, m.Explosion, m.Hazard);
-            CreateFuelBarrel(d, "StashBarrel_2", new Vector3(54f, 0f, 200f), m.Barrel, m.Explosion, m.Hazard); // снаружи у ворот
-
-            // Ключи по карте (включается максимум один, в 75% рейдов)
-            var stashGate = gate.gameObject.AddComponent<StashGate>();
-            var keys = new RaidKey[keySpots.Count];
-            for (int i = 0; i < keySpots.Count; i++)
-            {
-                var keyGo = new GameObject("StashKey_" + (i + 1));
-                keyGo.transform.SetParent(d, false);
-                keyGo.transform.position = keySpots[i];
-                GameObject body = CreateBox("Key", Vector3.up * 0.25f, new Vector3(0.15f, 0.06f, 0.45f), m.Key, keyGo.transform);
-                body.isStatic = false;
-                Object.DestroyImmediate(body.GetComponent<Collider>());
-                keys[i] = keyGo.AddComponent<RaidKey>();
-                keys[i].SetupInEditor(stashGate, body.transform);
-                keyGo.SetActive(false);
-            }
-            stashGate.SetupInEditor(door.transform, lockHealth, keys, 0.75f);
+                X0 = StashGateX, X1 = JunkHalfWidth - 3f, Z0 = 186f, Z1 = JunkHalfLength - 3f, GateZ = StashGateZ,
+                Wall = m.Concrete, Door = m.Steel, Gold = m.Key, Barrel = m.Barrel, Explosion = m.Explosion, Hazard = m.Hazard,
+                LootName = "LT_Junkyard_Stash",
+                Crates = new[] { new Vector3(85f, 0f, 212f), new Vector3(92f, 0f, 196f), new Vector3(72f, 0f, 216f) },
+                Barrels = new[] { new Vector3(66f, 0f, 190f), new Vector3(57.5f, 0f, 201f) }, // вторая — у ворот снаружи
+            });
         }
 
         private static void BuildBruteArena(Transform environment, Material fence, Material[] cars, Material tire)

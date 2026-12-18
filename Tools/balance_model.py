@@ -22,7 +22,7 @@ HIT = 0.8           # доля попаданий для одиночных пу
 PELLET_HIT = 0.6    # доля дробин, попавших в цель
 KILLS = 45          # убийств зомби за рейд (без босса)
 # Большие карты (18.12): своё число убийств за рейд. Свалка 210×450 — ~110 зомби по зонам, за рейд ~100 убийств
-KILLS_BY_LOC = {'Junkyard': 100}
+KILLS_BY_LOC = {'Junkyard': 100, 'MeatPlant': 100}
 
 # ---------- чтение ассетов ----------
 GUID = {}
@@ -115,7 +115,7 @@ WPOOL = {'Pistol': '9mm', 'UziDual': '9mm', 'Shotgun': '12ga', 'Rifle': '7.62', 
 # локация: таблица ящиков, ящиков на карте, зомби (вес спавна), босс, чем стреляет игрок на этом этапе
 LOCATIONS = {
     'Junkyard': ('LT_Junkyard', 55, {'Walker': 5, 'Brute': 1}, 'BossBrute', {'Pistol': .7, 'Shotgun': .3}),  # 210×450: ~55 ящиков + тайник
-    'MeatPlant': ('LT_MeatPlant', 20, {'Walker': 5, 'Brute': 1, 'Runner': 2.5}, 'BossButcher', {'Shotgun': .5, 'Pistol': .5}),
+    'MeatPlant': ('LT_MeatPlant', 55, {'Walker': 5, 'Brute': 1, 'Runner': 2.5}, 'BossButcher', {'Shotgun': .5, 'Pistol': .5}),
     'Hospital': ('LT_Hospital', 22, {'Walker': 5, 'Runner': 2.5, 'Police': 1.5}, 'BossScreamer',
                  {'Rifle': .4, 'Shotgun': .3, 'Pistol': .3}),
     'OilDepot': ('LT_OilDepot', 12, {'Walker': 5, 'Charred': 1, 'Armored': .8}, 'BossPyro',

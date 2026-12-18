@@ -15,6 +15,10 @@ namespace SurvivalLife.Raid
         [SerializeField] private float burnSeconds = 14f;
         [SerializeField] private float burnDps = 18f;
         [SerializeField] private Material hazardMaterial;
+        [Tooltip("Горит ли (масло — да; кровавая жижа в стоках Мясокомбината — нет)")]
+        [SerializeField] private bool flammable = true;
+        [SerializeField] private Color outerColor = new Color(0.10f, 0.09f, 0.07f);
+        [SerializeField] private Color innerColor = new Color(0.20f, 0.17f, 0.12f);
 
         private GameObject slowZone;
         private bool burning;
@@ -36,7 +40,7 @@ namespace SurvivalLife.Raid
             slowZone = new GameObject("OilSlow");
             slowZone.transform.SetParent(transform, false);
             slowZone.AddComponent<HazardZone>().Setup(radius, 1e6f, 0f, slow, hazardMaterial,
-                new Color(0.10f, 0.09f, 0.07f), new Color(0.20f, 0.17f, 0.12f), DamageType.Physical, 0f, 0f);
+                outerColor, innerColor, DamageType.Physical, 0f, 0f);
 
             var trigger = gameObject.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
@@ -46,7 +50,7 @@ namespace SurvivalLife.Raid
 
         public void Ignite()
         {
-            if (burning)
+            if (burning || !flammable)
             {
                 return;
             }
@@ -67,6 +71,17 @@ namespace SurvivalLife.Raid
         {
             radius = puddleRadius;
             hazardMaterial = material;
+        }
+
+        /// <summary>Негорючая лужа своего цвета (кровавая жижа).</summary>
+        public void SetupInEditor(float puddleRadius, Material material, Color outer, Color inner, float slowFactor)
+        {
+            radius = puddleRadius;
+            hazardMaterial = material;
+            flammable = false;
+            outerColor = outer;
+            innerColor = inner;
+            slow = slowFactor;
         }
 #endif
     }
