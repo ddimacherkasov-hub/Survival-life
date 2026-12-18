@@ -21,8 +21,12 @@ namespace SurvivalLife.UI
         /// <summary>Ключ PlayerPrefs: 1 — показывать экранные кнопки в редакторе на ПК.</summary>
         public const string EditorPrefKey = "debug.touch_controls_in_editor";
 
+        /// <summary>Стик крупнее остальных кнопок (на телефоне был мелковат); общий размер — ещё и ползунок в настройках.</summary>
+        private const float StickExtraScale = 1.45f;
+
         private struct Original
         {
+            public bool IsStick;
             public RectTransform Rect;
             public Vector2 AnchorMin, AnchorMax, Pivot, Position;
             public Vector3 Scale;
@@ -50,6 +54,7 @@ namespace SurvivalLife.UI
                 {
                     originals.Add(new Original
                     {
+                        IsStick = rect.GetComponentInChildren<UnityEngine.InputSystem.OnScreen.OnScreenStick>(true) != null,
                         Rect = rect, AnchorMin = rect.anchorMin, AnchorMax = rect.anchorMax, Pivot = rect.pivot,
                         Position = rect.anchoredPosition, Scale = rect.localScale,
                     });
@@ -82,9 +87,10 @@ namespace SurvivalLife.UI
                 o.Rect.anchorMax = mirror ? new Vector2(1f - o.AnchorMin.x, o.AnchorMax.y) : o.AnchorMax;
                 o.Rect.pivot = mirror ? new Vector2(1f - o.Pivot.x, o.Pivot.y) : o.Pivot;
                 // Отступ от края тоже растёт с размером, чтобы большая кнопка не уезжала за экран
-                Vector2 position = o.Position * scale;
+                float size = scale * (o.IsStick ? StickExtraScale : 1f);
+                Vector2 position = o.Position * size;
                 o.Rect.anchoredPosition = mirror ? new Vector2(-position.x, position.y) : position;
-                o.Rect.localScale = o.Scale * scale;
+                o.Rect.localScale = o.Scale * size;
             }
             foreach ((Graphic graphic, float alpha) in graphics)
             {
