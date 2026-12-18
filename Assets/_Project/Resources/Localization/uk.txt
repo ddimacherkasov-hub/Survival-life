@@ -1069,3 +1069,27 @@ ui.outposts.found_who	Аванпост: стане {0}
 ui.outposts.fortify	Укріпити
 ui.outposts.found	Аванпост
 ui.outposts.recall	Зняти
+# 18.12: правки по плейтесту
+tutorial.survivor_gear	«Новенькі приходять з порожніми руками. Зазирни до вцілілих: відкрий речі й приміряй те, що є на складі. Зі зброєю можна стати на пост.»
+ui.gear.starter_gift	О, дещо завалялося на складі! {0} отримує пістолет, а на склад — {1} набоїв 9 мм.
+ui.attack.report_hard	Уночі напала орда — відігнали насилу
+ui.base.backpack_full	Рюкзак: {0} шт. — склад повний: покращ склад або перероби зайве
+ui.build.missing	Бракує: {0}
+ui.build.missing_item	{0} {1}
+ui.build.where	{0} — {1}
+ui.journal.trader	Приїхав торговець
+ui.journal.visitor	Біля воріт гість: {0}
+ui.journal.conflict	У таборі сварка — зазирни до вцілілих
+ui.journal.ok	Зрозуміло
+ui.journal.open	Журнал ›
+ui.journal.away_title	Поки тебе не було ({0})
+ui.journal.title	Журнал табору
+ui.journal.ago	{0} тому
+ui.journal.empty	Поки нічого не сталося.
+ui.time.dh	{0} д {1} год
+ui.time.hm	{0} год {1} хв
+ui.time.m	{0} хв
+ui.badges.toast_left	{0} пішов(ла) з табору — зазирни до вцілілих
+ui.badges.toast_no_food	Їжа скінчилася — вцілілі голодують
+ui.badges.toast_no_water	Вода скінчилася — вцілілі страждають від спраги
+ui.badges.toast_defense	{0}: {1}% — полагодь до ночі

@@ -842,12 +842,17 @@ namespace SurvivalLife.EditorTools
                 new Color(0.15f, 0.35f, 0.2f, 0.85f), out Text debugResourcesLabel);
 
             // Плашка «Рюкзак не разгружен» (слева под полосой ресурсов; меню построек открывается поверх)
+            // 18.12: под часами и предупреждением о нападении (раньше налезала на часы)
             GameObject backpack = CreatePanel(canvas.transform, "BackpackBanner", sprite,
-                new Vector2(0f, 1f), new Vector2(40f, -120f), new Vector2(520f, 64f), new Vector2(0f, 1f));
+                new Vector2(0f, 1f), new Vector2(24f, -296f), new Vector2(520f, 64f), new Vector2(0f, 1f));
             backpack.GetComponent<Image>().color = new Color(0.75f, 0.45f, 0.1f, 0.92f);
             Text backpackText = CreateText(backpack.transform, "BackpackText", font, 28, TextAnchor.MiddleLeft,
                 new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(495f, 56f), new Vector2(0f, 0.5f));
             backpackText.fontStyle = FontStyle.Bold;
+            backpackText.horizontalOverflow = HorizontalWrapMode.Wrap; // «склад полон — …» длиннее: в две строки
+            backpackText.resizeTextForBestFit = true;
+            backpackText.resizeTextMinSize = 16;
+            backpackText.resizeTextMaxSize = 28;
             backpack.SetActive(false);
 
             BuildLotPanel(canvas, camp, font, sprite);
@@ -986,6 +991,7 @@ namespace SurvivalLife.EditorTools
                 new Color(0.15f, 0.25f, 0.4f, 0.85f), out Text debugSeasonLabel);
             clockPanel.AddComponent<DayClockHud>().SetupInEditor(dayCycle, clock, debugTime, debugTimeLabel,
                 debugSeason, debugSeasonLabel);
+            BuildJournal(canvas, camp, clockPanel, font, sprite);
 
             // Ночные нападения (этап 6.2): расчёт на Camp, предупреждение под часами, отчёт утром по центру
             var attacks = camp.gameObject.AddComponent<NightAttackController>();
@@ -1021,6 +1027,7 @@ namespace SurvivalLife.EditorTools
             BuildRaiders(canvas, camp, dayCycle, font, sprite);
             BuildGrandpa(canvas, camp, font, sprite);
             BuildTutorial(canvas, camp, font, sprite);
+            BuildBadges(canvas, camp, font);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1912,6 +1919,81 @@ namespace SurvivalLife.EditorTools
         // ---------- Помощники раскладки ----------
 
         /// <summary>Окно, которое растёт по содержимому (вертикальный список). Тапы по нему не уходят в мир.</summary>
+        /// <summary>
+        /// Журнал лагеря и сводка «Пока тебя не было» (плейтест 17.12): CampJournal на Camp, окно по центру,
+        /// часы — кнопка «Журнал» (последние события).
+        /// </summary>
+        private static void BuildJournal(GameObject canvas, CampController camp, GameObject clockPanel, Font font, Sprite sprite)
+        {
+            var journal = camp.gameObject.AddComponent<CampJournal>();
+            Button journalButton = clockPanel.AddComponent<Button>();
+            journalButton.targetGraphic = clockPanel.GetComponent<Image>();
+            clockPanel.GetComponent<Image>().raycastTarget = true;
+            Text journalLabel = CreateText(clockPanel.transform, "JournalLabel", font, 18, TextAnchor.MiddleRight,
+                new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(140f, 30f), new Vector2(1f, 0.5f));
+            journalLabel.color = new Color(1f, 0.85f, 0.55f);
+            journalLabel.raycastTarget = false;
+
+            GameObject window = CreateWindow(canvas.transform, "AwayWindow", sprite,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(0.5f, 0.5f), 960f);
+            window.GetComponent<Image>().color = new Color(0.08f, 0.07f, 0.06f, 0.97f);
+            Text title = CreateLayoutText(window.transform, "Title", font, 34, TextAnchor.UpperCenter);
+            title.fontStyle = FontStyle.Bold;
+            title.color = new Color(1f, 0.85f, 0.55f);
+            Text body = CreateLayoutText(window.transform, "Body", font, 24, TextAnchor.UpperLeft);
+            body.verticalOverflow = VerticalWrapMode.Truncate;
+            body.resizeTextForBestFit = true; // 20 записей журнала — мельче, но в окне
+            body.resizeTextMinSize = 14;
+            body.resizeTextMaxSize = 24;
+            body.lineSpacing = 1.05f;
+            AddLayoutHeight(body.gameObject, 120f); // AwayWindow подгоняет по тексту
+            Button ok = CreateButton(window.transform, "OkButton", sprite, font, 30,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400f, 66f),
+                new Color(0.25f, 0.5f, 0.3f, 0.95f), out Text okLabel);
+            AddLayoutHeight(ok.gameObject, 66f);
+            canvas.AddComponent<AwayWindow>().SetupInEditor(journal, window, title, body, ok, okLabel, journalButton, journalLabel);
+            window.SetActive(false);
+        }
+
+        /// <summary>
+        /// Бейджи на кнопках слева (плейтест 17.12, пункт 9): кружок в правом верхнем углу кнопки — LeftBadges.
+        /// </summary>
+        private static void BuildBadges(GameObject canvas, CampController camp, Font font)
+        {
+            Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            LeftBadges.Badge Make(string buttonName)
+            {
+                Transform button = canvas.transform.Find(buttonName);
+                var badge = new LeftBadges.Badge();
+                if (button == null)
+                {
+                    Debug.LogWarning("[Base] Нет кнопки для бейджа: " + buttonName);
+                    return badge;
+                }
+                // Тёмная обводка + цветной кружок + текст; клики проходят в кнопку. На правом краю по центру —
+                // не налезает на соседние кнопки (они рисуются позже и закрыли бы угол)
+                GameObject root = CreatePanel(button, "Badge", knob, new Vector2(1f, 0.5f), new Vector2(12f, 0f),
+                    new Vector2(44f, 44f), new Vector2(0.5f, 0.5f));
+                Image outline = root.GetComponent<Image>();
+                outline.color = new Color(0.08f, 0.08f, 0.08f, 0.95f);
+                outline.raycastTarget = false;
+                GameObject circle = CreatePanel(root.transform, "Circle", knob, new Vector2(0.5f, 0.5f), Vector2.zero,
+                    new Vector2(36f, 36f), new Vector2(0.5f, 0.5f));
+                badge.circle = circle.GetComponent<Image>();
+                badge.circle.raycastTarget = false;
+                badge.label = CreateText(circle.transform, "Text", font, 24, TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(40f, 36f));
+                badge.label.fontStyle = FontStyle.Bold;
+                badge.label.raycastTarget = false;
+                badge.root = root;
+                root.SetActive(false);
+                return badge;
+            }
+            var toast = canvas.GetComponentInChildren<QuestToast>(true);
+            canvas.AddComponent<LeftBadges>().SetupInEditor(camp, toast, Make("TraderButton"), Make("QuestsButton"),
+                Make("SurvivorsButton"), Make("StashButton"), Make("BuildMenuButton"));
+        }
+
         private static GameObject CreateWindow(Transform parent, string name, Sprite sprite, Vector2 anchor,
             Vector2 position, Vector2 pivot, float width)
         {
@@ -2107,7 +2189,8 @@ namespace SurvivalLife.EditorTools
             toast.SetActive(false);
             Transform raidResult = canvas.transform.Find("RaidResultWindow");
             canvas.AddComponent<QuestToast>().SetupInEditor(quests, questWindow, toast, toastText, toastButton,
-                new[] { raidResult != null ? raidResult.gameObject : null, nightReport, paper });
+                new[] { raidResult != null ? raidResult.gameObject : null, nightReport, paper,
+                    canvas.transform.Find("AwayWindow")?.gameObject }); // сводка «Пока тебя не было» — плашки ждут
         }
 
         /// <summary>
@@ -2411,7 +2494,7 @@ namespace SurvivalLife.EditorTools
                 ok, okLabel, skip, skipLabel, canvas.GetComponent<RectTransform>(), frameRect, arrow.rectTransform,
                 Find("RaidButton") as RectTransform, Find("InteractButton") as RectTransform,
                 FindGo("LoadoutWindow"), FindGo("RadioEventWindow"),
-                new[] { FindGo("RaidResultWindow"), FindGo("NightReportWindow"), FindGo("QuestRecordWindow") });
+                new[] { FindGo("RaidResultWindow"), FindGo("NightReportWindow"), FindGo("QuestRecordWindow"), FindGo("AwayWindow") });
         }
 
         /// <summary>

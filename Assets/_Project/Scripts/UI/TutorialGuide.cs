@@ -78,6 +78,8 @@ namespace SurvivalLife.UI
         private NightAttackController attacks;
         private RadioBroadcast radio;
         private RadioEventController radioEvents;
+        private SurvivorsWindow survivorsWindow;
+        private SurvivorGearWindow gearWindow;
 
         private GameSession Session => GameSession.Instance;
         private TutorialState State => Session.Camp.tutorial;
@@ -105,6 +107,8 @@ namespace SurvivalLife.UI
             {
                 highlightGroup = highlight.GetComponent<CanvasGroup>();
             }
+            survivorsWindow = FindAnyObjectByType<SurvivorsWindow>();
+            gearWindow = FindAnyObjectByType<SurvivorGearWindow>();
             BuildSteps();
         }
 
@@ -144,6 +148,13 @@ namespace SurvivalLife.UI
                 () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway),
                 () => Session.Camp.survivors.Exists(s => s != null && s.WorkLotId != null),
                 () => GoTo(IsWorkplace, "assign"));
+
+            // 4б. Вещи выжившего: примерить (18.12, после плейтеста) — заодно видно, кого можно поставить в охрану
+            Add("survivor_gear", Voice.Thought,
+                () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway && !s.IsGrandpa),
+                () => gearWindow == null || gearWindow.IsOpen,
+                () => survivorsWindow == null ? default
+                    : Ui(survivorsWindow.FirstGearButton != null ? survivorsWindow.FirstGearButton : survivorsWindow.OpenButtonRect));
 
             // 5. Первая ночь: оборона
             Add("night_prepare", Voice.Note,

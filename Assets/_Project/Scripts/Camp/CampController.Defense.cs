@@ -89,6 +89,25 @@ namespace SurvivalLife.Camp
         /// Сколько уровней обороны сверх 1-го: турели (стреляют — огонь у 1-го уровня) или частокол и прочее без огня.
         /// Орда и рейдеры растут от прокачки обороны (баланс 17.12).
         /// </summary>
+        /// <summary>Есть достроенная турель (оборона, которая стреляет).</summary>
+        public bool HasTurret
+        {
+            get
+            {
+                foreach (LotState state in State.lots)
+                {
+                    BuildingData data = state != null && state.level > 0 && buildingDatabase != null
+                        ? buildingDatabase.GetById(state.buildingId) : null;
+                    if (data != null && data.category == BuildingCategory.Defense && data.levels.Count > 0 &&
+                        data.levels[0].defensePower > 0)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
         public int DefenseUpgrades(bool turrets)
         {
             int sum = 0;

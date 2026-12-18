@@ -106,6 +106,18 @@ namespace SurvivalLife.Camp
         [Tooltip("+ к силе банды за каждый уровень турели выше 1-го (гонец видел оборону — везут больше стрелков)")]
         [Min(0f)] public float raidStrengthPerTurretUpgrade = 6f;
         [Range(0f, 0.5f)] public float raidStrengthSpread = 0.15f;
+
+        [Header("Мягкий старт (плейтест 17.12): банда сначала присматривается")]
+        [Tooltip("Столько реальных часов после того, как банда заметила лагерь, угроза растёт медленнее")]
+        [Min(0f)] public float earlyHours = 48f;
+        [Tooltip("… вот так (вместо threatPerHour; богатство склада и радио добавляются как обычно)")]
+        [Min(0f)] public float earlyThreatPerHour = 1f;
+        [Tooltip("Гонцы и налёты — не раньше Дома этого уровня или первой турели (до того угроза — ниже порога гонца)")]
+        [Min(1)] public int raidsMinHomeLevel = 2;
+        [Tooltip("Первые столько суток сила банды не больше: база + огонь лагеря × множитель")]
+        [Min(0f)] public float earlyCapDays = 5f;
+        [Min(0f)] public float earlyCapBase = 10f;
+        [Min(0f)] public float earlyCapFireFactor = 2f;
         [Tooltip("«Все к оружию»: кто не в охране (и не ранен, не на вылазке), стреляет с такой долей силы охранника")]
         [Range(0f, 1f)] public float nonGuardFireFactor = 0.5f;
         [Tooltip("Частокол держит людей хуже: принимает урон с такой эффективностью (перелезают, стреляют поверх)")]

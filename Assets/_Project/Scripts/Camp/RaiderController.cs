@@ -206,6 +206,7 @@ namespace SurvivalLife.Camp
                 State.active = true;
                 State.threat = 0f;
                 State.lastUtcTicks = now;
+                State.activeSinceUtcTicks = now;
                 Session.Save();
                 Changed?.Invoke();
             }
@@ -284,10 +285,31 @@ namespace SurvivalLife.Camp
                 return false;
             }
             float hours = (float)((now - from) / (double)TimeSpan.TicksPerHour);
+            // Мягкий старт: первые earlyHours банда присматривается — растёт медленнее
+            float early = 0f;
+            if (State.activeSinceUtcTicks > 0)
+            {
+                long earlyEnd = State.activeSinceUtcTicks + Hours(settings.earlyHours);
+                early = Mathf.Max(0f, (float)((Math.Min(now, earlyEnd) - from) / (double)TimeSpan.TicksPerHour));
+            }
             float before = State.threat;
-            State.threat = Mathf.Min(100f, State.threat + hours * ThreatPerHour);
+            float grow = hours * ThreatPerHour - early * (settings.threatPerHour - settings.earlyThreatPerHour);
+            State.threat = Mathf.Min(100f, State.threat + Mathf.Max(0f, grow));
+            if (!RaidsAllowed)
+            {
+                // Лагерь ещё слабый (Дом 1, без турелей): гонцов и налётов нет — угроза ниже порога гонца
+                State.threat = Mathf.Min(State.threat, Mathf.Max(0f, settings.envoyThreshold - 1f));
+            }
             return Mathf.FloorToInt(before) != Mathf.FloorToInt(State.threat);
         }
+
+        /// <summary>Банда уже приходит с гонцами и налётами: Дом raidsMinHomeLevel или есть турель.</summary>
+        public bool RaidsAllowed => settings == null || camp == null ||
+                                    camp.HomeLevel >= settings.raidsMinHomeLevel || camp.HasTurret;
+
+        /// <summary>Идут первые earlyCapDays суток с тех пор, как банда заметила лагерь (сила с потолком).</summary>
+        public bool EarlyCap => State.activeSinceUtcTicks > 0 && settings != null &&
+                                DateTime.UtcNow.Ticks < State.activeSinceUtcTicks + Hours(settings.earlyCapDays * 24f);
 
         /// <summary>Сколько угроза прибавляет в реальный час сейчас.</summary>
         public float ThreatPerHour
@@ -336,7 +358,7 @@ namespace SurvivalLife.Camp
         private bool ProcessEnvoySchedule(long now)
         {
             if (State.envoyUntilUtcTicks > 0 || State.raidUtcTicks > 0 || now < State.pauseUntilUtcTicks ||
-                State.threat < settings.envoyThreshold)
+                State.threat < settings.envoyThreshold || !RaidsAllowed)
             {
                 return false;
             }
@@ -695,10 +717,25 @@ namespace SurvivalLife.Camp
         public IReadOnlyList<string> BattleKeys => settings != null ? settings.battleKeys : new List<string>();
 
         /// <summary>Ожидаемая сила банды (без разброса) — растёт с угрозой, числом выживших и прокачкой турелей.</summary>
-        public int ExpectedStrength => settings == null ? 0
-            : Mathf.RoundToInt(settings.raidBaseStrength + Threat * settings.raidStrengthPerThreat +
-                               settings.raidStrengthPerSurvivor * Session.Camp.survivors.Count +
-                               settings.raidStrengthPerTurretUpgrade * (camp != null ? camp.DefenseUpgrades(turrets: true) : 0));
+        public int ExpectedStrength
+        {
+            get
+            {
+                if (settings == null)
+                {
+                    return 0;
+                }
+                float strength = settings.raidBaseStrength + Threat * settings.raidStrengthPerThreat +
+                                 settings.raidStrengthPerSurvivor * Session.Camp.survivors.Count +
+                                 settings.raidStrengthPerTurretUpgrade * (camp != null ? camp.DefenseUpgrades(turrets: true) : 0);
+                if (EarlyCap)
+                {
+                    // Первые дни — не больше, чем лагерь способен отбить с трудом
+                    strength = Mathf.Min(strength, settings.earlyCapBase + settings.earlyCapFireFactor * RaidFirePower);
+                }
+                return Mathf.RoundToInt(strength);
+            }
+        }
 
         /// <summary>Огонь лагеря днём: охрана + все остальные «к оружию» (вполсилы) + турели (огнемёт слабее, миниган сильнее).</summary>
         public int RaidFirePower => camp == null ? 0 : camp.GuardsPower + NonGuardsPower + camp.TurretsRaidPower;

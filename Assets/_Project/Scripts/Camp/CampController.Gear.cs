@@ -124,6 +124,34 @@ namespace SurvivalLife.Camp
             return true;
         }
 
+        /// <summary>
+        /// Подарок (раз за игру): первый, кого ставят в охрану без оружия, получает пистолет, на склад — патроны.
+        /// «О, кое-что завалялось на складе». false — уже дарили, нечего дарить или выжившего нельзя занять.
+        /// </summary>
+        public bool TryGiveStarterWeapon(SurvivorState survivor)
+        {
+            ItemData weapon = survivorSettings != null ? survivorSettings.starterWeapon : null;
+            if (State.starterWeaponGiven || weapon == null || survivor == null || !State.survivors.Contains(survivor) ||
+                survivor.IsAway || HasWeapon(survivor) || SurvivorGear.SlotOf(weapon) != GearSlot.Weapon)
+            {
+                return false;
+            }
+            BeforeStatsChange(survivor);
+            survivor.gear ??= new List<string>();
+            survivor.gear.Add(weapon.id);
+            AfterStatsChange(survivor);
+            if (survivorSettings.starterAmmo != null && survivorSettings.starterAmmoCount > 0)
+            {
+                Session.AddToStash(survivorSettings.starterAmmo, survivorSettings.starterAmmoCount);
+            }
+            State.starterWeaponGiven = true;
+            Debug.Log($"[Camp] {survivor.name}: стартовый пистолет со склада");
+            Session.Save();
+            return true;
+        }
+
+        public int StarterAmmoCount => survivorSettings != null && survivorSettings.starterAmmo != null ? survivorSettings.starterAmmoCount : 0;
+
         /// <summary>Снять вещь можно, если на складе есть место.</summary>
         public bool CanUnequip(SurvivorState survivor, GearSlot slot) =>
             GearIn(survivor, slot) != null && Session.StashFree > 0 && !survivor.IsAway;

@@ -121,6 +121,12 @@ namespace SurvivalLife.UI
             }
             Message(string.Empty);
             Refresh();
+            // Обучение «примерь вещи» — пройдено, как только окно открыли (хоть раньше, чем шаг показан)
+            TutorialState tutorial = GameSession.Instance != null ? GameSession.Instance.Camp.tutorial : null;
+            if (tutorial != null && !tutorial.done.Contains("survivor_gear"))
+            {
+                tutorial.done.Add("survivor_gear");
+            }
         }
 
         public void Close()
@@ -198,6 +204,18 @@ namespace SurvivalLife.UI
             switch (camp.CanGuard(survivor))
             {
                 case GuardCheck.NoWeapon:
+                    // Первый раз — «кое-что завалялось на складе»: пистолет этому выжившему и патроны на склад
+                    if (camp.TryGiveStarterWeapon(survivor))
+                    {
+                        string gift = Loc.Format("ui.gear.starter_gift", survivor.name, camp.StarterAmmoCount);
+                        QuestToast toast = FindAnyObjectByType<QuestToast>();
+                        if (toast != null)
+                        {
+                            toast.Show(gift, null);
+                        }
+                        ToggleGuard(); // оружие есть — ставим в охрану (если пост свободен)
+                        return;
+                    }
                     Message(Loc.Get("ui.gear.guard_no_weapon"));
                     return;
                 case GuardCheck.Full:

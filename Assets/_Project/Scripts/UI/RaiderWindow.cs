@@ -62,6 +62,9 @@ namespace SurvivalLife.UI
         private float nextRefresh;
 
         public bool IsOpen => root != null && root.activeSelf;
+
+        private AwayWindow away;
+        private NightAttackHud nightHud;
         /// <summary>Текст окна (для тестов).</summary>
         public string Body => bodyText != null ? bodyText.text : string.Empty;
         /// <summary>Надпись кнопки на экране (для тестов).</summary>
@@ -153,9 +156,13 @@ namespace SurvivalLife.UI
             {
                 nextRefresh = Time.unscaledTime + 1f;
                 UpdateOpenButton();
-                if (raiders != null && raiders.HasReport && !IsOpen)
+                // Отчёт о налёте — сразу, но по очереди: не поверх сводки «Пока тебя не было» и отчёта орды
+                away ??= FindAnyObjectByType<AwayWindow>();
+                nightHud ??= FindAnyObjectByType<NightAttackHud>();
+                bool busy = away != null && away.IsOpen || nightHud != null && nightHud.ReportOpen;
+                if (raiders != null && raiders.HasReport && !IsOpen && !busy)
                 {
-                    Open(); // отчёт о налёте — сразу
+                    Open();
                 }
                 if (IsOpen)
                 {

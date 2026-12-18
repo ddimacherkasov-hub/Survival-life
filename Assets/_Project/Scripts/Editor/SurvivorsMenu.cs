@@ -211,6 +211,25 @@ namespace SurvivalLife.EditorTools
                 }
                 settings.routes.Sort((a, b) => (a.location != null ? a.location.order : 0).CompareTo(b.location != null ? b.location.order : 0));
             }
+            // Где что лежит (подсказка «не хватает: …», 18.12): локация рейда → её таблица ящиков
+            if (locations != null && settings.lootSources.Count == 0)
+            {
+                foreach (var (locationId, table) in new[]
+                {
+                    ("farm_outskirts", "LT_Crate"), ("junkyard", "LT_Junkyard"), ("meat_plant", "LT_MeatPlant"),
+                    ("hospital", "LT_Hospital"), ("oil_depot", "LT_OilDepot"), ("treatment_plant", "LT_TreatmentPlant"),
+                    ("amusement_park", "LT_AmusementPark"),
+                })
+                {
+                    SurvivalLife.Core.LocationData location = locations.GetById(locationId);
+                    var loot = AssetDatabase.LoadAssetAtPath<LootTable>("Assets/_Project/Data/LootTables/" + table + ".asset");
+                    if (location != null && loot != null)
+                    {
+                        settings.lootSources.Add(new LootSource { location = location, loot = loot });
+                        changed = true;
+                    }
+                }
+            }
             // Аванпосты (штаб заставы, 18.12): цены — если ещё не заданы
             if (items != null && settings.outpostCost.Count == 0)
             {
@@ -356,6 +375,14 @@ namespace SurvivalLife.EditorTools
             }
         }
 
+        /// <summary>Подарок первому охраннику: пистолет и 20 патронов 9 мм (18.12, после плейтеста).</summary>
+        private static void SetStarter(SurvivorSettings settings, ItemDatabase items)
+        {
+            settings.starterWeapon = items.GetById("pistol");
+            settings.starterAmmo = items.GetById("ammo_pistol");
+            settings.starterAmmoCount = 20;
+        }
+
         public static SurvivorSettings GetOrCreateSettings()
         {
             var settings = AssetDatabase.LoadAssetAtPath<SurvivorSettings>(SettingsPath);
@@ -373,6 +400,11 @@ namespace SurvivalLife.EditorTools
                 {
                     FillGear(settings, db);
                     dirty = settings.gear.Count > 0 || dirty;
+                }
+                if (settings.starterWeapon == null && db != null)
+                {
+                    SetStarter(settings, db);
+                    dirty = true;
                 }
                 if (dirty)
                 {
@@ -392,6 +424,10 @@ namespace SurvivalLife.EditorTools
             settings.fuel = items != null ? items.GetById("fuel") : null;
             settings.names = new List<string>(DefaultNames);
             FillGear(settings, items);
+            if (items != null)
+            {
+                SetStarter(settings, items);
+            }
             AssetDatabase.CreateAsset(settings, SettingsPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Создан " + SettingsPath);

@@ -184,6 +184,15 @@ namespace SurvivalLife.Camp
         public int attacks;
     }
 
+    /// <summary>Запись журнала лагеря (CampJournal): когда, что, важно ли (красным).</summary>
+    [Serializable]
+    public class JournalEntry
+    {
+        public long utcTicks;
+        public string text;
+        public bool important;
+    }
+
     [Serializable]
     public class GrandpaState
     {
@@ -210,7 +219,7 @@ namespace SurvivalLife.Camp
     {
         [Tooltip("Игрок пропустил обучение (или сохранение старше обучения)")]
         public bool skipped;
-        [Tooltip("Пройденные шаги: first_raid, unload, build_garden, collect, survivor_work, night_prepare, night_report, radio_tower, radio_signal")]
+        [Tooltip("Пройденные шаги: first_raid, unload, build_garden, collect, survivor_work, survivor_gear, night_prepare, night_report, radio_tower, radio_signal")]
         public List<string> done = new List<string>();
     }
 
@@ -223,6 +232,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Угроза 0–100 (на момент lastUtcTicks)")]
         public float threat;
         public long lastUtcTicks;
+        [Tooltip("Когда банда заметила лагерь (версия 30; 0 — старая игра, мягкого старта нет)")]
+        public long activeSinceUtcTicks;
         [Tooltip("Главарь ранен: до этого момента — тишина (ни роста, ни гонцов, ни налётов)")]
         public long pauseUntilUtcTicks;
         [Tooltip("Рейд: убито рейдеров, ещё не учтено базой (угроза −killThreatDrop за каждого)")]
@@ -485,6 +496,13 @@ namespace SurvivalLife.Camp
 
         [Header("Судьба деда (финал личной линии, с версии сохранения 23)")]
         public GrandpaState grandpa = new GrandpaState();
+
+        [Header("Журнал лагеря (версия 30): последние события и когда игрок был в последний раз")]
+        public List<JournalEntry> journal = new List<JournalEntry>();
+        public long lastSeenUtcTicks;
+
+        [Tooltip("Первому охраннику без оружия уже выдали пистолет со склада (версия 30)")]
+        public bool starterWeaponGiven;
 
         [Header("Аванпосты на локациях (штаб заставы, с версии сохранения 29)")]
         public List<OutpostState> outposts = new List<OutpostState>();

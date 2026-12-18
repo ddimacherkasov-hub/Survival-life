@@ -233,7 +233,8 @@ namespace SurvivalLife.UI
                 return;
             }
             int ready = quests.ReadyCount;
-            SetText(openLabel, ready > 0 ? Loc.Format("ui.quests.button_ready", ready) : Loc.Get("ui.quests.button"));
+            // Сколько наград ждёт — в зелёном бейдже на кнопке (LeftBadges), в тексте не дублируем
+            SetText(openLabel, Loc.Get("ui.quests.button"));
             if (openButton != null)
             {
                 openButton.image.color = ready > 0 ? alertColor : openColor;

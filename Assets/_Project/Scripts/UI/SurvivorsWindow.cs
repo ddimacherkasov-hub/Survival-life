@@ -51,6 +51,22 @@ namespace SurvivalLife.UI
         /// <summary>Открыто (или спрятано под окном вылазок).</summary>
         public bool IsOpen => (root != null && root.activeSelf) || (expeditionsWindow != null && expeditionsWindow.IsOpen);
 
+        /// <summary>Кнопка «Выжившие» слева (для обучения).</summary>
+        public RectTransform OpenButtonRect => openButton != null ? (RectTransform)openButton.transform : null;
+
+        /// <summary>Карточка первого выжившего — кнопка «Вещи» (для обучения), null — окно закрыто или пусто.</summary>
+        public RectTransform FirstGearButton
+        {
+            get
+            {
+                if (root == null || !root.activeSelf || rows.Count == 0 || !rows[0].transform.parent.gameObject.activeSelf)
+                {
+                    return null;
+                }
+                return rows[0].transform.parent.Find("GearButton") as RectTransform;
+            }
+        }
+
         private void Awake()
         {
             if (rowTemplate != null)
@@ -260,7 +276,8 @@ namespace SurvivalLife.UI
             }
 
             // Кнопка на базе: «Выжившие 2/4», оранжевая — если кто-то недоволен, ушёл или ждёт у ворот
-            SetText(openLabel, Loc.Format("ui.survivors.button", list.Count, survivors.Beds) + (alert ? " (!)" : string.Empty));
+            // (что именно — бейдж на кнопке, LeftBadges; «(!)» в тексте больше не нужен)
+            SetText(openLabel, Loc.Format("ui.survivors.button", list.Count, survivors.Beds));
             if (openButton != null)
             {
                 openButton.image.color = alert ? alertColor : openColor;

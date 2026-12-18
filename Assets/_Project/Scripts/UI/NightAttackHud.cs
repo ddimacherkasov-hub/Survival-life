@@ -27,6 +27,9 @@ namespace SurvivalLife.UI
 
         public bool ReportOpen => reportRoot != null && reportRoot.activeSelf;
 
+        private AwayWindow away;
+        private RaiderWindow raiderWindow;
+
         private void Start()
         {
             if (reportOk != null)
@@ -88,7 +91,11 @@ namespace SurvivalLife.UI
             }
             // Отчёт — утром
             bool night = dayCycle != null && dayCycle.IsNight;
-            if (attacks.HasReport && !night && !ReportOpen)
+            // Очередь окон: не поверх сводки «Пока тебя не было» и окна рейдеров
+            away ??= FindAnyObjectByType<AwayWindow>();
+            raiderWindow ??= FindAnyObjectByType<RaiderWindow>();
+            bool busy = away != null && away.IsOpen || raiderWindow != null && raiderWindow.IsOpen;
+            if (attacks.HasReport && !night && !ReportOpen && !busy)
             {
                 ShowReport();
             }
@@ -102,7 +109,8 @@ namespace SurvivalLife.UI
             }
             NightAttackReport report = attacks.Report;
             reportTitle.text = attacks.ReportTitle(report);
-            reportTitle.color = report.breach ? new Color(1f, 0.55f, 0.5f) : new Color(0.6f, 1f, 0.6f);
+            reportTitle.color = NightAttackController.IsHardHold(report) ? new Color(1f, 0.82f, 0.4f) // жёлтым: с трудом, но без потерь
+                : report.breach ? new Color(1f, 0.55f, 0.5f) : new Color(0.6f, 1f, 0.6f);
             reportText.text = attacks.ReportText(report);
             reportRoot.SetActive(true);
             reportRoot.transform.SetAsLastSibling();

@@ -15,6 +15,50 @@ namespace SurvivalLife.UI
         private const string WarningColor = "#ffb74d";
 
         /// <summary>«8 Дерево, 2 Ткань»; чего не хватает на складе — красным. Пусто — «бесплатно».</summary>
+        /// <summary>
+        /// Чего не хватает до цены и где это искать: «Не хватает: Дерево 12, Металл 4 · дерево: Окрестности фермы, Свалка».
+        /// Пусто — всего хватает. Где искать — для первого недостающего (настройки вылазок: lootSources).
+        /// </summary>
+        public static string Missing(List<ItemStack> cost, GameSession session, ExpeditionSettings sources)
+        {
+            if (cost == null || session == null)
+            {
+                return string.Empty;
+            }
+            var parts = new List<string>();
+            ItemData first = null;
+            foreach (ItemStack stack in cost)
+            {
+                if (stack == null || stack.IsEmpty)
+                {
+                    continue;
+                }
+                int lack = stack.count - session.CountInStash(stack.item);
+                if (lack > 0)
+                {
+                    parts.Add(Loc.Format("ui.build.missing_item", Loc.Get(stack.item.nameKey), lack));
+                    first ??= stack.item;
+                }
+            }
+            if (parts.Count == 0)
+            {
+                return string.Empty;
+            }
+            string text = Loc.Format("ui.build.missing", string.Join(", ", parts));
+            List<SurvivalLife.Core.LocationData> where = sources != null && first != null
+                ? sources.SourcesOf(first) : new List<SurvivalLife.Core.LocationData>();
+            if (where.Count > 0)
+            {
+                var names = new List<string>();
+                foreach (SurvivalLife.Core.LocationData location in where)
+                {
+                    names.Add(Loc.Get(location.nameKey));
+                }
+                text += " · " + Loc.Format("ui.build.where", Loc.Get(first.nameKey), string.Join(", ", names));
+            }
+            return text;
+        }
+
         public static string Cost(List<ItemStack> cost, GameSession session)
         {
             var builder = new StringBuilder();
@@ -57,6 +101,18 @@ namespace SurvivalLife.UI
             int m = total / 60 % 60;
             int s = total % 60;
             return h > 0 ? $"{h}:{m:00}:{s:00}" : $"{m}:{s:00}";
+        }
+
+        /// <summary>Долго: «5 ч 12 мин», «2 д 3 ч», «40 мин» (сводка «Пока тебя не было», журнал).</summary>
+        public static string Duration(float seconds)
+        {
+            int minutes = Mathf.Max(1, Mathf.FloorToInt(seconds / 60f));
+            int hours = minutes / 60;
+            if (hours >= 24)
+            {
+                return Loc.Format("ui.time.dh", hours / 24, hours % 24);
+            }
+            return hours > 0 ? Loc.Format("ui.time.hm", hours, minutes % 60) : Loc.Format("ui.time.m", minutes);
         }
 
         public static string LotNameKey(LotSize size)

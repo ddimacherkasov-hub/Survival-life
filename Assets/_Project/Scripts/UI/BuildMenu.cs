@@ -230,7 +230,14 @@ namespace SurvivalLife.UI
                 case BuildCheck.BuildersBusy:
                     return UiFormat.Warning(Loc.Format("ui.camp.reason_builders", camp.ActiveConstructions, camp.BuildSlots));
                 case BuildCheck.NotEnoughResources:
-                    return UiFormat.Warning(Loc.Get("ui.build.reason_resources"));
+                {
+                    // Чего именно не хватает и где искать (плейтест 17.12)
+                    ExpeditionController expeditions = camp.GetComponent<ExpeditionController>();
+                    string missing = data.levels.Count > 0
+                        ? UiFormat.Missing(data.levels[0].cost, session, expeditions != null ? expeditions.Settings : null)
+                        : string.Empty;
+                    return UiFormat.Warning(string.IsNullOrEmpty(missing) ? Loc.Get("ui.build.reason_resources") : missing);
+                }
                 default:
                     return Loc.Format("ui.build.status_ok", lotName, camp.CountFreeLots(data));
             }

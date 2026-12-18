@@ -19,6 +19,14 @@ namespace SurvivalLife.Camp
         [Range(0f, 1f)] public float injuryChance = 0.3f;
     }
 
+    /// <summary>Где что лежит: локация рейда и её основная таблица добычи (для подсказки «где найти»).</summary>
+    [Serializable]
+    public class LootSource
+    {
+        public LocationData location;
+        public LootTable loot;
+    }
+
     /// <summary>
     /// Вылазки выживших (шаг 3.6): только на локации, где босс уже побеждён. Data/Survivors/ExpeditionSettings.asset.
     /// Дизайн — Docs/02_Design/Survivors.md.
@@ -66,6 +74,48 @@ namespace SurvivalLife.Camp
         [Min(0)] public int outpostMaxFort = 5;
         [Tooltip("Цена укрепления: × (уровень + 1)")]
         public List<ItemStack> outpostFortCost = new List<ItemStack>();
+
+        [Header("Где найти (подсказка «не хватает: …» в меню построек)")]
+        [Tooltip("Локация рейда → её основная таблица добычи (ящики). Чем больше предмета в таблице, тем выше в подсказке")]
+        public List<LootSource> lootSources = new List<LootSource>();
+
+        /// <summary>Где искать предмет: до max локаций, где его в среднем больше всего за бросок.</summary>
+        public List<LocationData> SourcesOf(ItemData item, int max = 2)
+        {
+            var found = new List<(LocationData location, float amount)>();
+            foreach (LootSource source in lootSources)
+            {
+                if (source == null || source.location == null || source.loot == null || item == null)
+                {
+                    continue;
+                }
+                float total = 0f;
+                float mine = 0f;
+                foreach (LootTable.Entry entry in source.loot.entries)
+                {
+                    if (entry == null || entry.item == null)
+                    {
+                        continue;
+                    }
+                    total += entry.EffectiveWeight;
+                    if (entry.item == item)
+                    {
+                        mine += entry.EffectiveWeight * (entry.minAmount + entry.maxAmount) * 0.5f;
+                    }
+                }
+                if (mine > 0f && total > 0f)
+                {
+                    found.Add((source.location, mine / total));
+                }
+            }
+            found.Sort((a, b) => b.amount.CompareTo(a.amount));
+            var result = new List<LocationData>();
+            for (int i = 0; i < found.Count && result.Count < max; i++)
+            {
+                result.Add(found[i].location);
+            }
+            return result;
+        }
 
         public ExpeditionRoute RouteTo(string locationId) => routes.Find(r => r.location != null && r.location.id == locationId);
     }

@@ -208,7 +208,9 @@ namespace SurvivalLife.UI
 
             // Плашка «рюкзак не разгружен»
             SetActive(backpackRoot, current.CarriedTotal > 0);
-            SetText(backpackText, Loc.Format("ui.base.backpack_banner", current.CarriedTotal));
+            // Склад полон — сказать, что делать (а не просто «отнеси на склад»)
+            SetText(backpackText, Loc.Format(current.CanUnloadSome ? "ui.base.backpack_banner" : "ui.base.backpack_full",
+                current.CarriedTotal));
 
             // Сборы — коротко (подробно — на экране сборов по кнопке «В рейд»)
             int items = 0;

@@ -71,6 +71,10 @@ namespace SurvivalLife.Camp
         [Min(0)] public int maxGuards = 4;
         [Tooltip("Сила охранника = (меткость + сила с вещами) × это + сила оружия")]
         [Min(0f)] public float guardStatWeight = 1f;
+        [Tooltip("Подарок первому охраннику без оружия (раз за игру): «кое-что завалялось на складе»")]
+        public ItemData starterWeapon;
+        public ItemData starterAmmo;
+        [Min(0)] public int starterAmmoCount = 20;
 
         /// <summary>Бонус вещи (null — нет строки).</summary>
         public SurvivorGearBonus GearFor(ItemData item) => item == null ? null : gear.Find(g => g.item == item);

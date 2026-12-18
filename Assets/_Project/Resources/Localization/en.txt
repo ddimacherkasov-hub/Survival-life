@@ -1069,3 +1069,27 @@ ui.outposts.found_who	Outpost: {0} will hold it
 ui.outposts.fortify	Fortify
 ui.outposts.found	Outpost
 ui.outposts.recall	Recall
+# 18.12: правки по плейтесту
+tutorial.survivor_gear	"Newcomers arrive empty-handed. Check on the survivors: open their gear and try on what's in storage. With a weapon they can stand guard."
+ui.gear.starter_gift	Oh, something was lying around in storage! {0} gets a pistol, and {1} 9 mm rounds go to storage.
+ui.attack.report_hard	The horde attacked at night — driven off, barely
+ui.base.backpack_full	Backpack: {0} items — storage is full: upgrade it or recycle the extras
+ui.build.missing	Missing: {0}
+ui.build.missing_item	{0} {1}
+ui.build.where	{0}: {1}
+ui.journal.trader	The trader has arrived
+ui.journal.visitor	A guest at the gate: {0}
+ui.journal.conflict	A quarrel in camp — check on the survivors
+ui.journal.ok	Got it
+ui.journal.open	Log ›
+ui.journal.away_title	While you were away ({0})
+ui.journal.title	Camp log
+ui.journal.ago	{0} ago
+ui.journal.empty	Nothing has happened yet.
+ui.time.dh	{0} d {1} h
+ui.time.hm	{0} h {1} min
+ui.time.m	{0} min
+ui.badges.toast_left	{0} has left the camp — check on the survivors
+ui.badges.toast_no_food	Food has run out — the survivors are starving
+ui.badges.toast_no_water	Water has run out — the survivors are thirsty
+ui.badges.toast_defense	{0}: {1}% — repair it before nightfall

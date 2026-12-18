@@ -312,7 +312,11 @@ namespace SurvivalLife.Camp
         }
 
         public string ReportTitle(NightAttackReport report) =>
-            Loc.Get(report.breach ? "ui.attack.report_breach" : "ui.attack.report_held");
+            Loc.Get(IsHardHold(report) ? "ui.attack.report_hard" : report.breach ? "ui.attack.report_breach" : "ui.attack.report_held");
+
+        /// <summary>Прорыв без последствий (со склада ничего, никто не ранен) — «отогнали с трудом», не «прорыв!».</summary>
+        public static bool IsHardHold(NightAttackReport report) =>
+            report != null && report.breach && report.lost.Count == 0 && report.injured.Count == 0;
 
         public string ReportText(NightAttackReport report)
         {

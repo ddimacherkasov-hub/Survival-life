@@ -73,8 +73,23 @@ MonoBehaviour:
     guardPower: 6
   maxGuards: 4
   guardStatWeight: 1
+  starterWeapon: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}
+  starterAmmo: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+  starterAmmoCount: 20
   statMin: 1
   statMax: 5
+  serumItemId: serum
+  doseItemId: medkit
+  grandpaDoses: 3
+  grandpaDoseHours: 24
+  grandpaMaxMisses: 2
+  grandpaStrength: 3
+  grandpaAim: 6
+  grandpaWits: 9
+  grandpaEndurance: 4
+  grandpaRadioFactor: 0.7
+  headphonesItemId: grandpa_headphones
+  headphonesRadioFactor: 0.85
   names:
   - "\u0410\u043D\u044F"
   - "\u0411\u043E\u0440\u0438\u0441"
