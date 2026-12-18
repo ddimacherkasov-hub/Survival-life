@@ -462,33 +462,34 @@ namespace SurvivalLife.EditorTools
                     fleePoints.Add(new Vector3(c.x, 0f, z));
                 }
             }
-            for (int i = 0; i < 14; i++)
+            // Стыки палат (между дверями): тут стоят каталки и висят лампы — двери не загораживают
+            var joints = new List<float>();
+            foreach (var wing in wings)
+            {
+                float depth = (wing.max - wing.min) / 3f;
+                joints.Add(wing.min + depth);
+                joints.Add(wing.min + depth * 2f);
+            }
+            for (int i = 0; i < 12; i++)
             {
                 var c = HospCorridors[rng.Next(HospCorridors.Length)];
-                float z = -88f + (float)rng.NextDouble() * 116f;
-                if (Mathf.Abs(z + 51f) < 4f || Mathf.Abs(z + 10f) < 4f)
-                {
-                    continue;
-                }
+                float z = joints[rng.Next(joints.Count)];
                 CreateBox("Gurney_" + i, new Vector3(c.x + (rng.NextDouble() < 0.5 ? -1.2f : 1.2f), 0.45f, z),
                     new Vector3(0.8f, 0.9f, 2f), m.Metal, wards);
             }
 
-            // Лампы на потолке коридоров: тёмные, загораются от генератора в котельной
-            var lampsRoot = new GameObject("CeilingLamps").transform;
+            // Настенные лампы в коридорах (на стыках палат): тёмные, загораются от генератора в котельной
+            var lampsRoot = new GameObject("WallLamps").transform;
             lampsRoot.SetParent(wards, false);
-            foreach (var c in HospCorridors)
+            for (int i = 0; i < HospCorridors.Length; i++)
             {
-                for (float z = -86f; z <= 28f; z += 12f)
+                var c = HospCorridors[i];
+                foreach (float z in joints)
                 {
-                    lamps.Add(CreateLamp(lampsRoot, new Vector3(c.x, 3.9f, z), new Vector3(0.5f, 0.1f, 1.4f), m.LampOff));
-                }
-            }
-            foreach (float z in HospCrossCorridors)
-            {
-                for (float x = -66f; x <= 66f; x += 14f)
-                {
-                    lamps.Add(CreateLamp(lampsRoot, new Vector3(x, 3.9f, z), new Vector3(1.4f, 0.1f, 0.5f), m.LampOff));
+                    // Лампа на стене слева или справа от коридора (по очереди), чуть ниже верха стены
+                    float side = (i + joints.IndexOf(z)) % 2 == 0 ? -1f : 1f;
+                    lamps.Add(CreateLamp(lampsRoot, new Vector3(c.x + side * (c.half - 0.12f), 3f, z),
+                        new Vector3(0.2f, 0.35f, 0.9f), m.LampOff));
                 }
             }
         }
