@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using SurvivalLife.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace SurvivalLife.UI
 {
@@ -33,7 +32,7 @@ namespace SurvivalLife.UI
         }
 
         private readonly List<Original> originals = new List<Original>();
-        private readonly List<(Graphic graphic, float alpha)> graphics = new List<(Graphic, float)>();
+        private CanvasGroup group;
 
         private void Awake()
         {
@@ -46,6 +45,9 @@ namespace SurvivalLife.UI
             {
                 return;
             }
+
+            // Иконки, ободки и подсказки на кнопках (патроны, гранаты, аптечки)
+            TouchButtonView.SkinAll(transform);
 
             // Запоминаем исходную раскладку генератора: настройки применяются к ней, а не друг к другу
             foreach (Transform child in transform)
@@ -60,9 +62,11 @@ namespace SurvivalLife.UI
                     });
                 }
             }
-            foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
+            // Прозрачность — одна на весь холст: кнопки сами меняют свои цвета (пусто, перезарядка)
+            group = GetComponent<CanvasGroup>();
+            if (group == null)
             {
-                graphics.Add((g, g.color.a));
+                group = gameObject.AddComponent<CanvasGroup>();
             }
             Apply();
         }
@@ -127,14 +131,9 @@ namespace SurvivalLife.UI
                 o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + GameSettings.ButtonOffset(o.Rect.name);
                 o.Rect.localScale = o.Scale * size;
             }
-            foreach ((Graphic graphic, float alpha) in graphics)
+            if (group != null)
             {
-                if (graphic != null)
-                {
-                    Color c = graphic.color;
-                    c.a = alpha * opacity;
-                    graphic.color = c;
-                }
+                group.alpha = opacity;
             }
         }
     }
