@@ -304,10 +304,11 @@ namespace SurvivalLife.Camp
             float lightHour = LightHour(hour); // кривые света — по сезонным рассвету и закату
             if (sun != null)
             {
-                // Днём солнце идёт по небу (восход 6 → закат 21), ночью — «луна» сверху
+                // Днём солнце идёт по небу (восход 6 → закат 21), ночью — «луна» сверху. Не ниже 24° над горизонтом:
+                // иначе тени от построек ложатся через полбазы
                 float day = Mathf.InverseLerp(MorningHour - 0.5f, NightHour + 0.5f, hour);
                 bool isDay = !IsNightHour(hour, MorningHour, NightHour);
-                float pitch = isDay ? Mathf.Lerp(12f, 168f, day) : moonPitch;
+                float pitch = isDay ? Mathf.Lerp(24f, 156f, day) : moonPitch;
                 sun.transform.rotation = Quaternion.Euler(pitch, baseYaw, 0f);
                 sun.intensity = baseIntensity * Mathf.Max(0f, settings.sunIntensity.Evaluate(lightHour)) * SeasonSunIntensity;
                 sun.color = settings.sunColor.Evaluate(lightHour / 24f) * SeasonSunTint;

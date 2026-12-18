@@ -147,7 +147,7 @@ namespace SurvivalLife.EditorTools
                         s.groundColor = new Color(0.62f, 0.62f, 0.32f); s.groundAmount = 0.45f; s.weather = SeasonWeather.None;
                         break;
                     case Season.Autumn:
-                        s.sunTint = new Color(1f, 0.84f, 0.68f); s.sunIntensity = 0.9f; s.ambientIntensity = 0.95f;
+                        s.sunTint = new Color(1f, 0.92f, 0.8f); s.sunIntensity = 0.9f; s.ambientIntensity = 0.95f;
                         s.groundColor = new Color(0.58f, 0.42f, 0.22f); s.groundAmount = 0.6f; s.weather = SeasonWeather.Leaves;
                         break;
                     case Season.Winter:

@@ -64,7 +64,7 @@ MonoBehaviour:
     heatingFuelPerMeal: 0.33333334
     moodCold: 10
     hordeFactor: 1.15
-    sunTint: {r: 1, g: 0.84, b: 0.68, a: 1}
+    sunTint: {r: 1, g: 0.92, b: 0.8, a: 1}
     sunIntensity: 0.9
     ambientIntensity: 0.95
     groundColor: {r: 0.58, g: 0.42, b: 0.22, a: 1}
