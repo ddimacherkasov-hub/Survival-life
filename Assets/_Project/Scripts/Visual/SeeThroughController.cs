@@ -34,8 +34,9 @@ namespace SurvivalLife.Visual
             public bool Silhouette;
         }
 
-        private readonly Dictionary<Health, Entry> enemies = new Dictionary<Health, Entry>();
-        private readonly List<Health> stale = new List<Health>();
+        // Не readonly: после перезагрузки скриптов прямо в Play поля сбрасываются — создаём заново (EnsureState)
+        private Dictionary<Health, Entry> enemies = new Dictionary<Health, Entry>();
+        private List<Health> stale = new List<Health>();
         private Transform hero;
         private Collider heroCollider;
         private Entry heroEntry;
@@ -95,7 +96,8 @@ namespace SurvivalLife.Visual
 
         private void LateUpdate()
         {
-            if (hero == null && !FindHero())
+            EnsureState();
+            if ((hero == null || heroEntry == null) && !FindHero())
             {
                 Shader.SetGlobalVector(positionId, Vector4.zero);
                 return;
@@ -113,6 +115,23 @@ namespace SurvivalLife.Visual
             {
                 nextScan = Time.unscaledTime + scanInterval;
                 ScanEnemies(center);
+            }
+        }
+
+        /// <summary>После перезагрузки скриптов в Play: словари и записи пропадают, а ссылка на героя остаётся.</summary>
+        private void EnsureState()
+        {
+            if (enemies == null)
+            {
+                enemies = new Dictionary<Health, Entry>();
+            }
+            if (stale == null)
+            {
+                stale = new List<Health>();
+            }
+            if (positionId == 0)
+            {
+                positionId = Shader.PropertyToID("_SeeThroughPos");
             }
         }
 
@@ -205,6 +224,10 @@ namespace SurvivalLife.Visual
         /// <summary>Пометить части персонажа (просвет не режет) и добавить материал силуэта.</summary>
         private static void Refresh(Entry entry, GameObject owner, Material silhouette, bool alwaysOn)
         {
+            if (entry == null || owner == null)
+            {
+                return;
+            }
             var list = new List<Renderer>();
             foreach (Renderer r in owner.GetComponentsInChildren<Renderer>(true))
             {
