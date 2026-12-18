@@ -322,7 +322,7 @@ namespace SurvivalLife.EditorTools
             Counter crates, List<Loudspeaker> mapSpeakers)
         {
             Transform d = JunkDistrict(environment, "RidesSide");
-            // Автодром: бортик 1 м (стреляешь поверх, зомби заходят через проходы), навес
+            // Автодром: бортик 1 м (стреляешь поверх, зомби заходят через проходы), без крыши
             var arena = ParkChild(d, "BumperCars", new Vector3(60f, 0f, -78f));
             const float hx = 16f, hz = 12f;
             CreateWallAlongX(arena, "Rim_S", -hz, -hx, hx, new[] { (-8f, 4f) }, m.Fence, 1f);
@@ -330,13 +330,6 @@ namespace SurvivalLife.EditorTools
             CreateWallAlongZ(arena, "Rim_W", -hx, -hz, hz, new[] { (0f, 4f) }, m.Fence, 1f);
             CreateWallAlongZ(arena, "Rim_E", hx, -hz, hz, new (float, float)[0], m.Fence, 1f);
             SetLayerRecursively(arena.gameObject, IgnoreRaycastLayer);
-            foreach (Vector3 p in new[] { new Vector3(-hx, 3f, -hz), new Vector3(hx, 3f, -hz), new Vector3(-hx, 3f, hz), new Vector3(hx, 3f, hz) })
-            {
-                GameObject post = CreateBox("RoofPost", p, new Vector3(0.4f, 6f, 0.4f), m.Steel, arena);
-                post.layer = 0;
-            }
-            GameObject roof = CreateBox("Roof", new Vector3(0f, 6.1f, 0f), new Vector3(hx * 2f + 1f, 0.3f, hz * 2f + 1f), m.Blue, arena);
-            Object.DestroyImmediate(roof.GetComponent<Collider>());
             Material[] colors = { m.Red, m.Blue, m.Yellow };
             var cars = new List<Transform>();
             for (int i = 0; i < 10; i++)
@@ -450,17 +443,37 @@ namespace SurvivalLife.EditorTools
             Transform d = JunkDistrict(environment, "Pond");
             var c = new Vector3(-4f, 0f, 26f);
             const float hx = 20f, hz = 22f;
-            // Вода: зомби в ней вязнут, урона нет; бортик низкий (перешагнуть)
+            // Вода — по ней не ходят: только мостки к острову. Невидимые преграды на воде (пули летят поверх — слой
+            // Ignore Raycast; NavMesh там нет)
             GameObject water = CreateBox("Water", c + Vector3.up * 0.03f, new Vector3(hx * 2f, 0.06f, hz * 2f), m.Water, d);
-            water.isStatic = false;
-            var waterSo = new SerializedObject(water.AddComponent<AcidPool>());
-            waterSo.FindProperty("dps").floatValue = 0f;
-            waterSo.FindProperty("slow").floatValue = 0.45f;
-            waterSo.FindProperty("bubbles").boolValue = false;
-            waterSo.ApplyModifiedPropertiesWithoutUndo();
-            CreateRoomWalls(ParkChild(d, "PondRim", c), hx * 2f + 0.6f, hz * 2f + 0.6f, 0.35f, 0, 6f, m.Steel);
+            Object.DestroyImmediate(water.GetComponent<Collider>());
+            const float islandHx = 6f, islandHz = 5f, bridgeHalf = 1.5f;
+            var blocks = new (float x0, float x1, float z0, float z1)[]
+            {
+                (-hx, -islandHx, -hz, hz), (islandHx, hx, -hz, hz),                          // по бокам от острова
+                (-islandHx, -bridgeHalf, -hz, -islandHz), (bridgeHalf, islandHx, -hz, -islandHz), // у южных мостков
+                (-islandHx, -bridgeHalf, islandHz, hz), (bridgeHalf, islandHx, islandHz, hz),     // у северных мостков
+            };
+            var waterBlocks = ParkChild(d, "WaterBlocks", c);
+            foreach (var b in blocks)
+            {
+                GameObject block = new GameObject("WaterBlock");
+                block.transform.SetParent(waterBlocks, false);
+                block.transform.localPosition = new Vector3((b.x0 + b.x1) * 0.5f, 1f, (b.z0 + b.z1) * 0.5f);
+                var col = block.AddComponent<BoxCollider>();
+                col.size = new Vector3(b.x1 - b.x0, 2f, b.z1 - b.z0);
+                block.layer = IgnoreRaycastLayer;
+                block.isStatic = true;
+                block.AddComponent<NavMeshNoWalk>();
+            }
+            // Низкий бортик с проходами к мосткам (юг и север)
+            var rim = ParkChild(d, "PondRim", Vector3.zero);
+            CreateWallAlongX(rim, "Rim_S", c.z - hz - 0.3f, c.x - hx - 0.3f, c.x + hx + 0.3f, new[] { (c.x, 3f) }, m.Steel, 0.35f);
+            CreateWallAlongX(rim, "Rim_N", c.z + hz + 0.3f, c.x - hx - 0.3f, c.x + hx + 0.3f, new[] { (c.x, 3f) }, m.Steel, 0.35f);
+            CreateWallAlongZ(rim, "Rim_W", c.x - hx - 0.3f, c.z - hz, c.z + hz, new (float, float)[0], m.Steel, 0.35f);
+            CreateWallAlongZ(rim, "Rim_E", c.x + hx + 0.3f, c.z - hz, c.z + hz, new (float, float)[0], m.Steel, 0.35f);
             // Остров посередине с беседкой и лутом, мостки с юга и севера
-            GameObject island = CreateBox("Island", c + Vector3.up * 0.08f, new Vector3(12f, 0.16f, 10f), m.Ground, d);
+            GameObject island = CreateBox("Island", c + Vector3.up * 0.08f, new Vector3(islandHx * 2f, 0.16f, islandHz * 2f), m.Ground, d);
             Object.DestroyImmediate(island.GetComponent<Collider>());
             foreach (float dz in new[] { -1f, 1f })
             {
