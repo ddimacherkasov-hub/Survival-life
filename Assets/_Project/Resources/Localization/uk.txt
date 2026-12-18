@@ -883,6 +883,21 @@ ui.map.zone.gallery	Тир — головний приз
 ui.map.zone.coaster	Американські гірки
 ui.map.zone.circustent	Цирк-шапіто
 ui.map.zone.radioroom	Радіорубка
+ui.map.zone.quarryroad	Під'їзна дорога
+ui.map.zone.outercheckpoint	Зовнішній КПП
+ui.map.zone.machinery	Стоянка техніки
+ui.map.zone.explosives	Склад вибухівки
+ui.map.zone.crusher	Дробильна установка
+ui.map.zone.camp	Житлове містечко
+ui.map.zone.ledges	Скельні уступи
+ui.map.zone.headquarters	Штаб Шибеника
+ui.map.zone.vault	Сейф ватажка
+ui.raid.siren_spinning	Рейдери помітили тебе — сирена розкручується! Простріль її
+ui.raid.siren_alarm	Сирена! Тривога по всьому табору
+ui.raid.siren_stopped	Сирену розбито — тривоги не буде
+ui.raid.code_found	Записка помічника: цифра {0}. Код сейфа: {1}
+ui.raid.safe_opened	Код {0} підійшов — сейф ватажка відкрито
+ui.raid.safe_locked	Сейф ватажка: кодовий замок. Цифри — у трьох помічників із червоними пов'язками
 ui.raid.ride_bumper	Автодром увімкнено — машинки розштовхують усіх на майданчику
 ui.raid.ride_carousel	Карусель закрутилася — конячки збивають усіх поруч
 ui.raid.gallery_start	Тир: збий {0} мішеней за {1} секунд!

@@ -883,6 +883,21 @@ ui.map.zone.gallery	Shooting gallery — grand prize
 ui.map.zone.coaster	Roller coaster
 ui.map.zone.circustent	Circus tent
 ui.map.zone.radioroom	Radio room
+ui.map.zone.quarryroad	Access road
+ui.map.zone.outercheckpoint	Outer checkpoint
+ui.map.zone.machinery	Machinery yard
+ui.map.zone.explosives	Explosives store
+ui.map.zone.crusher	Rock crusher
+ui.map.zone.camp	Living quarters
+ui.map.zone.ledges	Rock ledges
+ui.map.zone.headquarters	Rascal's headquarters
+ui.map.zone.vault	Leader's safe
+ui.raid.siren_spinning	The raiders spotted you — the siren is spinning up! Shoot it
+ui.raid.siren_alarm	Siren! The whole camp is alerted
+ui.raid.siren_stopped	Siren destroyed — no alarm
+ui.raid.code_found	Lieutenant's note: digit {0}. Safe code: {1}
+ui.raid.safe_opened	Code {0} works — the leader's safe is open
+ui.raid.safe_locked	Leader's safe: combination lock. The digits are carried by three lieutenants in red bandanas
 ui.raid.ride_bumper	Bumper cars on — they ram everyone in the arena
 ui.raid.ride_carousel	The carousel is spinning — the horses knock down everyone nearby
 ui.raid.gallery_start	Shooting gallery: hit {0} targets in {1} seconds!

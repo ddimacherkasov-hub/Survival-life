@@ -74,6 +74,9 @@ namespace SurvivalLife.Enemies
         public RaiderData Data => data;
         public bool IsDead => state == State.Dead;
 
+        /// <summary>В бою (заметил героя или подняли тревогу) — для сирены лагеря.</summary>
+        public bool InCombat => state == State.Combat;
+
         private float Scale => data != null ? data.scale : 1f;
         /// <summary>Корень рейдера — в центре тела (как у зомби: baseOffset = scale), глаза чуть выше.</summary>
         private float EyeHeight => 0.6f * Scale;

@@ -125,12 +125,12 @@ LOCATIONS = {
     'AmusementPark': ('LT_AmusementPark', 34, {'Walker': 5, 'Runner': 2.5, 'Spitter': 1.5, 'Police': 1.5, 'Brute': 1,
                                                'Armored': .8, 'Charred': 1, 'Animator': 1.2}, 'BossRingmaster',
                       {'AssaultRifle': .5, 'Rifle': .3, 'Shotgun': .2}),
-    'Quarry': ('LT_Quarry', 9, {'Walker': 5, 'Runner': 2.5}, 'BossSorvanets', {'AssaultRifle': .4, 'Rifle': .4, 'Shotgun': .2}),
+    'Quarry': ('LT_Quarry', 29, {'Walker': 5, 'Runner': 2.5}, 'BossSorvanets', {'AssaultRifle': .4, 'Rifle': .4, 'Shotgun': .2}),
 }
 BOSS_LOOT = {'BossBrute': 'LT_Boss_Brute', 'BossButcher': 'LT_Boss_Butcher', 'BossScreamer': 'LT_Boss_Screamer',
              'BossPyro': 'LT_Boss_Pyro', 'BossMatriarch': 'LT_Boss_Matriarch', 'BossRingmaster': 'LT_Boss_Ringmaster',
              'BossSorvanets': 'LT_Boss_Sorvanets'}
-QUARRY_GUARDS = ['shooter'] * 6 + ['brawler'] * 4 + ['sniper'] * 4
+QUARRY_GUARDS = ['shooter'] * 14 + ['brawler'] * 8 + ['sniper'] * 8  # 210×450: 27 постов, 3 помощника ×1.8 HP
 BOSS_EFFECTIVE = {'BossSorvanets': 0.8}  # Сорванец сбегает на 20% HP
 
 
@@ -138,7 +138,7 @@ def ammo_report():
     print('\nПатроны за рейд (%d убийств + босс; попадание %d%%, дробь %d%%): нужно / находишь, покрытие'
           % (KILLS, HIT * 100, PELLET_HIT * 100))
     for loc, (lt, crates, zs, boss, mix) in LOCATIONS.items():
-        kills = 10 if loc == 'Quarry' else KILLS_BY_LOC.get(loc, KILLS)
+        kills = 20 if loc == 'Quarry' else KILLS_BY_LOC.get(loc, KILLS)
         need = {'9mm': 0.0, '12ga': 0.0, '7.62': 0.0}
         sup = dict(need)
         total_w = sum(zs.values())
