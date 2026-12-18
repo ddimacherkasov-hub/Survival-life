@@ -54,6 +54,13 @@ namespace SurvivalLife.EditorTools
             public float TripLoot;
             public float TripInjury;
             public int TripFuel;
+            /// <summary>Застава: прожектор и обзор вышки, мины, торговый пост.</summary>
+            public float GuardFire;
+            public float WarnHours;
+            public int Mines;
+            public (string id, int count)[] Upkeep = new (string, int)[0];
+            public float TraderInterval;
+            public int TraderBarters;
         }
 
         /// <summary>Ветка улучшения (турель 3 ур.): уровни после основных, на выбор.</summary>
@@ -262,7 +269,8 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
-                    Id = "wall", DevName = "Частокол", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter, MaxCount = 8,
+                    // 18.12: ограда шире — до 12 секций частокола
+                    Id = "wall", DevName = "Частокол", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter, MaxCount = 12,
                     Color = new Color(0.45f, 0.33f, 0.22f), Height = 1.8f,
                     Levels = new[]
                     {
@@ -343,6 +351,48 @@ namespace SurvivalLife.EditorTools
                         // 3: броня и бак — быстрее и безопаснее
                         new LevelSpec { Cost = C(("metal", 100), ("parts", 40), ("fuel", 20)), Time = 1800f,
                             TripSpeed = 0.4f, TripLoot = 0.5f, TripInjury = 0.5f, TripFuel = 3 },
+                    },
+                },
+                // ---------- Застава у дороги (18.12): открывается после финала истории деда ----------
+                // Сторожевая вышка: снайпер (огонь, винтовочные патроны), прожектор (огонь охраны +), обзор (предупреждение раньше)
+                new Spec
+                {
+                    Id = CampController.WatchtowerId, DevName = "Сторожевая вышка", Category = BuildingCategory.Defense,
+                    Lot = LotSize.Outpost, Color = new Color(0.45f, 0.40f, 0.30f), Height = 5f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 30), ("parts", 10)), Time = 900f, Defense = 300f,
+                            Fire = 10, Ammo = "ammo_rifle", AmmoPerAttack = 6, GuardFire = 0.25f, WarnHours = 6f },
+                        new LevelSpec { Cost = C(("wood", 30), ("metal", 60), ("parts", 20)), Time = 1800f, Defense = 500f,
+                            Fire = 16, Ammo = "ammo_rifle", AmmoPerAttack = 8, GuardFire = 0.5f, WarnHours = 12f },
+                    },
+                },
+                // Минное поле: каждую ночь снимает силу орды, но мины надо перезаряжать (металл и топливо)
+                new Spec
+                {
+                    Id = CampController.MinefieldId, DevName = "Минное поле", Category = BuildingCategory.Defense,
+                    Lot = LotSize.Outpost, Color = new Color(0.35f, 0.30f, 0.22f), Height = 0.3f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("metal", 40), ("parts", 10), ("fuel", 10)), Time = 900f,
+                            Mines = 8, Upkeep = C(("metal", 4), ("fuel", 2)) },
+                        new LevelSpec { Cost = C(("metal", 60), ("parts", 20), ("fuel", 20)), Time = 1800f,
+                            Mines = 14, Upkeep = C(("metal", 6), ("fuel", 3)) },
+                        new LevelSpec { Cost = C(("metal", 90), ("parts", 30), ("fuel", 30)), Time = 2700f,
+                            Mines = 20, Upkeep = C(("metal", 8), ("fuel", 4)) },
+                    },
+                },
+                // Торговый пост: торговец приезжает чаще и везёт больше обменов
+                new Spec
+                {
+                    Id = CampController.TradingPostId, DevName = "Торговый пост", Category = BuildingCategory.Special,
+                    Lot = LotSize.Outpost, Color = new Color(0.70f, 0.55f, 0.30f), Height = 2.2f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 20), ("cloth", 10)), Time = 900f,
+                            TraderInterval = 0.67f, TraderBarters = 1 },
+                        new LevelSpec { Cost = C(("wood", 60), ("metal", 40), ("parts", 10)), Time = 1800f,
+                            TraderInterval = 0.5f, TraderBarters = 2 },
                     },
                 },
             };
@@ -445,6 +495,12 @@ namespace SurvivalLife.EditorTools
                     {
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: обновлены огонь и патроны обороны");
+                    }
+                    if (spec.MaxCount > data.maxCount)
+                    {
+                        data.maxCount = spec.MaxCount; // частокол 8 → 12 (ограда шире)
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: максимум {data.maxCount}");
                     }
                     if (SyncStorageBoxes(data, spec, items))
                     {
@@ -569,7 +625,20 @@ namespace SurvivalLife.EditorTools
                     tripLootBonus = l.TripLoot,
                     tripInjuryReduction = l.TripInjury,
                     tripFuel = l.TripFuel,
+                    guardFireBonus = l.GuardFire,
+                    warnBonusHours = l.WarnHours,
+                    hordeReduction = l.Mines,
+                    traderIntervalFactor = l.TraderInterval,
+                    traderExtraBarters = l.TraderBarters,
                 };
+                foreach (var (id, count) in l.Upkeep)
+                {
+                    ItemData item = items.GetById(id);
+                    if (item != null)
+                    {
+                        level.upkeepPerAttack.Add(new ItemStack(item, count));
+                    }
+                }
                 foreach (var (id, count) in l.TrainCost)
                 {
                     ItemData item = items.GetById(id);

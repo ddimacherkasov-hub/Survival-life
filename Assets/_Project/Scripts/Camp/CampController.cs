@@ -29,6 +29,8 @@ namespace SurvivalLife.Camp
         LotLocked,
         /// <summary>Все строители заняты: одновременно идёт столько строек, сколько позволяет Дом.</summary>
         BuildersBusy,
+        /// <summary>Застава: откроется после финала истории деда.</summary>
+        FinaleLocked,
     }
 
     public struct BuildCheckResult
@@ -181,6 +183,7 @@ namespace SurvivalLife.Camp
                 CompleteFinishedConstructions();
                 UpdateProduction();
                 UpdateCrafts();
+                RefreshFinaleLocks();
             }
         }
 
@@ -529,7 +532,11 @@ namespace SurvivalLife.Camp
             }
             if (CountFreeLots(data) == 0)
             {
-                // Свободные есть, но закрыты — подскажем, какой Дом нужен
+                // Свободные есть, но закрыты — подскажем, какой Дом нужен (застава — после финала истории деда)
+                if (data.lotSize == LotSize.Outpost && !FinaleDone)
+                {
+                    return new BuildCheckResult(BuildCheck.FinaleLocked);
+                }
                 return new BuildCheckResult(LockedLotHomeLevel(data) > 0 ? BuildCheck.LotLocked : BuildCheck.NoFreeLot);
             }
             return rules;
@@ -564,7 +571,35 @@ namespace SurvivalLife.Camp
         /// </summary>
         public bool IsLotOpen(BuildingLot lot)
         {
+            if (lot != null && lot.RequiresFinale && !FinaleDone)
+            {
+                return !lot.IsEmpty; // застава — только после финала истории деда (старые игры тоже)
+            }
             return lot != null && (!lot.IsEmpty || State.allLotsOpen || lot.HomeLevel <= HomeLevel);
+        }
+
+        /// <summary>История деда закончилась (вылечен, отпустили или не спасли) — открыта застава у дороги.</summary>
+        public bool FinaleDone => State.grandpa != null && State.grandpa.stage >= GrandpaState.Cured;
+
+        private bool lastFinaleDone;
+
+        /// <summary>Финал случился — перекрасить участки заставы (зовёт OutpostZone и проверка таймеров).</summary>
+        public void RefreshFinaleLocks()
+        {
+            bool done = FinaleDone;
+            if (done == lastFinaleDone)
+            {
+                return;
+            }
+            lastFinaleDone = done;
+            foreach (BuildingLot lot in lots)
+            {
+                if (lot.RequiresFinale)
+                {
+                    lot.SetLocked(!IsLotOpen(lot));
+                    LotChanged?.Invoke(lot);
+                }
+            }
         }
 
         /// <summary>Какой уровень Дома откроет ближайший закрытый свободный участок под постройку (0 — таких нет).</summary>
@@ -573,7 +608,8 @@ namespace SurvivalLife.Camp
             int best = 0;
             foreach (BuildingLot lot in lots)
             {
-                if (lot.IsEmpty && lot.CanHost(data) && !IsLotOpen(lot) && (best == 0 || lot.HomeLevel < best))
+                if (lot.IsEmpty && lot.CanHost(data) && !IsLotOpen(lot) && !lot.RequiresFinale &&
+                    (best == 0 || lot.HomeLevel < best))
                 {
                     best = lot.HomeLevel;
                 }

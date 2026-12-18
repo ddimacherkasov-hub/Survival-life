@@ -21,6 +21,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private BuildingData startBuilding;
         [Tooltip("С какого уровня Дома участок открыт под стройку (1 — с начала игры)")]
         [Min(1)] [SerializeField] private int homeLevel = 1;
+        [Tooltip("Застава: открывается только после финала истории деда")]
+        [SerializeField] private bool requiresFinale;
 
         [Header("Вид")]
         [SerializeField] private Renderer plate;
@@ -52,6 +54,7 @@ namespace SurvivalLife.Camp
         public Vector2 Footprint => footprint;
         public BuildingData StartBuilding => startBuilding;
         public int HomeLevel => homeLevel;
+        public bool RequiresFinale => requiresFinale;
         /// <summary>Закрыт (свободен, но Дом ещё мал). Решает <see cref="CampController.IsLotOpen"/>.</summary>
         public bool IsLocked => locked;
         /// <summary>Постройка на участке (в том числе та, что ещё возводится впервые).</summary>
@@ -427,9 +430,10 @@ namespace SurvivalLife.Camp
 #if UNITY_EDITOR
         /// <summary>Для генератора сцены базы.</summary>
         public void SetupInEditor(string lotId, LotSize lotSize, Vector2 lotFootprint, Renderer plateRenderer,
-            Material material, BuildingData start, int openAtHomeLevel = 1)
+            Material material, BuildingData start, int openAtHomeLevel = 1, bool finale = false)
         {
             homeLevel = Mathf.Max(1, openAtHomeLevel);
+            requiresFinale = finale;
             id = lotId;
             size = lotSize;
             footprint = lotFootprint;

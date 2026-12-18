@@ -156,7 +156,7 @@ namespace SurvivalLife.Camp
 
         /// <summary>Нападение скоро — показать предупреждение (за warnHours игровых часов).</summary>
         public bool WarningActive => Settings != null && State.nextAttackUtcTicks != 0 &&
-                                     SecondsToAttack > 0f && SecondsToAttack <= Settings.warnHours * SecondsPerHour;
+                                     SecondsToAttack > 0f && SecondsToAttack <= (Settings.warnHours + camp.WarnBonusHours) * SecondsPerHour;
 
         /// <summary>Ожидаемая сила следующей орды (без разброса).</summary>
         public int ExpectedStrength => Mathf.RoundToInt(BaseStrength * (1f + RadioBonusFraction));
@@ -198,9 +198,10 @@ namespace SurvivalLife.Camp
             report.fire = camp.NightFirePower;
             report.ammoSpent = camp.SpendTurretAmmo();
             report.traps = camp.SpendTraps(); // колья и проволока перед оградой — сгорают за ночь
+            report.mines = camp.SpendMines(); // минное поле заставы — если хватило на перезарядку
 
             // Урон по обороне: царапины от любой орды + всё, что не погасили ловушки и огонь
-            int overflow = Mathf.Max(0, report.strength - report.traps - report.fire);
+            int overflow = Mathf.Max(0, report.strength - report.traps - report.mines - report.fire);
             float overflowDamage = overflow * s.damagePerStrength;
             float total = report.strength * s.damagePerStrength * s.scratchFactor + overflowDamage;
             List<BuildingLot> defense = camp.DefenseLots();
@@ -324,6 +325,10 @@ namespace SurvivalLife.Camp
             if (report.traps > 0)
             {
                 lines.Add(Loc.Format("ui.attack.report_traps", report.traps));
+            }
+            if (report.mines > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_mines", report.mines));
             }
             if (report.radioBonus > 0)
             {

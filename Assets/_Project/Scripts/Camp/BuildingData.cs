@@ -24,6 +24,8 @@ namespace SurvivalLife.Camp
         Perimeter,
         /// <summary>Гараж у ворот (открывает Дом 3) — для грузовика деда.</summary>
         Garage,
+        /// <summary>Застава у дороги за воротами — открывается после финала истории деда.</summary>
+        Outpost,
     }
 
     /// <summary>Требование: постройка X должна быть уровня не ниже N.</summary>
@@ -99,6 +101,20 @@ namespace SurvivalLife.Camp
         [Range(0f, 1f)] public float tripInjuryReduction;
         [Tooltip("Топлива за поездку (нет топлива — идут пешком, без бонусов)")]
         [Min(0)] public int tripFuel;
+
+        [Header("Застава (после финала истории деда)")]
+        [Tooltip("Сторожевая вышка: огонь охраны ночью × (1 + это) — прожектор")]
+        [Min(0f)] public float guardFireBonus;
+        [Tooltip("Сторожевая вышка: предупреждение о нападении и налёте раньше на столько игровых часов")]
+        [Min(0f)] public float warnBonusHours;
+        [Tooltip("Минное поле: столько силы орды снимает каждую ночь (если хватило на перезарядку)")]
+        [Min(0)] public int hordeReduction;
+        [Tooltip("Минное поле: перезарядка за одно нападение (нет — мины молчат)")]
+        public List<ItemStack> upkeepPerAttack = new List<ItemStack>();
+        [Tooltip("Торговый пост: торговец приезжает чаще (интервал × это; 0 — как обычно)")]
+        [Range(0f, 1f)] public float traderIntervalFactor;
+        [Tooltip("Торговый пост: обменов за приезд больше на столько")]
+        [Min(0)] public int traderExtraBarters;
 
         /// <summary>Огонь против рейдеров (днём).</summary>
         public int RaidFirePower => Mathf.RoundToInt(defensePower * (raidFireFactor > 0f ? raidFireFactor : 1f));

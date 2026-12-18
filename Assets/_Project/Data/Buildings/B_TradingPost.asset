@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd393b41eee437780d653f4ea28e6d9, type: 3}
+  m_Name: B_TradingPost
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BuildingData
+  id: trading_post
+  devName: "\u0422\u043E\u0440\u0433\u043E\u0432\u044B\u0439 \u043F\u043E\u0441\u0442"
+  nameKey: building.trading_post.name
+  descriptionKey: building.trading_post.desc
+  category: 5
+  lotSize: 4
+  maxCount: 1
+  builtAtStart: 0
+  requirements: []
+  levels:
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 10
+    buildTimeSeconds: 900
+    requiredHomeLevel: 0
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0.67
+    traderExtraBarters: 1
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 60
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 10
+    buildTimeSeconds: 1800
+    requiredHomeLevel: 0
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0.5
+    traderExtraBarters: 2
+  branches: []
+  recipes: []
+  interiorFurniture: []
+  workStat: 0
+  prototypeColor: {r: 0.7, g: 0.55, b: 0.3, a: 1}
+  prototypeHeight: 2.2

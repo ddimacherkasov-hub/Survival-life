@@ -225,6 +225,8 @@ namespace SurvivalLife.UI
                     return UiFormat.Warning(Loc.Format("ui.build.reason_no_lot", lotName));
                 case BuildCheck.LotLocked:
                     return UiFormat.Warning(Loc.Format("ui.build.reason_locked", lotName, camp.LockedLotHomeLevel(data)));
+                case BuildCheck.FinaleLocked:
+                    return UiFormat.Warning(Loc.Get("ui.camp.lot_locked_finale"));
                 case BuildCheck.BuildersBusy:
                     return UiFormat.Warning(Loc.Format("ui.camp.reason_builders", camp.ActiveConstructions, camp.BuildSlots));
                 case BuildCheck.NotEnoughResources:

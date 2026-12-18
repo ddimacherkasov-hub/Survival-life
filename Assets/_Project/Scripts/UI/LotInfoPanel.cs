@@ -212,7 +212,9 @@ namespace SurvivalLife.UI
             if (!camp.IsLotOpen(lot))
             {
                 // Закрыт: что откроет (кнопок стройки нет)
-                SetText(detailsText, UiFormat.Warning(Loc.Format("ui.camp.lot_locked", lot.HomeLevel, camp.HomeLevel)));
+                SetText(detailsText, UiFormat.Warning(lot.RequiresFinale
+                    ? Loc.Get("ui.camp.lot_locked_finale")
+                    : Loc.Format("ui.camp.lot_locked", lot.HomeLevel, camp.HomeLevel)));
                 return 0;
             }
             List<BuildingData> options = camp.BuildingsFor(lot);
@@ -697,6 +699,11 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(prefix).Append(TruckText(level));
             }
+            string outpost = OutpostText(level);
+            if (!string.IsNullOrEmpty(outpost))
+            {
+                builder.Append('\n').Append(prefix).Append(outpost);
+            }
             if (nextLevel && level.defenseHealth > 0f)
             {
                 builder.Append('\n').Append(prefix).Append(level.defensePower > 0
@@ -728,6 +735,33 @@ namespace SurvivalLife.UI
                     }
                 }
             }
+        }
+
+        /// <summary>Застава: прожектор и обзор вышки, минное поле, торговый пост.</summary>
+        private static string OutpostText(BuildingLevel level)
+        {
+            var parts = new List<string>();
+            if (level.guardFireBonus > 0f)
+            {
+                parts.Add(Loc.Format("ui.outpost.guard_fire", Mathf.RoundToInt(level.guardFireBonus * 100f)));
+            }
+            if (level.warnBonusHours > 0f)
+            {
+                parts.Add(Loc.Format("ui.outpost.warn", Mathf.RoundToInt(level.warnBonusHours)));
+            }
+            if (level.hordeReduction > 0)
+            {
+                parts.Add(Loc.Format("ui.outpost.mines", level.hordeReduction, UiFormat.Cost(level.upkeepPerAttack, null)));
+            }
+            if (level.traderIntervalFactor > 0f && level.traderIntervalFactor < 1f)
+            {
+                parts.Add(Loc.Format("ui.outpost.trader_often", Mathf.RoundToInt((1f / level.traderIntervalFactor - 1f) * 100f)));
+            }
+            if (level.traderExtraBarters > 0)
+            {
+                parts.Add(Loc.Format("ui.outpost.trader_barters", level.traderExtraBarters));
+            }
+            return string.Join(", ", parts);
         }
 
         private static string TrainText(BuildingLevel level) =>
@@ -807,6 +841,11 @@ namespace SurvivalLife.UI
             if (level.tripSpeedBonus > 0f || level.tripLootBonus > 0f)
             {
                 parts.Add(TruckGain(level)); // коротко — в кнопке улучшения
+            }
+            string outpost = OutpostText(level);
+            if (!string.IsNullOrEmpty(outpost))
+            {
+                parts.Add(outpost);
             }
             if (level.producedItem != null && level.producedPerHour > 0f)
             {

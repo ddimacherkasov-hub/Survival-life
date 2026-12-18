@@ -364,6 +364,8 @@ namespace SurvivalLife.Camp
         public int radioBonus;
         [Tooltip("Сколько силы сняли ловушки перед оградой (версия 27)")]
         public int traps;
+        [Tooltip("Сколько силы сняло минное поле заставы (версия 28)")]
+        public int mines;
         public List<ItemCount> lost = new List<ItemCount>();
         public List<string> injured = new List<string>();
     }

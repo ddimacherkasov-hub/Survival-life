@@ -104,7 +104,9 @@ namespace SurvivalLife.Camp
         {
             State.arrivedUtcTicks = now;
             State.leaveUtcTicks = now + Hours(settings.stayHours);
-            State.nextUtcTicks = now + Hours(settings.intervalHours);
+            // Торговый пост на заставе: приезжает чаще и везёт больше обменов
+            float interval = settings.intervalHours * (camp != null ? camp.TraderIntervalFactor : 1f);
+            State.nextUtcTicks = now + Hours(interval);
             State.barters.Clear();
             State.specials.Clear();
 
@@ -116,7 +118,8 @@ namespace SurvivalLife.Camp
                     pool.Add(barter);
                 }
             }
-            for (int i = 0; i < settings.barterSlots && pool.Count > 0; i++)
+            int slots = settings.barterSlots + (camp != null ? camp.TraderExtraBarters : 0);
+            for (int i = 0; i < slots && pool.Count > 0; i++)
             {
                 int index = UnityEngine.Random.Range(0, pool.Count);
                 State.barters.Add(new ItemCount { id = pool[index].id, count = Mathf.Max(1, pool[index].stock) });

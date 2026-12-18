@@ -58,9 +58,10 @@ namespace SurvivalLife.EditorTools
             Material lotMat = PrototypeSceneBuilder.GetOrCreateMaterial("Lot", new Color(0.78f, 0.72f, 0.55f));
             Material buildingMat = PrototypeSceneBuilder.GetOrCreateMaterial("Building", Color.white);
 
-            BuildFarm(groundMat, wallMat, metalMat);
+            GameObject outpostGate = BuildFarm(groundMat, wallMat, metalMat);
             BaseCameraController cameraController = SetupCamera();
             CampController camp = BuildLots(lotMat, buildingMat, cameraController);
+            camp.gameObject.AddComponent<OutpostZone>().SetupInEditor(camp, outpostGate);
             var survivors = camp.gameObject.AddComponent<SurvivorController>();
             survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
             camp.SetSurvivorSettingsInEditor(SurvivorsMenu.GetOrCreateSettings());
@@ -81,22 +82,29 @@ namespace SurvivalLife.EditorTools
             Debug.Log("[Survival Life] База создана: " + ScenePath + ". Она теперь стартовая сцена. Нажми Play.");
         }
 
-        // Ограда базы: квадрат ±FenceHalf, ворота на юге.
-        private const float FenceHalf = 16f;
+        // Ограда базы: квадрат ±FenceHalf, ворота на юге. 18.12: 16 → 22 (вдвое больше площадь, участки — по уровню Дома)
+        private const float FenceHalf = 22f;
+        // Вся карта (земля, лес, поля): ±MapHalf. 18.12: 25 → 60 (площадь больше в ~6 раз; камера у края не видит пустоты)
+        private const float MapHalf = 60f;
+        // Застава у дороги (после финала истории деда): за площадкой у ворот, ±OutpostHalfX, глубина OutpostDepth
+        private const float OutpostHalfX = 14f;
+        private const float OutpostDepth = 16f;
+        private static float OutpostMinZ => YardMinZ - OutpostDepth;
         private const float GateHalf = 1.5f;
         // Площадка перед воротами (снаружи): торговец, гонец, гости. Ограничена баррикадой.
         private const float YardHalfX = 9f;
         private const float YardDepth = 8f;
         private static float YardMinZ => -FenceHalf - YardDepth;
 
-        private static void BuildFarm(Material ground, Material wall, Material metal)
+        /// <summary>Ферма: земля, ограда, площадка у ворот, застава, окрестности. Возвращает заслон прохода на заставу.</summary>
+        private static GameObject BuildFarm(Material ground, Material wall, Material metal)
         {
             var farm = new GameObject("Farm").transform;
 
             GameObject plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
             plane.name = "Ground";
             plane.transform.SetParent(farm, false);
-            plane.transform.localScale = new Vector3(5f, 1f, 5f);
+            plane.transform.localScale = new Vector3(MapHalf * 0.2f, 1f, MapHalf * 0.2f); // Plane 10×10 при масштабе 1
             plane.GetComponent<Renderer>().sharedMaterial = ground;
 
             // Забор по периметру, ворота на юге
@@ -119,20 +127,136 @@ namespace SurvivalLife.EditorTools
             GameObject yard = PrototypeSceneBuilder.CreateBox("GateYard", new Vector3(0f, 0.005f, yardMidZ),
                 new Vector3(YardHalfX * 2f, 0.01f, YardDepth), dirt, farm);
             Object.DestroyImmediate(yard.GetComponent<Collider>());
-            GameObject road = PrototypeSceneBuilder.CreateBox("Road", new Vector3(0f, 0.004f, YardMinZ - 4f),
-                new Vector3(3.2f, 0.01f, 8f), dirt, farm);
+            // Дорога на юг: через заставу — до края карты
+            float roadLen = YardMinZ + MapHalf;
+            GameObject road = PrototypeSceneBuilder.CreateBox("Road", new Vector3(0f, 0.004f, YardMinZ - roadLen * 0.5f),
+                new Vector3(3.2f, 0.01f, roadLen), dirt, farm);
             Object.DestroyImmediate(road.GetComponent<Collider>());
             const float bh = 0.4f;
             PrototypeSceneBuilder.CreateBox("Barricade_W", new Vector3(-YardHalfX, bh, yardMidZ),
                 new Vector3(0.5f, bh * 2f, YardDepth), logs, farm);
             PrototypeSceneBuilder.CreateBox("Barricade_E", new Vector3(YardHalfX, bh, yardMidZ),
                 new Vector3(0.5f, bh * 2f, YardDepth), logs, farm);
-            PrototypeSceneBuilder.CreateBox("Barricade_S", new Vector3(0f, bh, YardMinZ),
-                new Vector3(YardHalfX * 2f + 0.5f, bh * 2f, 0.5f), logs, farm);
+            // Южная баррикада — с проходом на заставу посередине (закрыт брёвнами, пока застава закрыта)
+            const float pass = 1.8f;
+            float side = YardHalfX + 0.25f - pass;
+            PrototypeSceneBuilder.CreateBox("Barricade_S_West", new Vector3(-(pass + side * 0.5f), bh, YardMinZ),
+                new Vector3(side, bh * 2f, 0.5f), logs, farm);
+            PrototypeSceneBuilder.CreateBox("Barricade_S_East", new Vector3(pass + side * 0.5f, bh, YardMinZ),
+                new Vector3(side, bh * 2f, 0.5f), logs, farm);
+            GameObject outpostGate = PrototypeSceneBuilder.CreateBox("Barricade_S_Pass", new Vector3(0f, bh, YardMinZ),
+                new Vector3(pass * 2f, bh * 2f, 0.5f), logs, farm);
+            outpostGate.isStatic = false; // убирается, когда застава открыта (OutpostZone)
+
+            BuildOutpostYard(farm, wall, logs, dirt);
+            BuildSurroundings(farm, dirt);
 
             // Старая радиовышка деда — завязка сюжета (декорация, не участок)
-            PrototypeSceneBuilder.CreateBox("OldRadioTower", new Vector3(-13.5f, 5f, -13.5f), new Vector3(0.4f, 10f, 0.4f), metal, farm);
-            PrototypeSceneBuilder.CreateBox("OldRadioTower_Top", new Vector3(-13.5f, 10.2f, -13.5f), new Vector3(1.4f, 0.3f, 1.4f), metal, farm);
+            PrototypeSceneBuilder.CreateBox("OldRadioTower", new Vector3(-18f, 5f, -18f), new Vector3(0.4f, 10f, 0.4f), metal, farm);
+            PrototypeSceneBuilder.CreateBox("OldRadioTower_Top", new Vector3(-18f, 10.2f, -18f), new Vector3(1.4f, 0.3f, 1.4f), metal, farm);
+            return outpostGate;
+        }
+
+        /// <summary>
+        /// Застава у дороги (18.12): двор за площадкой у ворот, обнесён частоколом; дорога идёт насквозь
+        /// к закрытым воротам заставы на юге. Участки — LotSize.Outpost, откроются после финала истории деда.
+        /// </summary>
+        private static void BuildOutpostYard(Transform farm, Material wall, Material logs, Material dirt)
+        {
+            const float h = 0.7f;
+            const float t = 0.35f;
+            float midZ = YardMinZ - OutpostDepth * 0.5f;
+            GameObject floor = PrototypeSceneBuilder.CreateBox("OutpostYard", new Vector3(0f, 0.003f, midZ),
+                new Vector3(OutpostHalfX * 2f, 0.01f, OutpostDepth), dirt, farm);
+            Object.DestroyImmediate(floor.GetComponent<Collider>());
+            PrototypeSceneBuilder.CreateBox("Outpost_W", new Vector3(-OutpostHalfX, h, midZ), new Vector3(t, h * 2f, OutpostDepth), wall, farm);
+            PrototypeSceneBuilder.CreateBox("Outpost_E", new Vector3(OutpostHalfX, h, midZ), new Vector3(t, h * 2f, OutpostDepth), wall, farm);
+            PrototypeSceneBuilder.CreateBox("Outpost_S", new Vector3(0f, h, OutpostMinZ), new Vector3(OutpostHalfX * 2f, h * 2f, t), wall, farm);
+            // Север: от баррикады площадки до углов заставы
+            float topLen = OutpostHalfX - YardHalfX;
+            PrototypeSceneBuilder.CreateBox("Outpost_N_West", new Vector3(-(YardHalfX + topLen * 0.5f), h, YardMinZ),
+                new Vector3(topLen, h * 2f, t), wall, farm);
+            PrototypeSceneBuilder.CreateBox("Outpost_N_East", new Vector3(YardHalfX + topLen * 0.5f, h, YardMinZ),
+                new Vector3(topLen, h * 2f, t), wall, farm);
+            // Ворота заставы на дорогу (закрыты) — створки из брёвен
+            PrototypeSceneBuilder.CreateBox("Outpost_Gate", new Vector3(0f, h * 1.2f, OutpostMinZ - 0.2f), new Vector3(3.4f, h * 2.4f, 0.3f), logs, farm);
+        }
+
+        /// <summary>
+        /// Окрестности фермы (18.12, только вид): лес по краям карты, два поля с грядками, пни. Без коллайдеров.
+        /// Раскладка — с постоянным зерном, чтобы сцена у обоих собиралась одинаково.
+        /// </summary>
+        private static void BuildSurroundings(Transform farm, Material dirt)
+        {
+            var root = new GameObject("Surroundings").transform;
+            root.SetParent(farm, false);
+            Material trunk = PrototypeSceneBuilder.GetOrCreateMaterial("TreeTrunk", new Color(0.36f, 0.26f, 0.17f));
+            Material crown = PrototypeSceneBuilder.GetOrCreateMaterial("TreeCrown", new Color(0.24f, 0.40f, 0.20f));
+            Material crownDark = PrototypeSceneBuilder.GetOrCreateMaterial("TreeCrownDark", new Color(0.18f, 0.32f, 0.17f));
+            Material crop = PrototypeSceneBuilder.GetOrCreateMaterial("FieldCrop", new Color(0.62f, 0.58f, 0.28f));
+
+            // Поля: рыхлая земля + ряды посевов
+            void Field(string name, Vector2 center, Vector2 size, bool alongX)
+            {
+                GameObject soil = PrototypeSceneBuilder.CreateBox(name, new Vector3(center.x, 0.006f, center.y),
+                    new Vector3(size.x, 0.012f, size.y), dirt, root);
+                Object.DestroyImmediate(soil.GetComponent<Collider>());
+                int rows = Mathf.FloorToInt((alongX ? size.y : size.x) / 1.6f);
+                for (int i = 0; i < rows; i++)
+                {
+                    float offset = -((alongX ? size.y : size.x) * 0.5f) + 0.8f + i * 1.6f;
+                    Vector3 pos = alongX ? new Vector3(center.x, 0.25f, center.y + offset) : new Vector3(center.x + offset, 0.25f, center.y);
+                    Vector3 scale = alongX ? new Vector3(size.x - 1f, 0.5f, 0.5f) : new Vector3(0.5f, 0.5f, size.y - 1f);
+                    GameObject row = PrototypeSceneBuilder.CreateBox(name + "_Row", pos, scale, crop, root);
+                    Object.DestroyImmediate(row.GetComponent<Collider>());
+                }
+            }
+            Field("Field_East", new Vector2(36f, -4f), new Vector2(16f, 22f), false);
+            Field("Field_West", new Vector2(-36f, 10f), new Vector2(14f, 18f), true);
+
+            // Лес: всё, что не база, не застава с дорогой и не поля
+            bool Free(float x, float z)
+            {
+                if (Mathf.Abs(x) < FenceHalf + 3f && z > -FenceHalf - 3f && z < FenceHalf + 3f) return false; // база
+                if (Mathf.Abs(x) < OutpostHalfX + 2.5f && z < -FenceHalf && z > OutpostMinZ - 2.5f) return false; // площадка и застава
+                if (Mathf.Abs(x) < 3f) return false; // дорога
+                if (x > 26f && x < 46f && z > -17f && z < 9f) return false; // поле на востоке
+                if (x < -27f && x > -45f && z > 0f && z < 21f) return false; // поле на западе
+                return true;
+            }
+            var random = new System.Random(18122026);
+            float R(float min, float max) => min + (float)random.NextDouble() * (max - min);
+            int trees = 0;
+            for (int attempt = 0; attempt < 1400 && trees < 260; attempt++)
+            {
+                float x = R(-MapHalf + 1f, MapHalf - 1f);
+                float z = R(-MapHalf + 1f, MapHalf - 1f);
+                // Гуще к краю карты, редкие деревья ближе к ограде
+                float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) / MapHalf;
+                if (!Free(x, z) || random.NextDouble() > edge * edge + 0.15f)
+                {
+                    continue;
+                }
+                float height = R(2.5f, 4.5f);
+                var tree = new GameObject("Tree").transform;
+                tree.SetParent(root, false);
+                tree.localPosition = new Vector3(x, 0f, z);
+                GameObject stem = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Object.DestroyImmediate(stem.GetComponent<Collider>());
+                stem.transform.SetParent(tree, false);
+                stem.transform.localPosition = new Vector3(0f, height * 0.3f, 0f);
+                stem.transform.localScale = new Vector3(0.35f, height * 0.3f, 0.35f);
+                stem.GetComponent<Renderer>().sharedMaterial = trunk;
+                GameObject top = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Object.DestroyImmediate(top.GetComponent<Collider>());
+                top.transform.SetParent(tree, false);
+                float r = R(1.8f, 3f);
+                top.transform.localPosition = new Vector3(0f, height * 0.6f + r * 0.35f, 0f);
+                top.transform.localScale = new Vector3(r, r * R(1.1f, 1.5f), r);
+                top.GetComponent<Renderer>().sharedMaterial = random.NextDouble() < 0.5 ? crown : crownDark;
+                stem.isStatic = top.isStatic = tree.gameObject.isStatic = true;
+                trees++;
+            }
         }
 
         private struct LotSpec
@@ -144,10 +268,13 @@ namespace SurvivalLife.EditorTools
             public string StartBuilding;
             /// <summary>С какого уровня Дома участок открыт (1 — сразу).</summary>
             public int HomeLevel;
+            /// <summary>Застава: открывается после финала истории деда.</summary>
+            public bool Finale;
 
             public LotSpec(string id, LotSize size, float x, float z, float sizeX, float sizeZ, string start = null,
-                int homeLevel = 1)
+                int homeLevel = 1, bool finale = false)
             {
+                Finale = finale;
                 Id = id;
                 Size = size;
                 Position = new Vector2(x, z);
@@ -189,9 +316,25 @@ namespace SurvivalLife.EditorTools
 
                 // Гараж у ворот — грузовик деда (18.12), с Домом 3
                 new LotSpec("lot_garage", LotSize.Garage, -8f, -4.5f, 7f, 3.6f, homeLevel: 3),
+
+                // 18.12: ограда шире (±22) — новые участки по краям, ближние к Дому открыты сразу
+                new LotSpec("lot_small_9", LotSize.Small, 0f, 16.5f, 4f, 4f),
+                new LotSpec("lot_small_10", LotSize.Small, 6f, 16.5f, 4f, 4f),
+                new LotSpec("lot_small_11", LotSize.Small, -17f, 9f, 4f, 4f, homeLevel: 2),
+                new LotSpec("lot_small_12", LotSize.Small, -17f, 2.5f, 4f, 4f, homeLevel: 2),
+                new LotSpec("lot_small_13", LotSize.Small, -17f, -4f, 4f, 4f, homeLevel: 3),
+                new LotSpec("lot_small_14", LotSize.Small, 17f, 9f, 4f, 4f, homeLevel: 3),
+                new LotSpec("lot_large_5", LotSize.Large, -12f, 16.5f, 8f, 6f, homeLevel: 2),
+                new LotSpec("lot_large_6", LotSize.Large, 12f, -16f, 8f, 6f, homeLevel: 3),
+
+                // Застава у дороги (после финала истории деда): по два участка по сторонам дороги
+                new LotSpec("lot_outpost_1", LotSize.Outpost, -7.5f, YardMinZ - 4.5f, 8f, 5f, finale: true),
+                new LotSpec("lot_outpost_2", LotSize.Outpost, 7.5f, YardMinZ - 4.5f, 8f, 5f, finale: true),
+                new LotSpec("lot_outpost_3", LotSize.Outpost, -7.5f, YardMinZ - 11.5f, 8f, 5f, finale: true),
+                new LotSpec("lot_outpost_4", LotSize.Outpost, 7.5f, YardMinZ - 11.5f, 8f, 5f, finale: true),
             };
 
-            // У ограды 3×1.5 (вдоль забора)
+            // У ограды 3×1.5 (вдоль забора). id 1–12 — как раньше (сохранения), 13–20 — новые (18.12)
             int n = 1;
             foreach (float x in new[] { -9f, -3f, 3f, 9f })
             {
@@ -209,6 +352,17 @@ namespace SurvivalLife.EditorTools
             foreach (float z in new[] { -5f, 5f })
             {
                 lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: 2));
+            }
+            // Углы севера и юга — с Домом 2, края боковых — с Домом 3
+            foreach (float x in new[] { -15f, 15f })
+            {
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, p, 3f, 1.5f, homeLevel: 2));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, -p, 3f, 1.5f, homeLevel: 2));
+            }
+            foreach (float z in new[] { -13f, 13f })
+            {
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f, homeLevel: 3));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: 3));
             }
             return lots;
         }
@@ -251,7 +405,7 @@ namespace SurvivalLife.EditorTools
 
                 var lot = lotGo.AddComponent<BuildingLot>();
                 lot.SetupInEditor(spec.Id, spec.Size, spec.Footprint, plate.GetComponent<Renderer>(), buildingMat, start,
-                    spec.HomeLevel);
+                    spec.HomeLevel, spec.Finale);
             }
 
             return camp;
@@ -267,7 +421,10 @@ namespace SurvivalLife.EditorTools
                     Debug.LogError("[Survival Life] Повторяющийся id участка: " + layout[i].Id);
                 }
                 Rect a = layout[i].Rect;
-                if (a.xMin < -FenceHalf || a.xMax > FenceHalf || a.yMin < -FenceHalf || a.yMax > FenceHalf)
+                bool inBase = a.xMin >= -FenceHalf && a.xMax <= FenceHalf && a.yMin >= -FenceHalf && a.yMax <= FenceHalf;
+                bool inOutpost = layout[i].Finale && a.xMin >= -OutpostHalfX && a.xMax <= OutpostHalfX &&
+                                 a.yMin >= OutpostMinZ && a.yMax <= YardMinZ;
+                if (!inBase && !inOutpost)
                 {
                     Debug.LogError("[Survival Life] Участок за оградой: " + layout[i].Id);
                 }
@@ -298,7 +455,7 @@ namespace SurvivalLife.EditorTools
             Camera cam = Object.FindAnyObjectByType<Camera>();
             var controller = cam.gameObject.AddComponent<BaseCameraController>();
             controller.SetupInEditor(new Vector3(0f, 0f, 2f),
-                new Vector2(-FenceHalf, YardMinZ), new Vector2(FenceHalf, FenceHalf), 12f);
+                new Vector2(-FenceHalf, OutpostMinZ), new Vector2(FenceHalf, FenceHalf), 12f);
             return controller;
         }
 
@@ -353,7 +510,7 @@ namespace SurvivalLife.EditorTools
             var cameraSo = new SerializedObject(cameraController);
             cameraSo.FindProperty("followTarget").objectReferenceValue = hero.transform;
             cameraSo.ApplyModifiedPropertiesWithoutUndo();
-            cameraController.SetupInEditor(homePoint, new Vector2(-FenceHalf, YardMinZ),
+            cameraController.SetupInEditor(homePoint, new Vector2(-FenceHalf, OutpostMinZ),
                 new Vector2(FenceHalf, FenceHalf), 12f);
         }
 
@@ -939,7 +1096,7 @@ namespace SurvivalLife.EditorTools
             emission.rateOverTime = rate;
             ParticleSystem.ShapeModule shape = system.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(46f, 0.5f, 46f);
+            shape.scale = new Vector3(FenceHalf * 2f + 16f, 0.5f, FenceHalf * 2f + 16f);
             ParticleSystem.VelocityOverLifetimeModule velocity = system.velocityOverLifetime;
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.World;

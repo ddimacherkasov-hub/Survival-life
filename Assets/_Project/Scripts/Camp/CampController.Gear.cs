@@ -286,7 +286,8 @@ namespace SurvivalLife.Camp
                     }
                     power += GuardPower(guard);
                 }
-                return power;
+                // Прожектор сторожевой вышки на заставе
+                return Mathf.RoundToInt(power * (1f + GuardFireBonus));
             }
         }
     }

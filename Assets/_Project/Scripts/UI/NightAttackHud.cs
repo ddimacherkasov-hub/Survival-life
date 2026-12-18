@@ -68,7 +68,7 @@ namespace SurvivalLife.UI
             {
                 int strength = attacks.ExpectedStrength;
                 int fire = camp != null ? camp.NightFirePower : 0;
-                int traps = camp != null ? camp.TrapsPower : 0;
+                int traps = camp != null ? camp.TrapsPower + camp.MinesPower : 0; // ловушки и минное поле
                 string text = Loc.Format("ui.attack.warning", UiFormat.Time(attacks.SecondsToAttack), strength, fire);
                 if (traps > 0)
                 {

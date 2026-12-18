@@ -1047,6 +1047,18 @@ namespace SurvivalLife.Localization
             { "building.radio_tower.name", "Радиовышка" },
             { "building.wall.name", "Частокол" },
             { "building.turret.name", "Турель" },
+            // 18.12: застава у дороги (после финала истории деда)
+            { "building.watchtower.name", "Сторожевая вышка" },
+            { "building.minefield.name", "Минное поле" },
+            { "building.trading_post.name", "Торговый пост" },
+            { "ui.camp.lot_outpost", "Участок заставы" },
+            { "ui.camp.lot_locked_finale", "Застава у дороги откроется, когда закончится история деда." },
+            { "ui.attack.report_mines", "Минное поле сняло {0} силы орды" },
+            { "ui.outpost.guard_fire", "прожектор: огонь охраны +{0}%" },
+            { "ui.outpost.warn", "нападение видно на {0} ч раньше" },
+            { "ui.outpost.mines", "мины: орда −{0} за ночь, перезарядка {1}" },
+            { "ui.outpost.trader_often", "торговец приезжает чаще на {0}%" },
+            { "ui.outpost.trader_barters", "обменов +{0}" },
             // 18.12: куда девать ресурсы — переработка, ловушки, обогрев, мебель, тир, грузовик
             { "building.range.name", "Тир" },
             { "building.truck.name", "Грузовик деда" },

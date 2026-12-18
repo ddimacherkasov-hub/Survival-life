@@ -30,7 +30,7 @@ namespace SurvivalLife.Core
         [Header("Зум (размер ортокамеры)")]
         [SerializeField] private float zoom = 12f;
         [SerializeField] private float minZoom = 6f;
-        [SerializeField] private float maxZoom = 20f;
+        [SerializeField] private float maxZoom = 26f; // 18.12: база шире — весь лагерь в кадре
         [Tooltip("Насколько меняется зум за один щелчок колеса")]
         [SerializeField] private float wheelZoomStep = 1.2f;
 

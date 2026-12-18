@@ -105,6 +105,114 @@ namespace SurvivalLife.Camp
             return true;
         }
 
+        // ---------- Застава (после финала истории деда) ----------
+
+        public const string WatchtowerId = "watchtower";
+        public const string MinefieldId = "minefield";
+        public const string TradingPostId = "trading_post";
+
+        /// <summary>Достроенные уровни всех построек лагеря.</summary>
+        private IEnumerable<BuildingLevel> BuiltLevels()
+        {
+            foreach (LotState state in State.lots)
+            {
+                if (LevelData(state) is BuildingLevel level)
+                {
+                    yield return level;
+                }
+            }
+        }
+
+        /// <summary>Прожектор вышки: огонь охраны ночью × (1 + это).</summary>
+        public float GuardFireBonus
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (BuildingLevel level in BuiltLevels())
+                {
+                    sum += level.guardFireBonus;
+                }
+                return sum;
+            }
+        }
+
+        /// <summary>Вышка: предупреждение о нападении раньше на столько игровых часов.</summary>
+        public float WarnBonusHours
+        {
+            get
+            {
+                float best = 0f;
+                foreach (BuildingLevel level in BuiltLevels())
+                {
+                    best = Mathf.Max(best, level.warnBonusHours);
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Сколько силы орды снимет минное поле в ближайшую ночь (0 — нет поля или нечем перезарядить).</summary>
+        public int MinesPower
+        {
+            get
+            {
+                int sum = 0;
+                foreach (BuildingLevel level in BuiltLevels())
+                {
+                    if (level.hordeReduction > 0 && Session.HasInStash(level.upkeepPerAttack))
+                    {
+                        sum += level.hordeReduction;
+                    }
+                }
+                return sum;
+            }
+        }
+
+        /// <summary>Нападение: мины срабатывают, перезарядка — со склада. Возвращает, сколько силы сняли.</summary>
+        public int SpendMines()
+        {
+            int sum = 0;
+            foreach (BuildingLevel level in BuiltLevels())
+            {
+                if (level.hordeReduction > 0 && Session.TryPayFromStash(level.upkeepPerAttack))
+                {
+                    sum += level.hordeReduction;
+                }
+            }
+            return sum;
+        }
+
+        /// <summary>Торговый пост: интервал приездов торговца × (1 — нет поста).</summary>
+        public float TraderIntervalFactor
+        {
+            get
+            {
+                float factor = 1f;
+                foreach (BuildingLevel level in BuiltLevels())
+                {
+                    if (level.traderIntervalFactor > 0f)
+                    {
+                        factor = Mathf.Min(factor, level.traderIntervalFactor);
+                    }
+                }
+                return factor;
+            }
+        }
+
+        /// <summary>Торговый пост: обменов за приезд больше на столько.</summary>
+        public int TraderExtraBarters
+        {
+            get
+            {
+                int sum = 0;
+                foreach (BuildingLevel level in BuiltLevels())
+                {
+                    sum += level.traderExtraBarters;
+                }
+                return sum;
+            }
+        }
+
         // ---------- Грузовик деда ----------
 
         /// <summary>Уровень грузовика (лучший достроенный) или null — нет грузовика.</summary>

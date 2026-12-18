@@ -66,6 +66,7 @@ namespace SurvivalLife.UI
                 case LotSize.Large: return "ui.camp.lot_large";
                 case LotSize.Perimeter: return "ui.camp.lot_perimeter";
                 case LotSize.Garage: return "ui.camp.lot_garage";
+                case LotSize.Outpost: return "ui.camp.lot_outpost";
                 default: return "ui.camp.lot_small";
             }
         }

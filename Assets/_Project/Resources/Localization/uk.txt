@@ -1037,3 +1037,15 @@ ui.interior.max_count	Більше таких меблів не поставит
 ui.base.heating_label	{0} · {1}
 ui.truck.faster	швидше на {0}%
 ui.truck.loot	здобичі +{0}%
+# 18.12: застава
+building.watchtower.name	Сторожова вежа
+building.minefield.name	Мінне поле
+building.trading_post.name	Торговий пост
+ui.camp.lot_outpost	Ділянка застави
+ui.camp.lot_locked_finale	Застава біля дороги відкриється, коли закінчиться історія діда.
+ui.attack.report_mines	Мінне поле зняло {0} сили орди
+ui.outpost.guard_fire	прожектор: вогонь охорони +{0}%
+ui.outpost.warn	напад видно на {0} год раніше
+ui.outpost.mines	міни: орда −{0} за ніч, перезарядка {1}
+ui.outpost.trader_often	торговець приїжджає частіше на {0}%
+ui.outpost.trader_barters	обмінів +{0}
