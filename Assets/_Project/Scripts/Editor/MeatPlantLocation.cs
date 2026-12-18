@@ -28,8 +28,6 @@ namespace SurvivalLife.EditorTools
         private const float MeatHallHalfWidth = 60f;
         private const float MeatBossZ = 175f;
         private const string SmokeMaterialPath = "Assets/_Project/Art/Effects/M_FX_Smoke.mat";
-        /// <summary>Слой «Ignore Raycast»: пули и лучи видимости его не видят, а ходить сквозь нельзя (низкие ограды).</summary>
-        private const int IgnoreRaycastLayer = 2;
 
         [MenuItem("Survival Life/Create Meat Plant Scene (Мясник)")]
         public static void CreateMeatPlantScene()
