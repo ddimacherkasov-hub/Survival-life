@@ -54,6 +54,12 @@ namespace SurvivalLife.EditorTools
             yield return ("tent_1", Tent);
             for (int l = 1; l <= 3; l++) { int lv = l; yield return ("range_" + l, () => Range(lv)); }
             for (int l = 1; l <= 2; l++) { int lv = l; yield return ("truck_" + l, () => Truck(lv)); }
+            for (int l = 1; l <= 3; l++)
+            {
+                int lv = l;
+                for (int v = 1; v <= FenceVariants; v++) { int vv = v; yield return ($"fence_{lv}_{vv}", () => FenceSpanKit(lv, vv)); }
+                yield return ("fence_post_" + l, () => FencePostKit(lv));
+            }
         }
 
         [MenuItem("Survival Life/Models/Build Procedural Buildings")]

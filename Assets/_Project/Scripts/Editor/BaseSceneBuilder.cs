@@ -61,6 +61,7 @@ namespace SurvivalLife.EditorTools
             (GameObject outpostRuins, GameObject outpostWalls) = BuildFarm(groundMat, wallMat, metalMat);
             BaseCameraController cameraController = SetupCamera();
             CampController camp = BuildLots(lotMat, buildingMat, cameraController);
+            BuildFence(camp);
             camp.gameObject.AddComponent<OutpostZone>().SetupInEditor(camp, outpostRuins, outpostWalls);
             var survivors = camp.gameObject.AddComponent<SurvivorController>();
             survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
@@ -122,6 +123,13 @@ namespace SurvivalLife.EditorTools
                 new Vector3(sideLen, h * 2f, t), wall, farm);
             PrototypeSceneBuilder.CreateBox("Fence_S_East", new Vector3(GateHalf + sideLen * 0.5f, h, -FenceHalf),
                 new Vector3(sideLen, h * 2f, t), wall, farm);
+            // Стены ограды — невидимые (столкновения); видимый забор — модели пролётов (BuildFence)
+            foreach (string fenceName in new[] { "Fence_N", "Fence_W", "Fence_E", "Fence_S_West", "Fence_S_East" })
+            {
+                GameObject fenceBox = farm.Find(fenceName).gameObject;
+                Object.DestroyImmediate(fenceBox.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(fenceBox.GetComponent<MeshFilter>());
+            }
 
             // Площадка перед воротами: утоптанная земля, по бокам — баррикада из брёвен; дорога уходит на юг (по ней приезжает торговец)
             Material dirt = PrototypeSceneBuilder.GetOrCreateMaterial("YardDirt", new Color(0.48f, 0.42f, 0.30f));
@@ -429,6 +437,86 @@ namespace SurvivalLife.EditorTools
                 lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: 3));
             }
             return lots;
+        }
+
+        /// <summary>
+        /// Видимый забор по периметру из пролётов fence_&lt;уровень&gt;_&lt;вариант&gt; и столбов fence_post_&lt;уровень&gt;
+        /// (ProceduralBuildings): три варианта по уровню Дома, показывает BaseFence. Ворота на юге — проём ±GateHalf.
+        /// </summary>
+        private static void BuildFence(CampController camp)
+        {
+            Transform farm = GameObject.Find("Farm").transform;
+            var root = new GameObject("FenceView");
+            root.transform.SetParent(farm, false);
+            // Отрезки вдоль сторон: начало, конец, наружу
+            var runs = new (Vector3 a, Vector3 b, Vector3 outward)[]
+            {
+                (new Vector3(-FenceHalf, 0f, FenceHalf), new Vector3(FenceHalf, 0f, FenceHalf), Vector3.forward),
+                (new Vector3(-FenceHalf, 0f, -FenceHalf), new Vector3(-FenceHalf, 0f, FenceHalf), Vector3.left),
+                (new Vector3(FenceHalf, 0f, FenceHalf), new Vector3(FenceHalf, 0f, -FenceHalf), Vector3.right),
+                (new Vector3(-GateHalf, 0f, -FenceHalf), new Vector3(-FenceHalf, 0f, -FenceHalf), Vector3.back),
+                (new Vector3(FenceHalf, 0f, -FenceHalf), new Vector3(GateHalf, 0f, -FenceHalf), Vector3.back),
+            };
+            var levelRoots = new GameObject[3];
+            for (int level = 1; level <= 3; level++)
+            {
+                var levelRoot = new GameObject("Fence_Level" + level);
+                levelRoot.transform.SetParent(root.transform, false);
+                levelRoots[level - 1] = levelRoot;
+                GameObject post = LoadFenceModel("fence_post_" + level);
+                var posts = new HashSet<Vector2Int>();
+                int span = 0;
+                foreach ((Vector3 a, Vector3 b, Vector3 outward) in runs)
+                {
+                    float len = Vector3.Distance(a, b);
+                    int count = Mathf.Max(1, Mathf.RoundToInt(len / ProceduralBuildings.FenceSpan));
+                    float step = len / count;
+                    Vector3 dir = (b - a) / len;
+                    // Пролёт строится вдоль своей X, его +Z — наружу
+                    Quaternion rot = Quaternion.LookRotation(outward);
+                    for (int i = 0; i <= count; i++)
+                    {
+                        Vector3 p = a + dir * (i * step);
+                        if (posts.Add(new Vector2Int(Mathf.RoundToInt(p.x * 10f), Mathf.RoundToInt(p.z * 10f))))
+                        {
+                            PlaceFencePart(post, levelRoot.transform, p, rot, 1f);
+                        }
+                        if (i == count)
+                        {
+                            break;
+                        }
+                        int variant = (span * 7 + span / 3) % ProceduralBuildings.FenceVariants + 1;
+                        span++;
+                        GameObject model = LoadFenceModel($"fence_{level}_{variant}");
+                        PlaceFencePart(model, levelRoot.transform, p + dir * (step / 2f), rot,
+                            step / ProceduralBuildings.FenceSpan);
+                    }
+                }
+                levelRoot.SetActive(level == 1);
+            }
+            root.AddComponent<BaseFence>().SetupInEditor(camp, levelRoots);
+        }
+
+        private static GameObject LoadFenceModel(string name)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BuildingModelsMenu.Folder + "/" + name + ".prefab");
+            if (prefab == null)
+            {
+                Debug.LogWarning("[Survival Life] Нет модели забора " + name + " — Survival Life → Models → Build Procedural Buildings");
+            }
+            return prefab;
+        }
+
+        private static void PlaceFencePart(GameObject prefab, Transform parent, Vector3 position, Quaternion rotation, float stretch)
+        {
+            if (prefab == null)
+            {
+                return;
+            }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.transform.SetPositionAndRotation(position, rotation);
+            go.transform.localScale = new Vector3(stretch, 1f, 1f);
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
         }
 
         private static CampController BuildLots(Material lotMat, Material buildingMat, BaseCameraController cameraController)
