@@ -523,6 +523,16 @@ namespace SurvivalLife.EditorTools
                 }
                 // Боковая стенка из досок по пояс (сторона −X)
                 k.Box(Barn, new Vector3(-hx + 0.14f, 0.6f, 0f), new Vector3(0.08f, 1.2f, d - 0.3f));
+                // Спина (видна, когда мастерская стоит задом к камере): окно под крышей, латка, листы у стены,
+                // бочка, стопка покрышек
+                float bz = -hz + 0.01f;
+                Window(k, new Vector3(-1.3f, 1.85f, bz), Vector3.back, 1, false, 1.0f, 0.6f);
+                k.Box(Galv, new Vector3(0.95f, 0.95f, bz - 0.02f), new Vector3(1.3f, 1.0f, 0.025f),
+                    Quaternion.LookRotation(Vector3.back) * Quaternion.Euler(0f, 0f, -5f));
+                LeanSheet(k, Roof, new Vector3(2.0f, 0f, bz - 0.3f), Vector3.forward, 0.9f, 1.5f);
+                LeanSheet(k, Galv, new Vector3(2.35f, 0f, bz - 0.36f), Vector3.forward, 0.8f, 1.4f, 14f);
+                Drum(k, new Vector3(-0.15f, 0f, bz - 0.33f), Red, 0.28f, 0.85f);
+                TireStack(k, new Vector3(-2.1f, 0f, bz - 0.36f), 3);
             }
             if (level >= 3)
             {
@@ -546,6 +556,18 @@ namespace SurvivalLife.EditorTools
                 k.Box(Metal, e + Vector3.up * 0.42f, new Vector3(0.6f, 0.55f, 0.45f), Yaw(10f));
                 k.Box(Dark, e + new Vector3(0f, 0.75f, 0f), new Vector3(0.5f, 0.12f, 0.3f), Yaw(10f));
                 k.Tube(Metal, e + new Vector3(0.35f, 0.4f, 0f), e + new Vector3(0.45f, 0.4f, 0f), 0.17f, 0.17f, 10);
+                // Бока из оцинковки не пустые: окно с решёткой, ржавые латки, обвязка; сзади щиток с кабелем
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    Vector3 n = new Vector3(sx, 0f, 0f);
+                    Window(k, new Vector3(sx * hx, 1.75f, sx * 0.5f), n, 0, true, 0.9f, 0.55f);
+                    k.Box(Roof, new Vector3(sx * (hx + 0.02f), 0.7f, -sx * 0.9f), new Vector3(1.1f, 0.9f, 0.025f),
+                        Quaternion.LookRotation(n) * Quaternion.Euler(0f, 0f, sx * 4f));
+                    k.Box(Wood, new Vector3(sx * (hx + 0.03f), 1.2f, 0f), new Vector3(0.06f, 0.1f, d - 0.2f));
+                }
+                k.Box(Olive, new Vector3(0.2f, 1.55f, -hz - 0.1f), new Vector3(0.42f, 0.5f, 0.18f));
+                k.Box(Hazard, new Vector3(0.2f, 1.62f, -hz - 0.2f), new Vector3(0.2f, 0.12f, 0.02f));
+                k.Tube(Dark, new Vector3(0.3f, 1.3f, -hz - 0.1f), new Vector3(0.3f, 0.02f, -hz - 0.18f), 0.03f, 0.03f, 5);
             }
             if (level >= 4)
             {
@@ -577,6 +599,12 @@ namespace SurvivalLife.EditorTools
                 k.Box(Metal, dp + new Vector3(0f, 0.85f, 0.12f), new Vector3(0.3f, 0.04f, 0.3f));
                 // Прожектор на фронтоне
                 Floodlight(k, new Vector3(1.1f, h + 0.45f, hz + 0.15f), new Vector3(0.2f, -0.4f, 1f), 1.3f);
+                // Сзади — баллоны под цепью у стены
+                foreach ((float bx, int bm) in new[] { (-0.85f, GreenPaint), (-1.15f, Red), (-1.45f, GreenPaint) })
+                {
+                    GasBottle(k, new Vector3(bx, 0f, -hz - 0.2f), bm, 1.35f);
+                }
+                k.Box(Metal, new Vector3(-1.15f, 1.0f, -hz - 0.34f), new Vector3(0.95f, 0.05f, 0.04f));
             }
             return k;
         }

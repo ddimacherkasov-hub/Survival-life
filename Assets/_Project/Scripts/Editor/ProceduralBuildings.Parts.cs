@@ -295,6 +295,39 @@ namespace SurvivalLife.EditorTools
             }
         }
 
+        /// <summary>Стопка покрышек (кольца с серой ступицей) — для задворков.</summary>
+        private static void TireStack(Kit k, Vector3 bottom, int count, float r = 0.28f)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 c = bottom + new Vector3(0.03f * (i % 2), 0.1f + i * 0.2f, 0f);
+                k.Ring(Dark, c, Quaternion.Euler(90f + (i == count - 1 ? 8f : 0f), i * 25f, 0f), r - 0.04f, 0.1f, 14);
+                k.Cylinder(Stone, c + Vector3.down * 0.08f, r * 0.6f, 0.02f, 10, 0f);
+            }
+        }
+
+        /// <summary>Лист (жесть, доска), прислонённый к стене: низ на земле в bottom, стена в сторону wall.</summary>
+        private static void LeanSheet(Kit k, int mat, Vector3 bottom, Vector3 wall, float width, float height, float lean = 11f)
+        {
+            Quaternion rot = Quaternion.LookRotation(-wall.normalized) * Quaternion.Euler(-lean, 0f, 0f);
+            k.Box(mat, bottom + rot * new Vector3(0f, height / 2f, 0f), new Vector3(width, height, 0.03f), rot);
+        }
+
+        /// <summary>Приставная лестница от низа до верха.</summary>
+        private static void Ladder(Kit k, Vector3 bottom, Vector3 top, float width = 0.45f)
+        {
+            Vector3 along = top - bottom;
+            Vector3 side = Vector3.Cross(along, Vector3.up).normalized * (width / 2f);
+            k.Tube(Wood, bottom - side, top - side, 0.035f, 0.035f, 5);
+            k.Tube(Wood, bottom + side, top + side, 0.035f, 0.035f, 5);
+            int n = Mathf.Max(2, Mathf.RoundToInt(along.magnitude / 0.32f));
+            for (int i = 1; i < n; i++)
+            {
+                Vector3 p = bottom + along * (i / (float)n);
+                k.Tube(Wood, p - side, p + side, 0.025f, 0.025f, 4, false);
+            }
+        }
+
         /// <summary>Столб (низ в bottom).</summary>
         private static void Post(Kit k, Vector3 bottom, float h, float s = 0.14f, int mat = Wood) =>
             k.Box(mat, bottom + Vector3.up * (h / 2f), new Vector3(s, h, s));

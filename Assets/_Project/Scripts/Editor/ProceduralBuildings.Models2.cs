@@ -41,6 +41,28 @@ namespace SurvivalLife.EditorTools
             k.Box(Wood, new Vector3(0f, 2.33f, zb), new Vector3(hw * 2f + 0.2f, 0.14f, 0.12f));
             k.Box(Wood, new Vector3(0f, 1.93f, zf - 0.25f), new Vector3(hw * 2f + 0.2f, 0.14f, 0.12f));
             k.Box(Barn, new Vector3(0f, 1.1f, zb - 0.05f), new Vector3(hw * 2f, 2.2f, 0.06f));
+            // Спина: раскосы крест-накрест, пила и моток верёвки на гвоздях, брёвна вдоль стены
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                float a = Mathf.Atan2(2.0f, hw) * Mathf.Rad2Deg;
+                k.Box(Wood, new Vector3(sx * hw / 2f, 1.1f, zb - 0.1f), new Vector3(Mathf.Sqrt(hw * hw + 4f), 0.1f, 0.05f),
+                    Quaternion.Euler(0f, 0f, sx * a));
+            }
+            k.Box(Wood, new Vector3(0f, 1.1f, zb - 0.11f), new Vector3(hw * 2f, 0.1f, 0.05f));
+            Vector3 saw = new Vector3(-hw * 0.5f, 1.65f, zb - 0.14f);
+            k.Box(Metal, saw, new Vector3(0.9f, 0.1f, 0.02f));
+            k.Box(Wood, saw + new Vector3(0f, 0.17f, 0f), new Vector3(0.9f, 0.04f, 0.03f));
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                k.Box(Wood, saw + new Vector3(sx * 0.44f, 0.08f, 0f), new Vector3(0.05f, 0.3f, 0.03f));
+            }
+            k.Ring(Rope, new Vector3(hw * 0.5f, 1.55f, zb - 0.16f), Quaternion.LookRotation(Vector3.back), 0.2f, 0.035f, 12);
+            k.Ring(Rope, new Vector3(hw * 0.5f + 0.04f, 1.5f, zb - 0.19f), Quaternion.LookRotation(Vector3.back), 0.17f, 0.03f, 12);
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 a = new Vector3(-hw + 0.1f + i * 0.2f, 0.12f + (i == 2 ? 0.2f : 0f), zb - 0.3f + (i == 2 ? 0.1f : -i * 0.12f));
+                k.Tube(Wood, a, a + Vector3.right * (hw * 1.3f), 0.12f, 0.11f, 7);
+            }
 
             // Поленница: торцы смотрят во двор
             int rows = 8;
@@ -459,6 +481,11 @@ namespace SurvivalLife.EditorTools
                     k.Box(Barn, s + new Vector3(sx * (sw / 2f - 0.04f), sh / 2f, 0f), new Vector3(0.08f, sh, sd));
                 }
                 Window(k, s + new Vector3(-sw / 2f, 1.3f, 0f), Vector3.left, 1, false, 0.5f, 0.5f);
+                // Спина веранды: окошко, жестяная латка, крест на стене
+                Window(k, s + new Vector3(0.3f, 1.45f, -sd / 2f), Vector3.back, 0, false, 0.45f, 0.4f);
+                k.Box(Galv, s + new Vector3(-0.35f, 0.55f, -sd / 2f - 0.02f), new Vector3(0.6f, 0.7f, 0.025f),
+                    Quaternion.LookRotation(Vector3.back) * Quaternion.Euler(0f, 0f, 5f));
+                RedCross(k, s + new Vector3(-0.35f, 1.5f, -sd / 2f - 0.02f), Vector3.back, 0.45f);
                 float roofFront = s.z + sd / 2f + 0.75f, yFront = 1.85f;
                 ShedRoof(k, s.x - sw / 2f - 0.12f, s.x + sw / 2f + 0.12f, s.z - sd / 2f - 0.15f, roofFront, sh + 0.12f, yFront, Galv);
                 foreach (float sx in new[] { -1f, 1f })
@@ -627,6 +654,10 @@ namespace SurvivalLife.EditorTools
             k.Tube(Metal, hut + new Vector3(0.22f, 1.25f, 0.3f), hut + new Vector3(0.25f, 1.55f, 0.3f), 0.015f, 0.015f, 4);
             k.Box(metal ? Galv : Roof, hut + Vector3.up * 1.56f, new Vector3(1.25f, 0.07f, 1.15f), Quaternion.Euler(8f, 0f, 0f));
             k.Box(Shade, hut + new Vector3(0.51f, 1.0f, 0f), new Vector3(0.02f, 0.35f, 0.45f));
+            // Спина будки: латка, щиток с кабелем
+            k.Box(metal ? Galv : Roof, hut + new Vector3(0.15f, 0.55f, -0.47f), new Vector3(0.5f, 0.5f, 0.025f), Quaternion.Euler(0f, 0f, 6f));
+            k.Box(Olive, hut + new Vector3(-0.25f, 1.05f, -0.5f), new Vector3(0.28f, 0.34f, 0.12f));
+            k.Tube(Dark, hut + new Vector3(-0.25f, 0.88f, -0.5f), hut + new Vector3(-0.3f, 0.02f, -0.56f), 0.025f, 0.025f, 4);
             k.Tube(Dark, hut + new Vector3(0.4f, 1.3f, -0.3f), Leg(3, 2.5f), 0.025f, 0.025f, 4, false);
             if (metal)
             {
@@ -956,6 +987,15 @@ namespace SurvivalLife.EditorTools
                 JerryCan(k, t + new Vector3(-1.85f, 0.84f, 0.45f), 90f, Red);
                 // Задняя стена с верстаком и полкой
                 k.Box(Barn, new Vector3(0f, (h - 0.15f) / 2f, -hz - 0.05f), new Vector3(hx * 2f, h - 0.15f, 0.08f));
+                // Снаружи задней стены: окно над верстаком, латки, запаска на гвозде, канистра
+                Window(k, new Vector3(-2.0f, 1.6f, -hz - 0.09f), Vector3.back, 1, false, 0.8f, 0.5f);
+                k.Box(Galv, new Vector3(0.9f, 0.8f, -hz - 0.11f), new Vector3(1.4f, 0.9f, 0.025f),
+                    Quaternion.LookRotation(Vector3.back) * Quaternion.Euler(0f, 0f, -4f));
+                k.Box(Roof, new Vector3(2.2f, 1.6f, -hz - 0.11f), new Vector3(0.9f, 0.7f, 0.025f),
+                    Quaternion.LookRotation(Vector3.back) * Quaternion.Euler(0f, 0f, 7f));
+                k.Ring(Dark, new Vector3(-0.4f, 1.3f, -hz - 0.2f), Quaternion.LookRotation(Vector3.back), 0.28f, 0.1f, 14);
+                k.Tube(Stone, new Vector3(-0.4f, 1.3f, -hz - 0.16f), new Vector3(-0.4f, 1.3f, -hz - 0.24f), 0.16f, 0.16f, 10);
+                JerryCan(k, new Vector3(1.9f, 0f, -hz - 0.25f), 8f, Olive);
                 Workbench(k, new Vector3(-2.0f, 0f, -hz + 0.45f), 0f, 1.6f);
                 k.Box(Deck, new Vector3(1.6f, 1.5f, -hz + 0.2f), new Vector3(1.8f, 0.05f, 0.35f));
                 JerryCan(k, new Vector3(1.0f, 1.53f, -hz + 0.2f), 0f, Red);
