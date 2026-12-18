@@ -2,6 +2,8 @@
 // резкая граница, лёгкий контровой свет. Точечные огни (взрывы, костры, вспышки) — тоже ступенькой.
 // Свойства совпадают с URP/Lit (_BaseMap, _BaseColor, _BumpMap) — материалы переводятся сменой шейдера.
 // Контуры рисует отдельный экранный проход (ComicOutline.shader, меню Survival Life → Graphics → Setup Comic Style).
+// «Просвет»: всё, что стоит между камерой и героем в круге вокруг него, вырезается (SeeThroughClip,
+// позицию героя задаёт Visual/SeeThroughController). Персонажи помечены слоем рендера (бит 9) — их не режет.
 Shader "SurvivalLife/Toon"
 {
     Properties
@@ -39,6 +41,37 @@ Shader "SurvivalLife/Toon"
         SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap);
         SAMPLER(sampler_BumpMap);
+
+        // Просвет вокруг героя: xyz — центр (герой, ~1 м над землёй), w — радиус в метрах (0 — выключен)
+        float4 _SeeThroughPos;
+        #define SEE_THROUGH_SKIP_BIT 512u
+
+        // Вырезать пиксель, если он ближе к камере, чем герой, и попадает в круг вокруг героя на экране.
+        // Низ (до 0.4 м над ногами героя) не трогаем — видно, где стоят стены. Край круга — чёткий (комикс-«вырез»).
+        void SeeThroughClip(float3 positionWS)
+        {
+            if (_SeeThroughPos.w <= 0.0)
+            {
+                return;
+            }
+            if ((asuint(unity_RenderingLayer.x) & SEE_THROUGH_SKIP_BIT) != 0u)
+            {
+                return;
+            }
+            if (positionWS.y < _SeeThroughPos.y - 0.6)
+            {
+                return;
+            }
+            float3 toFrag = positionWS - _SeeThroughPos.xyz;
+            float3 cameraForward = -UNITY_MATRIX_V[2].xyz;
+            float along = dot(toFrag, cameraForward);
+            if (along > -0.6)
+            {
+                return; // за героем или вровень с ним
+            }
+            float3 across = toFrag - along * cameraForward;
+            clip(length(across) - _SeeThroughPos.w);
+        }
         ENDHLSL
 
         Pass
@@ -103,6 +136,7 @@ Shader "SurvivalLife/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                SeeThroughClip(input.positionWS);
 
                 half4 texel = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
                 half3 albedo = texel.rgb * _BaseColor.rgb;
@@ -225,14 +259,24 @@ Shader "SurvivalLife/Toon"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            float4 DepthVert(Attributes input) : SV_POSITION
+            struct DepthVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+            };
+
+            DepthVaryings DepthVert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                return TransformObjectToHClip(input.positionOS.xyz);
+                DepthVaryings output;
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
+                return output;
             }
 
-            half DepthFrag() : SV_Target
+            half DepthFrag(DepthVaryings input) : SV_Target
             {
+                SeeThroughClip(input.positionWS);
                 return 0;
             }
             ENDHLSL
@@ -262,19 +306,22 @@ Shader "SurvivalLife/Toon"
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
             };
 
             Varyings NormalsVert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return output;
             }
 
             half4 NormalsFrag(Varyings input) : SV_Target
             {
+                SeeThroughClip(input.positionWS);
                 return half4(NormalizeNormalPerPixel(input.normalWS), 0.0);
             }
             ENDHLSL
