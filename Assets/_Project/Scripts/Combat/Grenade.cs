@@ -70,6 +70,7 @@ namespace SurvivalLife.Combat
                 damaged.Add(health);
             }
 
+            SurvivalLife.Raid.OilPuddle.IgniteAround(center, radius); // масло рядом вспыхивает
             SpawnFlash(center);
             IsometricCameraFollow.ShakeMain(0.55f, 0.4f);
             Destroy(gameObject);

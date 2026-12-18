@@ -800,6 +800,10 @@ ui.base.interact_close	Закрити\n{0}
 ui.base.interact_build	Збудувати тут\n{0}
 ui.raid.extracting	Евакуація… {0}
 ui.raid.exit	ВИХІД
+ui.raid.key_found	Знайдено ключ від схованки!
+ui.raid.stash_locked	Замкнено. Потрібен ключ — або підірви замок
+ui.raid.stash_opened	Схованку відчинено
+ui.raid.stash_blown	Замок зірвало вибухом!
 ui.raid.exit_distance	ВИХІД {0} м
 ui.boss.enraged	ЛЮТЬ
 ui.raid.armor	Броня {0}%

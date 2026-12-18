@@ -25,9 +25,9 @@ namespace SurvivalLife.EditorTools
             {
                 foreach (LootContainer crate in environment.GetComponentsInChildren<LootContainer>(true))
                 {
-                    if (crate.GetComponent<StolenStash>() != null)
+                    if (crate.GetComponent<StolenStash>() != null || crate.name.StartsWith("StashCrate"))
                     {
-                        continue; // склад рейдеров — отдельная история
+                        continue; // склад рейдеров и тайник за воротами — отдельная история
                     }
                     Vector3 p = crate.transform.position;
                     if (FlatDistance(p, layout.PlayerStart) < RescueMinFromStart)

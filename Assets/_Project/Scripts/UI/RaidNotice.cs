@@ -1,0 +1,83 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SurvivalLife.UI
+{
+    /// <summary>
+    /// Короткая надпись сверху по центру в рейде («Найден ключ от тайника», «Замок сорван взрывом!»).
+    /// Создаёт себя сама при первом вызове <see cref="Show"/> — в генератор сцены добавлять не нужно.
+    /// </summary>
+    public class RaidNotice : MonoBehaviour
+    {
+        private const float ShowSeconds = 3.5f;
+        private const float FadeSeconds = 0.5f;
+
+        private Text label;
+        private float hideAt;
+
+        /// <summary>Показать надпись (уже переведённый текст: Loc.Get).</summary>
+        public static void Show(string message)
+        {
+            if (string.IsNullOrEmpty(message))
+            {
+                return;
+            }
+            RaidNotice notice = FindAnyObjectByType<RaidNotice>(FindObjectsInactive.Include);
+            if (notice == null)
+            {
+                notice = Create();
+            }
+            notice.label.text = message;
+            notice.hideAt = Time.unscaledTime + ShowSeconds;
+            notice.gameObject.SetActive(true);
+        }
+
+        private static RaidNotice Create()
+        {
+            var canvasGo = new GameObject("RaidNotice", typeof(Canvas), typeof(CanvasScaler));
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 30;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var textGo = new GameObject("Text", typeof(RectTransform), typeof(Text), typeof(Outline));
+            textGo.transform.SetParent(canvasGo.transform, false);
+            var rect = textGo.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 1f);
+            rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -150f);
+            rect.sizeDelta = new Vector2(1200f, 60f);
+            var text = textGo.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = 36;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = new Color(1f, 0.9f, 0.55f);
+            text.raycastTarget = false;
+            var outline = textGo.GetComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var notice = canvasGo.AddComponent<RaidNotice>();
+            notice.label = text;
+            return notice;
+        }
+
+        private void Update()
+        {
+            float left = hideAt - Time.unscaledTime;
+            if (left <= 0f)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+            Color c = label.color;
+            c.a = Mathf.Clamp01(left / FadeSeconds);
+            label.color = c;
+        }
+    }
+}

@@ -800,6 +800,10 @@ ui.base.interact_close	Close\n{0}
 ui.base.interact_build	Build here\n{0}
 ui.raid.extracting	Extracting… {0}
 ui.raid.exit	EXIT
+ui.raid.key_found	Found the stash key!
+ui.raid.stash_locked	Locked. Find the key — or blow the lock
+ui.raid.stash_opened	Stash opened
+ui.raid.stash_blown	The lock is blown!
 ui.raid.exit_distance	EXIT {0} m
 ui.boss.enraged	ENRAGED
 ui.raid.armor	Armor {0}%

@@ -111,6 +111,15 @@ namespace SurvivalLife.EditorTools
             public float RescueChance = 0.35f;
             /// <summary>Создать босса на сцене; null = без босса.</summary>
             public System.Func<BossContext, BossBase> BuildBoss;
+            /// <summary>
+            /// Большая карта: население по зонам (группы, «сон» вдали от героя, шум будит) вместо MaxAlive/SpawnPoints.
+            /// SpawnPoints при этом нужны только засаде рейдеров.
+            /// </summary>
+            public ZombieZoneSpawner.Zone[] Zones;
+            /// <summary>Ближе этого к герою зомби «живые» (для Zones).</summary>
+            public float ZoneActiveRadius = 55f;
+            /// <summary>Запечь NavMesh при генерации (быстрая загрузка), а не при старте рейда.</summary>
+            public bool PrebakeNavMesh = true;
         }
 
         [MenuItem("Survival Life/Create Raid Prototype Scene")]
@@ -261,7 +270,8 @@ namespace SurvivalLife.EditorTools
                 BuildPickups(items, pickupPrefab);
                 BuildTargetDummies(enemyMat);
             }
-            BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize);
+            BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize,
+                layout.Zones, layout.ZoneActiveRadius);
             Dictionary<string, RaiderAI> raiders = CreateRaiderPrefabs(items, pickupPrefab, grenadePrefab);
             if (layout.RaiderAmbush)
             {
@@ -288,6 +298,10 @@ namespace SurvivalLife.EditorTools
             BuildTouchControls();
             AddPauseMenu(true, true); // «Покинуть рейд» = провал рейда (с предупреждением), назад на базу
             AddRaidTutorial(exits);
+            if (layout.PrebakeNavMesh)
+            {
+                PrebakeNavMesh(layout.ScenePath);
+            }
 
             EditorSceneManager.SaveScene(scene, layout.ScenePath);
             AddSceneToBuildSettings(layout.ScenePath);
@@ -443,8 +457,26 @@ namespace SurvivalLife.EditorTools
             return player;
         }
 
+        /// <summary>Запечь NavMesh по готовой сцене в ассет рядом со сценой (большие карты грузятся быстро).</summary>
+        private static void PrebakeNavMesh(string scenePath)
+        {
+            var baker = Object.FindAnyObjectByType<RuntimeNavMeshBaker>();
+            if (baker == null)
+            {
+                return;
+            }
+            string path = Path.ChangeExtension(scenePath, null) + "_NavMesh.asset";
+            UnityEngine.AI.NavMeshData data = baker.BuildData();
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(data, path);
+            baker.SetPrebakedInEditor(data);
+            baker.gameObject.name = "NavMesh (prebaked)";
+            EditorUtility.SetDirty(baker);
+        }
+
         private static void BuildNavMeshAndZombies(List<(ZombieAI prefab, float weight)> zombies,
-            Vector3[] spawnPoints, int maxAlive, Vector3 navMeshSize)
+            Vector3[] spawnPoints, int maxAlive, Vector3 navMeshSize,
+            ZombieZoneSpawner.Zone[] zones = null, float zoneActiveRadius = 55f)
         {
             // Вес 0 — только для призыва боссами (личинки), спавнер их не выпускает
             zombies = zombies.FindAll(z => z.weight > 0f);
@@ -453,6 +485,35 @@ namespace SurvivalLife.EditorTools
             var bakerSo = new SerializedObject(baker);
             bakerSo.FindProperty("size").vector3Value = navMeshSize;
             bakerSo.ApplyModifiedPropertiesWithoutUndo();
+
+            if (zones != null && zones.Length > 0)
+            {
+                // Большая карта: зоны с группами, дальние спят
+                var zoneSpawner = new GameObject("ZombieZones").AddComponent<ZombieZoneSpawner>();
+                var zso = new SerializedObject(zoneSpawner);
+                zso.FindProperty("activeRadius").floatValue = zoneActiveRadius;
+                SerializedProperty zoneVariants = zso.FindProperty("variants");
+                zoneVariants.arraySize = zombies.Count;
+                for (int i = 0; i < zombies.Count; i++)
+                {
+                    SerializedProperty v = zoneVariants.GetArrayElementAtIndex(i);
+                    v.FindPropertyRelative("prefab").objectReferenceValue = zombies[i].prefab;
+                    v.FindPropertyRelative("weight").floatValue = zombies[i].weight;
+                }
+                SerializedProperty zoneList = zso.FindProperty("zones");
+                zoneList.arraySize = zones.Length;
+                for (int i = 0; i < zones.Length; i++)
+                {
+                    SerializedProperty z = zoneList.GetArrayElementAtIndex(i);
+                    z.FindPropertyRelative("name").stringValue = zones[i].name;
+                    z.FindPropertyRelative("center").vector3Value = zones[i].center;
+                    z.FindPropertyRelative("size").vector2Value = zones[i].size;
+                    z.FindPropertyRelative("population").intValue = zones[i].population;
+                    z.FindPropertyRelative("groupSize").vector2IntValue = zones[i].groupSize;
+                }
+                zso.ApplyModifiedPropertiesWithoutUndo();
+                return;
+            }
 
             var spawnerGo = new GameObject("ZombieSpawner");
 

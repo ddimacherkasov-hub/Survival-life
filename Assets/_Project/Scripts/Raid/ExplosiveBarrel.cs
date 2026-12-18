@@ -84,6 +84,7 @@ namespace SurvivalLife.Raid
                     new Color(1f, 0.45f, 0.1f), new Color(1f, 0.8f, 0.2f), DamageType.Fire, 4f, 2f);
             }
 
+            OilPuddle.IgniteAround(center, radius); // масло рядом вспыхивает
             NoiseEvents.Emit(center, noiseRadius);
             IsometricCameraFollow.ShakeMain(0.45f, 0.35f);
             Destroy(gameObject);

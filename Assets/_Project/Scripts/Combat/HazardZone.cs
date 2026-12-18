@@ -51,6 +51,7 @@ namespace SurvivalLife.Combat
             if (type == DamageType.Fire)
             {
                 FireArea.SpawnGround(transform.position, zoneRadius, duration);
+                SurvivalLife.Raid.OilPuddle.IgniteAround(transform.position, zoneRadius); // масло рядом вспыхивает
             }
             else if (type == DamageType.Acid)
             {

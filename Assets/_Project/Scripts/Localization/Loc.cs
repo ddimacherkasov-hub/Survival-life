@@ -840,6 +840,10 @@ namespace SurvivalLife.Localization
             // Рейд
             { "ui.raid.extracting", "Эвакуация… {0}" },
             { "ui.raid.exit", "ВЫХОД" },
+            { "ui.raid.key_found", "Найден ключ от тайника!" },
+            { "ui.raid.stash_locked", "Заперто. Нужен ключ — или взорви замок" },
+            { "ui.raid.stash_opened", "Тайник открыт" },
+            { "ui.raid.stash_blown", "Замок сорван взрывом!" },
             { "ui.raid.exit_distance", "ВЫХОД {0} м" },
             { "ui.boss.enraged", "ЯРОСТЬ" },
             { "ui.raid.armor", "Броня {0}%" },
