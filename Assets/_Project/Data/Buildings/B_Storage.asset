@@ -25,6 +25,7 @@ MonoBehaviour:
   - cost: []
     buildTimeSeconds: 0
     requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 250
     foodCapacity: 60
     waterCapacity: 60
@@ -49,6 +50,13 @@ MonoBehaviour:
     tripLootBonus: 0
     tripInjuryReduction: 0
     tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 15
@@ -56,6 +64,7 @@ MonoBehaviour:
       count: 5
     buildTimeSeconds: 120
     requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 500
     foodCapacity: 150
     waterCapacity: 150
@@ -80,6 +89,13 @@ MonoBehaviour:
     tripLootBonus: 0
     tripInjuryReduction: 0
     tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 25
@@ -87,6 +103,7 @@ MonoBehaviour:
       count: 5
     buildTimeSeconds: 600
     requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 900
     foodCapacity: 400
     waterCapacity: 400
@@ -111,6 +128,13 @@ MonoBehaviour:
     tripLootBonus: 0
     tripInjuryReduction: 0
     tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 30
@@ -120,6 +144,7 @@ MonoBehaviour:
       count: 15
     buildTimeSeconds: 1200
     requiredHomeLevel: 3
+    model: {fileID: 0}
     storageCapacity: 1500
     foodCapacity: 1600
     waterCapacity: 1600
@@ -144,9 +169,19 @@ MonoBehaviour:
     tripLootBonus: 0
     tripInjuryReduction: 0
     tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   branches: []
   recipes: []
   interiorFurniture: []
   workStat: 0
   prototypeColor: {r: 0.55, g: 0.47, b: 0.38, a: 1}
   prototypeHeight: 2.2
+  modelFacing: 0
+  modelYaw: 0
+  modelFill: 0.9

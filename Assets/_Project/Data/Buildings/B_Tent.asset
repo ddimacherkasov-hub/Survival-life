@@ -28,12 +28,45 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
       count: 4
     buildTimeSeconds: 45
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 2
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+  branches: []
   recipes: []
+  interiorFurniture: []
+  workStat: 0
   prototypeColor: {r: 0.55, g: 0.62, b: 0.4, a: 1}
   prototypeHeight: 1.2
+  modelFacing: 0
+  modelYaw: 0
+  modelFill: 0.9

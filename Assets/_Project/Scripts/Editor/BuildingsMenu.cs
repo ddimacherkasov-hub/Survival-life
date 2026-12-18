@@ -577,6 +577,7 @@ namespace SurvivalLife.EditorTools
             data.builtAtStart = spec.BuiltAtStart;
             data.prototypeColor = spec.Color;
             data.prototypeHeight = spec.Height;
+            BuildingModelsMenu.DefaultModelPlacement(data);
             data.workStat = spec.WorkStat;
             data.interiorFurniture = FurnitureList(spec);
 

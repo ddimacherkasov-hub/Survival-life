@@ -28,6 +28,15 @@ namespace SurvivalLife.Camp
         Outpost,
     }
 
+    /// <summary>Куда развёрнута модель постройки на участке.</summary>
+    public enum ModelFacing
+    {
+        /// <summary>К центру базы (дверь во двор).</summary>
+        Yard,
+        /// <summary>Наружу, за ограду (частокол, турели).</summary>
+        Outward,
+    }
+
     /// <summary>Требование: постройка X должна быть уровня не ниже N.</summary>
     [Serializable]
     public class BuildingRequirement
@@ -46,6 +55,9 @@ namespace SurvivalLife.Camp
         [Min(0)] public float buildTimeSeconds = 30f;
         [Tooltip("Улучшить до этого уровня можно только с Домом не ниже этого уровня. 0 — не важно")]
         [Min(0)] public int requiredHomeLevel;
+        [Tooltip("3D-модель этого уровня (Art/Models/Buildings/<id>_<уровень>.fbx, ставит меню Survival Life → Models → " +
+                 "Assign Building Models). Пусто — модель младшего уровня, нет ни одной — коробка-заглушка")]
+        public GameObject model;
 
         [Header("Эффекты уровня")]
         [Tooltip("Сколько добавляет к вместимости склада (в штуках предметов). Еда, вода и патроны сюда не входят — у них свои ящики")]
@@ -229,8 +241,30 @@ namespace SurvivalLife.Camp
 
         [Header("Внешний вид (прототип)")]
         public Color prototypeColor = Color.gray;
-        [Tooltip("Высота коробки-заглушки")]
+        [Tooltip("Высота коробки-заглушки (с моделью — высота невидимого коллайдера)")]
         public float prototypeHeight = 2f;
+
+        [Header("Модель (meshy): как ставится на участок")]
+        [Tooltip("Куда смотрит перед модели (+Z): Двор — к центру базы (дверь во двор), Наружу — за ограду (частокол, турели)")]
+        public ModelFacing modelFacing = ModelFacing.Yard;
+        [Tooltip("Доворот модели, градусы (если перед у FBX не +Z)")]
+        public float modelYaw;
+        [Tooltip("Какую долю участка занимает модель (по большей стороне, пропорции сохраняются)")]
+        [Range(0.3f, 1.2f)] public float modelFill = 0.9f;
+
+        /// <summary>Модель уровня: своя или ближайшего младшего (на ветке — сначала уровни ветки). Нет — null.</summary>
+        public GameObject ModelFor(int level, string branchId)
+        {
+            for (int l = level; l >= 1; l--)
+            {
+                GameObject found = GetLevel(l, branchId)?.model;
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+            return null;
+        }
 
         /// <summary>Наибольший уровень (с ветками — по самой длинной).</summary>
         public int MaxLevel
