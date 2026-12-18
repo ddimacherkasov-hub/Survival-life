@@ -83,13 +83,15 @@ namespace SurvivalLife.Camp
         [Min(1)] public int daysPerSeason = 7;
         [Tooltip("За сколько игровых часов до смены сезона предупреждать")]
         [Min(0f)] public float warnHours = 24f;
-        [Tooltip("Чем топят зимой")]
+        [Tooltip("Чем топят осенью и зимой (дерево)")]
         public ItemData heatingFuel;
         [Tooltip("Весна, лето, осень, зима — по порядку")]
         public List<SeasonData> seasons = new List<SeasonData>();
         [Tooltip("Сколько игровых часов вид плавно переходит от прошлого сезона к новому")]
         [Min(0f)] public float blendHours = 12f;
         [HideInInspector] public int visualsVersion;
+        [Tooltip("Версия настройки обогрева (1 — дровами осенью и зимой, 18.12)")]
+        [HideInInspector] public int heatingVersion;
 
         public SeasonData Get(Season season)
         {

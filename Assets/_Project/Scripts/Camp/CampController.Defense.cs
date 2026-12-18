@@ -137,6 +137,83 @@ namespace SurvivalLife.Camp
             }
         }
 
+        // ---------- Ловушки перед оградой ----------
+
+        /// <summary>Какие ловушки бывают (колья, проволока).</summary>
+        public IReadOnlyList<TrapData> Traps => attackSettings != null ? attackSettings.traps : new List<TrapData>();
+
+        /// <summary>Ловушка на участке или null.</summary>
+        public TrapData TrapOf(BuildingLot lot)
+        {
+            LotState state = GetState(lot);
+            return state != null && attackSettings != null ? attackSettings.GetTrap(state.trapId) : null;
+        }
+
+        /// <summary>Ловушку ставят перед достроенной обороной (частокол, турель), одну на участок.</summary>
+        public bool CanHaveTrap(BuildingLot lot) => lot != null && !lot.IsEmpty && lot.Level > 0 && HasDurability(lot);
+
+        public RepairCheck CanPlaceTrap(BuildingLot lot, TrapData trap)
+        {
+            if (trap == null || !CanHaveTrap(lot) || TrapOf(lot) != null)
+            {
+                return RepairCheck.NotDamaged; // «нельзя» — кнопку не показываем
+            }
+            if (!IsHeroNear(lot))
+            {
+                return RepairCheck.TooFar;
+            }
+            return Session.HasInStash(trap.cost) ? RepairCheck.Ok : RepairCheck.NotEnoughResources;
+        }
+
+        /// <summary>Поставить ловушку (герой рядом, цена со склада). Сгорит в ближайшее нападение.</summary>
+        public bool TryPlaceTrap(BuildingLot lot, TrapData trap)
+        {
+            if (CanPlaceTrap(lot, trap) != RepairCheck.Ok || !Session.TryPayFromStash(trap.cost))
+            {
+                return false;
+            }
+            GetState(lot).trapId = trap.id;
+            Debug.Log($"[Camp] Ловушка {trap.id} у {lot.Id}");
+            ShowLot(lot);
+            LotChanged?.Invoke(lot);
+            Session.Save();
+            return true;
+        }
+
+        /// <summary>Сколько силы орды снимут все стоящие ловушки.</summary>
+        public int TrapsPower
+        {
+            get
+            {
+                int sum = 0;
+                foreach (BuildingLot lot in lots)
+                {
+                    TrapData trap = TrapOf(lot);
+                    sum += trap != null ? trap.power : 0;
+                }
+                return sum;
+            }
+        }
+
+        /// <summary>Нападение: ловушки срабатывают и сгорают. Возвращает, сколько силы сняли.</summary>
+        public int SpendTraps()
+        {
+            int sum = 0;
+            foreach (BuildingLot lot in lots)
+            {
+                TrapData trap = TrapOf(lot);
+                if (trap == null)
+                {
+                    continue;
+                }
+                sum += trap.power;
+                GetState(lot).trapId = null;
+                ShowLot(lot);
+                LotChanged?.Invoke(lot);
+            }
+            return sum;
+        }
+
         // ---------- Починка ----------
 
         /// <summary>Цена починки: доля цены уровня, пропорционально поломке (каждый ресурс — с округлением вверх).

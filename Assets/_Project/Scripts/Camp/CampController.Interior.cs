@@ -54,6 +54,10 @@ namespace SurvivalLife.Camp
             {
                 return FurnitureCheck.NoInterior;
             }
+            if (data.maxCount > 0 && FurnitureCount(data.id) >= data.maxCount)
+            {
+                return FurnitureCheck.MaxCount;
+            }
             FurnitureCheck fits = InteriorLayout.Fits(state, lot.Building, LevelData(state), data, x, y, rotated);
             if (fits != FurnitureCheck.Ok)
             {
@@ -130,9 +134,111 @@ namespace SurvivalLife.Camp
             return true;
         }
 
+        // ---------- Эффекты мебели (печь, стол, полки, верстак) ----------
+
+        /// <summary>Сколько такой мебели стоит во всём лагере.</summary>
+        public int FurnitureCount(string furnitureId)
+        {
+            int count = 0;
+            foreach (var (_, data) in AllFurniture())
+            {
+                if (data.id == furnitureId)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>Вся расставленная мебель в достроенных постройках.</summary>
+        private IEnumerable<(LotState state, FurnitureData data)> AllFurniture()
+        {
+            if (State == null || buildingDatabase == null)
+            {
+                yield break;
+            }
+            foreach (LotState state in State.lots)
+            {
+                if (state.level < 1 || state.furniture.Count == 0)
+                {
+                    continue;
+                }
+                BuildingData building = buildingDatabase.GetById(state.buildingId);
+                if (building == null)
+                {
+                    continue;
+                }
+                foreach (FurnitureState item in state.furniture)
+                {
+                    FurnitureData data = building.GetFurniture(item.id);
+                    if (data != null)
+                    {
+                        yield return (state, data);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Дров на обогрев × (печи; без печи — 1).</summary>
+        public float HeatingFactor
+        {
+            get
+            {
+                float factor = 1f;
+                foreach (var (_, data) in AllFurniture())
+                {
+                    if (data.heatingFactor > 0f)
+                    {
+                        factor *= data.heatingFactor;
+                    }
+                }
+                return factor;
+            }
+        }
+
+        /// <summary>Настроение за приём пищи от уюта (стол, печь).</summary>
+        public float FurnitureMoodPerMeal
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (var (_, data) in AllFurniture())
+                {
+                    sum += data.moodPerMeal;
+                }
+                return sum;
+            }
+        }
+
+        /// <summary>Крафт быстрее на эту долю (верстак).</summary>
+        public float FurnitureCraftBonus
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (var (_, data) in AllFurniture())
+                {
+                    sum += data.craftSpeedBonus;
+                }
+                return sum;
+            }
+        }
+
+        /// <summary>Полки: прибавка к ящикам еды и воды.</summary>
+        private (int food, int water) FurnitureBoxBonus()
+        {
+            int food = 0, water = 0;
+            foreach (var (_, data) in AllFurniture())
+            {
+                food += data.foodBoxBonus;
+                water += data.waterBoxBonus;
+            }
+            return (food, water);
+        }
+
         private void OnInteriorChanged(BuildingLot lot)
         {
-            RecalculateStorageCapacity(); // кровати
+            RecalculateStorageCapacity(); // кровати, полки
             InteriorChanged?.Invoke(lot);
             LotChanged?.Invoke(lot);
             Session.Save();

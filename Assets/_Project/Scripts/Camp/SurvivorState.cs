@@ -47,6 +47,10 @@ namespace SurvivalLife.Camp
         public long expeditionStartUtcTicks;
         [Tooltip("До какого момента ранен (0 — здоров): лежит в кровати, не работает")]
         public long injuredUntilUtcTicks;
+        [Tooltip("Когда последний раз тренировался в тире (версия 27)")]
+        public long lastTrainUtcTicks;
+        [Tooltip("Ушёл на вылазку на грузовике деда: быстрее, больше добычи (версия 27)")]
+        public bool byTruck;
 
         /// <summary>Префикс работы «в постройке»: job = "lot:" + id участка.</summary>
         public const string LotJobPrefix = "lot:";

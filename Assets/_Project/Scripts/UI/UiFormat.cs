@@ -65,6 +65,7 @@ namespace SurvivalLife.UI
             {
                 case LotSize.Large: return "ui.camp.lot_large";
                 case LotSize.Perimeter: return "ui.camp.lot_perimeter";
+                case LotSize.Garage: return "ui.camp.lot_garage";
                 default: return "ui.camp.lot_small";
             }
         }
@@ -87,6 +88,27 @@ namespace SurvivalLife.UI
         public static string StatKey(SurvivalLife.Camp.SurvivorStat stat)
         {
             return "ui.stat." + stat.ToString().ToLowerInvariant();
+        }
+
+        /// <summary>«Склад полон» или «Ящик еды/воды/патронов полон» — по ящику предмета.</summary>
+        public static string FullText(ItemData item) => (item != null ? item.Box : StashBox.General) switch
+        {
+            StashBox.Food => Loc.Get("ui.camp.box_full_food"),
+            StashBox.Water => Loc.Get("ui.camp.box_full_water"),
+            StashBox.Ammo => Loc.Get("ui.camp.box_full_ammo"),
+            _ => Loc.Get("ui.camp.stash_full"),
+        };
+
+        /// <summary>«хватит на 16 ч» / «на 3 д» — запас еды или воды для выживших. hours &lt; 0 — некому есть.</summary>
+        public static string SupplyTime(float hours)
+        {
+            if (hours < 0f)
+            {
+                return "—";
+            }
+            return hours >= 48f
+                ? Loc.Format("ui.stash.supply_days", Mathf.FloorToInt(hours / 24f))
+                : Loc.Format("ui.stash.supply_hours", Mathf.FloorToInt(hours));
         }
 
         public static string ItemName(ItemData item)

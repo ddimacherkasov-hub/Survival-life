@@ -197,9 +197,10 @@ namespace SurvivalLife.Camp
             State.broadcastSeconds = 0f; // эфир «услышан» — копится заново
             report.fire = camp.NightFirePower;
             report.ammoSpent = camp.SpendTurretAmmo();
+            report.traps = camp.SpendTraps(); // колья и проволока перед оградой — сгорают за ночь
 
-            // Урон по обороне: царапины от любой орды + всё, что не погасил огонь
-            int overflow = Mathf.Max(0, report.strength - report.fire);
+            // Урон по обороне: царапины от любой орды + всё, что не погасили ловушки и огонь
+            int overflow = Mathf.Max(0, report.strength - report.traps - report.fire);
             float overflowDamage = overflow * s.damagePerStrength;
             float total = report.strength * s.damagePerStrength * s.scratchFactor + overflowDamage;
             List<BuildingLot> defense = camp.DefenseLots();
@@ -320,6 +321,10 @@ namespace SurvivalLife.Camp
                 lines.Add(Loc.Get("ui.attack.report_offline"));
             }
             lines.Add(Loc.Format("ui.attack.report_battle", report.strength, report.fire));
+            if (report.traps > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_traps", report.traps));
+            }
             if (report.radioBonus > 0)
             {
                 lines.Add(Loc.Format("ui.attack.report_radio", report.radioBonus));

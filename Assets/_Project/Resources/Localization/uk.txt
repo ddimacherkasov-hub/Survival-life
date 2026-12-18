@@ -757,6 +757,13 @@ ui.camp.effect_production	{0}: {1} на годину (запас до {2})
 ui.camp.stored	· накопичено {0}/{1}
 ui.camp.collect	Зібрати\n{0} × {1}
 ui.camp.stash_full	Склад повний\n(покращ склад)
+ui.camp.box_full_food	Ящик їжі повний\n(покращ склад)
+ui.camp.box_full_water	Ящик води повний\n(покращ склад)
+ui.camp.box_full_ammo	Ящик набоїв повний\n(покращ склад)
+ui.camp.effect_boxes	ящики: їжа {0}, вода {1}, набої {2}
+ui.stash.boxes	Ящики — їжа {0} · вода {1} · набої {2}
+ui.stash.supply_hours	{0} год
+ui.stash.supply_days	{0} д
 ui.camp.craft_open	Крафт\n(боєприпаси, зброя, спорядження)
 ui.craft.title	{0} — крафт (рів. {1} з {2})
 ui.craft.tab_ammo	Боєприпаси
@@ -992,3 +999,41 @@ building.generator.name	Генератор
 building.radio_tower.name	Радіовежа
 building.wall.name	Частокіл
 building.turret.name	Турель
+# 18.12: куда девать ресурсы
+building.range.name	Тир
+building.truck.name	Вантажівка діда
+ui.camp.lot_garage	Гараж біля воріт
+ui.camp.upgrade_locked	Рів. {0} — {1}
+ui.craft.tab_recycle	Переробка
+trap.stakes.name	Кілки
+trap.wire.name	Колючий дріт
+ui.trap.place	{0}: орда −{1}\n{2}
+ui.trap.placed	Перед огорожею: {0} (орда −{1}, згорить за ніч)
+ui.trap.total	· пастки −{0}
+ui.attack.warning_traps	(пастки −{0})
+ui.attack.report_traps	Пастки перед огорожею зняли {0} сили орди
+ui.range.effect	тренує влучність до {0}: {1} за раз, раз на {2} год на людину
+ui.range.gain	влучність до {0}
+ui.range.train	{0}: влучність {1} → {2}\n{3}
+ui.range.cooldown	{0} (влучність {1}) — знову за {2}
+ui.range.busy	{0} (влучність {1}) — поранений(а)
+ui.range.nobody	Нікого тренувати — всі вже влучні
+ui.truck.effect	вилазки вантажівкою: {0}; {1} пального за поїздку
+ui.truck.effect_injury	поранень −{0}%
+ui.expeditions.truck	Наступний поїде вантажівкою: швидше на {0}%, здобичі +{1}%, −{2} пального
+ui.expeditions.truck_no_fuel	Вантажівка стоїть: треба {0} пального на поїздку — підуть пішки
+ui.expeditions.by_truck	 (вантажівкою)
+furniture.stove.name	Піч
+furniture.table.name	Стіл
+furniture.shelves.name	Полиці з припасами
+furniture.workbench.name	Верстак
+ui.furniture.beds	ліжок {0}
+ui.furniture.heating	дров на опалення −{0}%
+ui.furniture.mood	настрій +{0} за їжу
+ui.furniture.boxes	ящики: їжа +{0}, вода +{1}
+ui.furniture.craft	крафт швидше на {0}%
+ui.furniture.count	(у таборі {0}/{1})
+ui.interior.max_count	Більше таких меблів не поставити
+ui.base.heating_label	{0} · {1}
+ui.truck.faster	швидше на {0}%
+ui.truck.loot	здобичі +{0}%

@@ -68,7 +68,13 @@ namespace SurvivalLife.UI
             {
                 int strength = attacks.ExpectedStrength;
                 int fire = camp != null ? camp.NightFirePower : 0;
+                int traps = camp != null ? camp.TrapsPower : 0;
                 string text = Loc.Format("ui.attack.warning", UiFormat.Time(attacks.SecondsToAttack), strength, fire);
+                if (traps > 0)
+                {
+                    text += " " + Loc.Format("ui.attack.warning_traps", traps);
+                }
+                fire += traps; // ловушки тоже сдерживают орду
                 if (attacks.RadioBonus > 0)
                 {
                     text += " " + Loc.Format("ui.attack.warning_radio", attacks.RadioBonus);

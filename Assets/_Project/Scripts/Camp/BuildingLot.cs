@@ -323,6 +323,53 @@ namespace SurvivalLife.Camp
             return part;
         }
 
+        private GameObject trapMark;
+
+        /// <summary>Ловушка перед оградой: ряд кольев снаружи участка (сгорает за ночь).</summary>
+        public void SetTrap(bool show)
+        {
+            if (!show || Building == null)
+            {
+                if (trapMark != null)
+                {
+                    Destroy(trapMark);
+                    trapMark = null;
+                }
+                return;
+            }
+            if (trapMark != null)
+            {
+                return;
+            }
+            trapMark = new GameObject("Trap");
+            trapMark.transform.SetParent(transform, false);
+            // Наружу от центра базы (как стволы турели)
+            Vector3 outward = new Vector3(transform.position.x, 0f, transform.position.z);
+            outward = Mathf.Abs(outward.x) > Mathf.Abs(outward.z)
+                ? new Vector3(Mathf.Sign(outward.x), 0f, 0f)
+                : new Vector3(0f, 0f, outward.z >= 0f ? 1f : -1f);
+            trapMark.transform.position = transform.position;
+            trapMark.transform.rotation = Quaternion.LookRotation(outward);
+            float half = Mathf.Max(footprint.x, footprint.y) * 0.4f;
+            for (int i = 0; i < 5; i++)
+            {
+                GameObject stake = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                stake.name = "Stake";
+                Destroy(stake.GetComponent<Collider>());
+                stake.transform.SetParent(trapMark.transform, false);
+                float x = Mathf.Lerp(-half, half, i / 4f);
+                stake.transform.localPosition = new Vector3(x, 0.35f, Mathf.Min(footprint.x, footprint.y) * 0.5f + 1.1f); // за оградой
+                stake.transform.localRotation = Quaternion.Euler(35f, 0f, 0f); // остриём наружу
+                stake.transform.localScale = new Vector3(0.12f, 0.9f, 0.12f);
+                var renderer = stake.GetComponent<Renderer>();
+                if (buildingMaterial != null)
+                {
+                    renderer.sharedMaterial = buildingMaterial;
+                }
+                SetColor(renderer, new Color(0.45f, 0.32f, 0.2f));
+            }
+        }
+
         /// <summary>Повреждена (0..1): коробка темнеет и краснеет; 1 — разрушена.</summary>
         public void SetDamage(float fraction)
         {

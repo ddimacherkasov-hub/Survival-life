@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d3a6be60ef64f049cf109ec0490bf60, type: 3}
+  m_Name: F_Table
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.FurnitureData
+  id: table
+  devName: "\u0421\u0442\u043E\u043B"
+  nameKey: furniture.table.name
+  width: 2
+  height: 1
+  cost:
+  - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+    count: 15
+  - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+    count: 4
+  beds: 0
+  color: {r: 0.6, g: 0.45, b: 0.3, a: 1}
+  maxCount: 2
+  heatingFactor: 0
+  moodPerMeal: 1
+  foodBoxBonus: 0
+  waterBoxBonus: 0
+  craftSpeedBonus: 0

@@ -183,8 +183,14 @@ namespace SurvivalLife.UI
             // Окно склада: всё, что лежит
             builder.Clear();
             builder.Append(current.StashCapacity > 0
-                ? Loc.Format("ui.base.stash_capacity", current.StashTotal, current.StashCapacity)
+                ? Loc.Format("ui.base.stash_capacity", current.StashUsed, current.StashCapacity)
                 : Loc.Get("ui.base.stash"));
+            // Ящики: еда, вода, патроны — свои места, не занимают общий склад
+            if (current.BoxCapacity(StashBox.Food) > 0)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.stash.boxes",
+                    BoxFill(current, StashBox.Food), BoxFill(current, StashBox.Water), BoxFill(current, StashBox.Ammo)));
+            }
             if (current.Stash.Count == 0)
             {
                 builder.Append('\n').Append(Loc.Get("ui.base.stash_empty"));
@@ -241,6 +247,13 @@ namespace SurvivalLife.UI
                 int points = progress.LastRaidLevels * (progress.Settings != null ? progress.Settings.pointsPerLevel : 0);
                 builder.Append('\n').Append(Loc.Format("ui.base.raid_level_up", progress.Level, points));
             }
+        }
+
+        /// <summary>«40/60», полный ящик — красным.</summary>
+        private static string BoxFill(GameSession session, StashBox box)
+        {
+            string text = session.BoxTotal(box) + "/" + session.BoxCapacity(box);
+            return session.IsBoxFull(box) ? UiFormat.Warning(text) : text;
         }
 
         private void AppendItems(IEnumerable<ItemStack> items)

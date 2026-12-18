@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: item.water.name
   descriptionKey: item.water.desc
   category: 3
+  drink: 1
   maxStack: 10
   lootWeight: 0.5
   healAmount: 0

@@ -21,7 +21,7 @@ namespace SurvivalLife.UI
         [SerializeField] private GameObject root;
         [SerializeField] private Text titleText;
         [SerializeField] private Text statusText;
-        [Tooltip("Вкладки по порядку CraftCategory: боеприпасы, оружие, экипировка")]
+        [Tooltip("Вкладки по порядку CraftCategory: боеприпасы, оружие, экипировка, переработка")]
         [SerializeField] private Button[] tabButtons;
         [Tooltip("Неактивный образец строки: дети Name (Text), Make (Button с Text)")]
         [SerializeField] private GameObject rowTemplate;
@@ -38,7 +38,7 @@ namespace SurvivalLife.UI
         [SerializeField] private Color makeDisabledColor = new Color(0.32f, 0.32f, 0.32f, 0.95f);
 
         private static readonly CraftCategory[] Categories =
-            { CraftCategory.Ammo, CraftCategory.Weapons, CraftCategory.Equipment };
+            { CraftCategory.Ammo, CraftCategory.Weapons, CraftCategory.Equipment, CraftCategory.Recycle };
 
         private class Row
         {
@@ -277,10 +277,10 @@ namespace SurvivalLife.UI
                 collectButton.gameObject.SetActive(craft.Ready);
                 if (craft.Ready)
                 {
-                    bool full = session.StashFree <= 0;
+                    bool full = session.FreeFor(craft.Recipe.output) <= 0;
                     collectButton.interactable = !full && shownNear;
                     SetText(collectLabel, full
-                        ? Loc.Get("ui.camp.stash_full")
+                        ? UiFormat.FullText(craft.Recipe.output)
                         : Loc.Format("ui.camp.craft_collect", craft.Count, UiFormat.ItemName(craft.Recipe.output)));
                 }
             }
@@ -391,6 +391,7 @@ namespace SurvivalLife.UI
             {
                 case CraftCategory.Weapons: return "ui.craft.tab_weapons";
                 case CraftCategory.Equipment: return "ui.craft.tab_equipment";
+                case CraftCategory.Recycle: return "ui.craft.tab_recycle";
                 default: return "ui.craft.tab_ammo";
             }
         }

@@ -241,14 +241,15 @@ namespace SurvivalLife.Camp
             bool watered = Consume(settings.water, settings.waterPerMeal * (season?.waterFactor ?? 1f), ref State.waterDebt);
             float delta = 0f;
             ItemData fuel = dayCycle != null && dayCycle.Seasons != null ? dayCycle.Seasons.heatingFuel : null;
-            if (season != null && season.heatingFuelPerMeal > 0f && fuel != null &&
-                !Consume(fuel, season.heatingFuelPerMeal, ref State.fuelDebt))
+            // Осенью и зимой топят дровами (печь в Доме — вдвое меньше)
+            float heating = season != null ? season.heatingFuelPerMeal * (camp != null ? camp.HeatingFactor : 1f) : 0f;
+            if (heating > 0f && fuel != null && !Consume(fuel, heating, ref State.fuelDebt))
             {
                 delta -= season.moodCold; // мёрзнут
             }
             if (fed && watered)
             {
-                delta += settings.moodFed;
+                delta += settings.moodFed + (camp != null ? camp.FurnitureMoodPerMeal : 0f); // уют: стол, печь
             }
             if (!fed)
             {
@@ -363,6 +364,26 @@ namespace SurvivalLife.Camp
             int meals = Mathf.FloorToInt(Session.CountInStash(item) / perRound);
             return meals * settings.mealIntervalHours;
         }
+
+        /// <summary>
+        /// На сколько часов хватит дров на обогрев в этот сезон: -1 — сейчас не топят (весна, лето) или нет выживших.
+        /// </summary>
+        public float HeatingHours()
+        {
+            int count = State.survivors.Count;
+            SeasonData season = dayCycle != null ? dayCycle.CurrentSeasonData : null;
+            ItemData fuel = dayCycle != null && dayCycle.Seasons != null ? dayCycle.Seasons.heatingFuel : null;
+            if (settings == null || season == null || fuel == null || count == 0 || season.heatingFuelPerMeal <= 0f)
+            {
+                return -1f;
+            }
+            float perRound = season.heatingFuelPerMeal * (camp != null ? camp.HeatingFactor : 1f) * count;
+            int meals = Mathf.FloorToInt(Session.CountInStash(fuel) / Mathf.Max(0.01f, perRound));
+            return meals * settings.mealIntervalHours;
+        }
+
+        /// <summary>Чем топят (дерево) или null.</summary>
+        public ItemData HeatingFuel => dayCycle != null && dayCycle.Seasons != null ? dayCycle.Seasons.heatingFuel : null;
 
         // ---------- Отладка ----------
 

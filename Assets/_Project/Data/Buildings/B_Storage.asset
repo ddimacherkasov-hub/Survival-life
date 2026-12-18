@@ -24,35 +24,129 @@ MonoBehaviour:
   levels:
   - cost: []
     buildTimeSeconds: 0
-    storageCapacity: 150
+    requiredHomeLevel: 0
+    storageCapacity: 250
+    foodCapacity: 60
+    waterCapacity: 60
+    ammoCapacity: 300
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
-      count: 25
+      count: 20
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
-      count: 10
+      count: 6
     buildTimeSeconds: 120
-    storageCapacity: 300
+    requiredHomeLevel: 0
+    storageCapacity: 500
+    foodCapacity: 150
+    waterCapacity: 150
+    ammoCapacity: 600
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 25
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 5
     buildTimeSeconds: 600
-    storageCapacity: 600
+    requiredHomeLevel: 0
+    storageCapacity: 900
+    foodCapacity: 400
+    waterCapacity: 400
+    ammoCapacity: 1000
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 30
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 15
+    buildTimeSeconds: 1200
+    requiredHomeLevel: 3
+    storageCapacity: 1500
+    foodCapacity: 1600
+    waterCapacity: 1600
+    ammoCapacity: 1500
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+  branches: []
+  recipes: []
+  interiorFurniture: []
+  workStat: 0
   prototypeColor: {r: 0.55, g: 0.47, b: 0.38, a: 1}
   prototypeHeight: 2.2

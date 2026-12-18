@@ -27,6 +27,8 @@ namespace SurvivalLife.Camp
         public string branch;
         [Tooltip("На какую ветку идёт стройка (улучшение или переоборудование); пусто — ветка не меняется")]
         public string targetBranch;
+        [Tooltip("Ловушка перед оградой (NightAttackSettings.traps): сгорает в ближайшее нападение. Пусто — нет (версия 27)")]
+        public string trapId;
 
         [Header("Производство")]
         [Tooltip("Сколько продукции накоплено в постройке (дробное — копится понемногу)")]
@@ -360,6 +362,8 @@ namespace SurvivalLife.Camp
         public bool offline;
         [Tooltip("Сколько силы добавило радиовещание")]
         public int radioBonus;
+        [Tooltip("Сколько силы сняли ловушки перед оградой (версия 27)")]
+        public int traps;
         public List<ItemCount> lost = new List<ItemCount>();
         public List<string> injured = new List<string>();
     }
@@ -402,6 +406,10 @@ namespace SurvivalLife.Camp
         public bool allLotsOpen;
         [Tooltip("Вместимость склада по достроенным постройкам. Пересчитывает база (CampController). 0 — без лимита")]
         public int storageCapacity;
+        [Tooltip("Ящики склада: еда, вода, патроны (с версии сохранения 26). Пересчитывает база. 0 — без лимита")]
+        public int foodCapacity;
+        public int waterCapacity;
+        public int ammoCapacity;
         public List<LotState> lots = new List<LotState>();
         [Tooltip("id деталей радио, установленных в радиовышку (открывают локации). С версии сохранения 5")]
         public List<string> radioParts = new List<string>();

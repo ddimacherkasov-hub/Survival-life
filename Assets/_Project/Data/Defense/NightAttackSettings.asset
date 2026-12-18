@@ -12,5 +12,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c20eb716308b4f6284467a620342c51c, type: 3}
   m_Name: NightAttackSettings
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.NightAttackSettings
+  firstAttackDelayHours: 1
+  hoursBetweenAttacks: 2
+  attackHour: 2
+  warnHours: 12
+  baseStrength: 2
+  strengthPerSurvivor: 2
+  strengthPerBuildingLevel: 1
+  strengthPerAttack: 0
+  strengthPerWallUpgrade: 1
+  strengthPerTurretUpgrade: 3
+  strengthSpread: 0.15
+  broadcastStrengthBonus: 0.5
+  battleHours: 1
+  battleKeys:
+  - chatter.battle.1
+  - chatter.battle.2
+  - chatter.battle.3
+  - chatter.battle.4
+  - chatter.battle.5
+  - chatter.battle.6
+  - chatter.battle.7
+  - chatter.battle.8
+  damagePerStrength: 10
+  scratchFactor: 0.1
+  maxStashLoss: 0.3
+  guardInjuryChance: 0.5
+  campInjuryChance: 0.15
+  injuryHours: 12
+  breachMood: 15
+  victoryMood: 5
   repairCostFactor: 0.5
+  traps:
+  - id: stakes
+    nameKey: trap.stakes.name
+    cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 4
+    power: 2
+  - id: wire
+    nameKey: trap.wire.name
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 1
+    power: 4
   debugDamageFraction: 0.4

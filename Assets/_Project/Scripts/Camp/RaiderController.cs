@@ -617,12 +617,7 @@ namespace SurvivalLife.Camp
             {
                 return TradeCheck.NotEnough;
             }
-            int freed = 0;
-            foreach (ItemStack stack in lot.give)
-            {
-                freed += stack != null && stack.item != null ? stack.count : 0;
-            }
-            return Session.StashFree + freed < lot.get.count ? TradeCheck.StashFull : TradeCheck.Ok;
+            return Session.Fits(new[] { lot.get }, lot.give) ? TradeCheck.Ok : TradeCheck.StashFull;
         }
 
         /// <summary>Купить лот: ресурсы уходят, товар — на склад, угроза чуть падает. Гонец ждёт дальше.</summary>

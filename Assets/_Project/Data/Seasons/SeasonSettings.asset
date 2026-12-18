@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.SeasonSettings
   daysPerSeason: 7
   warnHours: 24
-  heatingFuel: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+  heatingFuel: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
   seasons:
   - season: 0
     nameKey: season.spring
@@ -61,7 +61,7 @@ MonoBehaviour:
       factor: 1.5
     foodFactor: 1
     waterFactor: 1
-    heatingFuelPerMeal: 0
+    heatingFuelPerMeal: 0.33333334
     moodCold: 10
     hordeFactor: 1.15
     sunTint: {r: 1, g: 0.84, b: 0.68, a: 1}
@@ -81,7 +81,7 @@ MonoBehaviour:
       factor: 0.75
     foodFactor: 1.25
     waterFactor: 1
-    heatingFuelPerMeal: 0.5
+    heatingFuelPerMeal: 0.6666667
     moodCold: 10
     hordeFactor: 0.85
     sunTint: {r: 0.82, g: 0.9, b: 1, a: 1}
@@ -92,3 +92,4 @@ MonoBehaviour:
     weather: 1
   blendHours: 12
   visualsVersion: 1
+  heatingVersion: 1

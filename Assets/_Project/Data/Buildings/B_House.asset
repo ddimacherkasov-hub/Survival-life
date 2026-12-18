@@ -24,7 +24,11 @@ MonoBehaviour:
   levels:
   - cost: []
     buildTimeSeconds: 0
+    requiredHomeLevel: 0
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
     buildSlots: 2
     producedItem: {fileID: 0}
     producedPerHour: 0
@@ -38,13 +42,24 @@ MonoBehaviour:
     ammoPerAttack: 0
     raidFireFactor: 0
     turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 20
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 5
     buildTimeSeconds: 60
+    requiredHomeLevel: 0
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
     buildSlots: 3
     producedItem: {fileID: 0}
     producedPerHour: 0
@@ -58,6 +73,13 @@ MonoBehaviour:
     ammoPerAttack: 0
     raidFireFactor: 0
     turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 40
@@ -66,7 +88,11 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 5
     buildTimeSeconds: 300
+    requiredHomeLevel: 0
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
     buildSlots: 4
     producedItem: {fileID: 0}
     producedPerHour: 0
@@ -80,10 +106,21 @@ MonoBehaviour:
     ammoPerAttack: 0
     raidFireFactor: 0
     turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   branches: []
   recipes: []
   interiorFurniture:
   - {fileID: 11400000, guid: e0f6ff75c503b8f49ab227d284d01fa1, type: 2}
+  - {fileID: 11400000, guid: 399bbdbb18c8b9740bb7b41beb5d861e, type: 2}
+  - {fileID: 11400000, guid: 140873348cbe4c64686f9463d243444d, type: 2}
+  - {fileID: 11400000, guid: 5b01ad6f7bda4e948af070ecfc67de95, type: 2}
+  - {fileID: 11400000, guid: 39d07a28d3c2f1b4fa42730aefcb2d1f, type: 2}
   workStat: 0
   prototypeColor: {r: 0.62, g: 0.45, b: 0.32, a: 1}
   prototypeHeight: 3

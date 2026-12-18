@@ -202,12 +202,7 @@ namespace SurvivalLife.Camp
             {
                 return TradeCheck.NotEnough;
             }
-            int freed = 0;
-            foreach (ItemStack stack in barter.give)
-            {
-                freed += stack != null && stack.item != null ? stack.count : 0;
-            }
-            return Session.StashFree + freed < barter.get.count ? TradeCheck.StashFull : TradeCheck.Ok;
+            return Session.Fits(new[] { barter.get }, barter.give) ? TradeCheck.Ok : TradeCheck.StashFull;
         }
 
         public bool Barter(string barterId)
@@ -247,7 +242,7 @@ namespace SurvivalLife.Camp
             {
                 return TradeCheck.SoldOut;
             }
-            return Session.StashFree < 1 ? TradeCheck.StashFull : TradeCheck.Ok;
+            return Session.FreeFor(Special(index)) < 1 ? TradeCheck.StashFull : TradeCheck.Ok;
         }
 
         /// <summary>Отдать спецпредложение — вызывать, когда реклама досмотрена.</summary>

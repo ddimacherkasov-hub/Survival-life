@@ -120,7 +120,9 @@ namespace SurvivalLife.Camp
             SurvivorState survivor = BestCandidate();
             survivor.job = SurvivorState.ExpeditionJobPrefix + route.location.id;
             survivor.expeditionStartUtcTicks = DateTime.UtcNow.Ticks;
-            Debug.Log($"[Camp] {survivor.name} ушёл(ла) на вылазку: {route.location.id} ({route.hours} ч)");
+            survivor.byTruck = camp.TryFuelTruck(); // грузовик деда: быстрее и больше добычи, за топливо
+            Debug.Log($"[Camp] {survivor.name} ушёл(ла) на вылазку: {route.location.id} ({TripHours(survivor, route):0.#} ч)" +
+                      (survivor.byTruck ? " на грузовике" : string.Empty));
             Session.NotifySurvivorsChanged();
             Session.Save();
             Changed?.Invoke();
@@ -132,6 +134,19 @@ namespace SurvivalLife.Camp
         {
             int stats = camp.StatWithGear(survivor, SurvivorStat.Aim) + camp.StatWithGear(survivor, SurvivorStat.Strength);
             return Mathf.Max(settings.minInjuryChance, route.injuryChance - settings.injuryPerStat * stats);
+        }
+
+        public CampController Camp => camp;
+
+        /// <summary>Сколько часов идёт вылазка: на грузовике — короче.</summary>
+        public float TripHours(SurvivorState survivor, ExpeditionRoute route)
+        {
+            if (route == null)
+            {
+                return 0f;
+            }
+            BuildingLevel truck = survivor != null && survivor.byTruck ? camp.TruckLevel : null;
+            return route.hours * (truck != null ? 1f - truck.tripSpeedBonus : 1f);
         }
 
         public float SecondsToReturn(SurvivorState survivor)
@@ -146,7 +161,7 @@ namespace SurvivalLife.Camp
             {
                 return 0f;
             }
-            long end = survivor.expeditionStartUtcTicks + (long)(route.hours * TimeSpan.TicksPerHour);
+            long end = survivor.expeditionStartUtcTicks + (long)(TripHours(survivor, route) * TimeSpan.TicksPerHour);
             return Mathf.Max(0f, (float)TimeSpan.FromTicks(end - DateTime.UtcNow.Ticks).TotalSeconds);
         }
 
@@ -185,7 +200,7 @@ namespace SurvivalLife.Camp
                     continue;
                 }
                 ExpeditionRoute route = settings.RouteTo(survivor.ExpeditionLocationId);
-                long end = route != null ? survivor.expeditionStartUtcTicks + (long)(route.hours * TimeSpan.TicksPerHour) : now;
+                long end = route != null ? survivor.expeditionStartUtcTicks + (long)(TripHours(survivor, route) * TimeSpan.TicksPerHour) : now;
                 if (now >= end)
                 {
                     Return(survivor, route, end, now);
@@ -205,10 +220,14 @@ namespace SurvivalLife.Camp
             var report = new ExpeditionReport { SurvivorName = survivor.name, Survivor = survivor, LocationId = survivor.ExpeditionLocationId };
             survivor.job = string.Empty;
             survivor.expeditionStartUtcTicks = 0;
+            BuildingLevel truck = survivor.byTruck ? camp.TruckLevel : null;
+            survivor.byTruck = false;
             if (route != null && route.loot != null)
             {
-                report.Injured = UnityEngine.Random.value < InjuryChance(survivor, route);
-                float factor = 1f + settings.lootPerEndurance * camp.StatWithGear(survivor, SurvivorStat.Endurance);
+                float injury = InjuryChance(survivor, route) * (truck != null ? 1f - truck.tripInjuryReduction : 1f);
+                report.Injured = UnityEngine.Random.value < injury;
+                float factor = (1f + settings.lootPerEndurance * camp.StatWithGear(survivor, SurvivorStat.Endurance)) *
+                               (truck != null ? 1f + truck.tripLootBonus : 1f);
                 if (report.Injured)
                 {
                     factor *= settings.injuredLootFactor;

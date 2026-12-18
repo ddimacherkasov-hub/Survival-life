@@ -25,6 +25,20 @@ namespace SurvivalLife.Camp
         [Min(0)] public int beds;
         [Tooltip("Цвет на схеме интерьера")]
         public Color color = new Color(0.55f, 0.4f, 0.3f);
+        [Tooltip("Сколько штук можно поставить во всём лагере (0 — сколько влезет)")]
+        [Min(0)] public int maxCount;
+
+        [Header("Эффекты (суммируются по всей мебели лагеря)")]
+        [Tooltip("Печь: дров на обогрев × это (0.5 — вдвое меньше; 0 — не влияет)")]
+        [Range(0f, 1f)] public float heatingFactor;
+        [Tooltip("Уют: настроение каждого выжившего за приём пищи (стол, печь)")]
+        [Min(0f)] public float moodPerMeal;
+        [Tooltip("Полки: к ящику еды на складе")]
+        [Min(0)] public int foodBoxBonus;
+        [Tooltip("Полки: к ящику воды на складе")]
+        [Min(0)] public int waterBoxBonus;
+        [Tooltip("Верстак: крафт во всех мастерских быстрее на эту долю")]
+        [Min(0f)] public float craftSpeedBonus;
 
         /// <summary>Размер с учётом поворота.</summary>
         public Vector2Int Size(bool rotated) => rotated ? new Vector2Int(height, width) : new Vector2Int(width, height);

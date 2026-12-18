@@ -287,6 +287,33 @@ namespace SurvivalLife.UI
             SetText(removeLabel, Loc.Get(selectedPiece >= 0 ? "ui.interior.remove" : "ui.interior.remove_hint"));
         }
 
+        /// <summary>Что даёт мебель: «кровать», «дров на обогрев −50%, настроение +1 за еду»...</summary>
+        private static string EffectText(FurnitureData data)
+        {
+            var parts = new List<string>();
+            if (data.beds > 0)
+            {
+                parts.Add(Loc.Format("ui.furniture.beds", data.beds));
+            }
+            if (data.heatingFactor > 0f && data.heatingFactor < 1f)
+            {
+                parts.Add(Loc.Format("ui.furniture.heating", Mathf.RoundToInt((1f - data.heatingFactor) * 100f)));
+            }
+            if (data.moodPerMeal > 0f)
+            {
+                parts.Add(Loc.Format("ui.furniture.mood", data.moodPerMeal.ToString("0.#")));
+            }
+            if (data.foodBoxBonus > 0 || data.waterBoxBonus > 0)
+            {
+                parts.Add(Loc.Format("ui.furniture.boxes", data.foodBoxBonus, data.waterBoxBonus));
+            }
+            if (data.craftSpeedBonus > 0f)
+            {
+                parts.Add(Loc.Format("ui.furniture.craft", Mathf.RoundToInt(data.craftSpeedBonus * 100f)));
+            }
+            return string.Join(", ", parts);
+        }
+
         private void RefreshStatus()
         {
             builder.Clear();
@@ -295,6 +322,16 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.interior.selected", Loc.Get(selectedFurniture.nameKey),
                     FootprintText(selectedFurniture.Size(rotated)), UiFormat.Cost(selectedFurniture.cost, session)));
+                string effect = EffectText(selectedFurniture);
+                if (!string.IsNullOrEmpty(effect))
+                {
+                    builder.Append('\n').Append(effect);
+                }
+                if (selectedFurniture.maxCount > 0)
+                {
+                    builder.Append(' ').Append(Loc.Format("ui.furniture.count", camp.FurnitureCount(selectedFurniture.id),
+                        selectedFurniture.maxCount));
+                }
             }
             if (!camp.IsHeroNear(lot))
             {
@@ -435,6 +472,7 @@ namespace SurvivalLife.UI
                 case FurnitureCheck.TooFar: return Loc.Get("ui.interior.come_closer");
                 case FurnitureCheck.BedInUse: return Loc.Get("ui.interior.bed_in_use");
                 case FurnitureCheck.StashFull: return Loc.Get("ui.interior.stash_full");
+                case FurnitureCheck.MaxCount: return Loc.Get("ui.interior.max_count");
                 default: return Loc.Get("ui.interior.cant");
             }
         }

@@ -24,6 +24,8 @@ namespace SurvivalLife.Camp
         TooFar,
         BedInUse,
         StashFull,
+        /// <summary>Такой мебели в лагере уже столько, сколько можно (FurnitureData.maxCount).</summary>
+        MaxCount,
     }
 
     /// <summary>

@@ -688,6 +688,13 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.MaxLevel);
             }
+            if (next.requiredHomeLevel > HomeLevel)
+            {
+                // Как требование постройки: «Нужно: Дом ур. N» (Склад 4 — только с Домом 3)
+                BuildingData house = buildingDatabase != null ? buildingDatabase.GetById(HouseId) : null;
+                return new BuildCheckResult(BuildCheck.Requirement,
+                    house != null ? new BuildingRequirement { building = house, level = next.requiredHomeLevel } : null);
+            }
             if (BuildersBusy)
             {
                 return new BuildCheckResult(BuildCheck.BuildersBusy);
@@ -984,7 +991,7 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Действие «Разгрузить»: герой у склада, в рюкзаке что-то есть и на складе есть место.</summary>
-        public bool CanUnloadAtNearby => IsStorage(NearbyLot) && Session.CarriedTotal > 0 && Session.StashFree > 0;
+        public bool CanUnloadAtNearby => IsStorage(NearbyLot) && Session.CarriedTotal > 0 && Session.CanUnloadSome;
 
         /// <summary>Действие «Построить здесь» доступно (режим выбора участка + герой у подходящего участка).</summary>
         public bool CanPlaceAtNearby => Placing != null && NearbyLot != null && NearbyLot.IsEmpty && NearbyLot.CanHost(Placing) &&
@@ -1212,7 +1219,8 @@ namespace SurvivalLife.Camp
         /// <summary>Время крафта с учётом работников.</summary>
         public float CraftTime(BuildingLot lot, CraftRecipe recipe)
         {
-            return recipe == null ? 0f : recipe.craftTimeSeconds / (1f + WorkBonus(lot));
+            // Работники и верстак в Доме
+            return recipe == null ? 0f : recipe.craftTimeSeconds / (1f + WorkBonus(lot) + FurnitureCraftBonus);
         }
 
         /// <summary>Кто встанет на работу следующим: свободный выживший с лучшим подходящим статом. null — некого.</summary>
@@ -1300,7 +1308,7 @@ namespace SurvivalLife.Camp
         /// <summary>Вместимость склада и число кроватей (жильё) по достроенным постройкам.</summary>
         private void RecalculateStorageCapacity()
         {
-            int capacity = 0;
+            int capacity = 0, food = 0, water = 0, ammo = 0;
             int beds = 0;
             foreach (LotState state in State.lots)
             {
@@ -1308,6 +1316,9 @@ namespace SurvivalLife.Camp
                 if (level != null)
                 {
                     capacity += level.storageCapacity;
+                    food += level.foodCapacity;
+                    water += level.waterCapacity;
+                    ammo += level.ammoCapacity;
                     BuildingData data = buildingDatabase.GetById(state.buildingId);
                     if (data != null && data.category == BuildingCategory.Living)
                     {
@@ -1316,7 +1327,14 @@ namespace SurvivalLife.Camp
                     }
                 }
             }
-            Session.SetStashCapacity(capacity);
+            // Полки в Доме — к ящикам еды и воды (только когда склад уже есть)
+            if (food > 0 || water > 0)
+            {
+                (int shelfFood, int shelfWater) = FurnitureBoxBonus();
+                food += shelfFood;
+                water += shelfWater;
+            }
+            Session.SetStashCapacity(capacity, food, water, ammo);
             if (State.bedCapacity != beds)
             {
                 State.bedCapacity = beds;
@@ -1379,6 +1397,7 @@ namespace SurvivalLife.Camp
             lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing, state?.branch);
             lot.SetLocked(!IsLotOpen(lot));
             lot.SetDamage(DamageFraction(lot));
+            lot.SetTrap(state != null && !string.IsNullOrEmpty(state.trapId));
             UpdateReadyMarker(lot, state);
         }
 

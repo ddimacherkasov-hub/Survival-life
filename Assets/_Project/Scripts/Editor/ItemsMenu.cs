@@ -103,6 +103,12 @@ namespace SurvivalLife.EditorTools
                 var item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
                 if (item != null)
                 {
+                    // Старые ассеты: вода — питьё (свой ящик на складе)
+                    if (spec.Id == "water" && !item.drink)
+                    {
+                        item.drink = true;
+                        EditorUtility.SetDirty(item);
+                    }
                     skipped++;
                     continue;
                 }
@@ -118,6 +124,7 @@ namespace SurvivalLife.EditorTools
                 item.lootWeight = spec.LootWeight;
                 item.healAmount = spec.Heal;
                 item.prototypeColor = spec.Color;
+                item.drink = spec.Id == "water";
                 ConfigureAmmo(item);
                 ConfigureEquipment(item);
                 if (item.id == "pistol")

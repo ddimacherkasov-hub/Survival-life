@@ -22,6 +22,8 @@ namespace SurvivalLife.Camp
         Large,
         /// <summary>Место у ограды — для частокола и турелей.</summary>
         Perimeter,
+        /// <summary>Гараж у ворот (открывает Дом 3) — для грузовика деда.</summary>
+        Garage,
     }
 
     /// <summary>Требование: постройка X должна быть уровня не ниже N.</summary>
@@ -40,10 +42,18 @@ namespace SurvivalLife.Camp
         public List<ItemStack> cost = new List<ItemStack>();
         [Tooltip("Время постройки/улучшения в секундах")]
         [Min(0)] public float buildTimeSeconds = 30f;
+        [Tooltip("Улучшить до этого уровня можно только с Домом не ниже этого уровня. 0 — не важно")]
+        [Min(0)] public int requiredHomeLevel;
 
         [Header("Эффекты уровня")]
-        [Tooltip("Сколько добавляет к вместимости склада (в штуках предметов)")]
+        [Tooltip("Сколько добавляет к вместимости склада (в штуках предметов). Еда, вода и патроны сюда не входят — у них свои ящики")]
         [Min(0)] public int storageCapacity;
+        [Tooltip("Ящик еды на складе: сколько штук еды (консервы)")]
+        [Min(0)] public int foodCapacity;
+        [Tooltip("Ящик воды на складе: сколько штук питья")]
+        [Min(0)] public int waterCapacity;
+        [Tooltip("Ящик патронов на складе: сколько патронов всех видов вместе")]
+        [Min(0)] public int ammoCapacity;
         [Tooltip("Дом: сколько строек и улучшений может идти одновременно (строители). 0 — не влияет")]
         [Min(0)] public int buildSlots;
         [Tooltip("Что производит (еда, вода...). Пусто — ничего")]
@@ -71,6 +81,24 @@ namespace SurvivalLife.Camp
         [Min(0)] public float raidFireFactor;
         [Tooltip("Как выглядит и стреляет турель (стволы на заглушке, очереди в ночном бою)")]
         public TurretStyle turretStyle;
+
+        [Header("Тир: тренировка меткости выживших")]
+        [Tooltip("До какой меткости тренирует (0 — не тир)")]
+        [Min(0)] public int trainMaxAim;
+        [Tooltip("Цена одной тренировки (+1 меткость)")]
+        public List<ItemStack> trainCost = new List<ItemStack>();
+        [Tooltip("Один выживший — не чаще, чем раз в столько реальных часов")]
+        [Min(0f)] public float trainCooldownHours;
+
+        [Header("Грузовик: вылазки выживших")]
+        [Tooltip("Вылазка на грузовике короче на эту долю (0.25 — на 25%)")]
+        [Range(0f, 0.9f)] public float tripSpeedBonus;
+        [Tooltip("Добычи с вылазки на грузовике больше на эту долю")]
+        [Min(0f)] public float tripLootBonus;
+        [Tooltip("Шанс ранения на вылазке на грузовике меньше на эту долю")]
+        [Range(0f, 1f)] public float tripInjuryReduction;
+        [Tooltip("Топлива за поездку (нет топлива — идут пешком, без бонусов)")]
+        [Min(0)] public int tripFuel;
 
         /// <summary>Огонь против рейдеров (днём).</summary>
         public int RaidFirePower => Mathf.RoundToInt(defensePower * (raidFireFactor > 0f ? raidFireFactor : 1f));
@@ -110,6 +138,8 @@ namespace SurvivalLife.Camp
         Weapons,
         /// <summary>Шлем, броня, штаны, ботинки.</summary>
         Equipment,
+        /// <summary>Переработка лишнего: дерево → топливо, ткань → бинты, патроны → металл, металл → детали.</summary>
+        Recycle,
     }
 
     /// <summary>Рецепт крафта в постройке (Мастерская): что тратим, что получаем, сколько ждать.</summary>

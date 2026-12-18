@@ -55,6 +55,12 @@ namespace SurvivalLife.EditorTools
                     AssetDatabase.SaveAssets();
                     Debug.Log("[Survival Life] Сезоны: добавлен вид (свет, земля, погода)");
                 }
+                if (FillHeating(settings, AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath)))
+                {
+                    EditorUtility.SetDirty(settings);
+                    AssetDatabase.SaveAssets();
+                    Debug.Log("[Survival Life] Сезоны: обогрев дровами осенью и зимой");
+                }
                 return settings;
             }
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Data/Seasons"))
@@ -65,7 +71,7 @@ namespace SurvivalLife.EditorTools
             ItemData food = items != null ? items.GetById("food_can") : null;
             ItemData water = items != null ? items.GetById("water") : null;
             settings = ScriptableObject.CreateInstance<SeasonSettings>();
-            settings.heatingFuel = items != null ? items.GetById("fuel") : null;
+            settings.heatingFuel = items != null ? items.GetById("wood") : null;
             SeasonProduction P(ItemData item, float factor) => new SeasonProduction { item = item, factor = factor };
             settings.seasons = new List<SeasonData>
             {
@@ -84,14 +90,38 @@ namespace SurvivalLife.EditorTools
                 {
                     season = Season.Winter, nameKey = "season.winter", morningHour = 7f, nightHour = 19f,
                     production = new List<SeasonProduction> { P(food, 0f), P(water, 0.75f) }, foodFactor = 1.25f,
-                    heatingFuelPerMeal = 0.5f, moodCold = 10f, hordeFactor = 0.85f,
+                    moodCold = 10f, hordeFactor = 0.85f,
                 },
             };
             FillSeasonVisuals(settings);
+            FillHeating(settings, items);
             AssetDatabase.CreateAsset(settings, SeasonsPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Создан " + SeasonsPath);
             return settings;
+        }
+
+        /// <summary>
+        /// Обогрев (18.12, «куда девать дерево»): топят дровами — осенью 1, зимой 2 на выжившего в сутки
+        /// (приём пищи раз в 8 ч: 1/3 и 2/3). Один раз (heatingVersion), дальше — в Inspector.
+        /// </summary>
+        private static bool FillHeating(SeasonSettings settings, ItemDatabase items)
+        {
+            if (settings.heatingVersion >= 1)
+            {
+                return false;
+            }
+            ItemData wood = items != null ? items.GetById("wood") : null;
+            if (wood != null)
+            {
+                settings.heatingFuel = wood;
+            }
+            foreach (SeasonData season in settings.seasons)
+            {
+                season.heatingFuelPerMeal = season.season == Season.Winter ? 2f / 3f : season.season == Season.Autumn ? 1f / 3f : 0f;
+            }
+            settings.heatingVersion = 1;
+            return true;
         }
 
         /// <summary>

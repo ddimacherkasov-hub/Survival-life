@@ -30,24 +30,62 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 10
     buildTimeSeconds: 90
+    requiredHomeLevel: 0
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 1
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 20
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 5
     buildTimeSeconds: 300
+    requiredHomeLevel: 0
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 2
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 20
@@ -56,12 +94,31 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 10
     buildTimeSeconds: 900
+    requiredHomeLevel: 0
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 3
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 25
@@ -70,12 +127,32 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 15
     buildTimeSeconds: 1200
+    requiredHomeLevel: 0
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 4
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+  branches: []
   recipes:
   - id: craft_ammo_pistol
     category: 0
@@ -277,6 +354,43 @@ MonoBehaviour:
       count: 6
     craftTimeSeconds: 600
     minLevel: 4
+  - id: recycle_charcoal
+    category: 3
+    output: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+    outputCount: 2
+    cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 6
+    craftTimeSeconds: 60
+    minLevel: 1
+  - id: recycle_bandage
+    category: 3
+    output: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
+    outputCount: 2
+    cost:
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 4
+    craftTimeSeconds: 45
+    minLevel: 1
+  - id: recycle_ammo_metal
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 2
+    cost:
+    - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+      count: 30
+    craftTimeSeconds: 30
+    minLevel: 1
+  - id: recycle_parts
+    category: 3
+    output: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    outputCount: 3
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 10
+    craftTimeSeconds: 120
+    minLevel: 2
+  interiorFurniture: []
   workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}
   prototypeHeight: 2.4

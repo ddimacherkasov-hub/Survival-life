@@ -38,6 +38,15 @@ namespace SurvivalLife.Items
         Feet,
     }
 
+    /// <summary>В какой ящик склада кладётся предмет: у еды, воды и патронов — свои ящики со своей вместимостью.</summary>
+    public enum StashBox
+    {
+        General,
+        Food,
+        Water,
+        Ammo,
+    }
+
     public enum AmmoType
     {
         Standard,
@@ -67,6 +76,8 @@ namespace SurvivalLife.Items
 
         [Header("Свойства")]
         public ItemCategory category = ItemCategory.Resource;
+        [Tooltip("Питьё (вода): на складе лежит в ящике воды, а не еды. Только для категории Food")]
+        public bool drink;
         [Tooltip("Сколько штук помещается в одну ячейку рюкзака")]
         [Min(1)] public int maxStack = 20;
         [Tooltip("Редкость 0..1 — для таблиц лута (1 = часто, 0.1 = редко)")]
@@ -77,6 +88,11 @@ namespace SurvivalLife.Items
         [Header("Оружие")]
         [Tooltip("Если это оружие (категория Weapon) — его параметры. Герой может стрелять из него, пока оно в рюкзаке")]
         public WeaponData weapon;
+
+        /// <summary>Ящик склада: патроны — в ящик патронов, еда — в ящик еды, питьё — в ящик воды, остальное — общий склад.</summary>
+        public StashBox Box => category == ItemCategory.Ammo ? StashBox.Ammo
+            : category == ItemCategory.Food ? (drink ? StashBox.Water : StashBox.Food)
+            : StashBox.General;
 
         [Header("Патроны (для категории Ammo)")]
         public AmmoType ammoType = AmmoType.Standard;

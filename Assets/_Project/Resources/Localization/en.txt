@@ -757,6 +757,13 @@ ui.camp.effect_production	{0}: {1} per hour (stores up to {2})
 ui.camp.stored	· stored {0}/{1}
 ui.camp.collect	Collect\n{0} × {1}
 ui.camp.stash_full	Storage full\n(upgrade storage)
+ui.camp.box_full_food	Food box full\n(upgrade storage)
+ui.camp.box_full_water	Water box full\n(upgrade storage)
+ui.camp.box_full_ammo	Ammo box full\n(upgrade storage)
+ui.camp.effect_boxes	boxes: food {0}, water {1}, ammo {2}
+ui.stash.boxes	Boxes — food {0} · water {1} · ammo {2}
+ui.stash.supply_hours	{0} h
+ui.stash.supply_days	{0} d
 ui.camp.craft_open	Craft\n(ammo, weapons, gear)
 ui.craft.title	{0} — crafting (lvl {1} of {2})
 ui.craft.tab_ammo	Ammo
@@ -992,3 +999,41 @@ building.generator.name	Generator
 building.radio_tower.name	Radio Tower
 building.wall.name	Palisade
 building.turret.name	Turret
+# 18.12: куда девать ресурсы
+building.range.name	Shooting range
+building.truck.name	Grandpa's truck
+ui.camp.lot_garage	Garage by the gate
+ui.camp.upgrade_locked	Lv. {0} — {1}
+ui.craft.tab_recycle	Recycling
+trap.stakes.name	Stakes
+trap.wire.name	Barbed wire
+ui.trap.place	{0}: horde −{1}\n{2}
+ui.trap.placed	Outside the fence: {0} (horde −{1}, burns out overnight)
+ui.trap.total	· traps −{0}
+ui.attack.warning_traps	(traps −{0})
+ui.attack.report_traps	Traps outside the fence took {0} off the horde
+ui.range.effect	trains aim up to {0}: {1} each, once per {2} h per person
+ui.range.gain	aim up to {0}
+ui.range.train	{0}: aim {1} → {2}\n{3}
+ui.range.cooldown	{0} (aim {1}) — again in {2}
+ui.range.busy	{0} (aim {1}) — injured
+ui.range.nobody	Nobody to train — everyone is a sharpshooter
+ui.truck.effect	truck trips: {0}; {1} fuel per trip
+ui.truck.effect_injury	−{0}% injuries
+ui.expeditions.truck	Next one takes the truck: {0}% faster, +{1}% loot, −{2} fuel
+ui.expeditions.truck_no_fuel	The truck is idle: needs {0} fuel per trip — they'll walk
+ui.expeditions.by_truck	 (by truck)
+furniture.stove.name	Stove
+furniture.table.name	Table
+furniture.shelves.name	Supply shelves
+furniture.workbench.name	Workbench
+ui.furniture.beds	beds {0}
+ui.furniture.heating	heating wood −{0}%
+ui.furniture.mood	mood +{0} per meal
+ui.furniture.boxes	boxes: food +{0}, water +{1}
+ui.furniture.craft	crafting {0}% faster
+ui.furniture.count	(in camp {0}/{1})
+ui.interior.max_count	Can't place any more of this
+ui.base.heating_label	{0} · {1}
+ui.truck.faster	{0}% faster
+ui.truck.loot	+{0}% loot

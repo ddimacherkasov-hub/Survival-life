@@ -553,7 +553,7 @@ namespace SurvivalLife.Quests
             {
                 return QuestClaimCheck.NotCompleted;
             }
-            int handedIn = 0;
+            var handedIn = new List<ItemStack>();
             foreach (QuestGoal goal in quest.goals)
             {
                 if (goal.type == QuestGoalType.HaveItems && goal.consume && goal.item != null)
@@ -562,18 +562,10 @@ namespace SurvivalLife.Quests
                     {
                         return QuestClaimCheck.MissingItems;
                     }
-                    handedIn += goal.count;
+                    handedIn.Add(new ItemStack(goal.item, goal.count));
                 }
             }
-            int reward = 0;
-            foreach (ItemStack stack in quest.rewards)
-            {
-                if (stack != null && stack.item != null)
-                {
-                    reward += stack.count;
-                }
-            }
-            return reward > Session.StashFree + handedIn ? QuestClaimCheck.StashFull : QuestClaimCheck.Ok;
+            return Session.Fits(quest.rewards, handedIn) ? QuestClaimCheck.Ok : QuestClaimCheck.StashFull;
         }
 
         /// <summary>Забрать награду: сдать предметы (если надо), положить награду на склад, открыть следующие задания.</summary>

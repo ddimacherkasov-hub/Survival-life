@@ -190,6 +190,20 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.expeditions.away_line", survivor.name,
                     expeditions.LocationName(survivor.ExpeditionLocationId), UiFormat.Time(expeditions.SecondsToReturn(survivor))));
+                if (survivor.byTruck)
+                {
+                    builder.Append(Loc.Get("ui.expeditions.by_truck"));
+                }
+            }
+            // Грузовик деда: следующий поедет на нём, если хватает топлива
+            BuildingLevel truck = expeditions.Camp != null ? expeditions.Camp.TruckLevel : null;
+            bool truckReady = truck != null && expeditions.Camp.CanUseTruck;
+            if (truck != null)
+            {
+                builder.Append('\n').Append(truckReady
+                    ? Loc.Format("ui.expeditions.truck", Mathf.RoundToInt(truck.tripSpeedBonus * 100f),
+                        Mathf.RoundToInt(truck.tripLootBonus * 100f), truck.tripFuel)
+                    : UiFormat.Warning(Loc.Format("ui.expeditions.truck_no_fuel", truck.tripFuel)));
             }
             foreach (string notice in notices)
             {
@@ -210,7 +224,7 @@ namespace SurvivalLife.UI
                 string problem = expeditions.Check(route);
                 builder.Clear();
                 builder.Append("<b>").Append(expeditions.LocationName(route.location != null ? route.location.id : "?")).Append("</b>  ")
-                    .Append(Loc.Format("ui.expeditions.hours", route.hours));
+                    .Append(Loc.Format("ui.expeditions.hours", (route.hours * (truckReady ? 1f - truck.tripSpeedBonus : 1f)).ToString("0.#")));
                 builder.Append("\n<size=19>");
                 if (problem == null)
                 {

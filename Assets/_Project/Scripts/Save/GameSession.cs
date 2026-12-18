@@ -52,7 +52,7 @@ namespace SurvivalLife.Save
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
-        private const int SaveVersion = 25;
+        private const int SaveVersion = 27;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -556,22 +556,113 @@ namespace SurvivalLife.Save
             return stack != null ? stack.count : 0;
         }
 
-        /// <summary>Вместимость склада в штуках (0 — без лимита: лагерь ещё не открывали).</summary>
+        /// <summary>Вместимость общего склада в штуках (без ящиков еды, воды и патронов). 0 — без лимита: лагерь ещё не открывали.</summary>
         public int StashCapacity => Camp.storageCapacity;
 
-        /// <summary>Сколько всего штук на складе.</summary>
+        /// <summary>Сколько всего штук на складе (вместе с ящиками).</summary>
         public int StashTotal => Total(stash);
 
-        public int StashFree => StashCapacity > 0 ? Mathf.Max(0, StashCapacity - StashTotal) : int.MaxValue;
+        /// <summary>Сколько штук лежит в общем складе (без ящиков еды, воды и патронов).</summary>
+        public int StashUsed => BoxTotal(StashBox.General);
 
-        /// <summary>Кладёт на склад сколько влезет. Возвращает, сколько положено.</summary>
+        /// <summary>Свободно в общем складе.</summary>
+        public int StashFree => BoxFree(StashBox.General);
+
+        /// <summary>Вместимость ящика (0 — без лимита).</summary>
+        public int BoxCapacity(StashBox box) => box switch
+        {
+            StashBox.Food => Camp.foodCapacity,
+            StashBox.Water => Camp.waterCapacity,
+            StashBox.Ammo => Camp.ammoCapacity,
+            _ => Camp.storageCapacity,
+        };
+
+        /// <summary>Сколько штук лежит в ящике.</summary>
+        public int BoxTotal(StashBox box)
+        {
+            int total = 0;
+            foreach (ItemStack stack in stash)
+            {
+                if (stack != null && stack.item != null && stack.item.Box == box)
+                {
+                    total += stack.count;
+                }
+            }
+            return total;
+        }
+
+        public int BoxFree(StashBox box)
+        {
+            int capacity = BoxCapacity(box);
+            return capacity > 0 ? Mathf.Max(0, capacity - BoxTotal(box)) : int.MaxValue;
+        }
+
+        public bool IsBoxFull(StashBox box) => BoxCapacity(box) > 0 && BoxFree(box) <= 0;
+
+        /// <summary>Сколько штук этого предмета ещё влезет (в его ящик).</summary>
+        public int FreeFor(ItemData item) => item != null ? BoxFree(item.Box) : 0;
+
+        /// <summary>
+        /// Влезет ли на склад всё из incoming, если сначала забрать outgoing (обмен, награда за сданное).
+        /// Считается по ящикам: место под патроны не освобождает сданное дерево.
+        /// </summary>
+        public bool Fits(IEnumerable<ItemStack> incoming, IEnumerable<ItemStack> outgoing = null)
+        {
+            var need = new Dictionary<StashBox, int>();
+            if (incoming != null)
+            {
+                foreach (ItemStack stack in incoming)
+                {
+                    if (stack != null && stack.item != null && stack.count > 0)
+                    {
+                        need[stack.item.Box] = (need.TryGetValue(stack.item.Box, out int n) ? n : 0) + stack.count;
+                    }
+                }
+            }
+            if (outgoing != null)
+            {
+                foreach (ItemStack stack in outgoing)
+                {
+                    if (stack != null && stack.item != null && stack.count > 0 && need.ContainsKey(stack.item.Box))
+                    {
+                        need[stack.item.Box] -= stack.count;
+                    }
+                }
+            }
+            foreach (KeyValuePair<StashBox, int> entry in need)
+            {
+                if (entry.Value > 0 && entry.Value > BoxFree(entry.Key))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Влезет ли на склад хоть что-то из рюкзака.</summary>
+        public bool CanUnloadSome
+        {
+            get
+            {
+                foreach (ItemStack stack in carried)
+                {
+                    if (stack != null && !stack.IsEmpty && FreeFor(stack.item) > 0)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Кладёт на склад (в ящик предмета) сколько влезет. Возвращает, сколько положено.</summary>
         public int AddToStash(ItemData item, int count)
         {
             if (item == null || count <= 0)
             {
                 return 0;
             }
-            int added = Mathf.Min(count, StashFree);
+            int added = Mathf.Min(count, FreeFor(item));
             if (added <= 0)
             {
                 return 0;
@@ -581,15 +672,19 @@ namespace SurvivalLife.Save
             return added;
         }
 
-        /// <summary>Вызывает база, когда меняются постройки со вместимостью.</summary>
-        public void SetStashCapacity(int capacity)
+        /// <summary>Вызывает база, когда меняются постройки со вместимостью: общий склад и ящики еды, воды, патронов.</summary>
+        public void SetStashCapacity(int capacity, int food, int water, int ammo)
         {
             capacity = Mathf.Max(0, capacity);
-            if (Camp.storageCapacity == capacity)
+            if (Camp.storageCapacity == capacity && Camp.foodCapacity == food && Camp.waterCapacity == water &&
+                Camp.ammoCapacity == ammo)
             {
                 return;
             }
             Camp.storageCapacity = capacity;
+            Camp.foodCapacity = Mathf.Max(0, food);
+            Camp.waterCapacity = Mathf.Max(0, water);
+            Camp.ammoCapacity = Mathf.Max(0, ammo);
             StashChanged?.Invoke();
         }
 
@@ -1040,6 +1135,10 @@ namespace SurvivalLife.Save
                 {
                     Camp.allLotsOpen = true; // игра уже идёт — участки по уровню Дома не закрываем
                 }
+                // До версии 26 ящиков еды, воды и патронов не было: их вместимость 0 (без лимита), пока база не пересчитает
+                // по уровню Склада (CampController при загрузке базы). Еда и патроны со старого склада переезжают в ящики сами.
+                // Версия 27: ловушки (LotState.trapId), тир (SurvivorState.lastTrainUtcTicks), грузовик (byTruck) —
+                // по умолчанию пусто/0/false, миграция не нужна.
                 if (data.version < 22 && GetStat(StatRaids) > 0)
                 {
                     Camp.tutorial.skipped = true; // игра уже идёт — обучение не показываем

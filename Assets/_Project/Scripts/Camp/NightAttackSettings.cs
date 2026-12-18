@@ -77,8 +77,25 @@ namespace SurvivalLife.Camp
         [Tooltip("Полная починка разрушенной постройки стоит эту долю цены её уровня (поломка наполовину — половину от этого)")]
         [Range(0f, 2f)] public float repairCostFactor = 0.5f;
 
+        [Header("Ловушки перед оградой (одноразовые, на одно нападение)")]
+        [Tooltip("Колья, колючая проволока... Ставятся на участки обороны, ослабляют орду и сгорают за ночь. id — в сохранение")]
+        public List<TrapData> traps = new List<TrapData>();
+
+        public TrapData GetTrap(string id) => string.IsNullOrEmpty(id) ? null : traps.Find(t => t != null && t.id == id);
+
         [Header("Отладка")]
         [Tooltip("Кнопка «Повредить (отладка)» снимает эту долю прочности")]
         [Range(0f, 1f)] public float debugDamageFraction = 0.4f;
+    }
+
+    /// <summary>Ловушка у ограды: цена и на сколько ослабляет орду. id в сохранениях не менять.</summary>
+    [System.Serializable]
+    public class TrapData
+    {
+        public string id = "stakes";
+        public string nameKey = "trap.stakes.name";
+        public List<SurvivalLife.Items.ItemStack> cost = new List<SurvivalLife.Items.ItemStack>();
+        [Tooltip("Сколько силы орды снимает (сгорает за одно нападение)")]
+        [Min(1)] public int power = 2;
     }
 }

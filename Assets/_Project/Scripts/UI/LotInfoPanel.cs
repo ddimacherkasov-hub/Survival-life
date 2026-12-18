@@ -348,7 +348,8 @@ namespace SurvivalLife.UI
             }
             bool hasAction = production.Active || ((next != null || fork) && !lot.IsConstructing) ||
                              (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0) ||
-                             recipes.Count > 0 || canInstall;
+                             recipes.Count > 0 || canInstall || camp.IsRange(lot) ||
+                             (camp.CanHaveTrap(lot) && camp.TrapOf(lot) == null);
             if (hasAction && !shownNear)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.camp.come_closer")));
@@ -370,7 +371,7 @@ namespace SurvivalLife.UI
             // Склад: сначала «Разгрузить рюкзак»
             if (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0)
             {
-                bool full = session.StashFree <= 0;
+                bool full = !session.CanUnloadSome;
                 string label = full
                     ? Loc.Get("ui.camp.stash_full")
                     : Loc.Format("ui.camp.unload", session.CarriedTotal);
@@ -379,9 +380,9 @@ namespace SurvivalLife.UI
 
             if (production.Active)
             {
-                bool stashFull = session != null && session.StashFree <= 0;
+                bool stashFull = session != null && session.FreeFor(production.Item) <= 0;
                 string label = stashFull
-                    ? Loc.Get("ui.camp.stash_full")
+                    ? UiFormat.FullText(production.Item)
                     : Loc.Format("ui.camp.collect", production.Stored, Loc.Get(production.Item.nameKey));
                 SetButton(index++, label, production.Stored > 0 && !stashFull && shownNear, () => camp.Collect(lot), "collect");
             }
@@ -445,6 +446,12 @@ namespace SurvivalLife.UI
                         UiFormat.Time(next.buildTimeSeconds))
                     : Loc.Format("ui.camp.upgrade_with", lot.Level + 1, gain, UiFormat.Cost(next.cost, session),
                         UiFormat.Time(next.buildTimeSeconds));
+                if (check.Code == BuildCheck.Requirement && check.MissingRequirement?.building != null)
+                {
+                    // Улучшение закрыто уровнем Дома: «Ур. 4 — нужно: Дом ур. 3»
+                    label = Loc.Format("ui.camp.upgrade_locked", lot.Level + 1, Loc.Format("ui.camp.reason_requires",
+                        Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level));
+                }
                 SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot));
             }
 
@@ -456,9 +463,9 @@ namespace SurvivalLife.UI
             // Крафт: «Забрать» (готово) / «Доделать» (отладка), потом все рецепты
             if (craft.Ready)
             {
-                bool full = session != null && session.StashFree <= 0;
+                bool full = session != null && session.FreeFor(craft.Recipe.output) <= 0;
                 string label = full
-                    ? Loc.Get("ui.camp.stash_full")
+                    ? UiFormat.FullText(craft.Recipe.output)
                     : Loc.Format("ui.camp.craft_collect", craft.Count, Loc.Get(craft.Recipe.output.nameKey));
                 SetButton(index++, label, !full && shownNear, () => camp.CollectCraft(lot));
             }
@@ -489,6 +496,39 @@ namespace SurvivalLife.UI
                 {
                     SetButton(index++, Loc.Get("ui.attack.debug_now"), true, () => attacks.DebugAttackNow());
                     SetButton(index++, Loc.Get("ui.attack.debug_battle"), !attacks.IsBattle, () => attacks.DebugBattleNow());
+                }
+            }
+            // Ловушки перед оградой: по кнопке на вид (одна на участок, сгорает за ночь)
+            if (camp.CanHaveTrap(lot) && camp.TrapOf(lot) == null && !lot.IsConstructing)
+            {
+                foreach (TrapData trap in camp.Traps)
+                {
+                    RepairCheck check = camp.CanPlaceTrap(lot, trap);
+                    TrapData captured = trap;
+                    SetButton(index++, Loc.Format("ui.trap.place", Loc.Get(trap.nameKey), trap.power, UiFormat.Cost(trap.cost, session)),
+                        check == RepairCheck.Ok, () => camp.TryPlaceTrap(lot, captured), "trap:" + trap.id);
+                }
+            }
+            // Тир: тренировать (охрана — первой), до трёх кнопок
+            if (camp.IsRange(lot) && !lot.IsConstructing)
+            {
+                List<SurvivorState> trainees = camp.TrainCandidates(lot);
+                if (trainees.Count == 0)
+                {
+                    SetButton(index++, Loc.Get("ui.range.nobody"), false, null);
+                }
+                for (int i = 0; i < trainees.Count && i < 3; i++)
+                {
+                    SurvivorState survivor = trainees[i];
+                    TrainCheck check = camp.CanTrain(lot, survivor);
+                    string label = check == TrainCheck.Cooldown
+                        ? Loc.Format("ui.range.cooldown", survivor.name, survivor.aim,
+                            UiFormat.Time(camp.TrainCooldownSeconds(lot, survivor)))
+                        : check == TrainCheck.Busy
+                            ? Loc.Format("ui.range.busy", survivor.name, survivor.aim)
+                            : Loc.Format("ui.range.train", survivor.name, survivor.aim, survivor.aim + 1,
+                                UiFormat.Cost(camp.LevelOf(lot).trainCost, session));
+                    SetButton(index++, label, check == TrainCheck.Ok, () => camp.TryTrain(lot, survivor), "train");
                 }
             }
             // Жильё: зайти внутрь (герой у постройки) — там отдыхают выжившие
@@ -616,8 +656,21 @@ namespace SurvivalLife.UI
                 builder.Append(sameLine ? " · " : "\n")
                     .Append(camp.FirePower(lot) > 0 ? fire : UiFormat.Warning(fire + " — " + Loc.Get("ui.defense.silent")));
             }
+            TrapData trap = camp.TrapOf(lot);
+            if (trap != null)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.trap.placed", Loc.Get(trap.nameKey), trap.power));
+            }
             builder.Append('\n').Append(Loc.Format("ui.defense.total", camp.NightFirePower, Mathf.CeilToInt(camp.TotalDurability)));
+            int traps = camp.TrapsPower;
+            if (traps > 0)
+            {
+                builder.Append(' ').Append(Loc.Format("ui.trap.total", traps));
+            }
         }
+
+        private static string BoxesText(int food, int water, int ammo) =>
+            Loc.Format("ui.camp.effect_boxes", food, water, ammo);
 
         /// <summary>Строки эффектов уровня: вместимость склада, производство. nextLevel — «Ур. N+1: ...».</summary>
         private void AppendEffects(BuildingLevel level, ProductionInfo production, bool nextLevel)
@@ -631,6 +684,18 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(prefix)
                     .Append(Loc.Format("ui.camp.effect_storage", level.storageCapacity));
+            }
+            if (level.foodCapacity > 0 || level.waterCapacity > 0 || level.ammoCapacity > 0)
+            {
+                builder.Append('\n').Append(prefix).Append(BoxesText(level.foodCapacity, level.waterCapacity, level.ammoCapacity));
+            }
+            if (level.trainMaxAim > 0)
+            {
+                builder.Append('\n').Append(prefix).Append(TrainText(level));
+            }
+            if (level.tripSpeedBonus > 0f || level.tripLootBonus > 0f)
+            {
+                builder.Append('\n').Append(prefix).Append(TruckText(level));
             }
             if (nextLevel && level.defenseHealth > 0f)
             {
@@ -663,6 +728,32 @@ namespace SurvivalLife.UI
                     }
                 }
             }
+        }
+
+        private static string TrainText(BuildingLevel level) =>
+            Loc.Format("ui.range.effect", level.trainMaxAim, UiFormat.Cost(level.trainCost, null),
+                Mathf.RoundToInt(level.trainCooldownHours));
+
+        /// <summary>Что даёт грузовик: «вылазки на грузовике: быстрее на 25%, добычи +50%, ранений −50%, 2 топлива за поездку».</summary>
+        private static string TruckText(BuildingLevel level) =>
+            Loc.Format("ui.truck.effect", TruckGain(level), level.tripFuel);
+
+        private static string TruckGain(BuildingLevel level)
+        {
+            var parts = new List<string>();
+            if (level.tripSpeedBonus > 0f)
+            {
+                parts.Add(Loc.Format("ui.truck.faster", Mathf.RoundToInt(level.tripSpeedBonus * 100f)));
+            }
+            if (level.tripLootBonus > 0f)
+            {
+                parts.Add(Loc.Format("ui.truck.loot", Mathf.RoundToInt(level.tripLootBonus * 100f)));
+            }
+            if (level.tripInjuryReduction > 0f)
+            {
+                parts.Add(Loc.Format("ui.truck.effect_injury", Mathf.RoundToInt(level.tripInjuryReduction * 100f)));
+            }
+            return string.Join(", ", parts);
         }
 
         private string ConstructionText(BuildingLot lot)
@@ -704,6 +795,18 @@ namespace SurvivalLife.UI
             if (level.storageCapacity > 0)
             {
                 parts.Add(Loc.Format("ui.camp.effect_storage", level.storageCapacity));
+            }
+            if (level.foodCapacity > 0 || level.waterCapacity > 0 || level.ammoCapacity > 0)
+            {
+                parts.Add(BoxesText(level.foodCapacity, level.waterCapacity, level.ammoCapacity));
+            }
+            if (level.trainMaxAim > 0)
+            {
+                parts.Add(Loc.Format("ui.range.gain", level.trainMaxAim));
+            }
+            if (level.tripSpeedBonus > 0f || level.tripLootBonus > 0f)
+            {
+                parts.Add(TruckGain(level)); // коротко — в кнопке улучшения
             }
             if (level.producedItem != null && level.producedPerHour > 0f)
             {

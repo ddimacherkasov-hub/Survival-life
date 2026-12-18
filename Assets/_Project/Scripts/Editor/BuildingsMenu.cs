@@ -25,6 +25,12 @@ namespace SurvivalLife.EditorTools
             public (string id, int count)[] Cost = new (string, int)[0];
             public float Time;
             public int Storage;
+            /// <summary>Склад: ящики еды, воды и патронов (не занимают общий склад).</summary>
+            public int Food;
+            public int Water;
+            public int AmmoBox;
+            /// <summary>Улучшение только с Домом этого уровня (0 — не важно).</summary>
+            public int HomeLevel;
             /// <summary>Дом: сколько строек одновременно (строители).</summary>
             public int BuildSlots;
             public string Produces;
@@ -39,6 +45,15 @@ namespace SurvivalLife.EditorTools
             public int InteriorH;
             public float RaidFactor;
             public TurretStyle Style;
+            /// <summary>Тир: до какой меткости, цена тренировки, перерыв (реальные часы).</summary>
+            public int TrainMaxAim;
+            public (string id, int count)[] TrainCost = new (string, int)[0];
+            public float TrainCooldown;
+            /// <summary>Грузовик: вылазки быстрее / больше добычи / меньше ранений, топливо за поездку.</summary>
+            public float TripSpeed;
+            public float TripLoot;
+            public float TripInjury;
+            public int TripFuel;
         }
 
         /// <summary>Ветка улучшения (турель 3 ур.): уровни после основных, на выбор.</summary>
@@ -101,7 +116,8 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "house", DevName = "Дом деда", Category = BuildingCategory.Living, Lot = LotSize.Large,
                     BuiltAtStart = true, Color = new Color(0.62f, 0.45f, 0.32f), Height = 3f,
-                    Furniture = new[] { "bed" },
+                    // Мебель (18.12): печь, стол, полки, верстак — дерево/металл/ткань в уют и пользу
+                    Furniture = new[] { "bed", "stove", "table", "shelves", "workbench" },
                     // Кровати — из мебели в интерьере; Slots — сколько ставится бесплатно (новая игра / старое сохранение)
                     Levels = new[]
                     {
@@ -126,9 +142,12 @@ namespace SurvivalLife.EditorTools
                     BuiltAtStart = true, Color = new Color(0.55f, 0.47f, 0.38f), Height = 2.2f,
                     Levels = new[]
                     {
-                        new LevelSpec { Time = 0f, Storage = 150 },
-                        new LevelSpec { Cost = C(("wood", 25), ("metal", 10)), Time = 120f, Storage = 300 },
-                        new LevelSpec { Cost = C(("metal", 25), ("parts", 5)), Time = 600f, Storage = 600 },
+                        // 18.12 (плейтест ботами): общий склад без еды/воды/патронов — у них свои ящики
+                        // Еда и вода ур. 4: 14 жителей × 3 в сутки × 1,25 (лето/зима) × 30 суток ≈ 1600
+                        new LevelSpec { Time = 0f, Storage = 250, Food = 60, Water = 60, AmmoBox = 300 },
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 6)), Time = 120f, Storage = 500, Food = 150, Water = 150, AmmoBox = 600 },
+                        new LevelSpec { Cost = C(("metal", 25), ("parts", 5)), Time = 600f, Storage = 900, Food = 400, Water = 400, AmmoBox = 1000 },
+                        new LevelSpec { Cost = C(("wood", 30), ("metal", 40), ("parts", 15)), Time = 1200f, Storage = 1500, Food = 1600, Water = 1600, AmmoBox = 1500, HomeLevel = 3 },
                     },
                 },
                 new Spec
@@ -202,6 +221,11 @@ namespace SurvivalLife.EditorTools
                         R(CraftCategory.Equipment, "craft_boots_scavenger", "boots_scavenger", 1, 90f, 1, ("cloth", 4), ("metal", 2)),
                         R(CraftCategory.Equipment, "craft_pants_scavenger", "pants_scavenger", 1, 120f, 2, ("cloth", 6), ("metal", 2)),
                         R(CraftCategory.Equipment, "craft_armor_scavenger", "armor_scavenger", 1, 240f, 2, ("metal", 12), ("cloth", 4), ("parts", 2)),
+                        // Переработка (18.12): лишнее → дефицит, курс заведомо невыгодный
+                        R(CraftCategory.Recycle, "recycle_charcoal", "fuel", 2, 60f, 1, ("wood", 6)),
+                        R(CraftCategory.Recycle, "recycle_bandage", "bandage", 2, 45f, 1, ("cloth", 4)),
+                        R(CraftCategory.Recycle, "recycle_ammo_metal", "metal", 2, 30f, 1, ("ammo_pistol", 30)),
+                        R(CraftCategory.Recycle, "recycle_parts", "parts", 3, 120f, 2, ("metal", 10)),
                     },
                 },
                 new Spec
@@ -286,6 +310,41 @@ namespace SurvivalLife.EditorTools
                         },
                     },
                 },
+                // Тир (18.12): патроны и дерево → меткость выживших (охрана стреляет лучше), раз в сутки на человека
+                new Spec
+                {
+                    Id = CampController.RangeId, DevName = "Тир", Category = BuildingCategory.Utility, Lot = LotSize.Perimeter,
+                    Color = new Color(0.62f, 0.55f, 0.38f), Height = 1.2f,
+                    Requires = new[] { ("workshop", 1) },
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 25), ("metal", 10)), Time = 300f,
+                            TrainMaxAim = 6, TrainCost = C(("ammo_pistol", 20), ("wood", 5)), TrainCooldown = 24f },
+                        new LevelSpec { Cost = C(("wood", 30), ("metal", 20), ("parts", 5)), Time = 900f,
+                            TrainMaxAim = 8, TrainCost = C(("ammo_pistol", 25), ("wood", 5)), TrainCooldown = 24f },
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 30), ("parts", 10)), Time = 1800f,
+                            TrainMaxAim = 10, TrainCost = C(("ammo_rifle", 20), ("wood", 8)), TrainCooldown = 24f },
+                    },
+                },
+                // Грузовик деда (18.12): большой проект поздней игры — металл и детали; топливо за каждую вылазку
+                new Spec
+                {
+                    Id = CampController.TruckId, DevName = "Грузовик деда", Category = BuildingCategory.Special, Lot = LotSize.Garage,
+                    Color = new Color(0.30f, 0.42f, 0.30f), Height = 1.8f,
+                    Requires = new[] { ("workshop", 3) },
+                    Levels = new[]
+                    {
+                        // 1: колёса и мотор — поехал
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 40), ("parts", 20)), Time = 900f,
+                            TripSpeed = 0.25f, TripFuel = 2 },
+                        // 2: кузов — везёт больше
+                        new LevelSpec { Cost = C(("metal", 60), ("parts", 25), ("cloth", 10)), Time = 1200f,
+                            TripSpeed = 0.25f, TripLoot = 0.5f, TripFuel = 2 },
+                        // 3: броня и бак — быстрее и безопаснее
+                        new LevelSpec { Cost = C(("metal", 100), ("parts", 40), ("fuel", 20)), Time = 1800f,
+                            TripSpeed = 0.4f, TripLoot = 0.5f, TripInjury = 0.5f, TripFuel = 3 },
+                    },
+                },
             };
         }
 
@@ -310,6 +369,41 @@ namespace SurvivalLife.EditorTools
             return settings;
         }
 
+        /// <summary>Ловушки перед оградой (18.12): добавить недостающие (по id), существующие не трогать.</summary>
+        private static void SyncTraps(NightAttackSettings settings, ItemDatabase items)
+        {
+            var specs = new (string id, int power, (string, int)[] cost)[]
+            {
+                ("stakes", 2, C(("wood", 4))),
+                ("wire", 4, C(("metal", 3), ("cloth", 1))),
+            };
+            bool changed = false;
+            foreach (var (id, power, cost) in specs)
+            {
+                if (settings.GetTrap(id) != null)
+                {
+                    continue;
+                }
+                var trap = new TrapData { id = id, nameKey = "trap." + id + ".name", power = power };
+                foreach (var (itemId, count) in cost)
+                {
+                    ItemData item = items.GetById(itemId);
+                    if (item != null)
+                    {
+                        trap.cost.Add(new ItemStack(item, count));
+                    }
+                }
+                settings.traps.Add(trap);
+                changed = true;
+            }
+            if (changed)
+            {
+                EditorUtility.SetDirty(settings);
+                AssetDatabase.SaveAssets();
+                Debug.Log("[Survival Life] Ловушки: " + settings.traps.Count);
+            }
+        }
+
         [MenuItem("Survival Life/Create Default Buildings")]
         public static void CreateDefaultBuildings()
         {
@@ -318,6 +412,8 @@ namespace SurvivalLife.EditorTools
             var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
 
             CreateDefaultFurniture(items);
+            SyncTraps(GetOrCreateAttackSettings(), items);
+            SurvivorsMenu.GetOrCreateSeasons(); // обогрев дровами (18.12)
             Spec[] specs = DefaultBuildings();
             var created = new List<(Spec spec, BuildingData data)>();
             int skipped = 0;
@@ -349,6 +445,11 @@ namespace SurvivalLife.EditorTools
                     {
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: обновлены огонь и патроны обороны");
+                    }
+                    if (SyncStorageBoxes(data, spec, items))
+                    {
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: склад — новая вместимость, ящики еды/воды/патронов, цены");
                     }
                     if (SyncWorkplaces(data, spec))
                     {
@@ -445,6 +546,10 @@ namespace SurvivalLife.EditorTools
                 {
                     buildTimeSeconds = l.Time,
                     storageCapacity = l.Storage,
+                    foodCapacity = l.Food,
+                    waterCapacity = l.Water,
+                    ammoCapacity = l.AmmoBox,
+                    requiredHomeLevel = l.HomeLevel,
                     buildSlots = l.BuildSlots,
                     producedItem = string.IsNullOrEmpty(l.Produces) ? null : items.GetById(l.Produces),
                     producedPerHour = l.PerHour,
@@ -458,7 +563,21 @@ namespace SurvivalLife.EditorTools
                     ammoPerAttack = l.AmmoPerAttack,
                     raidFireFactor = l.RaidFactor,
                     turretStyle = l.Style,
+                    trainMaxAim = l.TrainMaxAim,
+                    trainCooldownHours = l.TrainCooldown,
+                    tripSpeedBonus = l.TripSpeed,
+                    tripLootBonus = l.TripLoot,
+                    tripInjuryReduction = l.TripInjury,
+                    tripFuel = l.TripFuel,
                 };
+                foreach (var (id, count) in l.TrainCost)
+                {
+                    ItemData item = items.GetById(id);
+                    if (item != null)
+                    {
+                        level.trainCost.Add(new ItemStack(item, count));
+                    }
+                }
                 foreach (var (id, count) in l.Cost)
                 {
                     ItemData item = items.GetById(id);
@@ -493,6 +612,38 @@ namespace SurvivalLife.EditorTools
             return changed;
         }
 
+        /// <summary>
+        /// Склад до 18.12 был без ящиков: уровни без ящиков получают вместимость, ящики, цену и время из спецификации.
+        /// Уже настроенные (есть ящики) не трогаем — правки в ассете сохраняются.
+        /// </summary>
+        private static bool SyncStorageBoxes(BuildingData data, Spec spec, ItemDatabase items)
+        {
+            bool changed = false;
+            for (int i = 0; i < data.levels.Count && i < spec.Levels.Length; i++)
+            {
+                LevelSpec l = spec.Levels[i];
+                BuildingLevel level = data.levels[i];
+                if (l.HomeLevel > 0 && level.requiredHomeLevel == 0)
+                {
+                    level.requiredHomeLevel = l.HomeLevel; // Склад 4 — только с Домом 3
+                    changed = true;
+                }
+                if (l.Food + l.Water + l.AmmoBox <= 0 || level.foodCapacity + level.waterCapacity + level.ammoCapacity > 0)
+                {
+                    continue;
+                }
+                BuildingLevel fresh = MakeLevel(l, spec, items);
+                level.storageCapacity = fresh.storageCapacity;
+                level.foodCapacity = fresh.foodCapacity;
+                level.waterCapacity = fresh.waterCapacity;
+                level.ammoCapacity = fresh.ammoCapacity;
+                level.cost = fresh.cost;
+                level.buildTimeSeconds = fresh.buildTimeSeconds;
+                changed = true;
+            }
+            return changed;
+        }
+
         private static bool SyncWorkplaces(BuildingData data, Spec spec)
         {
             bool changed = false;
@@ -520,10 +671,14 @@ namespace SurvivalLife.EditorTools
                     changed = true;
                 }
             }
-            if (data.interiorFurniture.Count == 0 && spec.Furniture.Length > 0)
+            // Новая мебель из набора — в конец списка (существующую не трогаем)
+            foreach (FurnitureData furniture in FurnitureList(spec))
             {
-                data.interiorFurniture = FurnitureList(spec);
-                changed = true;
+                if (!data.interiorFurniture.Contains(furniture))
+                {
+                    data.interiorFurniture.Add(furniture);
+                    changed = true;
+                }
             }
             return changed;
         }
@@ -540,16 +695,37 @@ namespace SurvivalLife.EditorTools
                 AssetDatabase.CreateFolder("Assets/_Project/Data", "Furniture");
             }
             CreateFurniture(items, "bed", "Кровать", 1, 2, 1, new Color(0.45f, 0.55f, 0.75f), ("wood", 5), ("cloth", 3));
+            // 18.12: куда девать дерево, металл и ткань. Эффекты — FurnitureData (одна печь и верстак на лагерь)
+            Setup(CreateFurniture(items, "stove", "Печь", 1, 1, 0, new Color(0.35f, 0.33f, 0.32f), ("metal", 20), ("parts", 4)),
+                f => { f.maxCount = 1; f.heatingFactor = 0.5f; f.moodPerMeal = 1f; });
+            Setup(CreateFurniture(items, "table", "Стол", 2, 1, 0, new Color(0.6f, 0.45f, 0.3f), ("wood", 15), ("cloth", 4)),
+                f => { f.maxCount = 2; f.moodPerMeal = 1f; });
+            Setup(CreateFurniture(items, "shelves", "Полки с припасами", 1, 1, 0, new Color(0.5f, 0.38f, 0.25f), ("wood", 20), ("metal", 5)),
+                f => { f.maxCount = 4; f.foodBoxBonus = 100; f.waterBoxBonus = 100; });
+            Setup(CreateFurniture(items, "workbench", "Верстак", 2, 1, 0, new Color(0.45f, 0.4f, 0.32f), ("wood", 25), ("metal", 15), ("parts", 5)),
+                f => { f.maxCount = 1; f.craftSpeedBonus = 0.25f; });
             AssetDatabase.SaveAssets();
         }
 
-        private static void CreateFurniture(ItemDatabase items, string id, string devName, int width, int height, int beds,
+        /// <summary>Эффекты новой мебели (существующую — null — не трогаем: правки в Inspector сохраняются).</summary>
+        private static void Setup(FurnitureData data, System.Action<FurnitureData> setup)
+        {
+            if (data == null)
+            {
+                return;
+            }
+            setup(data);
+            EditorUtility.SetDirty(data);
+        }
+
+        /// <summary>Создать мебель, если нет. Возвращает новую или null (уже была).</summary>
+        private static FurnitureData CreateFurniture(ItemDatabase items, string id, string devName, int width, int height, int beds,
             Color color, params (string id, int count)[] cost)
         {
             string path = FurnitureFolder + "/F_" + ToPascal(id) + ".asset";
             if (AssetDatabase.LoadAssetAtPath<FurnitureData>(path) != null)
             {
-                return;
+                return null;
             }
             var data = ScriptableObject.CreateInstance<FurnitureData>();
             data.id = id;
@@ -569,6 +745,7 @@ namespace SurvivalLife.EditorTools
             }
             AssetDatabase.CreateAsset(data, path);
             Debug.Log("[Survival Life] Создана мебель " + path);
+            return data;
         }
 
         private static List<FurnitureData> FurnitureList(Spec spec)

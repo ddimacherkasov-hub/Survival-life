@@ -186,6 +186,9 @@ namespace SurvivalLife.EditorTools
                 new LotSpec("lot_small_6", LotSize.Small, -5f, -9f, 4f, 4f, homeLevel: 2),
                 new LotSpec("lot_small_7", LotSize.Small, 1f, -9f, 4f, 4f, homeLevel: 3),
                 new LotSpec("lot_small_8", LotSize.Small, 7f, -9f, 4f, 4f, homeLevel: 3),
+
+                // Гараж у ворот — грузовик деда (18.12), с Домом 3
+                new LotSpec("lot_garage", LotSize.Garage, -8f, -4.5f, 7f, 3.6f, homeLevel: 3),
             };
 
             // У ограды 3×1.5 (вдоль забора)
@@ -1217,12 +1220,12 @@ namespace SurvivalLife.EditorTools
             tabsLayout.childForceExpandWidth = true;
             tabsLayout.childForceExpandHeight = true;
             AddLayoutHeight(tabsGo, 64f);
-            var tabs = new Button[3];
-            string[] tabNames = { "TabAmmo", "TabWeapons", "TabEquipment" };
+            var tabs = new Button[4];
+            string[] tabNames = { "TabAmmo", "TabWeapons", "TabEquipment", "TabRecycle" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 tabs[i] = CreateButton(tabsGo.transform, tabNames[i], sprite, font, 30,
-                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(390f, 64f),
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(290f, 64f),
                     new Color(0.25f, 0.27f, 0.25f, 0.95f), out _);
             }
 
