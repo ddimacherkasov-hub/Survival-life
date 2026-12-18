@@ -941,6 +941,12 @@ ui.settings.buttons_scale	Button size
 ui.settings.buttons_opacity	Button opacity
 ui.settings.left_handed	Left-handed layout
 ui.settings.vibration	Vibration
+ui.settings.buttons_layout	Button layout
+ui.settings.buttons_layout_note	You can move buttons in game on a phone: pause → Settings → Controls
+ui.layout.hint	Drag the buttons where you like
+ui.layout.done	Done
+ui.layout.reset	Reset
+ui.layout.cancel	Cancel
 ui.settings.controls_note	On-screen buttons are for phones; on PC use mouse and keyboard
 ui.settings.language	Language
 ui.settings.lang.ru	Русский

@@ -232,7 +232,13 @@ namespace SurvivalLife.UI
             AddPercent("ui.settings.buttons_opacity", () => GameSettings.ButtonsOpacity, GameSettings.SetButtonsOpacity, 0.2f, 1f, 0.1f);
             AddToggle("ui.settings.left_handed", () => GameSettings.LeftHanded, GameSettings.SetLeftHanded);
             AddToggle("ui.settings.vibration", () => GameSettings.Vibration, GameSettings.SetVibration);
-            AddNote("ui.settings.controls_note");
+            if (TouchLayoutEditor.Available)
+            {
+                // Своя раскладка: двигать кнопки по экрану (окна на это время прячутся)
+                MenuUi.Button(body, "ButtonsLayout", Loc.Get("ui.settings.buttons_layout"), NextRow(),
+                    new Vector2(560f, 84f), () => TouchLayoutEditor.Begin(null), null, 34);
+            }
+            AddNote(TouchLayoutEditor.Available ? "ui.settings.controls_note" : "ui.settings.buttons_layout_note");
         }
 
         private static string[] Languages => new[] { "ru", "uk", "en" };

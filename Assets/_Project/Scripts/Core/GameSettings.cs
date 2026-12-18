@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -322,6 +323,48 @@ namespace SurvivalLife.Core
             }
             Changed?.Invoke();
         }
+
+        // ---------- Расположение экранных кнопок ----------
+
+        /// <summary>
+        /// Сдвиг кнопки от места по умолчанию (единицы холста 1920×1080), своя раскладка для правши и левши.
+        /// Хранится в PlayerPrefs по имени кнопки (MoveStick_Background, Fire…): общий стик у рейда и базы.
+        /// </summary>
+        public static Vector2 ButtonOffset(string buttonName)
+        {
+            string key = LayoutKey(buttonName);
+            return new Vector2(PlayerPrefs.GetFloat(key + ".x", 0f), PlayerPrefs.GetFloat(key + ".y", 0f));
+        }
+
+        public static bool HasButtonOffset(string buttonName) => PlayerPrefs.HasKey(LayoutKey(buttonName) + ".x");
+
+        /// <summary>Сохранить раскладку (несколько кнопок за раз) и обновить экранные кнопки.</summary>
+        public static void SetButtonOffsets(IEnumerable<KeyValuePair<string, Vector2>> offsets)
+        {
+            Init();
+            foreach (KeyValuePair<string, Vector2> pair in offsets)
+            {
+                string key = LayoutKey(pair.Key);
+                PlayerPrefs.SetFloat(key + ".x", pair.Value.x);
+                PlayerPrefs.SetFloat(key + ".y", pair.Value.y);
+            }
+            Commit(false);
+        }
+
+        /// <summary>Вернуть кнопки на места по умолчанию (для текущей руки).</summary>
+        public static void ResetButtonOffsets(IEnumerable<string> buttonNames)
+        {
+            Init();
+            foreach (string name in buttonNames)
+            {
+                string key = LayoutKey(name);
+                PlayerPrefs.DeleteKey(key + ".x");
+                PlayerPrefs.DeleteKey(key + ".y");
+            }
+            Commit(false);
+        }
+
+        private static string LayoutKey(string buttonName) => Prefix + "layout." + (LeftHanded ? "l." : "r.") + buttonName;
 
         // ---------- Прочее ----------
 

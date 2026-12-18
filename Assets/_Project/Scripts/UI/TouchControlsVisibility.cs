@@ -67,6 +67,40 @@ namespace SurvivalLife.UI
             Apply();
         }
 
+        /// <summary>Кнопки этого холста (для редактора раскладки).</summary>
+        public IEnumerable<RectTransform> Buttons
+        {
+            get
+            {
+                foreach (Original o in originals)
+                {
+                    if (o.Rect != null)
+                    {
+                        yield return o.Rect;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Показать кнопку со сдвигом (пока игрок тащит её в редакторе раскладки; не сохраняется).</summary>
+        public void Preview(RectTransform button, Vector2 offset)
+        {
+            float scale = GameSettings.ButtonsScale;
+            bool mirror = GameSettings.LeftHanded;
+            foreach (Original o in originals)
+            {
+                if (o.Rect != button)
+                {
+                    continue;
+                }
+                Vector2 position = o.Position * scale * (o.IsStick ? StickExtraScale : 1f);
+                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + offset;
+            }
+        }
+
+        /// <summary>Вернуть кнопки по сохранённой раскладке.</summary>
+        public void Reapply() => Apply();
+
         private void OnEnable() => GameSettings.Changed += Apply;
 
         private void OnDisable() => GameSettings.Changed -= Apply;
@@ -89,7 +123,8 @@ namespace SurvivalLife.UI
                 // Отступ от края тоже растёт с размером, чтобы большая кнопка не уезжала за экран
                 float size = scale * (o.IsStick ? StickExtraScale : 1f);
                 Vector2 position = o.Position * size;
-                o.Rect.anchoredPosition = mirror ? new Vector2(-position.x, position.y) : position;
+                // Своя раскладка игрока (Настройки → Управление → Расположение кнопок) — сдвиг поверх
+                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + GameSettings.ButtonOffset(o.Rect.name);
                 o.Rect.localScale = o.Scale * size;
             }
             foreach ((Graphic graphic, float alpha) in graphics)

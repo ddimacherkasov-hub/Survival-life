@@ -941,6 +941,12 @@ ui.settings.buttons_scale	Розмір кнопок
 ui.settings.buttons_opacity	Прозорість кнопок
 ui.settings.left_handed	Кнопки для шульги
 ui.settings.vibration	Вібрація
+ui.settings.buttons_layout	Розташування кнопок
+ui.settings.buttons_layout_note	Пересувати кнопки можна в грі на телефоні: пауза → Налаштування → Керування
+ui.layout.hint	Тягни кнопки, куди зручно
+ui.layout.done	Готово
+ui.layout.reset	Скинути
+ui.layout.cancel	Скасувати
 ui.settings.controls_note	Кнопки на екрані — для телефона; на ПК миша й клавіатура
 ui.settings.language	Мова
 ui.settings.lang.ru	Русский
