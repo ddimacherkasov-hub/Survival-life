@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SurvivalLife.Raid
 {
     /// <summary>
-    /// Прямоугольный кислотный бассейн (Очистные): жжёт и замедляет всех, кто внутри. Зомби в него не заходят
+    /// Прямоугольный кислотный бассейн (Очистные): жжёт и замедляет всех, кто внутри (dps 0 — вода: только вязнут). Зомби в него не заходят
     /// (на объекте <see cref="NavMeshNoWalk"/> — NavMesh здесь нет), герой зайти может — жжёт.
     /// Размер — по BoxCollider на этом объекте (поверхность кислоты).
     /// </summary>
@@ -51,7 +51,10 @@ namespace SurvivalLife.Raid
                 {
                     continue;
                 }
-                DamageCalc.Apply(health, dps * TickInterval, DamageType.Acid);
+                if (dps > 0f)
+                {
+                    DamageCalc.Apply(health, dps * TickInterval, DamageType.Acid); // вода в пруду — без урона
+                }
                 if (slow < 1f && health.TryGetComponent(out ISlowable slowable))
                 {
                     slowable.ApplySlow(slow, TickInterval * 2.5f);

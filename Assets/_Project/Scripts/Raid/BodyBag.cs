@@ -18,6 +18,8 @@ namespace SurvivalLife.Raid
         [Tooltip("Сколько мешок дёргается перед тем, как зомби встанет (успеть отскочить)")]
         [SerializeField] private float riseDelay = 0.7f;
         [SerializeField] private Transform visual;
+        [Tooltip("Встал — вид исчезает (манекен в комнате страха), иначе остаётся пустой мешок")]
+        [SerializeField] private bool hideOnRise;
 
         private Transform player;
         private bool live;
@@ -79,9 +81,20 @@ namespace SurvivalLife.Raid
             }
             if (visual != null)
             {
-                // Пустой разорванный мешок
                 visual.localRotation = home;
-                visual.localScale = Vector3.Scale(visual.localScale, new Vector3(1f, 1f, 0.35f));
+                if (hideOnRise)
+                {
+                    visual.gameObject.SetActive(false);
+                    foreach (Collider c in GetComponentsInChildren<Collider>())
+                    {
+                        c.enabled = false;
+                    }
+                }
+                else
+                {
+                    // Пустой разорванный мешок
+                    visual.localScale = Vector3.Scale(visual.localScale, new Vector3(1f, 1f, 0.35f));
+                }
             }
             Vector3 look = player != null ? player.position - transform.position : transform.forward;
             look.y = 0f;
@@ -97,6 +110,14 @@ namespace SurvivalLife.Raid
 
 #if UNITY_EDITOR
         public void SetupInEditor(Transform visualTransform) => visual = visualTransform;
+
+        /// <summary>Манекен: при подъёме вид исчезает, шанс «живого» свой.</summary>
+        public void SetupMannequinInEditor(Transform visualTransform, float chance)
+        {
+            visual = visualTransform;
+            hideOnRise = true;
+            liveChance = chance;
+        }
 
         public void SetPrefabInEditor(ZombieAI prefab) => zombiePrefab = prefab;
 #endif

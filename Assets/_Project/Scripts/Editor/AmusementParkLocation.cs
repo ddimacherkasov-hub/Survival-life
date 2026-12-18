@@ -10,136 +10,622 @@ using UnityEngine.AI;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Локация 6 — Луна-парк, финальный босс Конферансье (Docs/02_Design/Locations_and_Bosses.md).
-    /// Карта 100×150: на юге главный вход с кассами (старт, выход), слева колесо обозрения и карусель,
-    /// справа автодром и комната страха (тёмный лабиринт), тир с оружием, киоски. В центре-севере
-    /// цирк-шапито (круглая арена: сцены, громкоговорители, рельсы горок), за ним радиорубка со вторым выходом.
+    /// Локация 6 — Луна-парк, финальный босс Конферансье (Docs/02_Design/Locations_and_Bosses.md). Большая карта 210 × 450 м (18.12).
+    /// С юга на север: парковка и главный вход с кассами (старт) → аллея аттракционов (киоски, качели) →
+    /// колесо обозрения и карусель (запад) / автодром и игровые павильоны (восток) → комната страха (манекены — часть
+    /// оживает) / пруд с лодками и островом / тир — «Главный приз» (мини-игра открывает витрину-тайник) →
+    /// американские горки (вагонетка ездит по кругу через район, путь подсвечивается) → цирк-шапито (арена) → радиорубка.
+    /// Громкоговорители по парку сами играют марш и собирают «зрителей», пока их не прострелишь.
+    /// Зомби по зонам, 5 выходов, NavMesh запекается при генерации.
     /// Меню: Survival Life → Create Amusement Park Scene (Конферансье).
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
         private const string ParkScenePath = "Assets/_Project/Scenes/Raid_AmusementPark.unity";
         private const string BossRingmasterDataPath = ZombieDataFolder + "/Z_BossRingmaster.asset";
-        private const float ParkHalfWidth = 50f;
-        private const float ParkHalfLength = 75f;
-        private const float ParkFenceZ = -55f;
-        private const float TentRadius = 22f;
-        private static Vector3 TentCenter => new Vector3(0f, 0f, 40f);
+        private const float ParkHalfWidth = 105f;   // карта 210 × 450 м
+        private const float ParkHalfLength = 225f;
+        private const float ParkFenceZ = -176f;
+        private const float TentRadius = 26f;
+        private static Vector3 TentCenter => new Vector3(0f, 0f, 176f);
 
         [MenuItem("Survival Life/Create Amusement Park Scene (Конферансье)")]
         public static void CreateAmusementParkScene()
         {
             var speakers = new List<Loudspeaker>();
+            var mapSpeakers = new List<Loudspeaker>();
             BuildRaidScene(new RaidLayout
             {
                 ScenePath = ParkScenePath,
                 Title = "Raid_AmusementPark",
                 LocationId = "amusement_park",
-                BuildEnvironment = ctx => BuildAmusementParkEnvironment(ctx, speakers),
+                BuildEnvironment = ctx => BuildAmusementParkEnvironment(ctx, speakers, mapSpeakers),
                 CrateLoot = items => SaveLootTable("LT_AmusementPark", 2, 3, items,
                     ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.4f), ("cloth", 1, 2, 0.4f),
                     ("bandage", 1, 2, 0.4f), ("medkit", 1, 1, 0.1f), ("grenade", 1, 1, 0.1f), ("molotov", 1, 1, 0.1f),
                     ("ammo_pistol", 6, 12, 0.5f), ("ammo_shotgun", 3, 8, 0.35f), ("ammo_rifle", 4, 10, 0.35f),
                     ("ammo_pistol_ap", 6, 12, 0.15f), ("ammo_rifle_ap", 4, 10, 0.15f), ("ammo_rifle_inc", 4, 10, 0.12f),
-                    ("rifle_fragment", 1, 1, 0.07f), ("assault_rifle_fragment", 1, 1, 0.07f)),
-                PlayerStart = new Vector3(0f, 0f, -68f),
-                ExtractionPosition = new Vector3(-42f, 0f, -70f),
-                ExtraExits = new[] { new Vector3(10f, 0f, 70f) }, // за радиорубкой
+                    ("rifle_fragment", 1, 1, 0.05f), ("assault_rifle_fragment", 1, 1, 0.05f)), // веса — как в ассете (он главный)
+                PlayerStart = new Vector3(0f, 0f, -214f),
+                ExtractionPosition = new Vector3(-90f, 0f, -214f),
+                ExtraExits = new[]
+                {
+                    new Vector3(99f, 0f, -140f),  // восток, служебный вход у аллеи
+                    new Vector3(-99f, 0f, 64f),   // запад, за комнатой страха
+                    new Vector3(99f, 0f, 100f),   // восток, за горками
+                    new Vector3(10f, 0f, 218f),   // за радиорубкой (финал)
+                },
+                // Только для засады рейдеров: зомби живут по зонам
                 SpawnPoints = new[]
                 {
-                    new Vector3(-42f, 0f, -45f), new Vector3(42f, 0f, -48f), new Vector3(-18f, 0f, -16f),
-                    new Vector3(18f, 0f, -12f), new Vector3(-44f, 0f, 14f), new Vector3(44f, 0f, 22f),
-                    new Vector3(0f, 0f, -8f), new Vector3(-32f, 0f, 30f), new Vector3(32f, 0f, 32f),
-                    new Vector3(-40f, 0f, 62f), new Vector3(40f, 0f, 60f),
+                    new Vector3(-60f, 0f, -195f), new Vector3(60f, 0f, -195f), new Vector3(0f, 0f, -140f),
+                    new Vector3(-60f, 0f, -60f), new Vector3(60f, 0f, -60f), new Vector3(0f, 0f, -60f),
+                    new Vector3(-60f, 0f, 40f), new Vector3(0f, 0f, 60f), new Vector3(60f, 0f, 50f),
+                    new Vector3(-60f, 0f, 110f), new Vector3(60f, 0f, 110f), new Vector3(-60f, 0f, 190f),
                 },
-                MaxAlive = 12,
+                Zones = new[]
+                {
+                    JunkZone("ParkEntrance", new Vector3(0f, 0f, -200f), new Vector2(200f, 44f), 6, 2, 3),
+                    JunkZone("Alley", new Vector3(0f, 0f, -142f), new Vector2(200f, 60f), 12, 2, 4),
+                    JunkZone("WheelSide", new Vector3(-60f, 0f, -62f), new Vector2(84f, 80f), 12, 2, 4),
+                    JunkZone("RidesSide", new Vector3(60f, 0f, -62f), new Vector2(84f, 80f), 12, 2, 4),
+                    JunkZone("MidAlley", new Vector3(0f, 0f, -62f), new Vector2(32f, 80f), 6, 2, 3),
+                    JunkZone("FearSide", new Vector3(-66f, 0f, 30f), new Vector2(76f, 70f), 10, 2, 4),
+                    JunkZone("PondSide", new Vector3(-4f, 0f, 30f), new Vector2(48f, 70f), 6, 2, 3),
+                    JunkZone("GallerySide", new Vector3(62f, 0f, 30f), new Vector2(80f, 70f), 8, 2, 4),
+                    JunkZone("CoasterWest", new Vector3(-55f, 0f, 100f), new Vector2(100f, 50f), 10, 2, 4),
+                    JunkZone("CoasterEast", new Vector3(55f, 0f, 100f), new Vector2(100f, 50f), 10, 2, 4),
+                    JunkZone("TentWest", new Vector3(-72f, 0f, 180f), new Vector2(60f, 80f), 6, 2, 3),
+                    JunkZone("TentEast", new Vector3(72f, 0f, 180f), new Vector2(60f, 80f), 6, 2, 3),
+                },
+                ZoneActiveRadius = 55f,
                 ZombieIds = new[] { "walker", "runner", "police", "brute", "spitter", "armored", "charred", "animator" },
                 NavMeshSize = new Vector3(ParkHalfWidth * 2f + 4f, 12f, ParkHalfLength * 2f + 4f),
                 TestContent = false,
-                BuildBoss = ctx => BuildBossRingmaster(ctx, speakers),
+                BuildBoss = ctx =>
+                {
+                    BossBase ringmaster = BuildBossRingmaster(ctx, speakers);
+                    SetupParkSpeakersAndMannequins(ctx, mapSpeakers);
+                    return ringmaster;
+                },
             });
         }
 
-        private static void BuildAmusementParkEnvironment(EnvContext ctx, List<Loudspeaker> speakers)
+        /// <summary>Материалы Луна-парка.</summary>
+        private class ParkMaterials
+        {
+            public Material Ground, Path, Fence, Red, White, Yellow, Blue, Steel, Dark, Wood, Water, Swan, Rail, Cart,
+                Telegraph, Gold, Target, Clown, Nose;
+        }
+
+        private static void BuildAmusementParkEnvironment(EnvContext ctx, List<Loudspeaker> speakers,
+            List<Loudspeaker> mapSpeakers)
         {
             var environment = new GameObject("Environment").transform;
-            Material ground = GetOrCreateMaterial("Park_Ground", new Color(0.36f, 0.42f, 0.30f));
-            Material path = GetOrCreateMaterial("Park_Path", new Color(0.55f, 0.50f, 0.42f));
-            Material fence = GetOrCreateMaterial("Park_Fence", new Color(0.30f, 0.28f, 0.32f));
-            Material red = GetOrCreateMaterial("Park_Red", new Color(0.80f, 0.18f, 0.18f));
-            Material white = GetOrCreateMaterial("Park_White", new Color(0.92f, 0.90f, 0.86f));
-            Material yellow = GetOrCreateMaterial("Park_Yellow", new Color(0.95f, 0.80f, 0.25f));
-            Material blue = GetOrCreateMaterial("Park_Blue", new Color(0.25f, 0.45f, 0.80f));
-            Material steel = GetOrCreateMaterial("Park_Steel", new Color(0.55f, 0.57f, 0.60f));
-            Material dark = GetOrCreateMaterial("Park_Dark", new Color(0.08f, 0.07f, 0.10f));
-            Material wood = GetOrCreateMaterial("Park_Wood", new Color(0.52f, 0.38f, 0.24f));
+            var m = new ParkMaterials
+            {
+                Ground = GetOrCreateMaterial("Park_Ground", new Color(0.36f, 0.42f, 0.30f)),
+                Path = GetOrCreateMaterial("Park_Path", new Color(0.55f, 0.50f, 0.42f)),
+                Fence = GetOrCreateMaterial("Park_Fence", new Color(0.30f, 0.28f, 0.32f)),
+                Red = GetOrCreateMaterial("Park_Red", new Color(0.80f, 0.18f, 0.18f)),
+                White = GetOrCreateMaterial("Park_White", new Color(0.92f, 0.90f, 0.86f)),
+                Yellow = GetOrCreateMaterial("Park_Yellow", new Color(0.95f, 0.80f, 0.25f)),
+                Blue = GetOrCreateMaterial("Park_Blue", new Color(0.25f, 0.45f, 0.80f)),
+                Steel = GetOrCreateMaterial("Park_Steel", new Color(0.55f, 0.57f, 0.60f)),
+                Dark = GetOrCreateMaterial("Park_Dark", new Color(0.08f, 0.07f, 0.10f)),
+                Wood = GetOrCreateMaterial("Park_Wood", new Color(0.52f, 0.38f, 0.24f)),
+                Water = GetOrCreateUnlitMaterial("Park_PondWater", new Color(0.22f, 0.36f, 0.42f)),
+                Swan = GetOrCreateMaterial("Park_Swan", new Color(0.95f, 0.95f, 0.92f)),
+                Rail = GetOrCreateMaterial("Park_CoasterRail", new Color(0.42f, 0.20f, 0.55f)),
+                Cart = GetOrCreateMaterial("Boss_Ringmaster_Cart", new Color(0.90f, 0.20f, 0.20f)),
+                Telegraph = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f)),
+                Gold = GetOrCreateUnlitMaterial("Junk_Key", new Color(1f, 0.85f, 0.25f)),
+                Target = GetOrCreateUnlitMaterial("Park_Target", new Color(0.95f, 0.25f, 0.2f)),
+                Clown = GetOrCreateMaterial("Park_Mannequin", new Color(0.88f, 0.84f, 0.80f)),
+                Nose = GetOrCreateUnlitMaterial("Park_ClownNose", new Color(1f, 0.15f, 0.1f)),
+            };
+            var rng = new System.Random(6006); // одинаковая карта у обоих
 
             GameObject groundGo = GameObject.CreatePrimitive(PrimitiveType.Plane);
             groundGo.name = "Ground";
             groundGo.transform.SetParent(environment, false);
             groundGo.transform.localScale = new Vector3(ParkHalfWidth * 0.2f, 1f, ParkHalfLength * 0.2f);
-            groundGo.GetComponent<Renderer>().sharedMaterial = ground;
+            groundGo.GetComponent<Renderer>().sharedMaterial = m.Ground;
             groundGo.isStatic = true;
-
-            // Главная аллея (визуально)
-            GameObject alley = CreateBox("MainAlley", new Vector3(0f, 0.005f, -18f), new Vector3(8f, 0.01f, 76f), path, environment);
+            GameObject alley = CreateBox("MainAlley", new Vector3(0f, 0.005f, -70f), new Vector3(10f, 0.01f, 210f), m.Path, environment);
             Object.DestroyImmediate(alley.GetComponent<Collider>());
 
             float w = ParkHalfWidth, l = ParkHalfLength;
-            CreateBox("Fence_North", new Vector3(0f, 1.25f, l), new Vector3(w * 2f + 1f, 2.5f, 1f), fence, environment);
-            CreateBox("Fence_South", new Vector3(0f, 1.25f, -l), new Vector3(w * 2f + 1f, 2.5f, 1f), fence, environment);
-            CreateBox("Fence_East", new Vector3(w, 1.25f, 0f), new Vector3(1f, 2.5f, l * 2f + 1f), fence, environment);
-            CreateBox("Fence_West", new Vector3(-w, 1.25f, 0f), new Vector3(1f, 2.5f, l * 2f + 1f), fence, environment);
+            CreateBox("Fence_North", new Vector3(0f, 1.25f, l), new Vector3(w * 2f + 1f, 2.5f, 1f), m.Fence, environment);
+            CreateBox("Fence_South", new Vector3(0f, 1.25f, -l), new Vector3(w * 2f + 1f, 2.5f, 1f), m.Fence, environment);
+            CreateBox("Fence_East", new Vector3(w, 1.25f, 0f), new Vector3(1f, 2.5f, l * 2f + 1f), m.Fence, environment);
+            CreateBox("Fence_West", new Vector3(-w, 1.25f, 0f), new Vector3(1f, 2.5f, l * 2f + 1f), m.Fence, environment);
 
-            // Вход: арка, кассы, ограда парка
-            CreateWallAlongX(environment, "ParkFence", ParkFenceZ, -w, w, new[] { (0f, 8f), (-35f, 3f), (35f, 3f) }, fence, 2f);
-            CreateBox("Gate_L", new Vector3(-4.5f, 3f, ParkFenceZ), new Vector3(1f, 6f, 1f), red, environment);
-            CreateBox("Gate_R", new Vector3(4.5f, 3f, ParkFenceZ), new Vector3(1f, 6f, 1f), red, environment);
-            GameObject arch = CreateBox("Gate_Arch", new Vector3(0f, 6.3f, ParkFenceZ), new Vector3(10f, 1.2f, 1f), yellow, environment);
-            Object.DestroyImmediate(arch.GetComponent<Collider>());
-            CreateKiosk(environment, "TicketBooth_L", new Vector3(-12f, 0f, -60f), red, white);
-            CreateKiosk(environment, "TicketBooth_R", new Vector3(12f, 0f, -60f), blue, white);
+            var crates = new Counter();
+            BuildParkEntrance(environment, ctx, m, rng, crates);
+            BuildParkAlley(environment, ctx, m, rng, crates, mapSpeakers);
+            BuildParkWheelSide(environment, ctx, m, crates, mapSpeakers);
+            BuildParkRidesSide(environment, ctx, m, rng, crates, mapSpeakers);
+            BuildParkFearHouse(environment, ctx, m, rng, crates);
+            BuildParkPond(environment, ctx, m, crates);
+            BuildParkGallery(environment, ctx, m, crates);
+            BuildParkCoaster(environment, ctx, m, crates, mapSpeakers);
+            Transform tentDistrict = JunkDistrict(environment, "CircusTent");
+            BuildCircusTent(tentDistrict, ctx, m.Red, m.White, m.Yellow, m.Steel, speakers);
+            BuildRadioRoom(environment, ctx, m.Steel, m.Dark);
 
-            BuildFerrisWheel(environment, new Vector3(-32f, 0f, -30f), steel, red, white);
-            BuildCarousel(environment, new Vector3(-30f, 0f, 2f), red, yellow, white, wood);
-            BuildBumperCars(environment, new Vector3(30f, 0f, -32f), fence, red, blue, yellow);
-            BuildFearHouse(environment, ctx, new Vector3(30f, 0f, 2f), dark);
-            BuildShootingGallery(environment, ctx, new Vector3(-6f, 0f, -42f), wood, red);
-
-            // Киоски с ящиками
-            var kiosks = new[]
-            {
-                new Vector3(14f, 0f, -20f), new Vector3(-14f, 0f, -8f), new Vector3(42f, 0f, -12f),
-                new Vector3(-44f, 0f, -8f), new Vector3(16f, 0f, 14f), new Vector3(-16f, 0f, 16f),
-            };
-            Material[] kioskColors = { red, blue, yellow };
-            for (int i = 0; i < kiosks.Length; i++)
-            {
-                CreateKiosk(environment, "Kiosk_" + (i + 1), kiosks[i], kioskColors[i % 3], white);
-                CreateLootCrate("Crate_Kiosk_" + (i + 1), kiosks[i] + new Vector3(2.5f, 0.5f, -0.5f),
-                    ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, environment);
-            }
-            CreateLootCrate("Crate_Gate", new Vector3(-20f, 0.5f, -66f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, environment);
-            CreateLootCrate("Crate_North_W", new Vector3(-40f, 0.5f, 48f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, environment);
-            CreateLootCrate("Crate_North_E", new Vector3(40f, 0.5f, 46f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, environment);
-
-            BuildCircusTent(environment, ctx, red, white, yellow, steel, speakers);
-            BuildRadioRoom(environment, ctx, steel, dark);
+            var dividers = new GameObject("Dividers").transform;
+            dividers.SetParent(environment, false);
+            CreateWallAlongX(dividers, "Divider_Wheel", -108f, -w, w,
+                new[] { (-88f, 8f), (-40f, 8f), (0f, 12f), (40f, 8f), (88f, 8f) }, m.Fence, 2f);
+            CreateWallAlongX(dividers, "Divider_Fear", -16f, -w, w,
+                new[] { (-90f, 8f), (-45f, 8f), (0f, 12f), (45f, 8f), (90f, 8f) }, m.Fence, 2f);
+            CreateWallAlongX(dividers, "Divider_Coaster", 70f, -w, w,
+                new[] { (-85f, 8f), (-40f, 8f), (0f, 12f), (40f, 8f), (85f, 8f) }, m.Fence, 2f);
+            CreateWallAlongX(dividers, "Divider_Tent", 134f, -w, w,
+                new[] { (-80f, 8f), (-30f, 8f), (0f, 12f), (30f, 8f), (80f, 8f) }, m.Fence, 2f);
 
             CreateTestLoot(ctx, new (string, int, Vector3)[]
             {
-                ("molotov", 4, new Vector3(-3f, 0.35f, -66f)),
-                ("grenade", 4, new Vector3(-4.5f, 0.35f, -66f)),
-                ("rifle", 1, new Vector3(-6f, 0.35f, -66f)),
-                ("ammo_rifle", 40, new Vector3(-7.5f, 0.35f, -66f)),
-                ("shotgun", 1, new Vector3(3f, 0.35f, -66f)),
-                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -66f)),
-                ("medkit", 3, new Vector3(0f, 0.35f, -64.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -63f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -63f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -63f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -63f)),
+                ("molotov", 4, new Vector3(-3f, 0.35f, -212f)),
+                ("grenade", 4, new Vector3(-4.5f, 0.35f, -212f)),
+                ("rifle", 1, new Vector3(-6f, 0.35f, -212f)),
+                ("ammo_rifle", 40, new Vector3(-7.5f, 0.35f, -212f)),
+                ("shotgun", 1, new Vector3(3f, 0.35f, -212f)),
+                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -212f)),
+                ("medkit", 3, new Vector3(0f, 0.35f, -210.5f)),
+                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
+                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
+                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
+                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
             });
+            Debug.Log("[Survival Life] Луна-парк: ящиков " + crates.Value + ", громкоговорителей в парке " + mapSpeakers.Count + ".");
+        }
+
+        private static Transform ParkChild(Transform parent, string name, Vector3 position)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(parent, false);
+            t.localPosition = position;
+            return t;
+        }
+
+        private static void ClearStatic(Transform root)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                t.gameObject.isStatic = false;
+            }
+        }
+
+        // ---------- Парковка и главный вход (старт, z −225…−176) ----------
+
+        private static void BuildParkEntrance(Transform environment, EnvContext ctx, ParkMaterials m, System.Random rng,
+            Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "ParkEntrance");
+            Material[] cars = { m.Blue, m.Red, m.Yellow, m.Steel };
+            int index = 0;
+            foreach (float z in new[] { -200f, -190f })
+            {
+                for (float x = -95f; x <= 95f; x += 7f)
+                {
+                    if (Mathf.Abs(x) < 14f || rng.NextDouble() < 0.35)
+                    {
+                        continue;
+                    }
+                    CreateCar(d, new Vector3(x, 0f, z), ((float)rng.NextDouble() - 0.5f) * 16f, cars[index % cars.Length], false, 700 + index);
+                    index++;
+                }
+            }
+            // Ограда парка с главными воротами, арка, кассы, турникеты
+            float w = ParkHalfWidth;
+            CreateWallAlongX(d, "ParkFence", ParkFenceZ, -w, w, new[] { (0f, 10f), (-70f, 4f), (70f, 4f) }, m.Fence, 2f);
+            CreateBox("Gate_L", new Vector3(-5.5f, 3.5f, ParkFenceZ), new Vector3(1.2f, 7f, 1.2f), m.Red, d);
+            CreateBox("Gate_R", new Vector3(5.5f, 3.5f, ParkFenceZ), new Vector3(1.2f, 7f, 1.2f), m.Red, d);
+            GameObject arch = CreateBox("Gate_Arch", new Vector3(0f, 7.3f, ParkFenceZ), new Vector3(12f, 1.4f, 1.2f), m.Yellow, d);
+            Object.DestroyImmediate(arch.GetComponent<Collider>());
+            CreateKiosk(d, "TicketBooth_L", new Vector3(-14f, 0f, -182f), m.Red, m.White);
+            CreateKiosk(d, "TicketBooth_R", new Vector3(14f, 0f, -182f), m.Blue, m.White);
+            for (int i = 0; i < 4; i++)
+            {
+                CreateBox("Turnstile_" + i, new Vector3(-3f + i * 2f, 0.5f, ParkFenceZ - 2f), new Vector3(0.4f, 1f, 1.2f), m.Steel, d);
+            }
+            JunkCrate(d, ctx, crates, new Vector3(-22f, 0f, -210f));
+            JunkCrate(d, ctx, crates, new Vector3(30f, 0f, -186f));
+            JunkCrate(d, ctx, crates, new Vector3(-80f, 0f, -184f));
+        }
+
+        // ---------- Аллея аттракционов (z −172…−112) ----------
+
+        private static void BuildParkAlley(Transform environment, EnvContext ctx, ParkMaterials m, System.Random rng,
+            Counter crates, List<Loudspeaker> mapSpeakers)
+        {
+            Transform d = JunkDistrict(environment, "Alley");
+            Material[] colors = { m.Red, m.Blue, m.Yellow };
+            int k = 0;
+            for (float z = -166f; z <= -118f; z += 12f)
+            {
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var pos = new Vector3(side * (10f + (float)rng.NextDouble() * 4f), 0f, z);
+                    CreateKiosk(d, "Kiosk_" + (++k), pos, colors[k % 3], m.White);
+                    if (k % 2 == 0)
+                    {
+                        JunkCrate(d, ctx, crates, pos + new Vector3(side * 2.8f, 0f, -0.5f));
+                    }
+                }
+            }
+            // Качели-лодочки (запад) и тележки (восток)
+            var swings = ParkChild(d, "SwingBoats", new Vector3(-60f, 0f, -142f));
+            for (int i = 0; i < 4; i++)
+            {
+                CreateBox("Frame_" + i, new Vector3(-9f + i * 6f, 2.5f, 0f), new Vector3(0.4f, 5f, 4f), m.Steel, swings);
+                CreateBox("Boat_" + i, new Vector3(-6f + i * 6f, 1f, 0f), new Vector3(1.6f, 1f, 3f), colors[i % 3], swings);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                CreateBox("FoodCart_" + i, new Vector3(40f + i * 11f, 0.7f, -150f + (i % 2) * 14f), new Vector3(2f, 1.4f, 1.2f), colors[i % 3], d);
+            }
+            JunkCrate(d, ctx, crates, new Vector3(-80f, 0f, -128f));
+            JunkCrate(d, ctx, crates, new Vector3(84f, 0f, -164f));
+            mapSpeakers.Add(CreateLoudspeaker(d, "ParkSpeaker_Alley", new Vector3(6f, 0f, -130f), m.Steel, m.Yellow));
+        }
+
+        // ---------- Колесо обозрения и карусель (запад, z −104…−20) ----------
+
+        private static void BuildParkWheelSide(Transform environment, EnvContext ctx, ParkMaterials m, Counter crates,
+            List<Loudspeaker> mapSpeakers)
+        {
+            Transform d = JunkDistrict(environment, "WheelSide");
+            BuildFerrisWheel(d, new Vector3(-62f, 0f, -80f), m.Steel, m.Red, m.White);
+            d.Find("FerrisWheel").localScale = new Vector3(1.6f, 1.6f, 1.6f); // большое — ориентир на всю карту
+
+            BuildCarousel(d, new Vector3(-50f, 0f, -40f), m.Red, m.Yellow, m.White, m.Wood);
+            Transform carousel = d.Find("Carousel");
+            ClearStatic(carousel);
+            var horses = new List<Transform>();
+            foreach (Transform child in carousel)
+            {
+                if (child.name.StartsWith("Horse_"))
+                {
+                    horses.Add(child);
+                    var rb = child.gameObject.AddComponent<Rigidbody>();
+                    rb.isKinematic = true;
+                    child.gameObject.AddComponent<NavMeshObstacle>().carving = false; // не в запечённую карту
+                }
+            }
+            Transform lever = CreateLever(d, new Vector3(-40f, 0f, -48f), m);
+            carousel.gameObject.AddComponent<ParkRide>().SetupCarouselInEditor(lever, carousel, horses.ToArray());
+
+            JunkCrate(d, ctx, crates, new Vector3(-90f, 0f, -96f));
+            JunkCrate(d, ctx, crates, new Vector3(-30f, 0f, -70f));
+            JunkCrate(d, ctx, crates, new Vector3(-90f, 0f, -30f));
+            mapSpeakers.Add(CreateLoudspeaker(d, "ParkSpeaker_Wheel", new Vector3(-40f, 0f, -90f), m.Steel, m.Yellow));
+        }
+
+        /// <summary>Рубильник аттракциона: стойка с рычагом (вид).</summary>
+        private static Transform CreateLever(Transform parent, Vector3 position, ParkMaterials m)
+        {
+            var root = ParkChild(parent, "RideLever", position);
+            CreateBox("Box", new Vector3(0f, 0.7f, 0f), new Vector3(0.8f, 1.4f, 0.5f), m.Steel, root);
+            GameObject handle = CreateBox("Handle", new Vector3(0f, 1.6f, 0f), new Vector3(0.12f, 0.8f, 0.12f), m.Red, root);
+            Object.DestroyImmediate(handle.GetComponent<Collider>());
+            handle.isStatic = false;
+            root.gameObject.isStatic = false;
+            return root;
+        }
+
+        // ---------- Автодром и игровые павильоны (восток, z −104…−20) ----------
+
+        private static void BuildParkRidesSide(Transform environment, EnvContext ctx, ParkMaterials m, System.Random rng,
+            Counter crates, List<Loudspeaker> mapSpeakers)
+        {
+            Transform d = JunkDistrict(environment, "RidesSide");
+            // Автодром: бортик 1 м (стреляешь поверх, зомби заходят через проходы), навес
+            var arena = ParkChild(d, "BumperCars", new Vector3(60f, 0f, -78f));
+            const float hx = 16f, hz = 12f;
+            CreateWallAlongX(arena, "Rim_S", -hz, -hx, hx, new[] { (-8f, 4f) }, m.Fence, 1f);
+            CreateWallAlongX(arena, "Rim_N", hz, -hx, hx, new[] { (8f, 4f) }, m.Fence, 1f);
+            CreateWallAlongZ(arena, "Rim_W", -hx, -hz, hz, new[] { (0f, 4f) }, m.Fence, 1f);
+            CreateWallAlongZ(arena, "Rim_E", hx, -hz, hz, new (float, float)[0], m.Fence, 1f);
+            SetLayerRecursively(arena.gameObject, IgnoreRaycastLayer);
+            foreach (Vector3 p in new[] { new Vector3(-hx, 3f, -hz), new Vector3(hx, 3f, -hz), new Vector3(-hx, 3f, hz), new Vector3(hx, 3f, hz) })
+            {
+                GameObject post = CreateBox("RoofPost", p, new Vector3(0.4f, 6f, 0.4f), m.Steel, arena);
+                post.layer = 0;
+            }
+            GameObject roof = CreateBox("Roof", new Vector3(0f, 6.1f, 0f), new Vector3(hx * 2f + 1f, 0.3f, hz * 2f + 1f), m.Blue, arena);
+            Object.DestroyImmediate(roof.GetComponent<Collider>());
+            Material[] colors = { m.Red, m.Blue, m.Yellow };
+            var cars = new List<Transform>();
+            for (int i = 0; i < 10; i++)
+            {
+                var p = new Vector3((float)rng.NextDouble() * 24f - 12f, 0.5f, (float)rng.NextDouble() * 16f - 8f);
+                GameObject car = CreateBox("BumperCar_" + i, p, new Vector3(1.4f, 1f, 2.2f), colors[i % 3], arena);
+                car.layer = 0;
+                car.isStatic = false;
+                var rb = car.AddComponent<Rigidbody>();
+                rb.isKinematic = true;
+                car.AddComponent<NavMeshObstacle>().carving = false; // не в запечённую карту, зомби обходят на ходу
+                cars.Add(car.transform);
+            }
+            Transform lever = CreateLever(d, new Vector3(40f, 0f, -78f), m);
+            arena.gameObject.AddComponent<ParkRide>().SetupBumperInEditor(lever, cars.ToArray(), new Vector2(hx - 1.5f, hz - 1.5f));
+
+            // Игровые павильоны: ряды автоматов
+            var arcade = ParkChild(d, "Arcade", new Vector3(62f, 0f, -38f));
+            CreateRoomWalls(arcade, 30f, 18f, 3.5f, 0, 4f, m.Dark);
+            for (int i = 0; i < 6; i++)
+            {
+                CreateBox("Machine_" + i, new Vector3(-11f + i * 4.4f, 1f, 6f), new Vector3(1.4f, 2f, 1.2f), colors[i % 3], arcade);
+                CreateBox("MachineB_" + i, new Vector3(-11f + i * 4.4f, 1f, -1f), new Vector3(1.4f, 2f, 1.2f), colors[(i + 1) % 3], arcade);
+            }
+            JunkCrate(arcade, ctx, crates, new Vector3(10f, 0f, 3f));
+            JunkCrate(arcade, ctx, crates, new Vector3(-12f, 0f, 2.5f));
+            JunkCrate(d, ctx, crates, new Vector3(92f, 0f, -100f));
+            JunkCrate(d, ctx, crates, new Vector3(30f, 0f, -30f));
+            mapSpeakers.Add(CreateLoudspeaker(d, "ParkSpeaker_Rides", new Vector3(36f, 0f, -56f), m.Steel, m.Yellow));
+        }
+
+        // ---------- Комната страха (запад, z −12…66): тёмный лабиринт, манекены ----------
+
+        private static void BuildParkFearHouse(Transform environment, EnvContext ctx, ParkMaterials m, System.Random rng,
+            Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "FearHouse");
+            const float x0 = -100f, x1 = -32f, z0 = -6f, z1 = 60f, h = 3.8f;
+            GameObject floor = CreateBox("DarkFloor", new Vector3((x0 + x1) * 0.5f, 0.012f, (z0 + z1) * 0.5f),
+                new Vector3(x1 - x0, 0.01f, z1 - z0), m.Dark, d);
+            Object.DestroyImmediate(floor.GetComponent<Collider>());
+            CreateWallAlongX(d, "Fear_S", z0, x0, x1, new[] { (-40f, 3f) }, m.Dark, h);
+            CreateWallAlongX(d, "Fear_N", z1, x0, x1, new[] { (-92f, 3f) }, m.Dark, h);
+            CreateWallAlongZ(d, "Fear_W", x0, z0, z1, new (float, float)[0], m.Dark, h);
+            CreateWallAlongZ(d, "Fear_E", x1, z0, z1, new[] { (30f, 3f) }, m.Dark, h);
+            // Лабиринт: коридоры змейкой, проходы попеременно
+            float[] rows = { 6f, 18f, 30f, 42f };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                float gap = i % 2 == 0 ? x1 - 6f : x0 + 6f;
+                CreateWallAlongX(d, "Maze_" + i, rows[i], x0, x1, new[] { (gap, 3.5f), ((x0 + x1) * 0.5f, 3f) }, m.Dark, h);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float x = x0 + 10f + i * 10f;
+                float z = rows[i % rows.Length] + 6f;
+                CreateWallAlongZ(d, "MazeCol_" + i, x, z - 4f, z + 4f, new (float, float)[0], m.Dark, h);
+            }
+            // Манекены-клоуны: часть — спящие зомби в костюмах
+            for (int i = 0; i < 18; i++)
+            {
+                var p = new Vector3(x0 + 4f + (float)rng.NextDouble() * (x1 - x0 - 8f), 0f, z0 + 3f + (float)rng.NextDouble() * (z1 - z0 - 6f));
+                CreateMannequin(d, "Mannequin_" + i, p, (float)rng.NextDouble() * 360f, m);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                var p = new Vector3(x0 + 5f + (float)rng.NextDouble() * (x1 - x0 - 10f), 0f, z0 + 5f + i * 12f);
+                JunkCrate(d, ctx, crates, p);
+            }
+        }
+
+        /// <summary>Манекен-клоун (BodyBag в режиме манекена): живой или нет — решается в рейде.</summary>
+        private static void CreateMannequin(Transform parent, string name, Vector3 position, float angle, ParkMaterials m)
+        {
+            var root = ParkChild(parent, name, position);
+            root.localRotation = Quaternion.Euler(0f, angle, 0f);
+            var col = root.gameObject.AddComponent<CapsuleCollider>();
+            col.radius = 0.35f;
+            col.height = 1.9f;
+            col.center = new Vector3(0f, 0.95f, 0f);
+            var visual = new GameObject("Clown").transform;
+            visual.SetParent(root, false);
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(visual, false);
+            body.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            body.transform.localScale = new Vector3(0.6f, 0.75f, 0.45f);
+            body.GetComponent<Renderer>().sharedMaterial = m.Red;
+            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            head.name = "Head";
+            Object.DestroyImmediate(head.GetComponent<Collider>());
+            head.transform.SetParent(visual, false);
+            head.transform.localPosition = new Vector3(0f, 1.7f, 0f);
+            head.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
+            head.GetComponent<Renderer>().sharedMaterial = m.Clown;
+            GameObject nose = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            nose.name = "Nose";
+            Object.DestroyImmediate(nose.GetComponent<Collider>());
+            nose.transform.SetParent(visual, false);
+            nose.transform.localPosition = new Vector3(0f, 1.7f, 0.23f);
+            nose.transform.localScale = new Vector3(0.12f, 0.12f, 0.12f);
+            nose.GetComponent<Renderer>().sharedMaterial = m.Nose;
+            root.gameObject.AddComponent<BodyBag>().SetupMannequinInEditor(visual, 0.35f);
+        }
+
+        // ---------- Пруд с лодками и островом (центр, z −12…66) ----------
+
+        private static void BuildParkPond(Transform environment, EnvContext ctx, ParkMaterials m, Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "Pond");
+            var c = new Vector3(-4f, 0f, 26f);
+            const float hx = 20f, hz = 22f;
+            // Вода: зомби в ней вязнут, урона нет; бортик низкий (перешагнуть)
+            GameObject water = CreateBox("Water", c + Vector3.up * 0.03f, new Vector3(hx * 2f, 0.06f, hz * 2f), m.Water, d);
+            water.isStatic = false;
+            var waterSo = new SerializedObject(water.AddComponent<AcidPool>());
+            waterSo.FindProperty("dps").floatValue = 0f;
+            waterSo.FindProperty("slow").floatValue = 0.45f;
+            waterSo.FindProperty("bubbles").boolValue = false;
+            waterSo.ApplyModifiedPropertiesWithoutUndo();
+            CreateRoomWalls(ParkChild(d, "PondRim", c), hx * 2f + 0.6f, hz * 2f + 0.6f, 0.35f, 0, 6f, m.Steel);
+            // Остров посередине с беседкой и лутом, мостки с юга и севера
+            GameObject island = CreateBox("Island", c + Vector3.up * 0.08f, new Vector3(12f, 0.16f, 10f), m.Ground, d);
+            Object.DestroyImmediate(island.GetComponent<Collider>());
+            foreach (float dz in new[] { -1f, 1f })
+            {
+                GameObject bridge = CreateBox("Bridge", c + new Vector3(0f, 0.1f, dz * (5f + (hz - 5f) * 0.5f)),
+                    new Vector3(3f, 0.2f, hz - 5f), m.Wood, d);
+                Object.DestroyImmediate(bridge.GetComponent<Collider>());
+            }
+            foreach (Vector3 p in new[] { new Vector3(-3f, 0f, -2f), new Vector3(3f, 0f, -2f), new Vector3(-3f, 0f, 2f), new Vector3(3f, 0f, 2f) })
+            {
+                CreateBox("GazeboPost", c + p + Vector3.up * 1.3f, new Vector3(0.25f, 2.6f, 0.25f), m.Wood, d);
+            }
+            GameObject gRoof = CreateBox("GazeboRoof", c + Vector3.up * 2.75f, new Vector3(7.5f, 0.3f, 5.5f), m.Red, d);
+            Object.DestroyImmediate(gRoof.GetComponent<Collider>());
+            JunkCrate(d, ctx, crates, c + new Vector3(-1.5f, 0f, 0f));
+            JunkCrate(d, ctx, crates, c + new Vector3(1.5f, 0f, 0f));
+            // Лодки-лебеди — укрытия на воде
+            foreach (Vector3 p in new[] { new Vector3(-12f, 0f, -12f), new Vector3(12f, 0f, -8f), new Vector3(-10f, 0f, 14f), new Vector3(13f, 0f, 13f) })
+            {
+                var swan = ParkChild(d, "SwanBoat", c + p);
+                CreateBox("Hull", new Vector3(0f, 0.5f, 0f), new Vector3(1.8f, 1f, 2.6f), m.Swan, swan);
+                GameObject neck = CreateBox("Neck", new Vector3(0f, 1.4f, 1f), new Vector3(0.3f, 1.2f, 0.3f), m.Swan, swan);
+                Object.DestroyImmediate(neck.GetComponent<Collider>());
+            }
+        }
+
+        // ---------- Тир — «Главный приз» (восток, z −12…66) ----------
+
+        private static void BuildParkGallery(Transform environment, EnvContext ctx, ParkMaterials m, Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "Gallery");
+            var g = ParkChild(d, "ShootingGallery", new Vector3(40f, 0f, 20f));
+            // Стойка низкая (0.7 м — пули летят над ней на 0.9 м), задняя стенка и бока
+            CreateBox("Counter", new Vector3(0f, 0.35f, -1f), new Vector3(12f, 0.7f, 1f), m.Wood, g);
+            CreateBox("BackWall", new Vector3(0f, 1.75f, 6f), new Vector3(12f, 3.5f, 0.4f), m.Red, g);
+            CreateBox("Side_L", new Vector3(-6f, 1.75f, 2.5f), new Vector3(0.4f, 3.5f, 7f), m.Red, g);
+            CreateBox("Side_R", new Vector3(6f, 1.75f, 2.5f), new Vector3(0.4f, 3.5f, 7f), m.Red, g);
+            GameObject awning = CreateBox("Awning", new Vector3(0f, 3.7f, 2.5f), new Vector3(12.6f, 0.3f, 7.4f), m.Yellow, g);
+            Object.DestroyImmediate(awning.GetComponent<Collider>());
+            var slots = new List<Vector3>();
+            for (int i = 0; i < 8; i++)
+            {
+                slots.Add(new Vector3(-4.9f + i * 1.4f, 1.05f, 4.5f + (i % 2) * 0.6f));
+            }
+
+            // Витрина главных призов (тайник) — восточнее, ворота на западной стене
+            var spec = new StashSpec
+            {
+                X0 = 54f, X1 = 78f, Z0 = 8f, Z1 = 34f, GateZ = 20f, Height = 3f,
+                Wall = m.Yellow, Door = m.Red, Gold = m.Gold,
+                RemoteNotice = "ui.raid.gallery_locked",
+                LootName = "LT_ShootingGallery_Prize",
+                Loot = new (string, int, int, float)[]
+                {
+                    ("assault_rifle", 1, 1, 0.35f), ("uzi_dual", 1, 1, 0.35f), ("rifle", 1, 1, 0.3f), ("shotgun", 1, 1, 0.3f),
+                    ("ammo_rifle_ap", 15, 30, 0.7f), ("ammo_pistol_ap", 20, 40, 0.7f), ("ammo_rifle_inc", 10, 20, 0.5f),
+                    ("ammo_shotgun_inc", 10, 20, 0.5f), ("rifle_fragment", 1, 2, 0.5f), ("assault_rifle_fragment", 1, 2, 0.5f),
+                    ("grenade", 2, 3, 0.5f), ("medkit", 1, 2, 0.4f),
+                },
+                Crates = new[] { new Vector3(70f, 0f, 28f), new Vector3(72f, 0f, 14f), new Vector3(62f, 0f, 22f) },
+            };
+            StashGate prize = BuildStashCompound(d, ctx, new List<Vector3>(), spec);
+            g.gameObject.AddComponent<ShootingGalleryGame>().SetupInEditor(prize, slots.ToArray(), m.Target);
+            // Стенд с правилами — у стойки (вид)
+            CreateBox("Sign", new Vector3(47.5f, 1.4f, 18f), new Vector3(0.2f, 1.8f, 1.6f), m.Yellow, d);
+
+            JunkCrate(d, ctx, crates, new Vector3(92f, 0f, 0f));
+            JunkCrate(d, ctx, crates, new Vector3(30f, 0f, 50f));
+            JunkCrate(d, ctx, crates, new Vector3(90f, 0f, 56f));
+        }
+
+        // ---------- Американские горки (z 74…130) ----------
+
+        private static void BuildParkCoaster(Transform environment, EnvContext ctx, ParkMaterials m, Counter crates,
+            List<Loudspeaker> mapSpeakers)
+        {
+            Transform d = JunkDistrict(environment, "Coaster");
+            var loop = new[]
+            {
+                new Vector3(-90f, 0f, 84f), new Vector3(-90f, 0f, 120f), new Vector3(-45f, 0f, 128f), new Vector3(0f, 0f, 104f),
+                new Vector3(45f, 0f, 128f), new Vector3(90f, 0f, 120f), new Vector3(90f, 0f, 82f), new Vector3(45f, 0f, 92f),
+                new Vector3(0f, 0f, 78f), new Vector3(-45f, 0f, 92f),
+            };
+            // Рельсы (вид, без коллайдеров — путь по земле, переходить можно)
+            for (int i = 0; i < loop.Length; i++)
+            {
+                Vector3 a = loop[i], b = loop[(i + 1) % loop.Length];
+                Vector3 dir = b - a;
+                Vector3 side = Vector3.Cross(Vector3.up, dir.normalized) * 0.75f;
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    GameObject rail = CreateBox("Rail", (a + b) * 0.5f + side * s + Vector3.up * 0.08f,
+                        new Vector3(0.18f, 0.16f, dir.magnitude), m.Rail, d);
+                    rail.transform.localRotation = Quaternion.LookRotation(dir);
+                    Object.DestroyImmediate(rail.GetComponent<Collider>());
+                }
+            }
+            // Станция (навес) у первой точки
+            var station = ParkChild(d, "Station", loop[0] + new Vector3(-4f, 0f, 0f));
+            CreateBox("Platform", new Vector3(0f, 0.3f, 0f), new Vector3(3f, 0.6f, 12f), m.Wood, station);
+            GameObject roof = CreateBox("Roof", new Vector3(1.5f, 3.6f, 0f), new Vector3(6f, 0.3f, 13f), m.Red, station);
+            Object.DestroyImmediate(roof.GetComponent<Collider>());
+            // Вагонетка
+            var cartRoot = new GameObject("CoasterCart").transform;
+            cartRoot.SetParent(d, false);
+            GameObject car = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            car.name = "Car";
+            Object.DestroyImmediate(car.GetComponent<Collider>());
+            car.transform.SetParent(cartRoot, false);
+            car.transform.localScale = new Vector3(1.9f, 1.3f, 3.2f);
+            car.GetComponent<Renderer>().sharedMaterial = m.Cart;
+            d.gameObject.AddComponent<ParkCoaster>().SetupInEditor(loop, cartRoot, m.Telegraph);
+
+            JunkCrate(d, ctx, crates, new Vector3(-70f, 0f, 104f));
+            JunkCrate(d, ctx, crates, new Vector3(0f, 0f, 92f));
+            JunkCrate(d, ctx, crates, new Vector3(70f, 0f, 106f));
+            JunkCrate(d, ctx, crates, new Vector3(-30f, 0f, 120f));
+            mapSpeakers.Add(CreateLoudspeaker(d, "ParkSpeaker_Coaster", new Vector3(20f, 0f, 112f), m.Steel, m.Yellow));
+            mapSpeakers.Add(CreateLoudspeaker(d, "ParkSpeaker_Fear", new Vector3(-28f, 0f, 74f), m.Steel, m.Yellow));
+        }
+
+        /// <summary>Громкоговорители в парке (играют сами) и манекены комнаты страха — префабы есть только на шаге босса.</summary>
+        private static void SetupParkSpeakersAndMannequins(BossContext ctx, List<Loudspeaker> mapSpeakers)
+        {
+            var spectators = new List<ZombieAI>();
+            foreach (string id in new[] { "walker", "runner", "animator" })
+            {
+                ZombieAI z = ctx.FindZombie(id);
+                if (z != null)
+                {
+                    spectators.Add(z);
+                }
+            }
+            Material confettiMat = GetOrCreateUnlitMaterial("Confetti", Color.white);
+            foreach (Loudspeaker speaker in mapSpeakers)
+            {
+                var so = new SerializedObject(speaker);
+                SerializedProperty list = so.FindProperty("spectatorPrefabs");
+                list.arraySize = spectators.Count;
+                for (int i = 0; i < spectators.Count; i++)
+                {
+                    list.GetArrayElementAtIndex(i).objectReferenceValue = spectators[i];
+                }
+                so.FindProperty("spectatorsPerMarch").intValue = 1;
+                so.FindProperty("autoInterval").floatValue = 28f;
+                so.FindProperty("autoRange").floatValue = 45f;
+                so.FindProperty("confettiMaterial").objectReferenceValue = confettiMat;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            ZombieAI mannequinZombie = ctx.FindZombie("animator") ?? ctx.FindZombie("walker");
+            foreach (BodyBag bag in Object.FindObjectsByType<BodyBag>())
+            {
+                bag.SetPrefabInEditor(mannequinZombie);
+                EditorUtility.SetDirty(bag);
+            }
+        }
+
+        /// <summary>Радиорубка за шапито — финал истории: отсюда Конферансье крутил запись «здесь безопасно».</summary>
+        private static void BuildRadioRoom(Transform parent, EnvContext ctx, Material steel, Material dark)
+        {
+            Transform room = JunkDistrict(parent, "RadioRoom");
+            Vector3 c = TentCenter + new Vector3(0f, 0f, TentRadius + 12f);
+            CreateBox("RadioRoom_Body", c + new Vector3(-6f, 2f, 0f), new Vector3(10f, 4f, 6f), dark, room);
+            GameObject mast = CreateBox("RadioMast", c + new Vector3(-9f, 7f, 1f), new Vector3(0.3f, 10f, 0.3f), steel, room);
+            Object.DestroyImmediate(mast.GetComponent<Collider>());
+            CreateLootCrate("Crate_Radio", c + new Vector3(1f, 0.5f, -3f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, room);
         }
 
         private static void CreateKiosk(Transform parent, string name, Vector3 position, Material roof, Material body)
@@ -229,69 +715,6 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        private static void BuildBumperCars(Transform parent, Vector3 center, Material fence, Material red, Material blue,
-            Material yellow)
-        {
-            var b = new GameObject("BumperCars").transform;
-            b.SetParent(parent, false);
-            b.localPosition = center;
-            CreateRoomWalls(b, 22f, 15f, 1f, 2, 4f, fence); // проход с запада (к аллее)
-            var rng = new System.Random(808);
-            Material[] colors = { red, blue, yellow };
-            for (int i = 0; i < 9; i++)
-            {
-                var p = new Vector3((float)rng.NextDouble() * 16f - 8f, 0.5f, (float)rng.NextDouble() * 10f - 5f);
-                GameObject car = CreateBox("BumperCar_" + i, p, new Vector3(1.4f, 1f, 2.2f), colors[i % 3], b);
-                car.transform.localRotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
-            }
-        }
-
-        /// <summary>Комната страха: тёмная коробка-лабиринт с входом на юге и выходом на севере, внутри ящики.</summary>
-        private static void BuildFearHouse(Transform parent, EnvContext ctx, Vector3 center, Material dark)
-        {
-            var h = new GameObject("FearHouse").transform;
-            h.SetParent(parent, false);
-            h.localPosition = center;
-
-            GameObject floor = CreateBox("DarkFloor", new Vector3(0f, 0.01f, 0f), new Vector3(18f, 0.02f, 14f), dark, h);
-            Object.DestroyImmediate(floor.GetComponent<Collider>());
-
-            const float height = 3.5f;
-            // Наружные стены: вход на юге слева, выход на севере справа
-            CreateBox("Wall_S_a", new Vector3(2f, height * 0.5f, -7f), new Vector3(14f, height, 0.4f), dark, h);
-            CreateBox("Wall_N_a", new Vector3(-2f, height * 0.5f, 7f), new Vector3(14f, height, 0.4f), dark, h);
-            CreateBox("Wall_W", new Vector3(-9f, height * 0.5f, 0f), new Vector3(0.4f, height, 14f), dark, h);
-            CreateBox("Wall_E", new Vector3(9f, height * 0.5f, 0f), new Vector3(0.4f, height, 14f), dark, h);
-            // Лабиринт внутри
-            CreateBox("Maze_1", new Vector3(-3f, height * 0.5f, -3.5f), new Vector3(0.4f, height, 7f), dark, h);
-            CreateBox("Maze_2", new Vector3(1.5f, height * 0.5f, 0f), new Vector3(9f, height, 0.4f), dark, h);
-            CreateBox("Maze_3", new Vector3(3.5f, height * 0.5f, -4.5f), new Vector3(0.4f, height, 5f), dark, h);
-            CreateBox("Maze_4", new Vector3(-6f, height * 0.5f, 3.5f), new Vector3(6f, height, 0.4f), dark, h);
-            CreateBox("Maze_5", new Vector3(5f, height * 0.5f, 4.5f), new Vector3(0.4f, height, 5f), dark, h); // проход внизу
-
-            CreateLootCrate("Crate_Fear_1", center + new Vector3(-6.5f, 0.5f, -5f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, parent);
-            CreateLootCrate("Crate_Fear_2", center + new Vector3(7f, 0.5f, -1.5f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, parent);
-            CreateLootCrate("Crate_Fear_3", center + new Vector3(-1f, 0.5f, 5f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, parent);
-        }
-
-        /// <summary>Тир: прилавок с задней стенкой, за ним ящики с оружием и патронами (свой лут).</summary>
-        private static void BuildShootingGallery(Transform parent, EnvContext ctx, Vector3 center, Material wood, Material red)
-        {
-            var g = new GameObject("ShootingGallery").transform;
-            g.SetParent(parent, false);
-            g.localPosition = center;
-            CreateBox("Counter", new Vector3(0f, 0.55f, 0f), new Vector3(9f, 1.1f, 1f), wood, g);
-            CreateBox("BackWall", new Vector3(0f, 1.75f, -4f), new Vector3(9f, 3.5f, 0.4f), red, g);
-            CreateBox("Side_L", new Vector3(-4.5f, 1.75f, -2f), new Vector3(0.4f, 3.5f, 4f), red, g);
-            CreateBox("Side_R", new Vector3(4.5f, 1.75f, -2f), new Vector3(0.4f, 3.5f, 4f), red, g);
-
-            LootTable galleryLoot = SaveLootTable("LT_ShootingGallery", 2, 3, ctx.Items,
-                ("ammo_pistol", 12, 24, 1f), ("ammo_rifle", 10, 20, 1f), ("ammo_shotgun", 8, 16, 0.8f),
-                ("ammo_rifle_ap", 6, 12, 0.5f), ("ammo_pistol_ap", 8, 16, 0.5f), ("ammo_shotgun_inc", 6, 12, 0.4f),
-                ("rifle", 1, 1, 0.25f), ("shotgun", 1, 1, 0.25f), ("uzi_dual", 1, 1, 0.15f), ("assault_rifle", 1, 1, 0.1f));
-            CreateLootCrate("Crate_Gallery_1", center + new Vector3(-2f, 0.5f, -2.2f), ctx.Crate, galleryLoot, ctx.PickupPrefab, parent);
-            CreateLootCrate("Crate_Gallery_2", center + new Vector3(2f, 0.5f, -2.2f), ctx.Crate, galleryLoot, ctx.PickupPrefab, parent);
-        }
 
         /// <summary>Цирк-шапито — арена: полосатая круглая стена с проходами на юге и севере, манеж, громкоговорители.</summary>
         private static void BuildCircusTent(Transform parent, EnvContext ctx, Material red, Material white, Material yellow,
@@ -391,16 +814,6 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("cone").objectReferenceValue = cone;
             so.ApplyModifiedPropertiesWithoutUndo();
             return speaker;
-        }
-
-        private static void BuildRadioRoom(Transform parent, EnvContext ctx, Material steel, Material dark)
-        {
-            var room = new GameObject("RadioRoom").transform;
-            room.SetParent(parent, false);
-            CreateBox("RadioRoom_Body", new Vector3(-6f, 2f, 67f), new Vector3(10f, 4f, 6f), dark, room);
-            GameObject mast = CreateBox("RadioMast", new Vector3(-9f, 7f, 68f), new Vector3(0.3f, 10f, 0.3f), steel, room);
-            Object.DestroyImmediate(mast.GetComponent<Collider>());
-            CreateLootCrate("Crate_Radio", new Vector3(1f, 0.5f, 64f), ctx.Crate, ctx.CrateLoot, ctx.PickupPrefab, room);
         }
 
         // ---------- Конферансье ----------

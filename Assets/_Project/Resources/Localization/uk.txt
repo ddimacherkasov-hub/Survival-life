@@ -869,6 +869,23 @@ ui.map.zone.chemicals	Склад хімікатів
 ui.map.zone.pumphouse	Насосна (шлюз)
 ui.map.zone.reservoir	Центральний резервуар
 ui.map.zone.drainpit	Басейн (схованка)
+ui.map.zone.parkentrance	Головний вхід і каси
+ui.map.zone.alley	Алея атракціонів
+ui.map.zone.wheelside	Оглядове колесо і карусель
+ui.map.zone.ridesside	Автодром і павільйони
+ui.map.zone.fearhouse	Кімната страху
+ui.map.zone.pond	Ставок з човнами
+ui.map.zone.gallery	Тир — головний приз
+ui.map.zone.coaster	Американські гірки
+ui.map.zone.circustent	Цирк-шапіто
+ui.map.zone.radioroom	Радіорубка
+ui.raid.ride_bumper	Автодром увімкнено — машинки розштовхують усіх на майданчику
+ui.raid.ride_carousel	Карусель закрутилася — конячки збивають усіх поруч
+ui.raid.gallery_start	Тир: збий {0} мішеней за {1} секунд!
+ui.raid.gallery_progress	Тир: {0} / {1} · {2} с
+ui.raid.gallery_won	Головний приз! Вітрину з призами відкрито
+ui.raid.gallery_lost	Не вистачило: {0} з {1}. Відійди й підійди до стійки ще раз
+ui.raid.gallery_locked	Вітрина головних призів зачинена. Виграй у тирі поруч
 ui.raid.sluice_open	Насоси качають — кислоту зливають з басейну. Гучно!
 ui.raid.pit_drained	Басейн злито — решітку піднято, спускайся пандусом
 ui.raid.pit_flooded	Басейн повний кислоти. Злий її шлюзом у насосній (північний захід)

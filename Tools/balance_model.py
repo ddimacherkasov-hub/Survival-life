@@ -22,7 +22,7 @@ HIT = 0.8           # доля попаданий для одиночных пу
 PELLET_HIT = 0.6    # доля дробин, попавших в цель
 KILLS = 45          # убийств зомби за рейд (без босса)
 # Большие карты (18.12): своё число убийств за рейд. Свалка 210×450 — ~110 зомби по зонам, за рейд ~100 убийств
-KILLS_BY_LOC = {'Junkyard': 100, 'MeatPlant': 100, 'Hospital': 100, 'OilDepot': 100, 'TreatmentPlant': 100}
+KILLS_BY_LOC = {'Junkyard': 100, 'MeatPlant': 100, 'Hospital': 100, 'OilDepot': 100, 'TreatmentPlant': 100, 'AmusementPark': 100}
 
 # ---------- чтение ассетов ----------
 GUID = {}
@@ -122,7 +122,7 @@ LOCATIONS = {
                  {'Rifle': .4, 'AssaultRifle': .3, 'Shotgun': .3}),
     'TreatmentPlant': ('LT_TreatmentPlant', 29, {'Walker': 5, 'Spitter': 1.5, 'Runner': 2.5}, 'BossMatriarch',
                        {'AssaultRifle': .5, 'Rifle': .3, 'Shotgun': .2}),
-    'AmusementPark': ('LT_AmusementPark', 17, {'Walker': 5, 'Runner': 2.5, 'Spitter': 1.5, 'Police': 1.5, 'Brute': 1,
+    'AmusementPark': ('LT_AmusementPark', 34, {'Walker': 5, 'Runner': 2.5, 'Spitter': 1.5, 'Police': 1.5, 'Brute': 1,
                                                'Armored': .8, 'Charred': 1, 'Animator': 1.2}, 'BossRingmaster',
                       {'AssaultRifle': .5, 'Rifle': .3, 'Shotgun': .2}),
     'Quarry': ('LT_Quarry', 9, {'Walker': 5, 'Runner': 2.5}, 'BossSorvanets', {'AssaultRifle': .4, 'Rifle': .4, 'Shotgun': .2}),

@@ -869,6 +869,23 @@ ui.map.zone.chemicals	Chemical storage
 ui.map.zone.pumphouse	Pump house (sluice)
 ui.map.zone.reservoir	Central reservoir
 ui.map.zone.drainpit	Basin (stash)
+ui.map.zone.parkentrance	Main entrance
+ui.map.zone.alley	Rides alley
+ui.map.zone.wheelside	Ferris wheel and carousel
+ui.map.zone.ridesside	Bumper cars and arcade
+ui.map.zone.fearhouse	House of horrors
+ui.map.zone.pond	Boat pond
+ui.map.zone.gallery	Shooting gallery — grand prize
+ui.map.zone.coaster	Roller coaster
+ui.map.zone.circustent	Circus tent
+ui.map.zone.radioroom	Radio room
+ui.raid.ride_bumper	Bumper cars on — they ram everyone in the arena
+ui.raid.ride_carousel	The carousel is spinning — the horses knock down everyone nearby
+ui.raid.gallery_start	Shooting gallery: hit {0} targets in {1} seconds!
+ui.raid.gallery_progress	Gallery: {0} / {1} · {2} s
+ui.raid.gallery_won	Grand prize! The prize booth is open
+ui.raid.gallery_lost	Not enough: {0} of {1}. Step away and come back to the counter
+ui.raid.gallery_locked	The prize booth is locked. Win at the shooting gallery next to it
 ui.raid.sluice_open	Pumps running — the basin is being drained. It's loud!
 ui.raid.pit_drained	The basin is drained — the grate is up, go down the ramp
 ui.raid.pit_flooded	The basin is full of acid. Drain it with the sluice in the pump house (north-west)

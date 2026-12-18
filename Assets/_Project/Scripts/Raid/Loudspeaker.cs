@@ -18,6 +18,13 @@ namespace SurvivalLife.Raid
         [SerializeField] private float marchNoiseRadius = 35f;
         [SerializeField] private GameObject cone;
         [SerializeField] private Material confettiMaterial;
+        [Header("Сам по себе (по парку, без Конферансье)")]
+        [Tooltip("Раз в столько секунд играет марш сам, если герой рядом (0 — только по команде босса)")]
+        [SerializeField] private float autoInterval;
+        [SerializeField] private float autoRange = 45f;
+
+        private Transform player;
+        private float nextAuto;
 
         private Health health;
         private float pulseUntil;
@@ -67,6 +74,10 @@ namespace SurvivalLife.Raid
 
         private void Update()
         {
+            if (autoInterval > 0f && !IsBroken)
+            {
+                AutoMarch();
+            }
             if (cone == null || IsBroken)
             {
                 return;
@@ -74,6 +85,27 @@ namespace SurvivalLife.Raid
             // Пока играет — «дышит»
             float k = Time.time < pulseUntil ? 1f + Mathf.Abs(Mathf.Sin(Time.time * 14f)) * 0.25f : 1f;
             cone.transform.localScale = coneScale * k;
+        }
+
+        /// <summary>Громкоговоритель в парке: играет сам, пока герой в округе (собирает «зрителей»).</summary>
+        private void AutoMarch()
+        {
+            if (player == null)
+            {
+                GameObject go = GameObject.FindWithTag("Player");
+                player = go != null ? go.transform : null;
+                nextAuto = Time.time + Random.Range(4f, autoInterval);
+                return;
+            }
+            if (Time.time < nextAuto)
+            {
+                return;
+            }
+            nextAuto = Time.time + autoInterval;
+            if ((player.position - transform.position).sqrMagnitude <= autoRange * autoRange)
+            {
+                PlayMarch();
+            }
         }
 
         private void OnBroken()

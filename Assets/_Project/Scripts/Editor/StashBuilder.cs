@@ -32,6 +32,8 @@ namespace SurvivalLife.EditorTools
             public Renderer LockLamp;
             /// <summary>Ворота за огнём (Нефтебаза): створка невидимая, огонь ставит локация, открывает задвижка.</summary>
             public bool FireGate;
+            /// <summary>Открывается снаружи (тир Луна-парка): дверь видна, ключей и замка нет, своя подсказка.</summary>
+            public string RemoteNotice;
             /// <summary>Свой лут тайника (id, мин, макс, вес); null — общий «оружейный».</summary>
             public (string id, int min, int max, float weight)[] Loot;
         }
@@ -69,6 +71,14 @@ namespace SurvivalLife.EditorTools
                 var fireGate = gate.gameObject.AddComponent<StashGate>();
                 fireGate.SetRemoteInEditor(door.transform, "ui.raid.stash_fire");
                 return fireGate;
+            }
+
+            if (!string.IsNullOrEmpty(spec.RemoteNotice))
+            {
+                FillStash(parent, ctx, spec);
+                var remoteGate = gate.gameObject.AddComponent<StashGate>();
+                remoteGate.SetRemoteInEditor(door.transform, spec.RemoteNotice);
+                return remoteGate;
             }
 
             if (spec.Electric)
