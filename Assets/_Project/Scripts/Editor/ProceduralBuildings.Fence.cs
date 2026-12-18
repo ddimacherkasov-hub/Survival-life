@@ -129,6 +129,140 @@ namespace SurvivalLife.EditorTools
             return k;
         }
 
+        /// <summary>Полуширина проёма ворот (м): петля створки — на ±GateHalf, створка тянется к центру.</summary>
+        public const float GateHalf = 1.5f;
+
+        /// <summary>
+        /// Створка ворот: петля в x = 0, створка тянется в +X до центра проёма; наружу — −Z (ворота в южной стене).
+        /// Правая створка — та же модель, отражённая по X. 1 — доски с Z-раскосом, верёвочная петля. 2 — жесть снизу,
+        /// железные петли, засов. 3 — обшита сталью с заклёпками, «зебра» сверху, колючая проволока.
+        /// </summary>
+        private static Kit GateLeafKit(int level)
+        {
+            var k = new Kit();
+            var rnd = new System.Random(50 + level);
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            const float x0 = 0.14f, x1 = GateHalf - 0.03f, h = 1.55f;
+            float w = x1 - x0, cx = (x0 + x1) / 2f;
+            // Доски снаружи (−Z), обвязка и раскос изнутри (+Z)
+            int[] tones = { Barn, Wood, Barn, Deck };
+            for (float x = x0; x < x1 - 0.05f;)
+            {
+                float bw = Mathf.Min(R(0.15f, 0.2f), x1 - x);
+                int mat = level >= 2 && rnd.NextDouble() < 0.2 ? Deck : tones[rnd.Next(tones.Length)];
+                float bh = h + R(-0.05f, 0.06f);
+                k.Box(mat, new Vector3(x + bw / 2f, 0.06f + bh / 2f, -0.03f), new Vector3(bw - 0.012f, bh, 0.035f),
+                    Quaternion.Euler(0f, 0f, R(-0.8f, 0.8f)));
+                x += bw;
+            }
+            foreach (float y in new[] { 0.3f, 1.35f })
+            {
+                k.Box(Wood, new Vector3(cx, y, 0.04f), new Vector3(w, 0.12f, 0.07f));
+            }
+            Vector3 a = new Vector3(x0 + 0.08f, 0.32f, 0.07f), b = new Vector3(x1 - 0.08f, 1.33f, 0.07f);
+            k.Box(Wood, (a + b) / 2f, new Vector3(0.1f, 0.07f, Vector3.Distance(a, b)), Quaternion.LookRotation(b - a));
+            // Петли у столба
+            foreach (float y in new[] { 0.3f, 1.35f })
+            {
+                k.Box(level >= 2 ? Metal : Dark, new Vector3(x0 + 0.22f, y, -0.06f), new Vector3(0.45f, 0.07f, 0.02f));
+                k.Tube(Metal, new Vector3(0.02f, y - 0.06f, 0f), new Vector3(0.02f, y + 0.06f, 0f), 0.03f, 0.03f, 6);
+            }
+            if (level == 1)
+            {
+                // Верёвочная петля-запор на краю
+                k.Ring(Rope, new Vector3(x1 - 0.06f, 1.0f, 0.02f), Quaternion.Euler(0f, 90f, 0f), 0.09f, 0.022f, 10);
+            }
+            if (level >= 2)
+            {
+                k.Box(Galv, new Vector3(cx - 0.05f, 0.42f, -0.06f), new Vector3(w - 0.25f, 0.62f, 0.025f), Quaternion.Euler(0f, 0f, 1.5f));
+                // Скоба засова на краю (брус засова — у рамы ворот)
+                k.Box(Metal, new Vector3(x1 - 0.1f, 0.95f, 0.1f), new Vector3(0.08f, 0.2f, 0.08f));
+            }
+            if (level >= 3)
+            {
+                // Сталь с заклёпками поверх досок, сверху «зебра»
+                k.Box(Metal, new Vector3(cx, 0.85f, -0.065f), new Vector3(w, 1.2f, 0.025f));
+                for (int i = 0; i < 4; i++)
+                {
+                    foreach (float y in new[] { 0.3f, 1.4f })
+                    {
+                        k.Box(Dark, new Vector3(x0 + 0.12f + i * (w - 0.24f) / 3f, y, -0.08f), new Vector3(0.05f, 0.05f, 0.02f));
+                    }
+                }
+                k.Box(Hazard, new Vector3(cx, 1.55f, -0.065f), new Vector3(w, 0.16f, 0.03f));
+                // Колючая проволока по верху на коротких стойках
+                foreach (float x in new[] { x0 + 0.1f, x1 - 0.1f })
+                {
+                    k.Box(Metal, new Vector3(x, 1.78f, 0f), new Vector3(0.04f, 0.4f, 0.04f));
+                }
+                foreach (float y in new[] { 1.78f, 1.92f })
+                {
+                    k.Box(Metal, new Vector3(cx, y, 0f), new Vector3(w - 0.1f, 0.022f, 0.022f));
+                    for (float x = x0 + 0.25f; x < x1 - 0.15f; x += 0.35f)
+                    {
+                        k.Box(Metal, new Vector3(x, y, 0f), new Vector3(0.025f, 0.08f, 0.025f), Quaternion.Euler(45f, 0f, 45f));
+                    }
+                }
+            }
+            return k;
+        }
+
+        /// <summary>
+        /// Рама ворот: два толстых столба на ±(GateHalf + 0,05) и перекладина сверху с подкосами. Наружу — −Z.
+        /// 2 — фонарь над проёмом, засов-брус на крюках. 3 — прожектор, колючая проволока на перекладине, мешки у столбов.
+        /// </summary>
+        private static Kit GateFrameKit(int level)
+        {
+            var k = new Kit();
+            const float ph = 2.55f, beamY = 2.35f;
+            float px = GateHalf + 0.05f;
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                k.Box(Wood, new Vector3(sx * px, ph / 2f, 0f), new Vector3(0.26f, ph, 0.26f), Quaternion.Euler(0f, sx * 3f, 0f));
+                k.Box(Wood, new Vector3(sx * px, ph + 0.03f, 0f), new Vector3(0.32f, 0.06f, 0.32f));
+                // Подкос под перекладину
+                Vector3 a = new Vector3(sx * px, beamY - 0.55f, 0f), b = new Vector3(sx * (px - 0.5f), beamY - 0.08f, 0f);
+                k.Box(Wood, (a + b) / 2f, new Vector3(0.1f, 0.1f, Vector3.Distance(a, b)), Quaternion.LookRotation(b - a));
+                if (level >= 2)
+                {
+                    k.Box(Metal, new Vector3(sx * px, 0.95f, 0f), new Vector3(0.29f, 0.07f, 0.29f));
+                    // Крюки под засов изнутри
+                    k.Box(Metal, new Vector3(sx * (px - 0.05f), 0.95f, 0.18f), new Vector3(0.06f, 0.12f, 0.12f));
+                }
+                if (level >= 3)
+                {
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Bag(k, new Vector3(sx * (px + 0.5f), 0.11f + (i == 2 ? 0.2f : 0f), 0.4f + (i == 1 ? -0.42f : 0f) + (i == 2 ? -0.2f : 0f)),
+                            Vector3.forward, i * 3f);
+                    }
+                }
+            }
+            k.Box(Wood, new Vector3(0f, beamY, 0f), new Vector3(px * 2f + 0.5f, 0.2f, 0.22f), Quaternion.Euler(0f, 0f, 0.8f));
+            if (level >= 2)
+            {
+                // Засов-брус стоит у правого столба; фонарь на кронштейне над проёмом
+                k.Box(Wood, new Vector3(px + 0.3f, 1.05f, 0.25f), new Vector3(0.1f, 2.1f, 0.1f), Quaternion.Euler(0f, 0f, -6f));
+                k.Box(Metal, new Vector3(0f, beamY - 0.2f, -0.12f), new Vector3(0.04f, 0.25f, 0.04f));
+                k.Box(Metal, new Vector3(0f, beamY - 0.42f, -0.12f), new Vector3(0.18f, 0.04f, 0.18f));
+                k.Box(Fire, new Vector3(0f, beamY - 0.55f, -0.12f), new Vector3(0.12f, 0.2f, 0.12f));
+                k.Box(Metal, new Vector3(0f, beamY - 0.68f, -0.12f), new Vector3(0.16f, 0.04f, 0.16f));
+            }
+            if (level >= 3)
+            {
+                Floodlight(k, new Vector3(px - 0.2f, beamY + 0.32f, -0.05f), new Vector3(0f, -0.5f, -1f), 1.3f);
+                foreach (float y in new[] { beamY + 0.2f, beamY + 0.34f })
+                {
+                    k.Box(Metal, new Vector3(-0.3f, y, 0f), new Vector3(px * 2f - 0.8f, 0.022f, 0.022f));
+                    for (float x = -px + 0.3f; x < px - 0.9f; x += 0.35f)
+                    {
+                        k.Box(Metal, new Vector3(x, y, 0f), new Vector3(0.025f, 0.08f, 0.025f), Quaternion.Euler(45f, 0f, 45f));
+                    }
+                }
+            }
+            return k;
+        }
+
         /// <summary>Столб забора (на стыке пролётов). 3 — с кронштейном для колючей проволоки наружу.</summary>
         private static Kit FencePostKit(int level)
         {

@@ -494,7 +494,12 @@ namespace SurvivalLife.EditorTools
                 }
                 levelRoot.SetActive(level == 1);
             }
-            root.AddComponent<BaseFence>().SetupInEditor(camp, levelRoots);
+            var levels = new BaseFence.Level[levelRoots.Length];
+            for (int i = 0; i < levels.Length; i++)
+            {
+                levels[i] = new BaseFence.Level { parts = new[] { levelRoots[i] } };
+            }
+            root.AddComponent<BaseFence>().SetupInEditor(camp, levels);
         }
 
         private static GameObject LoadFenceModel(string name)
@@ -778,12 +783,33 @@ namespace SurvivalLife.EditorTools
         {
             var root = new GameObject("BaseGate");
             root.transform.position = new Vector3(0f, 0f, -FenceHalf);
-            Material wood = PrototypeSceneBuilder.GetOrCreateMaterial("GateWood", new Color(0.47f, 0.34f, 0.21f));
-            Material dark = PrototypeSceneBuilder.GetOrCreateMaterial("Barricade", new Color(0.36f, 0.27f, 0.18f));
-            Transform left = GateLeaf(root.transform, "Leaf_Left", -GateHalf, 1f, wood, dark);
-            Transform right = GateLeaf(root.transform, "Leaf_Right", GateHalf, -1f, wood, dark);
-            AddVanPart(root.transform, "Post_Left", new Vector3(-GateHalf - 0.1f, 0.85f, 0f), new Vector3(0.25f, 1.7f, 0.25f), dark);
-            AddVanPart(root.transform, "Post_Right", new Vector3(GateHalf + 0.1f, 0.85f, 0f), new Vector3(0.25f, 1.7f, 0.25f), dark);
+            // Створки и рама — процедурные модели в стиле забора (gate_leaf_/gate_frame_<уровень>), вид — по уровню Дома
+            Transform left = new GameObject("Leaf_Left").transform;
+            left.SetParent(root.transform, false);
+            left.localPosition = new Vector3(-GateHalf, 0f, 0f);
+            Transform right = new GameObject("Leaf_Right").transform;
+            right.SetParent(root.transform, false);
+            right.localPosition = new Vector3(GateHalf, 0f, 0f);
+            var levels = new BaseFence.Level[3];
+            for (int level = 1; level <= 3; level++)
+            {
+                GameObject leafModel = LoadFenceModel("gate_leaf_" + level);
+                GameObject frameModel = LoadFenceModel("gate_frame_" + level);
+                var parts = new[]
+                {
+                    PlaceGatePart(leafModel, left, false), PlaceGatePart(leafModel, right, true),
+                    PlaceGatePart(frameModel, root.transform, false)
+                };
+                foreach (GameObject part in parts)
+                {
+                    if (part != null)
+                    {
+                        part.SetActive(level == 1);
+                    }
+                }
+                levels[level - 1] = new BaseFence.Level { parts = parts };
+            }
+            root.AddComponent<BaseFence>().SetupInEditor(camp, levels);
 
             var blocker = new GameObject("GateBlocker", typeof(BoxCollider));
             blocker.transform.SetParent(root.transform, false);
@@ -833,25 +859,18 @@ namespace SurvivalLife.EditorTools
             canvas.AddComponent<DebugFold>().SetupInEditor(toggle, label, tray);
         }
 
-        /// <summary>Створка: пивот на петле (x = hingeX), доска тянется к центру проёма (side = +1 вправо, −1 влево).</summary>
-        private static Transform GateLeaf(Transform parent, string name, float hingeX, float side, Material wood, Material brace)
+        /// <summary>Часть ворот (модель) в локальном нуле родителя; mirror — отражение по X (правая створка).</summary>
+        private static GameObject PlaceGatePart(GameObject prefab, Transform parent, bool mirror)
         {
-            var hinge = new GameObject(name).transform;
-            hinge.SetParent(parent, false);
-            hinge.localPosition = new Vector3(hingeX, 0f, 0f);
-            float w = GateHalf - 0.03f;
-            AddVanPart(hinge, "Boards", new Vector3(side * w * 0.5f, 0.75f, 0f), new Vector3(w, 1.4f, 0.12f), wood);
-            AddVanPart(hinge, "RailTop", new Vector3(side * w * 0.5f, 1.25f, -0.08f), new Vector3(w, 0.14f, 0.06f), brace);
-            AddVanPart(hinge, "RailBottom", new Vector3(side * w * 0.5f, 0.3f, -0.08f), new Vector3(w, 0.14f, 0.06f), brace);
-            GameObject diagonal = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            diagonal.name = "Brace";
-            Object.DestroyImmediate(diagonal.GetComponent<Collider>());
-            diagonal.transform.SetParent(hinge, false);
-            diagonal.transform.localPosition = new Vector3(side * w * 0.5f, 0.78f, -0.08f);
-            diagonal.transform.localRotation = Quaternion.Euler(0f, 0f, side * 35f);
-            diagonal.transform.localScale = new Vector3(w * 1.15f, 0.12f, 0.06f);
-            diagonal.GetComponent<MeshRenderer>().sharedMaterial = brace;
-            return hinge;
+            if (prefab == null)
+            {
+                return null;
+            }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = new Vector3(mirror ? -1f : 1f, 1f, 1f);
+            return go;
         }
 
         private static void AddVanPart(Transform parent, string name, Vector3 position, Vector3 size, Material material)

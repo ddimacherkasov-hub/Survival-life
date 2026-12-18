@@ -1,3 +1,4 @@
+using System;
 using SurvivalLife.Save;
 using UnityEngine;
 
@@ -5,13 +6,20 @@ namespace SurvivalLife.Camp
 {
     /// <summary>
     /// Ограда базы растёт с Домом: показывает вариант забора по уровню Дома (1 — ветхий, 2 — подлатанный,
-    /// 3 — с колючей проволокой). Только вид: столкновения — у невидимых стен ограды.
+    /// 3 — с колючей проволокой) и ворот (створки, рама). Только вид: столкновения — у невидимых стен ограды.
     /// </summary>
     public class BaseFence : MonoBehaviour
     {
+        /// <summary>Что показывать на одном уровне (забор, обе створки, рама ворот).</summary>
+        [Serializable]
+        public class Level
+        {
+            public GameObject[] parts;
+        }
+
         [SerializeField] private CampController camp;
-        [Tooltip("Корни вариантов забора: [0] — Дом 1, [1] — Дом 2, [2] — Дом 3 и выше")]
-        [SerializeField] private GameObject[] levels;
+        [Tooltip("Варианты по уровню Дома: [0] — Дом 1, [1] — Дом 2, [2] — Дом 3 и выше")]
+        [SerializeField] private Level[] levels;
 
         private int shown = -1;
         private float nextCheck;
@@ -45,18 +53,25 @@ namespace SurvivalLife.Camp
             shown = index;
             for (int i = 0; i < levels.Length; i++)
             {
-                if (levels[i] != null)
+                if (levels[i]?.parts == null)
                 {
-                    levels[i].SetActive(i == index);
+                    continue;
+                }
+                foreach (GameObject part in levels[i].parts)
+                {
+                    if (part != null)
+                    {
+                        part.SetActive(i == index);
+                    }
                 }
             }
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(CampController campController, GameObject[] levelRoots)
+        public void SetupInEditor(CampController campController, Level[] levelParts)
         {
             camp = campController;
-            levels = levelRoots;
+            levels = levelParts;
         }
 #endif
     }
