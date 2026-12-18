@@ -28,6 +28,8 @@ namespace SurvivalLife.EditorTools
         private const float MeatHallHalfWidth = 60f;
         private const float MeatBossZ = 175f;
         private const string SmokeMaterialPath = "Assets/_Project/Art/Effects/M_FX_Smoke.mat";
+        /// <summary>Слой «Ignore Raycast»: пули и лучи видимости его не видят, а ходить сквозь нельзя (низкие ограды).</summary>
+        private const int IgnoreRaycastLayer = 2;
 
         [MenuItem("Survival Life/Create Meat Plant Scene (Мясник)")]
         public static void CreateMeatPlantScene()
@@ -269,7 +271,8 @@ namespace SurvivalLife.EditorTools
             Counter crates)
         {
             Transform d = JunkDistrict(environment, "CattleYard");
-            const float cell = 10f, fenceHeight = 0.8f, thickness = 0.25f, gate = 3f;
+            // Ограда выше «шага» зомби (agentClimb 0.75) — не перелезают; слой Ignore Raycast — пули и взгляд проходят поверх
+            const float cell = 10f, fenceHeight = 1.0f, thickness = 0.25f, gate = 3f;
             int pen = 0;
             for (float x = -90f; x <= 90f; x += cell)
             {
@@ -296,15 +299,15 @@ namespace SurvivalLife.EditorTools
                         if (side != gateA && side != gateB)
                         {
                             Vector3 size = alongX ? new Vector3(cell, fenceHeight, thickness) : new Vector3(thickness, fenceHeight, cell);
-                            CreateBox("Fence_" + side, center, size, m.Fence, p);
+                            CreateBox("Fence_" + side, center, size, m.Fence, p).layer = IgnoreRaycastLayer;
                             continue;
                         }
                         float piece = (cell - gate) * 0.5f;
                         float shift = gate * 0.5f + piece * 0.5f;
                         Vector3 a = alongX ? new Vector3(shift, 0f, 0f) : new Vector3(0f, 0f, shift);
                         Vector3 pieceSize = alongX ? new Vector3(piece, fenceHeight, thickness) : new Vector3(thickness, fenceHeight, piece);
-                        CreateBox("Fence_" + side + "_a", center + a, pieceSize, m.Fence, p);
-                        CreateBox("Fence_" + side + "_b", center - a, pieceSize, m.Fence, p);
+                        CreateBox("Fence_" + side + "_a", center + a, pieceSize, m.Fence, p).layer = IgnoreRaycastLayer;
+                        CreateBox("Fence_" + side + "_b", center - a, pieceSize, m.Fence, p).layer = IgnoreRaycastLayer;
                     }
                     double roll = rng.NextDouble();
                     if (roll < 0.12)
