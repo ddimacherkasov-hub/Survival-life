@@ -21,6 +21,9 @@ namespace SurvivalLife.Raid
 
         private NavMeshDataInstance instance;
 
+        /// <summary>Область карты (для карты рейда).</summary>
+        public Bounds Area => new Bounds(transform.position, size);
+
         private void Awake()
         {
             if (prebaked != null)

@@ -800,6 +800,22 @@ ui.base.interact_close	Закрити\n{0}
 ui.base.interact_build	Збудувати тут\n{0}
 ui.raid.extracting	Евакуація… {0}
 ui.raid.exit	ВИХІД
+ui.map.north	Пн
+ui.map.east	Сх
+ui.map.south	Пд
+ui.map.west	Зх
+ui.map.hint	Мапа — M · натисни, щоб закрити · зелене — виходи, червоне — бос, жовте — схованка
+ui.map.zone.entrance	В'їзд і офіс
+ui.map.zone.carmaze	Лабіринт машин
+ui.map.zone.autoservice	Автосервіс
+ui.map.zone.road	Проїзд
+ui.map.zone.busgraveyard	Кладовище автобусів
+ui.map.zone.containers	Контейнерний двір
+ui.map.zone.tirehill	Шинна гора
+ui.map.zone.maraudercamp	Табір мародерів
+ui.map.zone.oilswamp	Масляне болото
+ui.map.zone.brutearena	Лігво Бугая
+ui.map.zone.stash	Схованка
 ui.raid.key_found	Знайдено ключ від схованки!
 ui.raid.stash_locked	Замкнено. Потрібен ключ — або підірви замок
 ui.raid.stash_opened	Схованку відчинено

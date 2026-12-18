@@ -800,6 +800,22 @@ ui.base.interact_close	Close\n{0}
 ui.base.interact_build	Build here\n{0}
 ui.raid.extracting	Extracting… {0}
 ui.raid.exit	EXIT
+ui.map.north	N
+ui.map.east	E
+ui.map.south	S
+ui.map.west	W
+ui.map.hint	Map — M · tap to close · green — exits, red — boss, yellow — stash
+ui.map.zone.entrance	Gate & office
+ui.map.zone.carmaze	Car maze
+ui.map.zone.autoservice	Auto service
+ui.map.zone.road	Road
+ui.map.zone.busgraveyard	Bus graveyard
+ui.map.zone.containers	Container yard
+ui.map.zone.tirehill	Tire hill
+ui.map.zone.maraudercamp	Marauder camp
+ui.map.zone.oilswamp	Oil swamp
+ui.map.zone.brutearena	The Brute's lair
+ui.map.zone.stash	Stash
 ui.raid.key_found	Found the stash key!
 ui.raid.stash_locked	Locked. Find the key — or blow the lock
 ui.raid.stash_opened	Stash opened
