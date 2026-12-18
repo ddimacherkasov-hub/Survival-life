@@ -250,7 +250,7 @@ namespace SurvivalLife.Enemies
                     zone.center.x + (Random.value - 0.5f) * zone.size.x,
                     0f,
                     zone.center.z + (Random.value - 0.5f) * zone.size.y);
-                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 4f, NavMesh.AllAreas) || hit.position.y > 1.2f)
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 4f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y) > 1.2f)
                 {
                     continue;
                 }

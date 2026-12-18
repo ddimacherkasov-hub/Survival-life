@@ -859,6 +859,19 @@ ui.map.zone.piperacks	Трубопровідні естакади
 ui.map.zone.sludge	Шламові ставки
 ui.map.zone.pumpstation	Насосна станція
 ui.map.zone.bunker	Бункер (схованка)
+ui.map.zone.plantadmin	Адміністративний корпус
+ui.map.zone.screens	Цех решіток
+ui.map.zone.settling	Первинні відстійники
+ui.map.zone.aeration	Аеротенки
+ui.map.zone.sludgebeds	Мулові майданчики
+ui.map.zone.tunnels	Колекторні тунелі
+ui.map.zone.chemicals	Склад хімікатів
+ui.map.zone.pumphouse	Насосна (шлюз)
+ui.map.zone.reservoir	Центральний резервуар
+ui.map.zone.drainpit	Басейн (схованка)
+ui.raid.sluice_open	Насоси качають — кислоту зливають з басейну. Гучно!
+ui.raid.pit_drained	Басейн злито — решітку піднято, спускайся пандусом
+ui.raid.pit_flooded	Басейн повний кислоти. Злий її шлюзом у насосній (північний захід)
 ui.raid.valve_trough	Пальне пішло лотком — підпали: граната, Молотов або бочка
 ui.raid.valve_closed	Засувку перекрито — вогонь біля бункера згасне за 10 секунд
 ui.raid.stash_fire_out	Вогонь біля бункера згас — схованку відкрито

@@ -859,6 +859,19 @@ ui.map.zone.piperacks	Pipe racks
 ui.map.zone.sludge	Sludge ponds
 ui.map.zone.pumpstation	Pump station
 ui.map.zone.bunker	Bunker (stash)
+ui.map.zone.plantadmin	Office building
+ui.map.zone.screens	Screening hall
+ui.map.zone.settling	Settling tanks
+ui.map.zone.aeration	Aeration tanks
+ui.map.zone.sludgebeds	Sludge beds
+ui.map.zone.tunnels	Sewer tunnels
+ui.map.zone.chemicals	Chemical storage
+ui.map.zone.pumphouse	Pump house (sluice)
+ui.map.zone.reservoir	Central reservoir
+ui.map.zone.drainpit	Basin (stash)
+ui.raid.sluice_open	Pumps running — the basin is being drained. It's loud!
+ui.raid.pit_drained	The basin is drained — the grate is up, go down the ramp
+ui.raid.pit_flooded	The basin is full of acid. Drain it with the sluice in the pump house (north-west)
 ui.raid.valve_trough	Fuel is running down the trough — ignite it: grenade, Molotov or a barrel
 ui.raid.valve_closed	Valve closed — the fire at the bunker dies down in 10 seconds
 ui.raid.stash_fire_out	The fire at the bunker is out — the stash is open
