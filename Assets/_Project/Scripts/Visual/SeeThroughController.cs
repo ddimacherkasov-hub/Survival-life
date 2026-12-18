@@ -1,0 +1,263 @@
+using System.Collections.Generic;
+using SurvivalLife.Combat;
+using SurvivalLife.Raid;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SurvivalLife.Visual
+{
+    /// <summary>
+    /// Просвет и силуэты (изометрия: стены закрывают героя и то, что рядом):
+    /// • каждый кадр сообщает шейдеру Toon, где герой, — всё между камерой и героем в круге <see cref="radius"/>
+    ///   вырезается (рейды и база, сцены пересоздавать не надо);
+    /// • герой за стеной — синий силуэт поверх стены;
+    /// • враг, которого герой видит (между ними ничего), а камере его закрывает стена, — красный силуэт.
+    ///   Враг за стеной и для героя — без силуэта (честно: герой его тоже не видит).
+    /// Персонажи помечены битом 9 слоя рендера — просвет их не режет.
+    /// Ставится сам на каждую сцену, где есть герой (тег Player).
+    /// </summary>
+    public class SeeThroughController : MonoBehaviour
+    {
+        private const uint SkipBit = 1u << 9;
+
+        [Tooltip("Радиус просвета вокруг героя, м")]
+        [SerializeField] private float radius = 3.8f;
+        [Tooltip("Дальше этого силуэты врагов не рисуются, м")]
+        [SerializeField] private float silhouetteRange = 26f;
+        [SerializeField] private Color heroColor = new Color(0.35f, 0.65f, 1f, 0.55f);
+        [SerializeField] private Color enemyColor = new Color(1f, 0.22f, 0.15f, 0.6f);
+        [SerializeField] private float scanInterval = 0.25f;
+
+        private class Entry
+        {
+            public Renderer[] Renderers;
+            public bool Silhouette;
+        }
+
+        private readonly Dictionary<Health, Entry> enemies = new Dictionary<Health, Entry>();
+        private readonly List<Health> stale = new List<Health>();
+        private Transform hero;
+        private Collider heroCollider;
+        private Entry heroEntry;
+        private Health heroHealth;
+        private Material heroMaterial;
+        private Material enemyMaterial;
+        private int positionId;
+        private float nextScan;
+        private float nextHeroRefresh;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Install()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            TryCreate();
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => TryCreate();
+
+        private static void TryCreate()
+        {
+            if (FindAnyObjectByType<SeeThroughController>() != null || GameObject.FindWithTag("Player") == null)
+            {
+                return; // меню или уже есть
+            }
+            new GameObject("SeeThrough").AddComponent<SeeThroughController>();
+        }
+
+        private void Awake()
+        {
+            positionId = Shader.PropertyToID("_SeeThroughPos");
+            var shader = Resources.Load<Shader>("Shaders/Silhouette");
+            if (shader != null)
+            {
+                heroMaterial = new Material(shader) { name = "Silhouette_Hero" };
+                heroMaterial.SetColor("_SilhouetteColor", heroColor);
+                enemyMaterial = new Material(shader) { name = "Silhouette_Enemy" };
+                enemyMaterial.SetColor("_SilhouetteColor", enemyColor);
+            }
+        }
+
+        private void OnDisable() => Shader.SetGlobalVector(positionId, Vector4.zero);
+
+        private void OnDestroy()
+        {
+            Shader.SetGlobalVector(positionId, Vector4.zero);
+            if (heroMaterial != null)
+            {
+                Destroy(heroMaterial);
+            }
+            if (enemyMaterial != null)
+            {
+                Destroy(enemyMaterial);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (hero == null && !FindHero())
+            {
+                Shader.SetGlobalVector(positionId, Vector4.zero);
+                return;
+            }
+            Vector3 center = heroCollider != null ? heroCollider.bounds.center : hero.position + Vector3.up;
+            Shader.SetGlobalVector(positionId, new Vector4(center.x, center.y, center.z, radius));
+
+            // Оружие в руках меняется — новые части героя тоже помечаем
+            if (Time.unscaledTime >= nextHeroRefresh)
+            {
+                nextHeroRefresh = Time.unscaledTime + 1f;
+                Refresh(heroEntry, hero.gameObject, heroMaterial, true);
+            }
+            if (Time.unscaledTime >= nextScan)
+            {
+                nextScan = Time.unscaledTime + scanInterval;
+                ScanEnemies(center);
+            }
+        }
+
+        private bool FindHero()
+        {
+            GameObject go = GameObject.FindWithTag("Player");
+            if (go == null)
+            {
+                return false;
+            }
+            hero = go.transform;
+            heroCollider = go.GetComponent<Collider>();
+            heroHealth = go.GetComponent<Health>();
+            heroEntry = new Entry();
+            Refresh(heroEntry, go, heroMaterial, true);
+            return true;
+        }
+
+        private void ScanEnemies(Vector3 eye)
+        {
+            float rangeSqr = silhouetteRange * silhouetteRange;
+            foreach (Health health in FindObjectsByType<Health>())
+            {
+                if (health == null || health == heroHealth || health.Team != Team.Enemy)
+                {
+                    continue;
+                }
+                Vector3 target = TargetPoint(health);
+                bool near = (target - eye).sqrMagnitude <= rangeSqr * 1.4f;
+                if (!near)
+                {
+                    if (enemies.TryGetValue(health, out Entry far))
+                    {
+                        SetSilhouette(far, false);
+                    }
+                    continue;
+                }
+                if (!enemies.TryGetValue(health, out Entry entry))
+                {
+                    entry = new Entry();
+                    enemies.Add(health, entry);
+                    Refresh(entry, health.gameObject, enemyMaterial, false);
+                }
+                bool visible = health.IsAlive && (target - eye).sqrMagnitude <= rangeSqr && HeroSees(eye, target, health);
+                SetSilhouette(entry, visible);
+            }
+
+            // Убитые и исчезнувшие — без силуэта
+            stale.Clear();
+            foreach (KeyValuePair<Health, Entry> pair in enemies)
+            {
+                if (pair.Key == null)
+                {
+                    stale.Add(pair.Key);
+                }
+                else if (!pair.Key.IsAlive)
+                {
+                    SetSilhouette(pair.Value, false);
+                }
+            }
+            foreach (Health dead in stale)
+            {
+                enemies.Remove(dead);
+            }
+        }
+
+        private static Vector3 TargetPoint(Health target)
+        {
+            var col = target.GetComponent<Collider>();
+            return col != null ? col.bounds.center : target.transform.position + Vector3.up;
+        }
+
+        /// <summary>Видит ли герой врага: луч без преград (как у автоприцела) и не через карантинную плёнку.</summary>
+        private static bool HeroSees(Vector3 eye, Vector3 target, Health health)
+        {
+            Vector3 d = target - eye;
+            float distance = d.magnitude;
+            if (distance < 0.01f)
+            {
+                return true;
+            }
+            if (Physics.Raycast(eye, d / distance, out RaycastHit hit, distance, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<Health>() != health)
+            {
+                return false;
+            }
+            return !QuarantineCurtain.Blocks(eye, target);
+        }
+
+        /// <summary>Пометить части персонажа (просвет не режет) и добавить материал силуэта.</summary>
+        private static void Refresh(Entry entry, GameObject owner, Material silhouette, bool alwaysOn)
+        {
+            var list = new List<Renderer>();
+            foreach (Renderer r in owner.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is MeshRenderer || r is SkinnedMeshRenderer)
+                {
+                    r.renderingLayerMask |= SkipBit;
+                    list.Add(r);
+                }
+            }
+            entry.Renderers = list.ToArray();
+            if (alwaysOn)
+            {
+                entry.Silhouette = false;
+                SetSilhouette(entry, true, silhouette);
+            }
+            else if (entry.Silhouette)
+            {
+                entry.Silhouette = false;
+                SetSilhouette(entry, true, silhouette);
+            }
+        }
+
+        private void SetSilhouette(Entry entry, bool on) => SetSilhouette(entry, on, enemyMaterial);
+
+        private static void SetSilhouette(Entry entry, bool on, Material silhouette)
+        {
+            if (entry == null || entry.Renderers == null || silhouette == null || entry.Silhouette == on)
+            {
+                return;
+            }
+            entry.Silhouette = on;
+            foreach (Renderer r in entry.Renderers)
+            {
+                if (r == null)
+                {
+                    continue;
+                }
+                Material[] current = r.sharedMaterials;
+                int index = System.Array.IndexOf(current, silhouette);
+                if (on && index < 0)
+                {
+                    var next = new Material[current.Length + 1];
+                    current.CopyTo(next, 0);
+                    next[current.Length] = silhouette;
+                    r.sharedMaterials = next;
+                }
+                else if (!on && index >= 0)
+                {
+                    var next = new List<Material>(current);
+                    next.RemoveAt(index);
+                    r.sharedMaterials = next.ToArray();
+                }
+            }
+        }
+    }
+}
