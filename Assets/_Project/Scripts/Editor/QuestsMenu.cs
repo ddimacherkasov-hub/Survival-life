@@ -311,7 +311,7 @@ namespace SurvivalLife.EditorTools
                     Id = "season_winter_heat", DevName = "Зима: тепло в доме", File = "Q_Season_Winter_Heat",
                     Kind = QuestKind.Season, Order = 40, Seasonal = true, Season = Season.Winter, FailMood = 15f,
                     Requires = new[] { "act1_garden" },
-                    Goals = new[] { HandIn(Item("fuel"), 8), new QuestGoal { type = QuestGoalType.SurviveDays, count = 3 } },
+                    Goals = new[] { HandIn(Item("wood"), 20), new QuestGoal { type = QuestGoalType.SurviveDays, count = 3 } }, // печь топят дровами (18.12)
                     Rewards = new[] { ("parts", 6), ("ammo_rifle", 10) },
                 },
                 new Spec

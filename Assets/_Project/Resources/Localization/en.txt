@@ -372,7 +372,7 @@ quest.season_autumn_stock.desc	Winter will come fast. Before the first snow ther
 quest.season_autumn_warm.title	Insulation
 quest.season_autumn_warm.desc	There's a draft from the cracks. Cloth is needed to stuff the windows and sew blankets.
 quest.season_winter_heat.title	Warm House
-quest.season_winter_heat.desc	The frost is getting harsher. The stove must burn until it lets up.
+quest.season_winter_heat.desc	The frost is getting harsher. Stock up on firewood — the stove must burn until it lets up.
 quest.season_winter_hunger.title	Hungry Winter
 quest.season_winter_hunger.desc	The garden is under snow, people are angry and hungry. Throw a shared dinner — let everyone eat their fill.
 quest.request_medicine.title	Medicine for {0}

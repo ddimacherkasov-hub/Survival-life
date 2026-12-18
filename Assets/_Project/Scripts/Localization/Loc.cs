@@ -397,7 +397,7 @@ namespace SurvivalLife.Localization
             { "quest.season_autumn_warm.title", "Утепление" },
             { "quest.season_autumn_warm.desc", "Из щелей дует. Нужна ткань — заткнуть окна и сшить одеяла." },
             { "quest.season_winter_heat.title", "Тепло в доме" },
-            { "quest.season_winter_heat.desc", "Мороз крепчает. Печь должна гореть, пока не отпустит." },
+            { "quest.season_winter_heat.desc", "Мороз крепчает. Заготовьте дров — печь должна гореть, пока не отпустит." },
             { "quest.season_winter_hunger.title", "Голодная зима" },
             { "quest.season_winter_hunger.desc", "Огород под снегом, люди злые и голодные. Устрой общий ужин — пусть все поедят досыта." },
             { "quest.request_medicine.title", "Лекарство для {0}" },

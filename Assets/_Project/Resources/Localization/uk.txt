@@ -372,7 +372,7 @@ quest.season_autumn_stock.desc	Зима прийде швидко. До перш
 quest.season_autumn_warm.title	Утеплення
 quest.season_autumn_warm.desc	Зі щілин дме. Потрібна тканина — заткнути вікна й пошити ковдри.
 quest.season_winter_heat.title	Тепло в домі
-quest.season_winter_heat.desc	Мороз міцнішає. Піч має горіти, доки не відпустить.
+quest.season_winter_heat.desc	Мороз міцнішає. Заготуйте дров — піч має горіти, доки не відпустить.
 quest.season_winter_hunger.title	Голодна зима
 quest.season_winter_hunger.desc	Город під снігом, люди злі й голодні. Влаштуй спільну вечерю — хай усі наїдяться досхочу.
 quest.request_medicine.title	Ліки для {0}
