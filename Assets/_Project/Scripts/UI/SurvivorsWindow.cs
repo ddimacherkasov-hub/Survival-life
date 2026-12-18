@@ -312,7 +312,7 @@ namespace SurvivalLife.UI
             builder.Append(Loc.Format("ui.survivors.beds", list.Count, survivors.Beds));
             if (survivors.Pending > 0)
             {
-                builder.Append(" · ").Append(UiFormat.Warning(Loc.Format("ui.survivors.pending", survivors.Pending)));
+                builder.Append(" · ").Append(UiFormat.Warning(Loc.Format("ui.survivors.pending", survivors.Pending, survivors.MaxPending)));
             }
             if (list.Count > 0 && settings != null)
             {

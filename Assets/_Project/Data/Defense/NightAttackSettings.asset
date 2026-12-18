@@ -22,7 +22,10 @@ MonoBehaviour:
   strengthPerAttack: 0
   strengthPerWallUpgrade: 1
   strengthPerTurretUpgrade: 3
+  strengthPerDay: 1
+  maxDayStrength: 10
   strengthSpread: 0.15
+  gentleHours: 24
   broadcastStrengthBonus: 0.5
   battleHours: 1
   battleKeys:
@@ -37,9 +40,9 @@ MonoBehaviour:
   damagePerStrength: 10
   scratchFactor: 0.1
   maxStashLoss: 0.3
-  guardInjuryChance: 0.5
+  guardInjuryChance: 0.3
   campInjuryChance: 0.15
-  injuryHours: 12
+  injuryHours: 6
   breachMood: 15
   victoryMood: 5
   repairCostFactor: 0.5

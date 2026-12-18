@@ -201,6 +201,11 @@ namespace SurvivalLife.Quests
                 {
                     return false;
                 }
+                // Срок сезонного дольше сезона (не меньше expireHours) — прошлые ещё идут; больше двух сразу — шум
+                if (ActiveSeasonal >= MaxActiveSeasonal)
+                {
+                    return false;
+                }
             }
             else if (state != null)
             {
@@ -286,9 +291,12 @@ namespace SurvivalLife.Quests
                         changed = true;
                     }
                 }
-                else if (quest.seasonal && state.status == QuestState.Active && state.seasonIndex != SeasonIndex)
+                else if (quest.seasonal && state.status == QuestState.Active && now >= SeasonalDeadline(quest, state))
                 {
-                    Fail(quest, state, null);
+                    // Срок вышел, пока игрока не было (проверка в игре идёт каждые несколько секунд) — без штрафа:
+                    // задание, которое игрок не мог успеть, не должно бить по настроению (плейтест 18.12)
+                    bool offline = now - SeasonalDeadline(quest, state) > OfflineFailTicks;
+                    Fail(quest, state, null, !offline);
                     changed = true;
                 }
             }
@@ -303,12 +311,27 @@ namespace SurvivalLife.Quests
 
         /// <summary>Провал чего-то стоил: штраф настроения есть и есть кого штрафовать (не только дед).</summary>
         public bool FailCostsMood(QuestData quest) =>
-            quest != null && quest.failMood > 0f && Session.Camp.survivors.Exists(s => s != null && !s.IsGrandpa);
+            quest != null && quest.failMood > 0f && !quietFails.Contains(quest.id) &&
+            Session.Camp.survivors.Exists(s => s != null && !s.IsGrandpa);
 
-        private void Fail(QuestData quest, QuestState state, SurvivorState survivor)
+        /// <summary>Проваленные без штрафа (срок вышел, пока игрока не было) — для текста провала.</summary>
+        private readonly HashSet<string> quietFails = new HashSet<string>();
+
+        /// <summary>Срок сезонного прошёл больше 10 мин назад — значит, игрока не было (в игре проверка каждые секунды).</summary>
+        private static readonly long OfflineFailTicks = TimeSpan.TicksPerMinute * 10;
+
+        private void Fail(QuestData quest, QuestState state, SurvivorState survivor, bool penalize = true)
         {
             state.status = QuestState.Failed;
-            if (quest.failMood > 0f)
+            if (penalize)
+            {
+                quietFails.Remove(quest.id);
+            }
+            else
+            {
+                quietFails.Add(quest.id);
+            }
+            if (quest.failMood > 0f && penalize)
             {
                 if (survivor != null)
                 {
@@ -328,6 +351,20 @@ namespace SurvivalLife.Quests
 
         private static long RequestDeadline(QuestData quest, QuestState state) =>
             state.startUtcTicks + (long)(quest.expireHours * TimeSpan.TicksPerHour);
+
+        /// <summary>
+        /// Срок сезонного: конец его сезона, но не меньше expireHours реальных часов от выдачи. Сезон на базе — около
+        /// 2,8 реального часа, задание, выданное под конец сезона, иначе проваливалось почти сразу (плейтест 18.12).
+        /// </summary>
+        private long SeasonalDeadline(QuestData quest, QuestState state)
+        {
+            long minimum = RequestDeadline(quest, state);
+            if (dayCycle == null)
+            {
+                return minimum;
+            }
+            return Math.Max(minimum, dayCycle.NextSeasonChangeReal(state.startUtcTicks));
+        }
 
         private SurvivorState FindSurvivor(string survivorId) =>
             string.IsNullOrEmpty(survivorId) ? null : Session.Camp.survivors.Find(s => s.id == survivorId);
@@ -352,6 +389,25 @@ namespace SurvivalLife.Quests
                 }
             }
             return false;
+        }
+
+        private const int MaxActiveSeasonal = 2;
+
+        /// <summary>Сколько сезонных идёт (выполненные, но не полученные — тоже).</summary>
+        private int ActiveSeasonal
+        {
+            get
+            {
+                int count = 0;
+                foreach (QuestData quest in database.Quests)
+                {
+                    if (quest != null && quest.seasonal && GetState(quest) is { status: QuestState.Active or QuestState.Completed })
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
         }
 
         /// <summary>Сколько просьб идёт.</summary>
@@ -464,9 +520,9 @@ namespace SurvivalLife.Quests
             {
                 return Mathf.Max(0f, (float)((RequestDeadline(quest, state) - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
             }
-            if (quest.seasonal && dayCycle != null)
+            if (quest.seasonal)
             {
-                return dayCycle.SecondsToNextSeason;
+                return Mathf.Max(0f, (float)((SeasonalDeadline(quest, state) - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
             }
             return -1f;
         }
@@ -642,7 +698,10 @@ namespace SurvivalLife.Quests
             {
                 return string.Empty;
             }
-            return Loc.Format(quest.seasonal ? "ui.quests.season_left" : "ui.quests.request_left", FormatTime(seconds));
+            // «До конца сезона» — только пока срок и есть конец сезона; продлённое — просто «Осталось»
+            bool seasonEnd = quest.seasonal && dayCycle != null &&
+                             Mathf.Abs(seconds - dayCycle.SecondsToNextSeason) < 60f;
+            return Loc.Format(seasonEnd ? "ui.quests.season_left" : "ui.quests.request_left", FormatTime(seconds));
         }
 
         private static string FormatTime(float seconds)

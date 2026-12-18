@@ -1,5 +1,6 @@
 using SurvivalLife.Camp;
 using SurvivalLife.Localization;
+using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -82,7 +83,30 @@ namespace SurvivalLife.UI
                 {
                     text += " " + Loc.Format("ui.attack.warning_radio", attacks.RadioBonus);
                 }
-                label.text = fire < strength ? UiFormat.Warning(text + ". " + Loc.Get("ui.attack.warning_weak")) : text;
+                // Раненый охранник не выходит на пост — огонь ниже, видно почему (плейтест 18.12)
+                int injured = 0;
+                if (GameSession.Instance != null)
+                {
+                    foreach (SurvivorState survivor in GameSession.Instance.Camp.survivors)
+                    {
+                        if (survivor != null && survivor.IsGuard && survivor.IsInjuredNow)
+                        {
+                            injured++;
+                        }
+                    }
+                }
+                if (injured > 0)
+                {
+                    text += " " + Loc.Format("ui.attack.warning_injured", injured);
+                }
+                if (attacks.IsGentle)
+                {
+                    label.text = text + ". " + Loc.Get("ui.attack.warning_gentle"); // разведчики не прорвутся
+                }
+                else
+                {
+                    label.text = fire < strength ? UiFormat.Warning(text + ". " + Loc.Get("ui.attack.warning_weak")) : text;
+                }
                 if (attacks.IsBattle)
                 {
                     label.text = UiFormat.Warning(Loc.Format(fire > 0 ? "ui.attack.battle" : "ui.attack.battle_nobody",

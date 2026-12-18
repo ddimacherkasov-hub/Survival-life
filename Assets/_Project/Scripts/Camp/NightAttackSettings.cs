@@ -36,8 +36,18 @@ namespace SurvivalLife.Camp
         [Min(0f)] public float strengthPerWallUpgrade = 1f;
         [Tooltip("+ к силе за каждый уровень турели выше 1-го (спаренные, огнемёты и миниганы шумят на всю округу)")]
         [Min(0f)] public float strengthPerTurretUpgrade = 3f;
+        // Плейтест 18.12: у пассивного лагеря (мало построек и людей) орда не росла всю неделю — оборона переставала быть решением
+        [Tooltip("+ к силе за каждые реальные сутки с начала игры")]
+        [Min(0f)] public float strengthPerDay = 1f;
+        [Tooltip("Прибавка от суток — не больше этого")]
+        [Min(0f)] public float maxDayStrength = 10f;
         [Tooltip("Разброс силы: ±доля")]
         [Range(0f, 0.5f)] public float strengthSpread = 0.15f;
+
+        [Header("Мягкий старт (плейтест 18.12)")]
+        [Tooltip("Первые столько реальных часов новой игры приходят разведчики: сила не выше обороны (огонь + ловушки, " +
+                 "минимум 1), прорыва нет — только царапины. Раньше новичок ловил 2–4 «прорыва», пока строить было нечем")]
+        [Min(0f)] public float gentleHours = 24f;
 
         [Header("Риск радио (этап 6.4)")]
         [Tooltip("Эфир слышат и зомби: если вещание шло весь промежуток между нападениями, орда сильнее на эту долю " +
@@ -64,10 +74,11 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько ресурсов, еды, патронов и медицины со склада пропадает при полном прорыве (доля каждого)")]
         [Range(0f, 1f)] public float maxStashLoss = 0.3f;
         [Tooltip("Шанс ранения охранника на посту")]
-        [Range(0f, 1f)] public float guardInjuryChance = 0.5f;
+        [Range(0f, 1f)] public float guardInjuryChance = 0.3f;
         [Tooltip("Шанс ранения остальных в лагере")]
         [Range(0f, 1f)] public float campInjuryChance = 0.15f;
-        [Min(0f)] public float injuryHours = 12f;
+        [Tooltip("Сколько реальных часов раненый не работает и не стоит на посту")]
+        [Min(0f)] public float injuryHours = 6f;
         [Tooltip("Настроение всех в лагере после прорыва: минус")]
         [Min(0f)] public float breachMood = 15f;
         [Tooltip("Настроение всех в лагере после отбитой орды: плюс")]

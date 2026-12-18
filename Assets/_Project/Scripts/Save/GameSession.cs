@@ -52,7 +52,7 @@ namespace SurvivalLife.Save
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
-        private const int SaveVersion = 30;
+        private const int SaveVersion = 31;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -1158,6 +1158,8 @@ namespace SurvivalLife.Save
                 // Версия 29: аванпосты на локациях (CampState.outposts, штаб заставы) — по умолчанию пусто, миграция не нужна.
                 // Версия 30: журнал лагеря и время последнего захода (journal, lastSeenUtcTicks), подарок-пистолет охраннику
                 // (starterWeaponGiven), мягкий старт рейдеров (RaiderState.activeSinceUtcTicks: 0 — старая игра, без него).
+                // Версия 31: мягкий старт и рост орды по суткам (NightAttackState.startUtcTicks: 0 — старая игра,
+                // NightAttackController ставит «мягкий старт уже прошёл»), разведчики в отчёте (NightAttackReport.gentle).
                 if (data.version < 22 && GetStat(StatRaids) > 0)
                 {
                     Camp.tutorial.skipped = true; // игра уже идёт — обучение не показываем

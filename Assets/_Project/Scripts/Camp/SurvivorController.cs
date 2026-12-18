@@ -24,6 +24,9 @@ namespace SurvivalLife.Camp
         /// <summary>Кто-то ушёл (имя) — для уведомления на базе.</summary>
         public event Action<string> SurvivorLeft;
 
+        /// <summary>У ворот не хватило места: столько спасённых ушли искать другое убежище.</summary>
+        public event Action<int> PendingTurnedAway;
+
         private GameSession Session => GameSession.Instance;
         private CampState State => Session.Camp;
 
@@ -32,6 +35,7 @@ namespace SurvivalLife.Camp
         public int Beds => camp != null ? camp.BedCapacity : State.bedCapacity;
         public int FreeBeds => Mathf.Max(0, Beds - State.SurvivorsInBeds);
         public int Pending => State.pendingSurvivors;
+        public int MaxPending => settings != null ? settings.maxPendingSurvivors : 3;
 
         private void Awake()
         {
@@ -86,6 +90,15 @@ namespace SurvivalLife.Camp
                 State.pendingSurvivors--;
                 State.survivors.Add(Generate());
                 changed = true;
+            }
+            int max = settings != null ? settings.maxPendingSurvivors : 3;
+            if (State.pendingSurvivors > max)
+            {
+                int gone = State.pendingSurvivors - max;
+                State.pendingSurvivors = max;
+                changed = true;
+                Debug.Log($"[Survivors] У ворот нет места — ушли: {gone}");
+                PendingTurnedAway?.Invoke(gone);
             }
             if (changed)
             {

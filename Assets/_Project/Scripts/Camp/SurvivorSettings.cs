@@ -64,6 +64,11 @@ namespace SurvivalLife.Camp
             return arrivalChanceByLevel[Mathf.Min(towerLevel, arrivalChanceByLevel.Count) - 1];
         }
 
+        [Header("Ворота")]
+        [Tooltip("Сколько спасённых может ждать у ворот свободную кровать; лишние уходят искать другое убежище " +
+                 "(плейтест 18.12: очередь росла до +12, рейд приносил «мёртвую» награду)")]
+        [Min(1)] public int maxPendingSurvivors = 3;
+
         [Header("Вещи на выживших и охрана")]
         [Tooltip("Бонусы вещей выжившим: предмет → стат +N; у оружия — ещё сила в охране. Вещь без строки надевается без бонуса")]
         public List<SurvivorGearBonus> gear = new List<SurvivorGearBonus>();

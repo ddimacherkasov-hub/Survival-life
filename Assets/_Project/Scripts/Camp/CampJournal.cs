@@ -70,7 +70,7 @@ namespace SurvivalLife.Camp
         {
             if (attacks != null) attacks.Resolved += OnAttack;
             if (raiders != null) { raiders.RaidResolved += OnRaid; raiders.EnvoyArrived += OnEnvoy; }
-            if (survivors != null) survivors.SurvivorLeft += OnLeft;
+            if (survivors != null) { survivors.SurvivorLeft += OnLeft; survivors.PendingTurnedAway += OnTurnedAway; }
             if (expeditions != null) expeditions.Returned += OnReturned;
             if (outposts != null) outposts.Reported += OnOutpost;
             if (trader != null) trader.Arrived += OnTrader;
@@ -84,7 +84,7 @@ namespace SurvivalLife.Camp
         {
             if (attacks != null) attacks.Resolved -= OnAttack;
             if (raiders != null) { raiders.RaidResolved -= OnRaid; raiders.EnvoyArrived -= OnEnvoy; }
-            if (survivors != null) survivors.SurvivorLeft -= OnLeft;
+            if (survivors != null) { survivors.SurvivorLeft -= OnLeft; survivors.PendingTurnedAway -= OnTurnedAway; }
             if (expeditions != null) expeditions.Returned -= OnReturned;
             if (outposts != null) outposts.Reported -= OnOutpost;
             if (trader != null) trader.Arrived -= OnTrader;
@@ -135,6 +135,8 @@ namespace SurvivalLife.Camp
             UI.UiFormat.Time(raiders.SecondsToAnswer)), true);
 
         private void OnLeft(string name) => Add(Loc.Format("ui.survivors.left", name), true);
+
+        private void OnTurnedAway(int count) => Add(Loc.Format("ui.journal.turned_away", count), true);
 
         private void OnReturned(ExpeditionReport report) => Add(expeditions.ReportText(report), report.Injured);
 

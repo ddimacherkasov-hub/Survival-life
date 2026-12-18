@@ -617,6 +617,11 @@ namespace SurvivalLife.UI
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.broadcast.horde_risk",
                     Mathf.RoundToInt(attacks.RadioBonusFraction * 100f), attacks.MaxRadioBonusPercent)));
             }
+            else if (attacks != null && attacks.MaxRadioBonusPercent > 0)
+            {
+                // До включения: цена эфира видна заранее (плейтест 18.12 — орда выросла «без предупреждения»)
+                builder.Append('\n').Append(Loc.Format("ui.broadcast.horde_risk_off", attacks.MaxRadioBonusPercent));
+            }
             if (radio.Visitors.Count > 0)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.broadcast.visitors", radio.Visitors.Count)));

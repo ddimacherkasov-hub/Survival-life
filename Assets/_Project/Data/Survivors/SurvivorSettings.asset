@@ -71,6 +71,7 @@ MonoBehaviour:
     stat: 2
     bonus: 2
     guardPower: 6
+  maxPendingSurvivors: 3
   maxGuards: 4
   guardStatWeight: 1
   starterWeapon: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}

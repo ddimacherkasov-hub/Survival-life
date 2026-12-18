@@ -1028,6 +1028,7 @@ namespace SurvivalLife.EditorTools
             BuildGrandpa(canvas, camp, font, sprite);
             BuildTutorial(canvas, camp, font, sprite);
             BuildBadges(canvas, camp, font);
+            BuildGoalLine(canvas, camp, font, sprite, warning.GetComponent<RectTransform>());
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1953,6 +1954,31 @@ namespace SurvivalLife.EditorTools
             AddLayoutHeight(ok.gameObject, 66f);
             canvas.AddComponent<AwayWindow>().SetupInEditor(journal, window, title, body, ok, okLabel, journalButton, journalLabel);
             window.SetActive(false);
+        }
+
+        /// <summary>
+        /// Строка цели под часами (плейтест 18.12): первое идущее задание сюжета и чего не хватает на ближайший шаг.
+        /// Тап — журнал заданий. Под предупреждением об орде, если оно видно (GoalLine сам опускается).
+        /// </summary>
+        private static void BuildGoalLine(GameObject canvas, CampController camp, Font font, Sprite sprite, RectTransform warning)
+        {
+            GameObject panel = CreatePanel(canvas.transform, "GoalLine", sprite,
+                new Vector2(0f, 1f), new Vector2(24f, -190f), new Vector2(520f, 64f), new Vector2(0f, 1f));
+            panel.GetComponent<Image>().color = new Color(0.06f, 0.08f, 0.06f, 0.8f);
+            panel.GetComponent<Image>().raycastTarget = true;
+            Button button = panel.AddComponent<Button>();
+            button.targetGraphic = panel.GetComponent<Image>();
+            Text label = CreateText(panel.transform, "GoalText", font, 22, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(496f, 60f), new Vector2(0f, 0.5f));
+            label.supportRichText = true;
+            label.raycastTarget = false;
+            label.resizeTextForBestFit = true; // длинное название + «не хватает» — мельче, но в две строки
+            label.resizeTextMinSize = 14;
+            label.resizeTextMaxSize = 22;
+            label.lineSpacing = 0.95f;
+            canvas.AddComponent<GoalLine>().SetupInEditor(camp.GetComponent<QuestController>(),
+                camp.GetComponent<ExpeditionController>(), canvas.GetComponent<QuestWindow>(), panel, button, label, warning);
+            panel.SetActive(false);
         }
 
         /// <summary>

@@ -56,6 +56,14 @@ namespace SurvivalLife.Camp
 
         private void Start()
         {
+            if (State.startUtcTicks == 0)
+            {
+                // Новая игра — отсюда; старое сохранение (до версии 31) — мягкий старт уже прошёл, сутки считаем от сейчас
+                float gentle = Settings != null ? Settings.gentleHours : 0f;
+                State.startUtcTicks = State.nextAttackUtcTicks == 0
+                    ? DateTime.UtcNow.Ticks
+                    : DateTime.UtcNow.Ticks - (long)(gentle * TimeSpan.TicksPerHour);
+            }
             if (State.nextAttackUtcTicks == 0)
             {
                 // Новая игра или сохранение до нападений: первое — не сразу
@@ -161,9 +169,19 @@ namespace SurvivalLife.Camp
         /// <summary>Ожидаемая сила следующей орды (без разброса).</summary>
         public int ExpectedStrength => Mathf.RoundToInt(BaseStrength * (1f + RadioBonusFraction));
 
+        /// <summary>Мягкий старт: первые gentleHours реальных часов приходят разведчики — без прорыва.</summary>
+        public bool IsGentle => Settings != null && State.startUtcTicks > 0 &&
+                                DateTime.UtcNow.Ticks < State.startUtcTicks + (long)(Settings.gentleHours * TimeSpan.TicksPerHour);
+
+        /// <summary>Прибавка к силе за реальные сутки с начала игры (не больше maxDayStrength).</summary>
+        private float DayStrength => Settings == null || State.startUtcTicks <= 0
+            ? 0f
+            : Mathf.Min(Settings.maxDayStrength, Settings.strengthPerDay *
+                Mathf.Max(0f, (float)((DateTime.UtcNow.Ticks - State.startUtcTicks) / (double)TimeSpan.TicksPerDay)));
+
         private float BaseStrength => Settings == null
             ? 0f
-            : (Settings.baseStrength + Settings.strengthPerSurvivor * Session.Camp.survivors.Count +
+            : (Settings.baseStrength + DayStrength + Settings.strengthPerSurvivor * Session.Camp.survivors.Count +
                Settings.strengthPerBuildingLevel * camp.CampLevel + Settings.strengthPerAttack * State.attacks +
                Settings.strengthPerWallUpgrade * camp.DefenseUpgrades(turrets: false) +
                Settings.strengthPerTurretUpgrade * camp.DefenseUpgrades(turrets: true)) * SeasonHordeFactor;
@@ -199,9 +217,16 @@ namespace SurvivalLife.Camp
             report.ammoSpent = camp.SpendTurretAmmo();
             report.traps = camp.SpendTraps(); // колья и проволока перед оградой — сгорают за ночь
             report.mines = camp.SpendMines(); // минное поле заставы — если хватило на перезарядку
+            if (IsGentle)
+            {
+                // Мягкий старт: разведчики — не сильнее обороны, только царапают
+                report.gentle = true;
+                report.strength = Mathf.Min(report.strength, Mathf.Max(1, report.fire + report.traps + report.mines));
+                report.radioBonus = Mathf.Min(report.radioBonus, report.strength);
+            }
 
             // Урон по обороне: царапины от любой орды + всё, что не погасили ловушки и огонь
-            int overflow = Mathf.Max(0, report.strength - report.traps - report.mines - report.fire);
+            int overflow = report.gentle ? 0 : Mathf.Max(0, report.strength - report.traps - report.mines - report.fire);
             float overflowDamage = overflow * s.damagePerStrength;
             float total = report.strength * s.damagePerStrength * s.scratchFactor + overflowDamage;
             List<BuildingLot> defense = camp.DefenseLots();
@@ -370,6 +395,10 @@ namespace SurvivalLife.Camp
             else
             {
                 lines.Add(Loc.Get("ui.attack.report_mood_up"));
+            }
+            if (report.gentle)
+            {
+                lines.Add(Loc.Get("ui.attack.report_gentle"));
             }
             return string.Join("\n", lines);
         }

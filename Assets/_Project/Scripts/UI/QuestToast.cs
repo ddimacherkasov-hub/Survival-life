@@ -112,7 +112,7 @@ namespace SurvivalLife.UI
         // Провал — показываем, только если есть последствия (настроение)
         private void OnFailed(QuestData quest)
         {
-            if (quest.failMood > 0f)
+            if (quests.FailCostsMood(quest))
             {
                 queue.Enqueue((quests.FailedText(quest), null));
             }

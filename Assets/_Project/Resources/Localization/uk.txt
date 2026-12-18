@@ -25,7 +25,7 @@ ui.location.boss	бос: {0}
 ui.survivors.title	Вцілілі
 ui.survivors.button	Вцілілі {0}/{1}
 ui.survivors.beds	Ліжок зайнято: {0} з {1}
-ui.survivors.pending	чекають біля воріт: {0} (потрібні ліжка — Намет, Дім)
+ui.survivors.pending	чекають біля воріт: {0}/{1} (потрібні ліжка — Намет, Дім)
 ui.survivors.supply	Їжі вистачить на {0} год, води — на {1} год
 ui.survivors.unhappy_warning	{0}: поганий настрій — піде через {1} год, якщо не нагодувати
 ui.survivors.left	Залишив(ла) табір: {0}
@@ -65,6 +65,8 @@ ui.defense.repair	Полагодити: {0}
 ui.defense.debug_damage	Пошкодити (налагодження)
 ui.attack.warning	Уночі — напад орди через {0}: сила ~{1}, вогонь табору {2}
 ui.attack.warning_weak	Вогню мало — удар приймуть частокіл і турелі
+ui.attack.warning_gentle	Поки це розвідники — не проб'ються
+ui.attack.warning_injured	(поранені в охороні: {0})
 ui.attack.warning_radio	(радіо +{0})
 ui.quests.button	Завдання
 ui.quests.button_ready	Завдання ({0}!)
@@ -425,6 +427,7 @@ ui.attack.report_lost_none	Зі складу нічого не зникло
 ui.attack.report_injured	Поранені: {0}
 ui.attack.report_mood_down	Усі в таборі налякані (настрій нижчий).
 ui.attack.report_mood_up	Табір вистояв — настрій вищий.
+ui.attack.report_gentle	Це були розвідники: першу добу орда придивляється. Потім прийде всерйоз — будуй частокіл і став охорону.
 ui.attack.report_ok	Зрозуміло
 ui.attack.debug_now	Напад зараз (налагодження)
 ui.attack.debug_battle	Ніч нападу (налагодження)
@@ -594,6 +597,7 @@ radio_event.cache_hunter.text	Механічний голос повторює �
 radio_event.cache_military.title	Військова схованка
 radio_event.cache_military.text	Коротке армійське зведення на відкритій частоті: «Пункт постачання 7 залишено. Вантаж не вивезено». Координати вказують на «{0}».
 ui.broadcast.horde_risk	Ефір чують і зомбі: орда сильніша на {0}% (макс. +{1}%)
+ui.broadcast.horde_risk_off	Ефір чують і зомбі: поки йде мовлення, орда сильніша (до +{0}%)
 ui.camp.workers	Працівники {0}/{1}: {2} · швидше на {3}%
 ui.camp.workers_stat	(важлива {0})
 ui.camp.worker_add	+ Працівник: {0} (+{1}%)
@@ -1135,6 +1139,8 @@ ui.build.where	{0} — {1}
 ui.journal.trader	Приїхав торговець
 ui.journal.visitor	Біля воріт гість: {0}
 ui.journal.conflict	У таборі сварка — зазирни до вцілілих
+ui.journal.turned_away	Біля воріт забракло місця — пішли шукати інший прихисток: {0}. Потрібні ліжка: Намет, Дім
+ui.goal.line	Мета «{0}»: {1}
 ui.journal.ok	Зрозуміло
 ui.journal.open	Журнал ›
 ui.journal.away_title	Поки тебе не було ({0})

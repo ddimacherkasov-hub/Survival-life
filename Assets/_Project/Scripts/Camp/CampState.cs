@@ -377,6 +377,8 @@ namespace SurvivalLife.Camp
         public float broadcastSeconds;
         [Tooltip("До какого момента (тики UTC) учтено вещание")]
         public long noiseUtcTicks;
+        [Tooltip("С какого момента (тики UTC) лагерь знают орды: мягкий старт и рост силы по суткам (версия 31)")]
+        public long startUtcTicks;
         public NightAttackReport report = new NightAttackReport();
     }
 
@@ -397,6 +399,8 @@ namespace SurvivalLife.Camp
         public int traps;
         [Tooltip("Сколько силы сняло минное поле заставы (версия 28)")]
         public int mines;
+        [Tooltip("Мягкий старт: приходили разведчики, прорыва не может быть (версия 31)")]
+        public bool gentle;
         public List<ItemCount> lost = new List<ItemCount>();
         public List<string> injured = new List<string>();
     }
