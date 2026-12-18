@@ -829,6 +829,21 @@ ui.map.zone.maraudercamp	Табір мародерів
 ui.map.zone.oilswamp	Масляне болото
 ui.map.zone.brutearena	Лігво Бугая
 ui.map.zone.stash	Схованка
+ui.map.zone.parking	Парковка швидких
+ui.map.zone.quarantine	Карантинний табір
+ui.map.zone.reception	Приймальне відділення
+ui.map.zone.wards	Головний корпус
+ui.map.zone.courtyard	Внутрішній двір
+ui.map.zone.morgue	Морг
+ui.map.zone.boiler	Котельня (генератор)
+ui.map.zone.infectious	Інфекційне відділення
+ui.map.zone.lab	Лабораторія
+ui.map.zone.pharmacy	Аптека (схованка)
+ui.map.zone.helipad	Вертолітний майданчик
+ui.raid.generator_starting	Генератор заводиться — тримайся поруч!
+ui.raid.generator_stalled	Генератор заглух — ти відійшов надто далеко
+ui.raid.generator_on	Генератор запущено — електрозамок аптеки відкрито
+ui.raid.stash_no_power	Електрозамок без струму. Запусти генератор у котельні
 ui.raid.key_found	Знайдено ключ від схованки!
 ui.raid.stash_locked	Замкнено. Потрібен ключ — або підірви замок
 ui.raid.stash_opened	Схованку відчинено

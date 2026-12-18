@@ -829,6 +829,21 @@ ui.map.zone.maraudercamp	Marauder camp
 ui.map.zone.oilswamp	Oil swamp
 ui.map.zone.brutearena	The Brute's lair
 ui.map.zone.stash	Stash
+ui.map.zone.parking	Ambulance parking
+ui.map.zone.quarantine	Quarantine camp
+ui.map.zone.reception	Reception
+ui.map.zone.wards	Main building
+ui.map.zone.courtyard	Courtyard
+ui.map.zone.morgue	Morgue
+ui.map.zone.boiler	Boiler room (generator)
+ui.map.zone.infectious	Infectious ward
+ui.map.zone.lab	Laboratory
+ui.map.zone.pharmacy	Pharmacy (stash)
+ui.map.zone.helipad	Helipad
+ui.raid.generator_starting	Generator starting — stay close!
+ui.raid.generator_stalled	Generator stalled — you went too far
+ui.raid.generator_on	Generator running — the pharmacy lock is open
+ui.raid.stash_no_power	The electric lock has no power. Start the generator in the boiler room
 ui.raid.key_found	Found the stash key!
 ui.raid.stash_locked	Locked. Find the key — or blow the lock
 ui.raid.stash_opened	Stash opened

@@ -25,6 +25,13 @@ namespace SurvivalLife.EditorTools
             /// <summary>Взрывные бочки (внутри и у ворот снаружи — подорвать замок).</summary>
             public Vector3[] Barrels;
             public float KeyChance = 0.75f;
+            /// <summary>Электрозамок (Больница): без ключей и замка, открывает генератор. Лампа замка — в LockLamp.</summary>
+            public bool Electric;
+            public Material LampOff;
+            /// <summary>Лампа электрозамка (заполняет генератор тайника) — загорается от генератора.</summary>
+            public Renderer LockLamp;
+            /// <summary>Свой лут тайника (id, мин, макс, вес); null — общий «оружейный».</summary>
+            public (string id, int min, int max, float weight)[] Loot;
         }
 
         private static StashGate BuildStashCompound(Transform parent, EnvContext ctx, List<Vector3> keySpots, StashSpec spec)
@@ -52,6 +59,21 @@ namespace SurvivalLife.EditorTools
             obstacle.size = Vector3.one;
             obstacle.carving = true;
 
+            if (spec.Electric)
+            {
+                // Электрозамок: щиток с лампой снаружи, без ключей — открывает генератор
+                CreateBox("ElectricLock", new Vector3(-0.45f, 1.4f, -2.8f), new Vector3(0.3f, 0.8f, 0.6f), spec.Door, gate);
+                GameObject lamp = CreateBox("LockLamp", new Vector3(-0.62f, 1.65f, -2.8f), new Vector3(0.08f, 0.2f, 0.2f),
+                    spec.LampOff, gate);
+                Object.DestroyImmediate(lamp.GetComponent<Collider>());
+                lamp.isStatic = false;
+                spec.LockLamp = lamp.GetComponent<Renderer>();
+                FillStash(parent, ctx, spec);
+                var electricGate = gate.gameObject.AddComponent<StashGate>();
+                electricGate.SetElectricInEditor(door.transform);
+                return electricGate;
+            }
+
             // Замок снаружи (с запада): берёт только взрыв
             GameObject lockGo = CreateBox("Lock", new Vector3(-0.55f, 1.2f, 0f), new Vector3(0.5f, 0.6f, 0.6f), spec.Gold, gate);
             lockGo.isStatic = false;
@@ -63,24 +85,7 @@ namespace SurvivalLife.EditorTools
             healthSo.ApplyModifiedPropertiesWithoutUndo();
             lockGo.AddComponent<ExplosiveOnlyTarget>();
 
-            // Внутри — редкий лут
-            LootTable stashLoot = SaveLootTable(spec.LootName, 3, 4, ctx.Items,
-                ("shotgun", 1, 1, 0.35f), ("rifle", 1, 1, 0.25f), ("assault_rifle", 1, 1, 0.2f), ("uzi_dual", 1, 1, 0.3f),
-                ("rifle_fragment", 1, 2, 0.5f), ("assault_rifle_fragment", 1, 2, 0.5f),
-                ("ammo_rifle_ap", 10, 20, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f), ("ammo_rifle_inc", 8, 16, 0.4f),
-                ("medkit", 1, 2, 0.6f), ("grenade", 1, 2, 0.5f), ("molotov", 1, 2, 0.4f),
-                ("metal", 6, 12, 0.7f), ("parts", 4, 8, 0.7f));
-            for (int i = 0; i < spec.Crates.Length; i++)
-            {
-                CreateLootCrate("StashCrate_" + (i + 1), spec.Crates[i] + Vector3.up * 0.5f, spec.Gold, stashLoot, ctx.PickupPrefab, parent);
-            }
-            if (spec.Barrels != null)
-            {
-                for (int i = 0; i < spec.Barrels.Length; i++)
-                {
-                    CreateFuelBarrel(parent, "StashBarrel_" + (i + 1), spec.Barrels[i], spec.Barrel, spec.Explosion, spec.Hazard);
-                }
-            }
+            FillStash(parent, ctx, spec);
 
             // Ключи по карте (включается максимум один, с шансом KeyChance)
             var stashGate = gate.gameObject.AddComponent<StashGate>();
@@ -99,6 +104,30 @@ namespace SurvivalLife.EditorTools
             }
             stashGate.SetupInEditor(door.transform, lockHealth, keys, spec.KeyChance);
             return stashGate;
+        }
+
+        /// <summary>Золотые ящики с редким лутом и бочки внутри тайника.</summary>
+        private static void FillStash(Transform parent, EnvContext ctx, StashSpec spec)
+        {
+            LootTable stashLoot = spec.Loot != null
+                ? SaveLootTable(spec.LootName, 3, 4, ctx.Items, spec.Loot)
+                : SaveLootTable(spec.LootName, 3, 4, ctx.Items,
+                    ("shotgun", 1, 1, 0.35f), ("rifle", 1, 1, 0.25f), ("assault_rifle", 1, 1, 0.2f), ("uzi_dual", 1, 1, 0.3f),
+                    ("rifle_fragment", 1, 2, 0.5f), ("assault_rifle_fragment", 1, 2, 0.5f),
+                    ("ammo_rifle_ap", 10, 20, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f), ("ammo_rifle_inc", 8, 16, 0.4f),
+                    ("medkit", 1, 2, 0.6f), ("grenade", 1, 2, 0.5f), ("molotov", 1, 2, 0.4f),
+                    ("metal", 6, 12, 0.7f), ("parts", 4, 8, 0.7f));
+            for (int i = 0; i < spec.Crates.Length; i++)
+            {
+                CreateLootCrate("StashCrate_" + (i + 1), spec.Crates[i] + Vector3.up * 0.5f, spec.Gold, stashLoot, ctx.PickupPrefab, parent);
+            }
+            if (spec.Barrels != null)
+            {
+                for (int i = 0; i < spec.Barrels.Length; i++)
+                {
+                    CreateFuelBarrel(parent, "StashBarrel_" + (i + 1), spec.Barrels[i], spec.Barrel, spec.Explosion, spec.Hazard);
+                }
+            }
         }
     }
 }

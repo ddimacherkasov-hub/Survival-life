@@ -51,7 +51,7 @@ namespace SurvivalLife.Raid
             var markups = new List<NavMeshBuildMarkup>();
             var worldBounds = new Bounds(transform.position, size);
 
-            NavMeshBuilder.CollectSources(worldBounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
+            NavMeshBuilder.CollectSources(worldBounds, ~(1 << QuarantineCurtain.Layer), NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
 
             // Не делаем «дыр» под героем и зомби; ворота (NavMeshObstacle) вырезают себя сами и открываются
             sources.RemoveAll(s => s.component != null &&

@@ -547,7 +547,12 @@ namespace SurvivalLife.Enemies
                 blocker = hit.collider;
             }
 
-            return blocker == null || blocker.GetComponentInParent<Health>() == candidate;
+            if (blocker != null && blocker.GetComponentInParent<Health>() != candidate)
+            {
+                return false;
+            }
+            // Сквозь карантинную плёнку не видно (кроме совсем близко)
+            return !SurvivalLife.Raid.QuarantineCurtain.Blocks(eye, eye + toTarget);
         }
 
         private void OnDied()

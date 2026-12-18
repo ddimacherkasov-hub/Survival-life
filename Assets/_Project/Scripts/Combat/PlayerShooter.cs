@@ -724,6 +724,10 @@ namespace SurvivalLife.Combat
                 {
                     continue; // цель за стеной
                 }
+                if (SurvivalLife.Raid.QuarantineCurtain.Blocks(origin, point))
+                {
+                    continue; // за карантинной плёнкой не видно
+                }
 
                 best = candidate;
                 bestScore = score;

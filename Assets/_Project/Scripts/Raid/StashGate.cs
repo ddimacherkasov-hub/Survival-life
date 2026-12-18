@@ -26,6 +26,8 @@ namespace SurvivalLife.Raid
         [SerializeField] private float openDistance = 3.5f;
         [Tooltip("Шум взрыва замка (радиус слышимости)")]
         [SerializeField] private float blowNoise = 35f;
+        [Tooltip("Электрозамок (Больница): без ключей и замка, открывает генератор (PowerGenerator)")]
+        [SerializeField] private bool electric;
 
         private Transform player;
         private bool hasKey;
@@ -92,12 +94,21 @@ namespace SurvivalLife.Raid
                 else if (!warned)
                 {
                     warned = true;
-                    RaidNotice.Show(Loc.Get("ui.raid.stash_locked"));
+                    RaidNotice.Show(Loc.Get(electric ? "ui.raid.stash_no_power" : "ui.raid.stash_locked"));
                 }
             }
             else if (distance > openDistance + 8f)
             {
                 warned = false; // отошёл — в следующий раз напомнит снова
+            }
+        }
+
+        /// <summary>Дали ток (генератор завёлся) — электрозамок открылся.</summary>
+        public void PowerOpen()
+        {
+            if (!opened)
+            {
+                Open();
             }
         }
 
@@ -154,6 +165,15 @@ namespace SurvivalLife.Raid
             lockHealth = lockTarget;
             keys = keyList;
             keyChance = chance;
+        }
+
+        public void SetElectricInEditor(Transform doorTransform)
+        {
+            door = doorTransform;
+            lockHealth = null;
+            keys = new RaidKey[0];
+            keyChance = 0f;
+            electric = true;
         }
 #endif
     }
