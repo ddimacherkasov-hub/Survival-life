@@ -20,6 +20,25 @@ namespace SurvivalLife.EditorTools
                       " (со следующего запуска Play).");
         }
 
+        private const string PerfMenu = "Survival Life/Debug/Perf Overlay in Editor";
+
+        /// <summary>Счётчик FPS и зомби в редакторе (в сборке он сам включается галочкой Development Build).</summary>
+        [MenuItem(PerfMenu)]
+        private static void TogglePerf()
+        {
+            bool on = PlayerPrefs.GetInt(PerfOverlay.EditorPrefKey, 0) == 1;
+            PlayerPrefs.SetInt(PerfOverlay.EditorPrefKey, on ? 0 : 1);
+            PlayerPrefs.Save();
+            Debug.Log("[Survival Life] Счётчик FPS в редакторе: " + (on ? "выключен" : "включён") + " (со следующего Play).");
+        }
+
+        [MenuItem(PerfMenu, true)]
+        private static bool TogglePerfValidate()
+        {
+            Menu.SetChecked(PerfMenu, PlayerPrefs.GetInt(PerfOverlay.EditorPrefKey, 0) == 1);
+            return true;
+        }
+
         [MenuItem(TouchMenu, true)]
         private static bool ToggleTouchValidate()
         {
