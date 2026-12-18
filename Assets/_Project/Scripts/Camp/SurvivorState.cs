@@ -77,6 +77,14 @@ namespace SurvivalLife.Camp
 
         public bool IsRadioTrip => job != null && job.StartsWith(RadioJobPrefix);
 
+        /// <summary>Держит аванпост (штаб заставы): job = "expedition:outpost:" + id локации. Тоже IsAway, но не возвращается сам.</summary>
+        public const string OutpostJobPrefix = ExpeditionJobPrefix + "outpost:";
+
+        public bool IsOutpost => job != null && job.StartsWith(OutpostJobPrefix);
+
+        /// <summary>id локации аванпоста или null.</summary>
+        public string OutpostLocationId => IsOutpost ? job.Substring(OutpostJobPrefix.Length) : null;
+
         /// <summary>id события вышки или null.</summary>
         public string RadioEventId => IsRadioTrip ? job.Substring(RadioJobPrefix.Length) : null;
 

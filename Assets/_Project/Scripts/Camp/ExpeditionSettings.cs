@@ -48,6 +48,25 @@ namespace SurvivalLife.Camp
         [Tooltip("Минус настроения раненому")]
         public float injuryMood = 15f;
 
+        [Header("Аванпосты (штаб заставы): выживший держит зачищенную локацию")]
+        [Tooltip("Цена основать аванпост")]
+        public List<ItemStack> outpostCost = new List<ItemStack>();
+        [Tooltip("Добыча с аванпоста — раз в столько часов")]
+        [Min(0.1f)] public float outpostIncomeHours = 6f;
+        [Tooltip("Доля добычи вылазки за раз (× выносливость гарнизона, как у вылазок)")]
+        [Min(0f)] public float outpostLootFactor = 0.6f;
+        [Tooltip("Нападение на аванпост — раз в столько часов")]
+        [Min(0.1f)] public float outpostAttackHours = 12f;
+        [Tooltip("Сила первого нападения")]
+        [Min(0)] public int outpostBaseThreat = 8;
+        [Tooltip("Насколько сильнее каждое следующее")]
+        [Min(0)] public int outpostThreatPerAttack = 2;
+        [Tooltip("Оборона за уровень укреплений (плюс сила гарнизона, как у охраны)")]
+        [Min(0)] public int outpostFortPower = 5;
+        [Min(0)] public int outpostMaxFort = 5;
+        [Tooltip("Цена укрепления: × (уровень + 1)")]
+        public List<ItemStack> outpostFortCost = new List<ItemStack>();
+
         public ExpeditionRoute RouteTo(string locationId) => routes.Find(r => r.location != null && r.location.id == locationId);
     }
 }

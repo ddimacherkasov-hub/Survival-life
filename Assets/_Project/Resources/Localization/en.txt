@@ -1049,3 +1049,23 @@ ui.outpost.warn	attacks spotted {0} h earlier
 ui.outpost.mines	mines: horde −{0} per night, rearm {1}
 ui.outpost.trader_often	trader comes {0}% more often
 ui.outpost.trader_barters	+{0} trades
+# 18.12: аванпосты
+building.hq.name	Headquarters
+ui.outpost.slots	outposts on locations: {0}
+ui.survivors.at_outpost	holding the outpost ({0})
+ui.outposts.no_hq	Needs headquarters at the outpost
+ui.outposts.already	Outpost already set up
+ui.outposts.full	All outposts taken — upgrade the headquarters
+ui.outposts.no_resources	Not enough resources
+ui.outposts.fort_max	Fortifications maxed out
+ui.outposts.recalled	{0} left the outpost ({1}) and is back at camp
+ui.outposts.income	Outpost ({0}) sent: {1}
+ui.outposts.attack_held	Outpost ({0}) held: attack {1}, defense {2}
+ui.outposts.attack_breach	Outpost ({0}) barely held: attack {1}, defense {2} — fortifications −1
+ui.outposts.fallen	Outpost ({0}) has fallen: attack {1}, defense {2}. {3} came back wounded
+ui.outposts.summary	Outposts: {0} of {1} — loot every {2} h, attacks every {3} h, stronger each time
+ui.outposts.state	Outpost ({0}): defense {1} / attack {2}, fort. {3}/{4}, next attack in {5}
+ui.outposts.found_who	Outpost: {0} will hold it
+ui.outposts.fortify	Fortify
+ui.outposts.found	Outpost
+ui.outposts.recall	Recall

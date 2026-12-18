@@ -1049,3 +1049,23 @@ ui.outpost.warn	напад видно на {0} год раніше
 ui.outpost.mines	міни: орда −{0} за ніч, перезарядка {1}
 ui.outpost.trader_often	торговець приїжджає частіше на {0}%
 ui.outpost.trader_barters	обмінів +{0}
+# 18.12: аванпосты
+building.hq.name	Штаб
+ui.outpost.slots	аванпостів на локаціях: {0}
+ui.survivors.at_outpost	тримає аванпост ({0})
+ui.outposts.no_hq	Потрібен штаб на заставі
+ui.outposts.already	Аванпост уже стоїть
+ui.outposts.full	Усі аванпости зайняті — покращте штаб
+ui.outposts.no_resources	Бракує ресурсів
+ui.outposts.fort_max	Укріплення на максимумі
+ui.outposts.recalled	{0} знято з аванпосту ({1}), повертається до табору
+ui.outposts.income	Аванпост ({0}) надіслав: {1}
+ui.outposts.attack_held	Аванпост ({0}) відбився: напад {1}, оборона {2}
+ui.outposts.attack_breach	Аванпост ({0}) ледве встояв: напад {1}, оборона {2} — укріплення −1
+ui.outposts.fallen	Аванпост ({0}) впав: напад {1}, оборона {2}. {3} повертається пораненим(ою)
+ui.outposts.summary	Аванпости: {0} з {1} — здобич раз на {2} год, напади раз на {3} год, щоразу сильніші
+ui.outposts.state	Аванпост ({0}): оборона {1} / натиск {2}, укр. {3}/{4}, напад за {5}
+ui.outposts.found_who	Аванпост: стане {0}
+ui.outposts.fortify	Укріпити
+ui.outposts.found	Аванпост
+ui.outposts.recall	Зняти

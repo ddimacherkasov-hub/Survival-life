@@ -761,6 +761,10 @@ namespace SurvivalLife.UI
             {
                 parts.Add(Loc.Format("ui.outpost.trader_barters", level.traderExtraBarters));
             }
+            if (level.outpostSlots > 0)
+            {
+                parts.Add(Loc.Format("ui.outpost.slots", level.outpostSlots));
+            }
             return string.Join(", ", parts);
         }
 

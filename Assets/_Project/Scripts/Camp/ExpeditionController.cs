@@ -45,7 +45,7 @@ namespace SurvivalLife.Camp
 
         public int MaxExpeditions => settings != null ? settings.maxExpeditions : 0;
         /// <summary>На вылазках (без ушедших по сигналу вышки — у них своё окно).</summary>
-        public List<SurvivorState> Away => Survivors.FindAll(s => s.IsAway && !s.IsRadioTrip);
+        public List<SurvivorState> Away => Survivors.FindAll(s => s.IsAway && !s.IsRadioTrip && !s.IsOutpost);
 
         /// <summary>Маршруты по порядку локаций.</summary>
         public IReadOnlyList<ExpeditionRoute> Routes => settings != null ? settings.routes : new List<ExpeditionRoute>();
@@ -156,6 +156,10 @@ namespace SurvivalLife.Camp
                 RadioEventController radio = GetComponent<RadioEventController>();
                 return radio != null ? radio.SecondsToReturn : 0f;
             }
+            if (survivor.IsOutpost)
+            {
+                return 0f; // держит точку, пока не снимут
+            }
             ExpeditionRoute route = settings != null ? settings.RouteTo(survivor.ExpeditionLocationId) : null;
             if (route == null)
             {
@@ -167,6 +171,10 @@ namespace SurvivalLife.Camp
 
         public string LocationName(string locationId)
         {
+            if (locationId != null && locationId.StartsWith("outpost:"))
+            {
+                locationId = locationId.Substring("outpost:".Length);
+            }
             if (locationId != null && locationId.StartsWith("radio:"))
             {
                 RadioEventController radio = GetComponent<RadioEventController>();
@@ -195,7 +203,8 @@ namespace SurvivalLife.Camp
                     Debug.Log($"[Camp] {survivor.name} поправился(ась)");
                     changed = true;
                 }
-                if (!survivor.IsAway || survivor.IsRadioTrip) // по сигналу вышки — возвращает RadioEventController
+                // по сигналу вышки — возвращает RadioEventController, с аванпоста — OutpostController
+                if (!survivor.IsAway || survivor.IsRadioTrip || survivor.IsOutpost)
                 {
                     continue;
                 }

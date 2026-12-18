@@ -29,6 +29,10 @@ namespace SurvivalLife.UI
         [SerializeField] private GameObject replaces;
 
         private readonly List<(Text info, Button send, Button debug)> rows = new List<(Text, Button, Button)>();
+        // Аванпосты (штаб заставы): кнопки «Аванпост»/«Укрепить» и «Снять» в строке маршрута (в старой сцене их нет)
+        private readonly List<(Button outpost, Text outpostLabel, Button recall)> outpostButtons = new List<(Button, Text, Button)>();
+        private OutpostController outposts;
+        private QuestToast toast;
         private readonly List<string> notices = new List<string>();
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
@@ -44,6 +48,8 @@ namespace SurvivalLife.UI
             {
                 expeditions = FindAnyObjectByType<ExpeditionController>();
             }
+            outposts = expeditions != null ? expeditions.GetComponent<OutpostController>() : null;
+            toast = FindAnyObjectByType<QuestToast>();
             if (rowTemplate != null)
             {
                 rowTemplate.SetActive(false);
@@ -62,6 +68,11 @@ namespace SurvivalLife.UI
                 expeditions.Changed += Refresh;
                 expeditions.Returned += OnReturned;
             }
+            if (outposts != null)
+            {
+                outposts.Changed += Refresh;
+                outposts.Reported += OnOutpostReport;
+            }
         }
 
         private void OnDisable()
@@ -76,6 +87,26 @@ namespace SurvivalLife.UI
                 expeditions.Changed -= Refresh;
                 expeditions.Returned -= OnReturned;
             }
+            if (outposts != null)
+            {
+                outposts.Changed -= Refresh;
+                outposts.Reported -= OnOutpostReport;
+            }
+        }
+
+        // Нападение на аванпост — плашкой (нажать — окно вылазок), добыча — только в окне
+        private void OnOutpostReport(string text, bool important)
+        {
+            notices.Add(text);
+            while (notices.Count > 6)
+            {
+                notices.RemoveAt(0);
+            }
+            if (important && !IsOpen && toast != null)
+            {
+                toast.Show(text, Open);
+            }
+            Refresh();
         }
 
         private void OnDestroy() => cancelAction.Dispose();
@@ -167,6 +198,28 @@ namespace SurvivalLife.UI
             return index < routes.Count && expeditions.TrySend(routes[index]);
         }
 
+        /// <summary>Аванпост на маршруте номер index: основать или укрепить.</summary>
+        public bool OutpostAction(int index)
+        {
+            IReadOnlyList<ExpeditionRoute> routes = expeditions.Routes;
+            if (outposts == null || index >= routes.Count || routes[index].location == null)
+            {
+                return false;
+            }
+            OutpostState outpost = outposts.At(routes[index].location.id);
+            return outpost != null ? outposts.TryFortify(outpost) : outposts.TryFound(routes[index]);
+        }
+
+        /// <summary>Снять гарнизон с аванпоста на маршруте номер index.</summary>
+        public void Recall(int index)
+        {
+            IReadOnlyList<ExpeditionRoute> routes = expeditions.Routes;
+            if (outposts != null && index < routes.Count && routes[index].location != null)
+            {
+                outposts.Recall(outposts.At(routes[index].location.id));
+            }
+        }
+
         public void DebugDefeat(int index)
         {
             IReadOnlyList<ExpeditionRoute> routes = expeditions.Routes;
@@ -205,6 +258,12 @@ namespace SurvivalLife.UI
                         Mathf.RoundToInt(truck.tripLootBonus * 100f), truck.tripFuel)
                     : UiFormat.Warning(Loc.Format("ui.expeditions.truck_no_fuel", truck.tripFuel)));
             }
+            // Аванпосты: сколько держим из скольких (штаб на заставе)
+            if (outposts != null && outposts.HasHq)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.outposts.summary", outposts.All.Count, outposts.Slots,
+                    outposts.Settings.outpostIncomeHours.ToString("0.#"), outposts.Settings.outpostAttackHours.ToString("0.#")));
+            }
             foreach (string notice in notices)
             {
                 builder.Append('\n').Append(UiFormat.Warning(notice));
@@ -236,6 +295,7 @@ namespace SurvivalLife.UI
                     string reason = Loc.Get(problem);
                     builder.Append(cleared ? reason : UiFormat.Warning(reason));
                 }
+                AppendOutpost(i, route, cleared);
                 builder.Append("</size>");
                 row.info.text = builder.ToString();
                 row.send.interactable = problem == null;
@@ -244,6 +304,58 @@ namespace SurvivalLife.UI
             for (int i = routes.Count; i < rows.Count; i++)
             {
                 rows[i].info.transform.parent.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>Аванпост в строке маршрута: состояние или цена основать; кнопки «Аванпост»/«Укрепить» и «Снять».</summary>
+        private void AppendOutpost(int index, ExpeditionRoute route, bool cleared)
+        {
+            var (button, label, recall) = index < outpostButtons.Count ? outpostButtons[index] : (null, null, null);
+            bool show = outposts != null && outposts.HasHq && cleared && route.location != null;
+            OutpostState outpost = show ? outposts.At(route.location.id) : null;
+            if (button != null)
+            {
+                button.gameObject.SetActive(show);
+            }
+            if (recall != null)
+            {
+                recall.gameObject.SetActive(outpost != null);
+            }
+            if (!show)
+            {
+                return;
+            }
+            if (outpost != null)
+            {
+                SurvivorState garrison = outposts.Garrison(outpost);
+                int threat = outposts.Threat(outpost);
+                int defense = outposts.Defense(outpost);
+                string state = Loc.Format("ui.outposts.state", garrison != null ? garrison.name : "?", defense, threat,
+                    outpost.fort, outposts.MaxFort, UiFormat.Time(outposts.SecondsTo(outpost.nextAttackUtcTicks)));
+                builder.Append('\n').Append(defense >= threat ? state : UiFormat.Warning(state));
+                if (button != null)
+                {
+                    // Цена — мелко под надписью кнопки
+                    label.text = Loc.Get("ui.outposts.fortify") + (outpost.fort < outposts.MaxFort
+                        ? "\n<size=15>" + UiFormat.Cost(outposts.FortCost(outpost), null) + "</size>" : string.Empty);
+                    button.interactable = outposts.CheckFortify(outpost) == null;
+                }
+                return;
+            }
+            string problem = outposts.CheckFound(route);
+            SurvivorState candidate = outposts.BestGarrison();
+            if (problem == null && candidate != null)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.outposts.found_who", candidate.name));
+            }
+            else if (problem != null && problem != "ui.outposts.no_resources" && problem != "ui.expeditions.nobody")
+            {
+                builder.Append('\n').Append(Loc.Get(problem));
+            }
+            if (button != null)
+            {
+                label.text = Loc.Get("ui.outposts.found") + "\n<size=15>" + UiFormat.Cost(outposts.Settings.outpostCost, null) + "</size>";
+                button.interactable = problem == null;
             }
         }
 
@@ -261,6 +373,18 @@ namespace SurvivalLife.UI
                 debug.GetComponentInChildren<Text>().text = Loc.Get("ui.expeditions.debug_boss");
                 send.onClick.AddListener(() => Send(captured));
                 debug.onClick.AddListener(() => DebugDefeat(captured));
+                var outpost = go.transform.Find("OutpostButton")?.GetComponent<Button>();
+                var recall = go.transform.Find("RecallButton")?.GetComponent<Button>();
+                if (outpost != null)
+                {
+                    outpost.onClick.AddListener(() => OutpostAction(captured));
+                }
+                if (recall != null)
+                {
+                    recall.GetComponentInChildren<Text>().text = Loc.Get("ui.outposts.recall");
+                    recall.onClick.AddListener(() => Recall(captured));
+                }
+                outpostButtons.Add((outpost, outpost != null ? outpost.GetComponentInChildren<Text>() : null, recall));
                 rows.Add((go.transform.Find("Info").GetComponent<Text>(), send, debug));
             }
             return rows[index];

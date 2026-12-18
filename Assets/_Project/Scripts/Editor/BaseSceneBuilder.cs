@@ -66,7 +66,9 @@ namespace SurvivalLife.EditorTools
             survivors.SetupInEditor(camp, SurvivorsMenu.GetOrCreateSettings());
             camp.SetSurvivorSettingsInEditor(SurvivorsMenu.GetOrCreateSettings());
             camp.SetAttackSettingsInEditor(BuildingsMenu.GetOrCreateAttackSettings());
-            camp.gameObject.AddComponent<ExpeditionController>().SetupInEditor(camp, SurvivorsMenu.GetOrCreateExpeditions());
+            var expeditionController = camp.gameObject.AddComponent<ExpeditionController>();
+            expeditionController.SetupInEditor(camp, SurvivorsMenu.GetOrCreateExpeditions());
+            camp.gameObject.AddComponent<OutpostController>().SetupInEditor(camp, expeditionController); // аванпосты (штаб заставы)
             BuildGate(camp, survivors);
             BuildHero(cameraController, camp);
             GameObject canvas = BuildUi(camp, items, survivors);
@@ -1542,15 +1544,20 @@ namespace SurvivalLife.EditorTools
             rowsLayout.childForceExpandHeight = false;
             var row = new GameObject("RouteTemplate", typeof(RectTransform), typeof(Image));
             row.transform.SetParent(rowsGo.transform, false);
-            AddLayoutHeight(row, 78f);
+            AddLayoutHeight(row, 96f);
             var rowImage = row.GetComponent<Image>();
             rowImage.sprite = sprite;
             rowImage.type = Image.Type.Sliced;
             rowImage.color = new Color(0.22f, 0.2f, 0.15f, 0.95f);
+            // Текст — до кнопок аванпоста (они справа, рядом с «Отправить»)
             Text info = CreateText(row.transform, "Info", font, 24, TextAnchor.MiddleLeft,
-                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(560f, 74f), new Vector2(0f, 0.5f));
+                new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(430f, 92f), new Vector2(0f, 0.5f));
             info.supportRichText = true;
             info.lineSpacing = 0.9f;
+            info.horizontalOverflow = HorizontalWrapMode.Wrap;
+            info.resizeTextForBestFit = true;
+            info.resizeTextMinSize = 14;
+            info.resizeTextMaxSize = 24;
             CreateButton(row.transform, "SendButton", sprite, font, 26,
                 new Vector2(1f, 0.5f), new Vector2(-96f, 0f), new Vector2(170f, 60f),
                 new Color(0.25f, 0.5f, 0.3f, 0.95f), out _);
@@ -1558,6 +1565,16 @@ namespace SurvivalLife.EditorTools
                 new Vector2(1f, 0.5f), new Vector2(-290f, 0f), new Vector2(200f, 60f),
                 new Color(0.15f, 0.25f, 0.4f, 0.9f), out Text debugLabel);
             debugLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Аванпост (штаб заставы): «Аванпост»/«Укрепить» — на месте отладочной (её видно, только пока босс жив), «Снять» — левее
+            CreateButton(row.transform, "OutpostButton", sprite, font, 21,
+                new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(220f, 72f),
+                new Color(0.45f, 0.35f, 0.15f, 0.95f), out Text outpostLabel);
+            outpostLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            outpostLabel.supportRichText = true;
+            outpostLabel.lineSpacing = 0.85f;
+            CreateButton(row.transform, "RecallButton", sprite, font, 20,
+                new Vector2(1f, 0.5f), new Vector2(-462f, 0f), new Vector2(96f, 60f),
+                new Color(0.4f, 0.2f, 0.18f, 0.95f), out _);
             SpreadButtonOverRow(row, "SendButton");
             row.SetActive(false);
 

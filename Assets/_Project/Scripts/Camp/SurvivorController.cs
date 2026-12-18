@@ -310,6 +310,12 @@ namespace SurvivalLife.Camp
             {
                 return Localization.Loc.Get("ui.survivors.guard_job");
             }
+            if (survivor.IsOutpost)
+            {
+                var outposts = camp != null ? camp.GetComponent<ExpeditionController>() : null;
+                return Localization.Loc.Format("ui.survivors.at_outpost", outposts != null
+                    ? outposts.LocationName(survivor.OutpostLocationId) : survivor.OutpostLocationId);
+            }
             if (survivor.IsAway)
             {
                 var expeditions = camp != null ? camp.GetComponent<ExpeditionController>() : null;

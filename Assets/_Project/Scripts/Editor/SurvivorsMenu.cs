@@ -211,6 +211,17 @@ namespace SurvivalLife.EditorTools
                 }
                 settings.routes.Sort((a, b) => (a.location != null ? a.location.order : 0).CompareTo(b.location != null ? b.location.order : 0));
             }
+            // Аванпосты (штаб заставы, 18.12): цены — если ещё не заданы
+            if (items != null && settings.outpostCost.Count == 0)
+            {
+                AddStacks(settings.outpostCost, items, ("wood", 30), ("metal", 20), ("parts", 5));
+                changed = true;
+            }
+            if (items != null && settings.outpostFortCost.Count == 0)
+            {
+                AddStacks(settings.outpostFortCost, items, ("wood", 15), ("metal", 10));
+                changed = true;
+            }
             if (created)
             {
                 AssetDatabase.CreateAsset(settings, ExpeditionsPath);
@@ -222,6 +233,18 @@ namespace SurvivalLife.EditorTools
             }
             AssetDatabase.SaveAssets();
             return settings;
+        }
+
+        private static void AddStacks(List<ItemStack> list, ItemDatabase items, params (string id, int count)[] stacks)
+        {
+            foreach (var (id, count) in stacks)
+            {
+                ItemData item = items.GetById(id);
+                if (item != null)
+                {
+                    list.Add(new ItemStack(item, count));
+                }
+            }
         }
 
         /// <summary>Маршрут по умолчанию: часы, шанс ранения и добыча — по характеру локации.</summary>

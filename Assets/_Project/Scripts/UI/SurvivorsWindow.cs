@@ -169,6 +169,7 @@ namespace SurvivalLife.UI
                     {
                         expeditions.DebugSkipHours(8f);
                     }
+                    FindAnyObjectByType<OutpostController>()?.DebugSkipHours(8f);
                 });
             }
             SetText(titleText, Loc.Get("ui.survivors.title"));

@@ -115,6 +115,8 @@ namespace SurvivalLife.Camp
         [Range(0f, 1f)] public float traderIntervalFactor;
         [Tooltip("Торговый пост: обменов за приезд больше на столько")]
         [Min(0)] public int traderExtraBarters;
+        [Tooltip("Штаб: сколько аванпостов на локациях можно держать")]
+        [Min(0)] public int outpostSlots;
 
         /// <summary>Огонь против рейдеров (днём).</summary>
         public int RaidFirePower => Mathf.RoundToInt(defensePower * (raidFireFactor > 0f ? raidFireFactor : 1f));

@@ -46,3 +46,22 @@ MonoBehaviour:
   injuredLootFactor: 0.5
   injuryHours: 12
   injuryMood: 15
+  outpostCost:
+  - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+    count: 30
+  - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    count: 20
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    count: 5
+  outpostIncomeHours: 6
+  outpostLootFactor: 0.6
+  outpostAttackHours: 12
+  outpostBaseThreat: 8
+  outpostThreatPerAttack: 2
+  outpostFortPower: 5
+  outpostMaxFort: 5
+  outpostFortCost:
+  - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+    count: 15
+  - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    count: 10

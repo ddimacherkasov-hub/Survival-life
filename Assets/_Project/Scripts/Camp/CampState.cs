@@ -164,6 +164,26 @@ namespace SurvivalLife.Camp
     /// Судьба деда после финала «Где дед?»: дед укушен — лечить (Лазарет, Сыворотка, потом аптечки раз в сутки)
     /// или отпустить. Время — DateTime.UtcNow.Ticks.
     /// </summary>
+    /// <summary>
+    /// Аванпост (штаб заставы): выживший держит зачищенную локацию — приносит добычу, на точку нападают всё сильнее.
+    /// Время — DateTime.UtcNow.Ticks.
+    /// </summary>
+    [Serializable]
+    public class OutpostState
+    {
+        [Tooltip("id локации (как у вылазок)")]
+        public string locationId;
+        [Tooltip("id выжившего-гарнизона")]
+        public string survivorId;
+        public long foundedUtcTicks;
+        public long nextIncomeUtcTicks;
+        public long nextAttackUtcTicks;
+        [Tooltip("Укрепления (0..outpostMaxFort)")]
+        public int fort;
+        [Tooltip("Сколько нападений пережил: угроза растёт с каждым")]
+        public int attacks;
+    }
+
     [Serializable]
     public class GrandpaState
     {
@@ -465,6 +485,9 @@ namespace SurvivalLife.Camp
 
         [Header("Судьба деда (финал личной линии, с версии сохранения 23)")]
         public GrandpaState grandpa = new GrandpaState();
+
+        [Header("Аванпосты на локациях (штаб заставы, с версии сохранения 29)")]
+        public List<OutpostState> outposts = new List<OutpostState>();
 
         /// <summary>Сколько выживших спит на кроватях: дед живёт в своём доме, кровать ему не нужна.</summary>
         public int SurvivorsInBeds

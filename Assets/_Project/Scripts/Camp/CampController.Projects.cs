@@ -199,6 +199,22 @@ namespace SurvivalLife.Camp
             }
         }
 
+        public const string HqId = "hq";
+
+        /// <summary>Штаб: сколько аванпостов можно держать (0 — штаба нет).</summary>
+        public int OutpostSlots
+        {
+            get
+            {
+                int best = 0;
+                foreach (BuildingLevel level in BuiltLevels())
+                {
+                    best = Mathf.Max(best, level.outpostSlots);
+                }
+                return best;
+            }
+        }
+
         /// <summary>Торговый пост: обменов за приезд больше на столько.</summary>
         public int TraderExtraBarters
         {

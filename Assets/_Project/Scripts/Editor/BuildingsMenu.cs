@@ -61,6 +61,8 @@ namespace SurvivalLife.EditorTools
             public (string id, int count)[] Upkeep = new (string, int)[0];
             public float TraderInterval;
             public int TraderBarters;
+            /// <summary>Штаб: сколько аванпостов.</summary>
+            public int OutpostSlots;
         }
 
         /// <summary>Ветка улучшения (турель 3 ур.): уровни после основных, на выбор.</summary>
@@ -395,6 +397,18 @@ namespace SurvivalLife.EditorTools
                             TraderInterval = 0.5f, TraderBarters = 2 },
                     },
                 },
+                // Штаб: выжившие держат аванпосты на зачищенных локациях (окно вылазок)
+                new Spec
+                {
+                    Id = CampController.HqId, DevName = "Штаб", Category = BuildingCategory.Special,
+                    Lot = LotSize.Outpost, Color = new Color(0.40f, 0.42f, 0.30f), Height = 2.6f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 50), ("metal", 30), ("parts", 10)), Time = 900f, OutpostSlots = 1 },
+                        new LevelSpec { Cost = C(("wood", 60), ("metal", 60), ("parts", 20)), Time = 1800f, OutpostSlots = 2 },
+                        new LevelSpec { Cost = C(("metal", 90), ("parts", 40), ("fuel", 20)), Time = 2700f, OutpostSlots = 3 },
+                    },
+                },
             };
         }
 
@@ -630,6 +644,7 @@ namespace SurvivalLife.EditorTools
                     hordeReduction = l.Mines,
                     traderIntervalFactor = l.TraderInterval,
                     traderExtraBarters = l.TraderBarters,
+                    outpostSlots = l.OutpostSlots,
                 };
                 foreach (var (id, count) in l.Upkeep)
                 {
