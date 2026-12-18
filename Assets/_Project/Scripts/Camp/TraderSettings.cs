@@ -27,7 +27,10 @@ namespace SurvivalLife.Camp
     public class TraderSettings : ScriptableObject
     {
         [Header("Расписание (часы реального времени)")]
-        [Tooltip("Первый приезд — через столько после первого запуска базы")]
+        [Tooltip("Торговец начинает ездить после этого задания (получена награда); пусто — сразу. Плейтест 18.12: " +
+                 "в первый час и так много всего — торговец и его кнопка появляются позже")]
+        public string requiredQuestId = "act1_first_night";
+        [Tooltip("Первый приезд — через столько после открытия")]
         [Min(0f)] public float firstArrivalHours = 0.25f;
         [Tooltip("Следующий приезд — через столько после прошлого")]
         [Min(0.1f)] public float intervalHours = 12f;

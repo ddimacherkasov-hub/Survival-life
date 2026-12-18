@@ -31,6 +31,7 @@ MonoBehaviour:
       count: 10
     buildTimeSeconds: 900
     requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
     foodCapacity: 0
     waterCapacity: 0
@@ -61,6 +62,7 @@ MonoBehaviour:
     upkeepPerAttack: []
     traderIntervalFactor: 0
     traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 30
@@ -70,6 +72,7 @@ MonoBehaviour:
       count: 20
     buildTimeSeconds: 1800
     requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
     foodCapacity: 0
     waterCapacity: 0
@@ -100,9 +103,13 @@ MonoBehaviour:
     upkeepPerAttack: []
     traderIntervalFactor: 0
     traderExtraBarters: 0
+    outpostSlots: 0
   branches: []
   recipes: []
   interiorFurniture: []
   workStat: 0
   prototypeColor: {r: 0.45, g: 0.4, b: 0.3, a: 1}
   prototypeHeight: 5
+  modelFacing: 0
+  modelYaw: 0
+  modelFill: 0.9

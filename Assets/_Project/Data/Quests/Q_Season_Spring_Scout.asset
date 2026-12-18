@@ -19,7 +19,7 @@ MonoBehaviour:
   kind: 2
   order: 11
   requires:
-  - {fileID: 11400000, guid: fc92a4a78bee30e4099ff835f057e585, type: 2}
+  - {fileID: 11400000, guid: 6bab51cf3ceded343a9881fba5f4d8ad, type: 2}
   goals:
   - type: 2
     building: {fileID: 0}
@@ -35,6 +35,7 @@ MonoBehaviour:
     count: 30
   - item: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
     count: 3
+  hiddenUntilDone: 0
   recordKey: 
   seasonal: 1
   season: 0
@@ -42,5 +43,8 @@ MonoBehaviour:
   expireHours: 8
   rewardStat: 0
   rewardStatAmount: 0
+  raidContract: 0
+  contractLocationId: 
+  requiresBossDefeated: 0
   rewardMood: 0
   failMood: 5

@@ -28,37 +28,123 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
       count: 2
     buildTimeSeconds: 45
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
     producedPerHour: 0.5
     productionCapacity: 6
     survivorSlots: 1
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 15
     - item: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
       count: 5
     buildTimeSeconds: 180
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
     producedPerHour: 1
     productionCapacity: 12
     survivorSlots: 2
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 25
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 3
     buildTimeSeconds: 600
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
     producedPerHour: 1.5
     productionCapacity: 18
     survivorSlots: 3
+    interiorWidth: 0
+    interiorHeight: 0
     defenseHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+  branches: []
   recipes: []
+  interiorFurniture: []
   workStat: 4
   prototypeColor: {r: 0.4, g: 0.65, b: 0.3, a: 1}
   prototypeHeight: 0.4
+  modelFacing: 0
+  modelYaw: 0
+  modelFill: 0.9

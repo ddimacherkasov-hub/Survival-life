@@ -19,7 +19,7 @@ MonoBehaviour:
   kind: 6
   order: 26
   requires:
-  - {fileID: 11400000, guid: fc92a4a78bee30e4099ff835f057e585, type: 2}
+  - {fileID: 11400000, guid: 93699b63c97e1564fbb432cf498d6c3b, type: 2}
   goals:
   - type: 2
     building: {fileID: 0}
@@ -37,6 +37,7 @@ MonoBehaviour:
     count: 20
   - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
     count: 1
+  hiddenUntilDone: 0
   recordKey: 
   seasonal: 0
   season: 0

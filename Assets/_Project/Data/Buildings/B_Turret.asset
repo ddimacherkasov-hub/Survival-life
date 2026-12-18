@@ -32,7 +32,13 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
       count: 30
     buildTimeSeconds: 300
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
@@ -45,6 +51,20 @@ MonoBehaviour:
     ammoPerAttack: 10
     raidFireFactor: 0
     turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 15
@@ -53,7 +73,13 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
       count: 30
     buildTimeSeconds: 600
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 0}
     producedPerHour: 0
     productionCapacity: 0
@@ -66,6 +92,20 @@ MonoBehaviour:
     ammoPerAttack: 16
     raidFireFactor: 0
     turretStyle: 1
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   branches:
   - id: flamethrower
     nameKey: building.turret.flamethrower.name
@@ -80,7 +120,13 @@ MonoBehaviour:
       - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
         count: 10
       buildTimeSeconds: 1200
+      requiredHomeLevel: 0
+      model: {fileID: 0}
       storageCapacity: 0
+      foodCapacity: 0
+      waterCapacity: 0
+      ammoCapacity: 0
+      buildSlots: 0
       producedItem: {fileID: 0}
       producedPerHour: 0
       productionCapacity: 0
@@ -93,6 +139,20 @@ MonoBehaviour:
       ammoPerAttack: 2
       raidFireFactor: 0.5
       turretStyle: 2
+      trainMaxAim: 0
+      trainCost: []
+      trainCooldownHours: 0
+      tripSpeedBonus: 0
+      tripLootBonus: 0
+      tripInjuryReduction: 0
+      tripFuel: 0
+      guardFireBonus: 0
+      warnBonusHours: 0
+      hordeReduction: 0
+      upkeepPerAttack: []
+      traderIntervalFactor: 0
+      traderExtraBarters: 0
+      outpostSlots: 0
   - id: minigun
     nameKey: building.turret.minigun.name
     descriptionKey: building.turret.minigun.desc
@@ -106,7 +166,13 @@ MonoBehaviour:
       - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
         count: 60
       buildTimeSeconds: 1200
+      requiredHomeLevel: 0
+      model: {fileID: 0}
       storageCapacity: 0
+      foodCapacity: 0
+      waterCapacity: 0
+      ammoCapacity: 0
+      buildSlots: 0
       producedItem: {fileID: 0}
       producedPerHour: 0
       productionCapacity: 0
@@ -119,8 +185,25 @@ MonoBehaviour:
       ammoPerAttack: 24
       raidFireFactor: 1.5
       turretStyle: 3
+      trainMaxAim: 0
+      trainCost: []
+      trainCooldownHours: 0
+      tripSpeedBonus: 0
+      tripLootBonus: 0
+      tripInjuryReduction: 0
+      tripFuel: 0
+      guardFireBonus: 0
+      warnBonusHours: 0
+      hordeReduction: 0
+      upkeepPerAttack: []
+      traderIntervalFactor: 0
+      traderExtraBarters: 0
+      outpostSlots: 0
   recipes: []
   interiorFurniture: []
   workStat: 0
   prototypeColor: {r: 0.3, g: 0.32, b: 0.35, a: 1}
   prototypeHeight: 1.6
+  modelFacing: 1
+  modelYaw: 0
+  modelFill: 1

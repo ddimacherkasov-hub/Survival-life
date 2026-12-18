@@ -707,6 +707,10 @@ ui.common.ok	Зрозуміло
 ui.common.close	Закрити
 ui.build.menu_button	БУДІВНИЦТВО
 ui.build.title	Будівлі
+ui.build.more_later	ще {0} відкриються пізніше
+ui.unlock.survivors	Відкрито: Вцілілі — признач людей на роботу й в охорону
+ui.unlock.trader	Відкрито: Торговець — під'їжджає до воріт, міняє зайве на потрібне
+ui.unlock.hero	Відкрито: Герой — досвід рейдів іде на навички
 ui.build.card	<b>{0}</b>  {1}\n{2}\n{3}
 ui.build.cost_line	{0} · {1}
 ui.build.built_at_start	Є на фермі з початку гри

@@ -56,6 +56,26 @@
 4. Анимации — отдельными FBX (In Place), из Meshy или Mixamo, имена по таблице выше.
 5. Вариации зомби (полицейский, обугленный, рабочий) — **Retexture** базового тела; каски/жилеты — деталями на костях (`CharacterSkin.attachments`).
 
+## Постройки базы (с 18.12.2026, LoGGerty)
+
+**Как работает.** FBX в `Art/Models/Buildings/` по имени `<id>_<уровень>.fbx` (`house_1`, `wall_2`, ветка турели — `turret_flamethrower` / `turret_minigun_2`) при импорте сам ставится в `BuildingLevel.model` (меню **Survival Life → Models → Assign Building Models** — то же вручную, в консоли — что встало и какие файлы не подошли по имени). Сцену пересоздавать не нужно.
+- На участке модель **вписывается** в него пропорционально (`BuildingData.modelFill`, по умолчанию 0,9; у ограды — 1), низом на землю, по центру — масштаб из Meshy не важен.
+- **Разворот** (по 4 сторонам): перед модели (+Z) — к центру базы (`modelFacing` = Двор: дверь во двор) или наружу (Наружу: частокол, турели, всё у ограды). Перед у FBX не тот — `modelYaw` (90 / 180 / −90).
+- Нет модели уровня — модель младшего уровня; нет ни одной — коробка-заглушка (как раньше). Пока идёт первая стройка — тёмный фундамент.
+- Коробка остаётся **невидимым коллайдером** (герой не проходит сквозь постройку, клики и просвет как раньше). Коллайдеры из FBX удаляются. Повреждение — модель темнеет и краснеет, удар — красная вспышка и дрожь.
+- Размеры участков: большой 8 × 6 м, малый 4 × 4, у ограды 3 × 1,5 (вдоль забора), гараж и застава — свои.
+
+**Промпты (картинка — Nano Banana Pro 1:1, первой — Дом-«якорь», остальные — Image-to-Image от него).** Общий стиль — `<стиль>` из раздела выше. Ракурс для построек (вместо позы персонажа): `Isometric three-quarter view from above (about 35 degrees), the whole object fully visible and centered, isolated on a neutral flat light-grey background, even soft lighting, no ground plane, no cast shadows, no people, no text, single object.`
+
+| id | Remesh | Промпт (середина) |
+|---|---|---|
+| `house` | 6–8 тыс. | `Game asset concept of grandpa's old farmhouse for an isometric top-down zombie survival game, <стиль> Small one-storey rural wooden farmhouse with a pitched corrugated-metal roof patched with rusty sheets, a brick chimney, a covered front porch with two steps, faded ochre-painted plank walls with peeling paint, windows boarded up with nailed planks, a rain barrel at the corner, a hand-painted warning sign on the porch. Rectangular footprint about 8 by 6 meters, compact solid shape.` |
+| `garden` | 2–3 тыс. | `Game asset concept of a small survivor vegetable garden ..., <стиль> Raised wooden planter boxes with rows of cabbages, potatoes and tomatoes tied to stakes, dark tilled soil, a low fence of mismatched planks and chicken wire, a watering can and a hoe leaning on the fence. Square footprint 4 by 4 meters, low and flat.` |
+| `wall` | 1–2 тыс. | `Game asset concept of one straight segment of a makeshift defensive palisade wall ..., <стиль> Sharpened vertical logs of uneven height bound with wire and rope, reinforced with nailed rusty scrap-metal sheets and an old car door, diagonal planks bracing the back side. Segment about 4 meters long, 2.5 meters tall, thin, flat ends so segments can line up end to end.` |
+| `turret` | 3–4 тыс. | `Game asset concept of a makeshift survivor gun turret ..., <стиль> A scavenged heavy machine gun on a rotating base made from a truck wheel hub, a welded scrap-metal shield plate with rust and faded painted hazard stripes, sandbags stacked in a ring around the base, an ammo box with a belt feeding the gun, cables running to a car battery. Footprint about 2 by 2 meters.` (на участке у ограды — ~1,5 м) |
+
+Meshy: Image-to-3D → Remesh → **без риггинга** → FBX. Текстура — да, PBR не нужен (Toon берёт цвет). Симметрию выключить. Концепт с землёй или травой под объектом — перегенерировать картинку.
+
 ## Порядок моделей
 
 1. Герой + обычный зомби (`walker`) — проверка всей цепочки.

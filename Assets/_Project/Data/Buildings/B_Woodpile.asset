@@ -28,7 +28,13 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 4
     buildTimeSeconds: 60
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
     producedPerHour: 2
     productionCapacity: 20
@@ -39,13 +45,35 @@ MonoBehaviour:
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 10
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 3
     buildTimeSeconds: 300
+    requiredHomeLevel: 0
+    model: {fileID: 0}
     storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
     producedItem: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
     producedPerHour: 3.5
     productionCapacity: 35
@@ -56,8 +84,28 @@ MonoBehaviour:
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+  branches: []
   recipes: []
   interiorFurniture: []
   workStat: 1
   prototypeColor: {r: 0.55, g: 0.38, b: 0.22, a: 1}
   prototypeHeight: 1.1
+  modelFacing: 0
+  modelYaw: 0
+  modelFill: 0.9

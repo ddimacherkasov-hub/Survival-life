@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 078fe4ebf6474e5da90220efe11c6d95, type: 3}
   m_Name: RaiderSettings
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.RaiderSettings
-  requiredQuestId: act1_garden
+  requiredQuestId: act1_first_night
   threatPerHour: 2
   wealthThreshold: 30
   wealthThreatPerHour: 3

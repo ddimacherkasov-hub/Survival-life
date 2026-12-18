@@ -39,6 +39,10 @@ namespace SurvivalLife.Camp
 
         private MaterialPropertyBlock block;
         private GameObject visual;
+        /// <summary>3D-модель постройки (если есть): коробка тогда невидима и остаётся только коллайдером.</summary>
+        private GameObject model;
+        private Renderer[] modelRenderers;
+        private float modelTop;
         // Стволы турели (не дети коробки — та масштабирована)
         private GameObject barrels;
         private GameObject readyMarker;
@@ -196,19 +200,20 @@ namespace SurvivalLife.Camp
             if (flashUntil > 0f && visual != null)
             {
                 bool flashing = Time.time < flashUntil;
-                visual.transform.localPosition = new Vector3(flashing ? Random.Range(-0.05f, 0.05f) : 0f,
-                    visual.transform.localPosition.y, 0f);
+                Transform shaking = model != null ? model.transform : visual.transform;
+                shaking.localPosition = new Vector3(flashing ? Random.Range(-0.05f, 0.05f) : 0f,
+                    shaking.localPosition.y, 0f);
                 if (!flashing)
                 {
                     flashUntil = -1f;
-                    SetColor(visual.GetComponent<Renderer>(), DamagedColor);
+                    Tint(DamagedColor, ModelDamagedColor);
                 }
             }
 
             if (readyMarker != null && readyMarker.activeSelf)
             {
                 // Покачивается и крутится над крышей, чтобы было заметно
-                float top = visual != null ? visual.transform.localScale.y : 0f;
+                float top = model != null ? modelTop : visual != null ? visual.transform.localScale.y : 0f;
                 float bob = Mathf.Sin(Time.time * 3f) * 0.15f;
                 readyMarker.transform.localPosition = new Vector3(0f, top + 1f + bob, 0f);
                 readyMarker.transform.localRotation = Quaternion.Euler(45f, Time.time * 90f, 45f);
@@ -226,6 +231,12 @@ namespace SurvivalLife.Camp
             {
                 Destroy(barrels);
                 barrels = null;
+            }
+            if (model != null)
+            {
+                Destroy(model);
+                model = null;
+                modelRenderers = null;
             }
             if (Building == null)
             {
@@ -249,11 +260,129 @@ namespace SurvivalLife.Camp
                 renderer.sharedMaterial = buildingMaterial;
             }
             SetColor(renderer, foundation ? Color.Lerp(BaseColor, Color.black, 0.5f) : BaseColor);
+            if (!foundation && BuildModel())
+            {
+                renderer.enabled = false; // коробка остаётся коллайдером (герой не проходит сквозь постройку)
+                Tint(DamagedColor, ModelDamagedColor);
+                return;
+            }
             if (!foundation)
             {
                 BuildBarrels(height);
             }
         }
+
+        /// <summary>
+        /// Модель из meshy вместо коробки: разворот к двору или наружу (по 4 сторонам), пропорциональный масштаб под
+        /// участок (Building.modelFill), центр — по центру участка, низ — на земле. Нет модели — false.
+        /// </summary>
+        private bool BuildModel()
+        {
+            GameObject prefab = Building.ModelFor(Level, Branch);
+            if (prefab == null)
+            {
+                return false;
+            }
+            model = new GameObject("Model_" + Building.id);
+            model.transform.SetParent(transform, false);
+            Vector3 center = new Vector3(transform.position.x, 0f, transform.position.z);
+            Vector3 dir = Building.modelFacing == ModelFacing.Outward ? center : -center;
+            dir = Mathf.Abs(dir.x) > Mathf.Abs(dir.z)
+                ? new Vector3(Mathf.Sign(dir.x), 0f, 0f)
+                : new Vector3(0f, 0f, dir.z >= 0f ? 1f : -1f);
+            model.transform.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(0f, Building.modelYaw, 0f);
+
+            GameObject instance = Instantiate(prefab, model.transform, false);
+            instance.name = prefab.name;
+            foreach (Collider extra in instance.GetComponentsInChildren<Collider>(true))
+            {
+                Destroy(extra); // столкновения — у коробки
+            }
+            modelRenderers = instance.GetComponentsInChildren<Renderer>(true);
+            if (!TryBounds(out Bounds bounds) || bounds.size.x < 0.01f || bounds.size.z < 0.01f)
+            {
+                Destroy(model);
+                model = null;
+                modelRenderers = null;
+                return false;
+            }
+            // Участок не повёрнут: границы в мире выровнены по его сторонам (разворот модели — по 90°)
+            float fill = Mathf.Max(0.1f, Building.modelFill);
+            float scale = Mathf.Min(footprint.x * fill / bounds.size.x, footprint.y * fill / bounds.size.z);
+            model.transform.localScale = Vector3.one * scale;
+            TryBounds(out bounds);
+            Vector3 shift = new Vector3(transform.position.x - bounds.center.x, transform.position.y - bounds.min.y,
+                transform.position.z - bounds.center.z);
+            instance.transform.position += shift;
+            modelTop = bounds.size.y;
+            return true;
+        }
+
+        private bool TryBounds(out Bounds bounds)
+        {
+            bounds = default;
+            bool any = false;
+            foreach (Renderer r in modelRenderers)
+            {
+                if (r == null || r is ParticleSystemRenderer)
+                {
+                    continue;
+                }
+                if (any)
+                {
+                    bounds.Encapsulate(r.bounds);
+                }
+                else
+                {
+                    bounds = r.bounds;
+                    any = true;
+                }
+            }
+            return any;
+        }
+
+        /// <summary>Цвет повреждения: коробке — её цвет, модели — оттенок поверх текстуры (белый — без изменений).</summary>
+        private void Tint(Color boxColor, Color modelColor)
+        {
+            if (model != null && modelRenderers != null)
+            {
+                bool clean = modelColor.r > 0.99f && modelColor.g > 0.99f && modelColor.b > 0.99f;
+                foreach (Renderer r in modelRenderers)
+                {
+                    if (r == null)
+                    {
+                        continue;
+                    }
+                    if (clean)
+                    {
+                        r.SetPropertyBlock(null); // как в материале (текстура и цвет модели)
+                    }
+                    else
+                    {
+                        SetColor(r, MaterialColor(r) * modelColor);
+                    }
+                }
+                return;
+            }
+            if (visual != null)
+            {
+                SetColor(visual.GetComponent<Renderer>(), boxColor);
+            }
+        }
+
+        private static Color MaterialColor(Renderer r)
+        {
+            Material material = r.sharedMaterial;
+            if (material == null)
+            {
+                return Color.white;
+            }
+            return material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor")
+                : material.HasProperty("_Color") ? material.GetColor("_Color") : Color.white;
+        }
+
+        /// <summary>Модель темнеет и краснеет с повреждением (как коробка), без повреждений — как в текстуре.</summary>
+        private Color ModelDamagedColor => Color.Lerp(Color.white, new Color(0.55f, 0.3f, 0.24f), damageFraction * 0.8f);
 
         /// <summary>Цвет заглушки: у ветки (огнемёт, миниган) — свой.</summary>
         private Color BaseColor
@@ -381,7 +510,7 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            SetColor(visual.GetComponent<Renderer>(), DamagedColor);
+            Tint(DamagedColor, ModelDamagedColor);
         }
 
         private float damageFraction;
@@ -396,7 +525,7 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            SetColor(visual.GetComponent<Renderer>(), new Color(0.9f, 0.2f, 0.12f));
+            Tint(new Color(0.9f, 0.2f, 0.12f), new Color(1f, 0.45f, 0.38f));
             flashUntil = Time.time + 0.15f;
         }
 
