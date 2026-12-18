@@ -2,41 +2,52 @@ using System.Collections.Generic;
 using SurvivalLife.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Прячет экранные кнопки/стик на ПК без сенсорного экрана.
-    /// В редакторе по умолчанию показывает их, чтобы можно было тестировать мышкой.
+    /// Прячет экранные кнопки/стик на ПК без сенсорного экрана — и в редакторе тоже.
+    /// Проверить раскладку телефона в редакторе: Device Simulator (Window → General → Device Simulator)
+    /// или меню Survival Life → Debug → Touch Controls in Editor (On/Off).
     /// Ещё применяет настройки управления (<see cref="GameSettings"/>): размер и прозрачность кнопок, режим левши
     /// (всё зеркально: стик справа, кнопки слева). Работает с любыми кнопками на этом холсте — и в рейде, и на базе.
     /// </summary>
     public class TouchControlsVisibility : MonoBehaviour
     {
+        [Tooltip("Устарело: в редакторе кнопки включает меню Survival Life → Debug → Touch Controls in Editor")]
         [SerializeField] private bool showInEditor = true;
+
+        /// <summary>Ключ PlayerPrefs: 1 — показывать экранные кнопки в редакторе на ПК.</summary>
+        public const string EditorPrefKey = "debug.touch_controls_in_editor";
+
+        /// <summary>Стик крупнее остальных кнопок (на телефоне был мелковат); общий размер — ещё и ползунок в настройках.</summary>
+        private const float StickExtraScale = 1.45f;
 
         private struct Original
         {
+            public bool IsStick;
             public RectTransform Rect;
             public Vector2 AnchorMin, AnchorMax, Pivot, Position;
             public Vector3 Scale;
         }
 
         private readonly List<Original> originals = new List<Original>();
-        private readonly List<(Graphic graphic, float alpha)> graphics = new List<(Graphic, float)>();
+        private CanvasGroup group;
 
         private void Awake()
         {
             bool show = Application.isMobilePlatform
                         || Touchscreen.current != null
-                        || (Application.isEditor && showInEditor);
+                        || (Application.isEditor && showInEditor && PlayerPrefs.GetInt(EditorPrefKey, 0) == 1);
 
             gameObject.SetActive(show);
             if (!show)
             {
                 return;
             }
+
+            // Иконки, ободки и подсказки на кнопках (патроны, гранаты, аптечки)
+            TouchButtonView.SkinAll(transform);
 
             // Запоминаем исходную раскладку генератора: настройки применяются к ней, а не друг к другу
             foreach (Transform child in transform)
@@ -45,17 +56,54 @@ namespace SurvivalLife.UI
                 {
                     originals.Add(new Original
                     {
+                        IsStick = rect.GetComponentInChildren<UnityEngine.InputSystem.OnScreen.OnScreenStick>(true) != null,
                         Rect = rect, AnchorMin = rect.anchorMin, AnchorMax = rect.anchorMax, Pivot = rect.pivot,
                         Position = rect.anchoredPosition, Scale = rect.localScale,
                     });
                 }
             }
-            foreach (Graphic g in GetComponentsInChildren<Graphic>(true))
+            // Прозрачность — одна на весь холст: кнопки сами меняют свои цвета (пусто, перезарядка)
+            group = GetComponent<CanvasGroup>();
+            if (group == null)
             {
-                graphics.Add((g, g.color.a));
+                group = gameObject.AddComponent<CanvasGroup>();
             }
             Apply();
         }
+
+        /// <summary>Кнопки этого холста (для редактора раскладки).</summary>
+        public IEnumerable<RectTransform> Buttons
+        {
+            get
+            {
+                foreach (Original o in originals)
+                {
+                    if (o.Rect != null)
+                    {
+                        yield return o.Rect;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Показать кнопку со сдвигом (пока игрок тащит её в редакторе раскладки; не сохраняется).</summary>
+        public void Preview(RectTransform button, Vector2 offset)
+        {
+            float scale = GameSettings.ButtonsScale;
+            bool mirror = GameSettings.LeftHanded;
+            foreach (Original o in originals)
+            {
+                if (o.Rect != button)
+                {
+                    continue;
+                }
+                Vector2 position = o.Position * scale * (o.IsStick ? StickExtraScale : 1f);
+                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + offset;
+            }
+        }
+
+        /// <summary>Вернуть кнопки по сохранённой раскладке.</summary>
+        public void Reapply() => Apply();
 
         private void OnEnable() => GameSettings.Changed += Apply;
 
@@ -77,18 +125,15 @@ namespace SurvivalLife.UI
                 o.Rect.anchorMax = mirror ? new Vector2(1f - o.AnchorMin.x, o.AnchorMax.y) : o.AnchorMax;
                 o.Rect.pivot = mirror ? new Vector2(1f - o.Pivot.x, o.Pivot.y) : o.Pivot;
                 // Отступ от края тоже растёт с размером, чтобы большая кнопка не уезжала за экран
-                Vector2 position = o.Position * scale;
-                o.Rect.anchoredPosition = mirror ? new Vector2(-position.x, position.y) : position;
-                o.Rect.localScale = o.Scale * scale;
+                float size = scale * (o.IsStick ? StickExtraScale : 1f);
+                Vector2 position = o.Position * size;
+                // Своя раскладка игрока (Настройки → Управление → Расположение кнопок) — сдвиг поверх
+                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + GameSettings.ButtonOffset(o.Rect.name);
+                o.Rect.localScale = o.Scale * size;
             }
-            foreach ((Graphic graphic, float alpha) in graphics)
+            if (group != null)
             {
-                if (graphic != null)
-                {
-                    Color c = graphic.color;
-                    c.a = alpha * opacity;
-                    graphic.color = c;
-                }
+                group.alpha = opacity;
             }
         }
     }

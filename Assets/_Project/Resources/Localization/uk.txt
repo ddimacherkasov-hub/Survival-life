@@ -801,6 +801,39 @@ ui.base.interact_close	Закрити\n{0}
 ui.base.interact_build	Збудувати тут\n{0}
 ui.raid.extracting	Евакуація… {0}
 ui.raid.exit	ВИХІД
+ui.raid.conveyor_off	Стрічку зупинено
+ui.map.zone.checkpoint	КПП і стоянка фур
+ui.map.zone.cattleyard	Скотний двір
+ui.map.zone.warehouse	Склад пакування
+ui.map.zone.boilerhouse	Котельня
+ui.map.zone.coldrooms	Холодильні камери
+ui.map.zone.compressor	Компресорна (аміак)
+ui.map.zone.workshops	Цехи розбирання
+ui.map.zone.adminbuilding	Адміністративний корпус
+ui.map.zone.drains	Стоки
+ui.map.zone.butcherhall	Головний цех
+ui.map.north	Пн
+ui.map.east	Сх
+ui.map.south	Пд
+ui.map.west	Зх
+ui.map.hint	Коліщатко / щипок — наблизити · тягнути — рухати · зелене — виходи, червоне — бос, жовте — схованка
+ui.map.close	Закрити (M)
+ui.map.center	До себе
+ui.map.zone.entrance	В'їзд і офіс
+ui.map.zone.carmaze	Лабіринт машин
+ui.map.zone.autoservice	Автосервіс
+ui.map.zone.road	Проїзд
+ui.map.zone.busgraveyard	Кладовище автобусів
+ui.map.zone.containers	Контейнерний двір
+ui.map.zone.tirehill	Шинна гора
+ui.map.zone.maraudercamp	Табір мародерів
+ui.map.zone.oilswamp	Масляне болото
+ui.map.zone.brutearena	Лігво Бугая
+ui.map.zone.stash	Схованка
+ui.raid.key_found	Знайдено ключ від схованки!
+ui.raid.stash_locked	Замкнено. Потрібен ключ — або підірви замок
+ui.raid.stash_opened	Схованку відчинено
+ui.raid.stash_blown	Замок зірвало вибухом!
 ui.raid.exit_distance	ВИХІД {0} м
 ui.boss.enraged	ЛЮТЬ
 ui.raid.armor	Броня {0}%
@@ -909,6 +942,12 @@ ui.settings.buttons_scale	Розмір кнопок
 ui.settings.buttons_opacity	Прозорість кнопок
 ui.settings.left_handed	Кнопки для шульги
 ui.settings.vibration	Вібрація
+ui.settings.buttons_layout	Розташування кнопок
+ui.settings.buttons_layout_note	Пересувати кнопки можна в грі на телефоні: пауза → Налаштування → Керування
+ui.layout.hint	Тягни кнопки, куди зручно
+ui.layout.done	Готово
+ui.layout.reset	Скинути
+ui.layout.cancel	Скасувати
 ui.settings.controls_note	Кнопки на екрані — для телефона; на ПК миша й клавіатура
 ui.settings.language	Мова
 ui.settings.lang.ru	Русский

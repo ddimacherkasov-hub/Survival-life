@@ -84,8 +84,19 @@ namespace SurvivalLife.Enemies
         private float slowUntil;
         private float hasteMultiplier = 1f;
         private float hasteUntil;
+        private bool dormant;
+        private bool started;
 
         public State CurrentState { get; private set; } = State.Wander;
+
+        /// <summary>
+        /// «Спит» вдали от героя (большие карты, <see cref="ZombieZoneSpawner"/>): не думает и не ходит — экономит телефон.
+        /// Будится сама от урона; шум будит спавнер зон.
+        /// </summary>
+        public bool IsDormant => dormant;
+
+        /// <summary>Занята делом (погоня, атака, проверка шума) — такую не усыпляют.</summary>
+        public bool IsBusy => CurrentState == State.Chase || CurrentState == State.Attack || CurrentState == State.Investigate;
 
         public bool IsDead => CurrentState == State.Dead;
         public ZombieData Data => data;
@@ -136,13 +147,70 @@ namespace SurvivalLife.Enemies
         private void OnEnable()
         {
             health.Died += OnDied;
+            health.Damaged += OnDamagedWake;
             NoiseEvents.NoiseMade += OnNoise;
         }
 
         private void OnDisable()
         {
             health.Died -= OnDied;
+            health.Damaged -= OnDamagedWake;
             NoiseEvents.NoiseMade -= OnNoise;
+        }
+
+        /// <summary>Уснуть/проснуться (решает спавнер зон по расстоянию до героя).</summary>
+        public void SetDormant(bool value)
+        {
+            if (dormant == value || IsDead)
+            {
+                return;
+            }
+            dormant = value;
+            if (!started)
+            {
+                return; // Start сам учтёт
+            }
+            if (value)
+            {
+                if (agent.enabled && agent.isOnNavMesh)
+                {
+                    agent.ResetPath();
+                }
+                agent.enabled = false; // спящий агент не ищет путь и не толкается
+            }
+            else
+            {
+                agent.enabled = true;
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+                {
+                    agent.Warp(hit.position);
+                }
+                agent.speed = stateSpeed * SpeedFactor;
+            }
+        }
+
+        /// <summary>Проснуться и пойти проверить место (шум издалека — зовёт спавнер зон).</summary>
+        public void WakeAndInvestigate(Vector3 position)
+        {
+            SetDormant(false);
+            if (IsDead || !started || !agent.enabled || !agent.isOnNavMesh ||
+                (CurrentState != State.Wander && CurrentState != State.Investigate))
+            {
+                return;
+            }
+            investigatePoint = position;
+            SetState(State.Investigate);
+        }
+
+        private void OnDamagedWake(float amount)
+        {
+            if (!dormant || IsDead)
+            {
+                return;
+            }
+            // Ранили издалека — просыпается и идёт туда, где стрелок
+            Health shooter = FindTarget();
+            WakeAndInvestigate(shooter != null ? shooter.transform.position : transform.position);
         }
 
         private void Start()
@@ -159,6 +227,11 @@ namespace SurvivalLife.Enemies
             home = hit.position;
             nextWanderTime = Time.time + Random.Range(0f, wanderPause.y);
             SetState(State.Wander);
+            started = true;
+            if (dormant)
+            {
+                agent.enabled = false; // родился спящим (далеко от героя)
+            }
         }
 
         private void Update()

@@ -801,6 +801,39 @@ ui.base.interact_close	Close\n{0}
 ui.base.interact_build	Build here\n{0}
 ui.raid.extracting	Extracting… {0}
 ui.raid.exit	EXIT
+ui.raid.conveyor_off	Conveyor stopped
+ui.map.zone.checkpoint	Checkpoint & trucks
+ui.map.zone.cattleyard	Cattle yard
+ui.map.zone.warehouse	Packing warehouse
+ui.map.zone.boilerhouse	Boiler house
+ui.map.zone.coldrooms	Cold rooms
+ui.map.zone.compressor	Compressor (ammonia)
+ui.map.zone.workshops	Butchering shops
+ui.map.zone.adminbuilding	Admin building
+ui.map.zone.drains	Drains
+ui.map.zone.butcherhall	Main hall
+ui.map.north	N
+ui.map.east	E
+ui.map.south	S
+ui.map.west	W
+ui.map.hint	Wheel / pinch — zoom · drag — move · green — exits, red — boss, yellow — stash
+ui.map.close	Close (M)
+ui.map.center	Center on me
+ui.map.zone.entrance	Gate & office
+ui.map.zone.carmaze	Car maze
+ui.map.zone.autoservice	Auto service
+ui.map.zone.road	Road
+ui.map.zone.busgraveyard	Bus graveyard
+ui.map.zone.containers	Container yard
+ui.map.zone.tirehill	Tire hill
+ui.map.zone.maraudercamp	Marauder camp
+ui.map.zone.oilswamp	Oil swamp
+ui.map.zone.brutearena	The Brute's lair
+ui.map.zone.stash	Stash
+ui.raid.key_found	Found the stash key!
+ui.raid.stash_locked	Locked. Find the key — or blow the lock
+ui.raid.stash_opened	Stash opened
+ui.raid.stash_blown	The lock is blown!
 ui.raid.exit_distance	EXIT {0} m
 ui.boss.enraged	ENRAGED
 ui.raid.armor	Armor {0}%
@@ -909,6 +942,12 @@ ui.settings.buttons_scale	Button size
 ui.settings.buttons_opacity	Button opacity
 ui.settings.left_handed	Left-handed layout
 ui.settings.vibration	Vibration
+ui.settings.buttons_layout	Button layout
+ui.settings.buttons_layout_note	You can move buttons in game on a phone: pause → Settings → Controls
+ui.layout.hint	Drag the buttons where you like
+ui.layout.done	Done
+ui.layout.reset	Reset
+ui.layout.cancel	Cancel
 ui.settings.controls_note	On-screen buttons are for phones; on PC use mouse and keyboard
 ui.settings.language	Language
 ui.settings.lang.ru	Русский

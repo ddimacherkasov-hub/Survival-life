@@ -64,3 +64,12 @@ desktop.ini
 # Python (Tools/*.py)
 __pycache__/
 *.pyc
+
+# Сборки (APK, папки сборки, символы)
+/[Bb]uilds/
+/[Bb]uild/
+*.aab
+*.symbols.zip
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
+.utmp/
