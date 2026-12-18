@@ -295,6 +295,16 @@ namespace SurvivalLife.Quests
             return changed;
         }
 
+        /// <summary>
+        /// Текст провала: «— настроение упало» только если оно правда упало (у заказов failMood 0, в пустом лагере некому).
+        /// </summary>
+        public string FailedText(QuestData quest) =>
+            Loc.Format(FailCostsMood(quest) ? "ui.quests.toast_failed" : "ui.quests.toast_failed_plain", quest != null ? Title(quest) : string.Empty);
+
+        /// <summary>Провал чего-то стоил: штраф настроения есть и есть кого штрафовать (не только дед).</summary>
+        public bool FailCostsMood(QuestData quest) =>
+            quest != null && quest.failMood > 0f && Session.Camp.survivors.Exists(s => s != null && !s.IsGrandpa);
+
         private void Fail(QuestData quest, QuestState state, SurvivorState survivor)
         {
             state.status = QuestState.Failed;

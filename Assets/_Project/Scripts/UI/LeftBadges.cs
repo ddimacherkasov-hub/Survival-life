@@ -215,6 +215,10 @@ namespace SurvivalLife.UI
                 {
                     level = Level.Now; // на посту с пустыми руками
                 }
+                else if (survivor.IsGuard && survivor.IsInjuredNow && level < Level.Soon)
+                {
+                    level = Level.Soon; // охранник ранен — на пост не выйдет, огонь ниже (плейтест 18.12)
+                }
                 else if (survivorController != null && survivorController.IsUnhappy(survivor) && level < Level.Soon)
                 {
                     level = Level.Soon; // вот-вот уйдёт

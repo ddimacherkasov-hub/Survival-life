@@ -512,6 +512,10 @@ namespace SurvivalLife.Save
         public int UnloadCarried()
         {
             int moved = 0;
+            // Приоритет разгрузки (плейтест 17–18.12): сначала то, что лежит в своих ящиках (еда, вода, патроны — у них
+            // своё место), потом в общий склад — то, чего на складе меньше всего: дерево при нуле раньше, чем ткань при 99.
+            // Список идёт с конца — первые в разгрузке стоят в конце.
+            carried.Sort((a, b) => UnloadRank(b).CompareTo(UnloadRank(a)));
             for (int i = carried.Count - 1; i >= 0; i--)
             {
                 ItemStack stack = carried[i];
@@ -529,6 +533,16 @@ namespace SurvivalLife.Save
                 Save();
             }
             return moved;
+        }
+
+        /// <summary>Порядок разгрузки: меньше — раньше. Ящики — первыми, в общий склад — сначала то, чего меньше.</summary>
+        private int UnloadRank(ItemStack stack)
+        {
+            if (stack == null || stack.item == null)
+            {
+                return int.MaxValue;
+            }
+            return stack.item.Box != StashBox.General ? -1 : CountInStash(stack.item);
         }
 
         /// <summary>Положить в рюкзак героя (неразгруженное): возврат за отменённую стройку, когда склад полон.</summary>

@@ -355,6 +355,7 @@ quest.goal.contract_boss_raider_camp	Поранити Шибеника: {0}/{1}
 quest.contract_fragment.title	Уламок гвинтівки
 quest.contract_fragment.desc	Зброяр із траси збирає гвинтівку й шукає відсутню частину. Кажуть, такі трапляються в ящиках на звалищі.
 ui.quests.toast_failed	Не встигли: «{0}» — настрій упав
+ui.quests.toast_failed_plain	Не встигли: «{0}»
 ui.survivor_stat.strength	сила
 ui.survivor_stat.aim	влучність
 ui.survivor_stat.wits	кмітливість
@@ -375,7 +376,7 @@ quest.season_winter_heat.title	Тепло в домі
 quest.season_winter_heat.desc	Мороз міцнішає. Заготуйте дров — піч має горіти, доки не відпустить.
 quest.season_winter_hunger.title	Голодна зима
 quest.season_winter_hunger.desc	Город під снігом, люди злі й голодні. Влаштуй спільну вечерю — хай усі наїдяться досхочу.
-quest.request_medicine.title	Ліки для {0}
+quest.request_medicine.title	{0}: потрібні ліки
 quest.request_medicine.desc	{0} кашляє третій день і боїться, що це не застуда. Потрібна аптечка.
 quest.request_warm.title	{0} мерзне
 quest.request_warm.desc	{0} спить у куртці й однаково цокотить зубами. Хоче пошити щось тепле — потрібна тканина.
@@ -383,7 +384,7 @@ quest.request_dinner.title	Нормальна вечеря
 quest.request_dinner.desc	{0}: «Тиждень їм холодну квасолю з банки. Можна хоч раз поїсти по-людськи?»
 quest.request_practice.title	{0} хоче стріляти
 quest.request_practice.desc	{0} просить набої — потренуватися за сараєм. Стрілятиме влучніше.
-quest.request_tinker.title	Майстерня для {0}
+quest.request_tinker.title	{0} просить майстерню
 quest.request_tinker.desc	{0} знайшов(ла) старий приймач і хоче його розібрати й зібрати наново. Потрібні деталі й метал.
 ui.conflict.title	Сварка в таборі
 ui.conflict.alert	Сварка — розсудити

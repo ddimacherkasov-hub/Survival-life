@@ -355,6 +355,7 @@ quest.goal.contract_boss_raider_camp	Wound Rascal: {0}/{1}
 quest.contract_fragment.title	Rifle Fragment
 quest.contract_fragment.desc	The roadside gunsmith is building a rifle and looking for a missing part. They say such parts turn up in crates at the junkyard.
 ui.quests.toast_failed	Missed: "{0}" — mood dropped
+ui.quests.toast_failed_plain	Too late: "{0}"
 ui.survivor_stat.strength	strength
 ui.survivor_stat.aim	aim
 ui.survivor_stat.wits	wits

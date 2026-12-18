@@ -150,7 +150,8 @@ namespace SurvivalLife.Camp
             Add(Loc.Format("ui.grandpa.toast_missed", misses, grandpa != null ? grandpa.MaxMisses : 2), true);
 
         private void OnQuestFailed(QuestData quest) =>
-            Add(Loc.Format("ui.quests.toast_failed", quests != null ? quests.Title(quest) : quest.id), true);
+            // Важное (красным) — только если провал чего-то стоил; заказы без штрафа — обычной строкой (плейтест 18.12)
+            Add(quests != null ? quests.FailedText(quest) : quest.id, quests != null ? quests.FailCostsMood(quest) : quest.failMood > 0f);
 
         /// <summary>Записать событие (и в сводку «пока тебя не было», если идёт досчёт офлайна).</summary>
         public void Add(string text, bool important)

@@ -114,7 +114,7 @@ namespace SurvivalLife.UI
         {
             if (quest.failMood > 0f)
             {
-                queue.Enqueue((Loc.Format("ui.quests.toast_failed", quests.Title(quest)), null));
+                queue.Enqueue((quests.FailedText(quest), null));
             }
         }
 
