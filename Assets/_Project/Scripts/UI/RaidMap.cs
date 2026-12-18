@@ -140,7 +140,7 @@ namespace SurvivalLife.UI
 
             var low = new List<Collider>();
             var tall = new List<Collider>();
-            foreach (Collider c in FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            foreach (Collider c in FindObjectsByType<Collider>())
             {
                 if (!c.enabled || c.isTrigger || c is MeshCollider || c is TerrainCollider ||
                     c.attachedRigidbody != null || c is CharacterController ||
@@ -371,7 +371,7 @@ namespace SurvivalLife.UI
             }
 
             // Выходы, босс, тайник
-            foreach (ExtractionZone exit in FindObjectsByType<ExtractionZone>(FindObjectsSortMode.None))
+            foreach (ExtractionZone exit in FindObjectsByType<ExtractionZone>())
             {
                 AddMarker(map, ppm, exit.transform, circle, ExitColor, full ? 26f : 20f, full, true);
             }
@@ -389,7 +389,7 @@ namespace SurvivalLife.UI
             // Обысканные ящики — серыми точками (только на большой карте)
             if (full)
             {
-                foreach (LootContainer crate in FindObjectsByType<LootContainer>(FindObjectsSortMode.None))
+                foreach (LootContainer crate in FindObjectsByType<LootContainer>())
                 {
                     RectTransform icon = Icon("Crate", map, circle, new Color(0.35f, 0.3f, 0.26f, 0.9f), 9f);
                     icon.anchoredPosition = ToPixel(crate.transform.position, ppm);
