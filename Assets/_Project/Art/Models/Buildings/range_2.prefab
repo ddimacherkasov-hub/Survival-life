@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5692023359908607688
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5051395612100456870}
+  - component: {fileID: 612349666588168886}
+  - component: {fileID: 1445713918057729475}
+  m_Layer: 0
+  m_Name: range_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5051395612100456870
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5692023359908607688}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &612349666588168886
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5692023359908607688}
+  m_Mesh: {fileID: 4300000, guid: 5432ceb5e8fd1d240bd06a9fa3cb9d16, type: 2}
+--- !u!23 &1445713918057729475
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5692023359908607688}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 2f4ce972a6885df4a891c32cf6fb5218, type: 2}
+  - {fileID: 2100000, guid: 458a6bdbd028a3f40a9a83093a26c9f7, type: 2}
+  - {fileID: 2100000, guid: 26331fb18979c494f865342fcaad0898, type: 2}
+  - {fileID: 2100000, guid: 1001b8176d0d2e04a9192f312787d5fe, type: 2}
+  - {fileID: 2100000, guid: 5fc405f763ca7a44ca6d55fcaaf5298c, type: 2}
+  - {fileID: 2100000, guid: 2f58c414d551cf842a6de1750fc91dc5, type: 2}
+  - {fileID: 2100000, guid: 36088f3d8ca27774db3af699344843e5, type: 2}
+  - {fileID: 2100000, guid: 19a4d6198b233de4e9014df427da1fe5, type: 2}
+  - {fileID: 2100000, guid: 28c1349c808d7a94886acc5d704c86eb, type: 2}
+  - {fileID: 2100000, guid: 3deca9de384c7604db01b00ac8c7cbfc, type: 2}
+  - {fileID: 2100000, guid: 3d5c564e302e90842a94c1c562e2efef, type: 2}
+  - {fileID: 2100000, guid: 7406ec6d55a35c64196dac8e95d72f09, type: 2}
+  - {fileID: 2100000, guid: 94e345bd407fb7e4ba5186830da8cd57, type: 2}
+  - {fileID: 2100000, guid: 01caeeb53cb43dc43a618e4768c45ed6, type: 2}
+  - {fileID: 2100000, guid: d47e9e79a0895bc4ca79e8381db006aa, type: 2}
+  - {fileID: 2100000, guid: 1d735fec7d353a24994c2586acda7834, type: 2}
+  - {fileID: 2100000, guid: 68e3caf5f20dd1342a45b66fd49971ba, type: 2}
+  - {fileID: 2100000, guid: 436b90b2657b3a54e85a43cc82643817, type: 2}
+  - {fileID: 2100000, guid: c8188b04c81d75847aacc2d43985937c, type: 2}
+  - {fileID: 2100000, guid: 437978ae170275b46909265335a5bf9c, type: 2}
+  - {fileID: 2100000, guid: bf444f040fbfa874eadd51b2c938f5a5, type: 2}
+  - {fileID: 2100000, guid: 2733382fb2d59b240ae535faee58e3fd, type: 2}
+  - {fileID: 2100000, guid: 33d050c7d2784b3429473d754c3ca2b3, type: 2}
+  - {fileID: 2100000, guid: 9179ca9a9f6d2904d81e86139ce2fdf4, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}

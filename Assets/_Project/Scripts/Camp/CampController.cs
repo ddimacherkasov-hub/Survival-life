@@ -1430,6 +1430,7 @@ namespace SurvivalLife.Camp
             {
                 Debug.LogWarning($"[Camp] Неизвестная постройка «{state.buildingId}» на участке {lot.Id}", lot);
             }
+            lot.SetProgressSource(() => Progress(lot));
             lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing, state?.branch);
             lot.SetLocked(!IsLotOpen(lot));
             lot.SetDamage(DamageFraction(lot));

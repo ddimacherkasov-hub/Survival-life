@@ -25,7 +25,7 @@ MonoBehaviour:
   - cost: []
     buildTimeSeconds: 0
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 7162753527509880477, guid: bf86c9f8a46e9e24b97ed3fbe48721de, type: 3}
     storageCapacity: 250
     foodCapacity: 60
     waterCapacity: 60
@@ -64,7 +64,7 @@ MonoBehaviour:
       count: 5
     buildTimeSeconds: 120
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 2662949598218629512, guid: 9aabf12b378508447a19f63610e7c184, type: 3}
     storageCapacity: 500
     foodCapacity: 150
     waterCapacity: 150
@@ -103,7 +103,7 @@ MonoBehaviour:
       count: 5
     buildTimeSeconds: 600
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 8149407337464368212, guid: 9a3211c9f7ac26545bb7900ef716ac3a, type: 3}
     storageCapacity: 900
     foodCapacity: 400
     waterCapacity: 400
@@ -144,7 +144,7 @@ MonoBehaviour:
       count: 15
     buildTimeSeconds: 1200
     requiredHomeLevel: 3
-    model: {fileID: 0}
+    model: {fileID: 4384706775834804833, guid: bbd0dc2d851e0564ab2eba2ac0eb7789, type: 3}
     storageCapacity: 1500
     foodCapacity: 1600
     waterCapacity: 1600

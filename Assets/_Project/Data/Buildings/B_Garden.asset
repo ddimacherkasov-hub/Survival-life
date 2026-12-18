@@ -29,7 +29,7 @@ MonoBehaviour:
       count: 2
     buildTimeSeconds: 45
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 798815229231209376, guid: f8f0b72a4b769e340aeb76fc513422de, type: 3}
     storageCapacity: 0
     foodCapacity: 0
     waterCapacity: 0
@@ -68,7 +68,7 @@ MonoBehaviour:
       count: 5
     buildTimeSeconds: 180
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 3558825286103434769, guid: 67ca1aa0255913844b5c44f15652af7f, type: 3}
     storageCapacity: 0
     foodCapacity: 0
     waterCapacity: 0
@@ -107,7 +107,7 @@ MonoBehaviour:
       count: 3
     buildTimeSeconds: 600
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 451144264960346601, guid: 386f197084d6cfe43a8a8a1dbe79d822, type: 3}
     storageCapacity: 0
     foodCapacity: 0
     waterCapacity: 0

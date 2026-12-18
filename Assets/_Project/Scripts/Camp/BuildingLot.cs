@@ -43,6 +43,19 @@ namespace SurvivalLife.Camp
         private GameObject model;
         private Renderer[] modelRenderers;
         private float modelTop;
+
+        // ---------- Стройка (18.12): леса, подъём из-под земли по готовности, пыль и «подпрыг» по окончании ----------
+        private System.Func<float> progressSource;
+        private GameObject scaffold;
+        /// <summary>Первая стройка без модели: коробка растёт по готовности.</summary>
+        private GameObject risingBox;
+        private float riseHeight;
+        private float shownProgress = -1f;
+        private bool shownOnce;
+        private float hopStart = -1f;
+        private Vector3 hopBaseScale;
+        private Vector3 hopBasePosition;
+        private const float HopTime = 0.35f;
         // Стволы турели (не дети коробки — та масштабирована)
         private GameObject barrels;
         private GameObject readyMarker;
@@ -98,6 +111,10 @@ namespace SurvivalLife.Camp
             // Ветка видна только выше основных уровней (на время переоборудования — основной вид)
             string shownBranch = data != null && level > data.levels.Count ? branch : null;
             bool changed = data != Building || level != Level || constructing != IsConstructing || shownBranch != Branch;
+            // Достроили (а не загрузили сцену): пыль и «подпрыг»
+            // (отмена стройки — тоже «стройки больше нет», но уровень не вырос и ветка та же — без пыли)
+            bool finished = shownOnce && data != null && data == Building && IsConstructing && !constructing &&
+                            (level > Level || shownBranch != Branch);
             Building = data;
             Level = data != null ? Mathf.Clamp(level, 0, Mathf.Max(1, data.MaxLevel)) : 0;
             IsConstructing = data != null && constructing;
@@ -106,7 +123,18 @@ namespace SurvivalLife.Camp
             {
                 RebuildVisual();
             }
+            if (finished)
+            {
+                Finished();
+            }
+            shownOnce = true;
             RefreshPlate();
+        }
+
+        /// <summary>Откуда брать готовность стройки 0..1 (CampController.Progress). Без него — подъём не анимируется.</summary>
+        public void SetProgressSource(System.Func<float> source)
+        {
+            progressSource = source;
         }
 
         public void SetSelected(bool value)
@@ -210,6 +238,9 @@ namespace SurvivalLife.Camp
                 }
             }
 
+            UpdateConstruction();
+            UpdateHop();
+
             if (readyMarker != null && readyMarker.activeSelf)
             {
                 // Покачивается и крутится над крышей, чтобы было заметно
@@ -238,19 +269,30 @@ namespace SurvivalLife.Camp
                 model = null;
                 modelRenderers = null;
             }
+            if (scaffold != null)
+            {
+                Destroy(scaffold);
+                scaffold = null;
+            }
+            if (risingBox != null)
+            {
+                Destroy(risingBox);
+                risingBox = null;
+            }
+            shownProgress = -1f;
             if (Building == null)
             {
                 return;
             }
 
-            // Заглушка: коробка чуть меньше участка, растёт с уровнем. Позже — модель из meshy.ai.
-            // Первая стройка — низкий тёмный «фундамент».
+            // Заглушка: коробка чуть меньше участка, растёт с уровнем; есть модель (meshy) — коробка невидима.
+            // Первая стройка — низкий тёмный «фундамент», над ним по готовности поднимается постройка, вокруг — леса.
             bool foundation = Level == 0;
             visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
             visual.name = (foundation ? "Construction_" : "Building_") + Building.id;
             visual.transform.SetParent(transform, false);
             float fullHeight = Mathf.Max(0.2f, Building.prototypeHeight);
-            float height = foundation ? Mathf.Min(0.5f, fullHeight) : fullHeight * (1f + 0.15f * (Level - 1));
+            float height = foundation ? Mathf.Min(0.15f, fullHeight) : fullHeight * (1f + 0.15f * (Level - 1));
             visual.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
             visual.transform.localScale = new Vector3(footprint.x * 0.8f, height, footprint.y * 0.8f);
 
@@ -260,25 +302,176 @@ namespace SurvivalLife.Camp
                 renderer.sharedMaterial = buildingMaterial;
             }
             SetColor(renderer, foundation ? Color.Lerp(BaseColor, Color.black, 0.5f) : BaseColor);
-            if (!foundation && BuildModel())
+            if (foundation)
+            {
+                if (IsConstructing)
+                {
+                    // Будущая постройка 1 ур.: модель или коробка, поднимается из-под земли по готовности
+                    if (BuildModel(1, Branch))
+                    {
+                        riseHeight = modelTop;
+                        Tint(Color.white, new Color(0.85f, 0.82f, 0.78f)); // чуть «пыльная», пока строится
+                    }
+                    else
+                    {
+                        risingBox = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        risingBox.name = "Rising_" + Building.id;
+                        Destroy(risingBox.GetComponent<Collider>());
+                        risingBox.transform.SetParent(transform, false);
+                        var rising = risingBox.GetComponent<Renderer>();
+                        if (buildingMaterial != null)
+                        {
+                            rising.sharedMaterial = buildingMaterial;
+                        }
+                        SetColor(rising, Color.Lerp(BaseColor, new Color(0.6f, 0.5f, 0.38f), 0.35f));
+                        riseHeight = fullHeight;
+                    }
+                    BuildScaffold(riseHeight);
+                    UpdateConstruction();
+                }
+                return;
+            }
+            if (BuildModel(Level, Branch))
             {
                 renderer.enabled = false; // коробка остаётся коллайдером (герой не проходит сквозь постройку)
                 Tint(DamagedColor, ModelDamagedColor);
-                return;
             }
-            if (!foundation)
+            else
             {
                 BuildBarrels(height);
             }
+            if (IsConstructing)
+            {
+                BuildScaffold(model != null ? modelTop : height); // улучшение: леса вокруг того, что стоит
+            }
+        }
+
+        /// <summary>Подъём постройки по готовности стройки (только первая стройка).</summary>
+        private void UpdateConstruction()
+        {
+            if (!IsConstructing || Level > 0 || progressSource == null || model == null && risingBox == null)
+            {
+                return;
+            }
+            float target = Mathf.Clamp01(progressSource());
+            // Плавно догоняем (стройка идёт секундами — без рывков раз в секунду)
+            shownProgress = shownProgress < 0f ? target : Mathf.MoveTowards(shownProgress, target, Time.deltaTime * 0.5f);
+            float p = Mathf.Lerp(0.08f, 1f, shownProgress);
+            if (model != null)
+            {
+                Vector3 position = model.transform.localPosition;
+                model.transform.localPosition = new Vector3(position.x, -(1f - p) * riseHeight, position.z);
+            }
+            else
+            {
+                float h = riseHeight * p;
+                risingBox.transform.localPosition = new Vector3(0f, h * 0.5f, 0f);
+                risingBox.transform.localScale = new Vector3(footprint.x * 0.72f, h, footprint.y * 0.72f);
+            }
+        }
+
+        /// <summary>Леса: столбы по углам, доски-ярусы по периметру и раскосы — из брусков, по размеру участка.</summary>
+        private void BuildScaffold(float height)
+        {
+            scaffold = new GameObject("Scaffold");
+            scaffold.transform.SetParent(transform, false);
+            float hx = footprint.x * 0.46f;
+            float hz = footprint.y * 0.46f;
+            float top = Mathf.Max(1f, height + 0.3f);
+            Color wood = new Color(0.62f, 0.47f, 0.3f);
+            Color plank = new Color(0.52f, 0.38f, 0.24f);
+            const float pole = 0.12f;
+            foreach (Vector2 corner in new[] { new Vector2(-hx, -hz), new Vector2(hx, -hz), new Vector2(hx, hz), new Vector2(-hx, hz) })
+            {
+                ScaffoldBar(new Vector3(corner.x, top * 0.5f, corner.y), new Vector3(pole, top, pole), wood);
+            }
+            // Ярусы досок по периметру (через ~1.2 м)
+            int tiers = Mathf.Clamp(Mathf.RoundToInt(top / 1.2f), 1, 4);
+            for (int t = 1; t <= tiers; t++)
+            {
+                float y = top * t / (tiers + 0.3f);
+                ScaffoldBar(new Vector3(0f, y, -hz), new Vector3(hx * 2f, 0.07f, 0.22f), plank);
+                ScaffoldBar(new Vector3(0f, y, hz), new Vector3(hx * 2f, 0.07f, 0.22f), plank);
+                ScaffoldBar(new Vector3(-hx, y, 0f), new Vector3(0.22f, 0.07f, hz * 2f), plank);
+                ScaffoldBar(new Vector3(hx, y, 0f), new Vector3(0.22f, 0.07f, hz * 2f), plank);
+            }
+            // Раскосы на длинных сторонах
+            float angle = Mathf.Atan2(top, hx * 2f) * Mathf.Rad2Deg;
+            float diagonal = Mathf.Sqrt(top * top + hx * hx * 4f);
+            ScaffoldBar(new Vector3(0f, top * 0.5f, -hz - 0.05f), new Vector3(diagonal, 0.06f, 0.06f), wood, new Vector3(0f, 0f, angle));
+            ScaffoldBar(new Vector3(0f, top * 0.5f, hz + 0.05f), new Vector3(diagonal, 0.06f, 0.06f), wood, new Vector3(0f, 0f, -angle));
+        }
+
+        private void ScaffoldBar(Vector3 position, Vector3 size, Color color, Vector3 euler = default)
+        {
+            GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bar.name = "Bar";
+            Destroy(bar.GetComponent<Collider>());
+            bar.transform.SetParent(scaffold.transform, false);
+            bar.transform.localPosition = position;
+            bar.transform.localEulerAngles = euler;
+            bar.transform.localScale = size;
+            var renderer = bar.GetComponent<Renderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (buildingMaterial != null)
+            {
+                renderer.sharedMaterial = buildingMaterial;
+            }
+            SetColor(renderer, color);
+        }
+
+        /// <summary>Достроили: облако пыли у основания и короткий «подпрыг» постройки.</summary>
+        private void Finished()
+        {
+            BuildDust.Spawn(transform.position, footprint, buildingMaterial);
+            Transform target = model != null ? model.transform : visual != null ? visual.transform : null;
+            if (target == null)
+            {
+                return;
+            }
+            if (hopStart >= 0f)
+            {
+                return;
+            }
+            hopStart = Time.time;
+            hopBaseScale = target.localScale;
+            hopBasePosition = target.localPosition;
+        }
+
+        private void UpdateHop()
+        {
+            if (hopStart < 0f)
+            {
+                return;
+            }
+            Transform target = model != null ? model.transform : visual != null ? visual.transform : null;
+            float t = (Time.time - hopStart) / HopTime;
+            if (target == null || t >= 1f)
+            {
+                if (target != null)
+                {
+                    target.localScale = hopBaseScale;
+                    target.localPosition = hopBasePosition;
+                }
+                hopStart = -1f;
+                return;
+            }
+            // Вверх с растяжением и обратно: y × (1 + 0.12·sin), xz чуть сжимаются
+            float k = Mathf.Sin(t * Mathf.PI);
+            target.localScale = new Vector3(hopBaseScale.x * (1f - 0.04f * k), hopBaseScale.y * (1f + 0.12f * k),
+                hopBaseScale.z * (1f - 0.04f * k));
+            // Коробка стоит центром на половине высоты — растём от земли
+            float lift = model != null ? 0f : hopBasePosition.y * 0.12f * k;
+            target.localPosition = new Vector3(hopBasePosition.x, hopBasePosition.y + lift, hopBasePosition.z);
         }
 
         /// <summary>
         /// Модель из meshy вместо коробки: разворот к двору или наружу (по 4 сторонам), пропорциональный масштаб под
         /// участок (Building.modelFill), центр — по центру участка, низ — на земле. Нет модели — false.
         /// </summary>
-        private bool BuildModel()
+        private bool BuildModel(int level, string branch)
         {
-            GameObject prefab = Building.ModelFor(Level, Branch);
+            GameObject prefab = Building.ModelFor(level, branch);
             if (prefab == null)
             {
                 return false;
