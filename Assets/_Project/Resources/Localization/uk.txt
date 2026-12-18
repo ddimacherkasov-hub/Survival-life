@@ -815,7 +815,9 @@ ui.map.north	Пн
 ui.map.east	Сх
 ui.map.south	Пд
 ui.map.west	Зх
-ui.map.hint	Мапа — M · натисни, щоб закрити · зелене — виходи, червоне — бос, жовте — схованка
+ui.map.hint	Коліщатко / щипок — наблизити · тягнути — рухати · зелене — виходи, червоне — бос, жовте — схованка
+ui.map.close	Закрити (M)
+ui.map.center	До себе
 ui.map.zone.entrance	В'їзд і офіс
 ui.map.zone.carmaze	Лабіринт машин
 ui.map.zone.autoservice	Автосервіс

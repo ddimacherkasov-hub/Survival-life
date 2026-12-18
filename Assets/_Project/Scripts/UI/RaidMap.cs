@@ -15,7 +15,8 @@ namespace SurvivalLife.UI
     /// • мини-карта слева сверху (под здоровьем): ты в центре стрелкой, выходы (зелёные; за краем — на ободке), арена босса,
     ///   тайник, буквы сторон света; карта повёрнута как камера — «вверх по экрану» = «вверх по карте»;
     /// • большая карта — нажать на мини-карту или M: вся локация, подписи районов, выходы, обысканные ящики,
-    ///   туман войны (видно только где был). Пока открыта — пауза.
+    ///   туман войны (видно только где был). Приближать — колёсико / щипок двумя пальцами, двигать — тянуть
+    ///   мышью / пальцем (не крутится). «К себе» — центр на герое, «Закрыть» или M. Пока открыта — пауза.
     /// Картинка рисуется один раз при старте по коллайдерам сцены (низкие укрытия светлее, стены и здания — тушью).
     /// Подписи районов — объекты-дети Environment с переводом ui.map.zone.&lt;имя&gt;.
     /// </summary>
@@ -59,6 +60,14 @@ namespace SurvivalLife.UI
         private RectTransform fullMap;
         private RectTransform fullArrow;
         private float fullScale = 1f;
+        private float zoom = 1f;
+        private RectTransform fullCanvasRect;
+        private Canvas fullCanvasComponent;
+        private Vector2 lastPinchMid;
+        private float lastPinchDistance;
+        private int lastTouchCount;
+
+        private const float MaxZoom = 5f;
         private InputAction toggleAction;
         private float savedTimeScale = 1f;
         private float nextReveal;
@@ -307,13 +316,12 @@ namespace SurvivalLife.UI
             // Большая карта
             GameObject fullCanvas = MakeCanvas("RaidMapFull", 35);
             fullRoot = fullCanvas;
+            fullCanvasRect = (RectTransform)fullCanvas.transform;
+            fullCanvasComponent = fullCanvas.GetComponent<Canvas>();
             var shade = NewRect("Shade", fullCanvas.transform);
             Stretch(shade, 0f);
             Image shadeImage = shade.gameObject.AddComponent<Image>();
             shadeImage.color = new Color(0.05f, 0.04f, 0.04f, 0.88f);
-            var closeArea = shade.gameObject.AddComponent<Button>();
-            closeArea.transition = Selectable.Transition.None;
-            closeArea.onClick.AddListener(Toggle);
 
             fullPivot = NewRect("Pivot", fullCanvas.transform);
             fullPivot.anchorMin = fullPivot.anchorMax = new Vector2(0.5f, 0.5f);
@@ -330,6 +338,8 @@ namespace SurvivalLife.UI
             title.anchorMin = title.anchorMax = new Vector2(0.5f, 0f);
             title.anchoredPosition = new Vector2(0f, 40f);
             title.sizeDelta = new Vector2(1200f, 40f);
+            MapButton(fullCanvas.transform, "Close", Loc.Get("ui.map.close"), new Vector2(-40f, -40f), Toggle);
+            MapButton(fullCanvas.transform, "Center", Loc.Get("ui.map.center"), new Vector2(-40f, -130f), CenterOnPlayer);
             fullRoot.SetActive(false);
         }
 
@@ -528,18 +538,147 @@ namespace SurvivalLife.UI
 
             if (IsOpen)
             {
+                HandleZoomPan();
                 fullPivot.localEulerAngles = new Vector3(0f, 0f, yaw);
+                fullPivot.localScale = Vector3.one * zoom;
                 fullMap.anchoredPosition = -new Vector2(area.size.x, area.size.z) * fullScale * 0.5f;
                 fullArrow.anchoredPosition = ToPixel(player.position, fullScale);
                 fullArrow.localEulerAngles = new Vector3(0f, 0f, -player.eulerAngles.y);
+                // Значки и подписи — одного размера при любом приближении
+                Vector3 counter = Vector3.one / zoom;
+                fullArrow.localScale = counter;
+                foreach (var marker in markers)
+                {
+                    if (marker.full != null)
+                    {
+                        marker.full.localScale = counter;
+                    }
+                }
                 foreach (var (crate, icon) in crateIcons)
                 {
                     if (crate != null && icon != null)
                     {
                         icon.gameObject.SetActive(crate.IsSearched);
+                        icon.localScale = counter;
                     }
                 }
             }
+        }
+
+        // ---------- Приближение и перемещение большой карты ----------
+
+        private void HandleZoomPan()
+        {
+            float uiScale = fullCanvasComponent != null && fullCanvasComponent.scaleFactor > 0f ? fullCanvasComponent.scaleFactor : 1f;
+            Touchscreen touch = Touchscreen.current;
+            int touches = 0;
+            if (touch != null)
+            {
+                foreach (var t in touch.touches)
+                {
+                    if (t.press.isPressed)
+                    {
+                        touches++;
+                    }
+                }
+            }
+
+            if (touches >= 2)
+            {
+                // Щипок: два пальца — приближение вокруг середины между ними, и перемещение за серединой
+                Vector2 a = touch.touches[0].position.ReadValue();
+                Vector2 b = touch.touches[1].position.ReadValue();
+                Vector2 mid = (a + b) * 0.5f;
+                float distance = Vector2.Distance(a, b);
+                if (lastTouchCount >= 2 && lastPinchDistance > 1f)
+                {
+                    PanBy((mid - lastPinchMid) / uiScale);
+                    ZoomAt(mid, zoom * distance / lastPinchDistance);
+                }
+                lastPinchMid = mid;
+                lastPinchDistance = distance;
+            }
+            else if (touches == 1)
+            {
+                if (lastTouchCount == 1)
+                {
+                    PanBy(touch.touches[0].delta.ReadValue() / uiScale);
+                }
+            }
+            else if (Mouse.current != null)
+            {
+                Mouse mouse = Mouse.current;
+                float scroll = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(scroll) > 0.01f)
+                {
+                    ZoomAt(mouse.position.ReadValue(), zoom * (scroll > 0f ? 1.15f : 1f / 1.15f));
+                }
+                if (mouse.leftButton.isPressed && !mouse.leftButton.wasPressedThisFrame)
+                {
+                    PanBy(mouse.delta.ReadValue() / uiScale);
+                }
+            }
+            lastTouchCount = touches;
+            ClampPan();
+        }
+
+        private void PanBy(Vector2 delta) => fullPivot.anchoredPosition += delta;
+
+        /// <summary>Приблизить так, чтобы точка карты под экранной точкой осталась на месте.</summary>
+        private void ZoomAt(Vector2 screenPoint, float newZoom)
+        {
+            newZoom = Mathf.Clamp(newZoom, 1f, MaxZoom);
+            if (Mathf.Approximately(newZoom, zoom) ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(fullCanvasRect, screenPoint, null, out Vector2 cursor))
+            {
+                zoom = newZoom;
+                return;
+            }
+            Vector2 pivot = fullPivot.anchoredPosition;
+            fullPivot.anchoredPosition = cursor - (cursor - pivot) * (newZoom / zoom);
+            zoom = newZoom;
+        }
+
+        /// <summary>Не даём утащить карту за край: центр карты — не дальше половины её размера от центра экрана.</summary>
+        private void ClampPan()
+        {
+            float yaw = CameraYaw() * Mathf.Deg2Rad;
+            float cos = Mathf.Abs(Mathf.Cos(yaw)), sin = Mathf.Abs(Mathf.Sin(yaw));
+            float halfW = (area.size.x * cos + area.size.z * sin) * fullScale * zoom * 0.5f;
+            float halfH = (area.size.x * sin + area.size.z * cos) * fullScale * zoom * 0.5f;
+            Vector2 p = fullPivot.anchoredPosition;
+            fullPivot.anchoredPosition = new Vector2(Mathf.Clamp(p.x, -halfW, halfW), Mathf.Clamp(p.y, -halfH, halfH));
+        }
+
+        /// <summary>Центр большой карты — на герое (приближение не меняется).</summary>
+        public void CenterOnPlayer()
+        {
+            if (player == null || fullPivot == null)
+            {
+                return;
+            }
+            Vector2 local = fullMap.anchoredPosition + ToPixel(player.position, fullScale);
+            Vector2 rotated = Quaternion.Euler(0f, 0f, CameraYaw()) * local;
+            fullPivot.anchoredPosition = -rotated * zoom;
+            if (zoom < 2f)
+            {
+                zoom = 2f;
+                fullPivot.anchoredPosition = -rotated * zoom;
+            }
+        }
+
+        private static void MapButton(Transform parent, string name, string text, Vector2 position, UnityEngine.Events.UnityAction action)
+        {
+            RectTransform rect = NewRect(name, parent);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(220f, 70f);
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(0.22f, 0.18f, 0.15f, 0.95f);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.onClick.AddListener(action);
+            RectTransform label = Label("Text", rect, text, 28, new Color(0.95f, 0.9f, 0.8f), centered: true);
+            label.sizeDelta = new Vector2(220f, 70f);
         }
 
         public void Toggle()
@@ -556,6 +695,10 @@ namespace SurvivalLife.UI
             fullRoot.SetActive(open);
             if (open)
             {
+                // Каждый раз — вся карта целиком
+                zoom = 1f;
+                fullPivot.anchoredPosition = Vector2.zero;
+                lastTouchCount = 0;
                 savedTimeScale = Time.timeScale;
                 Time.timeScale = 0f;
             }

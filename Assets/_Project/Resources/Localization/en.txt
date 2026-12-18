@@ -815,7 +815,9 @@ ui.map.north	N
 ui.map.east	E
 ui.map.south	S
 ui.map.west	W
-ui.map.hint	Map — M · tap to close · green — exits, red — boss, yellow — stash
+ui.map.hint	Wheel / pinch — zoom · drag — move · green — exits, red — boss, yellow — stash
+ui.map.close	Close (M)
+ui.map.center	Center on me
 ui.map.zone.entrance	Gate & office
 ui.map.zone.carmaze	Car maze
 ui.map.zone.autoservice	Auto service
