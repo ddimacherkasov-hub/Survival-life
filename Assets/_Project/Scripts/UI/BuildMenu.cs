@@ -20,6 +20,9 @@ namespace SurvivalLife.UI
 
         [Header("Меню")]
         [SerializeField] private GameObject menuRoot;
+        [Tooltip("Показывать постройки, до которых не дальше стольких уровней Дома (разбор 18.12: 18 карточек сразу — " +
+                 "много для новичка; дальние появляются по мере роста)")]
+        [SerializeField, Min(0)] private int homeLookahead = 1;
         [SerializeField] private Text menuTitle;
         [SerializeField] private Button openButton;
         [SerializeField] private Text openButtonLabel;
@@ -175,10 +178,8 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            // Заголовок: сколько строителей занято (лимит строек — по уровню Дома)
-            SetText(menuTitle, Loc.Get("ui.build.title") + "  <size=24>" +
-                               Loc.Format("ui.camp.builders", camp.ActiveConstructions, camp.BuildSlots) + "</size>");
             int index = 0;
+            int later = 0;
             foreach (BuildingData data in camp.Buildings.Buildings)
             {
                 if (data == null || data.MaxLevel == 0)
@@ -186,6 +187,11 @@ namespace SurvivalLife.UI
                     continue;
                 }
                 BuildCheckResult check = camp.CanBuildAnywhere(data);
+                if (!InSight(data, check))
+                {
+                    later++;
+                    continue;
+                }
                 BuildingLevel first = data.GetLevel(1);
                 // Дом и склад не строятся — стоят с начала игры
                 string costLine = data.builtAtStart
@@ -209,6 +215,58 @@ namespace SurvivalLife.UI
             {
                 cards[i].button.gameObject.SetActive(false);
             }
+            // Заголовок: сколько строителей занято (лимит строек — по уровню Дома) и сколько построек откроется позже
+            string extra = Loc.Format("ui.camp.builders", camp.ActiveConstructions, camp.BuildSlots);
+            if (later > 0)
+            {
+                extra += " · " + Loc.Format("ui.build.more_later", later);
+            }
+            SetText(menuTitle, Loc.Get("ui.build.title") + "  <size=24>" + extra + "</size>");
+        }
+
+        /// <summary>
+        /// Постройка видна в меню: уже стоит, или до неё не дальше homeLookahead уровней Дома и одного шага по
+        /// требованиям (нужная ей постройка строится уже сейчас: её требования и Дом выполнены).
+        /// Застава (после финала деда) — только после финала.
+        /// </summary>
+        private bool InSight(BuildingData data, BuildCheckResult check)
+        {
+            if (camp.CountBuildings(data) > 0)
+            {
+                return true;
+            }
+            if (check.Code == BuildCheck.FinaleLocked)
+            {
+                return false;
+            }
+            var state = GameSession.Instance.Camp;
+            foreach (BuildingRequirement req in data.requirements)
+            {
+                if (req?.building != null && state.MaxBuiltLevel(req.building.id) < req.level && !ReadyNow(req.building))
+                {
+                    return false; // нужна постройка, которую и саму пока не построить
+                }
+            }
+            int need = data.GetLevel(1)?.requiredHomeLevel ?? 0;
+            if (check.Code == BuildCheck.LotLocked)
+            {
+                need = Mathf.Max(need, camp.LockedLotHomeLevel(data));
+            }
+            return need <= camp.HomeLevel + homeLookahead;
+        }
+
+        /// <summary>Постройку можно ставить уже сейчас по требованиям и уровню Дома (ресурсы не в счёт).</summary>
+        private bool ReadyNow(BuildingData data)
+        {
+            var state = GameSession.Instance.Camp;
+            foreach (BuildingRequirement req in data.requirements)
+            {
+                if (req?.building != null && state.MaxBuiltLevel(req.building.id) < req.level)
+                {
+                    return false;
+                }
+            }
+            return (data.GetLevel(1)?.requiredHomeLevel ?? 0) <= camp.HomeLevel;
         }
 
         private string StatusText(BuildingData data, BuildCheckResult check)

@@ -1029,6 +1029,7 @@ namespace SurvivalLife.EditorTools
             BuildTutorial(canvas, camp, font, sprite);
             BuildBadges(canvas, camp, font);
             BuildGoalLine(canvas, camp, font, sprite, warning.GetComponent<RectTransform>());
+            BuildUnlocks(canvas, camp);
 
             // Выйти на улицу (пока герой в комнате)
             Button exit = CreateButton(canvas.transform, "ExitRoomButton", sprite, font, 36,
@@ -1954,6 +1955,28 @@ namespace SurvivalLife.EditorTools
             AddLayoutHeight(ok.gameObject, 66f);
             canvas.AddComponent<AwayWindow>().SetupInEditor(journal, window, title, body, ok, okLabel, journalButton, journalLabel);
             window.SetActive(false);
+        }
+
+        /// <summary>
+        /// Постепенное открытие (разбор 18.12): «Выжившие», «Торговец», «Герой» появляются вместе со своей системой,
+        /// столбцы кнопок сдвигаются без дыр. Порядок — как при постройке столбцов (LeftRow / RightRow).
+        /// </summary>
+        private static void BuildUnlocks(GameObject canvas, CampController camp)
+        {
+            RectTransform Rect(string name)
+            {
+                Transform found = canvas.transform.Find(name);
+                if (found == null)
+                {
+                    Debug.LogWarning("[Survival Life] Открытие систем: нет кнопки " + name);
+                }
+                return found as RectTransform;
+            }
+            var left = new List<RectTransform> { Rect("StashButton"), Rect("SurvivorsButton"), Rect("QuestsButton"), Rect("TraderButton") };
+            var right = new List<RectTransform> { Rect("HeroButton"), Rect("RaiderButton"), Rect("GrandpaButton") };
+            canvas.AddComponent<BaseUnlocks>().SetupInEditor(camp, canvas.GetComponentInChildren<QuestToast>(true),
+                Rect("SurvivorsButton")?.gameObject, Rect("TraderButton")?.gameObject, Rect("HeroButton")?.gameObject,
+                left, LeftRow(1), LeftHeight + 6f, right, RightRow(1), RightRow(2) - RightRow(1));
         }
 
         /// <summary>

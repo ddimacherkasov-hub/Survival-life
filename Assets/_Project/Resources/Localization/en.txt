@@ -707,6 +707,10 @@ ui.common.ok	Got it
 ui.common.close	Close
 ui.build.menu_button	BUILD
 ui.build.title	Buildings
+ui.build.more_later	{0} more unlock later
+ui.unlock.survivors	Unlocked: Survivors — assign people to work and guard duty
+ui.unlock.trader	Unlocked: Trader — pulls up at the gate, swaps what you have for what you need
+ui.unlock.hero	Unlocked: Hero — raid experience goes into skills
 ui.build.card	<b>{0}</b>  {1}\n{2}\n{3}
 ui.build.cost_line	{0} · {1}
 ui.build.built_at_start	On the farm from the start

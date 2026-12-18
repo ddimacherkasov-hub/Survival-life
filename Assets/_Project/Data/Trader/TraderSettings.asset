@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5131d2c56ac94741aa20a84a722c2e0b, type: 3}
   m_Name: TraderSettings
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.TraderSettings
+  requiredQuestId: act1_first_night
   firstArrivalHours: 0.25
   intervalHours: 12
   stayHours: 4

@@ -13,7 +13,7 @@ namespace SurvivalLife.Camp
     {
         [Header("Когда включаются")]
         [Tooltip("Рейдеры замечают лагерь после этого задания (получена награда)")]
-        public string requiredQuestId = "act1_garden";
+        public string requiredQuestId = "act1_first_night"; // до 18.12 — act1_garden
 
         [Header("Угроза 0–100: рост в реальный час")]
         [Min(0f)] public float threatPerHour = 2f;

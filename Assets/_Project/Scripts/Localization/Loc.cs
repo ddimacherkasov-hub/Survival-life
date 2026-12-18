@@ -743,6 +743,10 @@ namespace SurvivalLife.Localization
             // Меню построек
             { "ui.build.menu_button", "ПОСТРОЙКИ" },
             { "ui.build.title", "Постройки" },
+            { "ui.build.more_later", "ещё {0} откроются позже" },
+            { "ui.unlock.survivors", "Открыто: Выжившие — назначай людей на работу и в охрану" },
+            { "ui.unlock.trader", "Открыто: Торговец — заезжает к воротам, меняет лишнее на нужное" },
+            { "ui.unlock.hero", "Открыто: Герой — опыт рейдов тратится на навыки" },
             { "ui.build.card", "<b>{0}</b>  {1}\n{2}\n{3}" },
             { "ui.build.cost_line", "{0} · {1}" },
             { "ui.build.built_at_start", "Есть на ферме с начала игры" },
