@@ -400,22 +400,30 @@ namespace SurvivalLife.EditorTools
                     {
                         float zMin = wings[wing].min + depth * r;
                         var center = new Vector3((columns[c].min + columns[c].max) * 0.5f, 0f, zMin + depth * 0.5f);
-                        float sizeX = columns[c].max - columns[c].min - 1f;
-                        float sizeZ = depth - 1f;
+                        // Стены соседних палат вплотную (без щелей между палатами)
+                        float sizeX = columns[c].max - columns[c].min - 0.3f;
+                        float sizeZ = depth - 0.3f;
                         bool operating = wing == 2 && c >= 3 && c <= 6;
                         var room = new GameObject((operating ? "Operating_" : "Room_") + (++roomIndex)).transform;
                         room.SetParent(wards, false);
                         room.localPosition = center;
-                        if (!operating && rng.NextDouble() < 0.3)
-                        {
-                            // Закрытая палата (сплошной блок): меньше объектов, коридоры — лабиринт
-                            CreateBox("Closed", new Vector3(0f, (HospWallHeight - 0.5f) * 0.5f, 0f),
-                                new Vector3(sizeX, HospWallHeight - 0.5f, sizeZ), m.Inner, room);
-                            continue;
-                        }
                         int door = columns[c].door;
                         CreateRoomWalls(room, sizeX, sizeZ, HospWallHeight - 0.5f, door, 2.4f, m.Inner);
                         fleePoints.Add(center);
+                        if (!operating && rng.NextDouble() < 0.25)
+                        {
+                            // Кладовая: стеллажи вдоль стен
+                            room.name = "Storage_" + roomIndex;
+                            float side = door == 2 ? 1f : -1f;
+                            CreateBox("Shelf_Back", new Vector3(side * (sizeX * 0.5f - 0.7f), 1f, 0f),
+                                new Vector3(0.8f, 2f, sizeZ - 2f), m.Shelf, room);
+                            CreateBox("Shelf_Mid", new Vector3(0f, 1f, -sizeZ * 0.25f), new Vector3(sizeX * 0.45f, 2f, 0.8f), m.Shelf, room);
+                            if (rng.NextDouble() < 0.4)
+                            {
+                                JunkCrate(room, ctx, crates, new Vector3(-side * 1.5f, 0f, sizeZ * 0.5f - 1.5f));
+                            }
+                            continue;
+                        }
                         if (operating)
                         {
                             CreateBox("OperatingTable", new Vector3(0f, 0.5f, 0f), new Vector3(1.1f, 1f, 2.4f), m.Metal, room);
