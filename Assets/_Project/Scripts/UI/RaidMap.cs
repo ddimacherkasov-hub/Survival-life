@@ -12,7 +12,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Карта рейда (в каждой сцене рейда появляется сама — генератор трогать не нужно):
-    /// • мини-карта справа сверху: ты в центре стрелкой, выходы (зелёные; за краем — на ободке), арена босса,
+    /// • мини-карта слева сверху (под здоровьем): ты в центре стрелкой, выходы (зелёные; за краем — на ободке), арена босса,
     ///   тайник, буквы сторон света; карта повёрнута как камера — «вверх по экрану» = «вверх по карте»;
     /// • большая карта — нажать на мини-карту или M: вся локация, подписи районов, выходы, обысканные ящики,
     ///   туман войны (видно только где был). Пока открыта — пауза.
@@ -266,10 +266,10 @@ namespace SurvivalLife.UI
         {
             GameObject canvasGo = MakeCanvas("RaidMapCanvas", 9);
 
-            // Мини-карта: круг справа сверху, под патронами
+            // Мини-карта: круг слева сверху, под здоровьем и опытом (справа — патроны, пауза и кнопки)
             var mini = NewRect("MiniMap", canvasGo.transform);
-            mini.anchorMin = mini.anchorMax = mini.pivot = new Vector2(1f, 1f);
-            mini.anchoredPosition = new Vector2(-40f, -210f);
+            mini.anchorMin = mini.anchorMax = mini.pivot = new Vector2(0f, 1f);
+            mini.anchoredPosition = new Vector2(40f, -185f);
             mini.sizeDelta = new Vector2(MiniSize, MiniSize);
             Image rim = mini.gameObject.AddComponent<Image>();
             rim.sprite = circle;
@@ -291,7 +291,7 @@ namespace SurvivalLife.UI
             miniPivot.sizeDelta = Vector2.zero;
             miniMap = BuildMapLayer(miniPivot, miniPpm, false);
 
-            miniArrow = Icon("Player", mini, arrow, Color.white, 26f);
+            miniArrow = Icon("Player", mini, arrow, Color.white, 26f, centered: true);
             miniArrow.anchoredPosition = Vector2.zero;
 
             // Буквы сторон света по ободку
@@ -299,7 +299,8 @@ namespace SurvivalLife.UI
             compass = new RectTransform[4];
             for (int i = 0; i < 4; i++)
             {
-                compass[i] = Label("Compass_" + i, mini, letters[i], 24, i == 0 ? new Color(1f, 0.45f, 0.35f) : new Color(0.95f, 0.9f, 0.8f));
+                compass[i] = Label("Compass_" + i, mini, letters[i], 24, i == 0 ? new Color(1f, 0.45f, 0.35f) : new Color(0.95f, 0.9f, 0.8f),
+                    centered: true);
                 compass[i].sizeDelta = new Vector2(60f, 32f);
             }
 
@@ -603,14 +604,12 @@ namespace SurvivalLife.UI
             rect.offsetMax = new Vector2(-inset, -inset);
         }
 
-        private static RectTransform Icon(string name, Transform parent, Sprite sprite, Color color, float size)
+        /// <param name="centered">От центра родителя (мини-карта), иначе — от левого нижнего угла (слой карты).</param>
+        private static RectTransform Icon(string name, Transform parent, Sprite sprite, Color color, float size,
+            bool centered = false)
         {
             RectTransform rect = NewRect(name, parent);
-            rect.anchorMin = rect.anchorMax = Vector2.zero;
-            if (parent is RectTransform p && p.pivot == new Vector2(1f, 1f))
-            {
-                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f); // мини-карта: от центра
-            }
+            rect.anchorMin = rect.anchorMax = centered ? new Vector2(0.5f, 0.5f) : Vector2.zero;
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(size, size);
             Image image = rect.gameObject.AddComponent<Image>();
@@ -620,14 +619,11 @@ namespace SurvivalLife.UI
             return rect;
         }
 
-        private static RectTransform Label(string name, Transform parent, string text, int size, Color color)
+        private static RectTransform Label(string name, Transform parent, string text, int size, Color color,
+            bool centered = false)
         {
             RectTransform rect = NewRect(name, parent);
-            rect.anchorMin = rect.anchorMax = Vector2.zero;
-            if (parent is RectTransform p && p.pivot == new Vector2(1f, 1f))
-            {
-                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            }
+            rect.anchorMin = rect.anchorMax = centered ? new Vector2(0.5f, 0.5f) : Vector2.zero;
             var label = rect.gameObject.AddComponent<Text>();
             label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             label.text = text;

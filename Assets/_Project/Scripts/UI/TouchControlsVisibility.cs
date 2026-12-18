@@ -7,14 +7,19 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Прячет экранные кнопки/стик на ПК без сенсорного экрана.
-    /// В редакторе по умолчанию показывает их, чтобы можно было тестировать мышкой.
+    /// Прячет экранные кнопки/стик на ПК без сенсорного экрана — и в редакторе тоже.
+    /// Проверить раскладку телефона в редакторе: Device Simulator (Window → General → Device Simulator)
+    /// или меню Survival Life → Debug → Touch Controls in Editor (On/Off).
     /// Ещё применяет настройки управления (<see cref="GameSettings"/>): размер и прозрачность кнопок, режим левши
     /// (всё зеркально: стик справа, кнопки слева). Работает с любыми кнопками на этом холсте — и в рейде, и на базе.
     /// </summary>
     public class TouchControlsVisibility : MonoBehaviour
     {
+        [Tooltip("Устарело: в редакторе кнопки включает меню Survival Life → Debug → Touch Controls in Editor")]
         [SerializeField] private bool showInEditor = true;
+
+        /// <summary>Ключ PlayerPrefs: 1 — показывать экранные кнопки в редакторе на ПК.</summary>
+        public const string EditorPrefKey = "debug.touch_controls_in_editor";
 
         private struct Original
         {
@@ -30,7 +35,7 @@ namespace SurvivalLife.UI
         {
             bool show = Application.isMobilePlatform
                         || Touchscreen.current != null
-                        || (Application.isEditor && showInEditor);
+                        || (Application.isEditor && showInEditor && PlayerPrefs.GetInt(EditorPrefKey, 0) == 1);
 
             gameObject.SetActive(show);
             if (!show)
