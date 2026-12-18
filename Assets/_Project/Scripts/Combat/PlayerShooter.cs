@@ -123,7 +123,28 @@ namespace SurvivalLife.Combat
         public event Action<WeaponData> WeaponChanged;
 
         // Пули летят на общей высоте (Ballistics.BulletHeight): ящики и машины — укрытия
-        private Vector3 MuzzleOrigin => new Vector3(transform.position.x, Ballistics.BulletHeight, transform.position.z);
+        private Vector3 MuzzleOrigin => new Vector3(transform.position.x, FeetHeight + Ballistics.BulletHeight, transform.position.z);
+
+        private CharacterController feetController;
+
+        /// <summary>
+        /// Высота ног героя: пули летят на 0.9 м над ним (яма на Очистных — стреляешь внизу на уровне дна).
+        /// На обычной земле — ровно 0, как раньше.
+        /// </summary>
+        private float FeetHeight
+        {
+            get
+            {
+                if (feetController == null)
+                {
+                    feetController = GetComponent<CharacterController>();
+                }
+                float feet = feetController != null
+                    ? transform.position.y + feetController.center.y - feetController.height * 0.5f
+                    : transform.position.y;
+                return Mathf.Abs(feet) < 0.5f ? 0f : feet;
+            }
+        }
 
         private PlayerSkills skills;
 

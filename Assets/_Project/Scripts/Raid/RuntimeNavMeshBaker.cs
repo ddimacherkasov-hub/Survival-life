@@ -51,6 +51,15 @@ namespace SurvivalLife.Raid
             var markups = new List<NavMeshBuildMarkup>();
             var worldBounds = new Bounds(transform.position, size);
 
+            // Кислотные бассейны и т. п. — «не для ходьбы» (зомби обходят)
+            foreach (NavMeshNoWalk noWalk in FindObjectsByType<NavMeshNoWalk>())
+            {
+                markups.Add(new NavMeshBuildMarkup
+                {
+                    root = noWalk.transform, overrideArea = true, area = 1, applyToChildren = true,
+                });
+            }
+
             NavMeshBuilder.CollectSources(worldBounds, ~(1 << QuarantineCurtain.Layer), NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
 
             // Не делаем «дыр» под героем и зомби; ворота (NavMeshObstacle) вырезают себя сами и открываются
