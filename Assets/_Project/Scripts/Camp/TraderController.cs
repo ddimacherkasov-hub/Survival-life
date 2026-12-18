@@ -48,6 +48,26 @@ namespace SurvivalLife.Camp
         private GameSession Session => GameSession.Instance;
         private TraderState State => Session.Camp.trader;
 
+        /// <summary>
+        /// Торговец открыт: уже ездит (старая игра — тоже) или получена награда за задание из настроек.
+        /// До этого его кнопки на базе нет (BaseUnlocks).
+        /// </summary>
+        public bool IsUnlocked
+        {
+            get
+            {
+                if (settings == null || Session == null)
+                {
+                    return false;
+                }
+                if (State.nextUtcTicks != 0 || State.leaveUtcTicks != 0 || string.IsNullOrEmpty(settings.requiredQuestId))
+                {
+                    return true;
+                }
+                return Session.Camp.quests.Exists(q => q.id == settings.requiredQuestId && q.status == QuestState.Claimed);
+            }
+        }
+
         public bool IsHere => settings != null && State.leaveUtcTicks > DateTime.UtcNow.Ticks;
         public float SecondsToLeave => IsHere ? Seconds(State.leaveUtcTicks) : 0f;
         public float SecondsToArrival => !IsHere && State.nextUtcTicks > 0 ? Seconds(State.nextUtcTicks) : 0f;
@@ -90,6 +110,10 @@ namespace SurvivalLife.Camp
             }
             if (State.nextUtcTicks == 0)
             {
+                if (!IsUnlocked)
+                {
+                    return; // ещё не время: торговец начнёт ездить после задания settings.requiredQuestId
+                }
                 State.nextUtcTicks = now + Hours(settings.firstArrivalHours);
                 Changed?.Invoke();
             }

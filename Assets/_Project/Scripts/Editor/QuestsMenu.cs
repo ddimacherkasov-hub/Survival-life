@@ -261,12 +261,13 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("metal", 10), ("parts", 5), ("medkit", 2) },
                 },
 
-                // ---------- Сезонные (8.4): каждый год в свой сезон, после «Своей еды» ----------
+                // ---------- Сезонные (8.4): каждый год в свой сезон, после первого выжившего (18.12; было — после «Своей еды»:
+                // штраф настроения некому, а в первый час и так много всего). Заказы — после «Первой ночи» ----------
                 new Spec
                 {
                     Id = "season_spring_repair", DevName = "Весна: после зимы", File = "Q_Season_Spring_Repair",
                     Kind = QuestKind.Season, Order = 10, Seasonal = true, Season = Season.Spring, FailMood = 5f,
-                    Requires = new[] { "act1_garden" },
+                    Requires = new[] { "act1_first_survivor" },
                     Goals = new[] { HandIn(Item("wood"), 15), HandIn(Item("metal"), 5) },
                     Rewards = new[] { ("food_can", 6), ("parts", 3) },
                 },
@@ -274,7 +275,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "season_spring_scout", DevName = "Весна: разведка", File = "Q_Season_Spring_Scout",
                     Kind = QuestKind.Season, Order = 11, Seasonal = true, Season = Season.Spring, FailMood = 5f,
-                    Requires = new[] { "act1_garden" },
+                    Requires = new[] { "act1_first_survivor" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatRaidsSurvived, count = 2 } },
                     Rewards = new[] { ("ammo_pistol", 30), ("bandage", 3) },
                 },
@@ -282,7 +283,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "season_summer_drought", DevName = "Лето: засуха", File = "Q_Season_Summer_Drought",
                     Kind = QuestKind.Season, Order = 20, Seasonal = true, Season = Season.Summer, FailMood = 10f,
-                    Requires = new[] { "act1_garden" },
+                    Requires = new[] { "act1_first_survivor" },
                     Goals = new[] { HandIn(Item("water"), 12) },
                     Rewards = new[] { ("food_can", 10) },
                 },
@@ -290,7 +291,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "season_summer_nights", DevName = "Лето: жаркие ночи", File = "Q_Season_Summer_Nights",
                     Kind = QuestKind.Season, Order = 21, Seasonal = true, Season = Season.Summer, FailMood = 5f,
-                    Requires = new[] { "act1_garden" },
+                    Requires = new[] { "act1_first_survivor" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatAttacksRepelled, count = 2 } },
                     Rewards = new[] { ("ammo_shotgun", 10), ("metal", 6) },
                 },
@@ -298,7 +299,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "season_autumn_stock", DevName = "Осень: запасы на зиму", File = "Q_Season_Autumn_Stock",
                     Kind = QuestKind.Season, Order = 30, Seasonal = true, Season = Season.Autumn, FailMood = 10f,
-                    Requires = new[] { "act1_garden" },
+                    Requires = new[] { "act1_first_survivor" },
                     Goals = new[]
                     {
                         new QuestGoal { type = QuestGoalType.HaveItems, item = Item("food_can"), count = 20 },
@@ -310,7 +311,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "season_autumn_warm", DevName = "Осень: утепление", File = "Q_Season_Autumn_Warm",
                     Kind = QuestKind.Season, Order = 31, Seasonal = true, Season = Season.Autumn, FailMood = 5f,
-                    RewardMood = 10f, Requires = new[] { "act1_garden" },
+                    RewardMood = 10f, Requires = new[] { "act1_first_survivor" },
                     Goals = new[] { HandIn(Item("cloth"), 8) },
                     Rewards = new[] { ("fuel", 6) },
                 },
@@ -318,7 +319,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "season_winter_heat", DevName = "Зима: тепло в доме", File = "Q_Season_Winter_Heat",
                     Kind = QuestKind.Season, Order = 40, Seasonal = true, Season = Season.Winter, FailMood = 15f,
-                    Requires = new[] { "act1_garden" },
+                    Requires = new[] { "act1_first_survivor" },
                     Goals = new[] { HandIn(Item("wood"), 20), new QuestGoal { type = QuestGoalType.SurviveDays, count = 3 } }, // печь топят дровами (18.12)
                     Rewards = new[] { ("parts", 6), ("ammo_rifle", 10) },
                 },
@@ -326,7 +327,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "season_winter_hunger", DevName = "Зима: голод", File = "Q_Season_Winter_Hunger",
                     Kind = QuestKind.Season, Order = 41, Seasonal = true, Season = Season.Winter, FailMood = 15f,
-                    RewardMood = 15f, Requires = new[] { "act1_garden" },
+                    RewardMood = 15f, Requires = new[] { "act1_first_survivor" },
                     Goals = new[] { HandIn(Item("food_can"), 12) },
                 },
 
@@ -372,7 +373,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_kills", DevName = "Заказ: расчистка округи", File = "Q_Contract_Kills",
                     Kind = QuestKind.Raid, Order = 10, Contract = true, ContractLocation = null, BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills", count = 25, textKey = "quest.goal.contract_kills" } },
                     Rewards = new[] { ("ammo_pistol", 30), ("bandage", 2) },
                 },
@@ -380,7 +381,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_farm", DevName = "Заказ: окрестности фермы", File = "Q_Contract_Farm",
                     Kind = QuestKind.Raid, Order = 11, Contract = true, ContractLocation = "farm_outskirts", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:farm_outskirts", count = 20, textKey = "quest.goal.contract_farm" } },
                     Rewards = new[] { ("food_can", 6), ("ammo_pistol", 20) },
                 },
@@ -388,7 +389,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_junkyard", DevName = "Заказ: чистка свалки", File = "Q_Contract_Junkyard",
                     Kind = QuestKind.Raid, Order = 12, Contract = true, ContractLocation = "junkyard", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:junkyard", count = 25, textKey = "quest.goal.contract_junkyard" } },
                     Rewards = new[] { ("metal", 10), ("parts", 5) },
                 },
@@ -396,7 +397,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_brutes", DevName = "Заказ: толстяки", File = "Q_Contract_Brutes",
                     Kind = QuestKind.Raid, Order = 13, Contract = true, ContractLocation = "junkyard", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:brute", count = 4, textKey = "quest.goal.contract_brutes" } },
                     Rewards = new[] { ("ammo_shotgun", 12), ("grenade", 1) },
                 },
@@ -404,7 +405,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_meat_plant", DevName = "Заказ: холодильники", File = "Q_Contract_MeatPlant",
                     Kind = QuestKind.Raid, Order = 14, Contract = true, ContractLocation = "meat_plant", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:meat_plant", count = 25, textKey = "quest.goal.contract_meat_plant" } },
                     Rewards = new[] { ("food_can", 10), ("ammo_shotgun", 10) },
                 },
@@ -412,7 +413,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_runners", DevName = "Заказ: бегуны", File = "Q_Contract_Runners",
                     Kind = QuestKind.Raid, Order = 15, Contract = true, ContractLocation = "meat_plant", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:runner", count = 10, textKey = "quest.goal.contract_runners" } },
                     Rewards = new[] { ("ammo_rifle", 15), ("bandage", 3) },
                 },
@@ -420,7 +421,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_hospital", DevName = "Заказ: палаты", File = "Q_Contract_Hospital",
                     Kind = QuestKind.Raid, Order = 16, Contract = true, ContractLocation = "hospital", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:hospital", count = 25, textKey = "quest.goal.contract_hospital" } },
                     Rewards = new[] { ("medkit", 2), ("bandage", 4) },
                 },
@@ -428,7 +429,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_police", DevName = "Заказ: полицейские", File = "Q_Contract_Police",
                     Kind = QuestKind.Raid, Order = 17, Contract = true, ContractLocation = "hospital", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:police", count = 6, textKey = "quest.goal.contract_police" } },
                     Rewards = new[] { ("ammo_rifle", 15), ("helmet_scavenger", 1) },
                 },
@@ -436,7 +437,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_oil_depot", DevName = "Заказ: нефтебаза", File = "Q_Contract_OilDepot",
                     Kind = QuestKind.Raid, Order = 18, Contract = true, ContractLocation = "oil_depot", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:oil_depot", count = 25, textKey = "quest.goal.contract_oil_depot" } },
                     Rewards = new[] { ("fuel", 10), ("molotov", 3) },
                 },
@@ -444,7 +445,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_charred", DevName = "Заказ: обугленные", File = "Q_Contract_Charred",
                     Kind = QuestKind.Raid, Order = 19, Contract = true, ContractLocation = "oil_depot", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:charred", count = 8, textKey = "quest.goal.contract_charred" } },
                     Rewards = new[] { ("fuel", 6), ("ammo_rifle_inc", 10) },
                 },
@@ -452,7 +453,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_boss_junkyard", DevName = "Заказ: снова Бугай", File = "Q_Contract_Boss_Junkyard",
                     Kind = QuestKind.Raid, Order = 20, Contract = true, ContractLocation = "junkyard", BossAgain = true,
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:junkyard", count = 1, textKey = "quest.goal.contract_boss_junkyard" } },
                     Rewards = new[] { ("parts", 8), ("ammo_rifle", 20) },
                 },
@@ -460,7 +461,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_boss_meat_plant", DevName = "Заказ: снова Мясник", File = "Q_Contract_Boss_MeatPlant",
                     Kind = QuestKind.Raid, Order = 21, Contract = true, ContractLocation = "meat_plant", BossAgain = true,
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:meat_plant", count = 1, textKey = "quest.goal.contract_boss_meat_plant" } },
                     Rewards = new[] { ("medkit", 2), ("ammo_rifle_ap", 10) },
                 },
@@ -468,7 +469,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_boss_hospital", DevName = "Заказ: снова Крикун", File = "Q_Contract_Boss_Hospital",
                     Kind = QuestKind.Raid, Order = 22, Contract = true, ContractLocation = "hospital", BossAgain = true,
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:hospital", count = 1, textKey = "quest.goal.contract_boss_hospital" } },
                     Rewards = new[] { ("medkit", 3), ("grenade", 2) },
                 },
@@ -476,7 +477,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_boss_oil_depot", DevName = "Заказ: снова Пироман", File = "Q_Contract_Boss_OilDepot",
                     Kind = QuestKind.Raid, Order = 23, Contract = true, ContractLocation = "oil_depot", BossAgain = true,
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:oil_depot", count = 1, textKey = "quest.goal.contract_boss_oil_depot" } },
                     Rewards = new[] { ("acid_grenade", 2), ("armor_scavenger", 1) },
                 },
@@ -484,7 +485,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_treatment_plant", DevName = "Заказ: очистные", File = "Q_Contract_TreatmentPlant",
                     Kind = QuestKind.Raid, Order = 24, Contract = true, ContractLocation = "treatment_plant", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:treatment_plant", count = 25, textKey = "quest.goal.contract_treatment_plant" } },
                     Rewards = new[] { ("water", 15), ("acid_grenade", 2) },
                 },
@@ -492,7 +493,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_boss_treatment_plant", DevName = "Заказ: снова Матка", File = "Q_Contract_Boss_TreatmentPlant",
                     Kind = QuestKind.Raid, Order = 25, Contract = true, ContractLocation = "treatment_plant", BossAgain = true,
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:treatment_plant", count = 1, textKey = "quest.goal.contract_boss_treatment_plant" } },
                     Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 15) },
                 },
@@ -501,7 +502,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_amusement_park", DevName = "Заказ: луна-парк", File = "Q_Contract_AmusementPark",
                     Kind = QuestKind.Raid, Order = 28, Contract = true, ContractLocation = "amusement_park", BossAgain = false,
-                    ExpireHours = 24f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 24f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills_at:amusement_park", count = 30, textKey = "quest.goal.contract_amusement_park" } },
                     Rewards = new[] { ("ammo_rifle_inc", 15), ("medkit", 2), ("parts", 6) },
                 },
@@ -509,7 +510,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_boss_amusement_park", DevName = "Заказ: снова Конферансье", File = "Q_Contract_Boss_AmusementPark",
                     Kind = QuestKind.Raid, Order = 29, Contract = true, ContractLocation = "amusement_park", BossAgain = true,
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:amusement_park", count = 1, textKey = "quest.goal.contract_boss_amusement_park" } },
                     Rewards = new[] { ("armor_scavenger", 1), ("ammo_shotgun_inc", 12), ("grenade", 2) },
                 },
@@ -518,7 +519,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_raiders", DevName = "Заказ: перебить рейдеров", File = "Q_Contract_Raiders",
                     Kind = QuestKind.Raid, Order = 26, Contract = true, ContractLocation = "raider_camp",
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "kills:raider", count = 8, textKey = "quest.goal.contract_raiders" } },
                     Rewards = new[] { ("food_can", 6), ("ammo_rifle", 20), ("medkit", 1) },
                 },
@@ -526,7 +527,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_boss_raider_camp", DevName = "Заказ: ранить Сорванца", File = "Q_Contract_Boss_RaiderCamp",
                     Kind = QuestKind.Raid, Order = 27, Contract = true, ContractLocation = "raider_camp",
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = "boss_kills:raider_camp", count = 1, textKey = "quest.goal.contract_boss_raider_camp" } },
                     Rewards = new[] { ("medkit", 2), ("grenade", 2), ("ammo_rifle_ap", 15) },
                 },
@@ -534,7 +535,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "contract_fragment", DevName = "Заказ: обломок винтовки", File = "Q_Contract_Fragment",
                     Kind = QuestKind.Raid, Order = 30, Contract = true, ContractLocation = "junkyard",
-                    ExpireHours = 48f, Requires = new[] { "act1_garden" },
+                    ExpireHours = 48f, Requires = new[] { "act1_first_night" },
                     Goals = new[] { HandIn(Item("rifle_fragment"), 1) },
                     Rewards = new[] { ("ammo_rifle", 20), ("parts", 6) },
                 },
