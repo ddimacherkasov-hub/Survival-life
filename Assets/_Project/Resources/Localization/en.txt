@@ -847,6 +847,22 @@ ui.map.zone.infectious	Infectious ward
 ui.map.zone.lab	Laboratory
 ui.map.zone.pharmacy	Pharmacy (stash)
 ui.map.zone.helipad	Helipad
+ui.map.zone.loading	Entrance and loading rack
+ui.map.zone.railway	Railway
+ui.map.zone.admin	Office building
+ui.map.zone.yard	Yard
+ui.map.zone.valveyard	Valve station
+ui.map.zone.firestation	Fire station
+ui.map.zone.tankfarm	Tank farm
+ui.map.zone.burning	Burning sector
+ui.map.zone.piperacks	Pipe racks
+ui.map.zone.sludge	Sludge ponds
+ui.map.zone.pumpstation	Pump station
+ui.map.zone.bunker	Bunker (stash)
+ui.raid.valve_trough	Fuel is running down the trough — ignite it: grenade, Molotov or a barrel
+ui.raid.valve_closed	Valve closed — the fire at the bunker dies down in 10 seconds
+ui.raid.stash_fire_out	The fire at the bunker is out — the stash is open
+ui.raid.stash_fire	The bunker entrance is on fire. Close the main valve (valve station in the south-west, follow the pipe)
 ui.raid.generator_starting	Generator starting — stay close!
 ui.raid.generator_stalled	Generator stalled — you went too far
 ui.raid.generator_on	Generator running — the pharmacy lock is open

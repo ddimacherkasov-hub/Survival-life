@@ -30,6 +30,8 @@ namespace SurvivalLife.EditorTools
             public Material LampOff;
             /// <summary>Лампа электрозамка (заполняет генератор тайника) — загорается от генератора.</summary>
             public Renderer LockLamp;
+            /// <summary>Ворота за огнём (Нефтебаза): створка невидимая, огонь ставит локация, открывает задвижка.</summary>
+            public bool FireGate;
             /// <summary>Свой лут тайника (id, мин, макс, вес); null — общий «оружейный».</summary>
             public (string id, int min, int max, float weight)[] Loot;
         }
@@ -58,6 +60,16 @@ namespace SurvivalLife.EditorTools
             obstacle.shape = NavMeshObstacleShape.Box;
             obstacle.size = Vector3.one;
             obstacle.carving = true;
+
+            if (spec.FireGate)
+            {
+                // Проход перегорожен огнём: створка — невидимая преграда, гаснет огонь — открывается
+                Object.DestroyImmediate(door.GetComponent<MeshRenderer>());
+                FillStash(parent, ctx, spec);
+                var fireGate = gate.gameObject.AddComponent<StashGate>();
+                fireGate.SetRemoteInEditor(door.transform, "ui.raid.stash_fire");
+                return fireGate;
+            }
 
             if (spec.Electric)
             {

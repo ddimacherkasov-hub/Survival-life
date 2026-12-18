@@ -29,6 +29,8 @@ namespace SurvivalLife.Enemies
             [Min(0)] public int population = 8;
             [Tooltip("Размер группы (стайки)")]
             public Vector2Int groupSize = new Vector2Int(2, 4);
+            [Tooltip("Только эти типы (id: armored, charred…); пусто — все типы локации. Охрана объекта и т. п.")]
+            public string[] only = new string[0];
         }
 
         [SerializeField] private List<ZombieSpawner.Variant> variants = new List<ZombieSpawner.Variant>();
@@ -218,7 +220,7 @@ namespace SurvivalLife.Enemies
             }
             for (int i = 0; i < size; i++)
             {
-                ZombieAI prefab = PickPrefab();
+                ZombieAI prefab = PickPrefab(zone);
                 if (prefab == null)
                 {
                     return;
@@ -264,15 +266,40 @@ namespace SurvivalLife.Enemies
             return false;
         }
 
-        private ZombieAI PickPrefab()
+        /// <summary>Подходит ли тип зомби зоне (поле only: id в конце имени префаба, P_Zombie_Armored → armored).</summary>
+        private static bool Allowed(Zone zone, ZombieSpawner.Variant v)
+        {
+            if (v == null || v.prefab == null)
+            {
+                return false;
+            }
+            if (zone == null || zone.only == null || zone.only.Length == 0)
+            {
+                return true;
+            }
+            foreach (string id in zone.only)
+            {
+                if (!string.IsNullOrEmpty(id) && v.prefab.name.EndsWith(id, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private ZombieAI PickPrefab(Zone zone)
         {
             float total = 0f;
             foreach (ZombieSpawner.Variant v in variants)
             {
-                if (v != null && v.prefab != null)
+                if (Allowed(zone, v))
                 {
                     total += v.weight;
                 }
+            }
+            if (total <= 0f && zone != null && zone.only != null && zone.only.Length > 0)
+            {
+                return PickPrefab(null); // таких типов на локации нет — любой
             }
             if (total <= 0f)
             {
@@ -281,7 +308,7 @@ namespace SurvivalLife.Enemies
             float roll = Random.value * total;
             foreach (ZombieSpawner.Variant v in variants)
             {
-                if (v == null || v.prefab == null)
+                if (!Allowed(zone, v))
                 {
                     continue;
                 }

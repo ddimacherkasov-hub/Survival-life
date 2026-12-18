@@ -22,7 +22,7 @@ HIT = 0.8           # доля попаданий для одиночных пу
 PELLET_HIT = 0.6    # доля дробин, попавших в цель
 KILLS = 45          # убийств зомби за рейд (без босса)
 # Большие карты (18.12): своё число убийств за рейд. Свалка 210×450 — ~110 зомби по зонам, за рейд ~100 убийств
-KILLS_BY_LOC = {'Junkyard': 100, 'MeatPlant': 100, 'Hospital': 100}
+KILLS_BY_LOC = {'Junkyard': 100, 'MeatPlant': 100, 'Hospital': 100, 'OilDepot': 100}
 
 # ---------- чтение ассетов ----------
 GUID = {}
@@ -118,7 +118,7 @@ LOCATIONS = {
     'MeatPlant': ('LT_MeatPlant', 55, {'Walker': 5, 'Brute': 1, 'Runner': 2.5}, 'BossButcher', {'Shotgun': .5, 'Pistol': .5}),
     'Hospital': ('LT_Hospital', 70, {'Walker': 5, 'Runner': 2.5, 'Police': 1.5}, 'BossScreamer',
                  {'Rifle': .4, 'Shotgun': .3, 'Pistol': .3}),
-    'OilDepot': ('LT_OilDepot', 12, {'Walker': 5, 'Charred': 1, 'Armored': .8}, 'BossPyro',
+    'OilDepot': ('LT_OilDepot', 42, {'Walker': 5, 'Charred': 1, 'Armored': .8}, 'BossPyro',
                  {'Rifle': .4, 'AssaultRifle': .3, 'Shotgun': .3}),
     'TreatmentPlant': ('LT_TreatmentPlant', 11, {'Walker': 5, 'Spitter': 1.5, 'Runner': 2.5}, 'BossMatriarch',
                        {'AssaultRifle': .5, 'Rifle': .3, 'Shotgun': .2}),

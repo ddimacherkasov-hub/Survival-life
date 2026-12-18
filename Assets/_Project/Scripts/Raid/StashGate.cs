@@ -28,6 +28,8 @@ namespace SurvivalLife.Raid
         [SerializeField] private float blowNoise = 35f;
         [Tooltip("Электрозамок (Больница): без ключей и замка, открывает генератор (PowerGenerator)")]
         [SerializeField] private bool electric;
+        [Tooltip("Подсказка у закрытого тайника без ключа (пусто — обычная). Нефтебаза: огонь — перекрой задвижку")]
+        [SerializeField] private string lockedNoticeKey = "";
 
         private Transform player;
         private bool hasKey;
@@ -94,7 +96,9 @@ namespace SurvivalLife.Raid
                 else if (!warned)
                 {
                     warned = true;
-                    RaidNotice.Show(Loc.Get(electric ? "ui.raid.stash_no_power" : "ui.raid.stash_locked"));
+                    string key = !string.IsNullOrEmpty(lockedNoticeKey) ? lockedNoticeKey
+                        : electric ? "ui.raid.stash_no_power" : "ui.raid.stash_locked";
+                    RaidNotice.Show(Loc.Get(key));
                 }
             }
             else if (distance > openDistance + 8f)
@@ -165,6 +169,13 @@ namespace SurvivalLife.Raid
             lockHealth = lockTarget;
             keys = keyList;
             keyChance = chance;
+        }
+
+        /// <summary>Открывается снаружи (задвижка на Нефтебазе): без ключей и замка, своя подсказка.</summary>
+        public void SetRemoteInEditor(Transform doorTransform, string noticeKey)
+        {
+            SetElectricInEditor(doorTransform);
+            lockedNoticeKey = noticeKey;
         }
 
         public void SetElectricInEditor(Transform doorTransform)

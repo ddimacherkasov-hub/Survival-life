@@ -50,17 +50,28 @@ namespace SurvivalLife.Combat
             // Живое пламя поверх диска (меню Survival Life → Effects → Create Fire); нет эффекта — только диск
             if (type == DamageType.Fire)
             {
-                FireArea.SpawnGround(transform.position, zoneRadius, duration);
+                groundFire = FireArea.SpawnGround(transform.position, zoneRadius, duration);
                 SurvivalLife.Raid.OilPuddle.IgniteAround(transform.position, zoneRadius); // масло рядом вспыхивает
             }
             else if (type == DamageType.Acid)
             {
                 // Пузыри и пар (меню Survival Life → Effects → Create Acid); свежая лужа ещё и плещет брызгами
-                FireArea.SpawnGround(transform.position, zoneRadius, duration, FireArea.AcidPath);
+                groundFire = FireArea.SpawnGround(transform.position, zoneRadius, duration, FireArea.AcidPath);
                 if (duration < 1000f)
                 {
                     EffectPool.AcidSplash(transform.position, zoneRadius);
                 }
+            }
+        }
+
+        private FireArea groundFire;
+
+        // Зону убрали раньше срока (потушили) — гасим и живое пламя
+        private void OnDestroy()
+        {
+            if (groundFire != null)
+            {
+                groundFire.Extinguish();
             }
         }
 

@@ -847,6 +847,22 @@ ui.map.zone.infectious	Інфекційне відділення
 ui.map.zone.lab	Лабораторія
 ui.map.zone.pharmacy	Аптека (схованка)
 ui.map.zone.helipad	Вертолітний майданчик
+ui.map.zone.loading	В'їзд і наливна естакада
+ui.map.zone.railway	Залізнична гілка
+ui.map.zone.admin	Адміністративний корпус
+ui.map.zone.yard	Двір
+ui.map.zone.valveyard	Вузол засувок
+ui.map.zone.firestation	Пожежне депо
+ui.map.zone.tankfarm	Резервуарний парк
+ui.map.zone.burning	Палаюча ділянка
+ui.map.zone.piperacks	Трубопровідні естакади
+ui.map.zone.sludge	Шламові ставки
+ui.map.zone.pumpstation	Насосна станція
+ui.map.zone.bunker	Бункер (схованка)
+ui.raid.valve_trough	Пальне пішло лотком — підпали: граната, Молотов або бочка
+ui.raid.valve_closed	Засувку перекрито — вогонь біля бункера згасне за 10 секунд
+ui.raid.stash_fire_out	Вогонь біля бункера згас — схованку відкрито
+ui.raid.stash_fire	Вхід у бункер у вогні. Перекрий засувку магістралі (вузол на південному заході, йди вздовж труби)
 ui.raid.generator_starting	Генератор заводиться — тримайся поруч!
 ui.raid.generator_stalled	Генератор заглух — ти відійшов надто далеко
 ui.raid.generator_on	Генератор запущено — електрозамок аптеки відкрито

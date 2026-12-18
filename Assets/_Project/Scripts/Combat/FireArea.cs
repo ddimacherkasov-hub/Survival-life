@@ -97,6 +97,15 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>Погаснуть: новые частицы не появляются, старые догорают.</summary>
+        /// <summary>Погасить огонь на земле раньше срока (зону потушили): пламя опадает, остаётся гарь.</summary>
+        public void Extinguish()
+        {
+            if (ground && burning)
+            {
+                endTime = Mathf.Min(endTime, Time.time + 0.3f);
+            }
+        }
+
         public void Stop()
         {
             if (!burning)
