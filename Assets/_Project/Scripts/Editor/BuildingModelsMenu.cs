@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using SurvivalLife.Camp;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,7 +15,8 @@ namespace SurvivalLife.EditorTools
     /// первый уровень ветки «огнемёт» (<c>turret_flamethrower_2.fbx</c> — второй уровень ветки). Нет модели уровня —
     /// берётся младший уровень, нет ни одной — коробка-заглушка.
     /// </summary>
-    public class BuildingModelsMenu : AssetPostprocessor
+    [AutoStaticsCleanup]
+    public partial class BuildingModelsMenu : AssetPostprocessor
     {
         public const string Folder = "Assets/_Project/Art/Models/Buildings";
         private const string BuildingsFolder = "Assets/_Project/Data/Buildings";
@@ -96,7 +98,8 @@ namespace SurvivalLife.EditorTools
             }
             AssetDatabase.SaveAssets();
 
-            string unused = string.Join(", ", models.Keys.Where(k => !used.Contains(k)));
+            // Забор и ворота базы (fence_*, gate_*) — не постройки: их ставит генератор сцены (BaseSceneBuilder.BuildFence)
+            string unused = string.Join(", ", models.Keys.Where(k => !used.Contains(k) && !IsBaseFencePart(k)));
             string text = $"[Survival Life] Модели построек: уровней с моделью — {assigned}" +
                           (log.Count > 0 ? "\nНовые: " + string.Join("; ", log) : string.Empty) +
                           (unused.Length > 0 ? "\nНе подошли по имени (нужно <id>_<уровень>): " + unused : string.Empty);
@@ -106,6 +109,8 @@ namespace SurvivalLife.EditorTools
             }
             return assigned;
         }
+
+        private static bool IsBaseFencePart(string name) => name.StartsWith("fence_") || name.StartsWith("gate_");
 
         private static GameObject Find(Dictionary<string, GameObject> models, string name) =>
             models.TryGetValue(name.ToLowerInvariant(), out GameObject model) ? model : null;
