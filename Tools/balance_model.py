@@ -116,7 +116,7 @@ WPOOL = {'Pistol': '9mm', 'UziDual': '9mm', 'Shotgun': '12ga', 'Rifle': '7.62', 
 LOCATIONS = {
     'Junkyard': ('LT_Junkyard', 55, {'Walker': 5, 'Brute': 1}, 'BossBrute', {'Pistol': .7, 'Shotgun': .3}),  # 210×450: ~55 ящиков + тайник
     'MeatPlant': ('LT_MeatPlant', 55, {'Walker': 5, 'Brute': 1, 'Runner': 2.5}, 'BossButcher', {'Shotgun': .5, 'Pistol': .5}),
-    'Hospital': ('LT_Hospital', 63, {'Walker': 5, 'Runner': 2.5, 'Police': 1.5}, 'BossScreamer',
+    'Hospital': ('LT_Hospital', 70, {'Walker': 5, 'Runner': 2.5, 'Police': 1.5}, 'BossScreamer',
                  {'Rifle': .4, 'Shotgun': .3, 'Pistol': .3}),
     'OilDepot': ('LT_OilDepot', 12, {'Walker': 5, 'Charred': 1, 'Armored': .8}, 'BossPyro',
                  {'Rifle': .4, 'AssaultRifle': .3, 'Shotgun': .3}),
