@@ -8,6 +8,20 @@ namespace SurvivalLife.EditorTools
     /// </summary>
     public static partial class ProceduralBuildings
     {
+        /// <summary>Односкатная крыша из разноцветных досок с зазорами и неровным краем.</summary>
+        private static void PlankRoof(Kit k, float x0, float x1, float zBack, float zFront, float yBack, float yFront, int seed)
+        {
+            int[] mats = { Wood, Deck, Barn, Paint, Wood, Barn, Deck };
+            int n = Mathf.Max(3, Mathf.RoundToInt((x1 - x0) / 0.43f));
+            float pw = (x1 - x0) / n;
+            for (int i = 0; i < n; i++)
+            {
+                float a = x0 + i * pw + 0.015f, b = a + pw - 0.03f;
+                float dz = ((i * 37 + seed) % 5 - 2) * 0.035f, dy = (i % 2) * 0.015f;
+                ShedRoof(k, a, b, zBack + dz * 0.5f, zFront + dz, yBack + dy, yFront + dy, mats[(i * 5 + seed) % mats.Length], 0.06f);
+            }
+        }
+
         // ---------- Дровяник ----------
 
         /// <summary>1 — навес с поленницей, колода с топором, куча чурбаков. 2 — навес шире, козлы, тачка с дровами.</summary>
@@ -17,15 +31,15 @@ namespace SurvivalLife.EditorTools
             var rnd = new System.Random(21);
             float hw = level >= 2 ? 2.2f : 1.6f;
             const float zb = -1.2f, zf = 0.6f;
+            // Крыша из разноцветных досок; передний край короче — поленницу видно с камеры
             foreach (float x in level >= 2 ? new[] { -hw, 0f, hw } : new[] { -hw, hw })
             {
                 Post(k, new Vector3(x, 0f, zb), 2.4f);
-                Post(k, new Vector3(x, 0f, zf), 2.0f);
+                Post(k, new Vector3(x, 0f, zf - 0.25f), 2.0f);
             }
-            ShedRoof(k, -hw - 0.3f, hw + 0.3f, zb - 0.3f, zf + 0.45f, 2.45f, 1.95f, Deck, 0.08f);
+            PlankRoof(k, -hw - 0.3f, hw + 0.3f, zb - 0.3f, zf - 0.1f, 2.45f, 2.0f, level);
             k.Box(Wood, new Vector3(0f, 2.33f, zb), new Vector3(hw * 2f + 0.2f, 0.14f, 0.12f));
-            k.Box(Wood, new Vector3(0f, 1.93f, zf), new Vector3(hw * 2f + 0.2f, 0.14f, 0.12f));
-            k.Box(Roof, new Vector3(-hw * 0.4f, 2.3f, -0.2f), new Vector3(1.0f, 0.03f, 0.9f), Quaternion.Euler(-15f, 5f, 0f));
+            k.Box(Wood, new Vector3(0f, 1.93f, zf - 0.25f), new Vector3(hw * 2f + 0.2f, 0.14f, 0.12f));
             k.Box(Barn, new Vector3(0f, 1.1f, zb - 0.05f), new Vector3(hw * 2f, 2.2f, 0.06f));
 
             // Поленница: торцы смотрят во двор
@@ -36,8 +50,8 @@ namespace SurvivalLife.EditorTools
                 for (float x = -hw + 0.2f + (r % 2) * 0.11f; x < hw - 0.15f; x += 0.22f)
                 {
                     float zj = (float)rnd.NextDouble() * 0.12f;
-                    float rr = 0.09f + (float)rnd.NextDouble() * 0.025f;
-                    Vector3 a = new Vector3(x, y, zb + 0.15f + zj), b = new Vector3(x, y, zb + 0.95f + zj);
+                    float rr = 0.08f + (float)rnd.NextDouble() * 0.04f;
+                    Vector3 a = new Vector3(x, y, zb + 0.4f + zj), b = new Vector3(x, y, zb + 1.2f + zj);
                     k.Tube(Wood, a, b, rr, rr, 6);
                     k.Tube(CanvasTan, b, b + Vector3.forward * 0.01f, rr * 0.85f, rr * 0.85f, 6);
                 }
@@ -86,7 +100,7 @@ namespace SurvivalLife.EditorTools
                 Vector3 wb = new Vector3(-1.1f, 0f, 2.1f);
                 Quaternion t = Yaw(-20f);
                 Tire(k, wb + t * new Vector3(0.55f, 0.2f, 0f), t * Vector3.forward, 0.2f, 0.1f);
-                k.Box(Metal, wb + t * new Vector3(0f, 0.45f, 0f), new Vector3(0.9f, 0.3f, 0.6f), t * Quaternion.Euler(0f, 0f, 6f));
+                k.Box(Red, wb + t * new Vector3(0f, 0.45f, 0f), new Vector3(0.9f, 0.3f, 0.6f), t * Quaternion.Euler(0f, 0f, 6f));
                 foreach (float z in new[] { -0.25f, 0.25f })
                 {
                     k.Tube(Wood, wb + t * new Vector3(0.5f, 0.25f, z), wb + t * new Vector3(-0.9f, 0.5f, z), 0.025f, 0.025f, 5);
@@ -96,6 +110,24 @@ namespace SurvivalLife.EditorTools
                 {
                     Vector3 a = wb + t * new Vector3(-0.3f, 0.66f + (i / 2) * 0.12f, -0.12f + (i % 2) * 0.22f);
                     k.Tube(Wood, a, a + t * new Vector3(0.6f, 0f, 0f), 0.06f, 0.06f, 6);
+                }
+                // Второй малый стеллаж со своей крышей
+                float rx0 = hw + 0.6f, rx1 = hw + 1.8f, rzb = -0.9f, rzf = 0.3f;
+                foreach (float x in new[] { rx0, rx1 })
+                {
+                    Post(k, new Vector3(x, 0f, rzb), 1.8f, 0.12f);
+                    Post(k, new Vector3(x, 0f, rzf), 1.6f, 0.12f);
+                }
+                PlankRoof(k, rx0 - 0.2f, rx1 + 0.2f, rzb - 0.2f, rzf + 0.2f, 1.85f, 1.6f, 3);
+                for (int r = 0; r < 6; r++)
+                {
+                    for (float x = rx0 + 0.15f + (r % 2) * 0.1f; x < rx1 - 0.1f; x += 0.21f)
+                    {
+                        float rr = 0.08f + (float)rnd.NextDouble() * 0.04f;
+                        Vector3 a = new Vector3(x, 0.12f + r * 0.2f, rzb + 0.1f), b = new Vector3(x, 0.12f + r * 0.2f, rzf - 0.05f + (float)rnd.NextDouble() * 0.1f);
+                        k.Tube(Wood, a, b, rr, rr, 6);
+                        k.Tube(CanvasTan, b, b + Vector3.forward * 0.01f, rr * 0.85f, rr * 0.85f, 6);
+                    }
                 }
             }
             return k;
@@ -118,16 +150,22 @@ namespace SurvivalLife.EditorTools
                 float len = Vector3.Distance(a, b);
                 Quaternion rot = Quaternion.LookRotation(d);
                 Post(k, a, 0.95f, 0.1f);
+                int pk = 0;
                 for (float t = 0.12f; t < len - 0.06f; t += 0.17f)
                 {
                     Vector3 p = a + d * t;
+                    pk++;
                     if (s == 2 && Mathf.Abs(p.x) < 0.45f)
                     {
                         continue; // калитка
                     }
-                    float h = 0.72f + Mathf.Sin(t * 13f) * 0.04f;
-                    k.Box(Barn, p + Vector3.up * (h / 2f), new Vector3(0.025f, h, 0.09f), rot);
-                    k.Box(Barn, p + Vector3.up * h, new Vector3(0.025f, 0.065f, 0.065f), rot * Quaternion.Euler(45f, 0f, 0f));
+                    // 1 ур. — разнобойный: разная высота и ширина, часть досок покосилась
+                    float hh = Hash(s * 31 + pk, 5), wh = Hash(s * 31 + pk, 9);
+                    float h = level == 1 ? 0.6f + hh * 0.4f : 0.72f + Mathf.Sin(t * 13f) * 0.04f;
+                    float pw = level == 1 ? 0.06f + wh * 0.06f : 0.09f;
+                    Quaternion lean = rot * Quaternion.Euler(0f, 0f, level == 1 && hh > 0.88f ? (wh > 0.5f ? 12f : -10f) : 0f);
+                    k.Box(Barn, p + lean * (Vector3.up * (h / 2f)), new Vector3(0.025f, h, pw), lean);
+                    k.Box(Barn, p + lean * (Vector3.up * h), new Vector3(0.025f, pw * 0.72f, pw * 0.72f), lean * Quaternion.Euler(45f, 0f, 0f));
                 }
                 foreach (float y in new[] { 0.2f, 0.58f })
                 {
@@ -142,12 +180,14 @@ namespace SurvivalLife.EditorTools
                     }
                 }
             }
-            // Открытая калитка
-            k.Box(Barn, new Vector3(0.45f, 0.4f, hs + 0.38f), new Vector3(0.06f, 0.7f, 0.75f));
+            // Калитка открыта внутрь — не торчит за участок
+            k.Box(Barn, new Vector3(0.45f, 0.4f, hs - 0.38f), new Vector3(0.06f, 0.7f, 0.75f));
+
+            float bw = level == 1 ? 1.5f : 1.4f, bd = level == 1 ? 1.2f : 1.0f;
+            float zBack = level == 1 ? -0.3f : -0.8f, zFront = 0.55f;
 
             void Bed(Vector3 c, int crop)
             {
-                const float bw = 1.25f, bd = 0.95f;
                 k.Box(Soil, c + Vector3.up * 0.17f, new Vector3(bw - 0.06f, 0.05f, bd - 0.06f));
                 foreach (float sz in new[] { -1f, 1f })
                 {
@@ -159,51 +199,71 @@ namespace SurvivalLife.EditorTools
                 }
                 if (crop == 0)
                 {
+                    // Кочаны: шар + 4 отогнутых листа
                     for (int i = 0; i < 3; i++)
                     {
                         for (int j = 0; j < 2; j++)
                         {
-                            Vector3 p = c + new Vector3(-0.38f + i * 0.38f, 0.19f, -0.2f + j * 0.4f);
-                            k.Cylinder(Leaf, p, 0.15f, 0.17f, 9, 0.35f);
+                            Vector3 p = c + new Vector3((i - 1) * bw * 0.3f, 0.19f, (j - 0.5f) * bd * 0.45f);
+                            k.Cylinder(Leaf, p, 0.14f, 0.16f, 9, 0.35f);
                             k.Cylinder(Leaf, p + Vector3.up * 0.1f, 0.09f, 0.1f, 7, 0.4f);
+                            for (int l = 0; l < 4; l++)
+                            {
+                                Quaternion lr = Yaw(l * 90f + i * 20f + j * 35f);
+                                k.Box(Leaf, p + lr * new Vector3(0f, 0.06f, 0.15f), new Vector3(0.14f, 0.02f, 0.12f), lr * Quaternion.Euler(-35f, 0f, 0f));
+                            }
                         }
                     }
                 }
                 else
                 {
+                    // Помидоры на кольях: перекладина, кусты из листьев, круглые плоды
                     for (int i = 0; i < 3; i++)
                     {
-                        Vector3 p = c + new Vector3(-0.4f + i * 0.4f, 0.19f, 0f);
-                        k.Tube(Wood, p, p + Vector3.up * 1.15f, 0.02f, 0.02f, 4);
-                        for (int l = 0; l < 4; l++)
+                        Vector3 p = c + new Vector3(-0.42f + i * 0.42f, 0.19f, 0f);
+                        k.Tube(Wood, p, p + Vector3.up * 1.15f, 0.025f, 0.025f, 4);
+                        for (int l = 0; l < 6; l++)
                         {
-                            k.Box(Leaf, p + new Vector3(0f, 0.3f + l * 0.22f, 0f), new Vector3(0.32f, 0.2f, 0.3f), Quaternion.Euler(l * 20f, l * 40f, l * 15f));
+                            Quaternion lr = Yaw(l * 60f + i * 25f);
+                            k.Box(Leaf, p + Vector3.up * (0.25f + l * 0.13f) + lr * new Vector3(0f, 0f, 0.08f), new Vector3(0.16f, 0.12f, 0.16f), lr * Quaternion.Euler(15f, 0f, 10f));
                         }
                         for (int t = 0; t < 4; t++)
                         {
-                            k.Box(Red, p + new Vector3((t % 2 - 0.5f) * 0.25f, 0.35f + t * 0.17f, ((t + 1) % 2 - 0.5f) * 0.22f), new Vector3(0.08f, 0.08f, 0.08f), Yaw(t * 30f));
+                            Vector3 fp = p + new Vector3((t % 2 - 0.5f) * 0.22f, 0.32f + t * 0.16f, ((t + 1) % 2 - 0.5f) * 0.2f);
+                            k.Cylinder(Red, fp, 0.05f, 0.09f, 8, 0.45f);
                         }
                     }
+                    k.Tube(Wood, c + new Vector3(-0.5f, 1.3f, 0f), c + new Vector3(0.5f, 1.3f, 0f), 0.025f, 0.025f, 4);
                 }
             }
 
-            Bed(new Vector3(0.75f, 0f, -0.85f), 0);
+            Bed(new Vector3(0.8f, 0f, zBack), 0);
             if (level >= 3)
             {
-                // Теплица
-                Vector3 g = new Vector3(-0.8f, 0f, -0.85f);
-                const float gw = 1.35f, gd = 1.25f, gh = 1.15f, gr = 0.55f;
+                // Теплица: стекло на деревянном каркасе (стойки, перекладина, стропила)
+                Vector3 g = new Vector3(-0.85f, 0f, -0.8f);
+                const float gw = 1.6f, gd = 1.5f, gh = 1.3f, gr = 0.6f;
                 k.Box(Soil, g + Vector3.up * 0.03f, new Vector3(gw - 0.1f, 0.05f, gd - 0.1f));
                 foreach (float sz in new[] { -1f, 1f })
                 {
                     k.Box(Glass, g + new Vector3(0f, gh / 2f, sz * gd / 2f), new Vector3(gw, gh, 0.02f));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        k.Box(Wood, g + new Vector3(-gw / 2f + gw * (i + 1) / 4f, gh / 2f, sz * (gd / 2f + 0.02f)), new Vector3(0.05f, gh, 0.04f));
+                    }
+                    k.Box(Wood, g + new Vector3(0f, gh * 0.55f, sz * (gd / 2f + 0.02f)), new Vector3(gw, 0.05f, 0.04f));
                 }
                 foreach (float sx in new[] { -1f, 1f })
                 {
                     k.Box(Glass, g + new Vector3(sx * gw / 2f, gh / 2f, 0f), new Vector3(0.02f, gh, gd));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        k.Box(Wood, g + new Vector3(sx * (gw / 2f + 0.02f), gh / 2f, -gd / 2f + gd * (i + 1) / 4f), new Vector3(0.04f, gh, 0.05f));
+                    }
+                    k.Box(Wood, g + new Vector3(sx * (gw / 2f + 0.02f), gh * 0.55f, 0f), new Vector3(0.04f, 0.05f, gd));
                     foreach (float sz in new[] { -1f, 1f })
                     {
-                        Post(k, g + new Vector3(sx * gw / 2f, 0f, sz * gd / 2f), gh, 0.05f, White);
+                        Post(k, g + new Vector3(sx * gw / 2f, 0f, sz * gd / 2f), gh, 0.07f, Wood);
                     }
                 }
                 GableRoof(k, g + Vector3.up * gh, gw, gd, gr, Glass, 0.05f, 0.05f, null, false);
@@ -211,41 +271,50 @@ namespace SurvivalLife.EditorTools
                 {
                     Vector3 b = g + new Vector3(0f, gh, sz * gd / 2f);
                     k.Tri(Glass, b + new Vector3(-gw / 2f, 0f, 0f), b + new Vector3(gw / 2f, 0f, 0f), b + Vector3.up * gr, new Vector3(0f, 0f, sz));
-                }
-                for (float x = -gw / 2f; x <= gw / 2f + 0.01f; x += gw / 3f)
-                {
-                    k.Box(White, g + new Vector3(x, gh / 2f, gd / 2f + 0.02f), new Vector3(0.03f, gh, 0.03f));
+                    // Стропила по скату
+                    float run2 = gd / 2f, sl2 = Mathf.Sqrt(run2 * run2 + gr * gr);
+                    Vector3 down = new Vector3(0f, -gr, sz * run2).normalized;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Vector3 top2 = g + new Vector3(-gw / 2f + gw * (i + 0.5f) / 3f, gh + gr + 0.04f, 0f);
+                        k.Box(Wood, top2 + down * (sl2 / 2f), new Vector3(0.05f, 0.04f, sl2), Quaternion.LookRotation(down));
+                    }
                 }
                 k.Box(Leaf, g + new Vector3(0.2f, 0.2f, 0f), new Vector3(0.35f, 0.3f, 0.35f), Yaw(20f));
                 k.Box(Leaf, g + new Vector3(-0.3f, 0.25f, 0.2f), new Vector3(0.3f, 0.4f, 0.3f), Yaw(-15f));
                 // Пугало
-                Vector3 sc = new Vector3(1.4f, 0f, 1.35f);
+                Vector3 sc = new Vector3(-1.35f, 0f, 1.4f);
                 k.Tube(Wood, sc, sc + Vector3.up * 1.75f, 0.035f, 0.03f, 5);
                 k.Tube(Wood, sc + new Vector3(-0.45f, 1.3f, 0f), sc + new Vector3(0.45f, 1.3f, 0f), 0.03f, 0.03f, 5);
                 k.Box(Canvas, sc + Vector3.up * 1.15f, new Vector3(0.45f, 0.5f, 0.2f));
                 k.Box(Canvas, sc + Vector3.up * 1.3f, new Vector3(0.85f, 0.12f, 0.12f));
                 k.Cylinder(CanvasTan, sc + Vector3.up * 1.45f, 0.13f, 0.25f, 8, 0.3f);
-                k.Tube(Paint, sc + Vector3.up * 1.68f, sc + Vector3.up * 1.72f, 0.24f, 0.24f, 10);
-                k.Tube(Paint, sc + Vector3.up * 1.72f, sc + Vector3.up * 1.9f, 0.12f, 0.1f, 8);
+                k.Tube(Barn, sc + Vector3.up * 1.68f, sc + Vector3.up * 1.72f, 0.24f, 0.24f, 10);
+                k.Tube(Barn, sc + Vector3.up * 1.72f, sc + Vector3.up * 1.9f, 0.12f, 0.1f, 8);
                 // Шланг
                 for (int i = 0; i < 3; i++)
                 {
-                    k.Ring(Leaf, new Vector3(1.35f, 0.04f + i * 0.035f, -1.55f), Quaternion.Euler(90f, 0f, 0f), 0.22f - i * 0.015f, 0.025f, 12);
+                    k.Ring(Olive, new Vector3(1.3f, 0.04f + i * 0.035f, -1.5f), Quaternion.Euler(90f, 0f, 0f), 0.2f - i * 0.015f, 0.03f, 12);
                 }
             }
             else
             {
-                Bed(new Vector3(-0.75f, 0f, -0.85f), 0);
+                Bed(new Vector3(-0.8f, 0f, zBack), 0);
             }
             if (level >= 2)
             {
-                Bed(new Vector3(0.75f, 0f, 0.55f), 1);
-                Bed(new Vector3(-0.75f, 0f, 0.55f), 0);
-                Barrel(k, new Vector3(hs + 0.35f, 0f, -hs + 0.4f), 0.32f, 0.85f);
-                k.Cylinder(Water, new Vector3(hs + 0.35f, 0.84f, -hs + 0.4f), 0.29f, 0.01f, 12, 0f);
+                Bed(new Vector3(0.8f, 0f, zFront), 1);
+                Bed(new Vector3(-0.8f, 0f, zFront), 0);
+                // Бочка-дождевик в углу участка, водосток над ней
+                Vector3 rb = new Vector3(1.35f, 0f, 1.4f);
+                Barrel(k, rb, 0.28f, 0.85f);
+                k.Cylinder(Water, rb + Vector3.up * 0.84f, 0.25f, 0.01f, 12, 0f);
+                k.Tube(Galv, rb + new Vector3(0.12f, 0.8f, 0.1f), rb + new Vector3(0.12f, 1.75f, 0.1f), 0.05f, 0.05f, 6);
+                k.Tube(Galv, rb + new Vector3(0.12f, 1.75f, 0.1f), rb + new Vector3(0.12f, 1.85f, 0.32f), 0.05f, 0.05f, 6);
+                k.Box(Galv, rb + new Vector3(0.12f, 1.88f, 0.32f), new Vector3(0.3f, 0.06f, 0.14f));
             }
             // Лейка
-            Vector3 can = new Vector3(level >= 2 ? 0f : 0.6f, 0f, level >= 2 ? 1.45f : 0.6f);
+            Vector3 can = level >= 2 ? new Vector3(-0.75f, 0f, 1.45f) : new Vector3(0.9f, 0f, 0.85f);
             k.Cylinder(Galv, can, 0.13f, 0.28f, 10, 0f);
             k.Tube(Galv, can + new Vector3(0.1f, 0.08f, 0f), can + new Vector3(0.38f, 0.32f, 0f), 0.025f, 0.02f, 5);
             k.Ring(Galv, can + new Vector3(-0.02f, 0.3f, 0f), Quaternion.identity, 0.1f, 0.015f, 8);
@@ -260,8 +329,10 @@ namespace SurvivalLife.EditorTools
             var k = new Kit();
             Vector3 c = level >= 2 ? new Vector3(-0.5f, 0f, -0.2f) : Vector3.zero;
             k.Cylinder(Stone, c, 0.68f, 0.75f, 16, 0.03f);
-            k.Cylinder(Stone, c + Vector3.up * 0.75f, 0.74f, 0.1f, 16, 0f);
-            k.Cylinder(Water, c + Vector3.up * 0.86f, 0.5f, 0.005f, 16, 0f);
+            k.Cylinder(Brick, c + Vector3.up * 0.75f, 0.74f, 0.1f, 16, 0f);
+            // Глубина: тёмный круг, вода — меньше
+            k.Cylinder(Dark, c + Vector3.up * 0.85f, 0.56f, 0.01f, 16, 0f);
+            k.Cylinder(Water, c + Vector3.up * 0.86f, 0.4f, 0.006f, 16, 0f);
             foreach (float sx in new[] { -1f, 1f })
             {
                 k.Box(Wood, c + new Vector3(sx * 0.66f, 1.35f, 0f), new Vector3(0.12f, 1.3f, 0.12f));
@@ -272,24 +343,53 @@ namespace SurvivalLife.EditorTools
             k.Tube(CanvasTan, c + new Vector3(0f, 1.48f, 0.07f), c + new Vector3(0f, 1.05f, 0.07f), 0.015f, 0.015f, 4);
             k.Tube(Wood, c + new Vector3(0f, 0.86f, 0.07f), c + new Vector3(0f, 1.05f, 0.07f), 0.14f, 0.16f, 10);
             k.Box(Metal, c + new Vector3(0f, 1.05f, 0.07f), new Vector3(0.3f, 0.02f, 0.02f));
-            GableRoof(k, c + Vector3.up * 2.0f, 1.45f, 1.1f, 0.55f, Deck, 0.18f, 0.12f);
-            k.Box(Leaf, c + new Vector3(-0.25f, 2.28f, 0.28f), new Vector3(0.5f, 0.03f, 0.35f), Quaternion.Euler(-45f, 8f, 0f));
-            k.Box(Leaf, c + new Vector3(0.35f, 2.2f, -0.35f), new Vector3(0.4f, 0.03f, 0.3f), Quaternion.Euler(45f, -6f, 0f));
-            // Ведро и лужа
+            // Крыша круче и уже — колодец виден сверху; мох лежит по скату
+            const float wrise = 0.75f, wdepth = 0.9f;
+            GableRoof(k, c + Vector3.up * 2.0f, 1.45f, wdepth, wrise, Deck, 0.18f, 0.12f);
+            {
+                float run = wdepth / 2f, slope = Mathf.Sqrt(run * run + wrise * wrise);
+                Vector3 ridge = c + Vector3.up * (2.0f + wrise);
+                (float sz, float x, float t, float w2, float l2)[] moss =
+                {
+                    (1f, -0.3f, 0.45f, 0.6f, 0.4f), (1f, 0.35f, 0.7f, 0.45f, 0.3f), (-1f, 0.2f, 0.5f, 0.6f, 0.45f), (-1f, -0.45f, 0.75f, 0.35f, 0.25f)
+                };
+                foreach ((float sz, float x, float t, float w2, float l2) in moss)
+                {
+                    Vector3 down = new Vector3(0f, -wrise, sz * run).normalized, up = new Vector3(0f, run, sz * wrise).normalized;
+                    k.Box(Leaf, ridge + down * (slope * t) + up * 0.1f + new Vector3(x, 0f, 0f), new Vector3(w2, 0.03f, l2),
+                        Quaternion.LookRotation(down, up) * Yaw(x * 15f));
+                }
+            }
+            // Ведро и лужицы
             Vector3 b = c + new Vector3(0.75f, 0f, 0.75f);
             k.Tube(Galv, b, b + Vector3.up * 0.3f, 0.12f, 0.15f, 10);
-            k.Ring(Metal, b + Vector3.up * 0.3f, Quaternion.identity * Quaternion.Euler(0f, 90f, 0f), 0.14f, 0.01f, 8);
-            k.Box(Water, c + new Vector3(0.6f, 0.005f, 0.95f), new Vector3(0.9f, 0.01f, 0.6f), Yaw(25f));
+            k.Ring(Metal, b + Vector3.up * 0.3f, Quaternion.identity * Quaternion.Euler(0f, 90f, 0f), 0.14f, 0.02f, 8);
+            k.Cylinder(Water, c + new Vector3(0.55f, 0f, 1.0f), 0.35f, 0.012f, 12, 0f);
+            k.Cylinder(Water, c + new Vector3(0.95f, 0f, 1.15f), 0.25f, 0.01f, 10, 0f);
+            k.Cylinder(Water, c + new Vector3(0.25f, 0f, 1.2f), 0.2f, 0.01f, 10, 0f);
             Crate(k, c + new Vector3(-0.95f, 0f, 0.8f), new Vector3(0.45f, 0.4f, 0.45f), 15f);
             if (level >= 2)
             {
                 // Ручная колонка на бетонной площадке
                 Vector3 p = new Vector3(0.9f, 0f, -0.3f);
                 k.Box(Stone, p + Vector3.up * 0.05f, new Vector3(0.7f, 0.1f, 0.7f));
-                k.Tube(Leaf, p + Vector3.up * 0.1f, p + Vector3.up * 1.05f, 0.08f, 0.07f, 8);
-                k.Tube(Leaf, p + Vector3.up * 1.05f, p + Vector3.up * 1.15f, 0.1f, 0.06f, 8);
-                k.Tube(Leaf, p + new Vector3(0f, 0.8f, 0f), p + new Vector3(0f, 0.75f, 0.3f), 0.04f, 0.035f, 6);
-                k.Tube(Metal, p + new Vector3(0f, 1.1f, 0f), p + new Vector3(0f, 1.4f, -0.55f), 0.025f, 0.025f, 5);
+                k.Tube(GreenPaint, p + Vector3.up * 0.1f, p + Vector3.up * 1.3f, 0.09f, 0.08f, 8);
+                k.Tube(GreenPaint, p + Vector3.up * 1.3f, p + Vector3.up * 1.4f, 0.11f, 0.06f, 8);
+                k.Tube(GreenPaint, p + new Vector3(0f, 0.95f, 0f), p + new Vector3(0f, 0.9f, 0.32f), 0.045f, 0.04f, 6);
+                k.Tube(Metal, p + new Vector3(0f, 1.35f, 0f), p + new Vector3(0f, 1.65f, -0.55f), 0.03f, 0.03f, 5);
+                // Бак на ножках и труба к колонке
+                Vector3 tk = new Vector3(1.05f, 0f, -1.3f);
+                foreach (float sx in new[] { -0.38f, 0.38f })
+                {
+                    foreach (float sz in new[] { -0.22f, 0.22f })
+                    {
+                        Post(k, tk + new Vector3(sx, 0f, sz), 1.2f, 0.08f);
+                    }
+                }
+                k.Box(Deck, tk + Vector3.up * 1.23f, new Vector3(1.0f, 0.06f, 0.65f));
+                k.Box(Barn, tk + Vector3.up * 1.56f, new Vector3(0.9f, 0.6f, 0.6f));
+                k.Box(Wood, tk + Vector3.up * 1.88f, new Vector3(0.96f, 0.05f, 0.66f));
+                k.Tube(Metal, tk + new Vector3(-0.2f, 1.2f, 0.2f), p + new Vector3(0f, 1.2f, -0.08f), 0.035f, 0.035f, 5);
                 // Корыто
                 Vector3 t = new Vector3(0.95f, 0f, 0.7f);
                 k.Box(Barn, t + Vector3.up * 0.22f, new Vector3(1.0f, 0.36f, 0.45f));
@@ -311,24 +411,29 @@ namespace SurvivalLife.EditorTools
             Vector3 tc = level >= 2 ? new Vector3(0.55f, 0f, -0.35f) : Vector3.zero;
             float tl = level >= 2 ? 2.4f : 2.8f;
             k.Prism(Canvas, tc, Quaternion.identity, TentProfile, tl);
-            k.Box(Dark, tc + new Vector3(0f, 0.75f, tl / 2f + 0.01f), new Vector3(0.9f, 1.5f, 0.02f));
+            k.Box(Shade, tc + new Vector3(0f, 0.75f, tl / 2f + 0.01f), new Vector3(0.9f, 1.5f, 0.02f));
+            // Кресты на скатах — видны сверху
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                Vector3 n = new Vector3(sx * 1.0f, 1.1f, 0f).normalized;
+                RedCross(k, tc + new Vector3(sx * 0.55f, 1.35f, 0f) + n * 0.03f, n, 1.0f);
+            }
             k.Box(Canvas, tc + new Vector3(-0.62f, 0.75f, tl / 2f + 0.12f), new Vector3(0.35f, 1.45f, 0.03f), Yaw(-35f));
             k.Box(Canvas, tc + new Vector3(0.62f, 0.75f, tl / 2f + 0.12f), new Vector3(0.35f, 1.45f, 0.03f), Yaw(35f));
             RedCross(k, tc + new Vector3(0f, 1.3f, tl / 2f + 0.02f), Vector3.forward, 0.45f);
             RedCross(k, tc + new Vector3(1.12f, 0.5f, 0.2f), Vector3.right, 0.6f);
-            k.Tube(Wood, tc + new Vector3(0f, 0f, tl / 2f + 0.05f), tc + new Vector3(0f, 1.95f, tl / 2f + 0.05f), 0.035f, 0.035f, 5);
             // Растяжки
             foreach (float sx in new[] { -1f, 1f })
             {
                 foreach (float sz in new[] { -1f, 1f })
                 {
                     Vector3 a = tc + new Vector3(sx * 1.1f, 0.85f, sz * tl / 2f * 0.8f), b = tc + new Vector3(sx * 1.55f, 0f, sz * tl / 2f * 0.9f);
-                    k.Tube(CanvasTan, a, b, 0.01f, 0.01f, 3, false);
+                    k.Tube(CanvasTan, a, b, 0.02f, 0.02f, 3, false);
                     k.Box(Wood, b + Vector3.up * 0.05f, new Vector3(0.04f, 0.12f, 0.04f));
                 }
             }
-            // Раскладушка у входа
-            Vector3 cot = tc + new Vector3(-0.35f, 0f, tl / 2f - 0.5f);
+            // Раскладушка у входа — наполовину снаружи, видна с камеры
+            Vector3 cot = tc + new Vector3(0f, 0f, tl / 2f + 0.25f);
             k.Box(White, cot + Vector3.up * 0.42f, new Vector3(0.6f, 0.08f, 1.0f));
             k.Box(Wood, cot + Vector3.up * 0.36f, new Vector3(0.65f, 0.05f, 1.05f));
             foreach (float sx in new[] { -0.28f, 0.28f })
@@ -344,22 +449,42 @@ namespace SurvivalLife.EditorTools
             RedCross(k, box + Yaw(-10f) * new Vector3(0f, 0.22f, 0.22f), Yaw(-10f) * Vector3.forward, 0.22f);
             if (level >= 2)
             {
-                // Дощатая пристройка с навесом
+                // Открытая веранда: три дощатые стены, пол, раскладушка и шкаф; один навес над всем
                 Vector3 s = new Vector3(-1.0f, 0f, 0.6f);
                 const float sw = 1.5f, sd = 1.4f, sh = 2.1f;
-                k.Box(Barn, s + Vector3.up * (sh / 2f), new Vector3(sw, sh, sd));
-                k.Box(Roof, s + new Vector3(0f, sh + 0.05f, 0f), new Vector3(sw + 0.3f, 0.07f, sd + 0.3f), Quaternion.Euler(6f, 0f, 0f));
-                k.Box(Dark, s + new Vector3(0.25f, 0.9f, sd / 2f + 0.01f), new Vector3(0.6f, 1.8f, 0.02f));
-                k.Box(Wood, s + new Vector3(0.25f, 0.9f, sd / 2f + 0.03f), new Vector3(0.72f, 1.9f, 0.02f) - new Vector3(0.62f, 0f, 0f));
+                k.Box(Deck, s + new Vector3(0f, 0.05f, 0.35f), new Vector3(sw, 0.1f, sd + 0.7f));
+                k.Box(Barn, s + new Vector3(0f, sh / 2f, -sd / 2f + 0.04f), new Vector3(sw, sh, 0.08f));
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    k.Box(Barn, s + new Vector3(sx * (sw / 2f - 0.04f), sh / 2f, 0f), new Vector3(0.08f, sh, sd));
+                }
                 Window(k, s + new Vector3(-sw / 2f, 1.3f, 0f), Vector3.left, 1, false, 0.5f, 0.5f);
-                ShedRoof(k, s.x - sw / 2f - 0.1f, s.x + sw / 2f + 0.1f, s.z + sd / 2f, s.z + sd / 2f + 0.7f, 1.95f, 1.75f, Galv);
-                Post(k, s + new Vector3(-sw / 2f, 0f, sd / 2f + 0.65f), 1.75f, 0.08f);
-                Post(k, s + new Vector3(sw / 2f, 0f, sd / 2f + 0.65f), 1.75f, 0.08f);
-                // Вывеска на крыше
-                Vector3 sign = s + new Vector3(0f, sh + 0.55f, 0.3f);
-                Post(k, s + new Vector3(-0.4f, sh, 0.3f), 0.8f, 0.05f);
-                Post(k, s + new Vector3(0.4f, sh, 0.3f), 0.8f, 0.05f);
-                RedCross(k, sign, Vector3.forward, 0.55f);
+                float roofFront = s.z + sd / 2f + 0.75f, yFront = 1.85f;
+                ShedRoof(k, s.x - sw / 2f - 0.12f, s.x + sw / 2f + 0.12f, s.z - sd / 2f - 0.15f, roofFront, sh + 0.12f, yFront, Galv);
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    Post(k, s + new Vector3(sx * (sw / 2f - 0.04f), 0f, sd / 2f + 0.65f), yFront + 0.02f, 0.08f);
+                }
+                Vector3 cot2 = s + new Vector3(0.1f, 0.1f, 0.25f);
+                k.Box(White, cot2 + Vector3.up * 0.42f, new Vector3(1.0f, 0.08f, 0.55f));
+                k.Box(Wood, cot2 + Vector3.up * 0.36f, new Vector3(1.05f, 0.05f, 0.6f));
+                foreach (float sx in new[] { -0.45f, 0.45f })
+                {
+                    foreach (float sz in new[] { -0.25f, 0.25f })
+                    {
+                        k.Box(Wood, cot2 + new Vector3(sx, 0.18f, sz), new Vector3(0.04f, 0.36f, 0.04f));
+                    }
+                }
+                Vector3 cab = s + new Vector3(-0.4f, 0.1f, -sd / 2f + 0.25f);
+                k.Box(White, cab + Vector3.up * 0.6f, new Vector3(0.45f, 1.2f, 0.3f));
+                k.Box(Glass, cab + new Vector3(0f, 0.85f, 0.16f), new Vector3(0.34f, 0.5f, 0.02f));
+                RedCross(k, cab + new Vector3(0f, 0.35f, 0.165f), Vector3.forward, 0.2f);
+                // Вывеска над краем навеса
+                foreach (float sx in new[] { -0.3f, 0.3f })
+                {
+                    Post(k, new Vector3(s.x + sx, yFront - 0.05f, roofFront - 0.15f), 0.6f, 0.05f);
+                }
+                RedCross(k, new Vector3(s.x, yFront + 0.45f, roofFront - 0.12f), Vector3.forward, 0.6f);
                 // Бак с водой на стойке
                 Vector3 tank = new Vector3(1.35f, 0f, 1.3f);
                 foreach (float sx in new[] { -0.25f, 0.25f })
@@ -371,7 +496,7 @@ namespace SurvivalLife.EditorTools
                 }
                 k.Box(Deck, tank + Vector3.up * 1.13f, new Vector3(0.65f, 0.06f, 0.65f));
                 Drum(k, tank + Vector3.up * 1.16f, Galv, 0.28f, 0.75f);
-                k.Tube(Metal, tank + new Vector3(0f, 1.2f, 0.25f), tank + new Vector3(0f, 0.6f, 0.4f), 0.02f, 0.02f, 4);
+                k.Tube(Metal, tank + new Vector3(0f, 1.2f, 0.25f), tank + new Vector3(0f, 0.6f, 0.4f), 0.03f, 0.03f, 4);
             }
             return k;
         }
@@ -382,14 +507,15 @@ namespace SurvivalLife.EditorTools
         private static Kit Generator()
         {
             var k = new Kit();
+            // Навес из оцинковки, короткий спереди — генератор видно
             foreach (float x in new[] { -1.0f, 1.0f })
             {
                 Post(k, new Vector3(x, 0f, -0.8f), 2.0f);
-                Post(k, new Vector3(x, 0f, 0.8f), 1.75f);
+                Post(k, new Vector3(x, 0f, 0.45f), 1.8f);
             }
-            ShedRoof(k, -1.25f, 1.25f, -1.0f, 0.95f, 2.05f, 1.74f, Roof);
+            ShedRoof(k, -1.25f, 1.25f, -1.0f, 0.55f, 2.05f, 1.8f, Galv);
             k.Box(Wood, new Vector3(0f, 1.95f, -0.8f), new Vector3(2.2f, 0.12f, 0.1f));
-            k.Box(Wood, new Vector3(0f, 1.7f, 0.8f), new Vector3(2.2f, 0.12f, 0.1f));
+            k.Box(Wood, new Vector3(0f, 1.76f, 0.45f), new Vector3(2.2f, 0.12f, 0.1f));
             // Поддон
             for (int i = 0; i < 5; i++)
             {
@@ -403,10 +529,24 @@ namespace SurvivalLife.EditorTools
             Vector3 g = new Vector3(0f, 0.15f, 0f);
             k.Box(Paint, g + new Vector3(0f, 0.38f, 0f), new Vector3(1.15f, 0.72f, 0.7f));
             k.Box(Olive, g + new Vector3(0f, 0.05f, 0f), new Vector3(1.25f, 0.1f, 0.8f));
+            // Решётка радиатора на фасаде, каркас из трубок, крышка бака
             for (int i = 0; i < 6; i++)
             {
-                k.Box(Dark, g + new Vector3(-0.58f, 0.18f + i * 0.08f, 0f), new Vector3(0.02f, 0.04f, 0.5f));
+                k.Box(Dark, g + new Vector3(-0.3f, 0.18f + i * 0.08f, 0.36f), new Vector3(0.45f, 0.04f, 0.02f));
             }
+            foreach (float sx in new[] { -0.6f, 0.6f })
+            {
+                foreach (float sz in new[] { -0.37f, 0.37f })
+                {
+                    k.Tube(Metal, g + new Vector3(sx, 0.05f, sz), g + new Vector3(sx, 0.8f, sz), 0.03f, 0.03f, 5);
+                }
+                k.Tube(Metal, g + new Vector3(sx, 0.8f, -0.37f), g + new Vector3(sx, 0.8f, 0.37f), 0.03f, 0.03f, 5);
+            }
+            foreach (float sz in new[] { -0.37f, 0.37f })
+            {
+                k.Tube(Metal, g + new Vector3(-0.6f, 0.8f, sz), g + new Vector3(0.6f, 0.8f, sz), 0.03f, 0.03f, 5);
+            }
+            k.Cylinder(Metal, g + new Vector3(-0.3f, 0.74f, -0.1f), 0.08f, 0.07f, 8, 0f);
             k.Box(Dark, g + new Vector3(0.2f, 0.45f, 0.36f), new Vector3(0.45f, 0.3f, 0.02f));
             k.Box(White, g + new Vector3(0.1f, 0.5f, 0.375f), new Vector3(0.1f, 0.08f, 0.01f));
             k.Box(Red, g + new Vector3(0.32f, 0.42f, 0.375f), new Vector3(0.06f, 0.06f, 0.02f));
@@ -421,7 +561,10 @@ namespace SurvivalLife.EditorTools
             {
                 k.Ring(Dark, new Vector3(-0.6f, 0.03f + i * 0.03f, 1.2f), Quaternion.Euler(90f, 0f, 0f), 0.3f - i * 0.02f, 0.025f, 12);
             }
-            k.Tube(Dark, new Vector3(-0.3f, 0.05f, 1.15f), new Vector3(-0.45f, 0.45f, 0.36f), 0.02f, 0.02f, 4);
+            // Кабель по земле до поддона, дальше вверх к генератору
+            k.Tube(Dark, new Vector3(-0.35f, 0.04f, 1.0f), new Vector3(-0.42f, 0.04f, 0.58f), 0.03f, 0.03f, 5);
+            k.Tube(Dark, new Vector3(-0.42f, 0.04f, 0.58f), new Vector3(-0.42f, 0.2f, 0.58f), 0.03f, 0.03f, 5);
+            k.Tube(Dark, new Vector3(-0.42f, 0.2f, 0.58f), new Vector3(-0.45f, 0.45f, 0.38f), 0.03f, 0.03f, 5);
             return k;
         }
 
@@ -462,37 +605,49 @@ namespace SurvivalLife.EditorTools
             k.Box(metal ? Galv : Deck, new Vector3(0f, H + 0.04f, 0f), new Vector3(0.7f, 0.08f, 0.7f));
             k.Tube(Metal, new Vector3(0f, H, 0f), new Vector3(0f, H + 1.8f, 0f), 0.04f, 0.025f, 6);
             // Антенна «ёлочка»
-            k.Tube(Metal, new Vector3(0f, H + 1.4f, -0.6f), new Vector3(0f, H + 1.4f, 0.6f), 0.02f, 0.02f, 4);
+            k.Tube(Metal, new Vector3(0f, H + 1.4f, -0.6f), new Vector3(0f, H + 1.4f, 0.6f), 0.03f, 0.03f, 4);
             for (int i = 0; i < 6; i++)
             {
                 float z = -0.5f + i * 0.2f, w = 0.45f - i * 0.05f;
-                k.Tube(Metal, new Vector3(-w, H + 1.4f, z), new Vector3(w, H + 1.4f, z), 0.012f, 0.012f, 4);
+                k.Tube(Metal, new Vector3(-w, H + 1.4f, z), new Vector3(w, H + 1.4f, z), 0.022f, 0.022f, 4);
             }
             // Будка у основания
             Vector3 hut = new Vector3(-1.15f, 0f, 1.0f);
-            k.Box(Barn, hut + Vector3.up * 0.75f, new Vector3(1.0f, 1.5f, 0.9f));
+            // Будка с открытым окном-прилавком, на нём рация
+            k.Box(Barn, hut + new Vector3(0f, 0.75f, -0.42f), new Vector3(1.0f, 1.5f, 0.06f));
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                k.Box(Barn, hut + new Vector3(sx * 0.47f, 0.75f, 0f), new Vector3(0.06f, 1.5f, 0.9f));
+            }
+            k.Box(Barn, hut + new Vector3(0f, 0.5f, 0.42f), new Vector3(1.0f, 1.0f, 0.06f));
+            k.Box(Shade, hut + new Vector3(0f, 0.03f, 0f), new Vector3(0.88f, 0.04f, 0.8f));
+            k.Box(Wood, hut + new Vector3(0f, 1.02f, 0.38f), new Vector3(1.04f, 0.05f, 0.3f));
+            k.Box(Olive, hut + new Vector3(0.1f, 1.15f, 0.36f), new Vector3(0.35f, 0.2f, 0.25f));
+            k.Box(Dark, hut + new Vector3(0.05f, 1.17f, 0.49f), new Vector3(0.15f, 0.08f, 0.01f));
+            k.Tube(Metal, hut + new Vector3(0.22f, 1.25f, 0.3f), hut + new Vector3(0.25f, 1.55f, 0.3f), 0.015f, 0.015f, 4);
             k.Box(metal ? Galv : Roof, hut + Vector3.up * 1.56f, new Vector3(1.25f, 0.07f, 1.15f), Quaternion.Euler(8f, 0f, 0f));
-            k.Box(Dark, hut + new Vector3(0.1f, 0.7f, 0.46f), new Vector3(0.5f, 1.3f, 0.02f));
-            k.Box(Dark, hut + new Vector3(0.51f, 1.0f, 0f), new Vector3(0.02f, 0.35f, 0.45f));
-            k.Tube(Dark, hut + new Vector3(0.4f, 1.3f, -0.3f), Leg(3, 2.5f), 0.015f, 0.015f, 4, false);
+            k.Box(Shade, hut + new Vector3(0.51f, 1.0f, 0f), new Vector3(0.02f, 0.35f, 0.45f));
+            k.Tube(Dark, hut + new Vector3(0.4f, 1.3f, -0.3f), Leg(3, 2.5f), 0.025f, 0.025f, 4, false);
             if (metal)
             {
                 // Растяжки
                 foreach (Vector3 anchor in new[] { new Vector3(-1.7f, 0f, -1.7f), new Vector3(1.7f, 0f, -1.7f), new Vector3(1.7f, 0f, 1.7f) })
                 {
-                    k.Tube(Metal, anchor, new Vector3(anchor.x * 0.1f, 5.0f, anchor.z * 0.1f), 0.01f, 0.01f, 3, false);
+                    k.Tube(Metal, anchor, new Vector3(anchor.x * 0.1f, 5.0f, anchor.z * 0.1f), 0.022f, 0.022f, 3, false);
                     k.Box(Stone, anchor + Vector3.up * 0.06f, new Vector3(0.2f, 0.12f, 0.2f));
                 }
                 // Тарелка
-                Vector3 dish = new Vector3(0.55f, 4.4f, 0.4f);
-                k.Tube(Galv, dish, dish + new Vector3(0.12f, 0f, 0.1f), 0.42f, 0.42f, 14);
-                k.Tube(Metal, dish, dish + new Vector3(0.45f, 0f, 0.38f), 0.015f, 0.015f, 4);
+                // Тарелка — тёмный конус
+                Vector3 dish = new Vector3(0.55f, 4.4f, 0.4f), dn = new Vector3(0.12f, 0f, 0.1f).normalized;
+                k.Tube(Metal, dish, dish + dn * 0.22f, 0.3f, 0.45f, 14);
+                k.Tube(Metal, dish + dn * 0.22f, dish + dn * 0.6f, 0.025f, 0.025f, 4);
+                k.Box(Metal, dish + dn * 0.62f, new Vector3(0.08f, 0.08f, 0.08f));
                 // Огонь на верхушке, рупоры
-                k.Tube(Red, new Vector3(0f, H + 1.8f, 0f), new Vector3(0f, H + 1.95f, 0f), 0.07f, 0.07f, 8);
-                k.Tube(Fire, new Vector3(0f, H + 1.95f, 0f), new Vector3(0f, H + 2.0f, 0f), 0.06f, 0.03f, 8);
+                k.Tube(Red, new Vector3(0f, H + 1.8f, 0f), new Vector3(0f, H + 2.02f, 0f), 0.1f, 0.1f, 8);
+                k.Tube(Fire, new Vector3(0f, H + 2.02f, 0f), new Vector3(0f, H + 2.1f, 0f), 0.09f, 0.045f, 8);
                 foreach (Vector3 dir in new[] { new Vector3(-1f, -0.2f, 0.4f), new Vector3(0.5f, -0.2f, 1f) })
                 {
-                    Vector3 a = new Vector3(0f, 3.6f, 0f) + dir.normalized * 0.3f;
+                    Vector3 a = new Vector3(0f, 5.0f, 0f) + dir.normalized * 0.25f;
                     k.Tube(Metal, a, a + dir.normalized * 0.45f, 0.05f, 0.2f, 8, false);
                 }
                 // Генератор у будки
@@ -513,30 +668,34 @@ namespace SurvivalLife.EditorTools
             Vector3 c = new Vector3(-0.45f, 0f, -0.45f);
             const float len = 2.3f;
             k.Prism(CanvasTan, c, Quaternion.identity, SmallTentProfile, len);
-            k.Box(Dark, c + new Vector3(0f, 0.6f, len / 2f + 0.01f), new Vector3(0.75f, 1.15f, 0.02f));
+            // Двухцветная: правый скат и стенка — оливковый брезент
+            float ang = Mathf.Atan2(1.05f, 0.95f) * Mathf.Rad2Deg;
+            Vector3 rn = new Vector3(1.05f, 0.95f, 0f).normalized;
+            k.Box(Canvas, c + new Vector3(0.475f, 0.975f, 0f) + rn * 0.012f, new Vector3(1.42f, 0.02f, len + 0.02f), Quaternion.Euler(0f, 0f, -ang));
+            k.Box(Canvas, c + new Vector3(0.962f, 0.225f, 0f), new Vector3(0.02f, 0.45f, len + 0.02f));
+            k.Box(Shade, c + new Vector3(0f, 0.6f, len / 2f + 0.01f), new Vector3(0.75f, 1.15f, 0.02f));
             k.Box(CanvasTan, c + new Vector3(0.48f, 0.6f, len / 2f + 0.1f), new Vector3(0.3f, 1.1f, 0.03f), Yaw(40f));
             // Латки на скатах и стенах
-            float ang = Mathf.Atan2(1.05f, 0.95f) * Mathf.Rad2Deg;
             (Vector3 p, Quaternion r, int m)[] patches =
             {
-                (c + new Vector3(0.5f, 1.0f, -0.4f), Quaternion.Euler(0f, 0f, -ang), Olive),
-                (c + new Vector3(0.42f, 1.08f, 0.6f), Quaternion.Euler(0f, 0f, -ang), Paint),
-                (c + new Vector3(-0.5f, 0.98f, 0.2f), Quaternion.Euler(0f, 0f, ang), Canvas),
-                (c + new Vector3(0.96f, 0.25f, -0.6f), Quaternion.Euler(0f, 0f, 90f), Barn),
+                (c + new Vector3(0.5f, 1.0f, -0.4f), Quaternion.Euler(0f, 0f, -ang), CanvasTan),
+                (c + new Vector3(0.36f, 1.14f, 0.55f), Quaternion.Euler(0f, 0f, -ang), Paint),
+                (c + new Vector3(-0.5f, 0.99f, 0.2f), Quaternion.Euler(0f, 0f, ang), Canvas),
+                (c + new Vector3(0.985f, 0.25f, -0.6f), Quaternion.Euler(0f, 0f, 90f), Barn),
             };
             foreach ((Vector3 p, Quaternion r, int m) in patches)
             {
-                k.Box(m, p, new Vector3(0.45f, 0.02f, 0.4f), r);
+                k.Box(m, p, new Vector3(0.6f, 0.025f, 0.5f), r);
             }
             foreach (float sz in new[] { -1f, 1f })
             {
                 k.Tube(Wood, c + new Vector3(0f, 0f, sz * (len / 2f + 0.04f)), c + new Vector3(0f, 1.6f, sz * (len / 2f + 0.04f)), 0.03f, 0.03f, 5);
                 Vector3 a = c + new Vector3(0f, 1.55f, sz * (len / 2f + 0.04f)), b = c + new Vector3(0f, 0f, sz * (len / 2f + 0.6f));
-                k.Tube(CanvasTan, a, b, 0.01f, 0.01f, 3, false);
+                k.Tube(CanvasTan, a, b, 0.02f, 0.02f, 3, false);
             }
-            // Спальник у входа
-            k.Box(Olive, c + new Vector3(-0.1f, 0.06f, len / 2f + 0.45f), new Vector3(0.6f, 0.12f, 0.9f), Yaw(8f));
-            k.Cylinder(Olive, c + new Vector3(-0.1f, 0f, len / 2f + 0.95f), 0.13f, 0.1f, 8, 0.2f);
+            // Спальник наполовину в палатке, подушка у входа
+            k.Box(Olive, c + new Vector3(-0.1f, 0.06f, len / 2f + 0.05f), new Vector3(0.6f, 0.12f, 0.9f), Yaw(8f));
+            k.Box(CanvasTan, c + new Vector3(-0.05f, 0.14f, len / 2f + 0.4f), new Vector3(0.42f, 0.1f, 0.24f), Yaw(8f));
             // Костёр
             Vector3 f = new Vector3(0.95f, 0f, 1.05f);
             for (int i = 0; i < 9; i++)
@@ -554,7 +713,7 @@ namespace SurvivalLife.EditorTools
                 float a = (i * 120f + 30f) * Mathf.Deg2Rad;
                 k.Tube(Wood, f + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.5f, f + Vector3.up * 1.0f, 0.025f, 0.02f, 4);
             }
-            k.Tube(Metal, f + Vector3.up * 1.0f, f + Vector3.up * 0.62f, 0.008f, 0.008f, 3, false);
+            k.Tube(Metal, f + Vector3.up * 1.0f, f + Vector3.up * 0.62f, 0.02f, 0.02f, 3, false);
             k.Cylinder(Dark, f + Vector3.up * 0.45f, 0.14f, 0.17f, 10, 0.1f);
             // Фонарь на шесте
             Vector3 pole = new Vector3(-1.45f, 0f, 0.95f);
@@ -584,33 +743,46 @@ namespace SurvivalLife.EditorTools
                 k.Box(Wood, bench + new Vector3(sx, 0.45f, 0f), new Vector3(0.08f, 0.9f, 0.38f));
             }
             k.Box(Wood, bench + new Vector3(0f, 0.3f, 0.1f), new Vector3(1.2f, 0.05f, 0.05f));
-            // Покрышки стопкой
+            // Покрышки стопкой: кольца (видна дыра), верхняя наклонена
             for (int i = 0; i < 3; i++)
             {
-                Tire(k, new Vector3(-1.2f, 0.12f + i * 0.23f, -0.35f), Vector3.up, 0.32f, 0.22f, Dark);
+                Vector3 tc2 = new Vector3(-1.2f, 0.1f + i * 0.2f, -0.35f);
+                Quaternion tr = Quaternion.Euler(90f + (i == 2 ? 10f : 0f), i * 20f, 0f);
+                k.Ring(Dark, tc2, tr, 0.26f, 0.1f, 14);
+                k.Cylinder(Stone, tc2 + Vector3.down * 0.08f, 0.17f, 0.02f, 10, 0f);
             }
-            // Мишени
+            // Мишени: столбы разной высоты; круглая — с кольцами с обеих сторон, по бокам — доски с банками
             float tz = 0.55f;
+            float[] ph = { 1.1f, 1.4f, 1.25f };
             for (int i = 0; i < 3; i++)
             {
                 Vector3 p = new Vector3(-0.9f + i * 0.9f, 0f, tz);
-                Post(k, p, 1.25f, 0.08f);
-                Vector3 c = p + new Vector3(0f, 1.15f, -0.06f);
+                Post(k, p, ph[i], 0.08f);
+                Vector3 c = p + new Vector3(0f, ph[i] - 0.1f, 0f);
                 if (i == 1)
                 {
-                    k.Tube(White, c, c - Vector3.forward * 0.02f, 0.26f, 0.26f, 14);
-                    k.Tube(Red, c - Vector3.forward * 0.02f, c - Vector3.forward * 0.03f, 0.18f, 0.18f, 14);
-                    k.Tube(White, c - Vector3.forward * 0.03f, c - Vector3.forward * 0.04f, 0.1f, 0.1f, 12);
-                    k.Tube(Dark, c - Vector3.forward * 0.04f, c - Vector3.forward * 0.05f, 0.04f, 0.04f, 8);
+                    k.Tube(White, c + Vector3.forward * 0.02f, c - Vector3.forward * 0.02f, 0.3f, 0.3f, 14);
+                    foreach (float sz in new[] { -1f, 1f })
+                    {
+                        Vector3 f = Vector3.forward * sz;
+                        k.Tube(Red, c + f * 0.02f, c + f * 0.03f, 0.21f, 0.21f, 14);
+                        k.Tube(White, c + f * 0.03f, c + f * 0.04f, 0.12f, 0.12f, 12);
+                        k.Tube(Red, c + f * 0.04f, c + f * 0.05f, 0.05f, 0.05f, 8);
+                    }
                 }
                 else
                 {
-                    k.Tube(Metal, c, c - Vector3.forward * 0.03f, 0.17f, 0.17f, 12);
-                    k.Tube(Metal, c + Vector3.down * 0.4f, c + Vector3.down * 0.4f - Vector3.forward * 0.03f, 0.12f, 0.12f, 10);
+                    k.Box(Barn, c, new Vector3(0.5f, 0.35f, 0.04f), Quaternion.Euler(0f, 0f, i == 0 ? 3f : -4f));
+                    for (int j = 0; j < 3; j++)
+                    {
+                        k.Cylinder(Galv, c + new Vector3(-0.16f + j * 0.16f, 0.18f, 0f), 0.05f, 0.12f, 8, 0f);
+                    }
                 }
             }
-            k.Box(Wood, new Vector3(0f, 1.25f, tz), new Vector3(2.0f, 0.06f, 0.06f));
-            Crate(k, new Vector3(0.95f, 0f, -0.5f), new Vector3(0.35f, 0.3f, 0.3f), 15f, level >= 3);
+            if (level < 3)
+            {
+                Crate(k, new Vector3(0.95f, 0f, -0.5f), new Vector3(0.35f, 0.3f, 0.3f), 15f);
+            }
             if (level >= 2)
             {
                 // Мешки за мишенями
@@ -620,23 +792,41 @@ namespace SurvivalLife.EditorTools
                 {
                     Post(k, new Vector3(x, 0f, -0.78f), 2.1f, 0.1f);
                 }
-                ShedRoof(k, -0.85f, 1.05f, -0.95f, -0.1f, 2.15f, 1.95f, Deck);
-                // Фанерные силуэты
+                PlankRoof(k, -0.85f, 1.05f, -0.95f, -0.1f, 2.15f, 1.95f, 2);
+                // Силуэты: фанера (3 ур. — сталь на раме), плечи, круглая голова, пробоины
+                int sm = level >= 3 ? Metal : Barn;
                 foreach (float x in new[] { -0.45f, 0.45f })
                 {
                     Vector3 p = new Vector3(x, 0f, 0.55f);
-                    k.Box(Barn, p + Vector3.up * 0.75f, new Vector3(0.4f, 0.75f, 0.03f));
-                    k.Box(Barn, p + Vector3.up * 1.28f, new Vector3(0.22f, 0.25f, 0.03f));
-                    k.Box(Dark, p + new Vector3(0f, 0.95f, -0.02f), new Vector3(0.06f, 0.06f, 0.01f));
-                    Post(k, p + new Vector3(0f, 0f, 0.03f), 0.4f, 0.05f);
+                    k.Box(sm, p + Vector3.up * 0.72f, new Vector3(0.36f, 0.7f, 0.03f));
+                    k.Box(sm, p + Vector3.up * 1.06f, new Vector3(0.5f, 0.15f, 0.03f));
+                    k.Tube(sm, p + new Vector3(0f, 1.3f, -0.015f), p + new Vector3(0f, 1.3f, 0.015f), 0.12f, 0.12f, 10);
+                    foreach (Vector2 hole in new[] { new Vector2(-0.06f, 0.95f), new Vector2(0.08f, 0.8f), new Vector2(0.02f, 1.32f) })
+                    {
+                        k.Box(Dark, p + new Vector3(hole.x, hole.y, 0f), new Vector3(0.05f, 0.05f, 0.045f));
+                    }
+                    if (level >= 3)
+                    {
+                        k.Box(Galv, p + new Vector3(0f, 0.38f, 0.04f), new Vector3(0.6f, 0.05f, 0.05f));
+                        foreach (float fx in new[] { -0.28f, 0.28f })
+                        {
+                            k.Box(Galv, p + new Vector3(fx, 0.2f, 0.04f), new Vector3(0.05f, 0.4f, 0.05f));
+                        }
+                    }
+                    else
+                    {
+                        Post(k, p + new Vector3(0f, 0f, 0.03f), 0.4f, 0.05f);
+                    }
                 }
             }
             if (level >= 3)
             {
-                BagRow(k, new Vector3(-1.55f, 0f, 0.55f), new Vector3(-1.55f, 0f, -0.75f), 3);
-                BagRow(k, new Vector3(1.55f, 0f, 0.55f), new Vector3(1.55f, 0f, -0.75f), 3);
-                // Пирамида с винтовками
-                Vector3 r = new Vector3(1.05f, 0f, -0.2f);
+                BagRow(k, new Vector3(-1.55f, 0f, 0.55f), new Vector3(-1.55f, 0f, -0.75f), 4);
+                BagRow(k, new Vector3(1.55f, 0f, 0.55f), new Vector3(1.55f, 0f, -0.75f), 4);
+                // Армейский ящик на стойке
+                Crate(k, bench + new Vector3(0.25f, 0.935f, 0f), new Vector3(0.5f, 0.3f, 0.3f), 12f, true);
+                // Пирамида с винтовками — в переднем углу
+                Vector3 r = new Vector3(1.1f, 0f, 0.15f);
                 k.Box(Wood, r + Vector3.up * 0.15f, new Vector3(0.12f, 0.05f, 0.7f));
                 k.Box(Wood, r + Vector3.up * 0.95f, new Vector3(0.12f, 0.05f, 0.7f));
                 Post(k, r + new Vector3(0f, 0f, -0.33f), 1.05f, 0.06f);
@@ -644,8 +834,8 @@ namespace SurvivalLife.EditorTools
                 for (int i = 0; i < 3; i++)
                 {
                     Vector3 g = r + new Vector3(-0.05f, 0f, -0.2f + i * 0.2f);
-                    k.Box(Wood, g + new Vector3(0.02f, 0.25f, 0f), new Vector3(0.06f, 0.4f, 0.08f), Quaternion.Euler(0f, 0f, 8f));
-                    k.Tube(Dark, g + new Vector3(0f, 0.4f, 0f), g + new Vector3(-0.1f, 1.15f, 0f), 0.025f, 0.02f, 5);
+                    k.Box(Barn, g + new Vector3(0.02f, 0.22f, 0f), new Vector3(0.08f, 0.4f, 0.1f), Quaternion.Euler(0f, 0f, 8f));
+                    k.Tube(Dark, g + new Vector3(0f, 0.4f, 0f), g + new Vector3(-0.1f, 1.2f, 0f), 0.03f, 0.03f, 5);
                 }
             }
             return k;
@@ -679,8 +869,17 @@ namespace SurvivalLife.EditorTools
             {
                 foreach (float z in new[] { -0.78f, 0.78f })
                 {
-                    Tire(k, t + new Vector3(x, 0.38f, z), Vector3.forward, 0.38f, 0.26f, Olive);
-                    k.Box(Paint, t + new Vector3(x, 0.83f, z * 1.02f), new Vector3(1.0f, 0.12f, 0.32f));
+                    Tire(k, t + new Vector3(x, 0.42f, z), Vector3.forward, 0.42f, 0.28f, Olive);
+                    // Крыло — полувосьмиугольная арка над колесом
+                    Vector3 wc = t + new Vector3(x, 0.42f, z * 1.02f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float a0 = i * 45f * Mathf.Deg2Rad, a1 = (i + 1) * 45f * Mathf.Deg2Rad;
+                        Vector3 p0 = wc + new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0f) * 0.52f;
+                        Vector3 p1 = wc + new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0f) * 0.52f;
+                        k.Box(Paint, (p0 + p1) / 2f, new Vector3(Vector3.Distance(p0, p1) + 0.02f, 0.08f, 0.34f),
+                            Quaternion.Euler(0f, 0f, (i * 45f + 22.5f) + 90f));
+                    }
                 }
             }
             k.Box(Paint, t + new Vector3(1.55f, 0.92f, 0f), new Vector3(1.1f, 0.5f, 1.55f));
@@ -698,6 +897,10 @@ namespace SurvivalLife.EditorTools
             // Кабина
             k.Box(Paint, t + new Vector3(0.45f, 1.08f, 0f), new Vector3(1.0f, 0.85f, 1.6f));
             k.Box(Paint, t + new Vector3(0.38f, 1.78f, 0f), new Vector3(0.85f, 0.08f, 1.5f));
+            foreach (float z in new[] { -0.72f, 0.72f })
+            {
+                k.Box(Paint, t + new Vector3(0.38f, 1.74f, z), new Vector3(0.85f, 0.1f, 0.1f), Quaternion.Euler(45f, 0f, 0f));
+            }
             k.Box(Glass, t + new Vector3(0.92f, 1.6f, 0f), new Vector3(0.04f, 0.45f, 1.35f), Quaternion.Euler(0f, 0f, 18f));
             foreach (float z in new[] { -1f, 1f })
             {
@@ -719,17 +922,38 @@ namespace SurvivalLife.EditorTools
             JerryCan(k, t + new Vector3(-0.6f, 0.84f, 0.4f), 90f, Olive);
             if (level >= 2)
             {
-                // Кенгурятник
+                // Кенгурятник с двумя фарами
                 foreach (float z in new[] { -0.45f, 0.45f })
                 {
-                    k.Tube(Metal, t + new Vector3(2.35f, 0.5f, z), t + new Vector3(2.3f, 1.25f, z), 0.04f, 0.04f, 6);
+                    k.Tube(Metal, t + new Vector3(2.38f, 0.5f, z), t + new Vector3(2.32f, 1.3f, z), 0.06f, 0.06f, 6);
+                    k.Box(Metal, t + new Vector3(2.36f, 1.38f, z), new Vector3(0.14f, 0.16f, 0.2f));
+                    k.Box(White, t + new Vector3(2.44f, 1.38f, z), new Vector3(0.02f, 0.12f, 0.16f));
                 }
-                k.Tube(Metal, t + new Vector3(2.3f, 1.2f, -0.6f), t + new Vector3(2.3f, 1.2f, 0.6f), 0.04f, 0.04f, 6);
-                k.Tube(Metal, t + new Vector3(2.36f, 0.8f, -0.75f), t + new Vector3(2.36f, 0.8f, 0.75f), 0.04f, 0.04f, 6);
-                // Запаска и канистры в кузове
-                Tire(k, t + new Vector3(-0.9f, 1.2f, -0.35f), new Vector3(0.3f, 1f, 0f), 0.36f, 0.24f, Olive);
+                k.Tube(Metal, t + new Vector3(2.32f, 1.25f, -0.62f), t + new Vector3(2.32f, 1.25f, 0.62f), 0.06f, 0.06f, 6);
+                k.Tube(Metal, t + new Vector3(2.38f, 0.8f, -0.78f), t + new Vector3(2.38f, 0.8f, 0.78f), 0.06f, 0.06f, 6);
+                // Броневые листы на дверях
+                foreach (float z in new[] { -1f, 1f })
+                {
+                    k.Box(Metal, t + new Vector3(0.45f, 1.12f, z * 0.83f), new Vector3(0.6f, 0.4f, 0.03f));
+                }
+                // Багажник на крыше кабины: запаска и канистры
+                Vector3 rk = t + new Vector3(0.38f, 1.88f, 0f);
+                foreach (float z in new[] { -0.68f, 0.68f })
+                {
+                    k.Box(Metal, rk + new Vector3(0f, 0f, z), new Vector3(1.0f, 0.06f, 0.06f));
+                }
+                foreach (float x in new[] { -0.48f, 0.48f })
+                {
+                    k.Box(Metal, rk + new Vector3(x, 0f, 0f), new Vector3(0.06f, 0.06f, 1.4f));
+                    foreach (float z in new[] { -0.68f, 0.68f })
+                    {
+                        k.Box(Metal, rk + new Vector3(x, -0.04f, z), new Vector3(0.05f, 0.1f, 0.05f));
+                    }
+                }
+                Tire(k, rk + new Vector3(0f, 0.15f, -0.25f), Vector3.up, 0.36f, 0.2f, Olive);
+                JerryCan(k, rk + new Vector3(0.05f, 0.03f, 0.42f), 0f, Red);
+                JerryCan(k, rk + new Vector3(-0.3f, 0.03f, 0.42f), 0f, Olive);
                 JerryCan(k, t + new Vector3(-1.85f, 0.84f, 0.45f), 90f, Red);
-                JerryCan(k, t + new Vector3(-1.85f, 0.84f, 0.2f), 90f, Red);
                 // Задняя стена с верстаком и полкой
                 k.Box(Barn, new Vector3(0f, (h - 0.15f) / 2f, -hz - 0.05f), new Vector3(hx * 2f, h - 0.15f, 0.08f));
                 Workbench(k, new Vector3(-2.0f, 0f, -hz + 0.45f), 0f, 1.6f);

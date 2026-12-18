@@ -20,15 +20,17 @@ namespace SurvivalLife.EditorTools
         // Материалы — порядок = номер подмеша
         private const int Siding = 0, Wood = 1, Deck = 2, Roof = 3, Brick = 4, Stone = 5, Dark = 6, Metal = 7,
             Barn = 8, Galv = 9, Sandbag = 10, Canvas = 11, CanvasTan = 12, Red = 13, White = 14, Soil = 15, Leaf = 16,
-            Olive = 17, Hazard = 18, Paint = 19, Glass = 20, Fire = 21, Solar = 22, Water = 23;
+            Olive = 17, Hazard = 18, Paint = 19, Glass = 20, Fire = 21, Solar = 22, Water = 23, Shade = 24,
+            RoofYellow = 25, RoofGreen = 26, Rope = 27, GreenPaint = 28;
         private static readonly string[] MatNames =
         {
             "Siding", "Wood", "Deck", "Roof", "Brick", "Stone", "Dark", "Metal", "Barn", "Galv", "Sandbag", "Canvas",
-            "CanvasTan", "Red", "White", "Soil", "Leaf", "Olive", "Hazard", "Paint", "Glass", "Fire", "Solar", "Water"
+            "CanvasTan", "Red", "White", "Soil", "Leaf", "Olive", "Hazard", "Paint", "Glass", "Fire", "Solar", "Water",
+            "Shade", "RoofYellow", "RoofGreen", "Rope", "GreenPaint"
         };
         /// <summary>Сколько метров покрывает одна текстура.</summary>
         private static readonly float[] Tile =
-            { 2f, 1.5f, 1.5f, 2f, 1f, 1.5f, 1f, 1.5f, 2f, 2f, 0.6f, 2f, 2f, 1f, 1f, 1f, 0.5f, 1f, 0.5f, 1.5f, 1f, 1f, 0.5f, 1f };
+            { 2f, 1.5f, 1.5f, 2f, 1f, 1.5f, 1f, 1.5f, 2f, 2f, 0.6f, 2f, 2f, 1f, 1f, 1f, 0.5f, 1f, 0.5f, 1.5f, 1f, 1f, 0.5f, 1f, 1f, 2f, 2f, 0.5f, 1f };
         /// <summary>Волокна вдоль длинной стороны детали (доски, брёвна), а не по фиксированной оси.</summary>
         private static bool AlongLong(int mat) => mat == Wood || mat == Deck;
 
@@ -175,11 +177,11 @@ namespace SurvivalLife.EditorTools
                 {
                     int board = y / 32, within = y % 32;
                     float v = 0.88f + 0.16f * Hash(board, 3);
-                    Color paint = new Color(0.82f, 0.64f, 0.33f) * v;
+                    Color paint = new Color(0.68f, 0.54f, 0.34f) * v;
                     Color bare = new Color(0.52f, 0.47f, 0.40f) * (0.9f + 0.2f * Fbm(x, y * 6, 32, 11));
                     float peel = Fbm(x, y, 8, 5);
-                    Color c = peel > 0.6f ? bare : paint;
-                    if (peel > 0.57f && peel <= 0.6f)
+                    Color c = peel > 0.5f ? bare : paint;
+                    if (peel > 0.47f && peel <= 0.5f)
                     {
                         c *= 0.75f; // край облезшей краски
                     }
@@ -210,11 +212,15 @@ namespace SurvivalLife.EditorTools
                     return Opaque(c);
                 }
                 case Roof:
+                case RoofYellow:
+                case RoofGreen:
                 {
-                    float wave = 0.72f + 0.28f * Mathf.Sin(x * Mathf.PI * 2f / 16f);
-                    Color metal = new Color(0.60f, 0.58f, 0.54f) * (0.9f + 0.15f * Fbm(x, y, 4, 31));
+                    float wave = 0.82f + 0.18f * Mathf.Sin(x * Mathf.PI * 2f / 16f);
+                    Color tone = index == RoofYellow ? new Color(0.60f, 0.52f, 0.30f)
+                        : index == RoofGreen ? new Color(0.42f, 0.46f, 0.30f) : new Color(0.60f, 0.58f, 0.54f);
+                    Color metal = tone * (0.9f + 0.15f * Fbm(x, y, 4, 31));
                     float rust = Fbm(x * 4, y / 2, 32, 33) * 0.7f + Fbm(x, y, 8, 35) * 0.5f;
-                    Color c = Color.Lerp(metal, new Color(0.62f, 0.31f, 0.15f), Mathf.SmoothStep(0f, 1f, (rust - 0.45f) * 3f));
+                    Color c = Color.Lerp(metal, new Color(0.54f, 0.30f, 0.18f), Mathf.SmoothStep(0f, 1f, (rust - (index == Roof ? 0.45f : 0.55f)) * 3f));
                     if (rust > 0.82f)
                     {
                         c *= 0.7f;
@@ -243,7 +249,7 @@ namespace SurvivalLife.EditorTools
                 {
                     int row = y / 32, col = (x + Mathf.FloorToInt(Hash(row, 9) * 64)) / 64;
                     bool joint = y % 32 < 3 || (x + Mathf.FloorToInt(Hash(row, 9) * 64)) % 64 < 3;
-                    Color c = new Color(0.52f, 0.51f, 0.48f) * (0.8f + 0.3f * Hash(row * 7 + col, 2));
+                    Color c = new Color(0.58f, 0.52f, 0.44f) * (0.8f + 0.3f * Hash(row * 7 + col, 2));
                     c *= 0.85f + 0.2f * Fbm(x, y, 16, 51);
                     return Opaque(joint ? c * 0.5f : c);
                 }
@@ -251,9 +257,9 @@ namespace SurvivalLife.EditorTools
                     return Opaque(new Color(0.11f, 0.1f, 0.1f) * (0.8f + 0.4f * Fbm(x, y, 8, 61)));
                 case Metal:
                 {
-                    Color c = new Color(0.33f, 0.33f, 0.34f) * (0.8f + 0.25f * Fbm(x, y, 8, 71));
+                    Color c = new Color(0.17f, 0.18f, 0.2f) * (0.8f + 0.25f * Fbm(x, y, 8, 71));
                     float rust = Fbm(x * 2, y, 16, 73);
-                    c = Color.Lerp(c, new Color(0.5f, 0.26f, 0.13f), Mathf.Clamp01((rust - 0.42f) * 2.5f));
+                    c = Color.Lerp(c, new Color(0.5f, 0.26f, 0.13f), Mathf.Clamp01((rust - 0.38f) * 2.5f));
                     return Opaque(c * 0.85f);
                 }
                 case Barn:
@@ -267,33 +273,33 @@ namespace SurvivalLife.EditorTools
                 case Galv:
                 {
                     float wave = 0.78f + 0.22f * Mathf.Sin(x * Mathf.PI * 2f / 16f);
-                    Color c = new Color(0.70f, 0.71f, 0.66f) * (0.88f + 0.14f * Fbm(x, y, 4, 91));
+                    Color c = new Color(0.46f, 0.47f, 0.44f) * (0.88f + 0.14f * Fbm(x, y, 4, 91));
                     float rust = Fbm(x * 4, y / 2, 32, 93) * 0.7f + Fbm(x, y, 8, 95) * 0.5f;
-                    c = Color.Lerp(c, new Color(0.58f, 0.35f, 0.18f), Mathf.SmoothStep(0f, 1f, (rust - 0.62f) * 3f));
+                    c = Color.Lerp(c, new Color(0.58f, 0.35f, 0.18f), Mathf.SmoothStep(0f, 1f, (rust - 0.52f) * 3f));
                     return Opaque(c * wave);
                 }
                 case Sandbag:
                 {
                     float weave = (x % 4 < 2) ^ (y % 4 < 2) ? 0.94f : 1.04f;
-                    Color c = new Color(0.78f, 0.67f, 0.46f) * weave * (0.85f + 0.2f * Fbm(x, y, 8, 101));
-                    return Opaque(Color.Lerp(c, new Color(0.45f, 0.38f, 0.28f), 0.4f * Mathf.Clamp01((Fbm(x, y, 4, 103) - 0.5f) * 3f)));
+                    Color c = new Color(0.62f, 0.54f, 0.40f) * weave * (0.85f + 0.2f * Fbm(x, y, 8, 101));
+                    return Opaque(Color.Lerp(c, new Color(0.45f, 0.38f, 0.28f), 0.55f * Mathf.Clamp01((Fbm(x, y, 4, 103) - 0.5f) * 3f)));
                 }
                 case Canvas:
                 case CanvasTan:
                 {
-                    Color baseC = index == Canvas ? new Color(0.42f, 0.46f, 0.27f) : new Color(0.80f, 0.69f, 0.40f);
+                    Color baseC = index == Canvas ? new Color(0.42f, 0.46f, 0.27f) : new Color(0.72f, 0.62f, 0.40f);
                     Color c = baseC * (0.88f + 0.18f * Fbm(x, y, 8, 111 + index));
                     c *= (y % 6 < 1) ? 0.95f : 1f;
                     float stain = Fbm(x, y, 4, 115 + index);
-                    return Opaque(Color.Lerp(c, c * 0.65f, Mathf.Clamp01((stain - 0.58f) * 4f)));
+                    return Opaque(Color.Lerp(c, c * 0.82f, Mathf.Clamp01((stain - 0.62f) * 4f)));
                 }
                 case Red:
                 {
-                    Color c = new Color(0.66f, 0.15f, 0.11f) * (0.85f + 0.2f * Fbm(x, y, 8, 121));
-                    return Opaque(Color.Lerp(c, new Color(0.4f, 0.22f, 0.14f), Mathf.Clamp01((Fbm(x, y, 8, 123) - 0.62f) * 3f)));
+                    Color c = new Color(0.55f, 0.18f, 0.12f) * (0.85f + 0.2f * Fbm(x, y, 8, 121));
+                    return Opaque(Color.Lerp(c, new Color(0.4f, 0.22f, 0.14f), Mathf.Clamp01((Fbm(x, y, 8, 123) - 0.5f) * 3f)));
                 }
                 case White:
-                    return Opaque(new Color(0.88f, 0.86f, 0.79f) * (0.86f + 0.16f * Fbm(x, y, 8, 131)));
+                    return Opaque(new Color(0.78f, 0.75f, 0.68f) * (0.86f + 0.16f * Fbm(x, y, 8, 131)));
                 case Soil:
                 {
                     Color c = new Color(0.32f, 0.23f, 0.15f) * (0.7f + 0.45f * Fbm(x, y, 32, 141));
@@ -301,8 +307,8 @@ namespace SurvivalLife.EditorTools
                 }
                 case Leaf:
                 {
-                    Color c = new Color(0.30f, 0.52f, 0.20f) * (0.75f + 0.4f * Fbm(x, y, 16, 151));
-                    return Opaque(Color.Lerp(c, new Color(0.55f, 0.6f, 0.22f), 0.3f * Fbm(x, y, 4, 153)));
+                    Color c = new Color(0.38f, 0.50f, 0.28f) * (0.75f + 0.4f * Fbm(x, y, 16, 151));
+                    return Opaque(Color.Lerp(c, new Color(0.5f, 0.55f, 0.3f), 0.3f * Fbm(x, y, 4, 153)));
                 }
                 case Olive:
                 {
@@ -319,13 +325,13 @@ namespace SurvivalLife.EditorTools
                 }
                 case Paint:
                 {
-                    Color c = new Color(0.80f, 0.55f, 0.20f) * (0.88f + 0.15f * Fbm(x, y, 8, 181));
+                    Color c = new Color(0.62f, 0.49f, 0.26f) * (0.88f + 0.15f * Fbm(x, y, 8, 181));
                     float rust = Fbm(x, y, 8, 183);
-                    return Opaque(Color.Lerp(c, new Color(0.45f, 0.24f, 0.12f), Mathf.Clamp01((rust - 0.58f) * 3.5f)));
+                    return Opaque(Color.Lerp(c, new Color(0.45f, 0.24f, 0.12f), Mathf.Clamp01((rust - 0.48f) * 3.5f)));
                 }
                 case Glass:
                 {
-                    Color c = new Color(0.62f, 0.76f, 0.80f) * (0.9f + 0.12f * Fbm(x, y, 4, 191));
+                    Color c = new Color(0.50f, 0.60f, 0.60f) * (0.9f + 0.12f * Fbm(x, y, 4, 191));
                     return Opaque((x + y) % 96 < 10 ? c * 1.15f : c);
                 }
                 case Fire:
@@ -338,6 +344,19 @@ namespace SurvivalLife.EditorTools
                     bool grid = x % 32 < 2 || y % 32 < 2;
                     Color c = new Color(0.12f, 0.19f, 0.36f) * (0.9f + 0.2f * Fbm(x, y, 4, 211));
                     return Opaque(grid ? new Color(0.7f, 0.72f, 0.75f) : c);
+                }
+                case Shade:
+                    return Opaque(new Color(0.22f, 0.18f, 0.14f) * (0.85f + 0.25f * Fbm(x, y, 8, 231)));
+                case Rope:
+                {
+                    float twist = ((x + y) % 16 < 8) ? 0.9f : 1.06f;
+                    return Opaque(new Color(0.45f, 0.40f, 0.28f) * twist * (0.88f + 0.2f * Fbm(x, y, 16, 241)));
+                }
+                case GreenPaint:
+                {
+                    Color c = new Color(0.25f, 0.38f, 0.25f) * (0.85f + 0.2f * Fbm(x, y, 8, 251));
+                    float rust = Fbm(x, y, 8, 253);
+                    return Opaque(Color.Lerp(c, new Color(0.45f, 0.28f, 0.16f), Mathf.Clamp01((rust - 0.6f) * 3f)));
                 }
                 default: // Water
                     return Opaque(new Color(0.16f, 0.29f, 0.31f) * (0.85f + 0.25f * Fbm(x, y, 8, 221)));

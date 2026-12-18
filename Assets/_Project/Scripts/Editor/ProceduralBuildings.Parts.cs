@@ -73,13 +73,19 @@ namespace SurvivalLife.EditorTools
 
         private static readonly Vector2[] BagProfile =
         {
-            new(-0.17f, 0f), new(-0.12f, -0.07f), new(0f, -0.09f), new(0.12f, -0.07f),
-            new(0.17f, 0f), new(0.12f, 0.07f), new(0f, 0.09f), new(-0.12f, 0.07f)
+            new(-0.17f, 0f), new(-0.12f, -0.085f), new(0f, -0.11f), new(0.12f, -0.085f),
+            new(0.17f, 0f), new(0.12f, 0.085f), new(0f, 0.11f), new(-0.12f, 0.085f)
         };
 
         /// <summary>Мешок с песком: центр, направление длинной стороны.</summary>
-        private static void Bag(Kit k, Vector3 center, Vector3 along) =>
-            k.Prism(Sandbag, center, Quaternion.LookRotation(along.normalized), BagProfile, 0.52f);
+        private static void Bag(Kit k, Vector3 center, Vector3 along, float roll = 0f)
+        {
+            Quaternion r = Quaternion.LookRotation(along.normalized) * Quaternion.Euler(0f, 0f, roll);
+            k.Prism(Sandbag, center, r, BagProfile, 0.52f);
+            // Завязки на торцах — тёмные «хвостики», мешок не читается как кирпич
+            k.Box(Shade, center + r * new Vector3(0f, 0.01f, 0.28f), new Vector3(0.12f, 0.12f, 0.06f), r);
+            k.Box(Shade, center + r * new Vector3(0f, 0.01f, -0.28f), new Vector3(0.12f, 0.12f, 0.06f), r);
+        }
 
         /// <summary>Ряд мешков от a до b в несколько слоёв (кладка вразбежку).</summary>
         private static void BagRow(Kit k, Vector3 a, Vector3 b, int layers, float y0 = 0f)
@@ -96,7 +102,8 @@ namespace SurvivalLife.EditorTools
                     // Мешки чуть вразнобой — иначе ряд сливается в одно «бревно»
                     float yaw = (n * 37 % 9 - 4) * 1.5f;
                     Vector3 side = Vector3.Cross(Vector3.up, d) * ((n * 53 % 5 - 2) * 0.012f);
-                    Bag(k, a + d * t + side + Vector3.up * (y0 + 0.09f + l * 0.165f), Yaw(yaw) * d);
+                    float dy = (n * 29 % 5 - 2) * 0.01f, roll = (n * 41 % 5 - 2) * 2.5f;
+                    Bag(k, a + d * t + side + Vector3.up * (y0 + 0.11f + l * 0.2f + dy), Yaw(yaw) * d, roll);
                     n++;
                 }
             }
@@ -113,9 +120,10 @@ namespace SurvivalLife.EditorTools
                 for (int i = 0; i < n; i++)
                 {
                     float a = Mathf.Lerp(from, to, (i + 0.5f + shift * (i < n - 1 ? 1 : 0)) / n) * Mathf.Deg2Rad;
-                    Vector3 p = center + new Vector3(Mathf.Cos(a) * rx, 0.09f + l * 0.165f, Mathf.Sin(a) * rz);
+                    int h = l * 31 + i * 17;
+                    Vector3 p = center + new Vector3(Mathf.Cos(a) * rx, 0.11f + l * 0.2f + (h % 5 - 2) * 0.01f, Mathf.Sin(a) * rz);
                     Vector3 tangent = new Vector3(-Mathf.Sin(a) * rx, 0f, Mathf.Cos(a) * rz);
-                    Bag(k, p, tangent);
+                    Bag(k, p, tangent, (h % 5 - 2) * 2.5f);
                 }
             }
         }
@@ -137,17 +145,17 @@ namespace SurvivalLife.EditorTools
             Quaternion rot = Quaternion.LookRotation(d.normalized);
             for (int i = 0; i <= n; i++)
             {
-                k.Ring(Metal, a + d * (i / (float)n), rot * Yaw(i % 2 == 0 ? 18f : -18f), radius, 0.012f, 10);
+                k.Ring(Metal, a + d * (i / (float)n), rot * Yaw(i % 2 == 0 ? 18f : -18f), radius, 0.022f, 8);
             }
         }
 
         /// <summary>Прожектор на кронштейне, светит по направлению facing.</summary>
-        private static void Floodlight(Kit k, Vector3 pos, Vector3 facing)
+        private static void Floodlight(Kit k, Vector3 pos, Vector3 facing, float s = 1f)
         {
             Quaternion r = Quaternion.LookRotation(facing.normalized) * Quaternion.Euler(20f, 0f, 0f);
-            k.Box(Metal, pos, new Vector3(0.42f, 0.32f, 0.2f), r);
-            k.Box(White, pos + r * new Vector3(0f, 0f, 0.105f), new Vector3(0.34f, 0.24f, 0.02f), r);
-            k.Box(Metal, pos - r * new Vector3(0f, 0f, 0.16f), new Vector3(0.06f, 0.06f, 0.2f), r);
+            k.Box(Metal, pos, new Vector3(0.42f, 0.32f, 0.2f) * s, r);
+            k.Box(White, pos + r * new Vector3(0f, 0f, 0.105f * s), new Vector3(0.34f, 0.24f, 0.02f) * s, r);
+            k.Box(Metal, pos - r * new Vector3(0f, 0f, 0.16f * s), new Vector3(0.06f, 0.06f, 0.2f) * s, r);
         }
 
         /// <summary>Двускатная крыша, конёк вдоль X. center — середина по низу свеса (уровень стен).</summary>
@@ -192,7 +200,7 @@ namespace SurvivalLife.EditorTools
                     }
                 }
             }
-            k.Box(mat == Galv || patchMats != null ? Metal : mat, ridge + Vector3.up * 0.08f, new Vector3(width + side * 2f, 0.1f, 0.3f));
+            k.Box(mat == Galv || patchMats != null ? Metal : mat == Barn || mat == Deck ? Wood : mat, ridge + Vector3.up * 0.08f, new Vector3(width + side * 2f, 0.1f, 0.3f));
         }
 
         /// <summary>Фронтоны (треугольники) под двускатной крышей на торцах ±X.</summary>
@@ -227,7 +235,7 @@ namespace SurvivalLife.EditorTools
         {
             Quaternion rot = Quaternion.LookRotation(normal);
             Vector3 P(float x, float y, float z) => center + rot * new Vector3(x, y, z);
-            k.Box(Dark, P(0f, 0f, 0.01f), new Vector3(ww, wh, 0.04f), rot);
+            k.Box(Shade, P(0f, 0f, 0.01f), new Vector3(ww, wh, 0.04f), rot);
             k.Box(Wood, P(0f, wh / 2f + 0.05f, 0.05f), new Vector3(ww + 0.24f, 0.1f, 0.1f), rot);
             k.Box(Wood, P(0f, -wh / 2f - 0.06f, 0.07f), new Vector3(ww + 0.34f, 0.1f, 0.16f), rot);
             k.Box(Wood, P(-ww / 2f - 0.06f, 0f, 0.05f), new Vector3(0.1f, wh, 0.1f), rot);
