@@ -212,6 +212,8 @@ quest.act1_palisade.title	Walls
 quest.act1_palisade.desc	At night the dead drag themselves to the farm. Build a palisade on a plot by the fence.
 quest.act1_first_night.title	The First Night
 quest.act1_first_night.desc	The horde will come at night. Fight it off and don't let it break into the camp.
+quest.act1_woodpile.title	Firewood
+quest.act1_woodpile.desc	Wood goes into everything: building, fence repairs, the stove in winter. Put a woodpile on a large plot — the wood will come by itself.
 quest.act1_well.title	Water
 quest.act1_well.desc	Without water you won't last a week. Dig a well — it fills the storage by itself.
 quest.act1_first_survivor.title	Not Alone

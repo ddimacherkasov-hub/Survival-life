@@ -154,7 +154,8 @@ namespace SurvivalLife.EditorTools
                         // 18.12 (плейтест ботами): общий склад без еды/воды/патронов — у них свои ящики
                         // Еда и вода ур. 4: 14 жителей × 3 в сутки × 1,25 (лето/зима) × 30 суток ≈ 1600
                         new LevelSpec { Time = 0f, Storage = 250, Food = 60, Water = 60, AmmoBox = 300 },
-                        new LevelSpec { Cost = C(("wood", 20), ("metal", 6)), Time = 120f, Storage = 500, Food = 150, Water = 150, AmmoBox = 600 },
+                        // 18.12 (второй плейтест): без дерева — дерево единственный дефицит, металл и детали лежат
+                        new LevelSpec { Cost = C(("metal", 15), ("parts", 5)), Time = 120f, Storage = 500, Food = 150, Water = 150, AmmoBox = 600 },
                         new LevelSpec { Cost = C(("metal", 25), ("parts", 5)), Time = 600f, Storage = 900, Food = 400, Water = 400, AmmoBox = 1000 },
                         new LevelSpec { Cost = C(("wood", 30), ("metal", 40), ("parts", 15)), Time = 1200f, Storage = 1500, Food = 1600, Water = 1600, AmmoBox = 1500, HomeLevel = 3 },
                     },

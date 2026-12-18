@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Act1_Woodpile
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: act1_woodpile
+  devName: "\u0414\u0440\u043E\u0432\u0430"
+  titleKey: quest.act1_woodpile.title
+  descriptionKey: quest.act1_woodpile.desc
+  kind: 0
+  order: 15
+  requires:
+  - {fileID: 11400000, guid: fc92a4a78bee30e4099ff835f057e585, type: 2}
+  goals:
+  - type: 0
+    building: {fileID: 11400000, guid: 723f495529977de488e361289caa4f3d, type: 2}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: 
+    locationId: 
+    count: 1
+    textKey: 
+  rewards:
+  - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+    count: 20
+  hiddenUntilDone: 0
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 8
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 0
+  contractLocationId: 
+  requiresBossDefeated: 0
+  rewardMood: 0
+  failMood: 0

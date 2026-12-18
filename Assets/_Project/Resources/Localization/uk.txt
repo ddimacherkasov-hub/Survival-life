@@ -212,6 +212,8 @@ quest.act1_palisade.title	Стіни
 quest.act1_palisade.desc	Уночі до ферми тягнуться мерці. Постав частокіл на ділянці біля огорожі.
 quest.act1_first_night.title	Перша ніч
 quest.act1_first_night.desc	Орда прийде вночі. Відбийся й не дай їй прорватися в табір.
+quest.act1_woodpile.title	Дрова
+quest.act1_woodpile.desc	Дерево йде на все: будівництво, ремонт огорожі, піч узимку. Постав дровітню на великій ділянці — дрова будуть самі.
 quest.act1_well.title	Вода
 quest.act1_well.desc	Без води не протягнути й тижня. Викопай колодязь — він сам наповнює склад.
 quest.act1_first_survivor.title	Не сам

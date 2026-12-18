@@ -246,7 +246,7 @@ namespace SurvivalLife.Camp
             {
                 return cost;
             }
-            float factor = (attackSettings != null ? attackSettings.repairCostFactor : 0.5f) * fraction;
+            float factor = (attackSettings != null ? attackSettings.repairCostFactor : 0.3f) * fraction;
             foreach (ItemStack stack in level.cost)
             {
                 int count = Mathf.CeilToInt(stack.count * factor - 0.001f);

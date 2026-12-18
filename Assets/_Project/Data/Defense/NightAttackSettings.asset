@@ -45,7 +45,7 @@ MonoBehaviour:
   injuryHours: 6
   breachMood: 15
   victoryMood: 5
-  repairCostFactor: 0.5
+  repairCostFactor: 0.3
   traps:
   - id: stakes
     nameKey: trap.stakes.name

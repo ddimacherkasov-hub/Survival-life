@@ -207,6 +207,14 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Build, building = Building("garden") } },
                     Rewards = new[] { ("wood", 10), ("water", 5) },
                 },
+                // 18.12 (второй плейтест): дерево — главный дефицит; дровяник сразу после огорода, награда окупает его вчетверо
+                new Spec
+                {
+                    Id = "act1_woodpile", DevName = "Дрова", File = "Q_Act1_Woodpile", Order = 15,
+                    Requires = new[] { "act1_garden" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Build, building = Building("woodpile") } },
+                    Rewards = new[] { ("wood", 20) },
+                },
                 new Spec
                 {
                     Id = "act1_supplies", DevName = "Запас на чёрный день", File = "Q_Act1_Supplies", Order = 20,

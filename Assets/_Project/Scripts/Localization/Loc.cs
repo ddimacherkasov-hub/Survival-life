@@ -233,6 +233,8 @@ namespace SurvivalLife.Localization
             { "quest.act1_palisade.desc", "Ночью к ферме тянутся мертвецы. Поставь частокол на участке у ограды." },
             { "quest.act1_first_night.title", "Первая ночь" },
             { "quest.act1_first_night.desc", "Орда придёт ночью. Отбейся и не дай ей прорваться в лагерь." },
+            { "quest.act1_woodpile.title", "Дрова" },
+            { "quest.act1_woodpile.desc", "Дерево уходит на всё: стройку, ремонт ограды, печь зимой. Поставь дровяник на большом участке — дрова будут сами." },
             { "quest.act1_well.title", "Вода" },
             { "quest.act1_well.desc", "Без воды не протянуть и недели. Выкопай колодец — он сам наполняет склад." },
             { "quest.act1_first_survivor.title", "Не один" },
