@@ -25,6 +25,14 @@ namespace SurvivalLife.EditorTools
         private const string ResourcesSkins = "Assets/_Project/Resources/Skins";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
         private const string HeroId = "hero";
+        private const string SkinMaterialsFolder = SkinsFolder + "/Materials";
+
+        // Свет моделей персонажей — мягче общего Toon: тени у Meshy уже нарисованы в текстуре, а резкая вторая
+        // тень на низкополигональном теле ложится пятнами. Это только стартовые значения — дальше правятся в M_<id>.
+        private const float SkinShadowThreshold = -0.15f;
+        private const float SkinShadowSoftness = 0.3f;
+        private const float SkinAmbient = 0.5f;
+        private const float SkinShadowR = 0.72f, SkinShadowG = 0.64f, SkinShadowB = 0.64f; // оттенок тени
 
         /// <summary>Роли клипов. Порядок — приоритет при разборе имени файла (AimIdle — это Aim, а не Idle).</summary>
         public enum Role
@@ -368,7 +376,12 @@ namespace SurvivalLife.EditorTools
                     skin.runSpeed = skin.kind == SkinKind.Human ? 5f : 3.6f;
                     AssetDatabase.CreateAsset(skin, skinPath);
                 }
+                if (skin.model != model)
+                {
+                    skin.materials = new CharacterSkin.MaterialOverride[0]; // модель заменили — материалы от старой не подойдут
+                }
                 skin.model = model;
+                CreateSkinMaterials(skin, id, model, report);
                 EditorUtility.SetDirty(skin);
 
                 if (isZombie)
@@ -492,6 +505,53 @@ namespace SurvivalLife.EditorTools
                 {
                     yield return path;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Свои Toon-материалы модели (Data/Skins/Materials/M_&lt;id&gt;) с мягким светом — один раз: уже созданные
+        /// (и подправленные вручную) не трогаем. Пересоздать — очистить список materials в скине.
+        /// </summary>
+        private static void CreateSkinMaterials(CharacterSkin skin, string id, GameObject model, List<string> report)
+        {
+            if (skin.materials != null && skin.materials.Length > 0)
+            {
+                return;
+            }
+            Shader toon = Shader.Find(ComicStyleMenu.ToonShaderName);
+            if (toon == null)
+            {
+                report.Add("! " + id + " — нет шейдера " + ComicStyleMenu.ToonShaderName + ", материалы оставлены из FBX");
+                return;
+            }
+            var overrides = new List<CharacterSkin.MaterialOverride>();
+            var seen = new HashSet<Material>();
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (Material source in r.sharedMaterials)
+                {
+                    if (source == null || !seen.Add(source))
+                    {
+                        continue;
+                    }
+                    var material = new Material(source);
+                    ComicStyleMenu.ToToon(material, toon);
+                    material.SetFloat("_ShadowThreshold", SkinShadowThreshold);
+                    material.SetFloat("_ShadowSoftness", SkinShadowSoftness);
+                    material.SetFloat("_Ambient", SkinAmbient);
+                    material.SetColor("_ShadowColor", new Color(SkinShadowR, SkinShadowG, SkinShadowB, 1f));
+                    EnsureFolderPath(SkinMaterialsFolder);
+                    string suffix = overrides.Count == 0 ? string.Empty : "_" + overrides.Count;
+                    string path = AssetDatabase.GenerateUniqueAssetPath(SkinMaterialsFolder + "/M_" + id + suffix + ".mat");
+                    material.name = Path.GetFileNameWithoutExtension(path);
+                    AssetDatabase.CreateAsset(material, path);
+                    overrides.Add(new CharacterSkin.MaterialOverride { source = source, material = material });
+                }
+            }
+            skin.materials = overrides.ToArray();
+            if (overrides.Count > 0)
+            {
+                report.Add("  материалы " + id + " → " + SkinMaterialsFolder + "/M_" + id + " (свет и тени — там)");
             }
         }
 
