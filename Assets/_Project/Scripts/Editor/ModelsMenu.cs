@@ -382,6 +382,7 @@ namespace SurvivalLife.EditorTools
                 }
                 skin.model = model;
                 CreateSkinMaterials(skin, id, model, report);
+                FillMissingTextures(skin, id, path, report);
                 EditorUtility.SetDirty(skin);
 
                 if (isZombie)
@@ -553,6 +554,99 @@ namespace SurvivalLife.EditorTools
             {
                 report.Add("  материалы " + id + " → " + SkinMaterialsFolder + "/M_" + id + " (свет и тени — там)");
             }
+        }
+
+        /// <summary>
+        /// Текстура не подцепилась из FBX (у Meshy она вшита в файл, а Unity её не назначает) — достаём вшитые текстуры
+        /// в Art/Models/Characters/Textures/&lt;id&gt; и ставим в материалы скина. Уже назначенные не трогаем.
+        /// Свои текстуры можно положить в ту же папку заранее — тогда возьмутся они.
+        /// </summary>
+        private static void FillMissingTextures(CharacterSkin skin, string id, string modelPath, List<string> report)
+        {
+            if (skin.materials == null)
+            {
+                return;
+            }
+            bool missing = false;
+            foreach (CharacterSkin.MaterialOverride o in skin.materials)
+            {
+                if (o.material != null && o.material.HasProperty("_BaseMap") && o.material.GetTexture("_BaseMap") == null)
+                {
+                    missing = true;
+                }
+            }
+            if (!missing)
+            {
+                return;
+            }
+
+            string folder = Path.GetDirectoryName(modelPath)?.Replace('\\', '/') + "/Textures/" + id;
+            List<Texture2D> textures = TexturesIn(folder);
+            if (textures.Count == 0 && AssetImporter.GetAtPath(modelPath) is ModelImporter importer)
+            {
+                EnsureFolderPath(folder);
+                importer.ExtractTextures(folder);
+                AssetDatabase.Refresh();
+                textures = TexturesIn(folder);
+            }
+            Texture2D baseMap = null;
+            Texture2D normal = null;
+            foreach (Texture2D texture in textures)
+            {
+                string name = texture.name.ToLowerInvariant();
+                if (name.Contains("normal") || name.Contains("nrm") || name.EndsWith("_n"))
+                {
+                    normal = normal != null ? normal : texture;
+                }
+                else if (name.Contains("basecolor") || name.Contains("albedo") || name.Contains("diffuse") || name.Contains("color"))
+                {
+                    baseMap = texture;
+                }
+                else if (baseMap == null && !name.Contains("metal") && !name.Contains("rough") && !name.Contains("occlusion") &&
+                         !name.EndsWith("_ao"))
+                {
+                    baseMap = texture;
+                }
+            }
+            if (baseMap == null)
+            {
+                report.Add("! " + id + " — текстура не нашлась ни в FBX, ни в " + folder +
+                           " (положи туда <id>_baseColor.png и снова Setup Skins) — модель будет белой");
+                return;
+            }
+            foreach (CharacterSkin.MaterialOverride o in skin.materials)
+            {
+                if (o.material == null || !o.material.HasProperty("_BaseMap") || o.material.GetTexture("_BaseMap") != null)
+                {
+                    continue;
+                }
+                o.material.SetTexture("_BaseMap", baseMap);
+                if (normal != null && o.material.GetTexture("_BumpMap") == null)
+                {
+                    o.material.SetTexture("_BumpMap", normal);
+                    o.material.EnableKeyword("_NORMALMAP");
+                }
+                EditorUtility.SetDirty(o.material);
+            }
+            report.Add("  текстура " + id + " → " + AssetDatabase.GetAssetPath(baseMap));
+        }
+
+        private static List<Texture2D> TexturesIn(string folder)
+        {
+            var list = new List<Texture2D>();
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                return list;
+            }
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
+            {
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid));
+                if (texture != null)
+                {
+                    list.Add(texture);
+                }
+            }
+            return list;
         }
 
         private static List<T> LoadAll<T>() where T : Object
