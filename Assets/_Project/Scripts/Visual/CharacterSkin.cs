@@ -32,6 +32,15 @@ namespace SurvivalLife.Visual
             public float scale;
         }
 
+        [Serializable]
+        public struct MaterialOverride
+        {
+            [Tooltip("Материал из FBX")]
+            public Material source;
+            [Tooltip("Чем заменить: свой Toon-материал модели (Data/Skins/Materials/M_<id>), свет и тени настраиваются в нём")]
+            public Material material;
+        }
+
         [Tooltip("FBX (Rig: Humanoid) или префаб с Animator")]
         public GameObject model;
         public SkinKind kind = SkinKind.Zombie;
@@ -44,6 +53,8 @@ namespace SurvivalLife.Visual
         [Tooltip("Скорость, на которой анимация бега (м/с); ходьба — половина")]
         [Min(0.5f)] public float runSpeed = 4f;
         public Attachment[] attachments = new Attachment[0];
+        [Tooltip("Свои материалы вместо материалов из FBX (Setup Skins создаёт их сам, мягче общего Toon). Пусто — как в FBX")]
+        public MaterialOverride[] materials = new MaterialOverride[0];
         [Tooltip("Какие «кубики» не прятать (по имени объекта)")]
         public string[] keepParts = new string[0];
     }

@@ -40,7 +40,7 @@
 1. Положить FBX по папкам (имя = id).
 2. **Survival Life → Models → Build Animators** — после добавления/замены анимаций.
 3. **Survival Life → Models → Setup Skins** — после добавления моделей персонажей и оружия.
-4. Play. Сцены пересоздавать не нужно. Подправить рост/поворот — в `Data/Skins/Skin_<id>` (`height`, `yawOffset`), хват оружия — в `W_*`.
+4. Play. Сцены пересоздавать не нужно. Подправить рост/поворот — в `Data/Skins/Skin_<id>` (`height`, `yawOffset`), хват оружия — в `W_*`. Свет и тени модели — в её материале `Data/Skins/Materials/M_<id>` (Setup Skins создаёт его один раз, мягче общего Toon: тени у Meshy уже нарисованы в текстуре; удобно крутить прямо в Play — `Shadow Threshold`, `Shadow Edge Softness`, `Ambient`, `Shadow Tint`).
 5. `git add -A && git commit -m "..." && git push` (FBX и текстуры идут через LFS).
 
 ## Meshy: как генерировать

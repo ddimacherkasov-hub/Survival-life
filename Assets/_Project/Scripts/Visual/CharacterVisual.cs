@@ -80,6 +80,7 @@ namespace SurvivalLife.Visual
             model.localPosition = new Vector3(0f, feet, 0f);
             model.localRotation = Quaternion.Euler(0f, skin.yawOffset, 0f);
             model.localScale = Vector3.one;
+            ApplyMaterials(instance, skin.materials);
             FitToHeight(skin.height * bodyScale, feet);
 
             // Пули и лучи видимости упираются только в коллайдеры «кубиков»
@@ -264,6 +265,36 @@ namespace SurvivalLife.Visual
                     case "Reload": reloadId = p.nameHash; break;
                     case "Throw": throwId = p.nameHash; break;
                     case "Dead": deadId = p.nameHash; break;
+                }
+            }
+        }
+
+        /// <summary>Свои материалы скина (свет и тени под модель) вместо материалов из FBX — по совпадению исходного материала.</summary>
+        private static void ApplyMaterials(GameObject instance, CharacterSkin.MaterialOverride[] overrides)
+        {
+            if (overrides == null || overrides.Length == 0)
+            {
+                return;
+            }
+            foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] slots = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    foreach (CharacterSkin.MaterialOverride o in overrides)
+                    {
+                        if (o.source != null && o.material != null && slots[i] == o.source)
+                        {
+                            slots[i] = o.material;
+                            changed = true;
+                            break;
+                        }
+                    }
+                }
+                if (changed)
+                {
+                    r.sharedMaterials = slots;
                 }
             }
         }

@@ -25,6 +25,14 @@ namespace SurvivalLife.EditorTools
         private const string ResourcesSkins = "Assets/_Project/Resources/Skins";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
         private const string HeroId = "hero";
+        private const string SkinMaterialsFolder = SkinsFolder + "/Materials";
+
+        // Свет моделей персонажей — мягче общего Toon: тени у Meshy уже нарисованы в текстуре, а резкая вторая
+        // тень на низкополигональном теле ложится пятнами. Это только стартовые значения — дальше правятся в M_<id>.
+        private const float SkinShadowThreshold = -0.15f;
+        private const float SkinShadowSoftness = 0.3f;
+        private const float SkinAmbient = 0.5f;
+        private const float SkinShadowR = 0.72f, SkinShadowG = 0.64f, SkinShadowB = 0.64f; // оттенок тени
 
         /// <summary>Роли клипов. Порядок — приоритет при разборе имени файла (AimIdle — это Aim, а не Idle).</summary>
         public enum Role
@@ -368,7 +376,13 @@ namespace SurvivalLife.EditorTools
                     skin.runSpeed = skin.kind == SkinKind.Human ? 5f : 3.6f;
                     AssetDatabase.CreateAsset(skin, skinPath);
                 }
+                if (skin.model != model)
+                {
+                    skin.materials = new CharacterSkin.MaterialOverride[0]; // модель заменили — материалы от старой не подойдут
+                }
                 skin.model = model;
+                CreateSkinMaterials(skin, id, model, report);
+                FillMissingTextures(skin, id, path, report);
                 EditorUtility.SetDirty(skin);
 
                 if (isZombie)
@@ -493,6 +507,146 @@ namespace SurvivalLife.EditorTools
                     yield return path;
                 }
             }
+        }
+
+        /// <summary>
+        /// Свои Toon-материалы модели (Data/Skins/Materials/M_&lt;id&gt;) с мягким светом — один раз: уже созданные
+        /// (и подправленные вручную) не трогаем. Пересоздать — очистить список materials в скине.
+        /// </summary>
+        private static void CreateSkinMaterials(CharacterSkin skin, string id, GameObject model, List<string> report)
+        {
+            if (skin.materials != null && skin.materials.Length > 0)
+            {
+                return;
+            }
+            Shader toon = Shader.Find(ComicStyleMenu.ToonShaderName);
+            if (toon == null)
+            {
+                report.Add("! " + id + " — нет шейдера " + ComicStyleMenu.ToonShaderName + ", материалы оставлены из FBX");
+                return;
+            }
+            var overrides = new List<CharacterSkin.MaterialOverride>();
+            var seen = new HashSet<Material>();
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (Material source in r.sharedMaterials)
+                {
+                    if (source == null || !seen.Add(source))
+                    {
+                        continue;
+                    }
+                    var material = new Material(source);
+                    ComicStyleMenu.ToToon(material, toon);
+                    material.SetFloat("_ShadowThreshold", SkinShadowThreshold);
+                    material.SetFloat("_ShadowSoftness", SkinShadowSoftness);
+                    material.SetFloat("_Ambient", SkinAmbient);
+                    material.SetColor("_ShadowColor", new Color(SkinShadowR, SkinShadowG, SkinShadowB, 1f));
+                    EnsureFolderPath(SkinMaterialsFolder);
+                    string suffix = overrides.Count == 0 ? string.Empty : "_" + overrides.Count;
+                    string path = AssetDatabase.GenerateUniqueAssetPath(SkinMaterialsFolder + "/M_" + id + suffix + ".mat");
+                    material.name = Path.GetFileNameWithoutExtension(path);
+                    AssetDatabase.CreateAsset(material, path);
+                    overrides.Add(new CharacterSkin.MaterialOverride { source = source, material = material });
+                }
+            }
+            skin.materials = overrides.ToArray();
+            if (overrides.Count > 0)
+            {
+                report.Add("  материалы " + id + " → " + SkinMaterialsFolder + "/M_" + id + " (свет и тени — там)");
+            }
+        }
+
+        /// <summary>
+        /// Текстура не подцепилась из FBX (у Meshy она вшита в файл, а Unity её не назначает) — достаём вшитые текстуры
+        /// в Art/Models/Characters/Textures/&lt;id&gt; и ставим в материалы скина. Уже назначенные не трогаем.
+        /// Свои текстуры можно положить в ту же папку заранее — тогда возьмутся они.
+        /// </summary>
+        private static void FillMissingTextures(CharacterSkin skin, string id, string modelPath, List<string> report)
+        {
+            if (skin.materials == null)
+            {
+                return;
+            }
+            bool missing = false;
+            foreach (CharacterSkin.MaterialOverride o in skin.materials)
+            {
+                if (o.material != null && o.material.HasProperty("_BaseMap") && o.material.GetTexture("_BaseMap") == null)
+                {
+                    missing = true;
+                }
+            }
+            if (!missing)
+            {
+                return;
+            }
+
+            string folder = Path.GetDirectoryName(modelPath)?.Replace('\\', '/') + "/Textures/" + id;
+            List<Texture2D> textures = TexturesIn(folder);
+            if (textures.Count == 0 && AssetImporter.GetAtPath(modelPath) is ModelImporter importer)
+            {
+                EnsureFolderPath(folder);
+                importer.ExtractTextures(folder);
+                AssetDatabase.Refresh();
+                textures = TexturesIn(folder);
+            }
+            Texture2D baseMap = null;
+            Texture2D normal = null;
+            foreach (Texture2D texture in textures)
+            {
+                string name = texture.name.ToLowerInvariant();
+                if (name.Contains("normal") || name.Contains("nrm") || name.EndsWith("_n"))
+                {
+                    normal = normal != null ? normal : texture;
+                }
+                else if (name.Contains("basecolor") || name.Contains("albedo") || name.Contains("diffuse") || name.Contains("color"))
+                {
+                    baseMap = texture;
+                }
+                else if (baseMap == null && !name.Contains("metal") && !name.Contains("rough") && !name.Contains("occlusion") &&
+                         !name.EndsWith("_ao"))
+                {
+                    baseMap = texture;
+                }
+            }
+            if (baseMap == null)
+            {
+                report.Add("! " + id + " — текстура не нашлась ни в FBX, ни в " + folder +
+                           " (положи туда <id>_baseColor.png и снова Setup Skins) — модель будет белой");
+                return;
+            }
+            foreach (CharacterSkin.MaterialOverride o in skin.materials)
+            {
+                if (o.material == null || !o.material.HasProperty("_BaseMap") || o.material.GetTexture("_BaseMap") != null)
+                {
+                    continue;
+                }
+                o.material.SetTexture("_BaseMap", baseMap);
+                if (normal != null && o.material.GetTexture("_BumpMap") == null)
+                {
+                    o.material.SetTexture("_BumpMap", normal);
+                    o.material.EnableKeyword("_NORMALMAP");
+                }
+                EditorUtility.SetDirty(o.material);
+            }
+            report.Add("  текстура " + id + " → " + AssetDatabase.GetAssetPath(baseMap));
+        }
+
+        private static List<Texture2D> TexturesIn(string folder)
+        {
+            var list = new List<Texture2D>();
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                return list;
+            }
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
+            {
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid));
+                if (texture != null)
+                {
+                    list.Add(texture);
+                }
+            }
+            return list;
         }
 
         private static List<T> LoadAll<T>() where T : Object
