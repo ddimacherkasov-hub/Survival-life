@@ -3,13 +3,13 @@ using SurvivalLife.Combat;
 using SurvivalLife.Raid;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 
 namespace SurvivalLife.Visual
 {
     /// <summary>
     /// Просвет и силуэты (изометрия: стены закрывают героя и то, что рядом):
-    /// • каждый кадр сообщает шейдеру Toon, где герой, — всё между камерой и героем в круге <see cref="radius"/>
-    ///   вырезается (рейды и база, сцены пересоздавать не надо);
+    /// • на базе действует круговой просвет, в рейде его можно временно включить левым Alt;
     /// • герой за стеной — синий силуэт поверх стены;
     /// • враг, которого герой видит (между ними ничего), а камере его закрывает стена, — красный силуэт.
     ///   Враг за стеной и для героя — без силуэта (честно: герой его тоже не видит).
@@ -43,6 +43,8 @@ namespace SurvivalLife.Visual
         private Health heroHealth;
         private Material heroMaterial;
         private Material enemyMaterial;
+        private bool heroSilhouette;
+        private bool inRaid;
         private int positionId;
         private float nextScan;
         private float nextHeroRefresh;
@@ -103,7 +105,8 @@ namespace SurvivalLife.Visual
                 return;
             }
             Vector3 center = heroCollider != null ? heroCollider.bounds.center : hero.position + Vector3.up;
-            Shader.SetGlobalVector(positionId, new Vector4(center.x, center.y, center.z, radius));
+            bool cutaway = !inRaid || !heroSilhouette || (Keyboard.current != null && Keyboard.current.leftAltKey.isPressed);
+            Shader.SetGlobalVector(positionId, new Vector4(center.x, center.y, center.z, cutaway ? radius : 0f));
 
             // Оружие в руках меняется — новые части героя тоже помечаем
             if (Time.unscaledTime >= nextHeroRefresh)
@@ -145,6 +148,20 @@ namespace SurvivalLife.Visual
             hero = go.transform;
             heroCollider = go.GetComponent<Collider>();
             heroHealth = go.GetComponent<Health>();
+            inRaid = go.TryGetComponent<PlayerShooter>(out _);
+            // Only the Studio hero material writes the visible-player stencil bit.
+            var body = go.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (heroMaterial && body && body.sharedMaterial && body.sharedMaterial.HasProperty("_HeroMask")
+                && body.sharedMaterial.GetFloat("_HeroMask") > 0f)
+            {
+                var shader = Resources.Load<Shader>("Shaders/RaidSilhouette");
+                if (shader && shader.isSupported)
+                {
+                    heroMaterial.shader = shader;
+                    heroMaterial.SetColor("_SilhouetteColor", heroColor);
+                    heroSilhouette = true;
+                }
+            }
             heroEntry = new Entry();
             Refresh(heroEntry, go, heroMaterial, true);
             return true;

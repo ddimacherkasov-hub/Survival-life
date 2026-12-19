@@ -35,9 +35,10 @@ namespace SurvivalLife.Player
         public bool IsMoving => MoveDirection.sqrMagnitude > 0.0001f;
 
         /// <summary>
-        /// Куда смотреть вместо направления бега (прицел). Vector3.zero — смотреть по ходу движения.
+        /// Прицел разворачивает героя на месте и во время стрельбы.
         /// </summary>
         public Vector3 LookDirectionOverride { get; set; }
+        public bool CombatAim { get; set; }
 
         /// <summary>Отбросить героя (м/с по горизонтали). Используют боссы (топот).</summary>
         public void AddImpulse(Vector3 velocity)
@@ -49,8 +50,9 @@ namespace SurvivalLife.Player
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
-            // 3D-модель героя (Resources/Skins/Skin_Hero — меню Survival Life → Models → Setup Skins); нет — капсула
-            CharacterVisual.AttachFromResources(gameObject, CharacterVisual.HeroSkinPath);
+            var skin = Resources.Load<CharacterSkin>("Skins/Skin_RaidHero");
+            if (skin == null) skin = Resources.Load<CharacterSkin>(CharacterVisual.HeroSkinPath);
+            CharacterVisual.Attach(gameObject, skin);
 
             if (cameraTransform == null && Camera.main != null)
             {
@@ -82,7 +84,13 @@ namespace SurvivalLife.Player
             Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
             MoveDirection = InputToWorld(input);
 
-            Vector3 look = LookDirectionOverride.sqrMagnitude > 0.0001f ? LookDirectionOverride : MoveDirection;
+            Vector3 look = IsMoving ? MoveDirection : LookDirectionOverride;
+            if (CombatAim && IsMoving && LookDirectionOverride.sqrMagnitude > .0001f)
+            {
+                var aim = LookDirectionOverride.normalized;
+                var step = Vector3.Dot(aim,MoveDirection) < 0 ? -MoveDirection : MoveDirection;
+                look = Vector3.RotateTowards(aim,step.normalized,Mathf.Deg2Rad*48f,0);
+            }
             look.y = 0f;
             if (look.sqrMagnitude > 0.0001f)
             {

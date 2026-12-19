@@ -34,6 +34,9 @@ namespace SurvivalLife.Combat
         [SerializeField] private MuzzleFlash muzzleFlash;
 
         private CharacterVisual visual;
+        private Vector3 shotDirection;
+        private float holdAimUntil;
+        private WeaponData pendingFlash;
 
         [Header("Патроны")]
         [Tooltip("Рюкзак, из которого берутся патроны и оружие. Пусто — ищется на этом же объекте")]
@@ -222,6 +225,9 @@ namespace SurvivalLife.Combat
 
         private void OnDisable()
         {
+            movement.CombatAim = false;
+            movement.LookDirectionOverride = Vector3.zero;
+            pendingFlash = null;
             fireAction.Disable();
             reloadAction.Disable();
             swapAction.Disable();
@@ -321,6 +327,8 @@ namespace SurvivalLife.Combat
         {
             if (Weapon == null || bulletPrefab == null)
             {
+                movement.CombatAim = false;
+                movement.LookDirectionOverride = Vector3.zero;
                 return;
             }
 
@@ -348,7 +356,9 @@ namespace SurvivalLife.Combat
                     aimDirection = Flat(TargetPoint(CurrentTarget) - transform.position);
                 }
             }
-            movement.LookDirectionOverride = aimDirection;
+            movement.CombatAim = (fireHeld && aimDirection.sqrMagnitude > .001f) || Time.time < holdAimUntil;
+            movement.LookDirectionOverride = movement.CombatAim && aimDirection.sqrMagnitude < .001f
+                ? shotDirection : aimDirection;
 
             HandleReloadAndAmmoInput();
 
@@ -361,6 +371,28 @@ namespace SurvivalLife.Combat
             {
                 TryFire(aimDirection);
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (visual != null) visual.ApplyCombatStride();
+            var held = visual != null ? visual.Sidearm : null;
+            var flash = pendingFlash;
+            pendingFlash = null;
+            if (held == null || !held.Muzzle || visual.IsDead) return;
+            bool raise = movement.CombatAim || !movement.IsMoving;
+            var direction = flash ? shotDirection : movement.LookDirectionOverride;
+            if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
+            held.Present(direction, raise, flash != null, ReloadProgress);
+            if (flash) PlayFlash(flash, held.Muzzle.position, shotDirection);
+        }
+
+        private void PlayFlash(WeaponData current, Vector3 origin, Vector3 direction)
+        {
+            if (current.muzzleEffect != null)
+                Burst(current.muzzleEffect)?.Fire(origin, Quaternion.LookRotation(direction));
+            else if (muzzleFlash != null)
+                muzzleFlash.Flash(origin, direction);
         }
 
         // ---------- Тип патронов ----------
@@ -536,14 +568,13 @@ namespace SurvivalLife.Combat
             {
                 visual.Shoot();
             }
-            if (current.muzzleEffect != null)
-            {
-                Burst(current.muzzleEffect)?.Fire(spawn, Quaternion.LookRotation(direction));
-            }
-            else if (muzzleFlash != null)
-            {
-                muzzleFlash.Flash(spawn, direction);
-            }
+            // Keep hit detection at cover height. Draw the flash after the hands have moved.
+            shotDirection = direction;
+            holdAimUntil = Time.time + .25f;
+            movement.CombatAim = true;
+            movement.LookDirectionOverride = direction;
+            if (visual != null && visual.Sidearm != null) pendingFlash = current;
+            else PlayFlash(current, spawn, direction);
             if (current.shellEffect != null)
             {
                 // Гильза вылетает вправо-вверх от героя

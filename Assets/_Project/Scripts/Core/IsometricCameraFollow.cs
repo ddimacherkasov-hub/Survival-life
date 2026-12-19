@@ -16,7 +16,7 @@ namespace SurvivalLife.Core
         [Tooltip("Расстояние от цели вдоль взгляда камеры")]
         [SerializeField] private float distance = 30f;
         [Tooltip("Размер обзора: больше = виднее больше карты")]
-        [SerializeField] private float orthographicSize = 9f;
+        [SerializeField] private float orthographicSize = 7f;
 
         [Header("Плавность")]
         [SerializeField] private float smoothTime = 0.15f;

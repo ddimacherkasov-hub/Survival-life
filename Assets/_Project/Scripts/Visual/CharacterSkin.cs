@@ -46,6 +46,8 @@ namespace SurvivalLife.Visual
         public SkinKind kind = SkinKind.Zombie;
         [Tooltip("Рост в метрах при размере 1 (у зомби умножается на размер типа)")]
         [Min(0.2f)] public float height = 1.8f;
+        [Tooltip("Считать рост по исходной позе модели и учитывать зазор CharacterController")]
+        public bool fitStandingMesh;
         [Tooltip("Если модель смотрит не вперёд — поворот вокруг вертикали, градусы")]
         public float yawOffset;
         [Tooltip("Свой аниматор (пусто — общий по виду)")]

@@ -21581,7 +21581,7 @@ MonoBehaviour:
   target: {fileID: 1493790379}
   angles: {x: 35, y: 45, z: 0}
   distance: 30
-  orthographicSize: 9
+  orthographicSize: 7
   smoothTime: 0.15
   shakeMultiplier: 1
 --- !u!81 &607198564
@@ -21627,7 +21627,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 9
+  orthographic size: 7
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2

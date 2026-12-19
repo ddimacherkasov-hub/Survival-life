@@ -23,6 +23,22 @@ namespace SurvivalLife.Visual
         private const float Smoothing = 10f;
 
         private Animator animator;
+        public SidearmPose Sidearm { get; private set; }
+        private int strideId;
+        private CombatStride combatStride;
+        private PlayerShooter shooter;
+        private SurvivalLife.Player.PlayerMovement player;
+
+        private void LateUpdate()
+        {
+            // At base there is no shooter to apply the stride before the weapon pose.
+            if (combatStride != null && !shooter) ApplyCombatStride();
+        }
+
+        public void ApplyCombatStride()
+        {
+            if (!dead && Time.deltaTime > 0) combatStride?.Apply();
+        }
         private Transform model;
         private Transform held;
         private Transform heldLeft;
@@ -81,7 +97,9 @@ namespace SurvivalLife.Visual
             model.localRotation = Quaternion.Euler(0f, skin.yawOffset, 0f);
             model.localScale = Vector3.one;
             ApplyMaterials(instance, skin.materials);
-            FitToHeight(skin.height * bodyScale, feet);
+            float height = skin.height * bodyScale;
+            if (!skin.fitStandingMesh || !FitStandingMesh(height, feet))
+                FitToHeight(height, feet);
 
             // Пули и лучи видимости упираются только в коллайдеры «кубиков»
             foreach (Collider c in instance.GetComponentsInChildren<Collider>(true))
@@ -95,12 +113,17 @@ namespace SurvivalLife.Visual
                 animator = instance.AddComponent<Animator>();
             }
             animator.applyRootMotion = false; // двигают NavMeshAgent и CharacterController
-            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            animator.cullingMode = skin.fitStandingMesh ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;
             RuntimeAnimatorController controller = skin.controller != null
                 ? skin.controller
                 : Resources.Load<RuntimeAnimatorController>(skin.kind == SkinKind.Human ? HumanControllerPath : ZombieControllerPath);
             animator.runtimeAnimatorController = controller;
             CacheParameters();
+            if (strideId != 0 && animator.isHuman && TryGetComponent(out player))
+            {
+                TryGetComponent(out shooter);
+                combatStride = new CombatStride(animator);
+            }
 
             runSpeed = skin.runSpeed * bodyScale;
             foreach (CharacterSkin.Attachment attachment in skin.attachments)
@@ -164,6 +187,7 @@ namespace SurvivalLife.Visual
         /// <summary>Оружие в руке (герой, рейдеры); null — убрать. Парное (узи) — второе зеркально в левой.</summary>
         public void SetWeapon(WeaponData weapon)
         {
+            Sidearm = null;
             if (held != null)
             {
                 Destroy(held.gameObject);
@@ -179,6 +203,8 @@ namespace SurvivalLife.Visual
                 return;
             }
             held = AttachToBone(weapon.model, HumanBodyBones.RightHand, weapon.gripPosition, weapon.gripRotation, weapon.modelScale);
+            if (held && !weapon.dualWield && held.Find("Muzzle") is Transform muzzle)
+                Sidearm = new SidearmPose(animator, held, muzzle);
             if (weapon.dualWield)
             {
                 Vector3 p = weapon.gripPosition;
@@ -213,6 +239,11 @@ namespace SurvivalLife.Visual
             float k = 1f - Mathf.Exp(-Smoothing * dt);
             move = Vector2.Lerp(move, new Vector2(local.x, local.z) / runSpeed, k);
             speed = Mathf.Lerp(speed, velocity.magnitude / runSpeed, k);
+            if (strideId != 0)
+            {
+                float rate = combatStride != null ? combatStride.Cadence(player.CombatAim, speed, dt) : 1f;
+                animator.SetFloat(strideId, local.z < -.1f ? -rate : rate);
+            }
             if (speedId != 0)
             {
                 animator.SetFloat(speedId, speed);
@@ -257,6 +288,7 @@ namespace SurvivalLife.Visual
                 switch (p.name)
                 {
                     case "Speed": speedId = p.nameHash; break;
+                    case "StrideDirection": strideId = p.nameHash; break;
                     case "MoveX": moveXId = p.nameHash; break;
                     case "MoveZ": moveZId = p.nameHash; break;
                     case "Attack": attackId = p.nameHash; break;
@@ -339,6 +371,33 @@ namespace SurvivalLife.Visual
                 return capsule.center.y - capsule.height * 0.5f;
             }
             return 0f;
+        }
+
+        // SkinnedMeshRenderer.bounds includes padding for animation. Measure once, before
+        // assigning the AnimatorController, while the hero is still in the upright bind pose.
+        private bool FitStandingMesh(float targetHeight, float feet)
+        {
+            var mesh = new Mesh();
+            float bottom = float.PositiveInfinity, top = float.NegativeInfinity;
+            foreach (var part in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!part.enabled || !part.sharedMesh) continue;
+                part.BakeMesh(mesh);
+                var toLocal = model.worldToLocalMatrix * part.transform.localToWorldMatrix;
+                foreach (var vertex in mesh.vertices)
+                {
+                    float y = toLocal.MultiplyPoint3x4(vertex).y;
+                    bottom = Mathf.Min(bottom, y);
+                    top = Mathf.Max(top, y);
+                }
+            }
+            Destroy(mesh);
+            if (top - bottom < .01f) return false;
+            if (TryGetComponent(out CharacterController capsule)) feet -= capsule.skinWidth;
+            float scale = targetHeight / (top - bottom);
+            model.localScale = Vector3.one * scale;
+            model.localPosition = Vector3.up * (feet - bottom * scale);
+            return true;
         }
 
         private void FitToHeight(float targetHeight, float feet)
