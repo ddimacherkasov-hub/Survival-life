@@ -17,8 +17,19 @@ MonoBehaviour:
   nameKey: item.cloth.name
   descriptionKey: item.cloth.desc
   category: 0
+  drink: 0
   maxStack: 20
   lootWeight: 0.6
+  rarity: 0
+  weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b24c7f788b3643e4ab6b8e4368706463, type: 3}
   prototypeColor: {r: 0.8, g: 0.7, b: 0.85, a: 1}

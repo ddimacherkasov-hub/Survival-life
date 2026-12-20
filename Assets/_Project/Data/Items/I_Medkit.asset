@@ -17,8 +17,19 @@ MonoBehaviour:
   nameKey: item.medkit.name
   descriptionKey: item.medkit.desc
   category: 2
+  drink: 0
   maxStack: 3
   lootWeight: 0.15
+  rarity: 0
+  weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 50
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d9e33aa52ec1d32478b8411c362f8315, type: 3}
   prototypeColor: {r: 0.9, g: 0.25, b: 0.25, a: 1}

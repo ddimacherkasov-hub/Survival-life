@@ -17,8 +17,19 @@ MonoBehaviour:
   nameKey: item.metal.name
   descriptionKey: item.metal.desc
   category: 0
+  drink: 0
   maxStack: 20
   lootWeight: 0.6
+  rarity: 0
+  weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3a60ff44292c37d408f808ecd5f80d2b, type: 3}
   prototypeColor: {r: 0.6, g: 0.63, b: 0.68, a: 1}

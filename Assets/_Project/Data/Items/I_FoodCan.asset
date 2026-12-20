@@ -17,8 +17,19 @@ MonoBehaviour:
   nameKey: item.food_can.name
   descriptionKey: item.food_can.desc
   category: 3
+  drink: 0
   maxStack: 10
   lootWeight: 0.5
+  rarity: 0
+  weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 5
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 98a49dcb42d24de4b9a25712fd97fd4f, type: 3}
   prototypeColor: {r: 0.75, g: 0.55, b: 0.35, a: 1}

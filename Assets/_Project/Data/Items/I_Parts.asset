@@ -17,8 +17,19 @@ MonoBehaviour:
   nameKey: item.parts.name
   descriptionKey: item.parts.desc
   category: 0
+  drink: 0
   maxStack: 15
   lootWeight: 0.3
+  rarity: 0
+  weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0707a93632b5cad46972a2eb148b4672, type: 3}
   prototypeColor: {r: 0.4, g: 0.4, b: 0.45, a: 1}
