@@ -43,6 +43,9 @@ namespace SurvivalLife.Visual
 
         [Tooltip("FBX (Rig: Humanoid) или префаб с Animator")]
         public GameObject model;
+        [Tooltip("Пистолет и вариант меша с позами кистей под его рукоятку")]
+        public GameObject pistolPrefab;
+        public Mesh pistolGripMesh;
         public SkinKind kind = SkinKind.Zombie;
         [Tooltip("Рост в метрах при размере 1 (у зомби умножается на размер типа)")]
         [Min(0.2f)] public float height = 1.8f;

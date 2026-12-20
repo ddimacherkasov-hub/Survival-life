@@ -24,6 +24,7 @@ namespace SurvivalLife.Visual
 
         private Animator animator;
         public SidearmPose Sidearm { get; private set; }
+        private CharacterSkin activeSkin;
         private int strideId;
         private CombatStride combatStride;
         private PlayerShooter shooter;
@@ -86,6 +87,7 @@ namespace SurvivalLife.Visual
 
         private void Build(CharacterSkin skin, float bodyScale)
         {
+            activeSkin = skin;
             health = GetComponent<Health>();
             HideProtoParts(skin.keepParts);
 
@@ -187,6 +189,7 @@ namespace SurvivalLife.Visual
         /// <summary>Оружие в руке (герой, рейдеры); null — убрать. Парное (узи) — второе зеркально в левой.</summary>
         public void SetWeapon(WeaponData weapon)
         {
+            Sidearm?.ReleaseGrip();
             Sidearm = null;
             if (held != null)
             {
@@ -204,7 +207,10 @@ namespace SurvivalLife.Visual
             }
             held = AttachToBone(weapon.model, HumanBodyBones.RightHand, weapon.gripPosition, weapon.gripRotation, weapon.modelScale);
             if (held && !weapon.dualWield && held.Find("Muzzle") is Transform muzzle)
-                Sidearm = new SidearmPose(animator, held, muzzle);
+            {
+                var grip = activeSkin && weapon.model == activeSkin.pistolPrefab ? activeSkin.pistolGripMesh : null;
+                Sidearm = new SidearmPose(animator, held, muzzle, grip);
+            }
             if (weapon.dualWield)
             {
                 Vector3 p = weapon.gripPosition;

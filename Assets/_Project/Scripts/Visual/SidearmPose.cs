@@ -7,10 +7,13 @@ namespace SurvivalLife.Visual
     {
         private readonly Transform gun, chest, head, face;
         private readonly Arm right, left;
+        private readonly SkinnedMeshRenderer body;
+        private readonly Mesh relaxedMesh;
+        private readonly int supportKey;
         public Transform Muzzle { get; }
         private float kick;
 
-        public SidearmPose(Animator a, Transform gun, Transform muzzle)
+        public SidearmPose(Animator a, Transform gun, Transform muzzle, Mesh grip = null)
         {
             this.gun = gun;
             Muzzle = muzzle;
@@ -19,6 +22,22 @@ namespace SurvivalLife.Visual
             face = head ? head.Find("headfront") : null;
             right = new Arm(a, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
             left = new Arm(a, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
+            if (!grip) return;
+            int triggerKey = grip.GetBlendShapeIndex("RightGrip");
+            supportKey = grip.GetBlendShapeIndex("LeftGrip");
+            var renderer = a.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (!renderer || !renderer.sharedMesh || triggerKey < 0 || supportKey < 0 ||
+                renderer.sharedMesh.vertexCount != grip.vertexCount || renderer.bones.Length != grip.bindposeCount) return;
+            body = renderer;
+            relaxedMesh = body.sharedMesh;
+            body.sharedMesh = grip;
+            body.SetBlendShapeWeight(triggerKey, 100);
+            body.SetBlendShapeWeight(supportKey, 100);
+        }
+
+        public void ReleaseGrip()
+        {
+            if (body) body.sharedMesh = relaxedMesh;
         }
 
         public void Present(Vector3 forward, bool raised, bool fired, float reload)
@@ -44,13 +63,14 @@ namespace SurvivalLife.Visual
             var grip = middle + reach * (forward * ((raised ? .87f : .67f) - .34f*dip - .08f*kick)
                        + up * (lift - .17f*dip + .045f*kick) + side*.035f);
             Quaternion aim = Quaternion.LookRotation(forward,up) * Quaternion.Euler((raised ? 0 : 24) - 9*kick - 20*dip,0,-25*dip);
-            var wrist = grip + aim * new Vector3(.061f,-.016f,-.123f);
+            var wrist = grip + aim * (body ? new Vector3(.045f,0,-.125f) : new Vector3(.061f,-.016f,-.123f));
             right.Solve(wrist, side*.52f-up);
-            right.hand.rotation = aim * Quaternion.LookRotation(Vector3.down, new Vector3(-.74f,-.07f,1));
+            right.hand.rotation = aim * (body ? Quaternion.Euler(90,0,0) : Quaternion.LookRotation(Vector3.down, new Vector3(-.74f,-.07f,1)));
             gun.SetPositionAndRotation(right.hand.position + (grip-wrist),aim);
-            var support = gun.position + aim * new Vector3(-.096f,-.058f,-.097f);
+            var support = gun.position + aim * (body ? new Vector3(-.07f,-.016f,-.105f) : new Vector3(-.096f,-.058f,-.097f));
             left.Solve(support - reach*dip*(up*.35f+side*.1f),-side*.52f-up);
-            left.hand.rotation = aim * Quaternion.LookRotation(Vector3.down, new Vector3(.85f,-.06f,1));
+            left.hand.rotation = aim * (body ? Quaternion.Euler(90,0,0) : Quaternion.LookRotation(Vector3.down, new Vector3(.85f,-.06f,1)));
+            if (body) body.SetBlendShapeWeight(supportKey,100f * (1 - dip));
         }
 
         private sealed class Arm
