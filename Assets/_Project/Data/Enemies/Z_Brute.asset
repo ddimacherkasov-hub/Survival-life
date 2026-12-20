@@ -17,6 +17,12 @@ MonoBehaviour:
   nameKey: enemy.brute.name
   maxHealth: 280
   aimPriority: 1
+  armor: 0
+  fireMultiplier: 1
+  acidMultiplier: 1
+  explosiveMultiplier: 1
+  headshotBonus: 1
+  legshotBonus: 1
   wanderSpeed: 0.8
   investigateSpeed: 1.6
   chaseSpeed: 2.4
@@ -28,6 +34,8 @@ MonoBehaviour:
   attackDamage: 30
   attackCooldown: 1.8
   projectileSpeed: 12
+  burnOnHitDps: 0
+  burnOnHitDuration: 0
   lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
   dropChance: 1
   xpReward: 20
@@ -35,3 +43,8 @@ MonoBehaviour:
   bodyColor: {r: 0.36, g: 0.44, b: 0.32, a: 1}
   armColor: {r: 0.24, g: 0.29, b: 0.21, a: 1}
   scale: 1.45
+  skin: {fileID: 11400000, guid: 6dd102f7f17e7b141b327291511051be, type: 2}
+  skinVariants:
+  - {fileID: 11400000, guid: 2a9b9af285dc3ca4b8134b31795a1e3a, type: 2}
+  - {fileID: 11400000, guid: 58b2d4c71310e6c44a94f6a1b5fee8f2, type: 2}
+  bloodColor: {r: 0.58, g: 0.04, b: 0.04, a: 1}
