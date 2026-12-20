@@ -17,14 +17,19 @@ MonoBehaviour:
   nameKey: item.radio_amplifier.name
   descriptionKey: item.radio_amplifier.desc
   category: 5
+  drink: 0
   maxStack: 1
   lootWeight: 0.01
+  rarity: 0
   weapon: {fileID: 0}
   ammoType: 0
   ammoDamageMultiplier: 1
   ammoPierce: 0
   ammoBurnDps: 0
   ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5e4bfde96bc71c7459b755c9702b4d95, type: 3}
   prototypeColor: {r: 0.4, g: 0.85, b: 0.95, a: 1}

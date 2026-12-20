@@ -17,14 +17,19 @@ MonoBehaviour:
   nameKey: item.radio_copper_coil.name
   descriptionKey: item.radio_copper_coil.desc
   category: 5
+  drink: 0
   maxStack: 1
   lootWeight: 0.01
+  rarity: 0
   weapon: {fileID: 0}
   ammoType: 0
   ammoDamageMultiplier: 1
   ammoPierce: 0
   ammoBurnDps: 0
   ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 22a53be0fcf62964892d7f2257fe6bd0, type: 3}
   prototypeColor: {r: 0.85, g: 0.5, b: 0.25, a: 1}

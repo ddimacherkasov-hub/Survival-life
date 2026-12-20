@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: item.grandpa_headphones.name
   descriptionKey: item.grandpa_headphones.desc
   category: 5
+  drink: 0
   maxStack: 1
   lootWeight: 0.01
   rarity: 0
@@ -30,5 +31,5 @@ MonoBehaviour:
   armor: 0
   setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 73cd92c51366f4e4ca007fa940159435, type: 3}
   prototypeColor: {r: 0.35, g: 0.3, b: 0.25, a: 1}
