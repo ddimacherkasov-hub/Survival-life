@@ -133,7 +133,7 @@ namespace SurvivalLife.EditorTools
                 var skin = AssetDatabase.LoadAssetAtPath<CharacterSkin>(SkinsFolder + "/Skin_" + id + ".asset");
                 if (CreatureModels.IsCreature(id) && skin != null)
                 {
-                    CreatureModels.SetupSkin(skin, id, path, false, creatures); // свой аниматор (Матка)
+                    CreatureModels.SetupSkin(skin, id, path, false, creatures, rebuild: true); // свой аниматор (Матка)
                     EditorUtility.SetDirty(skin);
                 }
             }

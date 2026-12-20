@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c6b77d65316746e6a93e6439e6da13cd, type: 3}
-  m_Name: Skin_armored_2
+  m_Name: Skin_police
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
-  model: {fileID: 919132149155446097, guid: c38963ef71603834ca2b6d8a95934cf4, type: 3}
+  model: {fileID: 919132149155446097, guid: 3fe9a405746a80b458c792f304bd3728, type: 3}
   pistolPrefab: {fileID: 0}
   pistolGripMesh: {fileID: 0}
   kind: 0
@@ -23,6 +23,6 @@ MonoBehaviour:
   runSpeed: 4
   attachments: []
   materials:
-  - source: {fileID: 4611759551533685079, guid: c38963ef71603834ca2b6d8a95934cf4, type: 3}
-    material: {fileID: 2100000, guid: b70f155ec7b995841b990a6d31125744, type: 2}
+  - source: {fileID: 4611759551533685079, guid: 3fe9a405746a80b458c792f304bd3728, type: 3}
+    material: {fileID: 2100000, guid: 3409f5b64ea01214cb9fef869d99db7f, type: 2}
   keepParts: []

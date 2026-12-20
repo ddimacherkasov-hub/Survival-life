@@ -80,8 +80,12 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        /// <summary>Рост и скорость — только новому скину; аниматор — пересобирается всегда (вручную его не правят).</summary>
-        public static void SetupSkin(CharacterSkin skin, string id, string modelPath, bool created, List<string> report)
+        /// <summary>
+        /// Рост и скорость — только новому скину. Аниматор: Setup Skins собирает, если его ещё нет;
+        /// Build Animators (rebuild) — пересобирает (после новых клипов в FBX).
+        /// </summary>
+        public static void SetupSkin(CharacterSkin skin, string id, string modelPath, bool created, List<string> report,
+            bool rebuild = false)
         {
             id = id.ToLowerInvariant();
             (float height, float runSpeed, string controllerName) = Defaults[id];
@@ -93,7 +97,9 @@ namespace SurvivalLife.EditorTools
                 skin.fitStandingMesh = true;
             }
             EnsureImport(modelPath);
-            skin.controller = BuildController(modelPath, SkinsFolder + "/" + controllerName + ".controller", report);
+            string path = SkinsFolder + "/" + controllerName + ".controller";
+            var existing = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(path);
+            skin.controller = existing != null && !rebuild ? existing : BuildController(modelPath, path, report);
         }
 
         /// <summary>
