@@ -17,9 +17,19 @@ MonoBehaviour:
   nameKey: item.rifle.name
   descriptionKey: item.rifle.desc
   category: 4
+  drink: 0
   maxStack: 1
   lootWeight: 0.05
+  rarity: 0
   weapon: {fileID: 11400000, guid: 0bb8d6ef806105b4b831d11b07e309ae, type: 2}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4c3963602e122b04f8bb56160b57544b, type: 3}
   prototypeColor: {r: 0.25, g: 0.28, b: 0.22, a: 1}

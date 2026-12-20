@@ -17,9 +17,19 @@ MonoBehaviour:
   nameKey: item.shotgun.name
   descriptionKey: item.shotgun.desc
   category: 4
+  drink: 0
   maxStack: 1
   lootWeight: 0.06
+  rarity: 0
   weapon: {fileID: 11400000, guid: d1c5deb7714728845ab00b616922b41d, type: 2}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4bc902c3e960a2945b62e11c69634bed, type: 3}
   prototypeColor: {r: 0.35, g: 0.22, b: 0.15, a: 1}
