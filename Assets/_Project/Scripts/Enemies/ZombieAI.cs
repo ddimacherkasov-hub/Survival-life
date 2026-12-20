@@ -139,7 +139,11 @@ namespace SurvivalLife.Enemies
             {
                 hitEffect.SetTint(data.BloodTint); // зелёная/тёмная кровь у особых типов
             }
-            visual = CharacterVisual.Attach(gameObject, data.PickSkin(), bodyScale); // 3D-модель (случайный вид), если есть
+            // 3D-модель (случайный вид), если есть; на локации со своими моделями — из них (медсёстры в Больнице)
+            string locationId = data.locationSkins != null && data.locationSkins.Length > 0
+                ? SurvivalLife.Raid.RaidStats.CurrentLocationId()
+                : null;
+            visual = CharacterVisual.Attach(gameObject, data.PickSkin(locationId), bodyScale);
 
             health.Configure(data.maxHealth, data.aimPriority);
         }

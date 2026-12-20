@@ -87,13 +87,49 @@ namespace SurvivalLife.Enemies
         [Tooltip("Другие виды того же типа (модели <id>_2.fbx, <id>_3.fbx…). Каждый зомби при появлении берёт случайный " +
                  "из skin и этого списка. Setup Skins заполняет сам")]
         public SurvivalLife.Visual.CharacterSkin[] skinVariants = new SurvivalLife.Visual.CharacterSkin[0];
+        [Tooltip("Свои модели на отдельных локациях (Больница — медсёстры вместо обычных ходоков). Там они заменяют " +
+                 "skin и skinVariants. Setup Skins заполняет сам (ModelsMenu.LocationVariant)")]
+        public LocationSkins[] locationSkins = new LocationSkins[0];
         [Tooltip("Цвет крови (попадания, смерть): красная — обычная, зелёная — Матка, личинки, Плевун; тёмная — обугленные")]
         public Color bloodColor = new Color(0.58f, 0.04f, 0.04f);
 
-        /// <summary>Случайный вид: skin или один из skinVariants (пустые пропускаются); null — моделей нет.</summary>
-        public SurvivalLife.Visual.CharacterSkin PickSkin()
+        /// <summary>Модели этого зомби на одной локации.</summary>
+        [System.Serializable]
+        public class LocationSkins
+        {
+            [Tooltip("id локации (Data/Locations): hospital")]
+            public string locationId;
+            public SurvivalLife.Visual.CharacterSkin[] skins = new SurvivalLife.Visual.CharacterSkin[0];
+        }
+
+        /// <summary>
+        /// Случайный вид: на локации со своими моделями (<see cref="locationSkins"/>) — одна из них; иначе skin или
+        /// один из skinVariants (пустые пропускаются); null — моделей нет.
+        /// </summary>
+        public SurvivalLife.Visual.CharacterSkin PickSkin(string locationId = null)
         {
             var all = new System.Collections.Generic.List<SurvivalLife.Visual.CharacterSkin>();
+            if (!string.IsNullOrEmpty(locationId) && locationSkins != null)
+            {
+                foreach (LocationSkins entry in locationSkins)
+                {
+                    if (entry == null || entry.locationId != locationId || entry.skins == null)
+                    {
+                        continue;
+                    }
+                    foreach (SurvivalLife.Visual.CharacterSkin s in entry.skins)
+                    {
+                        if (s != null)
+                        {
+                            all.Add(s);
+                        }
+                    }
+                }
+                if (all.Count > 0)
+                {
+                    return all[Random.Range(0, all.Count)];
+                }
+            }
             if (skin != null)
             {
                 all.Add(skin);

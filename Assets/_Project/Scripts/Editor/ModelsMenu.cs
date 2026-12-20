@@ -394,6 +394,18 @@ namespace SurvivalLife.EditorTools
                 {
                     isZombie = isVariant = true;
                 }
+                // nurse.fbx, nurse_2.fbx… — модели зомби только на одной локации (медсёстры-ходоки в Больнице)
+                string localId = LocationVariant(id) ?? (VariantBaseId(id) is string localBase ? LocationVariant(localBase) : null);
+                string localLocation = null;
+                if (!isHero && !isZombie && !isRaider && localId != null)
+                {
+                    string[] parts = localId.Split('@');
+                    if (zombies.TryGetValue(parts[0], out zombie))
+                    {
+                        isZombie = true;
+                        localLocation = parts[1];
+                    }
+                }
                 if (!isHero && !isZombie && !isRaider)
                 {
                     report.Add("? " + id + " — нет такого зомби/рейдера (имя файла = id: walker, raider_shooter, boss_brute, hero; " +
@@ -436,7 +448,11 @@ namespace SurvivalLife.EditorTools
 
                 if (isZombie)
                 {
-                    if (isVariant)
+                    if (localLocation != null)
+                    {
+                        AddLocationSkin(zombie, localLocation, skin);
+                    }
+                    else if (isVariant)
                     {
                         var variants = new List<CharacterSkin>();
                         foreach (CharacterSkin v in zombie.skinVariants ?? new CharacterSkin[0])
@@ -470,7 +486,8 @@ namespace SurvivalLife.EditorTools
                     }
                     EditorUtility.SetDirty(raider);
                 }
-                report.Add("✓ " + id + " → " + skinPath + (isVariant ? " (вид зомби " + zombie.id + ")" : string.Empty));
+                report.Add("✓ " + id + " → " + skinPath + (localLocation != null ? " (" + zombie.id + " на локации " + localLocation + ")"
+                    : isVariant ? " (вид зомби " + zombie.id + ")" : string.Empty));
             }
 
             foreach (string path in ModelFiles(ModelImportRules.WeaponsFolder))
@@ -559,6 +576,45 @@ namespace SurvivalLife.EditorTools
         // ---------- Вспомогательное ----------
 
         /// <summary>«charred_2» → «charred»; без числового хвоста — null.</summary>
+        /// <summary>
+        /// Модели зомби только для одной локации: id модели → «id зомби@id локации». Там они заменяют обычные виды
+        /// (ZombieData.locationSkins); _2, _3… — ещё виды того же. Новую пару — сюда.
+        /// </summary>
+        private static string LocationVariant(string id)
+        {
+            switch (id)
+            {
+                case "nurse": return "walker@hospital"; // медсёстры — ходоки Больницы
+                default: return null;
+            }
+        }
+
+        private static void AddLocationSkin(ZombieData zombie, string locationId, CharacterSkin skin)
+        {
+            var entries = new List<ZombieData.LocationSkins>(zombie.locationSkins ?? new ZombieData.LocationSkins[0]);
+            ZombieData.LocationSkins entry = entries.Find(e => e != null && e.locationId == locationId);
+            if (entry == null)
+            {
+                entry = new ZombieData.LocationSkins { locationId = locationId };
+                entries.Add(entry);
+            }
+            var skins = new List<CharacterSkin>();
+            foreach (CharacterSkin s in entry.skins ?? new CharacterSkin[0])
+            {
+                if (s != null && !skins.Contains(s))
+                {
+                    skins.Add(s);
+                }
+            }
+            if (!skins.Contains(skin))
+            {
+                skins.Add(skin);
+            }
+            skins.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            entry.skins = skins.ToArray();
+            zombie.locationSkins = entries.ToArray();
+        }
+
         private static string VariantBaseId(string id)
         {
             int cut = id.LastIndexOf('_');

@@ -47,4 +47,5 @@ MonoBehaviour:
   skinVariants:
   - {fileID: 11400000, guid: d7e9a9b80687fcd4b92e8a7a310153d5, type: 2}
   - {fileID: 11400000, guid: c91e7c79629db1748b9f1f1e24946423, type: 2}
+  locationSkins: []
   bloodColor: {r: 0.35, g: 0.62, b: 0.08, a: 1}
