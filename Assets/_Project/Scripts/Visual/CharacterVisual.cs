@@ -23,6 +23,7 @@ namespace SurvivalLife.Visual
 
         private const float HitInterval = 0.4f;
         private const float Smoothing = 10f;
+        private const float MaxMoveRate = 2.5f; // во сколько раз можно ускорить ходьбу/бег (MoveRate)
         private const float ActionsFade = 0.1f;   // за сколько секунд слой действий включается и гаснет
         private const float ActionsFadeOutAt = 0.7f; // с какой доли клипа удара/попадания начинать гасить
 
@@ -62,6 +63,7 @@ namespace SurvivalLife.Visual
         private float actionsHoldUntil;
 
         private int speedId;
+        private int moveRateId;
         private int moveXId;
         private int moveZId;
         private int attackId;
@@ -315,6 +317,11 @@ namespace SurvivalLife.Visual
             {
                 animator.SetFloat(speedId, speed);
             }
+            if (moveRateId != 0)
+            {
+                // Speed выше 1 — быстрее клипа бега: ускоряем ходьбу/бег, чтобы ноги не скользили
+                animator.SetFloat(moveRateId, Mathf.Clamp(speed, 1f, MaxMoveRate));
+            }
             if (moveXId != 0)
             {
                 animator.SetFloat(moveXId, move.x);
@@ -364,7 +371,7 @@ namespace SurvivalLife.Visual
 
         private void CacheParameters()
         {
-            speedId = moveXId = moveZId = attackId = hitId = shootId = reloadId = throwId = deadId = 0;
+            speedId = moveRateId = moveXId = moveZId = attackId = hitId = shootId = reloadId = throwId = deadId = 0;
             parameters.Clear();
             if (animator.runtimeAnimatorController == null)
             {
@@ -376,6 +383,7 @@ namespace SurvivalLife.Visual
                 switch (p.name)
                 {
                     case "Speed": speedId = p.nameHash; break;
+                    case "MoveRate": moveRateId = p.nameHash; break;
                     case "StrideDirection": strideId = p.nameHash; break;
                     case "MoveX": moveXId = p.nameHash; break;
                     case "MoveZ": moveZId = p.nameHash; break;

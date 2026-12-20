@@ -243,6 +243,13 @@ namespace SurvivalLife.EditorTools
                 tree.AddChild(idle, 0f);
                 tree.AddChild(walk, 0.5f);
                 tree.AddChild(run, 1f);
+                // Быстрее клипа бега (Бегун 6 м/с) — клип быстрее, а не скольжение ногами
+                controller.AddParameter(new AnimatorControllerParameter
+                {
+                    name = "MoveRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f,
+                });
+                locomotion.speedParameter = "MoveRate";
+                locomotion.speedParameterActive = true;
             }
             body.defaultState = locomotion;
 
