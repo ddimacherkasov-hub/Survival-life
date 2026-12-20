@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Matriarch_Burst
-      takeName: Armature|Matriarch_Burst
-      internalID: -5574872132517015071
+      name: Larva_Bite
+      takeName: Armature|Larva_Bite
+      internalID: -8815429463430149285
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 16
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -61,11 +61,11 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Matriarch_Crawl
-      takeName: Armature|Matriarch_Crawl
-      internalID: -1789076252158985338
+      name: Larva_Crawl
+      takeName: Armature|Larva_Crawl
+      internalID: -2151201461392561207
       firstFrame: 0
-      lastFrame: 36
+      lastFrame: 24
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -90,9 +90,9 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Matriarch_Death
-      takeName: Armature|Matriarch_Death
-      internalID: -2782404853947585008
+      name: Larva_Death
+      takeName: Armature|Larva_Death
+      internalID: -6702033347397630376
       firstFrame: 0
       lastFrame: 60
       wrapMode: 0
@@ -119,9 +119,9 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Matriarch_Hit
-      takeName: Armature|Matriarch_Hit
-      internalID: -615658111901897396
+      name: Larva_Hit
+      takeName: Armature|Larva_Hit
+      internalID: 1498428952368993449
       firstFrame: 0
       lastFrame: 12
       wrapMode: 0
@@ -148,11 +148,11 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Matriarch_Idle
-      takeName: Armature|Matriarch_Idle
-      internalID: 4331710867096220858
+      name: Larva_Idle
+      takeName: Armature|Larva_Idle
+      internalID: -2351674523311039848
       firstFrame: 0
-      lastFrame: 90
+      lastFrame: 60
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -160,64 +160,6 @@ ModelImporter:
       loop: 0
       hasAdditiveReferencePose: 0
       loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 0
-      loopBlendPositionY: 0
-      loopBlendPositionXZ: 0
-      keepOriginalOrientation: 0
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 0
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Matriarch_Lob
-      takeName: Armature|Matriarch_Lob
-      internalID: 6810227768940409832
-      firstFrame: 0
-      lastFrame: 36
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 0
-      loopBlend: 0
-      loopBlendOrientation: 0
-      loopBlendPositionY: 0
-      loopBlendPositionXZ: 0
-      keepOriginalOrientation: 0
-      keepOriginalPositionY: 1
-      keepOriginalPositionXZ: 0
-      heightFromFeet: 0
-      mirror: 0
-      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
-      curves: []
-      events: []
-      transformMask: []
-      maskType: 3
-      maskSource: {instanceID: 0}
-      additiveReferencePoseFrame: 0
-    - serializedVersion: 16
-      name: Matriarch_Spit
-      takeName: Armature|Matriarch_Spit
-      internalID: -6547090985096895575
-      firstFrame: 0
-      lastFrame: 27
-      wrapMode: 0
-      orientationOffsetY: 0
-      level: 0
-      cycleOffset: 0
-      loop: 0
-      hasAdditiveReferencePose: 0
-      loopTime: 0
       loopBlend: 0
       loopBlendOrientation: 0
       loopBlendPositionY: 0

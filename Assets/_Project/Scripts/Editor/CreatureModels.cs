@@ -9,22 +9,30 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Не люди: модели Art/Models/Characters/&lt;id&gt;.fbx со своим скелетом (Generic, не Humanoid) и своими клипами
-    /// внутри того же FBX (дубли «Armature|Matriarch_Idle» → клип Matriarch_Idle). Для них Setup Skins собирает свой
+    /// внутри того же FBX (дубли «Armature|Larva_Idle» → клип Larva_Idle). Для них Setup Skins собирает свой
     /// аниматор (Data/Skins/AC_&lt;Имя&gt;.controller) и ставит в скин рост и скорость клипа ползания.
-    /// Сейчас: boss_matriarch — Матка (Docs/02_Design/Models_Plan.md).
+    /// Сейчас: larva — Личинка (Docs/02_Design/Models_Plan.md).
     /// </summary>
     public static class CreatureModels
     {
-        public const string MatriarchId = "boss_matriarch";
+        public const string LarvaId = "larva";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
 
-        /// <summary>Рост при размере 1 (×2.8 у Матки → 2.5 м, длина ~7 м — как её капсула) и скорость клипа ползания.</summary>
-        private static readonly Dictionary<string, (float height, float runSpeed, string controller)> Defaults =
-            new Dictionary<string, (float, float, string)>
-            {
-                // Ползёт 1.4 м/с (chaseSpeed) при размере 2.8: Speed = 1.4 / (0.5 × 2.8) = 1 — клип ползания целиком
-                [MatriarchId] = (0.9f, 0.5f, "AC_BossMatriarch"),
-            };
+        private struct Creature
+        {
+            public float Height;        // рост при размере 1
+            public float RunSpeed;      // скорость (при размере 1), на которой клип ползания идёт быстрее всего
+            public string Controller;   // имя аниматора в Data/Skins
+            public float CrawlAt;       // Speed, на которой клип ползания идёт в своём темпе
+            public float FastCrawl;     // во сколько раз быстрее он идёт на Speed 1
+        }
+
+        private static readonly Dictionary<string, Creature> Defaults = new Dictionary<string, Creature>
+        {
+            // Размер 0.55: 0.55 м в высоту, ~1.5 м в длину. Бродит 2 м/с (Speed 0.36 — клип в своём темпе),
+            // догоняет 5.5 м/с (Speed 1 — тот же клип в 2.4 раза быстрее)
+            [LarvaId] = new Creature { Height = 1f, RunSpeed = 10f, Controller = "AC_Larva", CrawlAt = 0.36f, FastCrawl = 2.4f },
+        };
 
         public static bool IsCreature(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
 
@@ -56,7 +64,10 @@ namespace SurvivalLife.EditorTools
             return clips;
         }
 
-        /// <summary>Модель уже лежала в проекте с другими настройками — перевести на Generic и клипы из файла.</summary>
+        /// <summary>
+        /// Модель уже лежала в проекте с другими настройками (или в FBX сменились дубли) — перевести на Generic
+        /// и заново разложить клипы.
+        /// </summary>
         public static void EnsureImport(string modelPath)
         {
             if (!(AssetImporter.GetAtPath(modelPath) is ModelImporter importer))
@@ -68,12 +79,17 @@ namespace SurvivalLife.EditorTools
                 ConfigureModel(importer);
                 importer.SaveAndReimport();
             }
-            bool named = importer.clipAnimations.Length > 0;
+            var takes = new HashSet<string>();
+            foreach (ModelImporterClipAnimation clip in importer.defaultClipAnimations)
+            {
+                takes.Add(clip.takeName);
+            }
+            bool ok = importer.clipAnimations.Length == takes.Count;
             foreach (ModelImporterClipAnimation clip in importer.clipAnimations)
             {
-                named &= clip.name.IndexOf('|') < 0;
+                ok &= clip.name.IndexOf('|') < 0 && takes.Contains(clip.takeName);
             }
-            if (!named)
+            if (!ok)
             {
                 importer.clipAnimations = ConfigureClips(importer.defaultClipAnimations);
                 importer.SaveAndReimport();
@@ -87,27 +103,27 @@ namespace SurvivalLife.EditorTools
         public static void SetupSkin(CharacterSkin skin, string id, string modelPath, bool created, List<string> report,
             bool rebuild = false)
         {
-            id = id.ToLowerInvariant();
-            (float height, float runSpeed, string controllerName) = Defaults[id];
+            Creature c = Defaults[id.ToLowerInvariant()];
             if (created)
             {
                 skin.kind = SkinKind.Zombie;
-                skin.height = height;
-                skin.runSpeed = runSpeed;
+                skin.height = c.Height;
+                skin.runSpeed = c.RunSpeed;
                 skin.fitStandingMesh = true;
             }
             EnsureImport(modelPath);
-            string path = SkinsFolder + "/" + controllerName + ".controller";
+            string path = SkinsFolder + "/" + c.Controller + ".controller";
             var existing = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(path);
-            skin.controller = existing != null && !rebuild ? existing : BuildController(modelPath, path, report);
+            skin.controller = existing != null && !rebuild ? existing : BuildController(modelPath, path, c, report);
         }
 
         /// <summary>
-        /// Аниматор Матки (Generic). Параметры — как у <see cref="CharacterVisual"/>: Speed (покой → ползание),
-        /// Attack — плевок, Throw — сгустки на лужи, Scream + ScreamRate — выброс (пик клипа на 1 с, скорость = 1 / замах),
-        /// Hit — вздрагивание отдельным добавочным слоем (не сбивает атаки), Dead — смерть.
+        /// Аниматор (Generic) из клипов модели — по окончанию имени. Параметры — как у <see cref="CharacterVisual"/>:
+        /// Speed (покой → ползание), Attack (*_Bite / *_Spit / *_Attack), Throw (*_Lob), Scream + ScreamRate (*_Burst, пик
+        /// клипа на 1 с), Hit (*_Hit — добавочный слой, не сбивает атаки), Dead (*_Death). Обязательны Idle, Crawl, Death.
         /// </summary>
-        public static RuntimeAnimatorController BuildController(string modelPath, string controllerPath, List<string> report)
+        private static RuntimeAnimatorController BuildController(string modelPath, string controllerPath, Creature c,
+            List<string> report)
         {
             var clips = new Dictionary<string, AnimationClip>();
             foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
@@ -118,14 +134,21 @@ namespace SurvivalLife.EditorTools
                     clips[(cut >= 0 ? clip.name.Substring(cut + 1) : clip.name).ToLowerInvariant()] = clip;
                 }
             }
-            string[] need = { "idle", "crawl", "spit", "lob", "burst", "hit", "death" };
-            foreach (string role in need)
+            foreach (string role in new[] { "idle", "crawl", "death" })
             {
                 if (!clips.ContainsKey(role))
                 {
                     report.Add("! " + Path.GetFileName(modelPath) + " — нет клипа *_" + role + " (аниматор не собран)");
                     return AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
                 }
+            }
+            AnimationClip Clip(params string[] roles)
+            {
+                foreach (string role in roles)
+                {
+                    if (clips.TryGetValue(role, out AnimationClip clip)) return clip;
+                }
+                return null;
             }
 
             AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
@@ -154,12 +177,6 @@ namespace SurvivalLife.EditorTools
                 controller.RemoveLayer(0);
             }
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
-            controller.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
-            controller.AddParameter("Throw", AnimatorControllerParameterType.Trigger);
-            controller.AddParameter("Scream", AnimatorControllerParameterType.Trigger);
-            controller.AddParameter(new AnimatorControllerParameter
-                { name = "ScreamRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
-            controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Dead", AnimatorControllerParameterType.Bool);
 
             controller.AddLayer("Base Layer");
@@ -171,14 +188,32 @@ namespace SurvivalLife.EditorTools
             tree.blendParameter = "Speed";
             tree.useAutomaticThresholds = false;
             tree.AddChild(clips["idle"], 0f);
-            tree.AddChild(clips["crawl"], 1f);
+            tree.AddChild(clips["crawl"], c.CrawlAt);
+            if (c.FastCrawl > 1f && c.CrawlAt < 1f)
+            {
+                tree.AddChild(clips["crawl"], 1f);
+                ChildMotion[] children = tree.children;
+                children[2].timeScale = c.FastCrawl; // догоняет — тот же клип быстрее
+                tree.children = children;
+            }
             body.defaultState = locomotion;
 
-            AddAction(body, locomotion, "Spit", clips["spit"], "Attack");
-            AddAction(body, locomotion, "Lob", clips["lob"], "Throw");
-            AnimatorState burst = AddAction(body, locomotion, "Burst", clips["burst"], "Scream");
-            burst.speedParameter = "ScreamRate";
-            burst.speedParameterActive = true;
+            if (Clip("bite", "spit", "attack") is AnimationClip attack)
+            {
+                AddAction(controller, body, locomotion, attack.name.Substring(attack.name.LastIndexOf('_') + 1), attack, "Attack");
+            }
+            if (Clip("lob", "throw") is AnimationClip lob)
+            {
+                AddAction(controller, body, locomotion, "Lob", lob, "Throw");
+            }
+            if (Clip("burst", "scream") is AnimationClip burstClip)
+            {
+                AnimatorState burst = AddAction(controller, body, locomotion, "Burst", burstClip, "Scream");
+                controller.AddParameter(new AnimatorControllerParameter
+                    { name = "ScreamRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                burst.speedParameter = "ScreamRate";
+                burst.speedParameterActive = true;
+            }
 
             AnimatorState death = body.AddState("Death");
             death.motion = clips["death"];
@@ -187,25 +222,29 @@ namespace SurvivalLife.EditorTools
             toDeath.duration = 0.15f;
             toDeath.canTransitionToSelf = false;
 
-            // Попадание — добавочный слой поверх всего: тело вздрагивает, а плевок или выброс идут дальше
-            controller.AddLayer("Hit");
-            AnimatorControllerLayer[] layers = controller.layers;
-            layers[1].blendingMode = AnimatorLayerBlendingMode.Additive;
-            layers[1].defaultWeight = 1f;
-            controller.layers = layers;
-            AnimatorStateMachine hitMachine = controller.layers[1].stateMachine;
-            AnimatorState rest = hitMachine.AddState("Rest"); // не «Empty»: CharacterVisual не гасит этот слой
-            hitMachine.defaultState = rest;
-            AnimatorState hit = hitMachine.AddState("Hit");
-            hit.motion = clips["hit"];
-            AnimatorStateTransition hitIn = rest.AddTransition(hit);
-            hitIn.AddCondition(AnimatorConditionMode.If, 0f, "Hit");
-            hitIn.duration = 0.03f;
-            hitIn.hasExitTime = false;
-            AnimatorStateTransition hitOut = hit.AddTransition(rest);
-            hitOut.hasExitTime = true;
-            hitOut.exitTime = 0.9f;
-            hitOut.duration = 0.05f;
+            // Попадание — добавочный слой поверх всего: тело вздрагивает, а атака идёт дальше
+            if (Clip("hit") is AnimationClip hitClip)
+            {
+                controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+                controller.AddLayer("Hit");
+                AnimatorControllerLayer[] layers = controller.layers;
+                layers[1].blendingMode = AnimatorLayerBlendingMode.Additive;
+                layers[1].defaultWeight = 1f;
+                controller.layers = layers;
+                AnimatorStateMachine hitMachine = controller.layers[1].stateMachine;
+                AnimatorState rest = hitMachine.AddState("Rest"); // не «Empty»: CharacterVisual не гасит этот слой
+                hitMachine.defaultState = rest;
+                AnimatorState hit = hitMachine.AddState("Hit");
+                hit.motion = hitClip;
+                AnimatorStateTransition hitIn = rest.AddTransition(hit);
+                hitIn.AddCondition(AnimatorConditionMode.If, 0f, "Hit");
+                hitIn.duration = 0.03f;
+                hitIn.hasExitTime = false;
+                AnimatorStateTransition hitOut = hit.AddTransition(rest);
+                hitOut.hasExitTime = true;
+                hitOut.exitTime = 0.9f;
+                hitOut.duration = 0.05f;
+            }
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
@@ -213,20 +252,21 @@ namespace SurvivalLife.EditorTools
             return controller;
         }
 
-        private static AnimatorState AddAction(AnimatorStateMachine machine, AnimatorState back, string name,
-            AnimationClip clip, string trigger)
+        private static AnimatorState AddAction(AnimatorController controller, AnimatorStateMachine machine,
+            AnimatorState back, string name, AnimationClip clip, string trigger)
         {
+            controller.AddParameter(trigger, AnimatorControllerParameterType.Trigger);
             AnimatorState state = machine.AddState(name);
             state.motion = clip;
             AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
             enter.AddCondition(AnimatorConditionMode.If, 0f, trigger);
             enter.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
-            enter.duration = 0.1f;
+            enter.duration = 0.08f;
             enter.canTransitionToSelf = false;
             AnimatorStateTransition exit = state.AddTransition(back);
             exit.hasExitTime = true;
             exit.exitTime = 0.85f;
-            exit.duration = 0.15f;
+            exit.duration = 0.12f;
             return state;
         }
     }
