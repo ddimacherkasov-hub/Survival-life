@@ -20,6 +20,8 @@ namespace SurvivalLife.Core
     public static partial class GameSettings
     {
         private const string Prefix = "settings.";
+        public const string CharacterTextures = "Characters";
+        private static TextureMipmapLimitSettings? originalCharacterLimit;
 
         private static bool initialized;
         private static bool valuesLoaded;
@@ -184,6 +186,20 @@ namespace SurvivalLife.Core
             // Контуры комикс-стиля (ComicOutline): на низком качестве выключены — экономим телефон
             Shader.SetGlobalFloat("_ComicOutlineOff", quality == 0 ? 1f : 0f);
 
+            // Только текстуры моделей: 2048 / 1024 / 512. Не затрагиваем интерфейс и окружение.
+            if (TextureMipmapLimitGroups.HasGroup(CharacterTextures))
+            {
+                var current = QualitySettings.GetTextureMipmapLimitSettings(CharacterTextures);
+                originalCharacterLimit ??= current;
+                int limit = 2 - quality;
+                if (current.limitBias != limit || current.limitBiasMode != TextureMipmapLimitBiasMode.OffsetGlobalLimit)
+                {
+                    current.limitBiasMode = TextureMipmapLimitBiasMode.OffsetGlobalLimit;
+                    current.limitBias = limit;
+                    QualitySettings.SetTextureMipmapLimitSettings(CharacterTextures, current);
+                }
+            }
+
             if (IsDesktop)
             {
                 QualitySettings.vSyncCount = vSync ? 1 : 0;
@@ -225,6 +241,11 @@ namespace SurvivalLife.Core
         /// <summary>Выход из игры / из Play в редакторе — вернуть исходный ассет URP (копию не сохраняем никуда).</summary>
         private static void RestorePipeline()
         {
+            if (originalCharacterLimit.HasValue && TextureMipmapLimitGroups.HasGroup(CharacterTextures))
+            {
+                QualitySettings.SetTextureMipmapLimitSettings(CharacterTextures, originalCharacterLimit.Value);
+                originalCharacterLimit = null;
+            }
             if (originalPipeline != null && QualitySettings.renderPipeline == runtimePipeline)
             {
                 QualitySettings.renderPipeline = originalPipeline;

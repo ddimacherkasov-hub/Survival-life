@@ -31,12 +31,7 @@ namespace SurvivalLife.EditorTools
         private const float ZombieSkinHeight = 2.3f;
         private const float ZombieClipRunSpeed = 4f;
 
-        // Свет моделей персонажей — мягче общего Toon: тени у Meshy уже нарисованы в текстуре, а резкая вторая
-        // тень на низкополигональном теле ложится пятнами. Это только стартовые значения — дальше правятся в M_<id>.
-        private const float SkinShadowThreshold = -0.15f;
-        private const float SkinShadowSoftness = 0.3f;
-        private const float SkinAmbient = 0.5f;
-        private const float SkinShadowR = 0.72f, SkinShadowG = 0.64f, SkinShadowB = 0.64f; // оттенок тени
+        private const string SkinShader = "SurvivalLife/Lab/Studio";
 
         /// <summary>Роли клипов. Порядок — приоритет при разборе имени файла (AimIdle — это Aim, а не Idle).</summary>
         public enum Role
@@ -660,7 +655,7 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>
-        /// Свои Toon-материалы модели (Data/Skins/Materials/M_&lt;id&gt;) с мягким светом — один раз: уже созданные
+        /// Материалы Studio (Data/Skins/Materials/M_&lt;id&gt;) со светом героя — один раз: уже созданные
         /// (и подправленные вручную) не трогаем. Пересоздать — очистить список materials в скине.
         /// </summary>
         private static void CreateSkinMaterials(CharacterSkin skin, string id, GameObject model, List<string> report)
@@ -669,10 +664,10 @@ namespace SurvivalLife.EditorTools
             {
                 return;
             }
-            Shader toon = Shader.Find(ComicStyleMenu.ToonShaderName);
-            if (toon == null)
+            Shader studio = Shader.Find(SkinShader);
+            if (studio == null)
             {
-                report.Add("! " + id + " — нет шейдера " + ComicStyleMenu.ToonShaderName + ", материалы оставлены из FBX");
+                report.Add("! " + id + " — нет шейдера " + SkinShader + ", материалы оставлены из FBX");
                 return;
             }
             var overrides = new List<CharacterSkin.MaterialOverride>();
@@ -685,12 +680,12 @@ namespace SurvivalLife.EditorTools
                     {
                         continue;
                     }
-                    var material = new Material(source);
-                    ComicStyleMenu.ToToon(material, toon);
-                    material.SetFloat("_ShadowThreshold", SkinShadowThreshold);
-                    material.SetFloat("_ShadowSoftness", SkinShadowSoftness);
-                    material.SetFloat("_Ambient", SkinAmbient);
-                    material.SetColor("_ShadowColor", new Color(SkinShadowR, SkinShadowG, SkinShadowB, 1f));
+                    // Как у M_RaidStudio: после экранной обводки окружения, с записью глубины.
+                    // Трафарет видимости героя зарезервирован за его игровым материалом.
+                    var material = new Material(source) { shader = studio, renderQueue = 2501 };
+                    material.SetFloat("_HeroMask", 0f);
+                    if (material.GetTexture("_BumpMap") != null) material.EnableKeyword("_NORMALMAP");
+                    if (material.GetTexture("_EmissionMap") != null) material.EnableKeyword("_EMISSION");
                     EnsureFolderPath(SkinMaterialsFolder);
                     string suffix = overrides.Count == 0 ? string.Empty : "_" + overrides.Count;
                     string path = AssetDatabase.GenerateUniqueAssetPath(SkinMaterialsFolder + "/M_" + id + suffix + ".mat");
@@ -790,7 +785,7 @@ namespace SurvivalLife.EditorTools
 
         /// <summary>
         /// Свечение: в Textures/&lt;id&gt; лежит &lt;id&gt;_emission.png (кислотные наросты Матки) — ставим в материалы скина
-        /// как Glow Map шейдера Toon. Уже назначенное не трогаем; яркость — Glow Color в M_&lt;id&gt;.
+        /// как Glow Map шейдера Studio. Уже назначенное не трогаем; яркость — Glow Color в M_&lt;id&gt;.
         /// </summary>
         private static void FillGlow(CharacterSkin skin, string id, string modelPath, List<string> report)
         {

@@ -11,8 +11,8 @@ namespace SurvivalLife.EditorTools
     ///   боссы со своими анимациями — Humanoid с клипами в том же файле, <see cref="BossModels"/>);
 ///   Weapons/, Props/ — без скелета и анимаций.
     /// • Art/Animations/** — Humanoid, клипы на месте (корень не уезжает), Idle/Walk/Run/Aim — по кругу.
-    /// • Текстуры в Art/Models/** — карты нормалей по имени (normal, _n, nrm), 1024 на ПК,
-    ///   на телефоне ASTC 1024 (оружие и пропы — 512), карты металла/шероховатости/AO — линейные.
+    /// • Текстуры персонажей до 2048, детализация по пресету графики. Остальные до 1024
+    ///   (оружие и пропы на телефоне до 512), карты металла/шероховатости/AO — линейные.
     /// </summary>
     public class ModelImportRules : AssetPostprocessor
     {
@@ -141,12 +141,21 @@ namespace SurvivalLife.EditorTools
             }
 
             bool small = assetPath.StartsWith(WeaponsFolder + "/") || assetPath.StartsWith(PropsFolder + "/");
-            importer.maxTextureSize = 1024;
+            bool character = assetPath.StartsWith(CharactersFolder + "/");
+            importer.maxTextureSize = character ? 2048 : 1024;
+            if (character)
+            {
+                importer.mipmapEnabled = true;
+                importer.mipmapLimitGroupName = SurvivalLife.Core.GameSettings.CharacterTextures;
+                importer.filterMode = FilterMode.Trilinear;
+                importer.anisoLevel = 8;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             foreach (string platform in new[] { "Android", "iPhone" })
             {
                 TextureImporterPlatformSettings settings = importer.GetPlatformTextureSettings(platform);
                 settings.overridden = true;
-                settings.maxTextureSize = small ? 512 : 1024;
+                settings.maxTextureSize = small ? 512 : importer.maxTextureSize;
                 settings.format = TextureImporterFormat.ASTC_6x6;
                 importer.SetPlatformTextureSettings(settings);
             }
