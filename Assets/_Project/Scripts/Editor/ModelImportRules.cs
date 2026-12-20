@@ -7,7 +7,8 @@ namespace SurvivalLife.EditorTools
     /// <summary>
     /// Настройки импорта 3D-моделей и анимаций — сами, при первом импорте файла (ручные правки потом не затираются):
     /// • Art/Models/** — FBX: оси и масштаб (Bake Axis Conversion), без камер и света, материалы через URP;
-    ///   Characters/ — скелет Humanoid; Weapons/, Props/ — без скелета и анимаций.
+    ///   Characters/ — скелет Humanoid (не люди — Generic с клипами в том же файле, <see cref="CreatureModels"/>);
+///   Weapons/, Props/ — без скелета и анимаций.
     /// • Art/Animations/** — Humanoid, клипы на месте (корень не уезжает), Idle/Walk/Run/Aim — по кругу.
     /// • Текстуры в Art/Models/** — карты нормалей по имени (normal, _n, nrm), 1024 на ПК,
     ///   на телефоне ASTC 1024 (оружие и пропы — 512), карты металла/шероховатости/AO — линейные.
@@ -42,7 +43,11 @@ namespace SurvivalLife.EditorTools
             importer.meshCompression = ModelImporterMeshCompression.Low;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
 
-            if (character || animation)
+            if (character && CreatureModels.IsCreaturePath(assetPath))
+            {
+                CreatureModels.ConfigureModel(importer);
+            }
+            else if (character || animation)
             {
                 importer.animationType = ModelImporterAnimationType.Human;
                 importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -66,11 +71,19 @@ namespace SurvivalLife.EditorTools
 
         private void OnPreprocessAnimation()
         {
+            var importer = (ModelImporter)assetImporter;
+            if (CreatureModels.IsCreaturePath(assetPath))
+            {
+                if (importer.importSettingsMissing)
+                {
+                    importer.clipAnimations = CreatureModels.ConfigureClips(importer.defaultClipAnimations);
+                }
+                return;
+            }
             if (!assetPath.StartsWith(AnimationsRoot))
             {
                 return;
             }
-            var importer = (ModelImporter)assetImporter;
             if (!importer.importSettingsMissing)
             {
                 return;

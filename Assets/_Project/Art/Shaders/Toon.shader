@@ -17,6 +17,9 @@ Shader "SurvivalLife/Toon"
         _ShadowSoftness ("Shadow Edge Softness", Range(0.005, 0.5)) = 0.03
         _Ambient ("Ambient", Range(0, 1)) = 0.35
         _RimStrength ("Rim Light", Range(0, 1)) = 0.12
+        // Свечение (кислотные наросты Матки...): карта × цвет, поверх света. Включается ключом _EMISSION
+        [NoScaleOffset] _EmissionMap ("Glow Map", 2D) = "black" {}
+        [HDR] _EmissionColor ("Glow Color", Color) = (0, 0, 0, 1)
     }
 
     SubShader
@@ -35,12 +38,15 @@ Shader "SurvivalLife/Toon"
             half _ShadowSoftness;
             half _Ambient;
             half _RimStrength;
+            half4 _EmissionColor;
         CBUFFER_END
 
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap);
         SAMPLER(sampler_BumpMap);
+        TEXTURE2D(_EmissionMap);
+        SAMPLER(sampler_EmissionMap);
 
         // Просвет вокруг героя: xyz — центр (герой, ~1 м над землёй), w — радиус в метрах (0 — выключен)
         float4 _SeeThroughPos;
@@ -85,6 +91,7 @@ Shader "SurvivalLife/Toon"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local _EMISSION
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -179,6 +186,10 @@ Shader "SurvivalLife/Toon"
                     half band = smoothstep(0.0, 0.15, lightNdl);
                     color += albedo * light.color * light.distanceAttenuation * light.shadowAttenuation * band;
                 LIGHT_LOOP_END
+            #endif
+
+            #if defined(_EMISSION)
+                color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
             #endif
 
                 color = MixFog(color, input.fogFactor);

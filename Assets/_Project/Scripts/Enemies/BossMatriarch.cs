@@ -110,6 +110,7 @@ namespace SurvivalLife.Enemies
                 float windup = burstWindup * (IsEnraged ? 0.8f : 1f);
                 actionEndTime = Time.time + windup;
                 TelegraphMarker.Spawn(transform.position, burstRadius, windup, telegraphMaterial, transform);
+                Visual?.Scream(windup); // сжимается и дрожит, выброс — ровно в конце замаха
                 return;
             }
 
@@ -118,6 +119,7 @@ namespace SurvivalLife.Enemies
                 current = MatriarchAction.LobWindup;
                 actionEndTime = Time.time + lobWindup;
                 aimPoint = targetPos;
+                Visual?.Throw(); // встаёт на дыбы и швыряет сгустки вверх (клип рассчитан на замах 0.5 с)
                 return;
             }
 
@@ -126,6 +128,7 @@ namespace SurvivalLife.Enemies
                 current = MatriarchAction.SpitWindup;
                 actionEndTime = Time.time + spitWindup;
                 aimPoint = targetPos;
+                Visual?.Attack(); // откидывается и плюёт (клип рассчитан на замах 0.4 с)
                 return;
             }
 

@@ -30,7 +30,9 @@
 
 Имена анимаций можно с приставками: «Zombie Walk», «zombie_attack_bite» — роль ищется по слову (death/dying, reload, throw, shoot/fire, hit/impact, attack/punch/bite, aim, strafe left/right, walk back/backward, run, walk, idle). Обязателен только `Idle`; нет `Run` — бег ходьбой, нет `WalkBack` — ходьба задом наперёд, нет одного стрейфа — зеркало другого.
 
-Текстуры кладём рядом с FBX. Карта нормалей — в имени `normal`, `nrm` или `_n`.
+**Не люди (Матка `boss_matriarch`).** Скелет свой (Generic), клипы — в том же FBX, что и модель (дубли `Armature|Matriarch_Idle` → клип `Matriarch_Idle`; `*_Idle` и `*_Crawl` идут по кругу). Список таких id, их рост и скорость клипа ползания — в `Scripts/Editor/CreatureModels.cs`. Setup Skins (и Build Animators) собирает для них свой аниматор `Data/Skins/AC_<Имя>.controller` с параметрами `CharacterVisual`: Speed, Attack, Throw, Scream + ScreamRate, Hit (добавочный слой), Dead.
+
+Текстуры кладём рядом с FBX. Карта нормалей — в имени `normal`, `nrm` или `_n`. Карта свечения — `<id>_emission.png` (или `emissive`/`glow`) в `Textures/<id>/`: Setup Skins ставит её в Toon-материал (Glow Map, яркость — Glow Color).
 
 ## Что Unity делает сама (ModelImportRules, при первом импорте)
 

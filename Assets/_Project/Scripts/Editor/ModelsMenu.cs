@@ -126,7 +126,20 @@ namespace SurvivalLife.EditorTools
             string zombie = BuildController("Zombie", false, upper);
             string human = BuildController("Human", true, upper);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Survival Life] Аниматоры:\n" + zombie + "\n" + human);
+            var creatures = new List<string>();
+            foreach (string path in ModelFiles(ModelImportRules.CharactersFolder))
+            {
+                string id = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                var skin = AssetDatabase.LoadAssetAtPath<CharacterSkin>(SkinsFolder + "/Skin_" + id + ".asset");
+                if (CreatureModels.IsCreature(id) && skin != null)
+                {
+                    CreatureModels.SetupSkin(skin, id, path, false, creatures); // свой аниматор (Матка)
+                    EditorUtility.SetDirty(skin);
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Аниматоры:\n" + zombie + "\n" + human +
+                      (creatures.Count > 0 ? "\n" + string.Join("\n", creatures) : string.Empty));
         }
 
         private static Dictionary<Role, AnimationClip> FindClips(string folder)
@@ -385,6 +398,7 @@ namespace SurvivalLife.EditorTools
 
                 string skinPath = isHero ? ResourcesSkins + "/Skin_Hero.asset" : SkinsFolder + "/Skin_" + id + ".asset";
                 var skin = AssetDatabase.LoadAssetAtPath<CharacterSkin>(skinPath);
+                bool created = skin == null;
                 if (skin == null)
                 {
                     skin = ScriptableObject.CreateInstance<CharacterSkin>();
@@ -402,8 +416,13 @@ namespace SurvivalLife.EditorTools
                     skin.materials = new CharacterSkin.MaterialOverride[0]; // модель заменили — материалы от старой не подойдут
                 }
                 skin.model = model;
+                if (CreatureModels.IsCreature(id))
+                {
+                    CreatureModels.SetupSkin(skin, id, path, created, report); // свой скелет и аниматор (Матка)
+                }
                 CreateSkinMaterials(skin, id, model, report);
                 FillMissingTextures(skin, id, path, report);
+                FillGlow(skin, id, path, report);
                 EditorUtility.SetDirty(skin);
 
                 if (isZombie)
@@ -652,6 +671,10 @@ namespace SurvivalLife.EditorTools
             foreach (Texture2D texture in textures)
             {
                 string name = texture.name.ToLowerInvariant();
+                if (IsGlowTexture(name))
+                {
+                    continue; // карта свечения — FillGlow
+                }
                 if (name.Contains("normal") || name.Contains("nrm") || name.EndsWith("_n"))
                 {
                     normal = normal != null ? normal : texture;
@@ -687,6 +710,39 @@ namespace SurvivalLife.EditorTools
                 EditorUtility.SetDirty(o.material);
             }
             report.Add("  текстура " + id + " → " + AssetDatabase.GetAssetPath(baseMap));
+        }
+
+        private static bool IsGlowTexture(string lowerName) =>
+            lowerName.Contains("emission") || lowerName.Contains("emissive") || lowerName.Contains("glow");
+
+        /// <summary>
+        /// Свечение: в Textures/&lt;id&gt; лежит &lt;id&gt;_emission.png (кислотные наросты Матки) — ставим в материалы скина
+        /// как Glow Map шейдера Toon. Уже назначенное не трогаем; яркость — Glow Color в M_&lt;id&gt;.
+        /// </summary>
+        private static void FillGlow(CharacterSkin skin, string id, string modelPath, List<string> report)
+        {
+            if (skin.materials == null)
+            {
+                return;
+            }
+            string folder = Path.GetDirectoryName(modelPath)?.Replace('\\', '/') + "/Textures/" + id;
+            Texture2D glow = TexturesIn(folder).Find(t => IsGlowTexture(t.name.ToLowerInvariant()));
+            if (glow == null)
+            {
+                return;
+            }
+            foreach (CharacterSkin.MaterialOverride o in skin.materials)
+            {
+                if (o.material == null || !o.material.HasProperty("_EmissionMap") || o.material.GetTexture("_EmissionMap") != null)
+                {
+                    continue;
+                }
+                o.material.SetTexture("_EmissionMap", glow);
+                o.material.SetColor("_EmissionColor", new Color(1.1f, 1.25f, 1f, 1f));
+                o.material.EnableKeyword("_EMISSION");
+                EditorUtility.SetDirty(o.material);
+                report.Add("  свечение " + id + " → " + AssetDatabase.GetAssetPath(glow));
+            }
         }
 
         private static List<Texture2D> TexturesIn(string folder)
