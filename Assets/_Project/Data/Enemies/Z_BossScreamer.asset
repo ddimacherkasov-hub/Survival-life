@@ -43,3 +43,4 @@ MonoBehaviour:
   bodyColor: {r: 0.78, g: 0.8, b: 0.74, a: 1}
   armColor: {r: 0.7, g: 0.72, b: 0.66, a: 1}
   scale: 1.15
+  skin: {fileID: 11400000, guid: 0d79cce2254eccc468dfce78d308e886, type: 2}

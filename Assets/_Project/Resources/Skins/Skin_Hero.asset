@@ -13,8 +13,11 @@ MonoBehaviour:
   m_Name: Skin_Hero
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
   model: {fileID: 919132149155446097, guid: 02d4d7f21de92af4ba1bcf30a59a158a, type: 3}
+  pistolPrefab: {fileID: 0}
+  pistolGripMesh: {fileID: 0}
   kind: 1
   height: 4
+  fitStandingMesh: 0
   yawOffset: 0
   controller: {fileID: 0}
   runSpeed: 5

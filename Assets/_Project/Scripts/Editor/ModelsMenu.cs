@@ -26,6 +26,10 @@ namespace SurvivalLife.EditorTools
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
         private const string HeroId = "hero";
         private const string SkinMaterialsFolder = SkinsFolder + "/Materials";
+        // Общие клипы зомби (Art/Animations/Zombie) сделаны под рост 2.3 м и бег 4 м/с (шаг — 2 м/с): с этими
+        // значениями новых скинов ноги не скользят. Уже созданные скины не трогаем — крутятся в Skin_<id>.
+        private const float ZombieSkinHeight = 2.3f;
+        private const float ZombieClipRunSpeed = 4f;
 
         // Свет моделей персонажей — мягче общего Toon: тени у Meshy уже нарисованы в текстуре, а резкая вторая
         // тень на низкополигональном теле ложится пятнами. Это только стартовые значения — дальше правятся в M_<id>.
@@ -240,13 +244,16 @@ namespace SurvivalLife.EditorTools
 
             // Слой 1: действия верхом тела (ноги продолжают идти)
             controller.AddLayer("Actions");
+            AnimationClip aim = human ? Get(Role.Aim) : null;
             AnimatorControllerLayer[] layers = controller.layers;
             layers[1].avatarMask = upper;
-            layers[1].defaultWeight = 1f;
+            // У Humanoid пустое состояние на перекрывающем слое с весом 1 не пропускает нижний слой, а ставит верх тела
+            // в нейтральную позу мышц (руки вперёд, без наклона). Поэтому без Aim вес слоя 0: CharacterVisual сам
+            // поднимает его на время удара/попадания и снимает к концу клипа.
+            layers[1].defaultWeight = aim != null ? 1f : 0f;
             controller.layers = layers;
             AnimatorStateMachine actions = controller.layers[1].stateMachine;
-            AnimationClip aim = human ? Get(Role.Aim) : null;
-            AnimatorState rest = actions.AddState(aim != null ? "Aim" : "Empty");
+            AnimatorState rest = actions.AddState(aim != null ? "Aim" : CharacterVisual.EmptyActionState);
             rest.motion = aim; // герой и рейдеры держат оружие наготове; пусто — руки как у ходьбы
             rest.writeDefaultValues = false; // пустое состояние не трогает позу нижнего слоя
             actions.defaultState = rest;
@@ -255,13 +262,15 @@ namespace SurvivalLife.EditorTools
                 found.Add("Aim");
             }
 
-            AddAction(actions, rest, "Attack", Get(Role.Attack), false, found);
-            AddAction(actions, rest, "Hit", Get(Role.Hit), false, found);
+            // Без Aim — входим в действие сразу (вес слоя нарастает в CharacterVisual), иначе пустое состояние мелькнёт
+            float enterBlend = aim != null ? 0.05f : 0f;
+            AddAction(actions, rest, "Attack", Get(Role.Attack), false, found, enterBlend);
+            AddAction(actions, rest, "Hit", Get(Role.Hit), false, found, enterBlend);
             if (human)
             {
-                AddAction(actions, rest, "Shoot", Get(Role.Shoot), true, found);
-                AddAction(actions, rest, "Reload", Get(Role.Reload), false, found);
-                AddAction(actions, rest, "Throw", Get(Role.Throw), false, found);
+                AddAction(actions, rest, "Shoot", Get(Role.Shoot), true, found, enterBlend);
+                AddAction(actions, rest, "Reload", Get(Role.Reload), false, found, enterBlend);
+                AddAction(actions, rest, "Throw", Get(Role.Throw), false, found, enterBlend);
             }
             if (clips.ContainsKey(Role.Walk))
             {
@@ -283,7 +292,7 @@ namespace SurvivalLife.EditorTools
         }
 
         private static void AddAction(AnimatorStateMachine machine, AnimatorState rest, string name, AnimationClip clip,
-            bool restartable, List<string> found)
+            bool restartable, List<string> found, float enterBlend)
         {
             if (clip == null)
             {
@@ -296,7 +305,7 @@ namespace SurvivalLife.EditorTools
             AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
             enter.AddCondition(AnimatorConditionMode.If, 0f, name);
             enter.hasExitTime = false;
-            enter.duration = 0.05f;
+            enter.duration = enterBlend;
             enter.canTransitionToSelf = restartable; // очередь — каждый выстрел заново
             AnimatorStateTransition back = state.AddTransition(rest);
             back.hasExitTime = true;
@@ -360,9 +369,17 @@ namespace SurvivalLife.EditorTools
                 bool isHero = id == HeroId;
                 bool isZombie = zombies.TryGetValue(id, out ZombieData zombie);
                 bool isRaider = raiders.TryGetValue(id, out RaiderData raider);
+                // charred_2.fbx, charred_3.fbx… — другие виды зомби charred (случайный при появлении)
+                bool isVariant = false;
+                if (!isHero && !isZombie && !isRaider && VariantBaseId(id) is string baseId &&
+                    zombies.TryGetValue(baseId, out zombie))
+                {
+                    isZombie = isVariant = true;
+                }
                 if (!isHero && !isZombie && !isRaider)
                 {
-                    report.Add("? " + id + " — нет такого зомби/рейдера (имя файла = id: walker, raider_shooter, boss_brute, hero)");
+                    report.Add("? " + id + " — нет такого зомби/рейдера (имя файла = id: walker, raider_shooter, boss_brute, hero; " +
+                               "другой вид зомби — <id>_2: charred_2)");
                     continue;
                 }
 
@@ -373,7 +390,11 @@ namespace SurvivalLife.EditorTools
                     skin = ScriptableObject.CreateInstance<CharacterSkin>();
                     // Люди: герой, рейдеры, главарь рейдеров; остальные — зомби
                     skin.kind = isHero || isRaider || id == "boss_sorvanets" ? SkinKind.Human : SkinKind.Zombie;
-                    skin.runSpeed = skin.kind == SkinKind.Human ? 5f : 3.6f;
+                    skin.runSpeed = skin.kind == SkinKind.Human ? 5f : ZombieClipRunSpeed;
+                    if (skin.kind == SkinKind.Zombie)
+                    {
+                        skin.height = ZombieSkinHeight;
+                    }
                     AssetDatabase.CreateAsset(skin, skinPath);
                 }
                 if (skin.model != model)
@@ -387,7 +408,26 @@ namespace SurvivalLife.EditorTools
 
                 if (isZombie)
                 {
-                    zombie.skin = skin;
+                    if (isVariant)
+                    {
+                        var variants = new List<CharacterSkin>();
+                        foreach (CharacterSkin v in zombie.skinVariants ?? new CharacterSkin[0])
+                        {
+                            if (v != null && !variants.Contains(v))
+                            {
+                                variants.Add(v);
+                            }
+                        }
+                        if (!variants.Contains(skin))
+                        {
+                            variants.Add(skin);
+                        }
+                        zombie.skinVariants = variants.ToArray();
+                    }
+                    else
+                    {
+                        zombie.skin = skin;
+                    }
                     EditorUtility.SetDirty(zombie);
                 }
                 if (isRaider)
@@ -402,7 +442,7 @@ namespace SurvivalLife.EditorTools
                     }
                     EditorUtility.SetDirty(raider);
                 }
-                report.Add("✓ " + id + " → " + skinPath);
+                report.Add("✓ " + id + " → " + skinPath + (isVariant ? " (вид зомби " + zombie.id + ")" : string.Empty));
             }
 
             foreach (string path in ModelFiles(ModelImportRules.WeaponsFolder))
@@ -489,6 +529,24 @@ namespace SurvivalLife.EditorTools
         }
 
         // ---------- Вспомогательное ----------
+
+        /// <summary>«charred_2» → «charred»; без числового хвоста — null.</summary>
+        private static string VariantBaseId(string id)
+        {
+            int cut = id.LastIndexOf('_');
+            if (cut <= 0 || cut == id.Length - 1)
+            {
+                return null;
+            }
+            for (int i = cut + 1; i < id.Length; i++)
+            {
+                if (!char.IsDigit(id[i]))
+                {
+                    return null;
+                }
+            }
+            return id.Substring(0, cut);
+        }
 
         private static IEnumerable<string> ModelFiles(string folder)
         {

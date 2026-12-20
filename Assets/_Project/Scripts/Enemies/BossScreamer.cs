@@ -50,6 +50,7 @@ namespace SurvivalLife.Enemies
         private float nextScream;
         private float nextRepath;
         private float nextScratch;
+        private float faceScratchUntil;
         private Vector3 currentFleePoint;
         private bool hasFleePoint;
 
@@ -94,6 +95,11 @@ namespace SurvivalLife.Enemies
             // Вплотную — царапает (и всё равно пытается сбежать)
             if (distance <= scratchRange * BodyScale && Time.time >= nextScratch)
             {
+                if (Visual != null)
+                {
+                    Visual.Attack();
+                    faceScratchUntil = Time.time + 0.32f;
+                }
                 target.TakeDamage(data != null ? data.attackDamage : 8f);
                 nextScratch = Time.time + (data != null ? data.attackCooldown : 1.2f);
             }
@@ -107,6 +113,8 @@ namespace SurvivalLife.Enemies
             if (distance < fleeDistance)
             {
                 Flee(targetPos);
+                // Доворачиваемся к герою на время взмаха, не прерывая бегство.
+                if (Time.time < faceScratchUntil) FaceTowards(targetPos, 1080f);
                 return;
             }
 
@@ -190,6 +198,7 @@ namespace SurvivalLife.Enemies
             screaming = true;
             float windup = screamWindup * (IsEnraged ? 0.8f : 1f);
             screamEndTime = Time.time + windup;
+            if (Visual != null) Visual.Scream(windup);
             TelegraphMarker.Spawn(transform.position, blastRadius, windup, telegraphMaterial, transform);
         }
 

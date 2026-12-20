@@ -18,9 +18,13 @@ namespace SurvivalLife.Visual
         public const string ZombieControllerPath = "Animators/AC_Zombie";
         public const string HumanControllerPath = "Animators/AC_Human";
         public const string HeroSkinPath = "Skins/Skin_Hero";
+        /// <summary>Состояние покоя слоя действий без своего клипа (зомби): Build Animators даёт слою вес 0.</summary>
+        public const string EmptyActionState = "Empty";
 
         private const float HitInterval = 0.4f;
         private const float Smoothing = 10f;
+        private const float ActionsFade = 0.1f;   // за сколько секунд слой действий включается и гаснет
+        private const float ActionsFadeOutAt = 0.7f; // с какой доли клипа удара/попадания начинать гасить
 
         private Animator animator;
         public SidearmPose Sidearm { get; private set; }
@@ -50,11 +54,19 @@ namespace SurvivalLife.Visual
         private float runSpeed = 4f;
         private float nextHit;
         private bool dead;
+        // Слой действий с пустым покоем (зомби): у Humanoid пустое состояние с весом 1 ставит верх тела в нейтральную
+        // позу мышц вместо ходьбы — поэтому вес слоя 0 и поднимается только на время удара/попадания.
+        private bool fadeActions;
+        private int emptyActionHash;
+        private float actionsWeight;
+        private float actionsHoldUntil;
 
         private int speedId;
         private int moveXId;
         private int moveZId;
         private int attackId;
+        private int screamId;
+        private int screamRateId;
         private int hitId;
         private int shootId;
         private int reloadId;
@@ -121,6 +133,14 @@ namespace SurvivalLife.Visual
                 : Resources.Load<RuntimeAnimatorController>(skin.kind == SkinKind.Human ? HumanControllerPath : ZombieControllerPath);
             animator.runtimeAnimatorController = controller;
             CacheParameters();
+            emptyActionHash = Animator.StringToHash(EmptyActionState);
+            fadeActions = animator.layerCount > 1 &&
+                          (animator.HasState(1, emptyActionHash) ||
+                           animator.HasState(1, Animator.StringToHash(animator.GetLayerName(1) + "." + EmptyActionState)));
+            if (fadeActions)
+            {
+                animator.SetLayerWeight(1, 0f);
+            }
             if (strideId != 0 && animator.isHuman && TryGetComponent(out player))
             {
                 TryGetComponent(out shooter);
@@ -155,6 +175,16 @@ namespace SurvivalLife.Visual
         // ---------- Команды от ИИ и героя ----------
 
         public void Attack() => Trigger(attackId);
+
+        public void Scream(float windup)
+        {
+            if (dead || screamId == 0 || !animator) return;
+            // Крик достигает пика через секунду. В ярости ускоряем его вместе с предупреждением.
+            if (screamRateId != 0) animator.SetFloat(screamRateId, 1f / Mathf.Max(.01f, windup));
+            if (hitId != 0) animator.ResetTrigger(hitId);
+            nextHit = Time.time + windup;
+            animator.SetTrigger(screamId);
+        }
 
         public void Shoot() => Trigger(shootId);
 
@@ -262,6 +292,24 @@ namespace SurvivalLife.Visual
             {
                 animator.SetFloat(moveZId, move.y);
             }
+            UpdateActionsWeight(dt);
+        }
+
+        /// <summary>Вес слоя действий с пустым покоем: 1, пока идёт удар/попадание, к концу клипа — плавно 0.</summary>
+        private void UpdateActionsWeight(float dt)
+        {
+            if (!fadeActions)
+            {
+                return;
+            }
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(1);
+            bool acting = state.shortNameHash != emptyActionHash;
+            bool ending = acting && !state.loop && state.normalizedTime >= ActionsFadeOutAt;
+            bool leaving = animator.IsInTransition(1) &&
+                           animator.GetNextAnimatorStateInfo(1).shortNameHash == emptyActionHash;
+            bool up = Time.time < actionsHoldUntil || (acting && !ending && !leaving);
+            actionsWeight = Mathf.MoveTowards(actionsWeight, up ? 1f : 0f, dt / ActionsFade);
+            animator.SetLayerWeight(1, actionsWeight);
         }
 
         private void OnDamaged(float amount)
@@ -279,6 +327,7 @@ namespace SurvivalLife.Visual
             if (animator != null && !dead && id != 0)
             {
                 animator.SetTrigger(id);
+                actionsHoldUntil = Time.time + ActionsFade; // слой поднимается, пока аниматор входит в действие
             }
         }
 
@@ -298,6 +347,8 @@ namespace SurvivalLife.Visual
                     case "MoveX": moveXId = p.nameHash; break;
                     case "MoveZ": moveZId = p.nameHash; break;
                     case "Attack": attackId = p.nameHash; break;
+                    case "Scream": screamId = p.nameHash; break;
+                    case "ScreamRate": screamRateId = p.nameHash; break;
                     case "Hit": hitId = p.nameHash; break;
                     case "Shoot": shootId = p.nameHash; break;
                     case "Reload": reloadId = p.nameHash; break;
@@ -388,7 +439,8 @@ namespace SurvivalLife.Visual
             foreach (var part in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (!part.enabled || !part.sharedMesh) continue;
-                part.BakeMesh(mesh);
+                // Убираем масштаб FBX из вершин, иначе localToWorld применит его второй раз.
+                part.BakeMesh(mesh, true);
                 var toLocal = model.worldToLocalMatrix * part.transform.localToWorldMatrix;
                 foreach (var vertex in mesh.vertices)
                 {

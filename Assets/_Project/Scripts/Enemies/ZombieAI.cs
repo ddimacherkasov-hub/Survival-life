@@ -139,7 +139,7 @@ namespace SurvivalLife.Enemies
             {
                 hitEffect.SetTint(data.BloodTint); // зелёная/тёмная кровь у особых типов
             }
-            visual = CharacterVisual.Attach(gameObject, data.skin, bodyScale); // 3D-модель, если есть
+            visual = CharacterVisual.Attach(gameObject, data.PickSkin(), bodyScale); // 3D-модель (случайный вид), если есть
 
             health.Configure(data.maxHealth, data.aimPriority);
         }

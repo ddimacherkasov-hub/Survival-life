@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b77d65316746e6a93e6439e6da13cd, type: 3}
+  m_Name: Skin_boss_screamer
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
+  model: {fileID: 919132149155446097, guid: 704527946a114e04ca6fac3f6ab1a722, type: 3}
+  pistolPrefab: {fileID: 0}
+  pistolGripMesh: {fileID: 0}
+  kind: 0
+  height: 2.22
+  fitStandingMesh: 1
+  yawOffset: 0
+  controller: {fileID: 9100000, guid: 0ac6a70ce093ff74a997b8ac07577632, type: 2}
+  runSpeed: 3.6521738
+  attachments: []
+  materials:
+  - source: {fileID: 2100000, guid: 02ca5e9760a3dd74681cf9a5ce504523, type: 2}
+    material: {fileID: 2100000, guid: 02ca5e9760a3dd74681cf9a5ce504523, type: 2}
+  keepParts: []

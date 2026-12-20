@@ -84,8 +84,32 @@ namespace SurvivalLife.Enemies
         [Min(0.3f)] public float scale = 1f;
         [Tooltip("3D-модель (пусто — «кубики»). Меню Survival Life → Models → Setup Skins")]
         public SurvivalLife.Visual.CharacterSkin skin;
+        [Tooltip("Другие виды того же типа (модели <id>_2.fbx, <id>_3.fbx…). Каждый зомби при появлении берёт случайный " +
+                 "из skin и этого списка. Setup Skins заполняет сам")]
+        public SurvivalLife.Visual.CharacterSkin[] skinVariants = new SurvivalLife.Visual.CharacterSkin[0];
         [Tooltip("Цвет крови (попадания, смерть): красная — обычная, зелёная — Матка, личинки, Плевун; тёмная — обугленные")]
         public Color bloodColor = new Color(0.58f, 0.04f, 0.04f);
+
+        /// <summary>Случайный вид: skin или один из skinVariants (пустые пропускаются); null — моделей нет.</summary>
+        public SurvivalLife.Visual.CharacterSkin PickSkin()
+        {
+            var all = new System.Collections.Generic.List<SurvivalLife.Visual.CharacterSkin>();
+            if (skin != null)
+            {
+                all.Add(skin);
+            }
+            if (skinVariants != null)
+            {
+                foreach (SurvivalLife.Visual.CharacterSkin s in skinVariants)
+                {
+                    if (s != null)
+                    {
+                        all.Add(s);
+                    }
+                }
+            }
+            return all.Count == 0 ? null : all[Random.Range(0, all.Count)];
+        }
 
         /// <summary>Цвет крови для эффектов; null — обычная красная (эффекты как в префабе).</summary>
         public Color? BloodTint =>
