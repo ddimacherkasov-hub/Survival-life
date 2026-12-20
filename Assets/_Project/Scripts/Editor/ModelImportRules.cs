@@ -7,7 +7,8 @@ namespace SurvivalLife.EditorTools
     /// <summary>
     /// Настройки импорта 3D-моделей и анимаций — сами, при первом импорте файла (ручные правки потом не затираются):
     /// • Art/Models/** — FBX: оси и масштаб (Bake Axis Conversion), без камер и света, материалы через URP;
-    ///   Characters/ — скелет Humanoid (не люди — Generic с клипами в том же файле, <see cref="CreatureModels"/>);
+    ///   Characters/ — скелет Humanoid (не люди — Generic с клипами в том же файле, <see cref="CreatureModels"/>;
+    ///   боссы со своими анимациями — Humanoid с клипами в том же файле, <see cref="BossModels"/>);
 ///   Weapons/, Props/ — без скелета и анимаций.
     /// • Art/Animations/** — Humanoid, клипы на месте (корень не уезжает), Idle/Walk/Run/Aim — по кругу.
     /// • Текстуры в Art/Models/** — карты нормалей по имени (normal, _n, nrm), 1024 на ПК,
@@ -47,6 +48,10 @@ namespace SurvivalLife.EditorTools
             {
                 CreatureModels.ConfigureModel(importer);
             }
+            else if (character && BossModels.IsBossPath(assetPath))
+            {
+                BossModels.ConfigureModel(importer); // Humanoid со своими клипами в том же файле
+            }
             else if (character || animation)
             {
                 importer.animationType = ModelImporterAnimationType.Human;
@@ -77,6 +82,15 @@ namespace SurvivalLife.EditorTools
                 if (importer.importSettingsMissing)
                 {
                     importer.clipAnimations = CreatureModels.ConfigureClips(importer.defaultClipAnimations);
+                }
+                return;
+            }
+            if (BossModels.IsBossPath(assetPath))
+            {
+                if (importer.importSettingsMissing)
+                {
+                    importer.clipAnimations = BossModels.ConfigureClips(Path.GetFileNameWithoutExtension(assetPath),
+                        importer.defaultClipAnimations);
                 }
                 return;
             }

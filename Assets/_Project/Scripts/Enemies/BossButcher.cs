@@ -99,12 +99,15 @@ namespace SurvivalLife.Enemies
         protected override void OnEnraged()
         {
             base.OnEnraged();
+            Visual?.Action("Roar", 1f); // рёв: руки и корпус, ноги идут дальше
             CallMinions(minionsOnEnrage);
             nextMinionCall = Time.time + minionCallInterval;
         }
 
         protected override void OnBossDied()
         {
+            Visual?.SetFlag("Charge", false);
+            Visual?.SetFlag("Stunned", false);
             if (stunIndicator != null)
             {
                 stunIndicator.SetActive(false);
@@ -190,6 +193,7 @@ namespace SurvivalLife.Enemies
             actionEndTime = Time.time + windup;
             TelegraphMarker.SpawnLine(transform.position, actionDirection, chargeLength + 1f, 2.2f * BodyScale * 0.6f,
                 windup, telegraphMaterial);
+            Visual?.Action("ChargeWindup", windup); // роет землю и пригибается — срывается ровно к концу линии
         }
 
         private void TickCharge()
@@ -243,6 +247,7 @@ namespace SurvivalLife.Enemies
         private void EndCharge()
         {
             current = ButcherAction.None;
+            Visual?.SetFlag("Charge", false);
             nextCharge = Time.time + chargeCooldown * CooldownMultiplier;
             nextCleaver = Time.time + 0.4f;
         }
@@ -251,6 +256,8 @@ namespace SurvivalLife.Enemies
         {
             current = ButcherAction.Stunned;
             actionEndTime = Time.time + stunDuration * (IsEnraged ? 0.75f : 1f);
+            Visual?.SetFlag("Charge", false);
+            Visual?.SetFlag("Stunned", true);
             if (stunIndicator != null)
             {
                 stunIndicator.SetActive(true);
@@ -269,6 +276,7 @@ namespace SurvivalLife.Enemies
             actionEndTime = Time.time + hookWindup;
             TelegraphMarker.SpawnLine(transform.position, actionDirection, chargeLength, hookWidth, hookWindup,
                 telegraphMaterial);
+            Visual?.Action("Hook", hookWindup); // раскручивает цепь — бросок к концу линии
         }
 
         private void DoHook()
@@ -312,7 +320,9 @@ namespace SurvivalLife.Enemies
             GameObject chain = GameObject.CreatePrimitive(PrimitiveType.Cube);
             chain.name = "HookChain";
             Destroy(chain.GetComponent<Collider>());
-            chain.transform.position = origin + Vector3.up * 1.2f * BodyScale * 0.5f + direction * length * 0.5f;
+            // С моделью цепь летит из вытянутой руки (на высоте плеча), с кубиками — от пояса
+            float chainHeight = (Visual != null ? 1.4f : 0.6f) * BodyScale;
+            chain.transform.position = origin + Vector3.up * chainHeight + direction * length * 0.5f;
             chain.transform.rotation = Quaternion.LookRotation(direction);
             chain.transform.localScale = new Vector3(0.12f, 0.12f, length);
             if (chainMaterial != null)
@@ -331,6 +341,7 @@ namespace SurvivalLife.Enemies
             actionEndTime = Time.time + windup;
             cleaverCenter = transform.position + transform.forward * (cleaverRadius * 0.7f);
             TelegraphMarker.Spawn(cleaverCenter, cleaverRadius, windup, telegraphMaterial);
+            Visual?.Action("Cleaver", windup); // замах над плечом — тесак опускается к концу круга
         }
 
         private void DoCleaver()
@@ -363,10 +374,12 @@ namespace SurvivalLife.Enemies
             {
                 case ButcherAction.ChargeWindup:
                     current = ButcherAction.Charging;
+                    Visual?.SetFlag("Charge", true);
                     chargeTravelled = 0f;
                     chargeHitPlayer = false;
                     break;
                 case ButcherAction.Stunned:
+                    Visual?.SetFlag("Stunned", false);
                     if (stunIndicator != null)
                     {
                         stunIndicator.SetActive(false);

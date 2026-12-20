@@ -1,0 +1,353 @@
+using System.Collections.Generic;
+using System.IO;
+using SurvivalLife.Visual;
+using UnityEditor;
+using UnityEditor.Animations;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace SurvivalLife.EditorTools
+{
+    /// <summary>
+    /// Боссы со своими анимациями: модель Art/Models/Characters/&lt;id&gt;.fbx — Humanoid, клипы лежат в том же FBX
+    /// (дубли «Armature|Butcher_Cleaver» → клип Butcher_Cleaver), а не в общих Art/Animations. Setup Skins собирает
+    /// для них аниматор Data/Skins/AC_&lt;Имя&gt;.controller и ставит в скин рост и скорость.
+    /// Роли клипов — по окончанию имени: _Idle, _Walk, _Run, _Death — обязательно; _Hit — добавочный слой.
+    /// Действия (<see cref="Boss.Actions"/>): триггер = окончание имени, скорость — параметр «&lt;имя&gt;Rate»
+    /// (<see cref="CharacterVisual.Action"/>: пик клипа на 1 с совпадает с концом предупреждения в игре).
+    /// Удержания (<see cref="Boss.Holds"/>): клип по кругу, пока поднят флаг с тем же именем (рывок, оглушение).
+    /// Верх тела (<see cref="Boss.Upper"/>): действие только для рук и корпуса, ноги идут дальше (рёв).
+    /// Сейчас: boss_butcher — Мясник (Docs/02_Design/Models_Plan.md).
+    /// </summary>
+    [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
+    public static class BossModels
+    {
+        public const string ButcherId = "boss_butcher";
+        private const string SkinsFolder = "Assets/_Project/Data/Skins";
+        private const string UpperBodyMaskPath = "Assets/_Project/Resources/Animators/Mask_UpperBody.mask";
+
+        private struct Boss
+        {
+            public float Height;        // рост при размере 1
+            public float RunSpeed;      // скорость (при размере 1), на которой идёт клип бега (Speed 1)
+            public string Controller;   // имя аниматора в Data/Skins
+            public string[] Actions;
+            public string[] Holds;
+            public string[] Upper;
+            public string[] KeepParts;  // «кубики», которые остаются видны поверх модели
+        }
+
+        private static readonly Dictionary<string, Boss> Defaults = new Dictionary<string, Boss>
+        {
+            // Размер 2.3: 4.6 м — как капсула. Догоняет 2.5 м/с (Speed 0.5 — тяжёлый шаг), в ярости — быстрее.
+            // Звёздочки оглушения над головой — кубики, их не прячем.
+            [ButcherId] = new Boss
+            {
+                Height = 2f, RunSpeed = 2.2f, Controller = "AC_BossButcher",
+                Actions = new[] { "Cleaver", "Hook", "ChargeWindup" },
+                Holds = new[] { "Charge", "Stunned" },
+                Upper = new[] { "Roar" },
+                KeepParts = new[] { "Star_1", "Star_2", "Star_3" },
+            },
+        };
+
+        public static bool IsBoss(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
+
+        public static bool IsBossPath(string assetPath) =>
+            assetPath.StartsWith(ModelImportRules.CharactersFolder + "/") &&
+            IsBoss(Path.GetFileNameWithoutExtension(assetPath));
+
+        /// <summary>Импорт: Humanoid и клипы из файла.</summary>
+        public static void ConfigureModel(ModelImporter importer)
+        {
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.importAnimation = true;
+        }
+
+        /// <summary>
+        /// Клипы: имя без «Armature|»; покой, ходьба, бег и удержания — по кругу; на месте, как общие.
+        /// Дубль *_Bind (поза покоя первым дублем — от неё FBX берёт исходную позу модели) — не клип.
+        /// </summary>
+        public static ModelImporterClipAnimation[] ConfigureClips(string id, ModelImporterClipAnimation[] all)
+        {
+            var clips = new List<ModelImporterClipAnimation>();
+            foreach (ModelImporterClipAnimation clip in all)
+            {
+                if (!IsBindTake(clip.takeName)) clips.Add(clip);
+            }
+            Defaults.TryGetValue(id.ToLowerInvariant(), out Boss boss);
+            var loops = new HashSet<string> { "idle", "walk", "run" };
+            foreach (string hold in boss.Holds ?? new string[0])
+            {
+                loops.Add(hold.ToLowerInvariant());
+            }
+            foreach (ModelImporterClipAnimation clip in clips)
+            {
+                int bar = clip.name.LastIndexOf('|');
+                if (bar >= 0)
+                {
+                    clip.name = clip.name.Substring(bar + 1);
+                }
+                clip.loopTime = loops.Contains(Role(clip.name));
+                clip.lockRootRotation = true;
+                clip.keepOriginalOrientation = true;
+                clip.lockRootHeightY = true;
+                clip.keepOriginalPositionY = true;
+                clip.lockRootPositionXZ = true;
+                clip.keepOriginalPositionXZ = true;
+            }
+            return clips.ToArray();
+        }
+
+        private static bool IsBindTake(string takeName) => Role(takeName.Substring(takeName.LastIndexOf('|') + 1)) == "bind";
+
+        /// <summary>«Butcher_ChargeWindup» → «chargewindup».</summary>
+        private static string Role(string clipName)
+        {
+            int cut = clipName.IndexOf('_');
+            return (cut >= 0 ? clipName.Substring(cut + 1) : clipName).ToLowerInvariant();
+        }
+
+        /// <summary>Модель уже лежала с другими настройками (или в FBX сменились дубли) — перенастроить.</summary>
+        public static void EnsureImport(string id, string modelPath)
+        {
+            if (!(AssetImporter.GetAtPath(modelPath) is ModelImporter importer))
+            {
+                return;
+            }
+            if (importer.animationType != ModelImporterAnimationType.Human || !importer.importAnimation)
+            {
+                ConfigureModel(importer);
+                importer.SaveAndReimport();
+            }
+            var takes = new HashSet<string>();
+            foreach (ModelImporterClipAnimation clip in importer.defaultClipAnimations)
+            {
+                if (!IsBindTake(clip.takeName)) takes.Add(clip.takeName);
+            }
+            bool ok = importer.clipAnimations.Length == takes.Count;
+            foreach (ModelImporterClipAnimation clip in importer.clipAnimations)
+            {
+                ok &= clip.name.IndexOf('|') < 0 && takes.Contains(clip.takeName);
+            }
+            if (!ok)
+            {
+                importer.clipAnimations = ConfigureClips(id, importer.defaultClipAnimations);
+                importer.SaveAndReimport();
+            }
+        }
+
+        /// <summary>
+        /// Рост и скорость — только новому скину. Аниматор: Setup Skins собирает, если его ещё нет;
+        /// Build Animators (rebuild) — пересобирает (после новых клипов в FBX).
+        /// </summary>
+        public static void SetupSkin(CharacterSkin skin, string id, string modelPath, bool created, List<string> report,
+            bool rebuild = false)
+        {
+            Boss b = Defaults[id.ToLowerInvariant()];
+            if (created)
+            {
+                skin.kind = SkinKind.Zombie;
+                skin.height = b.Height;
+                skin.runSpeed = b.RunSpeed;
+                skin.fitStandingMesh = true;
+            }
+            var keep = new List<string>(skin.keepParts ?? new string[0]);
+            foreach (string part in b.KeepParts ?? new string[0])
+            {
+                if (!keep.Contains(part)) keep.Add(part);
+            }
+            skin.keepParts = keep.ToArray();
+            EnsureImport(id, modelPath);
+            string path = SkinsFolder + "/" + b.Controller + ".controller";
+            var existing = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(path);
+            skin.controller = existing != null && !rebuild ? existing : BuildController(modelPath, path, b, report);
+        }
+
+        private static RuntimeAnimatorController BuildController(string modelPath, string controllerPath, Boss b,
+            List<string> report)
+        {
+            var clips = new Dictionary<string, AnimationClip>();
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
+            {
+                if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                {
+                    clips[Role(clip.name)] = clip;
+                }
+            }
+            foreach (string role in new[] { "idle", "walk", "run", "death" })
+            {
+                if (!clips.ContainsKey(role))
+                {
+                    report.Add("! " + Path.GetFileName(modelPath) + " — нет клипа *_" + role + " (аниматор не собран)");
+                    return AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
+                }
+            }
+
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+            if (controller != null)
+            {
+                // Пересобираем на месте — guid (и ссылка из скина) не меняется
+                foreach (AnimatorControllerParameter p in controller.parameters)
+                {
+                    controller.RemoveParameter(p);
+                }
+                while (controller.layers.Length > 0)
+                {
+                    controller.RemoveLayer(0);
+                }
+                foreach (Object sub in AssetDatabase.LoadAllAssetsAtPath(controllerPath))
+                {
+                    if (sub != controller && !(sub is AnimatorController))
+                    {
+                        Object.DestroyImmediate(sub, true);
+                    }
+                }
+            }
+            else
+            {
+                controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+                controller.RemoveLayer(0);
+            }
+            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("Dead", AnimatorControllerParameterType.Bool);
+
+            controller.AddLayer("Base Layer");
+            AnimatorControllerLayer[] baseLayers = controller.layers;
+            baseLayers[0].defaultWeight = 1f;
+            controller.layers = baseLayers;
+            AnimatorStateMachine body = controller.layers[0].stateMachine;
+            AnimatorState locomotion = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(clips["idle"], 0f);
+            tree.AddChild(clips["walk"], 0.5f);
+            tree.AddChild(clips["run"], 1f);
+            body.defaultState = locomotion;
+
+            foreach (string action in b.Actions ?? new string[0])
+            {
+                if (!clips.TryGetValue(action.ToLowerInvariant(), out AnimationClip clip))
+                {
+                    report.Add("! " + Path.GetFileName(modelPath) + " — нет клипа *_" + action);
+                    continue;
+                }
+                controller.AddParameter(action, AnimatorControllerParameterType.Trigger);
+                controller.AddParameter(new AnimatorControllerParameter
+                    { name = action + "Rate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                AnimatorState state = body.AddState(action);
+                state.motion = clip;
+                state.speedParameter = action + "Rate";
+                state.speedParameterActive = true;
+                AnimatorStateTransition enter = body.AddAnyStateTransition(state);
+                enter.AddCondition(AnimatorConditionMode.If, 0f, action);
+                enter.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
+                enter.duration = 0.08f;
+                enter.canTransitionToSelf = false;
+                AnimatorStateTransition exit = state.AddTransition(locomotion);
+                exit.hasExitTime = true;
+                exit.exitTime = 0.9f;
+                exit.duration = 0.12f;
+            }
+
+            foreach (string hold in b.Holds ?? new string[0])
+            {
+                if (!clips.TryGetValue(hold.ToLowerInvariant(), out AnimationClip clip))
+                {
+                    report.Add("! " + Path.GetFileName(modelPath) + " — нет клипа *_" + hold);
+                    continue;
+                }
+                controller.AddParameter(hold, AnimatorControllerParameterType.Bool);
+                AnimatorState state = body.AddState(hold);
+                state.motion = clip;
+                AnimatorStateTransition enter = body.AddAnyStateTransition(state);
+                enter.AddCondition(AnimatorConditionMode.If, 0f, hold);
+                enter.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
+                enter.duration = 0.1f;
+                enter.canTransitionToSelf = false;
+                AnimatorStateTransition exit = state.AddTransition(locomotion);
+                exit.AddCondition(AnimatorConditionMode.IfNot, 0f, hold);
+                exit.hasExitTime = false;
+                exit.duration = 0.2f;
+            }
+
+            AnimatorState death = body.AddState("Death");
+            death.motion = clips["death"];
+            AnimatorStateTransition toDeath = body.AddAnyStateTransition(death);
+            toDeath.AddCondition(AnimatorConditionMode.If, 0f, "Dead");
+            toDeath.duration = 0.15f;
+            toDeath.canTransitionToSelf = false;
+
+            // Верх тела: пустой покой «Empty» — CharacterVisual держит слою вес 0 и поднимает его на время действия
+            var upper = new List<(string, AnimationClip)>();
+            foreach (string action in b.Upper ?? new string[0])
+            {
+                if (clips.TryGetValue(action.ToLowerInvariant(), out AnimationClip clip))
+                {
+                    upper.Add((action, clip));
+                }
+            }
+            if (upper.Count > 0)
+            {
+                controller.AddLayer("UpperBody");
+                AnimatorControllerLayer[] layers = controller.layers;
+                int i = layers.Length - 1;
+                layers[i].avatarMask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperBodyMaskPath);
+                layers[i].defaultWeight = 1f;
+                controller.layers = layers;
+                AnimatorStateMachine machine = controller.layers[i].stateMachine;
+                AnimatorState empty = machine.AddState(CharacterVisual.EmptyActionState);
+                machine.defaultState = empty;
+                foreach ((string action, AnimationClip clip) in upper)
+                {
+                    controller.AddParameter(action, AnimatorControllerParameterType.Trigger);
+                    controller.AddParameter(new AnimatorControllerParameter
+                        { name = action + "Rate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                    AnimatorState state = machine.AddState(action);
+                    state.motion = clip;
+                    state.speedParameter = action + "Rate";
+                    state.speedParameterActive = true;
+                    AnimatorStateTransition enter = machine.AddAnyStateTransition(state);
+                    enter.AddCondition(AnimatorConditionMode.If, 0f, action);
+                    enter.duration = 0.1f;
+                    enter.canTransitionToSelf = false;
+                    AnimatorStateTransition exit = state.AddTransition(empty);
+                    exit.hasExitTime = true;
+                    exit.exitTime = 0.9f;
+                    exit.duration = 0.15f;
+                }
+            }
+
+            // Попадание — добавочный слой поверх всего: тело вздрагивает, а удар идёт дальше
+            if (clips.TryGetValue("hit", out AnimationClip hitClip))
+            {
+                controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+                controller.AddLayer("Hit");
+                AnimatorControllerLayer[] layers = controller.layers;
+                int i = layers.Length - 1;
+                layers[i].blendingMode = AnimatorLayerBlendingMode.Additive;
+                layers[i].defaultWeight = 1f;
+                controller.layers = layers;
+                AnimatorStateMachine hitMachine = controller.layers[i].stateMachine;
+                AnimatorState rest = hitMachine.AddState("Rest"); // не «Empty»: CharacterVisual не гасит этот слой
+                hitMachine.defaultState = rest;
+                AnimatorState hit = hitMachine.AddState("Hit");
+                hit.motion = hitClip;
+                AnimatorStateTransition hitIn = rest.AddTransition(hit);
+                hitIn.AddCondition(AnimatorConditionMode.If, 0f, "Hit");
+                hitIn.duration = 0.03f;
+                hitIn.hasExitTime = false;
+                AnimatorStateTransition hitOut = hit.AddTransition(rest);
+                hitOut.hasExitTime = true;
+                hitOut.exitTime = 0.9f;
+                hitOut.duration = 0.05f;
+            }
+
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            report.Add("  аниматор " + controllerPath);
+            return controller;
+        }
+    }
+}

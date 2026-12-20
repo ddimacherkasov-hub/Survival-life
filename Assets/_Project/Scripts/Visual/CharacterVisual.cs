@@ -72,6 +72,7 @@ namespace SurvivalLife.Visual
         private int reloadId;
         private int throwId;
         private int deadId;
+        private readonly System.Collections.Generic.HashSet<int> parameters = new System.Collections.Generic.HashSet<int>();
 
         public Animator Animator => animator;
         public Transform Model => model;
@@ -191,6 +192,36 @@ namespace SurvivalLife.Visual
         public void Reload() => Trigger(reloadId);
 
         public void Throw() => Trigger(throwId);
+
+        /// <summary>
+        /// Своё действие босса (аниматор из Survival Life → Models, BossModels): триггер <paramref name="name"/>.
+        /// Пик клипа — на 1-й секунде, поэтому скорость (параметр name + "Rate") = 1 / windup: удар в анимации
+        /// совпадает с ударом в игре, и в ярости, когда предупреждение короче. Нет такого параметра — ничего.
+        /// </summary>
+        public void Action(string name, float windup)
+        {
+            int id = Animator.StringToHash(name);
+            if (dead || animator == null || !parameters.Contains(id))
+            {
+                return;
+            }
+            int rate = Animator.StringToHash(name + "Rate");
+            if (parameters.Contains(rate))
+            {
+                animator.SetFloat(rate, 1f / Mathf.Max(0.01f, windup));
+            }
+            Trigger(id);
+        }
+
+        /// <summary>Состояние, которое держится, пока флаг поднят (у Мясника — рывок и оглушение).</summary>
+        public void SetFlag(string name, bool on)
+        {
+            int id = Animator.StringToHash(name);
+            if (animator != null && parameters.Contains(id))
+            {
+                animator.SetBool(id, on);
+            }
+        }
 
         /// <summary>
         /// Анимация смерти. true — она есть (тело не надо класть поворотом, модель упадёт сама),
@@ -334,12 +365,14 @@ namespace SurvivalLife.Visual
         private void CacheParameters()
         {
             speedId = moveXId = moveZId = attackId = hitId = shootId = reloadId = throwId = deadId = 0;
+            parameters.Clear();
             if (animator.runtimeAnimatorController == null)
             {
                 return;
             }
             foreach (AnimatorControllerParameter p in animator.parameters)
             {
+                parameters.Add(p.nameHash);
                 switch (p.name)
                 {
                     case "Speed": speedId = p.nameHash; break;

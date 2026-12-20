@@ -133,7 +133,12 @@ namespace SurvivalLife.EditorTools
                 var skin = AssetDatabase.LoadAssetAtPath<CharacterSkin>(SkinsFolder + "/Skin_" + id + ".asset");
                 if (CreatureModels.IsCreature(id) && skin != null)
                 {
-                    CreatureModels.SetupSkin(skin, id, path, false, creatures, rebuild: true); // свой аниматор (Матка)
+                    CreatureModels.SetupSkin(skin, id, path, false, creatures, rebuild: true); // свой аниматор (Личинка)
+                    EditorUtility.SetDirty(skin);
+                }
+                else if (BossModels.IsBoss(id) && skin != null)
+                {
+                    BossModels.SetupSkin(skin, id, path, false, creatures, rebuild: true); // свои анимации босса
                     EditorUtility.SetDirty(skin);
                 }
             }
@@ -418,7 +423,11 @@ namespace SurvivalLife.EditorTools
                 skin.model = model;
                 if (CreatureModels.IsCreature(id))
                 {
-                    CreatureModels.SetupSkin(skin, id, path, created, report); // свой скелет и аниматор (Матка)
+                    CreatureModels.SetupSkin(skin, id, path, created, report); // свой скелет и аниматор (Личинка)
+                }
+                else if (BossModels.IsBoss(id))
+                {
+                    BossModels.SetupSkin(skin, id, path, created, report); // свои анимации босса (Мясник)
                 }
                 CreateSkinMaterials(skin, id, model, report);
                 FillMissingTextures(skin, id, path, report);

@@ -11,7 +11,7 @@
 - `CharacterVisual` вешается сам при появлении персонажа (`ZombieData.skin`, `RaiderData.skin`, герой — из Resources): ставит модель ступнями на землю нужного роста (рост × размер типа), прячет кубики, ведёт аниматор. Нет модели — остаются кубики.
 - Аниматор получает: `Speed` (0 — стоит, 0.5 — идёт, 1 — бежит), `MoveX/MoveZ` (герой ходит боком и спиной, пока целится), триггеры `Attack`, `Hit` (сам по урону), `Shoot`, `Reload`, `Throw`, флаг `Dead`. Есть анимация смерти — тело падает анимацией, нет — по-старому кладётся на спину.
 - Оружие в руке: `WeaponData.model` + `gripPosition/gripRotation/modelScale` (метры/градусы от кисти). У героя меняется вместе с текущим стволом, узи — в обеих руках. У рейдеров — `RaiderData.heldWeapon`.
-- Боссы: пока ходьба, попадания и смерть. Свои атаки (`Visual.Attack()` в наследниках `BossBase`) — подключим, когда будут модели боссов.
+- Боссы: ходьба, попадания и смерть — общие клипы. Свои анимации — у Крикуна и Мясника (ниже, «Боссы со своими анимациями»); остальным подключим, когда будут модели.
 - База (сторона LoGGerty): выжившим и охране можно вешать `CharacterVisual.Attach(объект, скин)`.
 
 ## Куда класть файлы (меню Survival Life → Models → Create Model Folders)
@@ -31,6 +31,8 @@
 Имена анимаций можно с приставками: «Zombie Walk», «zombie_attack_bite» — роль ищется по слову (death/dying, reload, throw, shoot/fire, hit/impact, attack/punch/bite, aim, strafe left/right, walk back/backward, run, walk, idle). Обязателен только `Idle`; нет `Run` — бег ходьбой, нет `WalkBack` — ходьба задом наперёд, нет одного стрейфа — зеркало другого.
 
 **Не люди (Личинка `larva`; потом — Матка).** Скелет свой (Generic), клипы — в том же FBX, что и модель (дубли `Armature|Larva_Idle` → клип `Larva_Idle`; `*_Idle` и `*_Crawl` идут по кругу). Список таких id, их рост и скорость клипа ползания — в `Scripts/Editor/CreatureModels.cs`. Setup Skins собирает для них свой аниматор `Data/Skins/AC_<Имя>.controller`, если его ещё нет (Build Animators — пересобирает), из тех клипов, что есть, по окончанию имени: `_Idle`, `_Crawl`, `_Death` — обязательно; `_Bite`/`_Spit`/`_Attack` → Attack, `_Lob` → Throw, `_Burst` → Scream + ScreamRate (пик на 1 с), `_Hit` → добавочный слой. `BossMatriarch` уже зовёт Attack (плевок), Throw (лужи) и Scream (выброс) — для её модели нужны клипы Spit, Lob, Burst.
+
+**Боссы со своими анимациями (Мясник `boss_butcher`).** Скелет Humanoid (Meshy), клипы — в том же FBX (`Armature|Butcher_Cleaver` → клип `Butcher_Cleaver`). Список таких id, их рост, скорость и роли клипов — в `Scripts/Editor/BossModels.cs`; Setup Skins собирает аниматор `Data/Skins/AC_<Имя>.controller`, если его ещё нет (Build Animators — пересобирает). Обязательны `_Idle`, `_Walk`, `_Run`, `_Death`; `_Hit` — добавочный слой. Действия (Мясник: `Cleaver`, `Hook`, `ChargeWindup`) — триггер с тем же именем и скорость `<имя>Rate`: пик клипа на 1-й секунде, код зовёт `Visual.Action("Cleaver", windup)` — удар в анимации совпадает с концом предупреждения. Удержания (`Charge`, `Stunned`) — клип по кругу, пока `Visual.SetFlag(имя, true)`. Верх тела (`Roar`) — только руки и корпус, ноги идут дальше. Первым дублем в FBX — `*_Bind` (поза покоя): FBX берёт исходную позу модели из первого кадра первого дубля, иначе Unity строит рост и аватар по чужой позе; этот дубль не клип.
 
 Текстуры кладём рядом с FBX. Карта нормалей — в имени `normal`, `nrm` или `_n`. Карта свечения — `<id>_emission.png` (или `emissive`/`glow`) в `Textures/<id>/`: Setup Skins ставит её в Toon-материал (Glow Map, яркость — Glow Color).
 

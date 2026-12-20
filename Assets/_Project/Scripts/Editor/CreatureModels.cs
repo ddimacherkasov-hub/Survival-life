@@ -3,6 +3,7 @@ using System.IO;
 using SurvivalLife.Visual;
 using UnityEditor;
 using UnityEditor.Animations;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SurvivalLife.EditorTools
@@ -13,6 +14,7 @@ namespace SurvivalLife.EditorTools
     /// аниматор (Data/Skins/AC_&lt;Имя&gt;.controller) и ставит в скин рост и скорость клипа ползания.
     /// Сейчас: larva — Личинка (Docs/02_Design/Models_Plan.md).
     /// </summary>
+    [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class CreatureModels
     {
         public const string LarvaId = "larva";
