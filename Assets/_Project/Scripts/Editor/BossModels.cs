@@ -18,7 +18,8 @@ namespace SurvivalLife.EditorTools
     /// (<see cref="CharacterVisual.Action"/>: пик клипа на 1 с совпадает с концом предупреждения в игре).
     /// Удержания (<see cref="Boss.Holds"/>): клип по кругу, пока поднят флаг с тем же именем (рывок, оглушение).
     /// Верх тела (<see cref="Boss.Upper"/>): действие только для рук и корпуса, ноги идут дальше (рёв).
-    /// Сейчас: boss_butcher — Мясник; trader — Торговец у фургона на базе (только покой и ходьба, <see cref="IsNpc"/>)
+    /// Сейчас: boss_butcher — Мясник; NPC базы (только покой и ходьба, <see cref="IsNpc"/>): trader — Торговец у фургона,
+    /// raider_envoy — гонец рейдеров у ворот
     /// (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
@@ -26,6 +27,7 @@ namespace SurvivalLife.EditorTools
     {
         public const string ButcherId = "boss_butcher";
         public const string TraderId = "trader";
+        public const string EnvoyId = "raider_envoy";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
         private const string UpperBodyMaskPath = "Assets/_Project/Resources/Animators/Mask_UpperBody.mask";
 
@@ -55,10 +57,18 @@ namespace SurvivalLife.EditorTools
                 KeepParts = new[] { "Star_1", "Star_2", "Star_3" },
             },
             // Торговец: рост 2.3 м — чуть ниже героя на базе (2.4); идёт 1.6 м/с (Speed 0.5 = клип ходьбы), бега нет.
-            // Стоит и ждёт — покой без поворотов головы (TraderFigure не крутит его по сторонам).
+            // Стоит и ждёт — покой без поворотов головы (ArrivingFigure не крутит его по сторонам).
             [TraderId] = new Boss
             {
                 Height = 2.3f, RunSpeed = 3.2f, Controller = "AC_Trader",
+                Required = new[] { "idle", "walk" },
+                Npc = true,
+            },
+            // Гонец рейдеров: подходит с дороги к воротам и ждёт ответа. Рост и шаг — как у Торговца. Оружия пока нет
+            // (моделей оружия в проекте ещё нет — кубик-винтовка прячется вместе с остальными кубиками).
+            [EnvoyId] = new Boss
+            {
+                Height = 2.35f, RunSpeed = 3.2f, Controller = "AC_RaiderEnvoy",
                 Required = new[] { "idle", "walk" },
                 Npc = true,
             },

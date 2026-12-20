@@ -4,24 +4,25 @@ using UnityEngine;
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Торговец у фургона (живёт внутри фургона <see cref="TraderController"/>: виден, пока тот у ворот).
-    /// Фургон приехал — выходит из кабины, идёт к навесу и встаёт лицом к воротам. Дальше просто стоит и ждёт:
-    /// покой без поворотов (по сторонам не крутится). Вид — 3D-модель (скин Data/Skins/Skin_trader), нет модели —
-    /// остаётся капсула. Атак и попаданий нет.
+    /// Гость базы, который приходит и ждёт: Торговец у фургона (<see cref="TraderController"/>), гонец рейдеров у ворот
+    /// (<see cref="RaiderController"/>). Объект включают, пока гость здесь. Каждое появление — выходит из точки
+    /// startPoint, идёт к standPoint и встаёт лицом туда, куда задано (standYaw). Дальше просто стоит: покой без
+    /// поворотов (по сторонам не крутится). Вид — 3D-модель из скина, нет модели — остаётся капсула. Боя нет.
+    /// Точки — в координатах родителя.
     /// </summary>
-    public class TraderFigure : MonoBehaviour
+    public class ArrivingFigure : MonoBehaviour
     {
         [SerializeField] private CharacterSkin skin;
 
-        [Header("Путь (в координатах фургона)")]
-        [Tooltip("Где появляется — у двери кабины")]
-        [SerializeField] private Vector3 doorPoint = new Vector3(-2.1f, 0f, 1.9f);
-        [Tooltip("Где стоит и ждёт — перед навесом (под ним шляпа не влезает)")]
+        [Header("Путь (в координатах родителя)")]
+        [Tooltip("Откуда выходит (Торговец — от кабины, гонец — с дороги)")]
+        [SerializeField] private Vector3 startPoint = new Vector3(-2.1f, 0f, 1.9f);
+        [Tooltip("Где стоит и ждёт")]
         [SerializeField] private Vector3 standPoint = new Vector3(-2.5f, 0f, -0.6f);
-        [Tooltip("Куда смотрит, пока ждёт (поворот по Y в координатах фургона)")]
+        [Tooltip("Куда смотрит, пока ждёт (поворот по Y в координатах родителя)")]
         [SerializeField] private float standYaw = -60f;
 
-        [Tooltip("Под клип ходьбы: Skin_trader.runSpeed / 2")]
+        [Tooltip("Под клип ходьбы: runSpeed скина / 2")]
         [SerializeField] private float walkSpeed = 1.6f;
         [Tooltip("Градусов в секунду")]
         [SerializeField] private float turnSpeed = 240f;
@@ -35,9 +36,9 @@ namespace SurvivalLife.Camp
 
         private void OnEnable()
         {
-            // Каждый приезд — снова выходит из кабины
-            transform.localPosition = doorPoint;
-            Vector3 way = standPoint - doorPoint;
+            transform.localPosition = startPoint;
+            Vector3 way = standPoint - startPoint;
+            way.y = 0f;
             transform.localRotation = way.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(way) : StandRotation;
             walking = true;
         }
@@ -63,7 +64,7 @@ namespace SurvivalLife.Camp
                 }
                 return;
             }
-            // Встал — один раз развернулся к воротам и больше не крутится
+            // Встал — один раз развернулся и больше не крутится
             if (transform.localRotation != StandRotation)
             {
                 Turn(StandRotation);
@@ -76,12 +77,13 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(CharacterSkin traderSkin, Vector3 door, Vector3 stand, float yaw)
+        public void SetupInEditor(CharacterSkin figureSkin, Vector3 start, Vector3 stand, float yaw, float speed)
         {
-            skin = traderSkin;
-            doorPoint = door;
+            skin = figureSkin;
+            startPoint = start;
             standPoint = stand;
             standYaw = yaw;
+            walkSpeed = speed;
         }
 #endif
     }
