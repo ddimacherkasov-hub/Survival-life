@@ -17,6 +17,12 @@ MonoBehaviour:
   nameKey: enemy.spitter.name
   maxHealth: 50
   aimPriority: 2
+  armor: 0
+  fireMultiplier: 1
+  acidMultiplier: 1
+  explosiveMultiplier: 1
+  headshotBonus: 1
+  legshotBonus: 1
   wanderSpeed: 1
   investigateSpeed: 2
   chaseSpeed: 2.8
@@ -28,6 +34,8 @@ MonoBehaviour:
   attackDamage: 12
   attackCooldown: 2.2
   projectileSpeed: 11
+  burnOnHitDps: 0
+  burnOnHitDuration: 0
   lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
   dropChance: 0.6
   xpReward: 8
@@ -35,4 +43,8 @@ MonoBehaviour:
   bodyColor: {r: 0.7, g: 0.75, b: 0.28, a: 1}
   armColor: {r: 0.5, g: 0.55, b: 0.18, a: 1}
   scale: 0.95
+  skin: {fileID: 11400000, guid: 24e3ab8ec1d02fe44a72034a25a4f113, type: 2}
+  skinVariants:
+  - {fileID: 11400000, guid: d7e9a9b80687fcd4b92e8a7a310153d5, type: 2}
+  - {fileID: 11400000, guid: c91e7c79629db1748b9f1f1e24946423, type: 2}
   bloodColor: {r: 0.35, g: 0.62, b: 0.08, a: 1}
