@@ -21,6 +21,8 @@ MonoBehaviour:
   fireMultiplier: 1
   acidMultiplier: 1.3
   explosiveMultiplier: 1
+  headshotBonus: 1
+  legshotBonus: 1
   wanderSpeed: 1
   investigateSpeed: 2
   chaseSpeed: 3
@@ -41,3 +43,7 @@ MonoBehaviour:
   bodyColor: {r: 0.38, g: 0.42, b: 0.36, a: 1}
   armColor: {r: 0.26, g: 0.29, b: 0.24, a: 1}
   scale: 1.1
+  skin: {fileID: 11400000, guid: f10c198b4b5f8b142a3678bb11df1414, type: 2}
+  skinVariants:
+  - {fileID: 11400000, guid: 1c0b9ea028a34194aa47281078a94c07, type: 2}
+  bloodColor: {r: 0.58, g: 0.04, b: 0.04, a: 1}
