@@ -43,3 +43,8 @@ MonoBehaviour:
   bodyColor: {r: 0.9, g: 0.45, b: 0.65, a: 1}
   armColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
   scale: 1.15
+  skin: {fileID: 11400000, guid: 371d954c99f13474db9a296b2b66879f, type: 2}
+  skinVariants:
+  - {fileID: 11400000, guid: 0e3d7112f961be943802aa21bc0c347c, type: 2}
+  - {fileID: 11400000, guid: f52aee758c83184428cc4863c7f84647, type: 2}
+  bloodColor: {r: 0.58, g: 0.04, b: 0.04, a: 1}
