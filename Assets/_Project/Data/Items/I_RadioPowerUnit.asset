@@ -17,14 +17,19 @@ MonoBehaviour:
   nameKey: item.radio_power_unit.name
   descriptionKey: item.radio_power_unit.desc
   category: 5
+  drink: 0
   maxStack: 1
   lootWeight: 0.01
+  rarity: 0
   weapon: {fileID: 0}
   ammoType: 0
   ammoDamageMultiplier: 1
   ammoPierce: 0
   ammoBurnDps: 0
   ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1453d2c62e5a9ae438f7604b48b769d4, type: 3}
   prototypeColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
