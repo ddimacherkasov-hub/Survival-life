@@ -17,9 +17,19 @@ MonoBehaviour:
   nameKey: item.acid_grenade.name
   descriptionKey: item.acid_grenade.desc
   category: 6
+  drink: 0
   maxStack: 3
   lootWeight: 0.1
+  rarity: 0
   weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
   healAmount: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: aae9c501a0df78f42b50fcb04e40cdc6, type: 3}
   prototypeColor: {r: 0.55, g: 0.95, b: 0.2, a: 1}

@@ -39,7 +39,7 @@ The weapon is placed diagonally, muzzle pointing to the upper right, side view.
 - PNG с прозрачным фоном, 256×256 (генерировать можно в 1024, уменьшить потом).
 - В Unity запусти **Survival Life → Assign Item Icons** (`Scripts/Editor/IconsMenu.cs`): он сам ставит картинкам импорт Sprite (2D and UI), 256 px, и назначает спрайт в поле **Icon** каждого `I_*.asset` по id. В Console пишет, у каких предметов нет картинки.
 - **Статус 19.12.2026:** все 37 иконок сделаны (Алекс), фон вырезан.
-- **Статус 20.12.2026:** в `Art/UI/Icons/Items/` и назначены предметам 23 иконки: ресурсы, еда и медицина (`wood`, `metal`, `cloth`, `parts`, `fuel`, `food_can`, `water`, `medkit`, `bandage`), все 7 патронов (`ammo_*`), всё оружие (`pistol`, `shotgun`, `rifle`, `assault_rifle`, `uzi_dual`) и оба фрагмента (`rifle_fragment`, `assault_rifle_fragment`). Фон (magenta) вырезан, 256×256. Остальные 14 (метательное, снаряжение, сюжетные) — следующими партиями: положить PNG и снова запустить **Assign Item Icons**.
+- **Статус 20.12.2026:** в `Art/UI/Icons/Items/` и назначены предметам 30 иконок: ресурсы, еда и медицина, все 7 патронов, всё оружие и оба фрагмента, метательное (`grenade`, `molotov`, `acid_grenade`) и снаряжение мародёра (`helmet_scavenger`, `armor_scavenger`, `pants_scavenger`, `boots_scavenger`). Фон (magenta) вырезан, 256×256. Остались 7 сюжетных (`radio_*`, `serum`, `grandpa_headphones`): положить PNG и снова запустить **Assign Item Icons**.
 
 ## 1. Ресурсы и еда (первыми: видны сразу в полосе ресурсов базы)
 
