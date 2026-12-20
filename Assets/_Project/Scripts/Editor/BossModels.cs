@@ -9,20 +9,23 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Боссы со своими анимациями: модель Art/Models/Characters/&lt;id&gt;.fbx — Humanoid, клипы лежат в том же FBX
+    /// Боссы и мирные NPC со своими анимациями: модель Art/Models/Characters/&lt;id&gt;.fbx — Humanoid, клипы лежат в том же FBX
     /// (дубли «Armature|Butcher_Cleaver» → клип Butcher_Cleaver), а не в общих Art/Animations. Setup Skins собирает
     /// для них аниматор Data/Skins/AC_&lt;Имя&gt;.controller и ставит в скин рост и скорость.
-    /// Роли клипов — по окончанию имени: _Idle, _Walk, _Run, _Death — обязательно; _Hit — добавочный слой.
+    /// Роли клипов — по окончанию имени: _Idle, _Walk, _Run, _Death — обязательно (у NPC — только <see cref="Boss.Required"/>);
+    /// _Hit — добавочный слой.
     /// Действия (<see cref="Boss.Actions"/>): триггер = окончание имени, скорость — параметр «&lt;имя&gt;Rate»
     /// (<see cref="CharacterVisual.Action"/>: пик клипа на 1 с совпадает с концом предупреждения в игре).
     /// Удержания (<see cref="Boss.Holds"/>): клип по кругу, пока поднят флаг с тем же именем (рывок, оглушение).
     /// Верх тела (<see cref="Boss.Upper"/>): действие только для рук и корпуса, ноги идут дальше (рёв).
-    /// Сейчас: boss_butcher — Мясник (Docs/02_Design/Models_Plan.md).
+    /// Сейчас: boss_butcher — Мясник; trader — Торговец у фургона на базе (только покой и ходьба, <see cref="IsNpc"/>)
+    /// (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class BossModels
     {
         public const string ButcherId = "boss_butcher";
+        public const string TraderId = "trader";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
         private const string UpperBodyMaskPath = "Assets/_Project/Resources/Animators/Mask_UpperBody.mask";
 
@@ -35,6 +38,8 @@ namespace SurvivalLife.EditorTools
             public string[] Holds;
             public string[] Upper;
             public string[] KeepParts;  // «кубики», которые остаются видны поверх модели
+            public string[] Required;   // без каких клипов аниматор не собрать (null — idle, walk, run, death)
+            public bool Npc;            // не зомби и не рейдер: скин сам по себе (Data/Skins/Skin_<id>), его берёт генератор сцены
         }
 
         private static readonly Dictionary<string, Boss> Defaults = new Dictionary<string, Boss>
@@ -49,9 +54,20 @@ namespace SurvivalLife.EditorTools
                 Upper = new[] { "Roar" },
                 KeepParts = new[] { "Star_1", "Star_2", "Star_3" },
             },
+            // Торговец: рост 2.3 м — чуть ниже героя на базе (2.4); идёт 1.6 м/с (Speed 0.5 = клип ходьбы), бега нет.
+            // Стоит и ждёт — покой без поворотов головы (TraderFigure не крутит его по сторонам).
+            [TraderId] = new Boss
+            {
+                Height = 2.3f, RunSpeed = 3.2f, Controller = "AC_Trader",
+                Required = new[] { "idle", "walk" },
+                Npc = true,
+            },
         };
 
         public static bool IsBoss(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
+
+        /// <summary>Мирный NPC (Торговец): свой скин без данных зомби/рейдера.</summary>
+        public static bool IsNpc(string id) => IsBoss(id) && Defaults[id.ToLowerInvariant()].Npc;
 
         public static bool IsBossPath(string assetPath) =>
             assetPath.StartsWith(ModelImportRules.CharactersFolder + "/") &&
@@ -148,7 +164,7 @@ namespace SurvivalLife.EditorTools
             Boss b = Defaults[id.ToLowerInvariant()];
             if (created)
             {
-                skin.kind = SkinKind.Zombie;
+                skin.kind = b.Npc ? SkinKind.Human : SkinKind.Zombie;
                 skin.height = b.Height;
                 skin.runSpeed = b.RunSpeed;
                 skin.fitStandingMesh = true;
@@ -176,7 +192,7 @@ namespace SurvivalLife.EditorTools
                     clips[Role(clip.name)] = clip;
                 }
             }
-            foreach (string role in new[] { "idle", "walk", "run", "death" })
+            foreach (string role in b.Required ?? new[] { "idle", "walk", "run", "death" })
             {
                 if (!clips.ContainsKey(role))
                 {
@@ -223,7 +239,10 @@ namespace SurvivalLife.EditorTools
             tree.useAutomaticThresholds = false;
             tree.AddChild(clips["idle"], 0f);
             tree.AddChild(clips["walk"], 0.5f);
-            tree.AddChild(clips["run"], 1f);
+            if (clips.TryGetValue("run", out AnimationClip run))
+            {
+                tree.AddChild(run, 1f); // нет бега (NPC) — быстрее ходьбы клип не ускоряется
+            }
             body.defaultState = locomotion;
 
             foreach (string action in b.Actions ?? new string[0])
@@ -272,12 +291,15 @@ namespace SurvivalLife.EditorTools
                 exit.duration = 0.2f;
             }
 
-            AnimatorState death = body.AddState("Death");
-            death.motion = clips["death"];
-            AnimatorStateTransition toDeath = body.AddAnyStateTransition(death);
-            toDeath.AddCondition(AnimatorConditionMode.If, 0f, "Dead");
-            toDeath.duration = 0.15f;
-            toDeath.canTransitionToSelf = false;
+            if (clips.TryGetValue("death", out AnimationClip deathClip))
+            {
+                AnimatorState death = body.AddState("Death");
+                death.motion = deathClip;
+                AnimatorStateTransition toDeath = body.AddAnyStateTransition(death);
+                toDeath.AddCondition(AnimatorConditionMode.If, 0f, "Dead");
+                toDeath.duration = 0.15f;
+                toDeath.canTransitionToSelf = false;
+            }
 
             // Верх тела: пустой покой «Empty» — CharacterVisual держит слою вес 0 и поднимает его на время действия
             var upper = new List<(string, AnimationClip)>();

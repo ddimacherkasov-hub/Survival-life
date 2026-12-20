@@ -413,9 +413,10 @@ namespace SurvivalLife.EditorTools
                         localLocation = parts[1];
                     }
                 }
-                if (!isHero && !isZombie && !isRaider)
+                bool isNpc = BossModels.IsNpc(id); // Торговец: свой скин, его берёт генератор базы
+                if (!isHero && !isZombie && !isRaider && !isNpc)
                 {
-                    report.Add("? " + id + " — нет такого зомби/рейдера (имя файла = id: walker, raider_shooter, boss_brute, hero; " +
+                    report.Add("? " + id + " — нет такого зомби/рейдера/NPC (имя файла = id: walker, raider_shooter, boss_brute, hero, trader; " +
                                "другой вид зомби — <id>_2: charred_2)");
                     continue;
                 }
@@ -446,7 +447,7 @@ namespace SurvivalLife.EditorTools
                 }
                 else if (BossModels.IsBoss(id))
                 {
-                    BossModels.SetupSkin(skin, id, path, created, report); // свои анимации босса (Мясник)
+                    BossModels.SetupSkin(skin, id, path, created, report); // свои анимации босса (Мясник) или NPC (Торговец)
                 }
                 CreateSkinMaterials(skin, id, model, report);
                 FillMissingTextures(skin, id, path, report);

@@ -7,6 +7,7 @@ using SurvivalLife.Quests;
 using SurvivalLife.Player;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
+using SurvivalLife.Visual;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -743,6 +744,7 @@ namespace SurvivalLife.EditorTools
             var vanCollider = van.AddComponent<BoxCollider>();
             vanCollider.center = new Vector3(0f, 1f, 0.2f);
             vanCollider.size = new Vector3(2.2f, 2f, 4.6f);
+            BuildTraderFigure(van.transform);
             van.SetActive(false);
             var trader = camp.gameObject.AddComponent<TraderController>();
             trader.SetupInEditor(TraderMenu.GetOrCreateSettings(), van);
@@ -2395,6 +2397,40 @@ namespace SurvivalLife.EditorTools
         /// Торговец (8.3): кнопка «Торговец» слева над «Заданиями», окно по центру (статус, обмены, спецпредложения
         /// за рекламу), затемнение-заглушка видеорекламы поверх всего.
         /// </summary>
+        /// <summary>
+        /// Торговец у фургона: выходит из кабины и ждёт у навеса лицом к воротам (<see cref="TraderFigure"/>).
+        /// Модель — скин Skin_trader (Survival Life → Models → Setup Skins из Art/Models/Characters/trader.fbx);
+        /// нет скина — капсула. Коллайдер — чтобы герой не проходил сквозь него.
+        /// </summary>
+        private static void BuildTraderFigure(Transform van)
+        {
+            var figure = new GameObject("Trader");
+            figure.transform.SetParent(van, false);
+            var capsule = figure.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, 1.15f, 0f);
+            capsule.height = 2.3f;
+            capsule.radius = 0.35f;
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = "Body";
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(figure.transform, false);
+            body.transform.localPosition = new Vector3(0f, 1.15f, 0f);
+            body.transform.localScale = new Vector3(0.7f, 1.15f, 0.7f);
+            body.GetComponent<MeshRenderer>().sharedMaterial =
+                PrototypeSceneBuilder.GetOrCreateMaterial("Trader", new Color(0.4f, 0.3f, 0.2f));
+
+            var door = new Vector3(-2.1f, 0f, 1.9f);   // у двери кабины
+            var stand = new Vector3(-2.5f, 0f, -0.6f); // перед навесом (навес на 2 м — шляпа под ним не влезает)
+            // Лицом к воротам (они в начале координат Gate, фургон — его дочерний объект без поворота)
+            Vector3 toGate = -(van.localPosition + stand);
+            toGate.y = 0f;
+            float yaw = Quaternion.LookRotation(toGate).eulerAngles.y;
+            var skin = AssetDatabase.LoadAssetAtPath<CharacterSkin>("Assets/_Project/Data/Skins/Skin_trader.asset");
+            figure.AddComponent<TraderFigure>().SetupInEditor(skin, door, stand, yaw);
+            figure.transform.localPosition = stand;
+            figure.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
         private static void BuildTrader(GameObject canvas, CampController camp, Font font, Sprite sprite)
         {
             Button openButton = CreateButton(canvas.transform, "TraderButton", sprite, font, LeftFont,
