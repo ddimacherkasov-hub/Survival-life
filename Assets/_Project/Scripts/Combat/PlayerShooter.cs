@@ -37,6 +37,7 @@ namespace SurvivalLife.Combat
         private Vector3 shotDirection;
         private float holdAimUntil;
         private WeaponData pendingFlash;
+        private bool pendingLeftShot;
 
         [Header("Патроны")]
         [Tooltip("Рюкзак, из которого берутся патроны и оружие. Пусто — ищется на этом же объекте")]
@@ -383,8 +384,13 @@ namespace SurvivalLife.Combat
             bool raise = movement.CombatAim || !movement.IsMoving;
             var direction = flash ? shotDirection : movement.LookDirectionOverride;
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
-            held.Present(direction, raise, flash != null, ReloadProgress);
-            if (flash) PlayFlash(flash, held.Muzzle.position, shotDirection);
+            held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot);
+            if (flash)
+            {
+                Transform muzzle = held.ShotMuzzle(pendingLeftShot);
+                PlayFlash(flash, muzzle.position, shotDirection);
+                PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot);
+            }
         }
 
         private void PlayFlash(WeaponData current, Vector3 origin, Vector3 direction)
@@ -542,12 +548,13 @@ namespace SurvivalLife.Combat
 
             Vector3 direction = aimDirection.sqrMagnitude > 0.001f ? aimDirection.normalized : Flat(transform.forward);
             Vector3 spawn = MuzzleOrigin + direction * muzzleForward;
+            pendingLeftShot = current.dualWield && dualLeftNext;
 
             if (current.dualWield)
             {
                 // Два ствола: по очереди из левой и правой руки
                 Vector3 right = Vector3.Cross(Vector3.up, direction).normalized;
-                spawn += right * (dualLeftNext ? -current.dualOffset : current.dualOffset);
+                spawn += right * (pendingLeftShot ? -current.dualOffset : current.dualOffset);
                 dualLeftNext = !dualLeftNext;
             }
 
@@ -574,13 +581,10 @@ namespace SurvivalLife.Combat
             movement.CombatAim = true;
             movement.LookDirectionOverride = direction;
             if (visual != null && visual.Sidearm != null) pendingFlash = current;
-            else PlayFlash(current, spawn, direction);
-            if (current.shellEffect != null)
+            else
             {
-                // Гильза вылетает вправо-вверх от героя
-                Vector3 right = Vector3.Cross(Vector3.up, direction).normalized;
-                Vector3 port = transform.position + Vector3.up * 0.35f + direction * 0.25f + right * 0.15f;
-                Burst(current.shellEffect)?.Fire(port, Quaternion.LookRotation(right + Vector3.up * 0.7f - direction * 0.2f));
+                PlayFlash(current, spawn, direction);
+                PlayShell(current, spawn - direction * .25f, direction, pendingLeftShot);
             }
 
             // Отдача камеры — сильнее у мощных выстрелов (дробовик, винтовка)
@@ -595,6 +599,13 @@ namespace SurvivalLife.Combat
             {
                 StartReload();
             }
+        }
+
+        private void PlayShell(WeaponData current, Vector3 port, Vector3 direction, bool leftShot)
+        {
+            if (!current.shellEffect) return;
+            Vector3 outward = Vector3.Cross(Vector3.up, direction).normalized * (leftShot ? -1 : 1);
+            Burst(current.shellEffect)?.Fire(port, Quaternion.LookRotation(outward + Vector3.up * .7f - direction * .2f));
         }
 
         public void StartReload()

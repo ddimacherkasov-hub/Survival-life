@@ -11,12 +11,24 @@ namespace SurvivalLife.Visual
         private readonly Mesh relaxedMesh;
         private readonly int supportKey;
         public Transform Muzzle { get; }
-        private float kick;
+        private readonly Transform secondGun, leftMuzzle, supportPoint, stock, triggerPoint;
+        private readonly float handSpacing;
+        private float kick, leftKick;
+        private float shoulderWeight = -1f;
 
-        public SidearmPose(Animator a, Transform gun, Transform muzzle, Mesh grip = null)
+        public Transform ShotMuzzle(bool leftShot) => leftShot && leftMuzzle ? leftMuzzle : Muzzle;
+
+        public SidearmPose(Animator a, Transform gun, Transform muzzle, Mesh grip = null,
+            Transform secondGun = null, float handSpacing = 0f)
         {
             this.gun = gun;
             Muzzle = muzzle;
+            this.secondGun = secondGun;
+            this.handSpacing = handSpacing;
+            leftMuzzle = secondGun ? secondGun.Find("Muzzle") : null;
+            supportPoint = gun.Find("Support");
+            stock = gun.Find("Stock");
+            triggerPoint = gun.Find("TriggerHand");
             chest = a.GetBoneTransform(HumanBodyBones.Chest) ?? a.GetBoneTransform(HumanBodyBones.Spine);
             head = a.GetBoneTransform(HumanBodyBones.Head);
             face = head ? head.Find("headfront") : null;
@@ -40,24 +52,46 @@ namespace SurvivalLife.Visual
             if (body) body.sharedMesh = relaxedMesh;
         }
 
-        public void Present(Vector3 forward, bool raised, bool fired, float reload)
+        public void Present(Vector3 forward, bool raised, bool fired, float reload, bool leftShot = false)
         {
             if (!gun || !chest || forward.sqrMagnitude < .001f) return;
             forward.Normalize();
             Vector3 up = Vector3.up;
             Vector3 side = Vector3.Cross(up, forward);
             Vector3 shoulders = Vector3.ProjectOnPlane(right.upper.position - left.upper.position, up);
-            float twist = Vector3.SignedAngle(shoulders, side, up);
+            bool longGun = supportPoint && stock && triggerPoint;
+            if (longGun)
+            {
+                float target = raised ? 1f : 0f;
+                shoulderWeight = shoulderWeight < 0f || fired || !Application.isPlaying
+                    ? target : Mathf.MoveTowards(shoulderWeight, target, Time.deltaTime * 7f);
+            }
+            float twist = Vector3.SignedAngle(shoulders, side, up) + (longGun ? 38f : 0f);
             chest.rotation = Quaternion.AngleAxis(Mathf.Clamp(twist,-95,95),up) * chest.rotation;
             if (face)
             {
                 Vector3 gaze = Vector3.ProjectOnPlane(face.position-head.position,up);
                 head.rotation = Quaternion.FromToRotation(gaze, forward) * head.rotation;
+                if (longGun)
+                    head.rotation = Quaternion.AngleAxis(-7 * shoulderWeight, forward)
+                        * Quaternion.AngleAxis(5 * shoulderWeight, side) * head.rotation;
             }
 
             float reach = right.Length;
             float dip = Mathf.Sin(Mathf.PI * reload);
-            kick = fired ? 1 : Mathf.MoveTowards(kick,0,Time.deltaTime * 8);
+            kick = fired && !leftShot ? 1 : Mathf.MoveTowards(kick,0,Time.deltaTime * 8);
+            if (secondGun)
+            {
+                leftKick = fired && leftShot ? 1 : Mathf.MoveTowards(leftKick,0,Time.deltaTime * 8);
+                PresentSingle(right, gun, forward, side, raised, dip, kick, 1);
+                PresentSingle(left, secondGun, forward, side, raised, dip, leftKick, -1);
+                return;
+            }
+            if (longGun)
+            {
+                PresentLongGun(forward, side, dip);
+                return;
+            }
             float lift = raised ? .03f : -.29f;
             var middle = (left.upper.position + right.upper.position) * .5f;
             var grip = middle + reach * (forward * ((raised ? .87f : .67f) - .34f*dip - .08f*kick)
@@ -71,6 +105,50 @@ namespace SurvivalLife.Visual
             left.Solve(support - reach*dip*(up*.35f+side*.1f),-side*.52f-up);
             left.hand.rotation = aim * (body ? Quaternion.Euler(90,0,0) : Quaternion.LookRotation(Vector3.down, new Vector3(.85f,-.06f,1)));
             if (body) body.SetBlendShapeWeight(supportKey,100f * (1 - dip));
+        }
+
+        private void PresentSingle(Arm arm, Transform weapon, Vector3 forward, Vector3 side,
+            bool raised, float dip, float recoil, int sign)
+        {
+            Vector3 center = (right.upper.position + left.upper.position) * .5f;
+            Vector3 outwards = side * sign;
+            Vector3 grip = center + outwards * (handSpacing + .055f * dip)
+                + arm.Length * (forward * ((raised ? .9f : .63f) - .26f*dip - .065f*recoil)
+                + Vector3.up * ((raised ? .015f : -.38f) - .19f*dip + .04f*recoil));
+            var aim = Quaternion.LookRotation(forward) *
+                Quaternion.Euler((raised ? 0 : 30) - 7*recoil - 23*dip, 0, sign*(5 + 24*dip));
+            var offset = aim * (sign > 0 ? new Vector3(.045f,0,-.125f) : new Vector3(-.063f,-.016f,-.105f));
+            arm.Solve(grip + offset, outwards*.5f - Vector3.up);
+            arm.hand.rotation = aim * Quaternion.Euler(90,0,0);
+            weapon.SetPositionAndRotation(arm.hand.position - offset, aim);
+        }
+
+        // The prefab stores wrist targets for the closed hands and a shoulder contact point.
+        private void PresentLongGun(Vector3 forward, Vector3 side, float dip)
+        {
+            float lowered = 1 - Mathf.SmoothStep(0, 1, shoulderWeight);
+            var aim = Quaternion.LookRotation(forward) *
+                Quaternion.Euler(21*lowered - 4*kick - 12*dip, -18*lowered, -25*dip);
+            Vector3 shoulder = right.upper.position - side*.074f + forward*(.09f - .027f*kick)
+                + Vector3.up*(.066f - .12f*lowered - .18f*dip);
+            Vector3 grip = shoulder - aim * stock.localPosition;
+            // Move the whole weapon if the front wrist would exceed the arm span.
+            // Clamping only the wrist pulls the fingers back through the fore-end.
+            Vector3 reach = grip + aim * supportPoint.localPosition - left.upper.position;
+            grip += Vector3.ClampMagnitude(reach, left.Length - .012f) - reach;
+            Vector3 offset = aim * triggerPoint.localPosition;
+            right.Solve(grip + offset, side*.55f - Vector3.up - forward*.25f);
+            right.hand.rotation = aim * triggerPoint.localRotation;
+            gun.SetPositionAndRotation(right.hand.position - offset, aim);
+            // Clear the fore-end before reaching back past the magazine.
+            float slide = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.42f, .77f, dip));
+            float release = Mathf.Sin(Mathf.PI * Mathf.Clamp01(dip / .52f));
+            float pull = dip * dip * dip * dip;
+            Vector3 support = supportPoint.position + aim * new Vector3(
+                .015f * release - .134f * slide, -.20f * dip + .045f * pull, -.21f * pull * dip);
+            left.Solve(support, -side*.16f - Vector3.up);
+            left.hand.rotation = supportPoint.rotation;
+            if (body) body.SetBlendShapeWeight(supportKey, 100f - 34f * dip);
         }
 
         private sealed class Arm

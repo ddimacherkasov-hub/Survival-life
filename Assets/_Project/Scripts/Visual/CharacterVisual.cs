@@ -256,11 +256,13 @@ namespace SurvivalLife.Visual
             Sidearm = null;
             if (held != null)
             {
+                held.gameObject.SetActive(false);
                 Destroy(held.gameObject);
                 held = null;
             }
             if (heldLeft != null)
             {
+                heldLeft.gameObject.SetActive(false);
                 Destroy(heldLeft.gameObject);
                 heldLeft = null;
             }
@@ -269,17 +271,17 @@ namespace SurvivalLife.Visual
                 return;
             }
             held = AttachToBone(weapon.model, HumanBodyBones.RightHand, weapon.gripPosition, weapon.gripRotation, weapon.modelScale);
-            if (held && !weapon.dualWield && held.Find("Muzzle") is Transform muzzle)
-            {
-                var grip = activeSkin && weapon.model == activeSkin.pistolPrefab ? activeSkin.pistolGripMesh : null;
-                Sidearm = new SidearmPose(animator, held, muzzle, grip);
-            }
             if (weapon.dualWield)
             {
                 Vector3 p = weapon.gripPosition;
                 Vector3 r = weapon.gripRotation;
                 heldLeft = AttachToBone(weapon.model, HumanBodyBones.LeftHand, new Vector3(-p.x, p.y, p.z),
                     new Vector3(r.x, -r.y, -r.z), weapon.modelScale);
+            }
+            if (held && held.Find("Muzzle") is Transform muzzle)
+            {
+                var grip = activeSkin ? activeSkin.pistolGripMesh : null;
+                Sidearm = new SidearmPose(animator, held, muzzle, grip, heldLeft, weapon.dualOffset);
             }
         }
 

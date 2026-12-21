@@ -33,3 +33,7 @@ MonoBehaviour:
   noiseRadius: 18
   muzzleEffect: {fileID: 1551641860299686760, guid: 645835b043672cf4db2b09c34b3906ec, type: 3}
   shellEffect: {fileID: 2076682094058284110, guid: 9e95e30fb0f1b204b883cfb9476a8ee1, type: 3}
+  model: {fileID: 7808262895877586271, guid: 7191668485bec854f902a7e56dbd2a98, type: 3}
+  gripPosition: {x: 0, y: 0, z: 0}
+  gripRotation: {x: 0, y: 0, z: 0}
+  modelScale: 1
