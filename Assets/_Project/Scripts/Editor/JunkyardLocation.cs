@@ -166,6 +166,7 @@ namespace SurvivalLife.EditorTools
             DressJunkTireMounds(environment); // горы из шин поверх ступенчатых цилиндров (JunkyardTireMound.cs)
             DressJunkStashWalls(environment); // стены тайника из бетонных плит поверх кубиков StashWall_* (JunkyardStashWall.cs)
             DressJunkTents(environment); // палатки мародёров поверх наклонных стенок (JunkyardTent.cs)
+            DressJunkCrushedCars(environment); // спрессованные кузова поверх кубиков у пресса (JunkyardCrushedCar.cs)
             DressJunkWorkbenches(environment, ctx.Items, ctx.PickupPrefab); // верстаки автосервиса поверх кубиков Workbench_* + обыск (JunkyardWorkbench.cs)
             DressJunkStashGate(environment); // ворота тайника и замок с цепями поверх кубиков Door и Lock (JunkyardStashGate.cs)
             DressJunkStashKeys(environment); // золотой ключ вместо брусков StashKey_*/Key (JunkyardStashLoot.cs)
@@ -330,8 +331,9 @@ namespace SurvivalLife.EditorTools
 
             // Пресс для машин и кубики
             CreateBox("CarPress", pressPos + new Vector3(0f, 1.75f, 0f), new Vector3(8f, 3.5f, 5f), m.Press, d);
-            CreateBox("CarPress_Cubes", pressPos + new Vector3(5.5f, 0.6f, 0.5f), new Vector3(2f, 1.2f, 2f), m.Cars[0], d);
-            CreateBox("CarPress_Cubes_2", pressPos + new Vector3(5.5f, 1.8f, 0.3f), new Vector3(2f, 1.2f, 2f), m.Cars[2], d);
+            // стопка из двух кубиков на стороне пресса, видной с игровой камеры (модели — JunkyardCrushedCar.cs)
+            CreateBox("CarPress_Cubes", pressPos + PressStackOffset, new Vector3(2f, 1.2f, 2f), m.Cars[0], d);
+            CreateBox("CarPress_Cubes_2", pressPos + PressStackOffset + PressStackTopShift, new Vector3(2f, 1.2f, 2f), m.Cars[2], d);
             CreateBox("CarPress_Cubes_3", pressPos + new Vector3(-6f, 0.6f, 1f), new Vector3(2f, 1.2f, 2f), m.Cars[1], d);
             JunkCrate(d, ctx, crates, pressPos + new Vector3(0f, 0f, -4.5f));
 
