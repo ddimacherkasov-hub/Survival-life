@@ -97,7 +97,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>Материалы Свалки (одни на все районы).</summary>
         private class JunkMaterials
         {
-            public Material Dirt, Fence, Tire, Crane, Press, Office, Bus, Tent, Sandbag,
+            public Material Dirt, Fence, Tire, Crane, Press, Office, Tent, Sandbag,
                 Wood, Concrete, Barrel, Explosion, Hazard, Key, Steel;
             public Material[] Cars;
         }
@@ -113,7 +113,6 @@ namespace SurvivalLife.EditorTools
                 Crane = GetOrCreateMaterial("Junk_Crane", new Color(0.85f, 0.62f, 0.12f)),
                 Press = GetOrCreateMaterial("Junk_Press", new Color(0.30f, 0.34f, 0.40f)),
                 Office = GetOrCreateMaterial("Junk_Office", new Color(0.62f, 0.58f, 0.50f)),
-                Bus = GetOrCreateMaterial("Junk_Bus", new Color(0.80f, 0.62f, 0.18f)),
                 Tent = GetOrCreateMaterial("Junk_Tent", new Color(0.38f, 0.42f, 0.28f)),
                 Sandbag = GetOrCreateMaterial("Junk_Sandbag", new Color(0.55f, 0.48f, 0.34f)),
                 Wood = GetOrCreateMaterial("Junk_Wood", new Color(0.45f, 0.32f, 0.20f)),
@@ -156,7 +155,7 @@ namespace SurvivalLife.EditorTools
             BuildJunkMaze(environment, ctx, m, rng, crates);
             BuildJunkService(environment, ctx, m, crates, keySpots);
             BuildJunkRoad(environment, ctx, m, rng, crates);
-            BuildJunkBuses(environment, ctx, m, rng, crates);
+            BuildJunkBuses(environment, ctx, rng, crates);
             BuildJunkContainers(environment, ctx, m, rng, crates, keySpots);
             BuildJunkTireHill(environment, ctx, m, rng, crates);
             BuildJunkMarauderCamp(environment, ctx, m, crates, keySpots);
@@ -413,7 +412,26 @@ namespace SurvivalLife.EditorTools
 
         // ---------- Район 3в: кладбище автобусов (восток, z −45…25) ----------
 
-        private static void BuildJunkBuses(Transform environment, EnvContext ctx, JunkMaterials m, System.Random rng, Counter crates)
+        private static void FitJunkyardBus(Transform bus, int index)
+        {
+            // Цвета по рядам от запада к востоку. Не расходуем случайные числа, от которых зависит добыча.
+            const string finishes = "OIO" + "OIOIO" + "IOIOI" + "IIO" + "III" + "OOOIO" + "IOIIO" + "OOIOI";
+            string finish = finishes[(index - 1) % finishes.Length] == 'O' ? "Ochre" : "Ivory";
+            string path = "Assets/_Project/Art/Models/Props/SchoolBus/Finishes/Bus_" + finish + ".prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!prefab) throw new System.InvalidOperationException(path);
+            PrefabUtility.InstantiatePrefab(prefab, bus);
+
+            // Сохраняем объёмы кузова и выступающего пояса для движения, пуль и запечённой NavMesh.
+            var body = bus.gameObject.AddComponent<BoxCollider>();
+            body.center = new Vector3(0f, 1.5f, 0f);
+            body.size = new Vector3(2.6f, 3f, 11f);
+            var belt = bus.gameObject.AddComponent<BoxCollider>();
+            belt.center = new Vector3(0f, 1.2f, 0f);
+            belt.size = new Vector3(2.65f, 0.35f, 11.05f);
+        }
+
+        private static void BuildJunkBuses(Transform environment, EnvContext ctx, System.Random rng, Counter crates)
         {
             Transform d = JunkDistrict(environment, "BusGraveyard");
             int index = 0;
@@ -433,8 +451,7 @@ namespace SurvivalLife.EditorTools
                     bus.SetParent(d, false);
                     bus.localPosition = new Vector3(x, 0f, z + ((float)rng.NextDouble() - 0.5f) * 3f);
                     bus.localRotation = Quaternion.Euler(0f, ((float)rng.NextDouble() - 0.5f) * 14f, rng.NextDouble() < 0.12 ? 8f : 0f);
-                    CreateBox("Body", new Vector3(0f, 1.5f, 0f), new Vector3(2.6f, 3f, 11f), m.Bus, bus);
-                    CreateBox("Stripe", new Vector3(0f, 1.2f, 0f), new Vector3(2.65f, 0.35f, 11.05f), m.Cars[3], bus);
+                    FitJunkyardBus(bus, index);
                     if (rng.NextDouble() < 0.25)
                     {
                         JunkCrate(bus, ctx, crates, new Vector3(2.3f, 0f, -3.5f)); // у двери
