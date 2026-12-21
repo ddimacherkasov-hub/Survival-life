@@ -97,7 +97,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>Материалы Свалки (одни на все районы).</summary>
         private class JunkMaterials
         {
-            public Material Dirt, Fence, Tire, Crane, Press, Office, Bus, Container, ContainerAlt, Tent, Sandbag,
+            public Material Dirt, Fence, Tire, Crane, Press, Office, Bus, Tent, Sandbag,
                 Wood, Concrete, Barrel, Explosion, Hazard, Key, Steel;
             public Material[] Cars;
         }
@@ -114,8 +114,6 @@ namespace SurvivalLife.EditorTools
                 Press = GetOrCreateMaterial("Junk_Press", new Color(0.30f, 0.34f, 0.40f)),
                 Office = GetOrCreateMaterial("Junk_Office", new Color(0.62f, 0.58f, 0.50f)),
                 Bus = GetOrCreateMaterial("Junk_Bus", new Color(0.80f, 0.62f, 0.18f)),
-                Container = GetOrCreateMaterial("Junk_Container", new Color(0.55f, 0.22f, 0.16f)),
-                ContainerAlt = GetOrCreateMaterial("Junk_ContainerBlue", new Color(0.20f, 0.33f, 0.45f)),
                 Tent = GetOrCreateMaterial("Junk_Tent", new Color(0.38f, 0.42f, 0.28f)),
                 Sandbag = GetOrCreateMaterial("Junk_Sandbag", new Color(0.55f, 0.48f, 0.34f)),
                 Wood = GetOrCreateMaterial("Junk_Wood", new Color(0.45f, 0.32f, 0.20f)),
@@ -163,7 +161,7 @@ namespace SurvivalLife.EditorTools
             BuildJunkTireHill(environment, ctx, m, rng, crates);
             BuildJunkMarauderCamp(environment, ctx, m, crates, keySpots);
             BuildJunkOilSwamp(environment, ctx, m, rng, crates);
-            BuildBruteArena(environment, m.Fence, m.Cars, m.Tire);
+            BuildBruteArena(environment, m.Fence);
             BuildJunkStash(environment, ctx, m, keySpots);
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
@@ -242,7 +240,7 @@ namespace SurvivalLife.EditorTools
             {
                 float x = 62f + (i % 5) * 8f + (float)rng.NextDouble() * 2f;
                 float z = -220f + (i / 5) * 12f + (float)rng.NextDouble() * 3f;
-                CreateCar(d, new Vector3(x, 0f, z), ((float)rng.NextDouble() - 0.5f) * 40f, m.Cars[i % m.Cars.Length],
+                CreateJunkyardCar(d, new Vector3(x, 0f, z), ((float)rng.NextDouble() - 0.5f) * 40f,
                     rng.NextDouble() < 0.2, 400 + i);
             }
             JunkCrate(d, ctx, crates, new Vector3(-50f, 0f, -200f));
@@ -288,7 +286,7 @@ namespace SurvivalLife.EditorTools
                     }
                     float jitterZ = ((float)rng.NextDouble() - 0.5f) * 1.6f;
                     float angle = ((float)rng.NextDouble() - 0.5f) * 30f;
-                    CreateCar(carsRoot, new Vector3(x, 0f, z + jitterZ), angle, m.Cars[carIndex % m.Cars.Length],
+                    CreateJunkyardCar(carsRoot, new Vector3(x, 0f, z + jitterZ), angle,
                         stacked: rng.NextDouble() < 0.22, carIndex++);
                 }
             }
@@ -312,7 +310,7 @@ namespace SurvivalLife.EditorTools
                     }
                     else
                     {
-                        CreateTirePile(d, "TirePile_" + (++tireIndex), position, m.Tire, 2 + rng.Next(2));
+                        CreateTirePile(d, "TirePile_" + (++tireIndex), position, rng.Next(360));
                     }
                 }
             }
@@ -337,7 +335,7 @@ namespace SurvivalLife.EditorTools
                 {
                     continue;
                 }
-                CreateTirePile(d, "TireBarrier_" + (++tireIndex), new Vector3(x, 0f, -54f), m.Tire, 3);
+                CreateTirePile(d, "TireBarrier_" + (++tireIndex), new Vector3(x, 0f, -54f), 37);
             }
         }
 
@@ -375,15 +373,15 @@ namespace SurvivalLife.EditorTools
                 CreateBox("Workbench_" + i, new Vector3(cx, 0.45f, sizeZ * 0.5f - 1.2f), new Vector3(4f, 0.9f, 1.2f), m.Wood, garage);
                 if (i % 2 == 0)
                 {
-                    CreateCar(garage, new Vector3(cx, 0f, -1f), 0f, m.Cars[i % m.Cars.Length], false, 500 + i);
+                    CreateJunkyardCar(garage, new Vector3(cx, 0f, -1f), 0f, false, 500 + i);
                 }
                 JunkCrate(garage, ctx, crates, new Vector3(cx + (i % 2 == 0 ? 3.5f : -2f), 0f, 5f));
             }
             keySpots.Add(garage.TransformPoint(new Vector3(-sizeX * 0.5f + bay * 2.5f, 0.95f, sizeZ * 0.5f - 1.2f))); // на верстаке
 
             // Двор сервиса: шины, бочки, ящики
-            CreateTirePile(d, "ServiceTires_1", new Vector3(-90f, 0f, -35f), m.Tire, 3);
-            CreateTirePile(d, "ServiceTires_2", new Vector3(-40f, 0f, -38f), m.Tire, 2);
+            CreateTirePile(d, "ServiceTires_1", new Vector3(-90f, 0f, -35f), 37);
+            CreateTirePile(d, "ServiceTires_2", new Vector3(-40f, 0f, -38f));
             JunkCrate(d, ctx, crates, new Vector3(-85f, 0f, 22f));
             JunkCrate(d, ctx, crates, new Vector3(-30f, 0f, -42f));
             CreateFuelBarrel(d, "ServiceBarrel_1", new Vector3(-45f, 0f, -26f), m.Barrel, m.Explosion, m.Hazard);
@@ -399,7 +397,7 @@ namespace SurvivalLife.EditorTools
             {
                 float x = -18f + (float)rng.NextDouble() * 30f;
                 float z = -46f + i * 10f + (float)rng.NextDouble() * 4f;
-                CreateCar(d, new Vector3(x, 0f, z), 60f + ((float)rng.NextDouble() - 0.5f) * 60f, m.Cars[(i + 1) % m.Cars.Length],
+                CreateJunkyardCar(d, new Vector3(x, 0f, z), 60f + ((float)rng.NextDouble() - 0.5f) * 60f,
                     false, 600 + i);
             }
             // Кучка взрывных бочек посреди проезда — прострелить против толпы
@@ -450,49 +448,96 @@ namespace SurvivalLife.EditorTools
         private static void BuildJunkContainers(Transform environment, EnvContext ctx, JunkMaterials m, System.Random rng,
             Counter crates, List<Vector3> keySpots)
         {
-            Transform d = JunkDistrict(environment, "Containers");
-            JunkDivider(d, "Divider_Middle", 34f, new[] { -80f, -35f, 0f, 40f, 85f }, 9f, m.Fence);
-            int index = 0;
-            bool keyPlaced = false;
-            for (float x = -96f; x <= -14f; x += 9f)
+            Transform yard = JunkDistrict(environment, "Containers");
+            JunkDivider(yard, "Divider_Middle", 34f, new[] { -80f, -35f, 0f, 40f, 85f }, 9f, m.Fence);
+            keySpots.Add(PlaceJunkContainers(yard, (parent, point) => JunkCrate(parent, ctx, crates, point)));
+
+            // Прежний двор расходовал 79 бросков для мест, 63 для углов и 57 для второго яруса.
+            // Сохраняем последовательность для шинной горы и болота при повторной сборке карты.
+            for (int i = 0; i < 79 + 63 + 57; i++)
+                rng.NextDouble();
+        }
+
+        private static Vector3 PlaceJunkContainers(Transform yard, System.Action<Transform, Vector3> addLoot)
+        {
+            const string folder = "Assets/_Project/Art/Models/Props/Container40/";
+            var models = new GameObject[3];
+            string[] finishes = { "Brick", "Harbor", "Olive" };
+            for (int i = 0; i < models.Length; i++)
             {
-                for (float z = 44f; z <= 112f; z += 9.5f)
+                string file = folder + "Container40_" + finishes[i] + ".prefab";
+                models[i] = AssetDatabase.LoadAssetAtPath<GameObject>(file);
+                if (!models[i]) throw new System.InvalidOperationException(file);
+            }
+
+            var random = new System.Random(4040);
+            int index = 0;
+            Vector3? key = null;
+
+            // В каждой группе «.» — один корпус, «+» — штабель, «L» — ящик у закрытых дверей.
+            // Двери у ящиков обращены на юг или запад, чтобы добычу было видно с игровой камеры.
+            void Row(float x, float z, int yaw, string slots = "...", float spacing = 5.35f)
+            {
+                bool across = yaw == -90;
+                int first = random.Next(3);
+                int step = random.Next(2) == 0 ? 1 : 2;
+                for (int j = 0; j < slots.Length; j++)
                 {
-                    if (x < -92f && Mathf.Abs(z - 82f) < 8f)
+                    bool hasLoot = slots[j] == 'L';
+                    bool stacked = slots[j] == '+';
+                    float offset = (j - (slots.Length - 1) * 0.5f) * spacing;
+                    float shift = (float)(random.NextDouble() - 0.5) * 1.4f;
+                    var root = new GameObject("Container_" + (++index)).transform;
+                    root.SetParent(yard, false);
+                    root.localPosition = new Vector3(x, 0f, z) + (across
+                        ? new Vector3(shift, 0f, offset) : new Vector3(offset, 0f, shift));
+                    root.localRotation = Quaternion.Euler(0, yaw + (!hasLoot && random.Next(2) == 1 ? 180 : 0), 0);
+                    int color = (first + step * j) % 3;
+                    PrefabUtility.InstantiatePrefab(models[color], root);
+                    var box = root.gameObject.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 1.3f, 0f);
+                    box.size = new Vector3(2.44f, 2.6f, 12.2f);
+                    if (hasLoot)
                     {
-                        continue; // выход за двором
+                        var point = new Vector3(across ? -0.4f : 0.4f, 0f, 7.05f);
+                        addLoot(root, point);
+                        if (!key.HasValue)
+                            key = root.TransformPoint(point + Vector3.up * 1.05f);
                     }
-                    double roll = rng.NextDouble();
-                    if (roll < 0.2)
+                    if (stacked)
                     {
-                        continue; // проход
-                    }
-                    var c = new GameObject("Container_" + (++index)).transform;
-                    c.SetParent(d, false);
-                    c.localPosition = new Vector3(x, 0f, z);
-                    c.localRotation = Quaternion.Euler(0f, rng.NextDouble() < 0.5 ? 0f : 90f, 0f);
-                    Material mat = index % 3 == 0 ? m.ContainerAlt : m.Container;
-                    if (roll < 0.3)
-                    {
-                        // Открытый: заходить внутрь, там ящик (иногда — место для ключа)
-                        CreateRoomWalls(c, 2.6f, 6f, 2.6f, 0, 2.2f, mat);
-                        JunkCrate(c, ctx, crates, new Vector3(0f, 0f, 1.6f));
-                        if (!keyPlaced && z > 80f)
-                        {
-                            keySpots.Add(c.TransformPoint(new Vector3(0f, 1.05f, 1.6f)));
-                            keyPlaced = true;
-                        }
-                        continue;
-                    }
-                    CreateBox("Body", new Vector3(0f, 1.3f, 0f), new Vector3(2.6f, 2.6f, 6f), mat, c);
-                    if (rng.NextDouble() < 0.3)
-                    {
-                        GameObject top = CreateBox("Stacked", new Vector3(0f, 3.9f, 0.2f), new Vector3(2.6f, 2.6f, 6f),
-                            index % 2 == 0 ? m.ContainerAlt : m.Container, c);
-                        Object.DestroyImmediate(top.GetComponent<Collider>());
+                        var top = (GameObject)PrefabUtility.InstantiatePrefab(models[(color + step) % 3], root);
+                        top.transform.localPosition = Vector3.up * 2.6f;
+                        top.transform.localRotation = Quaternion.Euler(0, 180, 0);
                     }
                 }
             }
+
+            // Между рядами на z=75 и z=91 остаётся сквозной проезд к выходу (-100, 82).
+            Row(-92, 91, 180, "..L");
+            Row(-92, 45, -90);
+            Row(-92, 63, 180, "++.");
+            Row(-92, 109, -90);
+            Row(-74, 45, 180);
+            Row(-74, 63, -90, "L+.");
+            Row(-74, 91, 180, ".L.");
+            Row(-74, 109, 180);
+            Row(-56, 44, -90, ".++", 4.25f); // обход точки засады (-55, 50)
+            Row(-56, 63, 180, "++.");
+            Row(-56, 91, -90, ".L.");
+            Row(-56, 109, 180, "L.+");
+            Row(-38, 45, -90);
+            Row(-38, 63, -90);
+            Row(-38, 91, 180, "..+");
+            Row(-38, 109, -90, "+.+");
+            Row(-20, 45, 180);
+            Row(-20, 63, 180);
+            Row(-20, 91, -90, "L+.");
+            Row(-20, 109, 180, ".+.");
+            Row(-92, 75, -90, ".");
+            Row(-56, 75, -90, "+");
+            Row(-20, 75, -90, ".");
+            return key.Value;
         }
 
         // ---------- Район 4б: шинная гора (восток, z 40…115), часть горит ----------
@@ -559,7 +604,7 @@ namespace SurvivalLife.EditorTools
                 }
                 else
                 {
-                    CreateTirePile(d, "HillTires_" + i, p, m.Tire, 2 + rng.Next(2));
+                    CreateTirePile(d, "HillTires_" + i, p, rng.Next(360));
                 }
             }
         }
@@ -647,7 +692,7 @@ namespace SurvivalLife.EditorTools
             });
         }
 
-        private static void BuildBruteArena(Transform environment, Material fence, Material[] cars, Material tire)
+        private static void BuildBruteArena(Transform environment, Material fence)
         {
             var arena = new GameObject("BruteArena").transform;
             arena.SetParent(environment, false);
@@ -664,17 +709,48 @@ namespace SurvivalLife.EditorTools
             CreateBox("ArenaGate_R", new Vector3(5.3f, 1.75f, z0), new Vector3(0.5f, 3.5f, 0.8f), fence, arena);
 
             // Внутри — укрытия от обломков
-            CreateCar(arena, new Vector3(-22f, 0f, 195f), 25f, cars[1], false, 100);
-            CreateCar(arena, new Vector3(24f, 0f, 198f), -15f, cars[2], false, 101);
-            CreateCar(arena, new Vector3(-12f, 0f, 216f), 70f, cars[3], true, 102);
-            CreateCar(arena, new Vector3(18f, 0f, 218f), -60f, cars[0], false, 103);
-            CreateCar(arena, new Vector3(-30f, 0f, 210f), 10f, cars[2], false, 104);
-            CreateCar(arena, new Vector3(31f, 0f, 211f), -30f, cars[1], true, 105);
-            CreateTirePile(arena, "ArenaTires_1", new Vector3(-6f, 0f, 208f), tire, 2);
-            CreateTirePile(arena, "ArenaTires_2", new Vector3(8f, 0f, 192f), tire, 2);
-            CreateTirePile(arena, "ArenaTires_3", new Vector3(-26f, 0f, 188f), tire, 3);
-            CreateTirePile(arena, "ArenaTires_4", new Vector3(27f, 0f, 190f), tire, 2);
-            CreateTirePile(arena, "ArenaTires_5", new Vector3(0f, 0f, 220f), tire, 3);
+            CreateJunkyardCar(arena, new Vector3(-22f, 0f, 195f), 25f, false, 100);
+            CreateJunkyardCar(arena, new Vector3(24f, 0f, 198f), -15f, false, 101);
+            CreateJunkyardCar(arena, new Vector3(-12f, 0f, 216f), 70f, true, 102);
+            CreateJunkyardCar(arena, new Vector3(18f, 0f, 218f), -60f, false, 103);
+            CreateJunkyardCar(arena, new Vector3(-30f, 0f, 210f), 10f, false, 104);
+            CreateJunkyardCar(arena, new Vector3(31f, 0f, 211f), -30f, true, 105);
+            CreateTirePile(arena, "ArenaTires_1", new Vector3(-6f, 0f, 208f));
+            CreateTirePile(arena, "ArenaTires_2", new Vector3(8f, 0f, 192f));
+            CreateTirePile(arena, "ArenaTires_3", new Vector3(-26f, 0f, 188f), 37);
+            CreateTirePile(arena, "ArenaTires_4", new Vector3(27f, 0f, 190f));
+            CreateTirePile(arena, "ArenaTires_5", new Vector3(0f, 0f, 220f), 37);
+        }
+
+        private static readonly string[] SedanFinishes = { "Ash", "Lagoon", "Oxide", "Ochre", "Moss" };
+        private static readonly string[] StackFinishes = { "Stack", "StackSea", "StackGold" };
+
+        private static void CreateJunkyardCar(Transform parent, Vector3 position, float angle, bool stacked, int index)
+        {
+            var car = new GameObject("Car_" + index).transform;
+            car.SetParent(parent, false);
+            car.localPosition = position;
+            car.localRotation = Quaternion.Euler(0f, 90f + angle, 0f);
+            FitJunkyardCar(car, stacked, index);
+        }
+
+        private static void FitJunkyardCar(Transform car, bool stacked, int index)
+        {
+            // Отдельное зерно сохраняет расстановку и добычу в остальных районах.
+            int seed = index * 7919 + Mathf.RoundToInt(car.localPosition.x * 100f)
+                + 31 * Mathf.RoundToInt(car.localPosition.z * 100f);
+            var rng = new System.Random(seed);
+            string[] finishes = stacked ? StackFinishes : SedanFinishes;
+            string path = "Assets/_Project/Art/Models/Props/SalvageCars/" + finishes[rng.Next(finishes.Length)] + ".prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!prefab) throw new System.InvalidOperationException("Missing car prefab: " + path);
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab, car);
+            if (rng.Next(2) == 1)
+                model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+            var body = car.gameObject.AddComponent<BoxCollider>();
+            body.size = stacked ? new Vector3(2.02f, 2.55f, 4.86f) : new Vector3(1.91f, 1.42f, 4.24f);
+            body.center = Vector3.up * (body.size.y * 0.5f);
         }
 
         private static void CreateCar(Transform parent, Vector3 position, float angle, Material material, bool stacked, int index)
@@ -698,20 +774,37 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        private static void CreateTirePile(Transform parent, string name, Vector3 position, Material material, int height)
+        private static void CreateTirePile(Transform parent, string name, Vector3 position, int yaw = 0)
         {
             var pile = new GameObject(name).transform;
             pile.SetParent(parent, false);
             pile.localPosition = position;
-            for (int i = 0; i < height; i++)
+            BuildTireStack(pile, yaw);
+        }
+
+        private static void BuildTireStack(Transform pile, int yaw)
+        {
+            const string folder = "Assets/_Project/Art/Models/Props/Common/";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(folder + "Tire.fbx");
+            var rubber = AssetDatabase.LoadAssetAtPath<Material>(folder + "M_Tire.mat");
+            if (!mesh || !rubber)
+                throw new System.InvalidOperationException("Missing Tire.fbx or M_Tire.mat in " + folder);
+
+            // Три покрышки Ø84 × 24 см, один общий коллайдер для движения и NavMesh.
+            var obstacle = pile.gameObject.AddComponent<BoxCollider>();
+            obstacle.center = new Vector3(0.036f, 0.36f, 0.012f);
+            obstacle.size = new Vector3(0.948f, 0.72f, 0.864f);
+            for (int i = 0; i < 3; i++)
             {
-                GameObject t = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                t.name = "Tire_" + (i + 1);
-                t.transform.SetParent(pile, false);
-                t.transform.localPosition = new Vector3(i % 2 * 0.15f, 0.2f + i * 0.4f, 0f);
-                t.transform.localScale = new Vector3(1.4f, 0.2f, 1.4f);
-                t.GetComponent<Renderer>().sharedMaterial = material;
-                t.isStatic = true;
+                var tire = new GameObject("Tire_" + (i + 1), typeof(MeshFilter), typeof(MeshRenderer));
+                tire.transform.SetParent(pile, false);
+                tire.transform.localPosition = new Vector3(i == 1 ? 0.09f : i == 2 ? -0.018f : 0f,
+                    0.12f + i * 0.24f, i == 2 ? 0.024f : 0f);
+                tire.transform.localRotation = Quaternion.Euler(0f, yaw + 71f * i, 0f);
+                tire.transform.localScale = Vector3.one * 0.6f;
+                tire.GetComponent<MeshFilter>().sharedMesh = mesh;
+                tire.GetComponent<MeshRenderer>().sharedMaterial = rubber;
+                tire.isStatic = true;
             }
         }
 

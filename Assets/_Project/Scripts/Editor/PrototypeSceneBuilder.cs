@@ -240,6 +240,7 @@ namespace SurvivalLife.EditorTools
                 Ground = groundMat, Wall = wallMat, Crate = crateMat,
                 CrateLoot = crateLoot, PickupPrefab = pickupPrefab, Items = items,
             });
+            ApplyRaidProps(scene);
             new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(items);
             if (!string.IsNullOrEmpty(layout.LocationId))
             {
@@ -308,6 +309,48 @@ namespace SurvivalLife.EditorTools
 
             Selection.activeGameObject = player;
             Debug.Log("[Survival Life] Сцена " + layout.Title + " создана: " + layout.ScenePath + ". Нажми Play.");
+        }
+
+        // Подменяем только визуальную часть обычных ящиков и бочек. У тайников,
+        // газовых баллонов и динамита отдельные материалы и своя логика.
+        private static void ApplyRaidProps(Scene scene)
+        {
+            const string folder = "Assets/_Project/Art/Models/Props/Common/";
+            var replacements = new Dictionary<Material, (Mesh mesh, Material material)>();
+
+            void Register(string prototype, string id)
+            {
+                var source = AssetDatabase.LoadAssetAtPath<Material>(MaterialsFolder + "/M_Proto_" + prototype + ".mat");
+                if (!source) return;
+
+                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(folder + id + ".fbx");
+                var material = AssetDatabase.LoadAssetAtPath<Material>(folder + "M_" + id + ".mat");
+                if (!mesh || !material)
+                {
+                    Debug.LogWarning("[Survival Life] Оставлена заглушка для " + id);
+                    return;
+                }
+                replacements[source] = (mesh, material);
+            }
+
+            Register("Crate", "Crate");
+            Register("Junk_Barrel", "Barrel_Explosive");
+            Register("Oil_Barrel", "Barrel_Explosive");
+            Register("Hosp_FuelDrum", "Barrel");
+
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var source = renderer.sharedMaterial;
+                    if (!source || !replacements.TryGetValue(source, out var prop) ||
+                        !renderer.TryGetComponent(out MeshFilter filter))
+                        continue;
+
+                    filter.sharedMesh = prop.mesh;
+                    renderer.sharedMaterial = prop.material;
+                }
+            }
         }
 
         private static void BuildEnvironment(Material groundMat, Material wallMat, Material crateMat,
