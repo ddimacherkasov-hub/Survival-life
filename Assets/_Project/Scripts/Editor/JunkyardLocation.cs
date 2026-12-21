@@ -177,6 +177,7 @@ namespace SurvivalLife.EditorTools
             DressJunkArenaGate(environment); // стойки и ферма въезда на арену поверх кубиков ArenaGate_* (JunkyardArenaGate.cs)
             DressJunkMachines(environment); // кран, пресс, насос, труба и металлолом поверх кубиков (JunkyardMachines.cs)
             DressJunkOffice(environment); // стены, пол, окна и дверь офиса (JunkyardOffice.cs)
+            DressJunkDesk(environment); // стол директора (JunkyardDesk.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]

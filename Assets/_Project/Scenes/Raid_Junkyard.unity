@@ -5857,6 +5857,7 @@ Transform:
   - {fileID: 1324212676}
   - {fileID: 7912582}
   - {fileID: 777158961}
+  - {fileID: 789267992}
   m_Father: {fileID: 2126001135}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &65076946
@@ -63554,6 +63555,84 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 3216064254531221291, guid: 2ace8eb45e82daa44b17041adfb0beec, type: 3}
   m_PrefabInstance: {fileID: 789039593}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &789267991
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 65027463}
+    m_Modifications:
+    - target: {fileID: 289100578392597178, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1059696926355940387, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 1367168729907699360, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 5263543028992964410, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_Name
+      value: Desk_Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 5263543028992964410, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+--- !u!4 &789267992 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 789334690922052194, guid: 9e46c9af2d344354d812ed7026fc1186, type: 3}
+  m_PrefabInstance: {fileID: 789267991}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &790309765
 PrefabInstance:
@@ -147046,7 +147125,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1749856974}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
