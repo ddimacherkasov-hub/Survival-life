@@ -267,6 +267,7 @@ namespace SurvivalLife.UI
                 GearSlot slot = SurvivorGear.Slots[i];
                 ItemData worn = camp.GearIn(survivor, slot);
                 var row = slots[i];
+                ItemIcon.Beside(row.info, worn, 48f);
                 string name = worn != null ? Loc.Get(worn.nameKey) + BonusText(worn) : "—";
                 row.info.text = "<b>" + Loc.Get(SurvivorGear.SlotKey(slot)) + ":</b> " + name;
                 ItemData next = camp.NextGearOption(survivor, slot);

@@ -322,6 +322,7 @@ namespace SurvivalLife.UI
             BuildCheckResult check = camp.CanCraft(lot, recipe);
             bool locked = check.Code == BuildCheck.Requirement;
             ItemData item = recipe.output;
+            ItemIcon.Beside(row.Name, item, 48f);
 
             builder.Clear();
             builder.Append("<b>").Append(UiFormat.ItemName(item)).Append("</b>");

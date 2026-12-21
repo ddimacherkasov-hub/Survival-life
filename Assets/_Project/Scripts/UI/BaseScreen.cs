@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Text;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
@@ -55,6 +54,7 @@ namespace SurvivalLife.UI
         [SerializeField] private int debugResourcesAmount = 20;
 
         private readonly StringBuilder builder = new StringBuilder();
+        private ItemListView stashList;
         private GameSession session;
         private HeroProgress hero;
 
@@ -89,7 +89,14 @@ namespace SurvivalLife.UI
             AddListener(raidButton, OnRaidClicked);
             AddListener(resetButton, OnResetClicked);
             AddListener(resultOkButton, () => SetActive(resultRoot, false));
-            AddListener(stashButton, () => SetActive(stashRoot, stashRoot != null && !stashRoot.activeSelf));
+            AddListener(stashButton, () =>
+            {
+                SetActive(stashRoot, stashRoot != null && !stashRoot.activeSelf);
+                if (stashRoot != null && stashRoot.activeSelf && stashText != null)
+                {
+                    RefreshStash(GameSession.Instance);
+                }
+            });
             AddListener(stashCloseButton, () => SetActive(stashRoot, false));
             if (debugResourcesButton != null)
             {
@@ -151,28 +158,35 @@ namespace SurvivalLife.UI
                 return;
             }
 
-            builder.Clear();
-            builder.Append(Loc.Get(last.Survived ? "ui.base.raid_success" : "ui.base.raid_failed"));
-            AppendItems(last.Items);
+            if (resultText == null)
+            {
+                return;
+            }
+            resultText.text = Loc.Get(last.Survived ? "ui.base.raid_success" : "ui.base.raid_failed");
+            resultText.color = last.Survived ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.5f);
+            var loot = new ItemListView(resultText);
+            loot.Begin();
+            loot.AddItems(last.Items);
             if (last.Survived && last.Items.Count > 0)
             {
-                builder.Append("\n\n").Append(Loc.Get("ui.base.raid_unload_hint"));
+                loot.AddRow(Loc.Get("ui.base.raid_unload_hint"));
             }
             if (last.Lost.Count > 0)
             {
-                builder.Append("\n\n").Append(Loc.Get("ui.base.raid_lost_backpack"));
-                AppendItems(last.Lost);
+                loot.AddRow(Loc.Get("ui.base.raid_lost_backpack"));
+                loot.AddItems(last.Lost);
             }
+            builder.Clear();
             if (last.Rescued > 0)
             {
                 builder.Append("\n\n<color=#8CD9FF>").Append(Loc.Format("ui.base.raid_rescued", last.Rescued)).Append("</color>");
             }
             AppendHeroXp(last.Survived);
-            SetText(resultText, builder.ToString());
-            if (resultText != null)
+            if (builder.Length > 0)
             {
-                resultText.color = last.Survived ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.5f);
+                loot.AddRow(builder.ToString().TrimStart());
             }
+            loot.End();
             SetActive(resultRoot, true);
         }
 
@@ -180,7 +194,18 @@ namespace SurvivalLife.UI
         {
             GameSession current = GameSession.Instance;
 
-            // Окно склада: всё, что лежит
+            if (stashText != null && stashRoot != null && stashRoot.activeSelf)
+            {
+                RefreshStash(current);
+            }
+
+            RefreshSummary(current);
+        }
+
+        private void RefreshStash(GameSession current)
+        {
+            stashList ??= new ItemListView(stashText);
+            stashList.Begin();
             builder.Clear();
             builder.Append(current.StashCapacity > 0
                 ? Loc.Format("ui.base.stash_capacity", current.StashUsed, current.StashCapacity)
@@ -197,15 +222,19 @@ namespace SurvivalLife.UI
             }
             else
             {
-                AppendItems(current.Stash);
+                stashList.AddItems(current.Stash);
             }
             if (current.CarriedTotal > 0)
             {
-                builder.Append("\n\n").Append(UiFormat.Warning(Loc.Get("ui.base.carried")));
-                AppendItems(current.Carried);
+                stashList.AddRow(UiFormat.Warning(Loc.Get("ui.base.carried")));
+                stashList.AddItems(current.Carried);
             }
             SetText(stashText, builder.ToString());
+            stashList.End();
+        }
 
+        private void RefreshSummary(GameSession current)
+        {
             // Плашка «рюкзак не разгружен»
             SetActive(backpackRoot, current.CarriedTotal > 0);
             // Склад полон — сказать, что делать (а не просто «отнеси на склад»)
@@ -256,24 +285,6 @@ namespace SurvivalLife.UI
         {
             string text = session.BoxTotal(box) + "/" + session.BoxCapacity(box);
             return session.IsBoxFull(box) ? UiFormat.Warning(text) : text;
-        }
-
-        private void AppendItems(IEnumerable<ItemStack> items)
-        {
-            bool any = false;
-            foreach (ItemStack stack in items)
-            {
-                if (stack == null || stack.IsEmpty)
-                {
-                    continue;
-                }
-                any = true;
-                builder.Append('\n').Append(Loc.Get(stack.item.nameKey)).Append("  ×").Append(stack.count);
-            }
-            if (!any)
-            {
-                builder.Append('\n').Append(Loc.Get("ui.base.nothing"));
-            }
         }
 
         private static void AddListener(Button button, UnityEngine.Events.UnityAction action)

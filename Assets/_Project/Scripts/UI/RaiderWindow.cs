@@ -412,7 +412,9 @@ namespace SurvivalLife.UI
                     _ => "← " + UiFormat.Cost(lot.give, GameSession.Instance),
                 });
                 builder.Append("</size>");
-                SetText(i < marketLabels.Length ? marketLabels[i] : null, builder.ToString());
+                Text label = i < marketLabels.Length ? marketLabels[i] : null;
+                ItemIcon.Beside(label, lot.get.item, 52f);
+                SetText(label, builder.ToString());
             }
         }
 

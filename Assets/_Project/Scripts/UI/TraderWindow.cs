@@ -233,6 +233,7 @@ namespace SurvivalLife.UI
                 TraderBarter barter = barters[i].barter;
                 rowBarterIds.Add(barter.id);
                 TradeCheck check = trader.CanBarter(barter.id);
+                ItemIcon.Beside(barterTexts[i], barter.get.item, 48f);
                 SetText(barterTexts[i], BarterText(barter, barters[i].left));
                 SetButton(barterButtons, barterLabels, i, check == TradeCheck.Ok, check switch
                 {
@@ -252,6 +253,7 @@ namespace SurvivalLife.UI
                     continue;
                 }
                 TradeCheck check = trader.CanTakeSpecial(i);
+                ItemIcon.Beside(specialTexts[i], item, 48f);
                 bool ready = check == TradeCheck.Ok && ads != null && ads.IsReady;
                 SetText(specialTexts[i], SpecialText(item));
                 SetButton(specialButtons, specialLabels, i, ready, check switch

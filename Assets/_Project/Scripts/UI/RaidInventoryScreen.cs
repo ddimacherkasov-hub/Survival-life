@@ -53,6 +53,7 @@ namespace SurvivalLife.UI
         private Text armorText;
         private Text backpackLabel;
         private Text pouchLabel;
+        private Image detailsIcon;
         private Text detailsTitle;
         private Text detailsBody;
         private Text messageText;
@@ -76,7 +77,7 @@ namespace SurvivalLife.UI
         private class Cell
         {
             public Image Background;
-            public Image Swatch;
+            public Image Icon;
             public Text Name;
             public Text Count;
         }
@@ -282,13 +283,7 @@ namespace SurvivalLife.UI
         {
             bool empty = stack == null || stack.IsEmpty;
             cell.Background.color = selected ? cellSelectedColor : cellColor;
-            cell.Swatch.enabled = !empty;
-            if (!empty)
-            {
-                Color c = stack.item.prototypeColor;
-                c.a = 1f;
-                cell.Swatch.color = c;
-            }
+            ItemIcon.Set(cell.Icon, empty ? null : stack.item);
             cell.Name.text = empty ? (emptyLabel ?? string.Empty) : UiFormat.ItemName(stack.item);
             cell.Name.color = empty ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
             cell.Count.text = !empty && stack.count > 1 ? "×" + stack.count : string.Empty;
@@ -297,6 +292,7 @@ namespace SurvivalLife.UI
         private void RefreshDetails()
         {
             ItemStack stack = SelectedStack();
+            ItemIcon.Set(detailsIcon, stack?.item);
             if (stack == null)
             {
                 detailsTitle.text = Loc.Get("ui.raid.bag.select");
@@ -491,11 +487,16 @@ namespace SurvivalLife.UI
 
             // Выбранный предмет
             const float detailsX = 1270f;
+            detailsIcon = CreateImage("DetailsIcon", t, Color.white);
+            Place(detailsIcon.rectTransform, detailsX + 84f, -164f, 92f, 92f);
             detailsTitle = CreateText("DetailsTitle", t, string.Empty, 28, TextAnchor.UpperLeft);
             detailsTitle.fontStyle = FontStyle.Bold;
-            Place(detailsTitle.rectTransform, detailsX, -90f, 270f, 80f);
+            Place(detailsTitle.rectTransform, detailsX, -90f, 270f, 74f);
             detailsBody = CreateText("DetailsBody", t, string.Empty, 24, TextAnchor.UpperLeft);
-            Place(detailsBody.rectTransform, detailsX, -175f, 270f, 150f);
+            detailsBody.resizeTextForBestFit = true;
+            detailsBody.resizeTextMinSize = 16;
+            detailsBody.resizeTextMaxSize = 24;
+            Place(detailsBody.rectTransform, detailsX, -262f, 270f, 74f);
 
             equipButton = CreateButton("Equip", t, string.Empty, new Color(0.25f, 0.45f, 0.7f), OnEquipPressed);
             equipButtonText = equipButton.GetComponentInChildren<Text>();
@@ -520,25 +521,26 @@ namespace SurvivalLife.UI
             DestroyImmediate(button.GetComponentInChildren<Text>().gameObject);
 
             var c = new Cell { Background = button.GetComponent<Image>() };
-            c.Swatch = CreateImage("Swatch", button.transform, Color.white);
+            c.Icon = CreateImage("ItemIcon", button.transform, Color.white);
             c.Name = CreateText("Name", button.transform, string.Empty, wide ? 24 : 17, wide ? TextAnchor.MiddleLeft : TextAnchor.LowerCenter);
             c.Count = CreateText("Count", button.transform, string.Empty, 22, TextAnchor.UpperRight);
             c.Count.fontStyle = FontStyle.Bold;
 
             if (wide)
             {
-                Place(c.Swatch.rectTransform, 14f, -(h - 60f) * 0.5f, 60f, 60f);
-                Place(c.Name.rectTransform, 90f, -6f, w - 100f, h - 12f);
+                Place(c.Icon.rectTransform, 10f, -(h - 80f) * 0.5f, 80f, 80f);
+                Place(c.Name.rectTransform, 100f, -6f, w - 110f, h - 12f);
             }
             else
             {
-                Place(c.Swatch.rectTransform, (w - 54f) * 0.5f, -14f, 54f, 54f);
-                Place(c.Name.rectTransform, 4f, -70f, w - 8f, h - 74f);
+                Place(c.Icon.rectTransform, (w - 72f) * 0.5f, -4f, 72f, 72f);
+                Place(c.Name.rectTransform, 4f, -76f, w - 8f, h - 79f);
                 c.Name.resizeTextForBestFit = true;
                 c.Name.resizeTextMinSize = 11;
                 c.Name.resizeTextMaxSize = 17;
             }
             Place(c.Count.rectTransform, 4f, -4f, w - 10f, 30f);
+            c.Count.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1.5f, -1.5f);
             return c;
         }
 

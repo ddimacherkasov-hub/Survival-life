@@ -93,8 +93,7 @@ namespace SurvivalLife.UI
                 Image icon = cell.transform.Find("Icon")?.GetComponent<Image>();
                 if (icon != null)
                 {
-                    icon.sprite = item.icon;
-                    icon.color = item.icon != null ? Color.white : item.prototypeColor;
+                    ItemIcon.Set(icon, item);
                 }
                 Text label = cell.transform.Find("Name")?.GetComponent<Text>();
                 if (label != null)

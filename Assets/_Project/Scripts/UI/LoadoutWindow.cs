@@ -402,6 +402,7 @@ namespace SurvivalLife.UI
             row.Root.SetActive(true);
             int stash = session.CountInStash(item);
             int planned = session.PlannedCount(item);
+            ItemIcon.Beside(row.Name, item, 44f);
             SetText(row.Name, GameSession.IsWearable(item)
                 ? Loc.Format("ui.loadout.row_wear", Loc.Get(item.nameKey), stash, Mathf.RoundToInt(item.armor * 100f))
                 : Loc.Format("ui.loadout.row", Loc.Get(item.nameKey), stash));
