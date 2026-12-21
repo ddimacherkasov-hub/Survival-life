@@ -173,6 +173,7 @@ namespace SurvivalLife.EditorTools
             DressJunkStashCrates(environment); // золотые ящики тайника: закрытый, после обыска открытый (JunkyardStashLoot.cs)
             DressJunkSandbags(environment); // укрытия из мешков в лагере мародёров поверх кубиков Sandbags (JunkyardSandbags.cs)
             DressJunkPartitions(environment); // перегородки боксов поверх кубиков Partition_* (JunkyardPartition.cs)
+            DressJunkGarage(environment); // стены гаража и рольставни поверх кубиков Wall_* (JunkyardGarage.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]
