@@ -165,6 +165,7 @@ namespace SurvivalLife.EditorTools
             DressJunkFences(environment); // сетчатый забор поверх кубиков ограды (JunkyardFence.cs)
             DressJunkTireMounds(environment); // горы из шин поверх ступенчатых цилиндров (JunkyardTireMound.cs)
             DressJunkStashWalls(environment); // стены тайника из бетонных плит поверх кубиков StashWall_* (JunkyardStashWall.cs)
+            DressJunkWorkbenches(environment); // верстаки автосервиса поверх кубиков Workbench_* (JunkyardWorkbench.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]
