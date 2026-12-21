@@ -167,6 +167,7 @@ namespace SurvivalLife.EditorTools
             DressJunkStashWalls(environment); // стены тайника из бетонных плит поверх кубиков StashWall_* (JunkyardStashWall.cs)
             DressJunkTents(environment); // палатки мародёров поверх наклонных стенок (JunkyardTent.cs)
             DressJunkWorkbenches(environment, ctx.Items, ctx.PickupPrefab); // верстаки автосервиса поверх кубиков Workbench_* + обыск (JunkyardWorkbench.cs)
+            DressJunkStashGate(environment); // ворота тайника и замок с цепями поверх кубиков Door и Lock (JunkyardStashGate.cs)
             DressJunkStashKeys(environment); // золотой ключ вместо брусков StashKey_*/Key (JunkyardStashLoot.cs)
             DressJunkStashCrates(environment); // золотые ящики тайника: закрытый, после обыска открытый (JunkyardStashLoot.cs)
 
