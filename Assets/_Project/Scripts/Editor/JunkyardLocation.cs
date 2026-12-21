@@ -163,6 +163,7 @@ namespace SurvivalLife.EditorTools
             BuildBruteArena(environment, m.Fence);
             BuildJunkStash(environment, ctx, m, keySpots);
             DressJunkFences(environment); // сетчатый забор поверх кубиков ограды (JunkyardFence.cs)
+            DressJunkTireMounds(environment); // горы из шин поверх ступенчатых цилиндров (JunkyardTireMound.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]
