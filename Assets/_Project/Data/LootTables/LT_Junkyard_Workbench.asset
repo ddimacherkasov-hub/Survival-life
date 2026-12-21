@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9521029610694912bff87c5df6237f23, type: 3}
+  m_Name: LT_Junkyard_Workbench
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.LootTable
+  minRolls: 1
+  maxRolls: 1
+  lootChance: 0.4
+  entries:
+  - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    minAmount: 2
+    maxAmount: 5
+    weight: 1

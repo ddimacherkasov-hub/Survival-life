@@ -27,9 +27,11 @@ namespace SurvivalLife.Items
         [Tooltip("Сколько раз тянем из таблицы (случайно между min и max)")]
         [Min(0)] public int minRolls = 1;
         [Min(0)] public int maxRolls = 2;
+        [Tooltip("Шанс, что внутри вообще что-то есть. 1 — добыча всегда")]
+        [Range(0f, 1f)] public float lootChance = 1f;
         public List<Entry> entries = new List<Entry>();
 
-        /// <summary>Случайная добыча. Одинаковые предметы складываются.</summary>
+        /// <summary>Случайная добыча (пусто, если не выпал <see cref="lootChance"/>). Одинаковые предметы складываются.</summary>
         public List<ItemStack> Roll()
         {
             var result = new List<ItemStack>();
@@ -42,7 +44,7 @@ namespace SurvivalLife.Items
                     totalWeight += entry.EffectiveWeight;
                 }
             }
-            if (totalWeight <= 0f)
+            if (totalWeight <= 0f || (lootChance < 1f && Random.value >= lootChance))
             {
                 return result;
             }

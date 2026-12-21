@@ -29,6 +29,10 @@ namespace SurvivalLife.EditorTools
                     {
                         continue; // склад рейдеров и тайник за воротами — отдельная история
                     }
+                    if (crate.name.StartsWith(WorkbenchPrefix))
+                    {
+                        continue; // верстаки Свалки: выжившие по-прежнему только у ящиков
+                    }
                     Vector3 p = crate.transform.position;
                     if (FlatDistance(p, layout.PlayerStart) < RescueMinFromStart)
                     {

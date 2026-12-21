@@ -17,6 +17,8 @@ namespace SurvivalLife.Items
         [SerializeField] private ItemPickup pickupPrefab;
         [SerializeField] private float openNoiseRadius = 5f;
         [SerializeField] private Color searchedColor = new Color(0.32f, 0.27f, 0.22f);
+        [Tooltip("Модель, которая темнеет после обыска, если она стоит отдельно от контейнера (верстаки)")]
+        [SerializeField] private GameObject separateVisual;
 
         public bool IsSearched { get; private set; }
 
@@ -101,7 +103,8 @@ namespace SurvivalLife.Items
         {
             var block = new MaterialPropertyBlock();
             block.SetColor(BaseColorId, searchedColor);
-            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            GameObject visual = separateVisual != null ? separateVisual : gameObject;
+            foreach (Renderer r in visual.GetComponentsInChildren<Renderer>())
             {
                 r.SetPropertyBlock(block);
             }
