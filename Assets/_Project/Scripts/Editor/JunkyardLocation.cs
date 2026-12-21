@@ -171,6 +171,7 @@ namespace SurvivalLife.EditorTools
             DressJunkStashGate(environment); // ворота тайника и замок с цепями поверх кубиков Door и Lock (JunkyardStashGate.cs)
             DressJunkStashKeys(environment); // золотой ключ вместо брусков StashKey_*/Key (JunkyardStashLoot.cs)
             DressJunkStashCrates(environment); // золотые ящики тайника: закрытый, после обыска открытый (JunkyardStashLoot.cs)
+            DressJunkSandbags(environment); // укрытия из мешков в лагере мародёров поверх кубиков Sandbags (JunkyardSandbags.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]
