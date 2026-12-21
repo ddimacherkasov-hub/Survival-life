@@ -19,6 +19,8 @@ namespace SurvivalLife.Items
         [SerializeField] private Color searchedColor = new Color(0.32f, 0.27f, 0.22f);
         [Tooltip("Модель, которая темнеет после обыска, если она стоит отдельно от контейнера (верстаки)")]
         [SerializeField] private GameObject separateVisual;
+        [Tooltip("Вид после обыска (открытый ящик): включается вместо separateVisual, цвет тогда не меняется")]
+        [SerializeField] private GameObject searchedVisual;
 
         public bool IsSearched { get; private set; }
 
@@ -101,6 +103,16 @@ namespace SurvivalLife.Items
 
         private void MarkSearched()
         {
+            if (searchedVisual != null)
+            {
+                if (separateVisual != null)
+                {
+                    separateVisual.SetActive(false);
+                }
+                searchedVisual.SetActive(true);
+                return;
+            }
+
             var block = new MaterialPropertyBlock();
             block.SetColor(BaseColorId, searchedColor);
             GameObject visual = separateVisual != null ? separateVisual : gameObject;

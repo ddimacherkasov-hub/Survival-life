@@ -167,6 +167,7 @@ namespace SurvivalLife.EditorTools
             DressJunkStashWalls(environment); // стены тайника из бетонных плит поверх кубиков StashWall_* (JunkyardStashWall.cs)
             DressJunkWorkbenches(environment, ctx.Items, ctx.PickupPrefab); // верстаки автосервиса поверх кубиков Workbench_* + обыск (JunkyardWorkbench.cs)
             DressJunkStashKeys(environment); // золотой ключ вместо брусков StashKey_*/Key (JunkyardStashLoot.cs)
+            DressJunkStashCrates(environment); // золотые ящики тайника: закрытый, после обыска открытый (JunkyardStashLoot.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]

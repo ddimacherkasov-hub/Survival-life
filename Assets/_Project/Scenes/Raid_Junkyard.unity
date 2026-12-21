@@ -749,6 +749,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &7912584
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2142,6 +2143,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &24453340
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3051,6 +3053,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &38738872
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6414,6 +6417,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &71250863
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6677,6 +6681,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &73841430
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8996,6 +9001,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &107991459
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -10719,6 +10725,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &124625226
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -14543,6 +14550,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &175921160
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -14743,7 +14751,8 @@ Transform:
   m_LocalPosition: {x: 72, y: 0.5, z: 216}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1595155575}
   m_Father: {fileID: 1107508836}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &176059964
@@ -14763,7 +14772,8 @@ MonoBehaviour:
   pickupPrefab: {fileID: 8376332287603248398, guid: 1acbc044cc7d3424198cab295d566e6d, type: 3}
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
-  separateVisual: {fileID: 0}
+  separateVisual: {fileID: 1595155577}
+  searchedVisual: {fileID: 1595155576}
 --- !u!23 &176059965
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -14771,7 +14781,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 176059962}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -19121,6 +19131,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &235465249
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -23102,6 +23113,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 1958092265}
+  searchedVisual: {fileID: 0}
 --- !u!65 &291975977
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -25313,6 +25325,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 430091378}
+  searchedVisual: {fileID: 0}
 --- !u!65 &321330289
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -30961,6 +30974,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 1434074429}
+  searchedVisual: {fileID: 0}
 --- !u!65 &389042414
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -41341,6 +41355,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 893876357}
+  searchedVisual: {fileID: 0}
 --- !u!65 &527100633
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -42503,6 +42518,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &541190695
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -44685,6 +44701,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &571340360
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -48635,6 +48652,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &615186468
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -49277,6 +49295,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &621152095
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -52231,6 +52250,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &653932829
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -57783,6 +57803,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &733476351
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -57914,6 +57935,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &737126328
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -59876,6 +59898,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &773667008
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -60007,6 +60030,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &774455161
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66235,6 +66259,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &849115215
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -70417,6 +70442,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &891890790
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -72843,6 +72869,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &913722458
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -73202,6 +73229,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &915382413
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -74143,6 +74171,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &923704070
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -77817,6 +77846,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &979390597
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -81054,6 +81084,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1012915745
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -84975,6 +85006,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1051744391
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -85728,6 +85760,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1057967056
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -86090,6 +86123,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1060426570
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -88422,6 +88456,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1086331630
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -95118,6 +95153,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1182149543
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -99255,6 +99291,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1236841891
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -100854,6 +100891,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1258658950
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -101180,6 +101218,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1262693046
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -101623,6 +101662,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1269085355
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -106671,6 +106711,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1324212678
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -111212,6 +111253,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1374922682
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -121087,6 +121129,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1496049592
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -124232,6 +124275,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1539646587
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -128912,6 +128956,78 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.948, y: 0.72, z: 0.864}
   m_Center: {x: 0.036, y: 0.36, z: 0.012}
+--- !u!1001 &1595155574
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 176059963}
+    m_Modifications:
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024580132714850158, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_Name
+      value: StashCrate_Model
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+--- !u!4 &1595155575 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1595155574}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1595155576 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7510579905678857777, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1595155574}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1595155577 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6704644081318279428, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1595155574}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1597231553
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -130513,6 +130629,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1612752275
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -131535,6 +131652,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1627577486
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -131991,7 +132109,8 @@ Transform:
   m_LocalPosition: {x: 92, y: 0.5, z: 196}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1661135102}
   m_Father: {fileID: 1107508836}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1633480531
@@ -132011,7 +132130,8 @@ MonoBehaviour:
   pickupPrefab: {fileID: 8376332287603248398, guid: 1acbc044cc7d3424198cab295d566e6d, type: 3}
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
-  separateVisual: {fileID: 0}
+  separateVisual: {fileID: 1661135104}
+  searchedVisual: {fileID: 1661135103}
 --- !u!23 &1633480532
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -132019,7 +132139,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1633480529}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -133188,6 +133308,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1647035072
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -134160,6 +134281,78 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.02, y: 2.55, z: 4.86}
   m_Center: {x: 0, y: 1.275, z: 0}
+--- !u!1001 &1661135101
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1633480530}
+    m_Modifications:
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024580132714850158, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_Name
+      value: StashCrate_Model
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+--- !u!4 &1661135102 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1661135101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1661135103 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7510579905678857777, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1661135101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1661135104 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6704644081318279428, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1661135101}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1664392616
 GameObject:
   m_ObjectHideFlags: 0
@@ -138209,6 +138402,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1711295420
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -142292,6 +142486,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1750583643
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -143974,7 +144169,8 @@ Transform:
   m_LocalPosition: {x: 85, y: 0.5, z: 212}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1959689149}
   m_Father: {fileID: 1107508836}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1767633230
@@ -143994,7 +144190,8 @@ MonoBehaviour:
   pickupPrefab: {fileID: 8376332287603248398, guid: 1acbc044cc7d3424198cab295d566e6d, type: 3}
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
-  separateVisual: {fileID: 0}
+  separateVisual: {fileID: 1959689151}
+  searchedVisual: {fileID: 1959689150}
 --- !u!23 &1767633231
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -144002,7 +144199,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1767633228}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -144778,6 +144975,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1780827137
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -146760,6 +146958,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1804137196
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -147059,6 +147258,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1804685508
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -148038,6 +148238,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1820821209
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -152323,6 +152524,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1876729623
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -153911,6 +154113,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1890103165
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -154042,6 +154245,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1891454311
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -154523,6 +154727,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1901345022
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -155059,6 +155264,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &1903888561
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -158973,6 +159179,78 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1959599805}
   m_CullTransparentMesh: 1
+--- !u!1001 &1959689148
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1767633229}
+    m_Modifications:
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6024580132714850158, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+      propertyPath: m_Name
+      value: StashCrate_Model
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+--- !u!4 &1959689149 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 431552239845336143, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1959689148}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1959689150 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7510579905678857777, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1959689148}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1959689151 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6704644081318279428, guid: 12be95fdf77b5d24da05e0daa50762ef, type: 3}
+  m_PrefabInstance: {fileID: 1959689148}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1960755741
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -163608,6 +163886,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &2027236726
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -165457,6 +165736,7 @@ MonoBehaviour:
   openNoiseRadius: 5
   searchedColor: {r: 0.32, g: 0.27, b: 0.22, a: 1}
   separateVisual: {fileID: 0}
+  searchedVisual: {fileID: 0}
 --- !u!23 &2045292301
 MeshRenderer:
   m_ObjectHideFlags: 0
