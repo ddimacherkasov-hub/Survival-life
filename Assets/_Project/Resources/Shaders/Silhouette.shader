@@ -7,6 +7,7 @@ Shader "SurvivalLife/Silhouette"
     Properties
     {
         _SilhouetteColor ("Color", Color) = (0.3, 0.6, 1, 0.55)
+        _Bias ("Shift to camera, m", Float) = 0.5
     }
 
     SubShader
@@ -31,6 +32,7 @@ Shader "SurvivalLife/Silhouette"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _SilhouetteColor;
+                float _Bias;
             CBUFFER_END
 
             struct Attributes
@@ -49,8 +51,8 @@ Shader "SurvivalLife/Silhouette"
                 UNITY_SETUP_INSTANCE_ID(input);
                 Varyings output;
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                // К камере на 0.5 м: силуэт виден, только если преграда заметно ближе (стена, а не своя рука)
-                positionWS += normalize(GetCameraPositionWS() - positionWS) * 0.5;
+                // К камере на 0.5 м (у огромных боссов больше): силуэт виден, только если преграда заметно ближе (стена, а не своя рука)
+                positionWS += normalize(GetCameraPositionWS() - positionWS) * _Bias;
                 output.positionCS = TransformWorldToHClip(positionWS);
                 return output;
             }

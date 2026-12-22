@@ -207,12 +207,18 @@ namespace SurvivalLife.Visual
             {
                 return;
             }
+            ActionRate(name, windup);
+            Trigger(id);
+        }
+
+        /// <summary>Сменить скорость уже идущего действия: замах был коротким, а рука возвращается не спеша.</summary>
+        public void ActionRate(string name, float windup)
+        {
             int rate = Animator.StringToHash(name + "Rate");
-            if (parameters.Contains(rate))
+            if (animator != null && parameters.Contains(rate))
             {
                 animator.SetFloat(rate, 1f / Mathf.Max(0.01f, windup));
             }
-            Trigger(id);
         }
 
         /// <summary>Состояние, которое держится, пока флаг поднят (у Мясника — рывок и оглушение).</summary>

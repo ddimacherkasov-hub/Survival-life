@@ -12,6 +12,7 @@ namespace SurvivalLife.Enemies
     /// - Удар рукой вплотную.
     /// - Слабость: попадания по ногам — повышенный урон (ZombieData.legshotBonus) и накопительное замедление.
     /// Ярость (50% HP): быстрее ходит и чаще атакует.
+    /// Модель (клипы Punch, Stomp, Throw) только показывает атаки: моменты урона и сам урон от неё не зависят.
     /// </summary>
     public class BossBrute : BossBase
     {
@@ -31,6 +32,8 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float throwRadius = 2.2f;
         [SerializeField] private float throwDamage = 28f;
         [SerializeField] private Material debrisMaterial;
+        [Tooltip("Модель обломка (только вид, без коллайдеров); пусто — кубик")]
+        [SerializeField] private GameObject debrisModel;
 
         [Header("Топот")]
         [SerializeField] private float stompCooldown = 5f;
@@ -53,6 +56,17 @@ namespace SurvivalLife.Enemies
         private float nextStomp;
         private float nextMelee;
 
+        // Только вид: замах рукой, обломок в руках перед броском
+        private const float PunchWindup = 0.45f;     // за сколько до удара начинать замах
+        private const float MinPunchWindup = 0.12f;  // герой сам влетел в руку — замах почти без времени
+        private const float PunchRecovery = 0.5f;    // промахнулся — новый замах не раньше
+        private const float DebrisSize = 0.9f;
+        private const float GrabAt = 0.36f;          // доля замаха броска, когда руки у земли
+        private float punchHitTime = -10f;
+        private float lastDistance;
+        private float closingSpeed;
+        private Transform heldDebris;
+
         protected override void Start()
         {
             base.Start();
@@ -69,6 +83,7 @@ namespace SurvivalLife.Enemies
         {
             base.OnDisable();
             health.DamagedDetailed -= OnDamagedDetailed;
+            DropHeldDebris();
         }
 
         private void OnDamagedDetailed(float amount, HitKind kind)
@@ -89,6 +104,7 @@ namespace SurvivalLife.Enemies
 
             Vector3 targetPos = target.transform.position;
             float distance = FlatDistance(targetPos);
+            TrackClosing(distance);
 
             // Идёт замах — стоим и ждём удара
             if (current != BruteAction.None)
@@ -120,11 +136,17 @@ namespace SurvivalLife.Enemies
             }
 
             float meleeRange = data != null ? data.attackRange : 2.5f;
+            ShowPunch(distance, meleeRange);
             if (distance <= meleeRange)
             {
                 StopMoving();
                 if (Time.time >= nextMelee)
                 {
+                    if (Time.time > punchHitTime + 0.1f)
+                    {
+                        StartPunch(MinPunchWindup); // замах не угадали — бьёт сразу
+                    }
+                    Visual?.ActionRate("Punch", PunchWindup);
                     target.TakeDamage(data != null ? data.attackDamage : 25f);
                     nextMelee = Time.time + (data != null ? data.attackCooldown : 1.6f) * CooldownMultiplier;
                 }
@@ -140,6 +162,7 @@ namespace SurvivalLife.Enemies
             float windup = stompWindup * (IsEnraged ? 0.8f : 1f);
             actionEndTime = Time.time + windup;
             TelegraphMarker.Spawn(transform.position, stompRadius, windup, telegraphMaterial, transform);
+            Visual?.Action("Stomp", windup); // ступня бьёт в землю, когда круг заполнился
         }
 
         private void StartThrow(Vector3 targetPos)
@@ -147,6 +170,7 @@ namespace SurvivalLife.Enemies
             current = BruteAction.ThrowWindup;
             actionEndTime = Time.time + throwWindup;
             throwTarget = targetPos;
+            Visual?.Action("Throw", throwWindup); // хватает с земли, поднимает над головой — отпускает к концу замаха
         }
 
         private void FinishAction()
@@ -198,7 +222,12 @@ namespace SurvivalLife.Enemies
 
         private void DoThrow()
         {
-            Vector3 origin = transform.position + Vector3.up * 2.2f * BodyScale;
+            // С моделью обломок летит из рук, с кубиками — от макушки. Точка и время падения те же
+            Vector3 origin = heldDebris != null
+                ? heldDebris.position
+                : transform.position + Vector3.up * 2.2f * BodyScale;
+            Quaternion? held = heldDebris != null ? heldDebris.rotation : null;
+            DropHeldDebris();
             int count = IsEnraged ? 3 : 1;
             Vector3 dir = throwTarget - transform.position;
             dir.y = 0f;
@@ -214,7 +243,85 @@ namespace SurvivalLife.Enemies
                     point += side;
                 }
                 TelegraphMarker.Spawn(point, throwRadius, flight, telegraphMaterial);
-                BossDebris.Launch(origin, point, flight, throwRadius, throwDamage, debrisMaterial, 0.9f);
+                BossDebris.Launch(origin, point, flight, throwRadius, throwDamage, debrisMaterial, DebrisSize,
+                    model: debrisModel, rotation: held);
+            }
+        }
+
+        // ---------- Вид атак (3D-модель) ----------
+
+        private void TrackClosing(float distance)
+        {
+            if (Time.deltaTime > 0f)
+            {
+                float now = (lastDistance - distance) / Time.deltaTime;
+                closingSpeed = Mathf.Lerp(closingSpeed, Mathf.Clamp(now, -10f, 10f), 0.3f);
+            }
+            lastDistance = distance;
+        }
+
+        /// <summary>
+        /// Удар рукой в игре без предупреждения. Чтобы рука долетала к самому урону, замах начинаем заранее: когда до
+        /// удара (перезарядка и сближение) осталось меньше <see cref="PunchWindup"/>. Герой отошёл — рука бьёт мимо.
+        /// </summary>
+        private void ShowPunch(float distance, float meleeRange)
+        {
+            if (Visual == null || Time.time < punchHitTime)
+            {
+                return;
+            }
+            float gap = distance - meleeRange;
+            float reach = gap <= 0f ? 0f : closingSpeed > 0.1f ? gap / closingSpeed : float.MaxValue;
+            float hitIn = Mathf.Max(reach, nextMelee - Time.time);
+            if (hitIn > PunchWindup || Time.time + hitIn >= nextStomp || Time.time < punchHitTime + PunchRecovery)
+            {
+                return; // рано, или раньше удара начнётся топот, или рука ещё не вернулась
+            }
+            StartPunch(Mathf.Max(hitIn, MinPunchWindup));
+        }
+
+        private void StartPunch(float windup)
+        {
+            punchHitTime = Time.time + windup;
+            Visual?.Action("Punch", windup);
+        }
+
+        /// <summary>Обломок в руках: появляется, когда руки у земли, и едет с кистями до броска.</summary>
+        private void LateUpdate()
+        {
+            if (current != BruteAction.ThrowWindup || Visual == null || IsDead)
+            {
+                DropHeldDebris();
+                return;
+            }
+            Animator animator = Visual.Animator;
+            if (animator == null || !animator.isHuman || Time.time < actionEndTime - throwWindup * (1f - GrabAt))
+            {
+                return;
+            }
+            Transform left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            Transform right = animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (left == null || right == null)
+            {
+                return;
+            }
+            // Обломок зажат между ладонями: середина ладоней дальше запястий, бока обломка (ось Z) — к ладоням
+            Vector3 palms = ((left.position - left.parent.position).normalized +
+                             (right.position - right.parent.position).normalized) * (0.075f * BodyScale);
+            Vector3 position = (left.position + right.position) * 0.5f + palms;
+            if (heldDebris == null)
+            {
+                heldDebris = BossDebris.CreateChunk(position, debrisMaterial, DebrisSize, debrisModel).transform;
+            }
+            heldDebris.SetPositionAndRotation(position, Quaternion.LookRotation(right.position - left.position, palms));
+        }
+
+        private void DropHeldDebris()
+        {
+            if (heldDebris != null)
+            {
+                Destroy(heldDebris.gameObject);
+                heldDebris = null;
             }
         }
     }

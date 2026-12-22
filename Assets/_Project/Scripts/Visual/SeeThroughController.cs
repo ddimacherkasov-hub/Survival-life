@@ -19,6 +19,8 @@ namespace SurvivalLife.Visual
     public class SeeThroughController : MonoBehaviour
     {
         private const uint SkipBit = 1u << 9;
+        private const float GiantHeight = 3.5f; // выше — босс-великан: свои руки и ноги дальше друг от друга, чем у зомби
+        private const float GiantBias = 3.5f;
 
         [Tooltip("Радиус просвета вокруг героя, м")]
         [SerializeField] private float radius = 3.8f;
@@ -32,6 +34,7 @@ namespace SurvivalLife.Visual
         {
             public Renderer[] Renderers;
             public bool Silhouette;
+            public Material Material;
         }
 
         // Не readonly: после перезагрузки скриптов прямо в Play поля сбрасываются — создаём заново (EnsureState)
@@ -43,6 +46,7 @@ namespace SurvivalLife.Visual
         private Health heroHealth;
         private Material heroMaterial;
         private Material enemyMaterial;
+        private Material giantMaterial;
         private bool heroSilhouette;
         private bool inRaid;
         private int positionId;
@@ -78,6 +82,8 @@ namespace SurvivalLife.Visual
                 heroMaterial.SetColor("_SilhouetteColor", heroColor);
                 enemyMaterial = new Material(shader) { name = "Silhouette_Enemy" };
                 enemyMaterial.SetColor("_SilhouetteColor", enemyColor);
+                giantMaterial = new Material(enemyMaterial) { name = "Silhouette_Giant" };
+                giantMaterial.SetFloat("_Bias", GiantBias);
             }
         }
 
@@ -93,6 +99,10 @@ namespace SurvivalLife.Visual
             if (enemyMaterial != null)
             {
                 Destroy(enemyMaterial);
+            }
+            if (giantMaterial != null)
+            {
+                Destroy(giantMaterial);
             }
         }
 
@@ -188,9 +198,10 @@ namespace SurvivalLife.Visual
                 }
                 if (!enemies.TryGetValue(health, out Entry entry))
                 {
-                    entry = new Entry();
+                    bool giant = health.TryGetComponent(out Collider body) && body.bounds.size.y > GiantHeight;
+                    entry = new Entry { Material = giant ? giantMaterial : enemyMaterial };
                     enemies.Add(health, entry);
-                    Refresh(entry, health.gameObject, enemyMaterial, false);
+                    Refresh(entry, health.gameObject, entry.Material, false);
                 }
                 bool visible = health.IsAlive && (target - eye).sqrMagnitude <= rangeSqr && HeroSees(eye, target, health);
                 SetSilhouette(entry, visible);
@@ -267,7 +278,7 @@ namespace SurvivalLife.Visual
             }
         }
 
-        private void SetSilhouette(Entry entry, bool on) => SetSilhouette(entry, on, enemyMaterial);
+        private static void SetSilhouette(Entry entry, bool on) => SetSilhouette(entry, on, entry?.Material);
 
         private static void SetSilhouette(Entry entry, bool on, Material silhouette)
         {

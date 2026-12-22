@@ -144327,6 +144327,7 @@ MonoBehaviour:
   throwRadius: 2.2
   throwDamage: 28
   debrisMaterial: {fileID: 2100000, guid: ad7f2acff1c1b1f45a1d6fcb355c203a, type: 2}
+  debrisModel: {fileID: 8568917869627291821, guid: 3a08050b2870cb741ad065076dbab083, type: 3}
   stompCooldown: 5
   stompTriggerRange: 4.5
   stompWindup: 1.1

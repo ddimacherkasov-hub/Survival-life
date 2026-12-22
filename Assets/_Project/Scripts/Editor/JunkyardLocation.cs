@@ -965,6 +965,8 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("radioPartChance").floatValue = 0.5f;
             so.FindProperty("telegraphMaterial").objectReferenceValue = telegraphMat;
             so.FindProperty("debrisMaterial").objectReferenceValue = debrisMat;
+            so.FindProperty("debrisModel").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(JunkMachFolder + "BruteScrap.prefab");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return brute;
