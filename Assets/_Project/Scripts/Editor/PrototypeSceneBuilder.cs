@@ -394,6 +394,7 @@ namespace SurvivalLife.EditorTools
                 containerSo.FindProperty("pickupPrefab").objectReferenceValue = pickupPrefab;
                 containerSo.ApplyModifiedPropertiesWithoutUndo();
             }
+            DressFarm(environment); // модели, земля и свет поверх кубиков (FarmOutskirts.cs)
         }
 
         private static GameObject BuildPlayer(Material playerMat, Material accentMat, WeaponData weapon,

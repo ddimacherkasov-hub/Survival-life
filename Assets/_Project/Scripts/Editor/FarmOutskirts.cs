@@ -7,23 +7,27 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Предложение нового вида «Окрестностей фермы». Работает только с копией сцены Raid_Prototype_Proposal: сама Raid_Prototype и её генератор
-    /// не меняются. Кубики остаются невидимыми коллайдерами, всё новое — без коллайдеров, поэтому проходы, добыча и NavMesh прежние.
-    /// Исходники моделей и текстур — RaidProps/Farm. Меню: Survival Life → Models → Farm Outskirts Proposal.
+    /// Вид «Окрестностей фермы» (Raid_Prototype): земля, ограда, сарай, забор, дом и поля за оградой, трава и свет.
+    /// Кубики остаются невидимыми коллайдерами, всё новое — без коллайдеров, поэтому проходы, добыча и NavMesh прежние.
+    /// Исходники моделей и текстур — RaidProps/Farm. Генератор рейда вызывает это сам; для готовой сцены — меню Survival Life → Models → Dress Farm Outskirts.
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
-        private const string FarmProposalScene = "Assets/_Project/Scenes/Raid_Prototype_Proposal.unity";
         private const string FarmFolder = "Assets/_Project/Art/Models/Props/Farm/";
         private const float FarmGroundSize = 130f; // карта 60 × 60 м и полоса вокруг, которую видит камера у ограды
 
-        [MenuItem("Survival Life/Models/Farm Outskirts Proposal (копия сцены)")]
-        public static void DressFarmProposal()
+        [MenuItem("Survival Life/Models/Dress Farm Outskirts")]
+        public static void DressFarmInScene()
         {
-            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(FarmProposalScene))
-                AssetDatabase.CopyAsset(ScenePath, FarmProposalScene);
-            var scene = EditorSceneManager.OpenScene(FarmProposalScene);
-            Transform environment = GameObject.Find("Environment").transform;
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+            int count = DressFarm(GameObject.Find("Environment").transform);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[Survival Life] Окрестности фермы: моделей " + count + ".");
+        }
+
+        private static int DressFarm(Transform environment)
+        {
             foreach (string old in new[] { "FarmModels", "GroundDecals" })
                 if (environment.Find(old))
                     Object.DestroyImmediate(environment.Find(old).gameObject);
@@ -38,10 +42,7 @@ namespace SurvivalLife.EditorTools
             BuildDecalMeshes(environment, PlaceFarmDecals(), FarmFolder + "FarmDecals.asset", FarmDecalMaterial());
 
             BuildJunkContact(environment, SetSceneLook(environment), FarmFolder + "FarmContact.asset"); // тот же свет, что на Свалке
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            Debug.Log("[Survival Life] Ферма: предложение собрано, моделей " + root.childCount + ".");
+            return root.childCount;
         }
 
         private static GameObject FarmModel(Transform root, string prefab, float x, float z, float yaw, float scale = 1f)
