@@ -47,7 +47,7 @@ namespace SurvivalLife.EditorTools
 
         private static Texture2D GroundTexture(string file, bool colour, TextureWrapMode wrap, int size)
         {
-            string path = JunkGroundFolder + file;
+            string path = file.StartsWith("Assets/") ? file : JunkGroundFolder + file;
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (!importer)
                 throw new System.InvalidOperationException("Missing " + path);
@@ -65,7 +65,7 @@ namespace SurvivalLife.EditorTools
 
         private static Material GroundMaterialAsset(string file, string shader)
         {
-            string path = JunkGroundFolder + file;
+            string path = file.StartsWith("Assets/") ? file : JunkGroundFolder + file;
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!material)
             {
@@ -218,11 +218,14 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Собирает наклейки в сетки по квадратам: одна отрисовка на квадрат, дальние отсекаются камерой.</summary>
-        private static void BuildDecalMeshes(Transform environment, List<GroundDecal> decals, string assetPath)
+        private static void BuildDecalMeshes(Transform environment, List<GroundDecal> decals, string assetPath, Material material = null)
         {
-            Material material = GroundMaterialAsset("M_JunkDecals.mat", "GroundDecal.shader");
-            material.SetTexture("_BaseMap", GroundTexture("Decals.png", true, TextureWrapMode.Clamp, 1024));
-            EditorUtility.SetDirty(material);
+            if (!material)
+            {
+                material = GroundMaterialAsset("M_JunkDecals.mat", "GroundDecal.shader");
+                material.SetTexture("_BaseMap", GroundTexture("Decals.png", true, TextureWrapMode.Clamp, 1024));
+                EditorUtility.SetDirty(material);
+            }
 
             var root = new GameObject("GroundDecals").transform;
             root.SetParent(environment, false);
