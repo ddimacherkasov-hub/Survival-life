@@ -181,6 +181,7 @@ namespace SurvivalLife.EditorTools
             DressJunkShelves(environment); // стеллаж в офисе (JunkyardShelves.cs)
             DressJunkBooth(environment); // будка охраны (JunkyardBooth.cs)
             DressJunkCampfire(environment); DressJunkBody(environment); // кострище и убитый мародёр (JunkyardCampfire.cs)
+            DressJunkGround(environment); // пол: земля, колеи, асфальт, масло и наклейки, вызывать последним (JunkyardGround.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]
