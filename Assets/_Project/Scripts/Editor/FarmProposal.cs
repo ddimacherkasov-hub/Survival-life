@@ -37,6 +37,8 @@ namespace SurvivalLife.EditorTools
             BuildFarmGrass(root);
             BuildDecalMeshes(environment, PlaceFarmDecals(), FarmFolder + "FarmDecals.asset", FarmDecalMaterial());
 
+            BuildJunkContact(environment, SetSceneLook(environment), FarmFolder + "FarmContact.asset"); // тот же свет, что на Свалке
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[Survival Life] Ферма: предложение собрано, моделей " + root.childCount + ".");

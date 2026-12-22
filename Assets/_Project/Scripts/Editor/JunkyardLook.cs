@@ -22,6 +22,19 @@ namespace SurvivalLife.EditorTools
 
         private static int DressJunkLook(Transform environment)
         {
+            Transform look = SetSceneLook(environment);
+            BuildJunkContact(environment, look, JunkLookFolder + "JunkyardContact.asset");
+
+            Vector4[] plants = PlaceJunkPlants(environment);
+            var field = new GameObject("Plants", typeof(PlantField));
+            field.transform.SetParent(look, false);
+            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), plants);
+            return plants.Length;
+        }
+
+        /// <summary>Солнце, цветокоррекция и глубина теней текущей сцены. Возвращает объект Look внутри environment.</summary>
+        private static Transform SetSceneLook(Transform environment)
+        {
             Transform old = environment.Find("Look");
             if (old)
                 Object.DestroyImmediate(old.gameObject);
@@ -41,13 +54,7 @@ namespace SurvivalLife.EditorTools
             var volume = look.GetComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = JunkLookProfile();
-            BuildJunkContact(environment, look);
-
-            Vector4[] plants = PlaceJunkPlants(environment);
-            var field = new GameObject("Plants", typeof(PlantField));
-            field.transform.SetParent(look, false);
-            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), plants);
-            return plants.Length;
+            return look;
         }
 
         private static Material JunkLookMaterial(string file, string shader)
@@ -100,9 +107,8 @@ namespace SurvivalLife.EditorTools
         }
 
         // Тёмный мягкий край вокруг основания каждого предмета: одна сетка на квадрат 50 × 50 м, без текстур
-        private static void BuildJunkContact(Transform environment, Transform parent)
+        private static void BuildJunkContact(Transform environment, Transform parent, string path)
         {
-            string path = JunkLookFolder + "JunkyardContact.asset";
             // Сетки обновляем на месте: у удалённого и созданного заново файла другой guid, и сохранённая сцена теряет ссылки
             var saved = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().ToDictionary(q => q.name);
             Material material = JunkLookMaterial("M_JunkContact.mat", "SurvivalLife/ContactShade");
