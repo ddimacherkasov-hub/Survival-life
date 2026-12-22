@@ -37,8 +37,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>Все модели: имя префаба → сборка.</summary>
         private static IEnumerable<(string name, System.Func<Kit> build)> Models()
         {
-            // Дом, Склад, забор и ворота — модели из Art/Models/Props/Base, их префабы отсюда не пересоздаются
-            for (int l = 1; l <= 4; l++) { int lv = l; yield return ("workshop_" + l, () => Workshop(lv)); }
+            // Дом, Склад, Мастерская, забор и ворота — модели из Art/Models/Props/Base, их префабы отсюда не пересоздаются
             for (int l = 1; l <= 4; l++) { int lv = l; yield return ("wall_" + l, () => Wall(lv)); }
             yield return ("turret_1", () => Turret("", 1));
             yield return ("turret_2", () => Turret("", 2));

@@ -152,7 +152,8 @@ namespace SurvivalLife.EditorTools
             }
             else
             {
-                data.modelFacing = ModelFacing.Yard;
+                // Подробные модели (hikit): тонко сделаны только видимые камере стороны
+                data.modelFacing = data.id is "house" or "storage" or "workshop" ? ModelFacing.Camera : ModelFacing.Yard;
                 data.modelFill = 0.9f;
             }
         }

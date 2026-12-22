@@ -35,6 +35,8 @@ namespace SurvivalLife.Camp
         Yard,
         /// <summary>Наружу, за ограду (частокол, турели).</summary>
         Outward,
+        /// <summary>Лицом к камере: она не поворачивается, поэтому у подробных моделей всегда видны перед и левый бок.</summary>
+        Camera,
     }
 
     /// <summary>Требование: постройка X должна быть уровня не ниже N.</summary>
@@ -245,7 +247,7 @@ namespace SurvivalLife.Camp
         public float prototypeHeight = 2f;
 
         [Header("Модель (meshy): как ставится на участок")]
-        [Tooltip("Куда смотрит перед модели (+Z): Двор — к центру базы (дверь во двор), Наружу — за ограду (частокол, турели)")]
+        [Tooltip("Куда смотрит перед модели (+Z): Двор — к центру базы (дверь во двор), Наружу — за ограду (частокол, турели), Камера — всегда передом к игроку")]
         public ModelFacing modelFacing = ModelFacing.Yard;
         [Tooltip("Доворот модели, градусы (если перед у FBX не +Z)")]
         public float modelYaw;

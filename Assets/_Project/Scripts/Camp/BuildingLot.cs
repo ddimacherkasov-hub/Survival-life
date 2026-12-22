@@ -490,6 +490,10 @@ namespace SurvivalLife.Camp
             dir = Mathf.Abs(dir.x) > Mathf.Abs(dir.z)
                 ? new Vector3(Mathf.Sign(dir.x), 0f, 0f)
                 : new Vector3(0f, 0f, dir.z >= 0f ? 1f : -1f);
+            if (Building.modelFacing == ModelFacing.Camera)
+            {
+                dir = Vector3.back;
+            }
             model.transform.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(0f, Building.modelYaw, 0f);
 
             GameObject instance = Instantiate(prefab, model.transform, false);
