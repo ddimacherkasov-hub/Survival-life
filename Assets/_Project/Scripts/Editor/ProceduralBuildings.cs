@@ -37,15 +37,9 @@ namespace SurvivalLife.EditorTools
         /// <summary>Все модели: имя префаба → сборка.</summary>
         private static IEnumerable<(string name, System.Func<Kit> build)> Models()
         {
-            // Дом, Склад, Мастерская, поленница, огород, колодец, лазарет, генератор, палатка, забор и ворота — модели из Art/Models/Props/Base, их префабы отсюда не пересоздаются
-            for (int l = 1; l <= 4; l++) { int lv = l; yield return ("wall_" + l, () => Wall(lv)); }
-            yield return ("turret_1", () => Turret("", 1));
-            yield return ("turret_2", () => Turret("", 2));
-            yield return ("turret_flamethrower", () => Turret("flamethrower", 2));
-            yield return ("turret_minigun", () => Turret("minigun", 2));
-            for (int l = 1; l <= 2; l++) { int lv = l; yield return ("radio_tower_" + l, () => RadioTower(lv)); }
-            for (int l = 1; l <= 3; l++) { int lv = l; yield return ("range_" + l, () => Range(lv)); }
-            for (int l = 1; l <= 2; l++) { int lv = l; yield return ("truck_" + l, () => Truck(lv)); }
+            // Все постройки, забор и ворота — модели из Art/Models/Props/Base (исходники: RaidProps/BaseLook), их префабы отсюда не пересоздаются.
+            // Старые сборки (House, Wall, Turret…) оставлены: верните строку «yield return», чтобы собрать модель кодом.
+            yield break;
         }
 
         [MenuItem("Survival Life/Models/Build Procedural Buildings")]

@@ -1,5 +1,185 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2140631978224281591
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7589062544401947521}
+  - component: {fileID: 4947096836467687648}
+  - component: {fileID: 4650600534574435272}
+  m_Layer: 0
+  m_Name: turret_minigun_L2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7589062544401947521
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140631978224281591}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3367250383710675583}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4947096836467687648
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140631978224281591}
+  m_Mesh: {fileID: -1529286230378080530, guid: 54c39237f6c2a3a4bbf60bdd9f4b686c, type: 3}
+--- !u!23 &4650600534574435272
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140631978224281591}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 8379fb3438d5d094e9062e453c197d4e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5429403731810096930
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5536734923590208140}
+  - component: {fileID: 229060260166393815}
+  - component: {fileID: 3508629429607536400}
+  m_Layer: 0
+  m_Name: turret_minigun_L1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5536734923590208140
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5429403731810096930}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3367250383710675583}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &229060260166393815
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5429403731810096930}
+  m_Mesh: {fileID: 8118347930443820176, guid: 01ce02e0e97e68b48a29456961de3140, type: 3}
+--- !u!23 &3508629429607536400
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5429403731810096930}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 8379fb3438d5d094e9062e453c197d4e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &5700482512070399227
 GameObject:
   m_ObjectHideFlags: 0
@@ -9,8 +189,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3367250383710675583}
-  - component: {fileID: 42784257367171946}
-  - component: {fileID: 6276099451840914229}
+  - component: {fileID: 1102131892352612046}
   m_Layer: 0
   m_Name: turret_minigun
   m_TagString: Untagged
@@ -30,24 +209,88 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5977942329315364470}
+  - {fileID: 5536734923590208140}
+  - {fileID: 7589062544401947521}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &42784257367171946
+--- !u!205 &1102131892352612046
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5700482512070399227}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0.010629654, y: 0.76890683, z: 0.18806934}
+  m_Size: 2.8555725
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.2
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7689284907510636156}
+  - screenRelativeHeight: 0.05
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3508629429607536400}
+  - screenRelativeHeight: 0.003
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4650600534574435272}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
+--- !u!1 &8854187187958562488
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5977942329315364470}
+  - component: {fileID: 4262112409338677509}
+  - component: {fileID: 7689284907510636156}
+  m_Layer: 0
+  m_Name: turret_minigun_L0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5977942329315364470
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8854187187958562488}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3367250383710675583}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4262112409338677509
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5700482512070399227}
-  m_Mesh: {fileID: 4300000, guid: 1892a0e31ffae9a4e865a97164d92f2f, type: 2}
---- !u!23 &6276099451840914229
+  m_GameObject: {fileID: 8854187187958562488}
+  m_Mesh: {fileID: -1116657909109484867, guid: a03a23122f3f75b46b555e2bcef33b65, type: 3}
+--- !u!23 &7689284907510636156
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5700482512070399227}
+  m_GameObject: {fileID: 8854187187958562488}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -66,35 +309,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2f4ce972a6885df4a891c32cf6fb5218, type: 2}
-  - {fileID: 2100000, guid: 458a6bdbd028a3f40a9a83093a26c9f7, type: 2}
-  - {fileID: 2100000, guid: 26331fb18979c494f865342fcaad0898, type: 2}
-  - {fileID: 2100000, guid: 1001b8176d0d2e04a9192f312787d5fe, type: 2}
-  - {fileID: 2100000, guid: 5fc405f763ca7a44ca6d55fcaaf5298c, type: 2}
-  - {fileID: 2100000, guid: 2f58c414d551cf842a6de1750fc91dc5, type: 2}
-  - {fileID: 2100000, guid: 36088f3d8ca27774db3af699344843e5, type: 2}
-  - {fileID: 2100000, guid: 19a4d6198b233de4e9014df427da1fe5, type: 2}
-  - {fileID: 2100000, guid: 28c1349c808d7a94886acc5d704c86eb, type: 2}
-  - {fileID: 2100000, guid: 3deca9de384c7604db01b00ac8c7cbfc, type: 2}
-  - {fileID: 2100000, guid: 3d5c564e302e90842a94c1c562e2efef, type: 2}
-  - {fileID: 2100000, guid: 7406ec6d55a35c64196dac8e95d72f09, type: 2}
-  - {fileID: 2100000, guid: 94e345bd407fb7e4ba5186830da8cd57, type: 2}
-  - {fileID: 2100000, guid: 01caeeb53cb43dc43a618e4768c45ed6, type: 2}
-  - {fileID: 2100000, guid: d47e9e79a0895bc4ca79e8381db006aa, type: 2}
-  - {fileID: 2100000, guid: 1d735fec7d353a24994c2586acda7834, type: 2}
-  - {fileID: 2100000, guid: 68e3caf5f20dd1342a45b66fd49971ba, type: 2}
-  - {fileID: 2100000, guid: 436b90b2657b3a54e85a43cc82643817, type: 2}
-  - {fileID: 2100000, guid: c8188b04c81d75847aacc2d43985937c, type: 2}
-  - {fileID: 2100000, guid: 437978ae170275b46909265335a5bf9c, type: 2}
-  - {fileID: 2100000, guid: bf444f040fbfa874eadd51b2c938f5a5, type: 2}
-  - {fileID: 2100000, guid: 2733382fb2d59b240ae535faee58e3fd, type: 2}
-  - {fileID: 2100000, guid: 33d050c7d2784b3429473d754c3ca2b3, type: 2}
-  - {fileID: 2100000, guid: 9179ca9a9f6d2904d81e86139ce2fdf4, type: 2}
-  - {fileID: 2100000, guid: bf3b4696e9d05364c9caf26d367a1d6e, type: 2}
-  - {fileID: 2100000, guid: ae313c1ec09471743bfb30c230b8055d, type: 2}
-  - {fileID: 2100000, guid: 6edf04a1f7cc03c4b96bbde55338ba6c, type: 2}
-  - {fileID: 2100000, guid: 16e578cca22e69f4aa2802e9e585f2df, type: 2}
-  - {fileID: 2100000, guid: 526d0f2258950d147921db2207c44f34, type: 2}
+  - {fileID: 2100000, guid: 8379fb3438d5d094e9062e453c197d4e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
