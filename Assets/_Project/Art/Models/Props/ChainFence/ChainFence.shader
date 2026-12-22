@@ -45,6 +45,8 @@ Shader "SurvivalLife/Props/ChainFence"
         {
             Tags { "LightMode"="UniversalForwardOnly" }
             ZWrite On
+            // Модель заслонила героя: снять метку «герой виден» (бит 0, ставит Studio), иначе RaidSilhouette его здесь не рисует.
+            Stencil { Ref 0 WriteMask 1 Comp Always Pass Replace }
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag

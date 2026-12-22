@@ -167,6 +167,7 @@ namespace SurvivalLife.EditorTools
                 Crates = new[] { new Vector3(90f, 0f, 210f), new Vector3(96f, 0f, 170f), new Vector3(76f, 0f, 160f) },
                 Barrels = new[] { new Vector3(70f, 0f, 205f), new Vector3(61.8f, 0f, 189f) },
             });
+            DressMeatPlant(environment); // модели, полы, свет и окрестности поверх кубиков, вызывать последним (MeatPlantModels.cs)
 
             CreateTestLoot(ctx, new (string, int, Vector3)[]
             {
