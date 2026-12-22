@@ -25,7 +25,7 @@ MonoBehaviour:
     nameKey: ui.settings.quality.medium
     renderScale: 0.8
     shadows: 1
-    shadowDistance: 40
+    shadowDistance: 43
     shadowCascades: 1
     msaa: 2
     hdr: 1
@@ -34,8 +34,8 @@ MonoBehaviour:
     nameKey: ui.settings.quality.high
     renderScale: 1
     shadows: 1
-    shadowDistance: 50
-    shadowCascades: 4
+    shadowDistance: 43
+    shadowCascades: 1
     msaa: 4
     hdr: 1
     mobileFps: 60
