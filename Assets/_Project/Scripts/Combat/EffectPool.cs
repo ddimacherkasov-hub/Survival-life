@@ -18,6 +18,7 @@ namespace SurvivalLife.Combat
         public const string AcidSplashPath = "Effects/FX_AcidSplash";
         public const string AcidDripPath = "Effects/FX_AcidDrip";
         public const string DeathPath = "Effects/FX_Death";
+        public const string StompPath = "Effects/FX_Stomp";
         private const float ExplosionBaseRadius = 4.5f;
 
         private static readonly Dictionary<string, EffectBurst> instances = new Dictionary<string, EffectBurst>();
@@ -74,6 +75,16 @@ namespace SurvivalLife.Combat
             }
             burst.Fire(center, Quaternion.identity, Mathf.Max(0.3f, radius / ExplosionBaseRadius));
             return true;
+        }
+
+        /// <summary>Удар по земле: кольцо пыли от центра к краю зоны и комья земли. Размер — по радиусу удара.</summary>
+        public static void Stomp(Vector3 center, float radius)
+        {
+            EffectBurst burst = Get(StompPath);
+            if (burst != null)
+            {
+                burst.Fire(new Vector3(center.x, 0.6f, center.z), Quaternion.identity, Mathf.Max(0.3f, radius / 5f));
+            }
         }
 
         /// <summary>

@@ -171,7 +171,7 @@ namespace SurvivalLife.EditorTools
             Material playerMat = GetOrCreateMaterial("Player", new Color(0.20f, 0.45f, 0.85f));
             Material accentMat = GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
             Material enemyMat = GetOrCreateMaterial("Enemy", new Color(0.80f, 0.22f, 0.20f));
-            Material markerMat = GetOrCreateMaterial("AimMarker", new Color(1.00f, 0.30f, 0.25f));
+            Material markerMat = GetOrCreateMaterial("AimMarker", AimMarkerColor);
             Material spitMat = GetOrCreateMaterial("Spit", new Color(0.75f, 0.85f, 0.20f));
 
             Material pickupMat = GetOrCreateMaterial("Pickup", Color.white);

@@ -1504,6 +1504,116 @@ namespace SurvivalLife.EditorTools
                       " — фонтан крови и лужа у зомби, рейдеров и боссов. Сцены пересоздавать не нужно.");
         }
 
+        // ---------- Зоны атак на земле ----------
+
+        private const string StompResourcePath = "Assets/_Project/Resources/Effects/FX_Stomp.prefab";
+
+        private static Color AimMarkerColor => new Color(1f, 0.86f, 0.36f);
+
+        [MenuItem("Survival Life/Effects/Create Attack Zones")]
+        public static void CreateAttackZones()
+        {
+            EnsureFolder("Assets/_Project", "Resources");
+            EnsureFolder("Assets/_Project/Resources", "Effects");
+            const string mapPath = EffectsArtFolder + "/T_AttackZone.png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(mapPath);
+            importer.sRGBTexture = false;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.mipmapEnabled = true;
+            importer.maxTextureSize = 512;
+            importer.SaveAndReimport();
+
+            var map = AssetDatabase.LoadAssetAtPath<Texture2D>(mapPath);
+            Shader shader = Shader.Find("SurvivalLife/AttackZone");
+            // Материалы те же, что уже стоят в сценах, — сцены пересоздавать не нужно
+            foreach (Material material in new[]
+                     {
+                         GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f)),
+                         GetOrCreateMaterial("AimMarker", AimMarkerColor),
+                     })
+            {
+                Color color = material.GetColor("_BaseColor");
+                material.shader = shader;
+                material.shaderKeywords = new string[0];
+                material.SetOverrideTag("RenderType", "");
+                material.renderQueue = -1;
+                material.SetColor("_BaseColor", color);
+                material.SetTexture("_ZoneMap", map);
+                EditorUtility.SetDirty(material);
+            }
+
+            CreateStompDust();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Зоны атак: материалы Telegraph и AimMarker, пыль " + StompResourcePath +
+                      ". Сцены пересоздавать не нужно.");
+        }
+
+        private static void CreateStompDust()
+        {
+            Material puff = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
+            Material chip = EffectMaterial("M_FX_Chip", EffectTexture("T_FX_Chip", 32, ChipAlpha));
+            var root = new GameObject("FX_Stomp");
+            var dustLight = new Color(0.82f, 0.70f, 0.50f, 0.62f);
+            var dustDark = new Color(0.60f, 0.48f, 0.33f, 0.62f);
+
+            // Кольцо пыли: стелется по земле и тает у края зоны (радиус 5 м при размере 1)
+            ParticleSystem dust = BurstSystem(root.transform, "Dust", puff);
+            {
+                var main = dust.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.1f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 9f);
+                main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.9f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new ParticleSystem.MinMaxGradient(dustDark, dustLight);
+                main.gravityModifier = -0.03f;
+                main.maxParticles = 120;
+                var shape = dust.shape;
+                shape.shapeType = ParticleSystemShapeType.Circle;
+                shape.radius = 0.9f;
+                shape.radiusThickness = 0.2f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);
+                var limit = dust.limitVelocityOverLifetime;
+                limit.enabled = true;
+                limit.limit = 0.6f;
+                limit.dampen = 0.075f;
+                var size = dust.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.45f, 1f, 1.35f));
+                var color = dust.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.25f, 0f));
+            }
+
+            // Комья земли подпрыгивают
+            ParticleSystem clods = BurstSystem(root.transform, "Clods", chip);
+            {
+                var main = clods.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.85f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 7.5f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.10f, 0.24f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.24f, 0.17f, 0.10f), new Color(0.45f, 0.34f, 0.22f));
+                main.gravityModifier = 2.2f;
+                main.maxParticles = 50;
+                var shape = clods.shape;
+                shape.shapeType = ParticleSystemShapeType.Cone;
+                shape.angle = 48f;
+                shape.radius = 1.3f;
+                shape.rotation = new Vector3(-90f, 0f, 0f);
+                var color = clods.colorOverLifetime;
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.8f, 0f));
+            }
+
+            root.AddComponent<EffectBurst>().SetupInEditor(new[]
+            {
+                new EffectBurst.Part { system = dust, min = 44, max = 52 },
+                new EffectBurst.Part { system = clods, min = 20, max = 28, skipOnLow = true },
+            }, null);
+            PrefabUtility.SaveAsPrefabAsset(root, StompResourcePath);
+            Object.DestroyImmediate(root);
+        }
+
         /// <summary>Кольцо ударной волны: светлая полоса у края.</summary>
         private static float RingAlpha(float x, float y)
         {

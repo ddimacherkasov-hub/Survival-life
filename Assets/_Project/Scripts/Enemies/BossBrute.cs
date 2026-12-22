@@ -161,7 +161,7 @@ namespace SurvivalLife.Enemies
             current = BruteAction.StompWindup;
             float windup = stompWindup * (IsEnraged ? 0.8f : 1f);
             actionEndTime = Time.time + windup;
-            TelegraphMarker.Spawn(transform.position, stompRadius, windup, telegraphMaterial, transform);
+            TelegraphMarker.Spawn(transform.position, stompRadius, windup, telegraphMaterial, transform, cracks: true);
             Visual?.Action("Stomp", windup); // ступня бьёт в землю, когда круг заполнился
         }
 
@@ -216,6 +216,8 @@ namespace SurvivalLife.Enemies
                 }
             }
 
+            TelegraphMarker.SpawnCracks(transform.position, stompRadius, 2.2f, telegraphMaterial);
+            EffectPool.Stomp(transform.position, stompRadius);
             NoiseEvents.Emit(transform.position, 18f);
             IsometricCameraFollow.ShakeMain(0.45f, 0.45f);
         }

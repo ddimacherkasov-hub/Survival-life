@@ -3,29 +3,42 @@ using UnityEngine;
 namespace SurvivalLife.Enemies
 {
     /// <summary>
-    /// Предупреждение на земле перед ударом босса: красный круг, внутри которого растёт заливка.
-    /// Когда заливка дошла до края — удар. Создаётся через <see cref="Spawn"/>.
+    /// Предупреждение на земле перед ударом: полупрозрачная зона с ярким краем, внутри растёт заливка.
+    /// Когда заливка дошла до края — удар. Край зоны — ровно радиус удара. Вид — шейдер SurvivalLife/AttackZone
+    /// (материал M_Proto_Telegraph, меню Survival Life → Effects → Create Attack Zones).
+    /// Создаётся через <see cref="Spawn"/>, <see cref="SpawnLine"/>, <see cref="SpawnCracks"/>.
     /// </summary>
     public class TelegraphMarker : MonoBehaviour
     {
-        private Transform outer;
-        private Transform inner;
-        private float radius;
+        private const float Height = 0.04f;
+
+        private static readonly int ZoneId = Shader.PropertyToID("_Zone");
+        private static readonly int KindId = Shader.PropertyToID("_Kind");
+        private static readonly int CracksId = Shader.PropertyToID("_Cracks");
+
+        private enum Kind
+        {
+            Circle = 0,
+            Line = 1,
+            Cracks = 3, // 2 — метка цели, UI/AimTargetMarker
+        }
+
+        private Kind kind;
+        private Vector2 half; // половина ширины и длины, м
         private float startTime;
         private float duration;
         private Transform follow;
-        private bool isLine;
-        private float lineLength;
-        private float lineWidth;
+        private Renderer zone;
+        private MaterialPropertyBlock block;
 
         /// <param name="followTarget">Если задан — круг едет за этим объектом (например, топот вокруг босса).</param>
+        /// <param name="cracks">Под заливкой расходятся трещины (удар по земле).</param>
         public static TelegraphMarker Spawn(Vector3 position, float radius, float duration, Material material,
-            Transform followTarget = null)
+            Transform followTarget = null, bool cracks = false)
         {
-            var go = new GameObject("Telegraph");
-            go.transform.position = new Vector3(position.x, 0.03f, position.z);
-            var marker = go.AddComponent<TelegraphMarker>();
-            marker.Init(radius, duration, material, followTarget);
+            TelegraphMarker marker = Create("Telegraph", position, Kind.Circle, new Vector2(radius, radius), duration,
+                material, cracks);
+            marker.follow = followTarget;
             return marker;
         }
 
@@ -40,79 +53,61 @@ namespace SurvivalLife.Enemies
             {
                 direction = Vector3.forward;
             }
-            var go = new GameObject("TelegraphLine");
-            go.transform.position = new Vector3(start.x, 0.03f, start.z);
-            go.transform.rotation = Quaternion.LookRotation(direction.normalized);
-            var marker = go.AddComponent<TelegraphMarker>();
-            marker.isLine = true;
-            marker.lineLength = Mathf.Max(0.5f, length);
-            marker.lineWidth = width;
-            marker.duration = Mathf.Max(0.05f, duration);
-            marker.startTime = Time.time;
-            marker.outer = marker.CreateStrip("Outer", 0f, material, new Color(0.9f, 0.1f, 0.1f));
-            marker.outer.localPosition = new Vector3(0f, 0f, marker.lineLength * 0.5f);
-            marker.outer.localScale = new Vector3(width, 0.01f, marker.lineLength);
-            marker.inner = marker.CreateStrip("Inner", 0.01f, material, new Color(1f, 0.35f, 0.2f));
-            marker.inner.localScale = new Vector3(width * 0.85f, 0.01f, 0.01f);
+            direction.Normalize();
+            length = Mathf.Max(0.5f, length);
+            TelegraphMarker marker = Create("TelegraphLine", start + direction * (length * 0.5f), Kind.Line,
+                new Vector2(width * 0.5f, length * 0.5f), duration, material, false);
+            marker.transform.rotation = Quaternion.LookRotation(direction);
             return marker;
         }
 
-        private Transform CreateStrip(string stripName, float height, Material material, Color color)
+        /// <summary>Трещины на земле после удара: лежат и тают. Только вид, урона нет.</summary>
+        public static TelegraphMarker SpawnCracks(Vector3 position, float radius, float duration, Material material) =>
+            Create("GroundCracks", position, Kind.Cracks, new Vector2(radius, radius), duration, material, true);
+
+        private static TelegraphMarker Create(string markerName, Vector3 position, Kind kind, Vector2 half,
+            float duration, Material material, bool cracks)
         {
-            GameObject strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            strip.name = stripName;
-            Destroy(strip.GetComponent<Collider>());
-            strip.transform.SetParent(transform, false);
-            strip.transform.localPosition = new Vector3(0f, height, 0f);
-            var rend = strip.GetComponent<Renderer>();
+            // Видна только верхняя грань куба (остальные прячет шейдер)
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = markerName;
+            Destroy(go.GetComponent<Collider>());
+            go.transform.position = new Vector3(position.x, Height, position.z);
+            go.transform.localScale = new Vector3(half.x * 2f, 0.01f, half.y * 2f);
+
+            var marker = go.AddComponent<TelegraphMarker>();
+            marker.kind = kind;
+            marker.half = half;
+            marker.duration = Mathf.Max(0.05f, duration);
+            marker.startTime = Time.time;
+            marker.zone = go.GetComponent<Renderer>();
             if (material != null)
             {
-                rend.sharedMaterial = material;
+                marker.zone.sharedMaterial = material;
             }
-            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            rend.SetPropertyBlock(block);
-            return strip.transform;
+            marker.zone.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            marker.zone.receiveShadows = false;
+            marker.block = new MaterialPropertyBlock();
+            marker.block.SetFloat(KindId, (float)kind);
+            marker.block.SetFloat(CracksId, cracks ? 1f : 0f);
+            marker.Show(0f);
+            return marker;
         }
 
-        private void Init(float markerRadius, float markerDuration, Material material, Transform followTarget)
+        private void Show(float t)
         {
-            radius = markerRadius;
-            duration = Mathf.Max(0.05f, markerDuration);
-            startTime = Time.time;
-            follow = followTarget;
-
-            outer = CreateDisc("Outer", 0f, material, new Color(0.9f, 0.1f, 0.1f));
-            outer.localScale = new Vector3(radius * 2f, 0.01f, radius * 2f);
-            inner = CreateDisc("Inner", 0.01f, material, new Color(1f, 0.35f, 0.2f));
-            inner.localScale = new Vector3(0.01f, 0.01f, 0.01f);
-        }
-
-        private Transform CreateDisc(string discName, float height, Material material, Color color)
-        {
-            GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            disc.name = discName;
-            Destroy(disc.GetComponent<Collider>());
-            disc.transform.SetParent(transform, false);
-            disc.transform.localPosition = new Vector3(0f, height, 0f);
-            var rend = disc.GetComponent<Renderer>();
-            if (material != null)
-            {
-                rend.sharedMaterial = material;
-            }
-            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            rend.SetPropertyBlock(block);
-            return disc.transform;
+            float visible = kind == Kind.Cracks
+                ? 1f - Mathf.SmoothStep(0f, 1f, (t - 0.4f) / 0.6f)
+                : Mathf.Clamp01((Time.time - startTime) / 0.08f + 0.35f);
+            block.SetVector(ZoneId, new Vector4(half.x, half.y, t, visible));
+            zone.SetPropertyBlock(block);
         }
 
         private void Update()
         {
             if (follow != null)
             {
-                transform.position = new Vector3(follow.position.x, 0.03f, follow.position.z);
+                transform.position = new Vector3(follow.position.x, Height, follow.position.z);
             }
 
             float t = (Time.time - startTime) / duration;
@@ -121,17 +116,7 @@ namespace SurvivalLife.Enemies
                 Destroy(gameObject);
                 return;
             }
-
-            if (isLine)
-            {
-                float len = lineLength * t;
-                inner.localPosition = new Vector3(0f, 0.01f, len * 0.5f);
-                inner.localScale = new Vector3(lineWidth * 0.85f, 0.01f, len);
-                return;
-            }
-
-            float size = radius * 2f * t;
-            inner.localScale = new Vector3(size, 0.01f, size);
+            Show(t);
         }
     }
 }
