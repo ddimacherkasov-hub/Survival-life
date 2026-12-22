@@ -1456,6 +1456,7 @@ namespace SurvivalLife.EditorTools
             visual.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
             visual.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
             visual.GetComponent<Renderer>().sharedMaterial = material;
+            GroundItemsMenu.AddHalo(root.transform);
 
             var so = new SerializedObject(pickup);
             so.FindProperty("visual").objectReferenceValue = visual.transform;

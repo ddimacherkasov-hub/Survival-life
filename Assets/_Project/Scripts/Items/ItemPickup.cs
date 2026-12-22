@@ -24,6 +24,8 @@ namespace SurvivalLife.Items
         private Vector3 visualBasePosition;
         private float phase;
         private bool waitForLeave;
+        private ItemData shownItem;
+        private GameObject model;
 
         public ItemData Item => item;
         public int Amount => amount;
@@ -35,7 +37,7 @@ namespace SurvivalLife.Items
         {
             item = newItem;
             amount = newAmount;
-            ApplyColor();
+            ApplyLook();
         }
 
         private void Start()
@@ -45,7 +47,7 @@ namespace SurvivalLife.Items
                 visualBasePosition = visual.localPosition;
             }
             phase = Random.value * Mathf.PI * 2f;
-            ApplyColor();
+            ApplyLook();
             FindTarget();
         }
 
@@ -105,13 +107,29 @@ namespace SurvivalLife.Items
             visual.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
         }
 
-        private void ApplyColor()
+        /// <summary>Модель предмета вместо кубика. Нет модели — кубик цвета предмета.</summary>
+        private void ApplyLook()
         {
-            if (visual == null || item == null)
+            if (visual == null || item == null || shownItem == item)
             {
                 return;
             }
+            shownItem = item;
+            if (model != null)
+            {
+                Destroy(model);
+            }
             var rend = visual.GetComponent<Renderer>();
+            if (item.pickupModel != null)
+            {
+                if (rend != null)
+                {
+                    rend.enabled = false;
+                }
+                visual.localScale = Vector3.one;
+                model = Instantiate(item.pickupModel, visual, false);
+                return;
+            }
             if (rend == null)
             {
                 return;

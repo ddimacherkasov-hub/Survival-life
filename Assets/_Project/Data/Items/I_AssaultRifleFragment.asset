@@ -32,4 +32,5 @@ MonoBehaviour:
   setId: 
   healAmount: 0
   icon: {fileID: 21300000, guid: 46ff24931bc0d6740bf5cb0f02ee499e, type: 3}
+  pickupModel: {fileID: 33021823050415730, guid: 5de8481c8d65ec643a38805d30d4debc, type: 3}
   prototypeColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}

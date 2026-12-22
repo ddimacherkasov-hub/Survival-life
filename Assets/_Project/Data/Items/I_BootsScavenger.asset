@@ -32,4 +32,5 @@ MonoBehaviour:
   setId: scavenger
   healAmount: 0
   icon: {fileID: 21300000, guid: a465781d04dbf6644b8e6ae00ff278b3, type: 3}
+  pickupModel: {fileID: 5039796774130262811, guid: 82b8729ab2ab74444b8b302df396eaa8, type: 3}
   prototypeColor: {r: 0.35, g: 0.28, b: 0.22, a: 1}

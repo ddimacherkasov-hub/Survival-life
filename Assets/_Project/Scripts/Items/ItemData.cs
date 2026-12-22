@@ -120,6 +120,8 @@ namespace SurvivalLife.Items
         [Header("Внешний вид")]
         [Tooltip("Иконка для интерфейса (позже — из meshy.ai / художника)")]
         public Sprite icon;
+        [Tooltip("Модель предмета, лежащего на земле в рейде. Меню Survival Life → Models → Setup Ground Items. Пусто — цветной кубик")]
+        public GameObject pickupModel;
         [Tooltip("Цвет заглушки, пока нет иконки и модели")]
         public Color prototypeColor = Color.white;
 
