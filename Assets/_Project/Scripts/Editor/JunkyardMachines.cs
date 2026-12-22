@@ -4,13 +4,15 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Техника Свалки (Art/Models/Props/JunkMach, исходники — RaidProps/JunkMach): магнитный кран, пресс для машин, насос и труба
+    /// Техника Свалки (Art/Models/Props/JunkHeavy — кран и труба, JunkMach — остальное, исходники — RaidProps): магнитный кран, пресс для машин, насос и труба
     /// масляного болота, кучи металлолома на плите крана. Кубики (у трубы — капсула) остаются невидимыми коллайдерами.
     /// Стрела крана и магнит висят выше 3,5 м и коллайдеров не имеют, как и прежняя стрела.
     /// Генератор Свалки вызывает это сам; для готовой сцены — меню Survival Life → Models → Dress Junkyard Machines.
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
+        private const string JunkHeavyFolder = "Assets/_Project/Art/Models/Props/JunkHeavy/";
+
         [MenuItem("Survival Life/Models/Dress Junkyard Machines")]
         public static void DressJunkyardMachinesInScene() => DressJunkyardScene("техника", DressJunkMachines);
 
@@ -23,7 +25,7 @@ namespace SurvivalLife.EditorTools
             ClearJunkModels(swamp, "Pump");
             ClearJunkModels(swamp, "Pipe_");
 
-            Vector3 crane = Machine(maze, "Crane_Base", "Crane");
+            Vector3 crane = Machine(maze, "Crane_Base", JunkHeavyFolder + "Crane");
             HideJunkBox(JunkChild(maze, "Crane_Tower"));
             HideJunkBox(JunkChild(maze, "Crane_Arm"));
             // Кучи лежат на плите крана 5 × 5 м, где и так не пройти
@@ -34,16 +36,16 @@ namespace SurvivalLife.EditorTools
                     crane + heaps[i], Vector3.back);
                 heap.transform.localScale = Vector3.one * 0.68f;
             }
-            Machine(maze, "CarPress", "Press");
-            Machine(swamp, "Pump", "Pump");
-            Machine(swamp, "Pipe_1", "Pipe");
+            Machine(maze, "CarPress", JunkMachFolder + "Press");
+            Machine(swamp, "Pump", JunkMachFolder + "Pump");
+            Machine(swamp, "Pipe_1", JunkHeavyFolder + "Pipe");
             return 4 + heaps.Length;
 
-            Vector3 Machine(Transform district, string box, string id)
+            Vector3 Machine(Transform district, string box, string prefab)
             {
                 Transform cube = JunkChild(district, box);
                 var at = new Vector3(cube.localPosition.x, 0f, cube.localPosition.z);
-                PlaceJunkModel(district, box, JunkMachFolder + id + ".prefab", at, Vector3.back);
+                PlaceJunkModel(district, box, prefab + ".prefab", at, Vector3.back);
                 HideJunkBox(cube);
                 return at;
             }
