@@ -18,18 +18,18 @@ namespace SurvivalLife.EditorTools
         [MenuItem("Survival Life/Effects/Create Pyro Fire")]
         public static void CreatePyroFire()
         {
-            Material flame = LoadEffectMaterial("M_FX_Flame");
-            Material flameGlow = LoadEffectMaterial("M_FX_FlameGlow");
+            Material tongue = LoadEffectMaterial("M_FX_Tongue");
+            Material fireball = LoadEffectMaterial("M_FX_Fireball");
             Material spark = LoadEffectMaterial("M_FX_Spark");
-            Material puff = LoadEffectMaterial("M_FX_Smoke");
-            if (flame == null || flameGlow == null || spark == null || puff == null)
+            Material puff = LoadEffectMaterial("M_FX_FireSmoke");
+            if (tongue == null || fireball == null || spark == null || puff == null)
             {
                 Debug.LogError("[Survival Life] Сначала — Survival Life → Effects → Create Fire (общие материалы огня)");
                 return;
             }
-            SavePyroFire(flame, flameGlow, spark, puff);
-            SaveFireWave(flame, flameGlow, spark);
-            SavePyroCoal(flame, flameGlow, spark);
+            SavePyroFire(tongue, fireball, spark, puff);
+            SaveFireWave(tongue, spark);
+            SavePyroCoal(tongue, fireball, spark);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Огонь Пиромана: " + PyroFirePath + ", " + FireWavePath + ", " + PyroCoalPath);
         }
@@ -37,31 +37,18 @@ namespace SurvivalLife.EditorTools
         private static Material LoadEffectMaterial(string name) =>
             AssetDatabase.LoadAssetAtPath<Material>(EffectsArtFolder + "/" + name + ".mat");
 
-        private static void SavePyroFire(Material flame, Material flameGlow, Material spark, Material puff)
+        private static void SavePyroFire(Material tongue, Material fireball, Material spark, Material puff)
         {
             var root = new GameObject("FX_Pyro");
-            ParticleSystem flames = PyroFlames(root.transform, "Flames", flame, 160);
-            ParticleSystem core = PyroCore(root.transform, "Core", flameGlow, 90);
+            ParticleSystem flames = CodeSystem(root.transform, "Flames", tongue, 60);
+            Tongues(flames, new Vector2(0.2f, 0.3f), new Vector2(0.35f, 0.5f), new Vector2(0.4f, 0.7f));
+            ParticleSystem core = CodeSystem(root.transform, "Core", fireball, 100);
+            Fireballs(core, new Vector2(0.35f, 0.6f), new Vector2(0.4f, 0.6f), 1.7f);
             ParticleSystem embers = PyroEmbers(root.transform, "Embers", spark, 140);
 
-            ParticleSystem smoke = CodeSystem(root.transform, "Smoke", puff, 120);
-            {
-                var main = smoke.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
-                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.09f, 0.08f, 0.08f, 0.6f), new Color(0.22f, 0.20f, 0.19f, 0.45f));
-                main.gravityModifier = -0.04f;
-                var size = smoke.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.6f));
-                var color = smoke.colorOverLifetime;
-                color.enabled = true;
-                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.25f, 0f));
-                var rotation = smoke.rotationOverLifetime;
-                rotation.enabled = true;
-                rotation.z = new ParticleSystem.MinMaxCurve(-0.5f, 0.5f);
-                Wobble(smoke, 0.35f);
-            }
+            ParticleSystem smoke = CodeSystem(root.transform, "Smoke", puff, 90);
+            Smoke(smoke, new Vector2(1.6f, 2.6f), new Vector2(0.7f, 1f), new Color(0.07f, 0.065f, 0.06f, 0.75f), new Color(0.16f, 0.15f, 0.14f, 0.55f));
+            Wobble(smoke, 0.35f);
 
             root.AddComponent<PyroFire>().SetupInEditor(smoke, flames, core, embers, PyroLight(root.transform),
                 new[]
@@ -74,26 +61,22 @@ namespace SurvivalLife.EditorTools
             Object.DestroyImmediate(root);
         }
 
-        private static void SaveFireWave(Material flame, Material flameGlow, Material spark)
+        private static void SaveFireWave(Material tongue, Material spark)
         {
             var root = new GameObject("FX_FireWave");
-            ParticleSystem flames = PyroFlames(root.transform, "Flames", flame, 320);
-            ParticleSystem core = PyroCore(root.transform, "Core", flameGlow, 60);
+            // Стена огня держит рост до края круга и там рвётся; хвост за ней ниже и короче
+            ParticleSystem flames = CodeSystem(root.transform, "Flames", tongue, 90);
+            Tongues(flames, new Vector2(1.5f, 2.1f), new Vector2(1.5f, 2.3f), new Vector2(0.8f, 0.9f));
+            Strength(flames, 0.18f, 0.8f);
+            ParticleSystem core = CodeSystem(root.transform, "Core", tongue, 90);
+            Tongues(core, new Vector2(0.8f, 1.3f), new Vector2(0.6f, 1.1f), new Vector2(0.45f, 0.8f));
             ParticleSystem embers = PyroEmbers(root.transform, "Embers", spark, 120);
-            foreach (ParticleSystem ps in new[] { flames, core })
-            {
-                // Стена огня держит рост до края круга, а не тает по дороге
-                var size = ps.sizeOverLifetime;
-                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.35f, 1f), new Keyframe(0.85f, 1f), new Keyframe(1f, 0.35f)));
-                var main = ps.main;
-                main.gravityModifier = 0f;
-            }
             root.AddComponent<FireRing>().SetupInEditor(flames, core, embers, PyroLight(root.transform, 1.5f));
             PrefabUtility.SaveAsPrefabAsset(root, FireWavePath);
             Object.DestroyImmediate(root);
         }
 
-        private static void SavePyroCoal(Material flame, Material flameGlow, Material spark)
+        private static void SavePyroCoal(Material tongue, Material fireball, Material spark)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(OilFolder + "PyroCoal.fbx");
             if (model == null)
@@ -123,8 +106,12 @@ namespace SurvivalLife.EditorTools
                 r.sharedMaterial = material;
             }
             // Горит сам: в руке пламя тянется вверх, в полёте остаётся хвостом
-            Trail(PyroFlames(root.transform, "Flames", flame, 50), 14f, 1.6f, 0.55f, 0.9f);
-            Trail(PyroCore(root.transform, "Core", flameGlow, 30), 8f, 0.8f, 0.45f, 0.7f);
+            ParticleSystem flames = CodeSystem(root.transform, "Flames", tongue, 24);
+            Trail(flames, 9f, 0f, 1f, 1f);
+            Tongues(flames, new Vector2(0.55f, 0.8f), new Vector2(0.8f, 1.2f), new Vector2(0.35f, 0.55f));
+            ParticleSystem core = CodeSystem(root.transform, "Core", fireball, 60);
+            Fireballs(core, new Vector2(0.4f, 0.65f), new Vector2(0.6f, 0.9f), 1.3f);
+            Trail(core, 2f, 2.6f, 0.6f, 0.9f);
             Trail(PyroEmbers(root.transform, "Embers", spark, 40), 8f, 1f, 0.06f, 0.11f);
             PrefabUtility.SaveAsPrefabAsset(root, PyroCoalPath);
             Object.DestroyImmediate(root);
@@ -152,42 +139,6 @@ namespace SurvivalLife.EditorTools
             main.maxParticles = max;
             var shape = ps.shape;
             shape.enabled = false;
-            return ps;
-        }
-
-        private static ParticleSystem PyroFlames(Transform parent, string name, Material material, int max)
-        {
-            ParticleSystem ps = CodeSystem(parent, name, material, max);
-            var main = ps.main;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
-            main.startRotation = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f);
-            main.gravityModifier = -0.25f;
-            var size = ps.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.2f)));
-            var color = ps.colorOverLifetime;
-            color.enabled = true;
-            color.color = new ParticleSystem.MinMaxGradient(FlameGradient(1f));
-            var rotation = ps.rotationOverLifetime;
-            rotation.enabled = true;
-            rotation.z = new ParticleSystem.MinMaxCurve(-1f, 1f);
-            return ps;
-        }
-
-        private static ParticleSystem PyroCore(Transform parent, string name, Material material, int max)
-        {
-            ParticleSystem ps = CodeSystem(parent, name, material, max);
-            var main = ps.main;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.4f);
-            main.startRotation = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f);
-            main.startColor = new Color(1f, 0.78f, 0.36f, 0.8f);
-            main.gravityModifier = -0.2f;
-            var size = ps.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.3f)));
-            var color = ps.colorOverLifetime;
-            color.enabled = true;
-            color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.4f, 0f));
             return ps;
         }
 

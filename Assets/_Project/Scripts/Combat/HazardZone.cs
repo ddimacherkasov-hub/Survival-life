@@ -44,6 +44,11 @@ namespace SurvivalLife.Combat
             endTime = Time.time + duration;
             nextTick = Time.time;
 
+            if (type == DamageType.Fire)
+            {
+                Material burnt = Resources.Load<Material>(FireArea.GroundPath); // обугленная земля с жаром вместо ровного круга
+                material = burnt != null ? burnt : material;
+            }
             outer = CreateDisc("Outer", 0.03f, material, outerColor);
             inner = CreateDisc("Inner", 0.05f, material, innerColor);
 

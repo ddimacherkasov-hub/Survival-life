@@ -798,38 +798,20 @@ namespace SurvivalLife.EditorTools
             EnsureFolder("Assets/_Project", "Resources");
             EnsureFolder("Assets/_Project/Resources", "Effects");
             EnsureFolder("Assets/_Project/Art", "Effects");
-            Texture2D flameTex = EffectTexture("T_FX_Flame", 64, FlameAlpha);
-            Material flame = EffectMaterial("M_FX_Flame", flameTex);
-            Material flameGlow = EffectMaterial("M_FX_FlameGlow", flameTex, true);
+            Material tongue = FlameMaterial("M_FX_Tongue", 0f);
+            Material fireball = FlameMaterial("M_FX_Fireball", 1f);
+            Material smoke = FlameMaterial("M_FX_FireSmoke", 2f);
             Material spark = EffectMaterial("M_FX_Spark", EffectTexture("T_FX_Drop", 64, DropAlpha), true);
-            Material puff = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
             Material flash = EffectMaterial("M_FX_Flash", EffectTexture("T_FX_Flash", 64, FlashAlpha), true);
             Material scorch = EffectMaterial("M_FX_Scorch", EffectTexture("T_FX_Splat", 128, SplatAlpha));
 
-            CreateFireArea(flame, flameGlow, spark, puff, scorch);
-            CreateFlameShot(flash, flameGlow, spark, puff);
+            CreateFireGround();
+            CreateFireArea(tongue, spark, smoke, scorch);
+            CreateFlameShot(flash, fireball, spark, smoke);
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Огонь: " + FireResourcePath + " (Молотов, след Пиромана, горящие бочки, " +
                       "вечный огонь Нефтебазы, горящие зомби) и " + FlameShotResourcePath +
                       " (струя огнемёта: EffectPool.FlameShot). Сцены пересоздавать не нужно.");
-        }
-
-        /// <summary>Цвета пламени: жёлто-белое у основания → оранжевое → красное → гаснет.</summary>
-        private static Gradient FlameGradient(float peakAlpha)
-        {
-            var g = new Gradient();
-            g.SetKeys(
-                new[]
-                {
-                    new GradientColorKey(new Color(1f, 0.95f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.6f, 0.12f), 0.3f),
-                    new GradientColorKey(new Color(0.85f, 0.2f, 0.05f), 0.7f), new GradientColorKey(new Color(0.35f, 0.08f, 0.04f), 1f),
-                },
-                new[]
-                {
-                    new GradientAlphaKey(0f, 0f), new GradientAlphaKey(peakAlpha, 0.1f),
-                    new GradientAlphaKey(peakAlpha * 0.9f, 0.65f), new GradientAlphaKey(0f, 1f),
-                });
-            return g;
         }
 
         /// <summary>Постоянное горение: систему включает FireArea, частота — на 1 м² площади огня.</summary>
@@ -859,57 +841,25 @@ namespace SurvivalLife.EditorTools
             velocity.z = new ParticleSystem.MinMaxCurve(-amount, amount);
         }
 
-        private static void CreateFireArea(Material flame, Material flameGlow, Material spark, Material puff, Material scorch)
+        private static void CreateFireArea(Material tongue, Material spark, Material puff, Material scorch)
         {
             var root = new GameObject("FX_Fire");
 
-            // Языки пламени — сочные, непрозрачные (мультяшно), тянутся вверх и сужаются
-            ParticleSystem flames = FireSystem(root.transform, "Flames", flame, 14f, 300);
-            {
-                var main = flames.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.85f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.55f, 0.85f);
-                main.startRotation = new ParticleSystem.MinMaxCurve(-0.2f, 0.2f);
-                main.startColor = Color.white;
-                main.gravityModifier = -0.25f;
-                var size = flames.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.2f)));
-                var color = flames.colorOverLifetime;
-                color.enabled = true;
-                color.color = new ParticleSystem.MinMaxGradient(FlameGradient(1f));
-                var rotation = flames.rotationOverLifetime;
-                rotation.enabled = true;
-                rotation.z = new ParticleSystem.MinMaxCurve(-1f, 1f);
-                Wobble(flames, 0.3f);
-            }
+            // Высокие языки: стоят на земле, живут около секунды, колышутся и рвутся сами (FlameTongue.shader)
+            ParticleSystem flames = FireSystem(root.transform, "Flames", tongue, 3.6f, 60);
+            Tongues(flames, new Vector2(0.75f, 1.05f), new Vector2(1.05f, 1.7f), new Vector2(0.8f, 1.35f));
 
-            // Яркая сердцевина — светится
-            ParticleSystem core = FireSystem(root.transform, "Core", flameGlow, 8f, 150);
-            {
-                var main = core.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.5f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.7f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.55f);
-                main.startRotation = new ParticleSystem.MinMaxCurve(-0.2f, 0.2f);
-                main.startColor = new Color(1f, 0.8f, 0.4f, 0.8f);
-                main.gravityModifier = -0.2f;
-                var size = core.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.3f)));
-                var color = core.colorOverLifetime;
-                color.enabled = true;
-                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.4f, 0f));
-            }
+            // Низкое пламя по всей площади: огонь доходит до края опасного круга
+            ParticleSystem core = FireSystem(root.transform, "Core", tongue, 7f, 100);
+            Tongues(core, new Vector2(0.6f, 0.95f), new Vector2(0.45f, 0.8f), new Vector2(0.6f, 1f));
 
             // Угольки — улетают вверх и гаснут
-            ParticleSystem embers = FireSystem(root.transform, "Embers", spark, 3f, 100);
+            ParticleSystem embers = FireSystem(root.transform, "Embers", spark, 4f, 100);
             {
                 var main = embers.main;
                 main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.8f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.08f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(1.4f, 3.2f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.065f);
                 main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.7f, 0.25f), new Color(1f, 0.45f, 0.1f));
                 main.gravityModifier = -0.1f;
                 var color = embers.colorOverLifetime;
@@ -923,28 +873,12 @@ namespace SurvivalLife.EditorTools
             }
 
             // Дым над огнём (на низком качестве выключается)
-            ParticleSystem smoke = FireSystem(root.transform, "Smoke", puff, 1.6f, 80);
+            ParticleSystem smoke = FireSystem(root.transform, "Smoke", puff, 1.3f, 60);
+            smoke.transform.localPosition = Vector3.up * 0.9f;
+            Smoke(smoke, new Vector2(2f, 3f), new Vector2(1.1f, 1.7f), new Color(0.10f, 0.09f, 0.085f, 0.55f), new Color(0.20f, 0.18f, 0.17f, 0.4f));
             {
-                smoke.transform.localPosition = Vector3.up * 0.6f;
                 var main = smoke.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(2f, 3f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.4f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.9f, 1.5f);
-                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.2f, 0.18f, 0.17f, 0.45f), new Color(0.32f, 0.3f, 0.28f, 0.35f));
-                main.gravityModifier = -0.05f;
-                var size = smoke.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2f));
-                var color = smoke.colorOverLifetime;
-                color.enabled = true;
-                var g = new Gradient();
-                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0f, 1f) });
-                color.color = new ParticleSystem.MinMaxGradient(g);
-                var rotation = smoke.rotationOverLifetime;
-                rotation.enabled = true;
-                rotation.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.9f, 1.5f);
             }
 
             // Пятно гари — выпускается одно, когда огонь погас
@@ -982,7 +916,7 @@ namespace SurvivalLife.EditorTools
             Object.DestroyImmediate(root);
         }
 
-        private static void CreateFlameShot(Material flash, Material flameGlow, Material spark, Material puff)
+        private static void CreateFlameShot(Material flash, Material fireball, Material spark, Material puff)
         {
             var root = new GameObject("FX_FlameShot");
 
@@ -1001,41 +935,20 @@ namespace SurvivalLife.EditorTools
             }
 
             // Клубы огня: летят к цели и раздуваются
-            ParticleSystem jet = BurstSystem(root.transform, "Jet", puff);
+            ParticleSystem jet = BurstSystem(root.transform, "Jet", fireball);
+            Fireballs(jet, new Vector2(0.35f, 0.5f), new Vector2(0.5f, 0.75f), 3f);
             {
                 var main = jet.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.45f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.4f);
-                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-                main.startColor = Color.white;
                 main.gravityModifier = -0.3f;
                 main.maxParticles = 400;
-                var size = jet.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.4f, 1f, 2.2f));
-                var color = jet.colorOverLifetime;
-                color.enabled = true;
-                color.color = new ParticleSystem.MinMaxGradient(FlameGradient(1f));
-                var rotation = jet.rotationOverLifetime;
-                rotation.enabled = true;
-                rotation.z = new ParticleSystem.MinMaxCurve(-3f, 3f);
             }
 
             // Яркая сердцевина струи
-            ParticleSystem core = BurstSystem(root.transform, "Core", flameGlow);
+            ParticleSystem core = BurstSystem(root.transform, "Core", fireball);
+            Fireballs(core, new Vector2(0.2f, 0.3f), new Vector2(0.25f, 0.4f), 1.6f);
             {
                 var main = core.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.2f, 0.3f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.3f);
-                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-                main.startColor = new Color(1f, 0.85f, 0.5f, 0.9f);
                 main.maxParticles = 200;
-                var size = core.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 1.2f));
-                var color = core.colorOverLifetime;
-                color.enabled = true;
-                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.5f, 0f));
             }
 
             // Искры — чуть падают, не долетая
@@ -1055,23 +968,11 @@ namespace SurvivalLife.EditorTools
 
             // Дымный хвост (на низком качестве нет)
             ParticleSystem smoke = BurstSystem(root.transform, "Smoke", puff);
+            Smoke(smoke, new Vector2(1f, 1.4f), new Vector2(0.6f, 0.9f), new Color(0.14f, 0.13f, 0.12f, 0.45f), new Color(0.22f, 0.2f, 0.19f, 0.35f));
             {
                 var main = smoke.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(1f, 1.4f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.3f, 0.5f);
-                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-                main.startColor = new Color(0.22f, 0.2f, 0.19f, 0.5f);
                 main.gravityModifier = -0.2f;
                 main.maxParticles = 100;
-                var size = smoke.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 3f));
-                var color = smoke.colorOverLifetime;
-                color.enabled = true;
-                var g = new Gradient();
-                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
-                color.color = new ParticleSystem.MinMaxGradient(g);
             }
 
             var lightGo = new GameObject("Light");
@@ -1088,32 +989,13 @@ namespace SurvivalLife.EditorTools
             burst.SetupInEditor(new[]
             {
                 new EffectBurst.Part { system = nozzle, min = 1, max = 1 },
-                new EffectBurst.Part { system = jet, min = 5, max = 7, aimed = true },
+                new EffectBurst.Part { system = jet, min = 6, max = 8, aimed = true },
                 new EffectBurst.Part { system = core, min = 3, max = 4, aimed = true },
                 new EffectBurst.Part { system = embers, min = 2, max = 4, aimed = true },
                 new EffectBurst.Part { system = smoke, min = 1, max = 2, aimed = true, skipOnLow = true },
             }, light, 0.22f);
             PrefabUtility.SaveAsPrefabAsset(root, FlameShotResourcePath);
             Object.DestroyImmediate(root);
-        }
-
-        /// <summary>Язык пламени: круглый низ, острый кончик вверху.</summary>
-        private static float FlameAlpha(float x, float y)
-        {
-            const float baseY = -0.35f;
-            const float baseR = 0.55f;
-            float halfWidth;
-            if (y < baseY)
-            {
-                float dy = y - baseY;
-                halfWidth = Mathf.Sqrt(Mathf.Max(0f, baseR * baseR - dy * dy));
-            }
-            else
-            {
-                float t = Mathf.Clamp01((y - baseY) / (0.95f - baseY));
-                halfWidth = baseR * Mathf.Pow(1f - t, 1.3f);
-            }
-            return Mathf.Clamp01((halfWidth - Mathf.Abs(x)) / 0.12f);
         }
 
         // ---------- Кислота ----------

@@ -90,6 +90,7 @@ namespace SurvivalLife.EditorTools
                     AssetDatabase.CreateAsset(material, path);
                 }
                 material.SetTexture("_Noise", GroundTexture(OilFolder + "OilNoise.png", false, TextureWrapMode.Repeat, 256));
+                material.SetTexture("_Shapes", OilShapeTexture());
                 material.SetFloat("_Shape", shape);
                 material.SetFloat("_Radius", radius);
                 EditorUtility.SetDirty(material);
@@ -163,6 +164,21 @@ namespace SurvivalLife.EditorTools
                 Hazard(zone, fire);
             foreach (BossPyro boss in Object.FindObjectsByType<BossPyro>(FindObjectsInactive.Include)) // огненный след босса; в генераторе то же делает BuildBossPyro
                 Hazard(boss, fire);
+        }
+
+        /// <summary>Очертания луж и наклон их краёв. Без сжатия: по сжатой картинке берег и облака в отражении идут лесенкой.</summary>
+        private static Texture2D OilShapeTexture()
+        {
+            const string path = OilFolder + "OilShape.png";
+            Texture2D texture = GroundTexture(path, false, TextureWrapMode.Repeat, 256);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureCompression != TextureImporterCompression.Uncompressed)
+            {
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            return texture;
         }
 
         private static readonly Vector2[] OilPonds = { new Vector2(44f, 64f), new Vector2(80f, 70f), new Vector2(58f, 100f) };

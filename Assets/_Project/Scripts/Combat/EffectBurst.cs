@@ -140,7 +140,7 @@ namespace SurvivalLife.Combat
                     }
                     float speed = distance / lifetime * Random.Range(0.85f, 1.05f);
                     Vector3 spread = (dir + Random.insideUnitSphere * 0.09f).normalized;
-                    emit.position = from + dir * Random.Range(0f, 0.25f);
+                    emit.position = from + dir * Random.Range(0f, Mathf.Min(distance * 0.3f, 1.3f)); // струя сплошная, без просветов между залпами
                     emit.velocity = spread * speed;
                     emit.startLifetime = lifetime;
                     part.system.Emit(emit, 1);

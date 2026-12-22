@@ -1,13 +1,14 @@
-// Нефть и масло: чёрная гладь с медленно плывущим отражением неба, по краю тонкая радужная плёнка.
+// Нефть и масло: густая чёрная лужа с выпуклым мокрым краем, бликом солнца и отражением неба; вокруг — пропитанный бетон и капли.
 // _Shape: 0 — плитка пруда или масло в лотке (берег — по uv: метры от центра пруда), 1 — круглая лужа с рваным краем,
-// 2 — диск в пруду: видно, только пока горит. Диски HazardZone приносят цвет в _BaseColor: яркий — вместо масла тлеющая земля или кислота.
-// Диски дрожат вместе с зоной, поэтому у луж известного радиуса (_Radius) край считается в метрах и стоит на месте.
+// 2 — диск в пруду: видно, только пока горит. Диски HazardZone приносят цвет в _BaseColor: яркий — вместо масла обугленная земля
+// с жаром в трещинах (огонь) или кислота. Диски дрожат вместе с зоной, поэтому у луж известного радиуса (_Radius) край считается в метрах.
 // Три выборки маленькой текстуры — годится для слабых телефонов.
 Shader "SurvivalLife/OilSurface"
 {
     Properties
     {
         [NoScaleOffset] _Noise ("Noise (R waves, G ripples, B blotches)", 2D) = "gray" {}
+        [NoScaleOffset] _Shapes ("Puddles (R outline, GB its slope, A clouds)", 2D) = "gray" {}
         _BaseColor ("Colour of the zone", Color) = (0.10, 0.09, 0.07, 1)
         _Deep ("Oil", Color) = (0.022, 0.019, 0.017, 1)
         _Sky ("Reflected sky", Color) = (0.40, 0.45, 0.52, 1)
@@ -27,6 +28,7 @@ Shader "SurvivalLife/OilSurface"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma target 3.0
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -40,6 +42,7 @@ Shader "SurvivalLife/OilSurface"
             CBUFFER_END
             #include "../JunkGround/GroundLight.hlsl"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
+            TEXTURE2D(_Shapes); SAMPLER(sampler_Shapes);
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float2 disc : TEXCOORD1; float2 metres : TEXCOORD2; half fog : TEXCOORD3; };
 
@@ -56,7 +59,7 @@ Shader "SurvivalLife/OilSurface"
                 return o;
             }
 
-            half4 Frag(Varyings i) : SV_Target
+            half4 Acid(Varyings i)
             {
                 float2 p = i.positionWS.xz;
                 half3 slow = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p / 11 + float2(0.006, 0.004) * _Time.y).rgb;
@@ -96,6 +99,89 @@ Shader "SurvivalLife/OilSurface"
                 c = lerp(c, ember, hot);
                 half3 lit = GroundLight(c, i.positionWS, i.positionCS, i.fog);
                 return half4(lerp(lit, max(lit, ember), hot), alpha * lerp(0.97, 0.80, hot));
+            }
+
+            // Обугленная земля под огнём: жар живёт в трещинах и медленно ходит, край рваный и мягкий
+            half4 Burning(Varyings i)
+            {
+                float2 p = i.positionWS.xz;
+                half3 slow = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p / 6 + float2(0.02, 0.013) * _Time.y).rgb;
+                half3 still = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p / 5.1 + float2(0.37, 0.11)).rgb;
+                half disc = length(i.disc);
+                if (_BaseColor.g > 0.35) // внутренний диск — отсвет пламени на земле
+                    return half4(1.0, 0.16, 0.01, smoothstep(1.0, 0.0, disc) * (0.34 + 0.22 * slow.r));
+                half rim = 0.90 - disc + (still.b - 0.5) * 0.30;
+                half vein = saturate(1 - abs(still.r - 0.5) / 0.055) + saturate(1 - abs(still.g - 0.48) / 0.05) * 0.8;
+                half heat = saturate(vein * smoothstep(0.30, 0.62, slow.b) + smoothstep(0.62, 0.80, slow.r) * 0.2) * smoothstep(0.02, 0.30, rim);
+                half3 ember = lerp(half3(0.55, 0.02, 0.0), half3(1.0, 0.36, 0.03), smoothstep(0.35, 0.95, heat)) * smoothstep(0.10, 0.5, heat);
+                half3 lit = GroundLight(half3(0.030, 0.022, 0.018), i.positionWS, i.positionCS, i.fog);
+                return half4(lit + ember * 1.5, smoothstep(0.0, 0.34, rim) * 0.86);
+            }
+
+            half4 Oil(Varyings i)
+            {
+                float2 p = i.positionWS.xz;
+                half4 outline = SAMPLE_TEXTURE2D(_Shapes, sampler_Shapes, p / 8.3 + float2(0.37, 0.11));
+                half3 slow = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p / 13 + float2(0.004, 0.003) * _Time.y).rgb;
+                half spare = step(0.02, _BaseColor.r); // внутренний диск масла не нужен (цвета приходят линейными)
+                float size = _Radius > 0 ? _Radius : 2.0;
+                half2 lobes = (outline.gb - 0.5) * (30.0 / 8.3);
+
+                float rim; float2 uphill; // метры до берега (внутри — больше нуля) и куда от берега к середине
+                if (_Shape < 0.5)
+                {
+                    float2 far = float2(8, 6) - abs(i.metres);
+                    rim = min(far.x, far.y) - 0.25 + (outline.r - 0.5) * 1.7;
+                    uphill = (far.x < far.y ? float2(-sign(i.metres.x), 0) : float2(0, -sign(i.metres.y))) + lobes * 1.7;
+                }
+                else
+                {
+                    float r = max(length(i.metres), 0.001); float2 inward = -i.metres / r;
+                    rim = size * 0.66 - r + (outline.r - 0.5) * size * 0.95;
+                    uphill = inward + lobes * size * 0.95;
+                    // Капли вокруг: по одной на клетку, не дальше края опасного круга
+                    float2 cell = floor(p / 0.62), at = p / 0.62 - cell; float3 h = frac(sin(float3(dot(cell, float2(127.1, 311.7)), dot(cell, float2(269.5, 183.3)), dot(cell, float2(419.2, 371.9)))) * 43758.5);
+                    at -= 0.3 + 0.4 * h.xy;
+                    float drop = (0.05 + 0.15 * h.z * h.z - length(at)) * 0.62;
+                    if (h.z > 0.35 && rim > -0.8 && drop > rim) { rim = drop; uphill = -at / max(length(at), 0.001) * 2; }
+                    float cap = (size * 0.96 - r) * 2;
+                    if (cap < rim) { rim = cap; uphill = inward; }
+                }
+
+                // Выпуклый край: у берега поверхность наклонена и ловит светлое небо у горизонта, к середине — гладь
+                half k = saturate(1 - rim / 0.20);
+                half2 slope = clamp(uphill, -1.6, 1.6) * k * 0.36;
+                half3 n = normalize(half3(-slope.x, 1, -slope.y));
+                half3 view = normalize(UNITY_MATRIX_V[2].xyz), back = reflect(-view, n);
+
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, half4(1, 1, 1, 1));
+                half open = smoothstep(0.35, 0.65, sun.shadowAttenuation);
+                half fresnel = 0.05 + 0.95 * pow(1 - saturate(dot(n, view)), 4);
+                // Небо: к горизонту светлее; облака — крупные мягкие пятна, плывут медленно
+                float2 above = p + back.xz / max(back.y, 0.3) * 2.0;
+                half cloud = smoothstep(0.50, 0.66, SAMPLE_TEXTURE2D(_Shapes, sampler_Shapes, above / 21 + float2(0.003, 0.0017) * _Time.y).a);
+                half3 sky = lerp(dot(_Sky.rgb, 0.3333), _Sky.rgb, 0.3) * lerp(3.4, 0.7, saturate(back.y)) * half3(1.05, 1.0, 0.88) * (0.30 + 0.75 * cloud) * smoothstep(-0.15, 0.1, back.y);
+                half3 film = 0.5 + 0.5 * cos(6.2832 * (slow.r * 2.2 + outline.r * 0.7 + half3(0, 0.33, 0.67)));
+                sky *= lerp(1, 0.5 + film, 0.35 * smoothstep(0.50, 0.70, slow.g)); // плёнка чуть цветная, только в отражении
+                half3 lit = GroundLight(_Deep.rgb * 1.6, i.positionWS, i.positionCS, i.fog) + sky * fresnel * lerp(0.5, 1, open);
+                half shine = saturate(dot(back, sun.direction));
+                lit += sun.color * open * (pow(shine, 45) * 1.2 + pow(shine, 9) * 0.07);
+
+                half body = smoothstep(0.0, 0.025, rim);
+                half soak = smoothstep(-0.34, 0.0, rim) * 0.55; // пропитанный бетон вокруг
+                half3 wet = GroundLight(half3(0.045, 0.034, 0.024), i.positionWS, i.positionCS, i.fog);
+                return half4(lerp(wet, lit, body), lerp(soak, 0.98, body) * (1 - spare));
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                bool hot = max(_BaseColor.r, _BaseColor.g) > 0.45;
+                if (hot && _BaseColor.g > _BaseColor.r)
+                    return Acid(i);
+                if (hot)
+                    return Burning(i);
+                clip(1.5 - _Shape);
+                return Oil(i);
             }
             ENDHLSL
         }

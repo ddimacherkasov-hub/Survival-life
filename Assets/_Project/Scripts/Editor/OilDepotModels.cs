@@ -527,7 +527,15 @@ namespace SurvivalLife.EditorTools
                 main.playOnAwake = !burn;
                 if (burn)
                     continue;
-                main.startSizeMultiplier *= 1.7f;
+                if (main.startSize3D)
+                {
+                    main.startSizeXMultiplier *= 1.7f;
+                    main.startSizeYMultiplier *= 1.7f;
+                }
+                else
+                {
+                    main.startSizeMultiplier *= 1.7f;
+                }
                 main.startSpeedMultiplier *= 1.5f;
                 shape.radius = 0.6f;
                 emission.rateOverTimeMultiplier *= 2.2f;

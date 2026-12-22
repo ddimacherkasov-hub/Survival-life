@@ -127,7 +127,7 @@ namespace SurvivalLife.Enemies
             for (int i = 0; i < count; i++)
             {
                 Vector3 way = (forward + Random.insideUnitSphere * 0.7f + Vector3.down * 0.25f).normalized;
-                Emit(i % 3 == 0 ? core : flames, at, way * Random.Range(3f, 9f), Random.Range(0.8f, 1.5f));
+                Emit(core, at, way * Random.Range(3f, 9f), Random.Range(0.8f, 1.4f));
                 Emit(embers, at, way * Random.Range(5f, 11f), Random.Range(0.08f, 0.16f));
             }
             foreach (Vector3 pipe in pipeLocal)
@@ -135,7 +135,7 @@ namespace SurvivalLife.Enemies
                 Vector3 top = chest.TransformPoint(pipe);
                 for (int i = 0; i < (low ? 2 : 5); i++)
                 {
-                    Emit(flames, top, Vector3.up * Random.Range(2f, 5f) + Random.insideUnitSphere, Random.Range(0.45f, 0.8f));
+                    Emit(core, top, Vector3.up * Random.Range(2f, 5f) + Random.insideUnitSphere, Random.Range(0.4f, 0.7f));
                     Emit(smoke, top, Vector3.up * Random.Range(2f, 4f) + Random.insideUnitSphere, Random.Range(0.7f, 1.2f));
                 }
             }
@@ -152,7 +152,7 @@ namespace SurvivalLife.Enemies
                 Emit(embers, at, (forward + Random.insideUnitSphere) * Random.Range(2f, 5f), Random.Range(0.08f, 0.14f));
                 if (i % 3 == 0)
                 {
-                    Emit(flames, at, forward * Random.Range(0.6f, 1.4f), Random.Range(0.3f, 0.55f));
+                    Emit(core, at, forward * Random.Range(0.6f, 1.4f), Random.Range(0.35f, 0.6f));
                 }
             }
         }
@@ -210,14 +210,14 @@ namespace SurvivalLife.Enemies
                 Emit(smoke, top, Vector3.up * Random.Range(1f, 1.5f) + Random.insideUnitSphere * 0.15f, Random.Range(0.6f, 0.9f));
                 if (Random.value < (heat - 0.5f) * 1.2f * life)
                 {
-                    Emit(flames, top, Vector3.up * Random.Range(0.6f, 1.4f), Random.Range(0.3f, 0.5f)); // в ярости из труб бьёт огонь
+                    Emit(flames, top, Vector3.up * Random.Range(0.1f, 0.4f), Random.Range(0.4f, 0.6f)); // в ярости из труб бьёт огонь
                 }
             }
             for (int n = Count(ref flameDebt, (8f + heat * 10f + charge * 60f) * life * amount, dt); n > 0; n--)
             {
                 Vector3 point = at + (side * Random.Range(-doorHalf.x, doorHalf.x) + up * Random.Range(-doorHalf.y, doorHalf.y)) * scale;
                 Vector3 way = forward * Random.Range(0.1f, 0.35f + charge * 2.4f) + Vector3.up * Random.Range(0.3f, 0.8f);
-                Emit(Random.value < 0.4f ? core : flames, point, way, Random.Range(0.15f, 0.28f) * (1f + charge * 2f));
+                Emit(Random.value < charge ? core : flames, point, way, Random.Range(0.2f, 0.32f) * (1f + charge * 2f));
             }
             for (int n = Count(ref emberDebt, (3f + heat * 8f + charge * 30f) * life * amount, dt); n > 0; n--)
             {
@@ -235,7 +235,7 @@ namespace SurvivalLife.Enemies
             return Mathf.Min(n, 12);
         }
 
-        private static void Emit(ParticleSystem system, Vector3 position, Vector3 velocity, float size)
+        private void Emit(ParticleSystem system, Vector3 position, Vector3 velocity, float size)
         {
             if (system == null)
             {
@@ -245,7 +245,7 @@ namespace SurvivalLife.Enemies
             {
                 position = position,
                 velocity = velocity,
-                startSize = size,
+                startSize3D = new Vector3(size, system == flames ? size * 1.6f : size, 1f), // язык выше, чем шире
                 applyShapeToPosition = false,
             }, 1);
         }

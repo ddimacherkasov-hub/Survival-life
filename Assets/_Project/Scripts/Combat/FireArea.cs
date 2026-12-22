@@ -18,6 +18,8 @@ namespace SurvivalLife.Combat
         public const string ResourcePath = "Effects/FX_Fire";
         /// <summary>Кислотная лужа на том же компоненте: пузыри, брызги, ядовитый пар, зеленоватый свет, разъеденное пятно.</summary>
         public const string AcidPath = "Effects/FX_Acid";
+        /// <summary>Обугленная земля под огнём (материал дисков <see cref="HazardZone"/>).</summary>
+        public const string GroundPath = "Effects/M_FireGround";
 
         /// <summary>Больше светящихся костров одновременно не надо: дорого для телефона.</summary>
         private const int MaxLights = 6;
@@ -77,7 +79,16 @@ namespace SurvivalLife.Combat
             fire.transform.localPosition = Vector3.zero;
             fire.transform.position = body.position + Vector3.up * height;
             fire.transform.rotation = Quaternion.identity;
-            fire.Configure(0.3f, 0.6f, 0.5f);
+            // Пламя едет вместе с телом: у бегущего оно не остаётся хвостом позади
+            foreach (ParticleSystem part in new[] { fire.flames, fire.core })
+            {
+                if (part != null)
+                {
+                    var main = part.main;
+                    main.simulationSpace = ParticleSystemSimulationSpace.Local;
+                }
+            }
+            fire.Configure(0.42f, 0.75f, 1.8f);
             return fire;
         }
 
@@ -128,15 +139,16 @@ namespace SurvivalLife.Combat
             float area = Mathf.Clamp(radius * radius, minArea, 8f) * (low ? 0.5f : 1f);
             float size = Mathf.Clamp(0.7f + radius * 0.25f, 0.6f, 1.5f) * sizeScale;
 
-            Prepare(flames, area, size);
-            Prepare(core, area, size);
-            Prepare(embers, area, 1f);
+            // Высокие языки держатся ближе к середине, низкие и угольки доходят до края опасного круга
+            Prepare(flames, area, size, 0.68f);
+            Prepare(core, area, size, 0.9f);
+            Prepare(embers, area, 1f, 0.85f);
             if (low && smoke != null)
             {
                 smoke.gameObject.SetActive(false);
                 smoke = null;
             }
-            Prepare(smoke, area * 0.7f, size);
+            Prepare(smoke, area * 0.7f, size, 0.7f);
             if (glow != null)
             {
                 glow.enabled = false;
@@ -146,18 +158,26 @@ namespace SurvivalLife.Combat
             Play();
         }
 
-        private void Prepare(ParticleSystem system, float rateScale, float sizeScale)
+        private void Prepare(ParticleSystem system, float rateScale, float sizeScale, float spread)
         {
             if (system == null)
             {
                 return;
             }
             var shape = system.shape;
-            shape.radius = radius * 0.85f;
+            shape.radius = radius * spread;
             var emission = system.emission;
             emission.rateOverTimeMultiplier *= rateScale;
             var main = system.main;
-            main.startSizeMultiplier *= sizeScale;
+            if (main.startSize3D)
+            {
+                main.startSizeXMultiplier *= sizeScale;
+                main.startSizeYMultiplier *= sizeScale;
+            }
+            else
+            {
+                main.startSizeMultiplier *= sizeScale;
+            }
         }
 
         private static void PlaySystem(ParticleSystem system)

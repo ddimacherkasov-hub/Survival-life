@@ -81,7 +81,7 @@ namespace SurvivalLife.Combat
             if (flame == null)
             {
                 // Частицы огня (меню Survival Life → Effects → Create Fire); нет — старый огонёк-шарик
-                fire = FireArea.SpawnOnBody(transform, FlameTop() * 0.55f);
+                fire = FireArea.SpawnOnBody(transform, FlameTop() * 0.3f);
                 if (fire != null)
                 {
                     return;
