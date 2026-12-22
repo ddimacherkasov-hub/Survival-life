@@ -37597,6 +37597,7 @@ MonoBehaviour:
   throwFireRadius: 2.2
   throwFireDuration: 6
   debrisMaterial: {fileID: 2100000, guid: f6fe2f0f6fe40b247adc4f437c4d0d15, type: 2}
+  debrisModel: {fileID: 8246640803401488947, guid: 176ca55c3a2f5a843bd06f9fcc129a48, type: 3}
   meleeBurnDps: 6
   meleeBurnDuration: 3
 --- !u!114 &285680989

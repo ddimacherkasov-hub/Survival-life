@@ -997,6 +997,7 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("hazardMaterial").objectReferenceValue = hazardMat;
             so.FindProperty("flameMaterial").objectReferenceValue = flameMat;
             so.FindProperty("debrisMaterial").objectReferenceValue = debrisMat;
+            so.FindProperty("debrisModel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PyroCoalPath);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return pyro;

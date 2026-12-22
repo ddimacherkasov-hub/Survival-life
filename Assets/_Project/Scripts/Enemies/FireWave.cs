@@ -7,6 +7,7 @@ namespace SurvivalLife.Enemies
     /// Огненная волна Пиромана: кольцо огня расходится от центра до maxRadius.
     /// Герой, которого кольцо задело, получает урон и загорается (один раз за волну).
     /// Спастись — уйти дальше maxRadius до удара (его показывает красный круг-предупреждение).
+    /// Вид — <see cref="FireRing"/> (частицы); нет его префаба — кольцо из кубиков.
     /// </summary>
     public class FireWave : MonoBehaviour
     {
@@ -33,7 +34,10 @@ namespace SurvivalLife.Enemies
             wave.burnDps = burnDps;
             wave.burnDuration = burnDuration;
             wave.startTime = Time.time;
-            wave.Build(material);
+            if (FireRing.Spawn(go.transform.position, maxRadius, wave.duration) == null)
+            {
+                wave.Build(material);
+            }
         }
 
         private void Build(Material material)
@@ -78,7 +82,10 @@ namespace SurvivalLife.Enemies
                 return;
             }
             float radius = Mathf.Lerp(1f, maxRadius, t);
-            Place(radius);
+            if (parts != null)
+            {
+                Place(radius);
+            }
 
             if (hitPlayer)
             {

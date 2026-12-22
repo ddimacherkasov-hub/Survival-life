@@ -18,7 +18,7 @@ namespace SurvivalLife.EditorTools
     /// (<see cref="CharacterVisual.Action"/>: пик клипа на 1 с совпадает с концом предупреждения в игре).
     /// Удержания (<see cref="Boss.Holds"/>): клип по кругу, пока поднят флаг с тем же именем (рывок, оглушение).
     /// Верх тела (<see cref="Boss.Upper"/>): действие только для рук и корпуса, ноги идут дальше (рёв).
-    /// Сейчас: boss_butcher — Мясник; boss_brute — Бугай; NPC базы (только покой и ходьба, <see cref="IsNpc"/>): trader — Торговец у фургона,
+    /// Сейчас: boss_butcher — Мясник; boss_brute — Бугай; boss_pyro — Пироман; NPC базы (только покой и ходьба, <see cref="IsNpc"/>): trader — Торговец у фургона,
     /// raider_envoy — гонец рейдеров у ворот
     /// (Docs/02_Design/Models_Plan.md).
     /// </summary>
@@ -27,6 +27,7 @@ namespace SurvivalLife.EditorTools
     {
         public const string ButcherId = "boss_butcher";
         public const string BruteId = "boss_brute";
+        public const string PyroId = "boss_pyro";
         public const string TraderId = "trader";
         public const string EnvoyId = "raider_envoy";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
@@ -64,6 +65,13 @@ namespace SurvivalLife.EditorTools
             {
                 Height = 2f, RunSpeed = 1.289f, WalkAt = 0.741f, Controller = "AC_BossBrute",
                 Actions = new[] { "Punch", "Stomp", "Throw" },
+            },
+            // Пироман, размер 2.4. Рост меряется вместе с трубами: 5.28 м по трубам — это 4.75 м по шлем. Клип ходьбы — его
+            // шаг 2.6 м/с, клип бега — шаг в ярости 3.51 м/с (chaseSpeed × 1.35).
+            [PyroId] = new Boss
+            {
+                Height = 2.2f, RunSpeed = 1.4625f, WalkAt = 0.741f, Controller = "AC_BossPyro",
+                Actions = new[] { "Wave", "Throw", "Slam" },
             },
             // Торговец: рост 2.3 м — чуть ниже героя на базе (2.4); идёт 1.6 м/с (Speed 0.5 = клип ходьбы), бега нет.
             // Стоит и ждёт — покой без поворотов головы (ArrivingFigure не крутит его по сторонам).

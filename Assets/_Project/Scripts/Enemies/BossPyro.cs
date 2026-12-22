@@ -12,6 +12,7 @@ namespace SurvivalLife.Enemies
     /// - Горящие обломки по дуге: на месте падения горит.
     /// - Удар вблизи поджигает.
     /// Ярость (50% HP): след горит дольше, волны чаще, обломки по два.
+    /// Модель (клипы Wave, Throw, Slam) и огонь на ней (<see cref="PyroFire"/>) только показывают атаки: урон и время — отсюда.
     /// </summary>
     public class BossPyro : BossBase
     {
@@ -52,6 +53,8 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float throwFireRadius = 2.2f;
         [SerializeField] private float throwFireDuration = 6f;
         [SerializeField] private Material debrisMaterial;
+        [Tooltip("Горящий уголь (только вид, без коллайдеров); пусто — кубик")]
+        [SerializeField] private GameObject debrisModel;
 
         [Header("Удар вблизи")]
         [SerializeField] private float meleeBurnDps = 6f;
@@ -66,6 +69,25 @@ namespace SurvivalLife.Enemies
         private float nextMelee;
         private Vector3 lastTrailPoint;
 
+        // Только вид: огонь на модели, замах рукой, уголь в руке перед броском
+        private const float DebrisSize = 0.8f;
+        private const float GrabAt = 0.36f; // доля замаха броска, когда рука в топке
+        private readonly MeleeSwing swing = new MeleeSwing("Slam", 0.45f);
+        private PyroFire fire;
+        private Transform heldDebris;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            fire = PyroFire.Attach(Visual);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            DropHeldDebris();
+        }
+
         protected override void Start()
         {
             base.Start();
@@ -74,9 +96,35 @@ namespace SurvivalLife.Enemies
             lastTrailPoint = transform.position;
         }
 
+        protected override void OnEnraged()
+        {
+            base.OnEnraged();
+            if (fire != null)
+            {
+                fire.Enraged = true;
+            }
+        }
+
+        protected override void OnBossDied()
+        {
+            DropHeldDebris();
+            if (fire != null)
+            {
+                fire.Die();
+            }
+        }
+
         protected override void TickAwake()
         {
             TickTrail();
+            if (fire != null)
+            {
+                fire.Awakened = true;
+            }
+            if (target != null)
+            {
+                swing.Track(FlatDistance(target.transform.position));
+            }
 
             if (current != PyroAction.None)
             {
@@ -113,15 +161,18 @@ namespace SurvivalLife.Enemies
                 current = PyroAction.ThrowWindup;
                 actionEndTime = Time.time + throwWindup;
                 throwTarget = targetPos;
+                Visual?.Action("Throw", throwWindup); // выхватывает уголь из топки, отпускает к концу замаха
                 return;
             }
 
             float meleeRange = data != null ? data.attackRange : 3f;
+            swing.Show(Visual, distance, meleeRange, nextMelee, nextWave);
             if (distance <= meleeRange)
             {
                 StopMoving();
                 if (Time.time >= nextMelee)
                 {
+                    swing.Landed(Visual);
                     target.TakeDamage(data != null ? data.attackDamage : 25f);
                     BurnEffect.Apply(target, meleeBurnDps, meleeBurnDuration);
                     nextMelee = Time.time + (data != null ? data.attackCooldown : 1.6f) * CooldownMultiplier;
@@ -165,6 +216,11 @@ namespace SurvivalLife.Enemies
             float windup = waveWindup * (IsEnraged ? 0.85f : 1f);
             actionEndTime = Time.time + windup;
             TelegraphMarker.Spawn(transform.position, waveRadius, windup, telegraphMaterial, transform);
+            Visual?.Action("Wave", windup); // раскрывает топку, когда круг заполнился
+            if (fire != null)
+            {
+                fire.Charge(windup);
+            }
         }
 
         private void FinishAction()
@@ -176,6 +232,10 @@ namespace SurvivalLife.Enemies
             {
                 FireWave.Spawn(transform.position, waveRadius, waveDuration, waveDamage, waveBurnDps,
                     waveBurnDuration, flameMaterial);
+                if (fire != null)
+                {
+                    fire.Blast();
+                }
                 IsometricCameraFollow.ShakeMain(0.35f, 0.4f);
                 NoiseEvents.Emit(transform.position, 20f);
                 nextWave = Time.time + waveCooldown * CooldownMultiplier;
@@ -190,7 +250,10 @@ namespace SurvivalLife.Enemies
 
         private void ThrowDebris()
         {
-            Vector3 origin = transform.position + Vector3.up * 2.2f * BodyScale;
+            // С моделью уголь летит из руки, с кубиками — от макушки. Точка и время падения те же
+            Vector3 origin = heldDebris != null ? heldDebris.position : transform.position + Vector3.up * 2.2f * BodyScale;
+            Quaternion? held = heldDebris != null ? heldDebris.rotation : null;
+            DropHeldDebris();
             int count = IsEnraged ? 2 : 1;
             Vector3 dir = throwTarget - transform.position;
             dir.y = 0f;
@@ -200,8 +263,39 @@ namespace SurvivalLife.Enemies
             {
                 Vector3 point = throwTarget + (count > 1 ? side * (i == 0 ? -2.5f : 2.5f) : Vector3.zero);
                 TelegraphMarker.Spawn(point, throwRadius, throwFlightTime, telegraphMaterial);
-                BossDebris.Launch(origin, point, throwFlightTime, throwRadius, throwDamage, debrisMaterial, 0.8f,
-                    landed => SpawnFire(landed, throwFireRadius, throwFireDuration, trailDps + 2f));
+                BossDebris.Launch(origin, point, throwFlightTime, throwRadius, throwDamage, debrisMaterial, DebrisSize,
+                    landed => SpawnFire(landed, throwFireRadius, throwFireDuration, trailDps + 2f), debrisModel, held);
+            }
+        }
+
+        // ---------- Вид атак (3D-модель) ----------
+
+        /// <summary>Уголь в большой руке: появляется, когда рука в топке, и едет с ладонью до броска.</summary>
+        private void LateUpdate()
+        {
+            if (current != PyroAction.ThrowWindup || fire == null || IsDead)
+            {
+                DropHeldDebris();
+                return;
+            }
+            if (Time.time < actionEndTime - throwWindup * (1f - GrabAt))
+            {
+                return;
+            }
+            if (heldDebris == null)
+            {
+                heldDebris = BossDebris.CreateChunk(fire.PalmPosition, debrisMaterial, DebrisSize, debrisModel).transform;
+                fire.Grab();
+            }
+            heldDebris.SetPositionAndRotation(fire.PalmPosition, fire.PalmRotation);
+        }
+
+        private void DropHeldDebris()
+        {
+            if (heldDebris != null)
+            {
+                Destroy(heldDebris.gameObject);
+                heldDebris = null;
             }
         }
     }
