@@ -67,6 +67,6 @@ MonoBehaviour:
   workStat: 0
   prototypeColor: {r: 0.55, g: 0.62, b: 0.4, a: 1}
   prototypeHeight: 1.2
-  modelFacing: 0
+  modelFacing: 2
   modelYaw: 0
   modelFill: 0.9
