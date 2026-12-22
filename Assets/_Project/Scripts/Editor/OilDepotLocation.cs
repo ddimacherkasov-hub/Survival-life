@@ -452,6 +452,14 @@ namespace SurvivalLife.EditorTools
 
         // ---------- Пожарное депо (восток, z −122…−74) ----------
 
+        /// <summary>Пожарная машина носом к воротам (на юг): кубы кабины и кузова — по размеру модели FireTruck.</summary>
+        private static void CreateFireTruck(Transform parent, string name, Vector3 position, Material material)
+        {
+            Transform truck = Child(parent, name, position);
+            CreateBox("Cab", new Vector3(0f, 1.42f, -3.915f), new Vector3(2.5f, 2.84f, 3.63f), material, truck);
+            CreateBox("Body", new Vector3(0f, 1.465f, 0.525f), new Vector3(2.54f, 2.93f, 5.25f), material, truck);
+        }
+
         private static void BuildOilFireStation(Transform environment, EnvContext ctx, OilMaterials m, Counter crates)
         {
             Transform d = JunkDistrict(environment, "FireStation");
@@ -461,8 +469,8 @@ namespace SurvivalLife.EditorTools
             CreateWallAlongX(d, "Garage_N", z1, x0, 64f, new[] { (43f, 3f) }, m.Building, h);
             CreateWallAlongZ(d, "Garage_W", x0, z0, z1, new (float, float)[0], m.Building, h);
             CreateWallAlongZ(d, "Garage_E", 64f, z0, z1, new[] { (-100f, 3f) }, m.Building, h);
-            CreateTruck(d, "FireTruck_1", new Vector3(30f, 0f, -104f), 0f, m.Red, m.Red);
-            CreateTruck(d, "FireTruck_2", new Vector3(56f, 0f, -100f), 0f, m.Red, m.Red);
+            CreateFireTruck(d, "FireTruck_1", new Vector3(30f, 0f, -104f), m.Red);
+            CreateFireTruck(d, "FireTruck_2", new Vector3(56f, 0f, -100f), m.Red);
             CreateBox("HoseRack", new Vector3(43f, 1f, -84f), new Vector3(8f, 2f, 0.8f), m.Red, d);
             JunkCrate(d, ctx, crates, new Vector3(43f, 0f, -108f));
             JunkCrate(d, ctx, crates, new Vector3(26f, 0f, -82f));
