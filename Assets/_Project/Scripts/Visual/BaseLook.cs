@@ -21,8 +21,8 @@ namespace SurvivalLife.Visual
         [Range(0f, 1f)] [SerializeField] private float shadowDepth = 0.85f;
 
         [Header("Цвет по сезонам: весна, лето, осень, зима")]
-        [SerializeField] private Color[] groundTint = { new Color(0.96f, 1.05f, 0.92f), new Color(1.05f, 1.02f, 0.88f), new Color(1.24f, 1.0f, 0.68f), new Color(0.95f, 0.97f, 1.02f) };
-        [SerializeField] private Color[] plantTint = { new Color(0.95f, 1.08f, 0.9f), Color.white, new Color(1.5f, 1.12f, 0.72f), new Color(1.3f, 1.12f, 0.95f) };
+        [SerializeField] private Color[] groundTint = { new Color(0.96f, 1.05f, 0.92f), Color.white, new Color(1.24f, 0.98f, 0.70f), new Color(0.95f, 0.97f, 1.02f) };
+        [SerializeField] private Color[] plantTint = { new Color(0.80f, 1.06f, 0.95f), new Color(0.84f, 1f, 0.98f), new Color(1.5f, 1.12f, 0.72f), new Color(1.3f, 1.12f, 0.95f) };
 
         private Color shownTint = Color.clear;
 

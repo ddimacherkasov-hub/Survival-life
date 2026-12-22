@@ -61,9 +61,11 @@ Shader "SurvivalLife/LotPlate"
                 half open = smoothstep(0.50, 0.66, top) * (1 - alarm);        // свободен или герой рядом
                 half closed = 1 - smoothstep(0.30, 0.38, top);
 
-                half body = smoothstep(0.02, 0.42, inside + (dirt.a - 0.5) * 0.5 + (blotch - 0.5) * 0.7);
-                half rake = 0.93 + 0.07 * sin(i.plate.y * 17.0 + blotch * 5.0);
+                half body = smoothstep(0.15, 0.24, inside + (dirt.a - 0.5) * 0.5 + (blotch - 0.5) * 0.6);
+                half rake = 0.90 + 0.10 * smoothstep(-0.35, 0.05, sin(i.plate.y * 13.0 + blotch * 4.0 + dirt.a * 1.5));
+                half built = saturate(1 - open - closed - alarm);
                 half3 c = dirt.rgb * lerp(0.86, 1.16 * rake, open) * lerp(0.92, 1.08, blotch);
+                c *= 1 - 0.38 * built * smoothstep(0.15, 0.60, inside);      // земля у стен темнее: постройка стоит, а не парит
                 c = lerp(c, c * 0.45 + _BaseColor.rgb * 0.40, alarm * 0.75);
                 half alpha = body * lerp(0.94, 0.40, closed);
 

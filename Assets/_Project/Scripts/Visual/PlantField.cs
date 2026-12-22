@@ -201,12 +201,12 @@ namespace SurvivalLife.Visual
         private void Corn(Vector3 at, float size, bool far)
         {
             float h = 2.1f * size, azimuth = R(0f, 6.283f), dry = R(0f, 1f);
-            Color leaf = Color.Lerp(new Color(0.20f, 0.27f, 0.055f), new Color(0.40f, 0.33f, 0.11f), dry < 0.7f ? dry * 0.35f : dry * 0.8f) * R(0.85f, 1.2f);
+            Color leaf = Color.Lerp(new Color(0.115f, 0.205f, 0.045f), new Color(0.42f, 0.33f, 0.11f), dry < 0.75f ? dry * 0.22f : dry * 0.75f) * R(0.8f, 1.2f);
             var across = new Vector3(0.707f, 0f, -0.707f);
             Vector3 lean = new Vector3(R(-0.1f, 0.1f), 1f, R(-0.1f, 0.1f)), toCamera = new Vector3(-0.5f, 0.6f, -0.5f).normalized;
             Color Shade(Color c, float y)
             {
-                c *= Mathf.Lerp(0.30f, 1.1f, Mathf.Clamp01(y / h));
+                c *= Mathf.Lerp(0.16f, 1.15f, Mathf.Pow(Mathf.Clamp01(y / h), 1.3f)); // у земли темно: поле читается плотной стеной
                 c.a = 1f;
                 return c;
             }
@@ -219,11 +219,11 @@ namespace SurvivalLife.Visual
             Vertex(at + lean * h - across * (wide * 0.6f), toCamera, Shade(leaf, h));
             Quad(s, s + 1, s + 2, s + 3);
 
-            int count = far ? 5 : 8;
+            int count = far ? 7 : 10;
             for (int i = 0; i < count; i++)
             {
-                float y = h * (far ? Mathf.Lerp(0.45f, 0.95f, i / 4f) : Mathf.Lerp(0.16f, 0.95f, i / 7f));
-                float a = azimuth + i * 3.1416f + R(-0.6f, 0.6f), l = R(0.62f, 0.95f) * size * (i == count - 1 ? 0.6f : 1f) * (far ? 1.2f : 1f), w = (far ? 0.085f : 0.058f) * size;
+                float y = h * (far ? Mathf.Lerp(0.22f, 0.95f, i / 6f) : Mathf.Lerp(0.14f, 0.95f, i / 9f));
+                float a = azimuth + i * 3.1416f + R(-0.6f, 0.6f), l = R(0.62f, 0.95f) * size * (i == count - 1 ? 0.6f : 1f) * (far ? 1.2f : 1f), w = (far ? 0.125f : 0.088f) * size;
                 Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), o = new Vector3(-d.z, 0f, d.x) * w, root = at + lean * y;
                 Vector3 knee = root + d * (l * 0.45f) + Vector3.up * (0.26f * size), tip = root + d * l + Vector3.up * (R(-0.22f, 0.08f) * size);
                 Vector3 n = (Vector3.up * 1.2f + d * 0.35f).normalized;
@@ -239,26 +239,26 @@ namespace SurvivalLife.Visual
             }
 
             // метёлка
-            Color tassel = new Color(0.52f, 0.40f, 0.17f) * R(0.85f, 1.15f);
-            for (int i = 0; i < (far ? 2 : 3); i++)
+            Color tassel = new Color(0.44f, 0.27f, 0.075f) * R(0.85f, 1.15f);
+            for (int i = 0; i < (far ? 3 : 5); i++)
             {
                 float a = R(0f, 6.283f);
-                Vector3 root = at + lean * (h * 0.97f), tip = root + new Vector3(Mathf.Cos(a) * 0.12f, R(0.26f, 0.38f), Mathf.Sin(a) * 0.12f) * size, o = across * 0.028f;
+                Vector3 root = at + lean * (h * 0.97f), tip = root + new Vector3(Mathf.Cos(a) * 0.2f, R(0.28f, 0.44f), Mathf.Sin(a) * 0.2f) * size, o = across * 0.042f;
                 int q = points.Count;
                 Vertex(root - o, toCamera, Shade(tassel * 0.8f, h));
                 Vertex(root + o, toCamera, Shade(tassel * 0.8f, h));
                 Vertex(tip, toCamera, Shade(tassel, h));
                 Triangle(q, q + 1, q + 2);
             }
-            if (!far && R(0f, 1f) < 0.45f)
+            if (!far && R(0f, 1f) < 0.7f)
             {
-                Vector3 root = at + lean * (h * R(0.42f, 0.56f)) + new Vector3(-0.05f, 0f, -0.05f), o = across * 0.045f;
+                Vector3 root = at + lean * (h * R(0.42f, 0.56f)) + new Vector3(-0.12f, 0.05f, -0.12f), o = across * 0.065f;
                 int q = points.Count;
-                var cob = new Color(0.50f, 0.42f, 0.16f);
+                var cob = new Color(0.60f, 0.33f, 0.045f);
                 Vertex(root - o, toCamera, Shade(cob, h * 0.6f));
                 Vertex(root + o, toCamera, Shade(cob, h * 0.6f));
-                Vertex(root + o * 0.6f + Vector3.up * 0.24f, toCamera, Shade(cob, h * 0.8f));
-                Vertex(root - o * 0.6f + Vector3.up * 0.24f, toCamera, Shade(cob, h * 0.8f));
+                Vertex(root + o * 0.6f + Vector3.up * 0.32f, toCamera, Shade(cob, h * 0.8f));
+                Vertex(root - o * 0.6f + Vector3.up * 0.32f, toCamera, Shade(cob, h * 0.8f));
                 Quad(q, q + 1, q + 2, q + 3);
             }
         }

@@ -7,6 +7,7 @@ using SurvivalLife.Visual;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace SurvivalLife.EditorTools
 {
@@ -69,9 +70,56 @@ namespace SurvivalLife.EditorTools
             EditorUtility.SetDirty(flakes);
 
             Transform look = SetSceneLook(farm);
+            look.GetComponent<Volume>().sharedProfile = BaseProfile();
             BuildBaseContact(farm, look);
-            dayCycle.SetLowSunInEditor(new Color(1f, 0.93f, 0.82f));
+            dayCycle.SetLowSunInEditor(new Color(1f, 0.97f, 0.92f));
             look.gameObject.AddComponent<BaseLook>().SetupInEditor(dayCycle, cameraController, plants);
+        }
+
+        // Плитки земли: читаются под углом камеры, поэтому анизотропия и чуть более резкие мипы
+        private static Texture2D BaseTile(string file)
+        {
+            GroundTexture(BaseFolder + file, true, TextureWrapMode.Repeat, 1024);
+            SharpenTexture(BaseFolder + file, -0.4f);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(BaseFolder + file);
+        }
+
+        private static void SharpenTexture(string path, float bias)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.anisoLevel == 4 && Mathf.Approximately(importer.mipMapBias, bias) && importer.textureCompression == TextureImporterCompression.CompressedHQ)
+                return;
+            importer.anisoLevel = 4;
+            importer.mipMapBias = bias;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
+        }
+
+        // Цветокоррекция базы: контрастнее и без жёлтого сдвига Свалки
+        private static VolumeProfile BaseProfile()
+        {
+            string path = BaseFolder + "BaseLook.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (!profile)
+            {
+                AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(JunkLookProfile()), path);
+                profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            }
+            if (profile.TryGet(out ColorAdjustments color))
+            {
+                color.postExposure.Override(0.55f);
+                color.contrast.Override(20f);
+                color.saturation.Override(6f);
+                EditorUtility.SetDirty(color);
+            }
+            if (profile.TryGet(out ShadowsMidtonesHighlights tones))
+            {
+                tones.shadows.Override(new Vector4(0.93f, 0.98f, 1.09f, 0f));
+                tones.highlights.Override(new Vector4(1.01f, 1f, 0.98f, 0f));
+                EditorUtility.SetDirty(tones);
+            }
+            EditorUtility.SetDirty(profile);
+            return profile;
         }
 
         private static GameObject BaseModel(Transform parent, string prefab, Vector3 position, Quaternion rotation, float stretch = 1f)
@@ -101,12 +149,13 @@ namespace SurvivalLife.EditorTools
         private static void BuildBaseGround(Transform farm, Transform root)
         {
             Material material = GroundMaterialAsset(BaseFolder + "M_BaseGround.mat", "Ground.shader");
-            material.SetTexture("_Earth", GroundTexture(FarmFolder + "Grass.png", true, TextureWrapMode.Repeat, 1024));
-            material.SetTexture("_Asphalt", GroundTexture(FarmFolder + "Dirt.png", true, TextureWrapMode.Repeat, 1024));
+            material.SetTexture("_Earth", BaseTile("Grass.png"));
+            material.SetTexture("_Asphalt", BaseTile("Dirt.png"));
             material.SetTexture("_Splat", GroundTexture(BaseFolder + "BaseSplat.png", false, TextureWrapMode.Clamp, 2048));
             material.SetVector("_Area", new Vector4(BaseGroundArea.x, BaseGroundArea.y, BaseGroundArea.width, BaseGroundArea.height));
-            material.SetVector("_Tile", new Vector4(8f, 9f, 0f, 0f));
-            material.SetColor("_Tint", new Color(1.12f, 1.11f, 1.04f));
+            material.SetVector("_Tile", new Vector4(7f, 7f, 0f, 0f));
+            material.SetVector("_Edge", new Vector4(0.035f, 0.85f, 0.42f, 0.09f)); // край травы — по травинкам, с тенью на грунте
+            material.SetColor("_Tint", new Color(1.02f, 1.02f, 1.02f));
             material.SetColor("_Mud", new Color(0.70f, 0.64f, 0.58f));
             material.SetColor("_Oil", new Color(0.55f, 0.48f, 0.34f)); // стерня и солома
             EditorUtility.SetDirty(material);
@@ -233,7 +282,7 @@ namespace SurvivalLife.EditorTools
                 material = new Material(AssetDatabase.LoadAssetAtPath<Shader>(BaseFolder + "LotPlate.shader"));
                 AssetDatabase.CreateAsset(material, path);
             }
-            material.SetTexture("_Dirt", GroundTexture(FarmFolder + "Dirt.png", true, TextureWrapMode.Repeat, 1024));
+            material.SetTexture("_Dirt", BaseTile("Dirt.png"));
             EditorUtility.SetDirty(material);
             var sign = AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + "LockSign.prefab");
             foreach (BuildingLot lot in camp.GetComponentsInChildren<BuildingLot>(true))
@@ -283,6 +332,14 @@ namespace SurvivalLife.EditorTools
             }
             for (int i = 0; i < 260; i++)
                 Tuft(R(-70f, 70f), R(-90f, -46f), R(1f, 1.6f));
+            for (int i = 0, edge = 0; i < 9000 && edge < 700; i++) // пучки вдоль края тропинок: трава свисает на грунт
+            {
+                float x = R(-26f, 26f), z = R(-46f, 28f), g = map.GetPixelBilinear((x - BaseGroundArea.x) / BaseGroundArea.width, (z - BaseGroundArea.y) / BaseGroundArea.height).g;
+                if (g < 0.30f || g > 0.52f || OnLot(lots, x, z, 0.1f))
+                    continue;
+                plants.Add(new Vector4(x, R(0.45f, 0.85f), z, 1f));
+                edge++;
+            }
             foreach (var (x, z, size) in new[]
                      {
                          (-24.6f, 25f, 1f), (-23.8f, 16f, 0.8f), (-24.2f, -9f, 0.9f), (-25f, -20f, 1f), (-14f, 24.2f, 0.9f), (3f, 24.4f, 1.1f), (14f, 24f, 0.9f), (24f, 19f, 1f), (24.4f, 7f, 0.9f), (24f, -12f, 1.1f), (25f, -23f, 1f),

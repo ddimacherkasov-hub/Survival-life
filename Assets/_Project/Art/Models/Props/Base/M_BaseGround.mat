@@ -24,11 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Asphalt:
-        m_Texture: {fileID: 2800000, guid: 63019a948cfe420439e26f8462bb7e08, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4c42b6ea52cee93418cf1b1259d43dd3, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Earth:
-        m_Texture: {fileID: 2800000, guid: 73042c78a103fa84ca310261fc435099, type: 3}
+        m_Texture: {fileID: 2800000, guid: cd8130556c0822d419316a94b2ec791b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Splat:
@@ -39,9 +39,10 @@ Material:
     m_Floats: []
     m_Colors:
     - _Area: {r: -100, g: -125, b: 200, a: 225}
+    - _Edge: {r: 0.035, g: 0.85, b: 0.42, a: 0.09}
     - _Mud: {r: 0.7, g: 0.64, b: 0.58, a: 1}
     - _Oil: {r: 0.55, g: 0.48, b: 0.34, a: 1}
-    - _Tile: {r: 8, g: 9, b: 0, a: 0}
-    - _Tint: {r: 1.12, g: 1.11, b: 1.04, a: 1}
+    - _Tile: {r: 7, g: 7, b: 0, a: 0}
+    - _Tint: {r: 1.02, g: 1.02, b: 1.02, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
