@@ -191,6 +191,7 @@ namespace SurvivalLife.EditorTools
                 ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
                 ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
             });
+            DressOilDepot(environment); // модели, земля, свет (OilDepotModels.cs); кубики остаются коллайдерами
             Debug.Log("[Survival Life] Нефтебаза: ящиков " + crates.Value + ".");
         }
 
@@ -918,7 +919,9 @@ namespace SurvivalLife.EditorTools
             Material emberMat = GetOrCreateUnlitMaterial("Boss_Pyro_Embers", new Color(1f, 0.45f, 0.08f));
             Material flameMat = GetOrCreateUnlitMaterial("Boss_Pyro_Flame", new Color(1f, 0.55f, 0.12f));
             Material debrisMat = GetOrCreateMaterial("Boss_Pyro_Debris", new Color(0.30f, 0.15f, 0.08f));
-            Material hazardMat = GetOrCreateMaterial("Hazard", Color.white);
+            var hazardMat = AssetDatabase.LoadAssetAtPath<Material>(OilFolder + "M_OilFire.mat"); // тлеющая земля, как у огней базы
+            if (!hazardMat)
+                hazardMat = GetOrCreateMaterial("Hazard", Color.white);
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
             var boss = new GameObject("Boss_Pyro");
