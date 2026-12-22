@@ -23,6 +23,7 @@ Shader "SurvivalLife/Props/ChainFence"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
             half4 _SLFill; // SceneLook: сдвиг заполняющего света и глубина теней, ноль = как раньше
+            half4 _SLSeason; // BaseLook: a — снег на верхних гранях, ноль = без снега
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
@@ -85,6 +86,7 @@ Shader "SurvivalLife/Props/ChainFence"
             {
                 half3 paint = Albedo(i.uv, i.color).rgb;
                 float3 n = normalize(i.norm) * IS_FRONT_VFACE(face, 1, -1);
+                paint = lerp(paint, half3(.46,.51,.59), _SLSeason.a * .85 * smoothstep(.45, .85, n.y));
                 float3 v = GetWorldSpaceNormalizeViewDir(i.world);
                 Light key = GetMainLight(TransformWorldToShadowCoord(i.world));
                 half diffuse = saturate((dot(n, key.direction) + _Wrap) / (1 + _Wrap));

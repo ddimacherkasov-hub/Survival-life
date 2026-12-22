@@ -71,6 +71,7 @@ Shader "SurvivalLife/Ground"
                 c *= lerp(0.80, 1.20, s.a);
                 half oil = smoothstep(0.38, 0.62, s.b + (0.5 - height) * 0.55);
                 c = lerp(c, _Oil.rgb * (0.8 + 0.5 * height), oil * 0.86);
+                c = SeasonGround(c, height * 0.45 + mud * 0.55 + oil * 0.2);
                 return half4(GroundLight(c * _Tint.rgb, i.positionWS, i.positionCS, i.fog), 1);
             }
             ENDHLSL

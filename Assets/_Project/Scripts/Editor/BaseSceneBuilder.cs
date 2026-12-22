@@ -79,6 +79,7 @@ namespace SurvivalLife.EditorTools
             FoldDebugButtons(canvas);
             BuildTouchControls();
             BuildPause();
+            PrototypeSceneBuilder.DressBase(camp, Object.FindAnyObjectByType<DayCycle>(), cameraController); // вид: земля, поля, модели, свет
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             MakeStartScene(ScenePath);
@@ -88,8 +89,7 @@ namespace SurvivalLife.EditorTools
 
         // Ограда базы: квадрат ±FenceHalf, ворота на юге. 18.12: 16 → 22 (вдвое больше площадь, участки — по уровню Дома)
         private const float FenceHalf = 22f;
-        // Окрестности (лес, поля, дорога): ±MapHalf. 18.12: 25 → 75; земля — ещё шире (±GroundHalf), чтобы камера у заставы не видела края
-        private const float MapHalf = 75f;
+        // Земля шире базы (±GroundHalf), чтобы камера у заставы не видела края. Поля и деревья вокруг — BaseLookBuilder
         private const float GroundHalf = 160f;
         // Застава у дороги (после финала истории деда): за площадкой у ворот, ±OutpostHalfX, глубина OutpostDepth
         private const float OutpostHalfX = 14f;
@@ -158,7 +158,6 @@ namespace SurvivalLife.EditorTools
                 new Vector3(side, bh * 2f, 0.5f), logs, farm);
 
             (GameObject ruins, GameObject walls) = BuildOutpostYard(farm, wall, logs, dirt);
-            BuildSurroundings(farm, dirt);
 
             // Старая радиовышка деда — завязка сюжета (декорация, не участок)
             PrototypeSceneBuilder.CreateBox("OldRadioTower", new Vector3(-18f, 5f, -18f), new Vector3(0.4f, 10f, 0.4f), metal, farm);
@@ -253,83 +252,6 @@ namespace SurvivalLife.EditorTools
             Object.DestroyImmediate(road.GetComponent<MeshRenderer>());
             Object.DestroyImmediate(road.GetComponent<MeshFilter>());
             return (ruins.gameObject, walls.gameObject);
-        }
-
-        /// <summary>
-        /// Окрестности фермы (18.12, только вид): лес по краям карты, два поля с грядками, пни. Без коллайдеров.
-        /// Раскладка — с постоянным зерном, чтобы сцена у обоих собиралась одинаково.
-        /// </summary>
-        private static void BuildSurroundings(Transform farm, Material dirt)
-        {
-            var root = new GameObject("Surroundings").transform;
-            root.SetParent(farm, false);
-            Material trunk = PrototypeSceneBuilder.GetOrCreateMaterial("TreeTrunk", new Color(0.36f, 0.26f, 0.17f));
-            Material crown = PrototypeSceneBuilder.GetOrCreateMaterial("TreeCrown", new Color(0.24f, 0.40f, 0.20f));
-            Material crownDark = PrototypeSceneBuilder.GetOrCreateMaterial("TreeCrownDark", new Color(0.18f, 0.32f, 0.17f));
-            Material crop = PrototypeSceneBuilder.GetOrCreateMaterial("FieldCrop", new Color(0.62f, 0.58f, 0.28f));
-
-            // Поля: рыхлая земля + ряды посевов
-            void Field(string name, Vector2 center, Vector2 size, bool alongX)
-            {
-                GameObject soil = PrototypeSceneBuilder.CreateBox(name, new Vector3(center.x, 0.006f, center.y),
-                    new Vector3(size.x, 0.012f, size.y), dirt, root);
-                Object.DestroyImmediate(soil.GetComponent<Collider>());
-                int rows = Mathf.FloorToInt((alongX ? size.y : size.x) / 1.6f);
-                for (int i = 0; i < rows; i++)
-                {
-                    float offset = -((alongX ? size.y : size.x) * 0.5f) + 0.8f + i * 1.6f;
-                    Vector3 pos = alongX ? new Vector3(center.x, 0.25f, center.y + offset) : new Vector3(center.x + offset, 0.25f, center.y);
-                    Vector3 scale = alongX ? new Vector3(size.x - 1f, 0.5f, 0.5f) : new Vector3(0.5f, 0.5f, size.y - 1f);
-                    GameObject row = PrototypeSceneBuilder.CreateBox(name + "_Row", pos, scale, crop, root);
-                    Object.DestroyImmediate(row.GetComponent<Collider>());
-                }
-            }
-            Field("Field_East", new Vector2(36f, -4f), new Vector2(16f, 22f), false);
-            Field("Field_West", new Vector2(-36f, 10f), new Vector2(14f, 18f), true);
-
-            // Лес: всё, что не база, не застава с дорогой и не поля
-            bool Free(float x, float z)
-            {
-                if (Mathf.Abs(x) < FenceHalf + 3f && z > -FenceHalf - 3f && z < FenceHalf + 3f) return false; // база
-                if (Mathf.Abs(x) < OutpostHalfX + 2.5f && z < -FenceHalf && z > OutpostMinZ - 2.5f) return false; // площадка и застава
-                if (Mathf.Abs(x) < 3f) return false; // дорога
-                if (x > 26f && x < 46f && z > -17f && z < 9f) return false; // поле на востоке
-                if (x < -27f && x > -45f && z > 0f && z < 21f) return false; // поле на западе
-                return true;
-            }
-            var random = new System.Random(18122026);
-            float R(float min, float max) => min + (float)random.NextDouble() * (max - min);
-            int trees = 0;
-            for (int attempt = 0; attempt < 2400 && trees < 420; attempt++)
-            {
-                float x = R(-MapHalf + 1f, MapHalf - 1f);
-                float z = R(-MapHalf + 1f, MapHalf - 1f);
-                // Гуще к краю карты, редкие деревья ближе к ограде
-                float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) / MapHalf;
-                if (!Free(x, z) || random.NextDouble() > edge * edge + 0.15f)
-                {
-                    continue;
-                }
-                float height = R(2.5f, 4.5f);
-                var tree = new GameObject("Tree").transform;
-                tree.SetParent(root, false);
-                tree.localPosition = new Vector3(x, 0f, z);
-                GameObject stem = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                Object.DestroyImmediate(stem.GetComponent<Collider>());
-                stem.transform.SetParent(tree, false);
-                stem.transform.localPosition = new Vector3(0f, height * 0.3f, 0f);
-                stem.transform.localScale = new Vector3(0.35f, height * 0.3f, 0.35f);
-                stem.GetComponent<Renderer>().sharedMaterial = trunk;
-                GameObject top = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Object.DestroyImmediate(top.GetComponent<Collider>());
-                top.transform.SetParent(tree, false);
-                float r = R(1.8f, 3f);
-                top.transform.localPosition = new Vector3(0f, height * 0.6f + r * 0.35f, 0f);
-                top.transform.localScale = new Vector3(r, r * R(1.1f, 1.5f), r);
-                top.GetComponent<Renderer>().sharedMaterial = random.NextDouble() < 0.5 ? crown : crownDark;
-                stem.isStatic = top.isStatic = tree.gameObject.isStatic = true;
-                trees++;
-            }
         }
 
         private struct LotSpec

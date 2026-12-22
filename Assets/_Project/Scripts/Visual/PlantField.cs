@@ -16,6 +16,10 @@ namespace SurvivalLife.Visual
         [SerializeField] private float chunk = 25f;
         [Tooltip("x, z — место; y — размер; w — вид: 0 сухая трава, 1 зелёная, 2 куст")]
         [SerializeField] private Vector4[] plants = new Vector4[0];
+        [Tooltip("Кукурузные поля: x, y — юго-западный угол (X, Z), z, w — северо-восточный")]
+        [SerializeField] private Vector4[] corn = new Vector4[0];
+        [Tooltip("Проплешины в кукурузе: x, y — место (X, Z), z — радиус")]
+        [SerializeField] private Vector3[] cornGaps = new Vector3[0];
 
         private readonly List<GameObject> built = new List<GameObject>();
         private readonly List<Vector3> points = new List<Vector3>();
@@ -35,6 +39,27 @@ namespace SurvivalLife.Visual
             Build();
         }
 
+        /// <summary>Кукуруза: край поля густой и подробный, середина реже и проще.</summary>
+        public void SetupCorn(Vector4[] fields, Vector3[] gaps)
+        {
+            corn = fields;
+            cornGaps = gaps;
+            Clear();
+            Build();
+        }
+
+        /// <summary>Оттенок всех растений (сезон). Белый — как есть.</summary>
+        public void SetTint(Color tint)
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", tint);
+            foreach (GameObject go in built)
+            {
+                if (go)
+                    go.GetComponent<MeshRenderer>().SetPropertyBlock(block);
+            }
+        }
+
         private void Clear()
         {
             foreach (GameObject go in built)
@@ -52,15 +77,20 @@ namespace SurvivalLife.Visual
         {
             if (!material || built.Count > 0)
                 return;
-            var cells = new Dictionary<Vector2Int, List<Vector4>>();
-            foreach (Vector4 p in plants)
+            var cells = new Dictionary<Vector3Int, List<Vector4>>();
+            void Add(Vector4 p)
             {
-                var key = new Vector2Int(Mathf.FloorToInt(p.x / chunk), Mathf.FloorToInt(p.z / chunk));
+                // середина поля — отдельной сеткой: она не отбрасывает теней
+                var key = new Vector3Int(Mathf.FloorToInt(p.x / chunk), Mathf.FloorToInt(p.z / chunk), p.w > 3.5f ? 1 : 0);
                 if (!cells.TryGetValue(key, out List<Vector4> list))
                     cells[key] = list = new List<Vector4>();
                 list.Add(p);
             }
-            foreach (KeyValuePair<Vector2Int, List<Vector4>> cell in cells)
+            foreach (Vector4 p in plants)
+                Add(p);
+            foreach (Vector4 field in corn)
+                PlaceCorn(field, Add);
+            foreach (KeyValuePair<Vector3Int, List<Vector4>> cell in cells)
             {
                 points.Clear();
                 normals.Clear();
@@ -69,7 +99,8 @@ namespace SurvivalLife.Visual
                 rng = new System.Random(cell.Key.x * 7919 + cell.Key.y);
                 foreach (Vector4 p in cell.Value)
                 {
-                    if (p.w > 1.5f) Bush(new Vector3(p.x, 0f, p.z), p.y);
+                    if (p.w > 2.5f) Corn(new Vector3(p.x, 0f, p.z), p.y, p.w > 3.5f);
+                    else if (p.w > 1.5f) Bush(new Vector3(p.x, 0f, p.z), p.y);
                     else Grass(new Vector3(p.x, 0f, p.z), p.y, p.w > 0.5f);
                 }
                 var mesh = new Mesh { name = "Plants", hideFlags = HideFlags.DontSave };
@@ -84,6 +115,8 @@ namespace SurvivalLife.Visual
                 go.transform.SetParent(transform, false);
                 go.GetComponent<MeshFilter>().sharedMesh = mesh;
                 go.GetComponent<MeshRenderer>().sharedMaterial = material;
+                if (cell.Key.z > 0)
+                    go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
                 built.Add(go);
             }
         }
@@ -137,6 +170,96 @@ namespace SurvivalLife.Visual
                 Vertex(c + dir * (l * 0.9f), n, tone * 1.1f);
                 Vertex(c - wide, n, tone);
                 Quad(s, s + 1, s + 2, s + 3);
+            }
+        }
+
+        // Ряды вдоль X через 1,5 м (борозды на земле те же), край поля неровный
+        private void PlaceCorn(Vector4 field, System.Action<Vector4> add)
+        {
+            const float row = 1.5f, border = 3.2f;
+            rng = new System.Random((int)(field.x * 31f + field.y * 17f));
+            for (float z = Mathf.Ceil(field.y / row) * row; z < field.w; z += row)
+            {
+                for (float x = field.x; x < field.z;)
+                {
+                    float ragged = (Mathf.PerlinNoise(x * 0.23f + 50f, z * 0.23f + 50f) - 0.35f) * 3f;
+                    float depth = Mathf.Min(Mathf.Min(x - field.x, field.z - x), Mathf.Min(z - field.y, field.w - z)) - ragged;
+                    foreach (Vector3 gap in cornGaps)
+                        depth = Mathf.Min(depth, new Vector2(x - gap.x, z - gap.y).magnitude - gap.z - ragged * 0.4f);
+                    bool edge = depth < border;
+                    if (depth > 0f && R(0f, 1f) > 0.06f)
+                    {
+                        float size = R(0.86f, 1.12f) * Mathf.Lerp(0.8f, 1f, depth / 1.5f);
+                        add(new Vector4(x + R(-0.1f, 0.1f), size, z + R(-0.14f, 0.14f), edge ? 3f : 4f));
+                    }
+                    x += edge ? R(0.42f, 0.62f) : R(0.8f, 1.1f);
+                }
+            }
+        }
+
+        // Стебель кукурузы ~2,1 м. Камера игры не поворачивается, поэтому стебель — полоска лицом к ней; листья видны с двух сторон
+        private void Corn(Vector3 at, float size, bool far)
+        {
+            float h = 2.1f * size, azimuth = R(0f, 6.283f), dry = R(0f, 1f);
+            Color leaf = Color.Lerp(new Color(0.20f, 0.27f, 0.055f), new Color(0.40f, 0.33f, 0.11f), dry < 0.7f ? dry * 0.35f : dry * 0.8f) * R(0.85f, 1.2f);
+            var across = new Vector3(0.707f, 0f, -0.707f);
+            Vector3 lean = new Vector3(R(-0.1f, 0.1f), 1f, R(-0.1f, 0.1f)), toCamera = new Vector3(-0.5f, 0.6f, -0.5f).normalized;
+            Color Shade(Color c, float y)
+            {
+                c *= Mathf.Lerp(0.30f, 1.1f, Mathf.Clamp01(y / h));
+                c.a = 1f;
+                return c;
+            }
+
+            float wide = far ? 0.036f : 0.026f;
+            int s = points.Count;
+            Vertex(at - across * wide, toCamera, Shade(leaf, h * (far ? 0.4f : 0f)));
+            Vertex(at + across * wide, toCamera, Shade(leaf, h * (far ? 0.4f : 0f)));
+            Vertex(at + lean * h + across * (wide * 0.6f), toCamera, Shade(leaf, h));
+            Vertex(at + lean * h - across * (wide * 0.6f), toCamera, Shade(leaf, h));
+            Quad(s, s + 1, s + 2, s + 3);
+
+            int count = far ? 5 : 8;
+            for (int i = 0; i < count; i++)
+            {
+                float y = h * (far ? Mathf.Lerp(0.45f, 0.95f, i / 4f) : Mathf.Lerp(0.16f, 0.95f, i / 7f));
+                float a = azimuth + i * 3.1416f + R(-0.6f, 0.6f), l = R(0.62f, 0.95f) * size * (i == count - 1 ? 0.6f : 1f) * (far ? 1.2f : 1f), w = (far ? 0.085f : 0.058f) * size;
+                Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), o = new Vector3(-d.z, 0f, d.x) * w, root = at + lean * y;
+                Vector3 knee = root + d * (l * 0.45f) + Vector3.up * (0.26f * size), tip = root + d * l + Vector3.up * (R(-0.22f, 0.08f) * size);
+                Vector3 n = (Vector3.up * 1.2f + d * 0.35f).normalized;
+                Color tone = leaf * R(0.85f, 1.2f);
+                int q = points.Count;
+                Vertex(root - o * 0.5f, n, Shade(tone * 0.75f, y));
+                Vertex(root + o * 0.5f, n, Shade(tone * 0.75f, y));
+                Vertex(knee + o, n, Shade(tone, y + 0.2f));
+                Vertex(knee - o, n, Shade(tone, y + 0.2f));
+                Vertex(tip, (n + d * 0.5f).normalized, Shade(tone * 1.12f, y));
+                Quad(q, q + 1, q + 2, q + 3);
+                Triangle(q + 3, q + 2, q + 4);
+            }
+
+            // метёлка
+            Color tassel = new Color(0.52f, 0.40f, 0.17f) * R(0.85f, 1.15f);
+            for (int i = 0; i < (far ? 2 : 3); i++)
+            {
+                float a = R(0f, 6.283f);
+                Vector3 root = at + lean * (h * 0.97f), tip = root + new Vector3(Mathf.Cos(a) * 0.12f, R(0.26f, 0.38f), Mathf.Sin(a) * 0.12f) * size, o = across * 0.028f;
+                int q = points.Count;
+                Vertex(root - o, toCamera, Shade(tassel * 0.8f, h));
+                Vertex(root + o, toCamera, Shade(tassel * 0.8f, h));
+                Vertex(tip, toCamera, Shade(tassel, h));
+                Triangle(q, q + 1, q + 2);
+            }
+            if (!far && R(0f, 1f) < 0.45f)
+            {
+                Vector3 root = at + lean * (h * R(0.42f, 0.56f)) + new Vector3(-0.05f, 0f, -0.05f), o = across * 0.045f;
+                int q = points.Count;
+                var cob = new Color(0.50f, 0.42f, 0.16f);
+                Vertex(root - o, toCamera, Shade(cob, h * 0.6f));
+                Vertex(root + o, toCamera, Shade(cob, h * 0.6f));
+                Vertex(root + o * 0.6f + Vector3.up * 0.24f, toCamera, Shade(cob, h * 0.8f));
+                Vertex(root - o * 0.6f + Vector3.up * 0.24f, toCamera, Shade(cob, h * 0.8f));
+                Quad(q, q + 1, q + 2, q + 3);
             }
         }
 

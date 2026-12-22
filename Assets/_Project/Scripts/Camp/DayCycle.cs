@@ -17,6 +17,12 @@ namespace SurvivalLife.Camp
         [SerializeField] private Light sun;
         [Tooltip("Наклон солнца по вертикали ночью (луна), градусы")]
         [SerializeField] private float moonPitch = 55f;
+        [Tooltip("Солнце идёт низко со стороны камеры: стены, которые видит игрок, освещены весь день. Выключено — через зенит, как раньше")]
+        [SerializeField] private bool lowSun;
+        [Tooltip("Прибавка к силе лунного света при низком солнце: ночью видно зомби у забора. 0 — как раньше")]
+        [SerializeField] private float moonlight = 0.3f;
+        [Tooltip("Оттенок солнца поверх цвета по часам")]
+        [SerializeField] private Color sunWarmth = Color.white;
 
         private float baseIntensity = 1f;
         private float baseYaw;
@@ -309,9 +315,22 @@ namespace SurvivalLife.Camp
                 float day = Mathf.InverseLerp(MorningHour - 0.5f, NightHour + 0.5f, hour);
                 bool isDay = !IsNightHour(hour, MorningHour, NightHour);
                 float pitch = isDay ? Mathf.Lerp(24f, 156f, day) : moonPitch;
-                sun.transform.rotation = Quaternion.Euler(pitch, baseYaw, 0f);
+                float yaw = baseYaw;
+                if (lowSun)
+                {
+                    // утром с востока, вечером с запада, всегда немного с юга — оттуда смотрит камера
+                    pitch = isDay ? 27f + 16f * Mathf.Sin(day * Mathf.PI) : moonPitch;
+                    yaw = isDay ? Mathf.Lerp(-60f, 60f, day) : -30f;
+                }
+                sun.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
                 sun.intensity = baseIntensity * Mathf.Max(0f, settings.sunIntensity.Evaluate(lightHour)) * SeasonSunIntensity;
-                sun.color = settings.sunColor.Evaluate(lightHour / 24f) * SeasonSunTint;
+                if (lowSun && !isDay)
+                {
+                    // луна разгорается за первый час ночи и гаснет за последний
+                    float sinceDusk = Mathf.Repeat(hour - NightHour, 24f), untilDawn = Mathf.Repeat(MorningHour - hour, 24f);
+                    sun.intensity += moonlight * Mathf.Clamp01(Mathf.Min(sinceDusk, untilDawn));
+                }
+                sun.color = settings.sunColor.Evaluate(lightHour / 24f) * SeasonSunTint * (isDay ? sunWarmth : Color.white);
             }
             RenderSettings.ambientIntensity = Mathf.Max(0f, settings.ambientIntensity.Evaluate(lightHour)) * SeasonAmbient;
             if (sky != null && sky.HasProperty("_Exposure"))
@@ -334,6 +353,12 @@ namespace SurvivalLife.Camp
             seasons = seasonSettings;
             settings = cycleSettings;
             sun = sunLight;
+        }
+
+        public void SetLowSunInEditor(Color warmth)
+        {
+            lowSun = true;
+            sunWarmth = warmth;
         }
 #endif
     }

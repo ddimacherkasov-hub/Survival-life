@@ -443,6 +443,9 @@ namespace SurvivalLife.Core
         }
 
         /// <summary>Приближение камеры (ортографический размер, в пределах minZoom..maxZoom).</summary>
+        /// <summary>Сколько метров от камеры до точки, на которую она смотрит.</summary>
+        public float Distance => distance;
+
         public float Zoom
         {
             get => zoom;

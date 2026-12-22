@@ -37,8 +37,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>Все модели: имя префаба → сборка.</summary>
         private static IEnumerable<(string name, System.Func<Kit> build)> Models()
         {
-            for (int l = 1; l <= 3; l++) { int lv = l; yield return ("house_" + l, () => House(lv)); }
-            for (int l = 1; l <= 4; l++) { int lv = l; yield return ("storage_" + l, () => Storage(lv)); }
+            // Дом, Склад, забор и ворота — модели из Art/Models/Props/Base, их префабы отсюда не пересоздаются
             for (int l = 1; l <= 4; l++) { int lv = l; yield return ("workshop_" + l, () => Workshop(lv)); }
             for (int l = 1; l <= 4; l++) { int lv = l; yield return ("wall_" + l, () => Wall(lv)); }
             yield return ("turret_1", () => Turret("", 1));
@@ -54,14 +53,6 @@ namespace SurvivalLife.EditorTools
             yield return ("tent_1", Tent);
             for (int l = 1; l <= 3; l++) { int lv = l; yield return ("range_" + l, () => Range(lv)); }
             for (int l = 1; l <= 2; l++) { int lv = l; yield return ("truck_" + l, () => Truck(lv)); }
-            for (int l = 1; l <= 3; l++)
-            {
-                int lv = l;
-                for (int v = 1; v <= FenceVariants; v++) { int vv = v; yield return ($"fence_{lv}_{vv}", () => FenceSpanKit(lv, vv)); }
-                yield return ("fence_post_" + l, () => FencePostKit(lv));
-                yield return ("gate_leaf_" + l, () => GateLeafKit(lv));
-                yield return ("gate_frame_" + l, () => GateFrameKit(lv));
-            }
         }
 
         [MenuItem("Survival Life/Models/Build Procedural Buildings")]
@@ -137,7 +128,6 @@ namespace SurvivalLife.EditorTools
                     mat = new Material(shader);
                     AssetDatabase.CreateAsset(mat, matPath);
                 }
-                mat.shader = shader;
                 mat.SetTexture("_BaseMap", tex);
                 mat.SetColor("_BaseColor", Color.white);
                 EditorUtility.SetDirty(mat);

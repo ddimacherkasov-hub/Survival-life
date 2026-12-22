@@ -161,6 +161,20 @@ namespace SurvivalLife.Core
             ApplyAudio();
         }
 
+        /// <summary>Дальность теней для сцены с далёкой камерой (база). 0 — вернуть значение из пресета. Выключенные тени не включает.</summary>
+        public static void SetSceneShadowDistance(float metres)
+        {
+            if (runtimePipeline == null || !shadows)
+            {
+                return;
+            }
+            float target = metres > 0f ? metres : Preset(quality).shadowDistance;
+            if (!Mathf.Approximately(runtimePipeline.shadowDistance, target))
+            {
+                runtimePipeline.shadowDistance = target;
+            }
+        }
+
         private static void ApplyGraphics()
         {
             GraphicsPreset p = Preset(quality);

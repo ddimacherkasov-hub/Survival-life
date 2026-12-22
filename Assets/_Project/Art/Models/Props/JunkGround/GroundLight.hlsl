@@ -4,6 +4,14 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
 half4 _SLFill; // SceneLook: ноль = тени как раньше
+half4 _SLSeason; // BaseLook: rgb — сдвиг цвета земли по сезону, a — снег; ноль = без сезонов
+
+// cover — насколько место торчит из снега: 0 — ямка, 1 — камешек или колея
+half3 SeasonGround(half3 c, half cover)
+{
+    c *= 1 + _SLSeason.rgb;
+    return lerp(c, half3(0.46, 0.51, 0.59), smoothstep(0.0, 0.45, _SLSeason.a * 1.45 - cover));
+}
 
 half3 GroundLight(half3 albedo, float3 positionWS, float4 positionCS, half fogFactor)
 {

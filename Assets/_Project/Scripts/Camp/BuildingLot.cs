@@ -36,6 +36,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.25f);
         [Tooltip("Закрытый участок (нужен Дом выше)")]
         [SerializeField] private Color lockedColor = new Color(0.28f, 0.27f, 0.25f);
+        [Tooltip("Знак на закрытом участке. Пусто — крест из двух брусков")]
+        [SerializeField] private GameObject lockedPrefab;
 
         private MaterialPropertyBlock block;
         private GameObject visual;
@@ -154,6 +156,11 @@ namespace SurvivalLife.Camp
         public void SetLocked(bool value)
         {
             locked = value && IsEmpty;
+            if (locked && lockMark == null && lockedPrefab != null)
+            {
+                lockMark = Instantiate(lockedPrefab, transform, false);
+                lockMark.name = "LockMark";
+            }
             if (locked && lockMark == null)
             {
                 lockMark = new GameObject("LockMark");
@@ -750,6 +757,8 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
+        public void SetLockedPrefabInEditor(GameObject prefab) => lockedPrefab = prefab;
+
         /// <summary>Для генератора сцены базы.</summary>
         public void SetupInEditor(string lotId, LotSize lotSize, Vector2 lotFootprint, Renderer plateRenderer,
             Material material, BuildingData start, int openAtHomeLevel = 1, bool finale = false)

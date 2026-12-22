@@ -47,7 +47,7 @@ Shader "SurvivalLife/GroundDecal"
             half4 Frag(Varyings i) : SV_Target
             {
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * i.color;
-                return half4(GroundLight(c.rgb * _Tint.rgb, i.positionWS, i.positionCS, i.fog), c.a);
+                return half4(GroundLight(c.rgb * _Tint.rgb * (1 + _SLSeason.rgb), i.positionWS, i.positionCS, i.fog), c.a * (1 - 0.8 * _SLSeason.a));
             }
             ENDHLSL
         }
