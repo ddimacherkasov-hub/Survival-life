@@ -11,7 +11,9 @@ namespace SurvivalLife.Core
         [Range(0.5f, 1f)] public float renderScale = 0.8f;
         [Tooltip("Тени по умолчанию для этого пресета (игрок может выключить)")]
         public bool shadows = true;
-        [Min(0f)] public float shadowDistance = 40f;
+        [Tooltip("Камера рейда: 30 м до героя, дальний край кадра — около 41 м. Больше — тени грубее")]
+        [Min(0f)] public float shadowDistance = 43f;
+        [Tooltip("Камера ортографическая: один каскад чётче и дешевле четырёх")]
         [Range(1, 4)] public int shadowCascades = 1;
         [Tooltip("Сглаживание: 1 — нет, 2 / 4 / 8")]
         public int msaa = 1;
@@ -38,14 +40,14 @@ namespace SurvivalLife.Core
 
         public GraphicsPreset medium = new GraphicsPreset
         {
-            nameKey = "ui.settings.quality.medium", renderScale = 0.8f, shadows = true, shadowDistance = 40f,
+            nameKey = "ui.settings.quality.medium", renderScale = 0.8f, shadows = true, shadowDistance = 43f,
             shadowCascades = 1, msaa = 2, hdr = true, mobileFps = 30,
         };
 
         public GraphicsPreset high = new GraphicsPreset
         {
-            nameKey = "ui.settings.quality.high", renderScale = 1f, shadows = true, shadowDistance = 50f,
-            shadowCascades = 4, msaa = 4, hdr = true, mobileFps = 60,
+            nameKey = "ui.settings.quality.high", renderScale = 1f, shadows = true, shadowDistance = 43f,
+            shadowCascades = 1, msaa = 4, hdr = true, mobileFps = 60,
         };
 
         public GraphicsPreset Get(int level) => level <= 0 ? low : level == 1 ? medium : high;
