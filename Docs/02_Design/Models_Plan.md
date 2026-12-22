@@ -40,6 +40,8 @@
 
 **Бугай (`boss_brute`).** Та же схема, действия `Punch`, `Stomp`, `Throw`. Клип ходьбы стоит на Speed 0.741 (`WalkAt` в `BossModels.cs`) — ровно его 2.1 м/с, бег (1) — шаг в ярости 2.84 м/с; меняешь `chaseSpeed` — поправь и их, иначе ноги заскользят. Модель в FBX должна смотреть в +Z Unity: настройка `axis_forward` в Blender этого не меняет, поворачивать надо сами данные.
 
+**Пироман (`boss_pyro`).** Та же схема, действия `Wave`, `Throw`, `Slam`. Клип ходьбы стоит на Speed 0.741 — его 2.6 м/с, бег (1) — шаг в ярости 3.51 м/с; меняешь `chaseSpeed` — поправь `RunSpeed` и `WalkAt` в `BossModels.cs`. Карта свечения `boss_pyro_emission.png`: яркостью управляет `PyroFire.cs`.
+
 **Мирные NPC (Торговец `trader`, гонец рейдеров `raider_envoy`).** Устроены как боссы со своими анимациями (`Scripts/Editor/BossModels.cs`, флаг `Npc`): Humanoid Meshy, клипы в том же FBX — только `<Имя>_Idle` и `<Имя>_Walk` (из Blender, бега, атак и смерти нет). Скины `Data/Skins/Skin_trader` / `Skin_raider_envoy` (рост 2.3 / 2.35 м — чуть ниже героя базы, `runSpeed` 3.2: ходьба 1.6 м/с = Speed 0.5), аниматоры `AC_Trader` / `AC_RaiderEnvoy`. На базе их ставит генератор (`BaseSceneBuilder.BuildArrivingFigure`): объект показывают, пока гость здесь, — `Camp/ArrivingFigure.cs` ведёт его от точки появления (Торговец — от кабины фургона, гонец — с дороги) к месту ожидания и разворачивает к воротам; покой без поворотов головы и тела. Нет скина — остаются кубики. Оружия у гонца пока нет (моделей оружия в проекте ещё нет).
 
 Текстуры кладём рядом с FBX. Карта нормалей — в имени `normal`, `nrm` или `_n`. Карта свечения — `<id>_emission.png` (или `emissive`/`glow`) в `Textures/<id>/`: Setup Skins ставит её в материал Studio (Glow Map, яркость — Glow Color).
