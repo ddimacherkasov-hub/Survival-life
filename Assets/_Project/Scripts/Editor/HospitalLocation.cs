@@ -219,6 +219,7 @@ namespace SurvivalLife.EditorTools
                 ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
                 ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
             });
+            DressHospital(environment); // модели, полы, свет (HospitalModels.cs); кубики остаются коллайдерами
             Debug.Log("[Survival Life] Больница: ящиков " + crates.Value + ", ламп " + lamps.Count + ", точек Крикуна " +
                       fleePoints.Count + ".");
         }
