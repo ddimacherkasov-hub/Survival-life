@@ -79,9 +79,17 @@ namespace SurvivalLife.Enemies
             }
         }
 
-        private void OnEnable() => NoiseEvents.NoiseMade += OnNoise;
+        private void OnEnable()
+        {
+            NoiseEvents.NoiseMade += OnNoise;
+            NoiseEvents.AlarmRaised += OnAlarm;
+        }
 
-        private void OnDisable() => NoiseEvents.NoiseMade -= OnNoise;
+        private void OnDisable()
+        {
+            NoiseEvents.NoiseMade -= OnNoise;
+            NoiseEvents.AlarmRaised -= OnAlarm;
+        }
 
         private void Start()
         {
@@ -180,7 +188,12 @@ namespace SurvivalLife.Enemies
             }
         }
 
-        private void OnNoise(Vector3 position, float radius)
+        private void OnNoise(Vector3 position, float radius) => WakeSleepers(position, radius, 0f);
+
+        /// <summary>Сигнализация: спящие в радиусе просыпаются и бегут к герою, а не к машине.</summary>
+        private void OnAlarm(Vector3 position, float radius, float seconds) => WakeSleepers(position, radius, seconds);
+
+        private void WakeSleepers(Vector3 position, float radius, float huntSeconds)
         {
             if (zoneAlive == null)
             {
@@ -200,7 +213,14 @@ namespace SurvivalLife.Enemies
                     if (d.x * d.x + d.z * d.z <= sqr)
                     {
                         awakeUntil[zombie] = Time.time + wakeHoldSeconds;
-                        zombie.WakeAndInvestigate(position);
+                        if (huntSeconds > 0f)
+                        {
+                            zombie.HuntPlayer(huntSeconds);
+                        }
+                        else
+                        {
+                            zombie.WakeAndInvestigate(position);
+                        }
                     }
                 }
             }

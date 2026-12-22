@@ -56,8 +56,17 @@ namespace SurvivalLife.Enemies
             }
         }
 
-        private void OnEnable() => NoiseEvents.NoiseMade += OnNoise;
-        private void OnDisable() => NoiseEvents.NoiseMade -= OnNoise;
+        private void OnEnable()
+        {
+            NoiseEvents.NoiseMade += OnNoise;
+            NoiseEvents.AlarmRaised += OnAlarm;
+        }
+
+        private void OnDisable()
+        {
+            NoiseEvents.NoiseMade -= OnNoise;
+            NoiseEvents.AlarmRaised -= OnAlarm;
+        }
 
         private void Start()
         {
@@ -102,10 +111,31 @@ namespace SurvivalLife.Enemies
 
         private void OnNoise(Vector3 position, float radius)
         {
-            if (awake)
+            if (!awake && Hears(position, radius))
+            {
+                WakeAll(position);
+            }
+        }
+
+        /// <summary>Сигнализация: охрана просыпается и бежит к герою.</summary>
+        private void OnAlarm(Vector3 position, float radius, float seconds)
+        {
+            if (awake || !Hears(position, radius))
             {
                 return;
             }
+            WakeAll(position);
+            foreach (Actor actor in actors)
+            {
+                if (actor.Zombie != null)
+                {
+                    actor.Zombie.HuntPlayer(seconds);
+                }
+            }
+        }
+
+        private bool Hears(Vector3 position, float radius)
+        {
             foreach (Actor actor in actors)
             {
                 if (actor.Zombie == null)
@@ -116,10 +146,10 @@ namespace SurvivalLife.Enemies
                 d.y = 0f;
                 if (d.sqrMagnitude <= radius * radius)
                 {
-                    WakeAll(position);
-                    return;
+                    return true;
                 }
             }
+            return false;
         }
 
         private void WakeAll(Vector3 where)

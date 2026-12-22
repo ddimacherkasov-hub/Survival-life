@@ -8,7 +8,7 @@ namespace SurvivalLife.Raid
 {
     /// <summary>
     /// Машина с сигнализацией (лабиринт Свалки). Попала пуля или задел герой: <see cref="duration"/> секунд воет,
-    /// мигает поворотниками и пускает по земле волны, на шум сбегаются зомби. Срабатывает один раз за рейд.
+    /// мигает поворотниками и пускает по земле волны, а зомби, которые её слышат, бегут к герою, даже если он уже отошёл. Срабатывает один раз за рейд.
     /// До этого о ней предупреждает красный огонёк в салоне. Зомби, задевшие машину, её не включают.
     /// </summary>
     public class AlarmCar : MonoBehaviour, IBulletReaction
@@ -100,7 +100,7 @@ namespace SurvivalLife.Raid
                 {
                     nextPulse = Time.time + pulse;
                     waveStart = Time.time;
-                    NoiseEvents.Emit(transform.position, noiseRadius);
+                    NoiseEvents.RaiseAlarm(transform.position, noiseRadius, howlUntil - Time.time); // бегут к герою, пока воет
                 }
                 DrawWave();
                 return;

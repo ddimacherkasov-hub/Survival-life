@@ -18,5 +18,18 @@ namespace SurvivalLife.Core
         {
             NoiseMade?.Invoke(position, radius);
         }
+
+        /// <summary>
+        /// Тревога, которая выдаёт героя (сигнализация машины): (откуда слышно, радиус, сколько секунд гнаться).
+        /// Кто услышал — бежит к герою, где бы он ни был, а не к источнику.
+        /// </summary>
+        public static event Action<Vector3, float, float> AlarmRaised;
+
+        /// <summary>Тревога и обычный шум разом: зомби бегут к герою, остальные (рейдеры) слышат шум как всегда.</summary>
+        public static void RaiseAlarm(Vector3 position, float radius, float huntSeconds)
+        {
+            AlarmRaised?.Invoke(position, radius, huntSeconds); // сначала тревога: занятые погоней на шум не отвлекутся
+            Emit(position, radius);
+        }
     }
 }

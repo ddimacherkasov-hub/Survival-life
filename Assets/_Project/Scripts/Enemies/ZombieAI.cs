@@ -84,6 +84,8 @@ namespace SurvivalLife.Enemies
         private float slowUntil;
         private float hasteMultiplier = 1f;
         private float hasteUntil;
+        private float huntUntil;
+        private float nextHuntPath;
         private bool dormant;
         private bool started;
 
@@ -154,6 +156,7 @@ namespace SurvivalLife.Enemies
             health.Died += OnDied;
             health.Damaged += OnDamagedWake;
             NoiseEvents.NoiseMade += OnNoise;
+            NoiseEvents.AlarmRaised += OnAlarm;
         }
 
         private void OnDisable()
@@ -161,6 +164,7 @@ namespace SurvivalLife.Enemies
             health.Died -= OnDied;
             health.Damaged -= OnDamagedWake;
             NoiseEvents.NoiseMade -= OnNoise;
+            NoiseEvents.AlarmRaised -= OnAlarm;
         }
 
         /// <summary>Уснуть/проснуться (решает спавнер зон по расстоянию до героя).</summary>
@@ -205,6 +209,54 @@ namespace SurvivalLife.Enemies
             }
             investigatePoint = position;
             SetState(State.Investigate);
+        }
+
+        /// <summary>
+        /// Бежать к герою seconds секунд, где бы он ни был (воет сигнализация). Идёт за ним, даже если не видит;
+        /// когда время вышло — добегает до места, где герой был в последний момент.
+        /// </summary>
+        public void HuntPlayer(float seconds)
+        {
+            SetDormant(false);
+            if (IsDead || !started)
+            {
+                return;
+            }
+            huntUntil = Mathf.Max(huntUntil, Time.time + seconds);
+            if (CurrentState == State.Wander || (CurrentState == State.Investigate && agent.speed < chaseSpeed * SpeedFactor))
+            {
+                StartHunt();
+            }
+        }
+
+        private bool Hunting => Time.time < huntUntil;
+
+        private void StartHunt()
+        {
+            Health player = FindPlayer();
+            if (player == null || !agent.enabled || !agent.isOnNavMesh)
+            {
+                return;
+            }
+            investigatePoint = player.transform.position;
+            nextHuntPath = Time.time + 0.6f;
+            SetState(State.Investigate);
+        }
+
+        /// <summary>Герой отошёл — обновляем, куда бежать.</summary>
+        private void FollowHunted()
+        {
+            if (Time.time < nextHuntPath)
+            {
+                return;
+            }
+            nextHuntPath = Time.time + 0.6f;
+            Health player = FindPlayer();
+            if (player != null)
+            {
+                investigatePoint = player.transform.position;
+                agent.SetDestination(SnapToNavMesh(investigatePoint));
+            }
         }
 
         private void OnDamagedWake(float amount)
@@ -278,6 +330,10 @@ namespace SurvivalLife.Enemies
                     {
                         SetState(State.Chase);
                     }
+                    else if (Hunting)
+                    {
+                        StartHunt();
+                    }
                     else if (ReachedDestination() && Time.time >= nextWanderTime)
                     {
                         PickWanderPoint();
@@ -288,6 +344,10 @@ namespace SurvivalLife.Enemies
                     if (seesTarget)
                     {
                         SetState(State.Chase);
+                    }
+                    else if (Hunting)
+                    {
+                        FollowHunted();
                     }
                     else if (ReachedDestination())
                     {
@@ -301,6 +361,10 @@ namespace SurvivalLife.Enemies
                     if (target == null || !target.IsAlive)
                     {
                         SetState(State.Wander);
+                    }
+                    else if (Hunting && Time.time - lastSeenTime > loseTargetTime)
+                    {
+                        StartHunt(); // сигнализация ещё воет: потерял из виду, но бежит к герою
                     }
                     else if (Time.time - lastSeenTime > loseTargetTime)
                     {
@@ -375,7 +439,7 @@ namespace SurvivalLife.Enemies
                         SetSpeed(wanderSpeed);
                         break;
                     case State.Investigate:
-                        SetSpeed(investigateSpeed);
+                        SetSpeed(Hunting ? chaseSpeed : investigateSpeed);
                         agent.SetDestination(SnapToNavMesh(investigatePoint));
                         break;
                     case State.Chase:
@@ -498,9 +562,18 @@ namespace SurvivalLife.Enemies
             nextWanderTime = Time.time + Random.Range(wanderPause.x, wanderPause.y);
         }
 
+        private void OnAlarm(Vector3 position, float radius, float seconds)
+        {
+            if (!IsDead && agent.enabled &&
+                Vector3.Distance(transform.position, position) <= radius * hearingMultiplier * StealthFactor())
+            {
+                HuntPlayer(seconds); // спящих будит спавнер зон
+            }
+        }
+
         private void OnNoise(Vector3 position, float radius)
         {
-            if (IsDead || !agent.enabled)
+            if (IsDead || !agent.enabled || Hunting)
             {
                 return;
             }
