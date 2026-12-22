@@ -20,11 +20,13 @@ namespace SurvivalLife.EditorTools
         public static void DressMeatPlantInScene()
         {
             var scene = EditorSceneManager.OpenScene(MeatPlantScenePath);
-            int count = DressMeatPlant(GameObject.Find("Environment").transform);
+            Transform environment = GameObject.Find("Environment").transform;
+            int opened = OpenMeatPens(JunkChild(environment, "CattleYard"));
+            int count = DressMeatPlant(environment);
             PrebakeNavMesh(MeatPlantScenePath); // стены стали тоньше
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[Survival Life] Мясокомбинат: моделей " + count + ".");
+            Debug.Log("[Survival Life] Мясокомбинат: моделей " + count + ", открыто загонов " + opened + ".");
         }
 
         private static int DressMeatPlant(Transform environment)

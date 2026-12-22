@@ -266,12 +266,14 @@ namespace SurvivalLife.EditorTools
 
         // ---------- Скотный двор: загоны с низкими оградами (z −165…−95) ----------
 
+        private const float PenCell = 10f, PenFenceHeight = 1f, PenFenceThickness = 0.25f, PenGate = 3f;
+
         private static void BuildMeatCattleYard(Transform environment, EnvContext ctx, MeatMaterials m, System.Random rng,
             Counter crates)
         {
             Transform d = JunkDistrict(environment, "CattleYard");
             // Ограда выше «шага» зомби (agentClimb 0.75) — не перелезают; слой Ignore Raycast — пули и взгляд проходят поверх
-            const float cell = 10f, fenceHeight = 1.0f, thickness = 0.25f, gate = 3f;
+            const float cell = PenCell;
             int pen = 0;
             for (float x = -90f; x <= 90f; x += cell)
             {
@@ -292,21 +294,7 @@ namespace SurvivalLife.EditorTools
                     int gateB = rng.NextDouble() < 0.4 ? rng.Next(4) : gateA;
                     for (int side = 0; side < 4; side++)
                     {
-                        bool alongX = side < 2;
-                        float offset = side == 0 || side == 2 ? -cell * 0.5f : cell * 0.5f;
-                        Vector3 center = alongX ? new Vector3(0f, fenceHeight * 0.5f, offset) : new Vector3(offset, fenceHeight * 0.5f, 0f);
-                        if (side != gateA && side != gateB)
-                        {
-                            Vector3 size = alongX ? new Vector3(cell, fenceHeight, thickness) : new Vector3(thickness, fenceHeight, cell);
-                            CreateBox("Fence_" + side, center, size, m.Fence, p).layer = IgnoreRaycastLayer;
-                            continue;
-                        }
-                        float piece = (cell - gate) * 0.5f;
-                        float shift = gate * 0.5f + piece * 0.5f;
-                        Vector3 a = alongX ? new Vector3(shift, 0f, 0f) : new Vector3(0f, 0f, shift);
-                        Vector3 pieceSize = alongX ? new Vector3(piece, fenceHeight, thickness) : new Vector3(thickness, fenceHeight, piece);
-                        CreateBox("Fence_" + side + "_a", center + a, pieceSize, m.Fence, p).layer = IgnoreRaycastLayer;
-                        CreateBox("Fence_" + side + "_b", center - a, pieceSize, m.Fence, p).layer = IgnoreRaycastLayer;
+                        PenFence(p, side, side == gateA || side == gateB, m.Fence);
                     }
                     double roll = rng.NextDouble();
                     if (roll < 0.12)
@@ -319,7 +307,119 @@ namespace SurvivalLife.EditorTools
                     }
                 }
             }
+            OpenMeatPens(d);
             CreateWallWithGaps("Divider_Yard", -90f, new[] { -70f, 0f, 70f }, 8f, 2.4f, m.Wall, d);
+        }
+
+        /// <summary>Сторона загона: 0 — юг, 1 — север, 2 — запад, 3 — восток. С проёмом — два куска (_a, _b), без него — сплошная.</summary>
+        private static void PenFence(Transform pen, int side, bool gate, Material material)
+        {
+            bool alongX = side < 2;
+            float offset = side % 2 == 0 ? -PenCell * 0.5f : PenCell * 0.5f;
+            Vector3 center = alongX ? new Vector3(0f, PenFenceHeight * 0.5f, offset) : new Vector3(offset, PenFenceHeight * 0.5f, 0f);
+            float length = gate ? (PenCell - PenGate) * 0.5f : PenCell;
+            Vector3 size = alongX ? new Vector3(length, PenFenceHeight, PenFenceThickness) : new Vector3(PenFenceThickness, PenFenceHeight, length);
+            if (!gate)
+            {
+                CreateBox("Fence_" + side, center, size, material, pen).layer = IgnoreRaycastLayer;
+                return;
+            }
+            float shift = (PenGate + length) * 0.5f;
+            Vector3 a = alongX ? new Vector3(shift, 0f, 0f) : new Vector3(0f, 0f, shift);
+            CreateBox("Fence_" + side + "_a", center + a, size, material, pen).layer = IgnoreRaycastLayer;
+            CreateBox("Fence_" + side + "_b", center - a, size, material, pen).layer = IgnoreRaycastLayer;
+        }
+
+        /// <summary>
+        /// В каждый загон должен быть вход. Ограды соседей стоят на одной линии, поэтому сплошная ограда одного закрывает проём другого.
+        /// Обходит загоны от проходов и открывает недостающие проёмы; повторный вызов ничего не меняет.
+        /// </summary>
+        private static int OpenMeatPens(Transform yard)
+        {
+            var pens = new Dictionary<Vector2Int, Transform>();
+            foreach (Transform pen in yard)
+            {
+                if (pen.name.StartsWith("Pen_"))
+                {
+                    pens[new Vector2Int(Mathf.RoundToInt(pen.localPosition.x / PenCell), Mathf.RoundToInt(pen.localPosition.z / PenCell))] = pen;
+                }
+            }
+            Vector2Int[] steps = { new Vector2Int(0, -1), new Vector2Int(0, 1), new Vector2Int(-1, 0), new Vector2Int(1, 0) };
+            bool Solid(Transform pen, int side) => pen.Find("Fence_" + side) != null;
+            bool Blocked(Transform pen, int side) => side == 1 && pen.Find("Trough") != null; // кормушка стоит вплотную к северной ограде
+
+            var reached = new HashSet<Vector2Int>();
+            int opened = 0;
+            while (true)
+            {
+                bool grown = true;
+                while (grown)
+                {
+                    grown = false;
+                    foreach (var pair in pens)
+                    {
+                        for (int side = 0; side < 4 && !reached.Contains(pair.Key); side++)
+                        {
+                            Vector2Int next = pair.Key + steps[side];
+                            bool isPen = pens.TryGetValue(next, out Transform neighbour);
+                            if (Solid(pair.Value, side) || Blocked(pair.Value, side)
+                                || isPen && (!reached.Contains(next) || Solid(neighbour, side ^ 1) || Blocked(neighbour, side ^ 1)))
+                            {
+                                continue;
+                            }
+                            reached.Add(pair.Key);
+                            grown = true;
+                        }
+                    }
+                }
+
+                // Закрытый загон: лучше открыть там, где его собственный проём упёрся в ограду соседа
+                (Transform pen, int side, Transform neighbour) best = default;
+                bool own = false;
+                foreach (var pair in pens)
+                {
+                    for (int side = 0; side < 4 && !reached.Contains(pair.Key) && !own; side++)
+                    {
+                        Vector2Int next = pair.Key + steps[side];
+                        bool isPen = pens.TryGetValue(next, out Transform neighbour);
+                        if (Blocked(pair.Value, side) || isPen && (!reached.Contains(next) || Blocked(neighbour, side ^ 1)))
+                        {
+                            continue;
+                        }
+                        own = !Solid(pair.Value, side);
+                        if (own || best.pen == null)
+                        {
+                            best = (pair.Value, side, neighbour);
+                        }
+                    }
+                }
+                if (best.pen == null)
+                {
+                    if (reached.Count < pens.Count)
+                    {
+                        Debug.LogWarning("[Survival Life] Мясокомбинат: загонов без входа " + (pens.Count - reached.Count) + ".");
+                    }
+                    return opened;
+                }
+                OpenPenSide(best.pen, best.side);
+                if (best.neighbour != null)
+                {
+                    OpenPenSide(best.neighbour, best.side ^ 1);
+                }
+                opened++;
+            }
+        }
+
+        private static void OpenPenSide(Transform pen, int side)
+        {
+            Transform fence = pen.Find("Fence_" + side);
+            if (fence == null)
+            {
+                return;
+            }
+            Material material = fence.GetComponent<Renderer>().sharedMaterial;
+            Object.DestroyImmediate(fence.gameObject);
+            PenFence(pen, side, true, material);
         }
 
         // ---------- Склад упаковки со стеллажами (запад, z −85…−20) ----------
