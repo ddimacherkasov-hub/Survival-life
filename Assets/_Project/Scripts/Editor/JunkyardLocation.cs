@@ -13,7 +13,7 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Локация 1 — Автосвалка, босс Бугай (Docs/02_Design/Locations_and_Bosses.md). Большая карта 210 × 450 м (18.12):
-    /// с юга на север — въезд и офис (старт), лабиринт машин с краном и прессом, автосервис / центральный проезд /
+    /// с юга на север — въезд и офис (старт), лабиринт машин с краном и прессом (JunkyardMaze.cs), автосервис / центральный проезд /
     /// кладбище автобусов, контейнерный двор / шинная гора (горит), лагерь мародёров / масляное болото,
     /// арена Бугая и тайник за запертыми воротами (ключ — в 75% рейдов, или взорвать замок).
     /// Зомби по зонам (группы, дальние спят), 5 выходов, NavMesh запекается при генерации.
@@ -279,61 +279,12 @@ namespace SurvivalLife.EditorTools
             var cranePos = new Vector3(55f, 0f, -120f);
             var pressPos = new Vector3(-65f, 0f, -95f);
 
-            var carsRoot = new GameObject("Cars").transform;
-            carsRoot.SetParent(d, false);
-            int carIndex = 0;
-            for (float z = -165f; z <= -62f; z += 10f)
+            for (int i = 0; i < MazeLegacyRandoms; i++)
             {
-                // В каждом ряду 2–3 прохода в разных местах — лабиринт
-                float gapA = -w + 8f + (float)rng.NextDouble() * (w - 12f);
-                float gapB = 6f + (float)rng.NextDouble() * (w - 12f);
-                float gapC = -20f + (float)rng.NextDouble() * 40f;
-                bool third = rng.NextDouble() < 0.5;
-                for (float x = -w + 4f; x <= w - 4f; x += 5.5f)
-                {
-                    if (Mathf.Abs(x - gapA) < 4f || Mathf.Abs(x - gapB) < 4f || (third && Mathf.Abs(x - gapC) < 4f))
-                    {
-                        continue; // проход
-                    }
-                    if (Vector2.Distance(new Vector2(x, z), new Vector2(cranePos.x, cranePos.z)) < 9f ||
-                        Vector2.Distance(new Vector2(x, z), new Vector2(pressPos.x, pressPos.z)) < 10f)
-                    {
-                        continue; // кран и пресс
-                    }
-                    if (x > w - 12f && Mathf.Abs(z + 110f) < 8f)
-                    {
-                        continue; // выход у восточной калитки
-                    }
-                    float jitterZ = ((float)rng.NextDouble() - 0.5f) * 1.6f;
-                    float angle = ((float)rng.NextDouble() - 0.5f) * 30f;
-                    CreateJunkyardCar(carsRoot, new Vector3(x, 0f, z + jitterZ), angle,
-                        stacked: rng.NextDouble() < 0.22, carIndex++);
-                }
+                rng.NextDouble(); // старый лабиринт брал столько чисел: остальные районы должны остаться прежними
             }
-
-            // Между рядами: груды покрышек (низкие укрытия) и ящики
-            int tireIndex = 0;
-            for (float z = -160f; z <= -60f; z += 10f)
-            {
-                int count = 3 + rng.Next(2);
-                for (int i = 0; i < count; i++)
-                {
-                    float x = -w + 6f + (float)rng.NextDouble() * (w * 2f - 12f);
-                    var position = new Vector3(x, 0f, z + ((float)rng.NextDouble() - 0.5f) * 2f);
-                    if (Vector3.Distance(position, cranePos) < 7f || Vector3.Distance(position, pressPos) < 8f)
-                    {
-                        continue;
-                    }
-                    if (i == 0 || rng.NextDouble() < 0.3)
-                    {
-                        JunkCrate(d, ctx, crates, position);
-                    }
-                    else
-                    {
-                        CreateTirePile(d, "TirePile_" + (++tireIndex), position, rng.Next(360));
-                    }
-                }
-            }
+            FillJunkMaze(d, ctx, m, crates); // стены по карте, сигнализация, завалы, тупики (JunkyardMaze.cs, JunkyardMazeSetup.cs)
+            int tireIndex = MazeTirePiles;
 
             // Кран: башня + стрела над свалкой
             CreateBox("Crane_Tower", cranePos + new Vector3(0f, 5f, 0f), new Vector3(2.5f, 10f, 2.5f), m.Crane, d);

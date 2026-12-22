@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9521029610694912bff87c5df6237f23, type: 3}
+  m_Name: LT_Junkyard_Reward
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.LootTable
+  minRolls: 3
+  maxRolls: 4
+  lootChance: 1
+  entries:
+  - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    minAmount: 3
+    maxAmount: 7
+    weight: 1
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    minAmount: 2
+    maxAmount: 4
+    weight: 0.9
+  - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    minAmount: 10
+    maxAmount: 18
+    weight: 0.7
+  - item: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
+    minAmount: 5
+    maxAmount: 10
+    weight: 0.5
+  - item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+    minAmount: 6
+    maxAmount: 14
+    weight: 0.45
+  - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.3
+  - item: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
+    minAmount: 1
+    maxAmount: 2
+    weight: 0.3
+  - item: {fileID: 11400000, guid: 0c704b7ba149715469fe5262eb964698, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.15
+  - item: {fileID: 11400000, guid: 12e6c988dfb892440a9fc82e010607d3, type: 2}
+    minAmount: 8
+    maxAmount: 14
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
+    minAmount: 6
+    maxAmount: 12
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.15
+  - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.12

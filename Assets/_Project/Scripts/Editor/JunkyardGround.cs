@@ -201,8 +201,7 @@ namespace SurvivalLife.EditorTools
             // Следы шин на въезде и стоп-линия у будки охраны, разметка стоянки
             foreach (float x in new[] { -2.4f, -0.9f, 1.3f, 2.8f })
                 Strip(new Vector2(x, -221f), new Vector2(x + 0.6f, -176f), 0.42f, tyre, 2f, 0.55f);
-            var route = new[] { new Vector2(-1f, -172f), new Vector2(-3f, -160f), new Vector2(20f, -150f), new Vector2(24f, -130f), new Vector2(8f, -110f),
-                new Vector2(-4f, -90f), new Vector2(3f, -70f), new Vector2(5f, -54f), new Vector2(-4f, -38f) };
+            Vector2[] route = JunkMazeRoute(); // по проходам лабиринта
             for (int i = 1; i < route.Length; i++)
             {
                 Vector2 side = Vector2.Perpendicular(route[i] - route[i - 1]).normalized * 0.85f;

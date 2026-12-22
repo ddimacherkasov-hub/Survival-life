@@ -103,6 +103,7 @@ namespace SurvivalLife.Combat
                 if (health == null)
                 {
                     EffectPool.Impact(hit.point, hit.normal, hit.collider); // искры и пыль
+                    hit.collider.GetComponentInParent<IBulletReaction>()?.OnBulletHit(); // сигнализация
                     Despawn(); // стена, ящик
                     return;
                 }

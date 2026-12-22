@@ -111,6 +111,7 @@ namespace SurvivalLife.Enemies
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            agent.avoidancePriority = Random.Range(30, 71); // встречные уступают друг другу, а не упираются лбами на углу
             health = GetComponent<Health>();
             ApplyData();
         }
@@ -235,6 +236,7 @@ namespace SurvivalLife.Enemies
             if (dormant)
             {
                 agent.enabled = false; // родился спящим (далеко от героя)
+                transform.position = hit.position + Vector3.up * agent.baseOffset; // без агента высоту ставим сами, иначе по пояс в земле
             }
         }
 
