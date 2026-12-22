@@ -22,6 +22,7 @@ Shader "SurvivalLife/Props/ChainFence"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            half4 _SLFill; // SceneLook: сдвиг заполняющего света и глубина теней, ноль = как раньше
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
@@ -88,7 +89,8 @@ Shader "SurvivalLife/Props/ChainFence"
                 Light key = GetMainLight(TransformWorldToShadowCoord(i.world));
                 half diffuse = saturate((dot(n, key.direction) + _Wrap) / (1 + _Wrap));
                 half3 fill = lerp(half3(.32,.29,.28), half3(.63,.69,.79), n.y * .5 + .5);
-                half3 light = fill + key.color * diffuse * lerp(.55, 1, key.shadowAttenuation);
+                fill *= 1 + _SLFill.rgb;
+                half3 light = fill + key.color * diffuse * lerp(.55 * (1 - _SLFill.a), 1, key.shadowAttenuation);
                 half rim = pow(1 - saturate(dot(n,v)), 3) * saturate(dot(n, float3(-.72,.69,0)));
                 half3 color = paint * light * _Exposure + half3(.72,.85,1) * rim * _Rim;
                 #if defined(_ADDITIONAL_LIGHTS) || defined(_CLUSTER_LIGHT_LOOP)

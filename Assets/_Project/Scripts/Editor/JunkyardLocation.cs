@@ -180,8 +180,9 @@ namespace SurvivalLife.EditorTools
             DressJunkDesk(environment); // стол директора (JunkyardDesk.cs)
             DressJunkShelves(environment); // стеллаж в офисе (JunkyardShelves.cs)
             DressJunkBooth(environment); // будка охраны (JunkyardBooth.cs)
-            DressJunkCampfire(environment); DressJunkBody(environment); // кострище и убитый мародёр (JunkyardCampfire.cs)
-            DressJunkGround(environment); // пол: земля, колеи, асфальт, масло и наклейки, вызывать последним (JunkyardGround.cs)
+            DressJunkCampfire(environment); // кострище (JunkyardCampfire.cs)
+            DressJunkGround(environment); // пол: земля, колеи, асфальт, масло и наклейки, после всех моделей (JunkyardGround.cs)
+            DressJunkLook(environment); // свет, тени у основания, трава и кусты, вызывать последним (JunkyardLook.cs)
 
             // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
             CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]
@@ -681,8 +682,7 @@ namespace SurvivalLife.EditorTools
             CreateSandbagWall(d, new Vector3(-62f, 0f, 128f), 18f, 0f, m.Sandbag);
             CreateSandbagWall(d, new Vector3(-28f, 0f, 150f), 16f, 90f, m.Sandbag);
             CreateSandbagWall(d, new Vector3(-62f, 0f, 170f), 14f, 0f, m.Sandbag);
-            keySpots.Add(new Vector3(-58f, 0.35f, 151f)); // у костра, рядом с убитым мародёром
-            CreateBox("DeadMarauder", new Vector3(-57f, 0.15f, 152.5f), new Vector3(0.6f, 0.3f, 1.8f), m.Tent, d);
+            keySpots.Add(new Vector3(-58f, 0.35f, 151f)); // у костра
             JunkCrate(d, ctx, crates, new Vector3(-95f, 0f, 165f));
         }
 
