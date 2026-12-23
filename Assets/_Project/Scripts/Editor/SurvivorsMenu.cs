@@ -37,6 +37,53 @@ namespace SurvivalLife.EditorTools
             Selection.activeObject = GetOrCreateSettings();
         }
 
+        private const string LooksPath = Folder + "/SurvivorLooks.asset";
+
+        /// <summary>Модель и имена, которым она идёт (все имена — из DefaultNames).</summary>
+        private static (string skin, string[] names)[] DefaultLooks() => new[]
+        {
+            ("survivor_1", new[] { "Борис", "Гриша", "Игорь", "Юра", "Остап", "Тарас", "Степан" }),                 // механик
+            ("survivor_2", new[] { "Аня", "Даша", "Катя", "Маша", "Таня", "Уля", "Яна", "Злата" }),                 // фермерша
+            ("survivor_3", new[] { "Егор", "Лёша", "Никита", "Паша", "Саша", "Федя", "Матвей" }),                   // парень в худи
+            ("survivor_4", new[] { "Вера", "Жанна", "Зоя", "Оля", "Рита", "Христя", "Богдана", "Оксана" }),         // медсестра
+        };
+
+        /// <summary>
+        /// Вид выживших (Data/Survivors/SurvivorLooks.asset): создать, если нет. Существующий не трогается, только
+        /// подставляются недостающие модели (Survival Life → Models → Setup Skins делает их из FBX).
+        /// </summary>
+        public static SurvivorLooks GetOrCreateLooks()
+        {
+            var looks = AssetDatabase.LoadAssetAtPath<SurvivorLooks>(LooksPath);
+            if (looks == null)
+            {
+                looks = ScriptableObject.CreateInstance<SurvivorLooks>();
+                foreach ((string _, string[] names) in DefaultLooks())
+                {
+                    looks.looks.Add(new SurvivorLooks.Look { names = new List<string>(names) });
+                }
+                AssetDatabase.CreateAsset(looks, LooksPath);
+            }
+            (string skin, string[] names)[] defaults = DefaultLooks();
+            for (int i = 0; i < looks.looks.Count && i < defaults.Length; i++)
+            {
+                if (looks.looks[i].skin == null)
+                {
+                    looks.looks[i].skin = LoadSkin(defaults[i].skin);
+                }
+            }
+            if (looks.radioOperator == null)
+            {
+                looks.radioOperator = LoadSkin("radio_operator");
+            }
+            EditorUtility.SetDirty(looks);
+            AssetDatabase.SaveAssets();
+            return looks;
+        }
+
+        private static SurvivalLife.Visual.CharacterSkin LoadSkin(string id) =>
+            AssetDatabase.LoadAssetAtPath<SurvivalLife.Visual.CharacterSkin>("Assets/_Project/Data/Skins/Skin_" + id + ".asset");
+
         private const string SeasonsPath = "Assets/_Project/Data/Seasons/SeasonSettings.asset";
 
         /// <summary>

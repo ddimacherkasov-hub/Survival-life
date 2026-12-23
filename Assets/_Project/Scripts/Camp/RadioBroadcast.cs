@@ -21,9 +21,12 @@ namespace SurvivalLife.Camp
         [SerializeField] private Transform gate;
         [Tooltip("Неактивная фигура гостя: копии ставятся у ворот снаружи")]
         [SerializeField] private GameObject visitorTemplate;
+        [Tooltip("3D-модели гостей; пусто — капсулы")]
+        [SerializeField] private SurvivorLooks looks;
         [SerializeField] private float checkInterval = 1f;
 
         private readonly List<GameObject> markers = new List<GameObject>();
+        private readonly List<SurvivorState> shown = new List<SurvivorState>();
         private float nextCheck;
         private bool heroWasNearGate;
 
@@ -339,16 +342,29 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            while (markers.Count < State.visitors.Count)
+            // У каждого гостя своя модель: на этом месте теперь другой человек — фигура новая
+            for (int i = markers.Count - 1; i >= 0; i--)
             {
-                GameObject marker = Instantiate(visitorTemplate, gate);
-                marker.name = "Visitor_" + markers.Count;
-                marker.transform.localPosition = visitorTemplate.transform.localPosition + Vector3.right * (1.2f * markers.Count);
-                markers.Add(marker);
+                if (i >= State.visitors.Count || shown[i] != State.visitors[i])
+                {
+                    Destroy(markers[i]);
+                    markers.RemoveAt(i);
+                    shown.RemoveAt(i);
+                }
             }
-            for (int i = 0; i < markers.Count; i++)
+            for (int i = 0; i < State.visitors.Count; i++)
             {
-                markers[i].SetActive(i < State.visitors.Count);
+                if (i < shown.Count && shown[i] == State.visitors[i])
+                {
+                    continue;
+                }
+                GameObject marker = Instantiate(visitorTemplate, gate);
+                marker.name = "Visitor_" + i;
+                marker.transform.localPosition = visitorTemplate.transform.localPosition + Vector3.right * (1.2f * i);
+                marker.SetActive(true);
+                ResidentFigure.Attach(marker, looks != null ? looks.SkinFor(State.visitors[i]) : null);
+                markers.Insert(i, marker);
+                shown.Insert(i, State.visitors[i]);
             }
         }
 
@@ -389,6 +405,8 @@ namespace SurvivalLife.Camp
             gate = gatePoint;
             visitorTemplate = template;
         }
+
+        public void SetLooksInEditor(SurvivorLooks survivorLooks) => looks = survivorLooks;
 #endif
     }
 }

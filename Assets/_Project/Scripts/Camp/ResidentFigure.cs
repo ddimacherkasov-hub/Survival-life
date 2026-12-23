@@ -6,7 +6,7 @@ namespace SurvivalLife.Camp
     /// <summary>
     /// 3D-модель жителя лагеря вместо капсулы (<see cref="CampLife"/>): ходит и стоит, на посту держит ружьё, днём ружьё
     /// за спиной, спит на спине головой на подушке. Только вид: куда идти и что делать, решает CampLife.
-    /// Сейчас так выглядит дед; у остальных выживших моделей пока нет. Ружьё — часть модели (меш «Gun»).
+    /// Так выглядят дед, выжившие (<see cref="SurvivorLooks"/>) и гости у ворот. Ружьё — часть модели (меш «Gun»).
     /// </summary>
     public class ResidentFigure : MonoBehaviour
     {
@@ -51,7 +51,12 @@ namespace SurvivalLife.Camp
                     figure.gun = part;
                 }
             }
-            figure.Stand(false);
+            figure.Show(false, false, false);
+            // Двое с одной моделью не должны двигаться в такт
+            if (found.Animator != null)
+            {
+                found.Animator.Play("Locomotion", 0, Random.value);
+            }
             return figure;
         }
 

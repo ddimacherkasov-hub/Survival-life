@@ -408,10 +408,10 @@ namespace SurvivalLife.EditorTools
                         localLocation = parts[1];
                     }
                 }
-                bool isNpc = BossModels.IsNpc(id) || CreatureModels.IsNpc(id); // Торговец, гонец, дед: свой скин, его берёт генератор базы
+                bool isNpc = BossModels.IsNpc(id) || CreatureModels.IsNpc(id); // Торговец, гонец, дед, выжившие, радистка: свой скин, его берёт генератор базы
                 if (!isHero && !isZombie && !isRaider && !isNpc)
                 {
-                    report.Add("? " + id + " — нет такого зомби/рейдера/NPC (имя файла = id: walker, raider_shooter, boss_brute, hero, trader, raider_envoy, grandpa; " +
+                    report.Add("? " + id + " — нет такого зомби/рейдера/NPC (имя файла = id: walker, raider_shooter, boss_brute, hero, trader, raider_envoy, grandpa, survivor_1; " +
                                "другой вид зомби — <id>_2: charred_2)");
                     continue;
                 }

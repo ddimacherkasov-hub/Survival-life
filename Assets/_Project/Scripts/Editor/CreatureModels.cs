@@ -17,7 +17,7 @@ namespace SurvivalLife.EditorTools
     /// Сейчас: larva — Личинка, boss_matriarch — Матка, boss_ringmaster — Конферансье: человек, но с палочкой, челюстью и
     /// фалдами на своих костях; boss_sorvanets — Сорванец: человек с оружием на своих костях и отдельным слоем для верха тела
     /// (<see cref="BuildGunman"/>); raider_shooter, raider_brawler, raider_sniper — рейдеры с оружием на своих костях
-    /// (<see cref="BuildRaider"/>); grandpa — дед в лагере: человек с ружьём на своей кости (<see cref="BuildResident"/>) (Docs/02_Design/Models_Plan.md).
+    /// (<see cref="BuildRaider"/>); grandpa, survivor_1…4 — дед и выжившие в лагере: люди с ружьём на своей кости (<see cref="BuildResident"/>); radio_operator — радистка: только стоит и ходит (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class CreatureModels
@@ -27,6 +27,7 @@ namespace SurvivalLife.EditorTools
         public const string RingmasterId = "boss_ringmaster";
         public const string SorvanetsId = "boss_sorvanets";
         public const string GrandpaId = "grandpa";
+        public const string RadioOperatorId = "radio_operator"; // без поста и сна: у неё нет таких клипов
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
 
         private struct Creature
@@ -68,11 +69,17 @@ namespace SurvivalLife.EditorTools
             ["raider_sniper"] = new Creature { Height = 2.35f, RunSpeed = 3.79f, Controller = "AC_RaiderSniper", Raider = true, SilhouetteBias = 2.2f },
             // Рост вместе со шляпой, как у Торговца. Клип ходьбы — ровно шаг жителей лагеря (CampLife.walkSpeed)
             [GrandpaId] = new Creature { Height = 2.3f, RunSpeed = 2.2f, Controller = "AC_Grandpa", Resident = true, SilhouetteBias = 2.2f },
+            // Выжившие: механик, фермерша, парень в худи, медсестра (кто как выглядит — SurvivorLooks)
+            ["survivor_1"] = new Creature { Height = 2.3f, RunSpeed = 2.2f, Controller = "AC_Survivor1", Resident = true, SilhouetteBias = 2.2f },
+            ["survivor_2"] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_Survivor2", Resident = true, SilhouetteBias = 2.2f },
+            ["survivor_3"] = new Creature { Height = 2.25f, RunSpeed = 2.2f, Controller = "AC_Survivor3", Resident = true, SilhouetteBias = 2.2f },
+            ["survivor_4"] = new Creature { Height = 2.15f, RunSpeed = 2.2f, Controller = "AC_Survivor4", Resident = true, SilhouetteBias = 2.2f },
+            [RadioOperatorId] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_RadioOperator", Resident = true, SilhouetteBias = 2.2f },
         };
 
         public static bool IsCreature(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
 
-        /// <summary>Житель лагеря (дед): свой скин без данных зомби/рейдера.</summary>
+        /// <summary>Житель лагеря (дед, выжившие, радистка): свой скин без данных зомби/рейдера.</summary>
         public static bool IsNpc(string id) => IsCreature(id) && Defaults[id.ToLowerInvariant()].Resident;
 
         public static bool IsCreaturePath(string assetPath) =>
@@ -183,7 +190,7 @@ namespace SurvivalLife.EditorTools
                     clips[(cut >= 0 ? clip.name.Substring(cut + 1) : clip.name).ToLowerInvariant()] = clip;
                 }
             }
-            foreach (string role in c.Resident ? ResidentClips : c.Raider ? RaiderClips : c.Gunman ? GunmanClips : c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
+            foreach (string role in c.Resident ? ResidentRoles(modelPath) : c.Raider ? RaiderClips : c.Gunman ? GunmanClips : c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
             {
                 if (!clips.ContainsKey(role))
                 {
@@ -337,6 +344,9 @@ namespace SurvivalLife.EditorTools
 
         private static readonly string[] ResidentClips = { "idle", "walk", "guard", "sleep" };
 
+        private static string[] ResidentRoles(string modelPath) =>
+            Path.GetFileNameWithoutExtension(modelPath).ToLowerInvariant() == RadioOperatorId ? new[] { "idle", "walk" } : ResidentClips;
+
         /// <summary>
         /// Житель лагеря: покой → ходьба по Speed; пост (Guard) и сон (Sleep) держатся, пока поднят флаг
         /// (<see cref="SurvivalLife.Camp.ResidentFigure"/>).
@@ -357,6 +367,10 @@ namespace SurvivalLife.EditorTools
             body.defaultState = locomotion;
             foreach ((string flag, float blend) in new[] { ("Guard", 0.35f), ("Sleep", 0f) }) // ложится сразу: до кровати его не видно
             {
+                if (!clips.ContainsKey(flag.ToLowerInvariant()))
+                {
+                    continue;
+                }
                 controller.AddParameter(flag, AnimatorControllerParameterType.Bool);
                 AnimatorState state = body.AddState(flag);
                 state.motion = clips[flag.ToLowerInvariant()];

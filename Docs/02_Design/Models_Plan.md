@@ -12,13 +12,13 @@
 - Аниматор получает: `Speed` (0 — стоит, 0.5 — идёт, 1 — бежит), `MoveX/MoveZ` (герой ходит боком и спиной, пока целится), триггеры `Attack`, `Hit` (сам по урону), `Shoot`, `Reload`, `Throw`, флаг `Dead`. Есть анимация смерти — тело падает анимацией, нет — по-старому кладётся на спину.
 - Оружие в руке: `WeaponData.model` + `gripPosition/gripRotation/modelScale` (метры/градусы от кисти). У героя меняется вместе с текущим стволом, узи — в обеих руках. У рейдеров — `RaiderData.heldWeapon`.
 - Боссы: ходьба, попадания и смерть — общие клипы. Свои анимации — у Крикуна и Мясника (ниже, «Боссы со своими анимациями»); остальным подключим, когда будут модели.
-- База (сторона LoGGerty): выжившим и охране можно вешать `CharacterVisual.Attach(объект, скин)`.
+- База (сторона LoGGerty): выжившие, охрана, гости у ворот и дед — `ResidentFigure` (клипы Idle, Walk, Guard, Sleep и меш `Gun` внутри FBX); кто как выглядит — `Data/Survivors/SurvivorLooks.asset`; радистка у вышки — `RadioOperator`.
 
 ## Куда класть файлы (меню Survival Life → Models → Create Model Folders)
 
 | Папка | Что | Имя файла |
 |---|---|---|
-| `Art/Models/Characters/` | персонажи (FBX со скелетом, Mixamo-скелет) | **id**: `hero`, `walker`, `runner`, `brute`, `spitter`, `police`, `armored`, `charred`, `larva`, `animator`, `boss_brute`, `boss_screamer`, `boss_butcher`, `boss_matriarch`, `boss_pyro`, `boss_ringmaster`, `boss_sorvanets`, `raider_shooter`, `raider_brawler`, `raider_sniper` |
+| `Art/Models/Characters/` | персонажи (FBX со скелетом, Mixamo-скелет) | **id**: `hero`, `walker`, `runner`, `brute`, `spitter`, `police`, `armored`, `charred`, `larva`, `animator`, `boss_brute`, `boss_screamer`, `boss_butcher`, `boss_matriarch`, `boss_pyro`, `boss_ringmaster`, `boss_sorvanets`, `raider_shooter`, `raider_brawler`, `raider_sniper`, `grandpa`, `survivor_1`…`survivor_4`, `radio_operator` |
 | `Art/Models/Weapons/` | оружие (без скелета) | имя ассета без `W_`: `Pistol`, `Shotgun`, `Rifle`, `AssaultRifle`, `UziDual` |
 | `Art/Models/Props/` | ящики, машины, бочки… | (следующий шаг — библиотека пропов) |
 | `Art/Animations/Zombie/` | анимации зомби (FBX, In Place) | `Idle`, `Walk`, `Run`, `Attack`, `Hit`, `Death` |

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b77d65316746e6a93e6439e6da13cd, type: 3}
+  m_Name: Skin_radio_operator
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
+  model: {fileID: 919132149155446097, guid: a623e36898887144e826ec60527fd7e2, type: 3}
+  pistolPrefab: {fileID: 0}
+  pistolGripMesh: {fileID: 0}
+  kind: 1
+  height: 2.2
+  fitStandingMesh: 1
+  yawOffset: 0
+  controller: {fileID: 9100000, guid: a0e87507df42645468909e0bd9f2ed91, type: 2}
+  runSpeed: 2.2
+  attachments: []
+  materials:
+  - source: {fileID: 9088222173016567818, guid: a623e36898887144e826ec60527fd7e2, type: 3}
+    material: {fileID: 2100000, guid: a9a37bedd0aba484399f853f9a69eb60, type: 2}
+  keepParts: []
+  silhouetteBias: 2.2

@@ -648,6 +648,7 @@ namespace SurvivalLife.EditorTools
             visitor.SetActive(false);
             var broadcast = camp.gameObject.AddComponent<RadioBroadcast>();
             broadcast.SetupInEditor(camp, survivors, gate.transform, visitor);
+            broadcast.SetLooksInEditor(SurvivorsMenu.GetOrCreateLooks());
             // События вышки (8.3): бедствие, караван, тайник
             camp.gameObject.AddComponent<RadioEventController>().SetupInEditor(camp, survivors, broadcast,
                 RadioEventsMenu.GetOrCreateSettings());
@@ -1146,6 +1147,10 @@ namespace SurvivalLife.EditorTools
             // Дед — модель Art/Models/Characters/grandpa.fbx (Survival Life → Models → Setup Skins); нет её — капсула
             campLife.SetGrandpaSkinInEditor(
                 AssetDatabase.LoadAssetAtPath<SurvivalLife.Visual.CharacterSkin>("Assets/_Project/Data/Skins/Skin_grandpa.asset"));
+            // Выжившие — модели survivor_1…4, у радиовышки — радистка (только вид)
+            SurvivorLooks looks = SurvivorsMenu.GetOrCreateLooks();
+            campLife.SetLooksInEditor(looks);
+            lifeGo.AddComponent<RadioOperator>().SetupInEditor(camp, rooms, looks);
             BuildNightBattle(camp, campLife);
             BuildSeasonView(dayCycle, camp, rooms);
         }

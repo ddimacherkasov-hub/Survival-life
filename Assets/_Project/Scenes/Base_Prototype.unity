@@ -59705,6 +59705,7 @@ MonoBehaviour:
   survivors: {fileID: 1222427519}
   gate: {fileID: 1541306842}
   visitorTemplate: {fileID: 215926356}
+  looks: {fileID: 11400000, guid: 5eec647e850b7ee40b310732fb660617, type: 2}
   checkInterval: 1
 --- !u!114 &1222427519
 MonoBehaviour:
@@ -67373,6 +67374,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1354647432}
   - component: {fileID: 1354647431}
+  - component: {fileID: 1354647433}
   m_Layer: 0
   m_Name: CampLife
   m_TagString: Untagged
@@ -67400,6 +67402,7 @@ MonoBehaviour:
   chatter: {fileID: 11400000, guid: f6559476ff213d7408b0fd85e72eea0a, type: 2}
   figureTemplate: {fileID: 1297974199}
   grandpaSkin: {fileID: 11400000, guid: fc0d609e65a575240b1d04c974ad3001, type: 2}
+  looks: {fileID: 11400000, guid: 5eec647e850b7ee40b310732fb660617, type: 2}
   guardPosts:
   - {fileID: 1371312636}
   - {fileID: 1746541438}
@@ -67428,6 +67431,24 @@ Transform:
   - {fileID: 1297974202}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1354647433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1354647430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b53baf9e60c16eee5b774f28b732f96d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.RadioOperator
+  camp: {fileID: 1222427520}
+  rooms: {fileID: 1222427521}
+  looks: {fileID: 11400000, guid: 5eec647e850b7ee40b310732fb660617, type: 2}
+  place: {x: 1.1, y: 2.1}
+  turn: 25
+  checkInterval: 0.5
 --- !u!1 &1356716264
 GameObject:
   m_ObjectHideFlags: 0

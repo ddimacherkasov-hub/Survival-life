@@ -27,6 +27,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private GameObject figureTemplate;
         [Tooltip("3D-модель деда вместо капсулы; пусто — капсула")]
         [SerializeField] private CharacterSkin grandpaSkin;
+        [Tooltip("3D-модели остальных выживших; пусто — капсулы")]
+        [SerializeField] private SurvivorLooks looks;
         [Tooltip("Посты охраны у ограды (порядок = номер охранника); у поста может быть свет — горит ночью")]
         [SerializeField] private Transform[] guardPosts;
 
@@ -269,10 +271,8 @@ namespace SurvivalLife.Camp
                 go.SetActive(true);
                 Tint(go, survivor);
                 var figure = new Figure { Survivor = survivor, Go = go };
-                if (survivor.IsGrandpa)
-                {
-                    figure.Look = ResidentFigure.Attach(go, grandpaSkin);
-                }
+                figure.Look = ResidentFigure.Attach(go,
+                    survivor.IsGrandpa ? grandpaSkin : looks != null ? looks.SkinFor(survivor) : null);
                 figures.Add(figure);
                 ShowWeapon(figure);
                 // Новенький входит через ворота и идёт по своим делам (при входе на базу SnapAll расставит сразу)
@@ -831,6 +831,8 @@ namespace SurvivalLife.Camp
         }
 
         public void SetGrandpaSkinInEditor(CharacterSkin skin) => grandpaSkin = skin;
+
+        public void SetLooksInEditor(SurvivorLooks survivorLooks) => looks = survivorLooks;
 #endif
     }
 }
