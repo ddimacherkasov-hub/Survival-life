@@ -1143,6 +1143,9 @@ namespace SurvivalLife.EditorTools
             }
             var campLife = lifeGo.AddComponent<CampLife>();
             campLife.SetupInEditor(camp, survivors, dayCycle, rooms, bubbles, SurvivorsMenu.GetOrCreateChatter(), figure, posts);
+            // Дед — модель Art/Models/Characters/grandpa.fbx (Survival Life → Models → Setup Skins); нет её — капсула
+            campLife.SetGrandpaSkinInEditor(
+                AssetDatabase.LoadAssetAtPath<SurvivalLife.Visual.CharacterSkin>("Assets/_Project/Data/Skins/Skin_grandpa.asset"));
             BuildNightBattle(camp, campLife);
             BuildSeasonView(dayCycle, camp, rooms);
         }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
+using SurvivalLife.Visual;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -24,6 +25,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private SurvivorChatter chatter;
         [Tooltip("Неактивная фигура выжившего (капсула без коллайдера)")]
         [SerializeField] private GameObject figureTemplate;
+        [Tooltip("3D-модель деда вместо капсулы; пусто — капсула")]
+        [SerializeField] private CharacterSkin grandpaSkin;
         [Tooltip("Посты охраны у ограды (порядок = номер охранника); у поста может быть свет — горит ночью")]
         [SerializeField] private Transform[] guardPosts;
 
@@ -54,6 +57,8 @@ namespace SurvivalLife.Camp
             public SurvivorState Survivor;
             public GameObject Go;
             public NavMeshAgent Agent;
+            /// <summary>3D-модель; null — капсула.</summary>
+            public ResidentFigure Look;
             public Activity Activity;
             public Vector3 Target;
             public string TargetLotId;
@@ -172,6 +177,17 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Вид 3D-модели по тому, чем житель занят.</summary>
+        private void ShowLook(Figure figure)
+        {
+            if (figure.Look != null && figure.Activity != Activity.Away)
+            {
+                figure.Look.Show(figure.Activity == Activity.Asleep,
+                    figure.Activity == Activity.Working && figure.Survivor.IsGuard,
+                    camp != null && camp.HasWeapon(figure.Survivor));
+            }
+        }
+
         /// <summary>Оружие в руках фигуры (ребёнок «Gun» образца) — если выдано.</summary>
         private void ShowWeapon(Figure figure)
         {
@@ -219,6 +235,7 @@ namespace SurvivalLife.Camp
             foreach (Figure figure in figures)
             {
                 Move(figure);
+                ShowLook(figure);
             }
             UpdateChatter();
         }
@@ -252,6 +269,10 @@ namespace SurvivalLife.Camp
                 go.SetActive(true);
                 Tint(go, survivor);
                 var figure = new Figure { Survivor = survivor, Go = go };
+                if (survivor.IsGrandpa)
+                {
+                    figure.Look = ResidentFigure.Attach(go, grandpaSkin);
+                }
                 figures.Add(figure);
                 ShowWeapon(figure);
                 // Новенький входит через ворота и идёт по своим делам (при входе на базу SnapAll расставит сразу)
@@ -808,6 +829,8 @@ namespace SurvivalLife.Camp
             chatter = lines;
             figureTemplate = template;
         }
+
+        public void SetGrandpaSkinInEditor(CharacterSkin skin) => grandpaSkin = skin;
 #endif
     }
 }

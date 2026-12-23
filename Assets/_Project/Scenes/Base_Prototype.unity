@@ -67399,6 +67399,7 @@ MonoBehaviour:
   bubbles: {fileID: 469689549}
   chatter: {fileID: 11400000, guid: f6559476ff213d7408b0fd85e72eea0a, type: 2}
   figureTemplate: {fileID: 1297974199}
+  grandpaSkin: {fileID: 11400000, guid: fc0d609e65a575240b1d04c974ad3001, type: 2}
   guardPosts:
   - {fileID: 1371312636}
   - {fileID: 1746541438}

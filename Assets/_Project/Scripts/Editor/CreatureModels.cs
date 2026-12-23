@@ -17,7 +17,7 @@ namespace SurvivalLife.EditorTools
     /// Сейчас: larva — Личинка, boss_matriarch — Матка, boss_ringmaster — Конферансье: человек, но с палочкой, челюстью и
     /// фалдами на своих костях; boss_sorvanets — Сорванец: человек с оружием на своих костях и отдельным слоем для верха тела
     /// (<see cref="BuildGunman"/>); raider_shooter, raider_brawler, raider_sniper — рейдеры с оружием на своих костях
-    /// (<see cref="BuildRaider"/>) (Docs/02_Design/Models_Plan.md).
+    /// (<see cref="BuildRaider"/>); grandpa — дед в лагере: человек с ружьём на своей кости (<see cref="BuildResident"/>) (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class CreatureModels
@@ -26,6 +26,7 @@ namespace SurvivalLife.EditorTools
         public const string MatriarchId = "boss_matriarch";
         public const string RingmasterId = "boss_ringmaster";
         public const string SorvanetsId = "boss_sorvanets";
+        public const string GrandpaId = "grandpa";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
 
         private struct Creature
@@ -40,6 +41,7 @@ namespace SurvivalLife.EditorTools
             public string[] KeepParts;  // «кубики», которые остаются видны поверх модели
             public float SilhouetteBias; // CharacterSkin.silhouetteBias: автомат далеко от тела
             public bool Raider;         // клипы ставит код (RaiderBody): ноги, верх тела, попадание
+            public bool Resident;       // житель лагеря: покой, ходьба, пост, сон (ResidentFigure)
             public bool Gunman;         // бежит в любую сторону, верх тела — отдельный слой, клипы ставит код (SorvanetsBody)
         }
 
@@ -64,9 +66,14 @@ namespace SurvivalLife.EditorTools
             ["raider_shooter"] = new Creature { Height = 2.35f, RunSpeed = 4.2f, Controller = "AC_RaiderShooter", Raider = true, SilhouetteBias = 2.2f },
             ["raider_brawler"] = new Creature { Height = 2.48f, RunSpeed = 4.55f, Controller = "AC_RaiderBrawler", Raider = true, SilhouetteBias = 2.2f },
             ["raider_sniper"] = new Creature { Height = 2.35f, RunSpeed = 3.79f, Controller = "AC_RaiderSniper", Raider = true, SilhouetteBias = 2.2f },
+            // Рост вместе со шляпой, как у Торговца. Клип ходьбы — ровно шаг жителей лагеря (CampLife.walkSpeed)
+            [GrandpaId] = new Creature { Height = 2.3f, RunSpeed = 2.2f, Controller = "AC_Grandpa", Resident = true, SilhouetteBias = 2.2f },
         };
 
         public static bool IsCreature(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
+
+        /// <summary>Житель лагеря (дед): свой скин без данных зомби/рейдера.</summary>
+        public static bool IsNpc(string id) => IsCreature(id) && Defaults[id.ToLowerInvariant()].Resident;
 
         public static bool IsCreaturePath(string assetPath) =>
             assetPath.StartsWith(ModelImportRules.CharactersFolder + "/") &&
@@ -93,7 +100,8 @@ namespace SurvivalLife.EditorTools
                 string lower = clip.name.ToLowerInvariant();
                 clip.loopTime = lower.Contains("idle") || lower.Contains("crawl") || lower.Contains("run") ||
                                 lower.EndsWith("_lounge") || lower.EndsWith("_level") || lower.EndsWith("_walk") ||
-                                lower.EndsWith("_aim") || lower.EndsWith("_cover");
+                                lower.EndsWith("_aim") || lower.EndsWith("_cover") ||
+                                lower.EndsWith("_guard") || lower.EndsWith("_sleep");
             }
             return clips;
         }
@@ -140,7 +148,7 @@ namespace SurvivalLife.EditorTools
             Creature c = Defaults[id.ToLowerInvariant()];
             if (created)
             {
-                skin.kind = SkinKind.Zombie;
+                skin.kind = c.Resident ? SkinKind.Human : SkinKind.Zombie;
                 skin.height = c.Height;
                 skin.runSpeed = c.RunSpeed;
                 skin.fitStandingMesh = true;
@@ -175,7 +183,7 @@ namespace SurvivalLife.EditorTools
                     clips[(cut >= 0 ? clip.name.Substring(cut + 1) : clip.name).ToLowerInvariant()] = clip;
                 }
             }
-            foreach (string role in c.Raider ? RaiderClips : c.Gunman ? GunmanClips : c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
+            foreach (string role in c.Resident ? ResidentClips : c.Raider ? RaiderClips : c.Gunman ? GunmanClips : c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
             {
                 if (!clips.ContainsKey(role))
                 {
@@ -217,10 +225,11 @@ namespace SurvivalLife.EditorTools
                 controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
                 controller.RemoveLayer(0);
             }
-            if (c.Gunman || c.Raider)
+            if (c.Gunman || c.Raider || c.Resident)
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
-                if (c.Raider) BuildRaider(controller, clips, model);
+                if (c.Resident) BuildResident(controller, clips);
+                else if (c.Raider) BuildRaider(controller, clips, model);
                 else BuildGunman(controller, clips, model);
                 EditorUtility.SetDirty(controller);
                 AssetDatabase.SaveAssets();
@@ -324,6 +333,42 @@ namespace SurvivalLife.EditorTools
             AssetDatabase.SaveAssets();
             report.Add("  аниматор " + controllerPath);
             return controller;
+        }
+
+        private static readonly string[] ResidentClips = { "idle", "walk", "guard", "sleep" };
+
+        /// <summary>
+        /// Житель лагеря: покой → ходьба по Speed; пост (Guard) и сон (Sleep) держатся, пока поднят флаг
+        /// (<see cref="SurvivalLife.Camp.ResidentFigure"/>).
+        /// </summary>
+        private static void BuildResident(AnimatorController controller, Dictionary<string, AnimationClip> clips)
+        {
+            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            controller.AddLayer("Base Layer");
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[0].defaultWeight = 1f;
+            controller.layers = layers;
+            AnimatorStateMachine body = controller.layers[0].stateMachine;
+            AnimatorState locomotion = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(clips["idle"], 0f);
+            tree.AddChild(clips["walk"], 1f);
+            body.defaultState = locomotion;
+            foreach ((string flag, float blend) in new[] { ("Guard", 0.35f), ("Sleep", 0f) }) // ложится сразу: до кровати его не видно
+            {
+                controller.AddParameter(flag, AnimatorControllerParameterType.Bool);
+                AnimatorState state = body.AddState(flag);
+                state.motion = clips[flag.ToLowerInvariant()];
+                AnimatorStateTransition enter = locomotion.AddTransition(state);
+                enter.AddCondition(AnimatorConditionMode.If, 0f, flag);
+                enter.hasExitTime = false;
+                enter.duration = blend;
+                AnimatorStateTransition exit = state.AddTransition(locomotion);
+                exit.AddCondition(AnimatorConditionMode.IfNot, 0f, flag);
+                exit.hasExitTime = false;
+                exit.duration = blend;
+            }
         }
 
         private static readonly string[] GunmanClips =
