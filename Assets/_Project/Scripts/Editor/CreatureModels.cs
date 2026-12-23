@@ -12,13 +12,17 @@ namespace SurvivalLife.EditorTools
     /// Не люди: модели Art/Models/Characters/&lt;id&gt;.fbx со своим скелетом (Generic, не Humanoid) и своими клипами
     /// внутри того же FBX (дубли «Armature|Larva_Idle» → клип Larva_Idle). Для них Setup Skins собирает свой
     /// аниматор (Data/Skins/AC_&lt;Имя&gt;.controller) и ставит в скин рост и скорость клипа ползания.
-    /// Сейчас: larva — Личинка, boss_matriarch — Матка (Docs/02_Design/Models_Plan.md).
+    /// Есть <see cref="Creature.Actions"/> — вместо атак по умолчанию свои действия, как у <see cref="BossModels"/> (триггер = окончание
+    /// имени клипа, скорость — «&lt;имя&gt;Rate», пик клипа на 1 с).
+    /// Сейчас: larva — Личинка, boss_matriarch — Матка, boss_ringmaster — Конферансье: человек, но с палочкой, челюстью и
+    /// фалдами на своих костях (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class CreatureModels
     {
         public const string LarvaId = "larva";
         public const string MatriarchId = "boss_matriarch";
+        public const string RingmasterId = "boss_ringmaster";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
 
         private struct Creature
@@ -28,6 +32,9 @@ namespace SurvivalLife.EditorTools
             public string Controller;   // имя аниматора в Data/Skins
             public float CrawlAt;       // Speed, на которой клип ползания идёт в своём темпе
             public float FastCrawl;     // во сколько раз быстрее он идёт на Speed 1
+            public bool Stands;         // не ходит: клипа ползания нет
+            public string[] Actions;    // свои действия (CharacterVisual.Action)
+            public string[] KeepParts;  // «кубики», которые остаются видны поверх модели
         }
 
         private static readonly Dictionary<string, Creature> Defaults = new Dictionary<string, Creature>
@@ -37,6 +44,14 @@ namespace SurvivalLife.EditorTools
             [LarvaId] = new Creature { Height = 1f, RunSpeed = 10f, Controller = "AC_Larva", CrawlAt = 0.36f, FastCrawl = 2.4f },
             // Размер 2.8: 2.9 м в высоту, 6.7 м в длину. Ползёт 1.4 м/с (Speed 0.741 — клип в своём темпе), в ярости 1.89 (Speed 1)
             [MatriarchId] = new Creature { Height = 1.032f, RunSpeed = 0.675f, Controller = "AC_Matriarch", CrawlAt = 0.741f, FastCrawl = 1.35f },
+            // Размер 1.5: 3.6 м вместе с цилиндром (капсула 3.3 м). Не ходит — прыгает между сценами. Пятно-тень отличает его
+            // от двойников, поэтому остаётся.
+            [RingmasterId] = new Creature
+            {
+                Height = 2.4f, RunSpeed = 10f, Controller = "AC_BossRingmaster", Stands = true,
+                Actions = new[] { "Vanish", "Appear", "Throw", "Conduct", "Strike", "Sweep" },
+                KeepParts = new[] { "Shadow" },
+            },
         };
 
         public static bool IsCreature(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
@@ -116,6 +131,12 @@ namespace SurvivalLife.EditorTools
                 skin.runSpeed = c.RunSpeed;
                 skin.fitStandingMesh = true;
             }
+            var keep = new List<string>(skin.keepParts ?? new string[0]);
+            foreach (string part in c.KeepParts ?? new string[0])
+            {
+                if (!keep.Contains(part)) keep.Add(part);
+            }
+            skin.keepParts = keep.ToArray();
             EnsureImport(modelPath);
             string path = SkinsFolder + "/" + c.Controller + ".controller";
             var existing = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(path);
@@ -139,7 +160,7 @@ namespace SurvivalLife.EditorTools
                     clips[(cut >= 0 ? clip.name.Substring(cut + 1) : clip.name).ToLowerInvariant()] = clip;
                 }
             }
-            foreach (string role in new[] { "idle", "crawl", "death" })
+            foreach (string role in c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
             {
                 if (!clips.ContainsKey(role))
                 {
@@ -193,8 +214,11 @@ namespace SurvivalLife.EditorTools
             tree.blendParameter = "Speed";
             tree.useAutomaticThresholds = false;
             tree.AddChild(clips["idle"], 0f);
-            tree.AddChild(clips["crawl"], c.CrawlAt);
-            if (c.FastCrawl > 1f && c.CrawlAt < 1f)
+            if (!c.Stands)
+            {
+                tree.AddChild(clips["crawl"], c.CrawlAt);
+            }
+            if (!c.Stands && c.FastCrawl > 1f && c.CrawlAt < 1f)
             {
                 tree.AddChild(clips["crawl"], 1f);
                 ChildMotion[] children = tree.children;
@@ -203,15 +227,30 @@ namespace SurvivalLife.EditorTools
             }
             body.defaultState = locomotion;
 
-            if (Clip("bite", "spit", "attack") is AnimationClip attack)
+            foreach (string action in c.Actions ?? new string[0])
+            {
+                if (!clips.TryGetValue(action.ToLowerInvariant(), out AnimationClip clip))
+                {
+                    report.Add("! " + Path.GetFileName(modelPath) + " — нет клипа *_" + action);
+                    continue;
+                }
+                AnimatorState state = AddAction(controller, body, locomotion, action, clip, action);
+                controller.AddParameter(new AnimatorControllerParameter
+                    { name = action + "Rate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                state.speedParameter = action + "Rate";
+                state.speedParameterActive = true;
+            }
+
+            bool ownActions = c.Actions != null;
+            if (!ownActions && Clip("bite", "spit", "attack") is AnimationClip attack)
             {
                 AddAction(controller, body, locomotion, attack.name.Substring(attack.name.LastIndexOf('_') + 1), attack, "Attack");
             }
-            if (Clip("lob", "throw") is AnimationClip lob)
+            if (!ownActions && Clip("lob", "throw") is AnimationClip lob)
             {
                 AddAction(controller, body, locomotion, "Lob", lob, "Throw");
             }
-            if (Clip("burst", "scream") is AnimationClip burstClip)
+            if (!ownActions && Clip("burst", "scream") is AnimationClip burstClip)
             {
                 AnimatorState burst = AddAction(controller, body, locomotion, "Burst", burstClip, "Scream");
                 controller.AddParameter(new AnimatorControllerParameter

@@ -1,5 +1,6 @@
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
+using SurvivalLife.Visual;
 using UnityEngine;
 
 namespace SurvivalLife.Enemies
@@ -15,13 +16,40 @@ namespace SurvivalLife.Enemies
 
         private Health health;
         private Transform lookTarget;
+        private RingmasterBody body;
 
         private void Awake() => health = GetComponent<Health>();
         private void OnEnable() => health.Died += Pop;
         private void OnDisable() => health.Died -= Pop;
 
+        /// <summary>
+        /// Надеть модель босса (раз, до первого выхода). Теней у модели нет — по ним двойника и отличают.
+        /// Аниматор настраивается только у включённого объекта, поэтому двойник на миг включается.
+        /// </summary>
+        public void Dress(CharacterSkin skin, float bodyScale, Material trailMaterial)
+        {
+            bool active = gameObject.activeSelf;
+            gameObject.SetActive(true);
+            body = RingmasterBody.Attach(CharacterVisual.Attach(gameObject, skin, bodyScale), trailMaterial);
+            if (body != null)
+            {
+                body.CastNoShadows();
+            }
+            gameObject.SetActive(active);
+        }
+
+        /// <summary>Повторить жест босса: иначе настоящего выдало бы движение, а не тень.</summary>
+        public void Perform(string action, float windup)
+        {
+            if (body != null && gameObject.activeSelf)
+            {
+                body.Perform(action, windup);
+            }
+        }
+
         /// <summary>Поставить на сцену и «оживить».</summary>
-        public void Show(Vector3 position, Transform faceTarget)
+        /// <param name="delay">Через сколько секунд станет виден: отсюда только что прыгнул босс.</param>
+        public void Show(Vector3 position, Transform faceTarget, float delay = 0f)
         {
             transform.position = position;
             lookTarget = faceTarget;
@@ -30,6 +58,14 @@ namespace SurvivalLife.Enemies
             foreach (Collider c in GetComponentsInChildren<Collider>(true))
             {
                 c.enabled = true;
+            }
+            if (body != null)
+            {
+                if (lookTarget != null)
+                {
+                    body.LookAt(lookTarget.position);
+                }
+                body.Appear(delay);
             }
         }
 

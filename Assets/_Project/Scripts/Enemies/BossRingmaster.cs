@@ -17,6 +17,8 @@ namespace SurvivalLife.Enemies
     /// - Марш: громкоговорители зовут «зрителей» (зомби). Прострелить громкоговоритель — волн оттуда больше нет.
     /// - Ярость: американские горки — вагонетки по рельсам через арену (путь подсвечивается).
     /// Брони нет, взрывы ×1.5 (ZombieData).
+    /// Модель и <see cref="RingmasterBody"/> только показывают: жесты палочкой начинаются заранее (<see cref="CueGestures"/>),
+    /// а время атак и урон — отсюда. Двойники повторяют жесты, чтобы настоящего выдавала только тень.
     /// </summary>
     public class BossRingmaster : BossBase
     {
@@ -47,6 +49,10 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float surpriseZoneDuration = 7f;
         [SerializeField] private float surpriseZoneDps = 9f;
         [SerializeField] private Material giftMaterial;
+        [Tooltip("След кончика палочки (нет — без следа)")]
+        [SerializeField] private Material wandTrailMaterial;
+        [Tooltip("Модель коробки (нет — кубик giftMaterial)")]
+        [SerializeField] private GameObject giftModel;
         [SerializeField] private Material explosionMaterial;
         [SerializeField] private Material hazardMaterial;
 
@@ -62,9 +68,18 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float coasterSpeed = 26f;
         [SerializeField] private float coasterDamage = 35f;
         [SerializeField] private Material cartMaterial;
+        [Tooltip("Модель вагонетки (нет — кубик cartMaterial)")]
+        [SerializeField] private GameObject cartModel;
 
         [Header("Трость вблизи")]
         [SerializeField] private float caneRange = 2.6f;
+
+        // За сколько секунд до события начинается жест (только вид)
+        private const float JumpCue = 0.5f;
+        private const float ThrowCue = 0.45f;
+        private const float MarchCue = 0.6f;
+        private const float CoasterCue = 0.5f;
+        private const float ThrowTail = 0.35f; // после броска рука ещё идёт вперёд — марш и горки подождут
 
         private int currentStage = -1;
         private float nextJump;
@@ -72,6 +87,21 @@ namespace SurvivalLife.Enemies
         private float nextMarch;
         private float nextCoaster;
         private float nextCane;
+
+        private RingmasterBody body;
+        private float cuedJump = -1f; // для какого nextJump жест уже начат
+        private float cuedThrow = -1f;
+        private float cuedMarch = -1f;
+        private float cuedCoaster = -1f;
+        private bool wantsConduct;
+        private bool wantsSweep;
+        private float gestureBusyUntil;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            body = RingmasterBody.Attach(Visual, wandTrailMaterial);
+        }
 
         protected override void OnEnable()
         {
@@ -92,6 +122,10 @@ namespace SurvivalLife.Enemies
             {
                 if (d != null)
                 {
+                    if (body != null)
+                    {
+                        d.Dress(data.skin, BodyScale, wandTrailMaterial); // та же модель, но без тени
+                    }
                     d.Hide();
                 }
             }
@@ -122,6 +156,10 @@ namespace SurvivalLife.Enemies
                 }
             }
             ConfettiBurst.Spawn(transform.position + Vector3.up * 2f, 80, confettiMaterial, 10f);
+            if (body != null)
+            {
+                body.Die();
+            }
         }
 
         protected override void TickAwake()
@@ -139,14 +177,17 @@ namespace SurvivalLife.Enemies
             if (Time.time >= nextJump || distance < escapeDistance)
             {
                 // Вплотную — сначала тростью, потом прыжок
-                if (distance <= caneRange * BodyScale && Time.time >= nextCane)
+                bool struck = distance <= caneRange * BodyScale && Time.time >= nextCane;
+                if (struck)
                 {
                     target.TakeDamage(data != null ? data.attackDamage : 18f);
                     nextCane = Time.time + 1.5f;
                 }
-                Jump();
+                Jump(struck);
                 return;
             }
+
+            CueGestures();
 
             if (Time.time >= nextSurprise)
             {
@@ -164,15 +205,91 @@ namespace SurvivalLife.Enemies
             {
                 CoasterTrack track = coasterTracks[Random.Range(0, coasterTracks.Count)];
                 RollerCoasterRun.Launch(track.points, coasterWarning, coasterSpeed, coasterDamage, cartMaterial,
-                    telegraphMaterial);
+                    telegraphMaterial, cartModel);
                 nextCoaster = Time.time + coasterInterval;
+            }
+        }
+
+        // ---------- Жесты палочкой (только вид) ----------
+
+        /// <summary>Начинает жест чуть раньше события, чтобы пик движения пришёлся на него. Сами события не сдвигаются.</summary>
+        private void CueGestures()
+        {
+            if (body == null)
+            {
+                return;
+            }
+            float now = Time.time;
+            if (nextJump - now <= JumpCue)
+            {
+                if (cuedJump != nextJump)
+                {
+                    cuedJump = nextJump;
+                    Perform("Vanish", nextJump - now);
+                }
+                return; // уже уходит со сцены
+            }
+
+            float toThrow = nextSurprise - now;
+            if (toThrow <= ThrowCue && cuedThrow != nextSurprise)
+            {
+                cuedThrow = nextSurprise;
+                gestureBusyUntil = nextSurprise + ThrowTail;
+                Perform("Throw", toThrow);
+                return;
+            }
+
+            if (nextMarch - now <= MarchCue && cuedMarch != nextMarch)
+            {
+                cuedMarch = nextMarch;
+                wantsConduct = true;
+            }
+            if (IsEnraged && coasterTracks.Count > 0 && nextCoaster - now <= CoasterCue && cuedCoaster != nextCoaster)
+            {
+                cuedCoaster = nextCoaster;
+                wantsSweep = true;
+            }
+            if (now < gestureBusyUntil || toThrow < ThrowCue + CoasterCue)
+            {
+                return; // бросок важнее: марш и горки показывает сразу после него
+            }
+            if (wantsSweep)
+            {
+                wantsSweep = false;
+                gestureBusyUntil = now + CoasterCue + ThrowTail;
+                Perform("Sweep", CoasterCue);
+            }
+            else if (wantsConduct)
+            {
+                wantsConduct = false;
+                gestureBusyUntil = now + MarchCue + ThrowTail;
+                Perform("Conduct", MarchCue);
+            }
+        }
+
+        private void Perform(string action, float windup)
+        {
+            body.Perform(action, windup);
+            foreach (MannequinDecoy decoy in decoys)
+            {
+                if (decoy != null)
+                {
+                    decoy.Perform(action, windup);
+                }
             }
         }
 
         // ---------- Прыжки и двойники ----------
 
-        private void Jump()
+        private void Jump(bool struck = false)
         {
+            float ghostTime = 0f;
+            Vector3 left = Ground(transform.position);
+            if (body != null)
+            {
+                ghostTime = body.LeaveGhost(struck ? RingmasterBody.Exit.Strike
+                    : cuedJump == nextJump ? RingmasterBody.Exit.Vanished : RingmasterBody.Exit.Hurry);
+            }
             nextJump = Time.time + (IsEnraged ? enragedJumpInterval : jumpInterval);
             if (stagePoints.Length == 0)
             {
@@ -193,7 +310,15 @@ namespace SurvivalLife.Enemies
             {
                 transform.position = new Vector3(position.x, transform.position.y, position.z);
             }
-            ConfettiBurst.Spawn(transform.position + Vector3.up, 40, confettiMaterial, 8f);
+            if (body != null)
+            {
+                if (target != null)
+                {
+                    body.LookAt(target.transform.position);
+                }
+                body.Appear();
+            }
+            ConfettiBurst.Spawn(Ground(position) + Vector3.up * 1.5f, 40, confettiMaterial, 8f);
             NoiseEvents.Emit(transform.position, 15f);
 
             // Двойники — на другие сцены
@@ -219,10 +344,14 @@ namespace SurvivalLife.Enemies
                 }
                 used.Add(s);
                 Vector3 p = stagePoints[s];
-                decoy.Show(new Vector3(p.x, transform.position.y, p.z), target != null ? target.transform : null);
-                ConfettiBurst.Spawn(decoy.transform.position + Vector3.up, 25, confettiMaterial, 6f);
+                // Сразу после Warp высота босса ещё без baseOffset — по ней двойники уходили в землю по пояс
+                decoy.Show(Ground(p) + Vector3.up * agent.baseOffset, target != null ? target.transform : null,
+                    (Ground(p) - left).sqrMagnitude < 4f ? ghostTime : 0f);
+                ConfettiBurst.Spawn(Ground(p) + Vector3.up * 1.5f, 25, confettiMaterial, 6f);
             }
         }
+
+        private static Vector3 Ground(Vector3 point) => new Vector3(point.x, 0f, point.z);
 
         private int PickStage(int exclude, int fallback)
         {
@@ -264,7 +393,8 @@ namespace SurvivalLife.Enemies
         private void ThrowSurprises(Vector3 targetPos)
         {
             int count = IsEnraged ? 2 : 1;
-            Vector3 origin = transform.position + Vector3.up * 1.8f * BodyScale;
+            // Из светящегося кончика палочки; нет модели — над головой, как раньше
+            Vector3 origin = body != null ? body.WandTip : transform.position + Vector3.up * 1.8f * BodyScale;
             for (int i = 0; i < count; i++)
             {
                 Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle * 4f;
@@ -272,7 +402,7 @@ namespace SurvivalLife.Enemies
                 int kind = Random.Range(0, 3); // 0 взрыв, 1 огонь, 2 кислота
                 TelegraphMarker.Spawn(point, surpriseRadius, surpriseFlightTime, telegraphMaterial);
                 BossDebris.Launch(origin, point, surpriseFlightTime, surpriseRadius * 0.5f, 5f, giftMaterial, 0.7f,
-                    landed => OpenSurprise(landed, kind));
+                    landed => OpenSurprise(landed, kind), giftModel);
             }
         }
 

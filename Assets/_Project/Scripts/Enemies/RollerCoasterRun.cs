@@ -11,6 +11,8 @@ namespace SurvivalLife.Enemies
     /// </summary>
     public class RollerCoasterRun : MonoBehaviour
     {
+        private const float CartHeight = 0.8f; // середина вагонетки над землёй
+
         private Vector3[] path;
         private float speed;
         private float damage;
@@ -21,7 +23,7 @@ namespace SurvivalLife.Enemies
         private bool hitPlayer;
 
         public static void Launch(Vector3[] points, float warning, float speed, float damage, Material cartMaterial,
-            Material telegraphMaterial)
+            Material telegraphMaterial, GameObject cartModel = null)
         {
             if (points == null || points.Length < 2)
             {
@@ -53,9 +55,17 @@ namespace SurvivalLife.Enemies
             {
                 c.GetComponent<Renderer>().sharedMaterial = cartMaterial;
             }
+            if (cartModel != null)
+            {
+                // Модель вместо кубика: колёса на земле
+                Destroy(c);
+                c = new GameObject("Cart");
+                c.transform.SetParent(go.transform, false);
+                Instantiate(cartModel, new Vector3(0f, -CartHeight, 0f), Quaternion.identity).transform.SetParent(c.transform, false);
+            }
             c.SetActive(false);
             run.cart = c.transform;
-            run.cart.position = points[0] + Vector3.up * 0.8f;
+            run.cart.position = points[0] + Vector3.up * CartHeight;
         }
 
         private void Update()
@@ -73,7 +83,7 @@ namespace SurvivalLife.Enemies
             float step = speed * Time.deltaTime;
             while (step > 0f && segment < path.Length - 1)
             {
-                Vector3 target = path[segment + 1] + Vector3.up * 0.8f;
+                Vector3 target = path[segment + 1] + Vector3.up * CartHeight;
                 Vector3 to = target - cart.position;
                 float dist = to.magnitude;
                 if (dist <= step)

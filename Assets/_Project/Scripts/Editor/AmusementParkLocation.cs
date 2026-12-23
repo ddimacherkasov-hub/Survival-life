@@ -841,6 +841,83 @@ namespace SurvivalLife.EditorTools
 
         // ---------- Конферансье ----------
 
+        private const string ParkSurpriseBoxPath = "Assets/_Project/Art/Models/Props/Park/SurpriseBox.prefab";
+        private const string ParkCoasterCartPath = "Assets/_Project/Art/Models/Props/Park/CoastCart.prefab";
+
+        /// <summary>Прозрачный материал без света с картинкой Park/&lt;id&gt;.png: пятно-тень и след палочки.</summary>
+        internal static Material GetOrCreateParkGlaze(string id, UnityEngine.Rendering.BlendMode under)
+        {
+            const string folder = "Assets/_Project/Art/Models/Props/Park/";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(folder + "M_" + id + ".mat");
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(folder + id + ".png"));
+                material.SetFloat("_Surface", 1f);
+                material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                material.SetFloat("_DstBlend", (float)under);
+                material.SetFloat("_ZWrite", 0f);
+                material.SetFloat("_Cull", 0f);
+                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                material.SetOverrideTag("RenderType", "Transparent");
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 20;
+                AssetDatabase.CreateAsset(material, folder + "M_" + id + ".mat");
+            }
+            return material;
+        }
+
+        /// <summary>
+        /// Мягкое тёмное пятно под ногами (в настройках тени могут быть выключены) — только у настоящего: по нему и по тени
+        /// его отличают от двойников.
+        /// </summary>
+        internal static void BuildRingmasterShadow(Transform boss, float s)
+        {
+            Transform old = boss.Find("Shadow");
+            if (old != null)
+            {
+                Object.DestroyImmediate(old.gameObject);
+            }
+            Material material = GetOrCreateParkGlaze("ShadowBlob", UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            GameObject blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            blob.name = "Shadow";
+            Object.DestroyImmediate(blob.GetComponent<Collider>());
+            blob.transform.SetParent(boss, false);
+            blob.transform.localPosition = new Vector3(0f, -s + 0.09f, 0.1f);
+            blob.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            blob.transform.localScale = new Vector3(3.2f, 2.5f, 1f);
+            var renderer = blob.GetComponent<Renderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        /// <summary>Подарочная коробка Конферансье — префаб из SurpriseBox.fbx. Готовый не трогает.</summary>
+        internal static GameObject GetOrCreateSurpriseBox()
+        {
+            var box = AssetDatabase.LoadAssetAtPath<GameObject>(ParkSurpriseBoxPath);
+            string source = ParkSurpriseBoxPath.Replace(".prefab", "");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(source + ".fbx");
+            if (box != null || model == null)
+            {
+                return box; // нет модели — босс кидает кубик
+            }
+            var material = new Material(Shader.Find("SurvivalLife/Lab/Studio"));
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(source + ".png"));
+            material.renderQueue = 2501; // после силуэтов, как остальные предметы
+            AssetDatabase.CreateAsset(material, source.Replace("SurpriseBox", "M_SurpriseBox") + ".mat");
+
+            var root = new GameObject("SurpriseBox");
+            GameObject body = Object.Instantiate(model, root.transform);
+            body.name = "Model";
+            foreach (Renderer r in body.GetComponentsInChildren<Renderer>())
+            {
+                r.sharedMaterial = material;
+            }
+            box = PrefabUtility.SaveAsPrefabAsset(root, ParkSurpriseBoxPath);
+            Object.DestroyImmediate(root);
+            return box;
+        }
+
         private static ZombieData GetOrCreateBossRingmasterData()
         {
             var data = AssetDatabase.LoadAssetAtPath<ZombieData>(BossRingmasterDataPath);
@@ -932,7 +1009,6 @@ namespace SurvivalLife.EditorTools
 
             float s = data.scale;
             Material confettiMat = GetOrCreateUnlitMaterial("Confetti", Color.white);
-            Material shadowMat = GetOrCreateUnlitMaterial("Boss_Shadow", new Color(0.05f, 0.05f, 0.06f));
             Material giftMat = GetOrCreateMaterial("Boss_Ringmaster_Gift", new Color(0.30f, 0.55f, 0.95f));
             Material cartMat = GetOrCreateMaterial("Boss_Ringmaster_Cart", new Color(0.90f, 0.20f, 0.20f));
             Material explosionMat = GetOrCreateMaterial("Explosion", new Color(1.00f, 0.55f, 0.15f));
@@ -970,15 +1046,7 @@ namespace SurvivalLife.EditorTools
             capsule.center = new Vector3(0f, 0.1f * s, 0f);
             BuildRingmasterVisual(boss.transform, data, castShadows: true);
 
-            // Тёмное пятно-тень (на телефоне тени могут быть выключены) — только у настоящего
-            GameObject blob = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            blob.name = "Shadow";
-            Object.DestroyImmediate(blob.GetComponent<Collider>());
-            blob.transform.SetParent(boss.transform, false);
-            blob.transform.localPosition = new Vector3(0.6f, -s + 0.03f, -0.4f);
-            blob.transform.localScale = new Vector3(2.2f, 0.01f, 1.6f);
-            blob.GetComponent<Renderer>().sharedMaterial = shadowMat;
-            blob.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            BuildRingmasterShadow(boss.transform, s);
 
             var health = boss.AddComponent<Health>();
             var healthSo = new SerializedObject(health);
@@ -1059,6 +1127,10 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("explosionMaterial").objectReferenceValue = explosionMat;
             so.FindProperty("hazardMaterial").objectReferenceValue = hazardMat;
             so.FindProperty("cartMaterial").objectReferenceValue = cartMat;
+            so.FindProperty("wandTrailMaterial").objectReferenceValue =
+                GetOrCreateParkGlaze("WandTrail", UnityEngine.Rendering.BlendMode.One);
+            so.FindProperty("giftModel").objectReferenceValue = GetOrCreateSurpriseBox();
+            so.FindProperty("cartModel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(ParkCoasterCartPath);
 
             SerializedProperty stageProp = so.FindProperty("stagePoints");
             stageProp.arraySize = stages.Count;

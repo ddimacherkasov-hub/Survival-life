@@ -19,8 +19,9 @@ namespace SurvivalLife.Visual
     public class SeeThroughController : MonoBehaviour
     {
         private const uint SkipBit = 1u << 9;
-        private const float GiantHeight = 3.5f; // выше — босс-великан: свои руки и ноги дальше друг от друга, чем у зомби
+        private const float GiantHeight = 3.2f; // выше — босс-великан: свои руки и ноги дальше друг от друга, чем у зомби
         private const float GiantBias = 3.5f;
+        private const int TransparentQueue = 2900;
 
         [Tooltip("Радиус просвета вокруг героя, м")]
         [SerializeField] private float radius = 3.8f;
@@ -262,7 +263,11 @@ namespace SurvivalLife.Visual
                 if (r is MeshRenderer || r is SkinnedMeshRenderer)
                 {
                     r.renderingLayerMask |= SkipBit;
-                    list.Add(r);
+                    // Прозрачное (пятно тени под ногами босса) — не тело: силуэта у него нет
+                    if (r.sharedMaterial == null || r.sharedMaterial.renderQueue < TransparentQueue)
+                    {
+                        list.Add(r);
+                    }
                 }
             }
             entry.Renderers = list.ToArray();
