@@ -19,7 +19,9 @@ namespace SurvivalLife.EditorTools
     public static partial class PrototypeSceneBuilder
     {
         private const string Tp = "Treatment/", PlantFolder = PropsFolder + Tp;
-        private const float RimInner = 0.31f, AcidLevel = 0.10f, DeckTop = 0.045f; // половина бортика, уровень кислоты и настила
+        private const float RimInner = 0.31f; // половина бортика
+        // Уровень кислоты и настила: ниже 3 см, иначе они закроют лужи и метки опасных зон (их диски лежат на 3–5 см)
+        private const float AcidLevel = 0.018f, DeckTop = 0.016f;
 
         [MenuItem("Survival Life/Models/Dress Treatment Plant")]
         public static void DressTreatmentPlantInScene()
@@ -191,9 +193,25 @@ namespace SurvivalLife.EditorTools
         /// <summary>Настил между бассейнами: секции по 4 м вдоль Z.</summary>
         private static void PlantDeck(Transform root, float x, float z0, float z1)
         {
+            // Обычные модели рисуются позже меток опасных зон (очередь 2501) и закрасили бы их. Настил рисуем как пол — до меток и луж,
+            // а чтобы его не обводил контур, убираем из карты нормалей.
+            var floor = AssetDatabase.LoadAssetAtPath<Material>(PlantFolder + "M_PlantDeck.mat");
+            var source = AssetDatabase.LoadAssetAtPath<Material>(PlantFolder + "M_TP_Basin.mat");
+            if (!floor)
+                AssetDatabase.CreateAsset(floor = new Material(source), PlantFolder + "M_PlantDeck.mat");
+            floor.CopyPropertiesFromMaterial(source);
+            floor.renderQueue = 2001;
+            floor.SetShaderPassEnabled("DepthNormals", false);
+            floor.SetShaderPassEnabled("DepthOnly", false);
+            EditorUtility.SetDirty(floor);
+
             int n = Mathf.RoundToInt((z1 - z0) / 4f);
             for (int i = 0; i < n; i++)
-                Oil(root, Tp + (i % 3 == 1 ? "Deck_B" : "Deck_A"), new Vector3(x, 0f, z0 + (z1 - z0) * (i + 0.5f) / n), Vector3.left, new Vector3((z1 - z0) / (n * 4f), 1f, 1f));
+            {
+                GameObject deck = Oil(root, Tp + (i % 3 == 1 ? "Deck_B" : "Deck_A"), new Vector3(x, DeckTop - 0.045f, z0 + (z1 - z0) * (i + 0.5f) / n), Vector3.left, new Vector3((z1 - z0) / (n * 4f), 1f, 1f));
+                foreach (MeshRenderer r in deck.GetComponentsInChildren<MeshRenderer>(true))
+                    r.sharedMaterial = floor;
+            }
         }
 
         private static void DressPlantSettling(Transform environment, Transform root)

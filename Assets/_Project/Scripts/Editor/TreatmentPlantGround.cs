@@ -58,11 +58,11 @@ namespace SurvivalLife.EditorTools
             var dirt = new Color(0.64f, 0.62f, 0.53f);
             var slime = new Color(0.125f, 0.150f, 0.065f);
             Material street = PlantFloorMaterial("M_PlantStreet.mat", "Earth.png", MeatFolder + "Asphalt2.png", "TSplatOut.png", new Vector2(10f, 11f), new Color(0.94f, 0.97f, 0.92f), dirt, new Color(0.165f, 0.180f, 0.090f), 0.26f);
-            Material slabs = PlantFloorMaterial("M_PlantSlabs.mat", "Earth.png", slab, "TSplatOut.png", new Vector2(10f, 12f), new Color(0.95f, 0.98f, 0.95f), dirt, new Color(0.235f, 0.250f, 0.130f), 0.24f);
+            Material slabs = PlantFloorMaterial("M_PlantSlabs.mat", "Earth.png", slab, "TSplatOut.png", new Vector2(10f, 12f), new Color(0.95f, 0.98f, 0.95f), dirt, new Color(0.300f, 0.310f, 0.180f), 0.24f);
             Material rooms = PlantFloorMaterial("M_PlantRooms.mat", MeatFolder + "Parquet.png", HospFolder + "Lino.png", "TSplatIn.png", new Vector2(3.6f, 6f), new Color(0.94f, 0.93f, 0.90f),
                 new Color(0.72f, 0.67f, 0.60f), new Color(0.20f, 0.045f, 0.04f), 0.18f);
             Material halls = PlantFloorMaterial("M_PlantHalls.mat", concrete, PlantFolder + "PTile.png", "TSplatIn.png", new Vector2(11f, 8f), new Color(0.86f, 0.88f, 0.86f), new Color(0.66f, 0.64f, 0.54f), slime, 0.2f);
-            Material beds = PlantFloorMaterial("M_PlantBeds.mat", PlantFolder + "Mud.png", "Earth.png", "TSplatIn.png", new Vector2(8f, 10f), Color.white, new Color(0.74f, 0.72f, 0.62f), new Color(0.115f, 0.125f, 0.060f), 0.2f);
+            Material beds = PlantFloorMaterial("M_PlantBeds.mat", PlantFolder + "Mud.png", "Earth.png", "TSplatIn.png", new Vector2(8f, 10f), Color.white, new Color(0.74f, 0.72f, 0.62f), new Color(0.185f, 0.190f, 0.095f), 0.2f);
 
             const float up = 0.005f;
             PlantFloorAround(root, "Street", new Rect(-MeatGroundX / 2f, -MeatGroundZ / 2f, MeatGroundX, MeatGroundZ), PlantPitArea, 0f, street);
