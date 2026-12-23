@@ -508,7 +508,7 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Живое пламя на верху факела: частицы из FX_Fire, но горят всегда и крупнее.</summary>
-        private static void OilFlame(Transform root, Vector3 position)
+        private static void OilFlame(Transform root, Vector3 position, float size = 1.7f, float radius = 0.6f, float rate = 2.2f)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Resources/Effects/FX_Fire.prefab");
             if (!prefab)
@@ -530,16 +530,16 @@ namespace SurvivalLife.EditorTools
                     continue;
                 if (main.startSize3D)
                 {
-                    main.startSizeXMultiplier *= 1.7f;
-                    main.startSizeYMultiplier *= 1.7f;
+                    main.startSizeXMultiplier *= size;
+                    main.startSizeYMultiplier *= size;
                 }
                 else
                 {
-                    main.startSizeMultiplier *= 1.7f;
+                    main.startSizeMultiplier *= size;
                 }
-                main.startSpeedMultiplier *= 1.5f;
-                shape.radius = 0.6f;
-                emission.rateOverTimeMultiplier *= 2.2f;
+                main.startSpeedMultiplier *= size > 1f ? 1.5f : size;
+                shape.radius = radius;
+                emission.rateOverTimeMultiplier *= rate;
             }
         }
 

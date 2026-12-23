@@ -155,6 +155,7 @@ namespace SurvivalLife.EditorTools
                 ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
                 ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
             });
+            DressQuarry(environment); // модели, земля, свет (QuarryModels.cs)
             Debug.Log("[Survival Life] Карьер: ящиков " + crates.Value + ".");
         }
 
