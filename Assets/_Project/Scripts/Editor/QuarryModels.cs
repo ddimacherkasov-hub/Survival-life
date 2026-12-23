@@ -59,6 +59,13 @@ namespace SurvivalLife.EditorTools
                         QuarryBags(root, bags);
                 else if (t.GetComponent<CampSiren>())
                     DressQuarrySiren(t);
+            // Скалы не повторяются: через одну зеркальные, высота гуляет
+            foreach (Transform t in root)
+                if (new[] { "Cliff_", "Rim_", "Ridge_", "Ledge_" }.Any(t.name.StartsWith))
+                {
+                    int h = StableHash(t.position.ToString("F1"));
+                    t.localScale = Vector3.Scale(t.localScale, new Vector3((h >> 3) % 2 == 0 ? 1.03f : -1.03f, 0.90f + (h >> 5) % 9 * 0.025f, 1f));
+                }
             DressQuarryExtras(root);
             QuarrySolids(root, supports);
             DressJunkStashCrates(environment);
@@ -433,12 +440,24 @@ namespace SurvivalLife.EditorTools
             All("DrillRig", (-66f, 90f, 10f), (24f, 108f, -20f), (92f, 76f, 10f), (-30f, -134f, 30f));
             All("Reel", (-58f, -126f, 0f), (66f, -120f, 0f), (28f, -52f, 0f), (12f, 180f, 0f));
             All("Conveyor", (52f, -62f, 0f));
-            All("Blocks_A", (-58f, -190f, 10f), (84f, -186f, -20f), (-84f, 86f, 0f), (34f, 78f, 15f), (74f, 126f, 0f), (-40f, 176f, 0f));
+            All("Blocks_A", (-50f, -188f, 10f), (84f, -186f, -20f), (-84f, 86f, 0f), (34f, 78f, 15f), (74f, 126f, 0f), (-40f, 176f, 0f));
             All("Blocks_B", (-52f, -178f, 0f), (90f, -140f, 0f), (-34f, 92f, 10f), (88f, 90f, -10f), (-84f, 140f, 0f));
-            All("Boulder_A", (-14f, -208f, 20f), (14f, -196f, 70f), (-34f, -198f, 140f), (60f, -204f, 0f), (-98f, -146f, 60f), (30f, -140f, 10f), (-54f, -86f, 40f), (72f, -84f, 100f), (-20f, -22f, 0f), (26f, -26f, 60f), (-60f, 70f, 20f), (66f, 70f, 0f), (-26f, 88f, 50f), (52f, 108f, 10f),
+            All("Boulder_A", (-14f, -208f, 20f), (14f, -196f, 70f), (-34f, -198f, 140f), (52f, -206f, 0f), (-98f, -146f, 60f), (30f, -140f, 10f), (-54f, -86f, 40f), (72f, -84f, 100f), (-20f, -22f, 0f), (26f, -26f, 60f), (-60f, 70f, 20f), (66f, 70f, 0f), (-26f, 88f, 50f), (52f, 108f, 10f),
                 (-76f, 124f, 0f), (96f, 118f, 40f), (-80f, 160f, 0f), (90f, 170f, 30f), (76f, 214f, 0f), (-70f, 216f, 60f));
             All("Boulder_B", (-12f, -199f, 0f), (44f, -214f, 40f), (-46f, -214f, 10f), (74f, -170f, 0f), (-88f, -170f, 60f), (-12f, -140f, 0f), (54f, -138f, 30f), (-96f, -88f, 0f), (12f, -70f, 0f), (-12f, -58f, 40f), (14f, -36f, 10f), (-14f, -34f, 80f), (-96f, 20f, 0f), (96f, 52f, 0f),
                 (-6f, 96f, 20f), (68f, 98f, 0f), (-56f, 118f, 0f), (36f, 122f, 60f), (-94f, 186f, 0f), (84f, 192f, 10f), (10f, 214f, 0f), (-24f, 214f, 40f));
+            // Дальние углы и пустыри
+            All("Blocks_A", (-9f, -216f, 8f), (70f, -190f, 0f), (64f, 138f, 12f), (-66f, 170f, -10f), (-90f, 176f, 0f), (74f, 200f, 20f), (92f, 150f, 0f));
+            All("Blocks_B", (10f, -217f, -6f), (-74f, -200f, 0f), (67f, 138.4f, 0f), (-69f, 170.6f, 4f), (77f, 203f, 0f), (24f, 214f, 10f), (-24f, 172f, 0f));
+            All("Pipes", (-84f, 206f, 0f), (44f, 168f, 90f), (-30f, -186f, 20f), (92f, -200f, 0f));
+            All("Reel", (72f, 172f, 0f), (-56f, 150f, 30f), (-80f, -182f, 0f), (28f, 170f, 0f));
+            All("Compressor", (-78f, 148f, 20f), (84f, 206f, -30f));
+            All("DrillRig", (82f, 134f, 0f), (-86f, 196f, 20f));
+            All("Conveyor", (-74f, 184f, 0f), (74f, 158f, 0f));
+            All("Cart_A", (-34f, 140f, 20f), (60f, 160f, 80f));
+            All("Cart_B", (16f, -206f, 60f), (-60f, 206f, 30f));
+            All("Tyres", (8f, -200f, 0f), (54f, 150f, 30f), (-28f, 208f, 0f), (-90f, -196f, 0f));
+            All("Hedgehog", (-3.6f, 176f, 0f), (-13f, 178f, 40f), (13f, 178f, 10f), (30f, 176f, 60f));
             // Узкоколейка с вагонетками вдоль дороги и у дробилки
             for (int i = 0; i < 6; i++)
             {

@@ -62,7 +62,7 @@ namespace SurvivalLife.EditorTools
         {
             HideJunkBox(JunkChild(environment, "Ground"));
             const string concrete = MeatFolder + "Concrete.png", parquet = MeatFolder + "Parquet.png", sand = QuarryFolder + "QSand.png", gravel = QuarryFolder + "QGravel.png";
-            var dust = new Color(0.80f, 0.70f, 0.56f);
+            var dust = new Color(0.87f, 0.82f, 0.74f);
             var oil = new Color(0.120f, 0.105f, 0.090f);
             Material pit = QuarryFloorMaterial("M_QuarryPit.mat", sand, gravel, "QSplatOut.png", new Vector2(10f, 8f), new Color(0.98f, 0.96f, 0.93f), dust, oil, 0.26f);
             Material boards = QuarryFloorMaterial("M_QuarryBoards.mat", parquet, sand, "QSplatIn.png", new Vector2(3.6f, 10f), new Color(0.98f, 0.90f, 0.80f), new Color(0.74f, 0.66f, 0.55f), oil, 0.2f);
@@ -77,11 +77,12 @@ namespace SurvivalLife.EditorTools
             MeatFloor(root, "Floor_Store", QuarryStoreArea, up, boards);
             MeatFloor(root, "Floor_Vault", QuarryVaultArea, up, slab);
             // Верх скал: степь вокруг карьера
-            Material steppe = QuarryFloorMaterial("M_QuarrySteppe.mat", "Earth.png", sand, "QSplatIn.png", new Vector2(10f, 10f), new Color(0.98f, 0.94f, 0.84f), new Color(0.74f, 0.70f, 0.52f), oil, 0.26f);
+            Material steppe = QuarryFloorMaterial("M_QuarrySteppe.mat", "Earth.png", "Earth.png", "QSplatIn.png", new Vector2(10f, 10f), new Color(0.98f, 0.94f, 0.84f), new Color(0.86f, 0.83f, 0.68f), oil, 0.2f);
             MeatFloor(root, "Steppe_N", Rect.MinMaxRect(x0, QuarryHalfLength + 1.6f, x1, z1 + 20f), QuarryPlateau, steppe);
             MeatFloor(root, "Steppe_E", Rect.MinMaxRect(QuarryHalfWidth + 1.6f, z0, x1 + 20f, QuarryHalfLength + 1.6f), QuarryPlateau, steppe);
 
             MeatFloor(root, "Floor_Mark", new Rect(-7f, 161f, 14f, 14f), up * 1.6f, QuarryPaint("M_QuarryMark.mat", "QMark.png"));
+            JunkChild(root, "Floor_Mark").rotation = Quaternion.Euler(0f, 225f, 0f); // знак рейдеров верхом от камеры
             BuildDecalMeshes(environment, PlaceQuarryDecals(environment, root), QuarryFolder + "QuarryDecals.asset", QuarryPaint("M_QuarryDecals.mat", "QDecals.png"));
         }
 
@@ -144,7 +145,7 @@ namespace SurvivalLife.EditorTools
                 Add(over, x + R(-1f, 1f), z + R(-1f, 1f), s * 0.7f, 4);
             }
             foreach (var (x, z, a) in new[] { (0f, -170f, 0f), (0f, -26f, 0f), (0f, 72f, 0f), (-46f, -78f, 0f), (-26f, -48f, 0f) })
-                Paint(under, x, z, 4.4f, 13, new Color(1f, 1f, 1f, 0.85f), a, 4.4f);
+                Paint(under, x, z, 4.4f, 13, new Color(1f, 1f, 1f, 0.95f), a - 45f, 4.4f); // верхом от камеры
 
             foreach (Transform t in root)
             {
