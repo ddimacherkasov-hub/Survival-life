@@ -13,6 +13,7 @@ namespace SurvivalLife.Enemies
     /// Сам не бегает — выступает со сцен в шапито:
     /// - Двойники-манекены (3, в ярости 4): копии без тени, лопаются от любого попадания. Настоящего выдаёт тень.
     /// - Прыжки между сценами в облаке конфетти (по таймеру и когда герой подошёл); двойники при этом переставляются.
+    /// - Подошёл вплотную: иногда сначала бьёт палочкой (красный круг вокруг него), потом исчезает.
     /// - «Сюрпризы»: коробки по дуге (красный круг) — взрыв, огонь или кислота.
     /// - Марш: громкоговорители зовут «зрителей» (зомби). Прострелить громкоговоритель — волн оттуда больше нет.
     /// - Ярость: американские горки — вагонетки по рельсам через арену (путь подсвечивается).
@@ -35,6 +36,8 @@ namespace SurvivalLife.Enemies
         [Tooltip("Герой подошёл ближе — сразу прыгает на другую сцену")]
         [SerializeField] private float escapeDistance = 5f;
         [SerializeField] private Material confettiMaterial;
+        [Tooltip("Во сколько раз настоящий выше двойников (только вид, попадания не меняются)")]
+        [SerializeField, Range(1f, 1.4f)] private float realHeight = 1.15f;
 
         [Header("Двойники")]
         [SerializeField] private MannequinDecoy[] decoys = new MannequinDecoy[0];
@@ -71,8 +74,16 @@ namespace SurvivalLife.Enemies
         [Tooltip("Модель вагонетки (нет — кубик cartMaterial)")]
         [SerializeField] private GameObject cartModel;
 
-        [Header("Трость вблизи")]
+        [Header("Удар палочкой вблизи")]
+        [Tooltip("Дальность удара (умножается на рост)")]
         [SerializeField] private float caneRange = 2.6f;
+        [Tooltip("Как часто вместо побега подпускает героя, бьёт и только потом исчезает")]
+        [SerializeField, Range(0f, 1f)] private float strikeChance = 0.5f;
+        [Tooltip("Замах, с: красный круг, из него можно успеть выбежать")]
+        [SerializeField] private float strikeWindup = 0.55f;
+        [SerializeField] private float strikeCooldown = 4f;
+        [Tooltip("Сколько ждёт, пока герой подойдёт на удар; не подошёл — исчезает")]
+        [SerializeField] private float lureTime = 1.2f;
 
         // За сколько секунд до события начинается жест (только вид)
         private const float JumpCue = 0.5f;
@@ -87,6 +98,9 @@ namespace SurvivalLife.Enemies
         private float nextMarch;
         private float nextCoaster;
         private float nextCane;
+        private float lureUntil = -1f; // подпускает героя
+        private float strikeAt = -1f;  // замахнулся, удар в это время
+        private TelegraphMarker strikeMark;
 
         private RingmasterBody body;
         private float cuedJump = -1f; // для какого nextJump жест уже начат
@@ -101,6 +115,10 @@ namespace SurvivalLife.Enemies
         {
             base.Awake();
             body = RingmasterBody.Attach(Visual, wandTrailMaterial);
+            if (body != null)
+            {
+                body.Grow(realHeight);
+            }
         }
 
         protected override void OnEnable()
@@ -174,16 +192,25 @@ namespace SurvivalLife.Enemies
             float distance = FlatDistance(targetPos);
             FaceTowards(targetPos, 300f);
 
-            if (Time.time >= nextJump || distance < escapeDistance)
+            if (strikeAt >= 0f)
             {
-                // Вплотную — сначала тростью, потом прыжок
-                bool struck = distance <= caneRange * BodyScale && Time.time >= nextCane;
-                if (struck)
+                if (Time.time >= strikeAt)
                 {
-                    target.TakeDamage(data != null ? data.attackDamage : 18f);
-                    nextCane = Time.time + 1.5f;
+                    if (distance <= caneRange * BodyScale)
+                    {
+                        target.TakeDamage(data != null ? data.attackDamage : 18f);
+                    }
+                    Jump(true);
                 }
-                Jump(struck);
+                return;
+            }
+            if (Time.time >= nextJump || (distance < escapeDistance && !Lures(distance)))
+            {
+                Jump();
+                return;
+            }
+            if (strikeAt >= 0f)
+            {
                 return;
             }
 
@@ -207,6 +234,43 @@ namespace SurvivalLife.Enemies
                 RollerCoasterRun.Launch(track.points, coasterWarning, coasterSpeed, coasterDamage, cartMaterial,
                     telegraphMaterial, cartModel);
                 nextCoaster = Time.time + coasterInterval;
+            }
+        }
+
+        // ---------- Удар палочкой ----------
+
+        /// <summary>Герой подошёл: иногда босс не убегает сразу, а подпускает его и замахивается. false — пора прыгать.</summary>
+        private bool Lures(float distance)
+        {
+            float now = Time.time;
+            if (lureUntil < 0f)
+            {
+                if (now < nextCane || nextJump - now <= JumpCue || Random.value >= strikeChance)
+                {
+                    return false;
+                }
+                lureUntil = now + lureTime;
+            }
+            if (distance <= caneRange * BodyScale && nextJump - now > JumpCue)
+            {
+                BeginStrike();
+                return true;
+            }
+            return now < lureUntil;
+        }
+
+        private void BeginStrike()
+        {
+            strikeAt = Time.time + strikeWindup;
+            nextCane = strikeAt + strikeCooldown;
+            // Остальное подождёт: сначала удар и прыжок, потом снова броски
+            nextSurprise = Mathf.Max(nextSurprise, strikeAt + ThrowCue + ThrowTail);
+            nextMarch = Mathf.Max(nextMarch, strikeAt + MarchCue + ThrowTail);
+            nextCoaster = Mathf.Max(nextCoaster, strikeAt + CoasterCue + ThrowTail);
+            strikeMark = TelegraphMarker.Spawn(Ground(transform.position), caneRange * BodyScale, strikeWindup, telegraphMaterial);
+            if (body != null)
+            {
+                Perform("Strike", strikeWindup);
             }
         }
 
@@ -283,6 +347,12 @@ namespace SurvivalLife.Enemies
 
         private void Jump(bool struck = false)
         {
+            lureUntil = -1f;
+            strikeAt = -1f;
+            if (strikeMark != null)
+            {
+                Destroy(strikeMark.gameObject);
+            }
             float ghostTime = 0f;
             Vector3 left = Ground(transform.position);
             if (body != null)
@@ -299,6 +369,10 @@ namespace SurvivalLife.Enemies
             ConfettiBurst.Spawn(transform.position + Vector3.up, 40, confettiMaterial, 8f);
 
             // Новая сцена — не та же и не рядом с героем
+            if (currentStage < 0)
+            {
+                currentStage = StageAt(left); // первый прыжок — тоже не на то же место
+            }
             int stage = PickStage(currentStage, -1);
             currentStage = stage;
             Vector3 position = stagePoints[stage];
@@ -352,6 +426,18 @@ namespace SurvivalLife.Enemies
         }
 
         private static Vector3 Ground(Vector3 point) => new Vector3(point.x, 0f, point.z);
+
+        private int StageAt(Vector3 point)
+        {
+            for (int i = 0; i < stagePoints.Length; i++)
+            {
+                if ((Ground(stagePoints[i]) - point).sqrMagnitude < 4f)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
 
         private int PickStage(int exclude, int fallback)
         {

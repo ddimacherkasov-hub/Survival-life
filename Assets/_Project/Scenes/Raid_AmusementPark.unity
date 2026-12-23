@@ -20113,7 +20113,7 @@ MonoBehaviour:
   jumpInterval: 9
   enragedJumpInterval: 6
   escapeDistance: 5
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   decoys:
   - {fileID: 1316713778}
   - {fileID: 2097539859}
@@ -85226,7 +85226,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 530178873}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 28
   autoRange: 45
 --- !u!114 &561196410
@@ -114106,7 +114106,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 1130658118}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 0
   autoRange: 45
 --- !u!1001 &805523257
@@ -179154,7 +179154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc1c7900baf741da885fcc278a555792, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.MannequinDecoy
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
 --- !u!114 &1299717023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -181479,7 +181479,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc1c7900baf741da885fcc278a555792, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.MannequinDecoy
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
 --- !u!1001 &1316758897
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -183158,7 +183158,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 879432114}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 0
   autoRange: 45
 --- !u!1001 &1334225188
@@ -197300,7 +197300,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 991395920}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 0
   autoRange: 45
 --- !u!4 &1443271514
@@ -199749,7 +199749,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 983790277}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 28
   autoRange: 45
 --- !u!114 &1469751519
@@ -200151,7 +200151,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 1681133003}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 28
   autoRange: 45
 --- !u!114 &1471323961
@@ -231970,7 +231970,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 1922497516}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 0
   autoRange: 45
 --- !u!1 &1707760362
@@ -242500,7 +242500,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 83920008}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 28
   autoRange: 45
 --- !u!114 &1786832823
@@ -243572,7 +243572,7 @@ MonoBehaviour:
   spawnRadius: 3
   marchNoiseRadius: 35
   cone: {fileID: 907920142}
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
   autoInterval: 28
   autoRange: 45
 --- !u!114 &1796978074
@@ -245984,7 +245984,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc1c7900baf741da885fcc278a555792, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.MannequinDecoy
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
 --- !u!1001 &1815651127
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -279011,7 +279011,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc1c7900baf741da885fcc278a555792, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.MannequinDecoy
-  confettiMaterial: {fileID: 2100000, guid: b582ad01ef06b5b4497f064c40974a6f, type: 2}
+  confettiMaterial: {fileID: 2100000, guid: ca598e76056b1694abb56f66c431e8a9, type: 2}
 --- !u!1001 &2098256273
 PrefabInstance:
   m_ObjectHideFlags: 0

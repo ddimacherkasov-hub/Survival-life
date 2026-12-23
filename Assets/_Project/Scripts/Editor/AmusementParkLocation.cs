@@ -616,7 +616,7 @@ namespace SurvivalLife.EditorTools
                     spectators.Add(z);
                 }
             }
-            Material confettiMat = GetOrCreateUnlitMaterial("Confetti", Color.white);
+            Material confettiMat = GetOrCreateConfettiMaterial();
             foreach (Loudspeaker speaker in mapSpeakers)
             {
                 var so = new SerializedObject(speaker);
@@ -866,6 +866,24 @@ namespace SurvivalLife.EditorTools
             return material;
         }
 
+        /// <summary>Бумага конфетти: цвет — из вершин, видна с обеих сторон, без чёрной обводки (рисуется после неё).</summary>
+        internal static Material GetOrCreateConfettiMaterial()
+        {
+            const string path = "Assets/_Project/Art/Models/Props/Park/M_Confetti.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                material.SetFloat("_Cull", 0f);
+                material.SetFloat("_Surface", 1f);
+                material.SetFloat("_ZWrite", 0f); // иначе вокруг каждой бумажки чёрная обводка
+                material.SetOverrideTag("RenderType", "Transparent");
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                AssetDatabase.CreateAsset(material, path);
+            }
+            return material;
+        }
+
         /// <summary>
         /// Мягкое тёмное пятно под ногами (в настройках тени могут быть выключены) — только у настоящего: по нему и по тени
         /// его отличают от двойников.
@@ -1008,7 +1026,7 @@ namespace SurvivalLife.EditorTools
                 ("uzi_dual", 1, 1, 0.3f), ("assault_rifle", 1, 1, 0.25f));
 
             float s = data.scale;
-            Material confettiMat = GetOrCreateUnlitMaterial("Confetti", Color.white);
+            Material confettiMat = GetOrCreateConfettiMaterial();
             Material giftMat = GetOrCreateMaterial("Boss_Ringmaster_Gift", new Color(0.30f, 0.55f, 0.95f));
             Material cartMat = GetOrCreateMaterial("Boss_Ringmaster_Cart", new Color(0.90f, 0.20f, 0.20f));
             Material explosionMat = GetOrCreateMaterial("Explosion", new Color(1.00f, 0.55f, 0.15f));

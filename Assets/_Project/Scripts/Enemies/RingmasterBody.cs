@@ -114,6 +114,13 @@ namespace SurvivalLife.Enemies
             trail.receiveShadows = false;
         }
 
+        /// <summary>Настоящий выше двойников: растёт только вид, коллайдер прежний.</summary>
+        public void Grow(float times)
+        {
+            fullScale *= times;
+            model.localScale = fullScale;
+        }
+
         /// <summary>Двойник: тени нет.</summary>
         public void CastNoShadows()
         {
@@ -195,7 +202,7 @@ namespace SurvivalLife.Enemies
                     PlayGhost("Vanish", 1f, 1f, 0f, 0.26f);
                     break;
                 case Exit.Strike:
-                    PlayGhost("Strike", 0.78f, 1.5f, 0.24f, 0.5f);
+                    PlayGhost("Strike", 1f, 1.1f, 0.26f, 0.52f);
                     break;
                 default:
                     PlayGhost("Vanish", 0.55f, 2.2f, 0.16f, 0.42f);
