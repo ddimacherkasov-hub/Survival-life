@@ -400,6 +400,7 @@ namespace SurvivalLife.EditorTools
             OilSwap(root, JunkChild(office, "Desk"), Qr + "BossDesk", Vector3.back);
             OilSwap(root, JunkChild(d, "Generator"), Qr + "Generator", Vector3.back);
             QuarryRoom(root, store, QuarryKinds("StoreE_A", "StoreE_B"), QuarryKinds("StoreI_A", "StoreI_B"), 4f, 3f, "StorePost", "StoreDoor", 2.38f, 1.1f);
+            stash.position = new Vector3(-45f, stash.position.y, 197.6f); // ближе к дальней стене: у передней стены её не видно камере
             OilInside(stash, Qr + "StolenStash", new Vector3(stash.position.x, 0f, stash.position.z), Quaternion.LookRotation(Vector3.back), false);
             var so = new SerializedObject(stash.GetComponent<LootContainer>());
             so.FindProperty("separateVisual").objectReferenceValue = stash.Find("StolenStash" + JunkModelSuffix).gameObject; // темнеет после обыска
