@@ -210,7 +210,7 @@ namespace SurvivalLife.Enemies
             }
             if (body.TakeGrenade())
             {
-                body.Dress(LaunchGrenade(body.HandPoint));
+                body.Dress(LaunchGrenade());
             }
         }
 
@@ -612,11 +612,13 @@ namespace SurvivalLife.Enemies
             {
                 visual.Throw();
             }
-            LaunchGrenade(transform.position + Vector3.up * 0.5f * Scale + transform.forward * 0.4f);
+            LaunchGrenade();
         }
 
-        private GameObject LaunchGrenade(Vector3 start)
+        /// <summary>Вылетает с высоты груди, даже если модель на колене: из руки ниже, и граната цепляла бы своё же укрытие.</summary>
+        private GameObject LaunchGrenade()
         {
+            Vector3 start = transform.position + Vector3.up * 0.5f * Scale + transform.forward * 0.4f;
             ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
             grenade.Launch(start, grenadeTarget, 1f);
             return grenade.gameObject;

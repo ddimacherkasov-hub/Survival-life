@@ -37,7 +37,6 @@ namespace SurvivalLife.Enemies
         private Transform spine;
         private Transform gun;
         private Transform muzzle;
-        private Transform fist;
         private Renderer grenade;
         private EffectBurst flash;
         private EffectBurst shell;
@@ -68,8 +67,6 @@ namespace SurvivalLife.Enemies
 
         /// <summary>Дуло модели: отсюда видно вспышку, пулю и линию прицела.</summary>
         public Vector3 Muzzle => muzzle.position;
-        /// <summary>Левая ладонь: отсюда летит граната.</summary>
-        public Vector3 HandPoint => fist.position;
 
         public static RaiderBody Attach(CharacterVisual visual, RaiderData data)
         {
@@ -100,7 +97,6 @@ namespace SurvivalLife.Enemies
             body.spine = spineBone;
             body.gun = gunBone;
             body.muzzle = muzzleBone;
-            body.fist = grenadeBone;
             // Оружие и руки выходят за рамку позы покоя: без запаса пропадали бы у края экрана
             SkinnedMeshRenderer[] meshes = visual.Model.GetComponentsInChildren<SkinnedMeshRenderer>();
             Bounds frame = default;
