@@ -12,7 +12,7 @@
 - Аниматор получает: `Speed` (0 — стоит, 0.5 — идёт, 1 — бежит), `MoveX/MoveZ` (герой ходит боком и спиной, пока целится), триггеры `Attack`, `Hit` (сам по урону), `Shoot`, `Reload`, `Throw`, флаг `Dead`. Есть анимация смерти — тело падает анимацией, нет — по-старому кладётся на спину.
 - Оружие в руке: `WeaponData.model` + `gripPosition/gripRotation/modelScale` (метры/градусы от кисти). У героя меняется вместе с текущим стволом, узи — в обеих руках. У рейдеров — `RaiderData.heldWeapon`.
 - Боссы: ходьба, попадания и смерть — общие клипы. Свои анимации — у Крикуна и Мясника (ниже, «Боссы со своими анимациями»); остальным подключим, когда будут модели.
-- База (сторона LoGGerty): выжившие, охрана, гости у ворот и дед — `ResidentFigure` (клипы Idle, Walk, Guard, Sleep и меш `Gun` внутри FBX); кто как выглядит — `Data/Survivors/SurvivorLooks.asset`; радистка у вышки — `RadioOperator`.
+- База (сторона LoGGerty): выжившие, охрана, гости у ворот и дед — `ResidentFigure` (клипы Idle, Walk, Guard, Sleep и меш `Gun` внутри FBX; у выживших ещё Dig, Repair, Heal и меши `Hoe`, `Hammer`, `Bandage`); кто как выглядит — `Data/Survivors/SurvivorLooks.asset`; радистка у вышки — `RadioOperator`.
 
 ## Куда класть файлы (меню Survival Life → Models → Create Model Folders)
 

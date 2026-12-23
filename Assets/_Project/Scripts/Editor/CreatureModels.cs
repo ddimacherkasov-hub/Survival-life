@@ -108,7 +108,8 @@ namespace SurvivalLife.EditorTools
                 clip.loopTime = lower.Contains("idle") || lower.Contains("crawl") || lower.Contains("run") ||
                                 lower.EndsWith("_lounge") || lower.EndsWith("_level") || lower.EndsWith("_walk") ||
                                 lower.EndsWith("_aim") || lower.EndsWith("_cover") ||
-                                lower.EndsWith("_guard") || lower.EndsWith("_sleep");
+                                lower.EndsWith("_guard") || lower.EndsWith("_sleep") ||
+                                lower.EndsWith("_dig") || lower.EndsWith("_repair") || lower.EndsWith("_heal");
             }
             return clips;
         }
@@ -348,7 +349,7 @@ namespace SurvivalLife.EditorTools
             Path.GetFileNameWithoutExtension(modelPath).ToLowerInvariant() == RadioOperatorId ? new[] { "idle", "walk" } : ResidentClips;
 
         /// <summary>
-        /// Житель лагеря: покой → ходьба по Speed; пост (Guard) и сон (Sleep) держатся, пока поднят флаг
+        /// Житель лагеря: покой → ходьба по Speed; пост (Guard), сон (Sleep) и работа (Dig, Repair, Heal) держатся, пока поднят флаг
         /// (<see cref="SurvivalLife.Camp.ResidentFigure"/>).
         /// </summary>
         private static void BuildResident(AnimatorController controller, Dictionary<string, AnimationClip> clips)
@@ -365,7 +366,8 @@ namespace SurvivalLife.EditorTools
             tree.AddChild(clips["idle"], 0f);
             tree.AddChild(clips["walk"], 1f);
             body.defaultState = locomotion;
-            foreach ((string flag, float blend) in new[] { ("Guard", 0.35f), ("Sleep", 0f) }) // ложится сразу: до кровати его не видно
+            foreach ((string flag, float blend) in new[] { ("Guard", 0.35f), ("Sleep", 0f), // ложится сразу: до кровати его не видно
+                         ("Dig", 0.35f), ("Repair", 0.35f), ("Heal", 0.35f) }) // работа — только у моделей с такими клипами
             {
                 if (!clips.ContainsKey(flag.ToLowerInvariant()))
                 {

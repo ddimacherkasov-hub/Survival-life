@@ -9,13 +9,13 @@ using UnityEngine.AI;
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Жизнь лагеря: каждый выживший — фигура на базе. Днём работник стоит у своей постройки, без работы — бродит по двору;
+    /// Жизнь лагеря: каждый выживший — фигура на базе. Днём работник занят у своей постройки (CampLife.Work.cs), без работы — бродит по двору;
     /// вечером (DayCycle) все идут к своему жилью и ложатся на кровать в комнате (LivingRooms), утром выходят.
     /// Работники одной постройки болтают (реплики — SurvivorChatter), спящие бормочут, когда герой у них в комнате.
     /// Ходят по навигационной сетке, которая строится в игре по коллайдерам базы (и перестраивается после стройки).
     /// </summary>
     [DefaultExecutionOrder(30)] // после CampController, SurvivorController, LivingRooms
-    public class CampLife : MonoBehaviour
+    public partial class CampLife : MonoBehaviour
     {
         [SerializeField] private CampController camp;
         [SerializeField] private SurvivorController survivors;
@@ -66,6 +66,14 @@ namespace SurvivalLife.Camp
             public string TargetLotId;
             public float NextWander;
             public float NextMumble;
+            /// <summary>Рабочее место, которое за ним сейчас (идёт туда или уже там); null — нет.</summary>
+            public WorkRoute Route;
+            /// <summary>Он внутри участка, у рабочего места: ходит сам, без сетки.</summary>
+            public WorkRoute Inside;
+            public int Step;
+            public bool Leaving;
+            public float NextShift;
+            public bool Resting;
         }
 
         private readonly List<Figure> figures = new List<Figure>();
@@ -186,7 +194,7 @@ namespace SurvivalLife.Camp
             {
                 figure.Look.Show(figure.Activity == Activity.Asleep,
                     figure.Activity == Activity.Working && figure.Survivor.IsGuard,
-                    camp != null && camp.HasWeapon(figure.Survivor));
+                    camp != null && camp.HasWeapon(figure.Survivor), PoseOf(figure));
             }
         }
 
@@ -302,7 +310,11 @@ namespace SurvivalLife.Camp
                     figure.Activity = plan.Working ? Activity.Working : Activity.Idle;
                     figure.Target = plan.Point;
                     figure.TargetLotId = plan.LotId;
-                    if (plan.Working)
+                    if (plan.Route != null)
+                    {
+                        Enter(figure, plan.Route, true);
+                    }
+                    else if (plan.Working)
                     {
                         Face(figure, plan.Face);
                     }
@@ -318,6 +330,8 @@ namespace SurvivalLife.Camp
             public Vector3 Point;
             public string LotId;
             public Vector3 Face;
+            /// <summary>Рабочее место внутри участка; null — просто стоит у края.</summary>
+            public WorkRoute Route;
         }
 
         /// <summary>Префикс «места работы» охранника: post:номер.</summary>
@@ -327,6 +341,15 @@ namespace SurvivalLife.Camp
 
         /// <summary>Где выжившему надо быть сейчас.</summary>
         private Plan PlanFor(Figure figure)
+        {
+            WorkRoute last = figure.Route;
+            figure.Route = null;
+            Plan plan = PlanFor(figure, last);
+            figure.Route = plan.Route;
+            return plan;
+        }
+
+        private Plan PlanFor(Figure figure, WorkRoute last)
         {
             BedSlot bed = BedOf(figure);
             if (figure.Survivor.IsAway)
@@ -359,7 +382,17 @@ namespace SurvivalLife.Camp
             BuildingLot lot = lotId != null ? camp.GetLot(lotId) : null;
             if (lot != null && !lot.IsEmpty)
             {
-                return new Plan { Working = true, Point = WorkSpot(lot, figure), LotId = lotId, Face = lot.Center };
+                WorkRoute route = RouteTo(lot, figure, true, last);
+                return new Plan
+                {
+                    Working = true, Point = route != null ? route.Way[0] : WorkSpot(lot, figure), LotId = lotId,
+                    Face = lot.Center, Route = route,
+                };
+            }
+            WorkRoute own = OwnWork(figure, last);
+            if (own != null)
+            {
+                return new Plan { Working = true, Point = own.Way[0], LotId = own.LotId, Route = own };
             }
             return new Plan { Point = figure.Activity == Activity.Asleep || figure.Target == Vector3.zero
                 ? RandomYardPoint() : figure.Target };
@@ -375,6 +408,11 @@ namespace SurvivalLife.Camp
         private void Think(Figure figure)
         {
             Plan plan = PlanFor(figure);
+            if (figure.Inside != null)
+            {
+                ThinkInside(figure, plan.Route);
+                return;
+            }
             if (plan.Away)
             {
                 // Уходит на вылазку: из жилья — к воротам, за ворота
@@ -430,7 +468,11 @@ namespace SurvivalLife.Camp
             }
             if (plan.Working)
             {
-                if (Arrived(figure, plan.Point))
+                if (plan.Route != null && Arrived(figure, plan.Point))
+                {
+                    Enter(figure, plan.Route, false);
+                }
+                else if (Arrived(figure, plan.Point))
                 {
                     if (figure.Activity != Activity.Working)
                     {
@@ -499,6 +541,11 @@ namespace SurvivalLife.Camp
 
         private void Move(Figure figure)
         {
+            if (figure.Inside != null)
+            {
+                WalkInside(figure);
+                return;
+            }
             if (figure.Activity == Activity.Asleep || figure.Activity == Activity.Away ||
                 (figure.Agent != null && figure.Agent.enabled && figure.Agent.isOnNavMesh))
             {
@@ -538,6 +585,7 @@ namespace SurvivalLife.Camp
         {
             Transform t = figure.Go.transform;
             t.rotation = Quaternion.identity;
+            figure.Inside = null;
             if (figure.Agent == null)
             {
                 figure.Agent = figure.Go.GetComponent<NavMeshAgent>();
@@ -577,6 +625,7 @@ namespace SurvivalLife.Camp
         {
             figure.Go.SetActive(false);
             figure.Activity = Activity.Away;
+            figure.Inside = null;
         }
 
         private void Show(Figure figure)
@@ -600,6 +649,7 @@ namespace SurvivalLife.Camp
             {
                 figure.Agent.enabled = false;
             }
+            figure.Inside = null;
             figure.Go.transform.SetPositionAndRotation(bed.Position, bed.Rotation);
             figure.Activity = Activity.Asleep;
             figure.NextMumble = Time.unscaledTime + Random.Range(1.5f, 5f);

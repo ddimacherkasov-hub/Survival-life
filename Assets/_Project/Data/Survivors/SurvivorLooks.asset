@@ -22,6 +22,7 @@ MonoBehaviour:
     - "\u041E\u0441\u0442\u0430\u043F"
     - "\u0422\u0430\u0440\u0430\u0441"
     - "\u0421\u0442\u0435\u043F\u0430\u043D"
+    trade: workshop
   - skin: {fileID: 11400000, guid: cde108a1f5620c748a116c7d104d29ef, type: 2}
     names:
     - "\u0410\u043D\u044F"
@@ -32,6 +33,7 @@ MonoBehaviour:
     - "\u0423\u043B\u044F"
     - "\u042F\u043D\u0430"
     - "\u0417\u043B\u0430\u0442\u0430"
+    trade: garden
   - skin: {fileID: 11400000, guid: 0061f5f11e32a4847af0c1c2b102e43b, type: 2}
     names:
     - "\u0415\u0433\u043E\u0440"
@@ -41,6 +43,7 @@ MonoBehaviour:
     - "\u0421\u0430\u0448\u0430"
     - "\u0424\u0435\u0434\u044F"
     - "\u041C\u0430\u0442\u0432\u0435\u0439"
+    trade: 
   - skin: {fileID: 11400000, guid: ca6069837963cd64f9073118028bd263, type: 2}
     names:
     - "\u0412\u0435\u0440\u0430"
@@ -51,4 +54,39 @@ MonoBehaviour:
     - "\u0425\u0440\u0438\u0441\u0442\u044F"
     - "\u0411\u043E\u0433\u0434\u0430\u043D\u0430"
     - "\u041E\u043A\u0441\u0430\u043D\u0430"
+    trade: infirmary
   radioOperator: {fileID: 11400000, guid: 6f6ef1556e0c8c348b29971b48112e86, type: 2}
+  workPlaces:
+  - buildingId: garden
+    pose: 1
+    spots:
+    - way:
+      - {x: 0.6, y: 0, z: -2.6}
+      - {x: 0.6, y: 0, z: -1.45}
+      - {x: 0.25, y: 0, z: -0.75}
+      yaw: 270
+    - way:
+      - {x: 0.6, y: 0, z: -2.6}
+      - {x: 0.6, y: 0, z: -1.45}
+      - {x: 0.25, y: 0, z: 0.2}
+      yaw: 270
+  - buildingId: workshop
+    pose: 2
+    spots:
+    - way:
+      - {x: -1.2, y: 0, z: -3.5}
+      - {x: -1.65, y: 0, z: -1.9}
+      yaw: 270
+    - way:
+      - {x: 0.6, y: 0, z: -3.5}
+      - {x: 0.65, y: 0, z: -2.1}
+      yaw: 90
+  - buildingId: infirmary
+    pose: 3
+    spots:
+    - way:
+      - {x: 0.3, y: 0, z: -2.5}
+      yaw: 250
+    - way:
+      - {x: 1.4, y: 0, z: -2.5}
+      yaw: 215

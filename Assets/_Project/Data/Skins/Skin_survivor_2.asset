@@ -27,5 +27,7 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: f987d15dcfda8fb409d7cd1fb33f9224, type: 2}
   - source: {fileID: 1566257870563584551, guid: c20eee8fde27483479969e3a5ed69c81, type: 3}
     material: {fileID: 2100000, guid: 134176d76f2de2c4386fb14f1cae69d1, type: 2}
+  - source: {fileID: 8940058463543502392, guid: c20eee8fde27483479969e3a5ed69c81, type: 3}
+    material: {fileID: 2100000, guid: 308c5452f0ea02d48b59be500324fabe, type: 2}
   keepParts: []
   silhouetteBias: 2.2

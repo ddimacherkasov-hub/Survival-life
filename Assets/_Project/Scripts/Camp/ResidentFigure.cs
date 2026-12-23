@@ -1,18 +1,21 @@
 using SurvivalLife.Visual;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
     /// <summary>
     /// 3D-модель жителя лагеря вместо капсулы (<see cref="CampLife"/>): ходит и стоит, на посту держит ружьё, днём ружьё
-    /// за спиной, спит на спине головой на подушке. Только вид: куда идти и что делать, решает CampLife.
+    /// за спиной, спит на спине головой на подушке, за работой держит инструмент (<see cref="WorkPose"/>). Только вид: куда идти и что делать, решает CampLife.
     /// Так выглядят дед, выжившие (<see cref="SurvivorLooks"/>) и гости у ворот. Ружьё — часть модели (меш «Gun»).
     /// </summary>
-    public class ResidentFigure : MonoBehaviour
+    public partial class ResidentFigure : MonoBehaviour
     {
         private const string GunPart = "Gun";
         private const string GuardFlag = "Guard";
         private const string SleepFlag = "Sleep";
+        [NoAutoStaticsCleanup] private static readonly string[] ToolParts = { null, "Hoe", "Hammer", "Bandage" }; // меши модели
+        [NoAutoStaticsCleanup] private static readonly string[] WorkFlags = { null, "Dig", "Repair", "Heal" };     // флаги аниматора
         private const float Ground = 0f;           // двор базы ровный; сетка ходьбы местами висит до 13 см над ним
         private const float PostStep = 0.05f;      // на посту он стоит у края настила
         private const float BedTop = -0.3f;        // верх кровати относительно места спящего (BedSlot.Position)
@@ -22,6 +25,7 @@ namespace SurvivalLife.Camp
         private Transform look;
         private CharacterVisual visual;
         private Renderer gun;
+        private readonly Renderer[] tools = new Renderer[ToolParts.Length]; // по WorkPose
         private bool lies;
 
         /// <summary>null — модели нет, житель остаётся капсулой.</summary>
@@ -50,8 +54,18 @@ namespace SurvivalLife.Camp
                 {
                     figure.gun = part;
                 }
+                int tool = System.Array.IndexOf(ToolParts, part.name);
+                if (tool > 0)
+                {
+                    figure.tools[tool] = part;
+                }
+                // Предмет в руках далеко от места, где он лежит в файле модели: без этого у края экрана он пропадал бы
+                if ((tool > 0 || part.name == GunPart) && part is SkinnedMeshRenderer held)
+                {
+                    held.updateWhenOffscreen = true;
+                }
             }
-            figure.Show(false, false, false);
+            figure.Show(false, false, false, WorkPose.None);
             // Двое с одной моделью не должны двигаться в такт
             if (found.Animator != null)
             {
@@ -60,8 +74,11 @@ namespace SurvivalLife.Camp
             return figure;
         }
 
-        /// <summary>Каждый кадр: спит, стоит на посту, выдано ли оружие.</summary>
-        public void Show(bool asleep, bool onPost, bool armed)
+        /// <summary>Модель умеет эту работу (у неё есть инструмент)? У деда таких движений нет.</summary>
+        public bool Can(WorkPose work) => tools[(int)work] != null;
+
+        /// <summary>Каждый кадр: спит, стоит на посту, выдано ли оружие, что делает на рабочем месте.</summary>
+        public void Show(bool asleep, bool onPost, bool armed, WorkPose work)
         {
             if (asleep)
             {
@@ -76,6 +93,15 @@ namespace SurvivalLife.Camp
             if (gun != null)
             {
                 gun.enabled = armed && !asleep;
+            }
+            for (int i = 1; i < tools.Length; i++)
+            {
+                bool busy = i == (int)work && !asleep;
+                visual.SetFlag(WorkFlags[i], busy);
+                if (tools[i] != null)
+                {
+                    tools[i].enabled = busy;
+                }
             }
         }
 

@@ -5,6 +5,18 @@ using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
+    /// <summary>Что житель делает на рабочем месте: клип и инструмент модели (<see cref="ResidentFigure"/>).</summary>
+    public enum WorkPose
+    {
+        None,
+        /// <summary>Рыхлит грядку тяпкой.</summary>
+        Dig,
+        /// <summary>Чинит деталь молотком на наковальне.</summary>
+        Repair,
+        /// <summary>Сматывает бинт, проверяет лекарства.</summary>
+        Heal,
+    }
+
     /// <summary>
     /// Как выглядят выжившие: какая 3D-модель у кого. Модель выбирается по имени, поэтому человек всегда выглядит одинаково
     /// (у ворот, в лагере, после загрузки), а в сохранение ничего не пишется. Только вид.
@@ -19,14 +31,44 @@ namespace SurvivalLife.Camp
             public CharacterSkin skin;
             [Tooltip("Имена из SurvivorSettings, которым идёт эта модель")]
             public List<string> names = new List<string>();
+            [Tooltip("id постройки, у которой он сам занимается делом, когда свободен (garden, workshop, infirmary); пусто — просто гуляет")]
+            public string trade;
+        }
+
+        [Serializable]
+        public class WorkSpot
+        {
+            [Tooltip("Путь от края участка до места, от центра участка (X, Z — как на карте базы); последняя точка — где стоять")]
+            public Vector3[] way;
+            [Tooltip("Куда смотрит, градусы")]
+            public float yaw;
+        }
+
+        [Serializable]
+        public class WorkPlace
+        {
+            [Tooltip("id постройки")]
+            public string buildingId;
+            public WorkPose pose;
+            [Tooltip("Места по порядку; кому не хватило — стоит у края участка")]
+            public List<WorkSpot> spots = new List<WorkSpot>();
         }
 
         public List<Look> looks = new List<Look>();
         [Tooltip("Радистка у радиовышки (RadioOperator)")]
         public CharacterSkin radioOperator;
+        [Tooltip("Где и как работают на виду (CampLife.Work)")]
+        public List<WorkPlace> workPlaces = new List<WorkPlace>();
+
+        public WorkPlace PlaceFor(string buildingId) => workPlaces.Find(p => p.buildingId == buildingId);
+
+        /// <summary>id постройки по ремеслу выжившего или null.</summary>
+        public string TradeOf(SurvivorState survivor) => LookFor(survivor)?.trade;
 
         /// <summary>Модель выжившего; null — моделей нет, остаётся капсула. Имени нет в списках — любая, но всегда одна и та же.</summary>
-        public CharacterSkin SkinFor(SurvivorState survivor)
+        public CharacterSkin SkinFor(SurvivorState survivor) => LookFor(survivor)?.skin;
+
+        private Look LookFor(SurvivorState survivor)
         {
             if (survivor == null || looks.Count == 0)
             {
@@ -36,7 +78,7 @@ namespace SurvivalLife.Camp
             {
                 if (look.names.Contains(survivor.name))
                 {
-                    return look.skin;
+                    return look;
                 }
             }
             int sum = 0;
@@ -44,7 +86,7 @@ namespace SurvivalLife.Camp
             {
                 sum = (sum * 31 + letter) & 0xffff;
             }
-            return looks[sum % looks.Count].skin;
+            return looks[sum % looks.Count];
         }
     }
 }

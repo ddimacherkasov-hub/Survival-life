@@ -40,12 +40,12 @@ namespace SurvivalLife.EditorTools
         private const string LooksPath = Folder + "/SurvivorLooks.asset";
 
         /// <summary>Модель и имена, которым она идёт (все имена — из DefaultNames).</summary>
-        private static (string skin, string[] names)[] DefaultLooks() => new[]
+        private static (string skin, string trade, string[] names)[] DefaultLooks() => new[]
         {
-            ("survivor_1", new[] { "Борис", "Гриша", "Игорь", "Юра", "Остап", "Тарас", "Степан" }),                 // механик
-            ("survivor_2", new[] { "Аня", "Даша", "Катя", "Маша", "Таня", "Уля", "Яна", "Злата" }),                 // фермерша
-            ("survivor_3", new[] { "Егор", "Лёша", "Никита", "Паша", "Саша", "Федя", "Матвей" }),                   // парень в худи
-            ("survivor_4", new[] { "Вера", "Жанна", "Зоя", "Оля", "Рита", "Христя", "Богдана", "Оксана" }),         // медсестра
+            ("survivor_1", "workshop", new[] { "Борис", "Гриша", "Игорь", "Юра", "Остап", "Тарас", "Степан" }),                 // механик
+            ("survivor_2", "garden", new[] { "Аня", "Даша", "Катя", "Маша", "Таня", "Уля", "Яна", "Злата" }),                 // фермерша
+            ("survivor_3", "", new[] { "Егор", "Лёша", "Никита", "Паша", "Саша", "Федя", "Матвей" }),                   // парень в худи
+            ("survivor_4", "infirmary", new[] { "Вера", "Жанна", "Зоя", "Оля", "Рита", "Христя", "Богдана", "Оксана" }),         // медсестра
         };
 
         /// <summary>
@@ -58,18 +58,27 @@ namespace SurvivalLife.EditorTools
             if (looks == null)
             {
                 looks = ScriptableObject.CreateInstance<SurvivorLooks>();
-                foreach ((string _, string[] names) in DefaultLooks())
+                foreach ((string _, string trade, string[] names) in DefaultLooks())
                 {
-                    looks.looks.Add(new SurvivorLooks.Look { names = new List<string>(names) });
+                    looks.looks.Add(new SurvivorLooks.Look { names = new List<string>(names), trade = trade });
                 }
                 AssetDatabase.CreateAsset(looks, LooksPath);
             }
-            (string skin, string[] names)[] defaults = DefaultLooks();
+            (string skin, string trade, string[] names)[] defaults = DefaultLooks();
+            bool noPlaces = looks.workPlaces.Count == 0;
+            if (noPlaces)
+            {
+                looks.workPlaces.AddRange(DefaultPlaces());
+            }
             for (int i = 0; i < looks.looks.Count && i < defaults.Length; i++)
             {
                 if (looks.looks[i].skin == null)
                 {
                     looks.looks[i].skin = LoadSkin(defaults[i].skin);
+                }
+                if (noPlaces && string.IsNullOrEmpty(looks.looks[i].trade))
+                {
+                    looks.looks[i].trade = defaults[i].trade; // ассет старше рабочих мест
                 }
             }
             if (looks.radioOperator == null)
@@ -79,6 +88,46 @@ namespace SurvivalLife.EditorTools
             EditorUtility.SetDirty(looks);
             AssetDatabase.SaveAssets();
             return looks;
+        }
+
+        /// <summary>
+        /// Рабочие места от центра участка. Модели построек на любом участке повёрнуты к камере одинаково (ModelFacing.Camera),
+        /// и на всех уровнях проход, наковальня и крыльцо на одном месте, поэтому точки одни на все уровни.
+        /// </summary>
+        private static SurvivorLooks.WorkPlace[] DefaultPlaces()
+        {
+            SurvivorLooks.WorkSpot Spot(float yaw, params Vector2[] way) => new SurvivorLooks.WorkSpot
+                { yaw = yaw, way = System.Array.ConvertAll(way, p => new Vector3(p.x, 0f, p.y)) };
+            return new[]
+            {
+                new SurvivorLooks.WorkPlace
+                {
+                    buildingId = "garden", pose = WorkPose.Dig, // через калитку в проход между грядками
+                    spots =
+                    {
+                        Spot(270f, new Vector2(0.6f, -2.6f), new Vector2(0.6f, -1.45f), new Vector2(0.25f, -0.75f)),
+                        Spot(270f, new Vector2(0.6f, -2.6f), new Vector2(0.6f, -1.45f), new Vector2(0.25f, 0.2f)),
+                    },
+                },
+                new SurvivorLooks.WorkPlace
+                {
+                    buildingId = "workshop", pose = WorkPose.Repair, // у наковальни; второй — у двигателя
+                    spots =
+                    {
+                        Spot(270f, new Vector2(-1.2f, -3.5f), new Vector2(-1.65f, -1.9f)),
+                        Spot(90f, new Vector2(0.6f, -3.5f), new Vector2(0.65f, -2.1f)),
+                    },
+                },
+                new SurvivorLooks.WorkPlace
+                {
+                    buildingId = "infirmary", pose = WorkPose.Heal, // перед крыльцом, у койки
+                    spots =
+                    {
+                        Spot(250f, new Vector2(0.3f, -2.5f)),
+                        Spot(215f, new Vector2(1.4f, -2.5f)),
+                    },
+                },
+            };
         }
 
         private static SurvivalLife.Visual.CharacterSkin LoadSkin(string id) =>
