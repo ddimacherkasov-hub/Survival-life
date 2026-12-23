@@ -18,6 +18,8 @@ namespace SurvivalLife.Combat
         public const string ResourcePath = "Effects/FX_Fire";
         /// <summary>Кислотная лужа на том же компоненте: пузыри, брызги, ядовитый пар, зеленоватый свет, разъеденное пятно.</summary>
         public const string AcidPath = "Effects/FX_Acid";
+        /// <summary>Живая кислота на земле (материал диска <see cref="HazardZone"/>).</summary>
+        public const string AcidGroundPath = "Effects/M_AcidGround";
         /// <summary>Обугленная земля под огнём (материал дисков <see cref="HazardZone"/>).</summary>
         public const string GroundPath = "Effects/M_FireGround";
 
@@ -65,6 +67,30 @@ namespace SurvivalLife.Combat
             fire.Configure(radius, 1f, 0.15f);
             fire.TryTakeLight();
             return fire;
+        }
+
+        /// <summary>Пар и капли над прямоугольным бассейном кислоты на весь рейд. Без света: иначе бассейны заняли бы все места у огня.</summary>
+        public static FireArea SpawnPool(Vector3 center, Vector2 size)
+        {
+            FireArea prefab = Resources.Load<FireArea>(AcidPath);
+            if (prefab == null)
+            {
+                return null;
+            }
+            FireArea pool = Instantiate(prefab, new Vector3(center.x, center.y, center.z), Quaternion.identity);
+            pool.ground = true;
+            pool.Configure(Mathf.Sqrt(size.x * size.y) * 0.5f, 1f, 0.15f);
+            foreach (ParticleSystem part in new[] { pool.embers, pool.smoke })
+            {
+                if (part != null)
+                {
+                    var shape = part.shape;
+                    shape.shapeType = ParticleSystemShapeType.Box;
+                    shape.rotation = new Vector3(-90f, 0f, 0f);
+                    shape.scale = new Vector3(size.x * 0.92f, size.y * 0.92f, 0.01f);
+                }
+            }
+            return pool;
         }
 
         /// <summary>Пламя на теле (без света и гари): висит на <paramref name="body"/>, гасится <see cref="Stop"/>.</summary>

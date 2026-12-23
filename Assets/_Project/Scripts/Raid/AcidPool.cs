@@ -29,7 +29,7 @@ namespace SurvivalLife.Raid
             if (bubbles)
             {
                 Vector3 size = Vector3.Scale(box.size, transform.lossyScale);
-                FireArea.SpawnGround(box.bounds.center, Mathf.Min(size.x, size.z) * 0.5f, 1e6f, FireArea.AcidPath);
+                FireArea.SpawnPool(box.bounds.center, new Vector2(size.x, size.z));
             }
         }
 

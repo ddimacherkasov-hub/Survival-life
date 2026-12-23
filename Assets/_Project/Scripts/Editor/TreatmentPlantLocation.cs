@@ -176,6 +176,7 @@ namespace SurvivalLife.EditorTools
                 ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
                 ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
             });
+            DressTreatmentPlant(environment); // модели, земля, кислота, свет (TreatmentPlantModels.cs); кубики остаются коллайдерами
             Debug.Log("[Survival Life] Очистные: ящиков " + crates.Value + ", кладок по карте " + clutchSpots.Count + ".");
         }
 
@@ -841,6 +842,8 @@ namespace SurvivalLife.EditorTools
                 egg.transform.localScale = new Vector3(0.6f, 0.75f, 0.6f);
                 egg.GetComponent<Renderer>().sharedMaterial = eggMat;
             }
+
+            DressEggClutch(root.transform); // шары остаются, только если модели ещё нет
 
             var health = root.AddComponent<Health>();
             var healthSo = new SerializedObject(health);

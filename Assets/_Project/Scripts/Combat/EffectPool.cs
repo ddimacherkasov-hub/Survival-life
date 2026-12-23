@@ -17,6 +17,8 @@ namespace SurvivalLife.Combat
         public const string FlameShotPath = "Effects/FX_FlameShot";
         public const string AcidSplashPath = "Effects/FX_AcidSplash";
         public const string AcidDripPath = "Effects/FX_AcidDrip";
+        public const string AcidGeyserPath = "Effects/FX_AcidGeyser";
+        public const string AcidGlobPath = "Effects/AcidGlob";
         public const string DeathPath = "Effects/FX_Death";
         public const string StompPath = "Effects/FX_Stomp";
         private const float ExplosionBaseRadius = 4.5f;
@@ -113,6 +115,16 @@ namespace SurvivalLife.Combat
             if (burst != null)
             {
                 burst.Fire(point, Quaternion.identity, Mathf.Clamp(radius, 0.4f, 3f));
+            }
+        }
+
+        /// <summary>Выброс гейзера: столб кислоты, сгустки, пар. Длится около двух секунд и убирает себя сам.</summary>
+        public static void AcidGeyser(Vector3 point)
+        {
+            var prefab = Resources.Load<GameObject>(AcidGeyserPath);
+            if (prefab != null)
+            {
+                Object.Destroy(Object.Instantiate(prefab, new Vector3(point.x, 0.12f, point.z), Quaternion.identity), 4f);
             }
         }
 

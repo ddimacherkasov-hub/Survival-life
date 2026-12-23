@@ -61,7 +61,7 @@ namespace SurvivalLife.Raid
             zone.transform.position = new Vector3(transform.position.x, 0f, transform.position.z);
             zone.AddComponent<HazardZone>().Setup(radius, burstDuration, dps, 0.6f, hazardMaterial,
                 new Color(0.45f, 0.95f, 0.15f), new Color(0.70f, 1f, 0.30f), DamageType.Acid);
-            EffectPool.AcidSplash(transform.position, radius);
+            EffectPool.AcidGeyser(transform.position);
         }
 
 #if UNITY_EDITOR

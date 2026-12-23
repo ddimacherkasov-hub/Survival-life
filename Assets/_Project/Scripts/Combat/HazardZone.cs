@@ -12,6 +12,7 @@ namespace SurvivalLife.Combat
     public class HazardZone : MonoBehaviour
     {
         private const float TickInterval = 0.25f;
+        private const string AcidShapeId = "_Froth"; // есть только у AcidSurface.shader
 
         private readonly HashSet<Health> affectedThisTick = new HashSet<Health>();
 
@@ -26,6 +27,7 @@ namespace SurvivalLife.Combat
         private float startTime;
         private Transform outer;
         private Transform inner;
+        private bool calm; // кислота и ил: один диск, растекается и не дрожит — всё движение в шейдере
 
         /// <summary>
         /// slow — множитель скорости внутри зоны (1 = без замедления, 0.4 = 40% скорости).
@@ -49,8 +51,17 @@ namespace SurvivalLife.Combat
                 Material burnt = Resources.Load<Material>(FireArea.GroundPath); // обугленная земля с жаром вместо ровного круга
                 material = burnt != null ? burnt : material;
             }
+            else if (type == DamageType.Acid && (material == null || !material.HasProperty(AcidShapeId)))
+            {
+                Material liquid = Resources.Load<Material>(FireArea.AcidGroundPath); // живая кислота; у бассейна в сцене материал свой
+                material = liquid != null ? liquid : material;
+            }
+            calm = material != null && material.HasProperty(AcidShapeId);
             outer = CreateDisc("Outer", 0.03f, material, outerColor);
-            inner = CreateDisc("Inner", 0.05f, material, innerColor);
+            if (!calm)
+            {
+                inner = CreateDisc("Inner", 0.05f, material, innerColor);
+            }
 
             // Живое пламя поверх диска (меню Survival Life → Effects → Create Fire); нет эффекта — только диск
             if (type == DamageType.Fire)
@@ -167,6 +178,13 @@ namespace SurvivalLife.Combat
             float left = endTime - Time.time;
             float grow = Mathf.Clamp01(life / 0.2f);  // быстро растекается
             float fade = Mathf.Clamp01(left / 0.6f);  // исчезает в конце
+            if (calm)
+            {
+                float spread = 1f - Mathf.Pow(1f - Mathf.Clamp01(life / 0.45f), 3f);
+                float size = radius * 2f * spread * Mathf.SmoothStep(0f, 1f, fade);
+                outer.localScale = new Vector3(size, 0.02f, size);
+                return;
+            }
             float wobble = 1f + Mathf.Sin(Time.time * 18f) * 0.04f + Mathf.Sin(Time.time * 7.3f) * 0.03f;
 
             float k = grow * fade * wobble;

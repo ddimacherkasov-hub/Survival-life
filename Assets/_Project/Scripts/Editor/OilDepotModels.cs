@@ -15,7 +15,7 @@ namespace SurvivalLife.EditorTools
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
-        private const string OilFolder = "Assets/_Project/Art/Models/Props/OilDepot/";
+        private const string PropsFolder = "Assets/_Project/Art/Models/Props/", OilFolder = PropsFolder + "OilDepot/";
 
         [MenuItem("Survival Life/Models/Dress Oil Depot")]
         public static void DressOilDepotInScene()
@@ -68,7 +68,8 @@ namespace SurvivalLife.EditorTools
         /// <summary>Модель в координатах карты. scale — в осях самой модели: x — вдоль, y — вверх, z — вглубь.</summary>
         private static GameObject Oil(Transform root, string id, Vector3 position, Quaternion rotation, Vector3? scale = null)
         {
-            GameObject model = PlaceJunkModel(root, id, OilFolder + id + ".prefab", Vector3.zero, Vector3.back);
+            int slash = id.IndexOf('/'); // «Treatment/Div_A» — модель другой локации
+            GameObject model = PlaceJunkModel(root, id.Substring(slash + 1), (slash < 0 ? OilFolder : PropsFolder) + id + ".prefab", Vector3.zero, Vector3.back);
             model.transform.SetPositionAndRotation(position, rotation);
             model.transform.localScale = scale ?? Vector3.one;
             return model;

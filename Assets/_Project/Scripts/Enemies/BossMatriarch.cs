@@ -199,7 +199,7 @@ namespace SurvivalLife.Enemies
                 Vector3 point = aimPoint + new Vector3(offset.x, 0f, offset.y);
                 TelegraphMarker.Spawn(point, puddleRadius, lobFlightTime, telegraphMaterial);
                 BossDebris.Launch(origin, point, lobFlightTime, puddleRadius * 0.6f, 6f, blobMaterial, 0.7f,
-                    landed => SpawnPuddle(landed));
+                    landed => SpawnPuddle(landed), Resources.Load<GameObject>(EffectPool.AcidGlobPath));
             }
         }
 

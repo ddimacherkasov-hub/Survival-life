@@ -172,7 +172,6 @@ namespace SurvivalLife.EditorTools
             Material accentMat = GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
             Material enemyMat = GetOrCreateMaterial("Enemy", new Color(0.80f, 0.22f, 0.20f));
             Material markerMat = GetOrCreateMaterial("AimMarker", AimMarkerColor);
-            Material spitMat = GetOrCreateMaterial("Spit", new Color(0.75f, 0.85f, 0.20f));
 
             Material pickupMat = GetOrCreateMaterial("Pickup", Color.white);
             Material grenadeMat = GetOrCreateMaterial("Grenade", new Color(0.20f, 0.32f, 0.18f));
@@ -227,7 +226,7 @@ namespace SurvivalLife.EditorTools
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
                 ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
                 ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
-            SpitProjectile spitPrefab = CreateSpitPrefab(spitMat);
+            SpitProjectile spitPrefab = CreateSpitPrefab(AcidBlobMaterial());
             List<(ZombieAI prefab, float weight)> zombies = CreateZombieVariants(zombieLoot, pickupPrefab, spitPrefab,
                 layout.ZombieIds);
             if (layout.CrateLoot != null)
