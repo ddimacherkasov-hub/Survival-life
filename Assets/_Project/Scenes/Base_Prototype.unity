@@ -47402,6 +47402,14 @@ MonoBehaviour:
   attacks: {fileID: 1222427517}
   raiders: {fileID: 1222427516}
   raiderTemplate: {fileID: 68798554}
+  raiderModels:
+  - {fileID: 11400000, guid: 1e15f8bc517b49c4a8532e8378eebfd6, type: 2}
+  - {fileID: 11400000, guid: 68516556eba14024baaa682f30d964fd, type: 2}
+  - {fileID: 11400000, guid: 90e7ba0903bd3504db7a12fddad8decd, type: 2}
+  raiderWeights:
+  - 5
+  - 3
+  - 2
   camp: {fileID: 1222427520}
   life: {fileID: 1354647431}
   zombieTemplate: {fileID: 87865915}

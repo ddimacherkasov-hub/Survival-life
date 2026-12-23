@@ -1280,6 +1280,18 @@ namespace SurvivalLife.EditorTools
             AddPart(raider.transform, PrimitiveType.Cube, "Rifle", new Vector3(0.2f, 1.3f, 0.45f), new Vector3(0.08f, 0.08f, 0.9f), gun);
             raider.SetActive(false);
             view.SetupRaidInEditor(camp.GetComponent<RaiderController>(), raider);
+            SetRaiderModels(view);
+        }
+
+        /// <summary>Налёт показывает модели рейдеров из рейдов (R_shooter, R_brawler, R_sniper); нет их — заглушка выше.</summary>
+        internal static void SetRaiderModels(NightBattleView view)
+        {
+            const string enemies = "Assets/_Project/Data/Enemies/";
+            view.SetRaiderModelsInEditor(
+                AssetDatabase.LoadAssetAtPath<SurvivalLife.Enemies.RaiderData>(enemies + "R_shooter.asset"),
+                AssetDatabase.LoadAssetAtPath<SurvivalLife.Enemies.RaiderData>(enemies + "R_brawler.asset"),
+                AssetDatabase.LoadAssetAtPath<SurvivalLife.Enemies.RaiderData>(enemies + "R_sniper.asset"));
+            EditorUtility.SetDirty(view);
         }
 
         private static void AddPart(Transform parent, PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)

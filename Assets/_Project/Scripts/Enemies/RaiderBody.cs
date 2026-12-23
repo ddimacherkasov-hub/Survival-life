@@ -15,6 +15,7 @@ namespace SurvivalLife.Enemies
         private enum Hand { Free, Aim, Shot, Reload, Throw }
 
         private static readonly int HandRateId = Animator.StringToHash("HandRate");
+        private static readonly int HitId = Animator.StringToHash("Hit");
         private static readonly int BodyRateId = Animator.StringToHash("BodyRate");
 
         private const int BodyLayer = 0;
@@ -162,6 +163,13 @@ namespace SurvivalLife.Enemies
         {
             flashNow = true;
             Go(Hand.Shot, 1f, 0.03f);
+        }
+
+        /// <summary>Попали и сдвинули с места (налёт на базу, там нет Health): вздрагивает, а сдвиг за шаг не считает.</summary>
+        public void Flinch()
+        {
+            lastPosition = transform.position;
+            animator.SetTrigger(HitId);
         }
 
         /// <summary>Перезарядка закончится ровно через <paramref name="seconds"/>, как в бою.</summary>
