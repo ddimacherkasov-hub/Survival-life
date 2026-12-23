@@ -14,6 +14,8 @@ namespace SurvivalLife.Enemies
     /// (IsRaiderLeaderRecovering) — в лагере его нет, охрана на месте.
     /// В бою: держит дистанцию 8–15 м, перебегает; очередь из автомата; вблизи — обрез веером;
     /// гранаты (красный круг); поднимает тревогу всем рейдерам лагеря; в ярости и по таймеру зовёт подкрепление.
+    /// Модель и <see cref="SorvanetsBody"/> только показывают: пули видно из дула, гранату — из руки. Урон, разброс и
+    /// частота те же, что на кубиках; если рука ещё занята, выстрел чуть ждёт, а перезарядка считается от срока.
     /// </summary>
     public class BossSorvanets : BossBase
     {
@@ -57,6 +59,20 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float preferredMin = 8f;
         [SerializeField] private float preferredMax = 15f;
 
+        [Header("Вид выстрелов (EffectBurst)")]
+        [SerializeField] private GameObject rifleFlash;
+        [SerializeField] private GameObject rifleShell;
+        [SerializeField] private GameObject sawedFlash;
+        [SerializeField] private GameObject sawedShell;
+
+        private const float SawedOutAt = 2.5f;     // за сколько метров до дистанции обреза достаёт его
+        private const float SawedAwayAt = 4.5f;    // и с какого запаса убирает
+        private const float HandPatience = 0.9f;   // дольше этого занятую руку не ждёт
+        private const float ThrowRoom = 1f;        // вблизи кидает, если до следующего выстрела обреза есть столько секунд
+        private const float MinShotGap = 0.75f;    // доля перезарядки обреза, раньше которой второй раз не стреляет
+        private const float SmokeWindup = 0.5f;
+        private const float SmokeRise = 0.2f;      // разгибается после удара шашкой
+
         private readonly RaycastHit[] losHits = new RaycastHit[16];
         private readonly List<RaiderAI> reinforcements = new List<RaiderAI>();
         private float nextBurst;
@@ -65,9 +81,19 @@ namespace SurvivalLife.Enemies
         private float nextReinforcements;
         private float nextReposition;
         private bool escaping;
+        private SorvanetsBody body;
+        private bool sawedOut;
+        private float shotDue = -1f;    // когда обрез должен был выстрелить (ждём руку)
+        private float grenadeDue = -1f;
 
         public override string DefeatedTextKey => "ui.boss.escaped";
         protected override bool MarksLocationDefeated => false;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            body = SorvanetsBody.Attach(Visual, rifleFlash, rifleShell, sawedFlash, sawedShell);
+        }
 
         protected override void OnEnable()
         {
@@ -96,6 +122,12 @@ namespace SurvivalLife.Enemies
 
         private void OnAwakened()
         {
+            agent.updateRotation = false; // поворот — только FaceTowards: иначе на бегу агент разворачивал его боком к герою
+            if (body != null)
+            {
+                body.Wake();
+                body.Whistle();
+            }
             AlertCamp();
             nextReinforcements = Time.time + reinforcementInterval;
         }
@@ -136,6 +168,11 @@ namespace SurvivalLife.Enemies
             float distance = FlatDistance(targetPos);
             bool sees = HasLineOfSight(targetPos);
             FaceTowards(targetPos, 360f);
+            if (body != null)
+            {
+                sawedOut = distance <= shotgunRange + (sawedOut ? SawedAwayAt : SawedOutAt);
+                body.Aim(target.transform, sawedOut);
+            }
 
             if (Time.time >= nextReinforcements)
             {
@@ -144,17 +181,47 @@ namespace SurvivalLife.Enemies
             }
 
             // Обрез вблизи
-            if (distance <= shotgunRange && sees && Time.time >= nextShotgun)
+            if (shotDue < 0f && distance <= shotgunRange && sees && Time.time >= nextShotgun)
             {
-                FireFan(shotgunPellets, shotgunDamage, shotgunSpread, shotgunRange + 2f);
-                nextShotgun = Time.time + shotgunCooldown * CooldownMultiplier;
+                shotDue = Time.time;
+            }
+            if (shotDue >= 0f && (body == null || body.SawedReady || Time.time >= shotDue + HandPatience))
+            {
+                FireFan(shotgunPellets, shotgunDamage, shotgunSpread, shotgunRange + 2f,
+                    body != null && body.SawedReady ? body.SawedMuzzle : (Vector3?)null);
+                if (body != null)
+                {
+                    body.ShootSawed();
+                }
+                // Перезарядка — от срока, но два выстрела подряд не сливаются в один двойной
+                float cooldown = shotgunCooldown * CooldownMultiplier;
+                nextShotgun = Mathf.Max(shotDue + cooldown, Time.time + cooldown * MinShotGap);
+                shotDue = -1f;
             }
 
             // Граната, если герой не слишком близко
             if (grenadePrefab != null && Time.time >= nextGrenade && distance > 6f && distance < 20f)
             {
-                ThrowGrenade(targetPos);
                 nextGrenade = Time.time + grenadeCooldown * CooldownMultiplier;
+                if (body == null)
+                {
+                    ThrowGrenade(targetPos);
+                }
+                else
+                {
+                    grenadeDue = Time.time;
+                }
+            }
+            // Замах — до броска, чтобы между красным кругом и взрывом оставалось столько же времени, сколько всегда
+            if (grenadeDue >= 0f && !body.Throwing && (distance > shotgunRange ||
+                (shotDue < 0f && nextShotgun - Time.time >= ThrowRoom) || Time.time >= grenadeDue + HandPatience))
+            {
+                grenadeDue = -1f;
+                body.Throw();
+            }
+            if (body != null && body.TakeGrenade())
+            {
+                ThrowGrenade(targetPos);
             }
 
             // Очередь из автомата
@@ -192,18 +259,26 @@ namespace SurvivalLife.Enemies
 
         private IEnumerator Burst()
         {
+            if (body != null)
+            {
+                body.Burst();
+            }
             for (int i = 0; i < burstSize; i++)
             {
                 if (target == null || escaping || IsFinished)
                 {
                     yield break;
                 }
-                FireFan(1, burstDamage, burstSpread, burstRange);
+                FireFan(1, burstDamage, burstSpread, burstRange, body != null ? body.RifleMuzzle : (Vector3?)null);
+                if (body != null)
+                {
+                    body.FlashRifle();
+                }
                 yield return new WaitForSeconds(1f / burstRate);
             }
         }
 
-        private void FireFan(int pellets, float damage, float spread, float range)
+        private void FireFan(int pellets, float damage, float spread, float range, Vector3? muzzle = null)
         {
             if (target == null)
             {
@@ -222,7 +297,7 @@ namespace SurvivalLife.Enemies
             for (int i = 0; i < pellets; i++)
             {
                 Vector3 shot = Quaternion.Euler(0f, Random.Range(-spread * 0.5f, spread * 0.5f), 0f) * dir;
-                RaiderBullet.Fire(origin, shot, 48f, damage, range, player, bulletMaterial);
+                RaiderBullet.Fire(origin, shot, 48f, damage, range, player, bulletMaterial, muzzle);
             }
             NoiseEvents.Emit(transform.position, 20f);
         }
@@ -230,9 +305,33 @@ namespace SurvivalLife.Enemies
         private void ThrowGrenade(Vector3 point)
         {
             Vector3 start = transform.position + Vector3.up * 0.5f * BodyScale + transform.forward * 0.5f;
+            if (body != null && HandIsClear(start, body.HandPoint))
+            {
+                start = body.HandPoint;
+            }
             TelegraphMarker.Spawn(point, grenadeRadius, grenadeFuse, telegraphMaterial);
             ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
+            if (body != null)
+            {
+                body.Dress(grenade.gameObject);
+            }
             grenade.Launch(start, point + Vector3.up * 0.15f, 1f);
+        }
+
+        /// <summary>Рука не торчит сквозь стену: иначе граната полетела бы с той стороны.</summary>
+        private bool HandIsClear(Vector3 from, Vector3 to)
+        {
+            Vector3 way = to - from;
+            int count = Physics.RaycastNonAlloc(from, way.normalized, losHits, way.magnitude + 0.2f, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (!losHits[i].collider.transform.IsChildOf(transform))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private bool HasLineOfSight(Vector3 targetPos)
@@ -278,6 +377,10 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
+            if (body != null)
+            {
+                body.Whistle();
+            }
             reinforcements.RemoveAll(r => r == null || r.IsDead);
             int toSpawn = Mathf.Min(count, maxReinforcementsAlive - reinforcements.Count);
             Vector3 heroPos = target != null ? target.transform.position : transform.position;
@@ -317,8 +420,6 @@ namespace SurvivalLife.Enemies
             escaping = true;
             yield return null; // урон этого кадра уже посчитан
 
-            SmokeCloud.Spawn(transform.position, 14, 2.5f, smokeMaterial);
-            IsometricCameraFollow.ShakeMain(0.2f, 0.3f);
             FinishWithoutDeath(); // лут, опыт, boss_kills:raider_camp, полоска «РАНЕН И СБЕЖАЛ»
             GameSession.Instance.RegisterRaiderLeaderWounded();
 
@@ -329,10 +430,27 @@ namespace SurvivalLife.Enemies
             }
             health.enabled = false;
 
+            // Хватает с пояса шашку и бьёт ею оземь — дым
+            if (body != null)
+            {
+                StopMoving();
+                body.SlamSmoke(SmokeWindup);
+                yield return new WaitForSeconds(SmokeWindup);
+            }
+            Vector3 can = body != null ? Vector3.Lerp(transform.position, body.HandPoint, 0.4f) : transform.position; // и сам в дыму
+            SmokeCloud.Spawn(new Vector3(can.x, transform.position.y, can.z), 14, 2.5f, smokeMaterial);
+            IsometricCameraFollow.ShakeMain(0.2f, 0.3f);
+            if (body != null)
+            {
+                yield return new WaitForSeconds(SmokeRise);
+                body.Flee();
+            }
+
             // Бежит к запасному выходу и исчезает в дыму
             if (agent.enabled && agent.isOnNavMesh)
             {
                 agent.isStopped = false;
+                agent.updateRotation = true; // теперь бежит, куда глаза глядят
                 agent.speed = (data != null ? data.chaseSpeed : 3.5f) * escapeSpeedMultiplier;
                 agent.SetDestination(escapePoint);
             }

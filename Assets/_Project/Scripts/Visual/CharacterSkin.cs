@@ -62,5 +62,8 @@ namespace SurvivalLife.Visual
         public MaterialOverride[] materials = new MaterialOverride[0];
         [Tooltip("Какие «кубики» не прятать (по имени объекта)")]
         public string[] keepParts = new string[0];
+        [Tooltip("Красный силуэт за стеной: преграда должна быть ближе к камере на столько метров. 0 — сам по росту. " +
+                 "Больше — если оружие или руки далеко от тела и силуэт рисуется поверх него самого")]
+        [Min(0f)] public float silhouetteBias;
     }
 }

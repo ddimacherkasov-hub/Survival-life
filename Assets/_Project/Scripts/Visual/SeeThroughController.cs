@@ -48,6 +48,7 @@ namespace SurvivalLife.Visual
         private Material heroMaterial;
         private Material enemyMaterial;
         private Material giantMaterial;
+        private Dictionary<float, Material> ownMaterials;
         private bool heroSilhouette;
         private bool inRaid;
         private int positionId;
@@ -104,6 +105,13 @@ namespace SurvivalLife.Visual
             if (giantMaterial != null)
             {
                 Destroy(giantMaterial);
+            }
+            if (ownMaterials != null)
+            {
+                foreach (Material material in ownMaterials.Values)
+                {
+                    Destroy(material);
+                }
             }
         }
 
@@ -201,6 +209,11 @@ namespace SurvivalLife.Visual
                 {
                     bool giant = health.TryGetComponent(out Collider body) && body.bounds.size.y > GiantHeight;
                     entry = new Entry { Material = giant ? giantMaterial : enemyMaterial };
+                    if (enemyMaterial != null && health.TryGetComponent(out CharacterVisual visual) && visual.Skin != null &&
+                        visual.Skin.silhouetteBias > 0f)
+                    {
+                        entry.Material = OwnMaterial(visual.Skin.silhouetteBias);
+                    }
                     enemies.Add(health, entry);
                     Refresh(entry, health.gameObject, entry.Material, false);
                 }
@@ -225,6 +238,19 @@ namespace SurvivalLife.Visual
             {
                 enemies.Remove(dead);
             }
+        }
+
+        /// <summary>Силуэт со своим запасом (CharacterSkin.silhouetteBias): один материал на запас.</summary>
+        private Material OwnMaterial(float bias)
+        {
+            ownMaterials ??= new Dictionary<float, Material>();
+            if (!ownMaterials.TryGetValue(bias, out Material material) || material == null)
+            {
+                material = new Material(enemyMaterial) { name = "Silhouette_Own" };
+                material.SetFloat("_Bias", bias);
+                ownMaterials[bias] = material;
+            }
+            return material;
         }
 
         private static Vector3 TargetPoint(Health target)

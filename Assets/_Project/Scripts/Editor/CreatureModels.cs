@@ -15,7 +15,8 @@ namespace SurvivalLife.EditorTools
     /// Есть <see cref="Creature.Actions"/> — вместо атак по умолчанию свои действия, как у <see cref="BossModels"/> (триггер = окончание
     /// имени клипа, скорость — «&lt;имя&gt;Rate», пик клипа на 1 с).
     /// Сейчас: larva — Личинка, boss_matriarch — Матка, boss_ringmaster — Конферансье: человек, но с палочкой, челюстью и
-    /// фалдами на своих костях (Docs/02_Design/Models_Plan.md).
+    /// фалдами на своих костях; boss_sorvanets — Сорванец: человек с оружием на своих костях и отдельным слоем для верха тела
+    /// (<see cref="BuildGunman"/>) (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class CreatureModels
@@ -23,6 +24,7 @@ namespace SurvivalLife.EditorTools
         public const string LarvaId = "larva";
         public const string MatriarchId = "boss_matriarch";
         public const string RingmasterId = "boss_ringmaster";
+        public const string SorvanetsId = "boss_sorvanets";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
 
         private struct Creature
@@ -35,6 +37,8 @@ namespace SurvivalLife.EditorTools
             public bool Stands;         // не ходит: клипа ползания нет
             public string[] Actions;    // свои действия (CharacterVisual.Action)
             public string[] KeepParts;  // «кубики», которые остаются видны поверх модели
+            public float SilhouetteBias; // CharacterSkin.silhouetteBias: автомат далеко от тела
+            public bool Gunman;         // бежит в любую сторону, верх тела — отдельный слой, клипы ставит код (SorvanetsBody)
         }
 
         private static readonly Dictionary<string, Creature> Defaults = new Dictionary<string, Creature>
@@ -52,6 +56,8 @@ namespace SurvivalLife.EditorTools
                 Actions = new[] { "Vanish", "Appear", "Throw", "Conduct", "Strike", "Sweep" },
                 KeepParts = new[] { "Shadow" },
             },
+            // Размер 1.2: 2.7 м в высоту. RunSpeed — бег клипов: 3.8 м/с при этом размере, в ярости тот же клип в 1.35 раза быстрее
+            [SorvanetsId] = new Creature { Height = 2.25f, RunSpeed = 3.8f / 1.2f, Controller = "AC_BossSorvanets", Gunman = true, SilhouetteBias = 2.2f },
         };
 
         public static bool IsCreature(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
@@ -79,7 +85,8 @@ namespace SurvivalLife.EditorTools
                     clip.name = clip.name.Substring(bar + 1);
                 }
                 string lower = clip.name.ToLowerInvariant();
-                clip.loopTime = lower.Contains("idle") || lower.Contains("crawl");
+                clip.loopTime = lower.Contains("idle") || lower.Contains("crawl") || lower.Contains("run") ||
+                                lower.EndsWith("_lounge") || lower.EndsWith("_level");
             }
             return clips;
         }
@@ -130,6 +137,7 @@ namespace SurvivalLife.EditorTools
                 skin.height = c.Height;
                 skin.runSpeed = c.RunSpeed;
                 skin.fitStandingMesh = true;
+                skin.silhouetteBias = c.SilhouetteBias;
             }
             var keep = new List<string>(skin.keepParts ?? new string[0]);
             foreach (string part in c.KeepParts ?? new string[0])
@@ -160,7 +168,7 @@ namespace SurvivalLife.EditorTools
                     clips[(cut >= 0 ? clip.name.Substring(cut + 1) : clip.name).ToLowerInvariant()] = clip;
                 }
             }
-            foreach (string role in c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
+            foreach (string role in c.Gunman ? GunmanClips : c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
             {
                 if (!clips.ContainsKey(role))
                 {
@@ -201,6 +209,14 @@ namespace SurvivalLife.EditorTools
             {
                 controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
                 controller.RemoveLayer(0);
+            }
+            if (c.Gunman)
+            {
+                BuildGunman(controller, clips, AssetDatabase.LoadAssetAtPath<GameObject>(modelPath));
+                EditorUtility.SetDirty(controller);
+                AssetDatabase.SaveAssets();
+                report.Add("  аниматор " + controllerPath);
+                return controller;
             }
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             controller.AddParameter("Dead", AnimatorControllerParameterType.Bool);
@@ -299,6 +315,103 @@ namespace SurvivalLife.EditorTools
             AssetDatabase.SaveAssets();
             report.Add("  аниматор " + controllerPath);
             return controller;
+        }
+
+        private static readonly string[] GunmanClips =
+        {
+            "idle", "runforward", "runback", "runleft", "runright", "lounge", "smoke", "hurtrun", "draw", "level", "shot", "stow",
+            "throw", "whistle", "burst", "hit",
+        };
+
+        /// <summary>
+        /// Стрелок (Сорванец). Слой 0 — всё тело: ждёт (Lounge), бег в любую сторону по MoveX/MoveZ (Locomotion), дымовая шашка,
+        /// бег раненого. Слой 1 — верх тела от Spine: обрез, граната, свист; вес и переходы ставит SorvanetsBody. Слои 2 и 3 —
+        /// добавочные: отдача автомата и вздрагивание от попадания.
+        /// </summary>
+        private static void BuildGunman(AnimatorController controller, Dictionary<string, AnimationClip> clips, GameObject model)
+        {
+            foreach (string name in new[] { "Speed", "MoveX", "MoveZ" })
+            {
+                controller.AddParameter(name, AnimatorControllerParameterType.Float);
+            }
+            foreach (string name in new[] { "MoveRate", "BodyRate", "HandRate" })
+            {
+                controller.AddParameter(new AnimatorControllerParameter
+                    { name = name, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            }
+            controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+            foreach (string name in new[] { "Base Layer", "Hands", "Burst", "Hit" })
+            {
+                controller.AddLayer(name);
+            }
+            var mask = new AvatarMask { name = "UpperBody" };
+            AssetDatabase.AddObjectToAsset(mask, controller);
+            Transform[] bones = model.GetComponentsInChildren<Transform>(true);
+            mask.transformCount = bones.Length;
+            for (int i = 0; i < bones.Length; i++)
+            {
+                bool upper = false;
+                for (Transform t = bones[i]; t != null; t = t.parent)
+                {
+                    upper |= t.name == "Spine";
+                }
+                mask.SetTransformPath(i, AnimationUtility.CalculateTransformPath(bones[i], model.transform));
+                mask.SetTransformActive(i, upper);
+            }
+            EditorUtility.SetDirty(mask);
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[0].defaultWeight = 1f;
+            layers[1].avatarMask = mask;
+            layers[1].defaultWeight = 0f;
+            layers[2].blendingMode = layers[3].blendingMode = AnimatorLayerBlendingMode.Additive;
+            layers[2].defaultWeight = layers[3].defaultWeight = 1f;
+            controller.layers = layers;
+
+            AnimatorState State(int layer, string name, string clip, string rate = null)
+            {
+                AnimatorState state = controller.layers[layer].stateMachine.AddState(name);
+                state.motion = clip != null ? clips[clip] : null;
+                if (rate != null)
+                {
+                    state.speedParameter = rate;
+                    state.speedParameterActive = true;
+                }
+                return state;
+            }
+
+            controller.layers[0].stateMachine.defaultState = State(0, "Lounge", "lounge");
+            AnimatorState locomotion = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
+            locomotion.speedParameter = "MoveRate";
+            locomotion.speedParameterActive = true;
+            tree.blendType = BlendTreeType.FreeformDirectional2D;
+            tree.blendParameter = "MoveX";
+            tree.blendParameterY = "MoveZ";
+            tree.AddChild(clips["idle"], Vector2.zero);
+            tree.AddChild(clips["runforward"], Vector2.up);
+            tree.AddChild(clips["runback"], Vector2.down);
+            tree.AddChild(clips["runleft"], Vector2.left);
+            tree.AddChild(clips["runright"], Vector2.right);
+            State(0, "Smoke", "smoke", "BodyRate");
+            State(0, "HurtRun", "hurtrun", "BodyRate");
+
+            foreach (string name in new[] { "Draw", "Level", "Shot", "Stow", "Throw", "Whistle" })
+            {
+                State(1, name, name.ToLowerInvariant(), "HandRate");
+            }
+
+            controller.layers[2].stateMachine.defaultState = State(2, "Rest", null);
+            State(2, "Burst", "burst");
+            AnimatorState rest = State(3, "Rest", null);
+            controller.layers[3].stateMachine.defaultState = rest;
+            AnimatorState hit = State(3, "Hit", "hit");
+            AnimatorStateTransition enter = rest.AddTransition(hit);
+            enter.AddCondition(AnimatorConditionMode.If, 0f, "Hit");
+            enter.duration = 0.03f;
+            enter.hasExitTime = false;
+            AnimatorStateTransition exit = hit.AddTransition(rest);
+            exit.hasExitTime = true;
+            exit.exitTime = 0.9f;
+            exit.duration = 0.05f;
         }
 
         private static AnimatorState AddAction(AnimatorController controller, AnimatorStateMachine machine,

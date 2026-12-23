@@ -442687,6 +442687,10 @@ MonoBehaviour:
   bulletMaterial: {fileID: 2100000, guid: 74b95da707885094f9214213d227aac9, type: 2}
   preferredMin: 8
   preferredMax: 15
+  rifleFlash: {fileID: 1551641860299686760, guid: 645835b043672cf4db2b09c34b3906ec, type: 3}
+  rifleShell: {fileID: 4768173282930985455, guid: 133bd5efb13ffec43909526f73d9f6b2, type: 3}
+  sawedFlash: {fileID: 6919223953290607163, guid: de705061d94ec424381bcd647371ba36, type: 3}
+  sawedShell: {fileID: 2047336097265918957, guid: cef2a728285cc1049bd33dcfbe92dc6d, type: 3}
 --- !u!114 &1987465164
 MonoBehaviour:
   m_ObjectHideFlags: 0

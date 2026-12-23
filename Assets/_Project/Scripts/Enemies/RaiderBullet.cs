@@ -6,10 +6,13 @@ namespace SurvivalLife.Enemies
     /// <summary>
     /// Пуля рейдера: летит, бьёт героя (проверка по расстоянию — герой на слое Ignore Raycast), зомби, бочки.
     /// Своих (рейдеров) пролетает. Стены останавливают.
+    /// Задано дуло (muzzle) — видимая пуля вылетает из него и за первые метры ложится на настоящую линию полёта;
+    /// попадания от этого не меняются.
     /// </summary>
     public class RaiderBullet : MonoBehaviour
     {
         private const float PlayerRadius = 0.55f;
+        private const float SettleDistance = 5f; // за сколько метров видимая пуля сходит от дула на линию полёта
 
         private readonly RaycastHit[] hits = new RaycastHit[12];
         private Vector3 direction;
@@ -18,17 +21,25 @@ namespace SurvivalLife.Enemies
         private float maxDistance;
         private float traveled;
         private Health player;
+        private Transform shell;      // видимая пуля, если вылетает из дула
+        private Vector3 shellOffset;
 
         public static void Fire(Vector3 origin, Vector3 dir, float speed, float damage, float range, Health player,
-            Material material)
+            Material material, Vector3? muzzle = null)
         {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(cube.GetComponent<Collider>());
+            GameObject go = muzzle.HasValue ? new GameObject() : cube;
             go.name = "RaiderBullet";
-            Destroy(go.GetComponent<Collider>());
             go.transform.position = origin;
             go.transform.rotation = Quaternion.LookRotation(dir);
-            go.transform.localScale = new Vector3(0.06f, 0.06f, 0.7f);
-            var rend = go.GetComponent<Renderer>();
+            if (muzzle.HasValue)
+            {
+                cube.name = "Shell";
+                cube.transform.SetParent(go.transform, false);
+            }
+            cube.transform.localScale = new Vector3(0.06f, 0.06f, 0.7f);
+            var rend = cube.GetComponent<Renderer>();
             if (material != null)
             {
                 rend.sharedMaterial = material;
@@ -41,7 +52,23 @@ namespace SurvivalLife.Enemies
             bullet.damage = damage;
             bullet.maxDistance = range;
             bullet.player = player;
+            if (muzzle.HasValue)
+            {
+                bullet.shell = cube.transform;
+                bullet.shellOffset = muzzle.Value - origin;
+                bullet.PlaceShell();
+            }
         }
+
+        private void PlaceShell()
+        {
+            Vector3 now = ShellAt(traveled);
+            shell.SetPositionAndRotation(transform.position + now,
+                Quaternion.LookRotation(direction * 0.2f + ShellAt(traveled + 0.2f) - now));
+        }
+
+        private Vector3 ShellAt(float distance) =>
+            shellOffset * (1f - Mathf.SmoothStep(0f, 1f, distance / SettleDistance));
 
         private void Update()
         {
@@ -104,6 +131,10 @@ namespace SurvivalLife.Enemies
 
             transform.position = from + direction * step;
             traveled += step;
+            if (shell != null)
+            {
+                PlaceShell();
+            }
             if (traveled >= maxDistance)
             {
                 Destroy(gameObject);

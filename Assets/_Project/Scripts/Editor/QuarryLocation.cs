@@ -744,6 +744,12 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("escapePoint").vector3Value = new Vector3(-30f, 0f, 216f); // за штабом
             so.FindProperty("smokeMaterial").objectReferenceValue = smoke;
             so.FindProperty("bulletMaterial").objectReferenceValue = bulletMat;
+            foreach (var (field, effect) in new[] { ("rifleFlash", "FX_Muzzle_Auto"), ("rifleShell", "FX_Shell_Rifle"),
+                         ("sawedFlash", "FX_Muzzle_Shotgun"), ("sawedShell", "FX_Shell_Shotgun") })
+            {
+                so.FindProperty(field).objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Effects/" + effect + ".prefab");
+            }
             so.FindProperty("grenadePrefab").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<Grenade>("Assets/_Project/Prefabs/P_Grenade.prefab");
             so.FindProperty("reinforcementPoint").vector3Value = new Vector3(0f, 0f, 186f); // у дверей штаба

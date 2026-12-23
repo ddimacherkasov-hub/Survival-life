@@ -2,10 +2,16 @@ using UnityEngine;
 
 namespace SurvivalLife.Enemies
 {
-    /// <summary>Дымовая шашка: серые клубы раздуваются и тают (Сорванец уходит в дыму).</summary>
+    /// <summary>
+    /// Дымовая шашка: клубы раздуваются и тают (Сорванец уходит в дыму). Вид — Resources/Effects/FX_SmokeScreen
+    /// (меню Survival Life → Effects → Create Smoke Screen); нет его — серые шары.
+    /// </summary>
     public class SmokeCloud : MonoBehaviour
     {
         private const float Lifetime = 4f;
+        private const string EffectPath = "Effects/FX_SmokeScreen";
+        private const float EffectRadius = 2.5f; // под такой радиус сделан эффект
+        private const float EffectSeconds = 6f;
 
         private Transform[] puffs;
         private float[] maxSize;
@@ -14,6 +20,14 @@ namespace SurvivalLife.Enemies
 
         public static void Spawn(Vector3 position, int count, float radius, Material material)
         {
+            var effect = Resources.Load<GameObject>(EffectPath);
+            if (effect != null)
+            {
+                GameObject cloud = Instantiate(effect, new Vector3(position.x, 0.1f, position.z), Quaternion.identity);
+                cloud.transform.localScale = Vector3.one * (radius / EffectRadius);
+                Destroy(cloud, EffectSeconds);
+                return;
+            }
             var go = new GameObject("SmokeCloud");
             go.transform.position = position;
             go.AddComponent<SmokeCloud>().Build(count, radius, material);

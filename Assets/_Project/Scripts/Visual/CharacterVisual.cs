@@ -79,6 +79,7 @@ namespace SurvivalLife.Visual
         public Animator Animator => animator;
         public Transform Model => model;
         public bool IsDead => dead;
+        public CharacterSkin Skin => activeSkin;
 
         /// <summary>Повесить модель на персонажа. null — скина/модели нет (остаются кубики).</summary>
         public static CharacterVisual Attach(GameObject root, CharacterSkin skin, float bodyScale = 1f)
