@@ -180,6 +180,18 @@ namespace SurvivalLife.Visual
 
         public void Attack() => Trigger(attackId);
 
+        /// <summary>Попали и сдвинули с места (ночной бой на базе, там нет Health): вздрагивает, а сдвиг за шаг не считает.</summary>
+        public void Flinch()
+        {
+            lastPosition = transform.position;
+            if (Time.time < nextHit)
+            {
+                return;
+            }
+            nextHit = Time.time + HitInterval;
+            Trigger(hitId);
+        }
+
         public void Scream(float windup)
         {
             if (dead || screamId == 0 || !animator) return;

@@ -10,7 +10,7 @@ namespace SurvivalLife.Camp
     /// Пока идёт бой: заглушки-зомби бредут из темноты к ограде и бьются в неё (частокол и турели вспыхивают),
     /// охранники на постах и турели стреляют (трассер + вспышка), попавшие падают, на их место приходят новые;
     /// охрана кричит. После расчёта: отбились — орда редеет и отходит; прорыв — оставшиеся лезут в лагерь и исчезают.
-    /// Позже вместо заглушек — 3D-зомби из рейда (напарник).
+    /// Зомби — модели из рейдов (<see cref="HordeFigure"/>); нет их — заглушки.
     /// Днём так же показывается налёт рейдеров (9.2, RaiderController): люди останавливаются поодаль от ограды
     /// и стреляют по обороне, охрана отвечает; прорыв — бегут в лагерь.
     /// </summary>
@@ -30,8 +30,10 @@ namespace SurvivalLife.Camp
             public FireArea Fire;
             /// <summary>Убит (а не просто ушёл за край).</summary>
             public bool Killed;
-            /// <summary>3D-модель рейдера; null — кубики или зомби.</summary>
-            public RaidFigure Figure;
+            /// <summary>3D-модель рейдера или зомби; null — кубики.</summary>
+            public BattleFigure Figure;
+            public RaidFigure Raider;
+            public HordeFigure Horde;
         }
 
         /// <summary>Граната или Молотов рейдера в полёте: светящаяся точка по дуге к ограде.</summary>
@@ -67,6 +69,12 @@ namespace SurvivalLife.Camp
         [SerializeField] private CampLife life;
         [Tooltip("Заглушка зомби (неактивная): копии бредут к ограде")]
         [SerializeField] private GameObject zombieTemplate;
+        [Tooltip("Модели зомби орды (из Z_Walker, Z_Runner, Z_Police) — только вид. Пусто — кубики")]
+        [SerializeField] private HordeFigure.Look[] hordeModels = new HordeFigure.Look[0];
+        [Tooltip("Модели выходят из темноты на таком расстоянии от ограды (м)")]
+        [SerializeField] private float hordeApproach = 6f;
+        [Tooltip("Больше убитых зомби на земле не лежит — дорого для телефона")]
+        [SerializeField] private int maxBodies = 6;
         [Tooltip("Материал трассера (неосвещённый, яркий)")]
         [SerializeField] private Material tracerMaterial;
         [Tooltip("Материал струи огнемёта (неосвещённый, оранжевый)")]
@@ -100,7 +108,7 @@ namespace SurvivalLife.Camp
         [SerializeField] private float shootRange = 16f;
 
         private readonly List<Zombie> zombies = new List<Zombie>();
-        private readonly List<GameObject> bodies = new List<GameObject>(); // убитые рейдеры: ещё лежат
+        private readonly List<BattleFigure> bodies = new List<BattleFigure>(); // убитые модели: ещё лежат
         private readonly List<Shooter> shooters = new List<Shooter>();
         private readonly List<Vector3> focusPoints = new List<Vector3>();
         private readonly List<(LineRenderer line, Light light, float until)> flashes =
@@ -270,7 +278,7 @@ namespace SurvivalLife.Camp
                     // Прорыв: лезут в лагерь
                     z.State = ZState.Leaving;
                     z.Target = new Vector3(Random.Range(-8f, 8f), 0f, Random.Range(-8f, 8f));
-                    z.Speed *= 1.6f;
+                    z.Speed = z.Horde != null ? Random.Range(2.2f, 3.4f) : z.Speed * 1.6f; // модели зомби — бегом
                 }
                 else if (Random.value < 0.5f)
                 {
@@ -282,7 +290,7 @@ namespace SurvivalLife.Camp
                     z.State = ZState.Leaving; // отходят в темноту
                     z.Speed *= z.Figure != null ? 1.6f : 1f; // бегут, а не уходят шагом
                     Vector3 dir = Flat(z.Go.transform.position).normalized;
-                    z.Target = dir * (spawnRadius + 6f);
+                    z.Target = z.Horde != null ? FencePoint(dir) + dir * (hordeApproach + 6f) : dir * (spawnRadius + 6f);
                 }
             }
             SayBattleLine(raidMode
@@ -298,9 +306,12 @@ namespace SurvivalLife.Camp
                 Destroy(z.Go);
             }
             zombies.Clear();
-            foreach (GameObject body in bodies)
+            foreach (BattleFigure body in bodies)
             {
-                Destroy(body);
+                if (body != null)
+                {
+                    Destroy(body.gameObject);
+                }
             }
             bodies.Clear();
             foreach (Throw thrown in throws)
@@ -334,18 +345,25 @@ namespace SurvivalLife.Camp
             }
             Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
             Vector3 start = dir * (spawnRadius + Random.Range(-1.5f, 3f));
+            if (!raidMode && hordeModels.Length > 0)
+            {
+                start = FencePoint(dir) + dir * (hordeApproach + Random.Range(-1.5f, 3f)); // не из-за спины ограды на углах
+            }
             GameObject go = Instantiate(raidMode ? raiderTemplate : zombieTemplate, start, Quaternion.LookRotation(-dir), transform);
             go.name = raidMode ? "RaidRaider" : "HordeZombie";
             go.SetActive(true);
-            RaidFigure figure = raidMode ? RaidFigure.Attach(go, PickRaider()) : null;
-            if (figure != null)
+            RaidFigure raider = raidMode ? RaidFigure.Attach(go, PickRaider()) : null;
+            HordeFigure horde = raidMode ? null : HordeFigure.Attach(go, PickHorde());
+            if (raider != null)
             {
-                figure.AimAt(PickFocus());
+                raider.AimAt(PickFocus());
             }
             zombies.Add(new Zombie
             {
                 Go = go,
-                Figure = figure,
+                Figure = raidMode ? raider : horde,
+                Raider = raider,
+                Horde = horde,
                 State = ZState.Walking,
                 // Рейдеры встают поодаль и стреляют, зомби лезут к самой ограде
                 Target = raidMode ? FencePoint(dir) + dir * Random.Range(3f, 5.5f) : FencePoint(dir),
@@ -372,6 +390,25 @@ namespace SurvivalLife.Camp
                 }
             }
             return null;
+        }
+
+        private HordeFigure.Look PickHorde()
+        {
+            float total = 0f;
+            foreach (HordeFigure.Look look in hordeModels)
+            {
+                total += look.weight;
+            }
+            float roll = Random.value * total;
+            foreach (HordeFigure.Look look in hordeModels)
+            {
+                roll -= look.weight;
+                if (roll <= 0f)
+                {
+                    return look;
+                }
+            }
+            return default;
         }
 
         /// <summary>Куда стрелять рейдеру: случайная постройка обороны или пост охраны, иначе — в сторону лагеря.</summary>
@@ -440,12 +477,12 @@ namespace SurvivalLife.Camp
                 case ZState.AtFence when raidMode:
                 {
                     // Рейдер на позиции: стреляет по обороне
-                    if (z.Figure != null)
+                    if (z.Raider != null)
                     {
-                        z.Figure.Hold(dt);
-                        if (z.Figure.TakeGrenade())
+                        z.Raider.Hold(dt);
+                        if (z.Raider.TakeGrenade())
                         {
-                            ThrowAtFence(z, z.Figure.Chest);
+                            ThrowAtFence(z, z.Raider.Chest);
                         }
                     }
                     z.Timer -= dt;
@@ -458,8 +495,16 @@ namespace SurvivalLife.Camp
                 }
                 case ZState.AtFence:
                 {
-                    // Бьётся в ограду
-                    t.position = z.Target - Flat(z.Target).normalized * (Mathf.Sin(z.Phase * 6f) * 0.12f); // в ограду и назад
+                    // Бьётся в ограду: модель — руками, заглушка — всем телом
+                    if (z.Horde != null)
+                    {
+                        if (!ending)
+                        {
+                            t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(-Facing(z.Target)), 180f * dt);
+                            z.Horde.Claw(z.Timer - dt);
+                        }
+                    }
+                    else t.position = z.Target - Flat(z.Target).normalized * (Mathf.Sin(z.Phase * 6f) * 0.12f); // в ограду и назад
                     z.Timer -= dt;
                     if (z.Timer <= 0f && !ending)
                     {
@@ -481,6 +526,10 @@ namespace SurvivalLife.Camp
                         t.position += Vector3.down * dt * (z.Fire != null ? 0.3f : 0.9f);
                         t.localRotation = Quaternion.Slerp(t.localRotation, t.localRotation * Quaternion.Euler(70f, 0f, 0f), dt * 3f);
                     }
+                    if (z.Horde != null && z.Fire != null)
+                    {
+                        z.Horde.KeepFire(z.Fire.transform);
+                    }
                     if (z.Timer <= 0f)
                     {
                         zombies.Remove(z);
@@ -489,7 +538,12 @@ namespace SurvivalLife.Camp
                         {
                             z.Figure.LeaveBody(); // модель упала — пусть полежит
                             bodies.RemoveAll(b => b == null);
-                            bodies.Add(z.Go);
+                            bodies.Add(z.Figure);
+                            if (!raidMode && bodies.Count > maxBodies)
+                            {
+                                bodies[0].SinkNow();
+                                bodies.RemoveAt(0);
+                            }
                         }
                         else
                         {
@@ -549,10 +603,10 @@ namespace SurvivalLife.Camp
         /// <summary>Рейдер стреляет по ближайшей постройке обороны (или в сторону лагеря).</summary>
         private void RaiderShoot(Zombie z)
         {
-            Vector3 from = z.Figure != null ? z.Figure.Muzzle : z.Go.transform.position + Vector3.up * 1.2f;
-            Vector3 aim = z.Figure != null ? z.Figure.Aim : PickFocus();
+            Vector3 from = z.Raider != null ? z.Raider.Muzzle : z.Go.transform.position + Vector3.up * 1.2f;
+            Vector3 aim = z.Raider != null ? z.Raider.Aim : PickFocus();
             Vector3 look = Flat(aim - z.Go.transform.position);
-            if (z.Figure == null && look.sqrMagnitude > 0.01f)
+            if (z.Raider == null && look.sqrMagnitude > 0.01f)
             {
                 z.Go.transform.rotation = Quaternion.LookRotation(look);
             }
@@ -560,9 +614,9 @@ namespace SurvivalLife.Camp
             if (Time.time >= nextThrow && Random.value < raiderThrowChance)
             {
                 nextThrow = Time.time + raiderThrowCooldown;
-                if (z.Figure != null)
+                if (z.Raider != null)
                 {
-                    z.Figure.Throw(); // полетит, когда рука разожмётся (MoveZombie)
+                    z.Raider.Throw(); // полетит, когда рука разожмётся (MoveZombie)
                 }
                 else
                 {
@@ -570,10 +624,10 @@ namespace SurvivalLife.Camp
                 }
                 return;
             }
-            if (z.Figure != null)
+            if (z.Raider != null)
             {
-                z.Figure.Shoot(); // вспышка и гильзы — у своего ствола
-                z.Figure.AimAt(PickFocus()); // за паузу довернётся к следующей цели
+                z.Raider.Shoot(); // вспышка и гильзы — у своего ствола
+                z.Raider.AimAt(PickFocus()); // за паузу довернётся к следующей цели
             }
             else
             {
@@ -960,6 +1014,11 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Наружу поперёк ограды в этой точке (ограда — квадрат).</summary>
+        private static Vector3 Facing(Vector3 point) => Mathf.Abs(point.x) > Mathf.Abs(point.z)
+            ? new Vector3(Mathf.Sign(point.x), 0f, 0f)
+            : new Vector3(0f, 0f, Mathf.Sign(point.z));
+
         private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
 #if UNITY_EDITOR
@@ -989,6 +1048,8 @@ namespace SurvivalLife.Camp
             raiders = raiderController;
             raiderTemplate = template;
         }
+
+        public void SetHordeModelsInEditor(HordeFigure.Look[] models) => hordeModels = models;
 
         public void SetRaiderModelsInEditor(params RaiderData[] models) => raiderModels = models;
 #endif

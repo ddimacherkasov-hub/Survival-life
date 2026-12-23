@@ -47413,6 +47413,33 @@ MonoBehaviour:
   camp: {fileID: 1222427520}
   life: {fileID: 1354647431}
   zombieTemplate: {fileID: 87865915}
+  hordeModels:
+  - skin: {fileID: 11400000, guid: 90deec0391db08445985f65d027cdca9, type: 2}
+    scale: 1
+    weight: 2.5
+  - skin: {fileID: 11400000, guid: 191a66fe4924c8a4ebab86d205a387e1, type: 2}
+    scale: 1
+    weight: 2.5
+  - skin: {fileID: 11400000, guid: 4f852c863cfb2664b9e384c7002e0c9d, type: 2}
+    scale: 0.85
+    weight: 0.625
+  - skin: {fileID: 11400000, guid: 1537bccb1ba4eee499cf13ece494580f, type: 2}
+    scale: 0.85
+    weight: 0.625
+  - skin: {fileID: 11400000, guid: 027ca00754e518b49ba28fdcfb3aa224, type: 2}
+    scale: 0.85
+    weight: 0.625
+  - skin: {fileID: 11400000, guid: e0eb81550c6969f458f1625fde2c2a33, type: 2}
+    scale: 0.85
+    weight: 0.625
+  - skin: {fileID: 11400000, guid: f10c198b4b5f8b142a3678bb11df1414, type: 2}
+    scale: 1
+    weight: 0.75
+  - skin: {fileID: 11400000, guid: 1c0b9ea028a34194aa47281078a94c07, type: 2}
+    scale: 1
+    weight: 0.75
+  hordeApproach: 6
+  maxBodies: 6
   tracerMaterial: {fileID: 2100000, guid: 4f082b1b678d8d246a92d451fff83bcd, type: 2}
   flameMaterial: {fileID: 2100000, guid: 484f8272ac04de34c8daac0db5b89c0f, type: 2}
   turretMuzzlePrefab: {fileID: 7719028657319238135, guid: 645835b043672cf4db2b09c34b3906ec, type: 3}

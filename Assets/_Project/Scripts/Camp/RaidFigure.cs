@@ -9,15 +9,13 @@ namespace SurvivalLife.Camp
     /// (часть отряда — с колена), бросает гранату рукой, падает от пули, убегает. Только вид: ходом боя заведует
     /// NightBattleView, исходом — RaiderController. Клипы ставит <see cref="RaiderBody"/>, тот же, что в рейдах.
     /// </summary>
-    public class RaidFigure : MonoBehaviour
+    public class RaidFigure : BattleFigure
     {
         private const float KneelChance = 0.4f;
         private const float HurtChance = 0.4f;
         private const float TurnSpeed = 150f;
         private const float KickTime = 0.35f; // после выстрела ствол ещё смотрит туда, куда стрелял
         private const float ChestHeight = 1.2f;
-        private const float SinkDelay = 3.5f;
-        private const float SinkTime = 1.2f;
 
         private RaiderBody body;
         private Transform aim;       // куда смотрит ствол сейчас
@@ -26,8 +24,6 @@ namespace SurvivalLife.Camp
         private float turnAt;
         private bool kneels;
         private bool hurt;
-        private bool lies;
-        private float lieTime;
 
         /// <summary>Дуло модели — отсюда трассер.</summary>
         public Vector3 Muzzle => body.Muzzle;
@@ -66,10 +62,10 @@ namespace SurvivalLife.Camp
         /// <summary>Следующая цель: доворачивается к ней плавно, пока идёт пауза между выстрелами.</summary>
         public void AimAt(Vector3 point) => goal = new Vector3(point.x, 0f, point.z);
 
-        public void Walk() => body.Set(false, false, false, false, null);
+        public override void Walk() => body.Set(false, false, false, false, null);
 
         /// <summary>Бежит в лагерь или прочь; часть отступающих ранена.</summary>
-        public void Run(bool retreat) => body.Set(true, false, false, retreat && hurt, null);
+        public override void Run(bool retreat) => body.Set(true, false, false, retreat && hurt, null);
 
         /// <summary>На позиции: доворачивается к цели и держит её на мушке.</summary>
         public void Hold(float dt)
@@ -103,30 +99,10 @@ namespace SurvivalLife.Camp
         public bool TakeGrenade() => body.TakeGrenade();
 
         /// <summary>Пуля задела и сдвинула: вздрагивает, но не считает сдвиг шагом.</summary>
-        public void Flinch() => body.Flinch();
+        public override void Flinch() => body.Flinch();
 
         /// <summary>Убит выстрелом с этой стороны.</summary>
-        public void Die(Vector3 from) => body.Die(from);
-
-        /// <summary>Бой о нём забыл: тело ещё лежит и потом уходит в землю.</summary>
-        public void LeaveBody()
-        {
-            lies = true;
-            Destroy(gameObject, SinkDelay + SinkTime);
-        }
-
-        private void Update()
-        {
-            if (!lies)
-            {
-                return;
-            }
-            lieTime += Time.deltaTime;
-            if (lieTime > SinkDelay)
-            {
-                transform.position += Vector3.down * (0.8f / SinkTime * Time.deltaTime);
-            }
-        }
+        public override void Die(Vector3 from) => body.Die(from);
 
         /// <summary>Откуда бросает, пока граната ещё в руке (высота груди, как у выстрелов).</summary>
         public Vector3 Chest => transform.position + Vector3.up * ChestHeight;

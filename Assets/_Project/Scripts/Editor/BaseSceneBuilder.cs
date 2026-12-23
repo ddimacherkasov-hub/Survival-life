@@ -1281,6 +1281,33 @@ namespace SurvivalLife.EditorTools
             raider.SetActive(false);
             view.SetupRaidInEditor(camp.GetComponent<RaiderController>(), raider);
             SetRaiderModels(view);
+            SetHordeModels(view);
+        }
+
+        /// <summary>
+        /// Орда — модели обычных зомби из рейдов: ходоки, бегуны, полицейские, так же часто, как там. На сцене ссылки на сами
+        /// скины, а не на ZombieData: иначе база держала бы в памяти и медсестёр Больницы. Нет моделей — заглушка выше.
+        /// </summary>
+        internal static void SetHordeModels(NightBattleView view)
+        {
+            var looks = new List<HordeFigure.Look>();
+            foreach (string name in new[] { "Z_Walker", "Z_Runner", "Z_Police" })
+            {
+                var data = AssetDatabase.LoadAssetAtPath<SurvivalLife.Enemies.ZombieData>("Assets/_Project/Data/Enemies/" + name + ".asset");
+                if (data == null)
+                {
+                    continue;
+                }
+                var skins = new List<SurvivalLife.Visual.CharacterSkin> { data.skin };
+                skins.AddRange(data.skinVariants);
+                skins.RemoveAll(s => s == null);
+                foreach (SurvivalLife.Visual.CharacterSkin skin in skins)
+                {
+                    looks.Add(new HordeFigure.Look { skin = skin, scale = data.scale, weight = data.spawnWeight / skins.Count });
+                }
+            }
+            view.SetHordeModelsInEditor(looks.ToArray());
+            EditorUtility.SetDirty(view);
         }
 
         /// <summary>Налёт показывает модели рейдеров из рейдов (R_shooter, R_brawler, R_sniper); нет их — заглушка выше.</summary>
