@@ -42,6 +42,7 @@ namespace SurvivalLife.EditorTools
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             Smoke(ps, life, size, dark, light);
+            renderer.pivot = new Vector3(0f, 0f, 0.5f); // после Smoke(), она его обнуляет: ближе к камере на полклуба, иначе земля срезает низ дыма ровной линией
             Strength(ps, 0.1f, 0.5f);
             var main = ps.main;
             main.loop = false;
