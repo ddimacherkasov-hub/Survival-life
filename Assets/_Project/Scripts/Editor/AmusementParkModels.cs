@@ -514,22 +514,25 @@ namespace SurvivalLife.EditorTools
             }
             // shift — в осях модели: у повёрнутой к камере модели +z смотрит к камере
             All("ParkLamp", new Vector3(0.5f, 2.2f, 0.5f), Vector3.zero, (-7.4f, -160f), (7.4f, -148f), (-7.4f, -136f), (7.4f, -120f), (-8.4f, -96f), (8.4f, -84f), (-8.4f, -66f), (8.4f, -44f), (-8.4f, -28f), (-26.4f, 0f), (18.4f, 0f),
-                (-26.6f, 50f), (18.6f, 52f), (30f, 12f), (-60f, -56f), (-36f, -58f), (42f, -60f), (82f, -58f), (-104f + 8f, -105f), (62f, -105f), (-62f, -112f), (-20f, 66f), (24f, 64f), (-62f, 66f), (64f, 66f), (-7f, 118f), (7f, 90f), (-20f, 139f), (20f, 139f), (-56f, 139f), (56f, 139f), (-22f, 208f), (12f, 206f), (-24f, -204f), (24f, -212f), (62f, -212f), (-62f, -208f));
+                (-26.6f, 50f), (18.6f, 52f), (30f, 12f), (-60f, -56f), (-36f, -58f), (42f, -60f), (82f, -58f), (-96f, -105f), (62f, -105f), (-62f, -112f), (-20f, 66f), (24f, 64f), (-62f, 66f), (64f, 66f), (-7f, 118f), (7f, 90f), (-20f, 139f), (20f, 139f), (-56f, 139f), (56f, 139f), (-22f, 208f), (12f, 206f), (-24f, -204f), (24f, -212f), (62f, -212f), (-62f, -208f));
             All("ParkBench", new Vector3(1.9f, 1f, 0.7f), new Vector3(0f, 0f, -0.05f), (-9.2f, -154f), (-9.2f, -130f), (-6.6f, -72f), (6.8f, -88f), (-12f, 1.4f), (6f, 1.4f), (-14f, 54f), (6f, 54f), (-52f, -51.4f), (52f, -49.6f), (72f, -49.6f), (-70f, -65f), (-46f, 138.6f), (40f, 138.6f), (28f, 4f));
             Put("ParkBench", 22.8f, 16f, new Vector3(1.9f, 1f, 0.7f), Vector3.zero, 270f);
             Put("ParkBench", 22.8f, 34f, new Vector3(1.9f, 1f, 0.7f), Vector3.zero, 270f);
             All("ParkBin", new Vector3(0.7f, 1.1f, 0.7f), Vector3.zero, (-8f, -152.6f), (8.4f, -132f), (-5f, -70.6f), (8.4f, -58f), (-8.4f, 1.6f), (22.6f, 40f), (46.8f, 10f), (-49f, -51f), (56f, -48.4f), (-30f, 138f), (46f, -60f), (31f, 24f));
-            All("FlowerBed", new Vector3(2.9f, 0.5f, 2.9f), Vector3.zero, (0f, -150f), (0f, -126f), (-24f, -140f), (26f, -128f), (-20f, -54f), (22f, -92f), (-32f, -10.6f), (28f, -10f), (-60f, 67f), (26f, 58f), (-12f, 142.6f + 1f), (12f, 142.6f + 1f), (-30f, 54f + 10f));
+            var beds = new[] { (-5f, -150f), (5f, -126f), (-24f, -140f), (26f, -128f), (-20f, -54f), (22f, -92f), (-32f, -10.6f), (28f, -10f), (-60f, 67f), (26f, 58f), (-12f, 143.6f), (12f, 143.6f), (-30f, 64f) };
+            All("FlowerBed", Vector3.zero, Vector3.zero, beds);
+            foreach (var (x, z) in beds)
+                OilRound(supports, new Vector3(x, 0f, z), 1.45f, 0.5f); // круглые: герой не цепляется за углы
             All("PosterCol", new Vector3(1.25f, 3f, 1.25f), Vector3.zero, (-9f, -112.6f), (9.4f, -100f), (-26f, -84f), (26f, -70f), (-9f, -9f), (24f, 2f), (-10f, 60f), (10f, 126f), (-30f, 150f), (30f, 148f), (-34f, -172f), (34f, -172f));
             All("Vending", new Vector3(1.1f, 2f, 0.9f), new Vector3(0f, 0f, 0.05f), (-19f, -157f), (18.6f, -138f), (43f, -48.6f), (81.6f, -48.6f), (-34f, -52f), (31.4f, 27f), (-29.4f, 26f), (-98f, 76f));
-            All("HeightClown", new Vector3(1f, 2f, 0.5f), Vector3.zero, (-54f, -139f + 1f), (-55f, -88f), (-42f, -50.6f), (45f, -93f), (-91f, 76f));
+            All("HeightClown", new Vector3(1f, 2f, 0.5f), Vector3.zero, (-54f, -138f), (-55f, -88f), (-42f, -50.6f), (45f, -93f), (-91f, 76f));
             All("Signpost", new Vector3(0.44f, 2.4f, 0.44f), Vector3.zero, (-7.2f, -172f), (7.4f, -112f), (-7.4f, -20f), (9f, 64f), (-7.2f, 128f), (-46f, -106f), (46f, -106f), (-34f, 68f), (34f, 68f));
             All("Parasol", new Vector3(1.2f, 0.8f, 1.2f), Vector3.zero, (-20f, -166f), (22f, -152f), (24f, -164f), (-22f, -122f), (46f, -128f), (60f, -160f), (74f, -128f), (28f, -46f), (-30f, 4f), (32f, 0f));
-            All("Garland", Vector3.zero, Vector3.zero, (0f, -172f + 4f), (0f, -114.4f), (0f, -24f), (0f, 60f), (0f, 128f), (-60f, -128f), (58f, -118f), (40f, 6f));
+            All("Garland", Vector3.zero, Vector3.zero, (0f, -168f), (0f, -114.4f), (0f, -24f), (0f, 60f), (0f, 128f), (-60f, -128f), (58f, -118f), (40f, 6f));
             foreach (var (x, z) in new[] { (0f, -168f), (0f, -114.4f), (0f, -24f), (0f, 60f), (0f, 128f), (-60f, -128f), (58f, -118f), (40f, 6f) })
                 foreach (float s in new[] { -4f, 4f })
                     HospSupport(supports, new Vector3(x + s, 1.2f, z), new Vector3(0.44f, 2.4f, 0.44f));
-            All("Balloons", Vector3.zero, Vector3.zero, (-12.6f, -145f), (9.2f, -168f), (-31f, -47f), (47f, -47.6f), (35f, 16f), (-3f, 150f + 1f), (24.6f, -8f), (-26f, 60f));
+            All("Balloons", Vector3.zero, Vector3.zero, (-12.6f, -145f), (9.2f, -168f), (-31f, -47f), (47f, -47.6f), (35f, 16f), (-3f, 151f), (24.6f, -8f), (-26f, 60f));
             All("Gifts", new Vector3(1.9f, 1.1f, 1.1f), Vector3.zero, (76f, 31.6f), (56.6f, 31.6f), (75.6f, 10.4f), (57f, 10.4f));
             All("BigBear", new Vector3(2f, 2.4f, 1.8f), Vector3.zero, (66f, 32f), (75.6f, 21f), (33f, 32f));
             All("CageWagon", new Vector3(3.8f, 2.6f, 2f), Vector3.zero, (-42f, 160f), (-50f, 186f), (44f, 164f), (52f, 192f), (-36f, 206f));
