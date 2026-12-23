@@ -165,6 +165,8 @@ namespace SurvivalLife.EditorTools
             CreateWallAlongX(dividers, "Divider_Tent", 134f, -w, w,
                 new[] { (-80f, 8f), (-30f, 8f), (0f, 12f), (30f, 8f), (80f, 8f) }, m.Fence, 2f);
 
+            DressAmusementPark(environment); // модели, земля, свет (AmusementParkModels.cs)
+
             CreateTestLoot(ctx, new (string, int, Vector3)[]
             {
                 ("molotov", 4, new Vector3(-3f, 0.35f, -212f)),
@@ -438,16 +440,15 @@ namespace SurvivalLife.EditorTools
 
         // ---------- Пруд с лодками и островом (центр, z −12…66) ----------
 
-        private static void BuildParkPond(Transform environment, EnvContext ctx, ParkMaterials m, Counter crates)
+        /// <summary>Вода с преградами и бортик. Отдельно от пруда: меню Dress Amusement Park обновляет их и в сцене, собранной раньше.</summary>
+        private static void BuildPondWater(Transform d, Material waterMat, Material rimMat)
         {
-            Transform d = JunkDistrict(environment, "Pond");
             var c = new Vector3(-4f, 0f, 26f);
-            const float hx = 20f, hz = 22f;
+            const float hx = 20f, hz = 22f, islandHx = 6f, islandHz = 5f, bridgeHalf = 1.5f;
             // Вода — по ней не ходят: только мостки к острову. Невидимые преграды на воде (пули летят поверх — слой
             // Ignore Raycast; NavMesh там нет)
-            GameObject water = CreateBox("Water", c + Vector3.up * 0.03f, new Vector3(hx * 2f, 0.06f, hz * 2f), m.Water, d);
+            GameObject water = CreateBox("Water", c + Vector3.up * 0.03f, new Vector3(hx * 2f, 0.06f, hz * 2f), waterMat, d);
             Object.DestroyImmediate(water.GetComponent<Collider>());
-            const float islandHx = 6f, islandHz = 5f, bridgeHalf = 1.5f;
             var blocks = new (float x0, float x1, float z0, float z1)[]
             {
                 (-hx, -islandHx, -hz, hz), (islandHx, hx, -hz, hz),                          // по бокам от острова
@@ -468,10 +469,19 @@ namespace SurvivalLife.EditorTools
             }
             // Низкий бортик с проходами к мосткам (юг и север)
             var rim = ParkChild(d, "PondRim", Vector3.zero);
-            CreateWallAlongX(rim, "Rim_S", c.z - hz - 0.3f, c.x - hx - 0.3f, c.x + hx + 0.3f, new[] { (c.x, 3f) }, m.Steel, 0.35f);
-            CreateWallAlongX(rim, "Rim_N", c.z + hz + 0.3f, c.x - hx - 0.3f, c.x + hx + 0.3f, new[] { (c.x, 3f) }, m.Steel, 0.35f);
-            CreateWallAlongZ(rim, "Rim_W", c.x - hx - 0.3f, c.z - hz, c.z + hz, new (float, float)[0], m.Steel, 0.35f);
-            CreateWallAlongZ(rim, "Rim_E", c.x + hx + 0.3f, c.z - hz, c.z + hz, new (float, float)[0], m.Steel, 0.35f);
+            CreateWallAlongX(rim, "Rim_S", c.z - hz - 0.3f, c.x - hx - 0.3f, c.x + hx + 0.3f, new[] { (c.x, 3f) }, rimMat, 0.35f);
+            CreateWallAlongX(rim, "Rim_N", c.z + hz + 0.3f, c.x - hx - 0.3f, c.x + hx + 0.3f, new[] { (c.x, 3f) }, rimMat, 0.35f);
+            CreateWallAlongZ(rim, "Rim_W", c.x - hx - 0.3f, c.z - hz, c.z + hz, new (float, float)[0], rimMat, 0.35f);
+            CreateWallAlongZ(rim, "Rim_E", c.x + hx + 0.3f, c.z - hz, c.z + hz, new (float, float)[0], rimMat, 0.35f);
+        }
+
+        private static void BuildParkPond(Transform environment, EnvContext ctx, ParkMaterials m, Counter crates)
+        {
+            Transform d = JunkDistrict(environment, "Pond");
+            var c = new Vector3(-4f, 0f, 26f);
+            const float hx = 20f, hz = 22f;
+            BuildPondWater(d, m.Water, m.Steel);
+            const float islandHx = 6f, islandHz = 5f;
             // Остров посередине с беседкой и лутом, мостки с юга и севера
             GameObject island = CreateBox("Island", c + Vector3.up * 0.08f, new Vector3(islandHx * 2f, 0.16f, islandHz * 2f), m.Ground, d);
             Object.DestroyImmediate(island.GetComponent<Collider>());
@@ -948,6 +958,7 @@ namespace SurvivalLife.EditorTools
                 disc.transform.localScale = new Vector3(3f, 0.03f, 3f);
                 disc.GetComponent<Renderer>().sharedMaterial = stageMat;
             }
+            DressParkStages(stagesRoot);
 
             // Босс
             var boss = new GameObject("Boss_Ringmaster");

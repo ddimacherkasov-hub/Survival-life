@@ -18,6 +18,8 @@ namespace SurvivalLife.Raid
         [Tooltip("Где мишени выскакивают (на уровне пуль)")]
         [SerializeField] private Vector3[] slots = new Vector3[0];
         [SerializeField] private Material targetMaterial;
+        [Tooltip("Модель мишени (уточка), лицом к −Z. Пусто — простой диск.")]
+        [SerializeField] private GameObject targetModel;
         [SerializeField] private int hitsNeeded = 12;
         [SerializeField] private float timeLimit = 30f;
         [SerializeField] private float popTime = 1.4f;
@@ -123,6 +125,12 @@ namespace SurvivalLife.Raid
             if (targetMaterial != null)
             {
                 go.GetComponent<Renderer>().sharedMaterial = targetMaterial;
+            }
+            if (targetModel != null)
+            {
+                go.GetComponent<Renderer>().enabled = false;
+                Transform model = Instantiate(targetModel, go.transform.position, Quaternion.LookRotation(Vector3.back)).transform;
+                model.SetParent(go.transform, true); // диск сплющен — модель сохраняет свой размер
             }
             Destroy(go.GetComponent<Collider>());
             var box = go.AddComponent<BoxCollider>();
