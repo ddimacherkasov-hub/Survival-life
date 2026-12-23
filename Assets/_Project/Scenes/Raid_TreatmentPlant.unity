@@ -110462,6 +110462,12 @@ MonoBehaviour:
   burstDamage: 22
   burstKnockback: 14
   burstCooldown: 4
+  givesBirth: 1
+  larvaPrefab: {fileID: 2695212514116930538, guid: b3698881300214e45946a317eda63c2f, type: 3}
+  birthFirstDelay: 10
+  birthCooldown: 16
+  birthMaxAlive: 2
+  birthCallNoise: 40
   homeRadius: 5
   repositionInterval: 6
 --- !u!114 &771998503

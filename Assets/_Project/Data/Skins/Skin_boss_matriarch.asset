@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b77d65316746e6a93e6439e6da13cd, type: 3}
+  m_Name: Skin_boss_matriarch
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
+  model: {fileID: 919132149155446097, guid: 691c7f2d6f947c849902c3b0eeeb8bba, type: 3}
+  pistolPrefab: {fileID: 0}
+  pistolGripMesh: {fileID: 0}
+  kind: 0
+  height: 1.032
+  fitStandingMesh: 1
+  yawOffset: 0
+  controller: {fileID: 9100000, guid: cfc9abc0dac3cf54bb81941d638b9a0e, type: 2}
+  runSpeed: 0.675
+  attachments: []
+  materials:
+  - source: {fileID: 8280785850445922322, guid: 691c7f2d6f947c849902c3b0eeeb8bba, type: 3}
+    material: {fileID: 2100000, guid: 4bf57981736076d4bbe174cf9859c3d8, type: 2}
+  keepParts: []

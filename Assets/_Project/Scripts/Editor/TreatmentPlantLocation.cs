@@ -799,6 +799,7 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("spitPrefab").objectReferenceValue = ctx.SpitPrefab;
             so.FindProperty("blobMaterial").objectReferenceValue = blobMat;
             so.FindProperty("hazardMaterial").objectReferenceValue = hazardMat;
+            so.FindProperty("larvaPrefab").objectReferenceValue = ctx.FindZombie("larva"); // роды
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // Кладки вокруг Матки — сжечь огнём, иначе выводят личинок

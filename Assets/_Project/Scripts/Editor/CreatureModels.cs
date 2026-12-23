@@ -12,12 +12,13 @@ namespace SurvivalLife.EditorTools
     /// Не люди: модели Art/Models/Characters/&lt;id&gt;.fbx со своим скелетом (Generic, не Humanoid) и своими клипами
     /// внутри того же FBX (дубли «Armature|Larva_Idle» → клип Larva_Idle). Для них Setup Skins собирает свой
     /// аниматор (Data/Skins/AC_&lt;Имя&gt;.controller) и ставит в скин рост и скорость клипа ползания.
-    /// Сейчас: larva — Личинка (Docs/02_Design/Models_Plan.md).
+    /// Сейчас: larva — Личинка, boss_matriarch — Матка (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class CreatureModels
     {
         public const string LarvaId = "larva";
+        public const string MatriarchId = "boss_matriarch";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
 
         private struct Creature
@@ -34,6 +35,8 @@ namespace SurvivalLife.EditorTools
             // Размер 0.55: 0.55 м в высоту, ~1.5 м в длину. Бродит 2 м/с (Speed 0.36 — клип в своём темпе),
             // догоняет 5.5 м/с (Speed 1 — тот же клип в 2.4 раза быстрее)
             [LarvaId] = new Creature { Height = 1f, RunSpeed = 10f, Controller = "AC_Larva", CrawlAt = 0.36f, FastCrawl = 2.4f },
+            // Размер 2.8: 2.9 м в высоту, 6.7 м в длину. Ползёт 1.4 м/с (Speed 0.741 — клип в своём темпе), в ярости 1.89 (Speed 1)
+            [MatriarchId] = new Creature { Height = 1.032f, RunSpeed = 0.675f, Controller = "AC_Matriarch", CrawlAt = 0.741f, FastCrawl = 1.35f },
         };
 
         public static bool IsCreature(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
@@ -122,7 +125,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>
         /// Аниматор (Generic) из клипов модели — по окончанию имени. Параметры — как у <see cref="CharacterVisual"/>:
         /// Speed (покой → ползание), Attack (*_Bite / *_Spit / *_Attack), Throw (*_Lob), Scream + ScreamRate (*_Burst, пик
-        /// клипа на 1 с), Hit (*_Hit — добавочный слой, не сбивает атаки), Dead (*_Death). Обязательны Idle, Crawl, Death.
+        /// клипа на 1 с), Birth (*_Birth — роды Матки), Hit (*_Hit — добавочный слой, не сбивает атаки), Dead (*_Death). Обязательны Idle, Crawl, Death.
         /// </summary>
         private static RuntimeAnimatorController BuildController(string modelPath, string controllerPath, Creature c,
             List<string> report)
@@ -215,6 +218,11 @@ namespace SurvivalLife.EditorTools
                     { name = "ScreamRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
                 burst.speedParameter = "ScreamRate";
                 burst.speedParameterActive = true;
+            }
+
+            if (Clip("birth") is AnimationClip birthClip)
+            {
+                AddAction(controller, body, locomotion, "Birth", birthClip, "Birth"); // Visual.Action("Birth")
             }
 
             AnimatorState death = body.AddState("Death");
