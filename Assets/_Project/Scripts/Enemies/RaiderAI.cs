@@ -81,6 +81,8 @@ namespace SurvivalLife.Enemies
         /// <summary>Корень рейдера — в центре тела (как у зомби: baseOffset = scale), глаза чуть выше.</summary>
         private float EyeHeight => 0.6f * Scale;
         private CharacterVisual visual;
+        private RaiderBody body;            // модель с оружием в руках; null — кубики
+        private Vector3 grenadeTarget;
 
         // ---------- Жизненный цикл ----------
 
@@ -93,7 +95,8 @@ namespace SurvivalLife.Enemies
                 health.Configure(data.maxHealth, data.aimPriority);
                 ammo = data.magazineSize;
                 visual = CharacterVisual.Attach(gameObject, data.skin, Scale); // 3D-модель, если есть
-                if (visual != null)
+                body = RaiderBody.Attach(visual, data);
+                if (visual != null && body == null)
                 {
                     visual.SetWeapon(data.heldWeapon);
                 }
@@ -185,6 +188,29 @@ namespace SurvivalLife.Enemies
                 case State.Combat:
                     TickCombat(sees);
                     break;
+            }
+            UpdateBody(sees);
+        }
+
+        /// <summary>Модель показывает то, что решил ИИ; на сам бой не влияет.</summary>
+        private void UpdateBody(bool sees)
+        {
+            if (body == null)
+            {
+                return;
+            }
+            bool fights = state == State.Combat;
+            bool hides = fights && phase == CombatPhase.Hide;
+            bool aims = fights && target != null && (phase == CombatPhase.Aim || phase == CombatPhase.Fire) &&
+                        (data.role != RaiderRole.Brawler || (sees && FlatDistance(target.transform.position) <= data.range));
+            body.Set(fights, aims, hides, hides && retreated, target != null ? target.transform : null);
+            if (hides && (agent.isStopped || (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.1f)))
+            {
+                Face(lastSeenPosition); // сидит лицом к врагу, а не к кустам за спиной
+            }
+            if (body.TakeGrenade())
+            {
+                body.Dress(LaunchGrenade(body.HandPoint));
             }
         }
 
@@ -516,7 +542,11 @@ namespace SurvivalLife.Enemies
             }
             reloading = true;
             reloadEnd = Time.time + data.reloadTime;
-            if (visual != null)
+            if (body != null)
+            {
+                body.Reload(data.reloadTime);
+            }
+            else if (visual != null)
             {
                 visual.Reload();
             }
@@ -525,7 +555,11 @@ namespace SurvivalLife.Enemies
         private void Shoot()
         {
             ammo--;
-            if (visual != null)
+            if (body != null)
+            {
+                body.Shoot();
+            }
+            else if (visual != null)
             {
                 visual.Shoot();
             }
@@ -542,7 +576,8 @@ namespace SurvivalLife.Enemies
             for (int i = 0; i < Mathf.Max(1, data.pellets); i++)
             {
                 Vector3 shot = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * dir;
-                RaiderBullet.Fire(origin, shot, data.bulletSpeed, data.damage, data.range, player, bulletMaterial);
+                RaiderBullet.Fire(origin, shot, data.bulletSpeed, data.damage, data.range, player, bulletMaterial,
+                    body != null ? body.Muzzle : (Vector3?)null);
             }
             NoiseEvents.Emit(transform.position, data.shotNoiseRadius); // стрельба стягивает зомби
             if (ammo <= 0)
@@ -567,13 +602,24 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
-            Vector3 start = transform.position + Vector3.up * 0.5f * Scale + transform.forward * 0.4f;
-            ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
+            grenadeTarget = lastSeenPosition + Vector3.up * 0.15f;
+            if (body != null)
+            {
+                body.Throw(); // граната вылетит из руки, когда закончится замах (UpdateBody)
+                return;
+            }
             if (visual != null)
             {
                 visual.Throw();
             }
-            grenade.Launch(start, lastSeenPosition + Vector3.up * 0.15f, 1f);
+            LaunchGrenade(transform.position + Vector3.up * 0.5f * Scale + transform.forward * 0.4f);
+        }
+
+        private GameObject LaunchGrenade(Vector3 start)
+        {
+            ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
+            grenade.Launch(start, grenadeTarget, 1f);
+            return grenade.gameObject;
         }
 
         // ---------- Укрытия и видимость ----------
@@ -786,7 +832,8 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
-            Vector3 from = muzzle != null ? muzzle.position : transform.position + Vector3.up * 0.2f * Scale;
+            Vector3 from = body != null ? body.Muzzle
+                : muzzle != null ? muzzle.position : transform.position + Vector3.up * 0.2f * Scale;
             Vector3 to = target.transform.position;
             aimLine.SetPosition(0, from);
             aimLine.SetPosition(1, to);
@@ -842,7 +889,13 @@ namespace SurvivalLife.Enemies
             // Угроза банды падает (база учтёт по возвращении)
             SurvivalLife.Save.GameSession.Instance?.RegisterRaiderKill();
 
-            if (visual == null || !visual.PlayDeath())
+            bool falls = visual != null && visual.PlayDeath();
+            if (body != null)
+            {
+                body.Die(target != null ? target.transform.position : lastSeenPosition);
+                falls = true;
+            }
+            if (!falls)
             {
                 transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
                 transform.position = new Vector3(transform.position.x, 0.4f * Scale, transform.position.z);

@@ -46,3 +46,7 @@ MonoBehaviour:
   bodyColor: {r: 0.3, g: 0.36, b: 0.24, a: 1}
   accentColor: {r: 0.2, g: 0.26, b: 0.16, a: 1}
   scale: 0.95
+  skin: {fileID: 11400000, guid: ff1fd97637780c7499c3cac05b2e924c, type: 2}
+  heldWeapon: {fileID: 0}
+  muzzleFlash: {fileID: 1663217614791942143, guid: 2dc35a48cd481c04b93845db33cd57fd, type: 3}
+  shellEject: {fileID: 4768173282930985455, guid: 133bd5efb13ffec43909526f73d9f6b2, type: 3}

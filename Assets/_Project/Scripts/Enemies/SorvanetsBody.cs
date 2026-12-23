@@ -1,7 +1,6 @@
 using SurvivalLife.Combat;
 using SurvivalLife.Visual;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace SurvivalLife.Enemies
 {
@@ -252,29 +251,7 @@ namespace SurvivalLife.Enemies
         }
 
         /// <summary>Надеть на летящий снаряд вид гранаты вместо шарика.</summary>
-        public void Dress(GameObject thrown)
-        {
-            if (!(grenade is SkinnedMeshRenderer skinned) || skinned.sharedMesh == null)
-            {
-                return;
-            }
-            foreach (Renderer r in thrown.GetComponentsInChildren<Renderer>())
-            {
-                r.enabled = false;
-            }
-            var go = new GameObject("GrenadeModel");
-            go.transform.SetParent(thrown.transform, false);
-            Vector3 parent = thrown.transform.lossyScale;
-            Vector3 own = skinned.transform.lossyScale;
-            go.transform.localScale = new Vector3(own.x / parent.x, own.y / parent.y, own.z / parent.z);
-            var mesh = new GameObject("Mesh");
-            mesh.transform.SetParent(go.transform, false);
-            mesh.transform.localPosition = -skinned.sharedMesh.bounds.center;
-            mesh.AddComponent<MeshFilter>().sharedMesh = skinned.sharedMesh;
-            var rend = mesh.AddComponent<MeshRenderer>();
-            rend.sharedMaterials = skinned.sharedMaterials;
-            rend.shadowCastingMode = ShadowCastingMode.On;
-        }
+        public void Dress(GameObject thrown) => ThrownLook.Dress(thrown, grenade);
 
         /// <summary>Ранен: срывает с пояса дымовую шашку и бьёт ею оземь через <paramref name="windup"/> секунд.</summary>
         public void SlamSmoke(float windup)

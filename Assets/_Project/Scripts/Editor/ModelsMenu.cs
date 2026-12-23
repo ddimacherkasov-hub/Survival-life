@@ -480,7 +480,11 @@ namespace SurvivalLife.EditorTools
                 if (isRaider)
                 {
                     raider.skin = skin;
-                    if (raider.heldWeapon == null)
+                    if (CreatureModels.IsCreature(id))
+                    {
+                        SetRaiderEffects(raider); // оружие уже в модели, на своих костях
+                    }
+                    else if (raider.heldWeapon == null)
                     {
                         string weaponId = raider.role == RaiderRole.Sniper ? "rifle"
                             : raider.role == RaiderRole.Brawler ? "shotgun" : "pistol";
@@ -514,6 +518,20 @@ namespace SurvivalLife.EditorTools
             }
             Debug.Log("[Survival Life] Скины (" + report.Count + "):\n" + string.Join("\n", report) +
                       "\nСцены пересоздавать не нужно — модели подхватятся при запуске.");
+        }
+
+        private static void SetRaiderEffects(RaiderData raider)
+        {
+            string gun = raider.role == RaiderRole.Sniper ? "Rifle" : raider.role == RaiderRole.Brawler ? "Shotgun" : "Auto";
+            const string folder = "Assets/_Project/Prefabs/Effects/";
+            if (raider.muzzleFlash == null)
+            {
+                raider.muzzleFlash = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "FX_Muzzle_" + gun + ".prefab");
+            }
+            if (raider.shellEject == null)
+            {
+                raider.shellEject = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "FX_Shell_" + (gun == "Auto" ? "Rifle" : gun) + ".prefab");
+            }
         }
 
         // ---------- Материалы ----------

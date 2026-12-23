@@ -68,6 +68,7 @@ namespace SurvivalLife.EditorTools
 
             Material bulletMat = GetOrCreateUnlitMaterial("RaiderBullet", new Color(1f, 0.85f, 0.35f));
             Material laserMat = GetOrCreateUnlitMaterial("SniperLaser", new Color(1f, 0.1f, 0.1f));
+            MakeLine(laserMat);
             var result = new Dictionary<string, RaiderAI>();
             foreach (RaiderSpec spec in RaiderSpecs())
             {
@@ -116,6 +117,19 @@ namespace SurvivalLife.EditorTools
             AssetDatabase.CreateAsset(data, path);
             AssetDatabase.SaveAssets();
             return data;
+        }
+
+        /// <summary>Прозрачный материал рисуется после контура: иначе контур обводит тонкую линию чёрным и красного издалека не видно.</summary>
+        internal static void MakeLine(Material material)
+        {
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(material);
         }
 
         private static RaiderAI CreateRaiderPrefab(RaiderData data, ItemPickup pickupPrefab, ThrownProjectile grenadePrefab,

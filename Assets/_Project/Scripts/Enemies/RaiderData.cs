@@ -79,5 +79,9 @@ namespace SurvivalLife.Enemies
         public SurvivalLife.Visual.CharacterSkin skin;
         [Tooltip("Модель оружия в руке (Art/Models/Weapons); пусто — без оружия в руке")]
         public SurvivalLife.Combat.WeaponData heldWeapon;
+        [Tooltip("Вспышка у дула модели (Prefabs/Effects/FX_Muzzle_*); ставит Setup Skins")]
+        public GameObject muzzleFlash;
+        [Tooltip("Гильзы (Prefabs/Effects/FX_Shell_*); ставит Setup Skins")]
+        public GameObject shellEject;
     }
 }

@@ -16,7 +16,8 @@ namespace SurvivalLife.EditorTools
     /// имени клипа, скорость — «&lt;имя&gt;Rate», пик клипа на 1 с).
     /// Сейчас: larva — Личинка, boss_matriarch — Матка, boss_ringmaster — Конферансье: человек, но с палочкой, челюстью и
     /// фалдами на своих костях; boss_sorvanets — Сорванец: человек с оружием на своих костях и отдельным слоем для верха тела
-    /// (<see cref="BuildGunman"/>) (Docs/02_Design/Models_Plan.md).
+    /// (<see cref="BuildGunman"/>); raider_shooter, raider_brawler, raider_sniper — рейдеры с оружием на своих костях
+    /// (<see cref="BuildRaider"/>) (Docs/02_Design/Models_Plan.md).
     /// </summary>
     [NoAutoStaticsCleanup] // только таблица настроек, между запусками не меняется
     public static class CreatureModels
@@ -38,6 +39,7 @@ namespace SurvivalLife.EditorTools
             public string[] Actions;    // свои действия (CharacterVisual.Action)
             public string[] KeepParts;  // «кубики», которые остаются видны поверх модели
             public float SilhouetteBias; // CharacterSkin.silhouetteBias: автомат далеко от тела
+            public bool Raider;         // клипы ставит код (RaiderBody): ноги, верх тела, попадание
             public bool Gunman;         // бежит в любую сторону, верх тела — отдельный слой, клипы ставит код (SorvanetsBody)
         }
 
@@ -58,6 +60,10 @@ namespace SurvivalLife.EditorTools
             },
             // Размер 1.2: 2.7 м в высоту. RunSpeed — бег клипов: 3.8 м/с при этом размере, в ярости тот же клип в 1.35 раза быстрее
             [SorvanetsId] = new Creature { Height = 2.25f, RunSpeed = 3.8f / 1.2f, Controller = "AC_BossSorvanets", Gunman = true, SilhouetteBias = 2.2f },
+            // Рост при размере 1; штурмовик и сам крупнее, и размер у него 1.1. Скорость клипов берёт RaiderBody из RaiderData
+            ["raider_shooter"] = new Creature { Height = 2.35f, RunSpeed = 4.2f, Controller = "AC_RaiderShooter", Raider = true, SilhouetteBias = 2.2f },
+            ["raider_brawler"] = new Creature { Height = 2.48f, RunSpeed = 4.55f, Controller = "AC_RaiderBrawler", Raider = true, SilhouetteBias = 2.2f },
+            ["raider_sniper"] = new Creature { Height = 2.35f, RunSpeed = 3.79f, Controller = "AC_RaiderSniper", Raider = true, SilhouetteBias = 2.2f },
         };
 
         public static bool IsCreature(string id) => id != null && Defaults.ContainsKey(id.ToLowerInvariant());
@@ -86,7 +92,8 @@ namespace SurvivalLife.EditorTools
                 }
                 string lower = clip.name.ToLowerInvariant();
                 clip.loopTime = lower.Contains("idle") || lower.Contains("crawl") || lower.Contains("run") ||
-                                lower.EndsWith("_lounge") || lower.EndsWith("_level");
+                                lower.EndsWith("_lounge") || lower.EndsWith("_level") || lower.EndsWith("_walk") ||
+                                lower.EndsWith("_aim") || lower.EndsWith("_cover");
             }
             return clips;
         }
@@ -168,7 +175,7 @@ namespace SurvivalLife.EditorTools
                     clips[(cut >= 0 ? clip.name.Substring(cut + 1) : clip.name).ToLowerInvariant()] = clip;
                 }
             }
-            foreach (string role in c.Gunman ? GunmanClips : c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
+            foreach (string role in c.Raider ? RaiderClips : c.Gunman ? GunmanClips : c.Stands ? new[] { "idle", "death" } : new[] { "idle", "crawl", "death" })
             {
                 if (!clips.ContainsKey(role))
                 {
@@ -210,9 +217,11 @@ namespace SurvivalLife.EditorTools
                 controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
                 controller.RemoveLayer(0);
             }
-            if (c.Gunman)
+            if (c.Gunman || c.Raider)
             {
-                BuildGunman(controller, clips, AssetDatabase.LoadAssetAtPath<GameObject>(modelPath));
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+                if (c.Raider) BuildRaider(controller, clips, model);
+                else BuildGunman(controller, clips, model);
                 EditorUtility.SetDirty(controller);
                 AssetDatabase.SaveAssets();
                 report.Add("  аниматор " + controllerPath);
@@ -344,21 +353,7 @@ namespace SurvivalLife.EditorTools
             {
                 controller.AddLayer(name);
             }
-            var mask = new AvatarMask { name = "UpperBody" };
-            AssetDatabase.AddObjectToAsset(mask, controller);
-            Transform[] bones = model.GetComponentsInChildren<Transform>(true);
-            mask.transformCount = bones.Length;
-            for (int i = 0; i < bones.Length; i++)
-            {
-                bool upper = false;
-                for (Transform t = bones[i]; t != null; t = t.parent)
-                {
-                    upper |= t.name == "Spine";
-                }
-                mask.SetTransformPath(i, AnimationUtility.CalculateTransformPath(bones[i], model.transform));
-                mask.SetTransformActive(i, upper);
-            }
-            EditorUtility.SetDirty(mask);
+            AvatarMask mask = UpperBodyMask(controller, model);
             AnimatorControllerLayer[] layers = controller.layers;
             layers[0].defaultWeight = 1f;
             layers[1].avatarMask = mask;
@@ -401,9 +396,93 @@ namespace SurvivalLife.EditorTools
 
             controller.layers[2].stateMachine.defaultState = State(2, "Rest", null);
             State(2, "Burst", "burst");
-            AnimatorState rest = State(3, "Rest", null);
-            controller.layers[3].stateMachine.defaultState = rest;
-            AnimatorState hit = State(3, "Hit", "hit");
+            BuildHitLayer(controller, 3, clips["hit"]);
+        }
+
+        private static readonly string[] RaiderClips =
+        {
+            "idle", "walk", "aim", "run", "hurtrun", "cover", "shot", "reload", "throw", "hit", "deathback", "deathfront",
+        };
+
+        /// <summary>
+        /// Рейдер. Слой 0 — всё тело, слой 1 — верх тела от Spine (прицел, выстрел, перезарядка, граната): состояния, вес и
+        /// скорость ставит RaiderBody. Слой 2 — добавочный: вздрагивает от попадания.
+        /// </summary>
+        private static void BuildRaider(AnimatorController controller, Dictionary<string, AnimationClip> clips, GameObject model)
+        {
+            foreach (string name in new[] { "BodyRate", "HandRate" })
+            {
+                controller.AddParameter(new AnimatorControllerParameter
+                    { name = name, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            }
+            controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+            foreach (string name in new[] { "Base Layer", "Hands", "Hit" })
+            {
+                controller.AddLayer(name);
+            }
+            AvatarMask mask = UpperBodyMask(controller, model);
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[0].defaultWeight = 1f;
+            layers[1].avatarMask = mask;
+            layers[1].defaultWeight = 0f;
+            layers[2].blendingMode = AnimatorLayerBlendingMode.Additive;
+            layers[2].defaultWeight = 1f;
+            controller.layers = layers;
+
+            void State(int layer, string name, string rate = null)
+            {
+                AnimatorState state = controller.layers[layer].stateMachine.AddState(name);
+                state.motion = clips[name.ToLowerInvariant()];
+                if (rate != null)
+                {
+                    state.speedParameter = rate;
+                    state.speedParameterActive = true;
+                }
+            }
+            State(0, "Idle"); // первое состояние — исходное
+            State(0, "Aim");
+            State(0, "Cover");
+            State(0, "DeathBack");
+            State(0, "DeathFront");
+            State(0, "Walk", "BodyRate");
+            State(0, "Run", "BodyRate");
+            State(0, "HurtRun", "BodyRate");
+            State(1, "Aim");
+            State(1, "Shot");
+            State(1, "Reload", "HandRate");
+            State(1, "Throw", "HandRate");
+            BuildHitLayer(controller, 2, clips["hit"]);
+        }
+
+        /// <summary>Маска верха тела: всё, что растёт из Spine.</summary>
+        private static AvatarMask UpperBodyMask(AnimatorController controller, GameObject model)
+        {
+            var mask = new AvatarMask { name = "UpperBody" };
+            AssetDatabase.AddObjectToAsset(mask, controller);
+            Transform[] bones = model.GetComponentsInChildren<Transform>(true);
+            mask.transformCount = bones.Length;
+            for (int i = 0; i < bones.Length; i++)
+            {
+                bool upper = false;
+                for (Transform t = bones[i]; t != null; t = t.parent)
+                {
+                    upper |= t.name == "Spine";
+                }
+                mask.SetTransformPath(i, AnimationUtility.CalculateTransformPath(bones[i], model.transform));
+                mask.SetTransformActive(i, upper);
+            }
+            EditorUtility.SetDirty(mask);
+            return mask;
+        }
+
+        /// <summary>Добавочный слой: вздрагивает от попадания по триггеру Hit.</summary>
+        private static void BuildHitLayer(AnimatorController controller, int layer, AnimationClip clip)
+        {
+            AnimatorStateMachine machine = controller.layers[layer].stateMachine;
+            AnimatorState rest = machine.AddState("Rest");
+            machine.defaultState = rest;
+            AnimatorState hit = machine.AddState("Hit");
+            hit.motion = clip;
             AnimatorStateTransition enter = rest.AddTransition(hit);
             enter.AddCondition(AnimatorConditionMode.If, 0f, "Hit");
             enter.duration = 0.03f;
