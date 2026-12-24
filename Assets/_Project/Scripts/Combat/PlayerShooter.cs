@@ -35,6 +35,8 @@ namespace SurvivalLife.Combat
 
         private CharacterVisual visual;
         private Vector3 shotDirection;
+        // Столько герой держит стойку после выстрела: между нажатиями «Огонь» на бегу он не вертится от врага и обратно
+        private const float AimHold = .7f;
         private float holdAimUntil;
         private WeaponData pendingFlash;
         private bool pendingLeftShot;
@@ -357,7 +359,7 @@ namespace SurvivalLife.Combat
             {
                 // Автоприцел можно выключить в настройках — тогда стреляет туда, куда смотрит герой
                 CurrentTarget = GameSettings.AutoAim ? FindAutoAimTarget(Mathf.Min(current.range, autoAimMaxRange)) : null;
-                if (CurrentTarget != null && (fireHeld || !movement.IsMoving))
+                if (CurrentTarget != null && (fireHeld || !movement.IsMoving || Time.time < holdAimUntil))
                 {
                     aimDirection = Flat(TargetPoint(CurrentTarget) - transform.position);
                 }
@@ -379,8 +381,6 @@ namespace SurvivalLife.Combat
             }
         }
 
-        private float poseUntil;
-
         private void LateUpdate()
         {
             if (visual != null) visual.ApplyCombatStride();
@@ -388,9 +388,7 @@ namespace SurvivalLife.Combat
             var flash = pendingFlash;
             pendingFlash = null;
             if (held == null || !held.Muzzle || visual.IsDead) return;
-            // Между частыми выстрелами руки не успевают опуститься и подняться снова
-            if (movement.CombatAim) poseUntil = Time.time + .35f;
-            bool raise = movement.CombatAim || !movement.IsMoving || Time.time < poseUntil;
+            bool raise = movement.CombatAim || !movement.IsMoving;
             var direction = flash ? shotDirection : movement.LookDirectionOverride;
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
             held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot);
@@ -586,7 +584,7 @@ namespace SurvivalLife.Combat
             }
             // Keep hit detection at cover height. Draw the flash after the hands have moved.
             shotDirection = direction;
-            holdAimUntil = Time.time + .25f;
+            holdAimUntil = Time.time + AimHold;
             movement.CombatAim = true;
             movement.LookDirectionOverride = direction;
             if (visual != null && visual.Sidearm != null) pendingFlash = current;
