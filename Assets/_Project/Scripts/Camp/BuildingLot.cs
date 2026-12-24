@@ -38,6 +38,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private Color lockedColor = new Color(0.28f, 0.27f, 0.25f);
         [Tooltip("Знак на закрытом участке. Пусто — крест из двух брусков")]
         [SerializeField] private GameObject lockedPrefab;
+        [Tooltip("Модели ловушек перед оградой: Trap_<id ловушки>. Нет нужной — ряд кольев из брусков")]
+        [SerializeField] private GameObject[] trapPrefabs = new GameObject[0];
 
         private MaterialPropertyBlock block;
         private GameObject visual;
@@ -45,6 +47,8 @@ namespace SurvivalLife.Camp
         private GameObject model;
         private Renderer[] modelRenderers;
         private float modelTop;
+        /// <summary>Место стрелка на площадке модели (вышка); null — стоит посередине крыши.</summary>
+        private RoofPost post;
 
         // ---------- Стройка (18.12): леса, подъём из-под земли по готовности, пыль и «подпрыг» по окончании ----------
         private System.Func<float> progressSource;
@@ -87,6 +91,12 @@ namespace SurvivalLife.Camp
 
         /// <summary>Высота крыши над землёй: модели или коробки-заглушки (0 — ещё не построена).</summary>
         public float RoofTop => Level <= 0 ? 0f : model != null ? modelTop : visual != null ? visual.transform.localScale.y : 0f;
+
+        /// <summary>Середина места, где стоит стрелок (<see cref="TowerSniper"/>): площадка модели или крыша.</summary>
+        public Vector3 PostCenter => post != null ? post.transform.position : Center + Vector3.up * RoofTop;
+
+        /// <summary>Насколько стрелок отходит от середины площадки (X, Z в мире, м); у модели нет места — запасное значение.</summary>
+        public Vector2 PostReach(Vector2 fallback) => post != null ? post.WorldReach : fallback;
 
         /// <summary>Убрать ствол-заглушку с крыши: там стоит снайпер (<see cref="TowerSniper"/>). Вернётся, когда вид пересоберётся.</summary>
         public void HideBarrels()
@@ -287,6 +297,7 @@ namespace SurvivalLife.Camp
                 Destroy(model);
                 model = null;
                 modelRenderers = null;
+                post = null;
             }
             if (scaffold != null)
             {
@@ -353,6 +364,8 @@ namespace SurvivalLife.Camp
             if (BuildModel(Level, Branch))
             {
                 renderer.enabled = false; // коробка остаётся коллайдером (герой не проходит сквозь постройку)
+                // У модели свои коллайдеры по форме — коробка не нужна
+                visual.GetComponent<Collider>().enabled = !model.GetComponentInChildren<Collider>();
                 Tint(DamagedColor, ModelDamagedColor);
             }
             else
@@ -510,9 +523,12 @@ namespace SurvivalLife.Camp
 
             GameObject instance = Instantiate(prefab, model.transform, false);
             instance.name = prefab.name;
-            foreach (Collider extra in instance.GetComponentsInChildren<Collider>(true))
+            if (Level == 0)
             {
-                Destroy(extra); // столкновения — у коробки
+                foreach (Collider extra in instance.GetComponentsInChildren<Collider>(true))
+                {
+                    DestroyImmediate(extra); // ещё поднимается из-под земли: столкновения — у низкого фундамента
+                }
             }
             modelRenderers = instance.GetComponentsInChildren<Renderer>(true);
             if (!TryBounds(out Bounds bounds) || bounds.size.x < 0.01f || bounds.size.z < 0.01f)
@@ -531,6 +547,7 @@ namespace SurvivalLife.Camp
                 transform.position.z - bounds.center.z);
             instance.transform.position += shift;
             modelTop = bounds.size.y;
+            post = instance.GetComponentInChildren<RoofPost>();
             return true;
         }
 
@@ -672,20 +689,23 @@ namespace SurvivalLife.Camp
         }
 
         private GameObject trapMark;
+        private string shownTrap;
 
-        /// <summary>Ловушка перед оградой: ряд кольев снаружи участка (сгорает за ночь).</summary>
-        public void SetTrap(bool show)
+        /// <summary>Ловушка перед оградой снаружи участка (сгорает за ночь): модель по id или ряд кольев. Пусто — убрать.</summary>
+        public void SetTrap(string trapId)
         {
-            if (!show || Building == null)
+            string wanted = Building != null && !string.IsNullOrEmpty(trapId) ? trapId : null;
+            if (wanted == shownTrap)
             {
-                if (trapMark != null)
-                {
-                    Destroy(trapMark);
-                    trapMark = null;
-                }
                 return;
             }
+            shownTrap = wanted;
             if (trapMark != null)
+            {
+                Destroy(trapMark);
+                trapMark = null;
+            }
+            if (wanted == null)
             {
                 return;
             }
@@ -698,6 +718,13 @@ namespace SurvivalLife.Camp
                 : new Vector3(0f, 0f, outward.z >= 0f ? 1f : -1f);
             trapMark.transform.position = transform.position;
             trapMark.transform.rotation = Quaternion.LookRotation(outward);
+            float ahead = Mathf.Min(footprint.x, footprint.y) * 0.5f + 1.1f; // за оградой
+            GameObject prefab = System.Array.Find(trapPrefabs, p => p != null && p.name == "Trap_" + trapId);
+            if (prefab != null)
+            {
+                Instantiate(prefab, trapMark.transform, false).transform.localPosition = Vector3.forward * ahead;
+                return;
+            }
             float half = Mathf.Max(footprint.x, footprint.y) * 0.4f;
             for (int i = 0; i < 5; i++)
             {
@@ -706,7 +733,7 @@ namespace SurvivalLife.Camp
                 Destroy(stake.GetComponent<Collider>());
                 stake.transform.SetParent(trapMark.transform, false);
                 float x = Mathf.Lerp(-half, half, i / 4f);
-                stake.transform.localPosition = new Vector3(x, 0.35f, Mathf.Min(footprint.x, footprint.y) * 0.5f + 1.1f); // за оградой
+                stake.transform.localPosition = new Vector3(x, 0.35f, ahead);
                 stake.transform.localRotation = Quaternion.Euler(35f, 0f, 0f); // остриём наружу
                 stake.transform.localScale = new Vector3(0.12f, 0.9f, 0.12f);
                 var renderer = stake.GetComponent<Renderer>();
@@ -773,7 +800,11 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
-        public void SetLockedPrefabInEditor(GameObject prefab) => lockedPrefab = prefab;
+        public void SetPrefabsInEditor(GameObject lockSign, GameObject[] traps)
+        {
+            lockedPrefab = lockSign;
+            trapPrefabs = traps;
+        }
 
         /// <summary>Для генератора сцены базы.</summary>
         public void SetupInEditor(string lotId, LotSize lotSize, Vector2 lotFootprint, Renderer plateRenderer,

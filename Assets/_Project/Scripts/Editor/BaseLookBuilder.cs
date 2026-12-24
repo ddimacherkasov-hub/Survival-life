@@ -285,12 +285,13 @@ namespace SurvivalLife.EditorTools
             material.SetTexture("_Dirt", BaseTile("Dirt.png"));
             EditorUtility.SetDirty(material);
             var sign = AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + "LockSign.prefab");
+            GameObject[] traps = new[] { "stakes", "wire" }.Select(id => AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + $"Trap_{id}.prefab")).ToArray();
             foreach (BuildingLot lot in camp.GetComponentsInChildren<BuildingLot>(true))
             {
                 var plate = JunkChild(lot.transform, "Plate").GetComponent<MeshRenderer>();
                 plate.sharedMaterial = material;
                 plate.shadowCastingMode = ShadowCastingMode.Off;
-                lot.SetLockedPrefabInEditor(sign);
+                lot.SetPrefabsInEditor(sign, traps);
             }
         }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Снайпер на сторожевой вышке: стоит на крыше достроенной вышки, днём осматривается и иногда смотрит в прицел, в бою
+    /// Снайпер на сторожевой вышке: стоит на площадке достроенной вышки, днём осматривается и иногда смотрит в прицел, в бою
     /// (<see cref="NightBattleView"/>) целится и стреляет за вышку. Только вид — это не выживший: не ест, не занимает кровать,
     /// в сохранение не пишется, урон и патроны считает расчёт обороны. Вышка сломана, её нет или нет модели — снайпера нет.
     /// </summary>
@@ -15,7 +15,7 @@ namespace SurvivalLife.Camp
         [SerializeField] private CampController camp;
         [SerializeField] private SurvivorLooks looks;
         [SerializeField] private float checkInterval = 0.5f;
-        [Tooltip("Как далеко от середины крыши подходит к краю, в сторону которого смотрит: X — вдоль участка, Y — поперёк (м)")]
+        [Tooltip("Как далеко от середины площадки подходит к краю, в сторону которого смотрит: X — вдоль участка, Y — поперёк (м). У модели вышки — своё (RoofPost)")]
         [SerializeField] private Vector2 edge = new Vector2(1.6f, 0.9f);
         [Tooltip("Поворот: спокойно и в бою (градусов в секунду)")]
         [SerializeField] private Vector2 turnSpeed = new Vector2(80f, 200f);
@@ -29,6 +29,7 @@ namespace SurvivalLife.Camp
         private const float AimHold = 3f;       // не опускает винтовку столько секунд после последней цели
         private const float RaiseTime = 0.35f;  // вскидывает
         private const float OnTarget = 4f;      // градусов до цели, когда уже можно стрелять
+        private const float AtEdge = 0.35f;     // метров до своего места у перил, когда уже можно стрелять
         private const float MaxPitch = 48f;     // ниже не наклоняется
         private const float BoreHeight = 0.52f; // ствол выше поясницы на столько (м)
         private const float ScopeDistance = 28f;
@@ -80,7 +81,8 @@ namespace SurvivalLife.Camp
             aimUntil = Time.time + AimHold;
             scope = false;
             return Time.time >= raisedAt && Mathf.Abs(Mathf.DeltaAngle(yaw, YawTo(point))) < OnTarget &&
-                   Mathf.Abs(pitch - PitchTo(point)) < OnTarget;
+                   Mathf.Abs(pitch - PitchTo(point)) < OnTarget &&
+                   (stand - EdgeTo(YawTo(point))).sqrMagnitude < AtEdge * AtEdge; // дошла до перил — пуля идёт над ними
         }
 
         /// <summary>Выстрел: отдача, потом сама передёргивает затвор.</summary>
@@ -107,9 +109,8 @@ namespace SurvivalLife.Camp
             float goal = aiming ? YawTo(target) : lookYaw;
             bool battle = aiming && !scope;
             yaw = Mathf.SmoothDampAngle(yaw, goal, ref yawVelocity, battle ? 0.12f : 0.45f, battle ? turnSpeed.y : turnSpeed.x, dt);
-            Vector3 toEdge = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            stand = Vector3.SmoothDamp(stand, new Vector3(toEdge.x * edge.x, 0f, toEdge.z * edge.y), ref standVelocity, 0.4f, 1.5f, dt);
-            figure.transform.SetPositionAndRotation(tower.Center + stand + Vector3.up * tower.RoofTop, Quaternion.Euler(0f, yaw, 0f));
+            stand = Vector3.SmoothDamp(stand, EdgeTo(yaw), ref standVelocity, battle ? 0.25f : 0.4f, battle ? 2.2f : 1.5f, dt);
+            figure.transform.SetPositionAndRotation(tower.PostCenter + stand, Quaternion.Euler(0f, yaw, 0f));
 
             pitch = Mathf.SmoothDampAngle(pitch, aiming ? PitchTo(target) : 0f, ref pitchVelocity, 0.15f, 240f, dt);
             aimWeight = Mathf.MoveTowards(aimWeight, aiming ? 1f : 0f, dt / RaiseTime);
@@ -181,6 +182,14 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Место у края площадки с той стороны, куда смотрит.</summary>
+        private Vector3 EdgeTo(float direction)
+        {
+            Vector3 toEdge = Quaternion.Euler(0f, direction, 0f) * Vector3.forward;
+            Vector2 reach = tower.PostReach(edge);
+            return new Vector3(toEdge.x * reach.x, 0f, toEdge.z * reach.y);
+        }
+
         private float YawTo(Vector3 point)
         {
             Vector3 to = point - figure.transform.position;
@@ -219,7 +228,7 @@ namespace SurvivalLife.Camp
                 aiming = scope = false;
                 stand = standVelocity = Vector3.zero;
                 nextLook = Time.time + Random.Range(2f, 5f);
-                figure.transform.SetPositionAndRotation(tower.Center + Vector3.up * tower.RoofTop, Quaternion.Euler(0f, yaw, 0f));
+                figure.transform.SetPositionAndRotation(tower.PostCenter, Quaternion.Euler(0f, yaw, 0f));
                 figure.SetActive(true);
             }
         }

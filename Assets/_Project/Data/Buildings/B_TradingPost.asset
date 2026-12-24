@@ -31,7 +31,7 @@ MonoBehaviour:
       count: 10
     buildTimeSeconds: 900
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 4948902904624720863, guid: 1db4615ab25d11240a3238b2ce0a8473, type: 3}
     storageCapacity: 0
     foodCapacity: 0
     waterCapacity: 0
@@ -72,7 +72,7 @@ MonoBehaviour:
       count: 10
     buildTimeSeconds: 1800
     requiredHomeLevel: 0
-    model: {fileID: 0}
+    model: {fileID: 1194308307591853278, guid: 812ee6364c6c30d43bae30a4332efb83, type: 3}
     storageCapacity: 0
     foodCapacity: 0
     waterCapacity: 0
@@ -110,6 +110,6 @@ MonoBehaviour:
   workStat: 0
   prototypeColor: {r: 0.7, g: 0.55, b: 0.3, a: 1}
   prototypeHeight: 2.2
-  modelFacing: 0
+  modelFacing: 2
   modelYaw: 0
   modelFill: 0.9

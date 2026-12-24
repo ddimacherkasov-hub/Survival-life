@@ -1434,7 +1434,7 @@ namespace SurvivalLife.Camp
             lot.Show(data, state?.level ?? 0, state != null && state.IsConstructing, state?.branch);
             lot.SetLocked(!IsLotOpen(lot));
             lot.SetDamage(DamageFraction(lot));
-            lot.SetTrap(state != null && !string.IsNullOrEmpty(state.trapId));
+            lot.SetTrap(state?.trapId);
             UpdateReadyMarker(lot, state);
         }
 
