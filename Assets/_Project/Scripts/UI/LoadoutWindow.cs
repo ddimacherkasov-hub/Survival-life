@@ -348,6 +348,7 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.loadout.carry_bonus", session.CarryBonusSlots));
             }
+            builder.Append('\n').Append(Loc.Format("ui.loadout.weapons", session.PlannedWeapons(), Inventory.WeaponSlotCount));
             ItemData[] worn = session.PlannedWorn();
             var wornNames = new List<string>();
             foreach (ItemData item in worn)

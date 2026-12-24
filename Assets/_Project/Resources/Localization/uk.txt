@@ -12,6 +12,7 @@ ui.loadout.row	<b>{0}</b>\nна складі {1}
 ui.loadout.row_wear	<b>{0}</b>\nна складі {1} · броня {2}%
 ui.loadout.wear	Вдягне (без комірок): {0}
 ui.loadout.slots	Рюкзак: {0}/{1} комірок · Підсумок (набої): {2}/{3}
+ui.loadout.weapons	Зброя: {0}/{1} (рюкзак не займає)
 ui.loadout.no_room_for_loot	Рюкзак забитий — для здобичі місця не залишиться
 ui.loadout.emergency_ammo	Пістолет із тобою завжди; 12 набоїв 9 мм дамо безкоштовно
 ui.base.raid_confirm	Рюкзак не розвантажений!\nНатисни ще раз — у рейд
@@ -974,6 +975,14 @@ ui.raid.bag.slot.body	Тіло — порожньо
 ui.raid.bag.slot.legs	Ноги — порожньо
 ui.raid.bag.slot.feet	Ступні — порожньо
 ui.raid.bag.select	Обери предмет
+ui.raid.bag.pick_slot	Натисни на зброю вгорі, яку замінити
+ui.raid.bag.stow	У рюкзак
+ui.raid.bag.hold	У руки
+ui.raid.bag.weapon_cargo	Щоб стріляти, візьми в слот
+ui.raid.bag.starter	Завжди з тобою
+ui.raid.bag.stat.weapon	Шкода: {0}, магазин: {1}
+ui.raid.bag.slot.weapon	Порожньо
+ui.raid.bag.weapons	Зброя
 ui.raid.bag.stat.armor	Захист: {0}%
 ui.raid.bag.stat.heal	Лікує: {0}
 ui.raid.bag.stat.count	Кількість: {0}

@@ -33,7 +33,7 @@ namespace SurvivalLife.Items
 
     /// <summary>
     /// Рюкзак героя в рейде: экипировка (по слоту на шлем/броню/штаны/ботинки — <see cref="Equipped"/>),
-    /// ячейки рюкзака (<see cref="Slots"/>) для всего, кроме патронов,
+    /// три слота оружия (<see cref="Weapons"/>), ячейки рюкзака (<see cref="Slots"/>) для всего, кроме патронов,
     /// и отдельный подсумок (<see cref="AmmoSlots"/>) только для патронов (категория Ammo).
     /// В каждой ячейке — стопка одного предмета (до maxStack).
     /// </summary>
@@ -56,6 +56,14 @@ namespace SurvivalLife.Items
             new ItemStack(), new ItemStack(), new ItemStack(), new ItemStack(),
         };
 
+        /// <summary>Сколько стволов герой держит под рукой. Бесплатный пистолет занимает один слот, пока его не заменили.</summary>
+        public const int WeaponSlotCount = 3;
+        /// <summary>id бесплатного пистолета: он у героя всегда. Такой же предмет — просто груз (для жителей).</summary>
+        public const string StarterWeaponId = "pistol";
+
+        // Своё оружие без пустот между слотами; бесплатный пистолет сюда не входит — см. HasStarterWeapon
+        private readonly List<ItemStack> weapons = new List<ItemStack>();
+
         [Tooltip("Максимальное суммарное снижение урона бронёй")]
         [Range(0f, 0.9f)] [SerializeField] private float maxArmor = 0.75f;
 
@@ -67,6 +75,12 @@ namespace SurvivalLife.Items
 
         /// <summary>Надетая экипировка (пустые ячейки — IsEmpty).</summary>
         public IReadOnlyList<ItemStack> Equipped => equipment;
+
+        /// <summary>Стволы в слотах (до трёх), без бесплатного пистолета. Стрелять можно только из них: ствол в рюкзаке — груз.</summary>
+        public IReadOnlyList<ItemStack> Weapons => weapons;
+
+        /// <summary>Бесплатный пистолет под рукой: есть свободный слот. Заняли все три — вернётся, когда слот освободится.</summary>
+        public bool HasStarterWeapon => weapons.Count < WeaponSlotCount;
 
         /// <summary>Суммарное снижение урона от надетого (0..maxArmor).</summary>
         public float TotalArmor
@@ -85,12 +99,16 @@ namespace SurvivalLife.Items
             }
         }
 
-        /// <summary>Всё содержимое: надетое + рюкзак + подсумок (для итогов рейда).</summary>
+        /// <summary>Всё содержимое: надетое + оружие + рюкзак + подсумок (для итогов рейда).</summary>
         public IEnumerable<ItemStack> AllStacks
         {
             get
             {
                 foreach (ItemStack s in equipment)
+                {
+                    yield return s;
+                }
+                foreach (ItemStack s in weapons)
                 {
                     yield return s;
                 }
@@ -139,7 +157,13 @@ namespace SurvivalLife.Items
             {
                 if (start != null && !start.IsEmpty)
                 {
-                    Add(start.item, start.count);
+                    // Собрал на базе три ствола — пистолет остаётся дома: выбор игрока
+                    int inSlot = CanHoldWeapon(start.item) ? 1 : 0;
+                    if (inSlot > 0)
+                    {
+                        weapons.Add(new ItemStack(start.item, 1));
+                    }
+                    Add(start.item, start.count - inSlot);
                 }
             }
         }
@@ -175,6 +199,11 @@ namespace SurvivalLife.Items
 
             int remaining = amount;
             bool equippedNow = TryEquip(item, ref remaining);
+            if (remaining > 0 && AutoWeaponSlot(item))
+            {
+                weapons.Add(new ItemStack(item, 1));
+                remaining--;
+            }
             remaining -= AddToList(ListFor(item), item, remaining);
 
             int added = amount - remaining;
@@ -223,6 +252,91 @@ namespace SurvivalLife.Items
             }
 
             return amount - remaining;
+        }
+
+        // ---------- Слоты оружия ----------
+
+        /// <summary>Настоящее оружие, которому нужен слот (второй бесплатный пистолет — нет).</summary>
+        public static bool IsSlotWeapon(ItemData item)
+        {
+            return item != null && item.category == ItemCategory.Weapon && item.weapon != null && item.id != StarterWeaponId;
+        }
+
+        private int WeaponIndex(ItemData item) => weapons.FindIndex(s => s.item == item);
+
+        /// <summary>1, если такой ствол уже в слоте.</summary>
+        public int CountHeld(ItemData item) => WeaponIndex(item) >= 0 ? 1 : 0;
+
+        /// <summary>Есть слот (в том числе занятый бесплатным пистолетом), и такого ствола под рукой ещё нет.</summary>
+        private bool CanHoldWeapon(ItemData item) =>
+            IsSlotWeapon(item) && weapons.Count < WeaponSlotCount && WeaponIndex(item) < 0;
+
+        /// <summary>Находка сама встаёт в пустой слот, но пистолет не вытесняет: это решает игрок в рюкзаке.</summary>
+        private bool AutoWeaponSlot(ItemData item) => CanHoldWeapon(item) && weapons.Count < WeaponSlotCount - 1;
+
+        /// <summary>
+        /// Взять ствол из ячейки рюкзака в слот. <paramref name="replace"/> — какой из <see cref="Weapons"/> уходит на его место;
+        /// -1 — занять свободный слот или слот бесплатного пистолета.
+        /// </summary>
+        public bool HoldWeapon(int slotIndex, int replace = -1)
+        {
+            if (slotIndex < 0 || slotIndex >= slots.Count || slots[slotIndex].IsEmpty)
+            {
+                return false;
+            }
+            ItemStack stack = slots[slotIndex];
+            if (!IsSlotWeapon(stack.item) || WeaponIndex(stack.item) >= 0 || replace >= weapons.Count ||
+                replace < 0 && weapons.Count >= WeaponSlotCount)
+            {
+                return false;
+            }
+            ItemData taken = stack.item;
+            ItemData old = replace >= 0 ? weapons[replace].item : null;
+            if (stack.count > 1 && old != null && !slots.Exists(s => s.IsEmpty))
+            {
+                return false; // ячейка не освободится — старый ствол некуда положить
+            }
+            stack.count--;
+            if (stack.count <= 0)
+            {
+                stack.Clear();
+            }
+            if (old == null)
+            {
+                weapons.Add(new ItemStack(taken, 1));
+            }
+            else
+            {
+                weapons[replace].item = taken;
+                AddToList(slots, old, 1);
+            }
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Убрать ствол из слота в рюкзак. false — в рюкзаке нет места.</summary>
+        public bool StowWeapon(int weaponIndex)
+        {
+            if (weaponIndex < 0 || weaponIndex >= weapons.Count || AddToList(slots, weapons[weaponIndex].item, 1) <= 0)
+            {
+                return false;
+            }
+            weapons.RemoveAt(weaponIndex);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Забрать ствол из слота (для «Выбросить»).</summary>
+        public ItemStack TakeWeapon(int weaponIndex)
+        {
+            if (weaponIndex < 0 || weaponIndex >= weapons.Count)
+            {
+                return null;
+            }
+            ItemStack taken = weapons[weaponIndex];
+            weapons.RemoveAt(weaponIndex);
+            Changed?.Invoke();
+            return taken;
         }
 
         // ---------- Экран рюкзака: надеть / снять / выбросить ----------
@@ -357,6 +471,13 @@ namespace SurvivalLife.Items
                 }
             }
 
+            int held = remaining > 0 ? WeaponIndex(item) : -1;
+            if (held >= 0)
+            {
+                weapons.RemoveAt(held);
+                remaining--;
+            }
+
             int removed = amount - remaining;
             if (removed > 0)
             {
@@ -385,6 +506,10 @@ namespace SurvivalLife.Items
             {
                 total += equipment[equipIndex].count;
             }
+            if (WeaponIndex(item) >= 0)
+            {
+                total++;
+            }
             return total;
         }
 
@@ -402,6 +527,10 @@ namespace SurvivalLife.Items
             if (equipIndex >= 0 && equipment[equipIndex].IsEmpty)
             {
                 space += 1; // наденется сам
+            }
+            if (AutoWeaponSlot(item))
+            {
+                space += 1;
             }
             foreach (ItemStack slot in ListFor(item))
             {
@@ -431,6 +560,7 @@ namespace SurvivalLife.Items
             {
                 slot.Clear();
             }
+            weapons.Clear();
             Changed?.Invoke();
         }
 

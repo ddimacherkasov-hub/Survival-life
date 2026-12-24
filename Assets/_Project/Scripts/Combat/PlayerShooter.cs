@@ -20,7 +20,7 @@ namespace SurvivalLife.Combat
     /// Перезарядка: R / кнопка West геймпада / экранная кнопка, или автоматически при пустом магазине.
     /// Тип патронов (обычные/бронебойные/зажигательные): B / крестовина вниз / ДОЛГОЕ нажатие перезарядки.
     /// Смена оружия: Q / колесо мыши / 1-5 / левый бампер геймпада / экранная кнопка.
-    /// Оружие: стартовое (<see cref="weapon"/>, пистолет) + все предметы-оружие в рюкзаке (ItemData.weapon).
+    /// Оружие — три слота (<see cref="Inventory.Weapons"/>); бесплатный пистолет (<see cref="weapon"/>) занимает один, пока есть место.
     /// Патроны для перезарядки берутся из рюкзака (ammoItem оружия).
     /// </summary>
     [DefaultExecutionOrder(-10)]
@@ -282,19 +282,20 @@ namespace SurvivalLife.Combat
             AmmoChanged?.Invoke();
         }
 
-        /// <summary>Пересобрать список оружия: стартовое + оружие из рюкзака.</summary>
+        /// <summary>Пересобрать список оружия: бесплатный пистолет + стволы в слотах (не больше трёх).</summary>
         private void RefreshWeapons()
         {
             WeaponData current = weapons.Count > 0 ? Weapon : null;
 
             weapons.Clear();
-            if (weapon != null)
+            // Бесплатный пистолет — пока в трёх слотах есть место
+            if (weapon != null && (inventory == null || inventory.HasStarterWeapon))
             {
                 weapons.Add(weapon);
             }
             if (inventory != null)
             {
-                foreach (ItemStack slot in inventory.Slots)
+                foreach (ItemStack slot in inventory.Weapons)
                 {
                     if (!slot.IsEmpty && slot.item.weapon != null && !weapons.Contains(slot.item.weapon))
                     {
@@ -324,7 +325,7 @@ namespace SurvivalLife.Combat
             int index = current != null ? weapons.IndexOf(current) : 0;
             if (index < 0)
             {
-                // Оружие в руках пропало из рюкзака — берём стартовое
+                // Оружие в руках ушло из слотов — берём стартовое
                 CancelReload();
                 index = 0;
                 currentIndex = 0;

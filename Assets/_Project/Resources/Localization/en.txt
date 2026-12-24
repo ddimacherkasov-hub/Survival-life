@@ -12,6 +12,7 @@ ui.loadout.row	<b>{0}</b>\nin storage {1}
 ui.loadout.row_wear	<b>{0}</b>\nin storage {1} · armor {2}%
 ui.loadout.wear	Will wear (no slots): {0}
 ui.loadout.slots	Backpack: {0}/{1} slots · Pouch (ammo): {2}/{3}
+ui.loadout.weapons	Weapons: {0}/{1} (no backpack space)
 ui.loadout.no_room_for_loot	Backpack is full — no room left for loot
 ui.loadout.emergency_ammo	The pistol is always with you; 12 rounds of 9 mm are free
 ui.base.raid_confirm	Backpack not unloaded!\nPress again to go raiding
@@ -974,6 +975,14 @@ ui.raid.bag.slot.body	Body — empty
 ui.raid.bag.slot.legs	Legs — empty
 ui.raid.bag.slot.feet	Feet — empty
 ui.raid.bag.select	Select an item
+ui.raid.bag.pick_slot	Tap the weapon above to replace
+ui.raid.bag.stow	To backpack
+ui.raid.bag.hold	Take
+ui.raid.bag.weapon_cargo	Put it in a slot to use it
+ui.raid.bag.starter	Always with you
+ui.raid.bag.stat.weapon	Damage: {0}, magazine: {1}
+ui.raid.bag.slot.weapon	Empty
+ui.raid.bag.weapons	Weapons
 ui.raid.bag.stat.armor	Protection: {0}%
 ui.raid.bag.stat.heal	Heals: {0}
 ui.raid.bag.stat.count	Amount: {0}

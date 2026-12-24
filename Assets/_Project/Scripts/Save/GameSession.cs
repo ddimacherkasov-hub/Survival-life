@@ -800,7 +800,7 @@ namespace SurvivalLife.Save
 
         // ---------- Сборы ----------
         // Игрок сам выбирает на экране сборов, что взять со склада в рейд (план живёт до конца сеанса).
-        // Ограничение — ячейки рейдового рюкзака: патроны идут в подсумок, остальное — в рюкзак.
+        // Ограничение — ячейки рейдового рюкзака: патроны идут в подсумок, оружие — в три слота, остальное — в рюкзак.
 
         /// <summary>Ячеек рейдового рюкзака (без патронов). Должно совпадать с Inventory в сцене рейда.</summary>
         public const int RaidBackpackSlots = 12;
@@ -828,7 +828,23 @@ namespace SurvivalLife.Save
         {
             return item != null && (item.category == ItemCategory.Weapon || item.category == ItemCategory.Ammo ||
                                     item.category == ItemCategory.Medical || item.category == ItemCategory.Throwable ||
-                                    item.category == ItemCategory.Equipment);
+                                    item.category == ItemCategory.Equipment) &&
+                   item.id != Inventory.StarterWeaponId; // бесплатный пистолет и так всегда с героем
+        }
+
+        /// <summary>Сколько стволов по плану ляжет в слоты оружия (по одному каждого вида) — они не занимают рюкзак.</summary>
+        public int PlannedWeapons(ItemData exclude = null)
+        {
+            EnsureLoadoutPlan();
+            int held = 0;
+            foreach (ItemData item in loadoutPlan.Keys)
+            {
+                if (item != exclude && Inventory.IsSlotWeapon(item) && PlannedCount(item) > 0)
+                {
+                    held++;
+                }
+            }
+            return Mathf.Min(held, Inventory.WeaponSlotCount);
         }
 
         /// <summary>Надевается на героя (шлем, броня, штаны, ботинки).</summary>
@@ -877,6 +893,7 @@ namespace SurvivalLife.Save
             EnsureLoadoutPlan();
             backpack = 0;
             pouch = 0;
+            int handsFree = Inventory.WeaponSlotCount;
             ItemData[] worn = PlannedWorn(exclude);
             foreach (KeyValuePair<ItemData, int> pair in loadoutPlan)
             {
@@ -888,6 +905,12 @@ namespace SurvivalLife.Save
                 // Надетое — не в рюкзаке
                 if (count > 0 && IsWearable(pair.Key) && worn[(int)pair.Key.equipSlot] == pair.Key)
                 {
+                    count--;
+                }
+                // Ствол в слоте — тоже
+                if (count > 0 && handsFree > 0 && Inventory.IsSlotWeapon(pair.Key))
+                {
+                    handsFree--;
                     count--;
                 }
                 int slots = SlotsFor(pair.Key, count);
@@ -926,7 +949,7 @@ namespace SurvivalLife.Save
 
         /// <summary>
         /// Сколько штук предмета влезет в сборы при остальном плане (склад не учитывает): свободные ячейки рюкзака
-        /// или подсумка + одна штука, если это надеваемое и его слот ещё свободен.
+        /// или подсумка + одна штука, если это надеваемое или ствол и его слот ещё свободен.
         /// </summary>
         public int PlanCapacity(ItemData item)
         {
@@ -938,6 +961,10 @@ namespace SurvivalLife.Save
             int freeSlots = item.category == ItemCategory.Ammo ? RaidPouchSlots - pouch : RaidBackpackCapacity - backpack;
             int capacity = Mathf.Max(0, freeSlots) * Mathf.Max(1, item.maxStack);
             if (IsWearable(item) && PlannedWorn(item)[(int)item.equipSlot] == null)
+            {
+                capacity++;
+            }
+            if (Inventory.IsSlotWeapon(item) && PlannedWeapons(item) < Inventory.WeaponSlotCount)
             {
                 capacity++;
             }
