@@ -33,6 +33,7 @@ namespace SurvivalLife.EditorTools
         private const string MaterialsFolder = MaterialsRoot + "/Prototype";
         private const string WeaponPath = "Assets/_Project/Data/Items/W_Pistol.asset";
         private const string BulletPrefabPath = "Assets/_Project/Prefabs/P_Bullet.prefab";
+        private const string BulletViewName = "View";
         private const string LegacyZombiePrefabPath = "Assets/_Project/Prefabs/P_Zombie.prefab";
         private const string ZombieDataFolder = "Assets/_Project/Data/Enemies";
         private const string SpitPrefabPath = "Assets/_Project/Prefabs/P_Spit.prefab";
@@ -1697,9 +1698,10 @@ namespace SurvivalLife.EditorTools
             GameObject contents = PrefabUtility.LoadPrefabContents(BulletPrefabPath);
             try
             {
-                if (!contents.TryGetComponent(out TrailRenderer trail))
+                GameObject view = contents.transform.Find(BulletViewName).gameObject;
+                if (!view.TryGetComponent(out TrailRenderer trail))
                 {
-                    trail = contents.AddComponent<TrailRenderer>();
+                    trail = view.AddComponent<TrailRenderer>();
                 }
                 trail.time = 0.07f;
                 trail.minVertexDistance = 0.1f;
@@ -1724,14 +1726,20 @@ namespace SurvivalLife.EditorTools
                 return existing.GetComponent<Bullet>();
             }
 
-            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            temp.name = "P_Bullet";
-            Object.DestroyImmediate(temp.GetComponent<Collider>());
-            temp.transform.localScale = new Vector3(0.18f, 0.18f, 0.18f);
-            var renderer = temp.GetComponent<Renderer>();
+            // Попадания считает корень, видимые шарик и след — отдельный объект: он вылетает из дула
+            var temp = new GameObject("P_Bullet");
+            GameObject view = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            view.name = BulletViewName;
+            view.transform.SetParent(temp.transform, false);
+            Object.DestroyImmediate(view.GetComponent<Collider>());
+            view.transform.localScale = new Vector3(0.18f, 0.18f, 0.18f);
+            var renderer = view.GetComponent<Renderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            temp.AddComponent<Bullet>();
+            view.AddComponent<TrailRenderer>();
+            var bullet = new SerializedObject(temp.AddComponent<Bullet>());
+            bullet.FindProperty("view").objectReferenceValue = view.transform;
+            bullet.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, BulletPrefabPath);
             Object.DestroyImmediate(temp);

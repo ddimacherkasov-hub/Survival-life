@@ -39,6 +39,7 @@ namespace SurvivalLife.Combat
         private const float AimHold = .7f;
         private float holdAimUntil;
         private WeaponData pendingFlash;
+        private readonly List<Bullet> pendingBullets = new List<Bullet>(); // пули этого кадра: покажем из дула, когда встанут руки
         private bool pendingLeftShot;
 
         [Header("Патроны")]
@@ -236,6 +237,7 @@ namespace SurvivalLife.Combat
             movement.CombatAim = false;
             movement.LookDirectionOverride = Vector3.zero;
             pendingFlash = null;
+            pendingBullets.Clear();
             fireAction.Disable();
             reloadAction.Disable();
             swapAction.Disable();
@@ -387,7 +389,11 @@ namespace SurvivalLife.Combat
             var held = visual != null ? visual.Sidearm : null;
             var flash = pendingFlash;
             pendingFlash = null;
-            if (held == null || !held.Muzzle || visual.IsDead) return;
+            if (held == null || !held.Muzzle || visual.IsDead)
+            {
+                pendingBullets.Clear();
+                return;
+            }
             bool raise = movement.CombatAim || !movement.IsMoving;
             var direction = flash ? shotDirection : movement.LookDirectionOverride;
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
@@ -395,6 +401,8 @@ namespace SurvivalLife.Combat
             if (flash)
             {
                 Transform muzzle = held.ShotMuzzle(pendingLeftShot);
+                foreach (Bullet bullet in pendingBullets) bullet.ShowFrom(muzzle.position);
+                pendingBullets.Clear();
                 PlayFlash(flash, muzzle.position, shotDirection);
                 PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot);
             }
@@ -576,13 +584,14 @@ namespace SurvivalLife.Combat
                 Bullet bullet = bulletPool.Get();
                 bullet.Launch(spawn, shotDirection, current, loadedAmmo.TryGetValue(current, out ItemData ammoInGun) ? ammoInGun : null,
                     bulletPool.Release, crit);
+                pendingBullets.Add(bullet);
             }
 
             if (visual != null)
             {
                 visual.Shoot();
             }
-            // Keep hit detection at cover height. Draw the flash after the hands have moved.
+            // Попадания считаются на высоте укрытий. Вспышку и видимую пулю рисуем в LateUpdate, из дула, когда руки уже встали
             shotDirection = direction;
             holdAimUntil = Time.time + AimHold;
             movement.CombatAim = true;
@@ -590,6 +599,7 @@ namespace SurvivalLife.Combat
             if (visual != null && visual.Sidearm != null) pendingFlash = current;
             else
             {
+                pendingBullets.Clear();
                 PlayFlash(current, spawn, direction);
                 PlayShell(current, spawn - direction * .25f, direction, pendingLeftShot);
             }

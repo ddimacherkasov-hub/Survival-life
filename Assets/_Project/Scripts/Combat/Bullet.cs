@@ -8,6 +8,9 @@ namespace SurvivalLife.Combat
     /// Пуля из пула. Летит по прямой, попадание проверяется лучом каждый кадр
     /// (чтобы быстрые пули не пролетали сквозь стены).
     /// Попадание по врагу: хедшот / по ногам — по шансам оружия или по зоне <see cref="Hitbox"/>.
+    /// Сама пуля летит на <see cref="Ballistics.BulletHeight"/> (укрытия), а видимые шарик и след — отдельный объект
+    /// <see cref="view"/>: он вылетает из дула и приходит в ту же цель (у врага в рост человека — в грудь, там же и кровь).
+    /// На попадания вид не влияет.
     /// </summary>
     public class Bullet : MonoBehaviour
     {
@@ -35,11 +38,20 @@ namespace SurvivalLife.Combat
         private float burnDuration;
         private Health lastHit;
         private Action<Bullet> release;
+        [Tooltip("Видимая пуля: шарик и след")]
+        [SerializeField] private Transform view;
         private TrailRenderer trail;
+        private Renderer ball;
+        private Vector3 muzzleOffset; // от точки вылета настоящей пули до дула
+        private float meetDistance;   // где видимая пуля долетает до цели
+        private float meetLift;       // насколько выше настоящей она туда приходит
+        private const float ChestLevel = .75f; // доля роста врага
+        private float fadeLeft;       // пуля уже попала, след догорает
 
         private void Awake()
         {
-            trail = GetComponent<TrailRenderer>();
+            trail = view.GetComponent<TrailRenderer>();
+            ball = view.GetComponent<MeshRenderer>();
         }
 
         /// <param name="ammo">Чем заряжено (обычные/бронебойные/зажигательные). Может быть null.</param>
@@ -63,16 +75,83 @@ namespace SurvivalLife.Combat
             traveled = 0f;
             release = onRelease;
             flying = true;
-            if (trail != null)
+            muzzleOffset = Vector3.zero;
+            meetDistance = 0f;
+            meetLift = 0f;
+            view.localPosition = Vector3.zero;
+            ball.enabled = true;
+            trail.emitting = true;
+            trail.Clear(); // иначе у пули из пула тянется хвост с прошлого места
+        }
+
+        /// <summary>
+        /// Показать пулю вылетающей из дула. Вызывать в кадре выстрела, когда руки уже встали в стойку:
+        /// пуля к этому времени могла пролететь первый шаг или даже попасть (выстрел в упор).
+        /// </summary>
+        public void ShowFrom(Vector3 muzzle)
+        {
+            Vector3 start = transform.position - direction * traveled;
+            if (flying)
             {
-                trail.Clear(); // иначе у пули из пула тянется хвост с прошлого места
+                meetDistance = maxDistance;
+                if (Physics.SphereCast(transform.position, hitRadius, direction, out RaycastHit hit, maxDistance - traveled,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    meetDistance = traveled + hit.distance;
+                    meetLift = ShownHit(hit, HealthOf(hit.collider, out _)).y - hit.point.y;
+                }
             }
+            else
+            {
+                meetDistance = Vector3.Dot(view.position - start, direction);
+            }
+            muzzleOffset = muzzle - start;
+
+            trail.Clear();
+            if (Vector3.Dot(muzzleOffset, direction) >= meetDistance)
+            {
+                // Дуло уже за целью или вплотную к ней — летящей пули не видно, только вспышка
+                ball.enabled = false;
+                trail.emitting = false;
+                return;
+            }
+            trail.AddPosition(muzzle);
+            if (flying)
+            {
+                view.position = ViewAt(traveled);
+            }
+        }
+
+        /// <summary>Прямая от дула до цели, дальше (пробила её) — вдоль настоящей линии полёта.</summary>
+        private Vector3 ViewAt(float distance) => transform.position + direction * (distance - traveled)
+            + Vector3.Lerp(muzzleOffset, Vector3.up * meetLift, meetDistance > 0f ? distance / meetDistance : 1f);
+
+        /// <summary>
+        /// Где показать попадание: у врага в рост человека — на груди, а не на поясе, где летит настоящая пуля.
+        /// Низкие цели (личинка), бочки и стены — ровно в точке попадания.
+        /// </summary>
+        private static Vector3 ShownHit(RaycastHit hit, Health health)
+        {
+            Vector3 point = hit.point;
+            if (health != null && health.Team == Team.Enemy && health.TryGetComponent(out HitEffect _) &&
+                health.TryGetComponent(out Collider body))
+            {
+                // Центр врага — середина тела. Верх коллайдера не годится: у мелких он выше модели, чтобы легче попасть
+                float ground = body.bounds.min.y;
+                point.y = Mathf.Max(point.y, ground + (health.transform.position.y - ground) * 2f * ChestLevel);
+            }
+            return point;
         }
 
         private void Update()
         {
             if (!flying)
             {
+                fadeLeft -= Time.deltaTime;
+                if (fadeLeft <= 0f)
+                {
+                    release?.Invoke(this);
+                }
                 return;
             }
 
@@ -104,15 +183,16 @@ namespace SurvivalLife.Combat
                 {
                     EffectPool.Impact(hit.point, hit.normal, hit.collider); // искры и пыль
                     hit.collider.GetComponentInParent<IBulletReaction>()?.OnBulletHit(); // сигнализация
-                    Despawn(); // стена, ящик
+                    Despawn(hit.point); // стена, ящик
                     return;
                 }
 
+                Vector3 shown = ShownHit(hit, health); // до урона: у убитого коллайдер уже выключен
                 HitKind hitKind = ApplyHit(health, hitbox);
                 lastHit = health;
                 if (health.TryGetComponent(out HitEffect effect))
                 {
-                    effect.Play(hit.point, direction, hitKind); // кровь и т. п. — от точки попадания по ходу пули
+                    effect.Play(shown, direction, hitKind); // кровь и т. п. — по ходу пули
                 }
                 else
                 {
@@ -127,17 +207,18 @@ namespace SurvivalLife.Combat
                     continue;
                 }
 
-                Despawn();
+                Despawn(shown);
                 return;
             }
 
             float moved = speed * Time.deltaTime;
             transform.position += direction * moved;
             traveled += moved;
+            view.position = ViewAt(traveled);
 
             if (traveled >= maxDistance)
             {
-                Despawn();
+                Despawn(view.position);
             }
         }
 
@@ -196,14 +277,17 @@ namespace SurvivalLife.Combat
             return kind;
         }
 
-        private void Despawn()
+        /// <summary>Пуля своё отлетела: шарик пропадает сразу, след дотягивается до точки попадания и гаснет.</summary>
+        private void Despawn(Vector3 at)
         {
             if (!flying)
             {
                 return;
             }
             flying = false;
-            release?.Invoke(this);
+            view.position = at;
+            ball.enabled = false;
+            fadeLeft = trail.time;
         }
     }
 }
