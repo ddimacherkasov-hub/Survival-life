@@ -118,7 +118,7 @@ namespace SurvivalLife.UI
 
             toggleAction = new InputAction("RaidMap", InputActionType.Button);
             toggleAction.AddBinding("<Keyboard>/m");
-            toggleAction.AddBinding("<Gamepad>/select");
+            toggleAction.AddBinding("<Gamepad>/rightStickPress"); // не select: им экранная кнопка открывает рюкзак
             toggleAction.performed += _ => Toggle();
             toggleAction.Enable();
         }

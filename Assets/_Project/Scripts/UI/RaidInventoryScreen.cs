@@ -146,7 +146,7 @@ namespace SurvivalLife.UI
                 {
                     Close();
                 }
-                else
+                else if (Time.timeScale > 0f) // открыта карта или пауза — не накладываемся
                 {
                     Open();
                 }
