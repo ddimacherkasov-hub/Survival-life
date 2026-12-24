@@ -12,6 +12,8 @@ namespace SurvivalLife.UI
     /// «Выжившие» — когда пришёл первый человек, «Торговец» — когда он начал ездить (после «Первой ночи»),
     /// «Герой» — после первого рейда. При открытии — плашка «Открыто: …» (только в игре, не при загрузке).
     /// Остальные кнопки столбцов (рейдеры, дед) прячут свои окна сами; здесь столбцы только сдвигаются без дыр.
+    /// Телефон: левый столбец лежал бы под экранным стиком, поэтому кнопки собираются блоком над «В рейд», у края,
+    /// противоположного стику (левша или стик передвинут — блок и «В рейд» переезжают на другую сторону).
     /// </summary>
     public class BaseUnlocks : MonoBehaviour
     {
@@ -38,11 +40,26 @@ namespace SurvivalLife.UI
         private bool wasHero;
         private RectTransform banner;
 
+        // Блок для телефона: ширина и отступ — как у «В рейд», высоты — как у столбца
+        private const float BlockEdge = 40f, BlockWidth = 420f, BlockBottom = 272f, BuildHeight = 72f, RowHeight = 54f;
+        private const float RowGap = 6f, CellGap = 34f; // между кнопками помещается бейдж
+        private TouchControlsVisibility touch;
+        private RectTransform buildButton, raidButton, interactButton, exitButton;
+        private Canvas canvas;
+        private readonly List<RectTransform> shown = new List<RectTransform>();
+        private readonly Vector3[] corners = new Vector3[4];
+
         private GameSession Session => GameSession.Instance;
 
         private void Awake()
         {
             banner = transform.Find("BackpackBanner") as RectTransform;
+            canvas = GetComponentInParent<Canvas>();
+            touch = FindAnyObjectByType<TouchControlsVisibility>();
+            buildButton = transform.Find("BuildMenuButton") as RectTransform;
+            raidButton = transform.Find("RaidButton") as RectTransform;
+            interactButton = transform.Find("InteractButton") as RectTransform;
+            exitButton = transform.Find("ExitRoomButton") as RectTransform;
             if (camp == null)
             {
                 camp = FindAnyObjectByType<CampController>();
@@ -61,7 +78,15 @@ namespace SurvivalLife.UI
             {
                 Refresh();
             }
-            Stack(leftColumn, leftFirstY, leftStep);
+            RectTransform stick = touch != null && touch.isActiveAndEnabled ? touch.Stick : null;
+            if (stick != null)
+            {
+                PlaceAwayFrom(stick);
+            }
+            else
+            {
+                Stack(leftColumn, leftFirstY, leftStep);
+            }
             int rows = Stack(rightColumn, rightFirstY, rightStep);
             // Плашка «Рюкзак» — под столбцом: кнопки рейдеров и деда ложились на неё
             if (banner != null)
@@ -128,6 +153,73 @@ namespace SurvivalLife.UI
             {
                 target.SetActive(active);
             }
+        }
+
+        // ---------- Телефон: кнопки не под стиком ----------
+
+        private void PlaceAwayFrom(RectTransform stick)
+        {
+            float scale = canvas != null && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+            stick.GetWorldCorners(corners); // оба холста — поверх экрана: мировые координаты = пиксели
+            float stickLeft = corners[0].x / scale;
+            float stickRight = corners[2].x / scale;
+            float width = ((RectTransform)transform).rect.width;
+            bool right = stickLeft + stickRight < width; // стик слева — блок справа
+            Vector4 inset = canvas != null ? UiSafeArea.Inset(canvas) : Vector4.zero;
+            float edge = BlockEdge + (right ? inset.y : inset.x);
+
+            Place(raidButton, right, edge, 100f, 0f, 0f);
+            Place(interactButton, right, edge, 222f, 0f, 0f);
+            Place(buildButton, right, edge, BlockBottom + BuildHeight * 0.5f, BlockWidth, BuildHeight);
+
+            shown.Clear();
+            foreach (RectTransform button in leftColumn)
+            {
+                if (button != null && button.gameObject.activeSelf)
+                {
+                    shown.Add(button);
+                }
+            }
+            float cell = (BlockWidth - CellGap) * 0.5f;
+            for (int i = 0; i < shown.Count; i++)
+            {
+                float y = BlockBottom + BuildHeight + RowGap + i / 2 * (RowHeight + RowGap) + RowHeight * 0.5f;
+                bool wide = i % 2 == 0 && i == shown.Count - 1; // без пары — на всю ширину
+                bool outer = i % 2 == (right ? 1 : 0); // у самого края экрана
+                Place(shown[i], right, wide || outer ? edge : edge + cell + CellGap, y, wide ? BlockWidth : cell, RowHeight);
+            }
+
+            // «Выйти на улицу» — по центру, а если туда достаёт крупный стик — между ним и блоком
+            if (exitButton != null)
+            {
+                float half = exitButton.rect.width * 0.5f + 12f;
+                float x = width * 0.5f;
+                if (right && stickRight > x - half)
+                {
+                    x = Mathf.Min(stickRight + half, width - edge - BlockWidth - half);
+                }
+                else if (!right && stickLeft < x + half)
+                {
+                    x = Mathf.Max(stickLeft - half, edge + BlockWidth + half);
+                }
+                exitButton.anchoredPosition = new Vector2(x - width * 0.5f, exitButton.anchoredPosition.y);
+            }
+        }
+
+        /// <summary>Кнопка у правого или левого нижнего угла: edge — отступ её края, y — центр; размер 0 — не менять.</summary>
+        private static void Place(RectTransform button, bool right, float edge, float y, float width, float height)
+        {
+            if (button == null)
+            {
+                return;
+            }
+            if (width > 0f)
+            {
+                button.sizeDelta = new Vector2(width, height);
+            }
+            button.anchorMin = button.anchorMax = new Vector2(right ? 1f : 0f, 0f);
+            float x = edge + button.sizeDelta.x * 0.5f;
+            button.anchoredPosition = new Vector2(right ? -x : x, y);
         }
 
         /// <summary>Видимые кнопки — подряд, без дыр от скрытых.</summary>

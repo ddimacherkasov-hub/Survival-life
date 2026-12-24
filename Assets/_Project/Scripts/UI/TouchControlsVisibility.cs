@@ -86,6 +86,22 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>Экранный стик (вместе с фоном); null — его нет или управление скрыто.</summary>
+        public RectTransform Stick
+        {
+            get
+            {
+                foreach (Original o in originals)
+                {
+                    if (o.IsStick && o.Rect != null && o.Rect.gameObject.activeInHierarchy)
+                    {
+                        return o.Rect;
+                    }
+                }
+                return null;
+            }
+        }
+
         /// <summary>Показать кнопку со сдвигом (пока игрок тащит её в редакторе раскладки; не сохраняется).</summary>
         public void Preview(RectTransform button, Vector2 offset)
         {
