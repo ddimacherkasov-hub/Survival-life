@@ -428,7 +428,7 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        /// <summary>Боец в бою: с поста вскидывает оружие (Aim, пока поднят флаг), каждый выстрел — триггер Fire.</summary>
+        /// <summary>Боец или житель в бою: с поста вскидывает оружие (Aim, пока поднят флаг), каждый выстрел — триггер Fire.</summary>
         private static void AddShooting(AnimatorController controller, AnimatorStateMachine body, Dictionary<string, AnimationClip> clips)
         {
             controller.AddParameter("Aim", AnimatorControllerParameterType.Bool);
@@ -453,6 +453,31 @@ namespace SurvivalLife.EditorTools
             back.hasExitTime = true;
             back.exitTime = 0.95f;
             back.duration = 0.05f;
+            if (!clips.TryGetValue("load", out AnimationClip loading))
+            {
+                return;
+            }
+            // Обычный житель: патрон с пояса в ружьё — сразу после выстрела или между целями (триггер Load)
+            controller.AddParameter("Load", AnimatorControllerParameterType.Trigger);
+            AnimatorState load = body.AddState("Load");
+            load.motion = loading;
+            controller.AddParameter(new AnimatorControllerParameter
+                { name = "LoadRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            load.speedParameter = "LoadRate";
+            load.speedParameterActive = true;
+            Link(aim, load, "Load", AnimatorConditionMode.If, 0.03f);
+            AnimatorStateTransition after = fire.AddTransition(load);
+            after.AddCondition(AnimatorConditionMode.If, 0f, "Load");
+            after.hasExitTime = true;
+            after.exitTime = 0.95f;
+            after.duration = 0.03f;
+            fire.transitions = new[] { fire.transitions[0], after, back }; // патрон — раньше, чем просто вернуться к прицелу
+            Link(load, fire, "Fire", AnimatorConditionMode.If, 0.05f);
+            Link(load, aim, "Aim", AnimatorConditionMode.IfNot, 0.1f);
+            AnimatorStateTransition ready = load.AddTransition(aim);
+            ready.hasExitTime = true;
+            ready.exitTime = 0.95f;
+            ready.duration = 0.05f;
         }
 
         private static readonly string[] GunmanClips =

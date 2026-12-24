@@ -720,6 +720,11 @@ namespace SurvivalLife.Camp
                     SniperShoot(shooter);
                     continue;
                 }
+                ResidentFigure fighter = null;
+                if (shooter.Source != null && !shooter.Turret && shooter.Source.TryGetComponent(out fighter) && fighter.Pumps)
+                {
+                    HoldReady(shooter, fighter);
+                }
                 if (shooter.Source == null || Time.time < shooter.NextShot)
                 {
                     continue;
@@ -730,10 +735,13 @@ namespace SurvivalLife.Camp
                 Zombie target = NearestTarget(muzzle, flame ? flameRange : shootRange);
                 if (target == null)
                 {
+                    if (fighter != null && fighter.Pumps)
+                    {
+                        fighter.LoadShell(shooter.NextShot - Time.time);
+                    }
                     continue;
                 }
                 Vector3 hit = target.Go.transform.position + Vector3.up * 1f + Random.insideUnitSphere * 0.25f;
-                ResidentFigure fighter = null;
                 if (!shooter.Turret)
                 {
                     Vector3 look = Flat(hit - shooter.Source.position);
@@ -741,11 +749,11 @@ namespace SurvivalLife.Camp
                     {
                         shooter.Source.rotation = Quaternion.LookRotation(look); // целится
                     }
-                    if (shooter.Source.TryGetComponent(out fighter) && !fighter.Shoots)
+                    if (fighter != null && (!fighter.Shoots || fighter.HasPump && !fighter.Pumps))
                     {
-                        fighter = null;
+                        fighter = null; // нет такой анимации или ружьё не выдано
                     }
-                    if (fighter != null && !fighter.Aim())
+                    if (fighter != null && !fighter.Aim() && !fighter.Pumps)
                     {
                         shooter.NextShot = Time.time + 0.1f; // сначала вскинет оружие
                         continue;
@@ -755,7 +763,14 @@ namespace SurvivalLife.Camp
                 if (fighter != null)
                 {
                     barrel = muzzle = fighter.Barrel;
-                    fighter.Fire();
+                    if (fighter.Pumps)
+                    {
+                        fighter.Fire(shooter.NextShot - Time.time);
+                    }
+                    else
+                    {
+                        fighter.Fire();
+                    }
                 }
                 if (!flame)
                 {
@@ -783,6 +798,26 @@ namespace SurvivalLife.Camp
                     chance = raidMode ? 0.35f : killChance * 0.6f; // часто и много, но вразброс
                 }
                 Struck(target, muzzle, hit, chance, flame);
+            }
+        }
+
+        private const float TurnAhead = 0.35f; // за столько секунд до выстрела житель начинает поворачиваться к цели
+        private const float TurnSpeed = 400f;
+
+        /// <summary>
+        /// Житель с ружьём весь бой держит его у плеча и заранее поворачивается к цели: выстрел приходит в своё время,
+        /// ждать, пока он вскинет оружие, не нужно.
+        /// </summary>
+        private void HoldReady(Shooter shooter, ResidentFigure figure)
+        {
+            figure.Aim();
+            float left = shooter.NextShot - Time.time;
+            Zombie target = left > 0f && left < TurnAhead ? NearestTarget(shooter.Source.position, shootRange) : null;
+            Vector3 look = target != null ? Flat(target.Go.transform.position - shooter.Source.position) : Vector3.zero;
+            if (look.sqrMagnitude > 0.01f)
+            {
+                shooter.Source.rotation = Quaternion.RotateTowards(shooter.Source.rotation, Quaternion.LookRotation(look),
+                    TurnSpeed * Time.deltaTime);
             }
         }
 
