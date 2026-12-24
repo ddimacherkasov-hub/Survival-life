@@ -181,6 +181,8 @@ namespace SurvivalLife.UI
             resultText.color = last.Survived ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.5f);
             var loot = new ItemListView(resultText);
             loot.Begin();
+            // Новая локация — первой строкой: добычи бывает больше, чем видно без прокрутки
+            AddOpened(loot, current, last.FirstPassed);
             // Снаряжение и так остаётся при герое: в итоге — только то, что он принёс нового
             loot.AddItems(last.Survived ? NewLoot(current, last.Items) : last.Items);
             if (last.Survived && current.LootTotal > 0)
@@ -192,7 +194,6 @@ namespace SurvivalLife.UI
             {
                 builder.Append("\n\n<color=#8CD9FF>").Append(Loc.Format("ui.base.raid_rescued", last.Rescued)).Append("</color>");
             }
-            AppendOpened(current, last.FirstPassed);
             AppendHeroXp(last.Survived);
             if (builder.Length > 0)
             {
@@ -217,7 +218,7 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Впервые победил босса (или впервые вернулся с фермы) — какая локация открылась.</summary>
-        private void AppendOpened(GameSession current, string passedId)
+        private static void AddOpened(ItemListView loot, GameSession current, string passedId)
         {
             if (string.IsNullOrEmpty(passedId) || current.Locations == null)
             {
@@ -227,8 +228,7 @@ namespace SurvivalLife.UI
             {
                 if (location != null && location.requiredLocationId == passedId && current.IsLocationUnlocked(location))
                 {
-                    builder.Append("\n\n<color=#FFD54F>")
-                        .Append(Loc.Format("ui.base.location_opened", Loc.Get(location.nameKey))).Append("</color>");
+                    loot.AddRow("<color=#FFD54F>" + Loc.Format("ui.base.location_opened", Loc.Get(location.nameKey)) + "</color>");
                 }
             }
         }
