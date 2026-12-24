@@ -14,6 +14,9 @@
 
 Синтезировано кодом с нуля, без чужих записей: `exit_tick`, `march`, `music_base_day`, `music_base_night`, `music_battle`, `music_boss`, `music_menu`, `music_raid`.
 
+Шаги врагов `step_zombie_…` и `step_raider_…`: своё шарканье, стук и щелчок каблука, синтезированные кодом, поверх записей, которые уже есть в игре
+(шаги `step_dirt`, `step_grass`, `step_concrete` — Kenney; звяканье снаряжения — `hit_metal`, `weapon_swap`, тоже Kenney). Новых чужих записей нет.
+
 ## Взято (CC0)
 
 | Набор | Автор | Что из него в игре |

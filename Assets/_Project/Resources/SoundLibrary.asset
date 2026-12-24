@@ -1704,6 +1704,57 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 170
+  - id: step_raider_concrete
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 25f85ceb62b609545b84b0d11c778acf, type: 3}
+    - {fileID: 8300000, guid: b07556a38bcc1c842a3a7808ded166ab, type: 3}
+    - {fileID: 8300000, guid: 6856ec10e18c16c459b84acb381519c2, type: 3}
+    - {fileID: 8300000, guid: 15a5092cf91ee3649814dc7004e356cf, type: 3}
+    - {fileID: 8300000, guid: 26a864c0c73193749b14598ed537111c, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.06}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 26
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 185
+  - id: step_raider_dirt
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 5dc28ab2aeae0954daf3c11363d904f7, type: 3}
+    - {fileID: 8300000, guid: b0459d5405e49f8439041b6cdace289e, type: 3}
+    - {fileID: 8300000, guid: 3abab0d1cf41e1d42ad97e2687927f09, type: 3}
+    - {fileID: 8300000, guid: 6edd3a039b84b0243a75fc7c7890feed, type: 3}
+    - {fileID: 8300000, guid: 84674339945f0f94cbd514176b08a6f4, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.06}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 26
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 185
+  - id: step_raider_grass
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7a8fbcbb7b7d7f54584f5f53b1a03922, type: 3}
+    - {fileID: 8300000, guid: bbc368a066563c74e9293b745030ebc2, type: 3}
+    - {fileID: 8300000, guid: 914b1b62a901b1d49a7486715c9d780e, type: 3}
+    - {fileID: 8300000, guid: 91d011720e7bb914a9161d4712a8ed48, type: 3}
+    - {fileID: 8300000, guid: f25a8ff56b135654ba4ea95c56b3b387, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.06}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 26
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 185
   - id: step_snow
     channel: 2
     clips:
@@ -1721,6 +1772,57 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 170
+  - id: step_zombie_concrete
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 19cfc08ad58793440bc913474b6c5744, type: 3}
+    - {fileID: 8300000, guid: 5a7a1ac3ac0808c4da7f9f25e68d7857, type: 3}
+    - {fileID: 8300000, guid: a09836f567cfadf4596fce71a9dd5b1c, type: 3}
+    - {fileID: 8300000, guid: 7d28950fc91ae9a4dafc049658e2d817, type: 3}
+    - {fileID: 8300000, guid: 97f73034ef5c3b64ab5766967034b2bd, type: 3}
+    volume: 0.75
+    pitch: {x: 0.92, y: 1.08}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 190
+  - id: step_zombie_dirt
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: b1795ed5193ae104bb1a75b360a89d02, type: 3}
+    - {fileID: 8300000, guid: 8007cce222bf14349ab94a4e1e715ae8, type: 3}
+    - {fileID: 8300000, guid: 4ada2829d490ce84caef1e96076c58a1, type: 3}
+    - {fileID: 8300000, guid: 85d81062073341f4bb6deb3751c53430, type: 3}
+    - {fileID: 8300000, guid: 2389b1da6b2f28645b86a6299e5af4da, type: 3}
+    volume: 0.75
+    pitch: {x: 0.92, y: 1.08}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 190
+  - id: step_zombie_grass
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e1c7e1ad533be9646b0a68d537ab8c37, type: 3}
+    - {fileID: 8300000, guid: c640c575aa7cbf34ca87aa04f7e37e1f, type: 3}
+    - {fileID: 8300000, guid: f14b8043a4dcf7149aa80d992ef0d223, type: 3}
+    - {fileID: 8300000, guid: fa87a5bde9fe4d54f8bbe16fa2a95e92, type: 3}
+    - {fileID: 8300000, guid: 2114fd31fd2c9634d9adb63bff5e4755, type: 3}
+    volume: 0.75
+    pitch: {x: 0.92, y: 1.08}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 190
   - id: stomp
     channel: 2
     clips:
@@ -2093,3 +2195,74 @@ MonoBehaviour:
   bossStepLength: 1.7
   heartbeatBelow: 0.25
   quietDamage: 3
+  stepEnemies: 6
+  stepInFront: 0.75
+  stepWalking: 0.75
+  stepCrowd: 0.7
+  stepSpread: 70
+  strides:
+  - controller: AC_Zombie
+    state: Locomotion
+    speed: 0.3
+    left: 0
+    right: 0.49
+  - controller: AC_Zombie
+    state: Locomotion
+    speed: 0.5
+    left: 0.015
+    right: 0.535
+  - controller: AC_Zombie
+    state: Locomotion
+    speed: 0.75
+    left: 0.995
+    right: 0.51
+  - controller: AC_Zombie
+    state: Locomotion
+    speed: 1
+    left: 0.985
+    right: 0.485
+  - controller: AC_RaiderShooter
+    state: Walk
+    speed: 0
+    left: 0.1
+    right: 0.6
+  - controller: AC_RaiderShooter
+    state: Run
+    speed: 0
+    left: 0
+    right: 0.5
+  - controller: AC_RaiderShooter
+    state: HurtRun
+    speed: 0
+    left: 0.97
+    right: 0.48
+  - controller: AC_RaiderBrawler
+    state: Walk
+    speed: 0
+    left: 0.11
+    right: 0.605
+  - controller: AC_RaiderBrawler
+    state: Run
+    speed: 0
+    left: 0.99
+    right: 0.495
+  - controller: AC_RaiderBrawler
+    state: HurtRun
+    speed: 0
+    left: 0.965
+    right: 0.475
+  - controller: AC_RaiderSniper
+    state: Walk
+    speed: 0
+    left: 0.06
+    right: 0.56
+  - controller: AC_RaiderSniper
+    state: Run
+    speed: 0
+    left: 0.975
+    right: 0.475
+  - controller: AC_RaiderSniper
+    state: HurtRun
+    speed: 0
+    left: 0.975
+    right: 0.48

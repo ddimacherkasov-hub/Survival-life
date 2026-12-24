@@ -69,6 +69,7 @@ namespace SurvivalLife.Audio
             go.AddComponent<AmbienceDirector>();
             go.AddComponent<HeroSounds>();
             go.AddComponent<CreatureSoundSpawner>();
+            go.AddComponent<EnemySteps>();
             go.AddComponent<WorldSounds>();
             go.AddComponent<BaseSounds>();
             go.AddComponent<UiSounds>();
@@ -130,7 +131,7 @@ namespace SurvivalLife.Audio
             AudioSource source = instance.uiVoices[instance.nextUiVoice];
             instance.nextUiVoice = (instance.nextUiVoice + 1) % instance.uiVoices.Count;
             source.spatialBlend = 0f;
-            source.clip = instance.PickClip(cue);
+            source.clip = instance.NextClip(cue);
             source.volume = cue.volume * GameSettings.Volume(cue.channel);
             source.pitch = Random.Range(cue.pitch.x, cue.pitch.y);
             source.Play();
@@ -175,7 +176,7 @@ namespace SurvivalLife.Audio
             }
 
             AudioSource source = voice.Source;
-            AudioClip clip = PickClip(cue);
+            AudioClip clip = NextClip(cue);
             if (clip == null)
             {
                 return;
@@ -241,8 +242,11 @@ namespace SurvivalLife.Audio
             return free ?? (weakest != null && weakest.Cue.priority > cue.priority ? weakest : null);
         }
 
+        /// <summary>Случайная запись для тех, у кого свои голоса (<see cref="EnemySteps"/>).</summary>
+        internal static AudioClip PickClip(SoundCue cue) => instance != null ? instance.NextClip(cue) : null;
+
         /// <summary>Случайная запись, но не та же, что в прошлый раз.</summary>
-        private AudioClip PickClip(SoundCue cue)
+        private AudioClip NextClip(SoundCue cue)
         {
             lastPlayed[cue] = Time.unscaledTime;
             int count = cue.clips.Length;

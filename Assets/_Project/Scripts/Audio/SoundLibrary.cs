@@ -66,6 +66,25 @@ namespace SurvivalLife.Audio
     }
 
     /// <summary>
+    /// Когда в анимации врага ступни встают на землю. Измеряет меню Survival Life → Sound → Measure Enemy Steps.
+    /// Аниматор записан по имени: ссылка держала бы анимации рейдеров в памяти на всех сценах.
+    /// </summary>
+    [Serializable]
+    public class StrideSound
+    {
+        public string controller;
+        public string state;
+        [Tooltip("Speed аниматора при замере; 0 — в этом состоянии одна анимация")]
+        public float speed;
+        [Range(0f, 1f)] public float left;
+        [Range(0f, 1f)] public float right;
+
+        [NonSerialized] private int hash;
+
+        public int StateHash => hash != 0 ? hash : hash = Animator.StringToHash(state);
+    }
+
+    /// <summary>
     /// Все звуки игры и их настройка. Ассет — <c>Resources/SoundLibrary.asset</c>, создаёт и пополняет меню
     /// <b>Survival Life → Sound → Build Sound Library</b>; громкости, дистанции и паузы потом правятся прямо в ассете
     /// (меню их не перезаписывает). Нет ассета — игра просто молчит.
@@ -106,6 +125,20 @@ namespace SurvivalLife.Audio
         [Range(0f, 1f)] public float heartbeatBelow = 0.25f;
         [Tooltip("Урон меньше этого (горение, кислота по чуть-чуть) не озвучивается")]
         [Min(0f)] public float quietDamage = 3f;
+
+        [Header("Шаги врагов")]
+        [Tooltip("Сколько врагов слышно по шагам сразу: ближайшие, а кого не видно — в первую очередь")]
+        [Range(1, 12)] public int stepEnemies = 6;
+        [Tooltip("Громкость шагов того, кто перед глазами (за спиной и за краем экрана — 1)")]
+        [Range(0f, 1f)] public float stepInFront = 0.75f;
+        [Tooltip("Громкость, когда враг идёт шагом (бегом — 1)")]
+        [Range(0f, 1f)] public float stepWalking = 0.75f;
+        [Tooltip("Толпа: каждый следующий враг тише предыдущего во столько раз")]
+        [Range(0.3f, 1f)] public float stepCrowd = 0.7f;
+        [Tooltip("Насколько размыта сторона: 0 — строго из точки, 180 — отовсюду")]
+        [Range(0f, 180f)] public float stepSpread = 70f;
+        [Tooltip("Когда ступни касаются земли. Заполняет меню Measure Enemy Steps")]
+        public List<StrideSound> strides = new List<StrideSound>();
 
         [NonSerialized] private Dictionary<string, SoundCue> byId;
 

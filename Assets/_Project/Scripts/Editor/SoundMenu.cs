@@ -111,7 +111,12 @@ namespace SurvivalLife.EditorTools
                     used.Add(m.Groups[1].Value);
                 }
             }
-            used.ExceptWith(new[] { "brute", "larva" }); // это id зомби, не звуки
+            used.ExceptWith(new[] { "brute", "larva", "zombie", "raider" }); // это id зомби и вид врага, не звуки
+            foreach (string ground in new[] { "dirt", "grass", "concrete" })
+            {
+                used.Add("step_zombie_" + ground);
+                used.Add("step_raider_" + ground);
+            }
             foreach (WeaponSound w in library.weapons)
             {
                 used.Add(w.shot);
@@ -237,6 +242,10 @@ namespace SurvivalLife.EditorTools
                 case "weapon_swap": case "dry_fire": case "throw": cue.volume = 0.5f; cue.priority = 70; break;
                 case "stomp": cue.volume = 0.9f; cue.minDistance = 9f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "acid_geyser": cue.minDistance = 7f; break;
+                case "step_zombie_dirt": case "step_zombie_grass": case "step_zombie_concrete":
+                    Set(cue, 0.75f, 2.5f, 22f, 0f, 6, 190); cue.pitch = new Vector2(0.92f, 1.08f); break;
+                case "step_raider_dirt": case "step_raider_grass": case "step_raider_concrete":
+                    Set(cue, 0.75f, 2.5f, 26f, 0f, 6, 185); cue.pitch = new Vector2(0.95f, 1.06f); break;
                 case "step_boss": cue.volume = 0.6f; cue.minDistance = 7f; cue.maxDistance = 32f; cue.priority = 50; break;
                 case "zombie_idle": case "brute_idle": case "larva_idle": cue.volume = 0.7f; cue.cooldown = 0.5f; cue.priority = 180; break;
                 case "zombie_alert": cue.cooldown = 0.35f; cue.priority = 90; break;
