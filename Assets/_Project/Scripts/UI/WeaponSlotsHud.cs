@@ -19,7 +19,7 @@ namespace SurvivalLife.UI
 
         private static Color IdleColor => new Color(0.16f, 0.15f, 0.13f, 0.82f);
         private static Color HeldColor => new Color(0.62f, 0.42f, 0.12f, 0.95f);
-        private static Color EmptyColor => new Color(0.1f, 0.095f, 0.085f, 0.5f);
+        private static Color EmptyColor => new Color(0.1f, 0.095f, 0.085f, 0.95f);
 
         private class Cell
         {

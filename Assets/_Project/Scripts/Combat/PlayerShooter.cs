@@ -233,6 +233,10 @@ namespace SurvivalLife.Combat
             {
                 inventory.Changed += OnInventoryChanged;
             }
+            if (weapons.Count > 0)
+            {
+                OnInventoryChanged(); // пока был открыт рюкзак, стволы могли поменять
+            }
         }
 
         private void OnDisable()
