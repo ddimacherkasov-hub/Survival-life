@@ -99,7 +99,7 @@ namespace SurvivalLife.EditorTools
             public Vector3 NavMeshSize = new Vector3(64f, 10f, 64f);
             /// <summary>Какие зомби водятся (id из ZombieSpecs); null = все.</summary>
             public string[] ZombieIds;
-            /// <summary>Тестовое оружие на земле и манекены.</summary>
+            /// <summary>Мелкие припасы на земле и манекены (оружия у старта нет: герой начинает с пистолетом).</summary>
             public bool TestContent;
             /// <summary>Засада рейдеров на этой локации (шанс от угрозы банды). В лагере рейдеров — выключить.</summary>
             public bool RaiderAmbush = true;
@@ -1347,22 +1347,6 @@ namespace SurvivalLife.EditorTools
                 ("cloth", 3, new Vector3(-22f, 0.35f, 4f)),
                 ("medkit", 1, new Vector3(12f, 0.35f, 22f)),
                 ("ammo_pistol", 12, new Vector3(-16f, 0.35f, -9f)),
-                // Оружие для теста — рядом со стартом
-                ("shotgun", 1, new Vector3(3f, 0.35f, 3f)),
-                ("ammo_shotgun", 12, new Vector3(4.5f, 0.35f, 3f)),
-                ("rifle", 1, new Vector3(-3f, 0.35f, 4f)),
-                ("ammo_rifle", 15, new Vector3(-4.5f, 0.35f, 4f)),
-                ("assault_rifle", 1, new Vector3(-3f, 0.35f, -6f)),
-                ("ammo_rifle", 30, new Vector3(-4.5f, 0.35f, -6f)),
-                ("uzi_dual", 1, new Vector3(3f, 0.35f, -6f)),
-                ("ammo_pistol", 48, new Vector3(4.5f, 0.35f, -6f)),
-                ("molotov", 2, new Vector3(0f, 0.35f, -4f)),
-                ("acid_grenade", 2, new Vector3(1.5f, 0.35f, -4f)),
-                // Особые патроны для теста
-                ("ammo_pistol_ap", 24, new Vector3(-6f, 0.35f, -2f)),
-                ("ammo_rifle_ap", 20, new Vector3(-6f, 0.35f, 0f)),
-                ("ammo_rifle_inc", 20, new Vector3(-6f, 0.35f, 2f)),
-                ("ammo_shotgun_inc", 12, new Vector3(6f, 0.35f, 1f)),
                 ("parts", 2, new Vector3(2f, 0.35f, -24f)),
             };
 
