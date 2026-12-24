@@ -629,7 +629,7 @@ namespace SurvivalLife.Combat
                 Vector3 shotDirection = Quaternion.Euler(0f, Random.Range(-halfSpread, halfSpread), 0f) * direction;
                 Bullet bullet = bulletPool.Get();
                 bullet.Launch(spawn, shotDirection, current, loadedAmmo.TryGetValue(current, out ItemData ammoInGun) ? ammoInGun : null,
-                    bulletPool.Release, crit);
+                    bulletPool.Release, crit, MuzzleOrigin);
                 pendingBullets.Add(bullet);
             }
 

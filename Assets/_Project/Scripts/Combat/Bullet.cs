@@ -37,6 +37,7 @@ namespace SurvivalLife.Combat
         private float burnDps;
         private float burnDuration;
         private Health lastHit;
+        private readonly Collider[] touching = new Collider[8];
         private Action<Bullet> release;
         [Tooltip("Видимая пуля: шарик и след")]
         [SerializeField] private Transform view;
@@ -55,8 +56,9 @@ namespace SurvivalLife.Combat
         }
 
         /// <param name="ammo">Чем заряжено (обычные/бронебойные/зажигательные). Может быть null.</param>
+        /// <param name="shooter">Ось стрелка на высоте пули: по пути от неё до точки вылета тоже можно попасть (враг или стена вплотную).</param>
         public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, ItemData ammo, Action<Bullet> onRelease,
-            float critChance = 0f)
+            float critChance = 0f, Vector3? shooter = null)
         {
             this.critChance = critChance;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(dir, Vector3.up));
@@ -82,6 +84,31 @@ namespace SurvivalLife.Combat
             ball.enabled = true;
             trail.emitting = true;
             trail.Clear(); // иначе у пули из пула тянется хвост с прошлого места
+            if (shooter.HasValue)
+            {
+                HitPointBlank(shooter.Value, position);
+            }
+        }
+
+        /// <summary>
+        /// Выстрел в упор: точка вылета уже внутри врага или за тонкой стеной, а луч не видит коллайдер, в котором начался.
+        /// </summary>
+        private void HitPointBlank(Vector3 from, Vector3 to)
+        {
+            // Враг прижался вплотную к оси стрелка. Стены так не ищем: ближе своего радиуса герой к ним не подходит
+            int count = Physics.OverlapSphereNonAlloc(from, hitRadius, touching, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count && flying; i++)
+            {
+                Health health = HealthOf(touching[i], out Hitbox hitbox);
+                if (health != null && health != lastHit && Vector3.Dot(health.transform.position - from, direction) > 0f)
+                {
+                    HitTarget(touching[i], health, hitbox, from, -direction);
+                }
+            }
+            if (flying)
+            {
+                Sweep(from, (to - from).normalized, Vector3.Distance(from, to));
+            }
         }
 
         /// <summary>
@@ -98,7 +125,7 @@ namespace SurvivalLife.Combat
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     meetDistance = traveled + hit.distance;
-                    meetLift = ShownHit(hit, HealthOf(hit.collider, out _)).y - hit.point.y;
+                    meetLift = ShownHit(hit.point, HealthOf(hit.collider, out _)).y - hit.point.y;
                 }
             }
             else
@@ -130,9 +157,8 @@ namespace SurvivalLife.Combat
         /// Где показать попадание: у врага в рост человека — на груди, а не на поясе, где летит настоящая пуля.
         /// Низкие цели (личинка), бочки и стены — ровно в точке попадания.
         /// </summary>
-        private static Vector3 ShownHit(RaycastHit hit, Health health)
+        private static Vector3 ShownHit(Vector3 point, Health health)
         {
-            Vector3 point = hit.point;
             if (health != null && health.Team == Team.Enemy && health.TryGetComponent(out HitEffect _) &&
                 health.TryGetComponent(out Collider body))
             {
@@ -155,63 +181,12 @@ namespace SurvivalLife.Combat
                 return;
             }
 
-            float remaining = speed * Time.deltaTime;
-            Vector3 origin = transform.position;
-
-            // Несколько проверок за кадр — бронебойная пуля может пробить цель и лететь дальше
-            for (int guard = 0; guard < 6 && remaining > 0.0001f; guard++)
+            float moved = speed * Time.deltaTime;
+            if (Sweep(transform.position, direction, moved))
             {
-                // «Толстая» пуля: задела цель краем (hitRadius) — попадание. Так легче по мелким (личинки, бочки)
-                if (!Physics.SphereCast(origin, hitRadius, direction, out RaycastHit hit, remaining,
-                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                {
-                    break;
-                }
-
-                Health health = HealthOf(hit.collider, out Hitbox hitbox);
-                float advance = hit.distance + 0.02f;
-
-                if (health != null && health == lastHit)
-                {
-                    // Та же цель (например, рука, потом тело) — пролетаем дальше
-                    origin = hit.point + direction * 0.02f;
-                    remaining -= advance;
-                    continue;
-                }
-
-                if (health == null)
-                {
-                    EffectPool.Impact(hit.point, hit.normal, hit.collider); // искры и пыль
-                    hit.collider.GetComponentInParent<IBulletReaction>()?.OnBulletHit(); // сигнализация
-                    Despawn(hit.point); // стена, ящик
-                    return;
-                }
-
-                Vector3 shown = ShownHit(hit, health); // до урона: у убитого коллайдер уже выключен
-                HitKind hitKind = ApplyHit(health, hitbox);
-                lastHit = health;
-                if (health.TryGetComponent(out HitEffect effect))
-                {
-                    effect.Play(shown, direction, hitKind); // кровь и т. п. — по ходу пули
-                }
-                else
-                {
-                    EffectPool.Impact(hit.point, hit.normal, hit.collider); // бочка, кладка, громкоговоритель — искры
-                }
-
-                if (piercesLeft > 0 && health.Team == Team.Enemy)
-                {
-                    piercesLeft--;
-                    origin = hit.point + direction * 0.02f;
-                    remaining -= advance;
-                    continue;
-                }
-
-                Despawn(shown);
                 return;
             }
 
-            float moved = speed * Time.deltaTime;
             transform.position += direction * moved;
             traveled += moved;
             view.position = ViewAt(traveled);
@@ -220,6 +195,63 @@ namespace SurvivalLife.Combat
             {
                 Despawn(view.position);
             }
+        }
+
+        /// <summary>Пройти отрезок и попасть во всё, что на нём. true — пуля на нём и осталась.</summary>
+        private bool Sweep(Vector3 origin, Vector3 along, float remaining)
+        {
+            // Несколько проверок за раз — бронебойная пуля может пробить цель и лететь дальше
+            for (int guard = 0; guard < 6 && remaining > 0.0001f; guard++)
+            {
+                // «Толстая» пуля: задела цель краем (hitRadius) — попадание. Так легче по мелким (личинки, бочки)
+                if (!Physics.SphereCast(origin, hitRadius, along, out RaycastHit hit, remaining,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    return false;
+                }
+
+                Health health = HealthOf(hit.collider, out Hitbox hitbox);
+                // Та же цель (например, рука, потом тело) — пролетаем дальше
+                if ((health == null || health != lastHit) && HitTarget(hit.collider, health, hitbox, hit.point, hit.normal))
+                {
+                    return true;
+                }
+                origin = hit.point + along * 0.02f;
+                remaining -= hit.distance + 0.02f;
+            }
+            return false;
+        }
+
+        /// <summary>Попадание. true — пуля остановилась, false — пробила врага и летит дальше.</summary>
+        private bool HitTarget(Collider target, Health health, Hitbox hitbox, Vector3 point, Vector3 normal)
+        {
+            if (health == null)
+            {
+                EffectPool.Impact(point, normal, target); // искры и пыль
+                target.GetComponentInParent<IBulletReaction>()?.OnBulletHit(); // сигнализация
+                Despawn(point); // стена, ящик
+                return true;
+            }
+
+            Vector3 shown = ShownHit(point, health); // до урона: у убитого коллайдер уже выключен
+            HitKind hitKind = ApplyHit(health, hitbox);
+            lastHit = health;
+            if (health.TryGetComponent(out HitEffect effect))
+            {
+                effect.Play(shown, direction, hitKind); // кровь и т. п. — по ходу пули
+            }
+            else
+            {
+                EffectPool.Impact(point, normal, target); // бочка, кладка, громкоговоритель — искры
+            }
+
+            if (piercesLeft > 0 && health.Team == Team.Enemy)
+            {
+                piercesLeft--;
+                return false;
+            }
+            Despawn(shown);
+            return true;
         }
 
         private static Health HealthOf(Collider target, out Hitbox hitbox)
