@@ -21,6 +21,6 @@ MonoBehaviour:
   hitTime: 0.24
   swingTime: 0.55
   cooldown: 0.8
-  model: {fileID: 0}
+  model: {fileID: 7918209568983017688, guid: 4c7c697e00fe7da41bce4b55414cc3b3, type: 3}
   backPosition: {x: 0.12, y: 0.1, z: -0.2}
   backRotation: {x: 0, y: 0, z: 150}

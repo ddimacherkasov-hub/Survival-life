@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SurvivalLife.Items;
 using SurvivalLife.Player;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace SurvivalLife.Save
@@ -22,7 +23,7 @@ namespace SurvivalLife.Save
         private const string EmergencyAmmoId = "ammo_pistol";
 
         // Набор новой игры и старых сохранений
-        private static readonly (string id, int count)[] DefaultKit =
+        [NoAutoStaticsCleanup] private static readonly (string id, int count)[] DefaultKit =
         {
             ("ammo_pistol", 48), ("bandage", 2), ("medkit", 1), ("grenade", 2),
         };
