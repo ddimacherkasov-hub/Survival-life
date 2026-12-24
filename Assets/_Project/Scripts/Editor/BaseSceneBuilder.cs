@@ -29,6 +29,8 @@ namespace SurvivalLife.EditorTools
     {
         private const string ScenePath = "Assets/_Project/Scenes/" + SceneNames.Base + ".unity";
         private const string TraderVanPrefab = "Assets/_Project/Art/Models/Props/Base/TraderVan.prefab";
+        private const string GravePrefab = "Assets/_Project/Art/Models/Props/Base/GrandpaGrave.prefab";
+        internal static readonly Vector3 GravePosition = new Vector3(-3.6f, 0f, 17.4f);
 
         [MenuItem("Survival Life/Create Base Prototype Scene")]
         public static void CreateScene()
@@ -707,17 +709,57 @@ namespace SurvivalLife.EditorTools
             camp.gameObject.AddComponent<RaiderController>().SetupInEditor(RaidersMenu.GetOrCreateSettings(), null, envoy);
 
             // Судьба деда (финал личной линии): могила за домом у дальней ограды — видна, если деда отпустили / не спасли
-            var grave = new GameObject("GrandpaGrave");
-            grave.transform.position = new Vector3(-6f, 0f, 13.2f);
-            Material earth = PrototypeSceneBuilder.GetOrCreateMaterial("GraveEarth", new Color(0.30f, 0.22f, 0.15f));
-            Material cross = PrototypeSceneBuilder.GetOrCreateMaterial("GraveCross", new Color(0.45f, 0.35f, 0.22f));
-            AddVanPart(grave.transform, "Mound", new Vector3(0f, 0.12f, 0f), new Vector3(1.0f, 0.25f, 1.8f), earth);
-            AddVanPart(grave.transform, "Post", new Vector3(0f, 0.6f, 0.85f), new Vector3(0.12f, 1.2f, 0.12f), cross);
-            AddVanPart(grave.transform, "Bar", new Vector3(0f, 0.9f, 0.85f), new Vector3(0.6f, 0.1f, 0.1f), cross);
-            AddVanPart(grave.transform, "Headphones", new Vector3(0f, 1.25f, 0.85f), new Vector3(0.3f, 0.1f, 0.12f),
-                PrototypeSceneBuilder.GetOrCreateMaterial("GraveHeadphones", new Color(0.12f, 0.12f, 0.12f)));
-            grave.SetActive(false);
+            GameObject grave = BuildGrave();
             camp.gameObject.AddComponent<GrandpaController>().SetupInEditor(camp, grave);
+        }
+
+        /// <summary>
+        /// Могила деда: модель Art/Models/Props/Base/GrandpaGrave.prefab (без неё — кубики). Стоит дальше от Дома, чем раньше:
+        /// камера смотрит с юго-запада, и вплотную к Дому могилу закрывала крыша. Наушников на кресте нет — их забирает Вилли.
+        /// </summary>
+        internal static GameObject BuildGrave()
+        {
+            var grave = new GameObject("GrandpaGrave");
+            grave.transform.position = GravePosition;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(GravePrefab);
+            if (model != null)
+            {
+                var view = (GameObject)PrefabUtility.InstantiatePrefab(model, grave.transform);
+                view.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // лицом к камере
+                void Solid(Vector3 center, Vector3 size)
+                {
+                    var box = grave.AddComponent<BoxCollider>();
+                    box.center = center;
+                    box.size = size;
+                }
+                Solid(new Vector3(0f, 0.5f, -0.13f), new Vector3(1.55f, 1f, 2.55f));        // холмик с камнями: выше модели, чтобы на него не взбирались
+                Solid(new Vector3(0f, 0.95f, 1.08f), new Vector3(1.1f, 1.9f, 0.24f));        // крест
+                Solid(new Vector3(-0.97f, 0.5f, 0.85f), new Vector3(0.5f, 1f, 0.36f));      // сапоги
+                var obstacle = grave.AddComponent<UnityEngine.AI.NavMeshObstacle>();         // жители обходят, как только появилась
+                obstacle.carving = true;
+                obstacle.center = new Vector3(-0.2f, 0.5f, -0.05f);
+                obstacle.size = new Vector3(2f, 1f, 2.75f);
+                var lampGo = new GameObject("Lamp");
+                lampGo.transform.SetParent(grave.transform, false);
+                lampGo.transform.localPosition = new Vector3(0.22f, 1f, 0.3f);
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.65f, 0.3f);
+                lamp.range = 3.5f;
+                lamp.intensity = 2f;
+                lamp.enabled = false;
+                lampGo.AddComponent<SurvivalLife.Visual.NightLamp>();
+            }
+            else
+            {
+                Material earth = PrototypeSceneBuilder.GetOrCreateMaterial("GraveEarth", new Color(0.30f, 0.22f, 0.15f));
+                Material cross = PrototypeSceneBuilder.GetOrCreateMaterial("GraveCross", new Color(0.45f, 0.35f, 0.22f));
+                AddVanPart(grave.transform, "Mound", new Vector3(0f, 0.12f, 0f), new Vector3(1.0f, 0.25f, 1.8f), earth);
+                AddVanPart(grave.transform, "Post", new Vector3(0f, 0.6f, 0.85f), new Vector3(0.12f, 1.2f, 0.12f), cross);
+                AddVanPart(grave.transform, "Bar", new Vector3(0f, 0.9f, 0.85f), new Vector3(0.6f, 0.1f, 0.1f), cross);
+            }
+            grave.SetActive(false);
+            return grave;
         }
 
         /// <summary>
