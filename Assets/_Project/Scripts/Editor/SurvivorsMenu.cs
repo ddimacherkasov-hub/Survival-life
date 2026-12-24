@@ -48,6 +48,15 @@ namespace SurvivalLife.EditorTools
             ("survivor_4", "infirmary", new[] { "Helen", "Jane", "Zoe", "Holly", "Ruth", "Christie", "Donna", "Nora" }),         // медсестра
         };
 
+        /// <summary>Бойцы: у каждого своя модель и своё имя (SurvivorSettings.fighters).</summary>
+        private static (string skin, string name)[] FighterLooks() => new[]
+        {
+            ("fighter_1", "Jack"), // военный
+            ("fighter_2", "Kate"), // военная
+            ("fighter_3", "Frank"), // полицейский
+            ("fighter_4", "Emma"), // полицейская
+        };
+
         /// <summary>
         /// Вид выживших (Data/Survivors/SurvivorLooks.asset): создать, если нет. Существующий не трогается, только
         /// подставляются недостающие модели (Survival Life → Models → Setup Skins делает их из FBX).
@@ -79,6 +88,19 @@ namespace SurvivalLife.EditorTools
                 if (noPlaces && string.IsNullOrEmpty(looks.looks[i].trade))
                 {
                     looks.looks[i].trade = defaults[i].trade; // ассет старше рабочих мест
+                }
+            }
+            foreach ((string skin, string name) in FighterLooks())
+            {
+                SurvivorLooks.Look look = looks.looks.Find(l => l.names.Contains(name));
+                if (look == null)
+                {
+                    look = new SurvivorLooks.Look { names = new List<string> { name }, trade = string.Empty, fighter = true };
+                    looks.looks.Add(look);
+                }
+                if (look.skin == null)
+                {
+                    look.skin = LoadSkin(skin);
                 }
             }
             if (looks.radioOperator == null)

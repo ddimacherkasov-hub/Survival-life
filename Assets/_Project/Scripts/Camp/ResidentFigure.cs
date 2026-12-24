@@ -27,6 +27,32 @@ namespace SurvivalLife.Camp
         private Renderer gun;
         private readonly Renderer[] tools = new Renderer[ToolParts.Length]; // по WorkPose
         private bool lies;
+        private Transform muzzle;
+        private float aimUntil;
+        private float raisedAt;
+
+        private const float AimHold = 3f;     // не опускает оружие столько секунд после последней цели
+        private const float RaiseTime = 0.3f; // вскидывает к плечу
+
+        /// <summary>Конец ствола — отсюда вспышка и пуля. Только у моделей, которые умеют стрелять (<see cref="Aim"/>).</summary>
+        public Vector3 Barrel => muzzle.position;
+
+        /// <summary>Ночной бой: держит цель на мушке. false — ещё поднимает оружие; у модели без прицеливания (Shoots = false) не звать.</summary>
+        public bool Aim()
+        {
+            if (Time.time >= aimUntil)
+            {
+                raisedAt = Time.time + RaiseTime;
+            }
+            aimUntil = Time.time + AimHold;
+            return Time.time >= raisedAt;
+        }
+
+        /// <summary>Выстрел: отдача в плечо.</summary>
+        public void Fire() => visual.Action("Fire", 1f);
+
+        /// <summary>Модель умеет целиться и стрелять (бойцы)?</summary>
+        public bool Shoots => muzzle != null;
 
         /// <summary>null — модели нет, житель остаётся капсулой.</summary>
         public static ResidentFigure Attach(GameObject root, CharacterSkin skin)
@@ -65,6 +91,13 @@ namespace SurvivalLife.Camp
                     held.updateWhenOffscreen = true;
                 }
             }
+            foreach (Transform bone in look.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone.name == "Muzzle")
+                {
+                    figure.muzzle = bone;
+                }
+            }
             figure.Show(false, false, false, WorkPose.None);
             // Двое с одной моделью не должны двигаться в такт
             if (found.Animator != null)
@@ -90,6 +123,7 @@ namespace SurvivalLife.Camp
             }
             visual.SetFlag(SleepFlag, asleep);
             visual.SetFlag(GuardFlag, onPost && armed && !asleep);
+            visual.SetFlag("Aim", onPost && armed && !asleep && Time.time < aimUntil);
             if (gun != null)
             {
                 gun.enabled = armed && !asleep;

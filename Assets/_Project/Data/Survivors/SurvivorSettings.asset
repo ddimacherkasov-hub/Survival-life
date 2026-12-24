@@ -34,6 +34,7 @@ MonoBehaviour:
   maxVisitors: 2
   visitorWaitHours: 24
   gateRadius: 3.5
+  maxPendingSurvivors: 3
   gear:
   - item: {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}
     stat: 3
@@ -71,7 +72,6 @@ MonoBehaviour:
     stat: 2
     bonus: 2
     guardPower: 6
-  maxPendingSurvivors: 3
   maxGuards: 4
   guardStatWeight: 1
   starterWeapon: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}
@@ -79,6 +79,16 @@ MonoBehaviour:
   starterAmmoCount: 20
   statMin: 1
   statMax: 5
+  fighters:
+  - Jack
+  - Kate
+  - Frank
+  - Emma
+  fighterChance: 0.15
+  fighterCombatMin: 7
+  fighterCombatMax: 10
+  fighterWorkMin: 1
+  fighterWorkMax: 3
   serumItemId: serum
   doseItemId: medkit
   grandpaDoses: 3

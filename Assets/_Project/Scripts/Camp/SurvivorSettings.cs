@@ -88,6 +88,18 @@ namespace SurvivalLife.Camp
         [Range(1, 10)] public int statMin = 1;
         [Range(1, 10)] public int statMax = 5;
 
+        [Header("Бойцы: военные и полицейские для охраны")]
+        [Tooltip("Имена бойцов латиницей (перевод — как у всех, SurvivorNames). Каждый — один человек: пока он в лагере или ждёт у ворот, второй такой не придёт. Вид — SurvivorLooks")]
+        public List<string> fighters = new List<string> { "Jack", "Kate", "Frank", "Emma" };
+        [Tooltip("Шанс, что новичок окажется бойцом (если есть свободное имя)")]
+        [Range(0f, 1f)] public float fighterChance = 0.15f;
+        [Tooltip("Сила и меткость бойца")]
+        [Range(1, 10)] public int fighterCombatMin = 7;
+        [Range(1, 10)] public int fighterCombatMax = 10;
+        [Tooltip("Смекалка и выносливость бойца: в мастерской и огороде он слабее")]
+        [Range(1, 10)] public int fighterWorkMin = 1;
+        [Range(1, 10)] public int fighterWorkMax = 3;
+
         [Header("Дед (финал личной линии): лечение")]
         [Tooltip("Первая доза — этот предмет (ищут в Больнице)")]
         public string serumItemId = "serum";

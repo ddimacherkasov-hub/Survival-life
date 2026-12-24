@@ -33,6 +33,8 @@ namespace SurvivalLife.Camp
             public List<string> names = new List<string>();
             [Tooltip("id постройки, у которой он сам занимается делом, когда свободен (garden, workshop, infirmary); пусто — просто гуляет")]
             public string trade;
+            [Tooltip("Боец: так выглядят только те, чьё имя в списке. Человек с незнакомым именем его лица не получит")]
+            public bool fighter;
         }
 
         [Serializable]
@@ -86,7 +88,8 @@ namespace SurvivalLife.Camp
             {
                 sum = (sum * 31 + letter) & 0xffff;
             }
-            return looks[sum % looks.Count];
+            List<Look> common = looks.FindAll(l => !l.fighter);
+            return common.Count > 0 ? common[sum % common.Count] : null;
         }
     }
 }

@@ -718,6 +718,7 @@ namespace SurvivalLife.Camp
                     continue;
                 }
                 Vector3 hit = target.Go.transform.position + Vector3.up * 1f + Random.insideUnitSphere * 0.25f;
+                ResidentFigure fighter = null;
                 if (!shooter.Turret)
                 {
                     Vector3 look = Flat(hit - shooter.Source.position);
@@ -725,8 +726,22 @@ namespace SurvivalLife.Camp
                     {
                         shooter.Source.rotation = Quaternion.LookRotation(look); // целится
                     }
+                    if (shooter.Source.TryGetComponent(out fighter) && !fighter.Shoots)
+                    {
+                        fighter = null;
+                    }
+                    if (fighter != null && !fighter.Aim())
+                    {
+                        shooter.NextShot = Time.time + 0.1f; // сначала вскинет оружие
+                        continue;
+                    }
                 }
                 Vector3 barrel = muzzle + Flat(hit - muzzle).normalized * (shooter.Turret ? 0.7f : 0.45f);
+                if (fighter != null)
+                {
+                    barrel = muzzle = fighter.Barrel;
+                    fighter.Fire();
+                }
                 if (!flame)
                 {
                     // Вспышка и гильзы у ствола (один экземпляр на всех — частицы в мире, объекты не плодятся)

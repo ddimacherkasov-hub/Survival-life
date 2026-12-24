@@ -227,6 +227,11 @@ namespace SurvivalLife.Localization
             { "survivor.christie.name", "Кристи" },
             { "survivor.donna.name", "Донна" },
             { "survivor.nora.name", "Нора" },
+            // Бойцы охраны
+            { "survivor.jack.name", "Джек" },
+            { "survivor.kate.name", "Кейт" },
+            { "survivor.frank.name", "Фрэнк" },
+            { "survivor.emma.name", "Эмма" },
             // Окно «Дед»
             { "ui.grandpa.title", "Дед" },
             { "ui.grandpa.treat", "Лечить" },

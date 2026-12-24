@@ -206,6 +206,10 @@ survivor.ruth.name	Ruth
 survivor.christie.name	Christie
 survivor.donna.name	Donna
 survivor.nora.name	Nora
+survivor.jack.name	Jack
+survivor.kate.name	Kate
+survivor.frank.name	Frank
+survivor.emma.name	Emma
 ui.grandpa.title	Grandpa
 ui.grandpa.treat	Treat
 ui.grandpa.treat_hint	serum from the Hospital, then a medkit once a day

@@ -23,6 +23,7 @@ MonoBehaviour:
     - Dale
     - Clyde
     trade: workshop
+    fighter: 0
   - skin: {fileID: 11400000, guid: cde108a1f5620c748a116c7d104d29ef, type: 2}
     names:
     - Annie
@@ -34,6 +35,7 @@ MonoBehaviour:
     - June
     - Sally
     trade: garden
+    fighter: 0
   - skin: {fileID: 11400000, guid: 0061f5f11e32a4847af0c1c2b102e43b, type: 2}
     names:
     - Eddie
@@ -44,6 +46,7 @@ MonoBehaviour:
     - Ted
     - Matt
     trade: 
+    fighter: 0
   - skin: {fileID: 11400000, guid: ca6069837963cd64f9073118028bd263, type: 2}
     names:
     - Helen
@@ -55,6 +58,27 @@ MonoBehaviour:
     - Donna
     - Nora
     trade: infirmary
+    fighter: 0
+  - skin: {fileID: 11400000, guid: 11b112f47e6253942bfd56da0d302277, type: 2}
+    names:
+    - Jack
+    trade: 
+    fighter: 1
+  - skin: {fileID: 11400000, guid: 35dad835da939274db4a5ef99f8e9ca1, type: 2}
+    names:
+    - Kate
+    trade: 
+    fighter: 1
+  - skin: {fileID: 11400000, guid: 574108a5436225543b6b67a2ef9d43bd, type: 2}
+    names:
+    - Frank
+    trade: 
+    fighter: 1
+  - skin: {fileID: 11400000, guid: 811820c0d33dcaa42aa9d86bef5a4786, type: 2}
+    names:
+    - Emma
+    trade: 
+    fighter: 1
   radioOperator: {fileID: 11400000, guid: 6f6ef1556e0c8c348b29971b48112e86, type: 2}
   workPlaces:
   - buildingId: garden

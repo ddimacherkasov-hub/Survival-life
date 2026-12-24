@@ -74,6 +74,11 @@ namespace SurvivalLife.EditorTools
             ["survivor_2"] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_Survivor2", Resident = true, SilhouetteBias = 2.2f },
             ["survivor_3"] = new Creature { Height = 2.25f, RunSpeed = 2.2f, Controller = "AC_Survivor3", Resident = true, SilhouetteBias = 2.2f },
             ["survivor_4"] = new Creature { Height = 2.15f, RunSpeed = 2.2f, Controller = "AC_Survivor4", Resident = true, SilhouetteBias = 2.2f },
+            // Бойцы: военный, военная, полицейский, полицейская. Ещё целятся и стреляют в ночном бою (Aim, Fire)
+            ["fighter_1"] = new Creature { Height = 2.35f, RunSpeed = 2.2f, Controller = "AC_Fighter1", Resident = true, SilhouetteBias = 2.2f },
+            ["fighter_2"] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_Fighter2", Resident = true, SilhouetteBias = 2.2f },
+            ["fighter_3"] = new Creature { Height = 2.32f, RunSpeed = 2.2f, Controller = "AC_Fighter3", Resident = true, SilhouetteBias = 2.2f },
+            ["fighter_4"] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_Fighter4", Resident = true, SilhouetteBias = 2.2f },
             [RadioOperatorId] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_RadioOperator", Resident = true, SilhouetteBias = 2.2f },
         };
 
@@ -385,6 +390,37 @@ namespace SurvivalLife.EditorTools
                 exit.hasExitTime = false;
                 exit.duration = blend;
             }
+            if (clips.ContainsKey("aim") && clips.ContainsKey("fire"))
+            {
+                AddShooting(controller, body, clips);
+            }
+        }
+
+        /// <summary>Боец в бою: с поста вскидывает оружие (Aim, пока поднят флаг), каждый выстрел — триггер Fire.</summary>
+        private static void AddShooting(AnimatorController controller, AnimatorStateMachine body, Dictionary<string, AnimationClip> clips)
+        {
+            controller.AddParameter("Aim", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("Fire", AnimatorControllerParameterType.Trigger);
+            AnimatorState guard = System.Array.Find(body.states, s => s.state.name == "Guard").state;
+            AnimatorState aim = body.AddState("Aim");
+            aim.motion = clips["aim"];
+            AnimatorState fire = body.AddState("Fire");
+            fire.motion = clips["fire"];
+            void Link(AnimatorState from, AnimatorState to, string parameter, AnimatorConditionMode mode, float blend)
+            {
+                AnimatorStateTransition link = from.AddTransition(to);
+                link.AddCondition(mode, 0f, parameter);
+                link.hasExitTime = false;
+                link.duration = blend;
+            }
+            Link(guard, aim, "Aim", AnimatorConditionMode.If, 0.25f);
+            Link(aim, fire, "Fire", AnimatorConditionMode.If, 0.02f);
+            Link(fire, fire, "Fire", AnimatorConditionMode.If, 0.02f);
+            Link(aim, guard, "Aim", AnimatorConditionMode.IfNot, 0.4f);
+            AnimatorStateTransition back = fire.AddTransition(aim); // клип кончается той же позой, что и прицеливание
+            back.hasExitTime = true;
+            back.exitTime = 0.95f;
+            back.duration = 0.05f;
         }
 
         private static readonly string[] GunmanClips =

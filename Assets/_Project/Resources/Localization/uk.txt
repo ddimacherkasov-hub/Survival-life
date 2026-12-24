@@ -206,6 +206,10 @@ survivor.ruth.name	Рут
 survivor.christie.name	Крісті
 survivor.donna.name	Донна
 survivor.nora.name	Нора
+survivor.jack.name	Джек
+survivor.kate.name	Кейт
+survivor.frank.name	Френк
+survivor.emma.name	Емма
 ui.grandpa.title	Дід
 ui.grandpa.treat	Лікувати
 ui.grandpa.treat_hint	сироватка з Лікарні, потім аптечки раз на добу

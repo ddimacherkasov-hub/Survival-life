@@ -133,18 +133,23 @@ namespace SurvivalLife.Camp
             Session.Save();
         }
 
-        /// <summary>Новый выживший со случайными именем и статами (ещё не в лагере).</summary>
+        /// <summary>
+        /// Новый выживший со случайными именем и статами (ещё не в лагере). Изредка это боец: своё имя и вид,
+        /// сильный и меткий, но слабый в работе.
+        /// </summary>
         public SurvivorState Generate()
         {
             long now = DateTime.UtcNow.Ticks;
+            string fighter = PickFighter();
+            bool fights = fighter != null;
             return new SurvivorState
             {
                 id = Guid.NewGuid().ToString("N").Substring(0, 12),
-                name = PickName(),
-                strength = RollStat(),
-                aim = RollStat(),
-                wits = RollStat(),
-                endurance = RollStat(),
+                name = fighter ?? PickName(),
+                strength = fights ? RollFighter(true) : RollStat(),
+                aim = fights ? RollFighter(true) : RollStat(),
+                wits = fights ? RollFighter(false) : RollStat(),
+                endurance = fights ? RollFighter(false) : RollStat(),
                 mood = settings != null ? settings.startMood : 70f,
                 lastMealUtcTicks = now, // первая еда — через интервал после прихода
                 job = string.Empty,
@@ -156,6 +161,25 @@ namespace SurvivalLife.Camp
         {
             int min = settings != null ? settings.statMin : 1;
             int max = settings != null ? settings.statMax : 5;
+            return UnityEngine.Random.Range(min, Mathf.Max(min, max) + 1);
+        }
+
+        /// <summary>Имя свободного бойца, если в этот раз пришёл он; иначе null.</summary>
+        private string PickFighter()
+        {
+            if (settings == null || settings.fighters.Count == 0 || UnityEngine.Random.value >= settings.fighterChance)
+            {
+                return null;
+            }
+            List<string> free = settings.fighters.FindAll(n => !State.survivors.Exists(s => SurvivorNames.Key(s.name) == n) &&
+                                                               !State.visitors.Exists(s => SurvivorNames.Key(s.name) == n));
+            return free.Count > 0 ? free[UnityEngine.Random.Range(0, free.Count)] : null;
+        }
+
+        private int RollFighter(bool combat)
+        {
+            int min = combat ? settings.fighterCombatMin : settings.fighterWorkMin;
+            int max = combat ? settings.fighterCombatMax : settings.fighterWorkMax;
             return UnityEngine.Random.Range(min, Mathf.Max(min, max) + 1);
         }
 
