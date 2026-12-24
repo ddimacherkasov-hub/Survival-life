@@ -36,6 +36,7 @@ namespace SurvivalLife.Combat
         private CharacterVisual visual;
         private Transform bat;
         private Transform chest;
+        private Transform hips;
         private BatPose pose;
         private float startTime = float.NegativeInfinity;
         private bool landed = true;
@@ -96,6 +97,7 @@ namespace SurvivalLife.Combat
                 return;
             }
             chest = visual.Animator.GetBoneTransform(HumanBodyBones.Chest) ?? visual.Animator.GetBoneTransform(HumanBodyBones.Spine);
+            hips = visual.Animator.GetBoneTransform(HumanBodyBones.Hips);
             bat = Instantiate(data.model).transform;
             bat.name = "Bat";
             bat.SetParent(transform, true);
@@ -227,7 +229,9 @@ namespace SurvivalLife.Combat
             visual.SetHeldVisible(!inHands);
             if (!inHands && chest != null)
             {
-                Quaternion back = transform.rotation;
+                // Наклоняется вместе со спиной: на бегу корпус подан вперёд
+                Vector3 up = (chest.position - hips.position).normalized;
+                Quaternion back = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, up), up);
                 bat.SetPositionAndRotation(chest.position + back * data.backPosition, back * Quaternion.Euler(data.backRotation));
             }
         }
