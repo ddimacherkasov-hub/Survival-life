@@ -19,5 +19,6 @@ MonoBehaviour:
   bossNameKey: 
   order: 0
   sceneName: Raid_Prototype
-  requiredRadioPart: {fileID: 0}
+  requiredLocationId: 
+  requiresAllRadioParts: 0
   radioPartReward: {fileID: 0}

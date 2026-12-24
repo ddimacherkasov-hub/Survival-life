@@ -192,6 +192,7 @@ namespace SurvivalLife.UI
             {
                 builder.Append("\n\n<color=#8CD9FF>").Append(Loc.Format("ui.base.raid_rescued", last.Rescued)).Append("</color>");
             }
+            AppendOpened(current, last.FirstPassed);
             AppendHeroXp(last.Survived);
             if (builder.Length > 0)
             {
@@ -213,6 +214,23 @@ namespace SurvivalLife.UI
                 }
             }
             return loot;
+        }
+
+        /// <summary>Впервые победил босса (или впервые вернулся с фермы) — какая локация открылась.</summary>
+        private void AppendOpened(GameSession current, string passedId)
+        {
+            if (string.IsNullOrEmpty(passedId) || current.Locations == null)
+            {
+                return;
+            }
+            foreach (LocationData location in current.Locations.Locations)
+            {
+                if (location != null && location.requiredLocationId == passedId && current.IsLocationUnlocked(location))
+                {
+                    builder.Append("\n\n<color=#FFD54F>")
+                        .Append(Loc.Format("ui.base.location_opened", Loc.Get(location.nameKey))).Append("</color>");
+                }
+            }
         }
 
         public void Refresh()

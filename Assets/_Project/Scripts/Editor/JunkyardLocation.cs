@@ -46,7 +46,7 @@ namespace SurvivalLife.EditorTools
                     ("bandage", 1, 1, 0.35f), ("cloth", 1, 2, 0.3f), ("medkit", 1, 1, 0.06f),
                     ("grenade", 1, 1, 0.08f), ("molotov", 1, 1, 0.08f),
                     ("ammo_pistol_ap", 6, 12, 0.12f), ("ammo_rifle_ap", 4, 10, 0.1f),
-                    ("rifle_fragment", 1, 1, 0.05f), ("assault_rifle_fragment", 1, 1, 0.04f)),
+                    ("rifle_fragment", 1, 1, 0.06f), ("wood", 2, 4, 0.12f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-88f, 0f, -214f),
                 ExtraExits = new[]
@@ -676,6 +676,14 @@ namespace SurvivalLife.EditorTools
                 X0 = StashGateX, X1 = JunkHalfWidth - 3f, Z0 = 186f, Z1 = JunkHalfLength - 3f, GateZ = StashGateZ,
                 Wall = m.Concrete, Door = m.Steel, Gold = m.Key, Barrel = m.Barrel, Explosion = m.Explosion, Hazard = m.Hazard,
                 LootName = "LT_Junkyard_Stash",
+                Loot = new (string, int, int, float)[]
+                {
+                    // Единственное готовое оружие в рейдах — дробовик (здесь и с Бугая: вместе примерно в каждом втором рейде)
+                    ("shotgun", 1, 1, 0.22f), ("rifle_fragment", 1, 2, 0.2f), ("ammo_shotgun", 8, 16, 0.6f),
+                    ("ammo_rifle_ap", 10, 20, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f), ("ammo_rifle_inc", 8, 16, 0.4f),
+                    ("medkit", 1, 2, 0.6f), ("grenade", 1, 2, 0.5f), ("molotov", 1, 2, 0.4f),
+                    ("metal", 6, 12, 0.7f), ("parts", 4, 8, 0.7f),
+                },
                 Crates = new[] { new Vector3(85f, 0f, 212f), new Vector3(92f, 0f, 196f), new Vector3(72f, 0f, 216f) },
                 Barrels = new[] { new Vector3(66f, 0f, 190f), new Vector3(57.5f, 0f, 201f) }, // вторая — у ворот снаружи
             });
@@ -854,7 +862,7 @@ namespace SurvivalLife.EditorTools
                 ("metal", 4, 8, 1f), ("parts", 2, 5, 1f), ("ammo_rifle", 10, 20, 0.7f),
                 ("ammo_shotgun", 8, 16, 0.7f), ("ammo_rifle_ap", 8, 15, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f),
                 ("medkit", 1, 1, 0.5f), ("grenade", 1, 2, 0.4f),
-                ("rifle_fragment", 1, 2, 0.4f), ("assault_rifle_fragment", 1, 2, 0.4f));
+                ("rifle_fragment", 1, 2, 0.4f), ("shotgun", 1, 1, 0.35f));
 
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Brute", data.bodyColor);

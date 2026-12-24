@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Save;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -31,16 +32,21 @@ namespace SurvivalLife.Items
         [Range(0f, 1f)] public float lootChance = 1f;
         public List<Entry> entries = new List<Entry>();
 
-        /// <summary>Случайная добыча (пусто, если не выпал <see cref="lootChance"/>). Одинаковые предметы складываются.</summary>
+        /// <summary>
+        /// Случайная добыча (пусто, если не выпал <see cref="lootChance"/>). Одинаковые предметы складываются.
+        /// Чему ещё рано попадаться (<see cref="GameSession.CanBeFound"/>), того в таблице как будто нет.
+        /// </summary>
         public List<ItemStack> Roll()
         {
             var result = new List<ItemStack>();
 
             float totalWeight = 0f;
+            var open = new List<Entry>(entries.Count);
             foreach (Entry entry in entries)
             {
-                if (entry.item != null)
+                if (entry.item != null && GameSession.Instance.CanBeFound(entry.item))
                 {
+                    open.Add(entry);
                     totalWeight += entry.EffectiveWeight;
                 }
             }
@@ -52,7 +58,7 @@ namespace SurvivalLife.Items
             int rolls = Random.Range(minRolls, Mathf.Max(minRolls, maxRolls) + 1);
             for (int r = 0; r < rolls; r++)
             {
-                Entry picked = Pick(totalWeight);
+                Entry picked = Pick(open, totalWeight);
                 if (picked == null)
                 {
                     continue;
@@ -73,22 +79,18 @@ namespace SurvivalLife.Items
             return result;
         }
 
-        private Entry Pick(float totalWeight)
+        private static Entry Pick(List<Entry> open, float totalWeight)
         {
             float roll = Random.value * totalWeight;
-            foreach (Entry entry in entries)
+            foreach (Entry entry in open)
             {
-                if (entry.item == null)
-                {
-                    continue;
-                }
                 roll -= entry.EffectiveWeight;
                 if (roll <= 0f)
                 {
                     return entry;
                 }
             }
-            return entries.FindLast(e => e.item != null);
+            return open.Count > 0 ? open[open.Count - 1] : null;
         }
     }
 }

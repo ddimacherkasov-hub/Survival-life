@@ -282,8 +282,8 @@ namespace SurvivalLife.Camp
             return lot != null && !lot.IsEmpty && lot.Level >= 1 && lot.Building.id == RadioTowerId;
         }
 
-        /// <summary>Детали радио по порядку открытия локаций (из базы локаций): деталь → какую локацию откроет.</summary>
-        public List<(ItemData part, LocationData opens)> RadioPartsInOrder()
+        /// <summary>Детали радио по порядку локаций (из базы локаций): деталь → на какой локации её охраняет босс.</summary>
+        public List<(ItemData part, LocationData from)> RadioPartsInOrder()
         {
             var list = new List<(ItemData, LocationData)>();
             LocationDatabase locations = Session.Locations;
@@ -293,9 +293,9 @@ namespace SurvivalLife.Camp
             }
             foreach (LocationData location in locations.Locations)
             {
-                if (location != null && location.requiredRadioPart != null)
+                if (location != null && location.radioPartReward != null)
                 {
-                    list.Add((location.requiredRadioPart, location));
+                    list.Add((location.radioPartReward, location));
                 }
             }
             return list;

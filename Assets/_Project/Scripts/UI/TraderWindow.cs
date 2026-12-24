@@ -259,7 +259,7 @@ namespace SurvivalLife.UI
                 TradeCheck check = trader.CanTakeSpecial(i);
                 ItemIcon.Beside(specialTexts[i], item, 48f);
                 bool ready = check == TradeCheck.Ok && ads != null && ads.IsReady;
-                SetText(specialTexts[i], SpecialText(item));
+                SetText(specialTexts[i], SpecialText(item, trader.SpecialAmount(i)));
                 SetButton(specialButtons, specialLabels, i, ready, check switch
                 {
                     TradeCheck.SoldOut => Loc.Get("ui.trader.taken"),
@@ -300,12 +300,12 @@ namespace SurvivalLife.UI
             return builder.ToString();
         }
 
-        private static string SpecialText(ItemData item)
+        private static string SpecialText(ItemData item, int amount)
         {
-            string text = "<b><color=#ffd54f>" + Loc.Get(item.nameKey) + "</color></b>";
-            if (item.category == ItemCategory.Weapon)
+            string text = "<b><color=#ffd54f>" + (amount > 1 ? amount + " " : string.Empty) + Loc.Get(item.nameKey) + "</color></b>";
+            if (item.category != ItemCategory.Equipment)
             {
-                return text + "\n<size=20>" + Loc.Get("ui.trader.special_weapon") + "</size>";
+                return text + "\n<size=20>" + Loc.Get("ui.trader.special_supplies") + "</size>";
             }
             return text + "\n<size=20>" + Loc.Get("ui.trader.special_armor") + "</size>";
         }

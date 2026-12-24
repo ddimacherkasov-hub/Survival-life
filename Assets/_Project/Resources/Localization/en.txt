@@ -625,7 +625,7 @@ ui.trader.stash_full	Storage full
 ui.trader.watch_ad	Watch ad
 ui.trader.ad_not_ready	Ad not ready
 ui.trader.taken	Taken
-ui.trader.special_weapon	weapon · one per visit
+ui.trader.special_supplies	supplies · once per visit
 ui.trader.special_armor	gear · one per visit
 ui.trader.toast_arrived	The trader arrived — leaves in {0}
 ui.trader.debug_arrive	Arrive now (debug)
@@ -716,7 +716,12 @@ ui.survivors.debug_skip	+8 hours (debug)
 ui.survivors.close	Close
 building.tent.name	Tent
 ui.base.location_closed	{0} (locked)
-ui.location.locked	Locked: install "{0}" in the radio tower
+ui.base.location_opened	New location unlocked: {0}
+ui.location.reward_left	the boss still has a part: {0}
+ui.location.boss_defeated	Boss defeated
+ui.location.locked_radio	All radio parts must be in the tower: {0} of {1}
+ui.location.locked_visit	Locked: first come back alive from {0}
+ui.location.locked_boss	Locked: defeat {0} first
 ui.location.locked_scout	Locked: first track down where their camp is
 ui.location.stolen	Your stuff is there: {0}
 ui.location.stolen_more	and {0} more
@@ -725,26 +730,31 @@ ui.location.in_development	Unlocked, but the location is still in development
 ui.location.reward	the boss guards: {0}
 ui.location.radio_cache	a cache by coordinates is here
 ui.radio.status	Radio parts installed: {0} of {1}
-ui.radio.next	Next: {0} → unlocks "{1}"
+ui.radio.next	Next: {0}, held by the boss of {1}
 ui.radio.all_installed	Signal decoded — all parts in place
-ui.radio.install	Install: {0}\nunlocks "{1}"
+ui.radio.install	Install: {0}
 location.farm_outskirts.name	Farm Outskirts
 location.farm_outskirts.desc	Quiet fields and houses around the farm
 location.junkyard.name	Junkyard
 location.junkyard.desc	A maze of cars; lots of metal and parts
 location.junkyard.boss	The Brute
+location.junkyard.boss_whom	the Brute
 location.meat_plant.name	Meat Plant
 location.meat_plant.desc	Cold rooms and halls; food and metal
 location.meat_plant.boss	The Butcher
+location.meat_plant.boss_whom	the Butcher
 location.hospital.name	Hospital
 location.hospital.desc	Long corridors; the main place for medicine
 location.hospital.boss	The Screamer
+location.hospital.boss_whom	the Screamer
 location.oil_depot.name	Oil Depot
 location.oil_depot.desc	Tanks and fires; fuel and incendiaries
 location.oil_depot.boss	The Pyro
+location.oil_depot.boss_whom	the Pyro
 location.treatment_plant.name	Treatment Plant
 location.treatment_plant.desc	Acid settling tanks and tunnels; chemicals
 location.treatment_plant.boss	The Matriarch
+location.treatment_plant.boss_whom	the Matriarch
 location.amusement_park.name	Amusement Park
 location.amusement_park.desc	The source of the signal. The finale
 location.amusement_park.boss	The Ringmaster

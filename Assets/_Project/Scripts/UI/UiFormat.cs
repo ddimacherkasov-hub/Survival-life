@@ -53,7 +53,7 @@ namespace SurvivalLife.UI
             }
             string text = Loc.Format("ui.build.missing", string.Join(", ", parts));
             List<SurvivalLife.Core.LocationData> where = sources != null && first != null
-                ? sources.SourcesOf(first) : new List<SurvivalLife.Core.LocationData>();
+                ? sources.SourcesOf(first, session.IsLocationUnlocked) : new List<SurvivalLife.Core.LocationData>();
             if (where.Count > 0)
             {
                 var names = new List<string>();

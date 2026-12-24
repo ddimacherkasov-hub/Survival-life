@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Экран сборов в рейд: куда идти (локация: ‹ ›, закрытые — с подсказкой, какая деталь радио нужна),
+    /// Экран сборов в рейд: куда идти (локация: ‹ ›, закрытые — с подсказкой, кого сначала победить; пройденные — «Босс побеждён»),
     /// что при герое и что взять со склада (оружие, экипировка, патроны, броски, медицина), кнопки −/+,
     /// «Пополнить» и «Сложить добычу», сколько ячеек занято, что герой наденет (по вещи на слот — не занимает ячеек).
     /// «В РЕЙД» — старт; если в рюкзаке добыча — сначала переспрашивает (она займёт место и пропадёт, если герой погибнет).
@@ -35,6 +35,8 @@ namespace SurvivalLife.UI
         [Tooltip("Шаг кнопок −/+ для патронов (остальное — по 1)")]
         [SerializeField] private int ammoStep = 10;
         [SerializeField] private float confirmSeconds = 4f;
+
+        private const string PassedColor = "#8bd97a";
 
         private class Row
         {
@@ -253,16 +255,16 @@ namespace SurvivalLife.UI
 
             builder.Clear();
             builder.Append("<b>").Append(Loc.Get(location.nameKey)).Append("</b>");
-            if (!string.IsNullOrEmpty(location.bossNameKey))
+            if (location.HasBoss)
             {
-                builder.Append("  <size=22>").Append(Loc.Format("ui.location.boss", Loc.Get(location.bossNameKey))).Append("</size>");
+                builder.Append("  <size=22>").Append(session.IsLocationPassed(location)
+                    ? "<color=" + PassedColor + ">" + Loc.Get("ui.location.boss_defeated") + "</color>"
+                    : Loc.Format("ui.location.boss", Loc.Get(location.bossNameKey))).Append("</size>");
             }
             builder.Append("\n<size=22>");
             if (!session.IsLocationUnlocked(location))
             {
-                builder.Append(UiFormat.Warning(location.requiredRadioPart != null
-                    ? Loc.Format("ui.location.locked", Loc.Get(location.requiredRadioPart.nameKey))
-                    : Loc.Get("ui.location.locked_scout")));
+                builder.Append(UiFormat.Warning(LockedText(location)));
             }
             else if (!location.HasScene)
             {
@@ -271,9 +273,11 @@ namespace SurvivalLife.UI
             else
             {
                 builder.Append(Loc.Get(location.descriptionKey));
-                if (location.radioPartReward != null && !session.IsRadioPartInstalled(location.radioPartReward))
+                if (location.radioPartReward != null && !session.HasRadioPart(location.radioPartReward))
                 {
-                    builder.Append(" · ").Append(Loc.Format("ui.location.reward", Loc.Get(location.radioPartReward.nameKey)));
+                    // Босса уже победили, а деталь не выпала — видно, куда за ней вернуться
+                    builder.Append(" · ").Append(Loc.Format(session.IsLocationPassed(location)
+                        ? "ui.location.reward_left" : "ui.location.reward", Loc.Get(location.radioPartReward.nameKey)));
                 }
                 // Записаны координаты тайника (вышка, 8.3) — вернись отсюда живым
                 if (radioEvents == null)
@@ -304,6 +308,30 @@ namespace SurvivalLife.UI
             }
             builder.Append("</size>");
             SetText(locationText, builder.ToString());
+        }
+
+        /// <summary>Почему закрыта: сначала победи такого-то / вернись живым с фермы / собери детали радио / выследи лагерь.</summary>
+        private string LockedText(LocationData location)
+        {
+            if (location.id == GameSession.RaiderCampId)
+            {
+                return Loc.Get("ui.location.locked_scout");
+            }
+            LocationData previous = session.PreviousLocation(location);
+            string text = string.Empty;
+            if (previous != null && !session.IsLocationPassed(previous))
+            {
+                // Имя босса в винительном падеже («победи Бугая») — отдельным ключом
+                text = previous.HasBoss
+                    ? Loc.Format("ui.location.locked_boss", Loc.Get(previous.bossNameKey + "_whom"))
+                    : Loc.Format("ui.location.locked_visit", Loc.Get(previous.nameKey));
+            }
+            if (location.requiresAllRadioParts && !session.AllRadioPartsInstalled)
+            {
+                session.CountRadioParts(out int installed, out int total);
+                text += (text.Length > 0 ? "\n" : string.Empty) + Loc.Format("ui.location.locked_radio", installed, total);
+            }
+            return text;
         }
 
         private void AppendRaiderCampHints()

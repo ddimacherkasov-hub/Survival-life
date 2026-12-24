@@ -448,7 +448,7 @@ namespace SurvivalLife.Camp
         public int waterCapacity;
         public int ammoCapacity;
         public List<LotState> lots = new List<LotState>();
-        [Tooltip("id деталей радио, установленных в радиовышку (открывают локации). С версии сохранения 5")]
+        [Tooltip("id деталей радио, установленных в радиовышку (все вместе открывают Луна-парк). С версии сохранения 5")]
         public List<string> radioParts = new List<string>();
 
         [Header("Выжившие (с версии сохранения 6)")]
@@ -459,6 +459,8 @@ namespace SurvivalLife.Camp
         public int pendingSurvivors;
         [Tooltip("id локаций, где босс побеждён (для вылазок)")]
         public List<string> defeatedBosses = new List<string>();
+        [Tooltip("id локаций, открытых ещё до версии сохранения 33 (тогда их открывали детали радио, Свалка — сразу)")]
+        public List<string> openedLocations = new List<string>();
 
         [Header("Радиовещание (с версии сохранения 7)")]
         public bool broadcastOn;

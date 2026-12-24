@@ -63,8 +63,8 @@ namespace SurvivalLife.EditorTools
             LootTable loot = SaveLootTable("LT_Raider", 1, 2, items,
                 ("ammo_pistol", 8, 16, 1f), ("ammo_shotgun", 4, 10, 0.6f), ("ammo_rifle", 5, 12, 0.6f),
                 ("ammo_pistol_ap", 6, 12, 0.25f), ("ammo_rifle_ap", 4, 10, 0.2f), ("bandage", 1, 2, 0.4f),
-                ("medkit", 1, 1, 0.15f), ("grenade", 1, 1, 0.15f), ("pistol", 1, 1, 0.08f), ("shotgun", 1, 1, 0.06f),
-                ("rifle", 1, 1, 0.04f), ("rifle_fragment", 1, 1, 0.08f), ("assault_rifle_fragment", 1, 1, 0.08f));
+                ("medkit", 1, 1, 0.15f), ("grenade", 1, 1, 0.15f),
+                ("rifle_fragment", 1, 1, 0.08f), ("assault_rifle_fragment", 1, 1, 0.08f));
 
             Material bulletMat = GetOrCreateUnlitMaterial("RaiderBullet", new Color(1f, 0.85f, 0.35f));
             Material laserMat = GetOrCreateUnlitMaterial("SniperLaser", new Color(1f, 0.1f, 0.1f));

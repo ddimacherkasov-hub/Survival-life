@@ -39,9 +39,17 @@ namespace SurvivalLife.EditorTools
             settings.barterSlots = 5;
             AddDefaultBarters(settings, items);
 
-            foreach (string id in new[] { "shotgun", "rifle", "assault_rifle", "uzi_dual" })
+            // Готового оружия у торговца нет: дробовик — со Свалки, остальное собирают в мастерской
+            foreach (var (id, count) in new[]
             {
-                AddItem(settings.specialWeapons, items, id);
+                ("ammo_shotgun", 12), ("ammo_pistol_ap", 20), ("ammo_rifle", 20), ("rifle_fragment", 1), ("assault_rifle_fragment", 1),
+            })
+            {
+                ItemData item = Find(items, id);
+                if (item != null)
+                {
+                    settings.specialSupplies.Add(new ItemStack(item, count));
+                }
             }
             foreach (string id in new[] { "helmet_scavenger", "armor_scavenger", "pants_scavenger", "boots_scavenger" })
             {

@@ -45,7 +45,7 @@ namespace SurvivalLife.EditorTools
                     ("bandage", 1, 2, 0.4f), ("medkit", 1, 1, 0.1f), ("grenade", 1, 1, 0.1f), ("molotov", 1, 1, 0.1f),
                     ("ammo_pistol", 6, 12, 0.5f), ("ammo_shotgun", 3, 8, 0.35f), ("ammo_rifle", 4, 10, 0.35f),
                     ("ammo_pistol_ap", 6, 12, 0.15f), ("ammo_rifle_ap", 4, 10, 0.15f), ("ammo_rifle_inc", 4, 10, 0.12f),
-                    ("rifle_fragment", 1, 1, 0.05f), ("assault_rifle_fragment", 1, 1, 0.05f)), // веса — как в ассете (он главный)
+                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f)), // веса — как в ассете (он главный)
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -537,10 +537,9 @@ namespace SurvivalLife.EditorTools
                 LootName = "LT_ShootingGallery_Prize",
                 Loot = new (string, int, int, float)[]
                 {
-                    ("assault_rifle", 1, 1, 0.35f), ("uzi_dual", 1, 1, 0.35f), ("rifle", 1, 1, 0.3f), ("shotgun", 1, 1, 0.3f),
                     ("ammo_rifle_ap", 15, 30, 0.7f), ("ammo_pistol_ap", 20, 40, 0.7f), ("ammo_rifle_inc", 10, 20, 0.5f),
-                    ("ammo_shotgun_inc", 10, 20, 0.5f), ("rifle_fragment", 1, 2, 0.5f), ("assault_rifle_fragment", 1, 2, 0.5f),
-                    ("grenade", 2, 3, 0.5f), ("medkit", 1, 2, 0.4f),
+                    ("ammo_shotgun_inc", 10, 20, 0.5f), ("assault_rifle_fragment", 1, 2, 0.3f),
+                    ("grenade", 2, 3, 0.5f), ("medkit", 1, 2, 0.4f), ("ammo_rifle", 20, 30, 0.7f),
                 },
                 Crates = new[] { new Vector3(70f, 0f, 28f), new Vector3(72f, 0f, 14f), new Vector3(62f, 0f, 22f) },
             };
@@ -1022,8 +1021,7 @@ namespace SurvivalLife.EditorTools
             LootTable loot = SaveLootTable("LT_Boss_Ringmaster", 4, 6, ctx.Items,
                 ("medkit", 2, 3, 1f), ("grenade", 2, 4, 0.8f), ("molotov", 2, 3, 0.6f),
                 ("ammo_rifle_ap", 20, 30, 0.8f), ("ammo_pistol_ap", 20, 40, 0.8f), ("ammo_rifle_inc", 15, 25, 0.6f),
-                ("rifle_fragment", 1, 3, 0.6f), ("assault_rifle_fragment", 1, 3, 0.6f),
-                ("uzi_dual", 1, 1, 0.3f), ("assault_rifle", 1, 1, 0.25f));
+                ("assault_rifle_fragment", 1, 3, 0.6f));
 
             float s = data.scale;
             Material confettiMat = GetOrCreateConfettiMaterial();

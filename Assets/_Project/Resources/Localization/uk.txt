@@ -625,7 +625,7 @@ ui.trader.stash_full	Склад повний
 ui.trader.watch_ad	Дивитися рекламу
 ui.trader.ad_not_ready	Реклама не готова
 ui.trader.taken	Забрано
-ui.trader.special_weapon	зброя · одна за приїзд
+ui.trader.special_supplies	припаси · один раз за приїзд
 ui.trader.special_armor	спорядження · одне за приїзд
 ui.trader.toast_arrived	Приїхав торговець — поїде через {0}
 ui.trader.debug_arrive	Приїхати зараз (налагодження)
@@ -716,7 +716,12 @@ ui.survivors.debug_skip	+8 годин (налагодження)
 ui.survivors.close	Закрити
 building.tent.name	Намет
 ui.base.location_closed	{0} (закрито)
-ui.location.locked	Закрито: встанови в радіовежу «{0}»
+ui.base.location_opened	Відкрито нову локацію: «{0}»
+ui.location.reward_left	деталь ще в боса: {0}
+ui.location.boss_defeated	Боса переможено
+ui.location.locked_radio	Потрібні всі деталі радіо у вежі: {0} з {1}
+ui.location.locked_visit	Закрито: спершу повернися живим з локації «{0}»
+ui.location.locked_boss	Закрито: спершу переможи {0}
 ui.location.locked_scout	Закрито: спершу вистежте, де їхній табір
 ui.location.stolen	Там ваше: {0}
 ui.location.stolen_more	і ще {0}
@@ -725,26 +730,31 @@ ui.location.in_development	Відкрито, але локація ще в ро�
 ui.location.reward	бос охороняє: {0}
 ui.location.radio_cache	тут схованка за координатами
 ui.radio.status	Деталей радіо встановлено: {0} з {1}
-ui.radio.next	Наступна: {0} → відкриє «{1}»
+ui.radio.next	Наступна: {0} — у боса, локація «{1}»
 ui.radio.all_installed	Сигнал розшифровано — усі деталі на місці
-ui.radio.install	Встановити: {0}\nвідкриє «{1}»
+ui.radio.install	Встановити: {0}
 location.farm_outskirts.name	Околиці ферми
 location.farm_outskirts.desc	Тихі поля й будинки навколо ферми
 location.junkyard.name	Автозвалище
 location.junkyard.desc	Лабіринт із машин; багато металу й деталей
 location.junkyard.boss	Бугай
+location.junkyard.boss_whom	Бугая
 location.meat_plant.name	М'ясокомбінат
 location.meat_plant.desc	Холодильні камери й цехи; їжа та метал
 location.meat_plant.boss	М'ясник
+location.meat_plant.boss_whom	М'ясника
 location.hospital.name	Лікарня
 location.hospital.desc	Довгі коридори; головне місце по ліки
 location.hospital.boss	Крикун
+location.hospital.boss_whom	Крикуна
 location.oil_depot.name	Нафтобаза
 location.oil_depot.desc	Цистерни й пожежі; пальне та запальне
 location.oil_depot.boss	Піроман
+location.oil_depot.boss_whom	Піромана
 location.treatment_plant.name	Очисні споруди
 location.treatment_plant.desc	Кислотні відстійники й тунелі; хімікати
 location.treatment_plant.boss	Матка
+location.treatment_plant.boss_whom	Матку
 location.amusement_park.name	Луна-парк
 location.amusement_park.desc	Джерело сигналу. Фінал
 location.amusement_park.boss	Конферансьє

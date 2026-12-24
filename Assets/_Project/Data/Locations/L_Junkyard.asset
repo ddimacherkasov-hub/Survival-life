@@ -19,5 +19,6 @@ MonoBehaviour:
   bossNameKey: location.junkyard.boss
   order: 1
   sceneName: Raid_Junkyard
-  requiredRadioPart: {fileID: 0}
+  requiredLocationId: farm_outskirts
+  requiresAllRadioParts: 0
   radioPartReward: {fileID: 11400000, guid: cbcc8c8ae3627874c995121cf1d357c3, type: 2}

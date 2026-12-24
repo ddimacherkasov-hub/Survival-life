@@ -320,10 +320,10 @@ namespace SurvivalLife.UI
                     builder.Append(' ').Append(Loc.Format("ui.camp.workers_stat", Loc.Get(UiFormat.StatKey(stat))));
                 }
             }
-            // Радиовышка: сколько деталей стоит и что откроет следующая
-            List<(ItemData part, LocationData opens)> radio = camp.IsRadioTower(lot)
+            // Радиовышка: сколько деталей стоит и у какого босса следующая
+            List<(ItemData part, LocationData from)> radio = camp.IsRadioTower(lot)
                 ? camp.RadioPartsInOrder()
-                : new List<(ItemData part, LocationData opens)>();
+                : new List<(ItemData part, LocationData from)>();
             bool canInstall = false;
             if (radio.Count > 0 && session != null)
             {
@@ -333,7 +333,7 @@ namespace SurvivalLife.UI
                 if (nextIndex >= 0)
                 {
                     builder.Append('\n').Append(Loc.Format("ui.radio.next", Loc.Get(radio[nextIndex].part.nameKey),
-                        Loc.Get(radio[nextIndex].opens.nameKey)));
+                        Loc.Get(radio[nextIndex].from.nameKey)));
                 }
                 else
                 {
@@ -361,14 +361,14 @@ namespace SurvivalLife.UI
             SetText(detailsText, builder.ToString());
 
             // Кнопки. Радиовышка: «Установить» для каждой детали, что лежит на складе
-            foreach ((ItemData part, LocationData opens) in radio)
+            foreach ((ItemData part, LocationData _) in radio)
             {
                 if (session.IsRadioPartInstalled(part) || session.CountInStash(part) <= 0)
                 {
                     continue;
                 }
                 ItemData captured = part;
-                SetButton(index++, Loc.Format("ui.radio.install", Loc.Get(part.nameKey), Loc.Get(opens.nameKey)),
+                SetButton(index++, Loc.Format("ui.radio.install", Loc.Get(part.nameKey)),
                     shownNear, () => camp.TryInstallRadioPart(lot, captured));
             }
 

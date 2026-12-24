@@ -19,5 +19,6 @@ MonoBehaviour:
   bossNameKey: location.amusement_park.boss
   order: 6
   sceneName: Raid_AmusementPark
-  requiredRadioPart: {fileID: 11400000, guid: 7e993e5764fa86244b19b7d6dbc7ebcd, type: 2}
+  requiredLocationId: treatment_plant
+  requiresAllRadioParts: 1
   radioPartReward: {fileID: 0}

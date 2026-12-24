@@ -403,7 +403,7 @@ namespace SurvivalLife.EditorTools
             {
                 case "junkyard":
                     hours = 4f; injury = 0.3f;
-                    loot = new[] { ("metal", 2, 4, 3f), ("parts", 1, 2, 2f), ("wood", 2, 4, 2f), ("assault_rifle_fragment", 1, 1, 0.3f) };
+                    loot = new[] { ("metal", 2, 4, 3f), ("parts", 1, 2, 2f), ("wood", 2, 4, 2f), ("rifle_fragment", 1, 1, 0.3f) };
                     break;
                 case "meat_plant":
                     hours = 5f; injury = 0.35f;

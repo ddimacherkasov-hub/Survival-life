@@ -316,19 +316,7 @@ namespace SurvivalLife.Enemies
                 return true;
             }
 
-            GameSession session = GameSession.Instance;
-            if (session.IsRadioPartInstalled(radioPart) || session.CountInStash(radioPart) > 0)
-            {
-                return true;
-            }
-            foreach (ItemStack stack in session.Carried)
-            {
-                if (stack != null && stack.item == radioPart && stack.count > 0)
-                {
-                    return true;
-                }
-            }
-            return false;
+            return GameSession.Instance.HasRadioPart(radioPart);
         }
 
         private void SpawnPickup(ItemData item, int count, float spread)

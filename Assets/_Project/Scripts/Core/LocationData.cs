@@ -4,7 +4,8 @@ using UnityEngine;
 namespace SurvivalLife.Core
 {
     /// <summary>
-    /// Локация для рейда (выбор на экране сборов): сцена, что нужно для открытия, кто босс и какую деталь радио он охраняет.
+    /// Локация для рейда (выбор на экране сборов): сцена, какую локацию надо пройти до неё, кто босс и какую деталь радио
+    /// он охраняет. Что считается «пройдена» и «открыта» — <c>GameSession.IsLocationPassed / IsLocationUnlocked</c>.
     /// Создаётся меню Survival Life → Create Default Locations (существующие не трогает).
     /// Раскладка самой карты — в генераторе рейда (сторона рейда), здесь — только то, что нужно базе.
     /// </summary>
@@ -27,10 +28,14 @@ namespace SurvivalLife.Core
         public int order;
         [Tooltip("Имя сцены рейда (должна быть в Build Settings). Пусто — локация ещё в разработке")]
         public string sceneName;
-        [Tooltip("Деталь радио, которую надо установить в радиовышку, чтобы открыть локацию. Пусто — открыта сразу")]
-        public ItemData requiredRadioPart;
+        [Tooltip("id локации, которую надо пройти до этой: победить её босса, а если босса нет — вернуться живым. Пусто — открыта сразу")]
+        public string requiredLocationId;
+        [Tooltip("Ещё нужны все детали радио в вышке (Луна-парк: сигнал надо расшифровать)")]
+        public bool requiresAllRadioParts;
         [Tooltip("Деталь радио, которую охраняет босс (для подсказок; шанс выпадения — у босса)")]
         public ItemData radioPartReward;
+
+        public bool HasBoss => !string.IsNullOrEmpty(bossNameKey);
 
         /// <summary>Сцена есть и добавлена в Build Settings — можно загрузить.</summary>
         public bool HasScene => !string.IsNullOrEmpty(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName);

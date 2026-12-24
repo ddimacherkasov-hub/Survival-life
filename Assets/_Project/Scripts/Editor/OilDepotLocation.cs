@@ -42,7 +42,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_shotgun_inc", 3, 8, 0.12f), ("metal", 1, 3, 0.5f), ("parts", 1, 2, 0.4f),
                     ("ammo_pistol", 6, 12, 0.3f), ("ammo_rifle", 4, 10, 0.25f), ("ammo_shotgun", 3, 8, 0.15f),
                     ("acid_grenade", 1, 1, 0.1f), ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.06f),
-                    ("rifle_fragment", 1, 1, 0.03f), ("assault_rifle_fragment", 1, 1, 0.03f), ("ammo_rifle_ap", 4, 10, 0.1f)),
+                    ("assault_rifle_fragment", 1, 1, 0.07f), ("ammo_rifle_ap", 4, 10, 0.1f), ("wood", 2, 4, 0.13f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -778,7 +778,7 @@ namespace SurvivalLife.EditorTools
                 Loot = new (string, int, int, float)[]
                 {
                     ("ammo_rifle_inc", 12, 24, 0.8f), ("ammo_shotgun_inc", 10, 20, 0.8f), ("molotov", 2, 3, 0.7f),
-                    ("assault_rifle", 1, 1, 0.25f), ("rifle_fragment", 1, 2, 0.5f), ("assault_rifle_fragment", 1, 2, 0.5f),
+                    ("assault_rifle_fragment", 1, 2, 0.25f),
                     ("acid_grenade", 1, 2, 0.5f), ("medkit", 1, 2, 0.5f), ("fuel", 4, 8, 0.6f), ("ammo_rifle_ap", 10, 20, 0.5f),
                 },
                 Crates = new[] { new Vector3(92f, 0f, 200f), new Vector3(90f, 0f, 140f), new Vector3(70f, 0f, 172f) },
@@ -919,7 +919,7 @@ namespace SurvivalLife.EditorTools
             LootTable loot = SaveLootTable("LT_Boss_Pyro", 3, 5, ctx.Items,
                 ("fuel", 4, 8, 1f), ("molotov", 2, 3, 0.8f), ("ammo_rifle_inc", 15, 25, 0.7f),
                 ("ammo_shotgun_inc", 10, 20, 0.7f), ("acid_grenade", 1, 2, 0.5f), ("medkit", 1, 2, 0.6f),
-                ("rifle_fragment", 1, 2, 0.4f), ("assault_rifle_fragment", 1, 2, 0.4f));
+                ("assault_rifle_fragment", 1, 2, 0.5f));
 
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Pyro", data.bodyColor);

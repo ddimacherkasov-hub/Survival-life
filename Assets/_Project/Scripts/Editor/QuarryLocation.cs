@@ -44,7 +44,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_pistol_ap", 6, 12, 0.1f), ("ammo_rifle_ap", 4, 10, 0.1f), ("grenade", 1, 1, 0.15f),
                     ("food_can", 1, 3, 0.5f), ("water", 1, 2, 0.4f), ("fuel", 1, 3, 0.4f), ("metal", 2, 4, 0.5f),
                     ("parts", 1, 3, 0.5f), ("bandage", 1, 2, 0.35f), ("medkit", 1, 1, 0.1f),
-                    ("rifle_fragment", 1, 1, 0.04f), ("assault_rifle_fragment", 1, 1, 0.04f)),
+                    ("rifle_fragment", 1, 1, 0.06f), ("assault_rifle_fragment", 1, 1, 0.06f), ("wood", 2, 4, 0.3f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -522,7 +522,7 @@ namespace SurvivalLife.EditorTools
             LootTable stashLoot = SaveLootTable("LT_RaiderStash", 2, 4, ctx.Items,
                 ("ammo_rifle_ap", 10, 20, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f), ("grenade", 1, 3, 0.5f),
                 ("molotov", 1, 2, 0.4f), ("medkit", 1, 2, 0.5f), ("fuel", 2, 5, 0.5f), ("food_can", 2, 5, 0.5f),
-                ("shotgun", 1, 1, 0.15f), ("rifle", 1, 1, 0.1f));
+                ("ammo_shotgun", 8, 16, 0.4f), ("ammo_rifle", 10, 20, 0.4f));
             var containerSo = new SerializedObject(container);
             containerSo.FindProperty("lootTable").objectReferenceValue = stashLoot;
             containerSo.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
@@ -540,10 +540,9 @@ namespace SurvivalLife.EditorTools
                 LootName = "LT_Quarry_Safe",
                 Loot = new (string, int, int, float)[]
                 {
-                    ("assault_rifle", 1, 1, 0.35f), ("uzi_dual", 1, 1, 0.3f), ("rifle", 1, 1, 0.25f),
                     ("ammo_rifle_ap", 15, 30, 0.8f), ("ammo_pistol_ap", 20, 40, 0.7f), ("ammo_rifle_inc", 10, 20, 0.5f),
-                    ("grenade", 2, 4, 0.6f), ("medkit", 2, 3, 0.6f), ("rifle_fragment", 1, 2, 0.5f),
-                    ("assault_rifle_fragment", 1, 2, 0.5f), ("fuel", 4, 8, 0.4f),
+                    ("grenade", 2, 4, 0.6f), ("medkit", 2, 3, 0.6f), ("rifle_fragment", 1, 2, 0.3f),
+                    ("assault_rifle_fragment", 1, 2, 0.3f), ("fuel", 4, 8, 0.4f), ("ammo_rifle", 20, 30, 0.7f),
                 },
                 Crates = new[] { new Vector3(58f, 0f, 200f), new Vector3(58f, 0f, 184f), new Vector3(50f, 0f, 192f) },
             };
@@ -669,7 +668,7 @@ namespace SurvivalLife.EditorTools
             ZombieData data = GetOrCreateBossSorvanetsData();
             LootTable loot = SaveLootTable("LT_Boss_Sorvanets", 4, 6, ctx.Items,
                 ("ammo_rifle", 20, 40, 1f), ("ammo_rifle_ap", 15, 30, 0.8f), ("ammo_pistol_ap", 20, 40, 0.7f),
-                ("grenade", 2, 4, 0.7f), ("medkit", 2, 3, 0.8f), ("assault_rifle", 1, 1, 0.3f), ("uzi_dual", 1, 1, 0.3f),
+                ("grenade", 2, 4, 0.7f), ("medkit", 2, 3, 0.8f),
                 ("rifle_fragment", 1, 3, 0.6f), ("assault_rifle_fragment", 1, 3, 0.6f));
 
             float s = data.scale;

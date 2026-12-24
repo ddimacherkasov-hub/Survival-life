@@ -604,7 +604,8 @@ namespace SurvivalLife.Camp
             State.haggled = false;
             State.market = true;
             State.marketLots.Clear();
-            var pool = new List<TraderBarter>(settings.marketLots.FindAll(l => l != null && l.get != null && l.get.item != null));
+            var pool = new List<TraderBarter>(settings.marketLots.FindAll(
+                l => l != null && l.get != null && l.get.item != null && Session.CanBeFound(l.get.item)));
             for (int i = 0; i < settings.marketOffers && pool.Count > 0; i++)
             {
                 int pick = UnityEngine.Random.Range(0, pool.Count);

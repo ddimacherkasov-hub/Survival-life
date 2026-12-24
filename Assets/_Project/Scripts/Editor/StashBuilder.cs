@@ -128,14 +128,13 @@ namespace SurvivalLife.EditorTools
             return stashGate;
         }
 
-        /// <summary>Золотые ящики с редким лутом и бочки внутри тайника.</summary>
+        /// <summary>Золотые ящики с редким лутом и бочки внутри тайника. Готовое оружие — только дробовик и только на Свалке.</summary>
         private static void FillStash(Transform parent, EnvContext ctx, StashSpec spec)
         {
             LootTable stashLoot = spec.Loot != null
                 ? SaveLootTable(spec.LootName, 3, 4, ctx.Items, spec.Loot)
                 : SaveLootTable(spec.LootName, 3, 4, ctx.Items,
-                    ("shotgun", 1, 1, 0.35f), ("rifle", 1, 1, 0.25f), ("assault_rifle", 1, 1, 0.2f), ("uzi_dual", 1, 1, 0.3f),
-                    ("rifle_fragment", 1, 2, 0.5f), ("assault_rifle_fragment", 1, 2, 0.5f),
+                    ("rifle_fragment", 1, 2, 0.2f), ("ammo_rifle", 10, 20, 0.6f),
                     ("ammo_rifle_ap", 10, 20, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f), ("ammo_rifle_inc", 8, 16, 0.4f),
                     ("medkit", 1, 2, 0.6f), ("grenade", 1, 2, 0.5f), ("molotov", 1, 2, 0.4f),
                     ("metal", 6, 12, 0.7f), ("parts", 4, 8, 0.7f));

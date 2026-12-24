@@ -56,7 +56,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_pistol", 6, 12, 0.1f), ("ammo_rifle", 4, 10, 0.08f), ("ammo_shotgun", 3, 8, 0.06f),
                     ("ammo_pistol_ap", 6, 12, 0.03f), ("ammo_rifle_ap", 4, 10, 0.03f),
                     ("grenade", 1, 1, 0.06f), ("acid_grenade", 1, 1, 0.05f),
-                    ("rifle_fragment", 1, 1, 0.02f), ("assault_rifle_fragment", 1, 1, 0.02f)),
+                    ("rifle_fragment", 1, 1, 0.025f), ("assault_rifle_fragment", 1, 1, 0.025f), ("wood", 2, 4, 0.07f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -860,7 +860,8 @@ namespace SurvivalLife.EditorTools
 
             LootTable labLoot = SaveLootTable("LT_Hospital_Lab", 2, 3, ctx.Items,
                 ("medkit", 1, 2, 0.6f), ("bandage", 2, 3, 0.8f), ("acid_grenade", 1, 1, 0.2f), ("water", 1, 2, 0.3f),
-                ("parts", 1, 2, 0.3f), ("ammo_rifle_ap", 4, 10, 0.2f), ("serum", 1, 1, 0.03f));
+                ("parts", 1, 2, 0.3f), ("ammo_rifle_ap", 4, 10, 0.2f), ("serum", 1, 1, 0.03f),
+                ("rifle_fragment", 1, 1, 0.05f), ("assault_rifle_fragment", 1, 1, 0.05f));
 
             // Центральный коридор вдоль X, лаборатории по обе стороны (двери в коридор)
             int lab = 0;
@@ -912,7 +913,7 @@ namespace SurvivalLife.EditorTools
                 {
                     ("medkit", 2, 3, 1f), ("bandage", 3, 6, 1f), ("serum", 1, 1, 0.2f), ("acid_grenade", 1, 2, 0.4f),
                     ("water", 2, 3, 0.4f), ("ammo_rifle_ap", 10, 20, 0.5f), ("ammo_rifle_inc", 8, 16, 0.3f),
-                    ("rifle_fragment", 1, 2, 0.4f), ("assault_rifle_fragment", 1, 2, 0.3f), ("rifle", 1, 1, 0.2f),
+                    ("rifle_fragment", 1, 2, 0.25f), ("assault_rifle_fragment", 1, 2, 0.25f),
                 },
                 Crates = new[] { new Vector3(92f, 0f, 176f), new Vector3(92f, 0f, 140f), new Vector3(68f, 0f, 158f) },
             };

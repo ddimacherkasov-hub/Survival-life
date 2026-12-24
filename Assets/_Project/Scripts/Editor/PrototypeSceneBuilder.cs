@@ -100,6 +100,8 @@ namespace SurvivalLife.EditorTools
             public Vector3 NavMeshSize = new Vector3(64f, 10f, 64f);
             /// <summary>Какие зомби водятся (id из ZombieSpecs); null = все.</summary>
             public string[] ZombieIds;
+            /// <summary>Веса к ZombieIds по порядку; null = обычные из ZombieData.</summary>
+            public float[] ZombieWeights;
             /// <summary>Мелкие припасы на земле, только ферма (оружия у старта нет: герой начинает с пистолетом).</summary>
             public bool TestContent;
             /// <summary>Засада рейдеров на этой локации (шанс от угрозы банды). В лагере рейдеров — выключить.</summary>
@@ -146,6 +148,9 @@ namespace SurvivalLife.EditorTools
                     new Vector3(-24f, 0f, -24f), new Vector3(-25f, 0f, 0f),
                 },
                 MaxAlive = 5,
+                // Самая первая вылазка: только ходоки и изредка бегун
+                ZombieIds = new[] { "walker", "runner" },
+                ZombieWeights = new[] { 5f, 1f },
                 TestContent = true,
             };
         }
@@ -217,18 +222,14 @@ namespace SurvivalLife.EditorTools
                 ("ammo_pistol", 6, 12, 0.9f), ("wood", 2, 5, 0.9f), ("metal", 1, 3, 0.6f),
                 ("cloth", 1, 3, 0.6f), ("bandage", 1, 2, 0.45f), ("medkit", 1, 1, 0.12f),
                 ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.5f), ("fuel", 1, 1, 0.2f), ("parts", 1, 2, 0.3f),
-                ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.5f), ("ammo_rifle", 4, 10, 0.4f),
-                ("shotgun", 1, 1, 0.06f), ("rifle", 1, 1, 0.05f),
-                ("assault_rifle", 1, 1, 0.04f), ("uzi_dual", 1, 1, 0.05f),
-                ("molotov", 1, 1, 0.1f), ("acid_grenade", 1, 1, 0.08f),
-                ("ammo_pistol_ap", 6, 12, 0.15f), ("ammo_rifle_ap", 4, 10, 0.12f),
-                ("ammo_rifle_inc", 4, 10, 0.12f), ("ammo_shotgun_inc", 3, 6, 0.12f));
+                ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.3f),
+                ("molotov", 1, 1, 0.1f));
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
                 ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
                 ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
             SpitProjectile spitPrefab = CreateSpitPrefab(AcidBlobMaterial());
             List<(ZombieAI prefab, float weight)> zombies = CreateZombieVariants(zombieLoot, pickupPrefab, spitPrefab,
-                layout.ZombieIds);
+                layout.ZombieIds, layout.ZombieWeights);
             if (layout.CrateLoot != null)
             {
                 crateLoot = layout.CrateLoot(items);
@@ -704,7 +705,7 @@ namespace SurvivalLife.EditorTools
         }
 
         private static List<(ZombieAI prefab, float weight)> CreateZombieVariants(LootTable loot,
-            ItemPickup pickupPrefab, SpitProjectile spitPrefab, string[] onlyIds = null)
+            ItemPickup pickupPrefab, SpitProjectile spitPrefab, string[] onlyIds = null, float[] weights = null)
         {
             // Старый единый префаб больше не нужен
             if (AssetDatabase.LoadAssetAtPath<GameObject>(LegacyZombiePrefabPath) != null)
@@ -715,13 +716,14 @@ namespace SurvivalLife.EditorTools
             var result = new List<(ZombieAI, float)>();
             foreach (ZombieSpec spec in ZombieSpecs())
             {
-                if (onlyIds != null && System.Array.IndexOf(onlyIds, spec.Id) < 0)
+                int only = onlyIds != null ? System.Array.IndexOf(onlyIds, spec.Id) : -1;
+                if (onlyIds != null && only < 0)
                 {
                     continue;
                 }
                 ZombieData data = GetOrCreateZombieData(spec, loot);
                 ZombieAI prefab = CreateZombiePrefab(data, pickupPrefab, spitPrefab);
-                result.Add((prefab, data.spawnWeight));
+                result.Add((prefab, weights != null && only >= 0 ? weights[only] : data.spawnWeight));
             }
             return result;
         }

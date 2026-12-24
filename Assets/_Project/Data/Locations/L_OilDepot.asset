@@ -19,5 +19,6 @@ MonoBehaviour:
   bossNameKey: location.oil_depot.boss
   order: 4
   sceneName: Raid_OilDepot
-  requiredRadioPart: {fileID: 11400000, guid: 26b26e4f09d270b42b93d5573bd6d218, type: 2}
+  requiredLocationId: hospital
+  requiresAllRadioParts: 0
   radioPartReward: {fileID: 11400000, guid: e9c50637953926143b5be52d49adb106, type: 2}

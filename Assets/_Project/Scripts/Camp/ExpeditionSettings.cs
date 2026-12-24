@@ -79,8 +79,11 @@ namespace SurvivalLife.Camp
         [Tooltip("Локация рейда → её основная таблица добычи (ящики). Чем больше предмета в таблице, тем выше в подсказке")]
         public List<LootSource> lootSources = new List<LootSource>();
 
-        /// <summary>Где искать предмет: до max локаций, где его в среднем больше всего за бросок.</summary>
-        public List<LocationData> SourcesOf(ItemData item, int max = 2)
+        /// <summary>
+        /// Где искать предмет: до max локаций, где его в среднем больше всего за бросок. Сначала среди подходящих
+        /// под isOpen (открытых); если предмета там нет — среди всех.
+        /// </summary>
+        public List<LocationData> SourcesOf(ItemData item, Predicate<LocationData> isOpen = null, int max = 2)
         {
             var found = new List<(LocationData location, float amount)>();
             foreach (LootSource source in lootSources)
@@ -109,6 +112,10 @@ namespace SurvivalLife.Camp
                 }
             }
             found.Sort((a, b) => b.amount.CompareTo(a.amount));
+            if (isOpen != null && found.Exists(f => isOpen(f.location)))
+            {
+                found.RemoveAll(f => !isOpen(f.location));
+            }
             var result = new List<LocationData>();
             for (int i = 0; i < found.Count && result.Count < max; i++)
             {

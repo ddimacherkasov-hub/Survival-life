@@ -19,5 +19,6 @@ MonoBehaviour:
   bossNameKey: location.raider_camp.boss
   order: 7
   sceneName: Raid_RaiderCamp
-  requiredRadioPart: {fileID: 0}
+  requiredLocationId: 
+  requiresAllRadioParts: 0
   radioPartReward: {fileID: 0}

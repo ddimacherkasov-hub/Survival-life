@@ -41,8 +41,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько обменов показывать за приезд (случайные из списка)")]
         [Min(1)] public int barterSlots = 4;
         public List<TraderBarter> barters = new List<TraderBarter>();
-        [Tooltip("Спецпредложение 1 (за рекламу): одно случайное оружие отсюда")]
-        public List<ItemData> specialWeapons = new List<ItemData>();
+        [Tooltip("Спецпредложение 1 (за рекламу): одни случайные припасы отсюда — патроны или фрагмент. Готовое оружие только крафтят")]
+        public List<ItemStack> specialSupplies = new List<ItemStack>();
         [Tooltip("Спецпредложение 2 (за рекламу): одна случайная броня отсюда")]
         public List<ItemData> specialArmor = new List<ItemData>();
 

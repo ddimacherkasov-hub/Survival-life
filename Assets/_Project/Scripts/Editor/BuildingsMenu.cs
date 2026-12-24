@@ -222,7 +222,7 @@ namespace SurvivalLife.EditorTools
                         // Оружие (позже — варианты по редкости)
                         R(CraftCategory.Weapons, "craft_pistol", "pistol", 1, 180f, 1, ("metal", 8), ("parts", 4)),
                         R(CraftCategory.Weapons, "craft_shotgun", "shotgun", 1, 300f, 2, ("wood", 5), ("metal", 15), ("parts", 8)),
-                        R(CraftCategory.Weapons, "craft_uzi_dual", "uzi_dual", 1, 420f, 3, ("metal", 20), ("parts", 12)),
+                        R(CraftCategory.Weapons, "craft_uzi_dual", "uzi_dual", 1, 420f, 2, ("metal", 20), ("parts", 12)),
                         // Ур. 4: сборка из фрагментов, найденных в рейде (8 шт.)
                         R(CraftCategory.Weapons, "craft_assault_rifle", "assault_rifle", 1, 600f, 4, ("assault_rifle_fragment", FragmentsPerWeapon)),
                         R(CraftCategory.Weapons, "craft_rifle", "rifle", 1, 600f, 4, ("rifle_fragment", FragmentsPerWeapon)),

@@ -23,24 +23,26 @@ namespace SurvivalLife.EditorTools
             public string Id;
             public string DevName;
             public string Scene;
-            public string Requires;
+            /// <summary>id локации, которую надо пройти до этой.</summary>
+            public string After;
+            public bool AllRadioParts;
             public string Reward;
             public bool Boss;
         }
 
-        // Порядок = сложность. Каждая следующая открывается деталью радио, которую охраняет босс предыдущей
+        // Порядок = сложность. Следующая открывается, когда предыдущая пройдена: побеждён её босс (на ферме босса нет — вернуться живым)
         private static Spec[] DefaultLocations()
         {
             return new[]
             {
                 new Spec { Id = "farm_outskirts", DevName = "Окрестности фермы", Scene = "Raid_Prototype" },
-                new Spec { Id = "junkyard", DevName = "Автосвалка", Scene = "Raid_Junkyard", Boss = true, Reward = "radio_power_unit" },
-                new Spec { Id = "meat_plant", DevName = "Мясокомбинат", Boss = true, Requires = "radio_power_unit", Reward = "radio_copper_coil" },
-                new Spec { Id = "hospital", DevName = "Больница", Boss = true, Requires = "radio_copper_coil", Reward = "radio_amplifier" },
-                new Spec { Id = "oil_depot", DevName = "Нефтебаза", Boss = true, Requires = "radio_amplifier", Reward = "radio_antenna_cable" },
-                new Spec { Id = "treatment_plant", DevName = "Очистные сооружения", Boss = true, Requires = "radio_antenna_cable", Reward = "radio_decoder" },
-                new Spec { Id = "amusement_park", DevName = "Луна-парк", Boss = true, Requires = "radio_decoder" },
-                // Не в цепочке радио: открывается, когда выжившие выследят лагерь (GameSession.IsRaiderCampFound, 9.5)
+                new Spec { Id = "junkyard", DevName = "Автосвалка", Scene = "Raid_Junkyard", Boss = true, After = "farm_outskirts", Reward = "radio_power_unit" },
+                new Spec { Id = "meat_plant", DevName = "Мясокомбинат", Boss = true, After = "junkyard", Reward = "radio_copper_coil" },
+                new Spec { Id = "hospital", DevName = "Больница", Boss = true, After = "meat_plant", Reward = "radio_amplifier" },
+                new Spec { Id = "oil_depot", DevName = "Нефтебаза", Boss = true, After = "hospital", Reward = "radio_antenna_cable" },
+                new Spec { Id = "treatment_plant", DevName = "Очистные сооружения", Boss = true, After = "oil_depot", Reward = "radio_decoder" },
+                new Spec { Id = "amusement_park", DevName = "Луна-парк", Boss = true, After = "treatment_plant", AllRadioParts = true },
+                // Не в цепочке: открывается, когда выжившие выследят лагерь (GameSession.IsRaiderCampFound, 9.5)
                 new Spec { Id = "raider_camp", DevName = "Старый карьер (лагерь рейдеров)", Scene = "Raid_RaiderCamp", Boss = true },
             };
         }
@@ -71,7 +73,8 @@ namespace SurvivalLife.EditorTools
                 data.bossNameKey = spec.Boss ? "location." + spec.Id + ".boss" : string.Empty;
                 data.order = i;
                 data.sceneName = spec.Scene ?? string.Empty;
-                data.requiredRadioPart = Item(items, spec.Requires, spec.Id);
+                data.requiredLocationId = spec.After ?? string.Empty;
+                data.requiresAllRadioParts = spec.AllRadioParts;
                 data.radioPartReward = Item(items, spec.Reward, spec.Id);
                 AssetDatabase.CreateAsset(data, path);
                 created++;

@@ -104,7 +104,7 @@ namespace SurvivalLife.EditorTools
                 ("metal", 3, 7, 1f), ("parts", 2, 4, 0.9f), ("ammo_pistol", 10, 18, 0.7f), ("ammo_shotgun", 5, 10, 0.5f),
                 ("ammo_rifle", 6, 14, 0.45f), ("medkit", 1, 1, 0.3f), ("bandage", 1, 2, 0.2f), ("grenade", 1, 2, 0.3f),
                 ("molotov", 1, 1, 0.15f), ("ammo_pistol_ap", 8, 14, 0.2f), ("ammo_rifle_ap", 6, 12, 0.2f),
-                ("rifle_fragment", 1, 1, 0.15f), ("assault_rifle_fragment", 1, 1, 0.12f));
+                ("rifle_fragment", 1, 1, 0.2f));
             var guards = new GameObject("Guards").transform;
             guards.SetParent(d, false);
             foreach (var (spot, isReward) in JunkMazeCrateSpots())

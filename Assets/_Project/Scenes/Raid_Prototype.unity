@@ -30067,18 +30067,6 @@ MonoBehaviour:
   - prefab: {fileID: 6486957168746823807, guid: 6d355e50f88042445a99004fa92d6d6d, type: 3}
     weight: 5
   - prefab: {fileID: 737136079969838766, guid: 6b209fcd60e17ee4e8715697c5789102, type: 3}
-    weight: 2.5
-  - prefab: {fileID: 7956421129515709231, guid: 2cef513b6b13c4147bb0b182a50ae040, type: 3}
-    weight: 1
-  - prefab: {fileID: 3749021814833294004, guid: 6f3d55746b4a15748b9a7eb2bda7699b, type: 3}
-    weight: 1.5
-  - prefab: {fileID: 7334374630127495512, guid: 80d87250905e0594ba807e15f938d417, type: 3}
-    weight: 0.8
-  - prefab: {fileID: 4182850546153620015, guid: 7d4f7f0fbb28fa44d9bb874571bb73db, type: 3}
-    weight: 1.5
-  - prefab: {fileID: 7483575327701332869, guid: 4566221079a4e1b48b8ee1d93a3116cf, type: 3}
-    weight: 1.2
-  - prefab: {fileID: 1935464578116396981, guid: 3c958acd7d406ea47a5f514c98d90b2d, type: 3}
     weight: 1
   zombiePrefab: {fileID: 6486957168746823807, guid: 6d355e50f88042445a99004fa92d6d6d, type: 3}
   spawnPoints:

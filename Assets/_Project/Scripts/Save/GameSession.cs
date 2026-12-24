@@ -20,6 +20,8 @@ namespace SurvivalLife.Save
         public List<ItemStack> Items = new List<ItemStack>();
         /// <summary>Сколько выживших герой вывел из этого рейда (ждут у ворот).</summary>
         public int Rescued;
+        /// <summary>id локации, которую герой в этом рейде прошёл впервые (открывает следующую); null — не прошёл.</summary>
+        public string FirstPassed;
     }
 
     /// <summary>
@@ -50,7 +52,8 @@ namespace SurvivalLife.Save
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
-        private const int SaveVersion = 32;
+        // 33 — локации открывает победа над боссом предыдущей, а не деталь радио (CampState.openedLocations); в старых — что было открыто, то и открыто
+        private const int SaveVersion = 33;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -102,6 +105,8 @@ namespace SurvivalLife.Save
 
         // Выжившие, выведенные в текущем рейде (RegisterRescuedSurvivor до CompleteRaid) — для итога рейда
         private int rescuedThisRaid;
+        // Босс, впервые побеждённый в текущем рейде: id локации — для итога рейда («Открыта локация…»)
+        private string firstPassedThisRaid;
         public bool HasPendingLoadout => pendingLoadout != null;
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
@@ -149,6 +154,7 @@ namespace SurvivalLife.Save
             }
             pendingLoadout = PackForRaid();
             LastRaid = null;
+            firstPassedThisRaid = null;
             currentLocationId = location != null ? location.id : null;
             Save();
             SceneManager.LoadScene(scene);
@@ -199,14 +205,63 @@ namespace SurvivalLife.Save
             Save();
         }
 
-        /// <summary>Открыта ли локация: без требований — сразу, иначе — когда нужная деталь стоит в радиовышке.</summary>
+        /// <summary>
+        /// Открыта ли локация: пройдена предыдущая (<see cref="IsLocationPassed"/>), а Луна-парку нужны ещё и все детали
+        /// радио в вышке. Где герой уже побывал и вернулся (или победил босса) — остаётся открытой.
+        /// </summary>
         public bool IsLocationUnlocked(LocationData location)
         {
-            if (location != null && location.id == RaiderCampId && !IsRaiderCampFound)
+            if (location == null)
             {
-                return false; // лагерь рейдеров — не по радио, его надо выследить (9.5)
+                return false;
             }
-            return location != null && (location.requiredRadioPart == null || IsRadioPartInstalled(location.requiredRadioPart));
+            if (location.id == RaiderCampId)
+            {
+                return IsRaiderCampFound; // лагерь рейдеров — не по порядку, его надо выследить (9.5)
+            }
+            if (Camp.openedLocations.Contains(location.id) || IsLocationPassed(location) || RaidsSurvivedAt(location.id) > 0)
+            {
+                return true;
+            }
+            LocationData previous = PreviousLocation(location);
+            return (previous == null || IsLocationPassed(previous)) && (!location.requiresAllRadioParts || AllRadioPartsInstalled);
+        }
+
+        /// <summary>Локация, которую надо пройти до этой (null — открыта сразу).</summary>
+        public LocationData PreviousLocation(LocationData location) =>
+            location != null && locationDatabase != null ? locationDatabase.GetById(location.requiredLocationId) : null;
+
+        /// <summary>
+        /// Пройдена: босс побеждён хотя бы раз; без босса — герой вернулся оттуда живым. Деталь этого босса уже в вышке —
+        /// тоже побеждён (сохранения до версии 6 побед не помнят). Боссы возвращаются каждый рейд, а отметка остаётся.
+        /// </summary>
+        public bool IsLocationPassed(LocationData location)
+        {
+            if (location == null)
+            {
+                return false;
+            }
+            if (!location.HasBoss)
+            {
+                return RaidsSurvivedAt(location.id) > 0;
+            }
+            return IsBossDefeated(location.id) || IsRadioPartInstalled(location.radioPartReward) ||
+                   (location.id == RaiderCampId && GetStat("boss_kills:" + RaiderCampId) > 0); // Сорванца можно только ранить
+        }
+
+        /// <summary>Фрагменты автомата попадаются только с Больницы: пока она закрыта, их нет ни в ящиках, ни у рейдеров, ни в обмене.</summary>
+        private const string LateItemId = "assault_rifle_fragment";
+        private const string LateItemLocationId = "hospital";
+
+        /// <summary>Может ли предмет уже попадаться (добыча, торговец, чёрный рынок).</summary>
+        public bool CanBeFound(ItemData item)
+        {
+            if (item == null || item.id != LateItemId || locationDatabase == null)
+            {
+                return true;
+            }
+            LocationData from = locationDatabase.GetById(LateItemLocationId);
+            return from == null || IsLocationUnlocked(from);
         }
 
         /// <summary>Не показывать в выборе рейда: лагерь рейдеров, пока его не нашли.</summary>
@@ -326,6 +381,7 @@ namespace SurvivalLife.Save
                 return;
             }
             Camp.defeatedBosses.Add(locationId);
+            firstPassedThisRaid = locationId;
             Save();
         }
 
@@ -418,6 +474,39 @@ namespace SurvivalLife.Save
             return part != null && Camp.radioParts != null && Camp.radioParts.Contains(part.id);
         }
 
+        /// <summary>Деталь уже добыта: стоит в вышке, лежит на складе или в рюкзаке героя.</summary>
+        public bool HasRadioPart(ItemData part) =>
+            part != null && (IsRadioPartInstalled(part) || CountInStash(part) > 0 || CountCarried(part) > 0);
+
+        /// <summary>Все детали, которые охраняют боссы, стоят в вышке — сигнал расшифрован.</summary>
+        public bool AllRadioPartsInstalled
+        {
+            get
+            {
+                CountRadioParts(out int installed, out int total);
+                return installed >= total;
+            }
+        }
+
+        /// <summary>Сколько деталей радио стоит в вышке и сколько их всего (по базе локаций).</summary>
+        public void CountRadioParts(out int installed, out int total)
+        {
+            installed = 0;
+            total = 0;
+            if (locationDatabase == null)
+            {
+                return;
+            }
+            foreach (LocationData location in locationDatabase.Locations)
+            {
+                if (location != null && location.radioPartReward != null)
+                {
+                    total++;
+                    installed += IsRadioPartInstalled(location.radioPartReward) ? 1 : 0;
+                }
+            }
+        }
+
         /// <summary>id установленных деталей радио.</summary>
         public IReadOnlyList<string> InstalledRadioParts => Camp.radioParts;
 
@@ -460,8 +549,12 @@ namespace SurvivalLife.Save
         /// </summary>
         public void CompleteRaid(bool survived, Inventory raidPack)
         {
-            var result = new RaidResult { Survived = survived, LocationId = currentLocationId, Rescued = rescuedThisRaid };
+            var result = new RaidResult
+            {
+                Survived = survived, LocationId = currentLocationId, Rescued = rescuedThisRaid, FirstPassed = firstPassedThisRaid,
+            };
             rescuedThisRaid = 0;
+            firstPassedThisRaid = null;
             currentLocationId = null;
             if (raidPack != null)
             {
@@ -492,6 +585,11 @@ namespace SurvivalLife.Save
                 if (!string.IsNullOrEmpty(result.LocationId))
                 {
                     AddStat(StatRaidsSurvivedAtPrefix + result.LocationId, 1, false);
+                    LocationData location = locationDatabase != null ? locationDatabase.GetById(result.LocationId) : null;
+                    if (location != null && !location.HasBoss && RaidsSurvivedAt(location.id) == 1)
+                    {
+                        result.FirstPassed = location.id;
+                    }
                 }
             }
             CarriedChanged?.Invoke();
@@ -841,6 +939,11 @@ namespace SurvivalLife.Save
                 }
                 Camp.survivors ??= new List<SurvivorState>(); // до версии 6
                 Camp.defeatedBosses ??= new List<string>();
+                Camp.openedLocations ??= new List<string>(); // до версии 33
+                if (data.version < 33 && !Camp.openedLocations.Contains("junkyard"))
+                {
+                    Camp.openedLocations.Add("junkyard"); // раньше Свалка была открыта сразу — такой и остаётся
+                }
                 Camp.quests ??= new List<QuestState>(); // до версии 15
                 Camp.stats ??= new List<ItemCount>();
                 Camp.radioEvent ??= new RadioEventState(); // до версии 16

@@ -321,7 +321,7 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 12
     craftTimeSeconds: 420
-    minLevel: 3
+    minLevel: 2
   - id: craft_helmet_scavenger
     category: 2
     output: {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}

@@ -149,7 +149,7 @@ namespace SurvivalLife.Camp
                 State.barters.Add(new ItemCount { id = pool[index].id, count = Mathf.Max(1, pool[index].stock) });
                 pool.RemoveAt(index);
             }
-            AddSpecial(settings.specialWeapons);
+            AddSpecial(settings.specialSupplies.ConvertAll(s => s?.item));
             AddSpecial(settings.specialArmor);
 
             UpdateVan();
@@ -159,7 +159,7 @@ namespace SurvivalLife.Camp
 
         private void AddSpecial(List<ItemData> pool)
         {
-            var items = pool.FindAll(i => i != null);
+            var items = pool.FindAll(i => i != null && Session.CanBeFound(i));
             if (items.Count > 0)
             {
                 State.specials.Add(new ItemCount { id = items[UnityEngine.Random.Range(0, items.Count)].id, count = 1 });
@@ -257,6 +257,14 @@ namespace SurvivalLife.Camp
         public ItemData Special(int index) =>
             index >= 0 && index < SpecialCount ? Session.Items.GetById(State.specials[index].id) : null;
 
+        /// <summary>Сколько штук в спецпредложении (припасы — пачкой, снаряжение — одно).</summary>
+        public int SpecialAmount(int index)
+        {
+            ItemData item = Special(index);
+            ItemStack supply = settings != null ? settings.specialSupplies.Find(s => s != null && s.item == item) : null;
+            return supply != null ? Mathf.Max(1, supply.count) : 1;
+        }
+
         public bool IsSpecialTaken(int index) => index >= 0 && index < SpecialCount && State.specials[index].count <= 0;
 
         public TradeCheck CanTakeSpecial(int index)
@@ -269,7 +277,7 @@ namespace SurvivalLife.Camp
             {
                 return TradeCheck.SoldOut;
             }
-            return Session.FreeFor(Special(index)) < 1 ? TradeCheck.StashFull : TradeCheck.Ok;
+            return Session.FreeFor(Special(index)) < SpecialAmount(index) ? TradeCheck.StashFull : TradeCheck.Ok;
         }
 
         /// <summary>Отдать спецпредложение — вызывать, когда реклама досмотрена.</summary>
@@ -279,7 +287,7 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
-            Session.AddToStash(Special(index), 1);
+            Session.AddToStash(Special(index), SpecialAmount(index));
             State.specials[index].count = 0;
             Session.AddStat(GameSession.StatTrades);
             Changed?.Invoke();
