@@ -963,6 +963,7 @@ ui.raid.armor	Броня {0}%
 ui.raid.bag.hint	Рюкзак — Tab / I
 ui.raid.bag.title	РЮКЗАК
 ui.raid.bag.close_hint	Tab / Esc — закрити. Гра на паузі
+ui.raid.bag.close_hint_touch	Гра на паузі
 ui.raid.bag.hero	Герой
 ui.raid.bag.health	Здоров'я {0}/{1}
 ui.raid.bag.armor	Броня {0}%
@@ -986,6 +987,7 @@ ui.raid.bag.skills_points	Навички (+{0})
 ui.raid.xp	Рів. {0} · досвід {1}/{2} · +{3} за рейд
 ui.raid.xp_max	Рів. {0} (максимум) · +{1} за рейд
 ui.raid.xp_points	Очки навичок: {0} (Tab)
+ui.raid.xp_points_touch	Очки навичок: {0}
 ui.skills.title	НАВИЧКИ
 ui.skills.header	Рівень {0} · вільних очок: {1}
 ui.skills.xp	Досвід: {0}/{1} до наступного рівня. Досвід за рейд зараховується на виході

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SurvivalLife.Core;
 using SurvivalLife.Enemies;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
@@ -55,6 +56,8 @@ namespace SurvivalLife.UI
         private RectTransform miniMap;
         private RectTransform miniArrow;
         private RectTransform[] compass;
+        private RectTransform miniRect;
+        private Vector2 miniPlace;
         private GameObject fullRoot;
         private RectTransform fullPivot;
         private RectTransform fullMap;
@@ -120,8 +123,21 @@ namespace SurvivalLife.UI
             toggleAction.Enable();
         }
 
+        /// <summary>
+        /// С экранным стиком подсказок клавиш нет — карта выше, чтобы стик её не закрывал; у левши слева кнопки
+        /// рюкзака и гранат — карта правее них.
+        /// </summary>
+        private void PlaceMini()
+        {
+            bool touch = FindAnyObjectByType<TouchControlsVisibility>() != null;
+            var place = new Vector2(touch && GameSettings.LeftHanded ? 178f : 40f, touch ? -138f : -185f);
+            miniRect.anchoredPosition += place - miniPlace; // сдвиг от выреза экрана остаётся
+            miniPlace = place;
+        }
+
         private void OnDestroy()
         {
+            GameSettings.Changed -= PlaceMini;
             toggleAction?.Dispose();
             if (IsOpen)
             {
@@ -278,7 +294,10 @@ namespace SurvivalLife.UI
             // Мини-карта: круг слева сверху, под здоровьем и опытом (справа — патроны, пауза и кнопки)
             var mini = NewRect("MiniMap", canvasGo.transform);
             mini.anchorMin = mini.anchorMax = mini.pivot = new Vector2(0f, 1f);
-            mini.anchoredPosition = new Vector2(40f, -185f);
+            bool touch = FindAnyObjectByType<TouchControlsVisibility>() != null;
+            miniRect = mini;
+            PlaceMini();
+            GameSettings.Changed += PlaceMini;
             mini.sizeDelta = new Vector2(MiniSize, MiniSize);
             Image rim = mini.gameObject.AddComponent<Image>();
             rim.sprite = circle;
@@ -300,6 +319,13 @@ namespace SurvivalLife.UI
             miniPivot.sizeDelta = Vector2.zero;
             miniMap = BuildMapLayer(miniPivot, miniPpm, false);
 
+            // Железный обод поверх карты: закрывает зубчатый край маски
+            var frame = NewRect("Frame", mini);
+            Stretch(frame, -4f);
+            Image frameImage = frame.gameObject.AddComponent<Image>();
+            frameImage.raycastTarget = false;
+            UiSkin.Set(frameImage, UiPlate.Kind.Rim, 12f, false);
+
             miniArrow = Icon("Player", mini, arrow, Color.white, 26f, centered: true);
             miniArrow.anchoredPosition = Vector2.zero;
 
@@ -308,9 +334,16 @@ namespace SurvivalLife.UI
             compass = new RectTransform[4];
             for (int i = 0; i < 4; i++)
             {
-                compass[i] = Label("Compass_" + i, mini, letters[i], 24, i == 0 ? new Color(1f, 0.45f, 0.35f) : new Color(0.95f, 0.9f, 0.8f),
-                    centered: true);
-                compass[i].sizeDelta = new Vector2(60f, 32f);
+                // Буква — на жетоне: прямо на ржавом ободе она терялась
+                Color ink = i == 0 ? new Color(1f, 0.45f, 0.35f) : new Color(0.95f, 0.9f, 0.8f);
+                compass[i] = NewRect("Compass_" + i, mini);
+                compass[i].anchorMin = compass[i].anchorMax = new Vector2(0.5f, 0.5f);
+                compass[i].sizeDelta = new Vector2(38f, 38f);
+                Image token = compass[i].gameObject.AddComponent<Image>();
+                token.color = i == 0 ? new Color(0.75f, 0.2f, 0.12f) : new Color(0.5f, 0.45f, 0.36f);
+                token.raycastTarget = false;
+                UiSkin.Set(token, UiPlate.Kind.Badge, 0f, false);
+                Label("Text", compass[i], letters[i], 20, ink, centered: true).sizeDelta = new Vector2(60f, 32f);
             }
 
             // Большая карта
@@ -338,7 +371,7 @@ namespace SurvivalLife.UI
             title.anchorMin = title.anchorMax = new Vector2(0.5f, 0f);
             title.anchoredPosition = new Vector2(0f, 40f);
             title.sizeDelta = new Vector2(1200f, 40f);
-            MapButton(fullCanvas.transform, "Close", Loc.Get("ui.map.close"), new Vector2(-40f, -40f), Toggle);
+            MapButton(fullCanvas.transform, "Close", Loc.Get(touch ? "ui.common.close" : "ui.map.close"), new Vector2(-40f, -40f), Toggle);
             MapButton(fullCanvas.transform, "Center", Loc.Get("ui.map.center"), new Vector2(-40f, -130f), CenterOnPlayer);
             fullRoot.SetActive(false);
         }
@@ -490,7 +523,7 @@ namespace SurvivalLife.UI
                 compass[i].anchoredPosition = dirs[i] * rimRadius;
             }
 
-            float rimMeters = MiniRadiusMeters * 0.92f;
+            float rimMeters = MiniRadiusMeters * 0.82f; // значок выхода — внутри обода
             foreach (var marker in markers)
             {
                 RectTransform mini = marker.mini;

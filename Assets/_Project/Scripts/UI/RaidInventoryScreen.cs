@@ -413,6 +413,7 @@ namespace SurvivalLife.UI
             Text hint = CreateText("BagHint", transform, Loc.Get("ui.raid.bag.hint"), 24, TextAnchor.UpperLeft);
             SetRect(hint.rectTransform, new Vector2(0f, 1f), new Vector2(40f, -126f), new Vector2(420f, 36f), new Vector2(0f, 1f));
             hint.color = new Color(1f, 1f, 1f, 0.6f);
+            hint.gameObject.SetActive(FindAnyObjectByType<TouchControlsVisibility>() == null); // на телефоне нет Tab, есть кнопка-рюкзак
 
             root = new GameObject("BagScreen", typeof(RectTransform), typeof(Image));
             root.transform.SetParent(transform, false);
@@ -439,7 +440,8 @@ namespace SurvivalLife.UI
             skillsButtonText = skills.GetComponentInChildren<Text>();
             Place((RectTransform)skills.transform, 300f, -18f, 320f, 60f);
 
-            Text closeHint = CreateText("CloseHint", t, Loc.Get("ui.raid.bag.close_hint"), 22, TextAnchor.MiddleRight);
+            Text closeHint = CreateText("CloseHint", t, Loc.Get(
+                FindAnyObjectByType<TouchControlsVisibility>() != null ? "ui.raid.bag.close_hint_touch" : "ui.raid.bag.close_hint"), 22, TextAnchor.MiddleRight);
             closeHint.color = new Color(1f, 1f, 1f, 0.5f);
             Place(closeHint.rectTransform, 900f, -26f, 520f, 44f);
             Button close = CreateButton("Close", t, "X", new Color(0.45f, 0.15f, 0.12f), Close);

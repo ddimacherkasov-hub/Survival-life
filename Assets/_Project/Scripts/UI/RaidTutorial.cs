@@ -377,10 +377,10 @@ namespace SurvivalLife.UI
             MenuUi.Rect(card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(660f, 250f));
             card.GetComponent<Image>().color = new Color(0.14f, 0.15f, 0.22f, 0.95f); // «мысль Вилли», как на базе
             Text title = MenuUi.Label(card.transform, "Title", Loc.Get("hero.name"), 28, TextAnchor.UpperLeft,
-                new Vector2(0f, 95f), new Vector2(610f, 40f), new Color(1f, 0.8f, 0.45f));
+                new Vector2(8f, 84f), new Vector2(586f, 40f), new Color(1f, 0.8f, 0.45f));
             title.fontStyle = FontStyle.Bold;
             body = MenuUi.Label(card.transform, "Body", string.Empty, 26, TextAnchor.UpperLeft,
-                new Vector2(0f, 15f), new Vector2(610f, 110f), new Color(0.92f, 0.92f, 0.96f));
+                new Vector2(8f, 8f), new Vector2(586f, 110f), new Color(0.92f, 0.92f, 0.96f));
             MenuUi.Button(card.transform, "SkipButton", Loc.Get("ui.tutorial.skip"), new Vector2(-160f, -88f),
                 new Vector2(300f, 54f), PressSkip, new Color(0f, 0f, 0f, 0.25f), 22);
             MenuUi.Button(card.transform, "OkButton", Loc.Get("ui.tutorial.ok"), new Vector2(160f, -88f),

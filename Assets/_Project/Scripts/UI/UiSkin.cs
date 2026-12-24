@@ -19,6 +19,7 @@ namespace SurvivalLife.UI
         private static Font heavy;
         private static Font body;
         private static Material plate;
+        private static Material controls;
 
         /// <summary>Плотный шрифт заголовков и кнопок.</summary>
         public static Font Heavy => heavy != null ? heavy : heavy = Load<Font>("SurvivalHeavy");
@@ -27,6 +28,9 @@ namespace SurvivalLife.UI
         public static Font Body => body != null ? body : body = Load<Font>("SurvivalText");
 
         public static Material Plate => plate != null ? plate : plate = Load<Material>("UiPlate");
+
+        /// <summary>Круглые кнопки, стик и шкалы.</summary>
+        public static Material Controls => controls != null ? controls : controls = Load<Material>("UiControls");
 
         private static T Load<T>(string file) where T : Object => Resources.Load<T>(Folder + file);
 
@@ -117,7 +121,7 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            bool strong = text.fontStyle == FontStyle.Bold || text.fontSize >= 44
+            bool strong = text.fontStyle == FontStyle.Bold || text.fontSize >= 44 || text.name.EndsWith("Title")
                           || text.fontSize >= 24 && text.transform.parent != null && text.transform.parent.GetComponent<Button>() != null && !IsCard(text.transform.parent.name);
             text.font = strong ? Heavy : Body;
             if (text.fontStyle == FontStyle.Bold)
@@ -141,8 +145,22 @@ namespace SurvivalLife.UI
 
         private static void Dress(Image image)
         {
-            if (image.type == Image.Type.Filled || image.GetComponent<UiPlate>() != null)
+            if (image.GetComponent<UiPlate>() != null)
             {
+                return;
+            }
+            if (image.type == Image.Type.Filled)
+            {
+                // Полоски здоровья, обыска, перезарядки: стандартная картинка растягивалась и расплывалась по краям
+                if (image.fillMethod == Image.FillMethod.Horizontal && (image.sprite == null || image.sprite.name == "UISprite"))
+                {
+                    Set(image, UiPlate.Kind.Fill, 0f, false);
+                    if (image.transform.parent != null && image.name == "Fill" && image.transform.parent.TryGetComponent(out Image body))
+                    {
+                        body.color = Color.white;
+                        Set(body, UiPlate.Kind.Gauge, 5f, false);
+                    }
+                }
                 return;
             }
             bool standard = image.sprite != null && image.sprite.name == "UISprite";
@@ -252,13 +270,19 @@ namespace SurvivalLife.UI
 
         public static void Set(Image image, UiPlate.Kind kind, float corner, bool bolts)
         {
-            if (Plate == null)
+            if (Plate == null || kind >= UiPlate.Kind.Round && Controls == null)
             {
                 return;
             }
-            image.sprite = null;
-            image.type = Image.Type.Simple;
-            image.material = Plate;
+            if (kind != UiPlate.Kind.Icon)
+            {
+                image.sprite = null;
+            }
+            if (kind != UiPlate.Kind.Fill && kind != UiPlate.Kind.Arc) // им нужен fillAmount
+            {
+                image.type = Image.Type.Simple;
+            }
+            image.material = kind >= UiPlate.Kind.Round ? Controls : Plate;
             if (!image.TryGetComponent(out UiPlate shape))
             {
                 shape = image.gameObject.AddComponent<UiPlate>();

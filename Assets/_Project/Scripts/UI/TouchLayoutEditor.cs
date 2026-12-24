@@ -67,10 +67,11 @@ namespace SurvivalLife.UI
                 RectTransform frame = NewRect("Frame_" + button.name, transform);
                 frame.anchorMin = frame.anchorMax = frame.pivot = Vector2.zero;
                 Image image = frame.gameObject.AddComponent<Image>();
-                image.color = new Color(1f, 0.85f, 0.3f, 0.18f);
-                var outline = frame.gameObject.AddComponent<Outline>();
-                outline.effectColor = new Color(1f, 0.85f, 0.3f, 0.9f);
-                outline.effectDistance = new Vector2(3f, -3f);
+                image.color = new Color(1f, 0.85f, 0.3f, 0.1f);
+                Edge(frame, new Vector2(0f, 1f), Vector2.one, new Vector2(4f, 4f));
+                Edge(frame, Vector2.zero, new Vector2(1f, 0f), new Vector2(4f, 4f));
+                Edge(frame, Vector2.zero, new Vector2(0f, 1f), new Vector2(4f, 4f));
+                Edge(frame, new Vector2(1f, 0f), Vector2.one, new Vector2(4f, 4f));
                 var drag = frame.gameObject.AddComponent<Draggable>();
                 RectTransform captured = button;
                 drag.Dragged = delta => Move(captured, delta);
@@ -82,7 +83,9 @@ namespace SurvivalLife.UI
             bar.anchorMax = new Vector2(1f, 1f);
             bar.pivot = new Vector2(0.5f, 1f);
             bar.sizeDelta = new Vector2(0f, 120f);
-            bar.gameObject.AddComponent<Image>().color = new Color(0.08f, 0.07f, 0.06f, 0.9f);
+            Image top = bar.gameObject.AddComponent<Image>();
+            top.color = new Color(0.17f, 0.155f, 0.135f, 0.97f);
+            UiSkin.Set(top, UiPlate.Kind.Strip, 0f, false);
             Label(bar, Loc.Get("ui.layout.hint"), new Vector2(0f, -60f), new Vector2(900f, 60f));
             TopButton(bar, Loc.Get("ui.layout.done"), new Vector2(-150f, -60f), MenuUi.AccentColor, Done, right: true);
             TopButton(bar, Loc.Get("ui.layout.reset"), new Vector2(-460f, -60f), MenuUi.DangerColor, ResetLayout, right: true);
@@ -179,6 +182,18 @@ namespace SurvivalLife.UI
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             return (RectTransform)go.transform;
+        }
+
+        /// <summary>Полоска рамки: обводка (Outline) заливала кнопку жёлтым целиком.</summary>
+        private static void Edge(RectTransform frame, Vector2 min, Vector2 max, Vector2 size)
+        {
+            RectTransform rect = NewRect("Edge", frame);
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.sizeDelta = size;
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(1f, 0.85f, 0.3f, 0.95f);
+            image.raycastTarget = false;
         }
 
         private static void Label(RectTransform parent, string text, Vector2 position, Vector2 size)

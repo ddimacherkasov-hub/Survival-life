@@ -48,7 +48,8 @@ namespace SurvivalLife.UI
                 : Loc.Format("ui.raid.xp", progress.Level, progress.Xp, progress.XpToNext, pending);
             if (progress.UnspentPoints > 0)
             {
-                line += "   " + Loc.Format("ui.raid.xp_points", progress.UnspentPoints);
+                bool touch = FindAnyObjectByType<TouchControlsVisibility>() != null; // на телефоне клавиши Tab нет
+                line += "   " + Loc.Format(touch ? "ui.raid.xp_points_touch" : "ui.raid.xp_points", progress.UnspentPoints);
             }
             text.text = line;
         }

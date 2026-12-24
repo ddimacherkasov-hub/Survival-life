@@ -963,6 +963,7 @@ ui.raid.armor	Armor {0}%
 ui.raid.bag.hint	Backpack — Tab / I
 ui.raid.bag.title	BACKPACK
 ui.raid.bag.close_hint	Tab / Esc — close. Game paused
+ui.raid.bag.close_hint_touch	Game paused
 ui.raid.bag.hero	Hero
 ui.raid.bag.health	Health {0}/{1}
 ui.raid.bag.armor	Armor {0}%
@@ -986,6 +987,7 @@ ui.raid.bag.skills_points	Skills (+{0})
 ui.raid.xp	Lvl {0} · XP {1}/{2} · +{3} this raid
 ui.raid.xp_max	Lvl {0} (max) · +{1} this raid
 ui.raid.xp_points	Skill points: {0} (Tab)
+ui.raid.xp_points_touch	Skill points: {0}
 ui.skills.title	SKILLS
 ui.skills.header	Level {0} · free points: {1}
 ui.skills.xp	XP: {0}/{1} to next level. Raid XP counts when you extract

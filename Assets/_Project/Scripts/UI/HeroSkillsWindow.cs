@@ -20,10 +20,14 @@ namespace SurvivalLife.UI
         [Tooltip("Закрывать по Esc / B на геймпаде. В рейде выключено — там закрывает экран рюкзака")]
         [SerializeField] private bool closeOnEscape = true;
 
+        private static Color PointsColor => new Color(0.9f, 0.52f, 0.16f);
+        private static Color FullColor => new Color(0.35f, 0.75f, 0.35f);
+
         private Font font;
         private GameObject root;
         private Text header;
         private Text xpLine;
+        private Image xpFill;
         private RectTransform list;
         private readonly List<Row> rows = new List<Row>();
         private HeroProgress progress;
@@ -38,6 +42,7 @@ namespace SurvivalLife.UI
             public Text Description;
             public Text Value;
             public Text Points;
+            public Image Fill;
             public Button Plus;
         }
 
@@ -128,9 +133,13 @@ namespace SurvivalLife.UI
                 ? Loc.Get("ui.skills.max_level")
                 : Loc.Format("ui.skills.xp", progress.Xp, progress.XpToNext);
 
+            xpFill.fillAmount = progress.IsMaxLevel ? 1f : Mathf.Clamp01((float)progress.Xp / Mathf.Max(1, progress.XpToNext));
+
             foreach (Row row in rows)
             {
                 int points = progress.GetPoints(row.Def.id);
+                row.Fill.fillAmount = (float)points / Mathf.Max(1, row.Def.maxPoints);
+                row.Fill.color = points >= row.Def.maxPoints ? FullColor : PointsColor;
                 row.Value.text = FormatValue(row.Def, row.Def.ValueAt(points)) + "  /  " +
                                  FormatValue(row.Def, row.Def.ValueAt(row.Def.maxPoints));
                 row.Points.text = points + "/" + row.Def.maxPoints;
@@ -173,49 +182,70 @@ namespace SurvivalLife.UI
             p.sizeDelta = new Vector2(1300f, 900f);
             Transform t = panel.transform;
 
-            Text title = CreateText("Title", t, Loc.Get("ui.skills.title"), 40, TextAnchor.MiddleLeft);
-            title.fontStyle = FontStyle.Bold;
-            Place(title.rectTransform, 30f, -18f, 400f, 56f);
-            header = CreateText("Header", t, string.Empty, 30, TextAnchor.MiddleLeft);
+            panel.gameObject.AddComponent<UiWindowFit>();
+            MenuUi.Title(t, Loc.Get("ui.skills.title"), 480f);
+            header = CreateText("Header", t, string.Empty, 32, TextAnchor.MiddleLeft);
+            header.fontStyle = FontStyle.Bold;
             header.color = new Color(1f, 0.85f, 0.4f);
-            Place(header.rectTransform, 340f, -22f, 700f, 48f);
-            xpLine = CreateText("Xp", t, string.Empty, 24, TextAnchor.MiddleLeft);
-            xpLine.color = new Color(1f, 1f, 1f, 0.7f);
-            Place(xpLine.rectTransform, 30f, -76f, 1000f, 34f);
+            Place(header.rectTransform, 46f, -60f, 520f, 44f);
+            xpLine = CreateText("Xp", t, string.Empty, 21, TextAnchor.MiddleRight);
+            xpLine.color = new Color(1f, 1f, 1f, 0.75f);
+            Place(xpLine.rectTransform, 500f, -70f, 690f, 34f);
+            xpFill = CreateGauge("XpBar", t, 48f, -112f, 1204f, 12f, new Color(1f, 0.78f, 0.25f));
 
             Button close = CreateButton("Close", t, "X", new Color(0.45f, 0.15f, 0.12f), Close);
-            Place((RectTransform)close.transform, 1210f, -16f, 70f, 60f);
+            Place((RectTransform)close.transform, 1204f, -28f, 62f, 58f);
 
             var listGo = new GameObject("List", typeof(RectTransform));
             listGo.transform.SetParent(t, false);
             list = listGo.GetComponent<RectTransform>();
-            Place(list, 20f, -120f, 1260f, 770f);
+            Place(list, 30f, -140f, 1240f, 740f);
         }
 
+        /// <summary>Карточка навыка: два столбца, крупная «+» под палец, полоска вложенных очков.</summary>
         private Row CreateRow(HeroSkillDefinition def, int index)
         {
-            const float height = 52f;
-            Image bg = CreateImage("Row_" + def.id, list, index % 2 == 0
-                ? new Color(1f, 1f, 1f, 0.04f) : new Color(1f, 1f, 1f, 0.01f));
-            Place(bg.rectTransform, 0f, -index * (height + 2f), 1260f, height);
+            const float width = 614f;
+            const float height = 97f;
+            int perColumn = (progress.Settings.skills.Count + 1) / 2;
+            Image bg = CreateImage("Row_" + def.id, list, new Color(0.20f, 0.185f, 0.16f, 0.95f));
+            UiSkin.Set(bg, UiPlate.Kind.Row, 5f, false);
+            Place(bg.rectTransform, index / perColumn * (width + 12f), -(index % perColumn) * (height + 7f), width, height);
             Transform t = bg.transform;
 
             var row = new Row { Def = def };
-            row.Name = CreateText("Name", t, Loc.Get(def.nameKey), 26, TextAnchor.MiddleLeft);
+            row.Name = CreateText("Name", t, Loc.Get(def.nameKey), 28, TextAnchor.MiddleLeft);
             row.Name.fontStyle = FontStyle.Bold;
-            Place(row.Name.rectTransform, 14f, 0f, 250f, height);
-            row.Description = CreateText("Desc", t, Loc.Get(def.descriptionKey), 19, TextAnchor.MiddleLeft);
-            row.Description.color = new Color(1f, 1f, 1f, 0.65f);
-            Place(row.Description.rectTransform, 270f, 0f, 560f, height);
-            row.Value = CreateText("Value", t, string.Empty, 22, TextAnchor.MiddleRight);
+            Place(row.Name.rectTransform, 18f, -7f, 300f, 34f);
+            row.Value = CreateText("Value", t, string.Empty, 23, TextAnchor.MiddleRight);
             row.Value.color = new Color(0.65f, 0.85f, 1f);
-            Place(row.Value.rectTransform, 840f, 0f, 230f, height);
-            row.Points = CreateText("Points", t, string.Empty, 22, TextAnchor.MiddleCenter);
-            Place(row.Points.rectTransform, 1080f, 0f, 90f, height);
+            Place(row.Value.rectTransform, 300f, -7f, 218f, 34f);
+            row.Description = CreateText("Desc", t, Loc.Get(def.descriptionKey), 20, TextAnchor.MiddleLeft);
+            row.Description.color = new Color(1f, 1f, 1f, 0.72f);
+            Place(row.Description.rectTransform, 18f, -40f, 500f, 26f);
+            row.Fill = CreateGauge("PointsBar", t, 22f, -75f, 408f, 9f, PointsColor);
+            row.Points = CreateText("Points", t, string.Empty, 22, TextAnchor.MiddleRight);
+            Place(row.Points.rectTransform, 438f, -65f, 80f, 28f);
             string id = def.id;
             row.Plus = CreateButton("Plus", t, "+", new Color(0.25f, 0.55f, 0.3f), () => progress.TryAddPoint(id));
-            Place((RectTransform)row.Plus.transform, 1185f, -4f, 60f, height - 8f);
+            row.Plus.GetComponentInChildren<Text>().fontSize = 44;
+            Place((RectTransform)row.Plus.transform, 532f, -14f, 68f, 68f);
             return row;
+        }
+
+        /// <summary>Шкала в железной рамке. Возвращает заливку: длина — fillAmount.</summary>
+        private Image CreateGauge(string gaugeName, Transform parent, float x, float y, float w, float h, Color color)
+        {
+            Image body = CreateImage(gaugeName, parent, Color.white);
+            Place(body.rectTransform, x, y, w, h);
+            UiSkin.Set(body, UiPlate.Kind.Gauge, 4f, false);
+            Image fill = CreateImage("Fill", body.transform, color);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillAmount = 0f;
+            Place(fill.rectTransform, 0f, 0f, w, h);
+            UiSkin.Set(fill, UiPlate.Kind.Fill, 0f, false);
+            return fill;
         }
 
         private Button CreateButton(string buttonName, Transform parent, string label, Color color,

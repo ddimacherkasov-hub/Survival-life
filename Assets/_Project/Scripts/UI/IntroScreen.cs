@@ -76,7 +76,7 @@ namespace SurvivalLife.UI
             flash.raycastTarget = false;
 
             Button skip = MenuUi.Button(transform, "Skip", Loc.Get("ui.intro.skip"), Vector2.zero, new Vector2(300f, 80f),
-                Finish, new Color(1f, 1f, 1f, 0.12f), 30);
+                Finish, new Color(0.17f, 0.155f, 0.135f), 30);
             MenuUi.Rect(skip.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(300f, 80f));
             nextButton = MenuUi.Button(transform, "Next", Loc.Get("ui.intro.next"), Vector2.zero, new Vector2(340f, 90f),
                 Next, MenuUi.AccentColor, 34);

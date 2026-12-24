@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Внешний вид экранной кнопки: тёмный круг, цветной ободок, иконка (Resources/UI/TouchIcons, рисует
-    /// Tools/touch_icons.py) и подсказки прямо на кнопке:
+    /// Внешний вид экранной кнопки: крашеная железная кнопка (<see cref="UiPlate"/>, UiControls.shader), иконка
+    /// (Resources/UI/TouchIcons, рисует Tools/touch_icons.py) и подсказки прямо на кнопке:
     /// огонь — патроны «12 / 30», перезарядка — кольцо прогресса и пульс при пустом магазине,
     /// граната и аптечка — сколько осталось, смена оружия — тусклая, если ствол один.
     /// Ставится сам на все кнопки холста (<see cref="SkinAll"/> из <see cref="TouchControlsVisibility"/>):
@@ -18,7 +18,8 @@ namespace SurvivalLife.UI
     public class TouchButtonView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
         private const string IconsPath = "UI/TouchIcons/";
-        private static Color DiscColor => new Color(0.08f, 0.07f, 0.06f, 0.6f);
+        private const float FaceAlpha = 0.9f; // сквозь краску чуть видно поле боя
+        private static Color ProgressColor => new Color(1f, 0.86f, 0.42f);
         private static Color EmptyColor => new Color(1f, 0.45f, 0.35f);
 
         private enum Kind { Other, Fire, Reload, Grenade, Heal, Swap, Cycle }
@@ -26,12 +27,12 @@ namespace SurvivalLife.UI
         private Kind kind;
         private RectTransform visual;
         private CanvasGroup visualGroup;
-        private Image ring;
+        private Image face;
         private Image progress;
         private Text label;
         private Text badge;
         private GameObject badgeRoot;
-        private Color ringColor;
+        private Color paint;
         private bool pressed;
 
         private PlayerShooter shooter;
@@ -72,18 +73,16 @@ namespace SurvivalLife.UI
 
         private static void SkinStick(OnScreenStick stick)
         {
-            Sprite knob = Load("stick_knob");
-            Sprite basis = Load("stick_base");
-            if (knob != null && stick.TryGetComponent(out Image knobImage))
+            if (stick.TryGetComponent(out Image knobImage))
             {
-                knobImage.sprite = knob;
-                knobImage.color = new Color(1f, 1f, 1f, 0.9f);
+                knobImage.color = new Color(0.36f, 0.42f, 0.41f);
+                UiSkin.Set(knobImage, UiPlate.Kind.Knob, 0f, false);
             }
             Transform parent = stick.transform.parent;
-            if (basis != null && parent != null && parent.TryGetComponent(out Image baseImage))
+            if (parent != null && parent.TryGetComponent(out Image baseImage))
             {
-                baseImage.sprite = basis;
-                baseImage.color = Color.white;
+                baseImage.color = new Color(0.07f, 0.062f, 0.055f);
+                UiSkin.Set(baseImage, UiPlate.Kind.Dish, 0f, true);
             }
         }
 
@@ -116,9 +115,9 @@ namespace SurvivalLife.UI
         {
             kind = KindOf(name);
             var rootImage = GetComponent<Image>();
-            // Цвет кнопки из генератора идёт на ободок; сама кнопка — прозрачная зона нажатия
-            ringColor = rootImage != null ? rootImage.color : Color.white;
-            ringColor.a = 1f;
+            // Цвет кнопки из генератора — цвет краски; сама кнопка — прозрачная зона нажатия
+            paint = rootImage != null ? rootImage.color : Color.white;
+            paint.a = FaceAlpha;
             if (rootImage != null)
             {
                 rootImage.color = new Color(0f, 0f, 0f, 0f);
@@ -129,18 +128,11 @@ namespace SurvivalLife.UI
             visualGroup = visual.gameObject.AddComponent<CanvasGroup>();
             visualGroup.blocksRaycasts = false;
 
-            Sprite disc = Load("disc");
-            Sprite ringSprite = Load("ring");
-            AddImage(Child("Disc", visual, Vector2.zero, Vector2.zero, stretch: true), disc, DiscColor);
-            ring = AddImage(Child("Ring", visual, Vector2.zero, Vector2.zero, stretch: true), ringSprite, ringColor);
+            face = AddPlate(Child("Face", visual, Vector2.zero, Vector2.zero, stretch: true), UiPlate.Kind.Round, paint);
             if (kind == Kind.Reload)
             {
-                // Кольцо прогресса перезарядки поверх ободка
-                progress = AddImage(Child("Progress", visual, Vector2.zero, Vector2.zero, stretch: true), ringSprite, Color.white);
-                progress.type = Image.Type.Filled;
-                progress.fillMethod = Image.FillMethod.Radial360;
-                progress.fillOrigin = (int)Image.Origin360.Top;
-                progress.fillClockwise = true;
+                // Перезарядка: обод загорается по кругу
+                progress = AddPlate(Child("Progress", visual, Vector2.zero, Vector2.zero, stretch: true), UiPlate.Kind.Arc, ProgressColor);
                 progress.fillAmount = 0f;
             }
 
@@ -148,9 +140,10 @@ namespace SurvivalLife.UI
             Sprite iconSprite = icon != null ? Load(icon) : null;
             if (iconSprite != null)
             {
-                float k = kind == Kind.Fire ? 0.5f : 0.62f;
+                float k = kind == Kind.Fire ? 0.47f : 0.55f;
                 Vector2 offset = kind == Kind.Fire ? new Vector2(0f, size * 0.07f) : Vector2.zero;
-                AddImage(Child("Icon", visual, offset, Vector2.one * size * k), iconSprite, Color.white);
+                Image image = AddPlate(Child("Icon", visual, offset, Vector2.one * size * k), UiPlate.Kind.Icon, Color.white);
+                image.sprite = iconSprite;
             }
 
             if (kind == Kind.Fire)
@@ -162,8 +155,9 @@ namespace SurvivalLife.UI
             {
                 float d = size * 0.4f;
                 RectTransform b = Child("Badge", visual, new Vector2(size * 0.36f, size * 0.36f), new Vector2(d, d));
-                AddImage(b, disc, new Color(0.08f, 0.07f, 0.06f, 0.95f));
-                AddImage(Child("BadgeRing", b, Vector2.zero, Vector2.zero, stretch: true), ringSprite, ringColor);
+                Color rim = Color.Lerp(paint, Color.white, 0.15f);
+                rim.a = 1f;
+                AddPlate(b, UiPlate.Kind.Badge, rim);
                 badge = AddText(Child("Count", b, Vector2.zero, Vector2.zero, stretch: true), Mathf.RoundToInt(d * 0.55f));
                 badgeRoot = b.gameObject;
             }
@@ -237,16 +231,16 @@ namespace SurvivalLife.UI
 
             visualGroup.alpha = usable ? 1f : 0.4f;
             float scale = pressed ? 0.9f : 1f;
-            Color ringNow = ringColor;
+            Color now = paint;
             if (pulse)
             {
-                // Магазин пустой: кнопка «дышит» и ободок вспыхивает
+                // Магазин пустой: кнопка «дышит» и краска вспыхивает
                 float wave = 0.5f + 0.5f * Mathf.Sin(time * 8f);
                 scale *= 1f + 0.08f * wave;
-                ringNow = Color.Lerp(ringColor, Color.white, wave * 0.6f);
+                now = Color.Lerp(paint, new Color(1f, 1f, 1f, FaceAlpha), wave * 0.6f);
             }
             visual.localScale = Vector3.one * Mathf.MoveTowards(visual.localScale.x, scale, Time.unscaledDeltaTime * 3f);
-            ring.color = ringNow;
+            face.color = now;
         }
 
         private void FindPlayer()
@@ -301,22 +295,20 @@ namespace SurvivalLife.UI
             return rect;
         }
 
-        private static Image AddImage(RectTransform rect, Sprite sprite, Color color)
+        private static Image AddPlate(RectTransform rect, UiPlate.Kind kind, Color color)
         {
             var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = sprite;
             image.color = color;
             image.raycastTarget = false;
-            image.preserveAspect = true;
+            UiSkin.Set(image, kind, 0f, false);
             return image;
         }
 
         private static Text AddText(RectTransform rect, int fontSize)
         {
             var text = rect.gameObject.AddComponent<Text>();
-            text.font = MenuUi.Font;
+            text.font = UiSkin.Heavy;
             text.fontSize = fontSize;
-            text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = Color.white;
             text.raycastTarget = false;

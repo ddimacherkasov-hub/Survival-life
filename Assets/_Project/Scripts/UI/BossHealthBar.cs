@@ -21,6 +21,9 @@ namespace SurvivalLife.UI
 
         private float shown = 1f;
         private float hideAt = -1f;
+        private RectTransform bar;
+        private RectTransform namePlate;
+        private Image namePaint;
 
         private void Start()
         {
@@ -32,6 +35,7 @@ namespace SurvivalLife.UI
             {
                 return;
             }
+            Arrange();
             boss.Awakened += Show;
             boss.Enraged += OnEnraged;
             boss.Defeated += OnDefeated;
@@ -52,6 +56,57 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>
+        /// Шкала — сверху, вровень со здоровьем героя, имя — на табличке под ней: раньше шкала ложилась на строку опыта.
+        /// </summary>
+        private void Arrange()
+        {
+            if (root == null || fill == null || nameText == null || !(fill.transform.parent is RectTransform body))
+            {
+                return;
+            }
+            bar = (RectTransform)root.transform;
+            body.anchorMin = new Vector2(0f, 1f);
+            body.anchorMax = body.pivot = Vector2.one;
+            body.anchoredPosition = new Vector2(0f, -10f);
+
+            var plate = new GameObject("NamePlate", typeof(RectTransform), typeof(Image));
+            plate.transform.SetParent(bar, false);
+            namePlate = (RectTransform)plate.transform;
+            namePlate.anchorMin = namePlate.anchorMax = namePlate.pivot = new Vector2(0.5f, 1f);
+            namePlate.anchoredPosition = new Vector2(0f, -49f);
+            namePaint = plate.GetComponent<Image>();
+            namePaint.raycastTarget = false;
+            namePaint.color = new Color(0.27f, 0.2f, 0.13f);
+            UiSkin.Set(namePaint, UiPlate.Kind.Button, 6f, true);
+            nameText.transform.SetParent(namePlate, false);
+            RectTransform text = nameText.rectTransform;
+            text.anchorMin = Vector2.zero;
+            text.anchorMax = Vector2.one;
+            text.pivot = new Vector2(0.5f, 0.5f);
+            text.offsetMin = text.offsetMax = Vector2.zero;
+            nameText.fontSize = 30;
+        }
+
+        /// <summary>Длина шкалы — сколько свободно между здоровьем героя и паузой; табличка — по имени.</summary>
+        private void LateUpdate()
+        {
+            if (namePlate == null || !root.activeSelf)
+            {
+                return;
+            }
+            float width = Mathf.Clamp(((RectTransform)bar.parent).rect.width - 1280f, 560f, 900f);
+            if (!Mathf.Approximately(bar.sizeDelta.x, width))
+            {
+                bar.sizeDelta = new Vector2(width, bar.sizeDelta.y);
+            }
+            float plate = Mathf.Max(200f, nameText.preferredWidth + 76f);
+            if (!Mathf.Approximately(namePlate.sizeDelta.x, plate))
+            {
+                namePlate.sizeDelta = new Vector2(plate, 50f);
+            }
+        }
+
         private void Show()
         {
             if (root != null)
@@ -65,6 +120,10 @@ namespace SurvivalLife.UI
             if (fill != null)
             {
                 fill.color = enragedColor;
+            }
+            if (namePaint != null)
+            {
+                namePaint.color = new Color(0.5f, 0.11f, 0.07f);
             }
             SetTitle(true);
         }

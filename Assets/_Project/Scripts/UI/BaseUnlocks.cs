@@ -36,11 +36,13 @@ namespace SurvivalLife.UI
         private bool wasSurvivors;
         private bool wasTrader;
         private bool wasHero;
+        private RectTransform banner;
 
         private GameSession Session => GameSession.Instance;
 
         private void Awake()
         {
+            banner = transform.Find("BackpackBanner") as RectTransform;
             if (camp == null)
             {
                 camp = FindAnyObjectByType<CampController>();
@@ -60,7 +62,16 @@ namespace SurvivalLife.UI
                 Refresh();
             }
             Stack(leftColumn, leftFirstY, leftStep);
-            Stack(rightColumn, rightFirstY, rightStep);
+            int rows = Stack(rightColumn, rightFirstY, rightStep);
+            // Плашка «Рюкзак» — под столбцом: кнопки рейдеров и деда ложились на неё
+            if (banner != null)
+            {
+                float y = rightFirstY + Mathf.Max(1, rows) * rightStep + 10f;
+                if (!Mathf.Approximately(banner.anchoredPosition.y, y))
+                {
+                    banner.anchoredPosition = new Vector2(banner.anchoredPosition.x, y);
+                }
+            }
         }
 
         public void Refresh()
@@ -120,7 +131,7 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Видимые кнопки — подряд, без дыр от скрытых.</summary>
-        private static void Stack(List<RectTransform> column, float firstY, float step)
+        private static int Stack(List<RectTransform> column, float firstY, float step)
         {
             int row = 0;
             foreach (RectTransform button in column)
@@ -136,6 +147,7 @@ namespace SurvivalLife.UI
                 }
                 row++;
             }
+            return row;
         }
 
         public void SetupInEditor(CampController controller, QuestToast questToast, GameObject survivors,
