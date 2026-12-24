@@ -787,8 +787,8 @@ namespace SurvivalLife.Camp
             }
             string text = Loc.Get(key);
             string line = asleep
-                ? "<i>" + figure.Survivor.name + ": " + text + "</i>"
-                : "<b>" + figure.Survivor.name + ":</b> " + text;
+                ? "<i>" + figure.Survivor.DisplayName + ": " + text + "</i>"
+                : "<b>" + figure.Survivor.DisplayName + ":</b> " + text;
             bubbles.Say(figure.Go.transform, line, chatter.bubbleSeconds);
         }
 

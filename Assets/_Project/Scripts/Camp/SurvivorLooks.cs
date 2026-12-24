@@ -76,7 +76,7 @@ namespace SurvivalLife.Camp
             }
             foreach (Look look in looks)
             {
-                if (look.names.Contains(survivor.name))
+                if (look.names.Contains(SurvivorNames.Key(survivor.name)))
                 {
                     return look;
                 }

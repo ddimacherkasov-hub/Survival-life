@@ -26,9 +26,9 @@ namespace SurvivalLife.EditorTools
 
         private static readonly string[] DefaultNames =
         {
-            "Аня", "Борис", "Вера", "Гриша", "Даша", "Егор", "Жанна", "Зоя", "Игорь", "Катя",
-            "Лёша", "Маша", "Никита", "Оля", "Паша", "Рита", "Саша", "Таня", "Уля", "Федя",
-            "Христя", "Юра", "Яна", "Остап", "Богдана", "Тарас", "Оксана", "Степан", "Злата", "Матвей",
+            "Annie", "Walter", "Helen", "Greg", "Daisy", "Eddie", "Jane", "Zoe", "Hank", "Carol",
+            "Leo", "Molly", "Nick", "Holly", "Pete", "Ruth", "Sam", "Tina", "Rose", "Ted",
+            "Christie", "Roy", "June", "Earl", "Donna", "Dale", "Nora", "Clyde", "Sally", "Matt",
         };
 
         [MenuItem("Survival Life/Create Survivor Settings")]
@@ -42,10 +42,10 @@ namespace SurvivalLife.EditorTools
         /// <summary>Модель и имена, которым она идёт (все имена — из DefaultNames).</summary>
         private static (string skin, string trade, string[] names)[] DefaultLooks() => new[]
         {
-            ("survivor_1", "workshop", new[] { "Борис", "Гриша", "Игорь", "Юра", "Остап", "Тарас", "Степан" }),                 // механик
-            ("survivor_2", "garden", new[] { "Аня", "Даша", "Катя", "Маша", "Таня", "Уля", "Яна", "Злата" }),                 // фермерша
-            ("survivor_3", "", new[] { "Егор", "Лёша", "Никита", "Паша", "Саша", "Федя", "Матвей" }),                   // парень в худи
-            ("survivor_4", "infirmary", new[] { "Вера", "Жанна", "Зоя", "Оля", "Рита", "Христя", "Богдана", "Оксана" }),         // медсестра
+            ("survivor_1", "workshop", new[] { "Walter", "Greg", "Hank", "Roy", "Earl", "Dale", "Clyde" }),                 // механик
+            ("survivor_2", "garden", new[] { "Annie", "Daisy", "Carol", "Molly", "Tina", "Rose", "June", "Sally" }),                 // фермерша
+            ("survivor_3", "", new[] { "Eddie", "Leo", "Nick", "Pete", "Sam", "Ted", "Matt" }),                   // парень в худи
+            ("survivor_4", "infirmary", new[] { "Helen", "Jane", "Zoe", "Holly", "Ruth", "Christie", "Donna", "Nora" }),         // медсестра
         };
 
         /// <summary>

@@ -388,7 +388,7 @@ namespace SurvivalLife.Camp
                     : Loc.Get("ui.attack.report_lost_none"));
                 if (report.injured.Count > 0)
                 {
-                    lines.Add(Loc.Format("ui.attack.report_injured", string.Join(", ", report.injured)));
+                    lines.Add(Loc.Format("ui.attack.report_injured", string.Join(", ", report.injured.ConvertAll(SurvivorNames.Show))));
                 }
                 lines.Add(Loc.Get("ui.attack.report_mood_down"));
             }

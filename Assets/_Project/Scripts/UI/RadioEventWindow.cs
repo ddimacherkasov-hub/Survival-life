@@ -237,9 +237,9 @@ namespace SurvivalLife.UI
                 else
                 {
                     int risk = Mathf.RoundToInt(radio.InjuryChance(who, data) * 100f);
-                    builder.Append('\n').Append(Loc.Format("ui.radio_event.send_hint", who.name,
+                    builder.Append('\n').Append(Loc.Format("ui.radio_event.send_hint", who.DisplayName,
                         data.tripHours.ToString("0.#"), risk));
-                    actions.Add((Loc.Format("ui.radio_event.send", who.name), true, () => radio.SendSurvivor()));
+                    actions.Add((Loc.Format("ui.radio_event.send", who.DisplayName), true, () => radio.SendSurvivor()));
                 }
             }
             actions.Add((Loc.Get("ui.radio_event.decline"), true, radio.Decline));

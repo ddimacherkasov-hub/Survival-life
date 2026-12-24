@@ -145,7 +145,7 @@ namespace SurvivalLife.Quests
                 {
                     A.AddMood(-settings.ignoreMood);
                     B.AddMood(-settings.ignoreMood);
-                    EndConflict("ignored", A.name, B.name);
+                    EndConflict("ignored", A.DisplayName, B.DisplayName);
                     return true;
                 }
                 return false;
@@ -205,7 +205,7 @@ namespace SurvivalLife.Quests
                     SurvivorState loser = verdict == Verdict.SideA ? b : a;
                     winner.AddMood(settings.winnerMood);
                     loser.AddMood(-settings.loserMood);
-                    EndConflict("side", winner.name, loser.name);
+                    EndConflict("side", winner.DisplayName, loser.DisplayName);
                     break;
                 case Verdict.Reconcile:
                     if (!Session.TryPayFromStash(settings.reconcileCost))
@@ -214,7 +214,7 @@ namespace SurvivalLife.Quests
                     }
                     a.AddMood(settings.reconcileMood);
                     b.AddMood(settings.reconcileMood);
-                    EndConflict("reconciled", a.name, b.name);
+                    EndConflict("reconciled", a.DisplayName, b.DisplayName);
                     break;
             }
             Session.Save();
@@ -248,7 +248,7 @@ namespace SurvivalLife.Quests
                                     / (double)TimeSpan.TicksPerSecond))
             : 0f;
 
-        public string ConflictText => HasConflict ? Loc.Format("ui.conflict.topic." + State.conflictTopic, A.name, B.name) : string.Empty;
+        public string ConflictText => HasConflict ? Loc.Format("ui.conflict.topic." + State.conflictTopic, A.DisplayName, B.DisplayName) : string.Empty;
 
         public string ReconcileCostText
         {

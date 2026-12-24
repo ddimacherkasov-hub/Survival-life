@@ -152,7 +152,7 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
-            FindCamp(survivor.name);
+            FindCamp(survivor.DisplayName);
             return true;
         }
 
@@ -953,7 +953,7 @@ namespace SurvivalLife.Camp
             }
             if (report.injured.Count > 0)
             {
-                lines.Add(Loc.Format("ui.attack.report_injured", string.Join(", ", report.injured)));
+                lines.Add(Loc.Format("ui.attack.report_injured", string.Join(", ", report.injured.ConvertAll(SurvivorNames.Show))));
             }
             lines.Add(Loc.Get(report.breach ? "ui.attack.report_mood_down" : "ui.attack.report_mood_up"));
             return string.Join("\n", lines);

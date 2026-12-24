@@ -226,7 +226,7 @@ namespace SurvivalLife.Camp
 
         private void Return(SurvivorState survivor, ExpeditionRoute route, long endTicks, long now)
         {
-            var report = new ExpeditionReport { SurvivorName = survivor.name, Survivor = survivor, LocationId = survivor.ExpeditionLocationId };
+            var report = new ExpeditionReport { SurvivorName = survivor.DisplayName, Survivor = survivor, LocationId = survivor.ExpeditionLocationId };
             survivor.job = string.Empty;
             survivor.expeditionStartUtcTicks = 0;
             BuildingLevel truck = survivor.byTruck ? camp.TruckLevel : null;

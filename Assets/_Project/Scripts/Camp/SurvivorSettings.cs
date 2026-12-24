@@ -109,7 +109,7 @@ namespace SurvivalLife.Camp
         public string headphonesItemId = "grandpa_headphones";
         [Range(0.1f, 1f)] public float headphonesRadioFactor = 0.85f;
 
-        [Header("Имена (пока без локализации)")]
+        [Header("Имена латиницей; перевод — Loc, ключ survivor.<имя маленькими>.name (SurvivorNames)")]
         public List<string> names = new List<string>();
     }
 }

@@ -20,6 +20,7 @@ namespace SurvivalLife.Camp
     {
         [Tooltip("Уникальный id (для назначений и сохранений)")]
         public string id;
+        [Tooltip("Имя латиницей из SurvivorSettings (в старых сохранениях — русское). На экран — DisplayName")]
         public string name;
 
         [Header("Статы 1..10")]
@@ -62,6 +63,9 @@ namespace SurvivalLife.Camp
         public const string GrandpaId = "grandpa";
 
         public bool IsGrandpa => id == GrandpaId;
+
+        /// <summary>Имя на языке игры.</summary>
+        public string DisplayName => IsGrandpa ? Localization.Loc.Get("grandpa.name") : SurvivorNames.Show(name);
 
         public bool HasJob => !string.IsNullOrEmpty(job);
 

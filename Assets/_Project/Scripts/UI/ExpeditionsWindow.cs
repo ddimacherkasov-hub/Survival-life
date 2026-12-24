@@ -241,7 +241,7 @@ namespace SurvivalLife.UI
             builder.Append(Loc.Format("ui.expeditions.count", away.Count, expeditions.MaxExpeditions));
             foreach (SurvivorState survivor in away)
             {
-                builder.Append('\n').Append(Loc.Format("ui.expeditions.away_line", survivor.name,
+                builder.Append('\n').Append(Loc.Format("ui.expeditions.away_line", survivor.DisplayName,
                     expeditions.LocationName(survivor.ExpeditionLocationId), UiFormat.Time(expeditions.SecondsToReturn(survivor))));
                 if (survivor.byTruck)
                 {
@@ -287,7 +287,7 @@ namespace SurvivalLife.UI
                 builder.Append("\n<size=19>");
                 if (problem == null)
                 {
-                    builder.Append(Loc.Format("ui.expeditions.who", candidate.name,
+                    builder.Append(Loc.Format("ui.expeditions.who", candidate.DisplayName,
                         Mathf.RoundToInt(expeditions.InjuryChance(candidate, route) * 100f)));
                 }
                 else
@@ -330,7 +330,7 @@ namespace SurvivalLife.UI
                 SurvivorState garrison = outposts.Garrison(outpost);
                 int threat = outposts.Threat(outpost);
                 int defense = outposts.Defense(outpost);
-                string state = Loc.Format("ui.outposts.state", garrison != null ? garrison.name : "?", defense, threat,
+                string state = Loc.Format("ui.outposts.state", garrison != null ? garrison.DisplayName : "?", defense, threat,
                     outpost.fort, outposts.MaxFort, UiFormat.Time(outposts.SecondsTo(outpost.nextAttackUtcTicks)));
                 builder.Append('\n').Append(defense >= threat ? state : UiFormat.Warning(state));
                 if (button != null)
@@ -346,7 +346,7 @@ namespace SurvivalLife.UI
             SurvivorState candidate = outposts.BestGarrison();
             if (problem == null && candidate != null)
             {
-                builder.Append('\n').Append(Loc.Format("ui.outposts.found_who", candidate.name));
+                builder.Append('\n').Append(Loc.Format("ui.outposts.found_who", candidate.DisplayName));
             }
             else if (problem != null && problem != "ui.outposts.no_resources" && problem != "ui.expeditions.nobody")
             {

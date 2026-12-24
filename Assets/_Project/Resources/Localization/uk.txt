@@ -176,6 +176,36 @@ quest.stat.grandpa_cured	Вилікувати діда: {0}/{1}
 quest.stat.grandpa_farewell	Попрощатися з дідом: {0}/{1}
 quest.stat.grandpa_lost	Діда не врятували: {0}/{1}
 grandpa.name	Дід
+survivor.walter.name	Волтер
+survivor.greg.name	Грег
+survivor.hank.name	Генк
+survivor.roy.name	Рой
+survivor.earl.name	Ерл
+survivor.dale.name	Дейл
+survivor.clyde.name	Клайд
+survivor.annie.name	Енні
+survivor.daisy.name	Дейзі
+survivor.carol.name	Керол
+survivor.molly.name	Моллі
+survivor.tina.name	Тіна
+survivor.rose.name	Роуз
+survivor.june.name	Джун
+survivor.sally.name	Саллі
+survivor.eddie.name	Едді
+survivor.leo.name	Лео
+survivor.nick.name	Нік
+survivor.pete.name	Піт
+survivor.sam.name	Сем
+survivor.ted.name	Тед
+survivor.matt.name	Метт
+survivor.helen.name	Гелен
+survivor.jane.name	Джейн
+survivor.zoe.name	Зої
+survivor.holly.name	Голлі
+survivor.ruth.name	Рут
+survivor.christie.name	Крісті
+survivor.donna.name	Донна
+survivor.nora.name	Нора
 ui.grandpa.title	Дід
 ui.grandpa.treat	Лікувати
 ui.grandpa.treat_hint	сироватка з Лікарні, потім аптечки раз на добу

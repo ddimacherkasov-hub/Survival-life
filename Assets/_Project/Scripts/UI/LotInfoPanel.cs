@@ -310,7 +310,7 @@ namespace SurvivalLife.UI
             if (workplaces > 0)
             {
                 SurvivorStat stat = camp.WorkStatOf(lot);
-                string names = workers.Count > 0 ? string.Join(", ", workers.ConvertAll(w => w.name)) : "—";
+                string names = workers.Count > 0 ? string.Join(", ", workers.ConvertAll(w => w.DisplayName)) : "—";
                 builder.Append('\n').Append(Loc.Format("ui.camp.workers", workers.Count, workplaces, names,
                     Mathf.RoundToInt(camp.WorkBonus(lot) * 100f)));
                 if (stat != SurvivorStat.None)
@@ -524,11 +524,11 @@ namespace SurvivalLife.UI
                     SurvivorState survivor = trainees[i];
                     TrainCheck check = camp.CanTrain(lot, survivor);
                     string label = check == TrainCheck.Cooldown
-                        ? Loc.Format("ui.range.cooldown", survivor.name, survivor.aim,
+                        ? Loc.Format("ui.range.cooldown", survivor.DisplayName, survivor.aim,
                             UiFormat.Time(camp.TrainCooldownSeconds(lot, survivor)))
                         : check == TrainCheck.Busy
-                            ? Loc.Format("ui.range.busy", survivor.name, survivor.aim)
-                            : Loc.Format("ui.range.train", survivor.name, survivor.aim, survivor.aim + 1,
+                            ? Loc.Format("ui.range.busy", survivor.DisplayName, survivor.aim)
+                            : Loc.Format("ui.range.train", survivor.DisplayName, survivor.aim, survivor.aim + 1,
                                 UiFormat.Cost(camp.LevelOf(lot).trainCost, session));
                     SetButton(index++, label, check == TrainCheck.Ok, () => camp.TryTrain(lot, survivor), "train");
                 }
@@ -577,7 +577,7 @@ namespace SurvivalLife.UI
                     ? Loc.Get("ui.camp.worker_none")
                     : !hasPlace
                         ? Loc.Get("ui.camp.worker_full")
-                        : Loc.Format("ui.camp.worker_add", nextWorker.name,
+                        : Loc.Format("ui.camp.worker_add", nextWorker.DisplayName,
                             Mathf.RoundToInt(camp.WorkerBonus(nextWorker, camp.WorkStatOf(lot)) * 100f));
                 SetButton(index++, addLabel, nextWorker != null && hasPlace, () => camp.TryAssignWorker(lot), "assign");
                 if (workers.Count > 0)

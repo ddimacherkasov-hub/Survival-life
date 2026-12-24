@@ -207,7 +207,7 @@ namespace SurvivalLife.UI
                     // Первый раз — «кое-что завалялось на складе»: пистолет этому выжившему и патроны на склад
                     if (camp.TryGiveStarterWeapon(survivor))
                     {
-                        string gift = Loc.Format("ui.gear.starter_gift", survivor.name, camp.StarterAmmoCount);
+                        string gift = Loc.Format("ui.gear.starter_gift", survivor.DisplayName, camp.StarterAmmoCount);
                         QuestToast toast = FindAnyObjectByType<QuestToast>();
                         if (toast != null)
                         {
@@ -244,7 +244,7 @@ namespace SurvivalLife.UI
             }
             if (titleText != null)
             {
-                titleText.text = Loc.Format("ui.gear.title", survivor.name);
+                titleText.text = Loc.Format("ui.gear.title", survivor.DisplayName);
             }
             if (statsText != null)
             {

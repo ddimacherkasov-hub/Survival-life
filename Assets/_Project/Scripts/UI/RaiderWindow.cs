@@ -307,7 +307,7 @@ namespace SurvivalLife.UI
             haggleButton.interactable = raiders.CanHaggle;
             SurvivorState haggler = raiders.BestHaggler;
             string haggleNote = haggler != null
-                ? Loc.Format("ui.raiders.haggle_note", haggler.name, haggler.GetStat(SurvivorStat.Wits))
+                ? Loc.Format("ui.raiders.haggle_note", haggler.DisplayName, haggler.GetStat(SurvivorStat.Wits))
                 : Loc.Get("ui.raiders.haggle_note_hero");
             SetText(haggleLabel, raiders.CanHaggle
                 ? Loc.Format("ui.raiders.haggle", Mathf.RoundToInt(raiders.HaggleChance * 100f)) + "\n<size=20>" + haggleNote + "</size>"

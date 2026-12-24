@@ -51,6 +51,11 @@ namespace SurvivalLife.Camp
                 figure = new GameObject("RadioOperator");
                 figure.transform.SetParent(transform, false);
                 CharacterVisual.Attach(figure, skin);
+                // Рация в руке далеко от места, где она лежит в файле модели: без этого у края экрана она пропадала бы
+                foreach (SkinnedMeshRenderer part in figure.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    part.updateWhenOffscreen = true;
+                }
             }
             Vector3 door = rooms.DoorOutside(tower) - tower.Center;
             Quaternion toYard = Quaternion.LookRotation(new Vector3(door.x, 0f, door.z));

@@ -331,7 +331,7 @@ namespace SurvivalLife.UI
             {
                 if (survivors.IsUnhappy(survivor))
                 {
-                    builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.survivors.unhappy_warning", survivor.name,
+                    builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.survivors.unhappy_warning", survivor.DisplayName,
                         Hours(survivors.HoursToLeave(survivor)))));
                 }
             }
@@ -362,7 +362,7 @@ namespace SurvivalLife.UI
                 var row = GetVisitorRow(i);
                 SurvivorState visitor = visitors[i];
                 row.root.SetActive(true);
-                row.info.text = "<b>" + Loc.Format("ui.survivors.visitor", visitor.name,
+                row.info.text = "<b>" + Loc.Format("ui.survivors.visitor", visitor.DisplayName,
                                     Hours(radio.HoursToLeave(visitor))) + "</b>\n<size=19>" +
                                 Loc.Format("ui.survivors.stats", visitor.strength, visitor.aim, visitor.wits, visitor.endurance) +
                                 "</size>";
@@ -412,7 +412,7 @@ namespace SurvivalLife.UI
         private string RowText(SurvivorState survivor)
         {
             builder.Clear();
-            builder.Append("<b>").Append(survivor.name).Append("</b>  ");
+            builder.Append("<b>").Append(survivor.DisplayName).Append("</b>  ");
             string mood = Loc.Format("ui.survivors.mood", Mathf.RoundToInt(survivor.mood));
             builder.Append(survivors.IsUnhappy(survivor) ? UiFormat.Warning(mood) : mood);
             // Статы с вещами

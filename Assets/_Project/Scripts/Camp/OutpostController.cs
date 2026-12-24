@@ -129,7 +129,7 @@ namespace SurvivalLife.Camp
                 nextIncomeUtcTicks = now + Hours(Settings.outpostIncomeHours),
                 nextAttackUtcTicks = now + Hours(Settings.outpostAttackHours),
             });
-            Debug.Log($"[Camp] Аванпост: {route.location.id}, держит {survivor.name}");
+            Debug.Log($"[Camp] Аванпост: {route.location.id}, держит {survivor.DisplayName}");
             Commit();
             return true;
         }
@@ -202,7 +202,7 @@ namespace SurvivalLife.Camp
                 survivor.job = string.Empty;
             }
             Outposts.Remove(outpost);
-            Reported?.Invoke(Loc.Format("ui.outposts.recalled", survivor != null ? survivor.name : "?", LocationName(outpost)), false);
+            Reported?.Invoke(Loc.Format("ui.outposts.recalled", survivor != null ? survivor.DisplayName : "?", LocationName(outpost)), false);
             Commit();
         }
 
@@ -324,7 +324,7 @@ namespace SurvivalLife.Camp
             {
                 garrison.injuredUntilUtcTicks = 0;
             }
-            return (Loc.Format("ui.outposts.fallen", place, threat, defense, garrison.name), true);
+            return (Loc.Format("ui.outposts.fallen", place, threat, defense, garrison.DisplayName), true);
         }
 
         private void Commit()

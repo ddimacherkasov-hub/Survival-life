@@ -232,8 +232,8 @@ namespace SurvivalLife.Camp
                 SurvivorState visitor = survivors.Generate();
                 visitor.arrivedUtcTicks = atTicks;
                 State.visitors.Add(visitor);
-                Debug.Log($"[Radio] У ворот гость: {visitor.name}");
-                VisitorArrived?.Invoke(visitor.name);
+                Debug.Log($"[Radio] У ворот гость: {visitor.DisplayName}");
+                VisitorArrived?.Invoke(visitor.DisplayName);
             }
             if (!forceArrival && !PayFuel())
             {
@@ -252,8 +252,8 @@ namespace SurvivalLife.Camp
             }
             visitor.arrivedUtcTicks = atTicks;
             State.visitors.Add(visitor);
-            Debug.Log($"[Radio] У ворот спасённый: {visitor.name}");
-            VisitorArrived?.Invoke(visitor.name);
+            Debug.Log($"[Radio] У ворот спасённый: {visitor.DisplayName}");
+            VisitorArrived?.Invoke(visitor.DisplayName);
             OnChanged();
         }
 
@@ -268,8 +268,8 @@ namespace SurvivalLife.Camp
                 {
                     State.visitors.RemoveAt(i);
                     changed = true;
-                    Debug.Log($"[Radio] Гость не дождался и ушёл: {visitor.name}");
-                    VisitorLeft?.Invoke(visitor.name);
+                    Debug.Log($"[Radio] Гость не дождался и ушёл: {visitor.DisplayName}");
+                    VisitorLeft?.Invoke(visitor.DisplayName);
                 }
             }
             return changed;
@@ -322,7 +322,7 @@ namespace SurvivalLife.Camp
         {
             if (visitor != null && State.visitors.Remove(visitor))
             {
-                Debug.Log($"[Radio] Отказ гостю: {visitor.name}");
+                Debug.Log($"[Radio] Отказ гостю: {visitor.DisplayName}");
                 OnChanged();
             }
         }

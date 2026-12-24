@@ -541,7 +541,7 @@ namespace SurvivalLife.Camp
             string what = parts.Count > 0 ? string.Join(", ", parts) : Loc.Get("ui.expeditions.nothing");
             string text = string.IsNullOrEmpty(log.survivorName)
                 ? Loc.Format("ui.radio_event.log_cache", title, what)
-                : Loc.Format("ui.radio_event.log_returned", log.survivorName, title, what);
+                : Loc.Format("ui.radio_event.log_returned", SurvivorNames.Show(log.survivorName), title, what);
             if (log.injured)
             {
                 text += " " + Loc.Get("ui.expeditions.injured");

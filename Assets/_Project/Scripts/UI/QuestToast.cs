@@ -105,7 +105,7 @@ namespace SurvivalLife.UI
                 : quest.seasonal ? "ui.quests.toast_new_season"
                 : quest.raidContract ? "ui.quests.toast_new_contract"
                 : "ui.quests.toast_new";
-            string name = quests.RequestSurvivor(quest)?.name ?? string.Empty;
+            string name = quests.RequestSurvivor(quest)?.DisplayName ?? string.Empty;
             queue.Enqueue((Loc.Format(key, quests.Title(quest), name), null));
         }
 

@@ -100,7 +100,7 @@ namespace SurvivalLife.UI
         {
             if (toast != null && stories.HasConflict)
             {
-                toast.Show(Loc.Format("ui.conflict.toast", stories.A.name, stories.B.name), Open);
+                toast.Show(Loc.Format("ui.conflict.toast", stories.A.DisplayName, stories.B.DisplayName), Open);
             }
         }
 
@@ -166,8 +166,8 @@ namespace SurvivalLife.UI
                 : string.Empty;
             string[] labels =
             {
-                conflict ? Loc.Format("ui.conflict.side", stories.A.name) + sideNote : string.Empty,
-                conflict ? Loc.Format("ui.conflict.side", stories.B.name) + sideNote : string.Empty,
+                conflict ? Loc.Format("ui.conflict.side", stories.A.DisplayName) + sideNote : string.Empty,
+                conflict ? Loc.Format("ui.conflict.side", stories.B.DisplayName) + sideNote : string.Empty,
                 conflict ? Loc.Format("ui.conflict.reconcile", stories.ReconcileCostText) + "\n<size=20>" +
                            Loc.Format("ui.conflict.reconcile_note", Mathf.RoundToInt(stories.Settings.reconcileMood)) + "</size>"
                     : string.Empty,

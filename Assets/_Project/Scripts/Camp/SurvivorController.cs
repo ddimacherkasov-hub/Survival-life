@@ -166,8 +166,8 @@ namespace SurvivalLife.Camp
             {
                 return "#" + (State.survivors.Count + 1);
             }
-            var free = settings.names.FindAll(n => !State.survivors.Exists(s => s.name == n) &&
-                                                   !State.visitors.Exists(s => s.name == n));
+            var free = settings.names.FindAll(n => !State.survivors.Exists(s => SurvivorNames.Key(s.name) == n) &&
+                                                   !State.visitors.Exists(s => SurvivorNames.Key(s.name) == n));
             List<string> pool = free.Count > 0 ? free : settings.names;
             return pool[UnityEngine.Random.Range(0, pool.Count)];
         }
@@ -235,7 +235,7 @@ namespace SurvivalLife.Camp
                     State.survivors.RemoveAt(i);
                     changed = true;
                     Debug.Log($"[Survivors] Покинул(а) лагерь: {survivor.name}");
-                    SurvivorLeft?.Invoke(survivor.name);
+                    SurvivorLeft?.Invoke(survivor.DisplayName);
                 }
             }
 

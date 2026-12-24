@@ -688,7 +688,7 @@ namespace SurvivalLife.Quests
         public string Description(QuestData quest) =>
             quest.survivorRequest ? Loc.Format(quest.descriptionKey, RequesterName(quest)) : Loc.Get(quest.descriptionKey);
 
-        private string RequesterName(QuestData quest) => RequestSurvivor(quest)?.name ?? "?";
+        private string RequesterName(QuestData quest) => RequestSurvivor(quest)?.DisplayName ?? "?";
 
         /// <summary>«Осталось 5:12:00» / «До конца сезона 1:40:00» или пусто.</summary>
         public string DeadlineText(QuestData quest)

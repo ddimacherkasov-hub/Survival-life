@@ -176,6 +176,36 @@ quest.stat.grandpa_cured	Cure Grandpa: {0}/{1}
 quest.stat.grandpa_farewell	Say goodbye to Grandpa: {0}/{1}
 quest.stat.grandpa_lost	Grandpa wasn't saved: {0}/{1}
 grandpa.name	Grandpa
+survivor.walter.name	Walter
+survivor.greg.name	Greg
+survivor.hank.name	Hank
+survivor.roy.name	Roy
+survivor.earl.name	Earl
+survivor.dale.name	Dale
+survivor.clyde.name	Clyde
+survivor.annie.name	Annie
+survivor.daisy.name	Daisy
+survivor.carol.name	Carol
+survivor.molly.name	Molly
+survivor.tina.name	Tina
+survivor.rose.name	Rose
+survivor.june.name	June
+survivor.sally.name	Sally
+survivor.eddie.name	Eddie
+survivor.leo.name	Leo
+survivor.nick.name	Nick
+survivor.pete.name	Pete
+survivor.sam.name	Sam
+survivor.ted.name	Ted
+survivor.matt.name	Matt
+survivor.helen.name	Helen
+survivor.jane.name	Jane
+survivor.zoe.name	Zoe
+survivor.holly.name	Holly
+survivor.ruth.name	Ruth
+survivor.christie.name	Christie
+survivor.donna.name	Donna
+survivor.nora.name	Nora
 ui.grandpa.title	Grandpa
 ui.grandpa.treat	Treat
 ui.grandpa.treat_hint	serum from the Hospital, then a medkit once a day
