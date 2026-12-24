@@ -52,9 +52,8 @@ namespace SurvivalLife.UI
             rect.anchoredPosition = new Vector2(0f, -150f);
             rect.sizeDelta = new Vector2(1200f, 60f);
             var text = textGo.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = UiSkin.Heavy;
             text.fontSize = 36;
-            text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
             text.color = new Color(1f, 0.9f, 0.55f);
             text.raycastTarget = false;

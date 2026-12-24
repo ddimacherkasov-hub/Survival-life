@@ -675,6 +675,7 @@ namespace SurvivalLife.UI
             rect.sizeDelta = new Vector2(220f, 70f);
             Image image = rect.gameObject.AddComponent<Image>();
             image.color = new Color(0.22f, 0.18f, 0.15f, 0.95f);
+            UiSkin.Set(image, UiPlate.Kind.Button, 7f, true);
             var button = rect.gameObject.AddComponent<Button>();
             button.onClick.AddListener(action);
             RectTransform label = Label("Text", rect, text, 28, new Color(0.95f, 0.9f, 0.8f), centered: true);
@@ -768,10 +769,9 @@ namespace SurvivalLife.UI
             RectTransform rect = NewRect(name, parent);
             rect.anchorMin = rect.anchorMax = centered ? new Vector2(0.5f, 0.5f) : Vector2.zero;
             var label = rect.gameObject.AddComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = UiSkin.Heavy;
             label.text = text;
             label.fontSize = size;
-            label.fontStyle = FontStyle.Bold;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = color;
             label.raycastTarget = false;

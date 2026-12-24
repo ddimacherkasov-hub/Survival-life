@@ -43,22 +43,21 @@ namespace SurvivalLife.UI
             canvas = MenuUi.CreateCanvas(transform, "PauseCanvas", 60);
 
             Button pauseButton = MenuUi.Button(canvas.transform, "PauseButton", "II", Vector2.zero, new Vector2(90f, 90f), Open,
-                new Color(0.1f, 0.1f, 0.12f, 0.6f), 40);
+                new Color(0.24f, 0.22f, 0.19f, 0.95f), 40);
             MenuUi.Rect(pauseButton.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f), buttonOffset, new Vector2(90f, 90f));
 
             root = new GameObject("Pause", typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);
             Stretch(root.GetComponent<RectTransform>());
             MenuUi.Dim(root.transform, 0.6f);
-            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, 640f));
-            MenuUi.Label(panel.transform, "Title", Loc.Get("ui.pause.title"), 64, TextAnchor.MiddleCenter,
-                new Vector2(0f, 220f), new Vector2(700f, 100f));
-            MenuUi.Button(panel.transform, "Resume", Loc.Get("ui.pause.resume"), new Vector2(0f, 80f),
-                new Vector2(560f, 110f), Close, MenuUi.AccentColor);
-            MenuUi.Button(panel.transform, "Settings", Loc.Get("ui.pause.settings"), new Vector2(0f, -50f),
-                new Vector2(560f, 110f), OpenSettings);
+            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, 620f));
+            MenuUi.Title(panel.transform, Loc.Get("ui.pause.title"), 480f);
+            MenuUi.Button(panel.transform, "Resume", Loc.Get("ui.pause.resume"), new Vector2(0f, 130f),
+                new Vector2(600f, 116f), Close, MenuUi.AccentColor);
+            MenuUi.Button(panel.transform, "Settings", Loc.Get("ui.pause.settings"), new Vector2(0f, -14f),
+                new Vector2(600f, 116f), OpenSettings);
             MenuUi.Button(panel.transform, "Exit", Loc.Get(isRaid ? "ui.pause.exit_raid" : "ui.pause.exit"),
-                new Vector2(0f, -180f), new Vector2(560f, 110f), AskExit, isRaid ? MenuUi.DangerColor : MenuUi.ButtonColor);
+                new Vector2(0f, -158f), new Vector2(600f, 116f), AskExit, isRaid ? MenuUi.DangerColor : MenuUi.ButtonColor);
             root.SetActive(false);
 
             pauseAction = new InputAction("Pause", InputActionType.Button);

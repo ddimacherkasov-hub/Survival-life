@@ -98,7 +98,7 @@ namespace SurvivalLife.UI
                     continue;
                 }
                 Vector2 position = o.Position * scale * (o.IsStick ? StickExtraScale : 1f);
-                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + offset;
+                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + offset + SafeShift(o.Rect);
             }
         }
 
@@ -108,6 +108,13 @@ namespace SurvivalLife.UI
         private void OnEnable() => GameSettings.Changed += Apply;
 
         private void OnDisable() => GameSettings.Changed -= Apply;
+
+        /// <summary>Вырез экрана: кнопки у края сдвигаются внутрь безопасной зоны.</summary>
+        private Vector2 SafeShift(RectTransform button)
+        {
+            Canvas canvas = GetComponent<Canvas>();
+            return canvas != null ? UiSafeArea.Shift(button, UiSafeArea.Inset(canvas)) : Vector2.zero;
+        }
 
         private void Apply()
         {
@@ -128,7 +135,8 @@ namespace SurvivalLife.UI
                 float size = scale * (o.IsStick ? StickExtraScale : 1f);
                 Vector2 position = o.Position * size;
                 // Своя раскладка игрока (Настройки → Управление → Расположение кнопок) — сдвиг поверх
-                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + GameSettings.ButtonOffset(o.Rect.name);
+                o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + GameSettings.ButtonOffset(o.Rect.name)
+                                          + SafeShift(o.Rect);
                 o.Rect.localScale = o.Scale * size;
             }
             if (group != null)

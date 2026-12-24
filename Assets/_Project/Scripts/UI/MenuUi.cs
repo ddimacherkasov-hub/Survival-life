@@ -7,18 +7,21 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Помощник для меню, настроек и паузы: окна, тексты, кнопки и строки «название  &lt; значение &gt;» строятся кодом.
-    /// Стиль один на всё меню: тёмные полупрозрачные панели, крупные кнопки под палец.
+    /// Вид общий со всей игрой (<see cref="UiSkin"/>): окна — листы металла с заклёпками, кнопки — крашеные плашки под палец.
     /// </summary>
     public static class MenuUi
     {
-        public static Color PanelColor => new Color(0.08f, 0.09f, 0.1f, 0.92f);
-        public static Color ButtonColor => new Color(0.22f, 0.25f, 0.28f, 0.95f);
-        public static Color AccentColor => new Color(0.75f, 0.32f, 0.18f, 0.95f);
-        public static Color DangerColor => new Color(0.62f, 0.16f, 0.14f, 0.95f);
-        public static Color TextColor => new Color(0.94f, 0.92f, 0.86f);
-        public static Color DimTextColor => new Color(0.7f, 0.68f, 0.62f);
+        public static Color PanelColor => new Color(0.13f, 0.12f, 0.105f, 0.97f);
+        public static Color ButtonColor => new Color(0.30f, 0.33f, 0.31f, 1f);
+        public static Color AccentColor => new Color(0.80f, 0.36f, 0.12f, 1f);
+        public static Color DangerColor => new Color(0.62f, 0.15f, 0.11f, 1f);
+        public static Color TextColor => new Color(0.96f, 0.92f, 0.82f);
+        public static Color DimTextColor => new Color(0.76f, 0.72f, 0.62f);
 
-        public static Font Font => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        /// <summary>Жёлтая краска заголовков.</summary>
+        public static Color TitleColor => new Color(0.98f, 0.78f, 0.36f);
+
+        public static Font Font => UiSkin.Body;
 
         /// <summary>Свой холст поверх всего (1920×1080, как остальной интерфейс).</summary>
         public static Canvas CreateCanvas(Transform parent, string name, int sortingOrder)
@@ -32,6 +35,7 @@ namespace SurvivalLife.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<UiSafeArea>();
             return canvas;
         }
 
@@ -65,7 +69,9 @@ namespace SurvivalLife.UI
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
             Rect(go, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, size);
-            go.GetComponent<Image>().color = PanelColor;
+            var image = go.GetComponent<Image>();
+            image.color = PanelColor;
+            UiSkin.Set(image, UiPlate.Kind.Window, 9f, true);
             return go;
         }
 
@@ -87,6 +93,34 @@ namespace SurvivalLife.UI
             return t;
         }
 
+        /// <summary>Крупный текст плотным шрифтом с чернильной обводкой — заголовки и надписи на кнопках.</summary>
+        public static Text Heading(Transform parent, string name, string text, int size, TextAnchor anchor,
+            Vector2 position, Vector2 box, Color? color = null)
+        {
+            Text t = Label(parent, name, text, size, anchor, position, box, color);
+            t.font = UiSkin.Heavy;
+            var ink = t.gameObject.AddComponent<Outline>();
+            ink.effectColor = new Color(0.04f, 0.03f, 0.025f, 0.9f);
+            ink.effectDistance = new Vector2(2.5f, -2.5f);
+            return t;
+        }
+
+        /// <summary>Табличка с названием окна, прибитая к верхнему краю панели.</summary>
+        public static Text Title(Transform panel, string text, float width = 640f)
+        {
+            var size = new Vector2(width, 92f);
+            float top = ((RectTransform)panel).sizeDelta.y * 0.5f;
+            var go = new GameObject("TitlePlate", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(panel, false);
+            Rect(go, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, top - 26f), size);
+            go.transform.localRotation = Quaternion.Euler(0f, 0f, -0.8f);
+            var image = go.GetComponent<Image>();
+            image.color = new Color(0.36f, 0.12f, 0.08f, 1f);
+            image.raycastTarget = false;
+            UiSkin.Set(image, UiPlate.Kind.Button, 12f, true);
+            return Heading(go.transform, "Title", text, 54, TextAnchor.MiddleCenter, Vector2.zero, size, TitleColor);
+        }
+
         public static Button Button(Transform parent, string name, string text, Vector2 position, Vector2 size,
             UnityAction onClick, Color? color = null, int fontSize = 40)
         {
@@ -95,17 +129,21 @@ namespace SurvivalLife.UI
             Rect(go, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, size);
             var image = go.GetComponent<Image>();
             image.color = color ?? ButtonColor;
+            if (image.color.a >= 0.3f)
+            {
+                UiSkin.Set(image, UiPlate.Kind.Button, 7f, true);
+            }
             var button = go.GetComponent<Button>();
             ColorBlock colors = button.colors;
             colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
-            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
+            colors.pressedColor = new Color(0.68f, 0.68f, 0.68f, 1f);
             colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.5f);
             button.colors = colors;
             if (onClick != null)
             {
                 button.onClick.AddListener(onClick);
             }
-            Text label = Label(go.transform, "Text", text, fontSize, TextAnchor.MiddleCenter, Vector2.zero, size);
+            Text label = Heading(go.transform, "Text", text, fontSize, TextAnchor.MiddleCenter, Vector2.zero, size);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             return button;
         }
@@ -121,20 +159,47 @@ namespace SurvivalLife.UI
 
         /// <summary>
         /// Строка настройки: слева название, справа «‹  значение  ›». Возвращает текст значения (обновлять снаружи).
+        /// <paramref name="meter"/> — полоска под значением (громкость, размер): заполнять через <see cref="SetMeter"/>.
         /// </summary>
         public static Text Stepper(Transform parent, string name, string title, Vector2 position, float width,
-            UnityAction onPrev, UnityAction onNext)
+            UnityAction onPrev, UnityAction onNext, out Image meter)
         {
-            var row = new GameObject(name, typeof(RectTransform));
+            var row = new GameObject(name, typeof(RectTransform), typeof(Image));
             row.transform.SetParent(parent, false);
-            Rect(row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, new Vector2(width, 80f));
-            Label(row.transform, "Title", title, 34, TextAnchor.MiddleLeft, new Vector2(-width * 0.25f, 0f),
-                new Vector2(width * 0.5f, 80f));
-            float x = width * 0.25f;
-            Button(row.transform, "Prev", "‹", new Vector2(x - 210f, 0f), new Vector2(80f, 70f), onPrev, null, 48);
-            Button(row.transform, "Next", "›", new Vector2(x + 210f, 0f), new Vector2(80f, 70f), onNext, null, 48);
-            return Label(row.transform, "Value", string.Empty, 34, TextAnchor.MiddleCenter, new Vector2(x, 0f),
-                new Vector2(330f, 80f));
+            Rect(row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, new Vector2(width, 74f));
+            var back = row.GetComponent<Image>();
+            back.color = new Color(0.20f, 0.185f, 0.16f, 0.9f);
+            back.raycastTarget = false;
+            UiSkin.Set(back, UiPlate.Kind.Row, 5f, false);
+            Label(row.transform, "Title", title, 34, TextAnchor.MiddleLeft, new Vector2(-width * 0.25f + 26f, 0f),
+                new Vector2(width * 0.5f - 20f, 74f));
+            float x = width * 0.5f - 262f;
+            var slot = new GameObject("Slot", typeof(RectTransform), typeof(Image));
+            slot.transform.SetParent(row.transform, false);
+            Rect(slot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(318f, 52f));
+            var groove = slot.GetComponent<Image>();
+            groove.color = new Color(0.085f, 0.075f, 0.065f, 1f);
+            groove.raycastTarget = false;
+            UiSkin.Set(groove, UiPlate.Kind.Groove, 3f, false);
+            var fill = new GameObject("Meter", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(slot.transform, false);
+            RectTransform fillRect = Rect(fill, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(0f, 42f));
+            fillRect.localScale = Vector3.one;
+            meter = fill.GetComponent<Image>();
+            meter.color = new Color(0.55f, 0.26f, 0.09f, 1f);
+            meter.raycastTarget = false;
+            UiSkin.Set(meter, UiPlate.Kind.Row, 2f, false);
+            fill.SetActive(false);
+            Button(row.transform, "Prev", "‹", new Vector2(x - 210f, 0f), new Vector2(88f, 70f), onPrev, null, 54);
+            Button(row.transform, "Next", "›", new Vector2(x + 210f, 0f), new Vector2(88f, 70f), onNext, null, 54);
+            return Heading(row.transform, "Value", string.Empty, 32, TextAnchor.MiddleCenter, new Vector2(x, 0f),
+                new Vector2(312f, 74f));
+        }
+
+        public static void SetMeter(Image meter, float share)
+        {
+            meter.gameObject.SetActive(share > 0.01f);
+            meter.rectTransform.sizeDelta = new Vector2(310f * Mathf.Clamp01(share), 42f);
         }
 
         /// <summary>Окно «Точно?»: текст, «Да» (опасное) и «Отмена». Закрывается само.</summary>
@@ -149,8 +214,8 @@ namespace SurvivalLife.UI
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
             Dim(root.transform, 0.7f);
-            GameObject panel = Panel(root.transform, "Panel", new Vector2(1000f, 460f));
-            Label(panel.transform, "Message", message, 36, TextAnchor.MiddleCenter, new Vector2(0f, 70f), new Vector2(900f, 260f));
+            GameObject panel = Panel(root.transform, "Panel", new Vector2(1040f, 470f));
+            Label(panel.transform, "Message", message, 36, TextAnchor.MiddleCenter, new Vector2(0f, 72f), new Vector2(920f, 270f));
             Button(panel.transform, "Yes", yes, new Vector2(-230f, -150f), new Vector2(400f, 100f), () =>
             {
                 UnityEngine.Object.Destroy(root);

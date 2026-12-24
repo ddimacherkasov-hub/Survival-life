@@ -15,9 +15,9 @@ namespace SurvivalLife.UI
     /// </summary>
     public class SettingsWindow : MonoBehaviour
     {
-        private const float RowWidth = 1150f;
-        private const float RowStep = 92f;
-        private const float FirstRowY = 230f;
+        private const float RowWidth = 1270f;
+        private const float RowStep = 80f;
+        private const float FirstRowY = 222f;
 
         private static string[] Tabs => new[] { "ui.settings.tab.graphics", "ui.settings.tab.audio", "ui.settings.tab.controls", "ui.settings.tab.game" };
 
@@ -70,21 +70,20 @@ namespace SurvivalLife.UI
             tabButtons.Clear();
             refreshers.Clear();
             dim = MenuUi.Dim(transform, 0.55f);
-            GameObject panel = MenuUi.Panel(transform, "Panel", new Vector2(1400f, 960f));
+            GameObject panel = MenuUi.Panel(transform, "Panel", new Vector2(1400f, 900f));
             panelRoot = panel;
-            MenuUi.Label(panel.transform, "Title", Loc.Get("ui.settings.title"), 56, TextAnchor.MiddleCenter,
-                new Vector2(0f, 420f), new Vector2(1200f, 90f));
+            MenuUi.Title(panel.transform, Loc.Get("ui.settings.title"));
             for (int i = 0; i < Tabs.Length; i++)
             {
                 int index = i;
                 tabButtons.Add(MenuUi.Button(panel.transform, "Tab_" + i, Loc.Get(Tabs[i]),
-                    new Vector2(-480f + i * 320f, 330f), new Vector2(300f, 80f), () => ShowTab(index), null, 34));
+                    new Vector2(-480f + i * 320f, 325f), new Vector2(306f, 82f), () => ShowTab(index), null, 34));
             }
             var bodyGo = new GameObject("Body", typeof(RectTransform));
             bodyGo.transform.SetParent(panel.transform, false);
             body = bodyGo.transform;
-            MenuUi.Button(panel.transform, "Close", Loc.Get("ui.settings.close"), new Vector2(0f, -410f),
-                new Vector2(420f, 100f), Close, MenuUi.AccentColor);
+            MenuUi.Button(panel.transform, "Close", Loc.Get("ui.settings.close"), new Vector2(0f, -368f),
+                new Vector2(440f, 92f), Close, MenuUi.AccentColor);
             ShowTab(startTab);
         }
 
@@ -155,10 +154,17 @@ namespace SurvivalLife.UI
 
         private Vector2 NextRow() => new Vector2(0f, FirstRowY - RowStep * row++);
 
-        private void AddStepper(string titleKey, Action prev, Action next, Func<string> value)
+        private void AddStepper(string titleKey, Action prev, Action next, Func<string> value, Func<float> share = null)
         {
-            Text text = MenuUi.Stepper(body, "Row_" + row, Loc.Get(titleKey), NextRow(), RowWidth, () => prev(), () => next());
-            refreshers.Add(() => text.text = value());
+            Text text = MenuUi.Stepper(body, "Row_" + row, Loc.Get(titleKey), NextRow(), RowWidth, () => prev(), () => next(), out Image meter);
+            refreshers.Add(() =>
+            {
+                text.text = value();
+                if (share != null)
+                {
+                    MenuUi.SetMeter(meter, share());
+                }
+            });
         }
 
         private void AddToggle(string titleKey, Func<bool> get, Action<bool> set)
@@ -171,7 +177,7 @@ namespace SurvivalLife.UI
             AddStepper(titleKey,
                 () => set(Mathf.Max(min, Round(get() - step))),
                 () => set(Mathf.Min(max, Round(get() + step))),
-                () => Mathf.RoundToInt(get() * 100f) + "%");
+                () => Mathf.RoundToInt(get() * 100f) + "%", () => get() / max);
         }
 
         private static float Round(float v) => Mathf.Round(v * 100f) / 100f;
@@ -236,7 +242,7 @@ namespace SurvivalLife.UI
             {
                 // Своя раскладка: двигать кнопки по экрану (окна на это время прячутся)
                 MenuUi.Button(body, "ButtonsLayout", Loc.Get("ui.settings.buttons_layout"), NextRow(),
-                    new Vector2(560f, 84f), () => TouchLayoutEditor.Begin(null), null, 34);
+                    new Vector2(640f, 74f), () => TouchLayoutEditor.Begin(null), null, 34);
             }
             AddNote(TouchLayoutEditor.Available ? "ui.settings.controls_note" : "ui.settings.buttons_layout_note");
         }
@@ -254,7 +260,7 @@ namespace SurvivalLife.UI
                 row++;
                 Vector2 pos = NextRow();
                 MenuUi.Button(body, "ResetProgress", Loc.Get("ui.settings.reset_progress"), pos,
-                    new Vector2(560f, 90f), AskReset, MenuUi.DangerColor, 36);
+                    new Vector2(640f, 84f), AskReset, MenuUi.DangerColor, 36);
             }
         }
 
