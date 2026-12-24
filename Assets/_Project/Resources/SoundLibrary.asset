@@ -951,6 +951,21 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 160
+  - id: fence_break
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: de57e178f0614799bc9f6367f87a63d4, type: 3}
+    - {fileID: 8300000, guid: 1974aff48e2c4b488625bf11a270f9f5, type: 3}
+    - {fileID: 8300000, guid: dfa5931c88d7456089bc433939bd799d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
   - id: flame_shot
     channel: 2
     clips:

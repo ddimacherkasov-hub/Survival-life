@@ -27,6 +27,7 @@ namespace SurvivalLife.Camp
         [SerializeField] private float swingSpeed = 160f;
 
         private bool initialized;
+        private NightBattleView battle;
 
         public bool IsClosed { get; private set; }
 
@@ -34,13 +35,15 @@ namespace SurvivalLife.Camp
         public event Action<bool> Changed;
 
         /// <summary>Бой на базе — ворота должны быть закрыты.</summary>
-        public bool ShouldBeClosed => night != null && night.IsBattle || raiders != null && raiders.IsBattle;
+        public bool ShouldBeClosed => night != null && night.IsBattle || raiders != null && raiders.IsBattle ||
+                                      battle != null && battle.IsActive; // прорыв: лезут через пролом, а не в ворота
 
         /// <summary>Герой за оградой, на площадке перед воротами.</summary>
         public bool HeroOutside => camp != null && camp.Hero != null && camp.Hero.position.z < fenceZ;
 
         private void Start()
         {
+            battle = FindAnyObjectByType<NightBattleView>();
             SetClosed(ShouldBeClosed, instant: true);
         }
 

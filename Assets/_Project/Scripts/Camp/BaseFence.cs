@@ -21,12 +21,25 @@ namespace SurvivalLife.Camp
         [Tooltip("Варианты по уровню Дома: [0] — Дом 1, [1] — Дом 2, [2] — Дом 3 и выше")]
         [SerializeField] private Level[] levels;
 
+        /// <summary>Какой вариант забора показан; −1 — ещё не выбран.</summary>
+        public int Shown => shown;
+        public int LevelCount => levels != null ? levels.Length : 0;
+        public GameObject[] Parts(int level) => levels[level]?.parts ?? Array.Empty<GameObject>();
+
+        /// <summary>Пролёт рухнул / починен на глазах у игрока (<see cref="FenceBreach"/>; на это подписан звук).</summary>
+        public event Action<Vector3> Broke;
+        public event Action<Vector3> Mended;
+
+        internal void OnBroke(Vector3 point) => Broke?.Invoke(point);
+        internal void OnMended(Vector3 point) => Mended?.Invoke(point);
+
         private int shown = -1;
         private float nextCheck;
 
         private void Start()
         {
             Refresh();
+            FenceBreach.Attach(this, camp); // проломы рядом со сломанной обороной
         }
 
         private void Update()

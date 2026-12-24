@@ -105,7 +105,7 @@ namespace SurvivalLife.EditorTools
             {
                 foreach (Match m in Regex.Matches(File.ReadAllText(file),
                              "\"((?:shot|reload|weapon|dry|throw|explosion|flame|hit|body|stomp|acid|punch|step|zombie|brute|larva|spit|bag|" +
-                             "hero|raider|heartbeat|heal|pickup|crate|rummage|exit|switch|valve|gate|steam|siren|car|march|loop|build|quest|" +
+                             "hero|raider|heartbeat|heal|pickup|crate|rummage|exit|switch|valve|gate|steam|siren|car|fence|march|loop|build|quest|" +
                              "radio|trader|night|dawn|ui|far|amb|music)(?:_[a-z_]+)?)\""))
                 {
                     used.Add(m.Groups[1].Value);

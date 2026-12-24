@@ -24,13 +24,13 @@
 
 | Набор | Автор | Что из него в игре |
 |---|---|---|
-| [Kenney: impact-sounds](https://kenney.nl/assets/impact-sounds) | Kenney | `body_fall`, `build_hammer`, `hit_metal`, `hit_wall`, `night_alarm`, `step_boss`, `step_concrete`, `step_grass`, `step_snow` |
+| [Kenney: impact-sounds](https://kenney.nl/assets/impact-sounds) | Kenney | `body_fall`, `build_hammer`, `fence_break`, `hit_metal`, `hit_wall`, `night_alarm`, `step_boss`, `step_concrete`, `step_grass`, `step_snow` |
 | [Kenney: interface-sounds](https://kenney.nl/assets/interface-sounds) | Kenney | `quest_new`, `ui_back`, `ui_error` |
 | [Kenney: music-jingles](https://kenney.nl/assets/music-jingles) | Kenney | `build_done`, `exit_done`, `quest_done`, `ui_level_up` |
-| [Kenney: rpg-audio](https://kenney.nl/assets/rpg-audio) | Kenney | `crate_open`, `gate_metal`, `gate_wood`, `heal`, `pickup`, `rummage`, `step_dirt`, `ui_buy`, `ui_equip`, `weapon_swap` |
+| [Kenney: rpg-audio](https://kenney.nl/assets/rpg-audio) | Kenney | `crate_open`, `fence_break`, `gate_metal`, `gate_wood`, `heal`, `pickup`, `rummage`, `step_dirt`, `ui_buy`, `ui_equip`, `weapon_swap` |
 | [Kenney: sci-fi-sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney | `explosion`, `flame_shot` |
 | [Kenney: ui-audio](https://kenney.nl/assets/ui-audio) | Kenney | `ui_click` |
-| [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | `build_hammer`, `step_boss` |
+| [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | `build_hammer`, `fence_break`, `step_boss` |
 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | `step_boss`, `stomp` |
 | [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) | rubberduck | `amb_treatment_plant`, `boss_ringmaster_special`, `throw` |
 | [16 Monster Growls](https://opengameart.org/content/16-monster-growls) | StarNinjas | `boss_pyro_awake`, `boss_pyro_death`, `boss_pyro_rage`, `boss_pyro_voice`, `boss_screamer_voice` |
@@ -62,7 +62,7 @@
 | [Evil laughter](https://opengameart.org/content/evil-laughter) | qubodup | `boss_ringmaster_awake`, `far_laugh` |
 | [evil laughter](https://opengameart.org/content/evil-laughter-0) | VennStone | `boss_ringmaster_voice`, `far_laugh` |
 | [Explosions](https://opengameart.org/content/explosions-4) | EZduzziteh | `boss_pyro_special`, `explosion` |
-| [Fantasy Sound Effects (Tinysized SFX)](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) | Vehicle | `far_twig` |
+| [Fantasy Sound Effects (Tinysized SFX)](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) | Vehicle | `far_twig`, `fence_break` |
 | [Fire Crackling](https://opengameart.org/content/fire-crackling) | AntumDeluge | `loop_fire` |
 | [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) | PagDev | `amb_raider_camp`, `loop_fire` |
 | [Forest bird sounds](https://opengameart.org/content/forest-bird-sounds) | pauliuw | `far_bird` |

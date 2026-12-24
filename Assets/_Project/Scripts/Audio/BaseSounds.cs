@@ -36,6 +36,7 @@ namespace SurvivalLife.Audio
         private QuestController quests;
         private RaiderController raiders;
         private BaseGate gate;
+        private BaseFence[] fences = new BaseFence[0];
         private readonly HashSet<string> building = new HashSet<string>();
         private readonly List<Fighter> fighters = new List<Fighter>();
 
@@ -94,6 +95,12 @@ namespace SurvivalLife.Audio
             if (radio != null) radio.Signal += OnRadio;
             if (raiders != null) raiders.EnvoyArrived += OnEnvoy;
             if (gate != null) gate.Changed += OnGate;
+            fences = FindObjectsByType<BaseFence>();
+            foreach (BaseFence fence in fences)
+            {
+                fence.Broke += OnFenceBroke;
+                fence.Mended += OnFenceMended;
+            }
             if (quests != null)
             {
                 quests.Started += OnQuestStarted;
@@ -110,6 +117,15 @@ namespace SurvivalLife.Audio
             if (radio != null) radio.Signal -= OnRadio;
             if (raiders != null) raiders.EnvoyArrived -= OnEnvoy;
             if (gate != null) gate.Changed -= OnGate;
+            foreach (BaseFence fence in fences)
+            {
+                if (fence != null)
+                {
+                    fence.Broke -= OnFenceBroke;
+                    fence.Mended -= OnFenceMended;
+                }
+            }
+            fences = new BaseFence[0];
             if (quests != null)
             {
                 quests.Started -= OnQuestStarted;
@@ -151,6 +167,13 @@ namespace SurvivalLife.Audio
                 SoundPlayer.Play(cue);
             }
         }
+
+        // ---------- Забор ----------
+
+        /// <summary>Орда или рейдеры проломили пролёт: треск и доски.</summary>
+        private void OnFenceBroke(Vector3 point) => SoundPlayer.PlayAt("fence_break", point);
+
+        private void OnFenceMended(Vector3 point) => SoundPlayer.PlayAt("build_hammer", point);
 
         // ---------- Стройка ----------
 

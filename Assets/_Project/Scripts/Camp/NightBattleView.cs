@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Combat;
 using SurvivalLife.Enemies;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace SurvivalLife.Camp
 {
@@ -9,14 +10,15 @@ namespace SurvivalLife.Camp
     /// Ночь нападения на базе (этап 6.3) — только вид, исход считает NightAttackController на цифрах.
     /// Пока идёт бой: заглушки-зомби бредут из темноты к ограде и бьются в неё (частокол и турели вспыхивают),
     /// охранники на постах и турели стреляют (трассер + вспышка), попавшие падают, на их место приходят новые;
-    /// охрана кричит. После расчёта: отбились — орда редеет и отходит; прорыв — оставшиеся лезут в лагерь и исчезают.
+    /// охрана кричит. После расчёта: отбились — орда редеет и отходит; прорыв — оставшиеся проламывают забор
+    /// (<see cref="FenceBreach"/>), лезут в дыры, бегут в лагерь и исчезают.
     /// Зомби — модели из рейдов (<see cref="HordeFigure"/>); нет их — заглушки.
     /// Днём так же показывается налёт рейдеров (9.2, RaiderController): люди останавливаются поодаль от ограды
     /// и стреляют по обороне, охрана отвечает; прорыв — бегут в лагерь.
     /// </summary>
     public class NightBattleView : MonoBehaviour
     {
-        private enum ZState { Walking, AtFence, Dying, Leaving }
+        private enum ZState { Walking, AtFence, Dying, Leaving, Breaking }
 
         private class Zombie
         {
@@ -34,6 +36,12 @@ namespace SurvivalLife.Camp
             public BattleFigure Figure;
             public RaidFigure Raider;
             public HordeFigure Horde;
+            /// <summary>Прорыв: через какой пролом лезет, где ждёт перед ним и когда его очередь после обвала.</summary>
+            public FenceBreach.Hole Hole;
+            public Vector3 Slot;
+            public float Turn;
+            /// <summary>Путь через пролом во двор; Target — ближайшая точка.</summary>
+            public readonly Queue<Vector3> Route = new Queue<Vector3>();
         }
 
         /// <summary>Граната или Молотов рейдера в полёте: светящаяся точка по дуге к ограде.</summary>
@@ -45,6 +53,8 @@ namespace SurvivalLife.Camp
             public float Start;
             public float Duration;
             public bool Molotov;
+            /// <summary>Заряд под забор: взрыв открывает этот пролом.</summary>
+            public FenceBreach.Hole Hole;
         }
 
         private class Shooter
@@ -116,6 +126,11 @@ namespace SurvivalLife.Camp
         [SerializeField] private float spawnRadius = 23f;
         [SerializeField] private Vector2Int zombieCount = new Vector2Int(5, 22);
         [SerializeField] private float shootRange = 16f;
+        [Header("Прорыв через забор")]
+        [Tooltip("Прорыв длится не дольше (с): проломить, пролезть и разбежаться по лагерю")]
+        [SerializeField] private float breachTime = 13f;
+        [Tooltip("Пауза между теми, кто лезет в один пролом (с)")]
+        [SerializeField] private float breachGap = 0.3f;
 
         private readonly List<Zombie> zombies = new List<Zombie>();
         private readonly List<BattleFigure> bodies = new List<BattleFigure>(); // убитые модели: ещё лежат
@@ -136,6 +151,10 @@ namespace SurvivalLife.Camp
         private float nextGroundFire;
         private float nextBlood;
         private float nextThrow;
+        private FenceBreach fence;
+        private bool breaking;
+        private float insideAt;
+        private NavMeshPath path;
         private readonly List<Throw> throws = new List<Throw>();
 
         public bool IsActive => active;
@@ -202,7 +221,7 @@ namespace SurvivalLife.Camp
                 Shoot();
                 Chatter();
             }
-            else if (Time.time >= endAt)
+            else if (Time.time >= endAt || breaking && AllInside())
             {
                 Clear();
                 return;
@@ -222,6 +241,15 @@ namespace SurvivalLife.Camp
             active = true;
             ending = false;
             raidMode = raid;
+            breaking = false;
+            if (fence == null)
+            {
+                fence = FindAnyObjectByType<FenceBreach>();
+            }
+            if (fence != null)
+            {
+                fence.Hold(); // проломы — когда бой решится
+            }
             if (life != null)
             {
                 life.BattleMode = true;
@@ -277,9 +305,17 @@ namespace SurvivalLife.Camp
         {
             ending = true;
             endAt = Time.time + 6f;
+            if (breach && fence != null)
+            {
+                BreakThrough();
+            }
+            else if (fence != null)
+            {
+                fence.Release(null);
+            }
             foreach (Zombie z in zombies)
             {
-                if (z.State == ZState.Dying)
+                if (z.State == ZState.Dying || z.State == ZState.Breaking)
                 {
                     continue;
                 }
@@ -354,7 +390,9 @@ namespace SurvivalLife.Camp
                 angle = Mathf.Atan2(focus.z, focus.x) + Random.Range(-0.2f, 0.2f);
             }
             Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            Vector3 start = dir * (spawnRadius + Random.Range(-1.5f, 3f));
+            // Ограда — квадрат: у углов круг spawnRadius оказался бы внутри неё, и рейдер вышел бы сквозь забор
+            float outside = FencePoint(dir).magnitude + hordeApproach;
+            Vector3 start = dir * (Mathf.Max(spawnRadius, outside) + Random.Range(-1.5f, 3f));
             if (!raidMode && hordeModels.Length > 0)
             {
                 start = FencePoint(dir) + dir * (hordeApproach + Random.Range(-1.5f, 3f)); // не из-за спины ограды на углах
@@ -447,14 +485,16 @@ namespace SurvivalLife.Camp
                     }
                     if (z.Figure != null)
                     {
-                        if (z.State == ZState.Leaving) z.Figure.Run(z.Target.magnitude > fenceHalf);
+                        if (z.State == ZState.Leaving) z.Figure.Run(z.Hole == null && z.Target.magnitude > fenceHalf);
                         else z.Figure.Walk();
                     }
                     Vector3 pos = Vector3.MoveTowards(Flat(t.position), z.Target, z.Speed * dt);
                     Vector3 step = z.Target - Flat(t.position);
                     if (step.sqrMagnitude > 0.01f)
                     {
-                        t.rotation = Quaternion.LookRotation(step);
+                        t.rotation = z.Hole != null && z.Figure != null // по пути через пролом — плавно на поворотах
+                            ? Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(step), 540f * dt)
+                            : Quaternion.LookRotation(step);
                     }
                     if (z.Figure != null)
                     {
@@ -468,7 +508,11 @@ namespace SurvivalLife.Camp
                     }
                     if ((pos - z.Target).sqrMagnitude < 0.04f)
                     {
-                        if (z.State == ZState.Leaving && z.Figure != null && z.Target.magnitude < fenceHalf)
+                        if (z.State == ZState.Leaving && z.Route.Count > 0)
+                        {
+                            z.Target = z.Route.Dequeue();
+                        }
+                        else if (z.State == ZState.Leaving && z.Figure != null && z.Target.magnitude < fenceHalf)
                         {
                             z.State = ZState.AtFence; // прорвался в лагерь: осматривается с оружием, пока бой не кончился
                         }
@@ -482,6 +526,11 @@ namespace SurvivalLife.Camp
                             z.Timer = Random.Range(0.5f, 2.5f);
                         }
                     }
+                    break;
+                }
+                case ZState.Breaking:
+                {
+                    Break(z, dt);
                     break;
                 }
                 case ZState.AtFence when raidMode:
@@ -567,6 +616,175 @@ namespace SurvivalLife.Camp
                     break;
                 }
             }
+        }
+
+        // ---------- Прорыв через забор ----------
+
+        /// <summary>
+        /// Прорыв: каждый бежит к своему пролому (их выбирает <see cref="FenceBreach"/> — рядом со сломанной обороной).
+        /// Зомби выбивают доски руками, рейдеры — гранатой; потом лезут по одному и разбегаются по лагерю.
+        /// </summary>
+        private void BreakThrough()
+        {
+            var attackers = zombies.FindAll(z => z.State != ZState.Dying);
+            List<FenceBreach.Hole> holes = fence.Release(attackers.ConvertAll(z => Flat(z.Go.transform.position)));
+            var groups = new Dictionary<FenceBreach.Hole, List<Zombie>>();
+            for (int i = 0; i < attackers.Count; i++)
+            {
+                Zombie z = attackers[i];
+                z.Hole = holes[i];
+                if (z.Hole == null)
+                {
+                    continue; // забора рядом нет — по-старому, напрямик
+                }
+                z.State = ZState.Breaking;
+                z.Speed = z.Horde != null ? Random.Range(2.2f, 3.4f) : z.Speed * 1.6f; // модели зомби — бегом
+                if (!groups.TryGetValue(z.Hole, out List<Zombie> group))
+                {
+                    groups[z.Hole] = group = new List<Zombie>();
+                }
+                group.Add(z);
+            }
+            foreach (KeyValuePair<FenceBreach.Hole, List<Zombie>> pair in groups)
+            {
+                FenceBreach.Hole hole = pair.Key;
+                List<Zombie> group = pair.Value;
+                Vector3 along = Vector3.Cross(Vector3.up, hole.Outward);
+                group.Sort((a, b) => (a.Go.transform.position - hole.Lane).sqrMagnitude
+                    .CompareTo((b.Go.transform.position - hole.Lane).sqrMagnitude));
+                for (int i = 0; i < group.Count; i++)
+                {
+                    Zombie z = group[i];
+                    float side = i % 3 == 0 ? 0f : i % 3 == 1 ? 0.7f : -0.7f;
+                    // Зомби — вплотную к доскам, рядами; рейдеры — в стороне от взрыва
+                    float away = raidMode ? 3.2f + i / 3 * 0.9f : 0.75f + i / 3 * 0.85f;
+                    z.Slot = hole.Lane + hole.Outward * away + along * (side + Random.Range(-0.12f, 0.12f));
+                    z.Turn = i * breachGap + Random.Range(0f, 0.15f);
+                    z.Timer = Random.Range(0.45f, 0.8f);
+                }
+                if (raidMode && !hole.IsOpen)
+                {
+                    group[0].Slot = Flat(group[0].Go.transform.position); // бросает оттуда, где стоит
+                    if (group[0].Raider != null)
+                    {
+                        group[0].Raider.Throw(); // граната полетит, когда рука разожмётся (Break)
+                    }
+                    else
+                    {
+                        Charge(group[0], group[0].Go.transform.position + Vector3.up * 1.2f);
+                    }
+                }
+            }
+            breaking = groups.Count > 0;
+            if (breaking)
+            {
+                endAt = Time.time + breachTime;
+            }
+        }
+
+        /// <summary>Перед забором: добежать, выбить доски, дождаться своей очереди.</summary>
+        private void Break(Zombie z, float dt)
+        {
+            Transform t = z.Go.transform;
+            if (z.Hole.IsOpen)
+            {
+                z.Turn -= dt;
+                if (z.Turn <= 0f)
+                {
+                    EnterCamp(z);
+                    return;
+                }
+            }
+            if (z.Raider != null && z.Raider.TakeGrenade())
+            {
+                Charge(z, z.Raider.Chest);
+            }
+            Vector3 left = z.Slot - Flat(t.position);
+            bool throwing = raidMode && !z.Hole.IsOpen && left.magnitude < 6f; // граната летит — не под неё
+            if (left.sqrMagnitude > 0.03f && !throwing)
+            {
+                if (z.Figure != null)
+                {
+                    z.Figure.Run(false);
+                }
+                t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(left), 540f * dt);
+                t.position = Vector3.MoveTowards(Flat(t.position), z.Slot, z.Speed * dt);
+                return;
+            }
+            if (raidMode)
+            {
+                if (z.Raider != null)
+                {
+                    z.Raider.AimAt(z.Hole.Lane - z.Hole.Outward * 4f);
+                    z.Raider.Hold(dt);
+                }
+                return;
+            }
+            t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(-z.Hole.Outward), 360f * dt);
+            if (z.Hole.IsOpen)
+            {
+                return;
+            }
+            z.Timer -= dt;
+            if (z.Horde != null)
+            {
+                z.Horde.Claw(z.Timer);
+            }
+            if (z.Timer <= 0f)
+            {
+                z.Timer = Random.Range(0.6f, 0.95f);
+                Vector3 hit = z.Slot - z.Hole.Outward * Vector3.Dot(z.Slot - z.Hole.Lane, z.Hole.Outward);
+                EffectPool.Impact(hit + Vector3.up * Random.Range(0.5f, 1.2f), z.Hole.Outward, null);
+                fence.Strike(z.Hole);
+            }
+        }
+
+        /// <summary>Доски выбиты: через дыру и дальше по двору в обход построек (по сетке жителей).</summary>
+        private void EnterCamp(Zombie z)
+        {
+            Vector3 along = Vector3.Cross(Vector3.up, z.Hole.Outward) * Random.Range(-0.3f, 0.3f);
+            Vector3 inside = z.Hole.Lane - z.Hole.Outward * 2.4f + along;
+            var goal = new Vector3(Random.Range(-8f, 8f), 0f, Random.Range(-8f, 8f));
+            z.State = ZState.Leaving;
+            z.Timer = 0f;
+            z.Target = z.Hole.Lane + z.Hole.Outward * 0.3f + along;
+            z.Route.Enqueue(inside);
+            path ??= new NavMeshPath();
+            if (NavMesh.SamplePosition(inside, out NavMeshHit from, 2f, NavMesh.AllAreas) &&
+                NavMesh.SamplePosition(goal, out NavMeshHit to, 5f, NavMesh.AllAreas) &&
+                NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) && path.corners.Length > 1)
+            {
+                Vector3[] corners = path.corners;
+                for (int i = 1; i < corners.Length; i++)
+                {
+                    z.Route.Enqueue(Flat(corners[i]));
+                }
+            }
+            else
+            {
+                z.Route.Enqueue(goal);
+            }
+        }
+
+        /// <summary>Граната под забор: взорвётся — пролёт рухнет.</summary>
+        private void Charge(Zombie z, Vector3 from)
+        {
+            ThrowAtFence(z, from);
+            Throw thrown = throws[throws.Count - 1];
+            thrown.To = z.Hole.Lane + z.Hole.Outward * 0.4f;
+            thrown.Molotov = false;
+            thrown.Hole = z.Hole;
+        }
+
+        /// <summary>Все, кто лез, уже в лагере и огляделись.</summary>
+        private bool AllInside()
+        {
+            if (zombies.Exists(z => z.State == ZState.Breaking || z.State == ZState.Leaving))
+            {
+                insideAt = Time.time;
+                return false;
+            }
+            return Time.time - insideAt > 1.5f;
         }
 
         private void Kill(Zombie z)
@@ -1051,6 +1269,10 @@ namespace SurvivalLife.Camp
                     continue;
                 }
                 Vector3 at = thrown.To;
+                if (thrown.Hole != null)
+                {
+                    fence.Blast(thrown.Hole);
+                }
                 if (thrown.Molotov)
                 {
                     FireArea.SpawnGround(at, 1.4f, 5f); // Молотов: лужа огня у ограды, гаснет и оставляет гарь
