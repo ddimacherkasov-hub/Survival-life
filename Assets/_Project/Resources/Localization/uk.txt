@@ -1031,7 +1031,7 @@ ui.menu.new_game_yes	Почати заново
 ui.menu.settings	Налаштування
 ui.menu.about	Про гру
 ui.menu.quit	Вихід
-ui.menu.about_text	Survival Life — виживання на фермі діда.\n\nРоблять: ddimacherkasov-hub і LoGGerty.\n\nВерсія {0}. Це прототип: моделі, звук і музика — пізніше.\nТут з'являться автори моделей і звуків.
+ui.menu.about_text	Survival Life — виживання на фермі діда.\n\nРоблять: ddimacherkasov-hub і LoGGerty.\n\nВерсія {0}. Це прототип, гра ще збирається.\nШрифти: на основі Roboto, Google, ліцензія Apache 2.0.
 ui.settings.title	Налаштування
 ui.settings.tab.graphics	Графіка
 ui.settings.tab.audio	Звук
@@ -1059,7 +1059,7 @@ ui.settings.vol_master	Загальна гучність
 ui.settings.vol_music	Музика
 ui.settings.vol_effects	Ефекти
 ui.settings.vol_ambient	Атмосфера
-ui.settings.audio_note	Звуків у грі поки немає — гучність застосується, коли вони з'являться
+ui.settings.audio_note	Гучність змінюється одразу, чути прямо тут
 ui.settings.auto_aim	Автоприціл
 ui.settings.buttons_scale	Розмір кнопок
 ui.settings.buttons_opacity	Прозорість кнопок

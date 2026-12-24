@@ -1074,7 +1074,7 @@ namespace SurvivalLife.Localization
             { "ui.menu.settings", "Настройки" },
             { "ui.menu.about", "Об игре" },
             { "ui.menu.quit", "Выход" },
-            { "ui.menu.about_text", "Survival Life — выживание на ферме деда.\n\nДелают: ddimacherkasov-hub и LoGGerty.\n\nВерсия {0}. Это прототип: модели, звук и музыка — позже.\nЗдесь появятся авторы моделей и звуков." },
+            { "ui.menu.about_text", "Survival Life — выживание на ферме деда.\n\nДелают: ddimacherkasov-hub и LoGGerty.\n\nВерсия {0}. Это прототип, игра ещё собирается.\nШрифты: на основе Roboto, Google, лицензия Apache 2.0." },
             // Настройки
             { "ui.settings.title", "Настройки" },
             { "ui.settings.tab.graphics", "Графика" },
@@ -1103,7 +1103,7 @@ namespace SurvivalLife.Localization
             { "ui.settings.vol_music", "Музыка" },
             { "ui.settings.vol_effects", "Эффекты" },
             { "ui.settings.vol_ambient", "Атмосфера" },
-            { "ui.settings.audio_note", "Звуков в игре пока нет — громкость применится, когда они появятся" },
+            { "ui.settings.audio_note", "Громкость меняется сразу, слышно прямо здесь" },
             { "ui.settings.auto_aim", "Автоприцел" },
             { "ui.settings.buttons_scale", "Размер кнопок" },
             { "ui.settings.buttons_opacity", "Прозрачность кнопок" },

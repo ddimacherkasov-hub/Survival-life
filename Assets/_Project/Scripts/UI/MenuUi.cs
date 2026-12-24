@@ -11,7 +11,7 @@ namespace SurvivalLife.UI
     /// </summary>
     public static class MenuUi
     {
-        public static Color PanelColor => new Color(0.13f, 0.12f, 0.105f, 0.97f);
+        public static Color PanelColor => new Color(0.13f, 0.12f, 0.105f, 1f);
         public static Color ButtonColor => new Color(0.30f, 0.33f, 0.31f, 1f);
         public static Color AccentColor => new Color(0.80f, 0.36f, 0.12f, 1f);
         public static Color DangerColor => new Color(0.62f, 0.15f, 0.11f, 1f);

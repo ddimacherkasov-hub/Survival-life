@@ -1031,7 +1031,7 @@ ui.menu.new_game_yes	Start over
 ui.menu.settings	Settings
 ui.menu.about	About
 ui.menu.quit	Quit
-ui.menu.about_text	Survival Life — survival on Grandpa's farm.\n\nMade by: ddimacherkasov-hub and LoGGerty.\n\nVersion {0}. This is a prototype: models, sound and music come later.\nModel and sound authors will be credited here.
+ui.menu.about_text	Survival Life — survival on Grandpa's farm.\n\nMade by: ddimacherkasov-hub and LoGGerty.\n\nVersion {0}. This is a prototype, the game is still in the making.\nFonts: based on Roboto by Google, Apache License 2.0.
 ui.settings.title	Settings
 ui.settings.tab.graphics	Graphics
 ui.settings.tab.audio	Audio
@@ -1059,7 +1059,7 @@ ui.settings.vol_master	Master volume
 ui.settings.vol_music	Music
 ui.settings.vol_effects	Effects
 ui.settings.vol_ambient	Ambience
-ui.settings.audio_note	The game has no sounds yet — volume will apply once they're added
+ui.settings.audio_note	Volume changes right away, you can hear it here
 ui.settings.auto_aim	Auto-aim
 ui.settings.buttons_scale	Button size
 ui.settings.buttons_opacity	Button opacity

@@ -114,6 +114,7 @@ namespace SurvivalLife.UI
             {
                 rows.Add(CreateRow(s.skills[i], i));
             }
+            UiSkin.Apply(list);
         }
 
         private void Refresh()

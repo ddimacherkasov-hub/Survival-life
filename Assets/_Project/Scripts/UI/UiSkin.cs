@@ -39,6 +39,8 @@ namespace SurvivalLife.UI
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            Canvas touch = null;
+            int touchOrder = -1;
             foreach (GameObject root in scene.GetRootGameObjects())
             {
                 foreach (Canvas canvas in root.GetComponentsInChildren<Canvas>(true))
@@ -46,8 +48,21 @@ namespace SurvivalLife.UI
                     if (canvas.isRootCanvas && canvas.renderMode != RenderMode.WorldSpace)
                     {
                         Apply(canvas.transform);
+                        // На базе стик и кнопки — под окнами: раньше закрывали строки окон и кнопку «Постройки»
+                        if (canvas.name == "BaseUI" && canvas.sortingOrder > 0)
+                        {
+                            touchOrder = canvas.sortingOrder - 1;
+                        }
+                        else if (canvas.GetComponent<TouchControlsVisibility>() != null)
+                        {
+                            touch = canvas;
+                        }
                     }
                 }
+            }
+            if (touch != null && touchOrder >= 0)
+            {
+                touch.sortingOrder = touchOrder;
             }
         }
 
@@ -191,7 +206,7 @@ namespace SurvivalLife.UI
         {
             Color own = image.color;
             Color dark = Color.Lerp(own, new Color(0.15f, 0.135f, 0.12f), 0.65f);
-            dark.a = Mathf.Max(own.a, 0.97f);
+            dark.a = 1f; // сквозь раму сцена просвечивала пятнами
             image.color = dark;
             if (image.TryGetComponent(out LayoutGroup layout))
             {

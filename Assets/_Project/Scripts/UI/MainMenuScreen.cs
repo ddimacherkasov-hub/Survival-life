@@ -9,22 +9,28 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Главное меню (сцена MainMenu): название, «Продолжить» (если есть сохранение — с короткой сводкой),
+    /// Главное меню (сцена MainMenu): логотип, «Продолжить» (если есть сохранение — с короткой сводкой),
     /// «Новая игра» (стирает старую — с подтверждением), «Настройки», «Об игре», «Выход» (только ПК).
     /// Интерфейс строится кодом; фон — живая сцена фермы (генератор Create Main Menu Scene).
     /// </summary>
     public class MainMenuScreen : MonoBehaviour
     {
-        private const float ColumnX = -560f;
+        // Столбик табличек слева; от левого края, поэтому на любом экране лагерь справа остаётся открытым
+        private const float ColumnX = 96f;
         private const float ButtonWidth = 560f;
-        private const float ButtonHeight = 104f;
+        private const float BigButton = 122f;
+        private const float ButtonHeight = 92f;
+        private const float Gap = 14f;
 
         private Canvas canvas;
         private GameObject main;
         private Button continueButton;
+        private Button newGameButton;
         private Text continueInfo;
+        private Texture2D shadeTexture;
         private GameObject about;
         private string builtLanguage;
+        private float builtHeight;
 
         private void Start()
         {
@@ -36,7 +42,27 @@ namespace SurvivalLife.UI
             GameSettings.Changed += OnSettingsChanged;
         }
 
-        private void OnDestroy() => GameSettings.Changed -= OnSettingsChanged;
+        private void OnDestroy()
+        {
+            GameSettings.Changed -= OnSettingsChanged;
+            Destroy(shadeTexture);
+        }
+
+        /// <summary>Размер окна сменился (ПК, раскладной телефон) — разложить столбик заново.</summary>
+        private void Update()
+        {
+            if (main != null && Mathf.Abs(CanvasHeight() - builtHeight) > 1f)
+            {
+                Rebuild();
+            }
+        }
+
+        /// <summary>Высота холста по правилу CanvasScaler; сам холст узнаёт её только на следующем кадре.</summary>
+        private static float CanvasHeight()
+        {
+            float scale = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
+            return Screen.height / Mathf.Max(0.01f, scale);
+        }
 
         /// <summary>Сменили язык в настройках — перестроить меню (за окном настроек его не видно, но вернуться — уже на новом).</summary>
         private void OnSettingsChanged()
@@ -45,6 +71,11 @@ namespace SurvivalLife.UI
             {
                 return;
             }
+            Rebuild();
+        }
+
+        private void Rebuild()
+        {
             bool wasActive = main.activeSelf;
             Destroy(main);
             BuildMain();
@@ -59,48 +90,96 @@ namespace SurvivalLife.UI
             main.transform.SetParent(canvas.transform, false);
             Stretch(main.GetComponent<RectTransform>());
 
-            // Лёгкое затемнение слева, чтобы текст читался поверх сцены
-            var shade = new GameObject("Shade", typeof(RectTransform), typeof(Image));
-            shade.transform.SetParent(main.transform, false);
-            var shadeRect = shade.GetComponent<RectTransform>();
-            shadeRect.anchorMin = new Vector2(0f, 0f);
-            shadeRect.anchorMax = new Vector2(0.45f, 1f);
-            shadeRect.offsetMin = Vector2.zero;
-            shadeRect.offsetMax = Vector2.zero;
-            shade.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.45f);
-            shade.GetComponent<Image>().raycastTarget = false;
+            BuildShade();
+            bool quit = GameSettings.IsDesktop;
+            int small = quit ? 4 : 3;
+            float buttons = BigButton + small * (ButtonHeight + Gap);
+            // Логотип занимает, что осталось над кнопками: на вытянутом экране холст ниже, чем на планшете
+            float height = builtHeight = CanvasHeight();
+            float logoHeight = Mathf.Clamp(height - buttons - 96f, 250f, 400f);
+            float y = (height - buttons - logoHeight) * 0.5f;
 
-            MenuUi.Label(main.transform, "Title", Loc.Get("ui.menu.title"), 110, TextAnchor.MiddleCenter,
-                new Vector2(ColumnX, 380f), new Vector2(900f, 150f), new Color(0.95f, 0.78f, 0.45f));
-            MenuUi.Label(main.transform, "Subtitle", Loc.Format("ui.menu.subtitle", Application.version), 30,
-                TextAnchor.MiddleCenter, new Vector2(ColumnX, 290f), new Vector2(900f, 50f), MenuUi.DimTextColor);
+            var logo = new GameObject("Title", typeof(RectTransform), typeof(Image));
+            logo.transform.SetParent(main.transform, false);
+            var picture = logo.GetComponent<Image>();
+            picture.sprite = Resources.Load<Sprite>("UI/Skin/Logo");
+            picture.raycastTarget = false;
+            MenuUi.Rect(logo, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(ColumnX - 44f, -y), new Vector2(logoHeight * 2f, logoHeight));
+            Text version = MenuUi.Label(logo.transform, "Subtitle", Loc.Format("ui.menu.subtitle", Application.version), 24,
+                TextAnchor.UpperCenter, Vector2.zero, new Vector2(logoHeight * 0.74f, 70f), MenuUi.DimTextColor);
+            Ink(version);
+            MenuUi.Rect(version.gameObject, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(logoHeight * 0.07f, -logoHeight * 0.73f),
+                new Vector2(logoHeight * 0.74f, 70f));
+            version.transform.localRotation = Quaternion.Euler(0f, 0f, 3.2f);
+            y += logoHeight;
 
-            float y = 160f;
-            continueButton = MenuUi.Button(main.transform, "Continue", Loc.Get("ui.menu.continue"), new Vector2(ColumnX, y),
-                new Vector2(ButtonWidth, ButtonHeight), OnContinue, MenuUi.AccentColor, 44);
-            continueInfo = MenuUi.Label(main.transform, "ContinueInfo", string.Empty, 26, TextAnchor.MiddleCenter,
-                new Vector2(ColumnX, y - 74f), new Vector2(800f, 40f), MenuUi.DimTextColor);
-            y -= 170f;
-            MenuUi.Button(main.transform, "NewGame", Loc.Get("ui.menu.new_game"), new Vector2(ColumnX, y),
-                new Vector2(ButtonWidth, ButtonHeight), OnNewGame, null, 44);
-            y -= 125f;
-            MenuUi.Button(main.transform, "Settings", Loc.Get("ui.menu.settings"), new Vector2(ColumnX, y),
-                new Vector2(ButtonWidth, ButtonHeight), OnSettings, null, 44);
-            y -= 125f;
-            MenuUi.Button(main.transform, "About", Loc.Get("ui.menu.about"), new Vector2(ColumnX, y),
-                new Vector2(ButtonWidth, ButtonHeight), OnAbout, null, 44);
-            if (GameSettings.IsDesktop)
+            continueButton = Sign("Continue", "ui.menu.continue", ref y, BigButton, OnContinue, MenuUi.AccentColor, 54, 0.7f);
+            var label = (RectTransform)continueButton.transform.Find("Text");
+            label.anchoredPosition = new Vector2(0f, 17f);
+            continueInfo = MenuUi.Label(continueButton.transform, "ContinueInfo", string.Empty, 27, TextAnchor.MiddleCenter,
+                new Vector2(0f, -33f), new Vector2(ButtonWidth - 50f, 38f), new Color(1f, 0.90f, 0.72f));
+            continueInfo.resizeTextForBestFit = true;
+            continueInfo.resizeTextMinSize = 18;
+            continueInfo.resizeTextMaxSize = 27;
+            Ink(continueInfo);
+            newGameButton = Sign("NewGame", "ui.menu.new_game", ref y, ButtonHeight, OnNewGame, null, 42, -0.6f);
+            Sign("Settings", "ui.menu.settings", ref y, ButtonHeight, OnSettings, null, 42, 0.4f);
+            Sign("About", "ui.menu.about", ref y, ButtonHeight, OnAbout, null, 42, -0.3f);
+            if (quit)
             {
-                y -= 125f;
-                MenuUi.Button(main.transform, "Quit", Loc.Get("ui.menu.quit"), new Vector2(ColumnX, y),
-                    new Vector2(ButtonWidth, ButtonHeight), OnQuit, null, 44);
+                Sign("Quit", "ui.menu.quit", ref y, ButtonHeight, OnQuit, new Color(0.36f, 0.15f, 0.11f), 42, 0.5f);
             }
+        }
+
+        /// <summary>Табличка столбика: прибита чуть криво, как вывеска. <paramref name="y"/> — верхний край, сдвигается вниз.</summary>
+        private Button Sign(string name, string key, ref float y, float height, UnityEngine.Events.UnityAction action, Color? color,
+            int fontSize, float tilt)
+        {
+            Button button = MenuUi.Button(main.transform, name, Loc.Get(key), Vector2.zero, new Vector2(ButtonWidth, height), action, color, fontSize);
+            MenuUi.Rect(button.gameObject, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f),
+                new Vector2(ColumnX + ButtonWidth * 0.5f, -y - height * 0.5f), new Vector2(ButtonWidth, height));
+            button.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+            y += height + Gap;
+            return button;
+        }
+
+        /// <summary>Мягкая тень от левого края: таблички не спорят с лагерем, а жёсткой границы нет.</summary>
+        private void BuildShade()
+        {
+            var texture = new Texture2D(32, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "MenuShade" };
+            for (int i = 0; i < 32; i++)
+            {
+                float t = 1f - i / 31f;
+                texture.SetPixel(i, 0, new Color(0.05f, 0.03f, 0.05f, 0.72f * t * t * (3f - 2f * t)));
+            }
+            texture.Apply();
+            var shade = new GameObject("Shade", typeof(RectTransform), typeof(RawImage));
+            shade.transform.SetParent(main.transform, false);
+            var rect = shade.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.offsetMin = new Vector2(-200f, 0f); // и под вырез экрана
+            rect.offsetMax = Vector2.zero;
+            var image = shade.GetComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = false;
+            Destroy(shadeTexture);
+            shadeTexture = texture;
+        }
+
+        private static void Ink(Text text)
+        {
+            var ink = text.gameObject.AddComponent<Outline>();
+            ink.effectColor = new Color(0.04f, 0.03f, 0.025f, 0.85f);
+            ink.effectDistance = new Vector2(1.6f, -1.6f);
         }
 
         private void Refresh()
         {
             bool hasSave = GameSession.HasSaveFile;
             continueButton.gameObject.SetActive(hasSave);
+            // Играть ещё не начинали — главная кнопка «Новая игра»
+            newGameButton.image.color = hasSave ? MenuUi.ButtonColor : MenuUi.AccentColor;
             continueInfo.text = hasSave ? SaveSummary() : string.Empty;
         }
 
@@ -172,8 +251,7 @@ namespace SurvivalLife.UI
             Stretch(about.GetComponent<RectTransform>());
             MenuUi.Dim(about.transform, 0.55f);
             GameObject panel = MenuUi.Panel(about.transform, "Panel", new Vector2(1200f, 820f));
-            MenuUi.Label(panel.transform, "Title", Loc.Get("ui.menu.about"), 56, TextAnchor.MiddleCenter,
-                new Vector2(0f, 330f), new Vector2(1100f, 90f));
+            MenuUi.Title(panel.transform, Loc.Get("ui.menu.about"));
             MenuUi.Label(panel.transform, "Text", Loc.Format("ui.menu.about_text", Application.version), 32,
                 TextAnchor.UpperCenter, new Vector2(0f, 20f), new Vector2(1050f, 500f));
             MenuUi.Button(panel.transform, "Close", Loc.Get("ui.settings.close"), new Vector2(0f, -330f),

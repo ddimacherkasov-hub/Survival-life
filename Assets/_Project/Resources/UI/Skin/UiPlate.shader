@@ -96,11 +96,12 @@ Shader "SurvivalLife/UI/Plate"
 
                 half3 paint = i.color.rgb;
                 half grey = dot(paint, half3(0.3, 0.59, 0.11));
-                paint = lerp(grey.xxx, paint, 0.86) * half3(1.03, 1.0, 0.94);
+                paint = lerp(grey.xxx, paint, 0.94) * half3(1.02, 1.0, 0.95);
+                paint *= 1.0 - 0.28 * (max(paint.r, max(paint.g, paint.b)) - min(paint.r, min(paint.g, paint.b))); // яркая краска выгорела
 
                 // краска: выцвела пятнами, книзу темнее, к низу — комиксовый растр
                 float down = saturate(0.5 - p.y / (2.0 * h.y));
-                half3 col = paint * lerp(1.16, 0.80, down) * (0.86 + 0.28 * big.g);
+                half3 col = paint * lerp(1.08, 0.74, down) * (0.86 + 0.28 * big.g);
                 float2 dots = float2(p.x + p.y, p.x - p.y) * 0.7071 / 5.0;
                 float dotR = length(frac(dots) - 0.5);
                 float dotSize = (down - 0.45) * 0.62 * (button + 0.55 * window + 0.5 * (1.0 - button - window)) * (1.0 - groove);
