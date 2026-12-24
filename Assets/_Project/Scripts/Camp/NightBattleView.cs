@@ -721,7 +721,7 @@ namespace SurvivalLife.Camp
                     continue;
                 }
                 ResidentFigure fighter = null;
-                if (shooter.Source != null && !shooter.Turret && shooter.Source.TryGetComponent(out fighter) && fighter.Pumps)
+                if (shooter.Source != null && !shooter.Turret && shooter.Source.TryGetComponent(out fighter) && fighter.Steady)
                 {
                     HoldReady(shooter, fighter);
                 }
@@ -735,9 +735,9 @@ namespace SurvivalLife.Camp
                 Zombie target = NearestTarget(muzzle, flame ? flameRange : shootRange);
                 if (target == null)
                 {
-                    if (fighter != null && fighter.Pumps)
+                    if (fighter != null)
                     {
-                        fighter.LoadShell(shooter.NextShot - Time.time);
+                        fighter.LoadShell(shooter.NextShot - Time.time, true);
                     }
                     continue;
                 }
@@ -749,11 +749,11 @@ namespace SurvivalLife.Camp
                     {
                         shooter.Source.rotation = Quaternion.LookRotation(look); // целится
                     }
-                    if (fighter != null && (!fighter.Shoots || fighter.HasPump && !fighter.Pumps))
+                    if (fighter != null && (!fighter.Shoots || fighter.Resident && !fighter.Steady))
                     {
                         fighter = null; // нет такой анимации или ружьё не выдано
                     }
-                    if (fighter != null && !fighter.Aim() && !fighter.Pumps)
+                    if (fighter != null && !fighter.Aim() && !fighter.Steady)
                     {
                         shooter.NextShot = Time.time + 0.1f; // сначала вскинет оружие
                         continue;
@@ -763,14 +763,7 @@ namespace SurvivalLife.Camp
                 if (fighter != null)
                 {
                     barrel = muzzle = fighter.Barrel;
-                    if (fighter.Pumps)
-                    {
-                        fighter.Fire(shooter.NextShot - Time.time);
-                    }
-                    else
-                    {
-                        fighter.Fire();
-                    }
+                    fighter.Fire(shooter.NextShot - Time.time);
                 }
                 if (!flame)
                 {

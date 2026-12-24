@@ -457,7 +457,7 @@ namespace SurvivalLife.EditorTools
             {
                 return;
             }
-            // Обычный житель: патрон с пояса в ружьё — сразу после выстрела или между целями (триггер Load)
+            // Зарядка — сразу после выстрела или между целями (триггер Load): патрон с пояса в ружьё, у автомата — смена магазина
             controller.AddParameter("Load", AnimatorControllerParameterType.Trigger);
             AnimatorState load = body.AddState("Load");
             load.motion = loading;
@@ -469,7 +469,7 @@ namespace SurvivalLife.EditorTools
             AnimatorStateTransition after = fire.AddTransition(load);
             after.AddCondition(AnimatorConditionMode.If, 0f, "Load");
             after.hasExitTime = true;
-            after.exitTime = 0.95f;
+            after.exitTime = loading.length > 1f ? 0.6f : 0.95f; // смена магазина долгая: начинает её, как только прошла отдача
             after.duration = 0.03f;
             fire.transitions = new[] { fire.transitions[0], after, back }; // патрон — раньше, чем просто вернуться к прицелу
             Link(load, fire, "Fire", AnimatorConditionMode.If, 0.05f);

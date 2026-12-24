@@ -30,7 +30,9 @@ namespace SurvivalLife.Camp
         private Transform muzzle;
         private float aimUntil;
         private float raisedAt;
-        private bool pumps;       // ружьё с подвижным цевьём (кость «Pump»): обычный житель, а не боец
+        private bool fighter;     // боец охраны: опускает оружие между целями, житель весь бой держит у плеча
+        private bool pumps;       // ружьё с подвижным цевьём (кость «Pump»): патроны по одному
+        private bool magazine;    // автомат с магазином (кость «Mag»): меняет магазин целиком
         private int shells = Tube;
 
         private const float AimHold = 3f;     // не опускает оружие столько секунд после последней цели
@@ -40,6 +42,10 @@ namespace SurvivalLife.Camp
         private const float LoadTime = 0.85f;     // клип Load с переходом: один патрон с пояса в ружьё
         private const int LowTube = 3;            // осталось столько — спешит зарядить и в короткую паузу
         private const float Hurry = 0.72f;        // самая быстрая зарядка: доля обычного времени
+        private const int Magazine = 6;           // выстрелов до смены магазина (один выстрел в бою — короткая очередь); только вид
+        private const float RifleFireTime = 0.3f; // отдача автомата; остаток клипа Fire пропускает
+        private const float SwapTime = 1.35f;     // клип Load автомата с переходом: смена магазина
+        private const float SwapHurry = 0.78f;
 
         /// <summary>Конец ствола — отсюда вспышка и пуля. Только у моделей, которые умеют стрелять (<see cref="Aim"/>).</summary>
         public Vector3 Barrel => muzzle.position;
@@ -59,37 +65,45 @@ namespace SurvivalLife.Camp
         public void Fire() => visual.Action("Fire", 1f);
 
         /// <summary>
-        /// Обычный житель: выстрел с отдачей, передёргивает цевьё; если до следующего выстрела хватает времени — досылает патрон.
+        /// Выстрел с отдачей; если до следующего выстрела хватает времени — заряжает: дробовик по патрону, автомат — магазин.
         /// Темп стрельбы задаёт бой, движения под него подстраиваются.
         /// </summary>
         public void Fire(float pause)
         {
             Fire();
             shells = Mathf.Max(0, shells - 1);
-            LoadShell(pause - FireTime);
+            LoadShell(pause - (magazine ? RifleFireTime : FireTime), false);
         }
 
-        /// <summary>Целей нет: досылает патрон, если ружьё не полное и до следующего выстрела есть время.</summary>
-        public void LoadShell(float pause)
+        /// <summary>Заряжает, если есть куда и до следующего выстрела хватает времени. idle — целей сейчас нет.</summary>
+        public void LoadShell(float pause, bool idle)
         {
-            if (shells < Tube && pause >= LoadTime * (shells <= LowTube ? Hurry : 1f))
+            if (!pumps && !magazine || Time.time + pause > aimUntil)
             {
-                shells++;
-                visual.Action("Load", Mathf.Clamp(pause / LoadTime, Hurry, 1f));
+                return; // нечем заряжать или вот-вот опустит оружие
+            }
+            float time = magazine ? SwapTime : LoadTime;
+            float hurry = magazine ? SwapHurry : Hurry;
+            bool low = magazine || shells <= LowTube;
+            bool need = magazine ? shells <= (idle ? Magazine / 2 : 0) : shells < Tube;
+            if (need && pause >= time * (low ? hurry : 1f))
+            {
+                shells = magazine ? Magazine : shells + 1;
+                visual.Action("Load", Mathf.Clamp(pause / time, hurry, 1f));
             }
         }
 
         /// <summary>Модель умеет целиться и стрелять?</summary>
         public bool Shoots => muzzle != null;
 
-        /// <summary>У модели ружьё с подвижным цевьём (обычный житель).</summary>
-        public bool HasPump => pumps;
+        /// <summary>Обычный житель, который умеет стрелять (не боец).</summary>
+        public bool Resident => pumps && !fighter;
 
-        /// <summary>Обычный житель с ружьём в руках: в бою держит его у плеча, передёргивает и заряжает.</summary>
-        public bool Pumps => pumps && gun != null && gun.enabled;
+        /// <summary>Обычный житель с ружьём в руках: весь бой держит его у плеча.</summary>
+        public bool Steady => Resident && gun != null && gun.enabled;
 
         /// <summary>null — модели нет, житель остаётся капсулой.</summary>
-        public static ResidentFigure Attach(GameObject root, CharacterSkin skin)
+        public static ResidentFigure Attach(GameObject root, CharacterSkin skin, bool fighter = false)
         {
             if (skin == null || skin.model == null)
             {
@@ -108,6 +122,7 @@ namespace SurvivalLife.Camp
             var figure = root.AddComponent<ResidentFigure>();
             figure.look = look;
             figure.visual = found;
+            figure.fighter = fighter;
             foreach (Renderer part in look.GetComponentsInChildren<Renderer>(true))
             {
                 if (part.name == GunPart)
@@ -132,7 +147,9 @@ namespace SurvivalLife.Camp
                     figure.muzzle = bone;
                 }
                 figure.pumps |= bone.name == "Pump";
+                figure.magazine |= bone.name == "Mag";
             }
+            figure.shells = figure.magazine ? Magazine : Tube;
             figure.Show(false, false, false, WorkPose.None);
             // Двое с одной моделью не должны двигаться в такт
             if (found.Animator != null)

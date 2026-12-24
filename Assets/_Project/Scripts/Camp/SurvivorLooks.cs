@@ -72,6 +72,9 @@ namespace SurvivalLife.Camp
         /// <summary>Модель выжившего; null — моделей нет, остаётся капсула. Имени нет в списках — любая, но всегда одна и та же.</summary>
         public CharacterSkin SkinFor(SurvivorState survivor) => LookFor(survivor)?.skin;
 
+        /// <summary>Он выглядит бойцом (автомат или дробовик, разгрузка).</summary>
+        public bool IsFighter(SurvivorState survivor) => LookFor(survivor)?.fighter ?? false;
+
         private Look LookFor(SurvivorState survivor)
         {
             if (survivor == null || looks.Count == 0)

@@ -280,7 +280,8 @@ namespace SurvivalLife.Camp
                 Tint(go, survivor);
                 var figure = new Figure { Survivor = survivor, Go = go };
                 figure.Look = ResidentFigure.Attach(go,
-                    survivor.IsGrandpa ? grandpaSkin : looks != null ? looks.SkinFor(survivor) : null);
+                    survivor.IsGrandpa ? grandpaSkin : looks != null ? looks.SkinFor(survivor) : null,
+                    !survivor.IsGrandpa && looks != null && looks.IsFighter(survivor));
                 figures.Add(figure);
                 ShowWeapon(figure);
                 // Новенький входит через ворота и идёт по своим делам (при входе на базу SnapAll расставит сразу)
