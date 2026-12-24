@@ -1022,6 +1022,9 @@ ui.raid.bag.unequip	Unequip
 ui.raid.bag.use	Use
 ui.raid.bag.drop	Drop
 ui.raid.bag.no_space	No room in the backpack
+ui.raid.pickup	+{0} {1}
+ui.raid.pickup_radio	A radio tower part!
+ui.raid.bag.story	Carrying for the base (takes no space): {0}
 ui.raid.bag.skills	Skills
 ui.raid.bag.skills_points	Skills (+{0})
 ui.raid.xp	Lvl {0} · XP {1}/{2} · +{3} this raid

@@ -24,9 +24,15 @@ namespace SurvivalLife.Enemies
         private Transform shell;      // видимая пуля, если вылетает из дула
         private Vector3 shellOffset;
 
+        /// <param name="shooter">Ось стрелка: зомби, который прижался к нему вплотную, тоже получит пулю
+        /// (точка вылета уже внутри него, а луч не видит коллайдер, в котором начался).</param>
         public static void Fire(Vector3 origin, Vector3 dir, float speed, float damage, float range, Health player,
-            Material material, Vector3? muzzle = null)
+            Material material, Vector3? muzzle = null, Vector3? shooter = null)
         {
+            if (shooter.HasValue && HitPointBlank(shooter.Value, origin, dir.normalized, damage))
+            {
+                return;
+            }
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(cube.GetComponent<Collider>());
             GameObject go = muzzle.HasValue ? new GameObject() : cube;
@@ -58,6 +64,49 @@ namespace SurvivalLife.Enemies
                 bullet.shellOffset = muzzle.Value - origin;
                 bullet.PlaceShell();
             }
+        }
+
+        /// <summary>Зомби между осью стрелка и точкой вылета. Стена на этом пути — как раньше: пуля летит от дула.</summary>
+        private static bool HitPointBlank(Vector3 axis, Vector3 origin, Vector3 dir, float damage)
+        {
+            axis.y = origin.y;
+            Health victim = null;
+            foreach (Collider touching in Physics.OverlapSphere(axis, 0.05f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                Health near = Zombie(touching);
+                if (near != null && Vector3.Dot(near.transform.position - axis, dir) > 0f)
+                {
+                    victim = near;
+                    break;
+                }
+            }
+            Vector3 path = origin - axis;
+            float nearest = float.MaxValue;
+            if (victim == null && path.sqrMagnitude > 0.0001f)
+            {
+                foreach (RaycastHit hit in Physics.RaycastAll(axis, path.normalized, path.magnitude,
+                             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    if (hit.distance < nearest && hit.collider.GetComponentInParent<RaiderAI>() == null &&
+                        hit.collider.GetComponentInParent<BossBase>() == null)
+                    {
+                        nearest = hit.distance;
+                        victim = Zombie(hit.collider);
+                    }
+                }
+            }
+            if (victim == null)
+            {
+                return false;
+            }
+            DamageCalc.Apply(victim, damage, DamageType.Physical);
+            return true;
+        }
+
+        private static Health Zombie(Collider c)
+        {
+            ZombieAI zombie = c.GetComponentInParent<ZombieAI>();
+            return zombie != null && !zombie.IsDead ? zombie.GetComponent<Health>() : null;
         }
 
         private void PlaceShell()

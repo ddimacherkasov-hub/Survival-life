@@ -1022,6 +1022,9 @@ ui.raid.bag.unequip	Зняти
 ui.raid.bag.use	Використати
 ui.raid.bag.drop	Викинути
 ui.raid.bag.no_space	У рюкзаку немає місця
+ui.raid.pickup	+{0} {1}
+ui.raid.pickup_radio	Деталь для радіовежі!
+ui.raid.bag.story	Із собою для бази (місця не займає): {0}
 ui.raid.bag.skills	Навички
 ui.raid.bag.skills_points	Навички (+{0})
 ui.raid.xp	Рів. {0} · досвід {1}/{2} · +{3} за рейд

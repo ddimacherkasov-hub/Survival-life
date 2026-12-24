@@ -56,6 +56,10 @@ namespace SurvivalLife.Enemies
 
         [Header("Погоня")]
         [SerializeField] private float loseTargetTime = 4f;
+        [Tooltip("Столько секунд в погоне чует героя и за спиной (стены закрывают): обежать его вокруг мало, надо спрятаться")]
+        [SerializeField] private float senseBehindTime = 3f;
+        [Tooltip("Потерял героя и дошёл до места, где видел его, — оглядывается, градусов в секунду")]
+        [SerializeField] private float lookAroundSpeed = 150f;
 
         [Header("Атака")]
         [SerializeField] private ZombieAttackKind attackKind = ZombieAttackKind.Melee;
@@ -74,6 +78,7 @@ namespace SurvivalLife.Enemies
         private Vector3 investigatePoint;
         private Vector3 lastSeenPosition;
         private float lastSeenTime = float.NegativeInfinity;
+        private float lastInViewTime = float.NegativeInfinity; // когда цель была перед глазами, а не за спиной
         private float nextWanderTime;
         private float nextAttackTime;
         private float bodyScale = 1f;
@@ -321,7 +326,12 @@ namespace SurvivalLife.Enemies
             if (target == null || !target.IsAlive || Time.time >= nextRetarget)
             {
                 nextRetarget = Time.time + 0.75f;
-                target = FindTarget();
+                Health found = FindTarget();
+                if (found != target)
+                {
+                    lastInViewTime = float.NegativeInfinity; // нового врага за спиной ещё не заметил
+                    target = found;
+                }
             }
 
             bool seesTarget = target != null && target.IsAlive && CanSee(target);
@@ -329,6 +339,10 @@ namespace SurvivalLife.Enemies
             {
                 lastSeenTime = Time.time;
                 lastSeenPosition = target.transform.position;
+                if (InView(target))
+                {
+                    lastInViewTime = Time.time;
+                }
             }
 
             switch (CurrentState)
@@ -386,6 +400,10 @@ namespace SurvivalLife.Enemies
                     else
                     {
                         agent.SetDestination(seesTarget ? target.transform.position : lastSeenPosition);
+                        if (!seesTarget && ReachedDestination())
+                        {
+                            transform.Rotate(0f, lookAroundSpeed * slowMultiplier * Time.deltaTime, 0f);
+                        }
                     }
                     break;
 
@@ -599,17 +617,38 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
-            if (CurrentState != State.Wander && CurrentState != State.Investigate)
+            if (CurrentState == State.Attack || (CurrentState == State.Chase && Time.time - lastSeenTime < 0.1f))
+            {
+                return; // враг перед ним — на шум не отвлекается
+            }
+
+            if (Vector3.Distance(transform.position, position) > radius * hearingMultiplier * StealthFactor())
             {
                 return;
             }
-
-            if (Vector3.Distance(transform.position, position) <= radius * hearingMultiplier * StealthFactor())
+            if (CurrentState == State.Chase)
             {
-                investigatePoint = position;
-                SetState(State.Investigate);
+                // Потерял в погоне и услышал выстрел — бежит туда
+                lastSeenPosition = SnapToNavMesh(position);
+                lastSeenTime = Time.time;
+                return;
             }
+            investigatePoint = position;
+            SetState(State.Investigate);
         }
+
+        /// <summary>Перед глазами или совсем рядом (стены не проверяет).</summary>
+        private bool InView(Health candidate)
+        {
+            Vector3 flat = candidate.transform.position - transform.position;
+            flat.y = 0f;
+            return flat.magnitude <= closeSenseDistance || Vector3.Angle(transform.forward, flat) <= sightAngle * 0.5f;
+        }
+
+        /// <summary>Уже гонится за ним и только что видел: чует и за спиной.</summary>
+        private bool SensesBehind(Health candidate) =>
+            candidate == target && (CurrentState == State.Chase || CurrentState == State.Attack) &&
+            Time.time - lastInViewTime <= senseBehindTime;
 
         private bool CanSee(Health candidate)
         {
@@ -622,7 +661,7 @@ namespace SurvivalLife.Enemies
                 return false;
             }
 
-            if (distance > closeSenseDistance)
+            if (distance > closeSenseDistance && !SensesBehind(candidate))
             {
                 Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
                 if (Vector3.Angle(transform.forward, flat) > sightAngle * 0.5f)

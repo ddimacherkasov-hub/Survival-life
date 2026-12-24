@@ -584,7 +584,7 @@ namespace SurvivalLife.Enemies
             {
                 Vector3 shot = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * dir;
                 RaiderBullet.Fire(origin, shot, data.bulletSpeed, data.damage, data.range, player, bulletMaterial,
-                    body != null ? body.Muzzle : (Vector3?)null);
+                    body != null ? body.Muzzle : (Vector3?)null, transform.position);
             }
             NoiseEvents.Emit(transform.position, data.shotNoiseRadius); // стрельба стягивает зомби
             if (ammo <= 0)

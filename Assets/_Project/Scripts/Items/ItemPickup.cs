@@ -4,7 +4,7 @@ namespace SurvivalLife.Items
 {
     /// <summary>
     /// Предмет на земле. Подбирается сам, когда герой подходит близко.
-    /// Если рюкзак полон — остаётся лежать (или остаётся часть, что не влезла).
+    /// Если рюкзак полон — остаётся лежать (или остаётся часть, что не влезла). Сюжетные вещи берутся всегда.
     /// </summary>
     public class ItemPickup : MonoBehaviour
     {
@@ -82,7 +82,7 @@ namespace SurvivalLife.Items
                 return;
             }
 
-            int added = target.Add(item, amount);
+            int added = target.PickUp(item, amount);
             amount -= added;
             if (amount <= 0)
             {

@@ -89,6 +89,12 @@ namespace SurvivalLife.Items
         [Tooltip("Если это оружие (категория Weapon) — его параметры. Герой может стрелять из него, пока оно в рюкзаке")]
         public WeaponData weapon;
 
+        /// <summary>
+        /// Сюжетная вещь (деталь радио, сыворотка, дедовы наушники): без неё не пройти дальше, поэтому места не занимает
+        /// ни в рюкзаке, ни на складе и в рейд со склада не уходит.
+        /// </summary>
+        public bool IsStory => category == ItemCategory.Quest;
+
         /// <summary>Ящик склада: патроны — в ящик патронов, еда — в ящик еды, питьё — в ящик воды, остальное — общий склад.</summary>
         public StashBox Box => category == ItemCategory.Ammo ? StashBox.Ammo
             : category == ItemCategory.Food ? (drink ? StashBox.Water : StashBox.Food)

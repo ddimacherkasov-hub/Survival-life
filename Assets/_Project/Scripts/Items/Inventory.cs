@@ -63,6 +63,8 @@ namespace SurvivalLife.Items
 
         // Своё оружие без пустот между слотами; бесплатный пистолет сюда не входит — см. HasStarterWeapon
         private readonly List<ItemStack> weapons = new List<ItemStack>();
+        // Сюжетные вещи: ячеек не занимают, полный рюкзак им не помеха
+        private readonly List<ItemStack> story = new List<ItemStack>();
 
         [Tooltip("Максимальное суммарное снижение урона бронёй")]
         [Range(0f, 0.9f)] [SerializeField] private float maxArmor = 0.75f;
@@ -78,6 +80,9 @@ namespace SurvivalLife.Items
 
         /// <summary>Стволы в слотах (до трёх), без бесплатного пистолета. Стрелять можно только из них: ствол в рюкзаке — груз.</summary>
         public IReadOnlyList<ItemStack> Weapons => weapons;
+
+        /// <summary>Сюжетные находки (<see cref="ItemData.IsStory"/>): ячеек не занимают, выбросить нельзя.</summary>
+        public IReadOnlyList<ItemStack> Story => story;
 
         /// <summary>Бесплатный пистолет под рукой: есть свободный слот. Заняли все три — вернётся, когда слот освободится.</summary>
         public bool HasStarterWeapon => weapons.Count < WeaponSlotCount;
@@ -120,6 +125,10 @@ namespace SurvivalLife.Items
                 {
                     yield return s;
                 }
+                foreach (ItemStack s in story)
+                {
+                    yield return s;
+                }
             }
         }
 
@@ -130,6 +139,9 @@ namespace SurvivalLife.Items
 
         /// <summary>Содержимое рюкзака изменилось.</summary>
         public event Action Changed;
+
+        /// <summary>Герой что-то нашёл в рейде (предмет, сколько влезло) — для списка на экране.</summary>
+        public event Action<ItemData, int> PickedUp;
 
         private void Awake()
         {
@@ -168,10 +180,10 @@ namespace SurvivalLife.Items
             }
         }
 
-        /// <summary>Патроны лежат в подсумке, всё остальное — в рюкзаке.</summary>
+        /// <summary>Патроны лежат в подсумке, сюжетное — отдельно, всё остальное — в рюкзаке.</summary>
         private List<ItemStack> ListFor(ItemData item)
         {
-            return item != null && item.category == ItemCategory.Ammo ? ammoSlots : slots;
+            return item == null ? slots : item.IsStory ? story : item.category == ItemCategory.Ammo ? ammoSlots : slots;
         }
 
         /// <summary>Доп. ячейки рюкзака (навык «Грузоподъёмность»). Только добавляет — вещи не теряются.</summary>
@@ -189,12 +201,38 @@ namespace SurvivalLife.Items
             Changed?.Invoke();
         }
 
+        /// <summary>Подобрать найденное: как <see cref="Add"/>, но игрок увидит, что взял. Возвращает, сколько влезло.</summary>
+        public int PickUp(ItemData item, int amount)
+        {
+            int added = Add(item, amount);
+            if (added > 0)
+            {
+                PickedUp?.Invoke(item, added);
+            }
+            return added;
+        }
+
         /// <summary>Положить предметы. Возвращает, сколько реально поместилось.</summary>
         public int Add(ItemData item, int amount)
         {
             if (item == null || amount <= 0)
             {
                 return 0;
+            }
+
+            if (item.IsStory)
+            {
+                ItemStack held = story.Find(s => s.item == item);
+                if (held != null)
+                {
+                    held.count += amount;
+                }
+                else
+                {
+                    story.Add(new ItemStack(item, amount));
+                }
+                Changed?.Invoke();
+                return amount;
             }
 
             int remaining = amount;
@@ -471,6 +509,7 @@ namespace SurvivalLife.Items
                 }
             }
 
+            story.RemoveAll(s => s.IsEmpty);
             int held = remaining > 0 ? WeaponIndex(item) : -1;
             if (held >= 0)
             {
@@ -521,6 +560,11 @@ namespace SurvivalLife.Items
                 return 0;
             }
 
+            if (item.IsStory)
+            {
+                return int.MaxValue;
+            }
+
             int maxStack = Mathf.Max(1, item.maxStack);
             int space = 0;
             int equipIndex = EquipIndex(item);
@@ -561,6 +605,7 @@ namespace SurvivalLife.Items
                 slot.Clear();
             }
             weapons.Clear();
+            story.Clear();
             Changed?.Invoke();
         }
 

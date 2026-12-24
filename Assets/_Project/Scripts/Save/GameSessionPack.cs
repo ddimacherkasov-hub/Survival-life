@@ -123,9 +123,9 @@ namespace SurvivalLife.Save
             var use = new PackUse();
             foreach (ItemData item in PackOrder())
             {
-                if (item == exclude)
+                if (item == exclude || item.IsStory)
                 {
-                    continue;
+                    continue; // сюжетное места не занимает и в рейд не идёт: ждёт на базе, пока не разгрузят
                 }
                 int count = CountCarried(item);
                 int onHero = GoesOnHero(use, item) ? 1 : 0;

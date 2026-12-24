@@ -297,7 +297,7 @@ namespace SurvivalLife.Enemies
             for (int i = 0; i < pellets; i++)
             {
                 Vector3 shot = Quaternion.Euler(0f, Random.Range(-spread * 0.5f, spread * 0.5f), 0f) * dir;
-                RaiderBullet.Fire(origin, shot, 48f, damage, range, player, bulletMaterial, muzzle);
+                RaiderBullet.Fire(origin, shot, 48f, damage, range, player, bulletMaterial, muzzle, transform.position);
             }
             NoiseEvents.Emit(transform.position, 20f);
         }

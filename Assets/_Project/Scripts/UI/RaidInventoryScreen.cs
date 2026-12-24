@@ -62,6 +62,7 @@ namespace SurvivalLife.UI
         private Text detailsTitle;
         private Text detailsBody;
         private Text messageText;
+        private Text storyText; // сюжетные находки: своих ячеек у них нет
         private Button equipButton;
         private Button useButton;
         private Button dropButton;
@@ -180,6 +181,7 @@ namespace SurvivalLife.UI
             {
                 messageText.enabled = false;
             }
+            storyText.enabled = !messageText.enabled;
         }
 
         public void Open()
@@ -351,6 +353,13 @@ namespace SurvivalLife.UI
                 ItemStack s = i < inventory.AmmoSlots.Count ? inventory.AmmoSlots[i] : null;
                 FillCell(pouchCells[i], s, selectedSource == Source.Pouch && selectedIndex == i, null);
             }
+
+            var story = new List<string>();
+            foreach (ItemStack s in inventory.Story)
+            {
+                story.Add(Loc.Get(s.item.nameKey) + (s.count > 1 ? " ×" + s.count : string.Empty));
+            }
+            storyText.text = story.Count > 0 ? Loc.Format("ui.raid.bag.story", string.Join(", ", story)) : string.Empty;
 
             RefreshDetails();
         }
@@ -650,6 +659,12 @@ namespace SurvivalLife.UI
             messageText.color = new Color(1f, 0.7f, 0.3f);
             Place(messageText.rectTransform, 460f, -890f, 1050f, 50f);
             messageText.enabled = false;
+            storyText = CreateText("Story", t, string.Empty, 24, TextAnchor.MiddleLeft);
+            storyText.color = new Color(1f, 0.86f, 0.42f);
+            storyText.resizeTextForBestFit = true;
+            storyText.resizeTextMinSize = 14;
+            storyText.resizeTextMaxSize = 24;
+            Place(storyText.rectTransform, 460f, -890f, 1050f, 50f);
         }
 
         private Cell CreateCell(string cellName, Transform parent, float x, float y, float w, float h,

@@ -648,7 +648,7 @@ namespace SurvivalLife.Save
             int total = 0;
             foreach (ItemStack stack in stash)
             {
-                if (stack != null && stack.item != null && stack.item.Box == box)
+                if (stack != null && stack.item != null && stack.item.Box == box && !stack.item.IsStory)
                 {
                     total += stack.count;
                 }
@@ -664,8 +664,8 @@ namespace SurvivalLife.Save
 
         public bool IsBoxFull(StashBox box) => BoxCapacity(box) > 0 && BoxFree(box) <= 0;
 
-        /// <summary>Сколько штук этого предмета ещё влезет (в его ящик).</summary>
-        public int FreeFor(ItemData item) => item != null ? BoxFree(item.Box) : 0;
+        /// <summary>Сколько штук этого предмета ещё влезет (в его ящик). Сюжетное влезает всегда.</summary>
+        public int FreeFor(ItemData item) => item == null ? 0 : item.IsStory ? int.MaxValue : BoxFree(item.Box);
 
         /// <summary>
         /// Влезет ли на склад всё из incoming, если сначала забрать outgoing (обмен, награда за сданное).
@@ -678,7 +678,7 @@ namespace SurvivalLife.Save
             {
                 foreach (ItemStack stack in incoming)
                 {
-                    if (stack != null && stack.item != null && stack.count > 0)
+                    if (stack != null && stack.item != null && stack.count > 0 && !stack.item.IsStory)
                     {
                         need[stack.item.Box] = (need.TryGetValue(stack.item.Box, out int n) ? n : 0) + stack.count;
                     }
@@ -688,7 +688,7 @@ namespace SurvivalLife.Save
             {
                 foreach (ItemStack stack in outgoing)
                 {
-                    if (stack != null && stack.item != null && stack.count > 0 && need.ContainsKey(stack.item.Box))
+                    if (stack != null && stack.item != null && stack.count > 0 && !stack.item.IsStory && need.ContainsKey(stack.item.Box))
                     {
                         need[stack.item.Box] -= stack.count;
                     }

@@ -64,7 +64,7 @@ namespace SurvivalLife.Items
 
                 foreach (ItemStack stack in rolled)
                 {
-                    int added = inventory != null ? inventory.Add(stack.item, stack.count) : 0;
+                    int added = inventory != null ? inventory.PickUp(stack.item, stack.count) : 0;
                     int leftover = stack.count - added;
                     if (leftover > 0)
                     {
@@ -75,7 +75,7 @@ namespace SurvivalLife.Items
 
             foreach (ItemStack extra in extraItems)
             {
-                int added = inventory != null ? inventory.Add(extra.item, extra.count) : 0;
+                int added = inventory != null ? inventory.PickUp(extra.item, extra.count) : 0;
                 if (extra.count - added > 0)
                 {
                     DropNearby(extra.item, extra.count - added);
