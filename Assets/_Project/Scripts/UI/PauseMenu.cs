@@ -31,6 +31,13 @@ namespace SurvivalLife.UI
         private InputAction pauseAction;
         private SettingsWindow settings;
         private GameObject confirm;
+
+        /// <summary>В рейде — левее счётчика патронов: на вытянутом экране пауза ложилась на переключатель гранат.</summary>
+        private static Vector2 RaidButtonOffset => new Vector2(-300f, -16f);
+
+        /// <summary>База на планшете 4:3: полоса ресурсов занимает всю ширину, кнопка — под ней.</summary>
+        private static Vector2 TabletBaseOffset => new Vector2(-330f, -104f);
+
         private RaidInventoryScreen bag;
         private bool bagOpenLastFrame;
         private float previousTimeScale = 1f;
@@ -44,7 +51,8 @@ namespace SurvivalLife.UI
 
             Button pauseButton = MenuUi.Button(canvas.transform, "PauseButton", "II", Vector2.zero, new Vector2(90f, 90f), Open,
                 new Color(0.24f, 0.22f, 0.19f, 0.95f), 40);
-            MenuUi.Rect(pauseButton.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f), buttonOffset, new Vector2(90f, 90f));
+            MenuUi.Rect(pauseButton.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f),
+                isRaid ? RaidButtonOffset : Screen.width < Screen.height * 1.6f ? TabletBaseOffset : buttonOffset, new Vector2(90f, 90f));
 
             root = new GameObject("Pause", typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);

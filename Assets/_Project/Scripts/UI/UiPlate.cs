@@ -68,6 +68,10 @@ namespace SurvivalLife.UI
             Rect rect = graphic.rectTransform.rect;
             Color32 color = graphic.color;
             Kind shown = kind != Kind.Card ? kind : graphic.color.grayscale > 0.5f ? Kind.Paper : Kind.Row;
+            if (kind == Kind.Card && color.a > 128)
+            {
+                color.a = 255; // карточка ложится поверх окон: строки под ней не должны просвечивать
+            }
             Vector2 half = rect.size * 0.5f;
             // Свой рисунок сколов у каждой плашки, но одинаковый от кадра к кадру
             float seed = Mathf.Repeat(transform.GetSiblingIndex() * 0.371f + name.Length * 0.137f + half.x * 0.0131f + half.y * 0.0217f, 1f);

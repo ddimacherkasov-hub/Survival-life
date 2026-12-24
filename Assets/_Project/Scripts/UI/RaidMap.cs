@@ -777,7 +777,8 @@ namespace SurvivalLife.UI
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             var outline = rect.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.6f);
+            // Тёмным названиям на светлой карте — светлая обводка: с чёрной буквы сливались
+            outline.effectColor = color.grayscale < 0.35f ? new Color(0.93f, 0.87f, 0.72f, 0.75f) : new Color(0f, 0f, 0f, 0.6f);
             return rect;
         }
 

@@ -40,6 +40,7 @@ namespace SurvivalLife.UI
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             Canvas touch = null;
+            RectTransform banner = null;
             int touchOrder = -1;
             foreach (GameObject root in scene.GetRootGameObjects())
             {
@@ -52,6 +53,7 @@ namespace SurvivalLife.UI
                         if (canvas.name == "BaseUI" && canvas.sortingOrder > 0)
                         {
                             touchOrder = canvas.sortingOrder - 1;
+                            banner = canvas.transform.Find("BackpackBanner") as RectTransform;
                         }
                         else if (canvas.GetComponent<TouchControlsVisibility>() != null)
                         {
@@ -63,6 +65,25 @@ namespace SurvivalLife.UI
             if (touch != null && touchOrder >= 0)
             {
                 touch.sortingOrder = touchOrder;
+            }
+            // На вытянутом экране кнопки слева наезжали на плашку «Рюкзак» — ей свободно справа, под кнопкой героя
+            if (banner != null)
+            {
+                banner.anchorMin = banner.anchorMax = banner.pivot = Vector2.one;
+                banner.anchoredPosition = new Vector2(-38f, -250f);
+                banner.sizeDelta = new Vector2(430f, banner.sizeDelta.y); // левее — карточка обучения
+                if (banner.GetComponentInChildren<Text>(true) is Text label)
+                {
+                    label.rectTransform.sizeDelta = new Vector2(400f, label.rectTransform.sizeDelta.y);
+                }
+                // Часы и цель стояли поверх окон: «Журнал» просвечивал сквозь заголовок
+                foreach (string behind in new[] { "GoalLine", "ClockPanel" })
+                {
+                    if (banner.parent.Find(behind) is Transform line)
+                    {
+                        line.SetAsFirstSibling();
+                    }
+                }
             }
         }
 
@@ -161,8 +182,11 @@ namespace SurvivalLife.UI
                 }
                 return;
             }
-            if (name.EndsWith("Card"))
+            if (name.EndsWith("Card") || name.Contains("Toast"))
             {
+                Color solid = image.color; // под карточкой бывает открытое окно: сквозь неё не должно быть видно строк
+                solid.a = Mathf.Max(solid.a, 0.98f);
+                image.color = solid;
                 Set(image, UiPlate.Kind.Card, 6f, false);
             }
             else if (image.color.grayscale > 0.6f && name != "CellTemplate")
@@ -212,6 +236,10 @@ namespace SurvivalLife.UI
             {
                 RectOffset p = layout.padding;
                 layout.padding = new RectOffset(p.left + 10, p.right + 10, p.top + 12, p.bottom + 10);
+            }
+            if (image.GetComponent<UiWindowFit>() == null)
+            {
+                image.gameObject.AddComponent<UiWindowFit>();
             }
             Set(image, UiPlate.Kind.Window, 9f, true);
         }

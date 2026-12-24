@@ -350,6 +350,8 @@ namespace SurvivalLife.UI
             {
                 return;
             }
+            // Окно только что открыли: размеры ещё не посчитаны, и комната рисовалась крошечной в углу
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)root.transform);
             Vector2 area = gridArea.rect.size;
             float cell = Mathf.Floor(Mathf.Min(area.x / size.x, area.y / size.y));
             var origin = new Vector2((area.x - cell * size.x) * 0.5f, (area.y - cell * size.y) * 0.5f);
@@ -433,6 +435,23 @@ namespace SurvivalLife.UI
             {
                 palette[i].gameObject.SetActive(false);
             }
+            FitSide();
+        }
+
+        /// <summary>Мебели больше, чем было задумано: кнопки «Повернуть» и «Закрыть» вылезали под окно. Окно растёт под столбик.</summary>
+        private void FitSide()
+        {
+            var side = paletteTemplate.transform.parent as RectTransform;
+            if (side == null || !side.TryGetComponent(out VerticalLayoutGroup column) || !side.TryGetComponent(out LayoutElement own)
+                || !side.parent.TryGetComponent(out LayoutElement whole))
+            {
+                return;
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(side);
+            float height = Mathf.Max(500f, column.preferredHeight);
+            own.preferredHeight = height;
+            whole.minHeight = height;
+            whole.preferredHeight = height;
         }
 
         private static Button GetPooled(List<Button> pool, Button template, string prefix, int index)

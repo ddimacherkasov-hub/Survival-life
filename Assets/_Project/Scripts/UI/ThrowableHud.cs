@@ -22,7 +22,15 @@ namespace SurvivalLife.UI
             Refresh();
         }
 
-        private void Start() => Refresh();
+        private void Start()
+        {
+            // С экранными кнопками на этом месте рюкзак — надпись встаёт левее него
+            if (text != null && FindAnyObjectByType<TouchControlsVisibility>() != null)
+            {
+                text.rectTransform.anchoredPosition += new Vector2(-130f, 0f);
+            }
+            Refresh();
+        }
 
         private void OnDisable()
         {
