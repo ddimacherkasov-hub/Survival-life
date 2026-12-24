@@ -28,6 +28,7 @@ namespace SurvivalLife.EditorTools
     public static class BaseSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/" + SceneNames.Base + ".unity";
+        private const string TraderVanPrefab = "Assets/_Project/Art/Models/Props/Base/TraderVan.prefab";
 
         [MenuItem("Survival Life/Create Base Prototype Scene")]
         public static void CreateScene()
@@ -657,16 +658,31 @@ namespace SurvivalLife.EditorTools
             var van = new GameObject("TraderVan");
             van.transform.SetParent(gate.transform, false);
             van.transform.localPosition = new Vector3(4.5f, 0f, -4.5f);
-            Material vanBody = PrototypeSceneBuilder.GetOrCreateMaterial("TraderVan", new Color(0.55f, 0.42f, 0.25f));
-            Material vanCab = PrototypeSceneBuilder.GetOrCreateMaterial("TraderVanCab", new Color(0.25f, 0.3f, 0.32f));
-            AddVanPart(van.transform, "Body", new Vector3(0f, 1.15f, -0.6f), new Vector3(2.2f, 1.9f, 3.2f), vanBody);
-            AddVanPart(van.transform, "Cab", new Vector3(0f, 0.85f, 1.6f), new Vector3(2.1f, 1.3f, 1.3f), vanCab);
-            AddVanPart(van.transform, "Awning", new Vector3(-1.5f, 2.0f, -0.6f), new Vector3(0.9f, 0.08f, 2.8f),
-                PrototypeSceneBuilder.GetOrCreateMaterial("TraderAwning", new Color(0.75f, 0.3f, 0.2f)));
+            var vanModel = AssetDatabase.LoadAssetAtPath<GameObject>(TraderVanPrefab);
+            if (vanModel != null)
+            {
+                // Модель — Art/Models/Props/Base/TraderVan.prefab: нос к ограде, прилавок к дороге. Без неё — кубики ниже
+                PrefabUtility.InstantiatePrefab(vanModel, van.transform);
+            }
+            else
+            {
+                Material vanBody = PrototypeSceneBuilder.GetOrCreateMaterial("TraderVan", new Color(0.55f, 0.42f, 0.25f));
+                Material vanCab = PrototypeSceneBuilder.GetOrCreateMaterial("TraderVanCab", new Color(0.25f, 0.3f, 0.32f));
+                AddVanPart(van.transform, "Body", new Vector3(0f, 1.15f, -0.6f), new Vector3(2.2f, 1.9f, 3.2f), vanBody);
+                AddVanPart(van.transform, "Cab", new Vector3(0f, 0.85f, 1.6f), new Vector3(2.1f, 1.3f, 1.3f), vanCab);
+                AddVanPart(van.transform, "Awning", new Vector3(-1.5f, 2.0f, -0.6f), new Vector3(0.9f, 0.08f, 2.8f),
+                    PrototypeSceneBuilder.GetOrCreateMaterial("TraderAwning", new Color(0.75f, 0.3f, 0.2f)));
+            }
             // Фургон твёрдый: герой подходит к нему с площадки — открывается окно торговца
             var vanCollider = van.AddComponent<BoxCollider>();
-            vanCollider.center = new Vector3(0f, 1f, 0.2f);
-            vanCollider.size = new Vector3(2.2f, 2f, 4.6f);
+            vanCollider.center = vanModel != null ? new Vector3(0f, 1.2f, 0.05f) : new Vector3(0f, 1f, 0.2f);
+            vanCollider.size = vanModel != null ? new Vector3(2.05f, 2.4f, 5.5f) : new Vector3(2.2f, 2f, 4.6f);
+            if (vanModel != null)
+            {
+                var goods = van.AddComponent<BoxCollider>(); // товар на земле под прилавком
+                goods.center = new Vector3(-1.35f, 0.4f, -0.2f);
+                goods.size = new Vector3(0.75f, 0.8f, 1.5f);
+            }
             BuildTraderFigure(van.transform);
             van.SetActive(false);
             var trader = camp.gameObject.AddComponent<TraderController>();
@@ -2376,7 +2392,7 @@ namespace SurvivalLife.EditorTools
         /// </summary>
         private static void BuildTraderFigure(Transform van)
         {
-            var door = new Vector3(-2.1f, 0f, 1.9f);   // у двери кабины
+            var door = new Vector3(-2.1f, 0f, 1f);     // у двери кабины
             var stand = new Vector3(-2.5f, 0f, -0.6f); // перед навесом (навес на 2 м — шляпа под ним не влезает)
             // Лицом к воротам: они в начале координат Gate, фургон — его дочерний объект без поворота
             GameObject figure = BuildArrivingFigure(van, "Trader", "trader", 2.3f, door, stand, -van.localPosition);

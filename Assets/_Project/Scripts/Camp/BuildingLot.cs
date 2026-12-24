@@ -40,6 +40,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private GameObject lockedPrefab;
         [Tooltip("Модели ловушек перед оградой: Trap_<id ловушки>. Нет нужной — ряд кольев из брусков")]
         [SerializeField] private GameObject[] trapPrefabs = new GameObject[0];
+        [Tooltip("Детали строительных лесов; пусто — леса из простых брусков")]
+        [SerializeField] private ScaffoldKit scaffoldKit;
 
         private MaterialPropertyBlock block;
         private GameObject visual;
@@ -53,6 +55,8 @@ namespace SurvivalLife.Camp
         // ---------- Стройка (18.12): леса, подъём из-под земли по готовности, пыль и «подпрыг» по окончании ----------
         private System.Func<float> progressSource;
         private GameObject scaffold;
+        /// <summary>Сетка лесов из <see cref="scaffoldKit"/>: собрана на ходу, удаляем сами.</summary>
+        private Mesh scaffoldMesh;
         /// <summary>Первая стройка без модели: коробка растёт по готовности.</summary>
         private GameObject risingBox;
         private float riseHeight;
@@ -304,6 +308,11 @@ namespace SurvivalLife.Camp
                 Destroy(scaffold);
                 scaffold = null;
             }
+            if (scaffoldMesh != null)
+            {
+                Destroy(scaffoldMesh);
+                scaffoldMesh = null;
+            }
             if (risingBox != null)
             {
                 Destroy(risingBox);
@@ -356,6 +365,7 @@ namespace SurvivalLife.Camp
                         SetColor(rising, Color.Lerp(BaseColor, new Color(0.6f, 0.5f, 0.38f), 0.35f));
                         riseHeight = fullHeight;
                     }
+                    renderer.enabled = scaffoldKit == null; // с деталями вместо тёмной плиты — вскопанная земля и брусья
                     BuildScaffold(riseHeight);
                     UpdateConstruction();
                 }
@@ -402,14 +412,22 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Леса: столбы по углам, доски-ярусы по периметру и раскосы — из брусков, по размеру участка.</summary>
+        /// <summary>Леса: столбы, доски-ярусы по периметру и раскосы, по размеру участка — из деталей или простых брусков.</summary>
         private void BuildScaffold(float height)
         {
-            scaffold = new GameObject("Scaffold");
-            scaffold.transform.SetParent(transform, false);
             float hx = footprint.x * 0.46f;
             float hz = footprint.y * 0.46f;
             float top = Mathf.Max(1f, height + 0.3f);
+            // Ярусы досок по периметру (через ~1.2 м)
+            int tiers = Mathf.Clamp(Mathf.RoundToInt(top / 1.2f), 1, 4);
+            if (scaffoldKit != null)
+            {
+                scaffold = scaffoldKit.Build(transform, new Vector2(hx, hz), top, tiers,
+                    Level == 0 ? footprint * 0.4f : Vector2.zero, out scaffoldMesh);
+                return;
+            }
+            scaffold = new GameObject("Scaffold");
+            scaffold.transform.SetParent(transform, false);
             Color wood = new Color(0.62f, 0.47f, 0.3f);
             Color plank = new Color(0.52f, 0.38f, 0.24f);
             const float pole = 0.12f;
@@ -417,8 +435,6 @@ namespace SurvivalLife.Camp
             {
                 ScaffoldBar(new Vector3(corner.x, top * 0.5f, corner.y), new Vector3(pole, top, pole), wood);
             }
-            // Ярусы досок по периметру (через ~1.2 м)
-            int tiers = Mathf.Clamp(Mathf.RoundToInt(top / 1.2f), 1, 4);
             for (int t = 1; t <= tiers; t++)
             {
                 float y = top * t / (tiers + 0.3f);
@@ -800,8 +816,9 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
-        public void SetPrefabsInEditor(GameObject lockSign, GameObject[] traps)
+        public void SetPrefabsInEditor(GameObject lockSign, GameObject[] traps, ScaffoldKit scaffolds)
         {
+            scaffoldKit = scaffolds;
             lockedPrefab = lockSign;
             trapPrefabs = traps;
         }

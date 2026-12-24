@@ -273,6 +273,26 @@ namespace SurvivalLife.EditorTools
             group.SetLODs(lods);
         }
 
+        /// <summary>Набор деталей строительных лесов; нет моделей — null, леса из простых брусков.</summary>
+        private static ScaffoldKit BaseScaffoldKit()
+        {
+            GameObject Piece(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + $"Scaffold_{name}.prefab");
+            if (Piece("Pole") == null)
+            {
+                return null;
+            }
+            const string path = "Assets/_Project/Data/Buildings/ScaffoldKit.asset";
+            var kit = AssetDatabase.LoadAssetAtPath<ScaffoldKit>(path);
+            if (kit == null)
+            {
+                kit = ScriptableObject.CreateInstance<ScaffoldKit>();
+                AssetDatabase.CreateAsset(kit, path);
+            }
+            kit.SetupInEditor(Piece);
+            EditorUtility.SetDirty(kit);
+            return kit;
+        }
+
         private static void DressLots(CampController camp)
         {
             string path = BaseFolder + "M_LotPlate.mat";
@@ -286,12 +306,13 @@ namespace SurvivalLife.EditorTools
             EditorUtility.SetDirty(material);
             var sign = AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + "LockSign.prefab");
             GameObject[] traps = new[] { "stakes", "wire" }.Select(id => AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + $"Trap_{id}.prefab")).ToArray();
+            ScaffoldKit scaffolds = BaseScaffoldKit();
             foreach (BuildingLot lot in camp.GetComponentsInChildren<BuildingLot>(true))
             {
                 var plate = JunkChild(lot.transform, "Plate").GetComponent<MeshRenderer>();
                 plate.sharedMaterial = material;
                 plate.shadowCastingMode = ShadowCastingMode.Off;
-                lot.SetPrefabsInEditor(sign, traps);
+                lot.SetPrefabsInEditor(sign, traps, scaffolds);
             }
         }
 
