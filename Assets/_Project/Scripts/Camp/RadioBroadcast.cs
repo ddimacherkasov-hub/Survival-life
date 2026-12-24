@@ -362,7 +362,10 @@ namespace SurvivalLife.Camp
                 marker.name = "Visitor_" + i;
                 marker.transform.localPosition = visitorTemplate.transform.localPosition + Vector3.right * (1.2f * i);
                 marker.SetActive(true);
-                ResidentFigure.Attach(marker, looks != null ? looks.SkinFor(State.visitors[i]) : null);
+                if (looks != null)
+                {
+                    looks.Dress(ResidentFigure.Attach(marker, looks.SkinFor(State.visitors[i])), State.visitors[i]);
+                }
                 markers.Insert(i, marker);
                 shown.Insert(i, State.visitors[i]);
             }

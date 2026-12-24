@@ -85,6 +85,10 @@ namespace SurvivalLife.EditorTools
                 {
                     looks.looks[i].skin = LoadSkin(defaults[i].skin);
                 }
+                if (looks.looks[i].wardrobe == null)
+                {
+                    looks.looks[i].wardrobe = WardrobeMenu.GetOrCreate(defaults[i].skin);
+                }
                 if (noPlaces && string.IsNullOrEmpty(looks.looks[i].trade))
                 {
                     looks.looks[i].trade = defaults[i].trade; // ассет старше рабочих мест

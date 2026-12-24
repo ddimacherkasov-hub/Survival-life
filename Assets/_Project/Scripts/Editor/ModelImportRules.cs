@@ -9,7 +9,7 @@ namespace SurvivalLife.EditorTools
     /// • Art/Models/** — FBX: оси и масштаб (Bake Axis Conversion), без камер и света, материалы через URP;
     ///   Characters/ — скелет Humanoid (не люди — Generic с клипами в том же файле, <see cref="CreatureModels"/>;
     ///   боссы со своими анимациями — Humanoid с клипами в том же файле, <see cref="BossModels"/>);
-///   Weapons/, Props/ — без скелета и анимаций.
+    ///   Wear/ — вещи жителей на их скелете; Weapons/, Props/ — без скелета и анимаций.
     /// • Art/Animations/** — Humanoid, клипы на месте (корень не уезжает), Idle/Walk/Run/Aim — по кругу.
     /// • Текстуры персонажей до 2048, детализация по пресету графики. Остальные до 1024
     ///   (оружие и пропы на телефоне до 512), карты металла/шероховатости/AO — линейные.
@@ -20,6 +20,7 @@ namespace SurvivalLife.EditorTools
         public const string CharactersFolder = ModelsRoot + "Characters";
         public const string WeaponsFolder = ModelsRoot + "Weapons";
         public const string PropsFolder = ModelsRoot + "Props";
+        public const string WearFolder = ModelsRoot + "Wear";
         public const string AnimationsRoot = "Assets/_Project/Art/Animations/";
 
         private void OnPreprocessModel()
@@ -44,7 +45,16 @@ namespace SurvivalLife.EditorTools
             importer.meshCompression = ModelImporterMeshCompression.Low;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
 
-            if (character && CreatureModels.IsCreaturePath(assetPath))
+            if (assetPath.StartsWith(WearFolder + "/"))
+            {
+                // Вещи жителей: скелет как у самих жителей (Generic), материалы — свои (Wardrobe)
+                importer.animationType = ModelImporterAnimationType.Generic;
+                importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+                importer.importAnimation = false;
+                importer.optimizeGameObjects = false;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            }
+            else if (character && CreatureModels.IsCreaturePath(assetPath))
             {
                 CreatureModels.ConfigureModel(importer);
             }
@@ -141,7 +151,7 @@ namespace SurvivalLife.EditorTools
             }
 
             bool small = assetPath.StartsWith(WeaponsFolder + "/") || assetPath.StartsWith(PropsFolder + "/");
-            bool character = assetPath.StartsWith(CharactersFolder + "/");
+            bool character = assetPath.StartsWith(CharactersFolder + "/") || assetPath.StartsWith(WearFolder + "/");
             importer.maxTextureSize = character ? 2048 : 1024;
             if (character)
             {

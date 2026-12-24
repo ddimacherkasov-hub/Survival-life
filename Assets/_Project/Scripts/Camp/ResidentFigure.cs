@@ -180,6 +180,7 @@ namespace SurvivalLife.Camp
             {
                 gun.enabled = armed && !asleep;
             }
+            ShowThing(asleep, armed);
             for (int i = 1; i < tools.Length; i++)
             {
                 bool busy = i == (int)work && !asleep;

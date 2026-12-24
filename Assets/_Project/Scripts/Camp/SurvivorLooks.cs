@@ -35,6 +35,8 @@ namespace SurvivalLife.Camp
             public string trade;
             [Tooltip("Боец: так выглядят только те, чьё имя в списке. Человек с незнакомым именем его лица не получит")]
             public bool fighter;
+            [Tooltip("Наряды этой модели, у каждого имени свой; пусто — все одеты одинаково")]
+            public Wardrobe wardrobe;
         }
 
         [Serializable]
@@ -75,6 +77,16 @@ namespace SurvivalLife.Camp
         /// <summary>Он выглядит бойцом (автомат или дробовик, разгрузка).</summary>
         public bool IsFighter(SurvivorState survivor) => LookFor(survivor)?.fighter ?? false;
 
+        /// <summary>Одеть его модель: у людей с одной моделью разная одежда.</summary>
+        public void Dress(ResidentFigure figure, SurvivorState survivor)
+        {
+            Wardrobe wardrobe = LookFor(survivor)?.wardrobe;
+            if (figure != null && wardrobe != null)
+            {
+                figure.Wear(wardrobe, wardrobe.OutfitFor(SurvivorNames.Key(survivor.name), Hash(survivor) / Mathf.Max(1, looks.Count)));
+            }
+        }
+
         private Look LookFor(SurvivorState survivor)
         {
             if (survivor == null || looks.Count == 0)
@@ -88,13 +100,20 @@ namespace SurvivalLife.Camp
                     return look;
                 }
             }
+            int sum = Hash(survivor);
+            List<Look> common = looks.FindAll(l => !l.fighter);
+            return common.Count > 0 ? common[sum % common.Count] : null;
+        }
+
+        /// <summary>Число для человека с незнакомым именем: всегда одно и то же.</summary>
+        private static int Hash(SurvivorState survivor)
+        {
             int sum = 0;
             foreach (char letter in survivor.id ?? survivor.name ?? string.Empty)
             {
                 sum = (sum * 31 + letter) & 0xffff;
             }
-            List<Look> common = looks.FindAll(l => !l.fighter);
-            return common.Count > 0 ? common[sum % common.Count] : null;
+            return sum;
         }
     }
 }
