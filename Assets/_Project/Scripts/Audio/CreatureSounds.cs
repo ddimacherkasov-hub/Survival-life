@@ -44,13 +44,8 @@ namespace SurvivalLife.Audio
         /// <summary>Все, у кого сейчас есть голос.</summary>
         internal static IReadOnlyList<CreatureSounds> All => all;
 
-        /// <summary>Ноги: у кого слышны шаги (<see cref="EnemySteps"/>). null — у босса свои шаги, личинка ползает.</summary>
+        /// <summary>Ноги: у кого слышны шаги (<see cref="EnemySteps"/>), у личинки — хлюпанье. null — у босса свои шаги.</summary>
         internal EnemyFeet Feet { get; private set; }
-
-        internal bool IsRaider => raider != null;
-
-        /// <summary>Крупный — басовитее.</summary>
-        internal float Pitch => pitch;
 
         /// <summary>Знает ли звук такое существо (бочки, замки и громкоговорители — не существа).</summary>
         public static bool Fits(Health target) =>
@@ -103,9 +98,10 @@ namespace SurvivalLife.Audio
                 idleCue = alertCue = attackCue = hurtCue = null; // кладка личинок
                 deathCue = "bag_burst";
             }
-            if (boss == null && (raider != null || (zombie != null && (zombie.Data == null || zombie.Data.id != "larva"))))
+            if (boss == null && (raider != null || zombie != null))
             {
-                Feet = new EnemyFeet(transform);
+                bool larva = zombie != null && zombie.Data != null && zombie.Data.id == "larva";
+                Feet = new EnemyFeet(transform, raider != null ? StepKind.Raider : larva ? StepKind.Larva : StepKind.Zombie, pitch);
             }
             nextIdle = Time.time + Random.Range(1f, 9f);
         }
@@ -316,6 +312,7 @@ namespace SurvivalLife.Audio
                 return;
             }
             dead = true;
+            Feet?.Mute();
             Feet = null;
             SoundPlayer.PlayAt(deathCue, transform.position, 1f, pitch);
             if (zombie != null || raider != null)

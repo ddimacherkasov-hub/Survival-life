@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Player;
 using UnityEngine;
@@ -7,10 +8,12 @@ using UnityEngine.SceneManagement;
 namespace SurvivalLife.Audio
 {
     /// <summary>
-    /// Шаги зомби и рейдеров в рейде: слышно, кто подходит, с какой стороны и насколько близко.
-    /// Чтобы толпа не гудела, звучат только несколько ближайших (кого игрок не видит — раньше тех, кто перед глазами), каждый
-    /// следующий тише. Голоса у шагов свои: выстрелам и рыку они места не занимают.
-    /// Громкость и дальность — звуки step_zombie_… и step_raider_… в SoundLibrary.asset, остальное — раздел «Шаги врагов» там же.
+    /// Шаги врагов: зомби и рейдеры в рейде, орда и рейдеры в бою за базу; личинки не шагают, а хлюпают на каждом рывке тела.
+    /// Слышно, кто подходит, с какой стороны и насколько близко. Чтобы толпа не гудела, звучат только несколько ближайших
+    /// (в рейде кого игрок не видит — раньше тех, кто перед глазами; на базе — только те, кто идёт, а не стоит у ограды),
+    /// каждый следующий тише. Голоса у шагов свои: выстрелам и рыку они места не занимают.
+    /// Громкость и дальность — звуки step_zombie_…, step_raider_… и step_larva в SoundLibrary.asset, остальное — раздел
+    /// «Шаги врагов» там же.
     /// </summary>
     public class EnemySteps : MonoBehaviour
     {
@@ -21,15 +24,17 @@ namespace SurvivalLife.Audio
 
         private struct Near
         {
-            public CreatureSounds Creature;
+            public EnemyFeet Feet;
             public float Score;
         }
 
         private readonly List<Near> near = new List<Near>();
         private readonly List<AudioSource> sources = new List<AudioSource>();
+        private readonly Dictionary<BattleFigure, EnemyFeet> figures = new Dictionary<BattleFigure, EnemyFeet>();
         private Transform hero;
         private Camera cam;
-        private bool raid;
+        private NightBattleView battle;
+        private SceneKind scene;
         private string zombieCue;
         private string raiderCue;
         private float nextChoose;
@@ -42,17 +47,21 @@ namespace SurvivalLife.Audio
 
         private void OnDestroy() => SceneManager.sceneLoaded -= OnSceneLoaded;
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Adopt();
+        private void OnSceneLoaded(Scene loaded, LoadSceneMode mode) => Adopt();
 
         private void Adopt()
         {
             near.Clear();
+            figures.Clear();
             nextChoose = 0f;
-            raid = SoundScene.Current == SceneKind.Raid;
-            var movement = raid ? FindAnyObjectByType<PlayerMovement>() : null;
+            scene = SoundScene.Current;
+            var movement = scene == SceneKind.Raid ? FindAnyObjectByType<PlayerMovement>() : null;
             hero = movement != null ? movement.transform : null;
+            battle = scene == SceneKind.Base ? FindAnyObjectByType<NightBattleView>() : null;
             SoundLibrary library = SoundPlayer.Library;
-            LocationSound place = raid && library != null ? library.ForLocation(SoundScene.LocationId) : null;
+            LocationSound place = library == null ? null
+                : scene == SceneKind.Raid ? library.ForLocation(SoundScene.LocationId)
+                : scene == SceneKind.Base ? library.baseCamp : null;
             string ground = place != null ? place.steps : "step_dirt";
             zombieCue = CueFor(library, ground, "zombie");
             raiderCue = CueFor(library, ground, "raider");
@@ -66,11 +75,27 @@ namespace SurvivalLife.Audio
             return library != null && library.Find(cue) != null ? cue : prefix + "dirt";
         }
 
+        private SoundCue CueOf(SoundLibrary library, EnemyFeet feet) => library.Find(
+            feet.Kind == StepKind.Raider ? raiderCue : feet.Kind == StepKind.Larva ? "step_larva" : zombieCue);
+
+        /// <summary>На базе «уши» — центр экрана, а не герой, и ограда от них далеко: шаги слышны с большего расстояния.</summary>
+        private float Reach(SoundLibrary library) => battle != null ? library.stepBaseReach : 1f;
+
         private void LateUpdate()
         {
             SoundLibrary library = SoundPlayer.Library;
-            if (!raid || hero == null || library == null || Time.timeScale <= 0f)
+            if (library == null || Time.timeScale <= 0f)
             {
+                return;
+            }
+            bool fight = battle != null && battle.IsActive;
+            if (hero == null && !fight)
+            {
+                if (figures.Count > 0)
+                {
+                    figures.Clear();
+                    near.Clear();
+                }
                 return;
             }
             if (Time.time >= nextChoose)
@@ -80,10 +105,10 @@ namespace SurvivalLife.Audio
             }
             for (int i = 0; i < near.Count; i++)
             {
-                CreatureSounds creature = near[i].Creature;
-                if (creature != null && creature.Feet != null && creature.Feet.Step(library, Time.deltaTime))
+                EnemyFeet feet = near[i].Feet;
+                if (feet.Alive && feet.Step(library, Time.deltaTime))
                 {
-                    Play(library, creature, i);
+                    Play(library, feet, i);
                 }
             }
         }
@@ -96,45 +121,81 @@ namespace SurvivalLife.Audio
             {
                 cam = Camera.main;
             }
-            SoundCue zombie = library.Find(zombieCue);
-            SoundCue raider = library.Find(raiderCue);
-            Vector3 ears = SoundPlayer.EarPosition;
+            if (battle != null)
+            {
+                ChooseInBattle(library);
+                return;
+            }
             IReadOnlyList<CreatureSounds> all = CreatureSounds.All;
             for (int i = 0; i < all.Count; i++)
             {
-                CreatureSounds creature = all[i];
-                SoundCue cue = creature.IsRaider ? raider : zombie;
-                if (cue == null || creature.Feet == null)
+                if (all[i].Feet != null)
                 {
-                    continue;
-                }
-                Vector3 way = creature.transform.position - ears;
-                float distance = way.sqrMagnitude;
-                if (distance > cue.maxDistance * cue.maxDistance)
-                {
-                    continue;
-                }
-                float score = distance * Mathf.Lerp(1f, UnseenFirst, Unseen(creature.transform.position));
-                int at = near.Count;
-                while (at > 0 && near[at - 1].Score > score)
-                {
-                    at--;
-                }
-                if (at >= library.stepEnemies)
-                {
-                    continue;
-                }
-                near.Insert(at, new Near { Creature = creature, Score = score });
-                if (near.Count > library.stepEnemies)
-                {
-                    near.RemoveAt(near.Count - 1);
+                    Consider(library, all[i].Feet);
                 }
             }
         }
 
-        /// <summary>0 — враг перед глазами, 1 — у героя за спиной или за краем экрана.</summary>
+        /// <summary>Бой за базу: фигуры — картинка без событий, поэтому берём их прямо из-под NightBattleView.</summary>
+        private void ChooseInBattle(SoundLibrary library)
+        {
+            Transform root = battle.transform;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                if (!root.GetChild(i).TryGetComponent(out BattleFigure figure))
+                {
+                    continue;
+                }
+                if (!figures.TryGetValue(figure, out EnemyFeet feet))
+                {
+                    feet = new EnemyFeet(figure.transform, figure is RaidFigure ? StepKind.Raider : StepKind.Zombie);
+                    figures.Add(figure, feet);
+                }
+                // Ближе всех всегда те, кто уже стоит у ограды: они бы заняли все места и молчали
+                if (feet.MovedSinceLastCheck() && feet.Alive)
+                {
+                    Consider(library, feet);
+                }
+            }
+        }
+
+        private void Consider(SoundLibrary library, EnemyFeet feet)
+        {
+            SoundCue cue = CueOf(library, feet);
+            if (cue == null)
+            {
+                return;
+            }
+            float distance = (feet.Position - SoundPlayer.EarPosition).sqrMagnitude;
+            float reach = cue.maxDistance * Reach(library);
+            if (distance > reach * reach)
+            {
+                return;
+            }
+            float score = distance * Mathf.Lerp(1f, UnseenFirst, Unseen(feet.Position));
+            int at = near.Count;
+            while (at > 0 && near[at - 1].Score > score)
+            {
+                at--;
+            }
+            if (at >= library.stepEnemies)
+            {
+                return;
+            }
+            near.Insert(at, new Near { Feet = feet, Score = score });
+            if (near.Count > library.stepEnemies)
+            {
+                near.RemoveAt(near.Count - 1);
+            }
+        }
+
+        /// <summary>0 — враг перед глазами, 1 — у героя за спиной или за краем экрана. На базе спины нет: всегда 0.</summary>
         private float Unseen(Vector3 position)
         {
+            if (hero == null)
+            {
+                return 0f;
+            }
             if (cam != null)
             {
                 Vector3 view = cam.WorldToViewportPoint(position);
@@ -148,19 +209,23 @@ namespace SurvivalLife.Audio
             return way.sqrMagnitude < 0.01f ? 1f : 0.5f - 0.5f * Vector3.Dot(hero.forward, way.normalized);
         }
 
-        private void Play(SoundLibrary library, CreatureSounds creature, int rank)
+        private void Play(SoundLibrary library, EnemyFeet feet, int rank)
         {
-            SoundCue cue = library.Find(creature.IsRaider ? raiderCue : zombieCue);
+            SoundCue cue = CueOf(library, feet);
             if (cue == null)
             {
                 return;
             }
-            Vector3 position = creature.transform.position;
-            // Источник сам затихает с расстоянием по прямой; ещё раз то же — и по громкости ясно, далеко враг или рядом
-            float closeness = Mathf.InverseLerp(cue.maxDistance, cue.minDistance, Vector3.Distance(position, SoundPlayer.EarPosition));
-            float volume = cue.volume * GameSettings.Volume(cue.channel) * closeness
-                * Mathf.Lerp(library.stepInFront, 1f, Mathf.SmoothStep(0f, 1f, Unseen(position)))
-                * Mathf.Lerp(library.stepWalking, 1f, Mathf.InverseLerp(WalkSpeed, RunSpeed, creature.Feet.Speed))
+            Vector3 position = feet.Position;
+            float reach = Mathf.Max(cue.minDistance + 0.1f, cue.maxDistance * Reach(library));
+            // Источник сам затихает с расстоянием по прямой; ещё раз то же — и по громкости ясно, далеко враг или рядом.
+            // На базе второй раз не нужно: орда всегда за оградой, далеко от центра экрана, и её бы не было слышно
+            float closeness = battle != null ? 1f
+                : Mathf.InverseLerp(reach, cue.minDistance, Vector3.Distance(position, SoundPlayer.EarPosition));
+            float seen = battle != null ? library.stepBaseVolume
+                : Mathf.Lerp(library.stepInFront, 1f, Mathf.SmoothStep(0f, 1f, Unseen(position)));
+            float volume = cue.volume * GameSettings.Volume(cue.channel) * closeness * seen
+                * Mathf.Lerp(library.stepWalking, 1f, Mathf.InverseLerp(WalkSpeed, RunSpeed, feet.Speed))
                 * Mathf.Pow(library.stepCrowd, rank);
             if (volume <= 0.001f)
             {
@@ -174,12 +239,12 @@ namespace SurvivalLife.Audio
             }
             source.clip = clip;
             source.volume = Mathf.Clamp01(volume);
-            source.pitch = Random.Range(cue.pitch.x, cue.pitch.y) * creature.Pitch;
+            source.pitch = Random.Range(cue.pitch.x, cue.pitch.y) * feet.Pitch;
             source.priority = cue.priority;
             source.spatialBlend = 1f;
             source.spread = library.stepSpread;
             source.minDistance = cue.minDistance;
-            source.maxDistance = Mathf.Max(cue.minDistance + 0.1f, cue.maxDistance);
+            source.maxDistance = reach;
             source.transform.position = position;
             source.Play();
         }

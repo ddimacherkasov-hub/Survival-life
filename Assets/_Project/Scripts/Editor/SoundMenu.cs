@@ -246,6 +246,7 @@ namespace SurvivalLife.EditorTools
                     Set(cue, 0.75f, 2.5f, 22f, 0f, 6, 190); cue.pitch = new Vector2(0.92f, 1.08f); break;
                 case "step_raider_dirt": case "step_raider_grass": case "step_raider_concrete":
                     Set(cue, 0.75f, 2.5f, 26f, 0f, 6, 185); cue.pitch = new Vector2(0.95f, 1.06f); break;
+                case "step_larva": Set(cue, 0.6f, 2f, 16f, 0f, 6, 190); cue.pitch = new Vector2(0.9f, 1.12f); break;
                 case "step_boss": cue.volume = 0.6f; cue.minDistance = 7f; cue.maxDistance = 32f; cue.priority = 50; break;
                 case "zombie_idle": case "brute_idle": case "larva_idle": cue.volume = 0.7f; cue.cooldown = 0.5f; cue.priority = 180; break;
                 case "zombie_alert": cue.cooldown = 0.35f; cue.priority = 90; break;

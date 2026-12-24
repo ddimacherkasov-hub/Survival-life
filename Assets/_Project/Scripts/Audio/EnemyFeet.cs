@@ -4,8 +4,11 @@ using UnityEngine;
 
 namespace SurvivalLife.Audio
 {
+    /// <summary>Чьи шаги: от этого зависит звук.</summary>
+    internal enum StepKind { Zombie, Raider, Larva }
+
     /// <summary>
-    /// Ноги одного врага: говорит, в каком кадре ступня коснулась земли. Смотрит не на пройденный путь, а на анимацию,
+    /// Ноги одного врага: говорит, в каком кадре ступня коснулась земли (у личинки — когда тело рванулось вперёд). Смотрит не на пройденный путь, а на анимацию,
     /// поэтому звук шага совпадает с ногой, как бы быстро враг ни шёл. Только читает аниматор и ничего в нём не меняет.
     /// Кадры касания измерены заранее (<see cref="StrideSound"/>, меню Survival Life → Sound → Measure Enemy Steps):
     /// кости врага за краем экрана Unity не двигает, а время анимации идёт всегда.
@@ -15,10 +18,12 @@ namespace SurvivalLife.Audio
         private const float MinSpeed = 0.35f;     // медленнее — топчется на месте
         private const float MaxSpeed = 20f;       // быстрее — телепорт
         private const float StepLength = 0.9f;    // модель без замеров: шаг по пройденному пути
+        private const float MinMove = 0.05f;      // за время между проверками сдвинулся хоть на столько — идёт
         private static readonly int SpeedId = Animator.StringToHash("Speed");
 
         private readonly Transform body;
         private readonly List<StrideSound> strides = new List<StrideSound>();
+        private CharacterVisual visual;
         private Animator animator;
         private bool ready;
         private bool measured;
@@ -27,10 +32,36 @@ namespace SurvivalLife.Audio
         private float lastPhase;
         private float walked;
         private Vector3 lastPosition;
+        private Vector3 lastCheck;
+        private bool muted;
 
-        public EnemyFeet(Transform body)
+        public EnemyFeet(Transform body, StepKind kind, float pitch = 1f)
         {
             this.body = body;
+            Kind = kind;
+            Pitch = pitch;
+            lastCheck = body.position;
+        }
+
+        public StepKind Kind { get; }
+
+        /// <summary>Крупный — басовитее.</summary>
+        public float Pitch { get; }
+
+        public Vector3 Position => body.position;
+
+        /// <summary>false — погиб или исчез: больше не шагает.</summary>
+        public bool Alive => !muted && body != null && (visual == null || !visual.IsDead);
+
+        public void Mute() => muted = true;
+
+        /// <summary>Сдвинулся ли с прошлого вызова: стоящего на месте слушать незачем.</summary>
+        public bool MovedSinceLastCheck()
+        {
+            Vector3 moved = body.position - lastCheck;
+            moved.y = 0f;
+            lastCheck = body.position;
+            return moved.sqrMagnitude > MinMove * MinMove;
         }
 
         /// <summary>Скорость врага, м/с.</summary>
@@ -74,7 +105,7 @@ namespace SurvivalLife.Audio
                 return;
             }
             ready = true;
-            animator = body.TryGetComponent(out CharacterVisual visual) ? visual.Animator : null;
+            animator = body.TryGetComponent(out visual) ? visual.Animator : null;
             if (animator == null || animator.runtimeAnimatorController == null)
             {
                 return;

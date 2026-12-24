@@ -137,7 +137,11 @@ namespace SurvivalLife.Audio
         [Range(0.3f, 1f)] public float stepCrowd = 0.7f;
         [Tooltip("Насколько размыта сторона: 0 — строго из точки, 180 — отовсюду")]
         [Range(0f, 180f)] public float stepSpread = 70f;
-        [Tooltip("Когда ступни касаются земли. Заполняет меню Measure Enemy Steps")]
+        [Tooltip("Бой за базу: шаги слышно во столько раз дальше, чем в рейде (там слушает герой, здесь — центр экрана)")]
+        [Range(1f, 4f)] public float stepBaseReach = 1.8f;
+        [Tooltip("Бой за базу: во сколько раз шаги громче, чем в рейде (иначе тонут в стрельбе турелей)")]
+        [Range(0f, 3f)] public float stepBaseVolume = 1.7f;
+        [Tooltip("Когда ступни касаются земли, а личинка делает рывок. Заполняет меню Measure Enemy Steps")]
         public List<StrideSound> strides = new List<StrideSound>();
 
         [NonSerialized] private Dictionary<string, SoundCue> byId;

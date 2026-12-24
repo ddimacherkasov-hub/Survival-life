@@ -1704,6 +1704,24 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 170
+  - id: step_larva
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7c16457bceec497f8033f3519b71d583, type: 3}
+    - {fileID: 8300000, guid: e9a7dc33a78e47bc8d747498724f97db, type: 3}
+    - {fileID: 8300000, guid: d6e46ebe963942cb8a00b1c5fdb5bf04, type: 3}
+    - {fileID: 8300000, guid: 25733cc294b24b1f848427384c0eb72b, type: 3}
+    - {fileID: 8300000, guid: 5a7a345937c240ca85614cc04a204d99, type: 3}
+    - {fileID: 8300000, guid: dde6bd38766e45ffaad67a0efba34466, type: 3}
+    volume: 0.6
+    pitch: {x: 0.9, y: 1.12}
+    spatial: 1
+    minDistance: 2
+    maxDistance: 16
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 190
   - id: step_raider_concrete
     channel: 2
     clips:
@@ -2200,6 +2218,8 @@ MonoBehaviour:
   stepWalking: 0.75
   stepCrowd: 0.7
   stepSpread: 70
+  stepBaseReach: 1.8
+  stepBaseVolume: 1.7
   strides:
   - controller: AC_Zombie
     state: Locomotion
@@ -2266,3 +2286,13 @@ MonoBehaviour:
     speed: 0
     left: 0.975
     right: 0.48
+  - controller: AC_Larva
+    state: Locomotion
+    speed: 0.36
+    left: 0.98
+    right: 0.98
+  - controller: AC_Larva
+    state: Locomotion
+    speed: 1
+    left: 0.98
+    right: 0.98
