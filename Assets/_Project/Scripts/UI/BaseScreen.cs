@@ -12,7 +12,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Экран базы (прототип): итог рейда (всплывающее окно), окно склада, сборы в рейд, кнопка «В рейд»,
-    /// плашка «Рюкзак не разгружен». «В рейд» открывает экран сборов (<see cref="LoadoutWindow"/>).
+    /// кнопка «Рюкзак» (<see cref="BackpackWindow"/>). «В рейд» открывает экран сборов (<see cref="LoadoutWindow"/>).
     /// Ресурсы сверху — <see cref="ResourceBar"/>, постройки — <see cref="BuildMenu"/> и <see cref="LotInfoPanel"/>.
     /// </summary>
     public class BaseScreen : MonoBehaviour
@@ -41,7 +41,7 @@ namespace SurvivalLife.UI
         [SerializeField] private LoadoutWindow loadoutWindow;
 
         [Header("Рюкзак героя")]
-        [Tooltip("Плашка «Рюкзак: N шт. — отнеси на склад» (видна, пока рюкзак не разгружен)")]
+        [Tooltip("Кнопка «Рюкзак»: сколько ячеек занято и есть ли добыча для склада")]
         [SerializeField] private GameObject backpackRoot;
         [SerializeField] private Text backpackText;
 
@@ -57,13 +57,14 @@ namespace SurvivalLife.UI
         private ItemListView stashList;
         private GameSession session;
         private HeroProgress hero;
+        private BackpackWindow backpackWindow;
+        private Image backpackImage;
 
         private void OnEnable()
         {
             session = GameSession.Instance;
             session.StashChanged += Refresh;
             session.CarriedChanged += Refresh;
-            session.LoadoutChanged += Refresh;
             session.LocationsChanged += Refresh;
             hero = HeroProgress.Instance;
             hero.Changed += Refresh; // «Грузоподъёмность» меняет число ячеек
@@ -75,7 +76,6 @@ namespace SurvivalLife.UI
             {
                 session.StashChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
-                session.LoadoutChanged -= Refresh;
                 session.LocationsChanged -= Refresh;
             }
             if (hero != null)
@@ -111,6 +111,16 @@ namespace SurvivalLife.UI
             SetText(resultOkLabel, Loc.Get("ui.common.ok"));
             SetText(stashButtonLabel, Loc.Get("ui.base.stash"));
             SetText(stashCloseLabel, Loc.Get("ui.common.close"));
+
+            // Окно и кнопка рюкзака ставятся кодом: сцену базы пересоздавать не нужно
+            backpackWindow = gameObject.AddComponent<BackpackWindow>();
+            if (backpackRoot != null)
+            {
+                backpackImage = backpackRoot.GetComponent<Image>();
+                backpackImage.raycastTarget = true;
+                backpackRoot.AddComponent<Button>().onClick.AddListener(backpackWindow.Open);
+                backpackRoot.SetActive(true);
+            }
 
             SetActive(stashRoot, false);
             ShowResult();
@@ -148,7 +158,7 @@ namespace SurvivalLife.UI
             RaidResult last = current.LastRaid;
             if (last == null)
             {
-                bool firstVisit = current.StashTotal == 0;
+                bool firstVisit = current.StashTotal == 0 && current.CarriedTotal == 0;
                 SetActive(resultRoot, firstVisit);
                 SetText(resultText, Loc.Get("ui.base.first_visit"));
                 if (resultText != null)
@@ -167,14 +177,9 @@ namespace SurvivalLife.UI
             var loot = new ItemListView(resultText);
             loot.Begin();
             loot.AddItems(last.Items);
-            if (last.Survived && last.Items.Count > 0)
+            if (last.Survived && current.LootTotal > 0)
             {
                 loot.AddRow(Loc.Get("ui.base.raid_unload_hint"));
-            }
-            if (last.Lost.Count > 0)
-            {
-                loot.AddRow(Loc.Get("ui.base.raid_lost_backpack"));
-                loot.AddItems(last.Lost);
             }
             builder.Clear();
             if (last.Rescued > 0)
@@ -235,28 +240,23 @@ namespace SurvivalLife.UI
 
         private void RefreshSummary(GameSession current)
         {
-            // Плашка «рюкзак не разгружен»
-            SetActive(backpackRoot, current.CarriedTotal > 0);
-            // Склад полон — сказать, что делать (а не просто «отнеси на склад»)
-            SetText(backpackText, Loc.Format(current.CanUnloadSome ? "ui.base.backpack_banner" : "ui.base.backpack_full",
-                current.CarriedTotal));
+            GameSession.PackUse use = current.GetPackUse();
+            int loot = current.LootTotal;
+            // Склад полон — сказать, что делать (а не просто «есть добыча»)
+            SetText(backpackText, loot <= 0 ? Loc.Format("ui.base.backpack", use.Backpack, current.RaidBackpackCapacity)
+                : Loc.Format(current.CanUnloadLoot ? "ui.base.backpack_banner" : "ui.base.backpack_full", loot));
+            if (backpackImage != null)
+            {
+                backpackImage.color = loot > 0 ? new Color(0.75f, 0.45f, 0.1f, 0.92f) : new Color(0.30f, 0.33f, 0.31f, 0.95f);
+            }
 
             // Сборы — коротко (подробно — на экране сборов по кнопке «В рейд»)
-            int items = 0;
-            foreach (ItemStack stack in current.PreviewLoadout())
-            {
-                if (stack != null && !stack.IsEmpty)
-                {
-                    items += stack.count;
-                }
-            }
-            current.PlannedSlots(out int backpack, out int pouch);
             LocationData location = current.SelectedLocation;
             string where = location == null ? "—"
                 : current.CanStartRaid(location) ? Loc.Get(location.nameKey)
                 : UiFormat.Warning(Loc.Format("ui.base.location_closed", Loc.Get(location.nameKey)));
-            SetText(loadoutText, Loc.Format("ui.base.loadout_summary", items, backpack, current.RaidBackpackCapacity,
-                pouch, GameSession.RaidPouchSlots, where));
+            SetText(loadoutText, Loc.Format("ui.base.loadout_summary", current.CarriedTotal, use.Backpack, current.RaidBackpackCapacity,
+                use.Pouch, GameSession.RaidPouchSlots, where));
         }
 
         /// <summary>Опыт героя за рейд (прокачка напарника): при выходе — сколько и новые уровни, погиб — сгорел.</summary>

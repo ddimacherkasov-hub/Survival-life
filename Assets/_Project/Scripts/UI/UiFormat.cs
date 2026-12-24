@@ -14,6 +14,13 @@ namespace SurvivalLife.UI
         private const string MissingColor = "#ff8a80";
         private const string WarningColor = "#ffb74d";
 
+        /// <summary>« (ещё 5 в рюкзаке)» — база считает только склад, а вещь, может, при герое. Нет в рюкзаке — пусто.</summary>
+        public static string InPack(ItemData item, GameSession session)
+        {
+            int carried = session.CountCarried(item);
+            return carried > 0 ? " (" + Loc.Format("ui.build.in_pack", carried) + ")" : string.Empty;
+        }
+
         /// <summary>«8 Дерево, 2 Ткань»; чего не хватает на складе — красным. Пусто — «бесплатно».</summary>
         /// <summary>
         /// Чего не хватает до цены и где это искать: «Не хватает: Дерево 12, Металл 4 · дерево: Окрестности фермы, Свалка».
@@ -36,7 +43,7 @@ namespace SurvivalLife.UI
                 int lack = stack.count - session.CountInStash(stack.item);
                 if (lack > 0)
                 {
-                    parts.Add(Loc.Format("ui.build.missing_item", Loc.Get(stack.item.nameKey), lack));
+                    parts.Add(Loc.Format("ui.build.missing_item", Loc.Get(stack.item.nameKey), lack) + InPack(stack.item, session));
                     first ??= stack.item;
                 }
             }

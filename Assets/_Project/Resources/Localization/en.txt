@@ -3,11 +3,10 @@
 ui.base.title	Base — Grandpa's farm
 ui.base.stash	Storage
 ui.base.stash_capacity	Storage {0}/{1}
-ui.base.raid_lost_backpack	Also lost — what was still in your backpack, not unloaded:
-ui.base.raid_unload_hint	The loot is in your backpack — carry it to the storage.
+ui.base.raid_unload_hint	Your gear stays with you — carry the loot to the storage.
 ui.loadout.title	Raid loadout
 ui.loadout.cancel	Cancel
-ui.loadout.empty	No weapons, armor, ammo or medicine in storage. You'll only take the pistol and emergency ammo.
+ui.loadout.empty	No weapons, armor, ammo or medicine on you or in storage. You'll only take the pistol and emergency ammo.
 ui.loadout.row	<b>{0}</b>\nin storage {1}
 ui.loadout.row_wear	<b>{0}</b>\nin storage {1} · armor {2}%
 ui.loadout.wear	Will wear (no slots): {0}
@@ -15,11 +14,31 @@ ui.loadout.slots	Backpack: {0}/{1} slots · Pouch (ammo): {2}/{3}
 ui.loadout.weapons	Weapons: {0}/{1} (no backpack space)
 ui.loadout.no_room_for_loot	Backpack is full — no room left for loot
 ui.loadout.emergency_ammo	The pistol is always with you; 12 rounds of 9 mm are free
-ui.base.raid_confirm	Backpack not unloaded!\nPress again to go raiding
-ui.base.backpack_banner	Backpack: {0} items — take it to storage
-ui.base.carried	In the hero's backpack (not unloaded):
-ui.base.interact_unload	Unload backpack\n{0} items
-ui.camp.unload	Unload backpack\n{0} items
+ui.base.raid_confirm	Loot in your backpack!\nPress again to go raiding
+ui.base.backpack_banner	Backpack: {0} loot — take it to storage
+ui.base.backpack	Backpack {0}/{1}
+ui.camp.open_pack	Backpack and storage
+ui.build.in_pack	{0} more in backpack
+ui.loadout.loot	Loot in your backpack ({0}) takes up space
+ui.pack.hero	On Willy
+ui.pack.use	Weapons {0}/{1} · Backpack {2}/{3} · Ammo {4}/{5}
+ui.pack.stash_note	What you can take with you
+ui.pack.empty	The backpack is empty. The pistol is always with you.
+ui.pack.stash_empty	No gear in storage
+ui.pack.loot	loot
+ui.pack.extra	extra: {0}
+ui.pack.worn	worn
+ui.pack.held	in hand
+ui.pack.all	all
+ui.pack.refill	Refill
+ui.pack.unload	Store loot
+ui.pack.tap	Tap an item to move it
+ui.pack.come_closer	Move items while standing at the storage
+ui.pack.over	It won't all fit: the rest stays at the base
+ui.pack.stash_full	No room in storage
+ui.base.carried	In Willy's backpack:
+ui.base.interact_unload	Store loot\n{0} items
+ui.camp.unload	Store loot\n{0} items
 ui.base.stash_empty	Storage is empty
 ui.base.loadout_summary	<b>{5}</b>\n{0} items · backpack {1}/{2} · pouch {3}/{4}
 ui.location.boss	boss: {0}
@@ -1347,7 +1366,7 @@ ui.outposts.recall	Recall
 tutorial.survivor_gear	"Newcomers arrive empty-handed. Check on the survivors: open their gear and try on what's in storage. With a weapon they can stand guard."
 ui.gear.starter_gift	Oh, something was lying around in storage! {0} gets a pistol, and {1} 9 mm rounds go to storage.
 ui.attack.report_hard	The horde attacked at night — driven off, barely
-ui.base.backpack_full	Backpack: {0} items — storage is full: upgrade it or recycle the extras
+ui.base.backpack_full	Loot: {0} items — storage is full: upgrade it or recycle the extras
 ui.build.missing	Missing: {0}
 ui.build.missing_item	{0} {1}
 ui.build.where	{0}: {1}

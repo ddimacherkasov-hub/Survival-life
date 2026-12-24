@@ -330,7 +330,8 @@ namespace SurvivalLife.UI
             {
                 builder.Append(" ×").Append(recipe.outputCount);
             }
-            builder.Append("  <size=17>").Append(Loc.Format("ui.craft.in_stash", session.CountInStash(item))).Append("</size>");
+            builder.Append("  <size=17>").Append(Loc.Format("ui.craft.in_stash", session.CountInStash(item)))
+                .Append(UiFormat.InPack(item, session)).Append("</size>");
             builder.Append('\n');
             string extra = ItemDetails(item);
             if (!string.IsNullOrEmpty(extra))

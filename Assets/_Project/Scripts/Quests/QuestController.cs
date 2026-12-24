@@ -731,7 +731,8 @@ namespace SurvivalLife.Quests
                         : Loc.Format("ui.quests.goal.build", building, current, target);
                 case QuestGoalType.HaveItems:
                     string item = goal.item != null ? Loc.Get(goal.item.nameKey) : "?";
-                    return Loc.Format(goal.consume ? "ui.quests.goal.hand_in" : "ui.quests.goal.have", item, current, target);
+                    string have = Loc.Format(goal.consume ? "ui.quests.goal.hand_in" : "ui.quests.goal.have", item, current, target);
+                    return goal.item != null && current < target ? have + UI.UiFormat.InPack(goal.item, Session) : have;
                 case QuestGoalType.Stat:
                     return Loc.Format("quest.stat." + goal.stat, current, target);
                 case QuestGoalType.Survivors:

@@ -113,7 +113,7 @@ namespace SurvivalLife.UI
             string name = lot.IsEmpty ? Loc.Get(UiFormat.LotNameKey(lot.Size)) : Loc.Get(lot.Building.nameKey);
             if (camp.CanUnloadAtNearby)
             {
-                label.text = Loc.Format("ui.base.interact_unload", GameSession.Instance.CarriedTotal);
+                label.text = Loc.Format("ui.base.interact_unload", GameSession.Instance.LootTotal);
             }
             else if (camp.CanPlaceAtNearby)
             {

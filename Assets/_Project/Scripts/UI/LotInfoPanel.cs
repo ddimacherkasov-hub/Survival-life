@@ -48,6 +48,8 @@ namespace SurvivalLife.UI
         private bool shownNear;
         private float nextTimerRefresh;
 
+        private BackpackWindow backpackWindow;
+
         private void Awake()
         {
             if (camp == null)
@@ -349,7 +351,7 @@ namespace SurvivalLife.UI
                     camp.BuildSlots)));
             }
             bool hasAction = production.Active || ((next != null || fork) && !lot.IsConstructing) ||
-                             (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0) ||
+                             (camp.IsStorage(lot) && session != null && session.LootTotal > 0) ||
                              recipes.Count > 0 || canInstall || camp.IsRange(lot) ||
                              (camp.CanHaveTrap(lot) && camp.TrapOf(lot) == null);
             if (hasAction && !shownNear)
@@ -370,14 +372,22 @@ namespace SurvivalLife.UI
                     shownNear, () => camp.TryInstallRadioPart(lot, captured));
             }
 
-            // Склад: сначала «Разгрузить рюкзак»
-            if (camp.IsStorage(lot) && session != null && session.CarriedTotal > 0)
+            // Склад: сначала «Сложить добычу»
+            if (camp.IsStorage(lot) && session != null && session.LootTotal > 0)
             {
-                bool full = !session.CanUnloadSome;
+                bool full = !session.CanUnloadLoot;
                 string label = full
                     ? Loc.Get("ui.camp.stash_full")
-                    : Loc.Format("ui.camp.unload", session.CarriedTotal);
+                    : Loc.Format("ui.camp.unload", session.LootTotal);
                 SetButton(index++, label, !full && shownNear, () => camp.Unload(lot), "unload");
+            }
+            if (camp.IsStorage(lot))
+            {
+                if (backpackWindow == null)
+                {
+                    backpackWindow = FindAnyObjectByType<BackpackWindow>();
+                }
+                SetButton(index++, Loc.Get("ui.camp.open_pack"), backpackWindow != null, () => backpackWindow.Open());
             }
 
             if (production.Active)

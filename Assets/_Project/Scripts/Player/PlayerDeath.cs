@@ -32,7 +32,7 @@ namespace SurvivalLife.Player
             {
                 raidXp.Discard(); // погиб — опыт за рейд пропал
             }
-            GameSession.Instance.CompleteRaid(false, inventory != null ? inventory.AllStacks : null);
+            GameSession.Instance.CompleteRaid(false, inventory);
 
             foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
             {

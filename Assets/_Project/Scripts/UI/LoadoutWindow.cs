@@ -12,9 +12,9 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Экран сборов в рейд: куда идти (локация: ‹ ›, закрытые — с подсказкой, какая деталь радио нужна),
-    /// что взять со склада (оружие, экипировка, патроны, броски, медицина), кнопки −/+,
-    /// сколько ячеек рюкзака и подсумка занято, что герой наденет (по вещи на слот — не занимает ячеек). «В РЕЙД» — старт; если рюкзак героя не разгружен —
-    /// сначала переспрашивает (неразгруженное уйдёт с героем и пропадёт, если он погибнет).
+    /// что при герое и что взять со склада (оружие, экипировка, патроны, броски, медицина), кнопки −/+,
+    /// «Пополнить» и «Сложить добычу», сколько ячеек занято, что герой наденет (по вещи на слот — не занимает ячеек).
+    /// «В РЕЙД» — старт; если в рюкзаке добыча — сначала переспрашивает (она займёт место и пропадёт, если герой погибнет).
     /// </summary>
     public class LoadoutWindow : MonoBehaviour
     {
@@ -53,6 +53,8 @@ namespace SurvivalLife.UI
         private InputAction cancelAction;
         private float confirmUntil;
         private int startFontSize;
+        private Button refillButton;
+        private Button unloadButton;
         private SurvivalLife.Camp.RadioEventController radioEvents;
         private SurvivalLife.Quests.QuestController quests;
         private Color startColor;
@@ -74,7 +76,6 @@ namespace SurvivalLife.UI
             cancelAction.Enable();
             session = GameSession.Instance;
             session.StashChanged += Refresh;
-            session.LoadoutChanged += Refresh;
             session.CarriedChanged += Refresh;
             session.LocationsChanged += Refresh;
         }
@@ -85,7 +86,6 @@ namespace SurvivalLife.UI
             if (session != null)
             {
                 session.StashChanged -= Refresh;
-                session.LoadoutChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
                 session.LocationsChanged -= Refresh;
             }
@@ -123,8 +123,36 @@ namespace SurvivalLife.UI
             SetText(titleText, Loc.Get("ui.loadout.title"));
             SetText(closeLabel, Loc.Get("ui.loadout.cancel"));
             SetText(emptyText, Loc.Get("ui.loadout.empty"));
+            BuildPackRow();
             ResetConfirm();
             Close();
+        }
+
+        /// <summary>«Пополнить» и «Сложить добычу» — строкой над «В РЕЙД». Ставятся кодом: сцену пересоздавать не нужно.</summary>
+        private void BuildPackRow()
+        {
+            if (startButton == null)
+            {
+                return;
+            }
+            Transform footer = startButton.transform.parent;
+            var row = new GameObject("PackRow", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            row.transform.SetParent(footer.parent, false);
+            row.transform.SetSiblingIndex(footer.GetSiblingIndex());
+            var layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 16f;
+            layout.childForceExpandHeight = true;
+            var height = row.GetComponent<LayoutElement>();
+            height.minHeight = 72f;
+            height.preferredHeight = 72f;
+            refillButton = MenuUi.Button(row.transform, "Refill", Loc.Get("ui.pack.refill"), Vector2.zero,
+                new Vector2(480f, 72f), () => session.Refill(), new Color(0.24f, 0.44f, 0.22f), 32);
+            unloadButton = MenuUi.Button(row.transform, "Unload", Loc.Get("ui.pack.unload"), Vector2.zero,
+                new Vector2(480f, 72f), () => session.UnloadLoot(), MenuUi.AccentColor, 32);
+            foreach (Button button in new[] { refillButton, unloadButton })
+            {
+                button.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            }
         }
 
         private void Update()
@@ -153,13 +181,17 @@ namespace SurvivalLife.UI
         {
             if (root != null)
             {
+                if (IsOpen && session.Items != null)
+                {
+                    session.Save(); // переложенное между рюкзаком и складом
+                }
                 root.SetActive(false);
             }
         }
 
         private void OnStartClicked()
         {
-            if (session.CarriedTotal > 0 && confirmUntil <= 0f)
+            if (session.CanUnloadLoot && confirmUntil <= 0f)
             {
                 confirmUntil = Time.unscaledTime + confirmSeconds;
                 SetText(startLabel, Loc.Get("ui.base.raid_confirm"));
@@ -340,18 +372,23 @@ namespace SurvivalLife.UI
                 emptyText.gameObject.SetActive(shownItems.Count == 0);
             }
 
-            session.PlannedSlots(out int backpack, out int pouch);
+            if (refillButton != null)
+            {
+                refillButton.interactable = session.CanRefill;
+                unloadButton.interactable = session.CanUnloadLoot;
+            }
+
+            GameSession.PackUse use = session.GetPackUse();
             builder.Clear();
-            builder.Append(Loc.Format("ui.loadout.slots", backpack, session.RaidBackpackCapacity,
-                pouch, GameSession.RaidPouchSlots));
+            builder.Append(Loc.Format("ui.loadout.slots", use.Backpack, session.RaidBackpackCapacity,
+                use.Pouch, GameSession.RaidPouchSlots));
             if (session.CarryBonusSlots > 0)
             {
                 builder.Append('\n').Append(Loc.Format("ui.loadout.carry_bonus", session.CarryBonusSlots));
             }
-            builder.Append('\n').Append(Loc.Format("ui.loadout.weapons", session.PlannedWeapons(), Inventory.WeaponSlotCount));
-            ItemData[] worn = session.PlannedWorn();
+            builder.Append('\n').Append(Loc.Format("ui.loadout.weapons", use.Weapons, Inventory.WeaponSlotCount));
             var wornNames = new List<string>();
-            foreach (ItemData item in worn)
+            foreach (ItemData item in use.Worn)
             {
                 if (item != null)
                 {
@@ -362,18 +399,26 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.loadout.wear", string.Join(", ", wornNames)));
             }
-            if (backpack >= session.RaidBackpackCapacity)
+            if (use.Backpack > session.RaidBackpackCapacity || use.Pouch > GameSession.RaidPouchSlots)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.pack.over")));
+            }
+            else if (use.Backpack == session.RaidBackpackCapacity)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.loadout.no_room_for_loot")));
             }
-            if (session.PlannedCount(database != null ? database.GetById("ammo_pistol") : null) < 12)
+            if (session.LootTotal > 0)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.loadout.loot", session.LootTotal)));
+            }
+            if (session.CountCarried(database != null ? database.GetById("ammo_pistol") : null) < 12)
             {
                 builder.Append('\n').Append(Loc.Get("ui.loadout.emergency_ammo"));
             }
             SetText(slotsText, builder.ToString());
         }
 
-        /// <summary>Что показываем: всё, что можно взять в рейд и что есть на складе. Оружие → экипировка → патроны → броски → медицина.</summary>
+        /// <summary>Что показываем: всё, что можно взять в рейд и что есть при герое или на складе. Оружие → экипировка → патроны → броски → медицина.</summary>
         private void CollectItems()
         {
             shownItems.Clear();
@@ -390,7 +435,7 @@ namespace SurvivalLife.UI
                 foreach (ItemData item in database.Items)
                 {
                     if (item != null && item.category == category && GameSession.IsRaidItem(item) &&
-                        session.CountInStash(item) > 0)
+                        session.CountInStash(item) + session.CountCarried(item) > 0)
                     {
                         shownItems.Add(item);
                     }
@@ -402,27 +447,23 @@ namespace SurvivalLife.UI
         {
             row.Root.SetActive(true);
             int stash = session.CountInStash(item);
-            int planned = session.PlannedCount(item);
+            int carried = session.CountCarried(item);
             ItemIcon.Beside(row.Name, item, 44f);
             SetText(row.Name, GameSession.IsWearable(item)
                 ? Loc.Format("ui.loadout.row_wear", Loc.Get(item.nameKey), stash, Mathf.RoundToInt(item.armor * 100f))
                 : Loc.Format("ui.loadout.row", Loc.Get(item.nameKey), stash));
-            SetText(row.Count, planned.ToString());
+            SetText(row.Count, carried.ToString());
 
             int step = item.category == ItemCategory.Ammo ? Mathf.Max(1, ammoStep) : 1;
-            row.Minus.interactable = planned > 0;
-            // «+» выключен, если на складе больше нет или ячейки кончились
-            int canHave = planned < stash ? PreviewSet(item, planned + 1) : planned;
-            row.Plus.interactable = canHave > planned;
+            // «−» выключен, если на складе нет места; «+» — если на складе пусто или ячейки кончились
+            row.Minus.interactable = carried > 0 && session.FreeFor(item) > 0;
+            row.Plus.interactable = stash > 0 && session.PackRoom(item) > 0;
 
             row.Minus.onClick.RemoveAllListeners();
             row.Plus.onClick.RemoveAllListeners();
-            row.Minus.onClick.AddListener(() => session.SetPlanned(item, session.PlannedCount(item) - step));
-            row.Plus.onClick.AddListener(() => session.SetPlanned(item, session.PlannedCount(item) + step));
+            row.Minus.onClick.AddListener(() => session.MoveToStash(item, step));
+            row.Plus.onClick.AddListener(() => session.MoveToPack(item, step));
         }
-
-        /// <summary>Сколько получится, если попросить count (без изменения плана).</summary>
-        private int PreviewSet(ItemData item, int count) => Mathf.Min(count, session.PlanCapacity(item));
 
         private Row GetRow(int index)
         {

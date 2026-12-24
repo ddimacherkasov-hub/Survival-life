@@ -18,8 +18,6 @@ namespace SurvivalLife.Save
         /// <summary>id локации рейда (может быть пустым, если рейд запущен прямо из сцены).</summary>
         public string LocationId;
         public List<ItemStack> Items = new List<ItemStack>();
-        /// <summary>Погиб — пропало и то, что лежало в рюкзаке неразгруженным с прошлых рейдов.</summary>
-        public List<ItemStack> Lost = new List<ItemStack>();
         /// <summary>Сколько выживших герой вывел из этого рейда (ждут у ворот).</summary>
         public int Rescued;
     }
@@ -52,7 +50,7 @@ namespace SurvivalLife.Save
         // 18 — + истории выживших (CampState.stories) и сезонные задания/просьбы (QuestState.seasonIndex, survivorId)
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
-        private const int SaveVersion = 31;
+        private const int SaveVersion = 32;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -90,8 +88,8 @@ namespace SurvivalLife.Save
         public event Action StashChanged;
 
         /// <summary>
-        /// Рюкзак героя: добыча рейдов, которую ещё не разгрузили на складе базы.
-        /// Без лимита. Уходит в рейд вместе с героем и пропадает, если он погибнет.
+        /// Рюкзак героя на базе: снаряжение и добыча, которую ещё не сложили на склад (подробно — GameSessionPack.cs).
+        /// В рейд уходит то, что влезет в рейдовый рюкзак, остальное ждёт на базе.
         /// </summary>
         public IReadOnlyList<ItemStack> Carried => carried;
 
@@ -132,11 +130,8 @@ namespace SurvivalLife.Save
 
         // ---------- Рейд ----------
 
-        /// <summary>Сколько и чего возьмём в рейд со склада (без изменения склада).</summary>
-        public List<ItemStack> PreviewLoadout() => BuildLoadout(false);
-
         /// <summary>
-        /// В рейд: списать сборы со склада и загрузить сцену выбранной локации
+        /// В рейд: взять рюкзак героя (что влезет) и загрузить сцену выбранной локации
         /// (нет базы локаций — тестовая Raid_Prototype). Закрытую или несделанную локацию не запускает.
         /// </summary>
         public bool StartRaid()
@@ -152,7 +147,7 @@ namespace SurvivalLife.Save
                 }
                 scene = location.sceneName;
             }
-            pendingLoadout = BuildLoadout(true);
+            pendingLoadout = PackForRaid();
             LastRaid = null;
             currentLocationId = location != null ? location.id : null;
             Save();
@@ -460,26 +455,17 @@ namespace SurvivalLife.Save
         }
 
         /// <summary>
-        /// Конец рейда. Выжил — всё из рейдового рюкзака остаётся у героя (<see cref="Carried"/>):
-        /// на склад попадёт, когда герой разгрузится у склада. Погиб — пропало всё, в том числе
-        /// неразгруженное с прошлых рейдов.
+        /// Конец рейда. Выжил — всё из рейдового рюкзака остаётся у героя (<see cref="Carried"/>): снаряжение — на
+        /// следующий рейд, добычу он сложит у склада. Погиб — всё, что брал с собой, пропало.
         /// </summary>
-        public void CompleteRaid(bool survived, IEnumerable<ItemStack> raidInventory)
+        public void CompleteRaid(bool survived, Inventory raidPack)
         {
             var result = new RaidResult { Survived = survived, LocationId = currentLocationId, Rescued = rescuedThisRaid };
             rescuedThisRaid = 0;
             currentLocationId = null;
-            if (!survived)
+            if (raidPack != null)
             {
-                foreach (ItemStack stack in carried)
-                {
-                    Merge(result.Lost, stack.item, stack.count);
-                }
-                carried.Clear();
-            }
-            if (raidInventory != null)
-            {
-                foreach (ItemStack stack in raidInventory)
+                foreach (ItemStack stack in raidPack.AllStacks)
                 {
                     if (stack == null || stack.IsEmpty)
                     {
@@ -490,6 +476,10 @@ namespace SurvivalLife.Save
                     {
                         Merge(carried, stack.item, stack.count);
                     }
+                }
+                if (survived)
+                {
+                    AdoptGear(raidPack);
                 }
             }
 
@@ -506,43 +496,6 @@ namespace SurvivalLife.Save
             }
             CarriedChanged?.Invoke();
             Save();
-        }
-
-        /// <summary>Разгрузить рюкзак на склад (сколько влезет, остальное остаётся). Возвращает, сколько положено.</summary>
-        public int UnloadCarried()
-        {
-            int moved = 0;
-            // Приоритет разгрузки (плейтест 17–18.12): сначала то, что лежит в своих ящиках (еда, вода, патроны — у них
-            // своё место), потом в общий склад — то, чего на складе меньше всего: дерево при нуле раньше, чем ткань при 99.
-            // Список идёт с конца — первые в разгрузке стоят в конце.
-            carried.Sort((a, b) => UnloadRank(b).CompareTo(UnloadRank(a)));
-            for (int i = carried.Count - 1; i >= 0; i--)
-            {
-                ItemStack stack = carried[i];
-                int added = AddToStash(stack.item, stack.count);
-                moved += added;
-                stack.count -= added;
-                if (stack.count <= 0)
-                {
-                    carried.RemoveAt(i);
-                }
-            }
-            if (moved > 0)
-            {
-                CarriedChanged?.Invoke();
-                Save();
-            }
-            return moved;
-        }
-
-        /// <summary>Порядок разгрузки: меньше — раньше. Ящики — первыми, в общий склад — сначала то, чего меньше.</summary>
-        private int UnloadRank(ItemStack stack)
-        {
-            if (stack == null || stack.item == null)
-            {
-                return int.MaxValue;
-            }
-            return stack.item.Box != StashBox.General ? -1 : CountInStash(stack.item);
         }
 
         /// <summary>Положить в рюкзак героя (неразгруженное): возврат за отменённую стройку, когда склад полон.</summary>
@@ -651,22 +604,6 @@ namespace SurvivalLife.Save
                 }
             }
             return true;
-        }
-
-        /// <summary>Влезет ли на склад хоть что-то из рюкзака.</summary>
-        public bool CanUnloadSome
-        {
-            get
-            {
-                foreach (ItemStack stack in carried)
-                {
-                    if (stack != null && !stack.IsEmpty && FreeFor(stack.item) > 0)
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            }
         }
 
         /// <summary>Кладёт на склад (в ящик предмета) сколько влезет. Возвращает, сколько положено.</summary>
@@ -784,8 +721,8 @@ namespace SurvivalLife.Save
             pendingLoadout = null;
             selectedLocationId = null;
             currentLocationId = null;
-            loadoutPlan.Clear();
-            loadoutPlanned = false;
+            kit.Clear();
+            kitReady = false;
             foreach (string path in new[] { SavePath, TempSavePath })
             {
                 if (File.Exists(path))
@@ -796,286 +733,6 @@ namespace SurvivalLife.Save
             StashChanged?.Invoke();
             CarriedChanged?.Invoke();
             Debug.Log("[GameSession] Сохранение сброшено.");
-        }
-
-        // ---------- Сборы ----------
-        // Игрок сам выбирает на экране сборов, что взять со склада в рейд (план живёт до конца сеанса).
-        // Ограничение — ячейки рейдового рюкзака: патроны идут в подсумок, оружие — в три слота, остальное — в рюкзак.
-
-        /// <summary>Ячеек рейдового рюкзака (без патронов). Должно совпадать с Inventory в сцене рейда.</summary>
-        public const int RaidBackpackSlots = 12;
-        /// <summary>Ячеек подсумка для патронов. Должно совпадать с Inventory в сцене рейда.</summary>
-        public const int RaidPouchSlots = 6;
-
-        /// <summary>
-        /// Ячеек рейдового рюкзака с навыком героя «Грузоподъёмность» (+1 за каждые 5 очков, до +4) — как считает
-        /// PlayerSkills в рейде. Значение навыка — после HeroProgress.SetSettings (на базе его вызывает кнопка «Герой»).
-        /// </summary>
-        public int RaidBackpackCapacity => RaidBackpackSlots + CarryBonusSlots;
-
-        /// <summary>Сколько ячеек рюкзака добавляет «Грузоподъёмность».</summary>
-        public int CarryBonusSlots => Mathf.FloorToInt(HeroProgress.Instance.Value(HeroSkills.Carry) + 0.001f);
-
-        private const string EmergencyAmmoId = "ammo_pistol";
-        private readonly Dictionary<ItemData, int> loadoutPlan = new Dictionary<ItemData, int>();
-        private bool loadoutPlanned;
-
-        /// <summary>План сборов изменился.</summary>
-        public event Action LoadoutChanged;
-
-        /// <summary>Что вообще можно взять в рейд: оружие, патроны, медицина, броски, экипировка.</summary>
-        public static bool IsRaidItem(ItemData item)
-        {
-            return item != null && (item.category == ItemCategory.Weapon || item.category == ItemCategory.Ammo ||
-                                    item.category == ItemCategory.Medical || item.category == ItemCategory.Throwable ||
-                                    item.category == ItemCategory.Equipment) &&
-                   item.id != Inventory.StarterWeaponId; // бесплатный пистолет и так всегда с героем
-        }
-
-        /// <summary>Сколько стволов по плану ляжет в слоты оружия (по одному каждого вида) — они не занимают рюкзак.</summary>
-        public int PlannedWeapons(ItemData exclude = null)
-        {
-            EnsureLoadoutPlan();
-            int held = 0;
-            foreach (ItemData item in loadoutPlan.Keys)
-            {
-                if (item != exclude && Inventory.IsSlotWeapon(item) && PlannedCount(item) > 0)
-                {
-                    held++;
-                }
-            }
-            return Mathf.Min(held, Inventory.WeaponSlotCount);
-        }
-
-        /// <summary>Надевается на героя (шлем, броня, штаны, ботинки).</summary>
-        public static bool IsWearable(ItemData item)
-        {
-            return item != null && item.category == ItemCategory.Equipment && item.equipSlot != EquipmentSlot.None;
-        }
-
-        /// <summary>
-        /// Что герой наденет по плану сборов: по слоту (индекс = (int)EquipmentSlot) — первая вещь в порядке базы
-        /// предметов (в этом порядке сборы попадают в рейд и надеваются). Надетое не занимает ячейку рюкзака.
-        /// </summary>
-        public ItemData[] PlannedWorn(ItemData exclude = null)
-        {
-            var worn = new ItemData[5];
-            if (database == null)
-            {
-                return worn;
-            }
-            EnsureLoadoutPlan();
-            foreach (ItemData item in database.Items)
-            {
-                if (item != exclude && IsWearable(item) && worn[(int)item.equipSlot] == null && PlannedCount(item) > 0)
-                {
-                    worn[(int)item.equipSlot] = item;
-                }
-            }
-            return worn;
-        }
-
-        /// <summary>Сколько этого предмета возьмём (не больше, чем на складе).</summary>
-        public int PlannedCount(ItemData item)
-        {
-            EnsureLoadoutPlan();
-            return item != null && loadoutPlan.TryGetValue(item, out int count)
-                ? Mathf.Min(count, CountInStash(item))
-                : 0;
-        }
-
-        /// <summary>Занято ячеек рюкзака и подсумка по плану (без аварийных патронов).</summary>
-        public void PlannedSlots(out int backpack, out int pouch) => PlannedSlots(null, out backpack, out pouch);
-
-        /// <summary>То же без одного предмета (сколько места останется ему).</summary>
-        private void PlannedSlots(ItemData exclude, out int backpack, out int pouch)
-        {
-            EnsureLoadoutPlan();
-            backpack = 0;
-            pouch = 0;
-            int handsFree = Inventory.WeaponSlotCount;
-            ItemData[] worn = PlannedWorn(exclude);
-            foreach (KeyValuePair<ItemData, int> pair in loadoutPlan)
-            {
-                if (pair.Key == exclude)
-                {
-                    continue;
-                }
-                int count = Mathf.Min(pair.Value, CountInStash(pair.Key));
-                // Надетое — не в рюкзаке
-                if (count > 0 && IsWearable(pair.Key) && worn[(int)pair.Key.equipSlot] == pair.Key)
-                {
-                    count--;
-                }
-                // Ствол в слоте — тоже
-                if (count > 0 && handsFree > 0 && Inventory.IsSlotWeapon(pair.Key))
-                {
-                    handsFree--;
-                    count--;
-                }
-                int slots = SlotsFor(pair.Key, count);
-                if (pair.Key.category == ItemCategory.Ammo)
-                {
-                    pouch += slots;
-                }
-                else
-                {
-                    backpack += slots;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Поставить, сколько взять. Ограничено складом и ячейками (если не влезает — берём сколько влезет).
-        /// Возвращает, сколько в итоге в плане.
-        /// </summary>
-        public int SetPlanned(ItemData item, int count)
-        {
-            if (!IsRaidItem(item))
-            {
-                return 0;
-            }
-            EnsureLoadoutPlan();
-            count = Mathf.Clamp(count, 0, CountInStash(item));
-            count = Mathf.Min(count, PlanCapacity(item));
-            loadoutPlan.Remove(item);
-            if (count > 0)
-            {
-                loadoutPlan[item] = count;
-            }
-            LoadoutChanged?.Invoke();
-            return count;
-        }
-
-        /// <summary>
-        /// Сколько штук предмета влезет в сборы при остальном плане (склад не учитывает): свободные ячейки рюкзака
-        /// или подсумка + одна штука, если это надеваемое или ствол и его слот ещё свободен.
-        /// </summary>
-        public int PlanCapacity(ItemData item)
-        {
-            if (!IsRaidItem(item))
-            {
-                return 0;
-            }
-            PlannedSlots(item, out int backpack, out int pouch);
-            int freeSlots = item.category == ItemCategory.Ammo ? RaidPouchSlots - pouch : RaidBackpackCapacity - backpack;
-            int capacity = Mathf.Max(0, freeSlots) * Mathf.Max(1, item.maxStack);
-            if (IsWearable(item) && PlannedWorn(item)[(int)item.equipSlot] == null)
-            {
-                capacity++;
-            }
-            if (Inventory.IsSlotWeapon(item) && PlannedWeapons(item) < Inventory.WeaponSlotCount)
-            {
-                capacity++;
-            }
-            return capacity;
-        }
-
-        /// <summary>Ячеек стало меньше (сбросили «Грузоподъёмность») — лишнее остаётся на складе, а не пропадает в рейде.</summary>
-        public void FitLoadoutPlan()
-        {
-            foreach (ItemData item in new List<ItemData>(loadoutPlan.Keys))
-            {
-                PlannedSlots(out int backpack, out _);
-                if (backpack <= RaidBackpackCapacity)
-                {
-                    return;
-                }
-                if (item.category != ItemCategory.Ammo)
-                {
-                    SetPlanned(item, PlannedCount(item));
-                }
-            }
-        }
-
-        /// <summary>Очистить план (ничего не брать, кроме аварийных патронов).</summary>
-        public void ClearLoadoutPlan()
-        {
-            loadoutPlanned = true;
-            loadoutPlan.Clear();
-            LoadoutChanged?.Invoke();
-        }
-
-        /// <summary>Сколько ячеек займёт столько штук.</summary>
-        public static int SlotsFor(ItemData item, int count)
-        {
-            if (item == null || count <= 0)
-            {
-                return 0;
-            }
-            int stack = Mathf.Max(1, item.maxStack);
-            return (count + stack - 1) / stack;
-        }
-
-        /// <summary>План по умолчанию (первое открытие сборов): патроны 9 мм, бинты, аптечка, гранаты.</summary>
-        private void EnsureLoadoutPlan()
-        {
-            if (loadoutPlanned || database == null)
-            {
-                return;
-            }
-            loadoutPlanned = true;
-            var defaults = new (string id, int count)[]
-            {
-                ("ammo_pistol", 48),
-                ("bandage", 2),
-                ("medkit", 1),
-                ("grenade", 2),
-            };
-            foreach (var rule in defaults)
-            {
-                ItemData item = database.GetById(rule.id);
-                if (item != null)
-                {
-                    loadoutPlan[item] = rule.count;
-                }
-            }
-        }
-
-        private List<ItemStack> BuildLoadout(bool removeFromStash)
-        {
-            var loadout = new List<ItemStack>();
-            if (database == null)
-            {
-                return loadout;
-            }
-            EnsureLoadoutPlan();
-            FitLoadoutPlan();
-
-            // Порядок как в базе предметов — чтобы рюкзак в рейде раскладывался одинаково
-            foreach (ItemData item in database.Items)
-            {
-                int take = PlannedCount(item);
-                if (take <= 0)
-                {
-                    continue;
-                }
-                if (removeFromStash)
-                {
-                    take = RemoveFromStash(item, take);
-                }
-                if (take > 0)
-                {
-                    loadout.Add(new ItemStack(item, take));
-                }
-            }
-
-            // Аварийные патроны (бесплатно), чтобы не застрять в рейде без возможности стрелять
-            ItemData emergency = database.GetById(EmergencyAmmoId);
-            if (emergency != null)
-            {
-                ItemStack pistolAmmo = loadout.Find(stack => stack.item == emergency);
-                if (pistolAmmo == null)
-                {
-                    loadout.Add(new ItemStack(emergency, EmergencyAmmo));
-                }
-                else if (pistolAmmo.count < EmergencyAmmo)
-                {
-                    pistolAmmo.count = EmergencyAmmo;
-                }
-            }
-
-            return loadout;
         }
 
         // ---------- Сохранение ----------
@@ -1106,6 +763,8 @@ namespace SurvivalLife.Save
             public CampState camp;
             /// <summary>С версии 3: рюкзак героя (неразгруженная добыча). В старых сохранениях нет — пустой.</summary>
             public List<SavedStack> carried = new List<SavedStack>();
+            /// <summary>С версии 32: набор героя (сколько чего он носит с собой). В старых сохранениях нет — набор по умолчанию.</summary>
+            public List<SavedStack> kit = new List<SavedStack>();
             /// <summary>С версии 5: какую локацию выбрал игрок на экране сборов.</summary>
             public string selectedLocation;
         }
@@ -1122,6 +781,11 @@ namespace SurvivalLife.Save
             var data = new SaveData { version = SaveVersion, camp = Camp, selectedLocation = selectedLocationId };
             WriteStacks(stash, data.stash);
             WriteStacks(carried, data.carried);
+            EnsureKit();
+            foreach (KeyValuePair<ItemData, int> pair in kit)
+            {
+                data.kit.Add(new SavedStack { id = pair.Key.id, count = pair.Value });
+            }
 
             try
             {
@@ -1144,6 +808,8 @@ namespace SurvivalLife.Save
         {
             stash.Clear();
             carried.Clear();
+            kit.Clear();
+            kitReady = false;
             Camp = new CampState();
 
             // Запись прервалась между удалением старого и переименованием нового — берём новый
@@ -1227,6 +893,16 @@ namespace SurvivalLife.Save
                 selectedLocationId = data.selectedLocation;
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
                 ReadStacks(data.carried, carried);
+                // Версия 32: набор героя. До неё набора нет — соберёт EnsureKit
+                kitReady = data.version >= 32;
+                foreach (SavedStack saved in data.kit ?? new List<SavedStack>())
+                {
+                    ItemData item = database.GetById(saved.id);
+                    if (item != null && saved.count > 0)
+                    {
+                        kit[item] = saved.count;
+                    }
+                }
             }
             catch (Exception e)
             {

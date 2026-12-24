@@ -216,7 +216,7 @@ namespace SurvivalLife.UI
                     raidXp.Discard();
                 }
                 Inventory inventory = player != null ? player.GetComponent<Inventory>() : null;
-                GameSession.Instance.CompleteRaid(false, inventory != null ? inventory.AllStacks : null);
+                GameSession.Instance.CompleteRaid(false, inventory);
             }
             else
             {

@@ -168,11 +168,7 @@ namespace SurvivalLife.UI
         private void AskReset()
         {
             confirm = MenuUi.Confirm(root.transform, Loc.Format("ui.skills.reset_confirm", progress.SpentPoints), Loc.Get("ui.skills.reset_yes"),
-                Loc.Get("ui.settings.cancel"), () =>
-                {
-                    progress.ResetSkills();
-                    GameSession.Instance.FitLoadoutPlan();
-                });
+                Loc.Get("ui.settings.cancel"), progress.ResetSkills);
         }
 
         public static string FormatValue(HeroSkillDefinition def, float value)

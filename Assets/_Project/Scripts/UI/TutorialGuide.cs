@@ -131,11 +131,11 @@ namespace SurvivalLife.UI
                 () => Raids > 0 || Session.StashTotal > 0,
                 () => Ui(loadoutWindow != null && loadoutWindow.activeInHierarchy ? FindIn(loadoutWindow, "StartButton") : raidButton));
             Add("unload", Voice.Thought,
-                () => Session.CarriedTotal > 0,
-                () => Session.CarriedTotal <= 0,
+                () => Session.LootTotal > 0,
+                () => Session.LootTotal <= 0,
                 () => camp.CanUnloadAtNearby ? Ui(interactButton) : GoTo(camp.IsStorage, "unload"));
             Add("build_garden", Voice.Note,
-                () => Raids > 0 && Session.CarriedTotal <= 0,
+                () => Raids > 0 && Session.LootTotal <= 0,
                 () => Has("garden"),
                 () => GoTo(lot => lot.IsEmpty && lot.Size == LotSize.Small && camp.IsLotOpen(lot), "build:garden"));
             Add("collect", Voice.Thought,

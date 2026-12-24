@@ -3,11 +3,10 @@
 ui.base.title	База — ферма діда
 ui.base.stash	Склад
 ui.base.stash_capacity	Склад {0}/{1}
-ui.base.raid_lost_backpack	Пропало й те, що лежало в рюкзаку нерозвантаженим:
-ui.base.raid_unload_hint	Здобич у тебе в рюкзаку — віднеси її на склад.
+ui.base.raid_unload_hint	Спорядження лишилося при тобі, а здобич віднеси на склад.
 ui.loadout.title	Збори в рейд
 ui.loadout.cancel	Скасувати
-ui.loadout.empty	На складі немає ні зброї, ні броні, ні набоїв, ні медицини. Візьмеш лише пістолет і аварійні набої.
+ui.loadout.empty	Ні при собі, ні на складі немає зброї, броні, набоїв і медицини. Візьмеш лише пістолет і аварійні набої.
 ui.loadout.row	<b>{0}</b>\nна складі {1}
 ui.loadout.row_wear	<b>{0}</b>\nна складі {1} · броня {2}%
 ui.loadout.wear	Вдягне (без комірок): {0}
@@ -15,11 +14,31 @@ ui.loadout.slots	Рюкзак: {0}/{1} комірок · Підсумок (на�
 ui.loadout.weapons	Зброя: {0}/{1} (рюкзак не займає)
 ui.loadout.no_room_for_loot	Рюкзак забитий — для здобичі місця не залишиться
 ui.loadout.emergency_ammo	Пістолет із тобою завжди; 12 набоїв 9 мм дамо безкоштовно
-ui.base.raid_confirm	Рюкзак не розвантажений!\nНатисни ще раз — у рейд
-ui.base.backpack_banner	Рюкзак: {0} шт. — віднеси на склад
-ui.base.carried	У рюкзаку героя (не розвантажено):
-ui.base.interact_unload	Розвантажити рюкзак\n{0} шт.
-ui.camp.unload	Розвантажити рюкзак\n{0} шт.
+ui.base.raid_confirm	У рюкзаку здобич!\nНатисни ще раз — у рейд
+ui.base.backpack_banner	Рюкзак: здобич {0} шт. — віднеси на склад
+ui.base.backpack	Рюкзак {0}/{1}
+ui.camp.open_pack	Рюкзак і склад
+ui.build.in_pack	ще {0} у рюкзаку
+ui.loadout.loot	У рюкзаку здобич ({0} шт.) — вона займає місце
+ui.pack.hero	У Віллі
+ui.pack.use	Зброя {0}/{1} · Рюкзак {2}/{3} · Набої {4}/{5}
+ui.pack.stash_note	Що можна взяти з собою
+ui.pack.empty	Рюкзак порожній. Пістолет завжди з тобою.
+ui.pack.stash_empty	На складі немає спорядження
+ui.pack.loot	здобич
+ui.pack.extra	зайве: {0}
+ui.pack.worn	вдягнуто
+ui.pack.held	під рукою
+ui.pack.all	усе
+ui.pack.refill	Поповнити
+ui.pack.unload	Скласти здобич
+ui.pack.tap	Натисни на річ, щоб перекласти
+ui.pack.come_closer	Перекладати речі можна біля складу
+ui.pack.over	Усе не влізе: зайве залишиться на базі
+ui.pack.stash_full	На складі немає місця
+ui.base.carried	У рюкзаку Віллі:
+ui.base.interact_unload	Скласти здобич\n{0} шт.
+ui.camp.unload	Скласти здобич\n{0} шт.
 ui.base.stash_empty	Склад порожній
 ui.base.loadout_summary	<b>{5}</b>\n{0} шт. · рюкзак {1}/{2} · підсумок {3}/{4}
 ui.location.boss	бос: {0}
@@ -1347,7 +1366,7 @@ ui.outposts.recall	Зняти
 tutorial.survivor_gear	«Новенькі приходять з порожніми руками. Зазирни до вцілілих: відкрий речі й приміряй те, що є на складі. Зі зброєю можна стати на пост.»
 ui.gear.starter_gift	О, дещо завалялося на складі! {0} отримує пістолет, а на склад — {1} набоїв 9 мм.
 ui.attack.report_hard	Уночі напала орда — відігнали насилу
-ui.base.backpack_full	Рюкзак: {0} шт. — склад повний: покращ склад або перероби зайве
+ui.base.backpack_full	Здобич: {0} шт. — склад повний: покращ склад або перероби зайве
 ui.build.missing	Бракує: {0}
 ui.build.missing_item	{0} {1}
 ui.build.where	{0} — {1}
