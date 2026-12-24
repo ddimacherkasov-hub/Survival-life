@@ -26,6 +26,11 @@ namespace SurvivalLife.UI
         [SerializeField] private Text closeLabel;
 
         private List<QuestData> records = new List<QuestData>();
+        private const float ScreenMargin = 40f;
+        private const float WidthStep = 60f;
+        private const float MaxScreenShare = 0.85f;
+
+        private float paperWidth;
         private int index;
         private InputAction cancelAction;
 
@@ -137,6 +142,35 @@ namespace SurvivalLife.UI
             if (nextButton != null)
             {
                 nextButton.interactable = index < records.Count - 1;
+            }
+            if (paperWidth <= 0f)
+            {
+                paperWidth = ((RectTransform)root.transform).sizeDelta.x;
+            }
+            SetWidth(paperWidth);
+        }
+
+        private void SetWidth(float width)
+        {
+            var paper = (RectTransform)root.transform;
+            paper.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(paper);
+        }
+
+        /// <summary>Длинная запись с крупным текстом выше экрана — лист расширяется, пока кнопки не поместятся.
+        /// Каждый кадр: <see cref="UiText"/> увеличивает надписи уже после открытия.</summary>
+        private void LateUpdate()
+        {
+            if (!IsOpen || root.transform.parent is not RectTransform screen)
+            {
+                return;
+            }
+            var paper = (RectTransform)root.transform;
+            float room = screen.rect.height - ScreenMargin * 2f;
+            float widest = screen.rect.width * MaxScreenShare;
+            while (paper.rect.height > room && paper.rect.width < widest)
+            {
+                SetWidth(Mathf.Min(paper.rect.width + WidthStep, widest));
             }
         }
 
