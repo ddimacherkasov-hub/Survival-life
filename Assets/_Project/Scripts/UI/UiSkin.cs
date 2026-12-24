@@ -118,16 +118,22 @@ namespace SurvivalLife.UI
                 return;
             }
             bool strong = text.fontStyle == FontStyle.Bold || text.fontSize >= 44
-                          || text.transform.parent != null && text.transform.parent.GetComponent<Button>() != null && !IsCard(text.transform.parent.name);
+                          || text.fontSize >= 24 && text.transform.parent != null && text.transform.parent.GetComponent<Button>() != null && !IsCard(text.transform.parent.name);
             text.font = strong ? Heavy : Body;
             if (text.fontStyle == FontStyle.Bold)
             {
                 text.fontStyle = FontStyle.Normal; // шрифт уже жирный, второй раз утолщать не нужно
             }
-            // Чёрная обводка вокруг тёмных букв превращала их в кляксу
-            if (text.color.grayscale < 0.35f && text.TryGetComponent(out Outline outline))
+            if (text.TryGetComponent(out Outline outline))
             {
-                outline.enabled = false;
+                if (text.color.grayscale < 0.35f)
+                {
+                    outline.enabled = false; // чёрная обводка вокруг тёмных букв превращала их в кляксу
+                }
+                else if (text.fontSize < 28)
+                {
+                    outline.effectDistance = new Vector2(1f, -1f); // и мелкие буквы под толстой обводкой слипались
+                }
             }
         }
 
