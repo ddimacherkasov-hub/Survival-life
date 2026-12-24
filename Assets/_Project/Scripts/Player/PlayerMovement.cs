@@ -26,6 +26,7 @@ namespace SurvivalLife.Player
         private InputAction moveAction;
         private float verticalVelocity;
         private Vector3 impulse;
+        private bool backpedal; // отступает лицом к цели
 
         /// <summary>Множитель скорости (навык «Выносливость» в рейде). По умолчанию 1.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
@@ -90,7 +91,10 @@ namespace SurvivalLife.Player
             if (CombatAim && IsMoving && LookDirectionOverride.sqrMagnitude > .0001f)
             {
                 var aim = LookDirectionOverride.normalized;
-                var step = Vector3.Dot(aim,MoveDirection) < 0 ? -MoveDirection : MoveDirection;
+                // Ровно вбок от цели — не дёргаться между «лицом» и «спиной»: сторона меняется с запасом
+                float ahead = Vector3.Dot(aim,MoveDirection.normalized);
+                backpedal = backpedal ? ahead < .2f : ahead < -.2f;
+                var step = backpedal ? -MoveDirection : MoveDirection;
                 look = Vector3.RotateTowards(aim,step.normalized,Mathf.Deg2Rad*48f,0);
             }
             look.y = 0f;

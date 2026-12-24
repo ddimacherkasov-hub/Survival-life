@@ -329,14 +329,17 @@ namespace SurvivalLife.Visual
             float k = 1f - Mathf.Exp(-Smoothing * dt);
             move = Vector2.Lerp(move, new Vector2(local.x, local.z) / runSpeed, k);
             speed = Mathf.Lerp(speed, velocity.magnitude / runSpeed, k);
+            float blend = speed;
             if (strideId != 0)
             {
-                float rate = combatStride != null ? combatStride.Cadence(player.CombatAim, speed, dt) : 1f;
-                animator.SetFloat(strideId, local.z < -.1f ? -rate : rate);
+                // runSpeed герой набирает при speed = 1; таблица темпа ног — в м/с
+                animator.SetFloat(strideId, combatStride != null
+                    ? combatStride.Cadence(player.CombatAim, speed * runSpeed, new Vector3(move.x, 0f, move.y) * runSpeed, dt, out blend)
+                    : local.z < -.1f ? -1f : 1f);
             }
             if (speedId != 0)
             {
-                animator.SetFloat(speedId, speed);
+                animator.SetFloat(speedId, blend);
             }
             if (moveRateId != 0)
             {

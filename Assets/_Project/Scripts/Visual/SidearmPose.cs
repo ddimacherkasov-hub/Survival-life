@@ -3,9 +3,11 @@ using UnityEngine;
 namespace SurvivalLife.Visual
 {
     // Runs after locomotion. The animated lower body stays in control of the stride.
+    // Пока герой бежит и не стреляет, пистолет и узи просто в руках: руки машут и корпус качается, как в самом клипе бега.
+    // Прицел, выстрел и перезарядка плавно возвращают боевую стойку (ready). Длинное оружие всегда в двух руках, качается корпус.
     public sealed class SidearmPose
     {
-        private readonly Transform gun, chest, head, face;
+        private readonly Transform gun, spine, chest, head, face;
         private readonly Arm right, left;
         private readonly SkinnedMeshRenderer body;
         private readonly Mesh relaxedMesh;
@@ -15,6 +17,13 @@ namespace SurvivalLife.Visual
         private readonly float handSpacing;
         private float kick, leftKick;
         private float shoulderWeight = -1f;
+        private float ready = -1f, lift;
+        private Vector3 facing;
+        private readonly Transform[] posed;
+        private readonly Quaternion[] clip;
+        private static readonly Quaternion GripTurn = Quaternion.Euler(90, 0, 0);
+        private const float RaiseSpeed = 8f, LowerSpeed = 4.5f, FacingSpeed = 900f; // в секунду; поворот — градусы
+        private const float RunSway = .55f; // какая доля качания корпуса остаётся на бегу с длинным оружием
 
         public Transform ShotMuzzle(bool leftShot) => leftShot && leftMuzzle ? leftMuzzle : Muzzle;
 
@@ -30,10 +39,14 @@ namespace SurvivalLife.Visual
             stock = gun.Find("Stock");
             triggerPoint = gun.Find("TriggerHand");
             chest = a.GetBoneTransform(HumanBodyBones.Chest) ?? a.GetBoneTransform(HumanBodyBones.Spine);
+            spine = chest != a.GetBoneTransform(HumanBodyBones.Spine) ? a.GetBoneTransform(HumanBodyBones.Spine) : null;
             head = a.GetBoneTransform(HumanBodyBones.Head);
             face = head ? head.Find("headfront") : null;
             right = new Arm(a, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
             left = new Arm(a, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
+            // От корпуса к кистям: в этом порядке поза смешивается с клипом
+            posed = new[] { spine, chest, head, right.upper, right.lower, right.hand, left.upper, left.lower, left.hand };
+            clip = new Quaternion[posed.Length];
             if (!grip) return;
             int triggerKey = grip.GetBlendShapeIndex("RightGrip");
             supportKey = grip.GetBlendShapeIndex("LeftGrip");
@@ -56,22 +69,46 @@ namespace SurvivalLife.Visual
         {
             if (!gun || !chest || forward.sqrMagnitude < .001f) return;
             forward.Normalize();
+            bool longGun = supportPoint && stock && triggerPoint;
+            bool snap = fired || ready < 0f || !Application.isPlaying; // выстрел — сразу: вспышка и пуля идут от ствола
+            float need = longGun || raised || reload > 0f ? 1f : 0f;
+            ready = snap ? need : Mathf.MoveTowards(ready, need, Time.deltaTime * (need > ready ? RaiseSpeed : LowerSpeed));
+            lift = snap ? (raised ? 1f : 0f) : Mathf.MoveTowards(lift, raised ? 1f : 0f, Time.deltaTime * RaiseSpeed);
+            facing = snap || facing == Vector3.zero ? forward
+                : Vector3.RotateTowards(facing, forward, FacingSpeed * Mathf.Deg2Rad * Time.deltaTime, 0f);
+            forward = facing;
+            for (int i = 0; i < posed.Length; i++)
+            {
+                if (posed[i]) clip[i] = posed[i].localRotation;
+            }
+
             Vector3 up = Vector3.up;
             Vector3 side = Vector3.Cross(up, forward);
             Vector3 shoulders = Vector3.ProjectOnPlane(right.upper.position - left.upper.position, up);
-            bool longGun = supportPoint && stock && triggerPoint;
+            float twist = Vector3.SignedAngle(shoulders, side, up);
             if (longGun)
             {
                 float target = raised ? 1f : 0f;
                 shoulderWeight = shoulderWeight < 0f || fired || !Application.isPlaying
                     ? target : Mathf.MoveTowards(shoulderWeight, target, Time.deltaTime * 7f);
+                // На бегу плечи и ствол качаются вместе с шагом
+                float sway = Mathf.Clamp(-twist, -30f, 30f) * RunSway * (1f - shoulderWeight) * (reload > 0f ? .3f : 1f);
+                forward = Quaternion.AngleAxis(sway, up) * forward;
+                side = Vector3.Cross(up, forward);
+                twist += sway + 38f;
             }
-            float twist = Vector3.SignedAngle(shoulders, side, up) + (longGun ? 38f : 0f);
-            chest.rotation = Quaternion.AngleAxis(Mathf.Clamp(twist,-95,95),up) * chest.rotation;
+            twist = Mathf.Clamp(twist, -95, 95);
+            if (spine)
+            {
+                // Поворот делят поясница и грудь — куртка не скручивается в одном месте
+                spine.rotation = Quaternion.AngleAxis(twist * .4f, up) * spine.rotation;
+                twist *= .6f;
+            }
+            chest.rotation = Quaternion.AngleAxis(twist, up) * chest.rotation;
             if (face)
             {
                 Vector3 gaze = Vector3.ProjectOnPlane(face.position-head.position,up);
-                head.rotation = Quaternion.FromToRotation(gaze, forward) * head.rotation;
+                head.rotation = Quaternion.FromToRotation(gaze, facing) * head.rotation;
                 if (longGun)
                     head.rotation = Quaternion.AngleAxis(-7 * shoulderWeight, forward)
                         * Quaternion.AngleAxis(5 * shoulderWeight, side) * head.rotation;
@@ -83,8 +120,14 @@ namespace SurvivalLife.Visual
             if (secondGun)
             {
                 leftKick = fired && leftShot ? 1 : Mathf.MoveTowards(leftKick,0,Time.deltaTime * 8);
-                PresentSingle(right, gun, forward, side, raised, dip, kick, 1);
-                PresentSingle(left, secondGun, forward, side, raised, dip, leftKick, -1);
+                float up2 = Mathf.SmoothStep(0f, 1f, lift);
+                PresentSingle(right, gun, forward, side, up2, dip, kick, 1);
+                PresentSingle(left, secondGun, forward, side, up2, dip, leftKick, -1);
+                if (Relax())
+                {
+                    Hold(right, gun, RightOffset);
+                    Hold(left, secondGun, LeftOffset);
+                }
                 return;
             }
             if (longGun)
@@ -92,32 +135,56 @@ namespace SurvivalLife.Visual
                 PresentLongGun(forward, side, dip);
                 return;
             }
-            float lift = raised ? .03f : -.29f;
+            float high = Mathf.SmoothStep(0f, 1f, lift);
             var middle = (left.upper.position + right.upper.position) * .5f;
-            var grip = middle + reach * (forward * ((raised ? .87f : .67f) - .34f*dip - .08f*kick)
-                       + up * (lift - .17f*dip + .045f*kick) + side*.035f);
-            Quaternion aim = Quaternion.LookRotation(forward,up) * Quaternion.Euler((raised ? 0 : 24) - 9*kick - 20*dip,0,-25*dip);
-            var wrist = grip + aim * (body ? new Vector3(.045f,0,-.125f) : new Vector3(.061f,-.016f,-.123f));
+            var grip = middle + reach * (forward * (Mathf.Lerp(.67f,.87f,high) - .34f*dip - .08f*kick)
+                       + up * (Mathf.Lerp(-.29f,.03f,high) - .17f*dip + .045f*kick) + side*.035f);
+            Quaternion aim = Quaternion.LookRotation(forward,up) * Quaternion.Euler(24*(1-high) - 9*kick - 20*dip,0,-25*dip);
+            var wrist = grip + aim * (body ? RightOffset : new Vector3(.061f,-.016f,-.123f));
             right.Solve(wrist, side*.52f-up);
             right.hand.rotation = aim * (body ? Quaternion.Euler(90,0,0) : Quaternion.LookRotation(Vector3.down, new Vector3(-.74f,-.07f,1)));
             gun.SetPositionAndRotation(right.hand.position + (grip-wrist),aim);
             var support = gun.position + aim * (body ? new Vector3(-.07f,-.016f,-.105f) : new Vector3(-.096f,-.058f,-.097f));
             left.Solve(support - reach*dip*(up*.35f+side*.1f),-side*.52f-up);
             left.hand.rotation = aim * (body ? Quaternion.Euler(90,0,0) : Quaternion.LookRotation(Vector3.down, new Vector3(.85f,-.06f,1)));
-            if (body) body.SetBlendShapeWeight(supportKey,100f * (1 - dip));
+            bool relaxed = Relax();
+            if (relaxed && body) Hold(right, gun, RightOffset);
+            if (body) body.SetBlendShapeWeight(supportKey, 100f * (1 - dip) * Mathf.SmoothStep(0f, 1f, ready));
+        }
+
+        // Кисть относительно рукоятки в сжатой руке
+        private static readonly Vector3 RightOffset = new Vector3(.045f, 0, -.125f);
+        private static readonly Vector3 LeftOffset = new Vector3(-.063f, -.016f, -.105f);
+
+        /// <summary>Возвращает корпусу и рукам часть клипа бега. false — стойка боевая целиком.</summary>
+        private bool Relax()
+        {
+            if (ready >= 1f) return false;
+            float weight = Mathf.SmoothStep(0f, 1f, ready);
+            for (int i = 0; i < posed.Length; i++)
+            {
+                if (posed[i]) posed[i].localRotation = Quaternion.Slerp(clip[i], posed[i].localRotation, weight);
+            }
+            return true;
+        }
+
+        private static void Hold(Arm arm, Transform weapon, Vector3 offset)
+        {
+            Quaternion aim = arm.hand.rotation * Quaternion.Inverse(GripTurn);
+            weapon.SetPositionAndRotation(arm.hand.position - aim * offset, aim);
         }
 
         private void PresentSingle(Arm arm, Transform weapon, Vector3 forward, Vector3 side,
-            bool raised, float dip, float recoil, int sign)
+            float high, float dip, float recoil, int sign)
         {
             Vector3 center = (right.upper.position + left.upper.position) * .5f;
             Vector3 outwards = side * sign;
             Vector3 grip = center + outwards * (handSpacing + .055f * dip)
-                + arm.Length * (forward * ((raised ? .9f : .63f) - .26f*dip - .065f*recoil)
-                + Vector3.up * ((raised ? .015f : -.38f) - .19f*dip + .04f*recoil));
+                + arm.Length * (forward * (Mathf.Lerp(.63f,.9f,high) - .26f*dip - .065f*recoil)
+                + Vector3.up * (Mathf.Lerp(-.38f,.015f,high) - .19f*dip + .04f*recoil));
             var aim = Quaternion.LookRotation(forward) *
-                Quaternion.Euler((raised ? 0 : 30) - 7*recoil - 23*dip, 0, sign*(5 + 24*dip));
-            var offset = aim * (sign > 0 ? new Vector3(.045f,0,-.125f) : new Vector3(-.063f,-.016f,-.105f));
+                Quaternion.Euler(30*(1-high) - 7*recoil - 23*dip, 0, sign*(5 + 24*dip));
+            var offset = aim * (sign > 0 ? RightOffset : LeftOffset);
             arm.Solve(grip + offset, outwards*.5f - Vector3.up);
             arm.hand.rotation = aim * Quaternion.Euler(90,0,0);
             weapon.SetPositionAndRotation(arm.hand.position - offset, aim);
@@ -153,8 +220,7 @@ namespace SurvivalLife.Visual
 
         private sealed class Arm
         {
-            public readonly Transform upper, hand;
-            private readonly Transform lower;
+            public readonly Transform upper, lower, hand;
             public float Length => Vector3.Distance(upper.position,lower.position)+Vector3.Distance(lower.position,hand.position);
 
             public Arm(Animator a, HumanBodyBones shoulder, HumanBodyBones elbow, HumanBodyBones wrist)

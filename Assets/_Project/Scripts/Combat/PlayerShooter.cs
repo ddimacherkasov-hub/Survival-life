@@ -379,6 +379,8 @@ namespace SurvivalLife.Combat
             }
         }
 
+        private float poseUntil;
+
         private void LateUpdate()
         {
             if (visual != null) visual.ApplyCombatStride();
@@ -386,7 +388,9 @@ namespace SurvivalLife.Combat
             var flash = pendingFlash;
             pendingFlash = null;
             if (held == null || !held.Muzzle || visual.IsDead) return;
-            bool raise = movement.CombatAim || !movement.IsMoving;
+            // Между частыми выстрелами руки не успевают опуститься и подняться снова
+            if (movement.CombatAim) poseUntil = Time.time + .35f;
+            bool raise = movement.CombatAim || !movement.IsMoving || Time.time < poseUntil;
             var direction = flash ? shotDirection : movement.LookDirectionOverride;
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
             held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot);
