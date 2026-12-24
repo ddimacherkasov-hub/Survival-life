@@ -28,6 +28,7 @@ namespace SurvivalLife.EditorTools
         public const string SorvanetsId = "boss_sorvanets";
         public const string GrandpaId = "grandpa";
         public const string RadioOperatorId = "radio_operator"; // без поста и сна: у неё нет таких клипов
+        public const string TowerSniperId = "tower_sniper"; // с вышки не сходит: пост, прицел, выстрел и шаги на месте
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
 
         private struct Creature
@@ -43,6 +44,7 @@ namespace SurvivalLife.EditorTools
             public float SilhouetteBias; // CharacterSkin.silhouetteBias: автомат далеко от тела
             public bool Raider;         // клипы ставит код (RaiderBody): ноги, верх тела, попадание
             public bool Resident;       // житель лагеря: покой, ходьба, пост, сон (ResidentFigure)
+            public bool Post;           // снайпер на вышке (TowerSniper): пост, прицел, выстрел; ноги переступают отдельным слоем
             public bool Gunman;         // бежит в любую сторону, верх тела — отдельный слой, клипы ставит код (SorvanetsBody)
         }
 
@@ -79,6 +81,8 @@ namespace SurvivalLife.EditorTools
             ["fighter_2"] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_Fighter2", Resident = true, SilhouetteBias = 2.2f },
             ["fighter_3"] = new Creature { Height = 2.32f, RunSpeed = 2.2f, Controller = "AC_Fighter3", Resident = true, SilhouetteBias = 2.2f },
             ["fighter_4"] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_Fighter4", Resident = true, SilhouetteBias = 2.2f },
+            // Снайпер на сторожевой вышке (TowerSniper): только стоит, целится и стреляет
+            [TowerSniperId] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_TowerSniper", Resident = true, Post = true, SilhouetteBias = 2.2f },
             [RadioOperatorId] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_RadioOperator", Resident = true, SilhouetteBias = 2.2f },
         };
 
@@ -114,6 +118,7 @@ namespace SurvivalLife.EditorTools
                                 lower.EndsWith("_lounge") || lower.EndsWith("_level") || lower.EndsWith("_walk") ||
                                 lower.EndsWith("_aim") || lower.EndsWith("_cover") ||
                                 lower.EndsWith("_guard") || lower.EndsWith("_sleep") ||
+                                lower.EndsWith("_step") ||
                                 lower.EndsWith("_dig") || lower.EndsWith("_repair") || lower.EndsWith("_heal");
             }
             return clips;
@@ -241,7 +246,8 @@ namespace SurvivalLife.EditorTools
             if (c.Gunman || c.Raider || c.Resident)
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
-                if (c.Resident) BuildResident(controller, clips);
+                if (c.Post) BuildPost(controller, clips, model);
+                else if (c.Resident) BuildResident(controller, clips);
                 else if (c.Raider) BuildRaider(controller, clips, model);
                 else BuildGunman(controller, clips, model);
                 EditorUtility.SetDirty(controller);
@@ -350,8 +356,34 @@ namespace SurvivalLife.EditorTools
 
         private static readonly string[] ResidentClips = { "idle", "walk", "guard", "sleep" };
 
-        private static string[] ResidentRoles(string modelPath) =>
-            Path.GetFileNameWithoutExtension(modelPath).ToLowerInvariant() == RadioOperatorId ? new[] { "idle", "walk" } : ResidentClips;
+        private static string[] ResidentRoles(string modelPath) => Path.GetFileNameWithoutExtension(modelPath).ToLowerInvariant() switch
+        {
+            RadioOperatorId => new[] { "idle", "walk" },
+            TowerSniperId => new[] { "guard", "aim", "fire", "step" },
+            _ => ResidentClips,
+        };
+
+        /// <summary>
+        /// Снайпер на вышке: пост ⇄ прицел (флаг Aim), выстрел с затвором (триггер Fire). Слой 1 — только ноги: переступает,
+        /// когда поворачивается; его вес ставит <see cref="SurvivalLife.Camp.TowerSniper"/>.
+        /// </summary>
+        private static void BuildPost(AnimatorController controller, Dictionary<string, AnimationClip> clips, GameObject model)
+        {
+            controller.AddLayer("Base Layer");
+            controller.AddLayer("Legs");
+            AvatarMask mask = BodyMask(controller, model, "Legs", "LeftUpLeg", "RightUpLeg");
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[0].defaultWeight = 1f;
+            layers[1].avatarMask = mask;
+            layers[1].defaultWeight = 0f;
+            controller.layers = layers;
+            AnimatorStateMachine body = controller.layers[0].stateMachine;
+            AnimatorState guard = body.AddState("Guard");
+            guard.motion = clips["guard"];
+            body.defaultState = guard;
+            AddShooting(controller, body, clips);
+            controller.layers[1].stateMachine.AddState("Step").motion = clips["step"];
+        }
 
         /// <summary>
         /// Житель лагеря: покой → ходьба по Speed; пост (Guard), сон (Sleep) и работа (Dig, Repair, Heal) держатся, пока поднят флаг
@@ -552,9 +584,13 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Маска верха тела: всё, что растёт из Spine.</summary>
-        private static AvatarMask UpperBodyMask(AnimatorController controller, GameObject model)
+        private static AvatarMask UpperBodyMask(AnimatorController controller, GameObject model) =>
+            BodyMask(controller, model, "UpperBody", "Spine");
+
+        /// <summary>Маска: названные кости и всё, что из них растёт.</summary>
+        private static AvatarMask BodyMask(AnimatorController controller, GameObject model, string name, params string[] roots)
         {
-            var mask = new AvatarMask { name = "UpperBody" };
+            var mask = new AvatarMask { name = name };
             AssetDatabase.AddObjectToAsset(mask, controller);
             Transform[] bones = model.GetComponentsInChildren<Transform>(true);
             mask.transformCount = bones.Length;
@@ -563,7 +599,7 @@ namespace SurvivalLife.EditorTools
                 bool upper = false;
                 for (Transform t = bones[i]; t != null; t = t.parent)
                 {
-                    upper |= t.name == "Spine";
+                    upper |= System.Array.IndexOf(roots, t.name) >= 0;
                 }
                 mask.SetTransformPath(i, AnimationUtility.CalculateTransformPath(bones[i], model.transform));
                 mask.SetTransformActive(i, upper);

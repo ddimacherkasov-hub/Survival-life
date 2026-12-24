@@ -59,6 +59,8 @@ namespace SurvivalLife.Camp
         public List<Look> looks = new List<Look>();
         [Tooltip("Радистка у радиовышки (RadioOperator)")]
         public CharacterSkin radioOperator;
+        [Tooltip("Снайпер на сторожевой вышке (TowerSniper)")]
+        public CharacterSkin towerSniper;
         [Tooltip("Где и как работают на виду (CampLife.Work)")]
         public List<WorkPlace> workPlaces = new List<WorkPlace>();
 

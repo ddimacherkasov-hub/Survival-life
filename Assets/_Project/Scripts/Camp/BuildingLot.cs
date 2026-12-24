@@ -85,6 +85,18 @@ namespace SurvivalLife.Camp
         public string Branch { get; private set; }
         public bool IsEmpty => Building == null;
 
+        /// <summary>Высота крыши над землёй: модели или коробки-заглушки (0 — ещё не построена).</summary>
+        public float RoofTop => Level <= 0 ? 0f : model != null ? modelTop : visual != null ? visual.transform.localScale.y : 0f;
+
+        /// <summary>Убрать ствол-заглушку с крыши: там стоит снайпер (<see cref="TowerSniper"/>). Вернётся, когда вид пересоберётся.</summary>
+        public void HideBarrels()
+        {
+            if (barrels != null && barrels.activeSelf)
+            {
+                barrels.SetActive(false);
+            }
+        }
+
         /// <summary>Центр участка на земле — сюда наводится камера.</summary>
         public Vector3 Center => transform.position;
 

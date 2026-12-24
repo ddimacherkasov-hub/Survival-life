@@ -18,7 +18,7 @@
 
 | Папка | Что | Имя файла |
 |---|---|---|
-| `Art/Models/Characters/` | персонажи (FBX со скелетом, Mixamo-скелет) | **id**: `hero`, `walker`, `runner`, `brute`, `spitter`, `police`, `armored`, `charred`, `larva`, `animator`, `boss_brute`, `boss_screamer`, `boss_butcher`, `boss_matriarch`, `boss_pyro`, `boss_ringmaster`, `boss_sorvanets`, `raider_shooter`, `raider_brawler`, `raider_sniper`, `grandpa`, `survivor_1`…`survivor_4`, `fighter_1`…`fighter_4`, `radio_operator` |
+| `Art/Models/Characters/` | персонажи (FBX со скелетом, Mixamo-скелет) | **id**: `hero`, `walker`, `runner`, `brute`, `spitter`, `police`, `armored`, `charred`, `larva`, `animator`, `boss_brute`, `boss_screamer`, `boss_butcher`, `boss_matriarch`, `boss_pyro`, `boss_ringmaster`, `boss_sorvanets`, `raider_shooter`, `raider_brawler`, `raider_sniper`, `grandpa`, `survivor_1`…`survivor_4`, `fighter_1`…`fighter_4`, `radio_operator`, `tower_sniper` |
 | `Art/Models/Weapons/` | оружие (без скелета) | имя ассета без `W_`: `Pistol`, `Shotgun`, `Rifle`, `AssaultRifle`, `UziDual` |
 | `Art/Models/Props/` | ящики, машины, бочки… | (следующий шаг — библиотека пропов) |
 | `Art/Animations/Zombie/` | анимации зомби (FBX, In Place) | `Idle`, `Walk`, `Run`, `Attack`, `Hit`, `Death` |

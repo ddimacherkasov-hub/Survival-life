@@ -54,6 +54,8 @@ namespace SurvivalLife.Camp
             public float NextShot;
             public bool Turret;
             public TurretStyle Style;
+            /// <summary>Кого ведёт снайпер на вышке: одного, пока не упадёт.</summary>
+            public Zombie Target;
         }
 
         [SerializeField] private NightAttackController attacks;
@@ -67,6 +69,14 @@ namespace SurvivalLife.Camp
         [SerializeField] private float[] raiderWeights = { 5f, 3f, 2f };
         [SerializeField] private CampController camp;
         [SerializeField] private CampLife life;
+        [Tooltip("Снайпер на сторожевой вышке — стреляет за неё. Пусто или нет модели — вышка стреляет сама")]
+        [SerializeField] private TowerSniper sniper;
+        [Tooltip("Дальность снайпера (м) — только вид, как и остальной бой")]
+        [SerializeField] private float sniperRange = 24f;
+        [Tooltip("Пауза между выстрелами снайпера (с): успевает передёрнуть затвор")]
+        [SerializeField] private Vector2 sniperPause = new Vector2(1.9f, 2.6f);
+        [Tooltip("Как часто снайпер попадает: стреляет редко, зато метко (только вид)")]
+        [Range(0f, 1f)] [SerializeField] private float sniperHit = 0.9f;
         [Tooltip("Заглушка зомби (неактивная): копии бредут к ограде")]
         [SerializeField] private GameObject zombieTemplate;
         [Tooltip("Модели зомби орды (из Z_Walker, Z_Runner, Z_Police) — только вид. Пусто — кубики")]
@@ -705,6 +715,11 @@ namespace SurvivalLife.Camp
         {
             foreach (Shooter shooter in shooters)
             {
+                if (sniper != null && shooter.Turret && sniper.Holds(shooter.Source))
+                {
+                    SniperShoot(shooter);
+                    continue;
+                }
                 if (shooter.Source == null || Time.time < shooter.NextShot)
                 {
                     continue;
@@ -767,27 +782,68 @@ namespace SurvivalLife.Camp
                 {
                     chance = raidMode ? 0.35f : killChance * 0.6f; // часто и много, но вразброс
                 }
-                if (Random.value < chance)
-                {
-                    Die(target, hit, hit - muzzle, flame);
-                }
-                else
-                {
-                    target.Go.transform.position += Flat(target.Go.transform.position - muzzle).normalized * 0.2f; // отбросило
-                    if (target.Figure != null)
-                    {
-                        target.Figure.Flinch();
-                    }
-                    if (flame)
-                    {
-                        Burn(target); // подожгли, но ещё идёт — горит на ходу
-                    }
-                    else
-                    {
-                        Blood(hit, hit - muzzle); // ранен
-                    }
-                }
+                Struck(target, muzzle, hit, chance, flame);
             }
+        }
+
+        /// <summary>Пуля дошла: убит или только ранен.</summary>
+        private void Struck(Zombie target, Vector3 muzzle, Vector3 hit, float chance, bool flame)
+        {
+            if (Random.value < chance)
+            {
+                Die(target, hit, hit - muzzle, flame);
+                return;
+            }
+            target.Go.transform.position += Flat(target.Go.transform.position - muzzle).normalized * 0.2f; // отбросило
+            if (target.Figure != null)
+            {
+                target.Figure.Flinch();
+            }
+            if (flame)
+            {
+                Burn(target); // подожгли, но ещё идёт — горит на ходу
+            }
+            else
+            {
+                Blood(hit, hit - muzzle); // ранен
+            }
+        }
+
+        private const float SniperSwing = 1.2f; // за столько секунд до выстрела переводит прицел на новую цель
+
+        /// <summary>Снайпер на вышке: выбирает цель, ведёт её прицелом и стреляет, когда навёлся.</summary>
+        private void SniperShoot(Shooter shooter)
+        {
+            Zombie target = shooter.Target;
+            Vector3 from = shooter.Source.position;
+            if (target != null && target.State == ZState.Dying && target.Go != null && shooter.NextShot - Time.time > SniperSwing)
+            {
+                sniper.Aim(target.Go.transform.position + Vector3.up * 0.6f); // смотрит, как цель падает, потом ищет следующую
+                return;
+            }
+            if (target == null || target.Go == null || target.State == ZState.Dying ||
+                Flat(target.Go.transform.position - from).sqrMagnitude > sniperRange * sniperRange)
+            {
+                target = shooter.Target = NearestTarget(from, sniperRange);
+            }
+            if (target == null)
+            {
+                return;
+            }
+            Vector3 chest = target.Go.transform.position + Vector3.up * 1.1f;
+            if (!sniper.Aim(chest) || Time.time < shooter.NextShot)
+            {
+                return;
+            }
+            shooter.NextShot = Time.time + Random.Range(sniperPause.x, sniperPause.y);
+            Vector3 hit = chest + Random.insideUnitSphere * 0.12f;
+            Vector3 barrel = sniper.Barrel;
+            sniper.Fire();
+            Muzzle(Burst(ref rifleMuzzle, rifleMuzzlePrefab), barrel, hit, 1.2f);
+            Muzzle(Burst(ref shells, shellPrefab), barrel, hit, 1f);
+            ShowShot(barrel, hit);
+            ShotsFired++;
+            Struck(target, barrel, hit, sniperHit, false);
         }
 
         /// <summary>Пауза между выстрелами: охранник — редко, турель — очередью, миниган — сплошным огнём.</summary>
@@ -1047,6 +1103,8 @@ namespace SurvivalLife.Camp
             tracerMaterial = tracer;
             fenceHalf = fence;
         }
+
+        public void SetSniperInEditor(TowerSniper towerSniper) => sniper = towerSniper;
 
         public void SetFlameMaterialInEditor(Material flame) => flameMaterial = flame;
 

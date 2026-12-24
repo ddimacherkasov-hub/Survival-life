@@ -47412,6 +47412,10 @@ MonoBehaviour:
   - 2
   camp: {fileID: 1222427520}
   life: {fileID: 1354647431}
+  sniper: {fileID: 1354647434}
+  sniperRange: 24
+  sniperPause: {x: 1.9, y: 2.6}
+  sniperHit: 0.9
   zombieTemplate: {fileID: 87865915}
   hordeModels:
   - skin: {fileID: 11400000, guid: 90deec0391db08445985f65d027cdca9, type: 2}
@@ -67375,6 +67379,7 @@ GameObject:
   - component: {fileID: 1354647432}
   - component: {fileID: 1354647431}
   - component: {fileID: 1354647433}
+  - component: {fileID: 1354647434}
   m_Layer: 0
   m_Name: CampLife
   m_TagString: Untagged
@@ -67449,6 +67454,26 @@ MonoBehaviour:
   place: {x: 1.1, y: 2.1}
   turn: 25
   checkInterval: 0.5
+--- !u!114 &1354647434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1354647430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b3ca83cc19f4e72a10cf0d40e1e9bcd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.TowerSniper
+  camp: {fileID: 1222427520}
+  looks: {fileID: 11400000, guid: 5eec647e850b7ee40b310732fb660617, type: 2}
+  checkInterval: 0.5
+  edge: {x: 1.6, y: 0.9}
+  turnSpeed: {x: 80, y: 200}
+  lookTime: {x: 6, y: 12}
+  lookSpread: 80
+  scopeChance: 0.3
 --- !u!1 &1356716264
 GameObject:
   m_ObjectHideFlags: 0

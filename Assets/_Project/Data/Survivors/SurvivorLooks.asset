@@ -80,6 +80,7 @@ MonoBehaviour:
     trade: 
     fighter: 1
   radioOperator: {fileID: 11400000, guid: 6f6ef1556e0c8c348b29971b48112e86, type: 2}
+  towerSniper: {fileID: 11400000, guid: 260b5435fbc8cb84eb2694bfc144f622, type: 2}
   workPlaces:
   - buildingId: garden
     pose: 1

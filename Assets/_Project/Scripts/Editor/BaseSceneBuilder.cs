@@ -1147,11 +1147,13 @@ namespace SurvivalLife.EditorTools
             // Дед — модель Art/Models/Characters/grandpa.fbx (Survival Life → Models → Setup Skins); нет её — капсула
             campLife.SetGrandpaSkinInEditor(
                 AssetDatabase.LoadAssetAtPath<SurvivalLife.Visual.CharacterSkin>("Assets/_Project/Data/Skins/Skin_grandpa.asset"));
-            // Выжившие — модели survivor_1…4, у радиовышки — радистка (только вид)
+            // Выжившие — модели survivor_1…4, у радиовышки — радистка, на сторожевой вышке — снайпер (только вид)
             SurvivorLooks looks = SurvivorsMenu.GetOrCreateLooks();
             campLife.SetLooksInEditor(looks);
             lifeGo.AddComponent<RadioOperator>().SetupInEditor(camp, rooms, looks);
-            BuildNightBattle(camp, campLife);
+            var sniper = lifeGo.AddComponent<TowerSniper>();
+            sniper.SetupInEditor(camp, looks);
+            BuildNightBattle(camp, campLife, sniper);
             BuildSeasonView(dayCycle, camp, rooms);
         }
 
@@ -1237,7 +1239,7 @@ namespace SurvivalLife.EditorTools
         /// Ночь нападения (этап 6.3): заглушка зомби (тёмная капсула с вытянутыми руками) и яркий трассер выстрела.
         /// Позже — 3D-зомби напарника.
         /// </summary>
-        private static void BuildNightBattle(CampController camp, CampLife campLife)
+        private static void BuildNightBattle(CampController camp, CampLife campLife, TowerSniper sniper)
         {
             var root = new GameObject("NightBattle");
             var template = new GameObject("HordeZombieTemplate");
@@ -1270,6 +1272,7 @@ namespace SurvivalLife.EditorTools
                 AssetDatabase.CreateAsset(flameMat, flamePath);
             }
             view.SetFlameMaterialInEditor(flameMat);
+            view.SetSniperInEditor(sniper);
             // Эффекты выстрелов напарника (меню Survival Life → Effects); нет префабов — останутся трассеры
             const string fx = "Assets/_Project/Prefabs/Effects/";
             view.SetEffectsInEditor(AssetDatabase.LoadAssetAtPath<SurvivalLife.Combat.EffectBurst>(fx + "FX_Muzzle_Auto.prefab"),

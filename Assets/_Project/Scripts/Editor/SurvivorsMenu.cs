@@ -107,6 +107,10 @@ namespace SurvivalLife.EditorTools
             {
                 looks.radioOperator = LoadSkin("radio_operator");
             }
+            if (looks.towerSniper == null)
+            {
+                looks.towerSniper = LoadSkin("tower_sniper");
+            }
             EditorUtility.SetDirty(looks);
             AssetDatabase.SaveAssets();
             return looks;
