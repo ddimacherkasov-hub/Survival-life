@@ -161,7 +161,10 @@ namespace SurvivalLife.UI
             else if (data == null)
             {
                 builder.Append(Loc.Format("ui.radio_event.quiet", UiFormat.Time(radio.SecondsToNextSignal)));
-                actions.Add((Loc.Get("ui.radio_event.debug_signal"), true, () => radio.DebugSignalNow()));
+                if (Debug.isDebugBuild)
+                {
+                    actions.Add((Loc.Get("ui.radio_event.debug_signal"), true, () => radio.DebugSignalNow()));
+                }
             }
             else
             {
@@ -179,7 +182,10 @@ namespace SurvivalLife.UI
                 else if (radio.IsSurvivorAway)
                 {
                     builder.Append(Loc.Format("ui.radio_event.away", UiFormat.Time(radio.SecondsToReturn)));
-                    actions.Add((Loc.Get("ui.radio_event.debug_skip"), true, () => radio.DebugSkipHours(3f)));
+                    if (Debug.isDebugBuild)
+                    {
+                        actions.Add((Loc.Get("ui.radio_event.debug_skip"), true, () => radio.DebugSkipHours(3f)));
+                    }
                 }
                 else if (radio.IsCacheAccepted)
                 {

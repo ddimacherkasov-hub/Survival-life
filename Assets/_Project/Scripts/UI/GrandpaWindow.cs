@@ -266,7 +266,7 @@ namespace SurvivalLife.UI
                 ItemData item = grandpa.NextDoseItem;
                 SetText(doseLabel, Loc.Format("ui.grandpa.dose", item != null ? Loc.Get(item.nameKey) : "?"));
             }
-            Show(debugSkipButton, grandpa.IsTreating);
+            Show(debugSkipButton, Debug.isDebugBuild && grandpa.IsTreating);
         }
 
         private void AppendRequirement(bool met, string text)

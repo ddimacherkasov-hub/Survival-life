@@ -99,7 +99,7 @@ namespace SurvivalLife.EditorTools
             public Vector3 NavMeshSize = new Vector3(64f, 10f, 64f);
             /// <summary>Какие зомби водятся (id из ZombieSpecs); null = все.</summary>
             public string[] ZombieIds;
-            /// <summary>Мелкие припасы на земле и манекены (оружия у старта нет: герой начинает с пистолетом).</summary>
+            /// <summary>Мелкие припасы на земле, только ферма (оружия у старта нет: герой начинает с пистолетом).</summary>
             public bool TestContent;
             /// <summary>Засада рейдеров на этой локации (шанс от угрозы банды). В лагере рейдеров — выключить.</summary>
             public bool RaiderAmbush = true;
@@ -170,7 +170,6 @@ namespace SurvivalLife.EditorTools
             Material crateMat = GetOrCreateMaterial("Crate", new Color(0.70f, 0.52f, 0.30f));
             Material playerMat = GetOrCreateMaterial("Player", new Color(0.20f, 0.45f, 0.85f));
             Material accentMat = GetOrCreateMaterial("Accent", new Color(0.95f, 0.80f, 0.20f));
-            Material enemyMat = GetOrCreateMaterial("Enemy", new Color(0.80f, 0.22f, 0.20f));
             Material markerMat = GetOrCreateMaterial("AimMarker", AimMarkerColor);
 
             Material pickupMat = GetOrCreateMaterial("Pickup", Color.white);
@@ -268,7 +267,6 @@ namespace SurvivalLife.EditorTools
             if (layout.TestContent)
             {
                 BuildPickups(items, pickupPrefab);
-                BuildTargetDummies(enemyMat);
             }
             BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize,
                 layout.Zones, layout.ZoneActiveRadius);
@@ -894,26 +892,6 @@ namespace SurvivalLife.EditorTools
             part.transform.localScale = localScale;
             part.GetComponent<Renderer>().sharedMaterial = material;
             return part;
-        }
-
-        private static void BuildTargetDummies(Material enemyMat)
-        {
-            var root = new GameObject("TargetDummies").transform;
-            var positions = new[]
-            {
-                new Vector3(8f, 1f, -4f), new Vector3(-10f, 1f, 2f),
-            };
-
-            for (int i = 0; i < positions.Length; i++)
-            {
-                GameObject dummy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                dummy.name = "TargetDummy_" + (i + 1);
-                dummy.transform.SetParent(root, false);
-                dummy.transform.position = positions[i];
-                dummy.GetComponent<Renderer>().sharedMaterial = enemyMat;
-                dummy.AddComponent<Health>(); // по умолчанию Team.Enemy, 100 HP
-                dummy.AddComponent<TargetDummy>();
-            }
         }
 
         private static void BuildAimMarker(PlayerShooter shooter, Material markerMat)

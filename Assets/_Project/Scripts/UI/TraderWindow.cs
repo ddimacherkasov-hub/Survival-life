@@ -117,7 +117,11 @@ namespace SurvivalLife.UI
         {
             openButton?.onClick.AddListener(Open);
             closeButton?.onClick.AddListener(Close);
-            debugButton?.onClick.AddListener(() => trader?.DebugArriveNow());
+            if (debugButton != null)
+            {
+                debugButton.gameObject.SetActive(Debug.isDebugBuild);
+                debugButton.onClick.AddListener(() => trader?.DebugArriveNow());
+            }
             for (int i = 0; i < barterButtons.Length; i++)
             {
                 int index = i;

@@ -282,11 +282,12 @@ namespace SurvivalLife.UI
             {
                 titleText.color = report && !raiders.Report.breach ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.45f);
             }
-            SetActive(debugThreatButton, !report && !market);
-            SetActive(debugEnvoyButton, !report && !market);
-            SetActive(debugRaidButton, !report && !market);
-            SetActive(debugCampButton, !report && !market && raiders.IsActive && !raiders.CampIsFound);
-            SetActive(debugMarketButton, !report && !envoy && raiders.IsActive);
+            bool debug = Debug.isDebugBuild && !report; // отладка: в обычной сборке кнопок нет
+            SetActive(debugThreatButton, debug && !market);
+            SetActive(debugEnvoyButton, debug && !market);
+            SetActive(debugRaidButton, debug && !market);
+            SetActive(debugCampButton, debug && !market && raiders.IsActive && !raiders.CampIsFound);
+            SetActive(debugMarketButton, debug && !envoy && raiders.IsActive);
             SetText(closeLabel, Loc.Get(report ? "ui.attack.report_ok" : "ui.common.close"));
             SetActive(payButton, envoy && !market);
             SetActive(haggleButton, envoy && !market);
