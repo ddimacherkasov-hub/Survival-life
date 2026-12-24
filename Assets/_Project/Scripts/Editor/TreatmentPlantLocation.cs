@@ -43,9 +43,9 @@ namespace SurvivalLife.EditorTools
                 // Веса — как в ассете (он главный; Tools/balance_model.py: ~29 ящиков, ~100 убийств → покрытие ~67%)
                 CrateLoot = items => SaveLootTable("LT_TreatmentPlant", 2, 3, items,
                     ("acid_grenade", 1, 1, 0.15f), ("molotov", 1, 1, 0.15f), ("fuel", 1, 2, 0.3f),
-                    ("ammo_rifle_ap", 4, 10, 0.2f), ("ammo_pistol_ap", 6, 12, 0.2f),
+                    ("ammo_rifle_ap", 8, 14, 0.2f), ("ammo_pistol_ap", 6, 12, 0.2f),
                     ("ammo_shotgun_inc", 3, 8, 0.2f), ("ammo_rifle_inc", 4, 10, 0.15f),
-                    ("ammo_pistol", 6, 12, 0.4f), ("ammo_rifle", 4, 10, 0.3f),
+                    ("ammo_pistol", 6, 12, 0.25f), ("ammo_rifle", 12, 20, 0.7f),
                     ("water", 1, 2, 0.5f), ("parts", 1, 3, 0.5f), ("metal", 1, 3, 0.4f),
                     ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.08f),
                     ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f)),

@@ -41,7 +41,7 @@ namespace SurvivalLife.EditorTools
                 CrateLoot = items => SaveLootTable("LT_MeatPlant", 2, 3, items,
                     ("food_can", 1, 3, 0.9f), ("water", 1, 2, 0.4f), ("metal", 2, 4, 0.6f), ("parts", 1, 2, 0.4f),
                     ("cloth", 1, 2, 0.4f), ("fuel", 1, 1, 0.25f),
-                    ("ammo_pistol", 6, 12, 0.1f), ("ammo_shotgun", 3, 8, 0.22f), ("ammo_rifle", 4, 10, 0.3f),
+                    ("ammo_pistol", 8, 16, 0.25f), ("ammo_shotgun", 4, 10, 0.3f), ("ammo_rifle", 4, 10, 0.25f),
                     ("ammo_pistol_ap", 6, 12, 0.05f), ("ammo_rifle_ap", 4, 10, 0.15f),
                     ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.06f), ("grenade", 1, 1, 0.08f), ("molotov", 1, 1, 0.08f),
                     ("rifle_fragment", 1, 1, 0.06f), ("wood", 2, 4, 0.12f)),
@@ -843,7 +843,8 @@ namespace SurvivalLife.EditorTools
             LootTable loot = SaveLootTable("LT_Boss_Butcher", 3, 5, ctx.Items,
                 ("food_can", 3, 6, 1f), ("metal", 4, 8, 1f), ("ammo_rifle_ap", 10, 20, 0.8f),
                 ("ammo_pistol_ap", 15, 30, 0.8f), ("ammo_shotgun_inc", 8, 16, 0.5f), ("medkit", 1, 2, 0.6f),
-                ("grenade", 1, 2, 0.5f), ("rifle_fragment", 1, 2, 0.5f));
+                ("grenade", 1, 2, 0.5f), ("rifle_fragment", 1, 2, 0.5f),
+                ("ammo_pistol", 20, 30, 0.6f), ("ammo_shotgun", 10, 16, 0.6f));
 
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Butcher", data.bodyColor);

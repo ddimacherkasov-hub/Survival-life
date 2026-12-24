@@ -40,7 +40,7 @@ namespace SurvivalLife.EditorTools
                 CrateLoot = items => SaveLootTable("LT_OilDepot", 2, 3, items,
                     ("fuel", 1, 3, 0.9f), ("molotov", 1, 1, 0.3f), ("ammo_rifle_inc", 4, 10, 0.18f),
                     ("ammo_shotgun_inc", 3, 8, 0.12f), ("metal", 1, 3, 0.5f), ("parts", 1, 2, 0.4f),
-                    ("ammo_pistol", 6, 12, 0.3f), ("ammo_rifle", 4, 10, 0.25f), ("ammo_shotgun", 3, 8, 0.15f),
+                    ("ammo_pistol", 6, 12, 0.2f), ("ammo_rifle", 10, 18, 0.4f), ("ammo_shotgun", 3, 8, 0.15f),
                     ("acid_grenade", 1, 1, 0.1f), ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.06f),
                     ("assault_rifle_fragment", 1, 1, 0.07f), ("ammo_rifle_ap", 4, 10, 0.1f), ("wood", 2, 4, 0.13f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),

@@ -219,14 +219,14 @@ namespace SurvivalLife.EditorTools
             };
             ItemPickup pickupPrefab = CreatePickupPrefab(pickupMat);
             LootTable crateLoot = SaveLootTable("LT_Crate", 2, 3, items,
-                ("ammo_pistol", 6, 12, 0.9f), ("wood", 2, 5, 0.9f), ("metal", 1, 3, 0.6f),
+                ("ammo_pistol", 8, 16, 0.9f), ("wood", 2, 5, 0.9f), ("metal", 1, 3, 0.6f),
                 ("cloth", 1, 3, 0.6f), ("bandage", 1, 2, 0.45f), ("medkit", 1, 1, 0.12f),
                 ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.5f), ("fuel", 1, 1, 0.2f), ("parts", 1, 2, 0.3f),
                 ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.3f),
                 ("molotov", 1, 1, 0.1f));
             LootTable zombieLoot = SaveLootTable("LT_Zombie", 1, 1, items,
-                ("ammo_pistol", 3, 8, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
-                ("ammo_shotgun", 2, 5, 0.4f), ("ammo_rifle", 2, 6, 0.3f));
+                ("ammo_pistol", 5, 10, 1f), ("bandage", 1, 1, 0.3f), ("cloth", 1, 2, 0.4f), ("parts", 1, 1, 0.2f),
+                ("ammo_shotgun", 3, 6, 0.4f), ("ammo_rifle", 5, 10, 0.35f));
             SpitProjectile spitPrefab = CreateSpitPrefab(AcidBlobMaterial());
             List<(ZombieAI prefab, float weight)> zombies = CreateZombieVariants(zombieLoot, pickupPrefab, spitPrefab,
                 layout.ZombieIds, layout.ZombieWeights);

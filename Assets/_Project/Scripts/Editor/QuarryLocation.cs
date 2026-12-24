@@ -40,7 +40,7 @@ namespace SurvivalLife.EditorTools
                 BuildEnvironment = ctx => BuildQuarryEnvironment(ctx, vault),
                 // Веса — как в ассете (он главный). Патронов и так много: рейдеры роняют свои (Tools/balance_model.py)
                 CrateLoot = items => SaveLootTable("LT_Quarry", 2, 3, items,
-                    ("ammo_pistol", 8, 16, 0.3f), ("ammo_shotgun", 4, 10, 0.25f), ("ammo_rifle", 6, 12, 0.2f),
+                    ("ammo_pistol", 8, 16, 0.3f), ("ammo_shotgun", 4, 10, 0.25f), ("ammo_rifle", 8, 16, 0.3f),
                     ("ammo_pistol_ap", 6, 12, 0.1f), ("ammo_rifle_ap", 4, 10, 0.1f), ("grenade", 1, 1, 0.15f),
                     ("food_can", 1, 3, 0.5f), ("water", 1, 2, 0.4f), ("fuel", 1, 3, 0.4f), ("metal", 2, 4, 0.5f),
                     ("parts", 1, 3, 0.5f), ("bandage", 1, 2, 0.35f), ("medkit", 1, 1, 0.1f),

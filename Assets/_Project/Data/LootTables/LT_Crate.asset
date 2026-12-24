@@ -16,8 +16,8 @@ MonoBehaviour:
   maxRolls: 3
   entries:
   - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-    minAmount: 6
-    maxAmount: 12
+    minAmount: 8
+    maxAmount: 16
     weight: 0.9
   - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
     minAmount: 2

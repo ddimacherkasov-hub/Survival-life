@@ -42,7 +42,7 @@ namespace SurvivalLife.EditorTools
                 BuildEnvironment = BuildJunkyardEnvironment,
                 CrateLoot = items => SaveLootTable("LT_Junkyard", 2, 3, items,
                     ("metal", 2, 5, 0.9f), ("parts", 1, 3, 0.7f), ("fuel", 1, 1, 0.3f),
-                    ("ammo_pistol", 6, 12, 0.6f), ("ammo_shotgun", 3, 8, 0.4f), ("ammo_rifle", 4, 10, 0.3f),
+                    ("ammo_pistol", 8, 16, 0.5f), ("ammo_shotgun", 3, 8, 0.4f), ("ammo_rifle", 4, 10, 0.2f),
                     ("bandage", 1, 1, 0.35f), ("cloth", 1, 2, 0.3f), ("medkit", 1, 1, 0.06f),
                     ("grenade", 1, 1, 0.08f), ("molotov", 1, 1, 0.08f),
                     ("ammo_pistol_ap", 6, 12, 0.12f), ("ammo_rifle_ap", 4, 10, 0.1f),
