@@ -72,6 +72,7 @@ namespace SurvivalLife.UI
             var image = go.GetComponent<Image>();
             image.color = PanelColor;
             UiSkin.Set(image, UiPlate.Kind.Window, 9f, true);
+            go.AddComponent<UiWindowFit>();
             return go;
         }
 
@@ -110,6 +111,10 @@ namespace SurvivalLife.UI
         {
             var size = new Vector2(width, 92f);
             float top = ((RectTransform)panel).sizeDelta.y * 0.5f;
+            if (panel.TryGetComponent(out UiWindowFit fit))
+            {
+                fit.Above = 24f;
+            }
             var go = new GameObject("TitlePlate", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(panel, false);
             Rect(go, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, top - 26f), size);

@@ -41,7 +41,7 @@ namespace SurvivalLife.UI
             float scale = canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
             Rect safe = Screen.safeArea;
             return new Vector4(Mathf.Max(0f, safe.xMin), Mathf.Max(0f, Screen.width - safe.xMax),
-                Mathf.Max(0f, safe.yMin), Mathf.Max(0f, Screen.height - safe.yMax)) / scale;
+                0f, Mathf.Max(0f, Screen.height - safe.yMax)) / scale; // снизу только полоска «домой»: она игре не мешает, а место дорого
         }
 
         /// <summary>На сколько сдвинуть элемент, прижатый якорем к краю.</summary>

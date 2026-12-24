@@ -27,6 +27,7 @@ namespace SurvivalLife.UI
         [SerializeField] private Vector2 buttonOffset = new Vector2(-60f, -300f);
 
         private Canvas canvas;
+        private Button pauseButton;
         private GameObject root;
         private InputAction pauseAction;
         private SettingsWindow settings;
@@ -49,7 +50,7 @@ namespace SurvivalLife.UI
         {
             canvas = MenuUi.CreateCanvas(transform, "PauseCanvas", 60);
 
-            Button pauseButton = MenuUi.Button(canvas.transform, "PauseButton", "II", Vector2.zero, new Vector2(90f, 90f), Open,
+            pauseButton = MenuUi.Button(canvas.transform, "PauseButton", "II", Vector2.zero, new Vector2(90f, 90f), Open,
                 new Color(0.24f, 0.22f, 0.19f, 0.95f), 40);
             MenuUi.Rect(pauseButton.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f),
                 isRaid ? RaidButtonOffset : Screen.width < Screen.height * 1.6f ? TabletBaseOffset : buttonOffset, new Vector2(90f, 90f));
@@ -98,6 +99,10 @@ namespace SurvivalLife.UI
         private void Update()
         {
             bool bagOpen = bag != null && bag.IsOpen;
+            if (pauseButton.gameObject.activeSelf == bagOpen)
+            {
+                pauseButton.gameObject.SetActive(!bagOpen); // под ней «X» рюкзака
+            }
             if (pauseAction.WasPressedThisFrame() && !bagOpen && !bagOpenLastFrame && settings == null && confirm == null)
             {
                 if (IsOpen)

@@ -27,7 +27,7 @@ namespace SurvivalLife.UI
             // С экранными кнопками на этом месте рюкзак — надпись встаёт левее него
             if (text != null && FindAnyObjectByType<TouchControlsVisibility>() != null)
             {
-                text.rectTransform.anchoredPosition += new Vector2(-130f, 0f);
+                text.rectTransform.anchoredPosition += new Vector2(-165f, 0f);
             }
             Refresh();
         }

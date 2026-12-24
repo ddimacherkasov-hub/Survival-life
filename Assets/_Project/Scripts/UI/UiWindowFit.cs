@@ -11,6 +11,11 @@ namespace SurvivalLife.UI
     {
         private const float Margin = 10f;
 
+        /// <summary>Сколько торчит над окном (табличка с названием).</summary>
+        public float Above { get; set; }
+
+        private float home = float.NaN; // где окно стоит само
+        private float placed = float.NaN;
         private RectTransform rect;
         private RectTransform area;
 
@@ -29,8 +34,19 @@ namespace SurvivalLife.UI
                 return;
             }
             float full = area.rect.height;
+            if (rect.pivot.y > 0.99f && rect.anchorMin.y > 0.99f)
+            {
+                // Окно под полосой ресурсов: сначала поднять, сколько можно, и только потом уменьшать — текст остаётся крупнее
+                float y = rect.anchoredPosition.y;
+                if (!Mathf.Approximately(y, placed))
+                {
+                    home = y;
+                }
+                placed = Mathf.Max(home, Mathf.Min(-Margin, height + Margin - full));
+                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, placed);
+            }
             float pivot = rect.anchorMin.y * full + rect.anchoredPosition.y; // от нижнего края холста
-            float above = rect.pivot.y < 0.99f ? (full - pivot - Margin) / ((1f - rect.pivot.y) * height) : 1f;
+            float above = rect.pivot.y < 0.99f ? (full - pivot - Margin) / ((1f - rect.pivot.y) * height + Above) : 1f;
             float below = rect.pivot.y > 0.01f ? (pivot - Margin) / (rect.pivot.y * height) : 1f;
             float scale = Mathf.Clamp(Mathf.Min(above, below), 0.5f, 1f);
             if (Mathf.Abs(rect.localScale.y - scale) > 0.001f)
