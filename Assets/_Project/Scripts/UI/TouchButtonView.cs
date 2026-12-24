@@ -107,7 +107,7 @@ namespace SurvivalLife.UI
                 case Kind.Heal: return "heal";
                 case Kind.Swap: return "swap";
                 case Kind.Cycle: return "cycle";
-                default: return name.StartsWith("Bag") ? "bag" : null;
+                default: return name.StartsWith("Bag") ? "bag" : name.StartsWith("Melee") ? "melee" : null;
             }
         }
 

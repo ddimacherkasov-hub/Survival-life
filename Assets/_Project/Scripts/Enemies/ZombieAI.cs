@@ -16,7 +16,7 @@ namespace SurvivalLife.Enemies
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(Health))]
-    public class ZombieAI : MonoBehaviour, ISlowable, IDamageModifier
+    public class ZombieAI : MonoBehaviour, ISlowable, IDamageModifier, IShovable
     {
         public enum State
         {
@@ -86,6 +86,7 @@ namespace SurvivalLife.Enemies
         private float hasteUntil;
         private float huntUntil;
         private float nextHuntPath;
+        private Vector3 shove;
         private bool dormant;
         private bool started;
 
@@ -299,6 +300,13 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
+            if (shove.sqrMagnitude > 0.0001f)
+            {
+                // Отлетает быстро, к концу тормозит; через стены и ящики NavMesh не пустит
+                Vector3 step = shove * Mathf.Min(1f, Time.deltaTime * 14f);
+                shove -= step;
+                agent.Move(step);
+            }
             if (slowMultiplier < 1f && Time.time >= slowUntil)
             {
                 slowMultiplier = 1f;
@@ -513,6 +521,19 @@ namespace SurvivalLife.Enemies
             {
                 agent.speed = stateSpeed * SpeedFactor;
             }
+        }
+
+        /// <summary>Удар битой: отлететь и сбиться с атаки. Крупных и бронированных сдвигает слабее.</summary>
+        public void Shove(Vector3 direction, float distance)
+        {
+            if (IsDead || !agent.enabled)
+            {
+                return;
+            }
+            float weight = bodyScale * bodyScale * (1f + (data != null ? data.armor : 0f));
+            float given = 1f / Mathf.Max(1f, weight);
+            shove = direction * (distance * given);
+            nextAttackTime = Mathf.Max(nextAttackTime, Time.time + 0.55f * given);
         }
 
         /// <summary>Замедление (кислота): multiplier — доля скорости, duration — секунд.</summary>

@@ -218,7 +218,7 @@ namespace SurvivalLife.Visual
             if (body) body.SetBlendShapeWeight(supportKey, 100f - 34f * dip);
         }
 
-        private sealed class Arm
+        internal sealed class Arm
         {
             public readonly Transform upper, lower, hand;
             public float Length => Vector3.Distance(upper.position,lower.position)+Vector3.Distance(lower.position,hand.position);

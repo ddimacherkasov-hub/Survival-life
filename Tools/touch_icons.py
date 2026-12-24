@@ -256,6 +256,37 @@ def ring():
     save(surface, 'ring')
 
 
+def melee():
+    """Бита наискосок и дуга взмаха."""
+    surface, ctx = canvas()
+
+    def arc(x):
+        x.new_path()
+        x.arc(96, 160, 122, -0.42 * math.pi, 0.02 * math.pi)
+    lines(ctx, arc, 14, RED)
+    ctx.translate(118, 140)
+    ctx.rotate(math.radians(45))
+
+    def bat(x):
+        x.new_path()
+        x.move_to(-9, 92)
+        x.line_to(-10, 30)
+        x.curve_to(-14, 0, -25, -30, -25, -74)
+        x.arc(0, -74, 25, math.pi, 2 * math.pi)
+        x.curve_to(25, -30, 14, 0, 10, 30)
+        x.line_to(9, 92)
+        x.close_path()
+    shape(ctx, bat)
+    shape(ctx, lambda x: rounded(x, -17, 88, 17, 104, 7))
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(5)
+    for y in (46, 60, 74):
+        ctx.move_to(-9, y + 4)
+        ctx.line_to(9, y - 4)
+        ctx.stroke()
+    save(surface, 'melee')
+
+
 def stick_base():
     """Основа стика: тёмный круг, светлый ободок и четыре метки направлений."""
     surface, ctx = canvas()
@@ -292,6 +323,6 @@ def stick_knob():
 
 
 if __name__ == '__main__':
-    for make in (fire, reload, grenade, cycle, swap, bag, heal, disc, ring, stick_base, stick_knob):
+    for make in (fire, reload, melee, grenade, cycle, swap, bag, heal, disc, ring, stick_base, stick_knob):
         make()
     print('ok →', os.path.normpath(OUT))

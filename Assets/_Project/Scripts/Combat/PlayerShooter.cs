@@ -21,7 +21,7 @@ namespace SurvivalLife.Combat
     /// Тип патронов (обычные/бронебойные/зажигательные): B / крестовина вниз / ДОЛГОЕ нажатие перезарядки.
     /// Смена оружия: Q / колесо мыши / 1-5 / левый бампер геймпада / экранная кнопка.
     /// Оружие — три слота (<see cref="Inventory.Weapons"/>); бесплатный пистолет (<see cref="weapon"/>) занимает один, пока есть место.
-    /// Патроны для перезарядки берутся из рюкзака (ammoItem оружия).
+    /// Патроны для перезарядки берутся из рюкзака (ammoItem оружия). Удар битой — <see cref="PlayerMelee"/>.
     /// </summary>
     [DefaultExecutionOrder(-10)]
     [RequireComponent(typeof(PlayerMovement))]
@@ -154,9 +154,12 @@ namespace SurvivalLife.Combat
         }
 
         private PlayerSkills skills;
+        private PlayerMelee melee;
+        private bool resumeReload;
 
         private void Awake()
         {
+            melee = PlayerMelee.Install(gameObject);
             skills = GetComponent<PlayerSkills>();
             movement = GetComponent<PlayerMovement>();
             if (inventory == null)
@@ -370,6 +373,10 @@ namespace SurvivalLife.Combat
             movement.CombatAim = (fireHeld && aimDirection.sqrMagnitude > .001f) || Time.time < holdAimUntil;
             movement.LookDirectionOverride = movement.CombatAim && aimDirection.sqrMagnitude < .001f
                 ? shotDirection : aimDirection;
+            if (HandleMelee(UsingMouseAim ? aimDirection : Vector3.zero))
+            {
+                return;
+            }
 
             HandleReloadAndAmmoInput();
 
@@ -381,6 +388,40 @@ namespace SurvivalLife.Combat
             if (wantsToFire)
             {
                 TryFire(aimDirection);
+            }
+        }
+
+        /// <summary>Удар битой. true — идёт взмах: герой повёрнут к цели, стрелять и заряжать нечем.</summary>
+        private bool HandleMelee(Vector3 aim)
+        {
+            if (melee == null || !melee.enabled)
+            {
+                return false;
+            }
+            if (melee.Pressed)
+            {
+                Swing(aim);
+            }
+            if (melee.IsSwinging)
+            {
+                movement.CombatAim = true;
+                movement.LookDirectionOverride = shotDirection = melee.Direction;
+                return true;
+            }
+            if (resumeReload)
+            {
+                resumeReload = false;
+                StartReload(); // удар прервал перезарядку — начинаем заново сами
+            }
+            return false;
+        }
+
+        private void Swing(Vector3 aim)
+        {
+            if (melee != null && melee.Swing(aim))
+            {
+                resumeReload = isReloading;
+                CancelReload();
             }
         }
 
@@ -559,6 +600,10 @@ namespace SurvivalLife.Combat
             if (AmmoInMagazine <= 0)
             {
                 StartReload();
+                if (!isReloading)
+                {
+                    Swing(UsingMouseAim ? aimDirection : Vector3.zero); // стрелять больше нечем
+                }
                 return;
             }
 

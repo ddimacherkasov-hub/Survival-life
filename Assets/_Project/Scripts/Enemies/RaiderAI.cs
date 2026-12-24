@@ -20,7 +20,7 @@ namespace SurvivalLife.Enemies
     /// </summary>
     [RequireComponent(typeof(Health))]
     [RequireComponent(typeof(NavMeshAgent))]
-    public class RaiderAI : MonoBehaviour, IDamageModifier, ISlowable
+    public class RaiderAI : MonoBehaviour, IDamageModifier, ISlowable, IShovable
     {
         private enum State
         {
@@ -64,6 +64,7 @@ namespace SurvivalLife.Enemies
         private float reloadEnd;
         private int shotsLeftInBurst;
         private float nextShot;
+        private Vector3 shove;
         private float nextRetarget;
         private float nextGrenade;
         private bool retreated;
@@ -144,6 +145,12 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
+            if (shove.sqrMagnitude > 0.0001f)
+            {
+                Vector3 step = shove * Mathf.Min(1f, Time.deltaTime * 14f);
+                shove -= step;
+                agent.Move(step);
+            }
             if (slowFactor < 1f && Time.time >= slowUntil)
             {
                 slowFactor = 1f;
@@ -799,6 +806,13 @@ namespace SurvivalLife.Enemies
         private bool ArrivedOrStuck()
         {
             return !agent.pathPending && agent.remainingDistance < 0.8f;
+        }
+
+        /// <summary>Удар битой: отшатнуться и сбить прицел.</summary>
+        public void Shove(Vector3 direction, float distance)
+        {
+            shove = direction * distance;
+            nextShot = Mathf.Max(nextShot, Time.time + 0.45f);
         }
 
         private void SetSpeed(float speed)

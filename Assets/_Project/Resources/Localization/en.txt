@@ -147,6 +147,8 @@ tutorial.raid_shoot.touch	"A dead one! I press "Fire" on the right — the aim l
 tutorial.raid_shoot.pc	"A dead one! Aim with the mouse, shoot with the left button. Headshots are best."
 tutorial.raid_reload.touch	"The magazine is almost empty. Reload with the yellow button while nobody's close."
 tutorial.raid_reload.pc	"The magazine is almost empty. Reload with {key:reload} while nobody's close."
+tutorial.raid_melee.touch	"They're right on me! The bat button swings it: saves ammo and makes almost no noise."
+tutorial.raid_melee.pc	"They're right on me! Bat time: {key:melee}. Saves ammo and makes almost no noise."
 tutorial.raid_loot.touch	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
 tutorial.raid_loot.pc	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
 tutorial.raid_bag.touch	"To check what I've got — the backpack, button at the top right. I can put on armor and drop junk there too."
@@ -1115,6 +1117,7 @@ ui.keys.move_right	Right
 ui.keys.interact	Action at the base
 ui.keys.fire	Fire
 ui.keys.reload	Reload
+ui.keys.melee	Bat swing
 ui.keys.swap	Switch weapon
 ui.keys.ammo	Switch ammo
 ui.keys.grenade	Throw grenade

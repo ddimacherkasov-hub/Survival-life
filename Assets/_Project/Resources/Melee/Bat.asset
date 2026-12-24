@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71eac0c685dc419a9f4c3a37a7b4d0b9, type: 3}
+  m_Name: Bat
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.MeleeWeaponData
+  damage: 30
+  reach: 1.9
+  arc: 130
+  maxTargets: 3
+  push: 0.9
+  noiseRadius: 3
+  hitTime: 0.24
+  swingTime: 0.55
+  cooldown: 0.8
+  model: {fileID: 0}
+  backPosition: {x: 0.12, y: 0.1, z: -0.2}
+  backRotation: {x: 0, y: 0, z: 150}

@@ -16,7 +16,7 @@ namespace SurvivalLife.UI
     /// Обучение в рейде (10А, шаги 1–2): мысли Вилли на карточке, мигающая рамка вокруг экранной кнопки,
     /// стрелка над ящиком или выходом. Мягко — ничего не блокирует. Как на базе (<c>TutorialGuide</c> напарника):
     /// состояние общее — <c>CampState.tutorial</c> (пройденные шаги и «Пропустить обучение»).
-    /// id шагов (в сохранении — не менять): raid_move, raid_shoot, raid_reload, raid_loot, raid_bag, raid_heal, raid_extract.
+    /// id шагов (в сохранении — не менять): raid_move, raid_shoot, raid_reload, raid_melee, raid_loot, raid_bag, raid_heal, raid_extract.
     /// Тексты — <c>tutorial.&lt;id&gt;.touch</c> (телефон) / <c>.pc</c>.
     /// </summary>
     public class RaidTutorial : MonoBehaviour
@@ -24,6 +24,7 @@ namespace SurvivalLife.UI
         private const float CheckInterval = 0.25f;
         private const float MoveDistance = 5f;
         private const float EnemyNoticeRadius = 14f;
+        private const float MeleeNoticeRadius = 4f;
         private const float CrateNoticeRadius = 12f;
         private const float ExtractAfterSeconds = 180f;
 
@@ -63,6 +64,8 @@ namespace SurvivalLife.UI
         private int killsAtStart;
         private int lastAmmo = -1;
         private bool reloaded;
+        private bool meleeUsed;
+        private PlayerMelee melee;
         private bool openedCrate;
         private bool openedBag;
         private bool healed;
@@ -89,6 +92,7 @@ namespace SurvivalLife.UI
                 startPosition = player.position;
                 playerHealth = playerGo.GetComponent<Health>();
                 shooter = playerGo.GetComponent<PlayerShooter>();
+                melee = playerGo.GetComponent<PlayerMelee>();
                 searcher = playerGo.GetComponent<LootSearcher>();
                 inventory = playerGo.GetComponent<Inventory>();
             }
@@ -105,6 +109,10 @@ namespace SurvivalLife.UI
             {
                 playerHealth.Healed += OnHealed;
             }
+            if (melee != null)
+            {
+                melee.Landed += OnMelee;
+            }
             BuildUi();
             BuildSteps();
             Hide();
@@ -120,7 +128,13 @@ namespace SurvivalLife.UI
             {
                 playerHealth.Healed -= OnHealed;
             }
+            if (melee != null)
+            {
+                melee.Landed -= OnMelee;
+            }
         }
+
+        private void OnMelee(int hits) => meleeUsed = true;
 
         private void OnContainerOpened(LootContainer container) => openedCrate = true;
 
@@ -139,6 +153,8 @@ namespace SurvivalLife.UI
             Add("raid_reload", () => shooter != null && shooter.Weapon != null && shooter.Weapon.magazineSize > 4
                                      && shooter.AmmoInMagazine <= 3,
                 () => reloaded, () => Touch ? FindRect("ReloadButton") : null, null);
+            Add("raid_melee", () => melee != null && Session.GetStat(RaidStats.Kills) > killsAtStart && NearestEnemy(MeleeNoticeRadius) != null,
+                () => meleeUsed, () => Touch ? FindRect("MeleeButton") : null, null);
             // 2. Зачистка, лут, рюкзак
             Add("raid_loot", () => (nearbyCrate = NearestCrate()) != null, () => openedCrate,
                 null, () => nearbyCrate != null && !nearbyCrate.IsSearched ? nearbyCrate.transform : null);

@@ -24,7 +24,7 @@ namespace SurvivalLife.Core
         private static readonly string[,] Defaults =
         {
             { "move_up", "w" }, { "move_down", "s" }, { "move_left", "a" }, { "move_right", "d" },
-            { "interact", "e" }, { Fire, "space" }, { "reload", "r" }, { "swap", "q" },
+            { "interact", "e" }, { Fire, "space" }, { "reload", "r" }, { "melee", "f" }, { "swap", "q" },
             { "ammo", "b" }, { "grenade", "g" }, { "grenade_next", "t" }, { "heal", "h" },
             { "bag", "tab" }, { "map", "m" }, { SeeThrough, "leftAlt" },
         };

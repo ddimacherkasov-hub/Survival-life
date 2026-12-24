@@ -304,6 +304,18 @@ namespace SurvivalLife.Visual
             }
         }
 
+        /// <summary>Спрятать ствол из рук на время удара битой и вернуть.</summary>
+        public void SetHeldVisible(bool visible)
+        {
+            foreach (Transform gun in new[] { held, heldLeft })
+            {
+                if (gun != null && gun.gameObject.activeSelf != visible)
+                {
+                    gun.gameObject.SetActive(visible);
+                }
+            }
+        }
+
         // ---------- Внутреннее ----------
 
         private void Update()

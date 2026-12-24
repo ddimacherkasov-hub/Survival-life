@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using SurvivalLife.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.OnScreen;
+using UnityEngine.UI;
 
 namespace SurvivalLife.UI
 {
@@ -46,6 +48,7 @@ namespace SurvivalLife.UI
                 return;
             }
 
+            AddMeleeButton();
             // Иконки, ободки и подсказки на кнопках (патроны, гранаты, аптечки)
             TouchButtonView.SkinAll(transform);
 
@@ -69,6 +72,25 @@ namespace SurvivalLife.UI
                 group = gameObject.AddComponent<CanvasGroup>();
             }
             Apply();
+        }
+
+        /// <summary>«Удар» левее перезарядки. Ставится кодом (только в рейде — где есть «Огонь»): сцены пересоздавать не нужно.</summary>
+        private void AddMeleeButton()
+        {
+            if (transform.Find("FireButton") == null || transform.Find("MeleeButton") != null)
+            {
+                return;
+            }
+            var go = new GameObject("MeleeButton", typeof(RectTransform));
+            go.SetActive(false); // клавишу назначаем до включения
+            go.transform.SetParent(transform, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-640f, 210f);
+            rect.sizeDelta = Vector2.one * 150f;
+            go.AddComponent<Image>().color = new Color(0.72f, 0.42f, 0.16f, 0.6f);
+            go.AddComponent<OnScreenButton>().controlPath = "<Gamepad>/leftTrigger";
+            go.SetActive(true);
         }
 
         /// <summary>Кнопки этого холста (для редактора раскладки).</summary>
