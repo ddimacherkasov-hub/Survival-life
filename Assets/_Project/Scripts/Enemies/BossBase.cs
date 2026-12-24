@@ -54,6 +54,7 @@ namespace SurvivalLife.Enemies
         private float slowUntil;
 
         public string NameKey => nameKey;
+        public string LocationId => locationId;
         public Health Health => health;
         public bool IsAwake { get; private set; }
         public bool IsEnraged { get; private set; }

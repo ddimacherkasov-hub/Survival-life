@@ -1,0 +1,1996 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 344,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 336,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.1_1",
+       "kind": "cap",
+       "size": 22.3,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 26,
+       "y": 21,
+       "w": 232,
+       "h": 58
+      },
+      {
+       "key": "comic.final.1_1",
+       "kind": "cap",
+       "size": 22.3,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 26,
+       "y": 21,
+       "w": 232,
+       "h": 58
+      },
+      {
+       "key": "comic.final.1_1",
+       "kind": "cap",
+       "size": 22.3,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 26,
+       "y": 21,
+       "w": 195,
+       "h": 59
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "1_1_en0",
+       "x": 12,
+       "y": 12,
+       "w": 259,
+       "h": 78
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 479,
+   "panels": [
+    {
+     "image": "1_2",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 471,
+     "flash": false,
+     "shake": false,
+     "texts": [],
+     "patches": [
+      {
+       "language": "en",
+       "image": "1_2_en0",
+       "x": 238,
+       "y": 84,
+       "w": 98,
+       "h": 74
+      }
+     ]
+    },
+    {
+     "image": "1_3",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 471,
+     "flash": false,
+     "shake": false,
+     "texts": [],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 268,
+   "panels": [
+    {
+     "image": "1_4",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 260,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.1_2",
+       "kind": "cap",
+       "size": 22.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 26,
+       "y": 21,
+       "w": 177,
+       "h": 35
+      },
+      {
+       "key": "comic.final.1_2",
+       "kind": "cap",
+       "size": 22.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 25,
+       "y": 21,
+       "w": 209,
+       "h": 35
+      },
+      {
+       "key": "comic.final.1_2",
+       "kind": "cap",
+       "size": 22.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 25,
+       "y": 21,
+       "w": 186,
+       "h": 35
+      }
+     ],
+     "patches": [
+      {
+       "language": "uk",
+       "image": "1_4_uk0",
+       "x": 11,
+       "y": 12,
+       "w": 236,
+       "h": 54
+      },
+      {
+       "language": "en",
+       "image": "1_4_en1",
+       "x": 11,
+       "y": 12,
+       "w": 213,
+       "h": 54
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 354,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 346,
+     "flash": false,
+     "shake": true,
+     "texts": [
+      {
+       "key": "comic.final.2_1",
+       "kind": "cap",
+       "size": 21.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 102,
+       "y": 22,
+       "w": 252,
+       "h": 30
+      },
+      {
+       "key": "comic.final.2_1",
+       "kind": "cap",
+       "size": 21.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 102,
+       "y": 22,
+       "w": 252,
+       "h": 30
+      },
+      {
+       "key": "comic.final.2_1",
+       "kind": "cap",
+       "size": 21.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 102,
+       "y": 22,
+       "w": 190,
+       "h": 30
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "2_1_en0",
+       "x": 293,
+       "y": 67,
+       "w": 134,
+       "h": 116
+      },
+      {
+       "language": "en",
+       "image": "2_1_en1",
+       "x": 88,
+       "y": 13,
+       "w": 279,
+       "h": 49
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 372,
+   "panels": [
+    {
+     "image": "2_2",
+     "x": 4,
+     "y": 4,
+     "w": 357,
+     "h": 364,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.2_2",
+       "kind": "note",
+       "size": 21.4,
+       "angle": 0,
+       "left": true,
+       "light": false,
+       "language": "ru",
+       "x": 21,
+       "y": 18.0,
+       "w": 235,
+       "h": 41.0
+      },
+      {
+       "key": "comic.final.2_2",
+       "kind": "note",
+       "size": 21.4,
+       "angle": 0,
+       "left": true,
+       "light": false,
+       "language": "uk",
+       "x": 22,
+       "y": 18.0,
+       "w": 235,
+       "h": 40.0
+      },
+      {
+       "key": "comic.final.2_2",
+       "kind": "note",
+       "size": 21.4,
+       "angle": 0,
+       "left": true,
+       "light": false,
+       "language": "en",
+       "x": 21,
+       "y": 17.0,
+       "w": 271,
+       "h": 41.0
+      }
+     ],
+     "patches": [
+      {
+       "language": "uk",
+       "image": "2_2_uk0",
+       "x": 3,
+       "y": 3,
+       "w": 308,
+       "h": 72
+      },
+      {
+       "language": "en",
+       "image": "2_2_en1",
+       "x": 3,
+       "y": 3,
+       "w": 308,
+       "h": 72
+      }
+     ]
+    },
+    {
+     "image": "2_3",
+     "x": 385,
+     "y": 4,
+     "w": 357,
+     "h": 364,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.2_3",
+       "kind": "say",
+       "size": 21.0,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 201.5,
+       "y": 22.0,
+       "w": 120.0,
+       "h": 72.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 378,
+   "panels": [
+    {
+     "image": "2_4",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 370,
+     "flash": false,
+     "shake": false,
+     "texts": [],
+     "patches": [
+      {
+       "language": "en",
+       "image": "2_4_en0",
+       "x": 359,
+       "y": 14,
+       "w": 128,
+       "h": 78
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 399,
+   "panels": [
+    {
+     "image": "3_1",
+     "x": 4,
+     "y": 4,
+     "w": 439,
+     "h": 391,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.3_1",
+       "kind": "cap",
+       "size": 19.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 220,
+       "y": 21,
+       "w": 196,
+       "h": 53
+      },
+      {
+       "key": "comic.final.3_1",
+       "kind": "cap",
+       "size": 19.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 220,
+       "y": 20,
+       "w": 196,
+       "h": 54
+      },
+      {
+       "key": "comic.final.3_1",
+       "kind": "cap",
+       "size": 19.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 203,
+       "y": 21,
+       "w": 219,
+       "h": 53
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "3_1_en0",
+       "x": 189,
+       "y": 12,
+       "w": 246,
+       "h": 72
+      }
+     ]
+    },
+    {
+     "image": "3_2",
+     "x": 466,
+     "y": 4,
+     "w": 278,
+     "h": 391,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.3_2",
+       "kind": "cap",
+       "size": 18.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 161,
+       "y": 29,
+       "w": 72,
+       "h": 33
+      },
+      {
+       "key": "comic.final.3_2",
+       "kind": "cap",
+       "size": 18.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 161,
+       "y": 29,
+       "w": 71,
+       "h": 33
+      },
+      {
+       "key": "comic.final.3_2",
+       "kind": "cap",
+       "size": 18.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 162,
+       "y": 29,
+       "w": 69,
+       "h": 33
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 363,
+   "panels": [
+    {
+     "image": "3_3",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 355,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.3_3",
+       "kind": "cap",
+       "size": 18.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 288,
+       "y": 16,
+       "w": 232,
+       "h": 53
+      },
+      {
+       "key": "comic.final.3_3",
+       "kind": "cap",
+       "size": 18.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 288,
+       "y": 16,
+       "w": 232,
+       "h": 53
+      },
+      {
+       "key": "comic.final.3_3",
+       "kind": "cap",
+       "size": 18.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 310,
+       "y": 16,
+       "w": 187,
+       "h": 54
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "3_3_en0",
+       "x": 274,
+       "y": 7,
+       "w": 259,
+       "h": 73
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "3_4",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [],
+     "patches": [
+      {
+       "language": "uk",
+       "image": "3_4_uk0",
+       "x": 76,
+       "y": 83,
+       "w": 138,
+       "h": 64
+      },
+      {
+       "language": "en",
+       "image": "3_4_en1",
+       "x": 76,
+       "y": 83,
+       "w": 138,
+       "h": 64
+      }
+     ]
+    },
+    {
+     "image": "3_5",
+     "x": 385,
+     "y": 4,
+     "w": 359,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.3_4",
+       "kind": "say",
+       "size": 21.2,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 209.5,
+       "y": 34.5,
+       "w": 122.0,
+       "h": 56.0
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "3_5_en0",
+       "x": 177,
+       "y": 137,
+       "w": 108,
+       "h": 62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 369,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 361,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.4_1",
+       "kind": "cap",
+       "size": 21.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 24,
+       "y": 13,
+       "w": 309,
+       "h": 30
+      },
+      {
+       "key": "comic.final.4_1",
+       "kind": "cap",
+       "size": 21.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 24,
+       "y": 13,
+       "w": 280,
+       "h": 30
+      },
+      {
+       "key": "comic.final.4_1",
+       "kind": "cap",
+       "size": 21.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 24,
+       "y": 13,
+       "w": 308,
+       "h": 30
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "4_1_en0",
+       "x": 374,
+       "y": 20,
+       "w": 202,
+       "h": 122
+      },
+      {
+       "language": "uk",
+       "image": "4_1_uk1",
+       "x": 10,
+       "y": 4,
+       "w": 336,
+       "h": 49
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 378,
+   "panels": [
+    {
+     "image": "4_2",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 370,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.4_2",
+       "kind": "cap",
+       "size": 22.0,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 24,
+       "y": 18,
+       "w": 227,
+       "h": 30
+      },
+      {
+       "key": "comic.final.4_2",
+       "kind": "cap",
+       "size": 22.0,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 24,
+       "y": 18,
+       "w": 213,
+       "h": 30
+      },
+      {
+       "key": "comic.final.4_2",
+       "kind": "cap",
+       "size": 22.0,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 24,
+       "y": 18,
+       "w": 187,
+       "h": 30
+      }
+     ],
+     "patches": [
+      {
+       "language": "uk",
+       "image": "4_2_uk0",
+       "x": 10,
+       "y": 9,
+       "w": 254,
+       "h": 49
+      },
+      {
+       "language": "en",
+       "image": "4_2_en1",
+       "x": 10,
+       "y": 9,
+       "w": 254,
+       "h": 49
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 372,
+   "panels": [
+    {
+     "image": "4_3",
+     "x": 4,
+     "y": 4,
+     "w": 359,
+     "h": 364,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.4_3",
+       "kind": "cap",
+       "size": 21.7,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 204,
+       "y": 15,
+       "w": 137,
+       "h": 29
+      },
+      {
+       "key": "comic.final.4_3",
+       "kind": "cap",
+       "size": 21.7,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 169,
+       "y": 15,
+       "w": 172,
+       "h": 29
+      },
+      {
+       "key": "comic.final.4_3",
+       "kind": "cap",
+       "size": 21.7,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 176,
+       "y": 15,
+       "w": 165,
+       "h": 29
+      }
+     ],
+     "patches": [
+      {
+       "language": "uk",
+       "image": "4_3_uk0",
+       "x": 155,
+       "y": 6,
+       "w": 199,
+       "h": 48
+      },
+      {
+       "language": "en",
+       "image": "4_3_en1",
+       "x": 162,
+       "y": 6,
+       "w": 192,
+       "h": 48
+      }
+     ]
+    },
+    {
+     "image": "4_4",
+     "x": 385,
+     "y": 4,
+     "w": 359,
+     "h": 364,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.4_4",
+       "kind": "say",
+       "size": 20.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 176.0,
+       "y": 11.0,
+       "w": 142.0,
+       "h": 70.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 416,
+   "panels": [
+    {
+     "image": "5_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 408,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.5_1",
+       "kind": "cap",
+       "size": 19.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 18,
+       "y": 12,
+       "w": 406,
+       "h": 28
+      },
+      {
+       "key": "comic.final.5_1",
+       "kind": "cap",
+       "size": 19.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 18,
+       "y": 12,
+       "w": 406,
+       "h": 28
+      },
+      {
+       "key": "comic.final.5_1",
+       "kind": "cap",
+       "size": 19.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 18,
+       "y": 12,
+       "w": 406,
+       "h": 28
+      },
+      {
+       "key": "comic.final.5_2",
+       "kind": "say",
+       "size": 18.0,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 212.5,
+       "y": 80.5,
+       "w": 88.0,
+       "h": 32.0
+      },
+      {
+       "key": "comic.final.5_3",
+       "kind": "say",
+       "size": 17.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 443.5,
+       "y": 53.5,
+       "w": 86.0,
+       "h": 46.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 361,
+   "panels": [
+    {
+     "image": "5_2",
+     "x": 4,
+     "y": 4,
+     "w": 359,
+     "h": 353,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.5_4",
+       "kind": "say",
+       "size": 18.2,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": -1.0,
+       "y": 2.0,
+       "w": 167.0,
+       "h": 117.0
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_3",
+     "x": 385,
+     "y": 4,
+     "w": 359,
+     "h": 353,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.5_5",
+       "kind": "say",
+       "size": 18.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": -1.0,
+       "y": 1.5,
+       "w": 134.0,
+       "h": 96.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 335,
+   "panels": [
+    {
+     "image": "5_4",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 327,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.5_6",
+       "kind": "say",
+       "size": 18.2,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 120.0,
+       "y": 18.0,
+       "w": 104.0,
+       "h": 64.0
+      },
+      {
+       "key": "comic.final.5_7",
+       "kind": "say",
+       "size": 18.2,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 541.0,
+       "y": 22.0,
+       "w": 104.0,
+       "h": 64.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 404,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 396,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.6_1",
+       "kind": "cap",
+       "size": 21.7,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 18,
+       "y": 14,
+       "w": 187,
+       "h": 30
+      },
+      {
+       "key": "comic.final.6_1",
+       "kind": "cap",
+       "size": 21.7,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 18,
+       "y": 14,
+       "w": 187,
+       "h": 31
+      },
+      {
+       "key": "comic.final.6_1",
+       "kind": "cap",
+       "size": 21.7,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 18,
+       "y": 14,
+       "w": 230,
+       "h": 31
+      },
+      {
+       "key": "comic.final.6_2",
+       "kind": "cap",
+       "size": 23.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 422,
+       "y": 50,
+       "w": 286,
+       "h": 81
+      },
+      {
+       "key": "comic.final.6_2",
+       "kind": "cap",
+       "size": 23.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 422,
+       "y": 50,
+       "w": 286,
+       "h": 81
+      },
+      {
+       "key": "comic.final.6_2",
+       "kind": "cap",
+       "size": 23.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 453,
+       "y": 50,
+       "w": 223,
+       "h": 81
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "6_1_en0",
+       "x": 4,
+       "y": 5,
+       "w": 257,
+       "h": 50
+      },
+      {
+       "language": "en",
+       "image": "6_1_en1",
+       "x": 408,
+       "y": 41,
+       "w": 313,
+       "h": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 349,
+   "panels": [
+    {
+     "image": "6_2",
+     "x": 4,
+     "y": 4,
+     "w": 357,
+     "h": 341,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.6_3",
+       "kind": "cap",
+       "size": 21.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 18,
+       "y": 11,
+       "w": 305,
+       "h": 54
+      },
+      {
+       "key": "comic.final.6_3",
+       "kind": "cap",
+       "size": 21.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 18,
+       "y": 11,
+       "w": 305,
+       "h": 54
+      },
+      {
+       "key": "comic.final.6_3",
+       "kind": "cap",
+       "size": 21.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 18,
+       "y": 11,
+       "w": 285,
+       "h": 54
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "6_2_en0",
+       "x": 4,
+       "y": 2,
+       "w": 332,
+       "h": 73
+      }
+     ]
+    },
+    {
+     "image": "6_3",
+     "x": 384,
+     "y": 4,
+     "w": 358,
+     "h": 341,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.6_4",
+       "kind": "say",
+       "size": 22.0,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 210.5,
+       "y": 7.5,
+       "w": 146.0,
+       "h": 98.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 354,
+   "panels": [
+    {
+     "image": "6_4",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 346,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.6_5",
+       "kind": "shout",
+       "size": 25.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 480.5,
+       "y": 32.5,
+       "w": 174.0,
+       "h": 114.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 334,
+   "panels": [
+    {
+     "image": "7_1",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 326,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.7_1",
+       "kind": "cap",
+       "size": 19.2,
+       "angle": 0,
+       "left": true,
+       "light": false,
+       "language": "ru",
+       "x": 26,
+       "y": 15,
+       "w": 186,
+       "h": 75
+      },
+      {
+       "key": "comic.final.7_1",
+       "kind": "cap",
+       "size": 19.2,
+       "angle": 0,
+       "left": true,
+       "light": false,
+       "language": "uk",
+       "x": 26,
+       "y": 15,
+       "w": 186,
+       "h": 75
+      },
+      {
+       "key": "comic.final.7_1",
+       "kind": "cap",
+       "size": 19.2,
+       "angle": 0,
+       "left": true,
+       "light": false,
+       "language": "en",
+       "x": 25,
+       "y": 15,
+       "w": 187,
+       "h": 87
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "7_1_en0",
+       "x": 11,
+       "y": 6,
+       "w": 214,
+       "h": 106
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 437,
+   "panels": [
+    {
+     "image": "7_2",
+     "x": 4,
+     "y": 4,
+     "w": 407,
+     "h": 429,
+     "flash": false,
+     "shake": false,
+     "texts": [],
+     "patches": []
+    },
+    {
+     "image": "7_3",
+     "x": 432,
+     "y": 4,
+     "w": 310,
+     "h": 429,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.7_2",
+       "kind": "shout",
+       "size": 20.0,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 182.0,
+       "y": 32.5,
+       "w": 114.0,
+       "h": 50.0
+      },
+      {
+       "key": "comic.final.7_3",
+       "kind": "cap",
+       "size": 19.3,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 18,
+       "y": 367,
+       "w": 277,
+       "h": 53
+      },
+      {
+       "key": "comic.final.7_3",
+       "kind": "cap",
+       "size": 19.3,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 18,
+       "y": 367,
+       "w": 277,
+       "h": 53
+      },
+      {
+       "key": "comic.final.7_3",
+       "kind": "cap",
+       "size": 19.3,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 18,
+       "y": 353,
+       "w": 150,
+       "h": 67
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "7_3_en0",
+       "x": 4,
+       "y": 344,
+       "w": 304,
+       "h": 85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 322,
+   "panels": [
+    {
+     "image": "7_4",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 314,
+     "flash": false,
+     "shake": true,
+     "texts": [
+      {
+       "key": "comic.final.7_4",
+       "kind": "cap",
+       "size": 19.4,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 499,
+       "y": 272,
+       "w": 224,
+       "h": 31
+      },
+      {
+       "key": "comic.final.7_4",
+       "kind": "cap",
+       "size": 19.4,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 499,
+       "y": 272,
+       "w": 224,
+       "h": 31
+      },
+      {
+       "key": "comic.final.7_4",
+       "kind": "cap",
+       "size": 19.4,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 556,
+       "y": 255,
+       "w": 168,
+       "h": 47
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "7_4_en0",
+       "x": 527,
+       "y": 19,
+       "w": 202,
+       "h": 98
+      },
+      {
+       "language": "en",
+       "image": "7_4_en1",
+       "x": 485,
+       "y": 246,
+       "w": 252,
+       "h": 67
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 417,
+   "panels": [
+    {
+     "image": "8_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 409,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.8_1",
+       "kind": "say",
+       "size": 20.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 87.5,
+       "y": 86.5,
+       "w": 174.0,
+       "h": 90.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 382,
+   "panels": [
+    {
+     "image": "8_2",
+     "x": 4,
+     "y": 4,
+     "w": 359,
+     "h": 374,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.8_2",
+       "kind": "cap",
+       "size": 17.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 108,
+       "y": 336,
+       "w": 236,
+       "h": 28
+      },
+      {
+       "key": "comic.final.8_2",
+       "kind": "cap",
+       "size": 17.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 108,
+       "y": 336,
+       "w": 236,
+       "h": 28
+      },
+      {
+       "key": "comic.final.8_2",
+       "kind": "cap",
+       "size": 17.6,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 108,
+       "y": 336,
+       "w": 236,
+       "h": 28
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "8_3",
+     "x": 385,
+     "y": 4,
+     "w": 359,
+     "h": 374,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.8_3",
+       "kind": "note",
+       "size": 21.2,
+       "angle": 0,
+       "left": true,
+       "light": false,
+       "language": "",
+       "x": 21,
+       "y": 12.5,
+       "w": 256,
+       "h": 67.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 335,
+   "panels": [
+    {
+     "image": "8_4",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 327,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.8_4",
+       "kind": "say",
+       "size": 19.3,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 547.0,
+       "y": 220.5,
+       "w": 168.0,
+       "h": 86.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 745,
+   "h": 382,
+   "panels": [
+    {
+     "image": "9_1",
+     "x": 4,
+     "y": 4,
+     "w": 737,
+     "h": 374,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.9_1",
+       "kind": "cap",
+       "size": 22.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 19,
+       "y": 14,
+       "w": 296,
+       "h": 34
+      },
+      {
+       "key": "comic.final.9_1",
+       "kind": "cap",
+       "size": 22.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 19,
+       "y": 14,
+       "w": 227,
+       "h": 34
+      },
+      {
+       "key": "comic.final.9_1",
+       "kind": "cap",
+       "size": 22.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 19,
+       "y": 14,
+       "w": 296,
+       "h": 34
+      }
+     ],
+     "patches": [
+      {
+       "language": "en",
+       "image": "9_1_en0",
+       "x": 585,
+       "y": 119,
+       "w": 150,
+       "h": 66
+      },
+      {
+       "language": "uk",
+       "image": "9_1_uk1",
+       "x": 5,
+       "y": 5,
+       "w": 323,
+       "h": 53
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 381,
+   "panels": [
+    {
+     "image": "9_2",
+     "x": 4,
+     "y": 4,
+     "w": 357,
+     "h": 373,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.9_2",
+       "kind": "say",
+       "size": 22.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 193.5,
+       "y": 4.5,
+       "w": 158.0,
+       "h": 76.0
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "9_3",
+     "x": 384,
+     "y": 4,
+     "w": 358,
+     "h": 373,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.9_3",
+       "kind": "say",
+       "size": 22.5,
+       "angle": 0,
+       "left": false,
+       "light": true,
+       "language": "",
+       "x": 202.0,
+       "y": 306.0,
+       "w": 142.0,
+       "h": 54.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 745,
+   "h": 365,
+   "panels": [
+    {
+     "image": "9_4",
+     "x": 4,
+     "y": 4,
+     "w": 737,
+     "h": 357,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.9_4",
+       "kind": "say",
+       "size": 19.9,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19.0,
+       "y": 25.5,
+       "w": 190.0,
+       "h": 76.0
+      },
+      {
+       "key": "comic.final.9_5",
+       "kind": "say",
+       "size": 21.4,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 554.0,
+       "y": 23.0,
+       "w": 138.0,
+       "h": 76.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 334,
+   "panels": [
+    {
+     "image": "10_1",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 326,
+     "flash": false,
+     "shake": false,
+     "texts": [],
+     "patches": [
+      {
+       "language": "en",
+       "image": "10_1_en0",
+       "x": 473,
+       "y": 4,
+       "w": 182,
+       "h": 58
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 377,
+   "panels": [
+    {
+     "image": "10_2",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 369,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.10_1",
+       "kind": "say",
+       "size": 16.8,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 205.5,
+       "y": 2.5,
+       "w": 154.0,
+       "h": 118.0
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "10_3",
+     "x": 384,
+     "y": 4,
+     "w": 358,
+     "h": 369,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.10_2",
+       "kind": "say",
+       "size": 17.1,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 212.0,
+       "y": 4.5,
+       "w": 146.0,
+       "h": 100.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 746,
+   "h": 377,
+   "panels": [
+    {
+     "image": "10_4",
+     "x": 4,
+     "y": 4,
+     "w": 738,
+     "h": 369,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.final.10_3",
+       "kind": "cap",
+       "size": 20.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "ru",
+       "x": 23,
+       "y": 17,
+       "w": 306,
+       "h": 33
+      },
+      {
+       "key": "comic.final.10_3",
+       "kind": "cap",
+       "size": 20.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "uk",
+       "x": 23,
+       "y": 17,
+       "w": 306,
+       "h": 33
+      },
+      {
+       "key": "comic.final.10_3",
+       "kind": "cap",
+       "size": 20.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "en",
+       "x": 23,
+       "y": 17,
+       "w": 306,
+       "h": 33
+      },
+      {
+       "key": "comic.final.10_4",
+       "kind": "say",
+       "size": 20.5,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 479.0,
+       "y": 330.0,
+       "w": 246.0,
+       "h": 29.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}

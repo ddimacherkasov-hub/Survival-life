@@ -1,0 +1,1400 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f900c619aa4badb34200e6c1637ce1, type: 3}
+  m_Name: intro
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.IntroData
+  pages:
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: 40a7665d72530a543a2a30d636d180bf, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.1_1
+        kind: 0
+        size: 18.5
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 22
+          y: 18
+          width: 198
+          height: 50
+      - key: comic.intro.1_1
+        kind: 0
+        size: 18.5
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 22
+          y: 18
+          width: 198
+          height: 50
+      - key: comic.intro.1_1
+        kind: 0
+        size: 18.5
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 22
+          y: 18
+          width: 302
+          height: 50
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 2d953b390167f2340a7261b342deff3a, type: 3}
+        box:
+          serializedVersion: 2
+          x: 8
+          y: 9
+          width: 329
+          height: 69
+  - size: {x: 749, y: 387}
+    panels:
+    - image: {fileID: 2800000, guid: 93b2c7d48d026194fa44869ce73c8d50, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 443
+        height: 379
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.1_2
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 12
+          width: 224
+          height: 70
+      - key: comic.intro.1_2
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 12
+          width: 224
+          height: 70
+      - key: comic.intro.1_2
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 12
+          width: 194
+          height: 70
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 9b8d72201aface746884d6c16a75a4c0, type: 3}
+        box:
+          serializedVersion: 2
+          x: 4
+          y: 3
+          width: 251
+          height: 89
+    - image: {fileID: 2800000, guid: b79399e27815de64da2d8fe3f32c682e, type: 3}
+      box:
+        serializedVersion: 2
+        x: 468
+        y: 4
+        width: 277
+        height: 379
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.1_3
+        kind: 1
+        size: 16.3
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 23
+          y: 17.5
+          width: 202
+          height: 42
+      patches: []
+  - size: {x: 749, y: 368}
+    panels:
+    - image: {fileID: 2800000, guid: 895ab7e969ce38143b69926eafda873c, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 741
+        height: 360
+      flash: 0
+      shake: 0
+      texts: []
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 6c41e323698933a4d8b8f5256c967e93, type: 3}
+        box:
+          serializedVersion: 2
+          x: 356
+          y: 9
+          width: 300
+          height: 104
+      - language: en
+        image: {fileID: 2800000, guid: 66505d121d194af4da7ff2610a9b4cdb, type: 3}
+        box:
+          serializedVersion: 2
+          x: 356
+          y: 9
+          width: 300
+          height: 104
+      - language: uk
+        image: {fileID: 2800000, guid: 4abf433f554b0e14dbe5cd79bb13b56c, type: 3}
+        box:
+          serializedVersion: 2
+          x: 108
+          y: 107
+          width: 110
+          height: 76
+      - language: en
+        image: {fileID: 2800000, guid: ce29a01500836ea47a579d78e52561f9, type: 3}
+        box:
+          serializedVersion: 2
+          x: 108
+          y: 107
+          width: 110
+          height: 76
+  - size: {x: 749, y: 381}
+    panels:
+    - image: {fileID: 2800000, guid: a2349fa6732eeff4db9e3494029d1166, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 741
+        height: 373
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.2_1
+        kind: 0
+        size: 19.5
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 22
+          y: 16
+          width: 191
+          height: 50
+      - key: comic.intro.2_1
+        kind: 0
+        size: 19.5
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 22
+          y: 16
+          width: 204
+          height: 50
+      - key: comic.intro.2_1
+        kind: 0
+        size: 19.5
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 22
+          y: 16
+          width: 208
+          height: 50
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: e9eb0f4c5ab8c8f409b9bc30057ecdd3, type: 3}
+        box:
+          serializedVersion: 2
+          x: 386
+          y: 91
+          width: 232
+          height: 126
+      - language: uk
+        image: {fileID: 2800000, guid: 481f1924977d62a40b85d8f33a90dd04, type: 3}
+        box:
+          serializedVersion: 2
+          x: 8
+          y: 7
+          width: 231
+          height: 69
+      - language: en
+        image: {fileID: 2800000, guid: 9e68170da98a4964983a458ee679d0f4, type: 3}
+        box:
+          serializedVersion: 2
+          x: 8
+          y: 7
+          width: 235
+          height: 69
+  - size: {x: 749, y: 375}
+    panels:
+    - image: {fileID: 2800000, guid: a310b4950d3f2f64094a7648bbf04c6f, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 359
+        height: 367
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.2_2
+        kind: 1
+        size: 25.8
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 41
+          y: 29
+          width: 130
+          height: 70
+      patches: []
+    - image: {fileID: 2800000, guid: 76427775b836bee4995ce024e2e4db46, type: 3}
+      box:
+        serializedVersion: 2
+        x: 385
+        y: 4
+        width: 360
+        height: 367
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.2_3
+        kind: 2
+        size: 29.4
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 201.5
+          y: 34.5
+          width: 122
+          height: 58
+      patches: []
+  - size: {x: 749, y: 376}
+    panels:
+    - image: {fileID: 2800000, guid: e245424658f4a0a4a9b45382ce0f3025, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 741
+        height: 368
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.2_4
+        kind: 1
+        size: 21.4
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 137
+          y: 32
+          width: 168
+          height: 92
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 16454a45e520d5146bcd642e3b26f148, type: 3}
+        box:
+          serializedVersion: 2
+          x: 476
+          y: 0
+          width: 162
+          height: 71
+  - size: {x: 748, y: 358}
+    panels:
+    - image: {fileID: 2800000, guid: 4412b0280fbfee84dacd1298ab37e75e, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 350
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.3_1
+        kind: 0
+        size: 19.7
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 21
+          y: 17
+          width: 194
+          height: 72
+      - key: comic.intro.3_1
+        kind: 0
+        size: 19.7
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 21
+          y: 17
+          width: 213
+          height: 72
+      - key: comic.intro.3_1
+        kind: 0
+        size: 19.7
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 21
+          y: 17
+          width: 218
+          height: 72
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 02b5c029cd257b447809203fe06d527c, type: 3}
+        box:
+          serializedVersion: 2
+          x: 7
+          y: 8
+          width: 240
+          height: 91
+      - language: en
+        image: {fileID: 2800000, guid: b13c1a6fb8465684a8bfeb4ab44c6a6f, type: 3}
+        box:
+          serializedVersion: 2
+          x: 7
+          y: 8
+          width: 245
+          height: 91
+  - size: {x: 749, y: 444}
+    panels:
+    - image: {fileID: 2800000, guid: 03316ffd00b7c5243adaf31b394f4bd6, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 360
+        height: 436
+      flash: 0
+      shake: 1
+      texts: []
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 20719abaaa18a3d408d2a28c447f2cb8, type: 3}
+        box:
+          serializedVersion: 2
+          x: 214
+          y: 19
+          width: 146
+          height: 139
+    - image: {fileID: 2800000, guid: 3260bab25ae330c42846229c162b7e31, type: 3}
+      box:
+        serializedVersion: 2
+        x: 385
+        y: 4
+        width: 360
+        height: 436
+      flash: 0
+      shake: 0
+      texts: []
+      patches: []
+  - size: {x: 748, y: 331}
+    panels:
+    - image: {fileID: 2800000, guid: 990ab1818d0b10740a77cec80a17cd10, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 323
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.3_2
+        kind: 0
+        size: 19.1
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 21
+          y: 14
+          width: 212
+          height: 73
+      - key: comic.intro.3_2
+        kind: 0
+        size: 19.1
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 21
+          y: 15
+          width: 208
+          height: 72
+      - key: comic.intro.3_2
+        kind: 0
+        size: 19.1
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 21
+          y: 14
+          width: 166
+          height: 73
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 6f3eebc622fadd14b92a6232a447a6d9, type: 3}
+        box:
+          serializedVersion: 2
+          x: 7
+          y: 5
+          width: 239
+          height: 92
+      - language: en
+        image: {fileID: 2800000, guid: 764eea154e7c45647800885e8adc7335, type: 3}
+        box:
+          serializedVersion: 2
+          x: 7
+          y: 5
+          width: 239
+          height: 92
+  - size: {x: 749, y: 375}
+    panels:
+    - image: {fileID: 2800000, guid: ffd1379796902264bbdc658398d229db, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 741
+        height: 367
+      flash: 0
+      shake: 0
+      texts: []
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 0aaa606e97756e548a21f5001384076a, type: 3}
+        box:
+          serializedVersion: 2
+          x: 434
+          y: 9
+          width: 212
+          height: 106
+  - size: {x: 749, y: 376}
+    panels:
+    - image: {fileID: 2800000, guid: 1641bd7c61dfe02419c04628ab534e18, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 359
+        height: 368
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.4_1
+        kind: 0
+        size: 18.7
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 260
+          height: 51
+      - key: comic.intro.4_1
+        kind: 0
+        size: 18.7
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 17
+          y: 13
+          width: 234
+          height: 51
+      - key: comic.intro.4_1
+        kind: 0
+        size: 18.7
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 14
+          width: 179
+          height: 50
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 98be940259cff8a479548b7e52f766cd, type: 3}
+        box:
+          serializedVersion: 2
+          x: 3
+          y: 4
+          width: 288
+          height: 70
+      - language: en
+        image: {fileID: 2800000, guid: befa641ff68315e46842ea31074a6d65, type: 3}
+        box:
+          serializedVersion: 2
+          x: 4
+          y: 4
+          width: 287
+          height: 70
+    - image: {fileID: 2800000, guid: 9faec7991c795594cbebe78d169ca3d6, type: 3}
+      box:
+        serializedVersion: 2
+        x: 385
+        y: 4
+        width: 360
+        height: 368
+      flash: 0
+      shake: 0
+      texts: []
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 989be0e04241e184c86e93e9b66ce671, type: 3}
+        box:
+          serializedVersion: 2
+          x: 177
+          y: 291
+          width: 174
+          height: 70
+      - language: en
+        image: {fileID: 2800000, guid: bd62784ed6fe33548ab0fbec726dccb7, type: 3}
+        box:
+          serializedVersion: 2
+          x: 177
+          y: 291
+          width: 174
+          height: 70
+  - size: {x: 749, y: 375}
+    panels:
+    - image: {fileID: 2800000, guid: c1c90e82912854645abf5f30614c672e, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 741
+        height: 367
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.4_2
+        kind: 0
+        size: 19
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 15
+          width: 182
+          height: 51
+      - key: comic.intro.4_2
+        kind: 0
+        size: 19
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 15
+          width: 182
+          height: 51
+      - key: comic.intro.4_2
+        kind: 0
+        size: 19
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 15
+          width: 182
+          height: 51
+      patches: []
+  - size: {x: 757, y: 374}
+    panels:
+    - image: {fileID: 2800000, guid: 8a951b1e967a8194eb1fd2203516665c, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 749
+        height: 366
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.5_1
+        kind: 0
+        size: 21.6
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 15
+          width: 215
+          height: 32
+      - key: comic.intro.5_1
+        kind: 0
+        size: 21.6
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 15
+          width: 275
+          height: 32
+      - key: comic.intro.5_1
+        kind: 0
+        size: 21.6
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 15
+          width: 215
+          height: 32
+      - key: comic.intro.5_2
+        kind: 1
+        size: 20.2
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 539
+          y: 52.5
+          width: 130
+          height: 56
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 55520e34bea784d4fa9a2e65b9ca4f04, type: 3}
+        box:
+          serializedVersion: 2
+          x: 312
+          y: 169
+          width: 100
+          height: 40
+      - language: uk
+        image: {fileID: 2800000, guid: cc226078627eb734e87809afee13d362, type: 3}
+        box:
+          serializedVersion: 2
+          x: 5
+          y: 6
+          width: 302
+          height: 51
+  - size: {x: 757, y: 377}
+    panels:
+    - image: {fileID: 2800000, guid: 5477e709ae524d14f8acc3bf1ba6576b, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 364
+        height: 369
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.5_3
+        kind: 1
+        size: 18.8
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 49.5
+          y: 23
+          width: 298
+          height: 88
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: b73978c7bfa6dd14c8f394a01ca27ab6, type: 3}
+        box:
+          serializedVersion: 2
+          x: 74
+          y: 260
+          width: 190
+          height: 44
+      - language: en
+        image: {fileID: 2800000, guid: 76cf59e98d95a884788d39c6664f60f4, type: 3}
+        box:
+          serializedVersion: 2
+          x: 74
+          y: 260
+          width: 190
+          height: 44
+    - image: {fileID: 2800000, guid: b43bcd342cb13d74f970fd5f870dd27b, type: 3}
+      box:
+        serializedVersion: 2
+        x: 388
+        y: 4
+        width: 365
+        height: 369
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.5_4
+        kind: 1
+        size: 19
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 24
+          y: 26
+          width: 200
+          height: 66
+      patches: []
+  - size: {x: 757, y: 383}
+    panels:
+    - image: {fileID: 2800000, guid: 4c5187ae48938fb4a873be9e5a831670, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 749
+        height: 375
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.5_5
+        kind: 1
+        size: 17.2
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 313.5
+          y: 35
+          width: 224
+          height: 94
+      patches: []
+  - size: {x: 749, y: 418}
+    panels:
+    - image: {fileID: 2800000, guid: ea5d88f48b0b8e141b35e6987ad687e7, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 408
+        height: 410
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.6_1
+        kind: 1
+        size: 18.7
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 143
+          y: 12.5
+          width: 204
+          height: 82
+      patches: []
+    - image: {fileID: 2800000, guid: 740be2e4a90c7cb4c92186f8e61a9058, type: 3}
+      box:
+        serializedVersion: 2
+        x: 432
+        y: 4
+        width: 313
+        height: 410
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.6_2
+        kind: 1
+        size: 18.8
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 119.5
+          y: 4
+          width: 192
+          height: 84
+      patches: []
+  - size: {x: 749, y: 320}
+    panels:
+    - image: {fileID: 2800000, guid: 992b072b165771b4aa93a5149a2881a5, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 741
+        height: 312
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.6_3
+        kind: 1
+        size: 18.2
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 36.5
+          y: 27
+          width: 174
+          height: 106
+      patches: []
+  - size: {x: 749, y: 368}
+    panels:
+    - image: {fileID: 2800000, guid: c5d6cb244a9c8af488a97cc4a4340930, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 360
+        height: 360
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.6_4
+        kind: 0
+        size: 18.3
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 17
+          y: 11
+          width: 275
+          height: 27
+      - key: comic.intro.6_4
+        kind: 0
+        size: 18.3
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 17
+          y: 11
+          width: 275
+          height: 27
+      - key: comic.intro.6_4
+        kind: 0
+        size: 18.3
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 17
+          y: 11
+          width: 274
+          height: 26
+      patches: []
+    - image: {fileID: 2800000, guid: fa6b93a8c6f75d54bba212c90051abfe, type: 3}
+      box:
+        serializedVersion: 2
+        x: 383
+        y: 4
+        width: 362
+        height: 360
+      flash: 0
+      shake: 1
+      texts:
+      - key: comic.intro.6_5
+        kind: 1
+        size: 18.1
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 192.5
+          y: 88.5
+          width: 86
+          height: 24
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 3d04cf2c5532300438dcc0ccf1073a0b, type: 3}
+        box:
+          serializedVersion: 2
+          x: 209
+          y: 189
+          width: 153
+          height: 156
+      - language: en
+        image: {fileID: 2800000, guid: 22602538a8a2f9b49bfe358b0b662efd, type: 3}
+        box:
+          serializedVersion: 2
+          x: 209
+          y: 189
+          width: 153
+          height: 156
+  - size: {x: 741, y: 379}
+    panels:
+    - image: {fileID: 2800000, guid: 6e6c14bff1d5bb24ca38c54cf5df0413, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 733
+        height: 371
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.7_1
+        kind: 2
+        size: 24.4
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 486.5
+          y: 46.5
+          width: 150
+          height: 52
+      - key: comic.intro.7_2
+        kind: 3
+        size: 24.6
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 529.5
+          y: 136
+          width: 138
+          height: 52
+      patches: []
+  - size: {x: 741, y: 372}
+    panels:
+    - image: {fileID: 2800000, guid: 3428986d46ffa6741908ffe98547cd4a, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 733
+        height: 364
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.7_3
+        kind: 2
+        size: 54.8
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 385
+          y: 34
+          width: 174
+          height: 56
+      patches: []
+  - size: {x: 741, y: 377}
+    panels:
+    - image: {fileID: 2800000, guid: d32f1011a25219d43847051ee6f7a2f3, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 356
+        height: 369
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.7_4
+        kind: 1
+        size: 18
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 8
+          y: 2
+          width: 120
+          height: 76
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 1b18c65c5fd04464b98ac8a75c85710a, type: 3}
+        box:
+          serializedVersion: 2
+          x: 186
+          y: 9
+          width: 170
+          height: 80
+    - image: {fileID: 2800000, guid: c57911ac5feb0e44a90c7df28a63337c, type: 3}
+      box:
+        serializedVersion: 2
+        x: 380
+        y: 4
+        width: 357
+        height: 369
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.7_5
+        kind: 2
+        size: 32.3
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 241.5
+          y: 26.5
+          width: 84
+          height: 34
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: bfbbd5c409e5dab448a521fca86bb71c, type: 3}
+        box:
+          serializedVersion: 2
+          x: 256
+          y: 215
+          width: 98
+          height: 66
+      - language: en
+        image: {fileID: 2800000, guid: 1472b3e58a700a24190fe96c23b5f844, type: 3}
+        box:
+          serializedVersion: 2
+          x: 256
+          y: 215
+          width: 98
+          height: 66
+  - size: {x: 749, y: 378}
+    panels:
+    - image: {fileID: 2800000, guid: df2710f85b0534c49bab43a8a5860076, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 741
+        height: 370
+      flash: 1
+      shake: 1
+      texts:
+      - key: comic.intro.8_1
+        kind: 2
+        size: 28.3
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 547
+          y: 274.5
+          width: 98
+          height: 52
+      patches:
+      - language: en
+        image: {fileID: 2800000, guid: 0f8af71eb2a09f64eb03b766bf51e6cb, type: 3}
+        box:
+          serializedVersion: 2
+          x: 360
+          y: 7
+          width: 204
+          height: 124
+  - size: {x: 749, y: 375}
+    panels:
+    - image: {fileID: 2800000, guid: c196f5eb63482bf44babeceb265d6241, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 359
+        height: 367
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.8_2
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 14
+          width: 125
+          height: 25
+      - key: comic.intro.8_2
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 14
+          width: 156
+          height: 25
+      - key: comic.intro.8_2
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 14
+          width: 152
+          height: 25
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 0e0a93a7f8011b841830d3bdad197865, type: 3}
+        box:
+          serializedVersion: 2
+          x: 4
+          y: 5
+          width: 183
+          height: 44
+      - language: en
+        image: {fileID: 2800000, guid: 8ef8804d9d3f1514f8884f8f5b0af738, type: 3}
+        box:
+          serializedVersion: 2
+          x: 4
+          y: 5
+          width: 179
+          height: 44
+    - image: {fileID: 2800000, guid: e3745345858df1246a20c6a64dba5a13, type: 3}
+      box:
+        serializedVersion: 2
+        x: 385
+        y: 4
+        width: 360
+        height: 367
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.8_3
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: ru
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 14
+          width: 211
+          height: 25
+      - key: comic.intro.8_3
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: uk
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 14
+          width: 191
+          height: 25
+      - key: comic.intro.8_3
+        kind: 0
+        size: 18.1
+        angle: 0
+        left: 1
+        light: 0
+        language: en
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 14
+          width: 173
+          height: 25
+      - key: comic.intro.8_4
+        kind: 3
+        size: 22.6
+        angle: 8
+        left: 0
+        light: 1
+        language: 
+        box:
+          serializedVersion: 2
+          x: 186.5
+          y: 49
+          width: 124
+          height: 72
+      patches:
+      - language: uk
+        image: {fileID: 2800000, guid: 6ea186c886264594badf2cec1e0257c3, type: 3}
+        box:
+          serializedVersion: 2
+          x: 5
+          y: 5
+          width: 238
+          height: 44
+      - language: en
+        image: {fileID: 2800000, guid: 3f9915a3addb2eb4a818d6516c264d43, type: 3}
+        box:
+          serializedVersion: 2
+          x: 5
+          y: 5
+          width: 238
+          height: 44
+  - size: {x: 749, y: 376}
+    panels:
+    - image: {fileID: 2800000, guid: 031cc19026626ac4988b688571ed0d1a, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 359
+        height: 368
+      flash: 0
+      shake: 0
+      texts: []
+      patches: []
+    - image: {fileID: 2800000, guid: c077a961678cdc04a92f325335077e73, type: 3}
+      box:
+        serializedVersion: 2
+        x: 385
+        y: 4
+        width: 360
+        height: 368
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.intro.8_5
+        kind: 1
+        size: 18.5
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 225.5
+          y: 17.5
+          width: 118
+          height: 107
+      patches: []
+  fadeTime: 0.35
+  lastButtonKey: ui.intro.start

@@ -13,6 +13,7 @@
 - Всё своё — в `Assets/_Project/`: `Scripts/<Система>/`, `Data/` (ScriptableObject-ассеты), `Prefabs/`, `Scenes/`, `Art/`.
 - Неймспейсы: `SurvivalLife.<Папка>` (Core, Player, Combat, Enemies, Items, Raid, Camp, Quests, Save, UI, Localization, Visual, EditorTools).
 - 3D-модели: FBX в `Art/Models/Characters/<id>.fbx` и `Art/Animations/Zombie|Human/`, меню **Survival Life → Models** (Build Animators, Setup Skins). Модель — только вид (`CharacterVisual`), коллайдеры и хитбоксы остаются у «кубиков». Подробно — `Docs/02_Design/Models_Plan.md`.
+- Комиксы: картинки и места надписей — `Art/Comics/<имя>/`, меню **Survival Life → Comics → Build Comics** собирает `Resources/Comics/<имя>.asset`. `intro` — при новой игре, имя как id локации — после первой победы над её боссом. Тексты — ключи `comic.*`, переносы строк в них стоят под рисунок.
 - Скрипты редактора — в `Scripts/Editor/` (отдельная editor-сборка).
 
 ## Как устроены сцены (ВАЖНО)

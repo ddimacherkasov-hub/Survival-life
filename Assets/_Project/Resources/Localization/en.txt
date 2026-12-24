@@ -1116,14 +1116,83 @@ ui.settings.reset_confirm1	Erase all progress?\nThe camp, storage, survivors, qu
 ui.settings.reset_yes	Yes, erase
 ui.settings.reset_confirm2	Are you sure? It can't be undone.
 ui.settings.reset_yes2	Erase forever
-intro.1	Morning. Dad is already in uniform, but he isn't eating — he's listening to the police radio.\n"…attacks all over the district… the victims are biting…"\n\nHe switches it off and looks at Willy:\n— Pack up. You're going to Grandpa's farm. Today.
-intro.2	A noise in the hallway.\nA blow against the door.\n\nA gunshot.\n\nA scream.
-intro.3	Dad lies at the doorstep.\n\nThe man he shot slowly gets up off the floor…
-intro.4	BANG.
-intro.5	Willy wipes the blood off his face and picks up his father's pistol.\n\n— Grandpa… I'm coming.
+comic.intro.1_1	THREE DAYS BEFORE THE OUTBREAK.\nFACILITY “QUARRY-4”.
+comic.intro.1_2	HERE THEY DEVELOPED\nREGENERATION SERUM\n“R-7”.
+comic.intro.1_3	Readings are unstable...\nCells are mutating.
+comic.intro.2_1	SECTOR 4. PURIFICATION\nSYSTEM FAILURE.
+comic.intro.2_2	Help me...\nmy throat is\nburning!
+comic.intro.2_3	OPEN THE\nDOOR!
+comic.intro.2_4	Seal the\nsector!\nNobody gets\nout!
+comic.intro.3_1	TWO HOURS LATER.\nCONTACT WITH SECTOR 3\nLOST.
+comic.intro.3_2	BUT ONE INFECTED\nSTILL MADE IT\nTO THE CITY...
+comic.intro.4_1	THE DISEASE SPREAD\nWITHIN HOURS.
+comic.intro.4_2	NO ONE KNEW IT HAD\nALREADY BEGUN.
+comic.intro.5_1	MORNING. BEFORE SCHOOL.
+comic.intro.5_2	Still time to\ncatch the bus...
+comic.intro.5_3	Mass riots have erupted nationwide!\nPeople are violently attacking\nand biting others.\nIt looks like an epidemic!
+comic.intro.5_4	Police and emergency\nunits are trying to contain\nthe streets...
+comic.intro.5_5	Willy! Something's\nterribly wrong — every\nofficer is being called to\nlock down the district!
+comic.intro.6_1	It's not safe in the city.\nPack your things — I'm driving\nyou to Grandpa's farm to\nwait it out!
+comic.intro.6_2	Dad, I'm not a kid!\nI'm almost in the academy —\nI want to stay\nand help!
+comic.intro.6_3	No, son. It's a\nnightmare out there.\nPromise me you'll\nlisten. Go upstairs!
+comic.intro.6_4	HE DIDN'T WANT TO ARGUE ANYMORE...
+comic.intro.6_5	...silence.
+comic.intro.7_1	DAD! WHAT\nHAPPENED?!
+comic.intro.7_2	PLEASE BE\nIN TIME...!
+comic.intro.7_3	DAD!!
+comic.intro.7_4	Dad! Dad,\nplease wake up!\nCan you hear\nme?!
+comic.intro.7_5	GHHH!
+comic.intro.8_1	NO!\nGET BACK!
+comic.intro.8_2	AN HOUR PASSED...
+comic.intro.8_3	ONE LAST GOODBYE...
+comic.intro.8_4	screams...\ndistant\ngunshots...
+comic.intro.8_5	Grandpa,\nI'm on my way...\nI hope\nyou're okay...
+comic.final.1_1	AMUSEMENT PARK.\nAFTER THE FIGHT.
+comic.final.1_2	HE WAS STRONG...
+comic.final.2_1	THE CRATE MOVED...
+comic.final.2_2	WHAT'S THAT?.. I DIDN'T HEAR\nIT DURING THE FIGHT.
+comic.final.2_3	Could it be...\nthe fight isn't\nover yet?
+comic.final.3_1	HE'S DOWN... BUT WHAT'S\nAROUND HIS NECK?
+comic.final.3_2	A KEY...
+comic.final.3_3	ONE LAST STEP.\nWHATEVER'S INSIDE...
+comic.final.3_4	Stay sharp,\nWilly...
+comic.final.4_1	ONE MORE CRATE... THE LAST ONE.
+comic.final.4_2	SOMEONE'S INSIDE...
+comic.final.4_3	HE'S... HE'S ALIVE!
+comic.final.4_4	Grandpa!\nCareful,\nI've got you!
+comic.final.5_1	SUNSET OVER THE RUINS OF THE OLD LUNA PARK...
+comic.final.5_2	Grandpa!
+comic.final.5_3	Willy!\nYou're alive!
+comic.final.5_4	Willy... my boy!\nI was so worried\nabout you! Thought of\nyou every minute\nsince this madness\nbegan!
+comic.final.5_5	Grandpa...\nI'm so glad\nyou're alive!\nI finally\nfound you!
+comic.final.5_6	How did you\nend up here,\nGrandpa?
+comic.final.5_7	It's a long\nstory, son...
+comic.final.6_1	FLASHBACK. THE FARM.
+comic.final.6_2	As soon as I saw the\nnews, I tried to fix\nthe radio station...
+comic.final.6_3	I WANTED TO HELP PEOPLE\nWHO NEEDED IT.
+comic.final.6_4	Missing parts...\nOnly picked up\na few waves.
+comic.final.6_5	KSSSH...\nHELP...\nANYONE...\nLUNA PARK...
+comic.final.7_1	I FOLLOWED THE\nDISTRESS SIGNAL...\nTHOUGHT THERE WERE\nSURVIVORS.
+comic.final.7_2	KSSSH...\nHELP...
+comic.final.7_3	IT WAS A TRAP.\nHE WASN'T LIKE A\nNORMAL ZOMBIE.
+comic.final.7_4	I'VE BEEN TRAPPED\nHERE EVER SINCE...
+comic.final.8_1	Grandpa...\nDad's gone.\nHe died on the\nvery first day...
+comic.final.8_2	...TRYING TO PROTECT ME.
+comic.final.8_3	On the way here, I ran into\na lot of strong enemies and\nstrange zombies.
+comic.final.8_4	He was a\ntrue hero, Willy.\nAnd you're\njust like him.
+comic.final.9_1	AS WE GOT READY TO LEAVE...
+comic.final.9_2	Grandpa!\nWhat's wrong?!\nHang in there!
+comic.final.9_3	MY HEART\nDROPPED...
+comic.final.9_4	I'm sorry, Willy...\nwhen I got here...\nI was bitten.
+comic.final.9_5	No!\nI'm not losing\nyou too!
+comic.final.10_1	Willy...\nI heard on the\nradio...\nthere's a cure at\nthe city\nhospital...
+comic.final.10_2	We'll get to\nthe base, then hit\nthe hospital.\nI'll save you,\nGrandpa!
+comic.final.10_3	THE STORY IS JUST BEGINNING...
+comic.final.10_4	TO BE CONTINUED.
 ui.intro.next	Next
 ui.intro.start	Start
 ui.intro.skip	Skip
+ui.comic.back	Back
 ui.pause.title	Paused
 ui.pause.resume	Resume
 ui.pause.settings	Settings

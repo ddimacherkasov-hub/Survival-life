@@ -127,14 +127,14 @@ namespace SurvivalLife.UI
 
         public void Open()
         {
-            if (IsOpen || (bag != null && bag.IsOpen))
+            if (IsOpen || !isActiveAndEnabled || (bag != null && bag.IsOpen)) // выключена — на экране комикс
             {
                 return;
             }
             previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;
             AudioListener.pause = true;
-            DisablePlayerInput();
+            disabled = DisableHero();
             root.SetActive(true);
         }
 
@@ -147,23 +147,29 @@ namespace SurvivalLife.UI
             root.SetActive(false);
             Time.timeScale = previousTimeScale;
             AudioListener.pause = false;
-            foreach (Behaviour b in disabled)
+            EnableHero(disabled);
+            disabled = new Behaviour[0];
+        }
+
+        /// <summary>Вернуть то, что выключил <see cref="DisableHero"/>.</summary>
+        public static void EnableHero(Behaviour[] stopped)
+        {
+            foreach (Behaviour b in stopped)
             {
                 if (b != null)
                 {
                     b.enabled = true;
                 }
             }
-            disabled = new Behaviour[0];
         }
 
-        private void DisablePlayerInput()
+        /// <summary>Герой не слушает кнопки. Возвращает, что выключено, — включить потом именно это.</summary>
+        public static Behaviour[] DisableHero()
         {
             GameObject player = GameObject.FindWithTag("Player");
             if (player == null)
             {
-                disabled = new Behaviour[0];
-                return;
+                return new Behaviour[0];
             }
             Behaviour[] candidates =
             {
@@ -179,7 +185,7 @@ namespace SurvivalLife.UI
                     list.Add(b);
                 }
             }
-            disabled = list.ToArray();
+            return list.ToArray();
         }
 
         private void OpenSettings()
