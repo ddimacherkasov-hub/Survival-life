@@ -80,6 +80,7 @@ namespace SurvivalLife.UI
         private RadioEventController radioEvents;
         private SurvivorsWindow survivorsWindow;
         private SurvivorGearWindow gearWindow;
+        private BackpackWindow backpackWindow;
 
         private GameSession Session => GameSession.Instance;
         private TutorialState State => Session.Camp.tutorial;
@@ -333,7 +334,12 @@ namespace SurvivalLife.UI
                     return true;
                 }
             }
-            return false;
+            // Окно рюкзака ставит код (BaseScreen), в списке сцены его нет
+            if (backpackWindow == null)
+            {
+                backpackWindow = FindAnyObjectByType<BackpackWindow>();
+            }
+            return backpackWindow != null && backpackWindow.IsOpen;
         }
 
         private void ShowCard(Step step)
