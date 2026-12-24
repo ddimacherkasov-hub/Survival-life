@@ -4,7 +4,7 @@ namespace SurvivalLife.Visual
 {
     /// <summary>
     /// Взмах битой двумя руками справа налево поверх ходьбы (аниматор ведёт ноги): отвёл за плечо → ударил → довёл → вернул.
-    /// Бита: рукоять в нуле, конец вдоль +Y. Зовётся после позы оружия (<see cref="SidearmPose"/>).
+    /// Бита: хват правой руки в нуле, конец вдоль +Y. Зовётся после позы оружия (<see cref="SidearmPose"/>).
     /// </summary>
     public sealed class BatPose
     {
@@ -82,7 +82,7 @@ namespace SurvivalLife.Visual
             }
             // Бита держится за правую кисть: пока поза включается, рукоять не отрывается от руки
             Vector3 held = right.hand.position + right.hand.rotation * PalmOffset(1f);
-            bat.SetPositionAndRotation(held - along * LeftHandDrop * 1.6f, Quaternion.FromToRotation(Vector3.up, along));
+            bat.SetPositionAndRotation(held, Quaternion.FromToRotation(Vector3.up, along));
             return weight;
         }
 

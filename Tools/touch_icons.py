@@ -257,14 +257,15 @@ def ring():
 
 
 def melee():
-    """Бита наискосок и дуга взмаха."""
+    """Бита наискосок и две черты взмаха."""
     surface, ctx = canvas()
 
-    def arc(x):
-        x.new_path()
-        x.arc(96, 160, 122, -0.42 * math.pi, 0.02 * math.pi)
-    lines(ctx, arc, 14, RED)
-    ctx.translate(118, 140)
+    for radius in (128, 176):
+        def arc(x):
+            x.new_path()
+            x.arc(44, 212, radius, -0.5 * math.pi, -0.37 * math.pi)
+        lines(ctx, arc, 14, RED)
+    ctx.translate(136, 146)
     ctx.rotate(math.radians(45))
 
     def bat(x):
