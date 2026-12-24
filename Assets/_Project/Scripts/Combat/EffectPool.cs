@@ -26,6 +26,9 @@ namespace SurvivalLife.Combat
         private static readonly Dictionary<string, EffectBurst> instances = new Dictionary<string, EffectBurst>();
         private static readonly HashSet<string> missing = new HashSet<string>();
 
+        /// <summary>Показан эффект: (путь, где, размер, по чему попали — только у Impact). На это подписан звук.</summary>
+        public static event System.Action<string, Vector3, float, Collider> Played;
+
         public static EffectBurst Get(string resourcePath)
         {
             if (instances.TryGetValue(resourcePath, out EffectBurst burst) && burst != null)
@@ -52,6 +55,7 @@ namespace SurvivalLife.Combat
         /// <summary>Пуля попала в стену, ящик, бочку: искры, пыль и крошки цвета поверхности.</summary>
         public static void Impact(Vector3 point, Vector3 normal, Collider surface)
         {
+            Played?.Invoke(ImpactPath, point, 1f, surface);
             EffectBurst burst = Get(ImpactPath);
             if (burst == null)
             {
@@ -70,6 +74,7 @@ namespace SurvivalLife.Combat
         /// </summary>
         public static bool Explosion(Vector3 center, float radius)
         {
+            Played?.Invoke(ExplosionPath, center, radius, null);
             EffectBurst burst = Get(ExplosionPath);
             if (burst == null)
             {
@@ -82,6 +87,7 @@ namespace SurvivalLife.Combat
         /// <summary>Удар по земле: кольцо пыли от центра к краю зоны и комья земли. Размер — по радиусу удара.</summary>
         public static void Stomp(Vector3 center, float radius)
         {
+            Played?.Invoke(StompPath, center, radius, null);
             EffectBurst burst = Get(StompPath);
             if (burst != null)
             {
@@ -96,6 +102,7 @@ namespace SurvivalLife.Combat
         /// </summary>
         public static bool FlameShot(Vector3 from, Vector3 to)
         {
+            Played?.Invoke(FlameShotPath, from, 1f, null);
             EffectBurst burst = Get(FlameShotPath);
             if (burst == null)
             {
@@ -111,6 +118,7 @@ namespace SurvivalLife.Combat
         /// </summary>
         public static void AcidSplash(Vector3 point, float radius)
         {
+            Played?.Invoke(AcidSplashPath, point, radius, null);
             EffectBurst burst = Get(AcidSplashPath);
             if (burst != null)
             {
@@ -121,6 +129,7 @@ namespace SurvivalLife.Combat
         /// <summary>Выброс гейзера: столб кислоты, сгустки, пар. Длится около двух секунд и убирает себя сам.</summary>
         public static void AcidGeyser(Vector3 point)
         {
+            Played?.Invoke(AcidGeyserPath, point, 1f, null);
             var prefab = Resources.Load<GameObject>(AcidGeyserPath);
             if (prefab != null)
             {
@@ -145,6 +154,7 @@ namespace SurvivalLife.Combat
         /// </summary>
         public static void Death(Vector3 position, float scale, Color? blood = null)
         {
+            Played?.Invoke(DeathPath, position, scale, null);
             EffectBurst burst = Get(DeathPath);
             if (burst != null)
             {

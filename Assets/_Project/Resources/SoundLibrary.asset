@@ -1,0 +1,2095 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89232a454ab4f26ab3197a396b5d1a3, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Audio.SoundLibrary
+  cues:
+  - id: acid_geyser
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c09e626897158eb4dbc673f88d43a5aa, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 7
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: acid_splash
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6892be5331c8cf14eb579c9052a1810f, type: 3}
+    - {fileID: 8300000, guid: ae9a71e5847a4fe4e93d1dd9322115b3, type: 3}
+    - {fileID: 8300000, guid: 211efa5c6037ab74f846cd09a50fe85e, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: amb_amusement_park
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 32c8249562e6c034c9b839a2df1bf911, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_base_day
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 8cf990819c617b24db25dd5edd3a10e1, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_base_night
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 26eaa5b7cac02a94cada6793bcba521d, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_farm
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: b5b9df6fdf9b2154da10196cd1133f81, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_hospital
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 73db1317c802ba94482ff8bf2ec40fbe, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_junkyard
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: b647e704ed9b9b9478033b09dd1e1f98, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_meat_plant
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 6f0def76f2e5c2a4d9faad7b3adc0b40, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_oil_depot
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 0366a63c736d1974aa23ea6e40587242, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_raider_camp
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 681c2396c73cbfc45ade5adf67badb54, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_treatment_plant
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 44b8fa03afb0fec41a1f388f0cbf151e, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_winter
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 23696d35513014f4f805750a091ffe35, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: bag_burst
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ad5467f6c04a1b0438f49fd80d3b867b, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.12
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 120
+  - id: body_fall
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0b1ac7b473d0c114f8099b11c2f288b3, type: 3}
+    - {fileID: 8300000, guid: 939fbbd0c449da54aa6bfc797b61e0f7, type: 3}
+    - {fileID: 8300000, guid: 0ef223da66cfda741ae111dee5b8e047, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: boss_brute_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0ecf41c50515cd64389e5856e9c86cce, type: 3}
+    volume: 0.94
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_brute_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 1dbe56aa102bf6c469ed77d6dcf2eddb, type: 3}
+    volume: 0.77
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_brute_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0ef31a94a5ff14d479c044f91bb5f315, type: 3}
+    volume: 0.72
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_brute_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: d962264dcd0f50549add5a589224d92a, type: 3}
+    - {fileID: 8300000, guid: 3872d60dfbf358c4da7744e40eca536f, type: 3}
+    - {fileID: 8300000, guid: d8cea189a9a9b934bb9765cd4130e6ec, type: 3}
+    volume: 0.95
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_butcher_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 9dff78fec722bba40b9907ba602de464, type: 3}
+    volume: 0.98
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_butcher_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3b1f9d9b21a369249bd8d0cb907f590d, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_butcher_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8d6bd0ebcf41ab64fbeb0520a5948f2f, type: 3}
+    volume: 0.72
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_butcher_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: fb6e3f501da11b1479ee8de7e1e85486, type: 3}
+    volume: 0.92
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_butcher_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 304f88036043bff4889c0fc4c432cbe7, type: 3}
+    - {fileID: 8300000, guid: b3ae17659820ffa438187c51789c6cdb, type: 3}
+    - {fileID: 8300000, guid: a44ca25822f1666438218593bf3ea2ff, type: 3}
+    volume: 0.92
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_matriarch_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 72e9dd71aadab84479e5e99a6c16feaa, type: 3}
+    volume: 0.68
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_matriarch_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 44823fbf3f624044d971e4659b1de566, type: 3}
+    volume: 0.52
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_matriarch_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f3d837d7435656d4bbaa8b8266b5e838, type: 3}
+    volume: 0.69
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_matriarch_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6790e72f5f51d1f4485d13ce56a8320d, type: 3}
+    volume: 0.72
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_matriarch_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 171fc0e0fc912da488bdf2e3f49abe74, type: 3}
+    - {fileID: 8300000, guid: cdbc26b0f0c8afa408016ba5c3cf6674, type: 3}
+    - {fileID: 8300000, guid: 5df9ff9426c7d8344ad04462caca5abd, type: 3}
+    volume: 0.94
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_pyro_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8082794940534c542a80fce3ed807b68, type: 3}
+    volume: 0.68
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_pyro_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a52f4366a8c44c3439c3b0dfd00b92ae, type: 3}
+    volume: 0.74
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_pyro_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ec2146be40185c8459fea29d3130b101, type: 3}
+    volume: 0.52
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_pyro_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 08bb13cad1eb9a64284ce54668b8f909, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_pyro_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: aa8c7058e72d73841adb3d1899105109, type: 3}
+    - {fileID: 8300000, guid: 123765b5df90f7549b70b7f492c37d06, type: 3}
+    - {fileID: 8300000, guid: 8b99668778a1c9443a6cd769524055de, type: 3}
+    volume: 0.79
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ringmaster_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c814c6944f0f281438231de1b179cefc, type: 3}
+    volume: 0.84
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ringmaster_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 226c76aac5f37ac41b1d57f0d0545f6a, type: 3}
+    volume: 0.49
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ringmaster_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 85fcc146c155a0242a927917c0f924ca, type: 3}
+    volume: 0.72
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ringmaster_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 80f62bbc2259b004f950a22ab2186993, type: 3}
+    volume: 0.46
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ringmaster_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 54703d23d693dbb4a8a554b70b70237d, type: 3}
+    - {fileID: 8300000, guid: a3ba51e89121dcd4a9124011cf9a6326, type: 3}
+    volume: 0.82
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_screamer_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 472e0ce5f17ae4843bd0500a4f4b6299, type: 3}
+    volume: 0.52
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_screamer_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 9111af4ce2efafd48be5df5fe25b5ba7, type: 3}
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_screamer_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 70a44c57abe84a549966293a3a29aabd, type: 3}
+    volume: 0.54
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_screamer_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6897af7c6dab31747a40c5d255c508bc, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_screamer_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e13b3447a6aadef4ba3788fff313b972, type: 3}
+    - {fileID: 8300000, guid: 6d69c70f0d2c1e34ab7052569acde37e, type: 3}
+    - {fileID: 8300000, guid: 876fb24cd52590641b3801226db2d649, type: 3}
+    volume: 0.73
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_sorvanets_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: df39b61228cc6714db46f623dd257a97, type: 3}
+    volume: 0.84
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_sorvanets_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 56bb79d782a9b5141ac3b5af1a80e1e0, type: 3}
+    volume: 0.58
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_sorvanets_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: d6518cd1edbd44d47bb160e7c706aa13, type: 3}
+    volume: 0.67
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_sorvanets_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ea474bd3a124a6742b4a60b66cfcaed7, type: 3}
+    - {fileID: 8300000, guid: 8d42968adfbb6234bab8e388e8808f3c, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: brute_idle
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: d49945e553386df4da151a40a6b39089, type: 3}
+    - {fileID: 8300000, guid: 3ae54df216e087e469c5deb76a34af61, type: 3}
+    - {fileID: 8300000, guid: 5031e837602c2d546903e166be3b86a5, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.5
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 180
+  - id: build_done
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6e7c081c9d5ec4749935bc3c7e1b514c, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: build_hammer
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a366b6139fa24c7429a7c0de5cdc2ff4, type: 3}
+    - {fileID: 8300000, guid: 7c9333d58269eb54d9c5ca694df42b2b, type: 3}
+    - {fileID: 8300000, guid: fc2f03654f9ab2948b4a529ad913c062, type: 3}
+    - {fileID: 8300000, guid: a70bddd8d3958a0428746f753ac3736a, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: car_alarm
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f2e8dbab0402ab144a226d702107de87, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 45
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 30
+  - id: crate_open
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0ea10c8a577846a45be34973cb363d08, type: 3}
+    - {fileID: 8300000, guid: 8e3985660bd95a346b442780daf8a3c2, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: dawn
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 09b685b09dd0fe641b6dc863f13a3996, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: dry_fire
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 20ff93baf8d1af14e9f4b6fea0a1ab8e, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 70
+  - id: exit_done
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 69d2a4f43b4099e49aebf337f783cfd9, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: exit_tick
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 4c82371e9ee055a44bde559fbe23fba0, type: 3}
+    volume: 0.5
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: explosion
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: df4339504c784dd4bb2ca12e8980858a, type: 3}
+    - {fileID: 8300000, guid: be721a72dd3b35d4c846b4cfb2b14fe0, type: 3}
+    - {fileID: 8300000, guid: 04a1c96de3ae3ba459373f439cd67fab, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 0.03
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 5
+  - id: far_bird
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: b1bda5e397dc07e41bc10af154dfda14, type: 3}
+    - {fileID: 8300000, guid: ec0b7fb314dd08445b850b55e0fb1f81, type: 3}
+    - {fileID: 8300000, guid: 4c0ab0fee76e72441a10c6a50782364e, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_chain
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 9a81bb50e389032438769cb4c0b99605, type: 3}
+    - {fileID: 8300000, guid: a2666284cd7fdd14597494546214a1cf, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_creak
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 29dee4e742ea95a4eb70bec2bf793cd8, type: 3}
+    - {fileID: 8300000, guid: 4733aae56cbbba84180b2b9c8c707b02, type: 3}
+    - {fileID: 8300000, guid: 0fb66cef4d4b4c74398870d5fc541de8, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_crow
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 7f03d538e0a154347b442ec62b90d200, type: 3}
+    - {fileID: 8300000, guid: 5a2e21e8468c85a43a676d6b86cc2a43, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_dog
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 01a243b6fc6036c49809de9ec39fcd11, type: 3}
+    - {fileID: 8300000, guid: 278915a9c598800408b6001afd35148c, type: 3}
+    - {fileID: 8300000, guid: 7b29281e87ef80b41bf76f5297b26d8b, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_drip
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 865637cb726be6e4aa399eb695c7429b, type: 3}
+    - {fileID: 8300000, guid: d5fd4f9d2d0ec36429c86488ce7b576b, type: 3}
+    - {fileID: 8300000, guid: aeff45b405bc0db46ae4026ebf072980, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_laugh
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 1cde09116334b034093f08cef25f1bd8, type: 3}
+    - {fileID: 8300000, guid: 50352dd10f6f0694e9931a4df403c807, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_metal
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: e084f89b9c0ef3049b953230a2ede324, type: 3}
+    - {fileID: 8300000, guid: ef25b3cf2702d5d42add416f176c7b00, type: 3}
+    - {fileID: 8300000, guid: 2dff1135f8266384281db84c6aada3f1, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_moan
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: ec5b05fef6a50aa47858a3ce9b006a0b, type: 3}
+    - {fileID: 8300000, guid: ad63effbfdcbfbf4ea3c1a474845f245, type: 3}
+    - {fileID: 8300000, guid: 877330f2ac53d5c4bb0a51d7e307338f, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_twig
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 74906b8505e34d04eb19253878553f22, type: 3}
+    - {fileID: 8300000, guid: f35538091afbb8049a115c5619e55ac0, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_whisper
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: fba7c11983b42dc4e9d922ab1a1779bd, type: 3}
+    - {fileID: 8300000, guid: 4050297bba08670439cb5f6e1ac60acf, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: flame_shot
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ae772955c63f0f24682187931d8cd447, type: 3}
+    volume: 0.45
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.35
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 40
+  - id: gate_metal
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3fb6216a2ec54b84ebc6ed24cbeacd1a, type: 3}
+    - {fileID: 8300000, guid: 6297bf84fec00cf43b682b0df34ecbef, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: gate_wood
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 436d265c41b8962428fc4797ef87950b, type: 3}
+    - {fileID: 8300000, guid: 0e5b28c5319ce4c4d9ff0b233059850e, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: heal
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8c52a0db1d3de584285852e5e0627547, type: 3}
+    - {fileID: 8300000, guid: 11536ecfb7f0e9e43909a7227a8ec798, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 30
+    cooldown: 0.25
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 60
+  - id: heartbeat
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a690ae986c404cb4f8f0084f3bfdbe4c, type: 3}
+    volume: 0.6
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 30
+    cooldown: 0.25
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 25
+  - id: hero_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 4fa135fd6bcf03d4fbcf175874ee359d, type: 3}
+    volume: 0.62
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 30
+    cooldown: 0.45
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 20
+  - id: hero_hurt
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 5736624671c9436439d2036c3da5d2ab, type: 3}
+    - {fileID: 8300000, guid: afc6270e7d17a1b45af737f32566903b, type: 3}
+    - {fileID: 8300000, guid: 4492a9982345a00478621adbf38d0392, type: 3}
+    - {fileID: 8300000, guid: 1bb6678816720a64abcbb7fe6c0a9ba8, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 30
+    cooldown: 0.45
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 20
+  - id: hit_flesh
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 5da222c573f6a3c4ba903d527655867b, type: 3}
+    - {fileID: 8300000, guid: fdfd53bc380adc34b99e910e54016831, type: 3}
+    - {fileID: 8300000, guid: 0f6d420b8be09be44a3a6ed87ed1751a, type: 3}
+    - {fileID: 8300000, guid: d2f00f08eee8b4e42ae52162c98dfeb5, type: 3}
+    - {fileID: 8300000, guid: 5e71e9f8f21df56409b6c4618239e937, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: hit_head
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a877cb56fab524c47aebeb43eaabbd98, type: 3}
+    - {fileID: 8300000, guid: 7ef1509e343f1ca49ab3b91b60b4d3c9, type: 3}
+    - {fileID: 8300000, guid: db52b57e8c487614988ae97dbb9ffd13, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: hit_metal
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ac339c05df99e0c47b89408056292008, type: 3}
+    - {fileID: 8300000, guid: af06207e3ee932b43839c47d7dbe11c1, type: 3}
+    - {fileID: 8300000, guid: 37791ea0bff769e43a66fb87795b9994, type: 3}
+    - {fileID: 8300000, guid: 538e51041a602224db24617cc38b91c7, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: hit_wall
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: d51c11ba92b00064f9e9dec2df73a851, type: 3}
+    - {fileID: 8300000, guid: 15760c33dfb1a1a438129889f9c6b58d, type: 3}
+    - {fileID: 8300000, guid: 8181e3fff006d8e42b266d1939a6165f, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: larva_alert
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 36bca8415b7a4a14faa573247f8b49ac, type: 3}
+    - {fileID: 8300000, guid: ab0a7d812b340ce4d86bd0d26280d98f, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.12
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 120
+  - id: larva_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e7a0094050a5913458252a1f4b95d592, type: 3}
+    - {fileID: 8300000, guid: ee9f88a470f1f8143b74dc32e262a6d0, type: 3}
+    - {fileID: 8300000, guid: eb33d113387a13c468437c0d69744df5, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.12
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 120
+  - id: larva_idle
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7b0854ca8cb560748aff52841c1fd611, type: 3}
+    - {fileID: 8300000, guid: b433819cadd446c48bd4efce7c3dbe32, type: 3}
+    - {fileID: 8300000, guid: c1b68b4dbae6ebc4085f296b10179988, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.5
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 180
+  - id: loop_acid
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: b7b434b2cc5a68c46a80dcbf1ed84f08, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 18
+    cooldown: 0
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 100
+  - id: loop_conveyor
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ca465eb0fbcf9d74db808cb93c6d6f35, type: 3}
+    volume: 0.45
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 100
+  - id: loop_fire
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 77cd1518169f54f48a0b761381955691, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 18
+    cooldown: 0
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 100
+  - id: loop_generator
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7612a0110bffb4542b269b183a85ead2, type: 3}
+    volume: 0.45
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 100
+  - id: march
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8c102338cc66a9344b40ba7324d07627, type: 3}
+    volume: 0.65
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 14
+    maxDistance: 70
+    cooldown: 2
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 20
+  - id: music_base_day
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 76080e54a2a08c44d9c14477ceef80d6, type: 3}
+    volume: 0.5
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 0
+  - id: music_base_night
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 353e065ded1cfa147aede1c961aed709, type: 3}
+    volume: 0.5
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 0
+  - id: music_battle
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: c311c7cccf8c8794e9e59906a7ce599b, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 0
+  - id: music_boss
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 4dfa54b6a877672428937ab8f34fa533, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 0
+  - id: music_menu
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: 2f459e92136916d42be88403280c0f1a, type: 3}
+    volume: 0.5
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 0
+  - id: music_raid
+    channel: 1
+    clips:
+    - {fileID: 8300000, guid: c9e762be319c8eb41b6391f4b763cef3, type: 3}
+    volume: 0.5
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 0
+  - id: night_alarm
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: b1b1dc079f897e64faabbec090a42281, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: pickup
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 4aaf3d9566d18484a9c2f09d0056724c, type: 3}
+    - {fileID: 8300000, guid: 21694c33dc997224eb45e176b553dd27, type: 3}
+    - {fileID: 8300000, guid: 2cb92419bce1c5c4eacfb237ff546e53, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.08
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: punch
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ac3692c959ccee740be2dc97c974755f, type: 3}
+    - {fileID: 8300000, guid: 5b28ab30b7a42fb47be736f15b2caa29, type: 3}
+    - {fileID: 8300000, guid: 909f0719c292f66479c7a8a07a392542, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: quest_done
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 18b5cd04de165494bb9c32eaee848c89, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: quest_new
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 989ec4ff99a975f439a2911ad100e953, type: 3}
+    volume: 0.7
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: radio
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 29cd65a7b7c948247809bb40ed34d9e8, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: raider_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 35070182f455dff43956774cb7dd31c9, type: 3}
+    - {fileID: 8300000, guid: 3c60f2f5c79fe5b4ca9b4d7382ac6419, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 30
+    cooldown: 0.25
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 60
+  - id: raider_hurt
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ce7c8c09fa829d245bd5e19e794e1d44, type: 3}
+    - {fileID: 8300000, guid: 5ae3780aca254074fab4dae240b9896c, type: 3}
+    - {fileID: 8300000, guid: 1b693e8d9eaf77e4c90860ae809e926a, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 30
+    cooldown: 0.25
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 60
+  - id: reload_assault
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7131b4fc786285f4ea18be6afd7c5109, type: 3}
+    volume: 0.51
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: reload_pistol
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 1c3cc62c454a9ff4fbdd2a4b81c10701, type: 3}
+    volume: 0.44
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: reload_rifle
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 5898b46123ddf1249a1bdf899478d2ef, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: reload_shotgun
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f7da4f241feb9264db230603a83a74ec, type: 3}
+    volume: 0.38
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: reload_uzi
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 170e1c94ce22aad4a8ee592c6c554bbb, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: rummage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7067cc1e71472d446bf51a283c725054, type: 3}
+    - {fileID: 8300000, guid: c2c6ed7e8d4056e49be6227d1782422f, type: 3}
+    - {fileID: 8300000, guid: 16d7b72e57bf9d04ebe966b4c58ddb03, type: 3}
+    - {fileID: 8300000, guid: ada7202f210b5a4469918a1de3006de3, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: shot_assault
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 5a35d34b9e4890744b79cce6aeb71ae4, type: 3}
+    - {fileID: 8300000, guid: e876974eda3d99643b0c1d795eabe3af, type: 3}
+    - {fileID: 8300000, guid: 102c07bc641cc0c41b33e647a71f2a85, type: 3}
+    - {fileID: 8300000, guid: 08483aa6723d0b644abada2047d604cb, type: 3}
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 40
+  - id: shot_pistol
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 57f2cfb8e39b6a74096f506d5a8b28e0, type: 3}
+    - {fileID: 8300000, guid: 58b7b34c77573054d85ed823805b7a08, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 40
+  - id: shot_rifle
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ef9d0eacc2cf39c4d9619a51df911467, type: 3}
+    - {fileID: 8300000, guid: 8e583b1b8f62fea41ab8d0eed9634ac2, type: 3}
+    - {fileID: 8300000, guid: 7fdb79b942e9d9549a2c3b71d84803e4, type: 3}
+    volume: 0.85
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 30
+  - id: shot_shotgun
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 2f5292e3d390a6541a865cdec5541a4a, type: 3}
+    - {fileID: 8300000, guid: 0d3ae4ebde625024789442c0f2591d54, type: 3}
+    - {fileID: 8300000, guid: dfa7a34a37fb45b4bb0f17226952d8dc, type: 3}
+    - {fileID: 8300000, guid: 2e03dff28508f1344803434a1a77370c, type: 3}
+    volume: 0.85
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 30
+  - id: shot_sks
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a29a77bd4761f0c4699589b0546111b6, type: 3}
+    - {fileID: 8300000, guid: 767f08922bcecc042bf31959e9385323, type: 3}
+    - {fileID: 8300000, guid: 2aa5a8dff3528234bb9cf3e60ffa388c, type: 3}
+    volume: 0.85
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 30
+  - id: shot_turret
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 586b6522377654d4d949e93c4e761dde, type: 3}
+    - {fileID: 8300000, guid: 31494ee8e46acb34fa91986a85b9ef72, type: 3}
+    - {fileID: 8300000, guid: 42f814413f86e2d43a0b1cf53e25f813, type: 3}
+    - {fileID: 8300000, guid: a97f8d99811602e40af1ac691b439fbc, type: 3}
+    volume: 0.45
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.06
+    maxVoices: 4
+    replaceOldest: 1
+    priority: 40
+  - id: shot_uzi
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6547d37454ab568428d9f13a724d988c, type: 3}
+    - {fileID: 8300000, guid: d183306ccac61ca43bd0025b65bd770b, type: 3}
+    - {fileID: 8300000, guid: f94cf3f0ac223644eb23b677a39ab1c9, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.04
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 40
+  - id: siren
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e2ee80a6989030d488cd476ecdfd3262, type: 3}
+    volume: 0.71
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 14
+    maxDistance: 70
+    cooldown: 2
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 20
+  - id: spit
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 2c1ccd9eddd53b145b6a3e0ca7871c48, type: 3}
+    - {fileID: 8300000, guid: 8c1260825f5c792458e213bae5fb16bc, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.12
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 120
+  - id: steam
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7191c9360e5a75447818dc8306de5e44, type: 3}
+    - {fileID: 8300000, guid: beb08bb1a2f432e42996801ebafb6b26, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: step_boss
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 1117a839886f7dd46b182982e3999edb, type: 3}
+    - {fileID: 8300000, guid: e5c566568da98cb4ba2df1e7433b03aa, type: 3}
+    - {fileID: 8300000, guid: 5c87c917ecb751848abec498ee5055e3, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 7
+    maxDistance: 32
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 50
+  - id: step_concrete
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a64b0a00ff68a2548b5d3e7e0e9825d9, type: 3}
+    - {fileID: 8300000, guid: 3ea65d7618ae6c144bbbdd0a7fa188bd, type: 3}
+    - {fileID: 8300000, guid: 261c3d4550c806940ad23642255a7ce3, type: 3}
+    - {fileID: 8300000, guid: a4c88af38077077438c2aefe3d89a8d3, type: 3}
+    - {fileID: 8300000, guid: c91725295283b254699daf59980465f6, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 170
+  - id: step_dirt
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0334dcf5b795a9a45832ae5cc1db2f06, type: 3}
+    - {fileID: 8300000, guid: ffb918a693326364b81dbafe3c374095, type: 3}
+    - {fileID: 8300000, guid: 07b5d67058dc6bd49949fc5bc2d95921, type: 3}
+    - {fileID: 8300000, guid: 44dd34f1a0f0293498f1a60119a50077, type: 3}
+    - {fileID: 8300000, guid: ec7af2753a33b80449150d1bf53cb542, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 170
+  - id: step_grass
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3d136100b0432224a9083c5532b873f4, type: 3}
+    - {fileID: 8300000, guid: 23d602536a787804c88839cfaef614aa, type: 3}
+    - {fileID: 8300000, guid: 52fcbd996a8b9b444bb2998dbb31da38, type: 3}
+    - {fileID: 8300000, guid: c56e526b738cfe742a475a77ebbac5b9, type: 3}
+    - {fileID: 8300000, guid: a98627c5080d0cd459f9fe8dd751a6ef, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 170
+  - id: step_snow
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: bfb725921403ba549b417cefc6fd92f7, type: 3}
+    - {fileID: 8300000, guid: 11a8395f7039242408e50d9a3caacdd2, type: 3}
+    - {fileID: 8300000, guid: 2a3ae20576c3d9f41ba638745d6247c7, type: 3}
+    - {fileID: 8300000, guid: a8da7f38adbf6f2478b6f57cc42dddd2, type: 3}
+    - {fileID: 8300000, guid: d70e75fdfe032e24ea87e9e079826eab, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 170
+  - id: stomp
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f609d1692259f674fa1b30f566e56296, type: 3}
+    - {fileID: 8300000, guid: 94b1435b1b4573c44b42da322a13467b, type: 3}
+    - {fileID: 8300000, guid: 05645bf2c7e56a445a5cc38862a012b8, type: 3}
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 15
+  - id: switch_heavy
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 56cf704c05768b94bb8822e49139f400, type: 3}
+    - {fileID: 8300000, guid: a7a28ea45ae5a3a448355dfc5ce0df1d, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: throw
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 04c593d7f5d68b74997cf08c6ed1194c, type: 3}
+    - {fileID: 8300000, guid: 806a076a6200a4e408f912840f4064a0, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 70
+  - id: trader
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0090876fa5c45454785442551e5a45c9, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 8
+    maxDistance: 35
+    cooldown: 0.2
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 90
+  - id: ui_back
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3d4a0da43c480d94399cf0b7151b5807, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0.04
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 0
+  - id: ui_buy
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: cc7307dbd0325974ab6583dc08dd1daa, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0.04
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 0
+  - id: ui_click
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: cf2ba4ec4f1f0554aa37031c1b94a0e0, type: 3}
+    - {fileID: 8300000, guid: bbb540fd3d855c84fb5366af78125f2f, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0.04
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 0
+  - id: ui_equip
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8b75c7eb0e43d5f4389a12630bd1e221, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0.04
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 0
+  - id: ui_error
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: d19f3936891fb90488ef82bc752a22ac, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0.04
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 0
+  - id: ui_level_up
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 39e3541009e183649a3d63c00a9423f7, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 1
+    maxDistance: 2
+    cooldown: 0.04
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 0
+  - id: valve
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: dc02ec7db0dfe1a4c9e67d8cbbf189c4, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
+  - id: weapon_swap
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 4019fe04c91d3df44911d76340822792, type: 3}
+    - {fileID: 8300000, guid: 081f9130329a99544bffe1b5afd48c7a, type: 3}
+    - {fileID: 8300000, guid: 479fbbdd07ef20c43b92dc869f9b2855, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 70
+  - id: zombie_alert
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3a10447569c734b48b94483c786e7bbe, type: 3}
+    - {fileID: 8300000, guid: fe66deba7c2d8354a8b0883455f9465c, type: 3}
+    - {fileID: 8300000, guid: b3f0f6123346b57448ef64dc70dfe58c, type: 3}
+    - {fileID: 8300000, guid: 4777e0302783c64429fd1a71e112c42c, type: 3}
+    - {fileID: 8300000, guid: 9ddd8384427dfd14fb63a465afb01c24, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.35
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 90
+  - id: zombie_attack
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ba2b2d7746f7e274c9f65473b78a854d, type: 3}
+    - {fileID: 8300000, guid: 8ac6c2e6b3f195c4f87a3b432a908de4, type: 3}
+    - {fileID: 8300000, guid: 1752c8787fbd5bc4faaf05bb4cc8e7e6, type: 3}
+    - {fileID: 8300000, guid: 466a1f1c38eb9bd4c81bb55e87206296, type: 3}
+    - {fileID: 8300000, guid: 6251bad89f77a774b9294318f4c9e4b6, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.12
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 120
+  - id: zombie_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: cb0f70a397e01ec4cbc0453bbebb1236, type: 3}
+    - {fileID: 8300000, guid: 8f27e82c8bec68448b30943505b63ce3, type: 3}
+    - {fileID: 8300000, guid: 23c7358e70596c543b70510af13b918e, type: 3}
+    - {fileID: 8300000, guid: fbab0bc7fb6ca0242b4f8a81034b9b9a, type: 3}
+    - {fileID: 8300000, guid: 496781552c5ed38479435374a60659c8, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.12
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 120
+  - id: zombie_hurt
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: dd9e9a9131af2af4db2c1c0daeaa395d, type: 3}
+    - {fileID: 8300000, guid: 77741f3d5306ee54f82fd2307323ebf6, type: 3}
+    - {fileID: 8300000, guid: e61bd42fbff75bc4b89ee4dbe928e1c5, type: 3}
+    - {fileID: 8300000, guid: 78ec75e3846496f4fa694ee697a03777, type: 3}
+    - {fileID: 8300000, guid: 00560190aae539c48a6fc52512484540, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.12
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 120
+  - id: zombie_idle
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e5e2b51eea56b0f4b9cb3bfc5983265f, type: 3}
+    - {fileID: 8300000, guid: 96e410606c36cb74d9cd41dc24aa8beb, type: 3}
+    - {fileID: 8300000, guid: ba193c963b8d70248832cd4d6be60202, type: 3}
+    - {fileID: 8300000, guid: 0f5d7a332a8648548a65169cbffea51c, type: 3}
+    - {fileID: 8300000, guid: 41f0bed9cebadbc4c9a76386c8bf1c37, type: 3}
+    - {fileID: 8300000, guid: 8ea2592fe6dae9f458265e0a8174c66a, type: 3}
+    - {fileID: 8300000, guid: 39776b71dd9e4c944aaedf8c24df28b7, type: 3}
+    - {fileID: 8300000, guid: 874c0f7ae48c8f34db6dcef6b764dc44, type: 3}
+    - {fileID: 8300000, guid: aea2239f09e019f49bc085ec8ef72a03, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 0.5
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 180
+  weapons:
+  - weapon: {fileID: 11400000, guid: 36daf883dacff454899320fa4636f36f, type: 2}
+    shot: shot_pistol
+    reload: reload_pistol
+  - weapon: {fileID: 11400000, guid: aa343c69e91fc474faba107c761a35b9, type: 2}
+    shot: shot_uzi
+    reload: reload_uzi
+  - weapon: {fileID: 11400000, guid: 1ce7eba33308b9448827b6f4772ba0fa, type: 2}
+    shot: shot_assault
+    reload: reload_assault
+  - weapon: {fileID: 11400000, guid: 0bb8d6ef806105b4b831d11b07e309ae, type: 2}
+    shot: shot_rifle
+    reload: reload_rifle
+  - weapon: {fileID: 11400000, guid: d1c5deb7714728845ab00b616922b41d, type: 2}
+    shot: shot_shotgun
+    reload: reload_shotgun
+  figures:
+  - skin: {fileID: 11400000, guid: 11b112f47e6253942bfd56da0d302277, type: 2}
+    shot: shot_assault
+  - skin: {fileID: 11400000, guid: 35dad835da939274db4a5ef99f8e9ca1, type: 2}
+    shot: shot_assault
+  - skin: {fileID: 11400000, guid: 574108a5436225543b6b67a2ef9d43bd, type: 2}
+    shot: shot_shotgun
+  - skin: {fileID: 11400000, guid: 811820c0d33dcaa42aa9d86bef5a4786, type: 2}
+    shot: shot_shotgun
+  - skin: {fileID: 11400000, guid: 260b5435fbc8cb84eb2694bfc144f622, type: 2}
+    shot: shot_rifle
+  locations:
+  - locationId: farm_outskirts
+    ambience: amb_farm
+    steps: step_grass
+    far:
+    - far_crow
+    - far_dog
+    - far_moan
+    - far_twig
+    farPause: {x: 9, y: 22}
+  - locationId: junkyard
+    ambience: amb_junkyard
+    steps: step_dirt
+    far:
+    - far_metal
+    - far_creak
+    - far_crow
+    - far_dog
+    - far_moan
+    farPause: {x: 9, y: 22}
+  - locationId: meat_plant
+    ambience: amb_meat_plant
+    steps: step_concrete
+    far:
+    - far_chain
+    - far_metal
+    - far_drip
+    - far_moan
+    farPause: {x: 9, y: 22}
+  - locationId: hospital
+    ambience: amb_hospital
+    steps: step_concrete
+    far:
+    - far_drip
+    - far_creak
+    - far_whisper
+    - far_moan
+    farPause: {x: 9, y: 22}
+  - locationId: oil_depot
+    ambience: amb_oil_depot
+    steps: step_concrete
+    far:
+    - far_metal
+    - far_creak
+    - far_crow
+    - far_moan
+    farPause: {x: 9, y: 22}
+  - locationId: treatment_plant
+    ambience: amb_treatment_plant
+    steps: step_concrete
+    far:
+    - far_drip
+    - far_metal
+    - far_moan
+    farPause: {x: 9, y: 22}
+  - locationId: amusement_park
+    ambience: amb_amusement_park
+    steps: step_dirt
+    far:
+    - far_laugh
+    - far_creak
+    - far_whisper
+    - far_moan
+    farPause: {x: 9, y: 22}
+  - locationId: raider_camp
+    ambience: amb_raider_camp
+    steps: step_dirt
+    far:
+    - far_dog
+    - far_crow
+    - far_metal
+    farPause: {x: 9, y: 22}
+  baseCamp:
+    locationId: 
+    ambience: amb_base_day
+    steps: step_dirt
+    far:
+    - far_bird
+    - far_crow
+    - far_dog
+    - far_twig
+    farPause: {x: 12, y: 30}
+  musicFade: 2.5
+  calmRepeats: 2
+  calmPause: 35
+  pausedMusic: 0.45
+  fightEnemies: 3
+  fightDistance: 22
+  fightHold: 7
+  heroStepLength: 1.9
+  bossStepLength: 1.7
+  heartbeatBelow: 0.25
+  quietDamage: 3
