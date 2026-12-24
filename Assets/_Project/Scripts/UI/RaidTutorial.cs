@@ -388,9 +388,9 @@ namespace SurvivalLife.UI
             Canvas canvas = MenuUi.CreateCanvas(transform, "RaidTutorialCanvas", 55);
             layer = (RectTransform)canvas.transform;
 
-            // Карточка — внизу по центру: между стиком и кнопками огня
+            // Карточка — внизу по центру: между стиком и кнопками огня, над слотами оружия
             card = MenuUi.Panel(layer, "TutorialCard", new Vector2(660f, 250f));
-            MenuUi.Rect(card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(660f, 250f));
+            MenuUi.Rect(card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 114f), new Vector2(660f, 250f));
             card.GetComponent<Image>().color = new Color(0.14f, 0.15f, 0.22f, 0.95f); // «мысль Вилли», как на базе
             Text title = MenuUi.Label(card.transform, "Title", Loc.Get("hero.name"), 28, TextAnchor.UpperLeft,
                 new Vector2(8f, 84f), new Vector2(586f, 40f), new Color(1f, 0.8f, 0.45f));
