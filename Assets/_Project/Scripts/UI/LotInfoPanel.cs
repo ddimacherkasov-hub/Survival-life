@@ -909,8 +909,8 @@ namespace SurvivalLife.UI
             if (text != null && !text.resizeTextForBestFit)
             {
                 // Длинная цена (3 ресурса и время) — ужать шрифт, а не обрезать
-                text.resizeTextMaxSize = text.fontSize;
-                text.resizeTextMinSize = Mathf.Min(14, text.fontSize);
+                text.resizeTextMaxSize = UiText.BaseSize(text);
+                text.resizeTextMinSize = Mathf.Min(14, text.resizeTextMaxSize);
                 text.verticalOverflow = VerticalWrapMode.Truncate;
                 text.resizeTextForBestFit = true;
             }

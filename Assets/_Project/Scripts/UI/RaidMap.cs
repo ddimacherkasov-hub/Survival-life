@@ -57,6 +57,7 @@ namespace SurvivalLife.UI
         private RectTransform miniArrow;
         private RectTransform[] compass;
         private RectTransform miniRect;
+        private Text closeLabel;
         private Vector2 miniPlace;
         private GameObject fullRoot;
         private RectTransform fullPivot;
@@ -119,6 +120,7 @@ namespace SurvivalLife.UI
             toggleAction = new InputAction("RaidMap", InputActionType.Button);
             toggleAction.AddBinding("<Keyboard>/m");
             toggleAction.AddBinding("<Gamepad>/rightStickPress"); // не select: им экранная кнопка открывает рюкзак
+            KeyBindings.Track(toggleAction);
             toggleAction.performed += _ => Toggle();
             toggleAction.Enable();
         }
@@ -371,7 +373,7 @@ namespace SurvivalLife.UI
             title.anchorMin = title.anchorMax = new Vector2(0.5f, 0f);
             title.anchoredPosition = new Vector2(0f, 40f);
             title.sizeDelta = new Vector2(1200f, 40f);
-            MapButton(fullCanvas.transform, "Close", Loc.Get(touch ? "ui.common.close" : "ui.map.close"), new Vector2(-40f, -40f), Toggle);
+            closeLabel = MapButton(fullCanvas.transform, "Close", string.Empty, new Vector2(-40f, -40f), Toggle);
             MapButton(fullCanvas.transform, "Center", Loc.Get("ui.map.center"), new Vector2(-40f, -130f), CenterOnPlayer);
             fullRoot.SetActive(false);
         }
@@ -700,7 +702,7 @@ namespace SurvivalLife.UI
             }
         }
 
-        private static void MapButton(Transform parent, string name, string text, Vector2 position, UnityEngine.Events.UnityAction action)
+        private static Text MapButton(Transform parent, string name, string text, Vector2 position, UnityEngine.Events.UnityAction action)
         {
             RectTransform rect = NewRect(name, parent);
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
@@ -713,6 +715,7 @@ namespace SurvivalLife.UI
             button.onClick.AddListener(action);
             RectTransform label = Label("Text", rect, text, 28, new Color(0.95f, 0.9f, 0.8f), centered: true);
             label.sizeDelta = new Vector2(220f, 70f);
+            return label.GetComponent<Text>();
         }
 
         public void Toggle()
@@ -729,6 +732,7 @@ namespace SurvivalLife.UI
             fullRoot.SetActive(open);
             if (open)
             {
+                closeLabel.text = Loc.Get(FindAnyObjectByType<TouchControlsVisibility>() != null ? "ui.common.close" : "ui.map.close");
                 // Каждый раз — вся карта целиком
                 zoom = 1f;
                 fullPivot.anchoredPosition = Vector2.zero;

@@ -95,6 +95,29 @@ namespace SurvivalLife.Player
             return true;
         }
 
+        /// <summary>Сколько очков вложено в навыки.</summary>
+        public int SpentPoints
+        {
+            get
+            {
+                int sum = 0;
+                foreach (int points in skillPoints.Values)
+                {
+                    sum += points;
+                }
+                return sum;
+            }
+        }
+
+        /// <summary>Вернуть все вложенные очки, чтобы распределить их заново. Уровень и опыт не меняются.</summary>
+        public void ResetSkills()
+        {
+            UnspentPoints += SpentPoints;
+            skillPoints.Clear();
+            Save();
+            Changed?.Invoke();
+        }
+
         /// <summary>Добавить опыт (в рейде — только при выходе). Возвращает, сколько уровней получено.</summary>
         public int AddXp(int amount)
         {

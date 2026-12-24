@@ -122,17 +122,17 @@ tutorial.night_report	"We made it through the night. Whatever they broke needs f
 tutorial.radio_tower	I didn't build the tower for music. Turn on the broadcast — people in need will come to the gate. Just remember: everyone hears it. The dead, and the living with guns.
 tutorial.radio_signal	"The tower picked something up! I should listen — maybe someone needs help."
 tutorial.raid_move.touch	"Quiet… I'll move carefully. Move with the stick on the left."
-tutorial.raid_move.pc	"Quiet… I'll move carefully. Move with W A S D, I look where the mouse is."
+tutorial.raid_move.pc	"Quiet… I'll move carefully. Move with {key:move_up} {key:move_left} {key:move_down} {key:move_right}, I look where the mouse is."
 tutorial.raid_shoot.touch	"A dead one! I press "Fire" on the right — the aim locks onto the nearest."
 tutorial.raid_shoot.pc	"A dead one! Aim with the mouse, shoot with the left button. Headshots are best."
 tutorial.raid_reload.touch	"The magazine is almost empty. Reload with the yellow button while nobody's close."
-tutorial.raid_reload.pc	"The magazine is almost empty. Reload with R while nobody's close."
+tutorial.raid_reload.pc	"The magazine is almost empty. Reload with {key:reload} while nobody's close."
 tutorial.raid_loot.touch	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
 tutorial.raid_loot.pc	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
 tutorial.raid_bag.touch	"To check what I've got — the backpack, button at the top right. I can put on armor and drop junk there too."
-tutorial.raid_bag.pc	"To check what I've got — the backpack, Tab. I can put on armor and drop junk there too."
+tutorial.raid_bag.pc	"To check what I've got — the backpack, {key:bag}. I can put on armor and drop junk there too."
 tutorial.raid_heal.touch	"Got hit… I have a bandage — the green button, I'll patch up."
-tutorial.raid_heal.pc	"Got hit… I have a bandage — H, I'll patch up."
+tutorial.raid_heal.pc	"Got hit… I have a bandage — {key:heal}, I'll patch up."
 tutorial.raid_extract.touch	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, everything in the backpack is lost."
 tutorial.raid_extract.pc	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, everything in the backpack is lost."
 ui.quests.toast_new_personal	Willy: "{0}"
@@ -752,7 +752,7 @@ ui.build.count	{0}/{1}
 ui.build.status_ok	{0}: {1} free
 ui.build.reason_no_lot	No free spot ({0})
 ui.build.reason_resources	Not enough resources
-ui.build.choose_lot	Where to place "{0}"? Walk up to a blinking plot and press "Build here" (E)
+ui.build.choose_lot	Where to place "{0}"? Walk up to a blinking plot and press "Build here" ({key:interact})
 ui.build.cancel	Cancel
 ui.camp.lot_small	Small plot
 ui.camp.lot_large	Large plot
@@ -861,7 +861,7 @@ ui.map.east	E
 ui.map.south	S
 ui.map.west	W
 ui.map.hint	Wheel / pinch — zoom · drag — move · green — exits, red — boss, yellow — stash
-ui.map.close	Close (M)
+ui.map.close	Close ({key:map})
 ui.map.center	Center on me
 ui.map.zone.entrance	Gate & office
 ui.map.zone.carmaze	Car maze
@@ -960,9 +960,9 @@ ui.raid.pile_blown	The wreck pile is blown apart! A shortcut is open
 ui.raid.exit_distance	EXIT {0} m
 ui.boss.enraged	ENRAGED
 ui.raid.armor	Armor {0}%
-ui.raid.bag.hint	Backpack — Tab / I
+ui.raid.bag.hint	Backpack — {key:bag}
 ui.raid.bag.title	BACKPACK
-ui.raid.bag.close_hint	Tab / Esc — close. Game paused
+ui.raid.bag.close_hint	{key:bag} / Esc — close. Game paused
 ui.raid.bag.close_hint_touch	Game paused
 ui.raid.bag.hero	Hero
 ui.raid.bag.health	Health {0}/{1}
@@ -986,12 +986,17 @@ ui.raid.bag.skills	Skills
 ui.raid.bag.skills_points	Skills (+{0})
 ui.raid.xp	Lvl {0} · XP {1}/{2} · +{3} this raid
 ui.raid.xp_max	Lvl {0} (max) · +{1} this raid
-ui.raid.xp_points	Skill points: {0} (Tab)
+ui.raid.xp_points	Skill points: {0} ({key:bag})
 ui.raid.xp_points_touch	Skill points: {0}
 ui.skills.title	SKILLS
 ui.skills.header	Level {0} · free points: {1}
 ui.skills.xp	XP: {0}/{1} to next level. Raid XP counts when you extract
 ui.skills.max_level	Max level
+ui.skills.reset	Reset skills
+ui.skills.reset_note	All points come back to spend again. Free
+ui.skills.reset_home	You can reset skills at home, on the farm
+ui.skills.reset_confirm	Reset all skills?\nPoints returned: {0}. You can spend them again right away.
+ui.skills.reset_yes	Reset
 skill.health.name	Health
 skill.health.desc	+10 max health per point
 skill.dodge.name	Dodge
@@ -1069,6 +1074,27 @@ ui.settings.left_handed	Left-handed layout
 ui.settings.vibration	Vibration
 ui.settings.buttons_layout	Button layout
 ui.settings.buttons_layout_note	You can move buttons in game on a phone: pause → Settings → Controls
+ui.settings.keys	Keys
+ui.keys.title	Keys
+ui.keys.hint	Pick an action, then press a new key. Keys already in use swap places
+ui.keys.press	{0}: press a key. Esc — cancel
+ui.keys.fixed	Always work: arrows, digits 1–5, mouse (left button — fire, right — throw)
+ui.keys.reset	Restore defaults
+ui.keys.move_up	Forward
+ui.keys.move_down	Back
+ui.keys.move_left	Left
+ui.keys.move_right	Right
+ui.keys.interact	Action at the base
+ui.keys.fire	Fire
+ui.keys.reload	Reload
+ui.keys.swap	Switch weapon
+ui.keys.ammo	Switch ammo
+ui.keys.grenade	Throw grenade
+ui.keys.grenade_next	Switch grenade
+ui.keys.heal	Heal
+ui.keys.bag	Backpack
+ui.keys.map	Map
+ui.keys.see_through	See-through circle
 ui.layout.hint	Drag the buttons where you like
 ui.layout.done	Done
 ui.layout.reset	Reset
@@ -1080,6 +1106,11 @@ ui.settings.lang.uk	Українська
 ui.settings.lang.en	English
 ui.settings.language_note	Windows already open in the game will switch language after returning to the main menu
 ui.settings.damage_numbers	Damage numbers
+ui.settings.camera_shake	Camera shake
+ui.settings.text_size	Text size
+ui.settings.text_size.0	Normal
+ui.settings.text_size.1	Large
+ui.settings.text_size.2	Extra large
 ui.settings.reset_progress	Reset progress
 ui.settings.reset_confirm1	Erase all progress?\nThe camp, storage, survivors, quests and Willy's progress will be lost.
 ui.settings.reset_yes	Yes, erase

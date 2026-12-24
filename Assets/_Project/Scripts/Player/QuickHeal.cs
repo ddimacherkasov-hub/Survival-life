@@ -1,3 +1,4 @@
+using SurvivalLife.Core;
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace SurvivalLife.Player
             healAction = new InputAction("Heal", InputActionType.Button);
             healAction.AddBinding("<Keyboard>/h");
             healAction.AddBinding("<Gamepad>/buttonNorth");
+            KeyBindings.Track(healAction);
         }
 
         private void OnEnable() => healAction.Enable();

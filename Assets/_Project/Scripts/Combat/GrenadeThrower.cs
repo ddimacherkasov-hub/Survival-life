@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Core;
 using SurvivalLife.Items;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -67,6 +68,8 @@ namespace SurvivalLife.Combat
             cycleAction = new InputAction("CycleThrowable", InputActionType.Button);
             cycleAction.AddBinding("<Keyboard>/t");
             cycleAction.AddBinding("<Gamepad>/dpad/up");
+            KeyBindings.Track(throwAction);
+            KeyBindings.Track(cycleAction);
         }
 
         private void Start()

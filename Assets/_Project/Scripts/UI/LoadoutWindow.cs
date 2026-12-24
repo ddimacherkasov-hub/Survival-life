@@ -114,7 +114,7 @@ namespace SurvivalLife.UI
             }
             if (startLabel != null)
             {
-                startFontSize = startLabel.fontSize;
+                startFontSize = UiText.BaseSize(startLabel);
             }
             if (startButton != null)
             {

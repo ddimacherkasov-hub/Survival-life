@@ -71,6 +71,7 @@ namespace SurvivalLife.UI
                 label.transform.SetParent(scroll.content, false);
                 label.font = heading.font;
                 label.raycastTarget = false;
+                UiText.Track(label);
                 label.rectTransform.anchorMin = new Vector2(0f, 1f);
                 label.rectTransform.anchorMax = Vector2.one;
                 label.rectTransform.pivot = new Vector2(0f, 1f);

@@ -76,6 +76,10 @@ namespace SurvivalLife.Player
         [Tooltip("Потолок снижения урона: броня + закалка")]
         [Range(0f, 0.95f)] public float maxDamageReduction = 0.75f;
 
+        [Header("Сброс навыков")]
+        [Tooltip("Сбросить навыки можно только на базе. Выключить — можно и в рейде. Сброс бесплатный")]
+        public bool resetOnlyAtHome = true;
+
         [Header("Навыки")]
         public List<HeroSkillDefinition> skills = new List<HeroSkillDefinition>();
 

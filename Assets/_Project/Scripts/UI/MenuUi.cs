@@ -91,6 +91,7 @@ namespace SurvivalLife.UI
             t.raycastTarget = false;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
+            UiText.Track(t);
             return t;
         }
 

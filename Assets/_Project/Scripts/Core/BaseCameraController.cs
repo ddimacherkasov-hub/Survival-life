@@ -107,6 +107,7 @@ namespace SurvivalLife.Core
                 .With("Left", "<Keyboard>/leftArrow")
                 .With("Right", "<Keyboard>/rightArrow");
             panAction.AddBinding("<Gamepad>/leftStick");
+            KeyBindings.Track(panAction);
 
             Apply();
         }

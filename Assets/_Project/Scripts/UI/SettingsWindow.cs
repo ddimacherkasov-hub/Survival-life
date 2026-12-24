@@ -29,6 +29,7 @@ namespace SurvivalLife.UI
         private int tab;
         private InputAction closeAction;
         private GameObject confirm;
+        private KeysWindow keys;
         private List<Vector2Int> resolutions;
         private string builtLanguage;
         private GameObject dim;
@@ -99,7 +100,14 @@ namespace SurvivalLife.UI
             // unscaled: окно работает и на паузе (timeScale = 0)
             if (closeAction != null && closeAction.WasPressedThisFrame() && confirm == null)
             {
-                Close();
+                if (keys != null)
+                {
+                    keys.Back();
+                }
+                else
+                {
+                    Close();
+                }
             }
         }
 
@@ -238,13 +246,22 @@ namespace SurvivalLife.UI
             AddPercent("ui.settings.buttons_opacity", () => GameSettings.ButtonsOpacity, GameSettings.SetButtonsOpacity, 0.2f, 1f, 0.1f);
             AddToggle("ui.settings.left_handed", () => GameSettings.LeftHanded, GameSettings.SetLeftHanded);
             AddToggle("ui.settings.vibration", () => GameSettings.Vibration, GameSettings.SetVibration);
-            if (TouchLayoutEditor.Available)
+            bool layout = TouchLayoutEditor.Available;
+            bool pc = GameSettings.IsDesktop;
+            Vector2 place = layout || pc ? NextRow() : default;
+            var half = new Vector2(330f, 0f);
+            if (layout)
             {
                 // Своя раскладка: двигать кнопки по экрану (окна на это время прячутся)
-                MenuUi.Button(body, "ButtonsLayout", Loc.Get("ui.settings.buttons_layout"), NextRow(),
+                MenuUi.Button(body, "ButtonsLayout", Loc.Get("ui.settings.buttons_layout"), pc ? place - half : place,
                     new Vector2(640f, 74f), () => TouchLayoutEditor.Begin(null), null, 34);
             }
-            AddNote(TouchLayoutEditor.Available ? "ui.settings.controls_note" : "ui.settings.buttons_layout_note");
+            if (pc)
+            {
+                MenuUi.Button(body, "Keys", Loc.Get("ui.settings.keys"), layout ? place + half : place,
+                    new Vector2(610f, 74f), () => keys = KeysWindow.Open(transform), null, 34);
+            }
+            AddNote(layout ? "ui.settings.controls_note" : "ui.settings.buttons_layout_note");
         }
 
         private static string[] Languages => new[] { "ru", "uk", "en" };
@@ -255,6 +272,9 @@ namespace SurvivalLife.UI
                 () => Loc.Get("ui.settings.lang." + GameSettings.Language));
             AddNote("ui.settings.language_note");
             AddToggle("ui.settings.damage_numbers", () => GameSettings.DamageNumbers, GameSettings.SetDamageNumbers);
+            AddToggle("ui.settings.camera_shake", () => GameSettings.CameraShake, GameSettings.SetCameraShake);
+            AddStepper("ui.settings.text_size", () => GameSettings.SetTextSize(GameSettings.TextSize - 1),
+                () => GameSettings.SetTextSize(GameSettings.TextSize + 1), () => Loc.Get("ui.settings.text_size." + GameSettings.TextSize));
             if (onResetProgress != null)
             {
                 row++;

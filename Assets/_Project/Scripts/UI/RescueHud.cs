@@ -35,6 +35,7 @@ namespace SurvivalLife.UI
             text.alignment = TextAnchor.MiddleCenter;
             text.color = new Color(0.55f, 0.85f, 1f);
             text.raycastTarget = false;
+            UiText.Track(text);
             go.GetComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
             text.text = string.Empty;
         }

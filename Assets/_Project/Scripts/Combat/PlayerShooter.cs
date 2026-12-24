@@ -183,7 +183,12 @@ namespace SurvivalLife.Combat
             {
                 selectActions[i] = new InputAction("SelectWeapon" + (i + 1), InputActionType.Button);
                 selectActions[i].AddBinding("<Keyboard>/" + (i + 1));
+                KeyBindings.Track(selectActions[i]);
             }
+            KeyBindings.Track(fireAction);
+            KeyBindings.Track(reloadAction);
+            KeyBindings.Track(ammoAction);
+            KeyBindings.Track(swapAction);
 
             bulletPool = new ObjectPool<Bullet>(
                 createFunc: () => Instantiate(bulletPrefab),

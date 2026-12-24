@@ -230,7 +230,7 @@ namespace SurvivalLife.Audio
         private static bool FirePressed()
         {
             if (Gamepad.current != null && Gamepad.current.rightTrigger.wasPressedThisFrame ||
-                Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+                KeyBindings.WasPressed(KeyBindings.Fire))
             {
                 return true; // экранная кнопка «Огонь» — это тоже правый курок
             }

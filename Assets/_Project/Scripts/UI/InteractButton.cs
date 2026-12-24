@@ -1,3 +1,4 @@
+using SurvivalLife.Core;
 using SurvivalLife.Camp;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
@@ -31,6 +32,7 @@ namespace SurvivalLife.UI
             interactAction = new InputAction("Interact", InputActionType.Button);
             interactAction.AddBinding("<Keyboard>/e");
             interactAction.AddBinding("<Gamepad>/buttonSouth");
+            KeyBindings.Track(interactAction);
         }
 
         private void OnEnable()

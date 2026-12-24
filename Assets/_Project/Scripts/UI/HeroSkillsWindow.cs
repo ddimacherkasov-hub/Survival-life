@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using SurvivalLife.Camp;
 using SurvivalLife.Localization;
 using SurvivalLife.Player;
+using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -30,6 +32,10 @@ namespace SurvivalLife.UI
         private Image xpFill;
         private RectTransform list;
         private readonly List<Row> rows = new List<Row>();
+        private Button resetButton;
+        private Text resetNote;
+        private GameObject confirm;
+        private bool atHome;
         private HeroProgress progress;
         private InputAction closeAction;
 
@@ -51,6 +57,7 @@ namespace SurvivalLife.UI
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             progress = HeroProgress.Instance;
             progress.SetSettings(settings);
+            atHome = FindAnyObjectByType<CampController>() != null;
             BuildUi();
             root.SetActive(false);
 
@@ -100,6 +107,10 @@ namespace SurvivalLife.UI
 
         public void Close()
         {
+            if (confirm != null)
+            {
+                Destroy(confirm);
+            }
             root.SetActive(false);
         }
 
@@ -145,6 +156,23 @@ namespace SurvivalLife.UI
                 row.Points.text = points + "/" + row.Def.maxPoints;
                 row.Plus.interactable = progress.CanAddPoint(row.Def.id);
             }
+
+            bool allowed = atHome || !progress.Settings.resetOnlyAtHome;
+            resetButton.gameObject.SetActive(allowed);
+            resetButton.interactable = progress.SpentPoints > 0;
+            resetNote.text = Loc.Get(allowed ? "ui.skills.reset_note" : "ui.skills.reset_home");
+            resetNote.alignment = allowed ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+            Place(resetNote.rectTransform, allowed ? 400f : 48f, -820f, allowed ? 852f : 1204f, 56f);
+        }
+
+        private void AskReset()
+        {
+            confirm = MenuUi.Confirm(root.transform, Loc.Format("ui.skills.reset_confirm", progress.SpentPoints), Loc.Get("ui.skills.reset_yes"),
+                Loc.Get("ui.settings.cancel"), () =>
+                {
+                    progress.ResetSkills();
+                    GameSession.Instance.FitLoadoutPlan();
+                });
         }
 
         public static string FormatValue(HeroSkillDefinition def, float value)
@@ -199,18 +227,23 @@ namespace SurvivalLife.UI
             var listGo = new GameObject("List", typeof(RectTransform));
             listGo.transform.SetParent(t, false);
             list = listGo.GetComponent<RectTransform>();
-            Place(list, 30f, -140f, 1240f, 740f);
+            Place(list, 30f, -138f, 1240f, 672f);
+
+            resetButton = CreateButton("ResetSkills", t, Loc.Get("ui.skills.reset"), MenuUi.DangerColor, AskReset);
+            Place((RectTransform)resetButton.transform, 30f, -820f, 350f, 56f);
+            resetNote = CreateText("ResetNote", t, string.Empty, 22, TextAnchor.MiddleLeft);
+            resetNote.color = new Color(1f, 1f, 1f, 0.75f);
         }
 
         /// <summary>Карточка навыка: два столбца, крупная «+» под палец, полоска вложенных очков.</summary>
         private Row CreateRow(HeroSkillDefinition def, int index)
         {
             const float width = 614f;
-            const float height = 97f;
+            const float height = 90f;
             int perColumn = (progress.Settings.skills.Count + 1) / 2;
             Image bg = CreateImage("Row_" + def.id, list, new Color(0.20f, 0.185f, 0.16f, 0.95f));
             UiSkin.Set(bg, UiPlate.Kind.Row, 5f, false);
-            Place(bg.rectTransform, index / perColumn * (width + 12f), -(index % perColumn) * (height + 7f), width, height);
+            Place(bg.rectTransform, index / perColumn * (width + 12f), -(index % perColumn) * (height + 6f), width, height);
             Transform t = bg.transform;
 
             var row = new Row { Def = def };
@@ -223,13 +256,13 @@ namespace SurvivalLife.UI
             row.Description = CreateText("Desc", t, Loc.Get(def.descriptionKey), 20, TextAnchor.MiddleLeft);
             row.Description.color = new Color(1f, 1f, 1f, 0.72f);
             Place(row.Description.rectTransform, 18f, -40f, 500f, 26f);
-            row.Fill = CreateGauge("PointsBar", t, 22f, -75f, 408f, 9f, PointsColor);
+            row.Fill = CreateGauge("PointsBar", t, 22f, -72f, 408f, 8f, PointsColor);
             row.Points = CreateText("Points", t, string.Empty, 22, TextAnchor.MiddleRight);
-            Place(row.Points.rectTransform, 438f, -65f, 80f, 28f);
+            Place(row.Points.rectTransform, 438f, -61f, 80f, 28f);
             string id = def.id;
             row.Plus = CreateButton("Plus", t, "+", new Color(0.25f, 0.55f, 0.3f), () => progress.TryAddPoint(id));
             row.Plus.GetComponentInChildren<Text>().fontSize = 44;
-            Place((RectTransform)row.Plus.transform, 532f, -14f, 68f, 68f);
+            Place((RectTransform)row.Plus.transform, 532f, -11f, 68f, 68f);
             return row;
         }
 

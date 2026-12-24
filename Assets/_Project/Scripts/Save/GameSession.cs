@@ -944,6 +944,23 @@ namespace SurvivalLife.Save
             return capacity;
         }
 
+        /// <summary>Ячеек стало меньше (сбросили «Грузоподъёмность») — лишнее остаётся на складе, а не пропадает в рейде.</summary>
+        public void FitLoadoutPlan()
+        {
+            foreach (ItemData item in new List<ItemData>(loadoutPlan.Keys))
+            {
+                PlannedSlots(out int backpack, out _);
+                if (backpack <= RaidBackpackCapacity)
+                {
+                    return;
+                }
+                if (item.category != ItemCategory.Ammo)
+                {
+                    SetPlanned(item, PlannedCount(item));
+                }
+            }
+        }
+
         /// <summary>Очистить план (ничего не брать, кроме аварийных патронов).</summary>
         public void ClearLoadoutPlan()
         {
@@ -996,6 +1013,7 @@ namespace SurvivalLife.Save
                 return loadout;
             }
             EnsureLoadoutPlan();
+            FitLoadoutPlan();
 
             // Порядок как в базе предметов — чтобы рюкзак в рейде раскладывался одинаково
             foreach (ItemData item in database.Items)

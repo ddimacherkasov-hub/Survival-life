@@ -59,6 +59,10 @@ namespace SurvivalLife.Core
         /// <summary>Тряхнуть камеру. intensity — в метрах (0.1 слабо, 0.5 сильно).</summary>
         public void Shake(float intensity, float duration)
         {
+            if (!GameSettings.CameraShake)
+            {
+                return;
+            }
             float remaining = Time.time < shakeEnd ? shakeIntensity * (shakeEnd - Time.time) / shakeDuration : 0f;
             if (intensity * shakeMultiplier < remaining)
             {

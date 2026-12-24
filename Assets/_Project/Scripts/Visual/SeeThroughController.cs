@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SurvivalLife.Core;
 using SurvivalLife.Combat;
 using SurvivalLife.Raid;
 using UnityEngine;
@@ -124,7 +125,7 @@ namespace SurvivalLife.Visual
                 return;
             }
             Vector3 center = heroCollider != null ? heroCollider.bounds.center : hero.position + Vector3.up;
-            bool cutaway = !inRaid || !heroSilhouette || (Keyboard.current != null && Keyboard.current.leftAltKey.isPressed);
+            bool cutaway = !inRaid || !heroSilhouette || KeyBindings.IsHeld(KeyBindings.SeeThrough);
             Shader.SetGlobalVector(positionId, new Vector4(center.x, center.y, center.z, cutaway ? radius : 0f));
 
             // Оружие в руках меняется — новые части героя тоже помечаем

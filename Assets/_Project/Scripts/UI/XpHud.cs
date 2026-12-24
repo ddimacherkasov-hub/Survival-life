@@ -1,3 +1,4 @@
+using SurvivalLife.Core;
 using SurvivalLife.Localization;
 using SurvivalLife.Player;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace SurvivalLife.UI
         {
             progress = HeroProgress.Instance;
             progress.Changed += Refresh;
+            GameSettings.Changed += Refresh; // в строке есть клавиша рюкзака
             if (raidXp != null)
             {
                 raidXp.Changed += Refresh;
@@ -26,6 +28,7 @@ namespace SurvivalLife.UI
 
         private void OnDestroy()
         {
+            GameSettings.Changed -= Refresh;
             if (progress != null)
             {
                 progress.Changed -= Refresh;

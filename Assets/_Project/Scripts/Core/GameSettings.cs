@@ -43,6 +43,8 @@ namespace SurvivalLife.Core
         private static bool vibration;
         private static bool autoAim;
         private static bool damageNumbers;
+        private static bool cameraShake;
+        private static int textSize;
         private static string language;
 
         /// <summary>Что-то поменялось (окна и экранные кнопки обновляются).</summary>
@@ -62,6 +64,10 @@ namespace SurvivalLife.Core
         public static bool Vibration { get { Init(); return vibration; } }
         public static bool AutoAim { get { Init(); return autoAim; } }
         public static bool DamageNumbers { get { Init(); return damageNumbers; } }
+        public static bool CameraShake { get { Init(); return cameraShake; } }
+        /// <summary>Размер текста: 0 — обычный, 1 — крупный, 2 — очень крупный.</summary>
+        public static int TextSize { get { Init(); return textSize; } }
+        public static float TextScale => 1f + 0.15f * TextSize;
         public static string Language { get { Init(); return language; } }
 
         public static float Volume(VolumeChannel channel)
@@ -124,6 +130,8 @@ namespace SurvivalLife.Core
             vibration = PlayerPrefs.GetInt(Prefix + "vibration", 1) == 1;
             autoAim = PlayerPrefs.GetInt(Prefix + "auto_aim", 1) == 1;
             damageNumbers = PlayerPrefs.GetInt(Prefix + "damage_numbers", 1) == 1;
+            cameraShake = PlayerPrefs.GetInt(Prefix + "camera_shake", 1) == 1;
+            textSize = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "text_size", 0), 0, 2);
             language = PlayerPrefs.GetString(Prefix + "language", SystemLanguageCode());
         }
 
@@ -297,6 +305,15 @@ namespace SurvivalLife.Core
         public static void SetVibration(bool value) => SetBool("vibration", ref vibration, value, false);
         public static void SetAutoAim(bool value) => SetBool("auto_aim", ref autoAim, value, false);
         public static void SetDamageNumbers(bool value) => SetBool("damage_numbers", ref damageNumbers, value, false);
+        public static void SetCameraShake(bool value) => SetBool("camera_shake", ref cameraShake, value, false);
+
+        public static void SetTextSize(int value)
+        {
+            Init();
+            textSize = Mathf.Clamp(value, 0, 2);
+            PlayerPrefs.SetInt(Prefix + "text_size", textSize);
+            Commit(false);
+        }
 
         public static void SetTargetFps(int value)
         {
@@ -400,6 +417,29 @@ namespace SurvivalLife.Core
         }
 
         private static string LayoutKey(string buttonName) => Prefix + "layout." + (LeftHanded ? "l." : "r.") + buttonName;
+
+        // ---------- Клавиши ПК ----------
+
+        /// <summary>Своя клавиша действия (см. <see cref="KeyBindings"/>); пусто — по умолчанию.</summary>
+        public static string KeyPath(string id) => PlayerPrefs.GetString(Prefix + "key." + id, string.Empty);
+
+        /// <summary>Сохранить клавиши (null — вернуть по умолчанию) и обновить подсказки.</summary>
+        public static void SetKeyPaths(IEnumerable<KeyValuePair<string, string>> paths)
+        {
+            Init();
+            foreach (KeyValuePair<string, string> pair in paths)
+            {
+                if (pair.Value == null)
+                {
+                    PlayerPrefs.DeleteKey(Prefix + "key." + pair.Key);
+                }
+                else
+                {
+                    PlayerPrefs.SetString(Prefix + "key." + pair.Key, pair.Value);
+                }
+            }
+            Commit(false);
+        }
 
         // ---------- Прочее ----------
 

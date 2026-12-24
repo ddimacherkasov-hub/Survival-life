@@ -30,8 +30,8 @@ namespace SurvivalLife.UI
             {
                 float inset = size + 8f;
                 label.rectTransform.offsetMin += Vector2.right * inset;
-                label.resizeTextMaxSize = label.fontSize;
-                label.resizeTextMinSize = Mathf.Max(12, label.fontSize - 5);
+                label.resizeTextMaxSize = UiText.BaseSize(label);
+                label.resizeTextMinSize = Mathf.Max(12, label.resizeTextMaxSize - 5);
                 label.resizeTextForBestFit = true;
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 label.verticalOverflow = VerticalWrapMode.Truncate;

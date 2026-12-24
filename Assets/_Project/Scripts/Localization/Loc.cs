@@ -141,17 +141,17 @@ namespace SurvivalLife.Localization
             { "tutorial.radio_signal", "«Вышка что-то поймала! Надо послушать — вдруг кому-то нужна помощь.»" },
             // Обучение в рейде (10А, шаги 1–2) — мысли Вилли; .touch — телефон, .pc — клавиатура и мышь
             { "tutorial.raid_move.touch", "«Тихо… Пойду осторожно. Двигаться — стиком слева.»" },
-            { "tutorial.raid_move.pc", "«Тихо… Пойду осторожно. Двигаться — W A S D, смотрю туда, где мышь.»" },
+            { "tutorial.raid_move.pc", "«Тихо… Пойду осторожно. Двигаться — {key:move_up} {key:move_left} {key:move_down} {key:move_right}, смотрю туда, где мышь.»" },
             { "tutorial.raid_shoot.touch", "«Мертвец! Жму „Огонь“ справа — прицел сам наведётся на ближайшего.»" },
             { "tutorial.raid_shoot.pc", "«Мертвец! Целюсь мышью и стреляю левой кнопкой. Лучше в голову.»" },
             { "tutorial.raid_reload.touch", "«Патронов в магазине почти нет. Перезарядиться — жёлтая кнопка, пока никто не лезет.»" },
-            { "tutorial.raid_reload.pc", "«Патронов в магазине почти нет. Перезарядиться — R, пока никто не лезет.»" },
+            { "tutorial.raid_reload.pc", "«Патронов в магазине почти нет. Перезарядиться — {key:reload}, пока никто не лезет.»" },
             { "tutorial.raid_loot.touch", "«Ящик! Подойду и постою рядом — обыщу. Только шумно: мертвецы услышат.»" },
             { "tutorial.raid_loot.pc", "«Ящик! Подойду и постою рядом — обыщу. Только шумно: мертвецы услышат.»" },
             { "tutorial.raid_bag.touch", "«Глянуть, что набрал, — рюкзак, кнопка справа сверху. Там же надеть броню и выбросить лишнее.»" },
-            { "tutorial.raid_bag.pc", "«Глянуть, что набрал, — рюкзак, Tab. Там же надеть броню и выбросить лишнее.»" },
+            { "tutorial.raid_bag.pc", "«Глянуть, что набрал, — рюкзак, {key:bag}. Там же надеть броню и выбросить лишнее.»" },
             { "tutorial.raid_heal.touch", "«Зацепили… Бинт есть — зелёная кнопка, перевяжусь.»" },
-            { "tutorial.raid_heal.pc", "«Зацепили… Бинт есть — H, перевяжусь.»" },
+            { "tutorial.raid_heal.pc", "«Зацепили… Бинт есть — {key:heal}, перевяжусь.»" },
             { "tutorial.raid_extract.touch", "«Пора домой. Выход — зелёный круг, стрелка у края экрана покажет. Постою в нём — и я на ферме. Погибну — всё из рюкзака пропадёт.»" },
             { "tutorial.raid_extract.pc", "«Пора домой. Выход — зелёный круг, стрелка у края экрана покажет. Постою в нём — и я на ферме. Погибну — всё из рюкзака пропадёт.»" },
             { "ui.quests.toast_new_personal", "Вилли: «{0}»" },
@@ -790,7 +790,7 @@ namespace SurvivalLife.Localization
             { "ui.build.status_ok", "{0}: свободно {1}" },
             { "ui.build.reason_no_lot", "Нет свободного места ({0})" },
             { "ui.build.reason_resources", "Не хватает ресурсов" },
-            { "ui.build.choose_lot", "Куда поставить «{0}»? Подойди к мигающему участку и нажми «Построить здесь» (E)" },
+            { "ui.build.choose_lot", "Куда поставить «{0}»? Подойди к мигающему участку и нажми «Построить здесь» ({key:interact})" },
             { "ui.build.cancel", "Отмена" },
 
             // Лагерь (участки)
@@ -903,7 +903,7 @@ namespace SurvivalLife.Localization
             { "ui.map.south", "Ю" },
             { "ui.map.west", "З" },
             { "ui.map.hint", "Колёсико / щипок — приблизить · тянуть — двигать · зелёное — выходы, красное — босс, жёлтое — тайник" },
-            { "ui.map.close", "Закрыть (M)" },
+            { "ui.map.close", "Закрыть ({key:map})" },
             { "ui.map.center", "К себе" },
             { "ui.map.zone.entrance", "Въезд и офис" },
             { "ui.map.zone.carmaze", "Лабиринт машин" },
@@ -1002,9 +1002,9 @@ namespace SurvivalLife.Localization
             { "ui.raid.exit_distance", "ВЫХОД {0} м" },
             { "ui.boss.enraged", "ЯРОСТЬ" },
             { "ui.raid.armor", "Броня {0}%" },
-            { "ui.raid.bag.hint", "Рюкзак — Tab / I" },
+            { "ui.raid.bag.hint", "Рюкзак — {key:bag}" },
             { "ui.raid.bag.title", "РЮКЗАК" },
-            { "ui.raid.bag.close_hint", "Tab / Esc — закрыть. Игра на паузе" },
+            { "ui.raid.bag.close_hint", "{key:bag} / Esc — закрыть. Игра на паузе" },
             { "ui.raid.bag.close_hint_touch", "Игра на паузе" },
             { "ui.raid.bag.hero", "Герой" },
             { "ui.raid.bag.health", "Здоровье {0}/{1}" },
@@ -1028,12 +1028,17 @@ namespace SurvivalLife.Localization
             { "ui.raid.bag.skills_points", "Навыки (+{0})" },
             { "ui.raid.xp", "Ур. {0} · опыт {1}/{2} · +{3} за рейд" },
             { "ui.raid.xp_max", "Ур. {0} (максимум) · +{1} за рейд" },
-            { "ui.raid.xp_points", "Очки навыков: {0} (Tab)" },
+            { "ui.raid.xp_points", "Очки навыков: {0} ({key:bag})" },
             { "ui.raid.xp_points_touch", "Очки навыков: {0}" },
             { "ui.skills.title", "НАВЫКИ" },
             { "ui.skills.header", "Уровень {0} · свободных очков: {1}" },
             { "ui.skills.xp", "Опыт: {0}/{1} до следующего уровня. Опыт за рейд засчитывается при выходе" },
             { "ui.skills.max_level", "Максимальный уровень" },
+            { "ui.skills.reset", "Сбросить навыки" },
+            { "ui.skills.reset_note", "Все очки вернутся, их можно распределить заново. Бесплатно" },
+            { "ui.skills.reset_home", "Сбросить навыки можно дома, на ферме" },
+            { "ui.skills.reset_confirm", "Сбросить все навыки?\nВернётся очков: {0}. Распределить их заново можно сразу." },
+            { "ui.skills.reset_yes", "Сбросить" },
             { "skill.health.name", "Здоровье" },
             { "skill.health.desc", "+10 к максимуму здоровья за очко" },
             { "skill.dodge.name", "Уворот" },
@@ -1113,6 +1118,27 @@ namespace SurvivalLife.Localization
             { "ui.settings.vibration", "Вибрация" },
             { "ui.settings.buttons_layout", "Расположение кнопок" },
             { "ui.settings.buttons_layout_note", "Двигать кнопки можно в игре на телефоне: пауза → Настройки → Управление" },
+            { "ui.settings.keys", "Клавиши" },
+            { "ui.keys.title", "Клавиши" },
+            { "ui.keys.hint", "Выбери действие, потом нажми новую клавишу. Занятые клавиши поменяются местами" },
+            { "ui.keys.press", "{0}: нажми клавишу. Esc — отмена" },
+            { "ui.keys.fixed", "Всегда работают: стрелки, цифры 1–5, мышь (левая кнопка — огонь, правая — бросок)" },
+            { "ui.keys.reset", "Вернуть как было" },
+            { "ui.keys.move_up", "Вперёд" },
+            { "ui.keys.move_down", "Назад" },
+            { "ui.keys.move_left", "Влево" },
+            { "ui.keys.move_right", "Вправо" },
+            { "ui.keys.interact", "Действие на базе" },
+            { "ui.keys.fire", "Огонь" },
+            { "ui.keys.reload", "Перезарядка" },
+            { "ui.keys.swap", "Сменить оружие" },
+            { "ui.keys.ammo", "Сменить патроны" },
+            { "ui.keys.grenade", "Бросить гранату" },
+            { "ui.keys.grenade_next", "Сменить гранату" },
+            { "ui.keys.heal", "Лечиться" },
+            { "ui.keys.bag", "Рюкзак" },
+            { "ui.keys.map", "Карта" },
+            { "ui.keys.see_through", "Просвет вокруг героя" },
             { "ui.layout.hint", "Тяни кнопки, куда удобно" },
             { "ui.layout.done", "Готово" },
             { "ui.layout.reset", "Сбросить" },
@@ -1124,6 +1150,11 @@ namespace SurvivalLife.Localization
             { "ui.settings.lang.en", "English" },
             { "ui.settings.language_note", "Уже открытые окна в игре сменят язык после выхода в главное меню" },
             { "ui.settings.damage_numbers", "Цифры урона" },
+            { "ui.settings.camera_shake", "Тряска камеры" },
+            { "ui.settings.text_size", "Размер текста" },
+            { "ui.settings.text_size.0", "Обычный" },
+            { "ui.settings.text_size.1", "Крупный" },
+            { "ui.settings.text_size.2", "Очень крупный" },
             { "ui.settings.reset_progress", "Сбросить прогресс" },
             { "ui.settings.reset_confirm1", "Стереть весь прогресс?\nЛагерь, склад, выжившие, задания и прокачка Вилли пропадут." },
             { "ui.settings.reset_yes", "Да, стереть" },
@@ -1338,10 +1369,24 @@ namespace SurvivalLife.Localization
                 Dictionary<string, string> table = Translation(lang);
                 if (table != null && table.TryGetValue(key, out string translated) && !string.IsNullOrEmpty(translated))
                 {
-                    return translated;
+                    return WithKeys(translated);
                 }
             }
-            return Ru.TryGetValue(key, out string value) ? value : key;
+            return Ru.TryGetValue(key, out string value) ? WithKeys(value) : key;
+        }
+
+        /// <summary>{key:bag} в тексте — нынешняя клавиша действия (<see cref="KeyBindings"/>): игрок мог её сменить.</summary>
+        private static string WithKeys(string value)
+        {
+            const string mark = "{key:";
+            int start;
+            while ((start = value.IndexOf(mark, System.StringComparison.Ordinal)) >= 0)
+            {
+                int end = value.IndexOf('}', start);
+                string id = value.Substring(start + mark.Length, end - start - mark.Length);
+                value = value.Substring(0, start) + KeyBindings.Label(id) + value.Substring(end + 1);
+            }
+            return value;
         }
 
         private static Dictionary<string, string> Translation(string lang)

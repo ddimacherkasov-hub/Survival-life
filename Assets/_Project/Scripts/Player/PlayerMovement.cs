@@ -1,3 +1,4 @@
+using SurvivalLife.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using SurvivalLife.Visual;
@@ -71,6 +72,7 @@ namespace SurvivalLife.Player
                 .With("Left", "<Keyboard>/leftArrow")
                 .With("Right", "<Keyboard>/rightArrow");
             moveAction.AddBinding("<Gamepad>/leftStick");
+            KeyBindings.Track(moveAction);
         }
 
         private void OnEnable() => moveAction.Enable();

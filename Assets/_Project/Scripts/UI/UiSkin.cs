@@ -106,6 +106,7 @@ namespace SurvivalLife.UI
             foreach (Text text in root.GetComponentsInChildren<Text>(true))
             {
                 Dress(text);
+                UiText.Track(text); // «Размер текста» из настроек
             }
             foreach (Image image in root.GetComponentsInChildren<Image>(true))
             {
