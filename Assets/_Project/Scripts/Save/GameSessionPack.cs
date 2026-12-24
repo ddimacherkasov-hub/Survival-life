@@ -385,7 +385,7 @@ namespace SurvivalLife.Save
                     kit[item] = count;
                 }
             }
-            // Старое сохранение: ствол и броня из неразгруженного рюкзака — свои, а не добыча
+            // Старое сохранение: ствол с патронами и броня из неразгруженного рюкзака — свои, а не добыча
             var use = new PackUse();
             foreach (ItemData item in database.Items)
             {
@@ -401,6 +401,7 @@ namespace SurvivalLife.Save
                 else
                 {
                     use.Weapons++;
+                    KeepAmmoFor(item);
                 }
             }
         }
@@ -429,11 +430,21 @@ namespace SurvivalLife.Save
             foreach (ItemStack stack in raidPack.Weapons)
             {
                 kit[stack.item] = 1;
-                ItemData ammo = stack.item.weapon.ammoItem;
-                if (ammo != null && KitCount(ammo) == 0)
-                {
-                    SetKit(ammo, Mathf.Min(CountCarried(ammo), Mathf.Max(1, ammo.maxStack)));
-                }
+                KeepAmmoFor(stack.item);
+            }
+        }
+
+        /// <summary>Одна стопка патронов к стволу — своя, а не добыча: обычные, а если при герое только особые — они.</summary>
+        private void KeepAmmoFor(ItemData gun)
+        {
+            ItemData ammo = gun.weapon.ammoItem;
+            if (ammo != null && KitCount(ammo) == 0 && CountCarried(ammo) == 0)
+            {
+                ammo = gun.weapon.altAmmoItems.Find(other => other != null && CountCarried(other) > 0);
+            }
+            if (ammo != null && KitCount(ammo) == 0)
+            {
+                SetKit(ammo, Mathf.Min(CountCarried(ammo), Mathf.Max(1, ammo.maxStack)));
             }
         }
 

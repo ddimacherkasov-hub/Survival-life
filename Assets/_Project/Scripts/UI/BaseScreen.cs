@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
@@ -118,6 +119,10 @@ namespace SurvivalLife.UI
             {
                 backpackImage = backpackRoot.GetComponent<Image>();
                 backpackImage.raycastTarget = true;
+                if (backpackText != null)
+                {
+                    backpackText.alignment = TextAnchor.MiddleCenter; // теперь это кнопка, как «Герой» над ней
+                }
                 backpackRoot.AddComponent<Button>().onClick.AddListener(backpackWindow.Open);
                 backpackRoot.SetActive(true);
             }
@@ -176,7 +181,8 @@ namespace SurvivalLife.UI
             resultText.color = last.Survived ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.5f);
             var loot = new ItemListView(resultText);
             loot.Begin();
-            loot.AddItems(last.Items);
+            // Снаряжение и так остаётся при герое: в итоге — только то, что он принёс нового
+            loot.AddItems(last.Survived ? NewLoot(current, last.Items) : last.Items);
             if (last.Survived && current.LootTotal > 0)
             {
                 loot.AddRow(Loc.Get("ui.base.raid_unload_hint"));
@@ -193,6 +199,20 @@ namespace SurvivalLife.UI
             }
             loot.End();
             SetActive(resultRoot, true);
+        }
+
+        private static List<ItemStack> NewLoot(GameSession current, List<ItemStack> raidItems)
+        {
+            var loot = new List<ItemStack>();
+            foreach (ItemStack stack in raidItems)
+            {
+                int count = Mathf.Min(stack.count, current.LootCount(stack.item));
+                if (count > 0)
+                {
+                    loot.Add(new ItemStack(stack.item, count));
+                }
+            }
+            return loot;
         }
 
         public void Refresh()
