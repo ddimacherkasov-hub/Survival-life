@@ -90,6 +90,7 @@ namespace SurvivalLife.Items
 
             MarkSearched();
             NoiseEvents.Emit(transform.position, openNoiseRadius);
+            SurvivalLife.Raid.RaidStats.RecordCrate();
             Opened?.Invoke(this);
         }
 

@@ -57,7 +57,7 @@ namespace SurvivalLife.Save
         // 33 — локации открывает победа над боссом предыдущей, а не деталь радио (CampState.openedLocations); в старых — что было открыто, то и открыто
         // 34 — + кто именно ждёт у ворот (CampState.pendingPeople: имя, статы, внешность по имени); в старых — только число, людей придумает база
         // 35 — + раны Вилли (CampState.heroWounds, heroWoundsUtcTicks); в старых — 0, здоров
-        private const int SaveVersion = 35;
+        private const int SaveVersion = 36;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -425,6 +425,12 @@ namespace SurvivalLife.Save
         public const string StatGrandpaCured = "grandpa_cured";
         public const string StatGrandpaFarewell = "grandpa_farewell";
         public const string StatGrandpaLost = "grandpa_lost";
+        /// <summary>Готовый крафт, забранный целиком: пачка патронов — один раз (StatCrafted считает штуки).</summary>
+        public const string StatCraftBatches = "crafts";
+        /// <summary>Собрано с огорода, колодца и дровяника, штук.</summary>
+        public const string StatHarvested = "harvested";
+        /// <summary>Отправлено вылазок (не по сигналу вышки).</summary>
+        public const string StatExpeditionsSent = "expeditions_sent";
         /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
         public const string StatRaidsSurvivedAtPrefix = StatRaidsSurvived + ":";
 
@@ -591,6 +597,7 @@ namespace SurvivalLife.Save
             raidKeep.Clear();
             AddStat(StatRaids, 1, false);
             WoundAfterRaid(raidPack);
+            CountCleanRaid(survived);
             if (survived)
             {
                 AddStat(StatRaidsSurvived, 1, false);
@@ -952,6 +959,8 @@ namespace SurvivalLife.Save
                 }
                 Camp.quests ??= new List<QuestState>(); // до версии 15
                 Camp.stats ??= new List<ItemCount>();
+                Camp.daily ??= new DailyState(); // до версии 36 (квесты на день)
+                Camp.daily.quests ??= new List<string>();
                 Camp.radioEvent ??= new RadioEventState(); // до версии 16
                 Camp.radioLog ??= new RadioEventLog();
                 Camp.radioLog.loot ??= new List<ItemCount>();

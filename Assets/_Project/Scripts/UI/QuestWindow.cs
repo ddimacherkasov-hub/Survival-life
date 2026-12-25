@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Text;
+using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Quests;
+using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -11,11 +13,11 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Кнопка «Задания» на базе (с числом готовых наград) и окно-журнал (этап 8.1): по заданию — название, описание,
     /// цели с прогрессом (✓), награда и «Забрать награду». Сверху — выполненные, ждущие награду.
-    /// Вкладки: все / сюжет / сезон / просьбы / заказы — с числом заданий и готовых наград («(1!)»).
+    /// Вкладки: все / сегодня / сюжет / сезон / просьбы / заказы — с числом заданий и готовых наград («(1!)»).
     /// </summary>
     public class QuestWindow : MonoBehaviour, IEscapeWindow
     {
-        /// <summary>Вкладка журнала (порядок = порядок кнопок).</summary>
+        /// <summary>Вкладка журнала (порядок = порядок кнопок в сцене; «Сегодня» добавляет себя сама, <see cref="AddTodayTab"/>).</summary>
         public enum Tab
         {
             All,
@@ -23,6 +25,8 @@ namespace SurvivalLife.UI
             Season,
             Requests,
             Contracts,
+            /// <summary>Квесты на день и ящики за них.</summary>
+            Today,
         }
 
         [SerializeField] private QuestController quests;
@@ -52,6 +56,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Color seasonRowColor = new Color(0.16f, 0.24f, 0.32f, 0.95f);
         [SerializeField] private Color requestRowColor = new Color(0.2f, 0.27f, 0.18f, 0.95f);
         [SerializeField] private Color contractRowColor = new Color(0.32f, 0.16f, 0.14f, 0.95f);
+        [SerializeField] private Color dailyRowColor = new Color(0.13f, 0.25f, 0.26f, 0.95f);
+        [SerializeField] private Color claimedRowColor = new Color(0.14f, 0.15f, 0.14f, 0.95f);
         [Header("Вкладки (по порядку Tab)")]
         [SerializeField] private Button[] tabButtons = new Button[0];
         [SerializeField] private Text[] tabLabels = new Text[0];
@@ -103,7 +109,8 @@ namespace SurvivalLife.UI
 
         /// <summary>Вкладка задания.</summary>
         public static Tab TabOf(QuestData quest) =>
-            quest.raidContract ? Tab.Contracts
+            quest.daily ? Tab.Today
+            : quest.raidContract ? Tab.Contracts
             : quest.survivorRequest ? Tab.Requests
             : quest.seasonal ? Tab.Season
             : Tab.Story;
@@ -130,7 +137,22 @@ namespace SurvivalLife.UI
             {
                 quests = FindAnyObjectByType<QuestController>();
             }
+            AddTodayTab();
             cancelAction = new InputAction("CloseQuests", InputActionType.Button, "<Gamepad>/buttonEast");
+        }
+
+        /// <summary>Кнопка вкладки «Сегодня» — копия первой, стоит сразу за «Все». Сцену ради неё не пересоздаём.</summary>
+        private void AddTodayTab()
+        {
+            if (tabButtons.Length != (int)Tab.Today || tabButtons[0] == null)
+            {
+                return;
+            }
+            Button today = Instantiate(tabButtons[0], tabButtons[0].transform.parent);
+            today.name = "TabToday";
+            today.transform.SetSiblingIndex(tabButtons[0].transform.GetSiblingIndex() + 1);
+            tabButtons = new List<Button>(tabButtons) { today }.ToArray();
+            tabLabels = new List<Text>(tabLabels) { today.GetComponentInChildren<Text>(true) }.ToArray();
         }
 
         private void OnEnable()
@@ -264,7 +286,21 @@ namespace SurvivalLife.UI
 
             List<QuestData> all = quests.Journal();
             RefreshTabs(all);
-            List<QuestData> journal = tab == Tab.All ? all : all.FindAll(q => TabOf(q) == tab);
+            DailyQuests daily = quests.Daily;
+            // «Сегодня» показывает все три, и уже забранные; ящики — там же, а готовый ещё и во «Все»
+            List<QuestData> journal = tab == Tab.All ? all
+                : tab == Tab.Today ? daily.Today
+                : all.FindAll(q => TabOf(q) == tab);
+            bool today = tab == Tab.Today && journal.Count > 0;
+            var boxes = new List<bool>(); // false — ящик дня, true — большой
+            if (today || (tab == Tab.All && daily.BoxReady))
+            {
+                boxes.Add(false);
+            }
+            if (today || (tab == Tab.All && daily.BigBoxReady))
+            {
+                boxes.Add(true);
+            }
             builder.Clear();
             builder.Append(Loc.Format("ui.quests.summary", all.Count, quests.ClaimedCount));
             if (!string.IsNullOrEmpty(notice))
@@ -282,7 +318,7 @@ namespace SurvivalLife.UI
                 diaryButton.gameObject.SetActive(quests.Records().Count > 0);
             }
 
-            while (rows.Count < journal.Count && rowTemplate != null)
+            while (rows.Count < journal.Count + boxes.Count && rowTemplate != null)
             {
                 GameObject go = Instantiate(rowTemplate, rowTemplate.transform.parent);
                 Button claim = go.transform.Find("ClaimButton").GetComponent<Button>();
@@ -291,11 +327,18 @@ namespace SurvivalLife.UI
             }
             for (int i = 0; i < rows.Count; i++)
             {
-                bool visible = i < journal.Count;
-                rows[i].root.SetActive(visible);
-                if (visible)
+                // Готовые ящики во «Все» — сверху, как и выполненные задания; в «Сегодня» — под заданиями
+                int first = today ? journal.Count : 0;
+                bool box = i >= first && i < first + boxes.Count;
+                int quest = i < first ? i : i - boxes.Count;
+                rows[i].root.SetActive(box || quest < journal.Count);
+                if (box)
                 {
-                    FillRow(rows[i], journal[i]);
+                    FillBox(rows[i], boxes[i - first]);
+                }
+                else if (quest < journal.Count)
+                {
+                    FillRow(rows[i], journal[quest]);
                 }
             }
             FitRows();
@@ -318,6 +361,10 @@ namespace SurvivalLife.UI
                             ready++;
                         }
                     }
+                }
+                if (which == Tab.All || which == Tab.Today)
+                {
+                    ready += quests.Daily.ReadyBoxes;
                 }
                 string label = Loc.Get("ui.quests.tab." + which.ToString().ToLowerInvariant());
                 if (count > 0)
@@ -359,8 +406,17 @@ namespace SurvivalLife.UI
         private void FillRow((GameObject root, Text info, Button claim, Text claimLabel) row, QuestData quest)
         {
             bool completed = quests.IsCompleted(quest);
+            bool claimed = quests.IsClaimed(quest); // бывает только в «Сегодня»
             builder.Clear();
             builder.Append("<b><size=30>").Append(quests.Title(quest)).Append("</size></b>");
+            if (claimed)
+            {
+                builder.Append("  <color=#9ccc65>").Append(Loc.Get("ui.daily.claimed")).Append("</color>");
+                row.info.text = builder.ToString();
+                row.root.GetComponent<Image>().color = claimedRowColor;
+                row.claim.gameObject.SetActive(false);
+                return;
+            }
             if (completed)
             {
                 builder.Append("  <color=#9ccc65>").Append(Loc.Get("ui.quests.completed")).Append("</color>");
@@ -390,6 +446,7 @@ namespace SurvivalLife.UI
                 : quest.kind == QuestKind.Personal ? personalRowColor
                 : quest.survivorRequest ? requestRowColor
                 : quest.raidContract ? contractRowColor
+                : quest.daily ? dailyRowColor
                 : quest.seasonal ? seasonRowColor : rowColor;
 
             row.claim.gameObject.SetActive(completed);
@@ -401,6 +458,30 @@ namespace SurvivalLife.UI
                 row.claim.image.color = check == QuestClaimCheck.Ok ? claimColor : new Color(0.35f, 0.35f, 0.35f, 0.95f);
                 row.claim.onClick.AddListener(() => OnClaim(quest));
             }
+        }
+
+        private void FillBox((GameObject root, Text info, Button claim, Text claimLabel) row, bool big)
+        {
+            DailyQuests daily = quests.Daily;
+            bool ready = big ? daily.BigBoxReady : daily.BoxReady;
+            row.info.text = big ? DailyText.BigBox(daily) : DailyText.Box(daily);
+            row.root.GetComponent<Image>().color = ready ? doneRowColor : !big && daily.BoxClaimed ? claimedRowColor : rowColor;
+            row.claim.gameObject.SetActive(ready);
+            row.claim.onClick.RemoveAllListeners();
+            if (!ready)
+            {
+                return;
+            }
+            List<ItemStack> rewards = big ? daily.BigBoxRewards() : daily.BoxRewards();
+            List<StashBox> full = GameSession.Instance.NoPlaceFor(rewards);
+            row.claimLabel.text = Loc.Get("ui.quests.claim");
+            row.claim.image.color = full.Count == 0 ? claimColor : new Color(0.35f, 0.35f, 0.35f, 0.95f);
+            row.claim.onClick.AddListener(() =>
+            {
+                notice = full.Count > 0 ? Loc.Format("ui.quests.stash_full", UiFormat.BoxNames(full)) : null;
+                daily.ClaimBox(big);
+                Refresh();
+            });
         }
 
         private void OnClaim(QuestData quest)

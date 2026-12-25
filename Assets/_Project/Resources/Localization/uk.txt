@@ -466,6 +466,68 @@ quest.contract_fragment.title	Уламок гвинтівки
 quest.contract_fragment.desc	Зброяр із траси збирає гвинтівку й шукає відсутню частину. Кажуть, такі трапляються в ящиках на звалищі.
 ui.quests.toast_failed	Не встигли: «{0}» — настрій упав
 ui.quests.toast_failed_plain	Не встигли: «{0}»
+ui.quests.tab.today	Сьогодні
+ui.quests.empty_today	Завдання на день відкриються після «Першої ночі»: щодня три нових.
+ui.daily.toast_new	Нові завдання на сьогодні
+ui.daily.toast_new_delivered	Нові завдання на сьогодні. Вчорашня нагорода вже в тебе
+ui.daily.toast_box	Усі завдання дня виконано: забери ящик
+ui.daily.box	Ящик дня
+ui.daily.box_desc	За всі три завдання на сьогодні.
+ui.daily.claimed	отримано
+ui.daily.next	Нові завдання через {0}
+ui.daily.big	Великий ящик
+ui.daily.big_desc	За кожні {0} днів, коли зроблено всі три завдання. Пропустив день — лік не згорає.
+ui.daily.rare	рідкісні речі {0}
+ui.daily.hurt	У цьому рейді тебе вже поранили
+ui.daily.not_hurt	Поки без шкоди · убито {0}/{1}
+quest.daily_bat.title	Бита в ділі
+quest.daily_bat.desc	Побережи набої: добивай зомбі битою.
+quest.goal.daily_bat	Убити битою: {0}/{1}
+quest.daily_head.title	У голову
+quest.daily_head.desc	Рахуються вбивства пострілом у голову. Найчастіше туди влучають гвинтівка й пістолет.
+quest.goal.daily_head	Убити в голову: {0}/{1}
+quest.daily_kills.title	Зачистка
+quest.daily_kills.desc	Що менше мерців довкола, то тихіші ночі. Будь-де й будь-чим.
+quest.goal.daily_kills	Убити зомбі: {0}/{1}
+quest.daily_runners.title	Швидкі ноги
+quest.daily_runners.desc	Бігунів багато на м'ясокомбінаті та в лікарні.
+quest.goal.daily_runners	Убити бігунів: {0}/{1}
+quest.daily_brutes.title	Важка вага
+quest.daily_brutes.desc	Товстуни блукають автозвалищем. Тримайся подалі від їхніх рук.
+quest.goal.daily_brutes	Убити товстунів: {0}/{1}
+quest.daily_police.title	Колишні копи
+quest.daily_police.desc	Поліцейські в касках лишилися в лікарні. Бий впритул або бери міцніші кулі.
+quest.goal.daily_police	Убити поліцейських: {0}/{1}
+quest.daily_charred.title	Обгорілі
+quest.daily_charred.desc	Обвуглені ходять нафтобазою. Вогонь їм не страшний.
+quest.goal.daily_charred	Убити обвуглених: {0}/{1}
+quest.daily_spitters.title	Не дай плюнути
+quest.daily_spitters.desc	Плювуни тримаються на очисних і б'ють кислотою здалеку. Підбирайся збоку.
+quest.goal.daily_spitters	Убити плювунів: {0}/{1}
+quest.daily_return.title	Туди й назад
+quest.daily_return.desc	Сходи в рейд і повернися живим. Куди — вирішуй сам.
+quest.goal.daily_return	Повернутися живим: {0}/{1}
+quest.daily_crates.title	Чужі запаси
+quest.daily_crates.desc	Обшукуй ящики, шафи та верстаки в рейді.
+quest.goal.daily_crates	Обшукати ящиків: {0}/{1}
+quest.daily_clean.title	Ані подряпини
+quest.daily_clean.desc	За весь рейд не отримай шкоди, убий хоча б 10 і повернися живим. Прийти пораненим можна.
+quest.goal.daily_clean	Рейд без шкоди: {0}/{1}
+quest.daily_boss.title	Старий знайомий
+quest.daily_boss.desc	Повернися туди, де вже переміг, і здолай боса ще раз. Підійде будь-який.
+quest.goal.daily_boss	Перемогти боса: {0}/{1}
+quest.daily_craft.title	Руки пам'ятають
+quest.daily_craft.desc	Зроби що-небудь на базі й забери готове. Пачка набоїв — один раз.
+quest.goal.daily_craft	Зробити й забрати: {0}/{1}
+quest.daily_horde.title	Нічна зміна
+quest.daily_horde.desc	Полагодь огорожу й відбий нічний напад, не пустивши нікого в табір.
+quest.goal.daily_horde	Відбити напад орди: {0}/{1}
+quest.daily_harvest.title	Своє господарство
+quest.daily_harvest.desc	Збери те, що накопичили город, колодязь і дровітня.
+quest.goal.daily_harvest	Зібрати: {0}/{1}
+quest.daily_expedition.title	По здобич
+quest.daily_expedition.desc	Відправ вцілілого на вилазку туди, де боса вже немає.
+quest.goal.daily_expedition	Відправити на вилазку: {0}/{1}
 ui.survivor_stat.strength	сила
 ui.survivor_stat.aim	влучність
 ui.survivor_stat.wits	кмітливість

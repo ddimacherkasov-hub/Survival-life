@@ -12,7 +12,9 @@ namespace SurvivalLife.Raid
     /// <item><c>kills:&lt;id зомби&gt;</c> — по типу: <c>kills:walker</c>, <c>kills:runner</c>, <c>kills:boss_screamer</c>…;</item>
     /// <item><c>kills_at:&lt;id локации&gt;</c> — убийства на локации: <c>kills_at:hospital</c>;</item>
     /// <item><c>boss_kills</c> — все убийства боссов (повторные тоже);</item>
-    /// <item><c>boss_kills:&lt;id локации&gt;</c> — босс этой локации: <c>boss_kills:hospital</c>.</item>
+    /// <item><c>boss_kills:&lt;id локации&gt;</c> — босс этой локации: <c>boss_kills:hospital</c>;</item>
+    /// <item><c>kills_bat</c>, <c>kills_head</c> — добиты битой, выстрелом в голову;</item>
+    /// <item><c>crates</c> — обыскано ящиков.</item>
     /// </list>
     /// «Зачистка локации» в первый раз — <c>GameSession.IsBossDefeated(id)</c> / счётчик <c>bosses</c>.
     /// </summary>
@@ -25,6 +27,26 @@ namespace SurvivalLife.Raid
         public const string BossKillsAtPrefix = "boss_kills:";
         /// <summary>Все рейдеры (любого типа). По типу — kills:raider_shooter и т. д.</summary>
         public const string RaiderKills = "kills:raider";
+
+        public const string BatKills = "kills_bat";
+        public const string HeadKills = "kills_head";
+        public const string Crates = "crates";
+
+        /// <summary>Сколько убито всего — запомнить перед ударом, для <see cref="RecordHow"/>.</summary>
+        public static int KillCount => GameSession.Instance.GetStat(Kills);
+
+        /// <summary>Удар героя кого-то добил (убийства растут прямо во время удара): засчитать и то, чем.</summary>
+        public static void RecordHow(string key, int killsBefore)
+        {
+            int killed = KillCount - killsBefore;
+            if (killed > 0)
+            {
+                GameSession.Instance.AddStat(key, killed, false);
+            }
+        }
+
+        /// <summary>Ящик обыскан.</summary>
+        public static void RecordCrate() => GameSession.Instance.AddStat(Crates, 1, false);
 
         /// <summary>Зомби или босс убит.</summary>
         /// <param name="bossLocationId">Для босса — его локация (если известна); иначе берётся из сцены.</param>

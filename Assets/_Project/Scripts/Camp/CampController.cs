@@ -269,6 +269,7 @@ namespace SurvivalLife.Camp
                 return 0;
             }
             state.stored = Mathf.Max(0f, state.stored - added);
+            Session.AddStat(GameSession.StatHarvested, added, false);
             Debug.Log($"[Camp] Собрано: {info.Item.id} ×{added} с {lot.Id}");
             ShowLot(lot);
             LotChanged?.Invoke(lot);
@@ -505,6 +506,7 @@ namespace SurvivalLife.Camp
             }
             if (state.craftCount <= 0)
             {
+                Session.AddStat(GameSession.StatCraftBatches, 1, false);
                 state.ClearCraft();
                 readyCrafts.Remove(lot.Id);
             }

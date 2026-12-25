@@ -31,6 +31,9 @@ namespace SurvivalLife.UI
         public bool HideButton { get; set; }
 
         private GameObject root;
+        private RectTransform panelRect;
+        private GameObject today;   // квесты на день — справа от кнопок, только в рейде
+        private Text todayText;
         private InputAction pauseAction;
         private SettingsWindow settings;
         private GameObject confirm;
@@ -64,6 +67,15 @@ namespace SurvivalLife.UI
             Stretch(root.GetComponent<RectTransform>());
             MenuUi.Dim(root.transform, 0.6f);
             GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, 620f));
+            panelRect = (RectTransform)panel.transform;
+            if (isRaid)
+            {
+                today = MenuUi.Panel(root.transform, "Today", new Vector2(520f, 620f), new Vector2(390f, 0f));
+                MenuUi.Title(today.transform, Loc.Get("ui.quests.tab.today"), 360f);
+                todayText = MenuUi.Label(today.transform, "List", string.Empty, 30, TextAnchor.UpperLeft, new Vector2(0f, -30f),
+                    new Vector2(440f, 470f));
+                todayText.supportRichText = true;
+            }
             MenuUi.Title(panel.transform, Loc.Get("ui.pause.title"), 480f);
             MenuUi.Button(panel.transform, "Resume", Loc.Get("ui.pause.resume"), new Vector2(0f, 130f),
                 new Vector2(600f, 116f), Close, MenuUi.AccentColor);
@@ -157,7 +169,21 @@ namespace SurvivalLife.UI
             Time.timeScale = 0f;
             AudioListener.pause = true;
             disabled = DisableHero();
+            ShowToday();
             root.SetActive(true);
+        }
+
+        /// <summary>Что сделано из квестов на день. Заданий нет — окно паузы по центру, как раньше.</summary>
+        private void ShowToday()
+        {
+            if (today == null)
+            {
+                return;
+            }
+            string list = DailyText.RaidList(GameSession.Instance);
+            today.SetActive(list.Length > 0);
+            todayText.text = list;
+            panelRect.anchoredPosition = new Vector2(list.Length > 0 ? -270f : 0f, 0f);
         }
 
         public void Close()

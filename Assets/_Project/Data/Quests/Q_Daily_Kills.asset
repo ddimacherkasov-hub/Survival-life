@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Daily_Kills
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: daily_kills
+  devName: "\u0414\u0435\u043D\u044C: \u0437\u043E\u043C\u0431\u0438"
+  titleKey: quest.daily_kills.title
+  descriptionKey: quest.daily_kills.desc
+  kind: 7
+  order: 12
+  requires: []
+  goals:
+  - type: 2
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: kills
+    locationId: 
+    count: 40
+    easyCount: 20
+    textKey: quest.goal.daily_kills
+  rewards:
+  - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+    count: 20
+  - item: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
+    count: 6
+  hiddenUntilDone: 0
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 8
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 0
+  contractLocationId: 
+  requiresBossDefeated: 0
+  daily: 1
+  dailySlot: 0
+  dailyNeed: 0
+  dailyWeight: 1
+  rewardMood: 0
+  failMood: 0

@@ -57,6 +57,7 @@ namespace SurvivalLife.Raid
             {
                 GameSession.Instance.ApplyHeroHealth(hero); // вышел с базы: раненый — раненым и начинает
             }
+            GameSession.Instance.WatchHero(hero);
             new GameObject("RaidExits").AddComponent<RaidExits>();
         }
 

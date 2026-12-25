@@ -123,6 +123,7 @@ namespace SurvivalLife.Camp
             survivor.byTruck = camp.TryFuelTruck(); // грузовик деда: быстрее и больше добычи, за топливо
             Debug.Log($"[Camp] {survivor.name} ушёл(ла) на вылазку: {route.location.id} ({TripHours(survivor, route):0.#} ч)" +
                       (survivor.byTruck ? " на грузовике" : string.Empty));
+            Session.AddStat(GameSession.StatExpeditionsSent, 1, false);
             Session.NotifySurvivorsChanged();
             Session.Save();
             Changed?.Invoke();

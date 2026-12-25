@@ -150,6 +150,7 @@ namespace SurvivalLife.Save
         private void PrepareHeroHealth()
         {
             pendingHealth = HeroHealth;
+            StartRaidWatch();
             SetWounds(GetStat(StatRaids) + 1 > FreeRaids ? HeroMaxHealth : 0f, DateTime.UtcNow.Ticks);
         }
 

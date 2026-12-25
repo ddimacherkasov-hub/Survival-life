@@ -139,6 +139,7 @@ namespace SurvivalLife.Combat
         {
             Collect(Direction, data.arc, data.reach);
             int count = Mathf.Min(targets.Count, data.maxTargets);
+            int killsBefore = RaidStats.KillCount;
             for (int i = 0; i < count; i++)
             {
                 Health enemy = targets[i].health;
@@ -153,6 +154,7 @@ namespace SurvivalLife.Combat
                     shovable.Shove(away.sqrMagnitude > 0.001f ? away.normalized : Direction, data.push);
                 }
             }
+            RaidStats.RecordHow(RaidStats.BatKills, killsBefore);
             if (count > 0)
             {
                 SoundPlayer.PlayAt("punch", transform.position + Direction, 1f, 0.85f);

@@ -429,6 +429,28 @@ namespace SurvivalLife.Camp
         public string survivorId;
         [Tooltip("Просьба: когда открылась (UTC)")]
         public long startUtcTicks;
+        [Tooltip("Квест на день: выдан новичку, цель меньше (QuestGoal.easyCount)")]
+        public bool easy;
+    }
+
+    /// <summary>Квесты на день (с версии сохранения 36). Сами задания — в CampState.quests, здесь — какие они и ящики.</summary>
+    [Serializable]
+    public class DailyState
+    {
+        [Tooltip("Какой это день: номер календарных суток по часам устройства. 0 — ещё не открывались")]
+        public int day;
+        [Tooltip("id заданий на этот день: бой, рейд, база")]
+        public List<string> quests = new List<string>();
+        [Tooltip("Все задания дня выполнены (день полный)")]
+        public bool closed;
+        public bool boxClaimed;
+        [Tooltip("Редкая вещь в ящике дня: «id:штук»")]
+        public string rare;
+        [Tooltip("Сколько всего было полных дней (подряд не обязательно)")]
+        public int fullDays;
+        [Tooltip("Сколько больших ящиков ждёт")]
+        public int bigBoxes;
+        public string bigRare;
     }
 
     /// <summary>
@@ -481,6 +503,8 @@ namespace SurvivalLife.Camp
 
         [Header("Задания (этап 8, с версии сохранения 15)")]
         public List<QuestState> quests = new List<QuestState>();
+        [Tooltip("Квесты на день (с версии сохранения 36)")]
+        public DailyState daily = new DailyState();
         [Tooltip("Счётчики игры (рейды, нападения, крафт...) — для заданий. Ключи — GameSession.Stat*")]
         public List<ItemCount> stats = new List<ItemCount>();
 

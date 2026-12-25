@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Camp;
 using SurvivalLife.Items;
 using SurvivalLife.Quests;
+using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using UnityEditor;
 using UnityEngine;
@@ -47,6 +48,71 @@ namespace SurvivalLife.EditorTools
             public bool BossAgain;
             // Исход выбора: скрыто, пока не выполнено
             public bool Hidden;
+            // Квест на день
+            public bool Daily;
+            public DailySlot Slot;
+            public DailyNeed Need;
+            public float Weight = 1f;
+        }
+
+        /// <summary>Квест на день: цель — счётчик игры, новичку easy (0 — столько же), location — где это можно сделать.</summary>
+        private static Spec DailySpec(DailySlot slot, int order, string id, string devName, string stat, int count, int easy,
+            (string item, int count)[] rewards, string location = null, DailyNeed need = DailyNeed.None, float weight = 1f) => new Spec
+        {
+            Id = "daily_" + id, DevName = "День: " + devName, File = "Q_Daily_" + Pascal(id),
+            Kind = QuestKind.Daily, Order = order, Daily = true, Slot = slot, Need = need, Weight = weight, ContractLocation = location,
+            Goals = new[]
+            {
+                new QuestGoal { type = QuestGoalType.Stat, stat = stat, count = count, easyCount = easy, textKey = "quest.goal.daily_" + id },
+            },
+            Rewards = rewards,
+        };
+
+        private const string DailyFolder = "Assets/_Project/Resources/Quests";
+        private const string DailySettingsPath = DailyFolder + "/DailyQuests.asset";
+
+        /// <summary>Настройки квестов на день: ящики, редкие вещи. Создаёт, если нет; в готовые дописывает только новые квесты.</summary>
+        private static void UpdateDailySettings(List<QuestData> all, ItemDatabase items)
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<DailyQuestSettings>(DailySettingsPath);
+            if (settings == null)
+            {
+                if (!AssetDatabase.IsValidFolder(DailyFolder))
+                {
+                    AssetDatabase.CreateFolder("Assets/_Project/Resources", "Quests");
+                }
+                settings = ScriptableObject.CreateInstance<DailyQuestSettings>();
+                settings.unlockAfter = all.Find(q => q.id == "act1_first_night");
+                void Add(List<ItemStack> list, string id, int count) => list.Add(new ItemStack(items.GetById(id), count));
+                Add(settings.box, "medkit", 1);
+                Add(settings.box, "parts", 3);
+                Add(settings.bigBox, "medkit", 2);
+                Add(settings.bigBox, "metal", 15);
+                Add(settings.bigBox, "parts", 8);
+                void Rare(string id, int count, string from) => settings.rares.Add(
+                    new DailyQuestSettings.RareItem { item = items.GetById(id), count = count, fromLocation = from });
+                Rare("grenade", 1, null);
+                Rare("molotov", 1, null);
+                Rare("rifle_fragment", 1, "meat_plant");
+                Rare("assault_rifle_fragment", 1, "hospital");
+                Rare("armor_plate", 1, "oil_depot");
+                AssetDatabase.CreateAsset(settings, DailySettingsPath);
+                Debug.Log("[Survival Life] Созданы настройки квестов на день " + DailySettingsPath);
+            }
+            bool changed = false;
+            foreach (QuestData quest in all)
+            {
+                if (quest != null && quest.daily && !settings.pool.Contains(quest))
+                {
+                    settings.pool.Add(quest);
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                EditorUtility.SetDirty(settings);
+                AssetDatabase.SaveAssets();
+            }
         }
 
         private const string ContractSettingsPath = Folder + "/RaidContractSettings.asset";
@@ -539,6 +605,24 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { HandIn(Item("rifle_fragment"), 1) },
                     Rewards = new[] { ("ammo_rifle", 20), ("parts", 6) },
                 },
+
+                // ---------- Квесты на день: каждый день по одному боевому, рейдовому и базовому, выдаёт DailyQuests ----------
+                DailySpec(DailySlot.Fight, 10, "bat", "битой", RaidStats.BatKills, 20, 10, new[] { ("ammo_pistol", 20), ("bandage", 1) }),
+                DailySpec(DailySlot.Fight, 11, "head", "в голову", RaidStats.HeadKills, 10, 5, new[] { ("ammo_pistol", 25), ("bandage", 1) }),
+                DailySpec(DailySlot.Fight, 12, "kills", "зомби", RaidStats.Kills, 40, 20, new[] { ("ammo_pistol", 20), ("ammo_shotgun", 6) }),
+                DailySpec(DailySlot.Fight, 13, "runners", "бегуны", "kills:runner", 5, 0, new[] { ("ammo_shotgun", 10), ("bandage", 1) }, "meat_plant"),
+                DailySpec(DailySlot.Fight, 14, "brutes", "толстяки", "kills:brute", 3, 0, new[] { ("ammo_shotgun", 10), ("bandage", 1) }, "junkyard"),
+                DailySpec(DailySlot.Fight, 15, "police", "полицейские", "kills:police", 4, 0, new[] { ("ammo_rifle", 12), ("bandage", 1) }, "hospital"),
+                DailySpec(DailySlot.Fight, 16, "charred", "обугленные", "kills:charred", 5, 0, new[] { ("ammo_rifle", 15), ("bandage", 1) }, "oil_depot"),
+                DailySpec(DailySlot.Fight, 17, "spitters", "плевуны", "kills:spitter", 4, 0, new[] { ("ammo_rifle", 15), ("bandage", 1) }, "treatment_plant"),
+                DailySpec(DailySlot.Raid, 20, "return", "вернуться живым", GameSession.StatRaidsSurvived, 2, 0, new[] { ("metal", 5), ("parts", 3) }),
+                DailySpec(DailySlot.Raid, 21, "crates", "ящики", RaidStats.Crates, 12, 6, new[] { ("metal", 5), ("parts", 3) }),
+                DailySpec(DailySlot.Raid, 22, "clean", "рейд без урона", GameSession.StatCleanRaids, 1, 0, new[] { ("metal", 6), ("parts", 5) }, weight: 0.6f),
+                DailySpec(DailySlot.Raid, 23, "boss", "снова босс", RaidStats.BossKills, 1, 0, new[] { ("metal", 6), ("parts", 6) }, null, DailyNeed.AnyBossDefeated, 0.7f),
+                DailySpec(DailySlot.Base, 30, "craft", "крафт", GameSession.StatCraftBatches, 3, 2, new[] { ("food_can", 4), ("water", 4) }, null, DailyNeed.Craft),
+                DailySpec(DailySlot.Base, 31, "horde", "отбить орду", GameSession.StatAttacksRepelled, 1, 0, new[] { ("wood", 10), ("metal", 4) }, weight: 0.7f),
+                DailySpec(DailySlot.Base, 32, "harvest", "урожай", GameSession.StatHarvested, 15, 6, new[] { ("food_can", 3), ("cloth", 3) }, null, DailyNeed.Production),
+                DailySpec(DailySlot.Base, 33, "expedition", "вылазка", GameSession.StatExpeditionsSent, 1, 0, new[] { ("food_can", 4), ("water", 4) }, null, DailyNeed.Expedition),
             };
 
             var database = AssetDatabase.LoadAssetAtPath<QuestDatabase>(DatabasePath);
@@ -586,6 +670,10 @@ namespace SurvivalLife.EditorTools
                     quest.contractLocationId = spec.ContractLocation;
                     quest.requiresBossDefeated = spec.BossAgain;
                     quest.hiddenUntilDone = spec.Hidden;
+                    quest.daily = spec.Daily;
+                    quest.dailySlot = spec.Slot;
+                    quest.dailyNeed = spec.Need;
+                    quest.dailyWeight = spec.Weight;
                     foreach (var (id, count) in spec.Rewards)
                     {
                         ItemData item = Item(id);
@@ -633,6 +721,7 @@ namespace SurvivalLife.EditorTools
                 EditorUtility.SetDirty(database);
                 AssetDatabase.SaveAssets();
             }
+            UpdateDailySettings(list, items);
             return database;
         }
 

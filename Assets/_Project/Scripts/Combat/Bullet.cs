@@ -1,5 +1,6 @@
 using System;
 using SurvivalLife.Items;
+using SurvivalLife.Raid;
 using UnityEngine;
 
 namespace SurvivalLife.Combat
@@ -300,7 +301,12 @@ namespace SurvivalLife.Combat
                     break;
             }
 
+            int killsBefore = RaidStats.KillCount;
             DamageCalc.Apply(health, amount, DamageType.Physical, kind, armorPiercing);
+            if (kind == HitKind.Headshot)
+            {
+                RaidStats.RecordHow(RaidStats.HeadKills, killsBefore);
+            }
 
             if (burnDps > 0f)
             {

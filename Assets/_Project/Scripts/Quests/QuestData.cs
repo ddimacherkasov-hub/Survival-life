@@ -18,6 +18,30 @@ namespace SurvivalLife.Quests
         Personal,
         /// <summary>Заказ на рейд (8.5): перебить, зачистить, принести.</summary>
         Raid,
+        /// <summary>Квест на день (<see cref="DailyQuests"/>).</summary>
+        Daily,
+    }
+
+    /// <summary>О чём квест на день: каждый день по одному каждого вида. Новые — только в конец.</summary>
+    public enum DailySlot
+    {
+        Fight,
+        Raid,
+        Base,
+    }
+
+    /// <summary>Что должно быть у игрока, чтобы квест на день был выполним. Новые — только в конец.</summary>
+    public enum DailyNeed
+    {
+        None,
+        /// <summary>Побеждён хоть один босс (кроме главаря рейдеров): можно сходить к нему снова.</summary>
+        AnyBossDefeated,
+        /// <summary>Есть постройка, где уже можно что-то сделать.</summary>
+        Craft,
+        /// <summary>Есть огород, колодец или дровяник.</summary>
+        Production,
+        /// <summary>Есть кого и куда отправить на вылазку.</summary>
+        Expedition,
     }
 
     /// <summary>Тип цели. Новые — только в конец (в ассетах хранится число).</summary>
@@ -57,6 +81,8 @@ namespace SurvivalLife.Quests
         public string locationId;
         [Tooltip("Сколько нужно (штук, раз, суток, выживших)")]
         [Min(1)] public int count = 1;
+        [Tooltip("Квест на день: сколько нужно новичку (пока жив первый босс). 0 — столько же")]
+        [Min(0)] public int easyCount;
         [Tooltip("Свой текст цели (ключ, {0} — сейчас, {1} — нужно). Пусто — текст по типу")]
         public string textKey;
     }
@@ -87,8 +113,8 @@ namespace SurvivalLife.Quests
                  "в «Дневнике деда». Пусто — без записи")]
         public string recordKey;
 
-        /// <summary>Шаблон (просьба выжившего или заказ на рейд): выдаётся кодом, может повторяться.</summary>
-        public bool IsTemplate => survivorRequest || raidContract;
+        /// <summary>Шаблон (просьба выжившего, заказ на рейд, квест на день): выдаётся кодом, может повторяться.</summary>
+        public bool IsTemplate => survivorRequest || raidContract || daily;
 
         [Header("Сезонное задание (8.4)")]
         [Tooltip("Открывается в начале своего сезона каждый год; не выполнил до конца сезона — провал (failMood всем)")]
@@ -112,6 +138,14 @@ namespace SurvivalLife.Quests
         public string contractLocationId;
         [Tooltip("Выдаётся, только если босс этой локации уже побеждён (повторная охота)")]
         public bool requiresBossDefeated;
+
+        [Header("Квест на день")]
+        [Tooltip("Шаблон квеста на день: выдаёт DailyQuests, срок — до полуночи. Нужная локация — contractLocationId")]
+        public bool daily;
+        public DailySlot dailySlot;
+        public DailyNeed dailyNeed;
+        [Tooltip("Как часто выпадает среди своего вида: 1 — обычно, 0.5 — вдвое реже")]
+        [Min(0.01f)] public float dailyWeight = 1f;
 
         [Header("Настроение (8.4)")]
         [Tooltip("При получении награды: просьба — выжившему, иначе — всем в лагере")]

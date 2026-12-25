@@ -466,6 +466,68 @@ quest.contract_fragment.title	Rifle Fragment
 quest.contract_fragment.desc	The roadside gunsmith is building a rifle and looking for a missing part. They say such parts turn up in crates at the junkyard.
 ui.quests.toast_failed	Missed: "{0}" — mood dropped
 ui.quests.toast_failed_plain	Too late: "{0}"
+ui.quests.tab.today	Today
+ui.quests.empty_today	Daily quests unlock after "The First Night": three new ones every day.
+ui.daily.toast_new	New quests for today
+ui.daily.toast_new_delivered	New quests for today. Yesterday's reward is already yours
+ui.daily.toast_box	All daily quests done: claim your crate
+ui.daily.box	Daily Crate
+ui.daily.box_desc	For all three of today's quests.
+ui.daily.claimed	claimed
+ui.daily.next	New quests in {0}
+ui.daily.big	Big Crate
+ui.daily.big_desc	For every {0} days with all three quests done. Skipping a day doesn't reset the count.
+ui.daily.rare	rare items {0}
+ui.daily.hurt	You've already been hurt in this raid
+ui.daily.not_hurt	No damage so far · killed {0}/{1}
+quest.daily_bat.title	Batter Up
+quest.daily_bat.desc	Save your ammo: finish zombies off with the bat.
+quest.goal.daily_bat	Kill with the bat: {0}/{1}
+quest.daily_head.title	Headshots
+quest.daily_head.desc	Only headshot kills count. The rifle and the pistol hit the head most often.
+quest.goal.daily_head	Headshot kills: {0}/{1}
+quest.daily_kills.title	Cleanup
+quest.daily_kills.desc	The fewer dead around, the quieter the nights. Anywhere, with anything.
+quest.goal.daily_kills	Kill zombies: {0}/{1}
+quest.daily_runners.title	Fast Legs
+quest.daily_runners.desc	There are plenty of runners at the meat plant and the hospital.
+quest.goal.daily_runners	Kill runners: {0}/{1}
+quest.daily_brutes.title	Heavyweights
+quest.daily_brutes.desc	Bloaters roam the junkyard. Stay out of their reach.
+quest.goal.daily_brutes	Kill bloaters: {0}/{1}
+quest.daily_police.title	Former Cops
+quest.daily_police.desc	Helmeted cops are still at the hospital. Get close or bring tougher rounds.
+quest.goal.daily_police	Kill cops: {0}/{1}
+quest.daily_charred.title	Burnt Out
+quest.daily_charred.desc	The charred wander the oil depot. Fire doesn't scare them.
+quest.goal.daily_charred	Kill the charred: {0}/{1}
+quest.daily_spitters.title	Don't Let Them Spit
+quest.daily_spitters.desc	Spitters keep to the treatment plant and hit with acid from afar. Come at them from the side.
+quest.goal.daily_spitters	Kill spitters: {0}/{1}
+quest.daily_return.title	There and Back
+quest.daily_return.desc	Go on a raid and come back alive. Where to is up to you.
+quest.goal.daily_return	Return alive: {0}/{1}
+quest.daily_crates.title	Other People's Supplies
+quest.daily_crates.desc	Search crates, cabinets and workbenches on raids.
+quest.goal.daily_crates	Search crates: {0}/{1}
+quest.daily_clean.title	Not a Scratch
+quest.daily_clean.desc	Take no damage for a whole raid, kill at least 10 and come back alive. You may start it wounded.
+quest.goal.daily_clean	Raid without damage: {0}/{1}
+quest.daily_boss.title	An Old Acquaintance
+quest.daily_boss.desc	Go back to where you've already won and beat the boss again. Any boss will do.
+quest.goal.daily_boss	Defeat a boss: {0}/{1}
+quest.daily_craft.title	Hands Remember
+quest.daily_craft.desc	Craft something at the base and collect it. A batch of ammo counts once.
+quest.goal.daily_craft	Craft and collect: {0}/{1}
+quest.daily_horde.title	Night Shift
+quest.daily_horde.desc	Repair the fence and repel a night attack without letting anyone into the camp.
+quest.goal.daily_horde	Repel a horde attack: {0}/{1}
+quest.daily_harvest.title	Homestead
+quest.daily_harvest.desc	Collect what the garden, the well and the woodpile have stored up.
+quest.goal.daily_harvest	Collect: {0}/{1}
+quest.daily_expedition.title	Out for Loot
+quest.daily_expedition.desc	Send a survivor on an expedition to a place with no boss left.
+quest.goal.daily_expedition	Send on an expedition: {0}/{1}
 ui.survivor_stat.strength	strength
 ui.survivor_stat.aim	aim
 ui.survivor_stat.wits	wits

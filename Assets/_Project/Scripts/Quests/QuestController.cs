@@ -46,10 +46,22 @@ namespace SurvivalLife.Quests
         public event Action<QuestData> Failed;
         /// <summary>Что-то поменялось (старт, прогресс, награда).</summary>
         public event Action Changed;
+        /// <summary>Новые квесты на день. true — вчерашняя несобранная награда уже на складе.</summary>
+        public event Action<bool> DayStarted;
+        /// <summary>Все квесты дня выполнены, ящик ждёт.</summary>
+        public event Action BoxReady;
+
+        /// <summary>Квесты на день: вешает себя сам, сцена про них не знает.</summary>
+        public DailyQuests Daily { get; private set; }
 
         public QuestDatabase Database => database;
         private GameSession Session => GameSession.Instance;
         private List<QuestState> States => Session.Camp.quests;
+
+        private void Awake()
+        {
+            Daily = gameObject.AddComponent<DailyQuests>();
+        }
 
         private void Start()
         {
@@ -131,9 +143,11 @@ namespace SurvivalLife.Quests
         }
 
         /// <summary>Сколько наград ждёт.</summary>
-        public int ReadyCount => States != null ? States.FindAll(s => s.status == QuestState.Completed).Count : 0;
+        public int ReadyCount => (States != null ? States.FindAll(s => s.status == QuestState.Completed).Count : 0) + Daily.ReadyBoxes;
 
-        public int ClaimedCount => States != null ? States.FindAll(s => s.status == QuestState.Claimed).Count : 0;
+        /// <summary>Сколько выполнено за игру. Квесты на день не считаются: завтра их уже не будет в сохранении.</summary>
+        public int ClaimedCount => States != null
+            ? States.FindAll(s => s.status == QuestState.Claimed && ById(s.id) is not { daily: true }).Count : 0;
 
         // ---------- Проверка ----------
 
@@ -244,7 +258,7 @@ namespace SurvivalLife.Quests
             }
             States.Add(state);
             Debug.Log("[Quests] Новое задание: " + quest.id);
-            if (!quest.hiddenUntilDone)
+            if (!quest.hiddenUntilDone && !quest.daily) // о трёх сразу скажет DayStarted
             {
                 Started?.Invoke(quest); // скрытое сразу выполняется — плашка «Выполнено» и так будет
             }
@@ -494,6 +508,30 @@ namespace SurvivalLife.Quests
             return true;
         }
 
+        /// <summary>Выдать квест на день (вызывает DailyQuests; сохраняет он же). easy — новичку, цель меньше.</summary>
+        public void StartDaily(QuestData template, bool easy)
+        {
+            Begin(template);
+            GetState(template).easy = easy;
+        }
+
+        /// <summary>Убрать все квесты прошлого дня.</summary>
+        public void RemoveDaily() => States.RemoveAll(s => ById(s.id) is { daily: true });
+
+        public void NotifyDay(bool delivered)
+        {
+            DayStarted?.Invoke(delivered);
+            Changed?.Invoke();
+        }
+
+        public void NotifyBox()
+        {
+            BoxReady?.Invoke();
+            Changed?.Invoke();
+        }
+
+        public void NotifyChanged() => Changed?.Invoke();
+
         /// <summary>Выдать просьбу выжившему (вызывает SurvivorStories).</summary>
         public bool StartRequest(QuestData template, SurvivorState survivor)
         {
@@ -512,7 +550,7 @@ namespace SurvivalLife.Quests
         public float SecondsLeft(QuestData quest)
         {
             QuestState state = GetState(quest);
-            if (state == null || state.status != QuestState.Active)
+            if (state == null || state.status != QuestState.Active || quest.daily) // срок дня — один на всех, в строке ящика
             {
                 return -1f;
             }
@@ -569,7 +607,7 @@ namespace SurvivalLife.Quests
         /// <summary>Прогресс цели: сколько есть и сколько нужно.</summary>
         public void Progress(QuestGoal goal, QuestState state, int index, out int current, out int target)
         {
-            target = Mathf.Max(1, goal.count);
+            target = DailyQuestSettings.Target(goal, state is { easy: true });
             current = 0;
             CampState camp = Session.Camp;
             switch (goal.type)

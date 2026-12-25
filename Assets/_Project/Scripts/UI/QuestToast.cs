@@ -65,6 +65,8 @@ namespace SurvivalLife.UI
                 quests.Started += OnStarted;
                 quests.Completed += OnCompleted;
                 quests.Failed += OnFailed;
+                quests.DayStarted += OnDayStarted;
+                quests.BoxReady += OnBoxReady;
             }
         }
 
@@ -75,6 +77,8 @@ namespace SurvivalLife.UI
                 quests.Started -= OnStarted;
                 quests.Completed -= OnCompleted;
                 quests.Failed -= OnFailed;
+                quests.DayStarted -= OnDayStarted;
+                quests.BoxReady -= OnBoxReady;
             }
         }
 
@@ -120,6 +124,26 @@ namespace SurvivalLife.UI
 
         private void OnCompleted(QuestData quest) =>
             queue.Enqueue((Loc.Format("ui.quests.toast_done", quests.Title(quest)), null));
+
+        private void OnDayStarted(bool delivered) =>
+            queue.Enqueue((Loc.Get(delivered ? "ui.daily.toast_new_delivered" : "ui.daily.toast_new"), OpenToday));
+
+        private void OnBoxReady()
+        {
+            if (window == null || !window.IsOpen) // в открытом журнале ящик и так виден
+            {
+                queue.Enqueue((Loc.Get("ui.daily.toast_box"), OpenToday));
+            }
+        }
+
+        private void OpenToday()
+        {
+            if (window != null)
+            {
+                window.Open();
+                window.SelectTab(QuestWindow.Tab.Today);
+            }
+        }
 
         /// <summary>Показать своё сообщение в очереди; tap — что сделать по нажатию (null — открыть журнал заданий).</summary>
         public void Show(string message, System.Action tap)
