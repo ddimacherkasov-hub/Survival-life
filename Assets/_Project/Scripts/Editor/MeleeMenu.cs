@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Combat;
+using SurvivalLife.Items;
+using Unity.Scripting.LifecycleManagement;
+using UnityEditor;
+using UnityEngine;
+
+namespace SurvivalLife.EditorTools
+{
+    /// <summary>
+    /// Ближний бой в слот экипировки: бита с гвоздями, топор, бензопила. Собирается вместе со стволами
+    /// (Survival Life → Weapons → Build Weapons). Числа есть и в таблице Docs/02_Design/Balance.md, раздел «Оружие».
+    /// </summary>
+    public static partial class MeleeMenu
+    {
+        private const string Folder = "Assets/_Project/Data/Items/";
+
+        internal class Tool
+        {
+            public string Id;
+            public string DevName;
+            public ItemRarity Rarity;
+            public Action<MeleeWeaponData> Setup;
+        }
+
+        [NoAutoStaticsCleanup]
+        internal static readonly Tool[] Tools =
+        {
+            new Tool
+            {
+                Id = "bat_nails", DevName = "Бита с гвоздями", Rarity = ItemRarity.Uncommon,
+                Setup = m =>
+                {
+                    Hit(m, 44f, 1.95f, 130f, 3, 0.9f, 3f);
+                    Time(m, 0.24f, 0.55f, 0.8f);
+                    m.backPosition = new Vector3(0.12f, 0.1f, -0.21f);
+                    m.backRotation = new Vector3(5f, 0f, 150f);
+                },
+            },
+            new Tool
+            {
+                Id = "fire_axe", DevName = "Пожарный топор", Rarity = ItemRarity.Rare,
+                Setup = m =>
+                {
+                    Hit(m, 90f, 2.2f, 170f, 6, 1.2f, 5f);
+                    Time(m, 0.42f, 0.86f, 1.35f);
+                    // Лезвием вбок, головой над плечом
+                    m.backPosition = new Vector3(0.14f, -0.28f, -0.2f);
+                    m.backRotation = Quaternion.LookRotation(new Vector3(-0.93f, -0.36f, 0f), new Vector3(-0.36f, 0.93f, 0f)).eulerAngles;
+                },
+            },
+            new Tool
+            {
+                Id = "chainsaw", DevName = "Бензопила", Rarity = ItemRarity.Epic,
+                Setup = m =>
+                {
+                    m.kind = MeleeKind.Saw;
+                    Hit(m, 36f, 2.2f, 80f, 3, 0.15f, 24f);
+                    Time(m, 0f, 0.2f, 0.2f);
+                    m.fuelSeconds = 6f;
+                    m.bossDamage = 0.5f;
+                    m.moveSpeed = 0.8f;
+                    // Плашмя на спине, шиной вверх и влево
+                    m.backPosition = new Vector3(0.12f, -0.22f, -0.24f);
+                    m.backRotation = Quaternion.LookRotation(new Vector3(-0.42f, 0.9f, 0f), new Vector3(0.9f, 0.42f, 0f)).eulerAngles;
+                },
+            },
+        };
+
+        private static void Hit(MeleeWeaponData m, float damage, float reach, float arc, int targets, float push, float noise)
+        {
+            m.damage = damage;
+            m.reach = reach;
+            m.arc = arc;
+            m.maxTargets = targets;
+            m.push = push;
+            m.noiseRadius = noise;
+        }
+
+        private static void Time(MeleeWeaponData m, float hit, float swing, float cooldown)
+        {
+            m.hitTime = hit;
+            m.swingTime = swing;
+            m.cooldown = cooldown;
+        }
+
+        internal static void Build(Dictionary<string, ItemData> items)
+        {
+            foreach (Tool tool in Tools)
+            {
+                string path = Folder + "ME_" + ItemsMenu.ToPascal(tool.Id) + ".asset";
+                var data = AssetDatabase.LoadAssetAtPath<MeleeWeaponData>(path);
+                if (data == null)
+                {
+                    data = ScriptableObject.CreateInstance<MeleeWeaponData>();
+                    tool.Setup(data);
+                    data.model = ArsenalMenu.Prefab(tool.Id);
+                    AssetDatabase.CreateAsset(data, path);
+                }
+                ItemData item = items[tool.Id];
+                item.melee = data;
+                item.equipSlot = EquipmentSlot.Melee;
+                item.rarity = tool.Rarity;
+                EditorUtility.SetDirty(item);
+            }
+        }
+    }
+}

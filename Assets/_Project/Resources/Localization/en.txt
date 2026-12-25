@@ -487,9 +487,9 @@ ui.daily.big_desc	For every {0} days with all three quests done. Skipping a day 
 ui.daily.rare	rare items {0}
 ui.daily.hurt	You've already been hurt in this raid
 ui.daily.not_hurt	No damage so far · killed {0}/{1}
-quest.daily_bat.title	Batter Up
-quest.daily_bat.desc	Save your ammo: finish zombies off with the bat.
-quest.goal.daily_bat	Kill with the bat: {0}/{1}
+quest.daily_bat.title	Up close
+quest.daily_bat.desc	Save your ammo: finish zombies with the bat, axe or chainsaw.
+quest.goal.daily_bat	Melee kills: {0}/{1}
 quest.daily_head.title	Headshots
 quest.daily_head.desc	Only headshot kills count. The rifle and the pistol hit the head most often.
 quest.goal.daily_head	Headshot kills: {0}/{1}
@@ -1686,3 +1686,17 @@ item.combat_shotgun_3.name	Poker Shotgun, lvl 3
 item.grenade_launcher.name	Grenade Launcher
 item.grenade_launcher_2.name	Grenade Launcher, lvl 2
 item.ammo_grenade.name	40 mm Shells
+item.bat.name	Plain bat
+item.bat_nails.name	Nailed bat
+item.bat_nails.desc	The same bat, only it hurts more.
+item.fire_axe.name	Fire axe
+item.fire_axe.desc	Slow, but it takes down everyone in front of you.
+item.chainsaw.name	Chainsaw
+item.chainsaw.desc	Hold the melee button. Burns fuel from your backpack, and the noise draws every zombie around.
+ui.equip.slot.melee	Melee
+ui.raid.bag.slot.melee	Melee — bat
+ui.raid.bag.stat.melee	Damage: {0}, enemies hit: {1}
+ui.weapon.hits	Hits per second
+ui.weapon.targets	Enemies per hit
+ui.weapon.reach	Reach
+ui.raid.saw_empty	The chainsaw needs fuel in your backpack, using the bat

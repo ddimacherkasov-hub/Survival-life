@@ -148,6 +148,11 @@ namespace SurvivalLife.EditorTools
                 }
             }
 
+            foreach (MeleeMenu.Tool tool in MeleeMenu.Tools)
+            {
+                specs.Add(new ItemSpec(tool.Id, tool.DevName, ItemCategory.Equipment, 1, 0.01f, 0f, new Color(0.45f, 0.28f, 0.18f)));
+            }
+
             foreach (ItemSpec spec in specs)
             {
                 string path = ItemsFolder + "/I_" + ToPascal(spec.Id) + ".asset";

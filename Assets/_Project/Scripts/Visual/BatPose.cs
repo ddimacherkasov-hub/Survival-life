@@ -82,9 +82,13 @@ namespace SurvivalLife.Visual
             }
             // Бита держится за правую кисть: пока поза включается, рукоять не отрывается от руки
             Vector3 held = right.hand.position + right.hand.rotation * PalmOffset(1f);
-            bat.SetPositionAndRotation(held, Quaternion.FromToRotation(Vector3.up, along));
+            bat.SetPositionAndRotation(held, Blade(along));
             return weight;
         }
+
+        /// <summary>Лезвием (+Z) туда, куда идёт взмах: у топора это видно, бите всё равно.</summary>
+        private static Quaternion Blade(Vector3 along) =>
+            Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), along);
 
         /// <summary>Кисть на рукоять: пальцы продолжают руку, большой палец — к концу биты.</summary>
         private static void Grab(SidearmPose.Arm arm, Vector3 grip, Vector3 along, Vector3 pole, float sign)

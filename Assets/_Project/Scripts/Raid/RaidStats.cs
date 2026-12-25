@@ -13,7 +13,7 @@ namespace SurvivalLife.Raid
     /// <item><c>kills_at:&lt;id локации&gt;</c> — убийства на локации: <c>kills_at:hospital</c>;</item>
     /// <item><c>boss_kills</c> — все убийства боссов (повторные тоже);</item>
     /// <item><c>boss_kills:&lt;id локации&gt;</c> — босс этой локации: <c>boss_kills:hospital</c>;</item>
-    /// <item><c>kills_bat</c>, <c>kills_head</c> — добиты битой, выстрелом в голову;</item>
+    /// <item><c>kills_bat</c>, <c>kills_head</c> — добиты в ближнем бою (битой, топором, пилой), выстрелом в голову;</item>
     /// <item><c>crates</c> — обыскано ящиков.</item>
     /// </list>
     /// «Зачистка локации» в первый раз — <c>GameSession.IsBossDefeated(id)</c> / счётчик <c>bosses</c>.

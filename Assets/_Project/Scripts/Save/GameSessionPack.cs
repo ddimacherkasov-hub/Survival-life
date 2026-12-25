@@ -36,7 +36,7 @@ namespace SurvivalLife.Save
         public class PackUse
         {
             /// <summary>Что герой наденет: индекс = (int)EquipmentSlot.</summary>
-            public readonly ItemData[] Worn = new ItemData[5];
+            public readonly ItemData[] Worn = new ItemData[Inventory.EquipmentCount + 1];
             /// <summary>Что не занимает ячеек: надетое и стволы в слотах.</summary>
             public readonly HashSet<ItemData> OnHero = new HashSet<ItemData>();
             public int Weapons;

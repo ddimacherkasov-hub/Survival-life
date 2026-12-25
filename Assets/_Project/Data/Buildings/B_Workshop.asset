@@ -1531,6 +1531,96 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 210
     minLevel: 1
+  - id: craft_fire_axe
+    category: 1
+    output: {fileID: 11400000, guid: 62b7378de23d9c7409a9ac6650e820f1, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 22
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 6
+    craftTimeSeconds: 360
+    minLevel: 3
+  - id: craft_chainsaw
+    category: 1
+    output: {fileID: 11400000, guid: 81d42b6e689b3bc448b8627ab8fda8f6, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 30
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 8
+    craftTimeSeconds: 720
+    minLevel: 4
+  - id: craft_bat_nails
+    category: 4
+    output: {fileID: 11400000, guid: 70a634ef1f6ab6c46a71f48bb073b3eb, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 2
+    craftTimeSeconds: 120
+    minLevel: 1
+  - id: recycle_bat_nails
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 5
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 1
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 70a634ef1f6ab6c46a71f48bb073b3eb, type: 2}
+      count: 1
+    craftTimeSeconds: 60
+    minLevel: 1
+  - id: recycle_fire_axe
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 9
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 62b7378de23d9c7409a9ac6650e820f1, type: 2}
+      count: 1
+    craftTimeSeconds: 90
+    minLevel: 1
+  - id: recycle_chainsaw
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 16
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 12
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 81d42b6e689b3bc448b8627ab8fda8f6, type: 2}
+      count: 1
+    craftTimeSeconds: 150
+    minLevel: 1
   interiorFurniture: []
   workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}

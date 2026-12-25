@@ -53,11 +53,14 @@ namespace SurvivalLife.Items
 
         private readonly List<ItemStack> slots = new List<ItemStack>();
         private readonly List<ItemStack> ammoSlots = new List<ItemStack>();
-        // Индекс = (int)EquipmentSlot - 1: Head, Body, Legs, Feet
+        // Индекс = (int)EquipmentSlot - 1: Head, Body, Legs, Feet, Melee
         private readonly ItemStack[] equipment =
         {
-            new ItemStack(), new ItemStack(), new ItemStack(), new ItemStack(),
+            new ItemStack(), new ItemStack(), new ItemStack(), new ItemStack(), new ItemStack(),
         };
+
+        /// <summary>Сколько слотов экипировки, вместе с ближним боем.</summary>
+        public const int EquipmentCount = 5;
 
         /// <summary>Сколько стволов герой держит под рукой. Бесплатный пистолет занимает один слот, пока его не заменили.</summary>
         public const int WeaponSlotCount = 3;
@@ -606,7 +609,7 @@ namespace SurvivalLife.Items
                 return -1;
             }
             int index = (int)item.equipSlot - 1;
-            return index >= 0 && index < 4 ? index : -1;
+            return index >= 0 && index < EquipmentCount ? index : -1;
         }
 
         /// <summary>Забрать предметы. Возвращает, сколько реально забрали.</summary>

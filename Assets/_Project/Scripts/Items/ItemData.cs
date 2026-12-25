@@ -64,6 +64,8 @@ namespace SurvivalLife.Items
         Body,
         Legs,
         Feet,
+        /// <summary>Чем герой бьёт вместо биты: бита с гвоздями, топор, бензопила.</summary>
+        Melee,
     }
 
     /// <summary>В какой ящик склада кладётся предмет: у еды, воды и патронов — свои ящики со своей вместимостью.</summary>
@@ -148,6 +150,9 @@ namespace SurvivalLife.Items
 
         [Header("Экипировка (для категории Equipment)")]
         public EquipmentSlot equipSlot = EquipmentSlot.None;
+
+        [Tooltip("Для слота «Ближний бой»: удар и вид")]
+        public MeleeWeaponData melee;
         [Tooltip("Доля снижения урона 0..0.9 (0.05 = −5%); доли надетого складываются")]
         [Range(0f, 0.9f)] public float armor;
         [Tooltip("id сета (scavenger...). Бонус за полный сет — позже (данные сетов). Пусто — не из сета")]

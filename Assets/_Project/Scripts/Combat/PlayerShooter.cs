@@ -479,7 +479,7 @@ namespace SurvivalLife.Combat
             {
                 return false;
             }
-            if (melee.Pressed)
+            if (melee.Wanted)
             {
                 Swing(aim);
             }
@@ -501,7 +501,7 @@ namespace SurvivalLife.Combat
         {
             if (melee != null && melee.Swing(aim))
             {
-                resumeReload = isReloading;
+                resumeReload |= isReloading; // пила зовёт сюда каждый кадр
                 CancelReload();
             }
         }

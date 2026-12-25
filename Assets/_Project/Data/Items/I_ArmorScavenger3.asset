@@ -37,6 +37,7 @@ MonoBehaviour:
   ammoBurnDps: 0
   ammoBurnDuration: 0
   equipSlot: 2
+  melee: {fileID: 0}
   armor: 0.16
   setId: scavenger
   healAmount: 0

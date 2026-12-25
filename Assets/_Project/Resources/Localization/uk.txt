@@ -487,9 +487,9 @@ ui.daily.big_desc	За кожні {0} днів, коли зроблено всі
 ui.daily.rare	рідкісні речі {0}
 ui.daily.hurt	У цьому рейді тебе вже поранили
 ui.daily.not_hurt	Поки без шкоди · убито {0}/{1}
-quest.daily_bat.title	Бита в ділі
-quest.daily_bat.desc	Побережи набої: добивай зомбі битою.
-quest.goal.daily_bat	Убити битою: {0}/{1}
+quest.daily_bat.title	Зблизька
+quest.daily_bat.desc	Побережи набої: добивай зомбі битою, сокирою чи бензопилою.
+quest.goal.daily_bat	Убити в ближньому бою: {0}/{1}
 quest.daily_head.title	У голову
 quest.daily_head.desc	Рахуються вбивства пострілом у голову. Найчастіше туди влучають гвинтівка й пістолет.
 quest.goal.daily_head	Убити в голову: {0}/{1}
@@ -1686,3 +1686,17 @@ item.combat_shotgun_3.name	Дробовик «Кочерга», рів. 3
 item.grenade_launcher.name	Гранатомет
 item.grenade_launcher_2.name	Гранатомет, рів. 2
 item.ammo_grenade.name	Снаряди 40 мм
+item.bat.name	Звичайна бита
+item.bat_nails.name	Бита з цвяхами
+item.bat_nails.desc	Та сама бита, тільки болючіша.
+item.fire_axe.name	Пожежна сокира
+item.fire_axe.desc	Б’є рідко, зате зносить усіх, хто стоїть перед тобою.
+item.chainsaw.name	Бензопила
+item.chainsaw.desc	Тримай кнопку удару. Їсть паливо з рюкзака, на шум збігається вся округа.
+ui.equip.slot.melee	Ближній бій
+ui.raid.bag.slot.melee	Ближній бій — бита
+ui.raid.bag.stat.melee	Шкода: {0}, зачіпає ворогів: {1}
+ui.weapon.hits	Ударів за секунду
+ui.weapon.targets	Ворогів за удар
+ui.weapon.reach	Дістає на
+ui.raid.saw_empty	Бензопилі потрібне паливо в рюкзаку — б’ю битою

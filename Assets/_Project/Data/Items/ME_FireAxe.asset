@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71eac0c685dc419a9f4c3a37a7b4d0b9, type: 3}
+  m_Name: ME_FireAxe
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.MeleeWeaponData
+  kind: 0
+  damage: 90
+  reach: 2.2
+  arc: 170
+  maxTargets: 6
+  push: 1.2
+  noiseRadius: 5
+  hitTime: 0.42
+  swingTime: 0.86
+  cooldown: 1.35
+  fuelSeconds: 0
+  bossDamage: 1
+  moveSpeed: 1
+  model: {fileID: 3608489660049874775, guid: 6c0995f6e571c9847af14edf4bf2827d, type: 3}
+  backPosition: {x: 0.14, y: -0.28, z: -0.2}
+  backRotation: {x: 21.16126, y: 270, z: -0.00000091550817}

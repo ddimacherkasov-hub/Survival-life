@@ -127,8 +127,9 @@ namespace SurvivalLife.EditorTools
                     EditorUtility.SetDirty(item);
                 }
             }
+            MeleeMenu.Build(items);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Weapons] Готово: стволов " + Guns.Length + ".");
+            Debug.Log("[Weapons] Готово: стволов " + Guns.Length + ", ближнего боя " + MeleeMenu.Tools.Length + ".");
         }
 
         private static WeaponData CreateFirst(Gun gun, string path, Dictionary<string, ItemData> items)

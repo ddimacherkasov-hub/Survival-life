@@ -44,6 +44,9 @@ namespace SurvivalLife.EditorTools
             { "combat_shotgun", ("CombatShotgun", 1.15f) },
             { "grenade_launcher", ("GrenadeLauncher", 1.25f) },
             { "ammo_grenade", ("GrenadeRound", 3.6f) },
+            { "bat_nails", ("BatNails", 1.2f) },
+            { "fire_axe", ("FireAxe", 1.2f) },
+            { "chainsaw", ("Chainsaw", 1.2f) },
         };
 
         private static Point[] PointsOf(string model)
@@ -54,6 +57,14 @@ namespace SurvivalLife.EditorTools
                 case "CompactSmg": return Gun(0.082f, 0.351f, -0.075f, -0.050f, 0.130f, 0.010f);
                 case "CombatShotgun": return Gun(0.138f, 0.976f, -0.080f, -0.006f, 0.470f, 0.010f);
                 case "GrenadeLauncher": return Gun(0.138f, 0.648f, -0.080f, -0.002f, 0.420f, 0.000f);
+                case "Chainsaw":
+                    // Левая сверху на дуге перед мотором: пальцы вперёд, большой — вправо
+                    return new[]
+                    {
+                        new Point("TriggerHand", 0.064f, -0.026f, -0.114f, TriggerTurn),
+                        new Point("Support", -0.015f, 0.331f, 0.075f,
+                            Quaternion.LookRotation(Vector3.forward, Vector3.right) * Quaternion.Euler(90f, 0f, 0f)),
+                    };
                 default: return new Point[0];
             }
         }

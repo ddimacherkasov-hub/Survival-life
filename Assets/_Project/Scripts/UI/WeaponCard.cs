@@ -68,6 +68,7 @@ namespace SurvivalLife.UI
         private Image icon;
         private GameObject compareRow;
         private ItemData item;
+        private ItemData plainBat;
         private int other;
         private bool canEdit;
 
@@ -75,8 +76,8 @@ namespace SurvivalLife.UI
 
         void IEscapeWindow.Escape() => Close();
 
-        /// <summary>Есть ли у вещи характеристики: стволы.</summary>
-        public static bool Has(ItemData item) => item != null && item.category == ItemCategory.Weapon && item.weapon != null;
+        /// <summary>Есть ли у вещи характеристики: стволы и ближний бой.</summary>
+        public static bool Has(ItemData item) => item != null && (item.category == ItemCategory.Weapon && item.weapon != null || item.melee != null);
 
         /// <param name="compareWith">С чем сравнивать (сама вещь и повторы пропускаются); первый — сразу на экране.</param>
         /// <param name="edit">Можно ставить обвесы: на базе да, в рейде только смотреть.</param>
@@ -93,9 +94,13 @@ namespace SurvivalLife.UI
             item = shown;
             canEdit = edit;
             others.Clear();
+            if (item.melee != null)
+            {
+                others.Add(PlainBat());
+            }
             foreach (ItemData candidate in compareWith)
             {
-                if (Has(candidate) && candidate != item && !others.Contains(candidate))
+                if (Has(candidate) && candidate.melee != null == (item.melee != null) && candidate != item && !others.Contains(candidate))
                 {
                     others.Add(candidate);
                 }
@@ -141,11 +146,29 @@ namespace SurvivalLife.UI
             RefreshAttachments();
         }
 
-        private string Note() =>
-            item.weapon.ammoItem != null ? Loc.Get(item.weapon.ammoItem.nameKey) : string.Empty;
+        /// <summary>Обычная бита всегда с героем и предметом не бывает; здесь она — чтобы с ней сравнить.</summary>
+        private ItemData PlainBat()
+        {
+            if (plainBat == null)
+            {
+                plainBat = ScriptableObject.CreateInstance<ItemData>();
+                plainBat.nameKey = "item.bat.name";
+                plainBat.category = ItemCategory.Equipment;
+                plainBat.melee = Resources.Load<MeleeWeaponData>(PlayerMelee.DataPath);
+            }
+            return plainBat;
+        }
+
+        private string Note() => item.melee != null
+            ? Loc.Get(item.descriptionKey)
+            : item.weapon.ammoItem != null ? Loc.Get(item.weapon.ammoItem.nameKey) : string.Empty;
 
         private static List<Stat> StatsOf(ItemData item)
         {
+            if (item.melee != null)
+            {
+                return StatsOf(item.melee);
+            }
             WeaponStats s = WeaponStats.Of(item.weapon);
             string metres = Loc.Get("ui.weapon.metres");
             string seconds = Loc.Get("ui.weapon.seconds");
@@ -162,6 +185,19 @@ namespace SurvivalLife.UI
                 new Stat { Key = "ui.weapon.accuracy", Value = s.Accuracy, Max = 100f, Text = s.Accuracy + "%" },
                 new Stat { Key = "ui.weapon.range", Value = s.Range, Max = 34f, Text = Mathf.RoundToInt(s.Range) + metres },
                 new Stat { Key = "ui.weapon.noise", Value = s.Noise, Max = 34f, Text = Mathf.RoundToInt(s.Noise) + metres, LessIsBetter = true },
+            };
+        }
+
+        private static List<Stat> StatsOf(MeleeWeaponData m)
+        {
+            string metres = Loc.Get("ui.weapon.metres");
+            return new List<Stat>
+            {
+                new Stat { Key = "ui.weapon.damage", Value = m.damage, Max = 100f, Text = Mathf.RoundToInt(m.damage).ToString() },
+                new Stat { Key = "ui.weapon.hits", Value = m.Rate, Max = 6f, Text = Number(m.Rate) },
+                new Stat { Key = "ui.weapon.targets", Value = m.maxTargets, Max = 6f, Text = m.maxTargets.ToString() },
+                new Stat { Key = "ui.weapon.reach", Value = m.reach, Max = 3f, Text = Number(m.reach) + metres },
+                new Stat { Key = "ui.weapon.noise", Value = m.noiseRadius, Max = 34f, Text = Mathf.RoundToInt(m.noiseRadius) + metres, LessIsBetter = true },
             };
         }
 
@@ -194,7 +230,7 @@ namespace SurvivalLife.UI
         {
             GameSession session = GameSession.Instance;
             WeaponData gun = item.weapon;
-            bool any = gun.attachmentSlots.Length > 0 && session.Items.Items.Any(i => i != null && i.category == ItemCategory.Attachment);
+            bool any = gun != null && gun.attachmentSlots.Length > 0 && session.Items.Items.Any(i => i != null && i.category == ItemCategory.Attachment);
             attachTitle.gameObject.SetActive(any);
             attachHint.gameObject.SetActive(any);
             attachHint.text = Loc.Get(canEdit ? "ui.weapon.attach_hint" : "ui.weapon.attach_base");

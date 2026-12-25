@@ -45,6 +45,7 @@ namespace SurvivalLife.UI
         private readonly string[] slotKeys =
         {
             "ui.raid.bag.slot.head", "ui.raid.bag.slot.body", "ui.raid.bag.slot.legs", "ui.raid.bag.slot.feet",
+            "ui.raid.bag.slot.melee",
         };
 
         private readonly Color cellColor = new Color(0.20f, 0.22f, 0.24f, 1f);
@@ -482,7 +483,11 @@ namespace SurvivalLife.UI
                     lines.Add(Loc.Get("ui.raid.bag.weapon_cargo"));
                 }
             }
-            if (item.category == ItemCategory.Equipment)
+            if (item.melee != null)
+            {
+                lines.Add(Loc.Format("ui.raid.bag.stat.melee", Mathf.RoundToInt(item.melee.damage), item.melee.maxTargets));
+            }
+            else if (item.category == ItemCategory.Equipment)
             {
                 lines.Add(Loc.Format("ui.raid.bag.stat.armor", Mathf.RoundToInt(item.armor * 100f)));
             }
@@ -728,10 +733,10 @@ namespace SurvivalLife.UI
             armorText = CreateText("Armor", t, string.Empty, 26, TextAnchor.MiddleLeft);
             armorText.color = new Color(0.65f, 0.8f, 1f);
             Place(armorText.rectTransform, 30f, -175f, 400f, 36f);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < Inventory.EquipmentCount; i++)
             {
                 int index = i;
-                equipCells.Add(CreateCell("Equip_" + i, t, 30f, -230f - i * 120f, 400f, 110f,
+                equipCells.Add(CreateCell("Equip_" + i, t, 30f, -222f - i * 97f, 400f, 92f,
                     () => Select(Source.Equipped, index), wide: true));
             }
 

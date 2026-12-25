@@ -260,6 +260,10 @@ namespace SurvivalLife.EditorTools
                         R(CraftCategory.Weapons, "craft_combat_shotgun", "combat_shotgun", 1, 600f, 4, ("shotgun", 1), ("metal", 35), ("parts", 22)),
                         R(CraftCategory.Weapons, "craft_battle_rifle", "battle_rifle", 1, 720f, 4, ("assault_rifle_fragment", 5), ("rifle_fragment", 3), ("metal", 20), ("parts", 12)),
                         R(CraftCategory.Weapons, "craft_grenade_launcher", "grenade_launcher", 1, 900f, 4, ("assault_rifle_fragment", 4), ("rifle_fragment", 4), ("metal", 45), ("parts", 28)),
+                        // Ближний бой: в слот экипировки вместо обычной биты
+                        R(CraftCategory.Weapons, "craft_fire_axe", "fire_axe", 1, 360f, 3, ("wood", 10), ("metal", 22), ("parts", 6)),
+                        R(CraftCategory.Weapons, "craft_chainsaw", "chainsaw", 1, 720f, 4, ("metal", 40), ("parts", 30), ("fuel", 8)),
+                        R(CraftCategory.Upgrade, "craft_bat_nails", "bat_nails", 1, 120f, 1, ("wood", 4), ("metal", 12), ("parts", 2)),
                         // Экипировка: сет «Мародёр»
                         R(CraftCategory.Equipment, "craft_helmet_scavenger", "helmet_scavenger", 1, 120f, 1, ("metal", 6), ("cloth", 2)),
                         R(CraftCategory.Equipment, "craft_boots_scavenger", "boots_scavenger", 1, 90f, 1, ("cloth", 4), ("metal", 2)),
@@ -313,6 +317,9 @@ namespace SurvivalLife.EditorTools
                         Dismantle("uzi_dual", 8, 5, 90f),
                         Dismantle("rifle", 10, 6, 120f),
                         Dismantle("assault_rifle", 10, 6, 120f),
+                        Dismantle("bat_nails", 5, 1, 60f),
+                        Dismantle("fire_axe", 9, 3, 90f),
+                        Dismantle("chainsaw", 16, 12, 150f),
                         Dismantle("compact_smg", 12, 7, 120f),
                         Dismantle("combat_shotgun", 18, 10, 150f),
                         Dismantle("battle_rifle", 16, 9, 150f),
