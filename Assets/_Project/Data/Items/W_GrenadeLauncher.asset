@@ -15,7 +15,7 @@ MonoBehaviour:
   nameKey: item.grenade_launcher.name
   family: grenade_launcher
   level: 1
-  attachmentSlots: 0100000004000000i
+  attachmentSlots: 01000000i
   damage: 150
   fireRate: 0.9
   automatic: 1

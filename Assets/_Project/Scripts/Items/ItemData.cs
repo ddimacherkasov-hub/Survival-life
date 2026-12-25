@@ -123,6 +123,8 @@ namespace SurvivalLife.Items
 
         [Header("Обвес (для категории Attachment)")]
         public AttachmentSlot attachSlot = AttachmentSlot.None;
+        [Tooltip("Модель обвеса на стволе; место — точка Att_<слот> на модели ствола")]
+        public GameObject attachmentModel;
         public AttachmentMods attachment = new AttachmentMods();
 
         /// <summary>

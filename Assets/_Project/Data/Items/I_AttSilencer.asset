@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22dac8c1e00142418d592c0635c813e7, type: 3}
+  m_Name: I_AttSilencer
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.ItemData
+  id: att_silencer
+  devName: "\u0413\u043B\u0443\u0448\u0438\u0442\u0435\u043B\u044C"
+  nameKey: item.att_silencer.name
+  descriptionKey: item.att_silencer.desc
+  category: 9
+  drink: 0
+  maxStack: 5
+  lootWeight: 0.01
+  foundFromLocation: 
+  rarity: 1
+  weapon: {fileID: 0}
+  attachSlot: 2
+  attachmentModel: {fileID: 5628003449466922638, guid: fe35d55e1a566974c922d44d4df5d750, type: 3}
+  attachment:
+    damage: 0.92
+    spread: 1
+    range: 0
+    noise: 0.4
+    magazine: 1
+    reload: 1
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  melee: {fileID: 0}
+  armor: 0
+  setId: 
+  healAmount: 0
+  icon: {fileID: 21300000, guid: e6a6452d04c0ec94fad58fd640932f3a, type: 3}
+  pickupModel: {fileID: 5440626154506524016, guid: 6c0dd823ec071954cb3262558786b64d, type: 3}
+  prototypeColor: {r: 0.25, g: 0.25, b: 0.27, a: 1}

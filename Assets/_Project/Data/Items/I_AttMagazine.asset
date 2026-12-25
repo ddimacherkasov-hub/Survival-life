@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22dac8c1e00142418d592c0635c813e7, type: 3}
+  m_Name: I_AttMagazine
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.ItemData
+  id: att_magazine
+  devName: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043C\u0430\u0433\u0430\u0437\u0438\u043D"
+  nameKey: item.att_magazine.name
+  descriptionKey: item.att_magazine.desc
+  category: 9
+  drink: 0
+  maxStack: 5
+  lootWeight: 0.01
+  foundFromLocation: 
+  rarity: 2
+  weapon: {fileID: 0}
+  attachSlot: 4
+  attachmentModel: {fileID: 4963130283209217736, guid: 398d074bb065a954c80af8e9d262bc48, type: 3}
+  attachment:
+    damage: 1
+    spread: 1
+    range: 0
+    noise: 1
+    magazine: 1.5
+    reload: 1.15
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  melee: {fileID: 0}
+  armor: 0
+  setId: 
+  healAmount: 0
+  icon: {fileID: 21300000, guid: 32e5ce2cb96299e4d93ec489f975009d, type: 3}
+  pickupModel: {fileID: 8314021913524278040, guid: fcaef629ca389d24cba2017a3ecf7328, type: 3}
+  prototypeColor: {r: 0.25, g: 0.25, b: 0.27, a: 1}

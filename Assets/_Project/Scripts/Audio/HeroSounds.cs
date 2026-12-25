@@ -194,7 +194,8 @@ namespace SurvivalLife.Audio
             lastAmmo = shooter.AmmoInMagazine;
             if (SoundPlayer.Library != null)
             {
-                SoundPlayer.PlayAt(SoundPlayer.Library.ForWeapon(shooter.Weapon).shot, position);
+                SoundPlayer.PlayAt(SoundPlayer.Library.ForWeapon(shooter.Weapon).shot, position,
+                    shooter.IsSilenced ? 0.4f : 1f, shooter.IsSilenced ? 1.25f : 1f);
             }
         }
 

@@ -1700,3 +1700,12 @@ ui.weapon.hits	Hits per second
 ui.weapon.targets	Enemies per hit
 ui.weapon.reach	Reach
 ui.raid.saw_empty	The chainsaw needs fuel in your backpack, using the bat
+item.att_laser.name	Laser sight
+item.att_laser.desc	More accurate and a little farther. The beam is visible.
+item.att_silencer.name	Silencer
+item.att_silencer.desc	Shots are much quieter, damage is slightly lower.
+item.att_grip.name	Foregrip
+item.att_grip.desc	Steadier gun, tighter shots.
+item.att_magazine.name	Extended magazine
+item.att_magazine.desc	Half again as many rounds, slightly slower reload.
+ui.craft.attachment	Weapon attachment

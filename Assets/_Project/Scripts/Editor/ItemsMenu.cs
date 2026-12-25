@@ -153,6 +153,11 @@ namespace SurvivalLife.EditorTools
                 specs.Add(new ItemSpec(tool.Id, tool.DevName, ItemCategory.Equipment, 1, 0.01f, 0f, new Color(0.45f, 0.28f, 0.18f)));
             }
 
+            foreach (AttachmentsMenu.Spec spec in AttachmentsMenu.Specs)
+            {
+                specs.Add(new ItemSpec(spec.Id, spec.DevName, ItemCategory.Attachment, 5, 0.01f, 0f, new Color(0.25f, 0.25f, 0.27f)));
+            }
+
             foreach (ItemSpec spec in specs)
             {
                 string path = ItemsFolder + "/I_" + ToPascal(spec.Id) + ".asset";

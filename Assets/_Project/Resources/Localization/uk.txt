@@ -1700,3 +1700,12 @@ ui.weapon.hits	Ударів за секунду
 ui.weapon.targets	Ворогів за удар
 ui.weapon.reach	Дістає на
 ui.raid.saw_empty	Бензопилі потрібне паливо в рюкзаку — б’ю битою
+item.att_laser.name	Лазерний приціл
+item.att_laser.desc	Точніше й трохи далі. Промінь видно.
+item.att_silencer.name	Глушник
+item.att_silencer.desc	Постріл чути набагато гірше, шкода трохи менша.
+item.att_grip.name	Руків’я
+item.att_grip.desc	Ствол менше водить, кулі лягають купніше.
+item.att_magazine.name	Великий магазин
+item.att_magazine.desc	Набоїв у півтора раза більше, перезаряджання трохи довше.
+ui.craft.attachment	Обвіс для зброї

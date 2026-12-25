@@ -47,6 +47,10 @@ namespace SurvivalLife.EditorTools
             { "bat_nails", ("BatNails", 1.2f) },
             { "fire_axe", ("FireAxe", 1.2f) },
             { "chainsaw", ("Chainsaw", 1.2f) },
+            { "att_laser", ("AttLaser", 3.5f) },
+            { "att_silencer", ("AttSilencer", 2.4f) },
+            { "att_grip", ("AttGrip", 3f) },
+            { "att_magazine", ("AttMagazine", 2.6f) },
         };
 
         private static Point[] PointsOf(string model)
@@ -64,6 +68,14 @@ namespace SurvivalLife.EditorTools
                         new Point("TriggerHand", 0.064f, -0.026f, -0.114f, TriggerTurn),
                         new Point("Support", -0.015f, 0.331f, 0.075f,
                             Quaternion.LookRotation(Vector3.forward, Vector3.right) * Quaternion.Euler(90f, 0f, 0f)),
+                    };
+                case "AttSilencer": return new[] { new Point("Muzzle", 0f, 0f, 0.212f) };
+                case "AttGrip":
+                    // Кулак вокруг вертикальной рукоятки, большой палец вверх
+                    return new[]
+                    {
+                        new Point("Support", -0.096f, -0.062f, -0.075f,
+                            Quaternion.LookRotation(new Vector3(0.5f, 0f, 0.866f), Vector3.up) * Quaternion.Euler(90f, 0f, 0f)),
                     };
                 default: return new Point[0];
             }
@@ -119,12 +131,17 @@ namespace SurvivalLife.EditorTools
                         child.localPosition = point.Position;
                         child.localRotation = point.Rotation;
                     }
+                    if (mesh.name == "AttLaser")
+                    {
+                        AttachmentsMenu.AddBeam(root);
+                    }
                     PrefabUtility.SaveAsPrefabAsset(root, Folder + mesh.name + ".prefab");
                     Object.DestroyImmediate(root);
                     built.Add(mesh.name);
                 }
             }
             BuildShell();
+            AttachmentsMenu.AddPoints();
             AssetDatabase.SaveAssets();
             string missing = string.Join(", ", Models.Values.Select(m => m.model).Where(m => !built.Contains(m)));
             Debug.Log("[Weapons] Моделей собрано " + built.Count + (missing.Length > 0 ? ", нет в fbx: " + missing : "") + ".");

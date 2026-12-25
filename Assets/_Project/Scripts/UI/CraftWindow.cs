@@ -426,6 +426,8 @@ namespace SurvivalLife.UI
         {
             switch (item.category)
             {
+                case ItemCategory.Attachment:
+                    return "<size=18>" + Loc.Get("ui.craft.attachment") + "</size>";
                 case ItemCategory.Equipment when item.melee != null:
                     return "<size=18>" + Loc.Get("ui.rarity." + item.rarity.ToString().ToLowerInvariant()) + " · " + Loc.Get("ui.equip.slot.melee") + "</size>";
                 case ItemCategory.Equipment:

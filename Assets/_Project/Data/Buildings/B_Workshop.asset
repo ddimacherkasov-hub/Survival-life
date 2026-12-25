@@ -1621,6 +1621,68 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+  - id: craft_att_grip
+    category: 4
+    output: {fileID: 11400000, guid: 94f4705e7521d8143b5ea22b18a4ae3e, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 8
+    craftTimeSeconds: 120
+    minLevel: 1
+  - id: craft_att_silencer
+    category: 4
+    output: {fileID: 11400000, guid: ff9687baf69f3334fa9bcff3be5f1701, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 16
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 3
+    craftTimeSeconds: 180
+    minLevel: 2
+  - id: craft_att_laser
+    category: 4
+    output: {fileID: 11400000, guid: 1c89305af12fc574caceb6f3f700b430, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 14
+    craftTimeSeconds: 240
+    minLevel: 2
+  - id: craft_att_magazine
+    category: 4
+    output: {fileID: 11400000, guid: 0c25e561ff85e904faaf7cc438ce1309, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 18
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 9
+    craftTimeSeconds: 240
+    minLevel: 3
   interiorFurniture: []
   workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}

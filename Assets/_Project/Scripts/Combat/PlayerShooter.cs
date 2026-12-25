@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Save;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
 using SurvivalLife.Player;
@@ -283,12 +284,18 @@ namespace SurvivalLife.Combat
                 maxSize: 256);
         }
 
+        private void ShowWeapon(WeaponData gun) =>
+            visual.SetWeapon(gun, gun != null ? GameSession.Instance.AttachmentsOf(gun.Family) : null);
+
+        /// <summary>На стволе глушитель: вспышки не видно, звук тише.</summary>
+        public bool IsSilenced => Weapon != null && GameSession.Instance.AttachmentIn(Weapon, AttachmentSlot.Muzzle) != null;
+
         private void Start()
         {
             // Модель героя вешается в Awake движения — к Start она уже есть; оружие в руке меняется вместе с текущим
             if (TryGetComponent(out visual))
             {
-                WeaponChanged += visual.SetWeapon;
+                WeaponChanged += ShowWeapon;
             }
             // Рюкзак заполняется в своём Awake — к Start оружие из него уже видно
             RefreshWeapons();
@@ -340,7 +347,7 @@ namespace SurvivalLife.Combat
         {
             if (visual != null)
             {
-                WeaponChanged -= visual.SetWeapon;
+                WeaponChanged -= ShowWeapon;
             }
             fireAction.Dispose();
             reloadAction.Dispose();
@@ -533,6 +540,10 @@ namespace SurvivalLife.Combat
 
         private void PlayFlash(WeaponData current, Vector3 origin, Vector3 direction)
         {
+            if (IsSilenced)
+            {
+                return;
+            }
             if (current.muzzleEffect != null)
                 Burst(current.muzzleEffect)?.Fire(origin, Quaternion.LookRotation(direction));
             else if (muzzleFlash != null)

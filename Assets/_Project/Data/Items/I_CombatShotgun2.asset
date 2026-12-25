@@ -24,6 +24,7 @@ MonoBehaviour:
   rarity: 3
   weapon: {fileID: 11400000, guid: 0e04ca0e5cee02e498a03d648977748a, type: 2}
   attachSlot: 0
+  attachmentModel: {fileID: 0}
   attachment:
     damage: 1
     spread: 1

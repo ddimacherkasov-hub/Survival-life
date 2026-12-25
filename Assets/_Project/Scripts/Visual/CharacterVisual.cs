@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using SurvivalLife.Combat;
+using SurvivalLife.Items;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -296,7 +298,8 @@ namespace SurvivalLife.Visual
         }
 
         /// <summary>Оружие в руке (герой, рейдеры); null — убрать. Парное (узи) — второе зеркально в левой.</summary>
-        public void SetWeapon(WeaponData weapon)
+        /// <param name="attachments">Обвесы на стволе: модели встают в его точки Att_….</param>
+        public void SetWeapon(WeaponData weapon, IReadOnlyList<ItemData> attachments = null)
         {
             Sidearm?.ReleaseGrip();
             Sidearm = null;
@@ -324,10 +327,38 @@ namespace SurvivalLife.Visual
                 heldLeft = AttachToBone(weapon.model, HumanBodyBones.LeftHand, new Vector3(-p.x, p.y, p.z),
                     new Vector3(r.x, -r.y, -r.z), weapon.modelScale);
             }
+            Equip(held, attachments);
+            Equip(heldLeft, attachments);
             if (held && held.Find("Muzzle") is Transform muzzle)
             {
                 var grip = activeSkin ? activeSkin.pistolGripMesh : null;
                 Sidearm = new SidearmPose(animator, held, muzzle, grip, heldLeft, weapon.dualOffset);
+            }
+        }
+
+        /// <summary>
+        /// Поставить обвесы. Точка обвеса задаёт место, поворот и размер; точки самой модели обвеса двигают точки ствола:
+        /// Muzzle — пуля выходит из глушителя, Support — левая рука берётся за рукоятку.
+        /// </summary>
+        private static void Equip(Transform gun, IReadOnlyList<ItemData> attachments)
+        {
+            for (int i = 0; gun != null && attachments != null && i < attachments.Count; i++)
+            {
+                Transform place = gun.Find("Att_" + attachments[i].attachSlot);
+                if (place == null || attachments[i].attachmentModel == null)
+                {
+                    continue;
+                }
+                Transform model = Instantiate(attachments[i].attachmentModel, place).transform;
+                foreach (string name in new[] { "Muzzle", "Support" })
+                {
+                    Transform from = model.Find(name);
+                    Transform to = gun.Find(name);
+                    if (from != null && to != null)
+                    {
+                        to.SetPositionAndRotation(from.position, from.rotation);
+                    }
+                }
             }
         }
 

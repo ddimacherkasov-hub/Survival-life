@@ -264,6 +264,11 @@ namespace SurvivalLife.EditorTools
                         R(CraftCategory.Weapons, "craft_fire_axe", "fire_axe", 1, 360f, 3, ("wood", 10), ("metal", 22), ("parts", 6)),
                         R(CraftCategory.Weapons, "craft_chainsaw", "chainsaw", 1, 720f, 4, ("metal", 40), ("parts", 30), ("fuel", 8)),
                         R(CraftCategory.Upgrade, "craft_bat_nails", "bat_nails", 1, 120f, 1, ("wood", 4), ("metal", 12), ("parts", 2)),
+                        // Обвесы: ставятся на ствол в окне характеристик
+                        R(CraftCategory.Upgrade, "craft_att_grip", "att_grip", 1, 120f, 1, ("wood", 5), ("metal", 8)),
+                        R(CraftCategory.Upgrade, "craft_att_silencer", "att_silencer", 1, 180f, 2, ("metal", 16), ("parts", 6), ("cloth", 3)),
+                        R(CraftCategory.Upgrade, "craft_att_laser", "att_laser", 1, 240f, 2, ("metal", 6), ("parts", 14)),
+                        R(CraftCategory.Upgrade, "craft_att_magazine", "att_magazine", 1, 240f, 3, ("metal", 18), ("parts", 9)),
                         // Экипировка: сет «Мародёр»
                         R(CraftCategory.Equipment, "craft_helmet_scavenger", "helmet_scavenger", 1, 120f, 1, ("metal", 6), ("cloth", 2)),
                         R(CraftCategory.Equipment, "craft_boots_scavenger", "boots_scavenger", 1, 90f, 1, ("cloth", 4), ("metal", 2)),

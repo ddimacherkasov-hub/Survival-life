@@ -67,7 +67,7 @@ namespace SurvivalLife.EditorTools
             new Gun
             {
                 Id = "grenade_launcher", DevName = "Гранатомёт", Rarity = ItemRarity.Epic, Levels = 2, EffectsOf = "Shotgun", Ammo = "ammo_grenade",
-                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Magazine },
+                Slots = new[] { AttachmentSlot.Laser }, // в барабан больше четырёх снарядов не лезет
                 Setup = w =>
                 {
                     Numbers(w, 150f, 0.9f, 4, 3.6f, 3f, 18f, 22f, 30f, 0f);
@@ -128,6 +128,7 @@ namespace SurvivalLife.EditorTools
                 }
             }
             MeleeMenu.Build(items);
+            AttachmentsMenu.Build(items);
             AssetDatabase.SaveAssets();
             Debug.Log("[Weapons] Готово: стволов " + Guns.Length + ", ближнего боя " + MeleeMenu.Tools.Length + ".");
         }
