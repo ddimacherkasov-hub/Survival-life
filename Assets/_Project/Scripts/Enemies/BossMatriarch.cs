@@ -8,6 +8,7 @@ namespace SurvivalLife.Enemies
     /// <summary>
     /// Матка — босс Очистных. Огромная, почти не ходит: сидит в центральном резервуаре.
     /// - Веер плевков: 3 (в ярости 5) кислотных плевка веером в сторону героя.
+    ///   Жёстче (<see cref="BossDifficulty"/>): плевков больше, в ярости сразу второй веер — в промежутки первого.
     /// - Кислотные лужи: кидает сгустки по дуге (красные круги), на месте падения — лужа, которая жжёт и замедляет.
     /// - Выброс вблизи: подошёл вплотную — круг вокруг неё, потом удар кислотой и отталкивание.
     /// - Роды: раз в 16 с сама рожает личинку (не больше двух живых от неё); пока рожает, не атакует. Выключатель — givesBirth.
@@ -83,6 +84,7 @@ namespace SurvivalLife.Enemies
         private MatriarchAction current = MatriarchAction.None;
         private float actionEndTime;
         private Vector3 aimPoint;
+        private bool secondSpit;
         private Vector3 home;
         private float nextSpit;
         private float nextLob;
@@ -168,7 +170,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
-            if (distance <= spitMaxRange && Time.time >= nextLob)
+            if (distance <= (Hard != null ? HardLobRange : spitMaxRange) && Time.time >= nextLob)
             {
                 current = MatriarchAction.LobWindup;
                 actionEndTime = Time.time + lobWindup;
@@ -203,6 +205,16 @@ namespace SurvivalLife.Enemies
             {
                 case MatriarchAction.SpitWindup:
                     SpitFan();
+                    if (IsEnraged && !secondSpit && Hard != null && target != null)
+                    {
+                        secondSpit = true;
+                        current = MatriarchAction.SpitWindup;
+                        actionEndTime = Time.time + Hard.comboWindup;
+                        aimPoint = target.transform.position;
+                        Visual?.Attack();
+                        break;
+                    }
+                    secondSpit = false;
                     nextSpit = Time.time + spitCooldown * CooldownMultiplier;
                     break;
                 case MatriarchAction.LobWindup:
@@ -240,7 +252,7 @@ namespace SurvivalLife.Enemies
                 return false;
             }
             brood.RemoveAll(z => z == null || z.IsDead);
-            return brood.Count < birthMaxAlive;
+            return brood.Count < birthMaxAlive + ExtraMinions;
         }
 
         /// <summary>Личинка из клипа уже на полу — на её месте появляется настоящая и ползёт к герою.</summary>
@@ -262,13 +274,17 @@ namespace SurvivalLife.Enemies
             body?.Die();
         }
 
+        private const float MinSpitStep = 11f;
+        private const float HardLobRange = 34f; // дальше винтовки (32 м): безопасного места для стрельбы издали нет
+
         private void SpitFan()
         {
             if (spitPrefab == null || target == null)
             {
                 return;
             }
-            int count = IsEnraged ? enragedSpitCount : spitCount;
+            int plain = IsEnraged ? enragedSpitCount : spitCount;
+            int count = plain + ExtraShots;
             Vector3 origin = transform.position + Vector3.up * 0.6f * BodyScale + transform.forward * (0.8f * BodyScale);
             Vector3 aim = target.transform.position;
             if (body != null)
@@ -285,28 +301,36 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
-            float step = count > 1 ? spitSpreadAngle / (count - 1) : 0f;
+            // Лишние плевки делают веер шире, а промежутки не меньше, чем в ярости раньше: между струями можно встать
+            float step = count > 1 ? Mathf.Max(spitSpreadAngle / (count - 1), ExtraShots > 0 ? MinSpitStep : 0f) : 0f;
+            float first = -step * (count - 1) * 0.5f + (secondSpit ? step * 0.5f : 0f);
             for (int i = 0; i < count; i++)
             {
-                float angle = count > 1 ? -spitSpreadAngle * 0.5f + step * i : 0f;
+                float angle = count > 1 ? first + step * i : 0f;
                 Vector3 dir = Quaternion.Euler(0f, angle, 0f) * baseDir;
                 SpitProjectile spit = Instantiate(spitPrefab, origin, Quaternion.identity);
-                spit.Launch(origin, dir, spitSpeed, spitDamage, target);
+                // Жёстче: плевок долетает туда, откуда она начинает плевать; раньше гас на полпути, и издали её били бесплатно
+                spit.Launch(origin, dir, spitSpeed, Damage(spitDamage), target, Hard != null ? spitMaxRange : 0f);
             }
             NoiseEvents.Emit(transform.position, 15f);
         }
 
         private void LobPuddles()
         {
-            int count = IsEnraged ? enragedLobCount : lobCount;
+            int plain = IsEnraged ? enragedLobCount : lobCount;
+            int count = plain + ExtraShots;
             Vector3 origin = body != null ? body.Mouth : transform.position + Vector3.up * 1.8f * BodyScale;
             EffectPool.AcidSplash(origin, 0.7f);
             for (int i = 0; i < count; i++)
             {
                 Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle * lobSpread;
                 Vector3 point = aimPoint + new Vector3(offset.x, 0f, offset.y);
+                if (i == plain && target != null)
+                {
+                    point = LeadPoint(lobFlightTime); // одна — туда, куда герой бежит
+                }
                 TelegraphMarker.Spawn(point, puddleRadius, lobFlightTime, telegraphMaterial);
-                BossDebris.Launch(origin, point, lobFlightTime, puddleRadius * 0.6f, 6f, blobMaterial, 0.7f,
+                BossDebris.Launch(origin, point, lobFlightTime, puddleRadius * 0.6f, Damage(6f), blobMaterial, 0.7f,
                     landed => SpawnPuddle(landed), Resources.Load<GameObject>(EffectPool.AcidGlobPath));
             }
         }
@@ -328,7 +352,7 @@ namespace SurvivalLife.Enemies
         {
             var zone = new GameObject("AcidPuddle");
             zone.transform.position = new Vector3(position.x, 0f, position.z);
-            zone.AddComponent<HazardZone>().Setup(puddleRadius, puddleDuration, puddleDps, puddleSlow, hazardMaterial,
+            zone.AddComponent<HazardZone>().Setup(puddleRadius, puddleDuration, Damage(puddleDps), puddleSlow, hazardMaterial,
                 new Color(0.45f, 0.95f, 0.15f), new Color(0.75f, 1f, 0.35f), DamageType.Acid);
         }
 
@@ -336,7 +360,7 @@ namespace SurvivalLife.Enemies
         {
             if (target != null && target.IsAlive && FlatDistance(target.transform.position) <= burstRadius)
             {
-                DamageCalc.Apply(target, burstDamage, DamageType.Acid);
+                DamageCalc.Apply(target, Damage(burstDamage), DamageType.Acid);
                 if (target.TryGetComponent(out PlayerMovement movement))
                 {
                     Vector3 away = target.transform.position - transform.position;

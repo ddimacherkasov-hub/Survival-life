@@ -12,7 +12,8 @@ namespace SurvivalLife.Enemies
     /// бронебойные и взрывы — да.
     /// - Рывок: красная линия, потом несётся по ней. Врезался в колонну (<see cref="StunPillar"/>) — оглушён,
     ///   броня в оглушении не держит. Об стену — просто останавливается. Задел героя — урон и отбрасывание.
-    /// - Крюк на цепи: линия, потом бросок; попал — подтягивает героя к себе.
+    ///   Жёстче (<see cref="BossDifficulty"/>): промахнулся — сразу рвётся ещё раз (в ярости ещё два), линия видна каждый раз.
+    /// - Крюк на цепи: линия, потом бросок; попал — подтягивает героя к себе. Кидает туда, куда герой бежит.
     /// - Тесак: удар по кругу перед собой.
     /// - Ярость (50% HP): зовёт Бегунов, потом подзывает ещё.
     /// </summary>
@@ -74,6 +75,8 @@ namespace SurvivalLife.Enemies
         private float chargeTravelled;
         private float chargeLength;
         private bool chargeHitPlayer;
+        private int chargesLeft;      // сколько рывков подряд ещё осталось
+        private bool calledEarly;
         private float nextCharge;
         private float nextHook;
         private float nextCleaver;
@@ -103,7 +106,7 @@ namespace SurvivalLife.Enemies
         {
             base.OnEnraged();
             Visual?.Action("Roar", 1f); // рёв: руки и корпус, ноги идут дальше
-            CallMinions(minionsOnEnrage);
+            CallMinions(minionsOnEnrage + ExtraMinions);
             nextMinionCall = Time.time + minionCallInterval;
         }
 
@@ -121,8 +124,14 @@ namespace SurvivalLife.Enemies
         {
             if (IsEnraged && Time.time >= nextMinionCall)
             {
-                CallMinions(minionsPerCall);
+                CallMinions(minionsPerCall + ExtraMinions);
                 nextMinionCall = Time.time + minionCallInterval;
+            }
+
+            if (!calledEarly && ExtraMinions > 0 && health.Current <= health.Max * EarlyCallAt)
+            {
+                calledEarly = true;
+                CallMinions(ExtraMinions + 1); // первые Бегуны — ещё до ярости
             }
 
             if (current == ButcherAction.Charging)
@@ -163,14 +172,16 @@ namespace SurvivalLife.Enemies
 
             if (distance >= chargeMinRange && Time.time >= nextCharge && HasClearShot(targetPos, 3f))
             {
-                StartCharge(targetPos);
+                chargesLeft = Hard != null && Hard.comboRepeats > 0 ? Hard.comboRepeats + (IsEnraged ? 1 : 0) : 0;
+                StartCharge(targetPos, chargeWindup * (IsEnraged ? 0.8f : 1f));
                 return;
             }
 
             if (distance >= hookMinRange && distance <= hookMaxRange && Time.time >= nextHook
                 && HasClearShot(targetPos, distance))
             {
-                StartHook(targetPos, distance);
+                Vector3 aim = LeadPoint(hookWindup);
+                StartHook(aim, FlatDistance(aim));
                 return;
             }
 
@@ -186,13 +197,14 @@ namespace SurvivalLife.Enemies
 
         // ---------- Рывок ----------
 
-        private void StartCharge(Vector3 targetPos)
+        private const float EarlyCallAt = 0.8f;
+
+        private void StartCharge(Vector3 targetPos, float windup)
         {
             actionDirection = Flat(targetPos - transform.position);
             float obstacle = DistanceToObstacle(actionDirection, chargeMaxLength, out _);
             chargeLength = Mathf.Max(2f, obstacle);
             current = ButcherAction.ChargeWindup;
-            float windup = chargeWindup * (IsEnraged ? 0.8f : 1f);
             actionEndTime = Time.time + windup;
             TelegraphMarker.SpawnLine(transform.position, actionDirection, chargeLength + 1f, 2.2f * BodyScale * 0.6f,
                 windup, telegraphMaterial);
@@ -208,7 +220,7 @@ namespace SurvivalLife.Enemies
             if (!chargeHitPlayer && target != null && FlatDistance(target.transform.position) <= 0.75f * BodyScale + 0.6f)
             {
                 chargeHitPlayer = true;
-                target.TakeDamage(chargeDamage);
+                target.TakeDamage(Damage(chargeDamage));
                 if (target.TryGetComponent(out PlayerMovement movement))
                 {
                     Vector3 away = Flat(target.transform.position - transform.position);
@@ -251,12 +263,23 @@ namespace SurvivalLife.Enemies
         {
             current = ButcherAction.None;
             Visual?.SetFlag("Charge", false);
+            if (chargesLeft > 0 && !chargeHitPlayer && target != null && target.IsAlive
+                && FlatDistance(target.transform.position) >= RepeatMinRange && HasClearShot(target.transform.position, 3f))
+            {
+                chargesLeft--;
+                StartCharge(target.transform.position, Hard.comboWindup);
+                return;
+            }
+            chargesLeft = 0;
             nextCharge = Time.time + chargeCooldown * CooldownMultiplier;
             nextCleaver = Time.time + 0.4f;
         }
 
+        private const float RepeatMinRange = 4f;
+
         private void BecomeStunned()
         {
+            chargesLeft = 0; // колонна прерывает серию
             current = ButcherAction.Stunned;
             actionEndTime = Time.time + stunDuration * (IsEnraged ? 0.75f : 1f);
             Visual?.SetFlag("Charge", false);
@@ -299,7 +322,7 @@ namespace SurvivalLife.Enemies
                 if (along > 0f && along <= length && across <= hookWidth * 0.5f + 0.45f)
                 {
                     hit = true;
-                    target.TakeDamage(hookDamage);
+                    target.TakeDamage(Damage(hookDamage));
                     if (target.TryGetComponent(out PlayerMovement movement))
                     {
                         // Скорость, чтобы при затухании (25 м/с²) долететь почти до Мясника
@@ -408,7 +431,7 @@ namespace SurvivalLife.Enemies
                 delta.y = 0f;
                 if (delta.magnitude <= cleaverRadius)
                 {
-                    target.TakeDamage(cleaverDamage);
+                    target.TakeDamage(Damage(cleaverDamage));
                     if (target.TryGetComponent(out PlayerMovement movement) && d.sqrMagnitude > 0.01f)
                     {
                         movement.AddImpulse(d * 7f);
@@ -460,7 +483,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
             minions.RemoveAll(m => m == null || m.IsDead);
-            int toSpawn = Mathf.Min(count, maxMinionsAlive - minions.Count);
+            int toSpawn = Mathf.Min(count, maxMinionsAlive + ExtraMinions - minions.Count);
             for (int i = 0; i < toSpawn; i++)
             {
                 float angle = (360f / Mathf.Max(1, toSpawn)) * i + Random.Range(-20f, 20f);

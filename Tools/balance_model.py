@@ -55,6 +55,12 @@ W = {n[2:]: A[n] for n in A if n.startswith('W_')}
 Z = {n[2:]: A[n] for n in A if n.startswith('Z_')}
 R = {n[2:]: A[n] for n in A if n.startswith('R_')}
 
+# Жёсткость боссов (Data/Bosses/BD_*): здоровье = maxHealth × health, если галочка enabled стоит
+for _z in Z.values():
+    _d = A.get(_z.get('bossDifficulty') or '')
+    if _d and _d.get('enabled') == '1':
+        _z['maxHealth'] = str(float(_z['maxHealth']) * float(_d['health']))
+
 
 def f(d, key, default):
     v = d.get(key)

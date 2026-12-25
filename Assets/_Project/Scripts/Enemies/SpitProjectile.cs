@@ -23,7 +23,8 @@ namespace SurvivalLife.Enemies
         private Health target;
         private float nextDrip;
 
-        public void Launch(Vector3 position, Vector3 dir, float projectileSpeed, float projectileDamage, Health targetHealth)
+        public void Launch(Vector3 position, Vector3 dir, float projectileSpeed, float projectileDamage, Health targetHealth,
+            float range = 0f)
         {
             transform.position = position;
             direction = dir.normalized;
@@ -31,6 +32,10 @@ namespace SurvivalLife.Enemies
             damage = projectileDamage;
             target = targetHealth;
             traveled = 0f;
+            if (range > 0f)
+            {
+                maxDistance = range;
+            }
         }
 
         private void Update()

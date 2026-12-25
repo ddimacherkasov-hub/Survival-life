@@ -8,7 +8,8 @@ namespace SurvivalLife.Enemies
     /// <summary>
     /// Бугай — босс Автосвалки. Огромный и медленный.
     /// - Бросок обломков по дуге: красный круг на месте падения, урон по площади. В ярости — 3 обломка веером.
-    /// - Топот, если герой рядом: замах (круг вокруг босса), потом урон + отбрасывание.
+    ///   Жёстче (<see cref="BossDifficulty"/>): ещё один обломок летит туда, куда герой бежит.
+    /// - Топот, если герой рядом: замах (круг вокруг босса), потом урон + отбрасывание. В ярости топает второй раз, шире.
     /// - Удар рукой вплотную.
     /// - Слабость: попадания по ногам — повышенный урон (ZombieData.legshotBonus) и накопительное замедление.
     /// Ярость (50% HP): быстрее ходит и чаще атакует.
@@ -51,6 +52,8 @@ namespace SurvivalLife.Enemies
 
         private BruteAction current = BruteAction.None;
         private float actionEndTime;
+        private float stompNow;      // радиус этого топота
+        private bool secondStomp;
         private Vector3 throwTarget;
         private float nextThrow;
         private float nextStomp;
@@ -147,7 +150,7 @@ namespace SurvivalLife.Enemies
                         StartPunch(MinPunchWindup); // замах не угадали — бьёт сразу
                     }
                     Visual?.ActionRate("Punch", PunchWindup);
-                    target.TakeDamage(data != null ? data.attackDamage : 25f);
+                    target.TakeDamage(Damage(data != null ? data.attackDamage : 25f));
                     nextMelee = Time.time + (data != null ? data.attackCooldown : 1.6f) * CooldownMultiplier;
                 }
                 return;
@@ -156,12 +159,14 @@ namespace SurvivalLife.Enemies
             MoveTo(targetPos);
         }
 
-        private void StartStomp()
+        private void StartStomp() => StartStomp(stompRadius, stompWindup * (IsEnraged ? 0.8f : 1f));
+
+        private void StartStomp(float radius, float windup)
         {
             current = BruteAction.StompWindup;
-            float windup = stompWindup * (IsEnraged ? 0.8f : 1f);
+            stompNow = radius;
             actionEndTime = Time.time + windup;
-            TelegraphMarker.Spawn(transform.position, stompRadius, windup, telegraphMaterial, transform, cracks: true);
+            TelegraphMarker.Spawn(transform.position, radius, windup, telegraphMaterial, transform, cracks: true);
             Visual?.Action("Stomp", windup); // ступня бьёт в землю, когда круг заполнился
         }
 
@@ -181,6 +186,13 @@ namespace SurvivalLife.Enemies
             if (finished == BruteAction.StompWindup)
             {
                 DoStomp();
+                if (IsEnraged && !secondStomp && Hard != null && Hard.comboRadius > 0f)
+                {
+                    secondStomp = true;
+                    StartStomp(stompRadius * Hard.comboRadius, Hard.comboWindup); // круг шире: отбежал чуть-чуть — не хватит
+                    return;
+                }
+                secondStomp = false;
                 nextStomp = Time.time + stompCooldown * CooldownMultiplier;
                 nextMelee = Time.time + 0.6f;
             }
@@ -203,12 +215,12 @@ namespace SurvivalLife.Enemies
                 }
                 Vector3 d = h.transform.position - transform.position;
                 d.y = 0f;
-                if (d.magnitude > stompRadius)
+                if (d.magnitude > stompNow)
                 {
                     continue;
                 }
 
-                h.TakeDamage(stompDamage);
+                h.TakeDamage(Damage(stompDamage));
                 if (h.TryGetComponent(out PlayerMovement movement))
                 {
                     Vector3 dir = d.sqrMagnitude > 0.01f ? d.normalized : transform.forward;
@@ -216,8 +228,8 @@ namespace SurvivalLife.Enemies
                 }
             }
 
-            TelegraphMarker.SpawnCracks(transform.position, stompRadius, 2.2f, telegraphMaterial);
-            EffectPool.Stomp(transform.position, stompRadius);
+            TelegraphMarker.SpawnCracks(transform.position, stompNow, 2.2f, telegraphMaterial);
+            EffectPool.Stomp(transform.position, stompNow);
             NoiseEvents.Emit(transform.position, 18f);
             IsometricCameraFollow.ShakeMain(0.45f, 0.45f);
         }
@@ -235,17 +247,27 @@ namespace SurvivalLife.Enemies
             dir.y = 0f;
             float flight = throwFlightTime;
 
-            for (int i = 0; i < count; i++)
+            int extra = target != null ? ExtraShots : 0;
+            for (int i = 0; i < count + extra; i++)
             {
                 Vector3 point = throwTarget;
-                if (i > 0)
+                if (i >= count)
+                {
+                    // На опережение: бежишь прямо — попадёт, свернул — мимо
+                    point = LeadPoint(flight * (1f + 0.5f * (i - count)));
+                    if ((point - throwTarget).sqrMagnitude < 1f)
+                    {
+                        continue; // герой стоит — второй в ту же точку не нужен
+                    }
+                }
+                else if (i > 0)
                 {
                     // Веер: по бокам от героя
                     Vector3 side = Vector3.Cross(Vector3.up, dir.normalized) * (i == 1 ? 3.2f : -3.2f);
                     point += side;
                 }
                 TelegraphMarker.Spawn(point, throwRadius, flight, telegraphMaterial);
-                BossDebris.Launch(origin, point, flight, throwRadius, throwDamage, debrisMaterial, DebrisSize,
+                BossDebris.Launch(origin, point, flight, throwRadius, Damage(throwDamage), debrisMaterial, DebrisSize,
                     model: debrisModel, rotation: held);
             }
         }

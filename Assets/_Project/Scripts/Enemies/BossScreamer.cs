@@ -11,6 +11,7 @@ namespace SurvivalLife.Enemies
     /// - держит дистанцию: подошёл ближе <see cref="fleeDistance"/> — убегает в палату подальше от героя;
     /// - орёт (красный круг вокруг — вблизи крик бьёт и отталкивает): на крик сбегаются все зомби
     ///   больницы (шум), ближние на время ускоряются, из палат выбегают новые — прячется за толпой;
+    /// - жёстче (<see cref="BossDifficulty"/>): визжит в героя — красная полоса, потом урон и отбрасывание. Стоит, пока визжит;
     /// - слабость: хедшоты (ZombieData.headshotBonus 1.5 → у винтовки ×3).
     /// Ярость (50% HP): орёт чаще и зовёт больше.
     /// </summary>
@@ -46,6 +47,10 @@ namespace SurvivalLife.Enemies
 
         private readonly List<ZombieAI> minions = new List<ZombieAI>();
         private bool screaming;
+        private bool shrieking;       // визг по линии, а не крик вокруг
+        private Vector3 shriekDirection;
+        private float shriekLength;
+        private float nextShriek;
         private float screamEndTime;
         private float nextScream;
         private float nextRepath;
@@ -58,6 +63,7 @@ namespace SurvivalLife.Enemies
         {
             base.Start();
             nextScream = Time.time + 1.5f;
+            nextShriek = Time.time + 5f;
         }
 
         protected override void OnEnraged()
@@ -71,14 +77,26 @@ namespace SurvivalLife.Enemies
             if (screaming)
             {
                 StopMoving();
-                if (target != null)
+                if (shrieking)
+                {
+                    FaceTowards(transform.position + shriekDirection, 500f);
+                }
+                else if (target != null)
                 {
                     FaceTowards(target.transform.position, 500f);
                 }
                 if (Time.time >= screamEndTime)
                 {
                     screaming = false;
-                    DoScream();
+                    if (shrieking)
+                    {
+                        shrieking = false;
+                        DoShriek();
+                    }
+                    else
+                    {
+                        DoScream();
+                    }
                 }
                 return;
             }
@@ -100,7 +118,7 @@ namespace SurvivalLife.Enemies
                     Visual.Attack();
                     faceScratchUntil = Time.time + 0.32f;
                 }
-                target.TakeDamage(data != null ? data.attackDamage : 8f);
+                target.TakeDamage(Damage(data != null ? data.attackDamage : 8f));
                 nextScratch = Time.time + (data != null ? data.attackCooldown : 1.2f);
             }
 
@@ -108,6 +126,20 @@ namespace SurvivalLife.Enemies
             {
                 StartScream();
                 return;
+            }
+
+            if (Hard != null && Time.time >= nextShriek)
+            {
+                float windup = Hard.lineWindup * (IsEnraged ? 0.85f : 1f);
+                if (TryAimLine(ShriekMinRange, windup, out shriekDirection, out shriekLength))
+                {
+                    screaming = true;
+                    shrieking = true;
+                    screamEndTime = Time.time + windup;
+                    if (Visual != null) Visual.Scream(windup);
+                    return;
+                }
+                nextShriek = Time.time + 0.3f; // не видит героя — попробует чуть позже
             }
 
             if (distance < fleeDistance)
@@ -191,6 +223,27 @@ namespace SurvivalLife.Enemies
             return bestScore > float.MinValue;
         }
 
+        // ---------- Визг по линии ----------
+
+        private const float ShriekMinRange = 3f;
+        private const float ShriekKnockback = 11f;
+
+        private void DoShriek()
+        {
+            nextShriek = Time.time + Hard.lineCooldown * (IsEnraged ? 0.75f : 1f);
+            if (target != null && target.IsAlive
+                && InLine(target.transform.position, transform.position, shriekDirection, shriekLength, Hard.lineWidth))
+            {
+                target.TakeDamage(Hard.lineDamage);
+                if (target.TryGetComponent(out PlayerMovement movement))
+                {
+                    movement.AddImpulse(shriekDirection * ShriekKnockback);
+                }
+            }
+            NoiseEvents.Emit(transform.position, 25f);
+            IsometricCameraFollow.ShakeMain(0.25f, 0.35f);
+        }
+
         // ---------- Крик ----------
 
         private void StartScream()
@@ -227,7 +280,7 @@ namespace SurvivalLife.Enemies
             // Вблизи крик бьёт по ушам и отталкивает
             if (target != null && target.IsAlive && FlatDistance(target.transform.position) <= blastRadius)
             {
-                target.TakeDamage(blastDamage);
+                target.TakeDamage(Damage(blastDamage));
                 if (target.TryGetComponent(out PlayerMovement movement))
                 {
                     Vector3 away = target.transform.position - transform.position;
@@ -236,7 +289,7 @@ namespace SurvivalLife.Enemies
                 }
             }
 
-            CallMinions(IsEnraged ? enragedMinionsPerScream : minionsPerScream);
+            CallMinions((IsEnraged ? enragedMinionsPerScream : minionsPerScream) + ExtraMinions);
             IsometricCameraFollow.ShakeMain(0.2f, 0.5f);
         }
 
@@ -248,7 +301,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
             minions.RemoveAll(m => m == null || m.IsDead);
-            int toSpawn = Mathf.Min(count, maxMinionsAlive - minions.Count);
+            int toSpawn = Mathf.Min(count, maxMinionsAlive + ExtraMinions - minions.Count);
             for (int i = 0; i < toSpawn; i++)
             {
                 Vector3 position = PickMinionSpawn();

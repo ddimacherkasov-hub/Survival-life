@@ -11,6 +11,8 @@ namespace SurvivalLife.Enemies
     /// - Огненная волна: красный круг вокруг, потом кольцо огня до края круга — уйти за край.
     /// - Горящие обломки по дуге: на месте падения горит.
     /// - Удар вблизи поджигает.
+    /// - Жёстче (<see cref="BossDifficulty"/>): бьёт по земле — огненная дорога к герою (сначала полоса), обломок на опережение,
+    ///   в ярости за волной сразу вторая, шире.
     /// Ярость (50% HP): след горит дольше, волны чаще, обломки по два.
     /// Модель (клипы Wave, Throw, Slam) и огонь на ней (<see cref="PyroFire"/>) только показывают атаки: урон и время — отсюда.
     /// </summary>
@@ -21,6 +23,7 @@ namespace SurvivalLife.Enemies
             None,
             WaveWindup,
             ThrowWindup,
+            RoadWindup,
         }
 
         [Header("Огненный след")]
@@ -68,6 +71,11 @@ namespace SurvivalLife.Enemies
         private float nextThrow;
         private float nextMelee;
         private Vector3 lastTrailPoint;
+        private float waveNow;       // радиус этой волны
+        private bool secondWave;
+        private float nextRoad;
+        private Vector3 roadDirection;
+        private float roadLength;
 
         // Только вид: огонь на модели, замах рукой, уголь в руке перед броском
         private const float DebrisSize = 0.8f;
@@ -93,6 +101,7 @@ namespace SurvivalLife.Enemies
             base.Start();
             nextWave = Time.time + 3f;
             nextThrow = Time.time + 1.5f;
+            nextRoad = Time.time + 6f;
             lastTrailPoint = transform.position;
         }
 
@@ -133,6 +142,10 @@ namespace SurvivalLife.Enemies
                 {
                     FaceTowards(throwTarget);
                 }
+                else if (current == PyroAction.RoadWindup)
+                {
+                    FaceTowards(transform.position + roadDirection, 400f);
+                }
                 if (Time.time >= actionEndTime)
                 {
                     FinishAction();
@@ -156,6 +169,18 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
+            if (Hard != null && Time.time >= nextRoad)
+            {
+                if (TryAimLine(RoadMinRange, Hard.lineWindup, out roadDirection, out roadLength))
+                {
+                    current = PyroAction.RoadWindup;
+                    actionEndTime = Time.time + Hard.lineWindup;
+                    Visual?.Action("Slam", Hard.lineWindup); // рука бьёт в землю, когда полоса заполнилась
+                    return;
+                }
+                nextRoad = Time.time + 0.3f;
+            }
+
             if (distance >= throwMinRange && distance <= throwMaxRange && Time.time >= nextThrow)
             {
                 current = PyroAction.ThrowWindup;
@@ -173,8 +198,8 @@ namespace SurvivalLife.Enemies
                 if (Time.time >= nextMelee)
                 {
                     swing.Landed(Visual);
-                    target.TakeDamage(data != null ? data.attackDamage : 25f);
-                    BurnEffect.Apply(target, meleeBurnDps, meleeBurnDuration);
+                    target.TakeDamage(Damage(data != null ? data.attackDamage : 25f));
+                    BurnEffect.Apply(target, Damage(meleeBurnDps), meleeBurnDuration);
                     nextMelee = Time.time + (data != null ? data.attackCooldown : 1.6f) * CooldownMultiplier;
                 }
                 return;
@@ -206,16 +231,40 @@ namespace SurvivalLife.Enemies
         {
             var zone = new GameObject("PyroFire");
             zone.transform.position = new Vector3(position.x, 0f, position.z);
-            zone.AddComponent<HazardZone>().Setup(radius, duration, dps, 1f, hazardMaterial,
+            zone.AddComponent<HazardZone>().Setup(radius, duration, Damage(dps), 1f, hazardMaterial,
                 new Color(1f, 0.4f, 0.08f), new Color(1f, 0.75f, 0.2f), DamageType.Fire, 3f, 2f);
         }
 
-        private void StartWave()
+        private const float RoadMinRange = 5f;
+        private const float RoadStep = 2.6f;
+        private const float RoadFireTime = 4f;
+
+        /// <summary>Огненная дорога: полоса вспыхивает вся сразу и ещё немного горит.</summary>
+        private void LightRoad()
+        {
+            Vector3 start = transform.position;
+            if (target != null && target.IsAlive
+                && InLine(target.transform.position, start, roadDirection, roadLength, Hard.lineWidth))
+            {
+                target.TakeDamage(Hard.lineDamage);
+                BurnEffect.Apply(target, Damage(meleeBurnDps), meleeBurnDuration);
+            }
+            for (float along = RoadStep; along <= roadLength; along += RoadStep)
+            {
+                SpawnFire(start + roadDirection * along, Hard.lineWidth * 0.5f, RoadFireTime, trailDps);
+            }
+            IsometricCameraFollow.ShakeMain(0.3f, 0.35f);
+            NoiseEvents.Emit(start, 20f);
+        }
+
+        private void StartWave() => StartWave(waveRadius, waveWindup * (IsEnraged ? 0.85f : 1f));
+
+        private void StartWave(float radius, float windup)
         {
             current = PyroAction.WaveWindup;
-            float windup = waveWindup * (IsEnraged ? 0.85f : 1f);
+            waveNow = radius;
             actionEndTime = Time.time + windup;
-            TelegraphMarker.Spawn(transform.position, waveRadius, windup, telegraphMaterial, transform);
+            TelegraphMarker.Spawn(transform.position, radius, windup, telegraphMaterial, transform);
             Visual?.Action("Wave", windup); // раскрывает топку, когда круг заполнился
             if (fire != null)
             {
@@ -230,7 +279,7 @@ namespace SurvivalLife.Enemies
 
             if (finished == PyroAction.WaveWindup)
             {
-                FireWave.Spawn(transform.position, waveRadius, waveDuration, waveDamage, waveBurnDps,
+                FireWave.Spawn(transform.position, waveNow, waveDuration, Damage(waveDamage), Damage(waveBurnDps),
                     waveBurnDuration, flameMaterial);
                 if (fire != null)
                 {
@@ -238,6 +287,13 @@ namespace SurvivalLife.Enemies
                 }
                 IsometricCameraFollow.ShakeMain(0.35f, 0.4f);
                 NoiseEvents.Emit(transform.position, 20f);
+                if (IsEnraged && !secondWave && Hard != null && Hard.comboRadius > 0f)
+                {
+                    secondWave = true;
+                    StartWave(waveRadius * Hard.comboRadius, Hard.comboWindup);
+                    return;
+                }
+                secondWave = false;
                 nextWave = Time.time + waveCooldown * CooldownMultiplier;
                 nextMelee = Time.time + 0.5f;
             }
@@ -245,6 +301,12 @@ namespace SurvivalLife.Enemies
             {
                 ThrowDebris();
                 nextThrow = Time.time + throwCooldown * CooldownMultiplier;
+            }
+            else if (finished == PyroAction.RoadWindup)
+            {
+                LightRoad();
+                nextRoad = Time.time + Hard.lineCooldown * (IsEnraged ? 0.75f : 1f);
+                nextMelee = Time.time + 0.5f;
             }
         }
 
@@ -259,11 +321,20 @@ namespace SurvivalLife.Enemies
             dir.y = 0f;
             Vector3 side = dir.sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, dir.normalized) : Vector3.right;
 
-            for (int i = 0; i < count; i++)
+            int extra = target != null ? ExtraShots : 0;
+            for (int i = 0; i < count + extra; i++)
             {
                 Vector3 point = throwTarget + (count > 1 ? side * (i == 0 ? -2.5f : 2.5f) : Vector3.zero);
+                if (i >= count)
+                {
+                    point = LeadPoint(throwFlightTime * (1f + 0.5f * (i - count))); // туда, куда герой бежит
+                    if ((point - throwTarget).sqrMagnitude < 1f)
+                    {
+                        continue;
+                    }
+                }
                 TelegraphMarker.Spawn(point, throwRadius, throwFlightTime, telegraphMaterial);
-                BossDebris.Launch(origin, point, throwFlightTime, throwRadius, throwDamage, debrisMaterial, DebrisSize,
+                BossDebris.Launch(origin, point, throwFlightTime, throwRadius, Damage(throwDamage), debrisMaterial, DebrisSize,
                     landed => SpawnFire(landed, throwFireRadius, throwFireDuration, trailDps + 2f), debrisModel, held);
             }
         }

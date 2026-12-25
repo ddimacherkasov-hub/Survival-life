@@ -1,0 +1,54 @@
+using UnityEngine;
+
+namespace SurvivalLife.Enemies
+{
+    /// <summary>
+    /// Насколько жёстче босс, чем задано в сцене и в <see cref="ZombieData"/> (Data/Bosses/BD_*.asset, ссылка — ZombieData.bossDifficulty).
+    /// Сцены пересоздавать не нужно: числа умножаются при запуске. Вернуть прежнего босса — снять галочку <see cref="enabled"/>.
+    /// Новые удары каждый босс берёт отсюда же: 0 — удара нет.
+    /// </summary>
+    [CreateAssetMenu(fileName = "BD_NewBoss", menuName = "Survival Life/Boss Difficulty")]
+    public class BossDifficulty : ScriptableObject
+    {
+        [Tooltip("Снять — босс дерётся как до 25.12.2026")]
+        public bool enabled = true;
+
+        [Header("Множители")]
+        [Tooltip("Здоровье: ZombieData.maxHealth × это")]
+        [Min(0.1f)] public float health = 1f;
+        [Tooltip("Весь урон босса, вместе с огнём и кислотой на земле")]
+        [Min(0f)] public float damage = 1f;
+        [Tooltip("Скорость ходьбы")]
+        [Min(0.1f)] public float speed = 1f;
+        [Tooltip("Перезарядка ударов: 0.85 — бьёт чаще на 15%")]
+        [Range(0.3f, 2f)] public float cooldown = 1f;
+        [Tooltip("Ярость начинается при этой доле здоровья (0 — как в сцене)")]
+        [Range(0f, 1f)] public float enrageAt;
+
+        [Header("Прицел")]
+        [Tooltip("Второй снаряд летит туда, куда герой бежит: 1 — точно на опережение, 0 — без опережения. " +
+                 "Красный круг виден заранее, спасает смена направления")]
+        [Range(0f, 1f)] public float lead;
+
+        [Header("Больше того же")]
+        [Tooltip("Лишние снаряды: обломки, плевки, лужи, коробки, гранаты")]
+        [Min(0)] public int extraShots;
+        [Tooltip("Лишние помощники за раз (и столько же к пределу живых)")]
+        [Min(0)] public int extraMinions;
+
+        [Header("Новый удар")]
+        [Tooltip("Повторы подряд: рывок Мясника. В ярости на один больше")]
+        [Min(0)] public int comboRepeats;
+        [Tooltip("Предупреждение перед повтором, с: второй топот, рывок, волна, веер")]
+        [Min(0.2f)] public float comboWindup = 0.9f;
+        [Tooltip("Второй топот и вторая волна: радиус × это (0 — второго нет). Только в ярости")]
+        [Min(0f)] public float comboRadius;
+        [Tooltip("Удар по линии (визг Крикуна, огненная дорога Пиромана): раз в столько секунд, 0 — нет")]
+        [Min(0f)] public float lineCooldown;
+        [Min(0.2f)] public float lineWindup = 1f;
+        [Min(1f)] public float lineLength = 18f;
+        [Min(0.5f)] public float lineWidth = 2.6f;
+        [Tooltip("Урон линии (на общий множитель не умножается)")]
+        [Min(0f)] public float lineDamage = 15f;
+    }
+}

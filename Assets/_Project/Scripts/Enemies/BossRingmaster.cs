@@ -15,6 +15,7 @@ namespace SurvivalLife.Enemies
     /// - Прыжки между сценами в облаке конфетти (по таймеру и когда герой подошёл); двойники при этом переставляются.
     /// - Подошёл вплотную: иногда сначала бьёт палочкой (красный круг вокруг него), потом исчезает.
     /// - «Сюрпризы»: коробки по дуге (красный круг) — взрыв, огонь или кислота.
+    ///   Жёстче (<see cref="BossDifficulty"/>): коробок больше, одна — на опережение; лопнул двойника — из него вылетает коробка.
     /// - Марш: громкоговорители зовут «зрителей» (зомби). Прострелить громкоговоритель — волн оттуда больше нет.
     /// - Ярость: американские горки — вагонетки по рельсам через арену (путь подсвечивается).
     /// Брони нет, взрывы ×1.5 (ZombieData).
@@ -145,7 +146,20 @@ namespace SurvivalLife.Enemies
                         d.Dress(data.skin, BodyScale, wandTrailMaterial); // та же модель, но без тени
                     }
                     d.Hide();
+                    if (Hard != null)
+                    {
+                        d.Popped += OnDecoyPopped;
+                    }
                 }
+            }
+        }
+
+        /// <summary>Выстрелил в копию — получи сюрприз: коробка летит оттуда, где она стояла.</summary>
+        private void OnDecoyPopped(Vector3 where)
+        {
+            if (!IsDead && IsAwake && target != null)
+            {
+                ThrowSurprise(where + Vector3.up * 1.2f, target.transform.position);
             }
         }
 
@@ -198,7 +212,7 @@ namespace SurvivalLife.Enemies
                 {
                     if (distance <= caneRange * BodyScale)
                     {
-                        target.TakeDamage(data != null ? data.attackDamage : 18f);
+                        target.TakeDamage(Damage(data != null ? data.attackDamage : 18f));
                     }
                     Jump(true);
                 }
@@ -230,12 +244,21 @@ namespace SurvivalLife.Enemies
 
             if (IsEnraged && coasterTracks.Count > 0 && Time.time >= nextCoaster)
             {
-                CoasterTrack track = coasterTracks[Random.Range(0, coasterTracks.Count)];
-                RollerCoasterRun.Launch(track.points, coasterWarning, coasterSpeed, coasterDamage, cartMaterial,
-                    telegraphMaterial, cartModel);
+                int track = Random.Range(0, coasterTracks.Count);
+                LaunchCoaster(track, coasterWarning);
+                if (Hard != null && Hard.comboRepeats > 0 && coasterTracks.Count > 1)
+                {
+                    // Вторая вагонетка — по другим рельсам и чуть позже: оба пути видны заранее
+                    LaunchCoaster((track + 1 + Random.Range(0, coasterTracks.Count - 1)) % coasterTracks.Count,
+                        coasterWarning + Hard.comboWindup);
+                }
                 nextCoaster = Time.time + coasterInterval;
             }
         }
+
+        private void LaunchCoaster(int track, float warning) =>
+            RollerCoasterRun.Launch(coasterTracks[track].points, warning, coasterSpeed, Damage(coasterDamage), cartMaterial,
+                telegraphMaterial, cartModel);
 
         // ---------- Удар палочкой ----------
 
@@ -396,7 +419,7 @@ namespace SurvivalLife.Enemies
             NoiseEvents.Emit(transform.position, 15f);
 
             // Двойники — на другие сцены
-            int count = Mathf.Min(IsEnraged ? enragedDecoyCount : decoyCount, decoys.Length, stagePoints.Length - 1);
+            int count = Mathf.Min((IsEnraged ? enragedDecoyCount : decoyCount) + ExtraMinions, decoys.Length, stagePoints.Length - 1);
             var used = new HashSet<int> { stage };
             for (int i = 0; i < decoys.Length; i++)
             {
@@ -478,18 +501,23 @@ namespace SurvivalLife.Enemies
 
         private void ThrowSurprises(Vector3 targetPos)
         {
-            int count = IsEnraged ? 2 : 1;
+            int plain = IsEnraged ? 2 : 1;
+            int count = plain + ExtraShots;
             // Из светящегося кончика палочки; нет модели — над головой, как раньше
             Vector3 origin = body != null ? body.WandTip : transform.position + Vector3.up * 1.8f * BodyScale;
             for (int i = 0; i < count; i++)
             {
                 Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle * 4f;
-                Vector3 point = targetPos + new Vector3(offset.x, 0f, offset.y);
-                int kind = Random.Range(0, 3); // 0 взрыв, 1 огонь, 2 кислота
-                TelegraphMarker.Spawn(point, surpriseRadius, surpriseFlightTime, telegraphMaterial);
-                BossDebris.Launch(origin, point, surpriseFlightTime, surpriseRadius * 0.5f, 5f, giftMaterial, 0.7f,
-                    landed => OpenSurprise(landed, kind), giftModel);
+                ThrowSurprise(origin, i == plain ? LeadPoint(surpriseFlightTime) : targetPos + new Vector3(offset.x, 0f, offset.y));
             }
+        }
+
+        private void ThrowSurprise(Vector3 origin, Vector3 point)
+        {
+            int kind = Random.Range(0, 3); // 0 взрыв, 1 огонь, 2 кислота
+            TelegraphMarker.Spawn(point, surpriseRadius, surpriseFlightTime, telegraphMaterial);
+            BossDebris.Launch(origin, point, surpriseFlightTime, surpriseRadius * 0.5f, Damage(5f), giftMaterial, 0.7f,
+                landed => OpenSurprise(landed, kind), giftModel);
         }
 
         private void OpenSurprise(Vector3 point, int kind)
@@ -523,7 +551,7 @@ namespace SurvivalLife.Enemies
                 d.y = 0f;
                 if (d.magnitude <= surpriseRadius)
                 {
-                    DamageCalc.Apply(h, surpriseExplosionDamage, DamageType.Explosive);
+                    DamageCalc.Apply(h, Damage(surpriseExplosionDamage), DamageType.Explosive);
                 }
             }
             if (EffectPool.Explosion(point, surpriseRadius))
@@ -549,7 +577,7 @@ namespace SurvivalLife.Enemies
         {
             var zone = new GameObject("Surprise_" + type);
             zone.transform.position = new Vector3(point.x, 0f, point.z);
-            zone.AddComponent<HazardZone>().Setup(surpriseRadius, surpriseZoneDuration, surpriseZoneDps, slow,
+            zone.AddComponent<HazardZone>().Setup(surpriseRadius, surpriseZoneDuration, Damage(surpriseZoneDps), slow,
                 hazardMaterial, outer, inner, type, type == DamageType.Fire ? 3f : 0f, type == DamageType.Fire ? 2f : 0f);
         }
 

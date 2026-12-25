@@ -14,6 +14,7 @@ namespace SurvivalLife.Enemies
     /// (IsRaiderLeaderRecovering) — в лагере его нет, охрана на месте.
     /// В бою: держит дистанцию 8–15 м, перебегает; очередь из автомата; вблизи — обрез веером;
     /// гранаты (красный круг); поднимает тревогу всем рейдерам лагеря; в ярости и по таймеру зовёт подкрепление.
+    /// Жёстче (<see cref="BossDifficulty"/>): очередь длиннее, гранаты по две — одна туда, куда герой бежит, подкрепления больше.
     /// Модель и <see cref="SorvanetsBody"/> только показывают: пули видно из дула, гранату — из руки. Урон, разброс и
     /// частота те же, что на кубиках; если рука ещё занята, выстрел чуть ждёт, а перезарядка считается от срока.
     /// </summary>
@@ -135,7 +136,7 @@ namespace SurvivalLife.Enemies
         protected override void OnEnraged()
         {
             base.OnEnraged();
-            CallReinforcements(reinforcementsOnEnrage);
+            CallReinforcements(reinforcementsOnEnrage + ExtraMinions);
             nextReinforcements = Time.time + reinforcementInterval;
         }
 
@@ -176,7 +177,7 @@ namespace SurvivalLife.Enemies
 
             if (Time.time >= nextReinforcements)
             {
-                CallReinforcements(reinforcementsPerCall);
+                CallReinforcements(reinforcementsPerCall + ExtraMinions);
                 nextReinforcements = Time.time + reinforcementInterval;
             }
 
@@ -187,7 +188,7 @@ namespace SurvivalLife.Enemies
             }
             if (shotDue >= 0f && (body == null || body.SawedReady || Time.time >= shotDue + HandPatience))
             {
-                FireFan(shotgunPellets, shotgunDamage, shotgunSpread, shotgunRange + 2f,
+                FireFan(shotgunPellets, Damage(shotgunDamage), shotgunSpread, shotgunRange + 2f,
                     body != null && body.SawedReady ? body.SawedMuzzle : (Vector3?)null);
                 if (body != null)
                 {
@@ -205,7 +206,7 @@ namespace SurvivalLife.Enemies
                 nextGrenade = Time.time + grenadeCooldown * CooldownMultiplier;
                 if (body == null)
                 {
-                    ThrowGrenade(targetPos);
+                    ThrowGrenades(targetPos);
                 }
                 else
                 {
@@ -221,7 +222,7 @@ namespace SurvivalLife.Enemies
             }
             if (body != null && body.TakeGrenade())
             {
-                ThrowGrenade(targetPos);
+                ThrowGrenades(targetPos);
             }
 
             // Очередь из автомата
@@ -263,13 +264,13 @@ namespace SurvivalLife.Enemies
             {
                 body.Burst();
             }
-            for (int i = 0; i < burstSize; i++)
+            for (int i = 0; i < burstSize + (Hard != null ? Hard.comboRepeats : 0); i++)
             {
                 if (target == null || escaping || IsFinished)
                 {
                     yield break;
                 }
-                FireFan(1, burstDamage, burstSpread, burstRange, body != null ? body.RifleMuzzle : (Vector3?)null);
+                FireFan(1, Damage(burstDamage), burstSpread, burstRange, body != null ? body.RifleMuzzle : (Vector3?)null);
                 if (body != null)
                 {
                     body.FlashRifle();
@@ -300,6 +301,20 @@ namespace SurvivalLife.Enemies
                 RaiderBullet.Fire(origin, shot, 48f, damage, range, player, bulletMaterial, muzzle, transform.position);
             }
             NoiseEvents.Emit(transform.position, 20f);
+        }
+
+        /// <summary>Одна в героя, лишние — туда, куда он бежит. Стоит на месте — лишних нет.</summary>
+        private void ThrowGrenades(Vector3 point)
+        {
+            ThrowGrenade(point);
+            for (int i = 0; i < ExtraShots; i++)
+            {
+                Vector3 ahead = LeadPoint(1f + 0.5f * i);
+                if ((ahead - point).sqrMagnitude > 4f)
+                {
+                    ThrowGrenade(ahead);
+                }
+            }
         }
 
         private void ThrowGrenade(Vector3 point)
@@ -382,7 +397,7 @@ namespace SurvivalLife.Enemies
                 body.Whistle();
             }
             reinforcements.RemoveAll(r => r == null || r.IsDead);
-            int toSpawn = Mathf.Min(count, maxReinforcementsAlive - reinforcements.Count);
+            int toSpawn = Mathf.Min(count, maxReinforcementsAlive + ExtraMinions - reinforcements.Count);
             Vector3 heroPos = target != null ? target.transform.position : transform.position;
             for (int i = 0; i < toSpawn; i++)
             {

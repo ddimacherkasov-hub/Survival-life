@@ -42,6 +42,10 @@ namespace SurvivalLife.Enemies
         [Tooltip("Доп. множитель урона при попадании по ногам (Бугай — слабые ноги)")]
         [Min(0f)] public float legshotBonus = 1f;
 
+        [Header("Босс")]
+        [Tooltip("Только у боссов: во сколько раз он жёстче и какие у него новые удары (Data/Bosses). Пусто — без изменений")]
+        public BossDifficulty bossDifficulty;
+
         [Header("Скорость (м/с; герой бегает 5)")]
         public float wanderSpeed = 1.2f;
         public float investigateSpeed = 2.2f;

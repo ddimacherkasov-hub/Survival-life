@@ -18,6 +18,9 @@ namespace SurvivalLife.Enemies
         private Transform lookTarget;
         private RingmasterBody body;
 
+        /// <summary>Лопнул от попадания (не когда его убрал босс). Точка — где стоял.</summary>
+        public event System.Action<Vector3> Popped;
+
         private void Awake() => health = GetComponent<Health>();
         private void OnEnable() => health.Died += Pop;
         private void OnDisable() => health.Died -= Pop;
@@ -94,6 +97,7 @@ namespace SurvivalLife.Enemies
             ConfettiBurst.Spawn(transform.position + Vector3.up, 30, confettiMaterial, 7f);
             NoiseEvents.Emit(transform.position, 8f);
             gameObject.SetActive(false);
+            Popped?.Invoke(transform.position);
         }
     }
 }

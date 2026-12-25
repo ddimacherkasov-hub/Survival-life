@@ -23,6 +23,7 @@ MonoBehaviour:
   explosiveMultiplier: 1.5
   headshotBonus: 1
   legshotBonus: 1
+  bossDifficulty: {fileID: 11400000, guid: ed7c6629aea54ce4b7a43a947f9a9a75, type: 2}
   wanderSpeed: 1
   investigateSpeed: 1
   chaseSpeed: 1

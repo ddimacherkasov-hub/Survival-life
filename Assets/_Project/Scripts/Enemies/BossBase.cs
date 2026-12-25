@@ -73,8 +73,14 @@ namespace SurvivalLife.Enemies
         public event Action Enraged;
         public event Action Defeated;
 
-        protected float SpeedMultiplier => (IsEnraged ? enragedSpeedMultiplier : 1f) * slowFactor;
-        protected float CooldownMultiplier => IsEnraged ? enragedCooldownMultiplier : 1f;
+        /// <summary>Жёсткость босса из Data/Bosses; null — дерётся как задано в сцене.</summary>
+        protected BossDifficulty Hard { get; private set; }
+
+        protected float SpeedMultiplier => (IsEnraged ? enragedSpeedMultiplier : 1f) * slowFactor * (Hard != null ? Hard.speed : 1f);
+        protected float CooldownMultiplier => (IsEnraged ? enragedCooldownMultiplier : 1f) * (Hard != null ? Hard.cooldown : 1f);
+        protected int ExtraShots => Hard != null ? Hard.extraShots : 0;
+        protected int ExtraMinions => Hard != null ? Hard.extraMinions : 0;
+        protected float EnrageThreshold => Hard != null && Hard.enrageAt > 0f ? Hard.enrageAt : enrageThreshold;
         protected float BodyScale => data != null ? data.scale : 1f;
 
         /// <summary>3D-модель (null — кубики). Наследники могут звать Visual.Attack() на своих атаках.</summary>
@@ -86,7 +92,8 @@ namespace SurvivalLife.Enemies
             health = GetComponent<Health>();
             if (data != null)
             {
-                health.Configure(data.maxHealth, data.aimPriority);
+                Hard = data.bossDifficulty != null && data.bossDifficulty.enabled ? data.bossDifficulty : null;
+                health.Configure(data.maxHealth * (Hard != null ? Hard.health : 1f), data.aimPriority);
                 if (TryGetComponent(out HitEffect hitEffect))
                 {
                     hitEffect.SetTint(data.BloodTint); // зелёная у Матки, тёмная у Пиромана
@@ -137,6 +144,7 @@ namespace SurvivalLife.Enemies
             {
                 slowFactor = 1f;
             }
+            TrackTarget();
 
             if (!IsAwake)
             {
@@ -147,7 +155,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
-            if (!IsEnraged && health.Current <= health.Max * enrageThreshold)
+            if (!IsEnraged && health.Current <= health.Max * EnrageThreshold)
             {
                 IsEnraged = true;
                 OnEnraged();
@@ -328,6 +336,95 @@ namespace SurvivalLife.Enemies
         }
 
         // ---------- Помощники для атак ----------
+
+        /// <summary>Урон удара с учётом жёсткости босса.</summary>
+        protected float Damage(float amount) => amount * (Hard != null ? Hard.damage : 1f);
+
+        private Health trackedTarget;
+        private Vector3 trackedPosition;
+        private Vector3 targetVelocity;
+
+        /// <summary>Куда и как быстро бежит герой. Отброс и рывки не считаем: быстрее бега герой сам не бывает.</summary>
+        private void TrackTarget()
+        {
+            if (target == null || Time.deltaTime <= 0f)
+            {
+                return;
+            }
+            Vector3 now = target.transform.position;
+            if (trackedTarget == target)
+            {
+                Vector3 velocity = (now - trackedPosition) / Time.deltaTime;
+                velocity.y = 0f;
+                targetVelocity = Vector3.Lerp(targetVelocity, Vector3.ClampMagnitude(velocity, 6.5f), 1f - Mathf.Exp(-8f * Time.deltaTime));
+            }
+            trackedTarget = target;
+            trackedPosition = now;
+        }
+
+        /// <summary>Где герой окажется через <paramref name="seconds"/>, если не свернёт (не дальше стены).</summary>
+        protected Vector3 LeadPoint(float seconds)
+        {
+            Vector3 here = target.transform.position;
+            if (Hard == null || Hard.lead <= 0f)
+            {
+                return here;
+            }
+            Vector3 there = here + targetVelocity * (seconds * Hard.lead);
+            return NavMesh.Raycast(here, there, out NavMeshHit wall, NavMesh.AllAreas) && wall.hit
+                ? new Vector3(wall.position.x, here.y, wall.position.z)
+                : there;
+        }
+
+        /// <summary>Попадает ли точка в полосу удара.</summary>
+        protected static bool InLine(Vector3 point, Vector3 start, Vector3 direction, float length, float width)
+        {
+            Vector3 d = point - start;
+            d.y = 0f;
+            float along = Vector3.Dot(d, direction);
+            return along >= 0f && along <= length && (d - direction * along).magnitude <= width * 0.5f;
+        }
+
+        private readonly RaycastHit[] wayHits = new RaycastHit[16];
+
+        /// <summary>Сколько метров по прямой до стены (зомби и герой не мешают).</summary>
+        protected float ClearWay(Vector3 direction, float length)
+        {
+            Vector3 from = new Vector3(transform.position.x, 1.2f, transform.position.z);
+            int count = Physics.RaycastNonAlloc(from, direction, wayHits, length, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (wayHits[i].distance < length && wayHits[i].collider.GetComponentInParent<Health>() == null)
+                {
+                    length = wayHits[i].distance;
+                }
+            }
+            return length;
+        }
+
+        /// <summary>
+        /// Начать удар по линии в сторону героя: красная полоса на земле. false — герой слишком близко, далеко или за стеной.
+        /// </summary>
+        protected bool TryAimLine(float minRange, float windup, out Vector3 direction, out float length)
+        {
+            direction = target.transform.position - transform.position;
+            direction.y = 0f;
+            float distance = direction.magnitude;
+            length = 0f;
+            if (Hard == null || Hard.lineCooldown <= 0f || distance < minRange || distance > Hard.lineLength)
+            {
+                return false;
+            }
+            direction /= distance;
+            length = ClearWay(direction, Hard.lineLength);
+            if (length < distance)
+            {
+                return false;
+            }
+            TelegraphMarker.SpawnLine(transform.position, direction, length, Hard.lineWidth, windup, telegraphMaterial);
+            return true;
+        }
 
         protected Health FindPlayer()
         {
