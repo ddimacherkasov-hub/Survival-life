@@ -29,6 +29,7 @@ namespace SurvivalLife.EditorTools
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(look, false);
             field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), plants);
+            DressJunkWind(environment); // пыль и перекати-поле (JunkyardWind.cs)
             return plants.Length;
         }
 
