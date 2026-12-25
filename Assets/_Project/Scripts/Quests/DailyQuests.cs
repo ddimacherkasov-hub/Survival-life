@@ -121,7 +121,7 @@ namespace SurvivalLife.Quests
             State.closed = false;
             State.boxClaimed = false;
             State.rare = PickRare(1);
-            bool easy = !Session.IsBossDefeated(settings.noviceUntilBoss);
+            bool easy = Session.Camp.defeatedBosses.Count == 0; // новичок — пока не победил ни одного босса: цели поменьше
             foreach (DailySlot slot in new[] { DailySlot.Fight, DailySlot.Raid, DailySlot.Base })
             {
                 QuestData quest = Pick(slot, yesterday);

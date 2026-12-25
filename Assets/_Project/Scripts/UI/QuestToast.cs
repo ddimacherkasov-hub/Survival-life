@@ -164,7 +164,7 @@ namespace SurvivalLife.UI
                 for (int i = 0; i < count; i++)
                 {
                     var item = queue.Dequeue();
-                    if (item.tap != null)
+                    if (item.tap != null && item.tap != (System.Action)OpenToday)
                     {
                         queue.Enqueue(item);
                     }

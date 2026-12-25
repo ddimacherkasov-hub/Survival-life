@@ -30,8 +30,6 @@ namespace SurvivalLife.Quests
         public List<QuestData> pool = new List<QuestData>();
         [Tooltip("После какого задания открываются квесты на день")]
         public QuestData unlockAfter;
-        [Tooltip("Пока босс этой локации жив, игрок — новичок: у целей берётся easyCount")]
-        public string noviceUntilBoss = "junkyard";
         [Tooltip("«Рейд без урона» засчитывается, если убито не меньше")]
         [Min(0)] public int cleanRaidKills = 10;
 

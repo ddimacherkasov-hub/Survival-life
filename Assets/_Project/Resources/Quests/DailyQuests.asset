@@ -30,7 +30,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1b10aa8e076e51e49aa257f4e2069117, type: 2}
   - {fileID: 11400000, guid: 77c1a77957e43584380e3c84ef7a352d, type: 2}
   unlockAfter: {fileID: 11400000, guid: 93699b63c97e1564fbb432cf498d6c3b, type: 2}
-  noviceUntilBoss: junkyard
   cleanRaidKills: 10
   box:
   - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
