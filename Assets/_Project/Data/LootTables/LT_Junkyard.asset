@@ -28,8 +28,8 @@ MonoBehaviour:
     maxAmount: 1
     weight: 0.3
   - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-    minAmount: 8
-    maxAmount: 16
+    minAmount: 10
+    maxAmount: 18
     weight: 0.5
   - item: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
     minAmount: 3

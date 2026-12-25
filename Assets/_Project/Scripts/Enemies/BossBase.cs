@@ -356,46 +356,45 @@ namespace SurvivalLife.Enemies
 
         private const float AmmoMiss = 0.75f;    // доля пуль в цель, под которую считается горсть
         private const float AmmoReach = 7f;      // не дальше от героя: за ними надо сбегать, но не через весь зал
-        private int ammoDropped;
+        private float nextAmmoCheck;
+        private float nextAmmoDrop;
+        private int ammoTurn;
+        private ItemPickup lastAmmo;             // прошлая горсть; пока лежит — новой нет
 
         /// <summary>
-        /// Бой длиннее, чем влезает в подсумок: на рубежах здоровья из босса сыплются патроны к тем стволам, что у героя с собой.
+        /// У героя кончаются патроны ко всем стволам с собой — из босса выпадает горсть, чтобы бой можно было продолжить.
+        /// Патронов хватает — не падает ничего.
         /// </summary>
         private void TickAmmoDrops()
         {
-            if (Hard == null || pickupPrefab == null || target == null || ammoDropped >= Hard.ammoDrops ||
-                health.Current > health.Max * (1f - (ammoDropped + 1f) / (Hard.ammoDrops + 1f)))
+            if (Hard == null || Hard.ammoShare <= 0f || pickupPrefab == null || target == null || lastAmmo != null ||
+                Time.time < nextAmmoDrop || Time.time < nextAmmoCheck)
             {
                 return;
             }
-            ammoDropped++;
-            if (!target.TryGetComponent(out Inventory inventory))
+            nextAmmoCheck = Time.time + 0.5f;
+            if (!target.TryGetComponent(out PlayerShooter shooter) || shooter.DamageLeft() > Hard.ammoLow)
             {
                 return;
             }
 
-            // Пистолет без патронов не бывает лишним, но если есть стволы получше — сыплются патроны к ним
+            // Горсть — к одному стволу, в следующий раз к другому. К пистолету — если ничего лучше нет
             var guns = new System.Collections.Generic.List<WeaponData>();
-            foreach (ItemStack stack in inventory.Weapons)
+            foreach (WeaponData gun in shooter.Weapons)
             {
-                WeaponData gun = stack.IsEmpty ? null : stack.item.weapon;
-                if (gun != null && gun.ammoItem != null && !guns.Exists(g => g.ammoItem == gun.ammoItem))
+                if (gun != null && gun.ammoItem != null && (gun != shooter.StarterWeapon || shooter.Weapons.Count == 1))
                 {
                     guns.Add(gun);
                 }
             }
-            WeaponData pistol = target.TryGetComponent(out PlayerShooter shooter) ? shooter.StarterWeapon : null;
-            if (guns.Count < 2 && inventory.HasStarterWeapon && pistol != null && pistol.ammoItem != null &&
-                !guns.Exists(g => g.ammoItem == pistol.ammoItem))
+            if (guns.Count == 0)
             {
-                guns.Add(pistol);
+                return;
             }
-            foreach (WeaponData gun in guns)
-            {
-                float perShot = gun.damage * Mathf.Max(1, gun.pelletsPerShot) * AmmoMiss * (1f - (data != null ? data.armor : 0f));
-                int count = Mathf.CeilToInt(health.Max * Hard.ammoShare / guns.Count / Mathf.Max(1f, perShot));
-                SpawnAmmo(gun.ammoItem, count);
-            }
+            WeaponData lucky = guns[ammoTurn++ % guns.Count];
+            float perShot = lucky.damage * Mathf.Max(1, lucky.pelletsPerShot) * AmmoMiss * (1f - (data != null ? data.armor : 0f));
+            SpawnAmmo(lucky.ammoItem, Mathf.CeilToInt(health.Max * Hard.ammoShare / Mathf.Max(1f, perShot)));
+            nextAmmoDrop = Time.time + Hard.ammoPause;
         }
 
         /// <summary>Падают между боссом и героем — туда, куда герой точно может дойти.</summary>
@@ -414,8 +413,8 @@ namespace SurvivalLife.Enemies
             {
                 point = wall.position;
             }
-            ItemPickup pickup = Instantiate(pickupPrefab, new Vector3(point.x, 0.35f, point.z), Quaternion.identity);
-            pickup.Setup(ammo, count);
+            lastAmmo = Instantiate(pickupPrefab, new Vector3(point.x, 0.35f, point.z), Quaternion.identity);
+            lastAmmo.Setup(ammo, count);
         }
 
         // ---------- Серия ударов ----------

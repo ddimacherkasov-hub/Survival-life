@@ -95,6 +95,44 @@ namespace SurvivalLife.Combat
 
         /// <summary>Бесплатный пистолет (даже если слот сейчас занят другим стволом).</summary>
         public WeaponData StarterWeapon => weapon;
+
+        /// <summary>
+        /// Сколько урона ещё можно настрелять всем, что с собой: магазины и подсумок, все стволы под рукой.
+        /// Общий калибр считается один раз, по самому слабому стволу. Бесконечные патроны — бесконечность.
+        /// </summary>
+        public float DamageLeft()
+        {
+            var perRound = new Dictionary<ItemData, float>();
+            float total = 0f;
+            foreach (WeaponData gun in weapons)
+            {
+                if (gun.ammoItem == null || inventory == null)
+                {
+                    return float.PositiveInfinity;
+                }
+                float shot = gun.damage * Mathf.Max(1, gun.pelletsPerShot);
+                total += shot * (magazines.TryGetValue(gun, out int loaded) ? loaded : 0);
+                CountRound(perRound, gun.ammoItem, shot);
+                foreach (ItemData alt in gun.altAmmoItems)
+                {
+                    CountRound(perRound, alt, shot);
+                }
+            }
+            foreach (KeyValuePair<ItemData, float> ammo in perRound)
+            {
+                total += inventory.Count(ammo.Key) * ammo.Value;
+            }
+            return total;
+        }
+
+        private static void CountRound(Dictionary<ItemData, float> perRound, ItemData ammo, float shot)
+        {
+            if (ammo != null)
+            {
+                perRound[ammo] = perRound.TryGetValue(ammo, out float known) ? Mathf.Min(known, shot) : shot;
+            }
+        }
+
         public int CurrentWeaponIndex => currentIndex;
 
         public int AmmoInMagazine => Weapon != null && magazines.TryGetValue(Weapon, out int ammo) ? ammo : 0;

@@ -38,5 +38,6 @@ MonoBehaviour:
   frenzyAt: 0.3
   frenzyCooldown: 0.8
   comboFromStart: 1
-  ammoDrops: 4
-  ammoShare: 0.2
+  ammoLow: 250
+  ammoShare: 0.1
+  ammoPause: 10

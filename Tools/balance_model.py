@@ -140,21 +140,6 @@ QUARRY_GUARDS = ['shooter'] * 14 + ['brawler'] * 8 + ['sniper'] * 8  # 210×450:
 BOSS_EFFECTIVE = {'BossSorvanets': 0.8}  # Сорванец сбегает на 20% HP
 
 
-def fight_ammo(boss, mix):
-    """Патроны, которые сыплются из босса в бою (BD_: ammoDrops, ammoShare; считает BossBase.TickAmmoDrops)."""
-    out = {'9mm': 0.0, '12ga': 0.0, '7.62': 0.0}
-    d = A.get(Z[boss].get('bossDifficulty') or '')
-    if not d or d.get('enabled') != '1':
-        return out
-    pools = {}
-    for wn in mix:
-        pools.setdefault(WPOOL[wn], W[wn])  # один калибр — одна горсть, как в игре
-    for pool, w in pools.items():
-        shot = f(w, 'damage', 0) * max(1, int(f(w, 'pelletsPerShot', 1))) * 0.75 * (1 - f(Z[boss], 'armor', 0))
-        out[pool] = f(d, 'ammoDrops', 0) * math.ceil(f(Z[boss], 'maxHealth', 0) * f(d, 'ammoShare', 0) / len(pools) / shot)
-    return out
-
-
 def ammo_report():
     print('\nПатроны за рейд (%d убийств + босс; попадание %d%%, дробь %d%%): нужно / находишь, покрытие'
           % (KILLS, HIT * 100, PELLET_HIT * 100))
@@ -180,8 +165,6 @@ def ammo_report():
         for it, v in expect(BOSS_LOOT[boss]).items():
             if it in POOL:
                 sup[POOL[it]] += v
-        for pool, v in fight_ammo(boss, mix).items():
-            sup[pool] += v
         if loc == 'Quarry':
             for it, v in expect('LT_Raider').items():
                 if it in POOL:

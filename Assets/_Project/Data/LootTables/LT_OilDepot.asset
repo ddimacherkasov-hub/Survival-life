@@ -24,8 +24,8 @@ MonoBehaviour:
     maxAmount: 1
     weight: 0.3
   - item: {fileID: 11400000, guid: 0220aaa7338e59748915249bda3d3a52, type: 2}
-    minAmount: 6
-    maxAmount: 12
+    minAmount: 8
+    maxAmount: 14
     weight: 0.18
   - item: {fileID: 11400000, guid: 694d15bf83ee789419730d37c75ae4e2, type: 2}
     minAmount: 3
@@ -44,8 +44,8 @@ MonoBehaviour:
     maxAmount: 12
     weight: 0.2
   - item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
-    minAmount: 10
-    maxAmount: 18
+    minAmount: 14
+    maxAmount: 22
     weight: 0.4
   - item: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
     minAmount: 3
@@ -68,8 +68,8 @@ MonoBehaviour:
     maxAmount: 1
     weight: 0.07
   - item: {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
-    minAmount: 4
-    maxAmount: 10
+    minAmount: 8
+    maxAmount: 14
     weight: 0.1
   - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
     minAmount: 2
