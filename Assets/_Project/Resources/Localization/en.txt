@@ -997,6 +997,7 @@ ui.raid.key_found	Found the stash key!
 ui.raid.stash_locked	Locked. Find the key — or blow the lock
 ui.raid.stash_opened	Stash opened
 ui.raid.stash_blown	The lock is blown!
+ui.raid.car_grab	A zombie grabbed you! Swing the bat to break free
 ui.raid.car_alarm	Car alarm! Zombies are running to you
 ui.raid.pile_hint	The way is blocked. An explosion will clear it: a grenade or a barrel nearby
 ui.raid.pile_blown	The wreck pile is blown apart! A shortcut is open

@@ -49,6 +49,21 @@ namespace SurvivalLife.Player
             impulse += velocity;
         }
 
+        // Его держат (зомби из машины)
+        private Vector3 holdPoint;
+        private float heldUntil;
+
+        /// <summary>Героя держат: ходить нельзя, стрелять и бить можно. Подтягивает к <paramref name="point"/>.</summary>
+        public bool IsHeld => Time.time < heldUntil;
+
+        public void Hold(Vector3 point, float seconds)
+        {
+            holdPoint = point;
+            heldUntil = Time.time + seconds;
+        }
+
+        public void Release() => heldUntil = 0f;
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
@@ -85,7 +100,7 @@ namespace SurvivalLife.Player
         private void Update()
         {
             Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
-            MoveDirection = InputToWorld(input);
+            MoveDirection = IsHeld ? Vector3.zero : InputToWorld(input);
 
             Vector3 look = IsMoving ? MoveDirection : LookDirectionOverride;
             if (CombatAim && IsMoving && LookDirectionOverride.sqrMagnitude > .0001f)
@@ -115,6 +130,12 @@ namespace SurvivalLife.Player
             impulse = Vector3.MoveTowards(impulse, Vector3.zero, 25f * Time.deltaTime);
 
             Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier) + impulse + Vector3.up * verticalVelocity;
+            if (IsHeld)
+            {
+                Vector3 pull = holdPoint - transform.position;
+                pull.y = 0f;
+                velocity += Vector3.ClampMagnitude(pull * 8f, 4f);
+            }
             controller.Move(velocity * Time.deltaTime);
         }
 

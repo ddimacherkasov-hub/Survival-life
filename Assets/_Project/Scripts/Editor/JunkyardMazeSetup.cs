@@ -12,7 +12,7 @@ using UnityEngine.AI;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Наполнение лабиринта Свалки (карта стен — JunkyardMaze.cs): машины с сигнализацией, завалы под взрыв с бочками,
+    /// Наполнение лабиринта Свалки (карта стен — JunkyardMaze.cs): машины с сигнализацией и с зомби внутри, завалы под взрыв с бочками,
     /// ящики в тупиках, ящики с наградой под спящей охраной, груды покрышек.
     /// Меню: Survival Life → Models → Setup Junkyard Maze — пересобирает только лабиринт в готовой сцене.
     /// </summary>
@@ -121,8 +121,10 @@ namespace SurvivalLife.EditorTools
             List<Vector3> tires = JunkMazeTireSpots(MazeTirePiles, busy);
             for (int i = 0; i < tires.Count; i++)
                 CreateTirePile(d, "TirePile_" + (i + 1), tires[i], i * 67 % 360);
+            busy.AddRange(tires);
+            int carZombies = AddCarZombies(carsRoot, alarms, busy); // JunkyardCarZombies.cs
             Debug.Log("[Survival Life] Лабиринт: машин " + cars + ", с сигнализацией " + alarms.Count + ", завалов " + blocks.Count +
-                      ", охраняемых тупиков " + guards.childCount + ", покрышек " + tires.Count + ".");
+                      ", зомби в машинах " + carZombies + ", охраняемых тупиков " + guards.childCount + ", покрышек " + tires.Count + ".");
         }
 
         // ---------- Сигнализация ----------

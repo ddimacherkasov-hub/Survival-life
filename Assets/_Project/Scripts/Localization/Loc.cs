@@ -1039,6 +1039,7 @@ namespace SurvivalLife.Localization
             { "ui.raid.stash_locked", "Заперто. Нужен ключ — или взорви замок" },
             { "ui.raid.stash_opened", "Тайник открыт" },
             { "ui.raid.stash_blown", "Замок сорван взрывом!" },
+            { "ui.raid.car_grab", "Зомби схватил! Удар битой — вырвешься" },
             { "ui.raid.car_alarm", "Сработала сигнализация! Зомби бегут к тебе" },
             { "ui.raid.pile_hint", "Проход завален. Завал снесёт взрыв: граната или бочка рядом" },
             { "ui.raid.pile_blown", "Завал разнесло взрывом! Открылся короткий путь" },
