@@ -116,6 +116,7 @@ namespace SurvivalLife.UI
             // Окно и кнопка рюкзака ставятся кодом: сцену базы пересоздавать не нужно
             backpackWindow = gameObject.AddComponent<BackpackWindow>();
             gameObject.AddComponent<HeroWoundPanel>();
+            gameObject.AddComponent<WeaponCard>();
             if (backpackRoot != null)
             {
                 backpackImage = backpackRoot.GetComponent<Image>();

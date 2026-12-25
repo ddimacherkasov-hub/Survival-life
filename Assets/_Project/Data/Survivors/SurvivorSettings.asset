@@ -152,6 +152,38 @@ MonoBehaviour:
     stat: 4
     bonus: 2
     guardPower: 0
+  - item: {fileID: 11400000, guid: ccc0a1d8ecf9fd1479689a45f3ed96a3, type: 2}
+    stat: 1
+    bonus: 1
+    guardPower: 5
+  - item: {fileID: 11400000, guid: 1919f27a43508124690c23ba32a3161f, type: 2}
+    stat: 2
+    bonus: 1
+    guardPower: 5
+  - item: {fileID: 11400000, guid: e838ab211a1503849874d0646ea54437, type: 2}
+    stat: 2
+    bonus: 2
+    guardPower: 6
+  - item: {fileID: 11400000, guid: 1a870d55d0fefdf419a53041a4ab21d0, type: 2}
+    stat: 2
+    bonus: 2
+    guardPower: 7
+  - item: {fileID: 11400000, guid: 1088ec503aba99143a553d30db46b39a, type: 2}
+    stat: 1
+    bonus: 1
+    guardPower: 6
+  - item: {fileID: 11400000, guid: bfc0324bf0e0a344b8013f3c644c801e, type: 2}
+    stat: 2
+    bonus: 1
+    guardPower: 6
+  - item: {fileID: 11400000, guid: fe21e41349028d641843f9bca9d63a49, type: 2}
+    stat: 2
+    bonus: 2
+    guardPower: 7
+  - item: {fileID: 11400000, guid: f7a96726237d0a244ae5be814ff3db38, type: 2}
+    stat: 2
+    bonus: 2
+    guardPower: 8
   maxGuards: 4
   guardStatWeight: 1
   starterWeapon: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}

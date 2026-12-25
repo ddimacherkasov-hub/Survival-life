@@ -186,7 +186,7 @@ namespace SurvivalLife.Audio
         private void OnNoise(Vector3 position, float radius)
         {
             if (shooter == null || shooter.Weapon == null || shooter.AmmoInMagazine >= lastAmmo ||
-                shooter.Weapon != lastWeapon || !Mathf.Approximately(radius, shooter.Weapon.noiseRadius) ||
+                shooter.Weapon != lastWeapon || !Mathf.Approximately(radius, shooter.StatsOf(shooter.Weapon).Noise) ||
                 (position - shooter.transform.position).sqrMagnitude > SamePoint * SamePoint)
             {
                 return;

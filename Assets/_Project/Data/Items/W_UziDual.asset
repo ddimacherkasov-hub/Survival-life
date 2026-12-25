@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: W_UziDual
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
   nameKey: item.uzi_dual.name
+  family: uzi_dual
+  level: 1
+  attachmentSlots: 010000000200000004000000i
   damage: 12
   fireRate: 16
   automatic: 1

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using SurvivalLife.Camp;
+using SurvivalLife.Combat;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
@@ -349,6 +350,7 @@ namespace SurvivalLife.UI
             ItemData gun = recipe.Dismantles;
             ItemData item = gun != null ? gun : recipe.output; // разборка: в строке — сам ствол, ниже — что из него выйдет
             ItemIcon.Beside(row.Name, item, 48f);
+            WeaponCardButton.On(row.Name, item, recipe.upgradeFrom);
 
             builder.Clear();
             builder.Append("<b>").Append(UiFormat.ItemName(item)).Append("</b>");
@@ -437,7 +439,17 @@ namespace SurvivalLife.UI
                     return "<size=18>" + text + "</size>";
                 }
                 case ItemCategory.Weapon:
-                    return "<size=18>" + Loc.Get("ui.rarity." + item.rarity.ToString().ToLowerInvariant()) + "</size>";
+                {
+                    string rarity = Loc.Get("ui.rarity." + item.rarity.ToString().ToLowerInvariant());
+                    if (before == null)
+                    {
+                        return "<size=18>" + rarity + "</size>";
+                    }
+                    WeaponStats was = WeaponStats.Of(before.weapon);
+                    WeaponStats now = WeaponStats.Of(item.weapon);
+                    return "<size=18>" + rarity + " · " + Loc.Format("ui.craft.weapon_change", UiFormat.Tenth(was.Damage), UiFormat.Tenth(now.Damage),
+                        UiFormat.Tenth(was.ReloadTime), UiFormat.Tenth(now.ReloadTime)) + "</size>";
+                }
                 default:
                     return null;
             }

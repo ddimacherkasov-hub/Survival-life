@@ -1014,7 +1014,7 @@ ui.craft.armor_change	броня {0}% → {1}%
 ui.craft.set	сет «{0}»
 ui.craft.empty	Тут поки нічого не можна зробити
 ui.craft.tab_upgrade	Покращення
-ui.craft.empty_upgrade	Зараз покращувати нічого: потрібна броня на герої або на складі
+ui.craft.empty_upgrade	Зараз покращувати нічого: потрібна броня або зброя на герої чи на складі
 ui.craft.dismantle	Розібрати
 ui.craft.dismantle_gives	Отримаєш: {0} ×{1}
 ui.craft.dismantle_stash	Спочатку поклади на склад
@@ -1647,3 +1647,30 @@ ui.badges.toast_left	{0} пішов(ла) з табору — зазирни д�
 ui.badges.toast_no_food	Їжа скінчилася — вцілілі голодують
 ui.badges.toast_no_water	Вода скінчилася — вцілілі страждають від спраги
 ui.badges.toast_defense	{0}: {1}% — полагодь до ночі
+ui.weapon.info	Характеристики
+ui.weapon.damage	Шкода
+ui.weapon.rate	Пострілів за секунду
+ui.weapon.magazine	Магазин
+ui.weapon.reload	Перезаряджання
+ui.weapon.accuracy	Точність
+ui.weapon.range	Дальність
+ui.weapon.noise	Шум
+ui.weapon.metres	 м
+ui.weapon.seconds	 с
+ui.weapon.compare	Порівняти з:
+ui.weapon.attachments	Обвіси
+ui.weapon.attach_hint	Натисни, щоб поставити або зняти. Роблять їх у Майстерні
+ui.weapon.attach_base	Ставлять і знімають на базі
+ui.weapon.attach_on	стоїть
+ui.weapon.attach_put	поставити
+ui.weapon.attach_none	немає на складі
+ui.weapon.attach_full	На складі немає місця, зняти нікуди
+ui.craft.weapon_change	шкода {0} → {1} · перезаряджання {2} → {3} с
+item.shotgun_2.name	Дробовик, рів. 2
+item.shotgun_3.name	Дробовик, рів. 3
+item.uzi_dual_2.name	Два УЗІ, рів. 2
+item.uzi_dual_3.name	Два УЗІ, рів. 3
+item.rifle_2.name	Гвинтівка, рів. 2
+item.rifle_3.name	Гвинтівка, рів. 3
+item.assault_rifle_2.name	Автомат, рів. 2
+item.assault_rifle_3.name	Автомат, рів. 3

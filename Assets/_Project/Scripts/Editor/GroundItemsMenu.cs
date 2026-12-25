@@ -75,9 +75,9 @@ namespace SurvivalLife.EditorTools
             {
                 var item = AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guid));
                 var root = new GameObject("P_" + item.id);
-                string weapon = WeaponModel(item.id);
+                string weapon = WeaponModel(ItemsMenu.BaseId(item.id));
                 bool built = weapon != null
-                    ? BuildWeapon(root.transform, weapon, item.id == "uzi_dual")
+                    ? BuildWeapon(root.transform, weapon, ItemsMenu.BaseId(item.id) == "uzi_dual")
                     : BuildItem(root.transform, ItemsMenu.BaseId(item.id), meshes, material);
                 if (built)
                 {

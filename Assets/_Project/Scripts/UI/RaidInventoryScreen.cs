@@ -87,6 +87,8 @@ namespace SurvivalLife.UI
         private Text weaponsLabel;
         private int swapFrom = -1; // ячейка рюкзака со стволом, которому игрок выбирает слот
 
+        private WeaponCard card;
+        private Button infoButton;
         private Source selectedSource = Source.None;
         private int selectedIndex = -1;
         private float savedTimeScale = 1f;
@@ -114,6 +116,7 @@ namespace SurvivalLife.UI
             closeAction = new InputAction("CloseBag", InputActionType.Button);
             closeAction.AddBinding("<Gamepad>/buttonEast");
 
+            card = gameObject.AddComponent<WeaponCard>();
             BuildUi();
             RefreshHints();
             GameSettings.Changed += RefreshHints;
@@ -239,6 +242,7 @@ namespace SurvivalLife.UI
             {
                 skillsWindow.Close();
             }
+            card.Close();
             root.SetActive(false);
             Time.timeScale = savedTimeScale;
             foreach (Behaviour b in disableWhileOpen)
@@ -451,6 +455,7 @@ namespace SurvivalLife.UI
             {
                 detailsTitle.text = Loc.Get("ui.raid.bag.select");
                 detailsBody.text = string.Empty;
+                infoButton.gameObject.SetActive(false);
                 equipButton.gameObject.SetActive(false);
                 useButton.gameObject.SetActive(false);
                 dropButton.gameObject.SetActive(false);
@@ -465,9 +470,9 @@ namespace SurvivalLife.UI
             bool starter = weapon && selectedSource == Source.Weapon && WeaponIndex(selectedIndex) < 0;
             if (weapon)
             {
-                WeaponData data = item.weapon;
-                string damage = Mathf.RoundToInt(data.damage) + (data.pelletsPerShot > 1 ? " ×" + data.pelletsPerShot : string.Empty);
-                lines.Add(Loc.Format("ui.raid.bag.stat.weapon", damage, data.magazineSize));
+                WeaponStats data = WeaponStats.Of(item.weapon);
+                string damage = Mathf.RoundToInt(data.Damage) + (data.Pellets > 1 ? " ×" + data.Pellets : string.Empty);
+                lines.Add(Loc.Format("ui.raid.bag.stat.weapon", damage, data.Magazine));
                 if (starter)
                 {
                     lines.Add(Loc.Get("ui.raid.bag.starter"));
@@ -494,6 +499,8 @@ namespace SurvivalLife.UI
                 lines.Add(Loc.Get("ui.raid.bag.safe_note"));
             }
             detailsBody.text = string.Join("\n", lines);
+            infoButton.gameObject.SetActive(WeaponCard.Has(item));
+            detailsBody.rectTransform.sizeDelta = new Vector2(270f, WeaponCard.Has(item) ? 66f : 130f);
             bool inSafe = selectedSource == Source.Safe;
 
             bool isEquipment = item.category == ItemCategory.Equipment && item.equipSlot != EquipmentSlot.None;
@@ -506,6 +513,20 @@ namespace SurvivalLife.UI
             dropButton.gameObject.SetActive(!starter && !item.IsStory);
             safeButton.gameObject.SetActive(!starter);
             safeButtonText.text = Loc.Get(inSafe ? "ui.raid.bag.from_safe" : "ui.raid.bag.to_safe");
+        }
+
+        /// <summary>Характеристики выбранного ствола; сравнение — с тем, что в руках, потом с остальными.</summary>
+        private void ShowCard()
+        {
+            ItemData item = SelectedStack()?.item;
+            var guns = new List<ItemData>();
+            PlayerShooter shooter = inventory.GetComponent<PlayerShooter>();
+            foreach (ItemStack held in inventory.Weapons)
+            {
+                guns.Insert(shooter != null && held.item.weapon == shooter.Weapon ? 0 : guns.Count, held.item);
+            }
+            guns.Add(GameSession.Instance.Items.GetById(Inventory.StarterWeaponId));
+            card.Show(item, guns, false);
         }
 
         private void ShowMessage(string key)
@@ -782,6 +803,9 @@ namespace SurvivalLife.UI
 
             // Выбранный предмет
             const float detailsX = 1270f;
+            // Значок ствола — тоже кнопка характеристик
+            infoButton = CreateButton("WeaponInfo", t, Loc.Get("ui.weapon.info"), new Color(0.55f, 0.45f, 0.15f), ShowCard);
+            Place((RectTransform)infoButton.transform, detailsX, -330f, 260f, 70f);
             detailsIcon = CreateImage("DetailsIcon", t, Color.white);
             Place(detailsIcon.rectTransform, detailsX + 84f, -164f, 92f, 92f);
             detailsTitle = CreateText("DetailsTitle", t, string.Empty, 28, TextAnchor.UpperLeft);

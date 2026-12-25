@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22dac8c1e00142418d592c0635c813e7, type: 3}
+  m_Name: I_Rifle3
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.ItemData
+  id: rifle_3
+  devName: "\u0412\u0438\u043D\u0442\u043E\u0432\u043A\u0430, \u0443\u0440. 3"
+  nameKey: item.rifle_3.name
+  descriptionKey: item.rifle_3.desc
+  category: 4
+  drink: 0
+  maxStack: 1
+  lootWeight: 0.01
+  foundFromLocation: 
+  rarity: 2
+  weapon: {fileID: 11400000, guid: bed9cb2512445104b813a0c59bdfd0d9, type: 2}
+  attachSlot: 0
+  attachment:
+    damage: 1
+    spread: 1
+    range: 0
+    noise: 1
+    magazine: 1
+    reload: 1
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
+  healAmount: 0
+  icon: {fileID: 21300000, guid: 4c3963602e122b04f8bb56160b57544b, type: 3}
+  pickupModel: {fileID: 5283253006440512892, guid: 451727633fc1b2e49aa7f821cd682aaf, type: 3}
+  prototypeColor: {r: 0.22, g: 0.22, b: 0.24, a: 1}

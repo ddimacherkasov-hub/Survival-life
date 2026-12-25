@@ -564,9 +564,10 @@ namespace SurvivalLife.UI
             int stash = session.CountInStash(item);
             int carried = session.CountCarried(item);
             ItemIcon.Beside(row.Name, item, 44f);
+            WeaponCardButton.On(row.Name, item);
             SetText(row.Name, GameSession.IsWearable(item)
-                ? Loc.Format("ui.loadout.row_wear", Loc.Get(item.nameKey), stash, Mathf.RoundToInt(item.armor * 100f))
-                : Loc.Format("ui.loadout.row", Loc.Get(item.nameKey), stash));
+                ? Loc.Format("ui.loadout.row_wear", UiFormat.ItemName(item), stash, Mathf.RoundToInt(item.armor * 100f))
+                : Loc.Format("ui.loadout.row", UiFormat.ItemName(item), stash));
             SetText(row.Count, carried.ToString());
 
             int step = item.category == ItemCategory.Ammo ? Mathf.Max(1, ammoStep) : 1;

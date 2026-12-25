@@ -402,7 +402,7 @@ namespace SurvivalLife.Save
             }
         }
 
-        // ---------- Улучшение брони ----------
+        // ---------- Улучшение брони и оружия ----------
 
         /// <summary>Сколько таких вещей всего: при герое и на складе.</summary>
         public int CountOwned(ItemData item) => CountCarried(item) + CountInStash(item);
@@ -429,7 +429,8 @@ namespace SurvivalLife.Save
         /// <summary>При герое нет ничего на это место — улучшенная вещь сразу наденется.</summary>
         public bool CanWearNow(ItemData item)
         {
-            return IsWearable(item) && WornOn(item.equipSlot).Count == 0;
+            return IsWearable(item) ? WornOn(item.equipSlot).Count == 0
+                : Inventory.IsSlotWeapon(item) && CountCarried(item) == 0 && GetPackUse().Weapons < Inventory.WeaponSlotCount;
         }
 
         /// <summary>Надеть на героя готовую вещь, минуя склад.</summary>

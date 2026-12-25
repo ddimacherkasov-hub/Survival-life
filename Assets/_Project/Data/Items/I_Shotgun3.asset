@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22dac8c1e00142418d592c0635c813e7, type: 3}
+  m_Name: I_Shotgun3
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.ItemData
+  id: shotgun_3
+  devName: "\u0414\u0440\u043E\u0431\u043E\u0432\u0438\u043A, \u0443\u0440. 3"
+  nameKey: item.shotgun_3.name
+  descriptionKey: item.shotgun_3.desc
+  category: 4
+  drink: 0
+  maxStack: 1
+  lootWeight: 0.01
+  foundFromLocation: 
+  rarity: 2
+  weapon: {fileID: 11400000, guid: 18c6e697674fe174ca985f89895231ec, type: 2}
+  attachSlot: 0
+  attachment:
+    damage: 1
+    spread: 1
+    range: 0
+    noise: 1
+    magazine: 1
+    reload: 1
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
+  healAmount: 0
+  icon: {fileID: 21300000, guid: 4bc902c3e960a2945b62e11c69634bed, type: 3}
+  pickupModel: {fileID: 3604937582011294313, guid: b74ea7df5102cd541a1012d141b2e63d, type: 3}
+  prototypeColor: {r: 0.22, g: 0.22, b: 0.24, a: 1}

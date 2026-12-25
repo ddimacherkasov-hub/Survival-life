@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: W_AssaultRifle
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
   nameKey: item.assault_rifle.name
+  family: assault_rifle
+  level: 1
+  attachmentSlots: 01000000020000000300000004000000i
   damage: 22
   fireRate: 9
   automatic: 1

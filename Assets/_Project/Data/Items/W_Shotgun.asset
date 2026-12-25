@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: W_Shotgun
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
   nameKey: item.shotgun.name
+  family: shotgun
+  level: 1
+  attachmentSlots: 010000000300000004000000i
   damage: 14
   fireRate: 1.1
   automatic: 1

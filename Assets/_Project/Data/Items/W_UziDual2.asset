@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 486e1e0118d84a02b1dc695688f7354f, type: 3}
+  m_Name: W_UziDual2
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
+  nameKey: item.uzi_dual_2.name
+  family: uzi_dual
+  level: 2
+  attachmentSlots: 010000000200000004000000i
+  damage: 12.96
+  fireRate: 16
+  automatic: 1
+  pelletsPerShot: 1
+  ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
+  altAmmoItems:
+  - {fileID: 11400000, guid: 12e6c988dfb892440a9fc82e010607d3, type: 2}
+  magazineSize: 64
+  reloadTime: 2.42
+  headshotChance: 0.05
+  headshotMultiplier: 2
+  legshotChance: 0.15
+  spreadAngle: 8.28
+  range: 14
+  bulletSpeed: 45
+  dualWield: 1
+  dualOffset: 0.32
+  noiseRadius: 18
+  muzzleEffect: {fileID: 1551641860299686760, guid: 645835b043672cf4db2b09c34b3906ec, type: 3}
+  shellEffect: {fileID: 2076682094058284110, guid: 9e95e30fb0f1b204b883cfb9476a8ee1, type: 3}
+  model: {fileID: 7808262895877586271, guid: 7191668485bec854f902a7e56dbd2a98, type: 3}
+  gripPosition: {x: 0, y: 0, z: 0}
+  gripRotation: {x: 0, y: 0, z: 0}
+  modelScale: 1

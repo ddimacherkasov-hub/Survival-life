@@ -56,7 +56,7 @@ namespace SurvivalLife.Save
         // 34 — + кто именно ждёт у ворот (CampState.pendingPeople: имя, статы, внешность по имени); в старых — только число, людей придумает база
         // 35 — + раны Вилли (CampState.heroWounds, heroWoundsUtcTicks); в старых — 0, здоров
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
-        private const int SaveVersion = 37;
+        private const int SaveVersion = 38;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -857,6 +857,7 @@ namespace SurvivalLife.Save
         {
             stash.Clear();
             carried.Clear();
+            attachments.Clear();
             Camp = new CampState();
             LastRaid = null;
             pendingLoadout = null;
@@ -910,6 +911,8 @@ namespace SurvivalLife.Save
             public List<SavedStack> kit = new List<SavedStack>();
             /// <summary>С версии 5: какую локацию выбрал игрок на экране сборов.</summary>
             public string selectedLocation;
+            /// <summary>С версии 38: обвесы на оружии. В старых сохранениях нет — стволы без обвесов.</summary>
+            public List<SavedAttachment> attachments = new List<SavedAttachment>();
         }
 
         [Serializable]
@@ -927,6 +930,7 @@ namespace SurvivalLife.Save
                 return false; // прохождение не открыто: пустая запись затёрла бы настоящую
             }
             var data = new SaveData { version = SaveVersion, camp = Camp, selectedLocation = selectedLocationId };
+            data.attachments = WriteAttachments();
             WriteStacks(stash, data.stash);
             WriteStacks(carried, data.carried);
             WriteStacks(raidKeep, data.carried); // рейд идёт: закроют игру — это как гибель
@@ -956,6 +960,7 @@ namespace SurvivalLife.Save
             safe.Clear();
             kit.Clear();
             kitReady = false;
+            attachments.Clear();
             Camp = new CampState();
 
             try
@@ -1043,6 +1048,7 @@ namespace SurvivalLife.Save
                     visitor.gear ??= new List<string>();
                 }
                 selectedLocationId = data.selectedLocation;
+                ReadAttachments(data.attachments);
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
                 ReadStacks(data.carried, carried);
                 foreach (SavedStack saved in data.safe ?? new List<SavedStack>())

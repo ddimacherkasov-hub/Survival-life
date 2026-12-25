@@ -120,6 +120,9 @@ namespace SurvivalLife.UI
             return craft.Recipe.HasExtra ? text + ", " + extra.count + " × " + ItemName(extra.item) : text;
         }
 
+        /// <summary>Число с одним знаком после точки, если он нужен: 15.1, 22.</summary>
+        public static string Tenth(float value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
         /// <summary>0:45, 5:00, 1:30:00 — без слов, одинаково на всех языках.</summary>
         public static string Time(float seconds)
         {

@@ -145,7 +145,7 @@ namespace SurvivalLife.UI
                 .Target = () => Touch ? Button("HealButton") : TutorialTarget.Button(ItemBar != null ? ItemBar.CellOf(HealItem()) : null);
             Urgent("raid_shoot", () => EnemyWithin(EnemyNoticeRadius), () => Session.GetStat(RaidStats.Kills) > killsAtStart,
                 "FireButton", null).Key = () => Touch ? null : Loc.Get("ui.tutorial.mouse_left");
-            Urgent("raid_reload", () => shooter != null && shooter.Weapon != null && shooter.Weapon.magazineSize > 4
+            Urgent("raid_reload", () => shooter != null && shooter.Weapon != null && shooter.StatsOf(shooter.Weapon).Magazine > 4
                                         && shooter.AmmoInMagazine <= 3 && shooter.CanReload,
                 () => reloaded, "ReloadButton", "reload");
             Urgent("raid_melee", () => melee != null && Session.GetStat(RaidStats.Kills) > killsAtStart && EnemyWithin(MeleeNoticeRadius),

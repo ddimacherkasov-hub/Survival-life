@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 486e1e0118d84a02b1dc695688f7354f, type: 3}
+  m_Name: W_Shotgun2
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
+  nameKey: item.shotgun_2.name
+  family: shotgun
+  level: 2
+  attachmentSlots: 010000000300000004000000i
+  damage: 15.12
+  fireRate: 1.1
+  automatic: 1
+  pelletsPerShot: 8
+  ammoItem: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
+  altAmmoItems:
+  - {fileID: 11400000, guid: 694d15bf83ee789419730d37c75ae4e2, type: 2}
+  magazineSize: 6
+  reloadTime: 2.05
+  headshotChance: 0.04
+  headshotMultiplier: 2
+  legshotChance: 0.08
+  spreadAngle: 20.24
+  range: 11
+  bulletSpeed: 35
+  dualWield: 0
+  dualOffset: 0.32
+  noiseRadius: 24
+  muzzleEffect: {fileID: 6919223953290607163, guid: de705061d94ec424381bcd647371ba36, type: 3}
+  shellEffect: {fileID: 2047336097265918957, guid: cef2a728285cc1049bd33dcfbe92dc6d, type: 3}
+  model: {fileID: 6999208520138585385, guid: f184fe97a8595ce4c8eed8a6bb85b479, type: 3}
+  gripPosition: {x: 0, y: 0, z: 0}
+  gripRotation: {x: 0, y: 0, z: 0}
+  modelScale: 1

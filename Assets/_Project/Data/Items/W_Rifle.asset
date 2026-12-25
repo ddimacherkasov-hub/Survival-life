@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: W_Rifle
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
   nameKey: item.rifle.name
+  family: rifle
+  level: 1
+  attachmentSlots: 010000000200000004000000i
   damage: 70
   fireRate: 1.4
   automatic: 1

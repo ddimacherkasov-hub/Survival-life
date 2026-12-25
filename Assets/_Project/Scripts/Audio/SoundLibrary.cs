@@ -170,7 +170,7 @@ namespace SurvivalLife.Audio
         /// <summary>Звуки оружия; нового оружия нет в списке — звучит как пистолет.</summary>
         public WeaponSound ForWeapon(WeaponData weapon)
         {
-            WeaponSound found = weapon != null ? weapons.Find(w => w.weapon == weapon) : null;
+            WeaponSound found = weapon != null ? weapons.Find(w => w.weapon == weapon || w.weapon.Family == weapon.Family) : null;
             return found ?? DefaultWeapon;
         }
 

@@ -1014,7 +1014,7 @@ ui.craft.armor_change	armor {0}% → {1}%
 ui.craft.set	set "{0}"
 ui.craft.empty	Nothing can be crafted here yet
 ui.craft.tab_upgrade	Upgrades
-ui.craft.empty_upgrade	Nothing to upgrade right now: you need armor on the hero or in the storage
+ui.craft.empty_upgrade	Nothing to upgrade right now: you need armour or a weapon on the hero or in the stash
 ui.craft.dismantle	Dismantle
 ui.craft.dismantle_gives	You get: {0} ×{1}
 ui.craft.dismantle_stash	Move it to the stash first
@@ -1647,3 +1647,30 @@ ui.badges.toast_left	{0} has left the camp — check on the survivors
 ui.badges.toast_no_food	Food has run out — the survivors are starving
 ui.badges.toast_no_water	Water has run out — the survivors are thirsty
 ui.badges.toast_defense	{0}: {1}% — repair it before nightfall
+ui.weapon.info	Stats
+ui.weapon.damage	Damage
+ui.weapon.rate	Shots per second
+ui.weapon.magazine	Magazine
+ui.weapon.reload	Reload
+ui.weapon.accuracy	Accuracy
+ui.weapon.range	Range
+ui.weapon.noise	Noise
+ui.weapon.metres	 m
+ui.weapon.seconds	 s
+ui.weapon.compare	Compare with:
+ui.weapon.attachments	Attachments
+ui.weapon.attach_hint	Tap to fit or remove. Made in the Workshop
+ui.weapon.attach_base	Fitted and removed at the base
+ui.weapon.attach_on	fitted
+ui.weapon.attach_put	fit
+ui.weapon.attach_none	none in stash
+ui.weapon.attach_full	No room in the stash to put it back
+ui.craft.weapon_change	damage {0} → {1} · reload {2} → {3} s
+item.shotgun_2.name	Shotgun, lvl 2
+item.shotgun_3.name	Shotgun, lvl 3
+item.uzi_dual_2.name	Dual Uzis, lvl 2
+item.uzi_dual_3.name	Dual Uzis, lvl 3
+item.rifle_2.name	Rifle, lvl 2
+item.rifle_3.name	Rifle, lvl 3
+item.assault_rifle_2.name	Assault Rifle, lvl 2
+item.assault_rifle_3.name	Assault Rifle, lvl 3

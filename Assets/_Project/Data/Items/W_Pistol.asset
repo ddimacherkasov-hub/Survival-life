@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: W_Pistol
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
   nameKey: item.pistol.name
+  family: pistol
+  level: 1
+  attachmentSlots: 010000000200000004000000i
   damage: 25
   fireRate: 1.5
   automatic: 1

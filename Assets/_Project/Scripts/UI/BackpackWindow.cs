@@ -37,6 +37,7 @@ namespace SurvivalLife.UI
             public Image Icon;
             public Text Name;
             public Text Count;
+            public Button Info;
         }
 
         private class Column
@@ -302,8 +303,15 @@ namespace SurvivalLife.UI
             row.Button.onClick.AddListener(onTap);
             row.Button.GetComponent<Image>().color = loot ? LootColor : GearColor;
             ItemIcon.Set(row.Icon, item);
-            row.Name.text = string.IsNullOrEmpty(note) ? Loc.Get(item.nameKey) : Loc.Get(item.nameKey) + "\n<size=18>" + note + "</size>";
+            row.Name.text = string.IsNullOrEmpty(note) ? UiFormat.ItemName(item) : UiFormat.ItemName(item) + "\n<size=18>" + note + "</size>";
             row.Count.text = count.ToString();
+            bool info = WeaponCard.Has(item);
+            row.Info.gameObject.SetActive(info);
+            float room = (ColumnWidth - 24f) * 0.5f - (info ? 212f : 156f);
+            row.Name.rectTransform.sizeDelta = new Vector2(room, CellHeight - 6f);
+            row.Name.rectTransform.anchoredPosition = new Vector2(info ? -24f : 4f, 0f);
+            row.Info.onClick.RemoveAllListeners();
+            row.Info.onClick.AddListener(() => WeaponCardButton.Open(item));
         }
 
         private static void Trim(Column column, int used)
@@ -422,7 +430,12 @@ namespace SurvivalLife.UI
             Text count = button.transform.Find("Text").GetComponent<Text>();
             count.alignment = TextAnchor.MiddleRight;
             count.rectTransform.sizeDelta = new Vector2(width - 28f, CellHeight);
-            return new Row { Button = button, Icon = icon.GetComponent<Image>(), Name = name, Count = count };
+            // Характеристики ствола: сама строка перекладывает вещь, поэтому у них своя кнопка
+            Button info = MenuUi.Button(button.transform, "Info", "i", new Vector2(width * 0.5f - 84f, 0f), new Vector2(58f, CellHeight - 14f),
+                null, new Color(0.55f, 0.45f, 0.15f), 34);
+            info.navigation = new Navigation { mode = Navigation.Mode.None };
+            info.gameObject.SetActive(false);
+            return new Row { Button = button, Icon = icon.GetComponent<Image>(), Name = name, Count = count, Info = info };
         }
     }
 }

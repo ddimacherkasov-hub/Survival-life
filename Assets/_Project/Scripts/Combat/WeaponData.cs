@@ -12,6 +12,16 @@ namespace SurvivalLife.Combat
         [Tooltip("Ключ строки в таблице локализации, например item.pistol.name")]
         public string nameKey = "item.pistol.name";
 
+        [Header("Семья и уровень")]
+        [Tooltip("id предмета первого уровня (shotgun у всех трёх дробовиков). По нему хранятся обвесы: улучшил ствол — они остались")]
+        public string family;
+        [Tooltip("1 — обычный, 2 и 3 — улучшенный в Мастерской. Числа улучшенных считает Survival Life → Weapons → Build Weapons")]
+        [Min(1)] public int level = 1;
+        [Tooltip("Какие обвесы встают на этот ствол")]
+        public AttachmentSlot[] attachmentSlots = new AttachmentSlot[0];
+
+        public string Family => string.IsNullOrEmpty(family) ? name : family;
+
         [Header("Урон и темп")]
         public float damage = 25f;
         [Tooltip("Выстрелов в секунду")]

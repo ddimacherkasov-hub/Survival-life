@@ -110,7 +110,8 @@ namespace SurvivalLife.EditorTools
 
         /// <summary>id вещи 1 уровня: у helmet_assault_3 — helmet_assault. Иконка и модель на земле у всех уровней общие.</summary>
         public static string BaseId(string id) =>
-            ArmorItems.Any(a => id == a.id + "_2" || id == a.id + "_3") ? id.Substring(0, id.Length - 2) : id;
+            ArmorItems.Any(a => id == a.id + "_2" || id == a.id + "_3") ||
+            WeaponsMenu.Guns.Any(g => id == g.Id + "_2" || id == g.Id + "_3") ? id.Substring(0, id.Length - 2) : id;
 
         [MenuItem("Survival Life/Create Default Items")]
         public static void CreateDefaultItems()
@@ -128,6 +129,20 @@ namespace SurvivalLife.EditorTools
                     {
                         specs.Add(new ItemSpec(id, level == 1 ? a.devName : a.devName + ", ур. " + level,
                             ItemCategory.Equipment, 1, 0.04f, 0f, a.color));
+                    }
+                }
+            }
+
+            // Уровни оружия: числа и редкость ставит Survival Life → Weapons → Build Weapons
+            foreach (WeaponsMenu.Gun gun in WeaponsMenu.Guns)
+            {
+                for (int level = 1; level <= gun.Levels; level++)
+                {
+                    string id = WeaponsMenu.LevelId(gun.Id, level);
+                    if (!specs.Exists(s => s.Id == id))
+                    {
+                        specs.Add(new ItemSpec(id, level == 1 ? gun.DevName : gun.DevName + ", ур. " + level,
+                            ItemCategory.Weapon, 1, 0.01f, 0f, new Color(0.22f, 0.22f, 0.24f)));
                     }
                 }
             }
@@ -259,7 +274,7 @@ namespace SurvivalLife.EditorTools
             return database;
         }
 
-        private static string ToPascal(string id)
+        internal static string ToPascal(string id)
         {
             return string.Concat(id.Split('_').Where(p => p.Length > 0)
                 .Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1)));

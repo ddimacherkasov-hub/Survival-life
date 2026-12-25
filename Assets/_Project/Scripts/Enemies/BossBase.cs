@@ -392,7 +392,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
             WeaponData lucky = guns[ammoTurn++ % guns.Count];
-            float perShot = lucky.damage * Mathf.Max(1, lucky.pelletsPerShot) * AmmoMiss * (1f - (data != null ? data.armor : 0f));
+            float perShot = shooter.StatsOf(lucky).ShotDamage * AmmoMiss * (1f - (data != null ? data.armor : 0f));
             SpawnAmmo(lucky.ammoItem, Mathf.CeilToInt(health.Max * Hard.ammoShare / Mathf.Max(1f, perShot)));
             nextAmmoDrop = Time.time + Hard.ammoPause;
         }

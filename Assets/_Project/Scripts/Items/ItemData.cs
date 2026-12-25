@@ -16,6 +16,34 @@ namespace SurvivalLife.Items
         Equipment,
         /// <summary>Фрагмент из рейда (части оружия, бронепластины): N штук уходят в Мастерской на целую вещь.</summary>
         WeaponFragment,
+        /// <summary>Обвес на оружие (см. attachSlot): со склада ставится на ствол в окне характеристик.</summary>
+        Attachment,
+    }
+
+    /// <summary>Место обвеса на стволе. Новые — только в конец.</summary>
+    public enum AttachmentSlot
+    {
+        None,
+        Laser,
+        Muzzle,
+        Grip,
+        Magazine,
+    }
+
+    /// <summary>Что обвес меняет в стволе. Множители: 1 — не меняет.</summary>
+    [System.Serializable]
+    public class AttachmentMods
+    {
+        public float damage = 1f;
+        [Tooltip("Разброс: меньше 1 — точнее")]
+        public float spread = 1f;
+        [Tooltip("Прибавка к дальности, метры")]
+        public float range;
+        [Tooltip("Слышимость выстрела: меньше 1 — тише")]
+        public float noise = 1f;
+        public float magazine = 1f;
+        [Tooltip("Время перезарядки: больше 1 — дольше")]
+        public float reload = 1f;
     }
 
     /// <summary>Редкость предмета. Каждая редкость — отдельный ассет со своим id. Уровни брони — тоже: helmet_scavenger, helmet_scavenger_2, helmet_scavenger_3.</summary>
@@ -90,6 +118,10 @@ namespace SurvivalLife.Items
         [Header("Оружие")]
         [Tooltip("Если это оружие (категория Weapon) — его параметры. Герой может стрелять из него, пока оно в рюкзаке")]
         public WeaponData weapon;
+
+        [Header("Обвес (для категории Attachment)")]
+        public AttachmentSlot attachSlot = AttachmentSlot.None;
+        public AttachmentMods attachment = new AttachmentMods();
 
         /// <summary>
         /// Сюжетная вещь (деталь радио, сыворотка, дедовы наушники): без неё не пройти дальше, поэтому места не занимает

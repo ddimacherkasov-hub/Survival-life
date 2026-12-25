@@ -23,6 +23,14 @@ MonoBehaviour:
   foundFromLocation: 
   rarity: 0
   weapon: {fileID: 11400000, guid: aa343c69e91fc474faba107c761a35b9, type: 2}
+  attachSlot: 0
+  attachment:
+    damage: 1
+    spread: 1
+    range: 0
+    noise: 1
+    magazine: 1
+    reload: 1
   ammoType: 0
   ammoDamageMultiplier: 1
   ammoPierce: 0

@@ -56,20 +56,21 @@ namespace SurvivalLife.Combat
             ball = view.GetComponent<MeshRenderer>();
         }
 
+        /// <param name="stats">Итоговые числа ствола, с обвесами.</param>
         /// <param name="ammo">Чем заряжено (обычные/бронебойные/зажигательные). Может быть null.</param>
         /// <param name="shooter">Ось стрелка на высоте пули: по пути от неё до точки вылета тоже можно попасть (враг или стена вплотную).</param>
-        public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, ItemData ammo, Action<Bullet> onRelease,
+        public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, in WeaponStats stats, ItemData ammo, Action<Bullet> onRelease,
             float critChance = 0f, Vector3? shooter = null)
         {
             this.critChance = critChance;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(dir, Vector3.up));
             direction = dir.normalized;
             speed = weapon.bulletSpeed;
-            damage = weapon.damage * (ammo != null ? ammo.ammoDamageMultiplier : 1f);
+            damage = stats.Damage * (ammo != null ? ammo.ammoDamageMultiplier : 1f);
             headshotChance = weapon.headshotChance;
             headshotMultiplier = weapon.headshotMultiplier;
             legshotChance = weapon.legshotChance;
-            maxDistance = weapon.range;
+            maxDistance = stats.Range;
             armorPiercing = ammo != null && ammo.IsArmorPiercing;
             piercesLeft = ammo != null ? ammo.ammoPierce : 0;
             burnDps = ammo != null ? ammo.ammoBurnDps : 0f;

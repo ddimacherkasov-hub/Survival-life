@@ -111,7 +111,7 @@ namespace SurvivalLife.Combat
                 {
                     return float.PositiveInfinity;
                 }
-                float shot = gun.damage * Mathf.Max(1, gun.pelletsPerShot);
+                float shot = StatsOf(gun).ShotDamage;
                 total += shot * (magazines.TryGetValue(gun, out int loaded) ? loaded : 0);
                 CountRound(perRound, gun.ammoItem, shot);
                 foreach (ItemData alt in gun.altAmmoItems)
@@ -135,6 +135,12 @@ namespace SurvivalLife.Combat
         }
 
         public int CurrentWeaponIndex => currentIndex;
+
+        /// <summary>Итоговые числа ствола в этом рейде: с обвесами и навыками героя.</summary>
+        public WeaponStats StatsOf(WeaponData gun) => WeaponStats.Of(gun,
+            skills != null ? skills.SpreadMultiplier : 1f, skills != null ? skills.ReloadTimeMultiplier : 1f);
+
+        private int MagazineSize => StatsOf(Weapon).Magazine;
 
         /// <summary>Сколько выстрелов осталось у ствола: магазин и все его патроны в подсумке. −1 — патроны не кончаются.</summary>
         public int RoundsLeft(WeaponData gun)
@@ -180,7 +186,7 @@ namespace SurvivalLife.Combat
         private bool WrongAmmoLoaded => AmmoInMagazine > 0 && LoadedAmmoItem != CurrentAmmoItem;
 
         /// <summary>Есть чем и зачем заряжаться (для подсказки на экранной кнопке).</summary>
-        public bool CanReload => Weapon != null && (AmmoInMagazine < Weapon.magazineSize || WrongAmmoLoaded) &&
+        public bool CanReload => Weapon != null && (AmmoInMagazine < MagazineSize || WrongAmmoLoaded) &&
                                  (ReserveAmmo > 0 || OtherAmmo() != null);
 
         private bool UsesInventoryAmmo => inventory != null && Weapon != null && CurrentAmmoItem != null;
@@ -387,7 +393,7 @@ namespace SurvivalLife.Combat
             {
                 if (!magazines.ContainsKey(w))
                 {
-                    magazines[w] = w.magazineSize;
+                    magazines[w] = StatsOf(w).Magazine;
                     loadedAmmo[w] = w.ammoItem;
                 }
 
@@ -439,7 +445,7 @@ namespace SurvivalLife.Combat
             else
             {
                 // Автоприцел можно выключить в настройках — тогда стреляет туда, куда смотрит герой
-                CurrentTarget = GameSettings.AutoAim ? FindAutoAimTarget(Mathf.Min(current.range, autoAimMaxRange)) : null;
+                CurrentTarget = GameSettings.AutoAim ? FindAutoAimTarget(Mathf.Min(StatsOf(current).Range, autoAimMaxRange)) : null;
                 if (CurrentTarget != null && (fireHeld || !movement.IsMoving || Time.time < holdAimUntil))
                 {
                     aimDirection = Flat(TargetPoint(CurrentTarget) - transform.position);
@@ -674,7 +680,7 @@ namespace SurvivalLife.Combat
         private bool CanUnload(ItemData next)
         {
             return inventory.SpaceFor(LoadedAmmoItem) >= AmmoInMagazine ||
-                   inventory.Count(next) <= Weapon.magazineSize && inventory.InPouch(next) && Inventory.StackSize(LoadedAmmoItem) >= AmmoInMagazine;
+                   inventory.Count(next) <= MagazineSize && inventory.InPouch(next) && Inventory.StackSize(LoadedAmmoItem) >= AmmoInMagazine;
         }
 
         // ---------- Смена оружия ----------
@@ -756,16 +762,17 @@ namespace SurvivalLife.Combat
                 dualLeftNext = !dualLeftNext;
             }
 
-            nextFireTime = Time.time + 1f / Mathf.Max(0.01f, current.fireRate);
+            WeaponStats stats = StatsOf(current);
+            nextFireTime = Time.time + 1f / stats.FireRate;
 
-            int pellets = Mathf.Max(1, current.pelletsPerShot);
-            float halfSpread = current.spreadAngle * 0.5f * (skills != null ? skills.SpreadMultiplier : 1f);
+            int pellets = stats.Pellets;
+            float halfSpread = stats.Spread * 0.5f;
             float crit = skills != null ? skills.CritChance : 0f;
             for (int i = 0; i < pellets; i++)
             {
                 Vector3 shotDirection = Quaternion.Euler(0f, Random.Range(-halfSpread, halfSpread), 0f) * direction;
                 Bullet bullet = bulletPool.Get();
-                bullet.Launch(spawn, shotDirection, current, loadedAmmo.TryGetValue(current, out ItemData ammoInGun) ? ammoInGun : null,
+                bullet.Launch(spawn, shotDirection, current, stats, loadedAmmo.TryGetValue(current, out ItemData ammoInGun) ? ammoInGun : null,
                     bulletPool.Release, crit, MuzzleOrigin);
                 pendingBullets.Add(bullet);
             }
@@ -788,12 +795,11 @@ namespace SurvivalLife.Combat
             }
 
             // Отдача камеры — сильнее у мощных выстрелов (дробовик, винтовка)
-            float shotPower = current.damage * Mathf.Max(1, current.pelletsPerShot);
-            IsometricCameraFollow.ShakeMain(Mathf.Clamp(shotPower / 600f, 0.015f, 0.2f), 0.08f);
+            IsometricCameraFollow.ShakeMain(Mathf.Clamp(stats.ShotDamage / 600f, 0.015f, 0.2f), 0.08f);
 
             magazines[current] = AmmoInMagazine - 1;
             AmmoChanged?.Invoke();
-            NoiseEvents.Emit(transform.position, current.noiseRadius);
+            NoiseEvents.Emit(transform.position, stats.Noise);
 
             if (AmmoInMagazine <= 0)
             {
@@ -813,7 +819,7 @@ namespace SurvivalLife.Combat
             WeaponData current = Weapon;
 
             // Выбранные патроны кончились — дальше заряжаемся теми, что остались
-            if (!isReloading && current != null && UsesInventoryAmmo && AmmoInMagazine < current.magazineSize &&
+            if (!isReloading && current != null && UsesInventoryAmmo && AmmoInMagazine < MagazineSize &&
                 inventory.Count(CurrentAmmoItem) <= 0)
             {
                 ItemData other = OtherAmmo();
@@ -825,7 +831,7 @@ namespace SurvivalLife.Combat
             }
 
             if (isReloading || current == null || ReserveAmmo <= 0 ||
-                (WrongAmmoLoaded ? !CanUnload(CurrentAmmoItem) : AmmoInMagazine >= current.magazineSize))
+                (WrongAmmoLoaded ? !CanUnload(CurrentAmmoItem) : AmmoInMagazine >= MagazineSize))
             {
                 return;
             }
@@ -836,7 +842,7 @@ namespace SurvivalLife.Combat
                 visual.Reload();
             }
             reloadStartTime = Time.time;
-            reloadEndTime = Time.time + current.reloadTime * (skills != null ? skills.ReloadTimeMultiplier : 1f);
+            reloadEndTime = Time.time + StatsOf(current).ReloadTime;
             AmmoChanged?.Invoke();
         }
 
@@ -850,7 +856,7 @@ namespace SurvivalLife.Combat
                 ItemData old = LoadedAmmoItem;
                 int oldRounds = WrongAmmoLoaded ? AmmoInMagazine : 0;
                 int kept = AmmoInMagazine - oldRounds;
-                int taken = Mathf.Min(current.magazineSize - kept, inventory.Count(ammo));
+                int taken = Mathf.Min(MagazineSize - kept, inventory.Count(ammo));
                 if (taken > 0 && (oldRounds == 0 || CanUnload(ammo)))
                 {
                     // Сначала магазин, потом подсумок: он сообщит об изменении, и числа уже должны быть верными
@@ -862,7 +868,7 @@ namespace SurvivalLife.Combat
             }
             else
             {
-                int taken = Mathf.Min(current.magazineSize - AmmoInMagazine, reserveAmmo);
+                int taken = Mathf.Min(MagazineSize - AmmoInMagazine, reserveAmmo);
                 reserveAmmo -= taken;
                 magazines[current] = AmmoInMagazine + taken;
             }
