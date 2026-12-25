@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6ed73d9993a45e78d4b8705217bb463, type: 3}
+  m_Name: RoomKit
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.RoomKit
+  houseShells:
+  - grid: {x: 4, y: 3}
+    prefab: {fileID: 1904027608477698059, guid: d9281c5aff79dd74c94ac3f4d1b54f60, type: 3}
+  - grid: {x: 5, y: 4}
+    prefab: {fileID: 8305046391229645207, guid: d6458bc9d58d9df45a4b6e6d4df5ce4c, type: 3}
+  - grid: {x: 7, y: 4}
+    prefab: {fileID: 8975495761605190386, guid: c9dbf05986869a74f988901087e94c61, type: 3}
+  houseLiving: {fileID: 9216182518726600715, guid: 82f293e952743d74a908c3e6d147402f, type: 3}
+  furniture:
+  - id: bed
+    variants:
+    - {fileID: 8793846535007725516, guid: a357f3cc010904a4e9ca839e0fc62da1, type: 3}
+    - {fileID: 2370780101047944057, guid: 4b8a17ab4338c6a4b8677625a5d2f89f, type: 3}
+  - id: stove
+    variants:
+    - {fileID: 6133941780623943818, guid: 7ce8eb1b15a76584fb94c55f3a9b0c4c, type: 3}
+  - id: table
+    variants:
+    - {fileID: 8514205095693636315, guid: e6a52f1134c043f438196f30edb5a6ce, type: 3}
+  - id: shelves
+    variants:
+    - {fileID: 3034420690046401044, guid: 8028901bc00ed024c93faee3dfcd9c08, type: 3}
+  - id: workbench
+    variants:
+    - {fileID: 4655164739315790090, guid: af71aa48fd4889340a2369859deefc59, type: 3}
+  houseEntry: {x: -3.5, y: 0, z: 0.8}
+  livingSize: {x: 7.7, y: 5.6}
+  tent:
+    grid: {x: 3, y: 2}
+    prefab: {fileID: 2680291013167162302, guid: 137b1ff765226254299251b426833587, type: 3}
+  tentArea:
+    serializedVersion: 2
+    x: -2.8
+    y: 0
+    width: 7
+    height: 3.5

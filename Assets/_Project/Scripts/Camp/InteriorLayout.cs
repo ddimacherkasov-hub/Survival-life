@@ -26,6 +26,8 @@ namespace SurvivalLife.Camp
         StashFull,
         /// <summary>Такой мебели в лагере уже столько, сколько можно (FurnitureData.maxCount).</summary>
         MaxCount,
+        /// <summary>Кроватей в этой постройке уже предел для её уровня (BuildingLevel.interiorBeds).</summary>
+        BedLimit,
     }
 
     /// <summary>

@@ -58,7 +58,13 @@ namespace SurvivalLife.Camp
             {
                 return FurnitureCheck.MaxCount;
             }
-            FurnitureCheck fits = InteriorLayout.Fits(state, lot.Building, LevelData(state), data, x, y, rotated);
+            BuildingLevel level = LevelData(state);
+            if (data.beds > 0 && level != null && level.interiorBeds > 0 &&
+                InteriorLayout.Beds(state, lot.Building) + data.beds > level.interiorBeds)
+            {
+                return FurnitureCheck.BedLimit;
+            }
+            FurnitureCheck fits = InteriorLayout.Fits(state, lot.Building, level, data, x, y, rotated);
             if (fits != FurnitureCheck.Ok)
             {
                 return fits;

@@ -12,7 +12,7 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Окно интерьера (Дом): схема «вид сверху» — сетка клеток, дверь в углу, мебель прямоугольниками.
     /// Выбрал мебель справа → нажал клетку (левый нижний угол) — поставить; нажал мебель → «Убрать».
-    /// Ставить и убирать — подойдя к постройке.
+    /// Ставить и убирать — подойдя к постройке или стоя внутри: там над «Выйти на улицу» есть своя кнопка.
     /// </summary>
     public class InteriorWindow : MonoBehaviour, IEscapeWindow
     {
@@ -34,6 +34,9 @@ namespace SurvivalLife.UI
         [SerializeField] private Text removeLabel;
         [SerializeField] private Button closeButton;
         [SerializeField] private Text closeLabel;
+        [Tooltip("«Расставить мебель» — видна, пока герой внутри Дома (ребёнок кнопки «Выйти на улицу»)")]
+        [SerializeField] private Button roomButton;
+        [SerializeField] private Text roomLabel;
         [SerializeField] private Color cellColor = new Color(0.32f, 0.27f, 0.2f, 1f);
         [SerializeField] private Color doorColor = new Color(0.12f, 0.12f, 0.12f, 1f);
         [SerializeField] private Color paletteColor = new Color(0.25f, 0.3f, 0.35f, 0.95f);
@@ -46,6 +49,7 @@ namespace SurvivalLife.UI
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private InputAction cancelAction;
+        private LivingRooms rooms;
         private BuildingLot lot;
         private FurnitureData selectedFurniture;
         private bool rotated;
@@ -68,6 +72,7 @@ namespace SurvivalLife.UI
             {
                 camp = FindAnyObjectByType<CampController>();
             }
+            rooms = FindAnyObjectByType<LivingRooms>();
             foreach (Button template in new[] { cellTemplate, pieceTemplate, paletteTemplate })
             {
                 if (template != null)
@@ -89,6 +94,10 @@ namespace SurvivalLife.UI
                 camp.InteriorChanged += OnInteriorChanged;
                 camp.LotChanged += OnInteriorChanged;
             }
+            if (rooms != null)
+            {
+                rooms.InsideChanged += OnInsideChanged;
+            }
         }
 
         private void OnDisable()
@@ -103,6 +112,23 @@ namespace SurvivalLife.UI
             {
                 camp.InteriorChanged -= OnInteriorChanged;
                 camp.LotChanged -= OnInteriorChanged;
+            }
+            if (rooms != null)
+            {
+                rooms.InsideChanged -= OnInsideChanged;
+            }
+        }
+
+        /// <summary>Вошёл в Дом — кнопка «Расставить мебель»; вышел — окно, открытое изнутри, закрывается.</summary>
+        private void OnInsideChanged(bool inside)
+        {
+            if (roomButton != null)
+            {
+                roomButton.gameObject.SetActive(inside && camp.HasInterior(rooms.InsideLot));
+            }
+            if (!inside)
+            {
+                Close();
             }
         }
 
@@ -126,6 +152,11 @@ namespace SurvivalLife.UI
             {
                 closeButton.onClick.AddListener(Close);
             }
+            if (roomButton != null)
+            {
+                roomButton.onClick.AddListener(() => Open(rooms != null ? rooms.InsideLot : null));
+            }
+            SetText(roomLabel, Loc.Get("ui.interior.arrange"));
             SetText(closeLabel, Loc.Get("ui.interior.close"));
             if (root != null)
             {
@@ -493,6 +524,7 @@ namespace SurvivalLife.UI
                 case FurnitureCheck.BedInUse: return Loc.Get("ui.interior.bed_in_use");
                 case FurnitureCheck.StashFull: return Loc.Get("ui.interior.stash_full");
                 case FurnitureCheck.MaxCount: return Loc.Get("ui.interior.max_count");
+                case FurnitureCheck.BedLimit: return Loc.Get("ui.interior.bed_limit");
                 default: return Loc.Get("ui.interior.cant");
             }
         }
@@ -524,6 +556,12 @@ namespace SurvivalLife.UI
             removeLabel = removeText;
             closeButton = close;
             closeLabel = closeText;
+        }
+
+        public void SetRoomButtonInEditor(Button button, Text label)
+        {
+            roomButton = button;
+            roomLabel = label;
         }
 #endif
     }

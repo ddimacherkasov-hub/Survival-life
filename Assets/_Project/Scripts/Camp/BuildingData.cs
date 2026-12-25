@@ -85,6 +85,9 @@ namespace SurvivalLife.Camp
         [Header("Интерьер (Дом): сетка в клетках, 0 — нет интерьера")]
         [Min(0)] public int interiorWidth;
         [Min(0)] public int interiorHeight;
+        [Tooltip("Сколько кроватей можно поставить на этом уровне (0 — сколько влезет). Комната просторнее, чем нужно кроватям, " +
+                 "а число жителей от этого расти не должно")]
+        [Min(0)] public int interiorBeds;
         [Header("Оборона (этап 6, ночные атаки)")]
         [Tooltip("Прочность (частокол, турели): принимает удар орды; 0 — не повреждается")]
         [Min(0)] public float defenseHealth;

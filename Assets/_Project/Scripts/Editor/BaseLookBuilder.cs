@@ -73,7 +73,9 @@ namespace SurvivalLife.EditorTools
             look.GetComponent<Volume>().sharedProfile = BaseProfile();
             BuildBaseContact(farm, look);
             dayCycle.SetLowSunInEditor(new Color(1f, 0.97f, 0.92f));
-            look.gameObject.AddComponent<BaseLook>().SetupInEditor(dayCycle, cameraController, plants);
+            var baseLook = look.gameObject.AddComponent<BaseLook>();
+            baseLook.SetupInEditor(dayCycle, cameraController, plants);
+            baseLook.SetRoomPlantsInEditor(DressRooms(camp.GetComponent<LivingRooms>())); // дворы вокруг комнат жилья
         }
 
         // Плитки земли: читаются под углом камеры, поэтому анизотропия и чуть более резкие мипы

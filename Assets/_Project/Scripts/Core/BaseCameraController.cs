@@ -403,12 +403,12 @@ namespace SurvivalLife.Core
             // Камера держит героя — зумим к центру экрана, иначе следование всё равно утянет обратно
             if (followTarget != null && !freeLook)
             {
-                zoom = Mathf.Clamp(newZoom, minZoom, maxZoom);
+                zoom = Mathf.Clamp(newZoom, minZoom, ZoomMax);
                 Apply();
                 return;
             }
             bool hadBefore = TryGround(screenPosition, out Vector3 before);
-            zoom = Mathf.Clamp(newZoom, minZoom, maxZoom);
+            zoom = Mathf.Clamp(newZoom, minZoom, ZoomMax);
             Apply();
             if (hadBefore && TryGround(screenPosition, out Vector3 after))
             {
@@ -438,9 +438,17 @@ namespace SurvivalLife.Core
             overrideMax = max;
         }
 
+        /// <summary>В комнате камера не отъезжает дальше этого (0 — как обычно, до maxZoom). Снимается вместе с границами.</summary>
+        public void SetZoomLimit(float limit)
+        {
+            zoomLimit = limit;
+            Apply();
+        }
+
         public void ClearBoundsOverride()
         {
             boundsOverride = false;
+            zoomLimit = 0f;
         }
 
         /// <summary>Приближение камеры (ортографический размер, в пределах minZoom..maxZoom).</summary>
@@ -459,6 +467,8 @@ namespace SurvivalLife.Core
 
         public float MinZoom => minZoom;
 
+        private float zoomLimit;
+        private float ZoomMax => zoomLimit > 0f ? Mathf.Clamp(zoomLimit, minZoom, maxZoom) : maxZoom;
         private bool boundsOverride;
         private Vector2 overrideMin;
         private Vector2 overrideMax;
@@ -470,7 +480,7 @@ namespace SurvivalLife.Core
             focus.x = Mathf.Clamp(focus.x, min.x, max.x);
             focus.z = Mathf.Clamp(focus.z, min.y, max.y);
             focus.y = 0f;
-            zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
+            zoom = Mathf.Clamp(zoom, minZoom, ZoomMax);
 
             cam.orthographicSize = zoom;
             Quaternion rotation = Quaternion.Euler(angles);

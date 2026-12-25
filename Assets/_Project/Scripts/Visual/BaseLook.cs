@@ -14,6 +14,8 @@ namespace SurvivalLife.Visual
         [SerializeField] private DayCycle dayCycle;
         [SerializeField] private BaseCameraController cameraController;
         [SerializeField] private PlantField[] plants = new PlantField[0];
+        [Tooltip("Растения дворов, которые видны из Дома и Палатки")]
+        [SerializeField] private PlantField[] roomPlants = new PlantField[0];
 
         [Header("Заполняющий свет: сдвиг по каналам, −0.4 = на 40 % темнее")]
         [SerializeField] private Vector3 dayFill = new Vector3(-0.42f, -0.36f, -0.24f);
@@ -47,6 +49,10 @@ namespace SurvivalLife.Visual
                 {
                     field.SetTint(tint);
                 }
+                foreach (PlantField field in roomPlants)
+                {
+                    field.SetTint(tint);
+                }
             }
 
             // Камера смотрит под 35° издалека: дальний край кадра в 1,43 раза дальше от центра, чем полвысоты кадра
@@ -76,6 +82,8 @@ namespace SurvivalLife.Visual
             cameraController = cam;
             plants = fields;
         }
+
+        public void SetRoomPlantsInEditor(PlantField[] fields) => roomPlants = fields;
 #endif
     }
 }

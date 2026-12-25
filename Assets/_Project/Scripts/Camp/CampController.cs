@@ -204,10 +204,13 @@ namespace SurvivalLife.Camp
             return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
+        /// <summary>Жильё, внутри которого герой (ставит LivingRooms): комната далеко от участка, но герой — «у постройки».</summary>
+        public BuildingLot HeroRoom { get; set; }
+
         /// <summary>Герой достаточно близко, чтобы работать с участком (героя нет — всегда да).</summary>
         public bool IsHeroNear(BuildingLot lot)
         {
-            return hero == null || (lot != null && DistanceToHero(lot) <= interactDistance);
+            return hero == null || (lot != null && (lot == HeroRoom || DistanceToHero(lot) <= interactDistance));
         }
 
         public LotState GetState(BuildingLot lot) => lot != null ? State.Get(lot.Id) : null;

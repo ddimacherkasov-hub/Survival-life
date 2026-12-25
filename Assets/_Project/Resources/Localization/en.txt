@@ -62,10 +62,12 @@ ui.interior.rotate	Rotate: {0}
 ui.interior.remove	Remove (refund resources)
 ui.interior.remove_hint	Tap furniture to remove it
 ui.interior.close	Close
-ui.interior.door	Door
+ui.interior.door	Passage
+ui.interior.arrange	Arrange furniture
+ui.interior.bed_limit	Can't place more beds at this House level
 ui.interior.come_closer	Go to the House to arrange furniture
 ui.interior.no_room	Doesn't fit: goes past the walls
-ui.interior.blocked	Spot is taken (furniture or door)
+ui.interior.blocked	Spot is taken (furniture or passage)
 ui.interior.no_resources	Not enough resources
 ui.interior.bed_in_use	The bed is in use: survivors would have nowhere to sleep
 ui.interior.stash_full	Storage is full — nowhere to return resources

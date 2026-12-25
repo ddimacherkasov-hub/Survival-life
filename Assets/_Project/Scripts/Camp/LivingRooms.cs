@@ -18,6 +18,7 @@ namespace SurvivalLife.Camp
     /// Комнаты жилья (Дом, Палатки): строятся в игре в стороне от базы по интерьеру (кровати Дома — как расставлены
     /// в окне интерьера, у Палатки — по числу мест). Герой заходит («Зайти внутрь» у постройки) — переносится в комнату,
     /// камера следует за ним по комнате; выходит через дверь (или кнопкой). Ночью на кроватях спят выжившие (CampLife).
+    /// Вид — модели из <see cref="RoomKit"/> и двор вокруг; нет модели под размер комнаты — простые коробки в пустоте.
     /// </summary>
     [DefaultExecutionOrder(15)] // после CampController: постройки уже загружены, интерьеры расставлены
     public class LivingRooms : MonoBehaviour
@@ -29,6 +30,16 @@ namespace SurvivalLife.Camp
         [Tooltip("Кнопка «Выйти на улицу» (видна, пока герой внутри)")]
         [SerializeField] private Button exitButton;
         [SerializeField] private Text exitLabel;
+
+        [Header("Модели")]
+        [SerializeField] private RoomKit kit;
+        [Tooltip("Земля, трава и деревья вокруг Дома и Палатки: видны, только пока герой внутри")]
+        [SerializeField] private GameObject houseYard;
+        [SerializeField] private GameObject tentYard;
+        [Tooltip("Где стоит комната Дома с моделью (угол сетки интерьера)")]
+        [SerializeField] private Vector3 houseOrigin = new Vector3(300f, 0f, 180f);
+        [Tooltip("Дальше этого камера в комнате не отъезжает: виден край двора")]
+        [SerializeField] private float modelMaxZoom = 8f;
 
         [Header("Комнаты")]
         [Tooltip("Где строятся комнаты (далеко от базы, чтобы их не было видно)")]
@@ -51,6 +62,14 @@ namespace SurvivalLife.Camp
             public GameObject Root;
             public Vector3 Origin;
             public Vector2 Size;
+            /// <summary>Комната с моделью, а не из коробок.</summary>
+            public bool Model;
+            /// <summary>Где герой встаёт, когда входит, и по какому прямоугольнику ходит камера (от Origin).</summary>
+            public Vector3 Entry;
+            public Rect View;
+            public GameObject Yard;
+            /// <summary>Место, занятое мебелью игрока (от Origin).</summary>
+            public readonly List<Rect> Furniture = new List<Rect>();
             public readonly List<BedSlot> Beds = new List<BedSlot>();
         }
 
@@ -152,7 +171,7 @@ namespace SurvivalLife.Camp
 
         // ---------- Вход и выход ----------
 
-        public bool CanEnter(BuildingLot lot) => lot != null && !lot.IsEmpty && lot.Level > 0 &&
+        public bool CanEnter(BuildingLot lot) => inside == null && lot != null && !lot.IsEmpty && lot.Level > 0 &&
                                                  lot.Building.category == BuildingCategory.Living && camp.IsHeroNear(lot);
 
         /// <summary>Зайти в жильё: герой — в комнате у двери, камера ходит по комнате.</summary>
@@ -169,14 +188,15 @@ namespace SurvivalLife.Camp
                 return false;
             }
             inside = room;
+            camp.HeroRoom = lot;
             camp.ClearSelection();
-            Teleport(room.Origin + new Vector3(cell * 0.5f, 0f, cell * 0.5f), 45f);
+            Teleport(room.Origin + room.Entry, room.Model ? 0f : 45f);
+            ShowYard(room);
             if (cameraController != null)
             {
-                Vector2 center = new Vector2(room.Origin.x + room.Size.x * 0.5f, room.Origin.z + room.Size.y * 0.5f);
-                cameraController.SetBoundsOverride(center - room.Size * 0.5f, center + room.Size * 0.5f);
-                cameraController.SetFollowTarget(camp.Hero);
                 zoomBeforeEnter = cameraController.Zoom;
+                SetCameraBounds(room);
+                cameraController.SetFollowTarget(camp.Hero);
                 cameraController.Zoom = cameraController.MinZoom; // комната маленькая — ближе
             }
             if (exitButton != null)
@@ -201,6 +221,8 @@ namespace SurvivalLife.Camp
             }
             BuildingLot lot = inside.Lot;
             inside = null;
+            camp.HeroRoom = null;
+            ShowYard(null);
             Teleport(DoorOutside(lot), 0f);
             if (cameraController != null)
             {
@@ -217,6 +239,63 @@ namespace SurvivalLife.Camp
             }
             Debug.Log("[Camp] Герой вышел: " + lot.Building.id);
             InsideChanged?.Invoke(false);
+        }
+
+        private void SetCameraBounds(Room room)
+        {
+            // Комната с моделью остаётся посреди экрана: у стены камера за героем дальше не идёт
+            Vector2 inset = room.Model ? new Vector2(Mathf.Min(5.5f, room.View.width * 0.38f), room.View.height * 0.4f) : Vector2.zero;
+            Vector2 origin = new Vector2(room.Origin.x, room.Origin.z);
+            cameraController.SetBoundsOverride(origin + room.View.min + inset, origin + room.View.max - inset);
+            cameraController.SetZoomLimit(room.Model ? modelMaxZoom : 0f);
+        }
+
+        /// <summary>Двор вокруг комнаты: включён только один и только пока герой внутри.</summary>
+        private void ShowYard(Room room)
+        {
+            foreach (GameObject yard in new[] { houseYard, tentYard })
+            {
+                if (yard == null)
+                {
+                    continue;
+                }
+                bool show = room != null && room.Yard == yard;
+                if (show)
+                {
+                    yard.transform.position = room.Origin; // Палаток несколько, двор у них один
+                    MoveGroundMap(yard);
+                }
+                yard.SetActive(show);
+            }
+        }
+
+        // Карта вытоптанной земли задана в мировых координатах — переносим её вместе с двором
+        private static void MoveGroundMap(GameObject yard)
+        {
+            Transform ground = yard.transform.Find("Level/Ground");
+            if (ground == null)
+            {
+                return;
+            }
+            var block = new MaterialPropertyBlock();
+            float size = ground.localScale.x * 10f;
+            block.SetVector("_Area", new Vector4(ground.position.x - size / 2f, ground.position.z - size / 2f, size, size));
+            ground.GetComponent<Renderer>().SetPropertyBlock(block);
+        }
+
+        /// <summary>Мебель поставили туда, где стоит герой, — отойти к двери, иначе он застрянет в ней.</summary>
+        private void FreeHero()
+        {
+            const float body = 0.35f;
+            Vector3 at = camp.Hero.position - inside.Origin;
+            foreach (Rect place in inside.Furniture)
+            {
+                if (at.x > place.xMin - body && at.x < place.xMax + body && at.z > place.yMin - body && at.z < place.yMax + body)
+                {
+                    Teleport(inside.Origin + inside.Entry, 0f);
+                    return;
+                }
+            }
         }
 
         /// <summary>Точка на улице перед постройкой (со стороны двора).</summary>
@@ -270,10 +349,6 @@ namespace SurvivalLife.Camp
             roomsRoot = new GameObject("LivingRooms");
             rooms.Clear();
             slots.Clear();
-            // Тёмная «пустота» вокруг комнат
-            CreateBox(roomsRoot.transform, "Void", roomsOrigin + new Vector3(roomSpacing * 4f, -0.35f, 5f),
-                new Vector3(roomSpacing * 12f, 0.1f, 80f), new Color(0.05f, 0.05f, 0.06f), false);
-
             int index = 0;
             foreach (BuildingLot lot in camp.Lots)
             {
@@ -281,8 +356,13 @@ namespace SurvivalLife.Camp
                 {
                     continue;
                 }
-                Room room = BuildRoom(lot, roomsOrigin + Vector3.right * (roomSpacing * index++));
-                rooms.Add(room);
+                rooms.Add(BuildRoom(lot, roomsOrigin + Vector3.right * (roomSpacing * index++)));
+            }
+            if (rooms.Exists(r => !r.Model))
+            {
+                // Тёмная «пустота» вокруг комнат из коробок
+                CreateBox(roomsRoot.transform, "Void", roomsOrigin + new Vector3(roomSpacing * 4f, -0.35f, 5f),
+                    new Vector3(roomSpacing * 12f, 0.1f, 80f), new Color(0.05f, 0.05f, 0.06f), false);
             }
             // Сначала Дом (с интерьером), потом остальное жильё
             rooms.Sort((a, b) => (camp.HasInterior(b.Lot) ? 1 : 0).CompareTo(camp.HasInterior(a.Lot) ? 1 : 0));
@@ -300,6 +380,16 @@ namespace SurvivalLife.Camp
                     inside = new Room { Lot = insideLot };
                     Exit();
                 }
+                else
+                {
+                    // Дом достроили — комната стала больше; двор и границы камеры — по новой
+                    ShowYard(inside);
+                    if (cameraController != null)
+                    {
+                        SetCameraBounds(inside);
+                    }
+                    FreeHero();
+                }
             }
             RoomsChanged?.Invoke();
         }
@@ -307,6 +397,11 @@ namespace SurvivalLife.Camp
         private Room BuildRoom(BuildingLot lot, Vector3 origin)
         {
             bool house = camp.HasInterior(lot);
+            Room model = kit != null ? BuildModelRoom(lot, origin, house) : null;
+            if (model != null)
+            {
+                return model;
+            }
             Vector2Int grid;
             var beds = new List<(int x, int y, int w, int h, Color color)>();
             var things = new List<(int x, int y, int w, int h, Color color, float height)>(); // печь, стол, полки, верстак
@@ -348,6 +443,8 @@ namespace SurvivalLife.Camp
                 Lot = lot,
                 Origin = origin,
                 Size = new Vector2(grid.x * cell, grid.y * cell),
+                View = new Rect(0f, 0f, grid.x * cell, grid.y * cell),
+                Entry = new Vector3(cell * 0.5f, 0f, cell * 0.5f),
                 Root = new GameObject("Room_" + lot.Id),
             };
             Transform root = room.Root.transform;
@@ -393,13 +490,7 @@ namespace SurvivalLife.Camp
                 CreateBox(root, "Pillow", center + head + Vector3.up * 0.5f,
                     alongZ ? new Vector3(size.x * 0.8f, 0.12f, 0.4f) : new Vector3(0.4f, 0.12f, size.z * 0.8f),
                     new Color(0.9f, 0.9f, 0.85f), false);
-                room.Beds.Add(new BedSlot
-                {
-                    Lot = lot,
-                    Position = center + Vector3.up * 0.75f,
-                    // Капсула лёжа: ось вдоль кровати, голова к подушке
-                    Rotation = alongZ ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(0f, 0f, -90f),
-                });
+                AddBedSlot(room, center, alongZ);
             }
 
             var lampGo = new GameObject("Lamp");
@@ -411,6 +502,88 @@ namespace SurvivalLife.Camp
             lamp.range = Mathf.Max(w, d) * 1.3f;
             lamp.intensity = 4f;
             return room;
+        }
+
+        private static void AddBedSlot(Room room, Vector3 center, bool alongZ)
+        {
+            room.Beds.Add(new BedSlot
+            {
+                Lot = room.Lot,
+                Position = center + Vector3.up * 0.75f,
+                // Капсула лёжа: ось вдоль кровати, голова к подушке
+                Rotation = alongZ ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(0f, 0f, -90f),
+            });
+        }
+
+        /// <summary>Комната из моделей; null — под такой размер моделей нет.</summary>
+        private Room BuildModelRoom(BuildingLot lot, Vector3 origin, bool house)
+        {
+            int places = house ? 0 : Mathf.Max(1, lot.Building.GetLevel(lot.Level).survivorSlots);
+            Vector2Int grid = house ? camp.InteriorSize(lot) : new Vector2Int(places + 1, 2);
+            GameObject shell = house ? kit.HouseShell(grid) : kit.Tent(grid);
+            if (shell == null)
+            {
+                return null;
+            }
+            var room = new Room
+            {
+                Lot = lot,
+                Model = true,
+                Origin = house ? houseOrigin : origin,
+                Size = new Vector2(grid.x * cell, grid.y * cell),
+                Entry = house ? kit.HouseEntry : new Vector3(cell * 0.5f, 0f, cell * 0.5f),
+                Yard = house ? houseYard : tentYard,
+                Root = new GameObject("Room_" + lot.Id),
+            };
+            room.Root.transform.SetParent(roomsRoot.transform, false);
+            room.Root.transform.position = room.Origin;
+            Instantiate(shell, room.Root.transform, false);
+            if (!house)
+            {
+                room.View = kit.TentArea;
+                for (int i = 0; i < places; i++) // раскладушки — часть модели
+                {
+                    AddBedSlot(room, room.Origin + new Vector3((i + 1.5f) * cell, 0f, cell), true);
+                }
+                return room;
+            }
+            Vector2 living = kit.LivingSize;
+            room.View = new Rect(-living.x, 0f, living.x + room.Size.x, Mathf.Max(living.y, room.Size.y));
+            Instantiate(kit.HouseLiving, room.Root.transform, false);
+            foreach (FurnitureState item in camp.FurnitureOf(lot))
+            {
+                PlaceFurniture(room, item);
+            }
+            return room;
+        }
+
+        private void PlaceFurniture(Room room, FurnitureState item)
+        {
+            FurnitureData data = camp.FurnitureDataOf(room.Lot, item);
+            if (data == null)
+            {
+                return;
+            }
+            Vector2Int size = data.Size(item.rotated);
+            var center = new Vector3((item.x + size.x * 0.5f) * cell, 0f, (item.y + size.y * 0.5f) * cell);
+            GameObject prefab = kit.Furniture(data.id, item.x + item.y);
+            if (prefab != null)
+            {
+                Transform piece = Instantiate(prefab, room.Root.transform, false).transform;
+                piece.localPosition = center;
+                piece.localRotation = Quaternion.Euler(0f, item.rotated ? 90f : 0f, 0f);
+            }
+            else
+            {
+                float height = data.beds > 0 ? 0.45f : data.roomHeight;
+                CreateBox(room.Root.transform, "Furniture", room.Origin + center + Vector3.up * (height * 0.5f),
+                    new Vector3(size.x * cell - 0.25f, height, size.y * cell - 0.25f), data.color, true);
+            }
+            room.Furniture.Add(new Rect(item.x * cell + 0.12f, item.y * cell + 0.12f, size.x * cell - 0.24f, size.y * cell - 0.24f));
+            for (int i = 0; i < data.beds; i++)
+            {
+                AddBedSlot(room, room.Origin + center, size.y >= size.x);
+            }
         }
 
         private void CreateBox(Transform parent, string name, Vector3 position, Vector3 size, Color color, bool collider,
@@ -459,6 +632,17 @@ namespace SurvivalLife.Camp
             exitButton = exit;
             exitLabel = exitText;
         }
+
+        public void SetModelsInEditor(RoomKit rooms, GameObject yardOfHouse, GameObject yardOfTent)
+        {
+            kit = rooms;
+            houseYard = yardOfHouse;
+            tentYard = yardOfTent;
+        }
+
+        public Button ExitButton => exitButton;
+        public Vector3 HouseOrigin => houseOrigin;
+        public Vector3 TentOrigin => roomsOrigin;
 #endif
     }
 }

@@ -35,8 +35,9 @@ MonoBehaviour:
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 2
-    interiorWidth: 3
-    interiorHeight: 2
+    interiorWidth: 4
+    interiorHeight: 3
+    interiorBeds: 2
     defenseHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
@@ -74,8 +75,9 @@ MonoBehaviour:
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 4
-    interiorWidth: 4
-    interiorHeight: 3
+    interiorWidth: 5
+    interiorHeight: 4
+    interiorBeds: 5
     defenseHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
@@ -115,8 +117,9 @@ MonoBehaviour:
     producedPerHour: 0
     productionCapacity: 0
     survivorSlots: 6
-    interiorWidth: 5
+    interiorWidth: 7
     interiorHeight: 4
+    interiorBeds: 9
     defenseHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}

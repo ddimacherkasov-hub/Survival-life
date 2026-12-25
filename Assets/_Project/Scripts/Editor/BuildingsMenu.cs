@@ -43,6 +43,8 @@ namespace SurvivalLife.EditorTools
             public int AmmoPerAttack;
             public int InteriorW;
             public int InteriorH;
+            /// <summary>Больше кроватей на этом уровне не поставить.</summary>
+            public int InteriorBeds;
             public float RaidFactor;
             public TurretStyle Style;
             /// <summary>Тир: до какой меткости, цена тренировки, перерыв (реальные часы).</summary>
@@ -151,9 +153,9 @@ namespace SurvivalLife.EditorTools
                     Levels = new[]
                     {
                         // BuildSlots — строек одновременно; уровень Дома открывает участки (BaseSceneBuilder.LotLayout)
-                        new LevelSpec { Time = 0f, Slots = 2, InteriorW = 3, InteriorH = 2, BuildSlots = 2 },
-                        new LevelSpec { Cost = C(("wood", 20), ("metal", 5)), Time = 60f, Slots = 4, InteriorW = 4, InteriorH = 3, BuildSlots = 3 },
-                        new LevelSpec { Cost = C(("wood", 40), ("metal", 15), ("parts", 5)), Time = 300f, Slots = 6, InteriorW = 5, InteriorH = 4, BuildSlots = 4 },
+                        new LevelSpec { Time = 0f, Slots = 2, InteriorW = 4, InteriorH = 3, InteriorBeds = 2, BuildSlots = 2 },
+                        new LevelSpec { Cost = C(("wood", 20), ("metal", 5)), Time = 60f, Slots = 4, InteriorW = 5, InteriorH = 4, InteriorBeds = 5, BuildSlots = 3 },
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 15), ("parts", 5)), Time = 300f, Slots = 6, InteriorW = 7, InteriorH = 4, InteriorBeds = 9, BuildSlots = 4 },
                     },
                 },
                 new Spec
@@ -676,6 +678,7 @@ namespace SurvivalLife.EditorTools
                     survivorSlots = l.Slots,
                     interiorWidth = l.InteriorW,
                     interiorHeight = l.InteriorH,
+                    interiorBeds = l.InteriorBeds,
                     defenseHealth = l.Defense,
                     defensePower = l.Fire,
                     ammoItem = string.IsNullOrEmpty(l.Ammo) ? null : items.GetById(l.Ammo),

@@ -11,6 +11,7 @@ Shader "SurvivalLife/Props/ChainFence"
         _Exposure("Exposure", Range(0.5,2)) = 1.01
         _Wrap("Diffuse wrap", Range(0,1)) = 0.4
         _Rim("Edge light", Range(0,0.5)) = 0.05
+        _Snow("Winter snow on top (0 = indoors)", Range(0,1)) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 0
     }
     SubShader
@@ -28,7 +29,7 @@ Shader "SurvivalLife/Props/ChainFence"
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
                 half _Cutoff;
-                float _Exposure, _Wrap, _Rim;
+                float _Exposure, _Wrap, _Rim, _Snow;
             CBUFFER_END
             half4 Albedo(float2 uv, half4 vertexColor)
             {
@@ -89,7 +90,7 @@ Shader "SurvivalLife/Props/ChainFence"
             {
                 half3 paint = Albedo(i.uv, i.color).rgb;
                 float3 n = normalize(i.norm) * IS_FRONT_VFACE(face, 1, -1);
-                paint = lerp(paint, half3(.46,.51,.59), _SLSeason.a * .85 * smoothstep(.45, .85, n.y));
+                paint = lerp(paint, half3(.46,.51,.59), _SLSeason.a * _Snow * .85 * smoothstep(.45, .85, n.y));
                 float3 v = GetWorldSpaceNormalizeViewDir(i.world);
                 Light key = GetMainLight(TransformWorldToShadowCoord(i.world));
                 half diffuse = saturate((dot(n, key.direction) + _Wrap) / (1 + _Wrap));

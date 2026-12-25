@@ -62,10 +62,12 @@ ui.interior.rotate	Повернути: {0}
 ui.interior.remove	Прибрати (повернути ресурси)
 ui.interior.remove_hint	Натисни меблі, щоб прибрати
 ui.interior.close	Закрити
-ui.interior.door	Двері
+ui.interior.door	Прохід
+ui.interior.arrange	Розставити меблі
+ui.interior.bed_limit	Більше ліжок на цьому рівні Дому не поставити
 ui.interior.come_closer	Підійди до Дому, щоб розставляти меблі
 ui.interior.no_room	Не вміщується: виходить за стіни
-ui.interior.blocked	Місце зайняте (меблі або двері)
+ui.interior.blocked	Місце зайняте (меблі або прохід)
 ui.interior.no_resources	Не вистачає ресурсів
 ui.interior.bed_in_use	Ліжко зайняте: вцілілим ніде буде спати
 ui.interior.stash_full	Склад повний — нікуди повернути ресурси

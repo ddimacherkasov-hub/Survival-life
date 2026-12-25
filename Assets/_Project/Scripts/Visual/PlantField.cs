@@ -27,6 +27,7 @@ namespace SurvivalLife.Visual
         private readonly List<Color32> colors = new List<Color32>();
         private readonly List<int> triangles = new List<int>();
         private System.Random rng;
+        private Color tinted = Color.white;
 
         private void OnEnable() => Build();
         private void OnDisable() => Clear();
@@ -51,6 +52,7 @@ namespace SurvivalLife.Visual
         /// <summary>Оттенок всех растений (сезон). Белый — как есть.</summary>
         public void SetTint(Color tint)
         {
+            tinted = tint; // поле может быть выключено: тогда оттенок ляжет, когда его соберут
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", tint);
             foreach (GameObject go in built)
@@ -118,6 +120,10 @@ namespace SurvivalLife.Visual
                 if (cell.Key.z > 0)
                     go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
                 built.Add(go);
+            }
+            if (tinted != Color.white)
+            {
+                SetTint(tinted);
             }
         }
 
