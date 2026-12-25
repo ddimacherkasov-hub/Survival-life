@@ -17,6 +17,7 @@ Shader "SurvivalLife/OilSurface"
         _Fill ("How much closer the shore is to the edge of the zone", Range(0, 0.25)) = 0
         _Soak ("Wet ground around (linear)", Vector) = (0.045, 0.034, 0.024, 1)
         _Film ("Coloured film", Range(0, 1)) = 1
+        _Clot ("Blood: light thin shore, dark middle, clots (0 = oil)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -42,7 +43,7 @@ Shader "SurvivalLife/OilSurface"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _Deep, _Sky;
                 half4 _Soak;
-                half _Shape, _Radius, _Fill, _Film;
+                half _Shape, _Radius, _Fill, _Film, _Clot;
             CBUFFER_END
             #include "../JunkGround/GroundLight.hlsl"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
@@ -168,7 +169,18 @@ Shader "SurvivalLife/OilSurface"
                 half3 sky = lerp(dot(_Sky.rgb, 0.3333), _Sky.rgb, 0.3) * lerp(3.4, 0.7, saturate(back.y)) * half3(1.05, 1.0, 0.88) * (0.30 + 0.75 * cloud) * smoothstep(-0.15, 0.1, back.y);
                 half3 film = 0.5 + 0.5 * cos(6.2832 * (slow.r * 2.2 + outline.r * 0.7 + half3(0, 0.33, 0.67)));
                 sky *= lerp(1, 0.5 + film, 0.35 * _Film * smoothstep(0.50, 0.70, slow.g)); // плёнка чуть цветная, только в отражении
-                half3 lit = GroundLight(_Deep.rgb * 1.6, i.positionWS, i.positionCS, i.fog) + sky * fresnel * lerp(0.5, 1, open);
+                half3 body3 = _Deep.rgb * 1.6;
+                if (_Clot > 0) // кровь: у берега тонкая и светлая, к середине густая; сверху сгустки с чётким краем и отблеск неба пятнами
+                {
+                    half3 curl = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p / 3.4 + float2(0.23, 0.57)).rgb;
+                    half thick = smoothstep(0.02, 0.75, rim + (curl.r - 0.5) * 0.9);
+                    body3 = lerp(_Deep.rgb * half3(2.3, 2.6, 2.4), _Deep.rgb * half3(0.95, 0.7, 0.75), thick);
+                    half clots = smoothstep(0.53, 0.57, curl.b * 0.6 + outline.r * 0.4) * smoothstep(0.10, 0.22, rim);
+                    body3 = lerp(body3, _Deep.rgb * half3(0.48, 0.38, 0.42), clots * 0.65 * _Clot);
+                    half gloss = smoothstep(0.55, 0.585, curl.g * 0.55 + slow.r * 0.45) * smoothstep(0.08, 0.16, rim) * (1 - clots);
+                    body3 += _Sky.rgb * half3(0.62, 0.34, 0.34) * gloss * 0.38 * _Clot;
+                }
+                half3 lit = GroundLight(body3, i.positionWS, i.positionCS, i.fog) + sky * fresnel * lerp(0.5, 1, open);
                 half shine = saturate(dot(back, sun.direction));
                 lit += sun.color * open * (pow(shine, 45) * 1.2 + pow(shine, 9) * 0.07);
 

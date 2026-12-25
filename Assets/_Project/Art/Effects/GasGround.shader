@@ -1,5 +1,5 @@
 // Газ у земли (аммиак на Мясокомбинате): клубится и стелется, край опасного круга светлее и ровно по радиусу урона.
-// Один прозрачный диск HazardZone, две выборки маленькой текстуры — годится для слабых телефонов. Клубы выше — частицы AmmoniaTank.
+// Один прозрачный диск HazardZone, три выборки маленькой текстуры — годится для слабых телефонов. Клубы выше — частицы AmmoniaTank.
 Shader "SurvivalLife/GasGround"
 {
     Properties
@@ -53,15 +53,21 @@ Shader "SurvivalLife/GasGround"
                 float2 p = i.positionWS.xz;
                 float inside = (1 - length(i.disc.xy)) * i.disc.z; // метры от края внутрь
                 clip(inside);
-                half3 slow = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p / 6.1 + float2(0.030, 0.021) * _Time.y).rgb;
-                half3 fast = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p.yx / 3.7 - float2(0.052, 0.034) * _Time.y).rgb;
-                half swirl = slow.r * 0.6 + fast.b * 0.4;
-                half wisps = smoothstep(0.40, 0.66, swirl);
-                half rim = 1 - smoothstep(0.12, 0.45 + 0.9 * swirl, inside);
-                half alpha = smoothstep(0.0, 0.07, inside) * max(rim * (0.42 + 0.40 * wisps), (0.35 + 0.65 * wisps) * _Mist);
-                half3 c = _BaseColor.rgb * lerp(0.42, 0.95, saturate(rim + wisps * 0.45)) * half3(0.92, 1.0, 0.55);
+                half3 slow = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p / 7.3 + float2(0.024, 0.017) * _Time.y).rgb;
+                float2 at = p / 4.1 + (slow.rb - 0.5) * 0.55 - float2(0.031, 0.022) * _Time.y; // клубы закручены крупной волной
+                half puff = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, at).b;
+                half behind = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, at + float2(0.045, 0.045)).b;  // тот же клуб чуть дальше от солнца: разница даёт объём
+                half thick = puff * 0.65 + slow.b * 0.35;
+                half billow = smoothstep(0.32, 0.68, thick);
+
+                half ragged = smoothstep(0.0, 0.55, inside - (0.62 - thick) * 1.5);            // край рваный, языками
+                half line1 = saturate(1 - abs(inside - 0.07) / 0.05) * smoothstep(0.40, 0.56, slow.r * 0.5 + puff * 0.5); // граница опасного круга: тонкая, местами рвётся
+                half alpha = max(ragged * (0.16 + 0.62 * billow) * (_Mist * 1.6), line1 * 0.50);
+
+                half light = saturate(0.45 + (puff - behind) * 3.2 + billow * 0.25);
+                half3 c = lerp(_BaseColor.rgb * half3(0.42, 0.50, 0.26), _BaseColor.rgb * half3(0.96, 0.97, 1.05), light);
                 half3 lit = GroundLight(c, i.positionWS, i.positionCS, i.fog);
-                return half4(max(lit, c * 0.45), alpha);
+                return half4(max(lit, c * 0.45), saturate(alpha));
             }
             ENDHLSL
         }

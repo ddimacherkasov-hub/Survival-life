@@ -102,7 +102,7 @@ namespace SurvivalLife.EditorTools
 
             Material drop = EffectMaterial("M_FX_BloodDrop", EffectTexture("T_FX_Drop", 64, DropAlpha));
             Material mist = EffectMaterial("M_FX_BloodMist", EffectTexture("T_FX_Mist", 64, MistAlpha));
-            Material splat = EffectMaterial("M_FX_BloodSplat", EffectTexture("T_FX_Splat", 128, SplatAlpha));
+            Material splat = EffectMaterial("M_FX_BloodSplat", SplatSheet());
 
             var dark = new Color(0.36f, 0.02f, 0.03f);
             var fresh = new Color(0.58f, 0.04f, 0.04f);
@@ -205,6 +205,7 @@ namespace SurvivalLife.EditorTools
                     new Keyframe(0f, 0.6f), new Keyframe(0.04f, 1f), new Keyframe(1f, 1f))); // «шлёп» — быстро растекается
                 var renderer = splatPs.GetComponent<ParticleSystemRenderer>();
                 renderer.sharedMaterial = splat;
+                AnySplat(splatPs);
                 renderer.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
@@ -591,7 +592,7 @@ namespace SurvivalLife.EditorTools
             Material puff = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
             Material chip = EffectMaterial("M_FX_Chip", EffectTexture("T_FX_Chip", 32, ChipAlpha));
             Material ring = EffectMaterial("M_FX_Ring", EffectTexture("T_FX_Ring", 128, RingAlpha), true);
-            Material scorch = EffectMaterial("M_FX_Scorch", EffectTexture("T_FX_Splat", 128, SplatAlpha));
+            Material scorch = EffectMaterial("M_FX_Scorch", EffectTexture("T_FX_Scorch", 256, ScorchAlpha));
 
             var root = new GameObject("FX_Explosion");
 
@@ -803,7 +804,7 @@ namespace SurvivalLife.EditorTools
             Material smoke = FlameMaterial("M_FX_FireSmoke", 2f);
             Material spark = EffectMaterial("M_FX_Spark", EffectTexture("T_FX_Drop", 64, DropAlpha), true);
             Material flash = EffectMaterial("M_FX_Flash", EffectTexture("T_FX_Flash", 64, FlashAlpha), true);
-            Material scorch = EffectMaterial("M_FX_Scorch", EffectTexture("T_FX_Splat", 128, SplatAlpha));
+            Material scorch = EffectMaterial("M_FX_Scorch", EffectTexture("T_FX_Scorch", 256, ScorchAlpha));
 
             CreateFireGround();
             CreateFireArea(tongue, spark, smoke, scorch);
@@ -1010,7 +1011,7 @@ namespace SurvivalLife.EditorTools
             EnsureFolder("Assets/_Project/Art", "Effects");
             Material drop = EffectMaterial("M_FX_BloodDrop", EffectTexture("T_FX_Drop", 64, DropAlpha));
             Material mist = EffectMaterial("M_FX_BloodMist", EffectTexture("T_FX_Mist", 64, MistAlpha));
-            Material splat = EffectMaterial("M_FX_BloodSplat", EffectTexture("T_FX_Splat", 128, SplatAlpha));
+            Material splat = EffectMaterial("M_FX_BloodSplat", SplatSheet());
             Material chip = EffectMaterial("M_FX_Chip", EffectTexture("T_FX_Chip", 32, ChipAlpha));
             var dark = new Color(0.36f, 0.02f, 0.03f);
             var fresh = new Color(0.58f, 0.04f, 0.04f);
@@ -1105,6 +1106,7 @@ namespace SurvivalLife.EditorTools
                 var color = puddle.colorOverLifetime;
                 color.enabled = true;
                 color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.75f, 0f));
+                AnySplat(puddle);
                 var renderer = puddle.GetComponent<ParticleSystemRenderer>();
                 renderer.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
                 renderer.sortingFudge = 8f;
@@ -1306,25 +1308,16 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Пятно: клякса с неровным краем и брызгами вокруг.</summary>
-        private static float SplatAlpha(float x, float y)
+        /// <summary>Гарь: плотная в середине, к краю расходится рваными лучами и тает — ровного края нет.</summary>
+        private static float ScorchAlpha(float x, float y)
         {
             float r = Mathf.Sqrt(x * x + y * y);
-            float angle = Mathf.Atan2(y, x);
-            float edge = 0.5f + 0.12f * Mathf.Sin(angle * 5f + 0.7f) + 0.07f * Mathf.Sin(angle * 11f + 2.1f)
-                         + 0.05f * (Mathf.PerlinNoise(Mathf.Cos(angle) * 2f + 3f, Mathf.Sin(angle) * 2f + 3f) - 0.5f);
-            float body = Mathf.Clamp01((edge - r) / 0.03f);
-            // Мелкие брызги вокруг
-            float dots = 0f;
-            for (int i = 0; i < 7; i++)
-            {
-                float a = i * 2.39f + 0.4f;
-                float d = 0.7f + 0.17f * Mathf.Sin(i * 3.1f);
-                float size = 0.045f + 0.03f * Mathf.Abs(Mathf.Sin(i * 1.7f));
-                float dx = x - Mathf.Cos(a) * d;
-                float dy = y - Mathf.Sin(a) * d;
-                dots = Mathf.Max(dots, Mathf.Clamp01((size - Mathf.Sqrt(dx * dx + dy * dy)) / 0.015f));
-            }
-            return Mathf.Max(body, dots);
+            float nx = r > 0.001f ? x / r : 1f, ny = r > 0.001f ? y / r : 0f;
+            float rays = Mathf.PerlinNoise(nx * 5f + 11f, ny * 5f + 7f) * 0.6f + Mathf.PerlinNoise(nx * 13f + 31f, ny * 13f + 17f) * 0.4f; // одинаковы вдоль луча
+            float blots = Mathf.PerlinNoise(x * 3.3f + 21f, y * 3.3f + 5f) * 0.6f + Mathf.PerlinNoise(x * 9f + 3f, y * 9f + 41f) * 0.4f;
+            float reach = 0.42f + 0.62f * rays + 0.22f * (blots - 0.5f);
+            float soot = Mathf.SmoothStep(0f, 1f, (reach - r) / 0.42f) * Mathf.Lerp(0.62f, 1f, Mathf.SmoothStep(0f, 1f, (blots - 0.30f) / 0.30f));
+            return soot * Mathf.Clamp01((1f - r) / 0.15f);
         }
 
         private static Texture2D EffectTexture(string name, int size, AlphaFunc alpha)

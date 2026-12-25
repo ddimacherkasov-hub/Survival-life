@@ -117,7 +117,7 @@ Shader "SurvivalLife/AttackZone"
                 half3 ink = half3(0.030, 0.002, 0.002);
 
                 // Середина почти прозрачная — видно землю и врагов; к краю темнее
-                half4 c = half4(0.20, 0.008, 0.006, 0.14 + 0.34 * (1 - smoothstep(0, 0.55 * _Zone.x, edge)));
+                half4 c = half4(0.42, 0.012, 0.008, 0.19 + 0.31 * (1 - smoothstep(0, 0.55 * _Zone.x, edge)));
                 // Жар: ярче всего у фронта, позади остывает
                 half tail = exp(-max(behind, 0) / (0.3 * metres));
                 c = Over(c, lerp(half3(0.80, 0.030, 0.006), half3(1.000, 0.200, 0.012), hot),
