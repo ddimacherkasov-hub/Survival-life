@@ -1,4 +1,5 @@
 using SurvivalLife.Combat;
+using SurvivalLife.Core;
 using SurvivalLife.Items;
 using SurvivalLife.Save;
 using UnityEngine;
@@ -6,8 +7,8 @@ using UnityEngine;
 namespace SurvivalLife.Raid
 {
     /// <summary>
-    /// Зона эвакуации: герой стоит внутри <see cref="extractTime"/> секунд — рейд успешен,
-    /// всё из рюкзака уходит на склад базы. Вышел из зоны — таймер сбрасывается.
+    /// Зона эвакуации: герой стоит внутри <see cref="extractTime"/> секунд — уходит домой, рейд успешен. С зачищенной
+    /// локации можно уйти и на другую зачищенную (<see cref="RaidExits"/>). Вышел из зоны — таймер сбрасывается.
     /// </summary>
     public class ExtractionZone : MonoBehaviour
     {
@@ -27,6 +28,7 @@ namespace SurvivalLife.Raid
         private Inventory playerInventory;
         private float elapsed;
         private bool completed;
+        private bool waitForLeave;
         private Vector3 ringBaseScale;
         private ExitLook look;
 
@@ -61,7 +63,9 @@ namespace SurvivalLife.Raid
 
             Vector3 offset = player.position - transform.position;
             offset.y = 0f;
-            PlayerInside = offset.sqrMagnitude <= radius * radius && (playerHealth == null || playerHealth.IsAlive);
+            bool inside = offset.sqrMagnitude <= radius * radius && (playerHealth == null || playerHealth.IsAlive);
+            waitForLeave = waitForLeave && inside; // решил остаться — спросим снова, когда выйдет и вернётся
+            PlayerInside = inside && !waitForLeave;
 
             elapsed = PlayerInside ? elapsed + Time.deltaTime : 0f;
 
@@ -69,16 +73,45 @@ namespace SurvivalLife.Raid
             {
                 completed = true;
                 PlayerInside = false;
-                if (rescue != null)
-                {
-                    rescue.TryRescue(player.position); // до Commit: опыт за спасение входит в рейд
-                }
-                if (player.TryGetComponent(out SurvivalLife.Player.RaidXp raidXp))
-                {
-                    raidXp.Commit(); // опыт за рейд засчитывается только при выходе
-                }
-                GameSession.Instance.CompleteRaid(true, playerInventory);
-                GameSession.Instance.ReturnToBase();
+                RaidExits.Leave(this);
+            }
+        }
+
+        /// <summary>Домой: рейд успешен, всё из рюкзака остаётся у героя.</summary>
+        public void GoHome()
+        {
+            TakeSurvivor();
+            if (player.TryGetComponent(out SurvivalLife.Player.RaidXp raidXp))
+            {
+                raidXp.Commit(); // опыт за рейд засчитывается только дома
+            }
+            GameSession.Instance.CompleteRaid(true, playerInventory);
+            GameSession.Instance.ReturnToBase();
+        }
+
+        /// <summary>На другую зачищенную локацию: рейд продолжается с тем же рюкзаком, патронами и здоровьем.</summary>
+        public void GoTo(LocationData location)
+        {
+            TakeSurvivor();
+            if (!GameSession.Instance.Travel(location, new RaidTrip(player.gameObject)))
+            {
+                Stay();
+            }
+        }
+
+        /// <summary>Остаться: выход сработает снова, когда герой отойдёт и вернётся.</summary>
+        public void Stay()
+        {
+            completed = false;
+            elapsed = 0f;
+            waitForLeave = true;
+        }
+
+        private void TakeSurvivor()
+        {
+            if (rescue != null)
+            {
+                rescue.TryRescue(player.position); // раньше опыта: награда за спасение входит в рейд
             }
         }
 

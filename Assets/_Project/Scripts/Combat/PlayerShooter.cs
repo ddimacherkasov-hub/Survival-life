@@ -533,6 +533,47 @@ namespace SurvivalLife.Combat
                 muzzleFlash.Flash(origin, direction);
         }
 
+        // ---------- Переход на другую локацию ----------
+
+        /// <summary>Чем заряжены стволы и какой в руках: на другой локации магазины те же, а не полные.</summary>
+        public class GunState
+        {
+            internal WeaponData Held;
+            internal Dictionary<WeaponData, int> Magazines;
+            internal Dictionary<WeaponData, ItemData> Loaded;
+            internal Dictionary<WeaponData, ItemData> Selected;
+        }
+
+        public GunState CaptureGuns()
+        {
+            return new GunState
+            {
+                Held = Weapon,
+                Magazines = new Dictionary<WeaponData, int>(magazines),
+                Loaded = new Dictionary<WeaponData, ItemData>(loadedAmmo),
+                Selected = new Dictionary<WeaponData, ItemData>(selectedAmmo),
+            };
+        }
+
+        /// <summary>Вернуть магазины и ствол в руках. Рюкзак к этому времени уже на месте.</summary>
+        public void RestoreGuns(GunState saved)
+        {
+            foreach (KeyValuePair<WeaponData, int> gun in saved.Magazines)
+            {
+                magazines[gun.Key] = gun.Value;
+            }
+            foreach (KeyValuePair<WeaponData, ItemData> gun in saved.Loaded)
+            {
+                loadedAmmo[gun.Key] = gun.Value;
+            }
+            foreach (KeyValuePair<WeaponData, ItemData> gun in saved.Selected)
+            {
+                selectedAmmo[gun.Key] = gun.Value;
+            }
+            RefreshWeapons();
+            currentIndex = Mathf.Max(0, weapons.IndexOf(saved.Held));
+        }
+
         // ---------- Тип патронов ----------
 
         private void HandleReloadAndAmmoInput()

@@ -368,6 +368,7 @@ namespace SurvivalLife.Audio
                 }
                 else if (exit.PlayerInside && Time.time >= nextExitTick)
                 {
+                    exitDone = false; // в прошлый раз решил остаться
                     nextExitTick = Time.time + (exit.TimeLeft <= 3f ? 0.5f : 1f);
                     SoundPlayer.Play("exit_tick");
                 }

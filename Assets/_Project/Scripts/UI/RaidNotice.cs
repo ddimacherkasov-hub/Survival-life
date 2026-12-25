@@ -57,6 +57,7 @@ namespace SurvivalLife.UI
             text.alignment = TextAnchor.MiddleCenter;
             text.color = new Color(1f, 0.9f, 0.55f);
             text.raycastTarget = false;
+            text.verticalOverflow = VerticalWrapMode.Overflow; // длинная надпись — в две строки, без обрезки
             UiText.Track(text);
             var outline = textGo.GetComponent<Outline>();
             outline.effectColor = new Color(0f, 0f, 0f, 0.85f);

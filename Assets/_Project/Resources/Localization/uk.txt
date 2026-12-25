@@ -892,6 +892,12 @@ ui.base.interact_close	Закрити\n{0}
 ui.base.interact_build	Збудувати тут\n{0}
 ui.raid.extracting	Евакуація… {0}
 ui.raid.exit	ВИХІД
+ui.raid.exits_open	Локацію зачищено: відкриті всі виходи.\nЗ них можна й на іншу зачищену локацію
+ui.raid.exits_open_home	Локацію зачищено: відкриті всі виходи
+ui.raid.leave_title	КУДИ ДАЛІ?
+ui.raid.leave_note	Рюкзак, набої та здоров’я залишаться як є. Здобич і досвід стануть твоїми, лише коли повернешся на ферму.
+ui.raid.leave_home	Додому, на ферму
+ui.raid.leave_stay	Залишитися тут
 ui.raid.conveyor_off	Стрічку зупинено
 ui.map.zone.checkpoint	КПП і стоянка фур
 ui.map.zone.cattleyard	Скотний двір
@@ -1050,7 +1056,7 @@ ui.raid.xp_points	Очки навичок: {0} ({key:bag})
 ui.raid.xp_points_touch	Очки навичок: {0}
 ui.skills.title	НАВИЧКИ
 ui.skills.header	Рівень {0} · вільних очок: {1}
-ui.skills.xp	Досвід: {0}/{1} до наступного рівня. Досвід за рейд зараховується на виході
+ui.skills.xp	Досвід: {0}/{1} до наступного рівня. Досвід за рейд зараховується вдома
 ui.skills.max_level	Максимальний рівень
 ui.skills.reset	Скинути навички
 ui.skills.reset_note	Усі очки повернуться, їх можна розподілити заново. Безкоштовно

@@ -140,6 +140,12 @@ namespace SurvivalLife.Combat
             Current = maxHealth;
         }
 
+        /// <summary>Здоровье, с которым герой пришёл с другой локации. Без события лечения: это не аптечка.</summary>
+        public void SetCurrent(float value)
+        {
+            Current = Mathf.Clamp(value, 1f, maxHealth);
+        }
+
         public void ResetHealth()
         {
             Current = maxHealth;

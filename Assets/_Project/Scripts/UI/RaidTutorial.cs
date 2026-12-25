@@ -349,7 +349,7 @@ namespace SurvivalLife.UI
             float bestDistance = float.MaxValue;
             foreach (ExtractionZone exit in exits)
             {
-                if (exit == null || player == null)
+                if (exit == null || !exit.isActiveAndEnabled || player == null)
                 {
                     continue;
                 }

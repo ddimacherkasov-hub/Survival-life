@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SurvivalLife.Player;
 using SurvivalLife.Save;
 using UnityEngine;
@@ -598,6 +599,48 @@ namespace SurvivalLife.Items
                 }
             }
             return space;
+        }
+
+        /// <summary>Содержимое по ячейкам — чтобы на другой локации всё лежало там же.</summary>
+        public class Contents
+        {
+            internal List<ItemStack> Equipment;
+            internal List<ItemStack> Weapons;
+            internal List<ItemStack> Slots;
+            internal List<ItemStack> Ammo;
+            internal List<ItemStack> Story;
+
+            public IEnumerable<ItemStack> All => Equipment.Concat(Weapons).Concat(Slots).Concat(Ammo).Concat(Story);
+        }
+
+        public Contents Capture()
+        {
+            return new Contents
+            {
+                Equipment = Copy(equipment), Weapons = Copy(weapons), Slots = Copy(slots), Ammo = Copy(ammoSlots), Story = Copy(story),
+            };
+        }
+
+        /// <summary>Разложить всё как было. Прежнее содержимое пропадает.</summary>
+        public void Restore(Contents saved)
+        {
+            for (int i = 0; i < equipment.Length; i++)
+            {
+                equipment[i] = saved.Equipment[i];
+            }
+            Replace(weapons, saved.Weapons);
+            Replace(slots, saved.Slots);
+            Replace(ammoSlots, saved.Ammo);
+            Replace(story, saved.Story);
+            Changed?.Invoke();
+        }
+
+        private static List<ItemStack> Copy(IEnumerable<ItemStack> from) => from.Select(s => new ItemStack(s.item, s.count)).ToList();
+
+        private static void Replace(List<ItemStack> list, List<ItemStack> with)
+        {
+            list.Clear();
+            list.AddRange(with);
         }
 
         public void Clear()

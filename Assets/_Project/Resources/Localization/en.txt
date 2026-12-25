@@ -892,6 +892,12 @@ ui.base.interact_close	Close\n{0}
 ui.base.interact_build	Build here\n{0}
 ui.raid.extracting	Extracting… {0}
 ui.raid.exit	EXIT
+ui.raid.exits_open	Location cleared: all exits are open.\nYou can also travel to another cleared location
+ui.raid.exits_open_home	Location cleared: all exits are open
+ui.raid.leave_title	WHERE TO NEXT?
+ui.raid.leave_note	Backpack, ammo and health stay as they are. Loot and XP become yours only when you return to the farm.
+ui.raid.leave_home	Home, to the farm
+ui.raid.leave_stay	Stay here
 ui.raid.conveyor_off	Conveyor stopped
 ui.map.zone.checkpoint	Checkpoint & trucks
 ui.map.zone.cattleyard	Cattle yard
@@ -1050,7 +1056,7 @@ ui.raid.xp_points	Skill points: {0} ({key:bag})
 ui.raid.xp_points_touch	Skill points: {0}
 ui.skills.title	SKILLS
 ui.skills.header	Level {0} · free points: {1}
-ui.skills.xp	XP: {0}/{1} to next level. Raid XP counts when you extract
+ui.skills.xp	XP: {0}/{1} to next level. Raid XP counts once you are home
 ui.skills.max_level	Max level
 ui.skills.reset	Reset skills
 ui.skills.reset_note	All points come back to spend again. Free
