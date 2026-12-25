@@ -1431,11 +1431,16 @@ ui.comic.back	Back
 ui.pause.title	Paused
 ui.pause.resume	Resume
 ui.pause.settings	Settings
-ui.pause.exit	Exit to menu
+ui.pause.exit	Main menu
 ui.pause.exit_raid	Leave raid
 ui.pause.exit_confirm	Exit to the main menu?\nThe game will be saved. Construction and seasons keep going without you.
 ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: the loot in the backpack and raid XP will be lost. Armor, weapons, half the ammo and everything in the safe slots stay.
 ui.pause.exit_yes	Exit
+ui.pause.save	Save game
+ui.pause.saved	Saved
+ui.pause.save_failed	Could not save
+ui.pause.exit_raid_menu_confirm	Exit to the main menu?\nYou can't save during a raid, so leaving is like dying: the loot in the backpack and raid XP will be lost. Armor, weapons, half the ammo and everything in the safe slots stay.
+ui.pause.exit_unsaved_confirm	Could not save the game: the device may be out of space.\nExit anyway?
 ui.raid.rescue.call	Someone is calling for help!
 ui.raid.rescue.freeing	Untying… {0}%
 ui.raid.rescue.following	{0} is with you ({1}/{2}) — get to the exit together

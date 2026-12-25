@@ -919,11 +919,12 @@ namespace SurvivalLife.Save
             public int count;
         }
 
-        public void Save()
+        /// <summary>Записать на диск. false — не записалось (нет места, прохождение не открыто).</summary>
+        public bool Save()
         {
             if (!loaded)
             {
-                return; // прохождение не открыто: пустая запись затёрла бы настоящую
+                return false; // прохождение не открыто: пустая запись затёрла бы настоящую
             }
             var data = new SaveData { version = SaveVersion, camp = Camp, selectedLocation = selectedLocationId };
             WriteStacks(stash, data.stash);
@@ -939,10 +940,12 @@ namespace SurvivalLife.Save
             try
             {
                 SaveFile.Write(SavePath, JsonUtility.ToJson(data, true));
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogError("[GameSession] Не удалось сохранить: " + e.Message);
+                return false;
             }
         }
 

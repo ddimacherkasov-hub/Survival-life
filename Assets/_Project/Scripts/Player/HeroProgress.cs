@@ -218,11 +218,12 @@ namespace SurvivalLife.Player
             }
         }
 
-        public void Save()
+        /// <summary>Записать на диск. false — не записалось.</summary>
+        public bool Save()
         {
             if (!loaded)
             {
-                return;
+                return false;
             }
             var data = new SaveData
             {
@@ -238,10 +239,12 @@ namespace SurvivalLife.Player
             try
             {
                 SaveFile.Write(SavePath, JsonUtility.ToJson(data, true));
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[HeroProgress] Не удалось сохранить: " + e.Message);
+                return false;
             }
         }
 

@@ -12,10 +12,11 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Пауза: кнопка «II» на экране, Esc (когда нет открытых окон, <see cref="EscapeKey"/>) и Start геймпада. «Продолжить / Настройки / Выйти в меню».
-    /// В рейде «Покинуть рейд» = провал рейда (рюкзак и опыт за рейд пропадают), с предупреждением — и назад на базу
-    /// (там окно «Рейд провален»). На базе — сохранить и выйти в главное меню:
-    /// стройки, еда и сезоны идут в реальном времени, пауза останавливает только картинку.
+    /// Пауза: кнопка «II» на экране, Esc (когда нет открытых окон, <see cref="EscapeKey"/>) и Start геймпада.
+    /// На базе — «Продолжить / Сохранить / Настройки / В главное меню», при выходе игра сохраняется сама.
+    /// В рейде сохраниться нельзя: «Покинуть рейд» (назад на базу, там окно «Рейд провален») и «В главное меню» —
+    /// провал рейда, как гибель, с предупреждением. Иначе выходом спасались бы от смерти.
+    /// Стройки, еда и сезоны идут в реальном времени, пауза останавливает только картинку.
     /// Свернул игру на телефоне посреди рейда — при возврате открыта пауза.
     /// </summary>
     public class PauseMenu : MonoBehaviour, IEscapeWindow
@@ -37,6 +38,9 @@ namespace SurvivalLife.UI
         private InputAction pauseAction;
         private SettingsWindow settings;
         private GameObject confirm;
+        private Button saveButton;       // только на базе
+        private float savedUntil;        // до какого времени на кнопке ответ «Сохранено» (настоящее время, пауза его не держит)
+        private const float SavedShown = 2.5f;
 
         /// <summary>В рейде — левее счётчика патронов: на вытянутом экране пауза ложилась на переключатель гранат.</summary>
         private static Vector2 RaidButtonOffset => new Vector2(-300f, -16f);
@@ -66,29 +70,41 @@ namespace SurvivalLife.UI
             root.transform.SetParent(canvas.transform, false);
             Stretch(root.GetComponent<RectTransform>());
             MenuUi.Dim(root.transform, 0.6f);
-            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, 620f));
+            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, PanelHeight));
             panelRect = (RectTransform)panel.transform;
             if (isRaid)
             {
-                today = MenuUi.Panel(root.transform, "Today", new Vector2(520f, 620f), new Vector2(390f, 0f));
+                today = MenuUi.Panel(root.transform, "Today", new Vector2(520f, PanelHeight), new Vector2(390f, 0f));
                 MenuUi.Title(today.transform, Loc.Get("ui.quests.tab.today"), 360f);
                 todayText = MenuUi.Label(today.transform, "List", string.Empty, 30, TextAnchor.UpperLeft, new Vector2(0f, -30f),
-                    new Vector2(440f, 470f));
+                    new Vector2(440f, PanelHeight - 150f));
                 todayText.supportRichText = true;
             }
             MenuUi.Title(panel.transform, Loc.Get("ui.pause.title"), 480f);
-            MenuUi.Button(panel.transform, "Resume", Loc.Get("ui.pause.resume"), new Vector2(0f, 130f),
-                new Vector2(600f, 116f), Close, MenuUi.AccentColor);
-            MenuUi.Button(panel.transform, "Settings", Loc.Get("ui.pause.settings"), new Vector2(0f, -14f),
-                new Vector2(600f, 116f), OpenSettings);
-            MenuUi.Button(panel.transform, "Exit", Loc.Get(isRaid ? "ui.pause.exit_raid" : "ui.pause.exit"),
-                new Vector2(0f, -158f), new Vector2(600f, 116f), AskExit, isRaid ? MenuUi.DangerColor : MenuUi.ButtonColor);
+            AddButton(panel, 0, "Resume", "ui.pause.resume", Close, MenuUi.AccentColor);
+            if (isRaid)
+            {
+                AddButton(panel, 1, "Settings", "ui.pause.settings", OpenSettings, MenuUi.ButtonColor);
+                AddButton(panel, 2, "Exit", "ui.pause.exit_raid", () => AskExit(false), MenuUi.DangerColor);
+                AddButton(panel, 3, "MainMenu", "ui.pause.exit", () => AskExit(true), MenuUi.DangerColor);
+            }
+            else
+            {
+                saveButton = AddButton(panel, 1, "Save", "ui.pause.save", SaveByHand, MenuUi.ButtonColor);
+                AddButton(panel, 2, "Settings", "ui.pause.settings", OpenSettings, MenuUi.ButtonColor);
+                AddButton(panel, 3, "MainMenu", "ui.pause.exit", () => AskExit(true), MenuUi.ButtonColor);
+            }
             root.SetActive(false);
 
             pauseAction = new InputAction("Pause", InputActionType.Button);
             pauseAction.AddBinding("<Gamepad>/start");
             gameObject.AddComponent<EscapeKey>();
         }
+
+        private const float PanelHeight = 764f;
+
+        private static Button AddButton(GameObject panel, int row, string name, string key, UnityEngine.Events.UnityAction onClick, Color color) =>
+            MenuUi.Button(panel.transform, name, Loc.Get(key), new Vector2(0f, 202f - row * 144f), new Vector2(600f, 116f), onClick, color);
 
         /// <summary>Настройки и вопрос о выходе — часть паузы: Esc в них шагает назад, а не закрывает паузу.</summary>
         bool IEscapeWindow.IsOpen => IsOpen || settings != null || confirm != null;
@@ -148,6 +164,10 @@ namespace SurvivalLife.UI
                     Open();
                 }
             }
+            if (savedUntil > 0f && Time.unscaledTime >= savedUntil)
+            {
+                ResetSaveButton();
+            }
             bagOpenLastFrame = bagOpen; // кнопка, закрывшая рюкзак, не открывает паузу в том же кадре
         }
 
@@ -193,6 +213,7 @@ namespace SurvivalLife.UI
                 return;
             }
             root.SetActive(false);
+            ResetSaveButton();
             Time.timeScale = previousTimeScale;
             AudioListener.pause = false;
             EnableHero(disabled);
@@ -246,39 +267,85 @@ namespace SurvivalLife.UI
             });
         }
 
-        private void AskExit()
+        // ---------- Сохранить ----------
+
+        private void SaveByHand()
         {
-            string message = Loc.Get(isRaid ? "ui.pause.exit_raid_confirm" : "ui.pause.exit_confirm");
-            confirm = MenuUi.Confirm(canvas.transform, message, Loc.Get("ui.pause.exit_yes"), Loc.Get("ui.settings.cancel"),
-                () => { confirm = null; ExitToMenu(); }, () => confirm = null, isRaid);
+            MenuUi.SetButtonText(saveButton, Loc.Get(SaveAll() ? "ui.pause.saved" : "ui.pause.save_failed"));
+            savedUntil = Time.unscaledTime + SavedShown;
         }
 
-        private void ExitToMenu()
+        private void ResetSaveButton()
         {
-            if (isRaid)
+            savedUntil = 0f;
+            if (saveButton != null)
             {
-                // Как гибель: рюкзак рейда и неразгруженное пропадают, опыт за рейд сгорает
-                GameObject player = GameObject.FindWithTag("Player");
-                if (player != null && player.TryGetComponent(out RaidXp raidXp))
+                MenuUi.SetButtonText(saveButton, Loc.Get("ui.pause.save"));
+            }
+        }
+
+        /// <summary>Лагерь и герой лежат в разных файлах: сохранено, только когда записались оба.</summary>
+        private static bool SaveAll()
+        {
+            bool camp = GameSession.Instance.Save();
+            bool hero = HeroProgress.Instance.Save();
+            return camp && hero;
+        }
+
+        // ---------- Выйти ----------
+
+        /// <param name="toMenu">В главное меню; иначе из рейда в лагерь.</param>
+        private void AskExit(bool toMenu)
+        {
+            string message = Loc.Get(!isRaid ? "ui.pause.exit_confirm"
+                : toMenu ? "ui.pause.exit_raid_menu_confirm" : "ui.pause.exit_raid_confirm");
+            Ask(message, () =>
+            {
+                if (isRaid)
                 {
-                    raidXp.Discard();
+                    FailRaid();
                 }
-                Inventory inventory = player != null ? player.GetComponent<Inventory>() : null;
-                GameSession.Instance.CompleteRaid(false, inventory);
-            }
-            else
+                else if (!SaveAll())
+                {
+                    Ask(Loc.Get("ui.pause.exit_unsaved_confirm"), () => Leave(true), true);
+                    return;
+                }
+                Leave(toMenu);
+            }, isRaid);
+        }
+
+        private void Ask(string message, System.Action onYes, bool danger)
+        {
+            confirm = MenuUi.Confirm(canvas.transform, message, Loc.Get("ui.pause.exit_yes"), Loc.Get("ui.settings.cancel"),
+                () => { confirm = null; onYes(); }, () => confirm = null, danger);
+        }
+
+        /// <summary>Как гибель: рюкзак рейда и неразгруженное пропадают, опыт за рейд сгорает.</summary>
+        private static void FailRaid()
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null && player.TryGetComponent(out Health health) && !health.IsAlive)
             {
-                GameSession.Instance.Save();
+                return; // уже погиб (PlayerDeath закончил рейд): второй раз патроны и сейв-слоты вернулись бы вдвойне
             }
+            if (player != null && player.TryGetComponent(out RaidXp raidXp))
+            {
+                raidXp.Discard();
+            }
+            GameSession.Instance.CompleteRaid(false, player != null ? player.GetComponent<Inventory>() : null);
+        }
+
+        private static void Leave(bool toMenu)
+        {
             Time.timeScale = 1f;
             AudioListener.pause = false;
-            if (isRaid)
+            if (toMenu)
             {
-                GameSession.Instance.ReturnToBase(); // сбежал из рейда — в лагерь, там итог «Рейд провален»
+                SceneManager.LoadScene(SceneNames.MainMenu); // прохождение закроет само меню
             }
             else
             {
-                SceneManager.LoadScene(SceneNames.MainMenu);
+                GameSession.Instance.ReturnToBase(); // сбежал из рейда — в лагерь, там итог «Рейд провален»
             }
         }
 
