@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: BD_Matriarch
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 1.7
-  damage: 1.1
+  health: 1.2
+  damage: 0.8
   speed: 1.2
-  cooldown: 0.85
+  cooldown: 0.95
   enrageAt: 0.6
   lead: 0.9
-  extraShots: 2
+  extraShots: 1
   extraMinions: 1
   comboRepeats: 0
-  comboWindup: 0.8
+  comboWindup: 1
   comboRadius: 0
   lineCooldown: 0
   lineWindup: 1
@@ -34,7 +34,7 @@ MonoBehaviour:
   barrageInterval: 0.4
   barrageFlight: 1.1
   barrageRadius: 2.2
-  barrageDamage: 16
+  barrageDamage: 13
   frenzyAt: 0.3
   frenzyCooldown: 0.8
   comboFromStart: 1

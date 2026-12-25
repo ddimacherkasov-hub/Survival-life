@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: BD_Brute
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 2.4
-  damage: 1.25
+  health: 3.3
+  damage: 1.1
   speed: 1.25
   cooldown: 0.8
   enrageAt: 0.6
@@ -22,19 +22,19 @@ MonoBehaviour:
   extraShots: 1
   extraMinions: 0
   comboRepeats: 0
-  comboWindup: 0.9
+  comboWindup: 1.1
   comboRadius: 1.5
   lineCooldown: 0
   lineWindup: 1
   lineLength: 18
   lineWidth: 2.6
   lineDamage: 0
-  barrageCooldown: 9
+  barrageCooldown: 7
   barrageShots: 5
   barrageInterval: 0.45
   barrageFlight: 1.1
   barrageRadius: 2.2
-  barrageDamage: 16
+  barrageDamage: 14
   frenzyAt: 0.3
   frenzyCooldown: 0.8
   comboFromStart: 1

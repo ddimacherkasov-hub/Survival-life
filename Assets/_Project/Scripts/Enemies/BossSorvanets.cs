@@ -344,9 +344,10 @@ namespace SurvivalLife.Enemies
 
         private const float VolleyRange = 22f;
 
-        protected override void BarrageShot(Vector3 point) => ThrowGrenade(point);
+        /// <summary>Гранаты в связке слабее одиночных: их сразу несколько (barrageDamage — урон в центре, 0 — полный).</summary>
+        protected override void BarrageShot(Vector3 point) => ThrowGrenade(point, Hard.barrageDamage);
 
-        private void ThrowGrenade(Vector3 point)
+        private void ThrowGrenade(Vector3 point, float fullDamage = 0f)
         {
             Vector3 start = transform.position + Vector3.up * 0.5f * BodyScale + transform.forward * 0.5f;
             if (body != null && HandIsClear(start, body.HandPoint))
@@ -362,6 +363,9 @@ namespace SurvivalLife.Enemies
             {
                 body.Dress(grenade.gameObject);
             }
+            grenade.DamageMultiplier = fullDamage > 0f && grenade is Grenade explosive && explosive.FullDamage > 0f
+                ? fullDamage / explosive.FullDamage
+                : Damage(1f);
             grenade.Launch(start, aim, 1f);
         }
 

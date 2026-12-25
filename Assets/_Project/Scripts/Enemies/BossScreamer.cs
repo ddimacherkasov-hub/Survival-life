@@ -227,7 +227,7 @@ namespace SurvivalLife.Enemies
         private const float ShriekMinRange = 3f;
         private const float ShriekKnockback = 11f;
 
-        private const float ShriekFan = 28f; // градусов между полосами: в промежуток можно встать
+        private const float ShriekFan = 38f; // градусов между полосами: в промежуток можно встать, а вблизи — успеть выбежать из всего веера
 
         private bool StartShriek(float windup)
         {

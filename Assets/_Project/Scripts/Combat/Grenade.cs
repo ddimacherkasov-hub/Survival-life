@@ -22,6 +22,9 @@ namespace SurvivalLife.Combat
 
         private float explodeTime = float.PositiveInfinity;
 
+        /// <summary>Урон в центре взрыва без множителей.</summary>
+        public float FullDamage => damage;
+
         protected override void OnLaunched()
         {
             explodeTime = Time.time + fuseTime;

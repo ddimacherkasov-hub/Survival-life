@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BD_Ringmaster
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 1.3
+  health: 1.05
   damage: 1.2
   speed: 1
   cooldown: 1
@@ -33,8 +33,8 @@ MonoBehaviour:
   barrageShots: 6
   barrageInterval: 0.4
   barrageFlight: 1.1
-  barrageRadius: 2.5
-  barrageDamage: 22
+  barrageRadius: 2.2
+  barrageDamage: 16
   frenzyAt: 0.3
   frenzyCooldown: 0.8
   comboFromStart: 0

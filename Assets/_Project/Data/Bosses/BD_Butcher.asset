@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: BD_Butcher
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 1.6
+  health: 2
   damage: 1.25
   speed: 1.2
-  cooldown: 0.85
+  cooldown: 0.7
   enrageAt: 0.6
   lead: 0.8
   extraShots: 0
   extraMinions: 1
   comboRepeats: 2
-  comboWindup: 0.65
+  comboWindup: 0.75
   comboRadius: 0
   lineCooldown: 0
   lineWindup: 1

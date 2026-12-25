@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: BD_Pyro
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 2.4
-  damage: 1.35
+  health: 2.2
+  damage: 0.95
   speed: 1.25
   cooldown: 0.85
   enrageAt: 0.6
@@ -22,19 +22,19 @@ MonoBehaviour:
   extraShots: 1
   extraMinions: 0
   comboRepeats: 0
-  comboWindup: 1
+  comboWindup: 1.25
   comboRadius: 1.25
   lineCooldown: 9
   lineWindup: 1
   lineLength: 18
   lineWidth: 3
-  lineDamage: 25
+  lineDamage: 20
   barrageCooldown: 10
   barrageShots: 6
   barrageInterval: 0.4
   barrageFlight: 1.1
   barrageRadius: 2.2
-  barrageDamage: 20
+  barrageDamage: 15
   frenzyAt: 0.3
   frenzyCooldown: 0.8
   comboFromStart: 1

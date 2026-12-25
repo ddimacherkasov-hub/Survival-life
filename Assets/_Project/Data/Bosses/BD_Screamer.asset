@@ -22,13 +22,13 @@ MonoBehaviour:
   extraShots: 2
   extraMinions: 0
   comboRepeats: 1
-  comboWindup: 0.8
+  comboWindup: 0.9
   comboRadius: 0
-  lineCooldown: 7
+  lineCooldown: 8
   lineWindup: 1
   lineLength: 20
   lineWidth: 3
-  lineDamage: 20
+  lineDamage: 16
   barrageCooldown: 0
   barrageShots: 0
   barrageInterval: 0.4

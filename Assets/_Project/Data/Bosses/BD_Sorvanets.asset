@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: BD_Sorvanets
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 2
-  damage: 1.1
+  health: 1.35
+  damage: 0.55
   speed: 1.1
-  cooldown: 0.9
-  enrageAt: 0.7
+  cooldown: 1
+  enrageAt: 0.5
   lead: 0.9
   extraShots: 1
   extraMinions: 0
-  comboRepeats: 2
+  comboRepeats: 0
   comboWindup: 0.9
   comboRadius: 0
   lineCooldown: 0
@@ -29,13 +29,13 @@ MonoBehaviour:
   lineLength: 18
   lineWidth: 2.6
   lineDamage: 0
-  barrageCooldown: 10
+  barrageCooldown: 12
   barrageShots: 3
   barrageInterval: 0.6
   barrageFlight: 1.3
   barrageRadius: 2.2
-  barrageDamage: 0
-  frenzyAt: 0.45
+  barrageDamage: 50
+  frenzyAt: 0.35
   frenzyCooldown: 0.8
   comboFromStart: 0
   ammoLow: 250
