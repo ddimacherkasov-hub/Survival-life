@@ -26,6 +26,11 @@ namespace SurvivalLife.UI
         private const float ArrowSize = 84f;
         private const float LabelSide = 135f;
         private const float LabelUp = 62f;
+        // Место стрелки с подписью вокруг её середины и вокруг середины подписи (пиксели интерфейса)
+        private static Vector2 ArrowHalf => new Vector2(46f, 46f);
+        private static Vector2 LabelHalf => new Vector2(105f, 22f);
+        private const float SlideStep = 0.04f;   // шаг к середине экрана в поисках свободного места
+        private const float NearestSlide = 0.3f; // ближе к герою не заходит
 
         private ExtractionZone[] zones;
         private ExtractionZone zone;
@@ -33,10 +38,13 @@ namespace SurvivalLife.UI
         private RectTransform canvasRect;
         private Camera cam;
         private Transform player;
+        private TouchControlsVisibility touch;
+        private readonly Vector3[] corners = new Vector3[4];
 
         private void Start()
         {
             canvasRect = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
+            touch = FindAnyObjectByType<TouchControlsVisibility>(); // на ПК экранных кнопок нет — null
             zones = FindObjectsByType<ExtractionZone>();
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
@@ -105,7 +113,9 @@ namespace SurvivalLife.UI
             float halfW = Screen.width * 0.5f - edgeMargin;
             float halfH = Screen.height * 0.5f - (dir.y < 0f ? Mathf.Max(edgeMargin, Screen.height * bottomMargin) : edgeMargin);
             float scale = Mathf.Min(halfW / Mathf.Max(Mathf.Abs(dir.x), 0.001f), halfH / Mathf.Max(Mathf.Abs(dir.y), 0.001f));
-            Vector2 edgePoint = center + dir * scale;
+            Vector2 toCenter = -dir.normalized;
+            var labelShift = new Vector2(toCenter.x * LabelSide, toCenter.y * LabelUp);
+            Vector2 edgePoint = center + dir * (scale * FreeSlide(center, dir * scale, labelShift));
 
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, edgePoint, null, out Vector2 local))
             {
@@ -120,15 +130,50 @@ namespace SurvivalLife.UI
                 // Подпись не вращаем вместе со стрелкой
                 label.rectTransform.localRotation = Quaternion.Inverse(arrow.localRotation);
                 // Стоит от стрелки к середине экрана; вбок — дальше: надпись широкая. Стрелка повёрнута — переводим в её оси
-                Vector2 toCenter = -dir.normalized;
-                label.rectTransform.anchoredPosition = Quaternion.Inverse(arrow.localRotation) *
-                                                       new Vector3(toCenter.x * LabelSide, toCenter.y * LabelUp, 0f);
+                label.rectTransform.anchoredPosition = Quaternion.Inverse(arrow.localRotation) * labelShift;
                 float meters = player != null
                     ? Vector3.Distance(new Vector3(player.position.x, 0f, player.position.z),
                         new Vector3(zone.transform.position.x, 0f, zone.transform.position.z))
                     : 0f;
                 label.text = Loc.Format("ui.raid.exit_distance", Mathf.RoundToInt(meters));
             }
+        }
+
+        /// <summary>Доля пути от середины экрана к краю, где стрелка с подписью не лежит на экранных кнопках телефона.</summary>
+        private float FreeSlide(Vector2 center, Vector2 toEdge, Vector2 labelShift)
+        {
+            if (touch == null)
+            {
+                return 1f;
+            }
+            float pixel = canvasRect.lossyScale.x; // экранных пикселей в пикселе интерфейса
+            for (float slide = 1f; slide >= NearestSlide; slide -= SlideStep)
+            {
+                Vector2 point = center + toEdge * slide;
+                if (!OnButton(point, ArrowHalf * pixel) && !OnButton(point + labelShift * pixel, LabelHalf * pixel))
+                {
+                    return slide;
+                }
+            }
+            return 1f;
+        }
+
+        private bool OnButton(Vector2 middle, Vector2 half)
+        {
+            foreach (RectTransform button in touch.Buttons)
+            {
+                if (!button.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                button.GetWorldCorners(corners); // холст поверх экрана: углы сразу в пикселях
+                if (middle.x + half.x > corners[0].x && middle.x - half.x < corners[2].x &&
+                    middle.y + half.y > corners[0].y && middle.y - half.y < corners[2].y)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void PickNearest()
