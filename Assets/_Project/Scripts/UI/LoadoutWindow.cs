@@ -181,6 +181,13 @@ namespace SurvivalLife.UI
             Refresh();
         }
 
+        /// <summary>Кнопка «+» у предмета (обучение подсвечивает её); null — окно закрыто или такой строки нет.</summary>
+        public RectTransform PlusButton(ItemData item)
+        {
+            int index = IsOpen ? shownItems.IndexOf(item) : -1;
+            return index >= 0 && index < rows.Count ? (RectTransform)rows[index].Plus.transform : null;
+        }
+
         public void Close()
         {
             if (root != null)

@@ -149,6 +149,19 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>Ячейка предмета на панели (обучение подсвечивает её); null — его там нет.</summary>
+        public RectTransform CellOf(ItemData item)
+        {
+            for (int i = 0; i < used; i++)
+            {
+                if (cells[i].Item == item)
+                {
+                    return cells[i].Rect;
+                }
+            }
+            return null;
+        }
+
         // ---------- Содержимое ----------
 
         private void Refresh()

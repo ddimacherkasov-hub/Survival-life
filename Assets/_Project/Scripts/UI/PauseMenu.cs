@@ -47,6 +47,8 @@ namespace SurvivalLife.UI
         private Behaviour[] disabled = new Behaviour[0];
 
         public bool IsOpen => root != null && root.activeSelf;
+        /// <summary>Узкий экран (планшет): на базе кнопка паузы стоит под полосой ресурсов.</summary>
+        public static bool LowOnBase => Screen.width < Screen.height * 1.6f;
 
         private void Awake()
         {
@@ -55,7 +57,7 @@ namespace SurvivalLife.UI
             pauseButton = MenuUi.Button(canvas.transform, "PauseButton", "II", Vector2.zero, new Vector2(90f, 90f), Open,
                 new Color(0.24f, 0.22f, 0.19f, 0.95f), 40);
             MenuUi.Rect(pauseButton.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                isRaid ? RaidButtonOffset : Screen.width < Screen.height * 1.6f ? TabletBaseOffset : buttonOffset, new Vector2(90f, 90f));
+                isRaid ? RaidButtonOffset : LowOnBase ? TabletBaseOffset : buttonOffset, new Vector2(90f, 90f));
 
             root = new GameObject("Pause", typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);

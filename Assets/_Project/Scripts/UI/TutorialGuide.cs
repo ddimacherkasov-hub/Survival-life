@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using SurvivalLife.Camp;
+using SurvivalLife.Core;
+using SurvivalLife.Items;
 using SurvivalLife.Localization;
+using SurvivalLife.Quests;
 using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,57 +12,19 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Обучение на базе (10А): мягкие подсказки поверх игры. Крупные шаги — записками деда, мелкие — мыслями Вилли.
-    /// Шаг показывается, когда выполнено его условие начала, и проходит сам, когда игрок сделал действие
-    /// (или нажал «Понятно»). Нужная кнопка подсвечивается пульсирующей рамкой, участок на ферме — стрелкой сверху.
-    /// Ничего не блокирует. «Пропустить обучение» — выключить совсем. Состояние — CampState.tutorial.
+    /// Обучение на базе: что сделать (табличка сверху), куда идти (стрелка) и что нажать (рамка), шаг за шагом.
+    /// Здесь только список шагов и их цели; показ — <see cref="TutorialBanner"/>, ход — <see cref="TutorialFlow"/>.
+    /// Ничего не блокирует, но задача висит, пока её не выполнят. Состояние — CampState.tutorial.
     /// </summary>
     public class TutorialGuide : MonoBehaviour
     {
-        private enum Voice
-        {
-            Thought,
-            Note,
-        }
-
-        /// <summary>Что подсветить: кнопку интерфейса или участок на ферме.</summary>
-        private struct Target
-        {
-            public RectTransform ui;
-            public Transform world;
-        }
-
-        private class Step
-        {
-            public string id;
-            public Voice voice;
-            /// <summary>Когда показывать.</summary>
-            public Func<bool> start;
-            /// <summary>Когда шаг пройден сам; null — только кнопкой «Понятно».</summary>
-            public Func<bool> done;
-            public Func<Target> target;
-        }
-
-        private static readonly Color NoteColor = new Color(0.87f, 0.81f, 0.66f, 0.98f);
-        private static readonly Color NoteTextColor = new Color(0.22f, 0.16f, 0.1f);
-        private static readonly Color ThoughtColor = new Color(0.14f, 0.15f, 0.22f, 0.95f);
-        private static readonly Color ThoughtTextColor = new Color(0.92f, 0.92f, 0.96f);
+        private const float BannerTop = 98f;    // под полосой ресурсов
+        private const float LeftEdge = 556f;    // часы и предупреждение об орде
+        private const float RightEdge = 320f;
+        private const float TabletTop = 200f, TabletRightEdge = 460f;
 
         [SerializeField] private CampController camp;
         [SerializeField] private LotInfoPanel lotPanel;
-        [Header("Карточка подсказки")]
-        [SerializeField] private GameObject card;
-        [SerializeField] private Image cardImage;
-        [SerializeField] private Text titleText;
-        [SerializeField] private Text bodyText;
-        [SerializeField] private Button okButton;
-        [SerializeField] private Text okLabel;
-        [SerializeField] private Button skipButton;
-        [SerializeField] private Text skipLabel;
-        [Header("Подсветка")]
-        [SerializeField] private RectTransform canvasRect;
-        [SerializeField] private RectTransform highlight;
-        [SerializeField] private RectTransform arrow;
         [Header("Кнопки и окна экрана базы")]
         [SerializeField] private RectTransform raidButton;
         [SerializeField] private RectTransform interactButton;
@@ -68,29 +33,32 @@ namespace SurvivalLife.UI
         [Tooltip("Пока открыто что-то из этого (итог рейда, отчёт о ночи, записка задания), подсказка ждёт")]
         [SerializeField] private GameObject[] waitWhileActive = new GameObject[0];
 
-        private readonly List<Step> steps = new List<Step>();
-        private readonly HashSet<string> shown = new HashSet<string>();
-        private readonly Vector3[] corners = new Vector3[4];
-        private Step current;
-        private Target target;
-        private CanvasGroup highlightGroup;
+        private TutorialFlow flow;
+        private TutorialBanner banner;
         private float nextCheck;
+        private bool touch;
         private NightAttackController attacks;
         private RadioBroadcast radio;
         private RadioEventController radioEvents;
+        private QuestController quests;
+        private ExpeditionController expeditions;
+        private LivingRooms rooms;
         private SurvivorsWindow survivorsWindow;
         private SurvivorGearWindow gearWindow;
         private BackpackWindow backpackWindow;
+        private LoadoutWindow loadout;
+        private QuestWindow questWindow;
+        private GoalLine goalLine;
+        private RectTransform toast;
+        private float toastHome;
 
         private GameSession Session => GameSession.Instance;
-        private TutorialState State => Session.Camp.tutorial;
 
         /// <summary>id показанного шага (null — ничего). Для тестов.</summary>
-        public string CurrentStep => current != null && card != null && card.activeSelf ? current.id : null;
-        /// <summary>Что подсвечено: имя кнопки или участка (для тестов).</summary>
-        public string TargetName => target.ui != null ? target.ui.name : target.world != null ? target.world.name : null;
-        public string Body => bodyText != null ? bodyText.text : string.Empty;
-        public bool IsDone(string id) => Session != null && State.done.Contains(id);
+        public string CurrentStep => banner != null && banner.Visible ? flow.Current?.Id : null;
+        /// <summary>Что подсвечено: имя кнопки или место (для тестов).</summary>
+        public string TargetName => flow?.Target.Ui != null ? flow.Target.Ui.name : flow?.Target.World?.ToString();
+        public TutorialBanner Banner => banner;
 
         private void Awake()
         {
@@ -103,87 +71,203 @@ namespace SurvivalLife.UI
                 attacks = camp.GetComponent<NightAttackController>();
                 radio = camp.GetComponent<RadioBroadcast>();
                 radioEvents = camp.GetComponent<RadioEventController>();
+                quests = camp.GetComponent<QuestController>();
+                expeditions = camp.GetComponent<ExpeditionController>();
             }
-            if (highlight != null)
-            {
-                highlightGroup = highlight.GetComponent<CanvasGroup>();
-            }
+            rooms = FindAnyObjectByType<LivingRooms>();
             survivorsWindow = FindAnyObjectByType<SurvivorsWindow>();
             gearWindow = FindAnyObjectByType<SurvivorGearWindow>();
-            BuildSteps();
+            loadout = FindAnyObjectByType<LoadoutWindow>();
+            questWindow = FindAnyObjectByType<QuestWindow>();
+            goalLine = FindAnyObjectByType<GoalLine>();
+            toast = transform.Find("QuestToast") as RectTransform;
         }
 
         private void Start()
         {
-            okButton?.onClick.AddListener(PressOk);
-            skipButton?.onClick.AddListener(PressSkip);
-            SetText(okLabel, Loc.Get("ui.tutorial.ok"));
-            SetText(skipLabel, Loc.Get("ui.tutorial.skip"));
-            Hide();
+            if (camp == null)
+            {
+                enabled = false;
+                return;
+            }
+            touch = FindAnyObjectByType<TouchControlsVisibility>() != null;
+            toastHome = toast != null ? toast.anchoredPosition.y : 0f;
+            // На планшете сверху ещё и кнопка паузы — табличка ниже неё, слева от кнопки рюкзака
+            banner = PauseMenu.LowOnBase
+                ? TutorialBanner.Create(transform.parent, 45, 20f, TabletRightEdge, TabletTop, camp.Hero)
+                : TutorialBanner.Create(transform.parent, 45, LeftEdge, RightEdge, BannerTop, camp.Hero);
+            banner.Spotlight = true;
+            flow = new TutorialFlow(banner, Blocked);
+            BuildSteps();
         }
 
         // ---------- Шаги ----------
 
         private void BuildSteps()
         {
-            // 3. Возврат в лагерь, первая постройка
-            Add("first_raid", Voice.Thought,
-                () => Raids == 0 && Session.StashTotal == 0 && Session.CarriedTotal == 0,
-                () => Raids > 0 || Session.StashTotal > 0,
-                () => Ui(loadoutWindow != null && loadoutWindow.activeInHierarchy ? FindIn(loadoutWindow, "StartButton") : raidButton));
-            Add("unload", Voice.Thought,
-                () => Session.LootTotal > 0,
-                () => Session.LootTotal <= 0,
+            // Первые минуты: дом, награда, рейд
+            Add("enter_house", () => Raids == 0, () => Session.GetStat(GameSession.StatHouseEntered) > 0, HouseDoor)
+                .Hint = () => Loc.Get(touch ? "tutorial.enter_house.hint.touch" : "tutorial.enter_house.hint.pc");
+            Add("quest_reward", () => ReadyReward, () => quests == null || quests.ClaimedCount > 0,
+                () => questWindow == null ? default
+                    : Ui(questWindow.IsOpen ? questWindow.FirstClaimButton : questWindow.OpenButtonRect));
+            Add("first_raid", () => Raids == 0, () => Raids > 0, ToRaid);
+            Add("unload", () => Session.LootTotal > 0 && Session.CanUnloadLoot, () => Session.LootTotal <= 0,
                 () => camp.CanUnloadAtNearby ? Ui(interactButton) : GoTo(camp.IsStorage, "unload"));
-            Add("build_garden", Voice.Note,
-                () => Raids > 0 && Session.LootTotal <= 0,
-                () => Has("garden"),
-                () => GoTo(lot => lot.IsEmpty && lot.Size == LotSize.Small && camp.IsLotOpen(lot), "build:garden"));
-            Add("collect", Voice.Thought,
-                () => FindLot(HasHarvest) != null,
-                () => FindLot(HasHarvest) == null,
-                () => GoTo(HasHarvest, "collect"));
 
-            // 4. Первый выживший и назначение в здание
-            Add("survivor_work", Voice.Thought,
-                () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway),
-                () => Session.Camp.survivors.Exists(s => s != null && s.WorkLotId != null),
-                () => GoTo(IsWorkplace, "assign"));
+            // Оружие со склада: найденный или собранный ствол сам в рейд не идёт, и новички ходили с одним пистолетом
+            TutorialStep weapon = Add("pack_weapon", () => Session.LootTotal <= 0 && !HasGun && GunInStash != null, () => HasGun,
+                () => ToPack(GunInStash));
+            weapon.Hint = () => Loc.Format("tutorial.pack_weapon.hint", Name(GunInStash));
+            TutorialStep ammo = Add("pack_ammo", () => HungryGun(out _) != null, () => HungryGun(out _) == null, () =>
+            {
+                HungryGun(out ItemData rounds);
+                return ToPack(rounds);
+            });
+            ammo.Sticky = false;
+            ammo.Hint = () =>
+            {
+                ItemData gun = HungryGun(out ItemData rounds);
+                return Loc.Format("tutorial.pack_ammo.hint", Name(gun), Name(rounds));
+            };
 
-            // 4б. Вещи выжившего: примерить (18.12, после плейтеста) — заодно видно, кого можно поставить в охрану
-            Add("survivor_gear", Voice.Thought,
-                () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway && !s.IsGrandpa),
+            // Первая постройка
+            AddBuild("build_garden", "garden", () => Raids > 0 && Session.LootTotal <= 0, () => Has("garden"),
+                lot => lot.IsEmpty && lot.Size == LotSize.Small && camp.IsLotOpen(lot));
+            Add("collect", () => FindLot(HasHarvest) != null, () => FindLot(HasHarvest) == null, () => GoTo(HasHarvest, "collect"));
+
+            // Первый выживший: работа и вещи
+            Add("survivor_work", () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway) && FindLot(IsWorkplace) != null,
+                () => Session.Camp.survivors.Exists(s => s != null && s.WorkLotId != null), () => GoTo(IsWorkplace, "assign"));
+            Add("survivor_gear", () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway && !s.IsGrandpa),
                 () => gearWindow == null || gearWindow.IsOpen,
                 () => survivorsWindow == null ? default
                     : Ui(survivorsWindow.FirstGearButton != null ? survivorsWindow.FirstGearButton : survivorsWindow.OpenButtonRect));
 
-            // 5. Первая ночь: оборона
-            Add("night_prepare", Voice.Note,
-                () => attacks != null && attacks.Attacks == 0 && Has("garden"),
+            // Первая ночь
+            AddBuild("night_prepare", "wall", () => attacks != null && attacks.Attacks == 0 && Has("garden"),
                 () => attacks == null || attacks.Attacks > 0 || Has("wall"),
-                () => GoTo(lot => lot.IsEmpty && lot.Size == LotSize.Perimeter && camp.IsLotOpen(lot), "build:wall"));
-            Add("night_report", Voice.Thought,
-                () => attacks != null && attacks.Attacks > 0 && !attacks.HasReport,
-                null,
-                () => GoTo(lot => !lot.IsEmpty && camp.CanRepair(lot) != RepairCheck.NotDamaged, "repair"));
+                lot => lot.IsEmpty && lot.Size == LotSize.Perimeter && camp.IsLotOpen(lot));
+            Add("night_report", () => attacks != null && attacks.Attacks > 0 && !attacks.HasReport && FindLot(CanFix) != null,
+                () => FindLot(IsBroken) == null, () => GoTo(IsBroken, "repair")).Sticky = false;
 
-            // 6. Радио и первый сигнал
-            Add("radio_tower", Voice.Note,
-                () => Built("radio_tower"),
+            // Радио и первый сигнал
+            Add("radio_tower", () => Built("radio_tower") && radio != null && radio.CanTurnOn, // без топлива не включить
                 () => radio == null || radio.IsOn || radioEvents != null && radioEvents.IsOffered,
-                () => GoTo(lot => IsBuilding(lot, "radio_tower"), "broadcast_on"));
-            Add("radio_signal", Voice.Thought,
-                () => radioEvents != null && radioEvents.IsOffered,
-                () => radioEvents == null || !radioEvents.IsOffered,
-                () => radioEventWindow != null && radioEventWindow.activeInHierarchy
-                    ? default
-                    : GoTo(lot => IsBuilding(lot, "radio_tower"), "radio_events"));
+                () => GoTo(lot => IsBuilding(lot, "radio_tower"), "broadcast_on")).Sticky = false;
+            Add("radio_signal", () => radioEvents != null && radioEvents.IsOffered,
+                () => radioEvents == null || !radioEvents.IsOffered || radioEventWindow != null && radioEventWindow.activeInHierarchy,
+                () => GoTo(lot => IsBuilding(lot, "radio_tower"), "radio_events"));
         }
 
-        private void Add(string id, Voice voice, Func<bool> start, Func<bool> done, Func<Target> where) =>
-            steps.Add(new Step { id = id, voice = voice, start = start, done = done, target = where });
+        private TutorialStep Add(string id, Func<bool> start, Func<bool> done, Func<TutorialTarget> target)
+        {
+            var step = new TutorialStep { Id = id, Start = start, Done = done, Target = target, Key = InteractKey };
+            flow.Add(step);
+            return step;
+        }
+
+        /// <summary>«Построй…»: не хватает материалов — вместо участка ведёт в рейд и говорит, чего и где искать.</summary>
+        private void AddBuild(string id, string building, Func<bool> start, Func<bool> done, Predicate<BuildingLot> where)
+        {
+            TutorialStep step = Add(id, start, done, () => Lack(building).Length > 0 ? ToRaid() : GoTo(where, "build:" + building));
+            step.Task = () => Loc.Get(Lack(building).Length > 0 ? "tutorial.need.task" : "tutorial." + id + ".task");
+            step.Hint = () =>
+            {
+                string lack = Lack(building);
+                return lack.Length > 0 ? lack : Loc.Get("tutorial." + id + ".hint");
+            };
+        }
+
+        private string Lack(string buildingId)
+        {
+            foreach (BuildingData data in camp.Buildings.Buildings)
+            {
+                if (data != null && data.id == buildingId)
+                {
+                    return UiFormat.Missing(data.GetLevel(1)?.cost, Session, expeditions != null ? expeditions.Settings : null);
+                }
+            }
+            return string.Empty;
+        }
+
+        /// <summary>На ПК большую кнопку действия нажимают клавишей — она и стоит на плашке.</summary>
+        private string InteractKey() => !touch && flow.Target.Ui == interactButton && interactButton != null
+            ? KeyBindings.Label("interact") : null;
 
         private int Raids => Session.GetStat(GameSession.StatRaids);
+
+        private bool ReadyReward
+        {
+            get
+            {
+                if (quests == null || quests.ReadyCount == 0)
+                {
+                    return false;
+                }
+                return quests.Journal().Exists(quest => quests.IsCompleted(quest) && quests.CanClaim(quest) == QuestClaimCheck.Ok);
+            }
+        }
+
+        // ---------- Оружие ----------
+
+        private static string Name(ItemData item) => item != null ? Loc.Get(item.nameKey) : string.Empty;
+
+        private bool HasGun => Session.GetPackUse().Weapons > 0;
+
+        private ItemData GunInStash => FirstGun(Session.CountInStash);
+
+        private ItemData FirstGun(Func<ItemData, int> count)
+        {
+            foreach (ItemData item in Session.Items.Items)
+            {
+                if (item != null && Inventory.IsSlotWeapon(item) && count(item) > 0)
+                {
+                    return item;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Ствол при герое, к которому с собой нет ни одного патрона, а на складе они есть.</summary>
+        private ItemData HungryGun(out ItemData rounds)
+        {
+            rounds = null;
+            foreach (ItemStack stack in Session.Carried)
+            {
+                if (stack.IsEmpty || !Inventory.IsSlotWeapon(stack.item) || stack.item.weapon.ammoItem == null)
+                {
+                    continue;
+                }
+                var kinds = new List<ItemData> { stack.item.weapon.ammoItem };
+                if (stack.item.weapon.altAmmoItems != null)
+                {
+                    kinds.AddRange(stack.item.weapon.altAmmoItems);
+                }
+                if (kinds.Exists(kind => kind != null && Session.CountCarried(kind) > 0))
+                {
+                    continue;
+                }
+                rounds = kinds.Find(kind => kind != null && Session.CountInStash(kind) > 0 && Session.PackRoom(kind) > 0);
+                if (rounds != null)
+                {
+                    return stack.item;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>«+» у предмета в сборах; окно закрыто — «В РЕЙД», которое его открывает.</summary>
+        private TutorialTarget ToPack(ItemData item)
+        {
+            RectTransform plus = loadout != null && item != null ? loadout.PlusButton(item) : null;
+            return Ui(plus != null ? plus : raidButton);
+        }
+
+        private TutorialTarget ToRaid() => Ui(loadoutWindow != null && loadoutWindow.activeInHierarchy
+            ? FindIn(loadoutWindow, "StartButton") : raidButton);
+
+        // ---------- Участки ----------
 
         private static bool IsBuilding(BuildingLot lot, string id) => !lot.IsEmpty && lot.Building.id == id;
 
@@ -192,6 +276,11 @@ namespace SurvivalLife.UI
 
         /// <summary>Постройка достроена (уровень 1+).</summary>
         private bool Built(string id) => FindLot(lot => IsBuilding(lot, id) && lot.Level > 0) != null;
+
+        private bool IsBroken(BuildingLot lot) => !lot.IsEmpty && camp.CanRepair(lot) != RepairCheck.NotDamaged;
+
+        /// <summary>Сломано, и чинить есть чем: иначе подсказка требовала бы невозможного.</summary>
+        private bool CanFix(BuildingLot lot) => !lot.IsEmpty && camp.CanRepair(lot) is RepairCheck.Ok or RepairCheck.TooFar;
 
         private bool HasHarvest(BuildingLot lot)
         {
@@ -211,10 +300,6 @@ namespace SurvivalLife.UI
 
         private BuildingLot FindLot(Predicate<BuildingLot> match)
         {
-            if (camp == null)
-            {
-                return null;
-            }
             BuildingLot best = null;
             float bestDistance = float.MaxValue;
             foreach (BuildingLot lot in camp.Lots)
@@ -233,16 +318,37 @@ namespace SurvivalLife.UI
             return best;
         }
 
+        private TutorialTarget HouseDoor()
+        {
+            BuildingLot house = FindLot(lot => IsBuilding(lot, "house"));
+            RectTransform enter = lotPanel != null ? lotPanel.Option("enter") : null;
+            if (enter != null && camp.Selected == house)
+            {
+                return Ui(enter);
+            }
+            if (house != null && camp.NearbyLot == house && interactButton != null && interactButton.gameObject.activeInHierarchy)
+            {
+                return Ui(interactButton);
+            }
+            return house == null ? default : rooms != null
+                ? TutorialTarget.Place(rooms.DoorOutside(house) + Vector3.up * 2.4f) : At(house);
+        }
+
         /// <summary>
-        /// Подсветка «сделай на участке»: кнопка на открытой панели участка; герой рядом с подходящим участком —
-        /// большая кнопка действия; иначе — стрелка над ближайшим подходящим участком.
+        /// «Сделай на участке»: кнопка на открытой панели участка; герой рядом с подходящим участком —
+        /// большая кнопка действия; иначе — стрелка к ближайшему подходящему участку. Из дома сначала надо выйти.
         /// </summary>
-        private Target GoTo(Predicate<BuildingLot> match, string option)
+        private TutorialTarget GoTo(Predicate<BuildingLot> match, string option)
         {
             RectTransform button = lotPanel != null ? lotPanel.Option(option) : null;
-            if (button != null)
+            if (button != null && camp.Selected != null && match(camp.Selected) &&
+                (camp.IsHeroNear(camp.Selected) || button.GetComponent<Button>().interactable))
             {
                 return Ui(button);
+            }
+            if (rooms != null && rooms.HeroInside && rooms.ExitButton != null)
+            {
+                return Ui((RectTransform)rooms.ExitButton.transform);
             }
             BuildingLot near = camp.NearbyLot;
             if (near != null && match(near) && camp.Selected != near && interactButton != null &&
@@ -251,10 +357,13 @@ namespace SurvivalLife.UI
                 return Ui(interactButton);
             }
             BuildingLot lot = FindLot(match);
-            return lot != null ? new Target { world = lot.transform } : default;
+            return lot != null ? At(lot) : default;
         }
 
-        private static Target Ui(RectTransform rect) => new Target { ui = rect };
+        private static TutorialTarget At(BuildingLot lot) =>
+            TutorialTarget.Place(lot.transform.position + Vector3.up * (lot.IsEmpty ? 0.6f : 3.4f));
+
+        private static TutorialTarget Ui(RectTransform rect) => TutorialTarget.Button(rect);
 
         private static RectTransform FindIn(GameObject root, string name)
         {
@@ -268,64 +377,41 @@ namespace SurvivalLife.UI
             return null;
         }
 
-        // ---------- Проверка и вид ----------
+        // ---------- Каждый кадр ----------
 
         private void Update()
         {
             if (Time.unscaledTime >= nextCheck)
             {
-                nextCheck = Time.unscaledTime + 0.25f;
                 Evaluate();
             }
-            Follow();
         }
 
         /// <summary>Пересчитать шаг сейчас (для тестов).</summary>
         public void Evaluate()
         {
-            if (Session == null || camp == null || State.skipped)
-            {
-                current = null;
-                Hide();
-                return;
-            }
-            Step next = null;
-            foreach (Step step in steps)
-            {
-                if (State.done.Contains(step.id) || !shown.Contains(step.id) && !step.start())
-                {
-                    continue;
-                }
-                if (step.done != null && step.done())
-                {
-                    MarkDone(step.id); // сделано — молча (или уже было сделано, когда шаг начался)
-                    continue;
-                }
-                next = step;
-                break;
-            }
-            if (next != current)
-            {
-                current = next;
-                if (current != null)
-                {
-                    shown.Add(current.id);
-                    ShowCard(current);
-                }
-            }
-            if (current == null || Blocked())
-            {
-                Hide();
-                return;
-            }
-            if (card != null && !card.activeSelf)
-            {
-                card.SetActive(true);
-            }
-            target = current.target != null ? current.target() : default;
+            nextCheck = Time.unscaledTime + 0.2f;
+            flow.Evaluate();
         }
 
-        private bool Blocked()
+        // Строка «Цель» ждёт, пока висит задача: две разные цели на экране путали. Плашки — под табличку
+        private void LateUpdate()
+        {
+            if (goalLine != null)
+            {
+                goalLine.Quiet = banner.Visible;
+            }
+            if (toast != null)
+            {
+                float y = banner.Visible ? Mathf.Min(toastHome, -banner.Bottom - 10f) : toastHome;
+                if (!Mathf.Approximately(toast.anchoredPosition.y, y))
+                {
+                    toast.anchoredPosition = new Vector2(toast.anchoredPosition.x, y);
+                }
+            }
+        }
+
+        private bool Blocked(TutorialStep step, TutorialTarget where)
         {
             foreach (GameObject window in waitWhileActive)
             {
@@ -334,8 +420,13 @@ namespace SurvivalLife.UI
                     return true;
                 }
             }
-            // Сборы в рейд карточка закрывала: ждёт, пока окно закроют (кроме шага, который ведёт в само окно)
-            if (loadoutWindow != null && loadoutWindow.activeInHierarchy && current.id != "first_raid")
+            // В сборах — только шаги, которые ведут внутрь этого окна
+            if (loadoutWindow != null && loadoutWindow.activeInHierarchy &&
+                (where.Ui == null || !where.Ui.IsChildOf(loadoutWindow.transform)))
+            {
+                return true;
+            }
+            if (questWindow != null && questWindow.IsOpen && step.Id != "quest_reward")
             {
                 return true;
             }
@@ -347,171 +438,15 @@ namespace SurvivalLife.UI
             return backpackWindow != null && backpackWindow.IsOpen;
         }
 
-        private void ShowCard(Step step)
-        {
-            bool note = step.voice == Voice.Note;
-            if (cardImage != null)
-            {
-                cardImage.color = note ? NoteColor : ThoughtColor;
-            }
-            SetText(titleText, note ? Loc.Get("ui.tutorial.note_title") : Loc.Get("hero.name"));
-            SetText(bodyText, Loc.Get("tutorial." + step.id));
-            if (titleText != null)
-            {
-                titleText.color = note ? NoteTextColor : new Color(1f, 0.8f, 0.45f);
-                titleText.fontStyle = note ? FontStyle.BoldAndItalic : FontStyle.Bold;
-            }
-            if (bodyText != null)
-            {
-                bodyText.color = note ? NoteTextColor : ThoughtTextColor;
-                bodyText.fontStyle = note ? FontStyle.Italic : FontStyle.Normal;
-            }
-            if (skipLabel != null)
-            {
-                skipLabel.color = note ? new Color(0.4f, 0.3f, 0.2f) : new Color(0.7f, 0.7f, 0.75f);
-            }
-        }
-
-        private void Hide()
-        {
-            target = default;
-            if (card != null && card.activeSelf)
-            {
-                card.SetActive(false);
-            }
-            SetActive(highlight, false);
-            SetActive(arrow, false);
-        }
-
-        /// <summary>Рамка и стрелка — каждый кадр за целью (окна двигаются, камера едет за героем). Публично — для тестов.</summary>
-        public void Follow()
-        {
-            Canvas canvas = canvasRect != null ? canvasRect.GetComponent<Canvas>() : null;
-            Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            bool showHighlight = card != null && card.activeSelf && target.ui != null && target.ui.gameObject.activeInHierarchy;
-            SetActive(highlight, showHighlight);
-            if (showHighlight)
-            {
-                target.ui.GetWorldCorners(corners);
-                var layer = (RectTransform)highlight.parent;
-                Vector3 min = layer.InverseTransformPoint(corners[0]);
-                Vector3 max = layer.InverseTransformPoint(corners[2]);
-                float pad = 10f + 4f * Mathf.Sin(Time.unscaledTime * 5f);
-                highlight.localPosition = (min + max) * 0.5f;
-                highlight.sizeDelta = new Vector2(max.x - min.x + pad * 2f, max.y - min.y + pad * 2f);
-                if (highlightGroup != null)
-                {
-                    highlightGroup.alpha = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 5f);
-                }
-            }
-
-            bool showArrow = false;
-            if (card != null && card.activeSelf && target.world != null && Camera.main != null)
-            {
-                Vector3 screen = Camera.main.WorldToScreenPoint(target.world.position + Vector3.up * 2.2f);
-                if (screen.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)arrow.parent, screen, uiCamera, out Vector2 local))
-                {
-                    showArrow = true;
-                    arrow.localPosition = local + Vector2.up * (18f + 12f * Mathf.Sin(Time.unscaledTime * 4f));
-                    // Участок под карточкой — карточка уходит на другую сторону от центра
-                    var cardRect = (RectTransform)card.transform;
-                    if (RectTransformUtility.RectangleContainsScreenPoint(cardRect, screen, uiCamera))
-                    {
-                        Vector2 position = cardRect.anchoredPosition;
-                        position.x = -position.x;
-                        cardRect.anchoredPosition = position;
-                    }
-                }
-            }
-            SetActive(arrow, showArrow);
-            // Слой обучения (карточка, поверх неё рамка и стрелка) — поверх всех окон
-            if (card != null && card.activeSelf)
-            {
-                KeepOnTop(card.transform.parent);
-            }
-        }
-
-        private static void KeepOnTop(Transform child)
-        {
-            if (child.parent != null && child.GetSiblingIndex() != child.parent.childCount - 1)
-            {
-                child.SetAsLastSibling();
-            }
-        }
-
-        // ---------- Кнопки ----------
-
-        /// <summary>«Понятно» — шаг пройден.</summary>
-        public void PressOk()
-        {
-            if (current != null)
-            {
-                MarkDone(current.id);
-                current = null;
-                Hide();
-                Evaluate();
-            }
-        }
-
-        /// <summary>«Пропустить обучение» — больше не показывать.</summary>
-        public void PressSkip()
-        {
-            if (Session == null)
-            {
-                return;
-            }
-            State.skipped = true;
-            Session.Save();
-            current = null;
-            Hide();
-        }
-
-        private void MarkDone(string id)
-        {
-            if (!State.done.Contains(id))
-            {
-                State.done.Add(id);
-                Session.Save();
-            }
-        }
-
-        private static void SetActive(Component component, bool active)
-        {
-            if (component != null && component.gameObject.activeSelf != active)
-            {
-                component.gameObject.SetActive(active);
-            }
-        }
-
-        private static void SetText(Text text, string value)
-        {
-            if (text != null && text.text != value)
-            {
-                text.text = value;
-            }
-        }
-
 #if UNITY_EDITOR
-        public void SetupInEditor(CampController controller, LotInfoPanel panel, GameObject cardRoot, Text title, Text body,
-            Button ok, Text okText, Button skip, Text skipText, RectTransform canvas, RectTransform frame, RectTransform marker,
-            RectTransform raid, RectTransform interact, GameObject loadout, GameObject radioEventsWindow, GameObject[] wait)
+        public void SetupInEditor(CampController controller, LotInfoPanel panel, RectTransform raid, RectTransform interact,
+            GameObject loadoutRoot, GameObject radioEventsWindow, GameObject[] wait)
         {
             camp = controller;
             lotPanel = panel;
-            card = cardRoot;
-            cardImage = cardRoot.GetComponent<Image>();
-            titleText = title;
-            bodyText = body;
-            okButton = ok;
-            okLabel = okText;
-            skipButton = skip;
-            skipLabel = skipText;
-            canvasRect = canvas;
-            highlight = frame;
-            arrow = marker;
             raidButton = raid;
             interactButton = interact;
-            loadoutWindow = loadout;
+            loadoutWindow = loadoutRoot;
             radioEventWindow = radioEventsWindow;
             waitWhileActive = wait;
         }

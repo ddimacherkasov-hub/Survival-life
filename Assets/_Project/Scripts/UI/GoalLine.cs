@@ -30,7 +30,23 @@ namespace SurvivalLife.UI
         private float baseY;
         private float nextRefresh;
 
+        private bool quiet;
+
         private GameSession Session => GameSession.Instance;
+
+        /// <summary>Уступить место: сверху висит задача обучения.</summary>
+        public bool Quiet
+        {
+            get => quiet;
+            set
+            {
+                if (quiet != value)
+                {
+                    quiet = value;
+                    Refresh();
+                }
+            }
+        }
 
         private void Start()
         {
@@ -79,7 +95,7 @@ namespace SurvivalLife.UI
         public void Refresh()
         {
             nextRefresh = Time.unscaledTime + 1f;
-            string text = Session != null && quests != null ? GoalText() : string.Empty;
+            string text = Session != null && quests != null && !quiet ? GoalText() : string.Empty;
             if (root != null && root.activeSelf != !string.IsNullOrEmpty(text))
             {
                 root.SetActive(!string.IsNullOrEmpty(text));

@@ -219,7 +219,7 @@ namespace SurvivalLife.Camp
     {
         [Tooltip("Игрок пропустил обучение (или сохранение старше обучения)")]
         public bool skipped;
-        [Tooltip("Пройденные шаги: first_raid, unload, build_garden, collect, survivor_work, survivor_gear, night_prepare, night_report, radio_tower, radio_signal")]
+        [Tooltip("Пройденные шаги: id из TutorialGuide (база) и RaidTutorial (рейд): first_raid, build_garden, raid_loot… Не переименовывать")]
         public List<string> done = new List<string>();
     }
 

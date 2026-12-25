@@ -130,34 +130,81 @@ quest.stat.crafted	Craft in the workshop: {0}/{1}
 quest.stat.recruited	Take in radio guests: {0}/{1}
 quest.stat.radio_events	Answer tower signals: {0}/{1}
 hero.name	Willy
-ui.tutorial.note_title	Grandpa's note
-ui.tutorial.ok	Got it
-ui.tutorial.skip	Skip tutorial
-tutorial.first_raid	"The house is empty, so is the barn. No food, no tools… I need to search the area — I still have Dad's pistol."
-tutorial.unload	"The backpack is stuffed. I need to haul it all to the storage and unload."
-tutorial.build_garden	Kiddo! If you're reading this and I'm not here — don't wait, settle in. Food first: put a garden on a small plot, you'll find boards and rags around. Walk up to the plot and build.
-tutorial.collect	"First harvest! Time to collect — the bed won't grow more than it can hold."
-tutorial.survivor_work	"There are more of us now. Let someone tend the garden — with a worker everything grows faster."
-tutorial.night_prepare	They come at night — to noise and light. Build a palisade by the fence, and whoever can shoot should stand guard. The bigger the farm, the more of them crawl in.
-tutorial.night_report	"We made it through the night. Whatever they broke needs fixing — walk up to the fence. And no time to relax: the camp grows, so does the horde."
-tutorial.radio_tower	I didn't build the tower for music. Turn on the broadcast — people in need will come to the gate. Just remember: everyone hears it. The dead, and the living with guns.
-tutorial.radio_signal	"The tower picked something up! I should listen — maybe someone needs help."
-tutorial.raid_move.touch	"Quiet… I'll move carefully. Move with the stick on the left."
-tutorial.raid_move.pc	"Quiet… I'll move carefully. Move with {key:move_up} {key:move_left} {key:move_down} {key:move_right}, I look where the mouse is."
-tutorial.raid_shoot.touch	"A dead one! I press "Fire" on the right — the aim locks onto the nearest."
-tutorial.raid_shoot.pc	"A dead one! Aim with the mouse, shoot with the left button. Headshots are best."
-tutorial.raid_reload.touch	"The magazine is almost empty. Reload with the yellow button while nobody's close."
-tutorial.raid_reload.pc	"The magazine is almost empty. Reload with {key:reload} while nobody's close."
-tutorial.raid_melee.touch	"They're right on me! The bat button swings it: saves ammo and makes almost no noise."
-tutorial.raid_melee.pc	"They're right on me! Bat time: {key:melee}. Saves ammo and makes almost no noise."
-tutorial.raid_loot.touch	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
-tutorial.raid_loot.pc	"A crate! I'll stand next to it to search. It's noisy though — the dead will hear."
-tutorial.raid_bag.touch	"To check what I've got — the backpack, button at the top right. I can put on armor and drop junk there too."
-tutorial.raid_bag.pc	"To check what I've got — the backpack, {key:bag}. I can put on armor and drop junk there too."
-tutorial.raid_heal.touch	"Got hit… I have a bandage — the green button, I'll patch up."
-tutorial.raid_heal.pc	"Got hit… I have a bandage — {key:heal}, I'll patch up."
-tutorial.raid_extract.touch	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, the loot is lost: only my armor, weapons and half the ammo stay."
-tutorial.raid_extract.pc	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, the loot is lost: only my armor, weapons and half the ammo stay."
+ui.tutorial.skip	Skip
+ui.tutorial.skip_question	Skip the tutorial?
+ui.tutorial.continue	Keep the tutorial
+ui.tutorial.skip_step	Skip this step
+ui.tutorial.skip_all	Turn the tutorial off
+ui.tutorial.done	Done!
+ui.tutorial.meters	{0} m
+ui.tutorial.mouse_left	LMB
+ui.tutorial.move_keys	{key:move_up}\n{key:move_left} {key:move_down} {key:move_right}
+tutorial.need.task	Go on a raid for supplies
+tutorial.enter_house.task	Go into Grandpa's house
+tutorial.enter_house.hint.touch	Move with the stick on the left. At the door press "Open", then "Go inside".
+tutorial.enter_house.hint.pc	Move with {key:move_up} {key:move_left} {key:move_down} {key:move_right}. At the door press "Open" ({key:interact}), then "Go inside".
+tutorial.quest_reward.task	Claim your quest reward
+tutorial.quest_reward.hint	Open "Quests" and press "Claim reward".
+tutorial.first_raid.task	Set out on a raid
+tutorial.first_raid.hint	The house is empty. Press "RAID": the farm nearby has crates with food and boards. You already have a pistol.
+tutorial.unload.task	Take the loot to the storage
+tutorial.unload.hint	Go to the storage under the arrow and press "Store loot". You can't build with things that are still in the backpack.
+tutorial.pack_weapon.task	Take a weapon on the raid
+tutorial.pack_weapon.hint	"{0}" is in the storage. Open "RAID" and press "+" next to it.
+tutorial.pack_ammo.task	Take ammo
+tutorial.pack_ammo.hint	"{0}" needs "{1}". Press "+" next to it in the loadout window.
+tutorial.build_garden.task	Build a garden
+tutorial.build_garden.hint	Grandpa wrote: "Food first". Walk up to the small plot under the arrow and choose "Garden".
+tutorial.collect.task	Collect the harvest
+tutorial.collect.hint	Walk up to the building under the arrow and press "Collect". It won't grow more than it can hold.
+tutorial.survivor_work.task	Give a survivor a job
+tutorial.survivor_work.hint	Open the garden and press "+ Worker". With a worker everything grows faster.
+tutorial.survivor_gear.task	Dress and arm a survivor
+tutorial.survivor_gear.hint	Open "Survivors", then "Gear". With a weapon they can guard the base at night.
+tutorial.night_prepare.task	Build a palisade
+tutorial.night_prepare.hint	Grandpa wrote: "They come at night". Walk up to the spot by the fence under the arrow and build a "Palisade".
+tutorial.night_report.task	Repair the fence
+tutorial.night_report.hint	It was damaged at night. Walk up to the broken spot and press "Repair".
+tutorial.radio_tower.task	Turn on the broadcast
+tutorial.radio_tower.hint	Open the radio tower. People will come to the signal, but the dead and the raiders will hear it too.
+tutorial.radio_signal.task	Answer the signal
+tutorial.radio_signal.hint	The tower picked something up. Open it and press "On Air".
+tutorial.raid_move.task	Walk forward a little
+tutorial.raid_move.hint.touch	Move with the stick on the left.
+tutorial.raid_move.hint.pc	The hero looks where the mouse is.
+tutorial.raid_shoot.task	Shoot the zombie
+tutorial.raid_shoot.hint.touch	Press the big red button: the aim locks onto the nearest one.
+tutorial.raid_shoot.hint.pc	Aim with the mouse and shoot. The head is best.
+tutorial.raid_reload.task	Reload your weapon
+tutorial.raid_reload.hint.touch	The yellow button on the right, while nobody is close.
+tutorial.raid_reload.hint.pc	Press {key:reload} while nobody is close.
+tutorial.raid_melee.task	Hit the zombie up close
+tutorial.raid_melee.hint.touch	The bat button. It saves ammo and makes almost no noise.
+tutorial.raid_melee.hint.pc	Press {key:melee}. It saves ammo and makes almost no noise.
+tutorial.raid_heal.task	Bandage the wound
+tutorial.raid_heal.hint.touch	The green button: you have a bandage.
+tutorial.raid_heal.hint.pc	Press {key:heal}: you have a bandage.
+tutorial.raid_hold.task	Take the weapon out of the backpack
+tutorial.raid_hold.hint.touch	Open the backpack at the top right, choose "{0}" and press "Take".
+tutorial.raid_hold.hint.pc	Open the backpack ({key:bag}), choose "{0}" and press "Take".
+tutorial.raid_weapon.task	Switch weapons
+tutorial.raid_weapon.hint.touch	Tap the picture of the other weapon at the bottom of the screen.
+tutorial.raid_weapon.hint.pc	Press {key:swap}, keys 1–3 or the weapon picture at the bottom.
+tutorial.raid_ammo.task	Switch ammo
+tutorial.raid_ammo.hint.touch	You have "{0}". Tap the ammo picture at the bottom of the screen.
+tutorial.raid_ammo.hint.pc	You have "{0}". Press {key:ammo} or the ammo picture at the bottom.
+tutorial.raid_loot.task	Search a crate
+tutorial.raid_loot.hint.touch	Walk to the crate under the arrow and stand next to it. The dead will hear the noise.
+tutorial.raid_loot.hint.pc	Walk to the crate under the arrow and stand next to it. The dead will hear the noise.
+tutorial.raid_crates.task	Search more crates: {0} of {1}
+tutorial.raid_crates.hint.touch	Follow the arrow. The more you find, the more you can build.
+tutorial.raid_crates.hint.pc	Follow the arrow. The more you find, the more you can build.
+tutorial.raid_bag.task	Open the backpack
+tutorial.raid_bag.hint.touch	The button at the top right. It shows your loot, and you put on armor there too.
+tutorial.raid_bag.hint.pc	Press {key:bag}. It shows your loot, and you put on armor there too.
+tutorial.raid_extract.task	Head back home
+tutorial.raid_extract.hint.touch	Follow the arrow to the green circle and stand in it. If you die, the loot is lost.
+tutorial.raid_extract.hint.pc	Follow the arrow to the green circle and stand in it. If you die, the loot is lost.
 ui.quests.toast_new_personal	Willy: "{0}"
 ui.quests.diary	Grandpa's diary
 ui.quests.record_page	{0} of {1}
@@ -1435,7 +1482,6 @@ ui.outposts.fortify	Fortify
 ui.outposts.found	Outpost
 ui.outposts.recall	Recall
 # 18.12: правки по плейтесту
-tutorial.survivor_gear	"Newcomers arrive empty-handed. Check on the survivors: open their gear and try on what's in storage. With a weapon they can stand guard."
 ui.gear.starter_gift	Oh, something was lying around in storage! {0} gets a pistol, and {1} 9 mm rounds go to storage.
 ui.attack.report_hard	The horde attacked at night — driven off, barely
 ui.base.backpack_full	Loot {0} items. No room: {1}\nUpgrade storage or recycle the extras

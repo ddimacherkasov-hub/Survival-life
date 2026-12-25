@@ -27,6 +27,9 @@ namespace SurvivalLife.UI
         private RectTransform namePlate;
         private Image namePaint;
 
+        /// <summary>Идёт бой с боссом.</summary>
+        public bool Shown => root != null && root.activeSelf;
+
         private void Start()
         {
             if (root != null)

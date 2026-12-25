@@ -550,7 +550,7 @@ namespace SurvivalLife.UI
             // Жильё: зайти внутрь (герой у постройки) — там отдыхают выжившие
             if (livingRooms != null && !lot.IsEmpty && lot.Level > 0 && lot.Building.category == BuildingCategory.Living)
             {
-                SetButton(index++, Loc.Get("ui.room.enter"), livingRooms.CanEnter(lot), () => livingRooms.Enter(lot));
+                SetButton(index++, Loc.Get("ui.room.enter"), livingRooms.CanEnter(lot), () => livingRooms.Enter(lot), "enter");
             }
             // Интерьер (Дом): схема с мебелью — смотреть можно издалека, расставлять — подойдя
             if (interiorWindow != null && camp.HasInterior(lot))
@@ -882,7 +882,7 @@ namespace SurvivalLife.UI
 
         /// <summary>
         /// Кнопка действия на открытой панели по метке (обучение подсвечивает её): build:&lt;id постройки&gt;, unload,
-        /// collect, repair, assign, broadcast_on, radio_events. null — панель закрыта или такой кнопки нет.
+        /// collect, repair, assign, enter, broadcast_on, radio_events. null — панель закрыта или такой кнопки нет.
         /// </summary>
         public RectTransform Option(string tag)
         {

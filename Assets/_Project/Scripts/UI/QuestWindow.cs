@@ -74,6 +74,23 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        /// <summary>Кнопка «Задания» и первая «Забрать награду» в журнале (для обучения); null — такой сейчас нет.</summary>
+        public RectTransform OpenButtonRect => openButton != null ? (RectTransform)openButton.transform : null;
+        public RectTransform FirstClaimButton
+        {
+            get
+            {
+                foreach ((GameObject _, Text _, Button claim, Text _) in rows)
+                {
+                    if (claim.gameObject.activeInHierarchy)
+                    {
+                        return (RectTransform)claim.transform;
+                    }
+                }
+                return null;
+            }
+        }
+
         void IEscapeWindow.Escape() => Close();
         public Tab CurrentTab => tab;
 

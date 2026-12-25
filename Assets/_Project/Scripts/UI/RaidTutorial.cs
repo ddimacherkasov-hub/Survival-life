@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using SurvivalLife.Camp;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
@@ -8,97 +7,92 @@ using SurvivalLife.Localization;
 using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Обучение в рейде (10А, шаги 1–2): мысли Вилли на карточке, мигающая рамка вокруг экранной кнопки,
-    /// стрелка над ящиком или выходом. Мягко — ничего не блокирует. Как на базе (<c>TutorialGuide</c> напарника):
-    /// состояние общее — <c>CampState.tutorial</c> (пройденные шаги и «Пропустить обучение»).
-    /// id шагов (в сохранении — не менять): raid_move, raid_shoot, raid_reload, raid_melee, raid_loot, raid_bag, raid_heal, raid_extract.
-    /// Тексты — <c>tutorial.&lt;id&gt;.touch</c> (телефон) / <c>.pc</c>.
+    /// Обучение в рейде: тот же вид, что на базе, — задача сверху, стрелка к ящику или выходу, рамка вокруг кнопки
+    /// (<see cref="TutorialBanner"/>, <see cref="TutorialFlow"/>). На ПК вместо кнопки — клавиша на жёлтой плашке.
+    /// Сначала срочное (рана, зомби, пустой магазин), остальное — по порядку: пройтись, обыскать, рюкзак, ещё ящики, домой.
+    /// Состояние общее с базой — <c>CampState.tutorial</c>. id шагов (в сохранении — не менять): raid_move, raid_shoot,
+    /// raid_reload, raid_melee, raid_heal, raid_hold, raid_weapon, raid_ammo, raid_loot, raid_bag, raid_crates, raid_extract.
     /// </summary>
     public class RaidTutorial : MonoBehaviour
     {
-        private const float CheckInterval = 0.25f;
-        private const float MoveDistance = 5f;
+        private const float CheckInterval = 0.2f;
+        private const float MoveDistance = 2.5f;
         private const float EnemyNoticeRadius = 14f;
         private const float MeleeNoticeRadius = 4f;
-        private const float CrateNoticeRadius = 12f;
-        private const float ExtractAfterSeconds = 180f;
+        private const float ExtractAfterSeconds = 240f;
+        private const int CratesToSearch = 3;
+        private const float BannerTop = 12f;
+        private const float LeftEdge = 500f;  // здоровье героя
+        private const float RightEdge = 480f; // пауза и патроны
 
-        private class Step
-        {
-            public string id;
-            public Func<bool> start;
-            public Func<bool> done;     // null — только «Понятно»
-            public Func<RectTransform> ui;
-            public Func<Transform> world;
-        }
-
-        private readonly List<Step> steps = new List<Step>();
-        private readonly HashSet<string> shown = new HashSet<string>();
-        private readonly Vector3[] corners = new Vector3[4];
-        private readonly Collider[] overlap = new Collider[64];
-
-        private RectTransform layer;
-        private GameObject card;
-        private Text body;
-        private RectTransform highlight;
-        private CanvasGroup highlightGroup;
-        private RectTransform arrow;
-
-        private Step current;
+        private TutorialBanner banner;
+        private TutorialFlow flow;
         private float nextCheck;
         private float startTime;
 
         private Transform player;
         private Health playerHealth;
         private PlayerShooter shooter;
+        private PlayerMelee melee;
         private LootSearcher searcher;
+        private Inventory inventory;
         private RaidInventoryScreen bag;
         private PauseMenu pause;
+        private RaidMap map;
+        private ExitChoiceWindow exitChoice;
+        private ItemBarHud itemBar;
+        private BossHealthBar bossBar;
         private GameObject touchControls;
+        private LootContainer[] crates = new LootContainer[0];
+
         private Vector3 startPosition;
         private int killsAtStart;
-        private int lastAmmo = -1;
+        private int cratesOpened;
+        private int lastMagazine = -1;
+        private WeaponData lastWeapon;
+        private ItemData lastAmmo;
         private bool reloaded;
         private bool meleeUsed;
-        private PlayerMelee melee;
-        private bool openedCrate;
         private bool openedBag;
         private bool healed;
-        private LootContainer nearbyCrate;
-        private Inventory inventory;
+        private bool weaponChanged;
+        private bool ammoChanged;
 
         [Tooltip("Выходы рейда (стрелка «к выходу»), задаёт генератор")]
         [SerializeField] private ExtractionZone[] exits = new ExtractionZone[0];
 
-        private GameSession Session => GameSession.Instance;
-        private TutorialState State => Session.Camp.tutorial;
+        private static GameSession Session => GameSession.Instance;
         private bool Touch => touchControls != null && touchControls.activeInHierarchy;
 
         /// <summary>id показанного шага (null — ничего). Для тестов.</summary>
-        public string CurrentStep => current != null && card != null && card.activeSelf ? current.id : null;
+        public string CurrentStep => banner != null && banner.Visible ? flow.Current?.Id : null;
 
         private void Start()
         {
             startTime = Time.time;
             GameObject playerGo = GameObject.FindWithTag("Player");
-            if (playerGo != null)
+            if (playerGo == null)
             {
-                player = playerGo.transform;
-                startPosition = player.position;
-                playerHealth = playerGo.GetComponent<Health>();
-                shooter = playerGo.GetComponent<PlayerShooter>();
-                melee = playerGo.GetComponent<PlayerMelee>();
-                searcher = playerGo.GetComponent<LootSearcher>();
-                inventory = playerGo.GetComponent<Inventory>();
+                enabled = false;
+                return;
             }
+            player = playerGo.transform;
+            startPosition = player.position;
+            playerHealth = playerGo.GetComponent<Health>();
+            shooter = playerGo.GetComponent<PlayerShooter>();
+            melee = playerGo.GetComponent<PlayerMelee>();
+            searcher = playerGo.GetComponent<LootSearcher>();
+            inventory = playerGo.GetComponent<Inventory>();
             bag = FindAnyObjectByType<RaidInventoryScreen>();
             pause = FindAnyObjectByType<PauseMenu>();
+            map = FindAnyObjectByType<RaidMap>();
+            bossBar = FindAnyObjectByType<BossHealthBar>();
             touchControls = GameObject.Find("TouchControls");
+            crates = FindObjectsByType<LootContainer>();
             killsAtStart = Session.GetStat(RaidStats.Kills);
 
             if (searcher != null)
@@ -113,9 +107,9 @@ namespace SurvivalLife.UI
             {
                 melee.Landed += OnMelee;
             }
-            BuildUi();
+            banner = TutorialBanner.Create(transform, 55, LeftEdge, RightEdge, BannerTop, player);
+            flow = new TutorialFlow(banner, Blocked);
             BuildSteps();
-            Hide();
         }
 
         private void OnDestroy()
@@ -136,7 +130,7 @@ namespace SurvivalLife.UI
 
         private void OnMelee(int hits) => meleeUsed = true;
 
-        private void OnContainerOpened(LootContainer container) => openedCrate = true;
+        private void OnContainerOpened(LootContainer container) => cratesOpened++;
 
         private void OnHealed(float amount) => healed = true;
 
@@ -144,33 +138,98 @@ namespace SurvivalLife.UI
 
         private void BuildSteps()
         {
-            // 1. Управление и стрельба
-            Add("raid_move", () => true, () => player != null && Flat(player.position - startPosition) >= MoveDistance,
-                () => Touch ? FindRect("MoveStick_Background") : null, null);
-            Add("raid_shoot", () => NearestEnemy(EnemyNoticeRadius) != null,
-                () => Session.GetStat(RaidStats.Kills) > killsAtStart,
-                () => Touch ? FindRect("FireButton") : null, null);
-            Add("raid_reload", () => shooter != null && shooter.Weapon != null && shooter.Weapon.magazineSize > 4
-                                     && shooter.AmmoInMagazine <= 3,
-                () => reloaded, () => Touch ? FindRect("ReloadButton") : null, null);
-            Add("raid_melee", () => melee != null && Session.GetStat(RaidStats.Kills) > killsAtStart && NearestEnemy(MeleeNoticeRadius) != null,
-                () => meleeUsed, () => Touch ? FindRect("MeleeButton") : null, null);
-            // 2. Зачистка, лут, рюкзак
-            Add("raid_loot", () => (nearbyCrate = NearestCrate()) != null, () => openedCrate,
-                null, () => nearbyCrate != null && !nearbyCrate.IsSearched ? nearbyCrate.transform : null);
-            Add("raid_bag", () => openedCrate || State.done.Contains("raid_loot"), () => openedBag,
-                () => Touch ? FindRect("BagButton") : null, null);
-            Add("raid_heal", () => playerHealth != null && playerHealth.IsAlive && playerHealth.Current <= playerHealth.Max * 0.5f
-                                   && HasHealItem(),
-                () => healed, () => Touch ? FindRect("HealButton") : null, null);
-            Add("raid_extract", () => State.done.Contains("raid_bag") || Time.time - startTime >= ExtractAfterSeconds,
-                () => PlayerInExit(), null, NearestExit);
+            // Срочное: показывается, только пока нужно
+            Urgent("raid_heal", () => playerHealth != null && playerHealth.Current <= playerHealth.Max * 0.5f && HealItem() != null,
+                () => healed, "HealButton", "heal")
+                .Target = () => Touch ? Button("HealButton") : TutorialTarget.Button(ItemBar != null ? ItemBar.CellOf(HealItem()) : null);
+            Urgent("raid_shoot", () => EnemyWithin(EnemyNoticeRadius), () => Session.GetStat(RaidStats.Kills) > killsAtStart,
+                "FireButton", null).Key = () => Touch ? null : Loc.Get("ui.tutorial.mouse_left");
+            Urgent("raid_reload", () => shooter != null && shooter.Weapon != null && shooter.Weapon.magazineSize > 4
+                                        && shooter.AmmoInMagazine <= 3 && shooter.CanReload,
+                () => reloaded, "ReloadButton", "reload");
+            Urgent("raid_melee", () => melee != null && Session.GetStat(RaidStats.Kills) > killsAtStart && EnemyWithin(MeleeNoticeRadius),
+                () => meleeUsed, "MeleeButton", "melee");
+
+            Add("raid_move", () => true, () => cratesOpened > 0 || Flat(player.position - startPosition) >= MoveDistance,
+                () => Button("MoveStick_Background"), () => Loc.Get("ui.tutorial.move_keys"));
+
+            // Оружие и патроны: спокойно, когда рядом никого
+            TutorialStep hold = Add("raid_hold", () => GunInBag() != null && Calm, () => GunInBag() == null, HoldTarget,
+                () => bag != null && bag.IsOpen ? null : KeyBindings.Label("bag"));
+            hold.Hint = () => Loc.Format(HintKey("raid_hold"), GunInBag() is ItemData gun ? Loc.Get(gun.nameKey) : string.Empty);
+            Add("raid_weapon", () => shooter != null && shooter.Weapons.Count > 1 && Calm, () => weaponChanged,
+                () => Button("WeaponCell_" + OtherWeapon), () => (OtherWeapon + 1).ToString()).Sticky = false;
+            TutorialStep ammo = Add("raid_ammo", () => OtherAmmo() != null && Calm, () => ammoChanged,
+                () => TutorialTarget.Button(ItemBar != null ? ItemBar.CellOf(OtherAmmo()) : null), () => KeyBindings.Label("ammo"));
+            ammo.Sticky = false;
+            ammo.Hint = () => Loc.Format(HintKey("raid_ammo"), OtherAmmo() is ItemData item ? Loc.Get(item.nameKey) : string.Empty);
+
+            // Добыча и дорога домой
+            Add("raid_loot", () => NearestCrate() != null, () => cratesOpened > 0, CrateTarget, null);
+            Add("raid_bag", () => cratesOpened > 0 || TutorialFlow.IsDone("raid_loot"), () => openedBag,
+                () => Button("BagButton"), () => KeyBindings.Label("bag"));
+            Add("raid_extract", () => TutorialFlow.IsDone("raid_bag") && (TutorialFlow.IsDone("raid_crates") || BagFull || NearestCrate() == null)
+                                      || Time.time - startTime >= ExtractAfterSeconds,
+                PlayerInExit, ExitTarget, null);
+            Add("raid_crates", () => TutorialFlow.IsDone("raid_bag") && !TutorialFlow.IsDone("raid_extract") && NearestCrate() != null,
+                () => cratesOpened >= CratesToSearch, CrateTarget, null)
+                .Task = () => Loc.Format("tutorial.raid_crates.task", cratesOpened, CratesToSearch);
         }
 
-        private void Add(string id, Func<bool> start, Func<bool> done, Func<RectTransform> ui, Func<Transform> world)
+        private TutorialStep Add(string id, Func<bool> start, Func<bool> done, Func<TutorialTarget> target, Func<string> key)
         {
-            steps.Add(new Step { id = id, start = start, done = done, ui = ui, world = world });
+            var step = new TutorialStep
+            {
+                Id = id, Start = start, Done = done, Target = target,
+                Key = () => Touch ? null : key?.Invoke(),
+                Hint = () => Loc.Get(HintKey(id)),
+            };
+            flow.Add(step);
+            return step;
         }
+
+        private TutorialStep Urgent(string id, Func<bool> start, Func<bool> done, string button, string key)
+        {
+            TutorialStep step = Add(id, start, done, () => Button(button), () => key != null ? KeyBindings.Label(key) : null);
+            step.Sticky = false;
+            return step;
+        }
+
+        private string HintKey(string id) => "tutorial." + id + (Touch ? ".hint.touch" : ".hint.pc");
+
+        private bool Calm => !EnemyWithin(EnemyNoticeRadius);
+
+        private bool BagFull => inventory != null && inventory.UsedSlots >= inventory.SlotCount - 1;
+
+        /// <summary>Ствол лежит в рюкзаке грузом, а в слоте оружия — бесплатный пистолет.</summary>
+        private ItemData GunInBag()
+        {
+            if (inventory == null || !inventory.HasStarterWeapon)
+            {
+                return null;
+            }
+            foreach (ItemStack stack in inventory.Slots)
+            {
+                if (!stack.IsEmpty && Inventory.IsSlotWeapon(stack.item) && inventory.CountHeld(stack.item) == 0)
+                {
+                    return stack.item;
+                }
+            }
+            return null;
+        }
+
+        private int OtherWeapon => shooter.Weapons.Count < 2 ? 0 : (shooter.CurrentWeaponIndex + 1) % shooter.Weapons.Count;
+
+        /// <summary>Другие патроны к стволу в руках, которые есть с собой; null — таких нет.</summary>
+        private ItemData OtherAmmo()
+        {
+            ItemData next = shooter != null ? shooter.NextAmmo() : null;
+            return next != null && inventory != null && inventory.Count(next) > 0 ? next : null;
+        }
+
+        private ItemBarHud ItemBar => itemBar != null ? itemBar : itemBar = FindAnyObjectByType<ItemBarHud>();
+
+        // ---------- Проверка ----------
 
         private void Update()
         {
@@ -178,189 +237,142 @@ namespace SurvivalLife.UI
             if (Time.unscaledTime >= nextCheck)
             {
                 nextCheck = Time.unscaledTime + CheckInterval;
-                Evaluate();
+                bool inBag = bag != null && bag.IsOpen;
+                banner.Spotlight = inBag;
+                banner.Low = inBag;
+                flow.Evaluate();
             }
-            Follow();
         }
 
-        /// <summary>То, что надо ловить каждый кадр: перезарядка (патронов в магазине стало больше), рюкзак открыт.</summary>
+        /// <summary>То, что надо ловить каждый кадр: перезарядка, смена ствола и патронов, открытый рюкзак.</summary>
         private void TrackEvents()
         {
             if (shooter != null)
             {
-                int ammo = shooter.AmmoInMagazine;
-                if (lastAmmo >= 0 && ammo > lastAmmo)
+                WeaponData weapon = shooter.Weapon;
+                int magazine = shooter.AmmoInMagazine;
+                ItemData ammo = shooter.CurrentAmmoItem;
+                if (lastWeapon == weapon)
                 {
-                    reloaded = true;
+                    reloaded |= lastMagazine >= 0 && magazine > lastMagazine;
+                    // Прежние кончились — оружие само берёт другие, это не заслуга игрока
+                    ammoChanged |= lastAmmo != null && ammo != lastAmmo && inventory != null && inventory.Count(lastAmmo) > 0;
                 }
+                else if (lastWeapon != null && !(bag != null && bag.IsOpen)) // перекладывание в рюкзаке не в счёт
+                {
+                    weaponChanged = true;
+                }
+                lastWeapon = weapon;
+                lastMagazine = magazine;
                 lastAmmo = ammo;
             }
-            if (bag != null && bag.IsOpen)
-            {
-                openedBag = true;
-            }
+            openedBag |= bag != null && bag.IsOpen;
         }
 
-        private void Evaluate()
+        private bool Blocked(TutorialStep step, TutorialTarget where)
         {
-            if (Session == null || State == null || State.skipped)
+            if (playerHealth != null && !playerHealth.IsAlive || bossBar != null && bossBar.Shown)
             {
-                current = null;
-                Hide();
-                return;
+                return true; // в бою с боссом на этом месте его здоровье
             }
-            Step next = null;
-            foreach (Step step in steps)
+            if (exitChoice == null)
             {
-                if (State.done.Contains(step.id) || !shown.Contains(step.id) && !step.start())
-                {
-                    continue;
-                }
-                if (step.done != null && step.done())
-                {
-                    MarkDone(step.id); // сделано — молча
-                    continue;
-                }
-                next = step;
-                break;
+                exitChoice = FindAnyObjectByType<ExitChoiceWindow>();
             }
-            if (next != current)
+            if (pause != null && pause.IsOpen || map != null && map.IsOpen || exitChoice != null && exitChoice.IsOpen)
             {
-                current = next;
-                if (current != null)
-                {
-                    shown.Add(current.id);
-                    body.text = Loc.Get("tutorial." + current.id + (Touch ? ".touch" : ".pc"));
-                }
+                return true;
             }
-            bool blocked = (bag != null && bag.IsOpen) || (pause != null && pause.IsOpen);
-            card.SetActive(current != null && !blocked);
-        }
-
-        private void MarkDone(string id)
-        {
-            if (!State.done.Contains(id))
-            {
-                State.done.Add(id);
-                Session.Save();
-            }
-        }
-
-        // ---------- Кнопки карточки ----------
-
-        private void PressOk()
-        {
-            if (current != null)
-            {
-                MarkDone(current.id);
-                current = null;
-                Hide();
-                Evaluate();
-            }
-        }
-
-        private void PressSkip()
-        {
-            State.skipped = true; // выключает и обучение на базе
-            Session.Save();
-            current = null;
-            Hide();
+            return bag != null && bag.IsOpen && step.Id != "raid_hold";
         }
 
         // ---------- Цели ----------
 
-        private RectTransform FindRect(string name)
+        /// <summary>Экранная кнопка по имени; на ПК таких кнопок нет, но ячейки оружия и предметов есть везде.</summary>
+        private static TutorialTarget Button(string name)
         {
             GameObject go = GameObject.Find(name);
-            return go != null ? go.transform as RectTransform : null;
+            return TutorialTarget.Button(go != null ? go.transform as RectTransform : null);
         }
 
-        private bool HasHealItem()
+        private TutorialTarget HoldTarget() => bag != null && bag.IsOpen
+            ? TutorialTarget.Button(bag.HoldButton(GunInBag())) : Button("BagButton");
+
+        private TutorialTarget CrateTarget()
+        {
+            LootContainer crate = NearestCrate();
+            return crate != null ? TutorialTarget.Place(crate.transform.position + Vector3.up * 0.9f) : default;
+        }
+
+        private TutorialTarget ExitTarget()
+        {
+            ExtractionZone best = null;
+            float bestDistance = float.MaxValue;
+            foreach (ExtractionZone exit in exits)
+            {
+                if (exit == null || !exit.isActiveAndEnabled)
+                {
+                    continue;
+                }
+                float distance = Flat(exit.transform.position - player.position);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = exit;
+                }
+            }
+            return best != null ? TutorialTarget.Place(best.transform.position + Vector3.up * 1.2f) : default;
+        }
+
+        private LootContainer NearestCrate()
+        {
+            LootContainer best = null;
+            float bestDistance = float.MaxValue;
+            foreach (LootContainer crate in crates)
+            {
+                if (crate == null || crate.IsSearched || !crate.isActiveAndEnabled)
+                {
+                    continue;
+                }
+                float distance = Flat(crate.transform.position - player.position);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = crate;
+                }
+            }
+            return best;
+        }
+
+        private ItemData HealItem()
         {
             if (inventory == null)
             {
-                return false;
+                return null;
             }
             foreach (ItemStack stack in inventory.AllStacks)
             {
-                if (stack != null && !stack.IsEmpty && stack.item != null && stack.item.healAmount > 0f)
+                if (stack != null && !stack.IsEmpty && stack.item.healAmount > 0f)
+                {
+                    return stack.item;
+                }
+            }
+            return null;
+        }
+
+        private bool EnemyWithin(float radius)
+        {
+            var all = Health.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Health h = all[i];
+                if (h != null && h.IsAlive && h.Team == Team.Enemy && Flat(h.transform.position - player.position) < radius
+                    && h.TryGetComponent(out Enemies.ZombieAI _))
                 {
                     return true;
                 }
             }
             return false;
-        }
-
-        private Health NearestEnemy(float radius)
-        {
-            if (player == null)
-            {
-                return null;
-            }
-            Health best = null;
-            float bestDistance = radius;
-            var all = Health.All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                Health h = all[i];
-                if (h == null || !h.IsAlive || h.Team != Team.Enemy || !h.TryGetComponent(out SurvivalLife.Enemies.ZombieAI _))
-                {
-                    continue;
-                }
-                float d = Flat(h.transform.position - player.position);
-                if (d < bestDistance)
-                {
-                    bestDistance = d;
-                    best = h;
-                }
-            }
-            return best;
-        }
-
-        private LootContainer NearestCrate()
-        {
-            if (player == null)
-            {
-                return null;
-            }
-            int count = Physics.OverlapSphereNonAlloc(player.position, CrateNoticeRadius, overlap, ~0, QueryTriggerInteraction.Collide);
-            LootContainer best = null;
-            float bestDistance = float.MaxValue;
-            for (int i = 0; i < count; i++)
-            {
-                LootContainer c = overlap[i].GetComponentInParent<LootContainer>();
-                if (c == null || c.IsSearched)
-                {
-                    continue;
-                }
-                float d = Flat(c.transform.position - player.position);
-                if (d < bestDistance)
-                {
-                    bestDistance = d;
-                    best = c;
-                }
-            }
-            return best;
-        }
-
-        private Transform NearestExit()
-        {
-            Transform best = null;
-            float bestDistance = float.MaxValue;
-            foreach (ExtractionZone exit in exits)
-            {
-                if (exit == null || !exit.isActiveAndEnabled || player == null)
-                {
-                    continue;
-                }
-                float d = Flat(exit.transform.position - player.position);
-                if (d < bestDistance)
-                {
-                    bestDistance = d;
-                    best = exit.transform;
-                }
-            }
-            return best;
         }
 
         private bool PlayerInExit()
@@ -379,114 +391,6 @@ namespace SurvivalLife.UI
         {
             v.y = 0f;
             return v.magnitude;
-        }
-
-        // ---------- Карточка, рамка, стрелка ----------
-
-        private void BuildUi()
-        {
-            Canvas canvas = MenuUi.CreateCanvas(transform, "RaidTutorialCanvas", 55);
-            layer = (RectTransform)canvas.transform;
-
-            // Карточка — внизу по центру: между стиком и кнопками огня, над слотами оружия
-            card = MenuUi.Panel(layer, "TutorialCard", new Vector2(660f, 250f));
-            MenuUi.Rect(card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 206f), new Vector2(660f, 250f));
-            card.GetComponent<Image>().color = new Color(0.14f, 0.15f, 0.22f, 0.95f); // «мысль Вилли», как на базе
-            Text title = MenuUi.Label(card.transform, "Title", Loc.Get("hero.name"), 28, TextAnchor.UpperLeft,
-                new Vector2(8f, 84f), new Vector2(586f, 40f), new Color(1f, 0.8f, 0.45f));
-            title.fontStyle = FontStyle.Bold;
-            body = MenuUi.Label(card.transform, "Body", string.Empty, 26, TextAnchor.UpperLeft,
-                new Vector2(8f, 8f), new Vector2(586f, 110f), new Color(0.92f, 0.92f, 0.96f));
-            MenuUi.Button(card.transform, "SkipButton", Loc.Get("ui.tutorial.skip"), new Vector2(-160f, -88f),
-                new Vector2(300f, 54f), PressSkip, new Color(0f, 0f, 0f, 0.25f), 22);
-            MenuUi.Button(card.transform, "OkButton", Loc.Get("ui.tutorial.ok"), new Vector2(160f, -88f),
-                new Vector2(300f, 54f), PressOk, new Color(0.3f, 0.45f, 0.3f, 0.95f), 26);
-
-            // Рамка из четырёх полос, мигает; клики не ловит
-            var frame = new GameObject("TutorialHighlight", typeof(RectTransform), typeof(CanvasGroup));
-            frame.transform.SetParent(layer, false);
-            highlight = (RectTransform)frame.transform;
-            highlight.anchorMin = highlight.anchorMax = highlight.pivot = new Vector2(0.5f, 0.5f);
-            highlightGroup = frame.GetComponent<CanvasGroup>();
-            highlightGroup.blocksRaycasts = false;
-            highlightGroup.interactable = false;
-            foreach ((string name, Vector2 min, Vector2 max, Vector2 size) in new[]
-                     {
-                         ("Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 6f)),
-                         ("Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 6f)),
-                         ("Left", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(6f, 0f)),
-                         ("Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(6f, 0f)),
-                     })
-            {
-                var bar = new GameObject(name, typeof(RectTransform), typeof(Image));
-                bar.transform.SetParent(frame.transform, false);
-                var rect = (RectTransform)bar.transform;
-                rect.anchorMin = min;
-                rect.anchorMax = max;
-                rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = Vector2.zero;
-                rect.sizeDelta = size;
-                var image = bar.GetComponent<Image>();
-                image.color = new Color(1f, 0.85f, 0.2f, 1f);
-                image.raycastTarget = false;
-            }
-
-            Text arrowText = MenuUi.Label(layer, "TutorialArrow", "▼", 80, TextAnchor.LowerCenter, Vector2.zero,
-                new Vector2(120f, 100f), new Color(1f, 0.85f, 0.2f));
-            arrowText.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
-            arrow = arrowText.rectTransform;
-            arrow.anchorMin = arrow.anchorMax = new Vector2(0.5f, 0.5f);
-            arrow.pivot = new Vector2(0.5f, 0f);
-        }
-
-        private void Hide()
-        {
-            if (card != null)
-            {
-                card.SetActive(false);
-            }
-            SetActive(highlight, false);
-            SetActive(arrow, false);
-        }
-
-        /// <summary>Рамка и стрелка — каждый кадр за целью.</summary>
-        private void Follow()
-        {
-            bool active = card != null && card.activeSelf && current != null;
-            RectTransform ui = active && current.ui != null ? current.ui() : null;
-            bool showHighlight = ui != null && ui.gameObject.activeInHierarchy;
-            SetActive(highlight, showHighlight);
-            if (showHighlight)
-            {
-                ui.GetWorldCorners(corners);
-                Vector3 min = layer.InverseTransformPoint(corners[0]);
-                Vector3 max = layer.InverseTransformPoint(corners[2]);
-                float pad = 10f + 4f * Mathf.Sin(Time.unscaledTime * 5f);
-                highlight.localPosition = (min + max) * 0.5f;
-                highlight.sizeDelta = new Vector2(max.x - min.x + pad * 2f, max.y - min.y + pad * 2f);
-                highlightGroup.alpha = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 5f);
-            }
-
-            Transform world = active && current.world != null ? current.world() : null;
-            bool showArrow = false;
-            if (world != null && Camera.main != null)
-            {
-                Vector3 screen = Camera.main.WorldToScreenPoint(world.position + Vector3.up * 2.2f);
-                if (screen.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out Vector2 local))
-                {
-                    showArrow = true;
-                    arrow.localPosition = local + Vector2.up * (18f + 12f * Mathf.Sin(Time.unscaledTime * 4f));
-                }
-            }
-            SetActive(arrow, showArrow);
-        }
-
-        private static void SetActive(Component component, bool value)
-        {
-            if (component != null && component.gameObject.activeSelf != value)
-            {
-                component.gameObject.SetActive(value);
-            }
         }
     }
 }

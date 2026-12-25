@@ -240,6 +240,31 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>Что нажать, чтобы взять ствол из рюкзака в руки (для обучения): его ячейка → «В руки» → слот на замену.</summary>
+        public RectTransform HoldButton(ItemData gun)
+        {
+            if (!IsOpen)
+            {
+                return null;
+            }
+            if (swapFrom >= 0)
+            {
+                return weaponCells[0].Background.rectTransform; // там бесплатный пистолет
+            }
+            if (selectedSource == Source.Backpack && SelectedStack()?.item == gun)
+            {
+                return (RectTransform)equipButton.transform;
+            }
+            for (int i = 0; i < inventory.Slots.Count && i < backpackCells.Count; i++)
+            {
+                if (inventory.Slots[i].item == gun)
+                {
+                    return backpackCells[i].Background.rectTransform;
+                }
+            }
+            return null;
+        }
+
         // ---------- Данные ----------
 
         private ItemStack SelectedStack()

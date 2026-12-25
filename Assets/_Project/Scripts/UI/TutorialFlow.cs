@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Camp;
+using SurvivalLife.Localization;
+using SurvivalLife.Save;
+using UnityEngine;
+
+namespace SurvivalLife.UI
+{
+    /// <summary>Куда показывает шаг обучения: кнопка на экране или место в мире.</summary>
+    public struct TutorialTarget
+    {
+        public RectTransform Ui;
+        public Vector3? World;
+
+        public static TutorialTarget Button(RectTransform rect) => new TutorialTarget { Ui = rect };
+        public static TutorialTarget Place(Vector3 position) => new TutorialTarget { World = position };
+    }
+
+    /// <summary>Шаг обучения. Тексты: <c>tutorial.&lt;id&gt;.task</c> — что сделать, <c>tutorial.&lt;id&gt;.hint</c> — как.</summary>
+    public class TutorialStep
+    {
+        /// <summary>Лежит в сохранениях — не менять.</summary>
+        public string Id;
+        /// <summary>Когда шаг появляется.</summary>
+        public Func<bool> Start;
+        /// <summary>Когда он выполнен.</summary>
+        public Func<bool> Done;
+        /// <summary>Висит, пока не выполнят. false — только пока верно <see cref="Start"/> (перезарядись, перевяжись).</summary>
+        public bool Sticky = true;
+        public Func<TutorialTarget> Target;
+        /// <summary>Свои тексты вместо обычных: числа, названия предметов.</summary>
+        public Func<string> Task;
+        public Func<string> Hint;
+        /// <summary>Клавиша на жёлтой плашке (ПК).</summary>
+        public Func<string> Key;
+    }
+
+    /// <summary>
+    /// Ход обучения, общий для базы и рейда: какой шаг сейчас, выполнен ли он, что показать на <see cref="TutorialBanner"/>.
+    /// Порядок в списке — важность: выше стоит то, что нельзя отложить. Ничего не блокирует. Пройденное — <see cref="TutorialState"/>.
+    /// </summary>
+    public class TutorialFlow
+    {
+        private const float KeepSeconds = 2f; // короткая подсказка не мигает, когда зомби то ближе, то дальше
+
+        private readonly List<TutorialStep> steps = new List<TutorialStep>();
+        private readonly HashSet<string> shown = new HashSet<string>();
+        private readonly Dictionary<string, float> wanted = new Dictionary<string, float>();
+        private readonly TutorialBanner banner;
+        private readonly Func<TutorialStep, TutorialTarget, bool> blocked;
+
+        private static GameSession Session => GameSession.Instance;
+        private static TutorialState State => Session.Camp.tutorial;
+
+        public TutorialStep Current { get; private set; }
+        public TutorialTarget Target { get; private set; }
+
+        /// <summary>blocked — этому шагу сейчас нельзя быть на экране: открыто чужое окно.</summary>
+        public TutorialFlow(TutorialBanner view, Func<TutorialStep, TutorialTarget, bool> isBlocked)
+        {
+            banner = view;
+            blocked = isBlocked;
+            banner.StepSkipped += SkipStep;
+            banner.AllSkipped += SkipAll;
+        }
+
+        public void Add(TutorialStep step) => steps.Add(step);
+
+        public static bool IsDone(string id) => State.done.Contains(id);
+
+        public void Evaluate()
+        {
+            if (Session == null || State == null || State.skipped)
+            {
+                Clear();
+                return;
+            }
+            if (banner.Celebrating || banner.DialogOpen)
+            {
+                return;
+            }
+            if (Current != null && IsDone(Current.Id) && banner.Visible)
+            {
+                Current = null; // шаг отметило само окно (вещи выжившего)
+                banner.Celebrate();
+                return;
+            }
+            TutorialStep next = null;
+            foreach (TutorialStep step in steps)
+            {
+                if (IsDone(step.Id) || !Wanted(step))
+                {
+                    continue;
+                }
+                if (step.Done())
+                {
+                    MarkDone(step.Id);
+                    if (step == Current && banner.Visible)
+                    {
+                        Current = null;
+                        banner.Celebrate();
+                        return;
+                    }
+                    continue; // сделано раньше, чем подсказали, — молча
+                }
+                next = step;
+                break;
+            }
+            Current = next;
+            if (next == null)
+            {
+                Clear();
+                return;
+            }
+            shown.Add(next.Id);
+            Target = next.Target != null ? next.Target() : default;
+            if (blocked(next, Target))
+            {
+                banner.Hide();
+                return;
+            }
+            banner.Show(next.Task != null ? next.Task() : Loc.Get("tutorial." + next.Id + ".task"),
+                next.Hint != null ? next.Hint() : Loc.Get("tutorial." + next.Id + ".hint"), next.Key?.Invoke());
+            banner.Point(Target.Ui, Target.World);
+        }
+
+        private bool Wanted(TutorialStep step)
+        {
+            if (step.Sticky && shown.Contains(step.Id))
+            {
+                return true;
+            }
+            if (step.Start())
+            {
+                wanted[step.Id] = Time.unscaledTime;
+                return true;
+            }
+            return shown.Contains(step.Id) && wanted.TryGetValue(step.Id, out float last) && Time.unscaledTime - last < KeepSeconds;
+        }
+
+        private void Clear()
+        {
+            Current = null;
+            Target = default;
+            if (banner.Visible)
+            {
+                banner.Hide();
+            }
+        }
+
+        private void SkipStep()
+        {
+            if (Current != null)
+            {
+                MarkDone(Current.Id);
+                Clear();
+                Evaluate();
+            }
+        }
+
+        private void SkipAll()
+        {
+            State.skipped = true; // общий флаг: выключает и базу, и рейд
+            Session.Save();
+            Clear();
+        }
+
+        private static void MarkDone(string id)
+        {
+            if (!State.done.Contains(id))
+            {
+                State.done.Add(id);
+                Session.Save();
+            }
+        }
+    }
+}
