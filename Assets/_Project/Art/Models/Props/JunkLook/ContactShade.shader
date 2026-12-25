@@ -14,9 +14,10 @@ Shader "SurvivalLife/ContactShade"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/_Project/Art/Shaders/Haze.hlsl"
             struct A { float4 p : POSITION; half4 c : COLOR; };
             struct B { float4 p : SV_POSITION; half4 c : COLOR; };
-            B Vert(A i) { B o; o.p = TransformObjectToHClip(i.p.xyz); o.c = i.c; return o; }
+            B Vert(A i) { B o; float3 w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(w); o.c = half4(i.c.rgb, i.c.a * (1 - HazeAmount(w))); return o; }
             half4 Frag(B i) : SV_Target { return half4(i.c.rgb * i.c.rgb, i.c.a); }
             ENDHLSL
         }

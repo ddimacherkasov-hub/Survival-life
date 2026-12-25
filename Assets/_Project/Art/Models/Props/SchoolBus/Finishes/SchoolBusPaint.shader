@@ -35,6 +35,7 @@ Shader "SurvivalLife/Props/SchoolBusPaint"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/_Project/Art/Shaders/Haze.hlsl"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap);
@@ -124,7 +125,7 @@ Shader "SurvivalLife/Props/SchoolBusPaint"
                 #if defined(_EMISSION)
                     color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb;
                 #endif
-                return half4(MixFog(color, i.fog),1);
+                return half4(SceneHaze(MixFog(color, i.fog), i.world),1);
             }
             ENDHLSL
         }

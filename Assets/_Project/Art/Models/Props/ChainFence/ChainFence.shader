@@ -58,6 +58,7 @@ Shader "SurvivalLife/Props/ChainFence"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/_Project/Art/Shaders/Haze.hlsl"
             struct Attributes
             {
                 float3 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR;
@@ -108,7 +109,7 @@ Shader "SurvivalLife/Props/ChainFence"
                                  * saturate(dot(n, extra.direction));
                     LIGHT_LOOP_END
                 #endif
-                return half4(MixFog(color, i.fog), 1);
+                return half4(SceneHaze(MixFog(color, i.fog), i.world), 1);
             }
             ENDHLSL
         }

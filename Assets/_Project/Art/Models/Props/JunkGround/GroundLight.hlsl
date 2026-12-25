@@ -2,6 +2,7 @@
 #ifndef SURVIVAL_GROUND_LIGHT
 #define SURVIVAL_GROUND_LIGHT
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "Assets/_Project/Art/Shaders/Haze.hlsl"
 
 half4 _SLFill; // SceneLook: ноль = тени как раньше
 half4 _SLSeason; // BaseLook: rgb — сдвиг цвета земли по сезону, a — снег; ноль = без сезонов
@@ -32,6 +33,6 @@ half3 GroundLight(half3 albedo, float3 positionWS, float4 positionCS, half fogFa
         color += albedo * light.color * (light.distanceAttenuation * light.shadowAttenuation * smoothstep(0.0, 0.15, light.direction.y));
     LIGHT_LOOP_END
 #endif
-    return MixFog(color, fogFactor);
+    return SceneHaze(MixFog(color, fogFactor), positionWS);
 }
 #endif
