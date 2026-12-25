@@ -23,19 +23,22 @@ namespace SurvivalLife.EditorTools
     /// • Свет свой: ровный день, солнце с севера (на экране — слева сверху), короткие мягкие тени, без дымки.
     /// • Не снимаются: герой, враги, босс, ящики с лутом, предметы, выходы, тайник, частицы, интерфейс.
     /// • Чтобы было видно, где пройти: пятна земли приглушены, стены и машины — ярче и с тёмным контуром.
+    /// • Светлая локация (карьер, кафель) снимается с меньшим светом — подбирается сам (<see cref="CalmLight"/>).
     /// • Сцена не сохраняется: после съёмки открывается заново с диска.
     /// </summary>
     public static class RaidMapMenu
     {
         private const string Folder = "Assets/_Project/Resources/" + RaidMap.PicturesFolder;
         private const int LongSide = 4096;
+        private const float MaxPixelsPerMeter = 32f; // маленькой ферме 4096 ни к чему: крупнее карта не приближается
         private const int JpgQuality = 90;
         private const int Supersample = 2;
         private const float Tile = 40f;          // снимаем кусками: тени остаются чёткими
         private const float Margin = 4f;         // запас вокруг куска, чтобы не было швов от обводки
         private const float CameraHeight = 60f;
         private const float WallHeight = 0.6f;   // что выше — стены, машины, вещи; ниже — земля и полы
-        private const float GroundCalm = 0.6f;   // насколько приглушить пятна земли (0 — как есть)
+        private const float GroundCalm = 0.3f;   // насколько приглушить пятна земли (0 — как есть)
+        private const float BrightLimit = 150f;  // светлее этого в среднем (песок, кафель) — света меньше, иначе белое сливается
         private const float GroundBlur = 2.2f;   // метров: пятна мельче этого сглаживаются, дорога остаётся
 
         [MenuItem("Survival Life/Maps/Render Open Raid Scene (repeat after scene changes)")]
@@ -72,12 +75,15 @@ namespace SurvivalLife.EditorTools
         private static byte[] Shoot(out int width, out int height)
         {
             Bounds area = Object.FindAnyObjectByType<RuntimeNavMeshBaker>().Area;
-            float ppm = LongSide / Mathf.Max(area.size.x, area.size.z);
-            width = Mathf.RoundToInt(area.size.x * ppm / 8f) * 8; // кратно 8: сжатие и половинный размер для телефона
-            height = Mathf.RoundToInt(area.size.z * ppm / 8f) * 8;
+            float ppm = Mathf.Min(LongSide / Mathf.Max(area.size.x, area.size.z), MaxPixelsPerMeter);
+            // Стороны — степени двойки: иначе Unity оставляет картинку для телефона несжатой (40 МБ вместо 5). Карта всё равно
+            // растягивается ровно по области, поэтому пиксель может быть чуть не квадратным
+            width = Mathf.ClosestPowerOfTwo(Mathf.RoundToInt(area.size.x * ppm));
+            height = Mathf.ClosestPowerOfTwo(Mathf.RoundToInt(area.size.z * ppm));
 
             HideMoving();
-            SetLight();
+            RemoveCrateShades();
+            Light sun = SetLight();
 
             var cameraGo = new GameObject("MapCamera") { hideFlags = HideFlags.HideAndDontSave };
             var camera = cameraGo.AddComponent<Camera>();
@@ -106,6 +112,7 @@ namespace SurvivalLife.EditorTools
             var pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             float shadowDistance = pipeline != null ? pipeline.shadowDistance : 0f;
             RenderTexture active = RenderTexture.active;
+            CalmLight(sun, area);
             try
             {
                 if (pipeline != null)
@@ -159,12 +166,50 @@ namespace SurvivalLife.EditorTools
             return jpg;
         }
 
+        /// <summary>Пробный мелкий кадр всей локации: если она в среднем слишком светлая, убавляет свет.</summary>
+        private static void CalmLight(Light sun, Bounds area)
+        {
+            const int size = 512;
+            var cameraGo = new GameObject("MapProbe") { hideFlags = HideFlags.HideAndDontSave };
+            var camera = cameraGo.AddComponent<Camera>();
+            camera.enabled = false;
+            camera.orthographic = true;
+            camera.nearClipPlane = 0.5f;
+            camera.farClipPlane = CameraHeight + 30f;
+            camera.transform.SetPositionAndRotation(new Vector3(area.center.x, CameraHeight, area.center.z), Quaternion.Euler(90f, 0f, 0f));
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            var target = new RenderTexture(size, size, 32, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var read = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            camera.targetTexture = target;
+            camera.orthographicSize = area.size.z * 0.5f;
+            camera.aspect = area.size.x / area.size.z;
+            RenderTexture active = RenderTexture.active;
+            camera.Render();
+            RenderTexture.active = target;
+            read.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+            RenderTexture.active = active;
+            double sum = 0;
+            foreach (Color32 c in read.GetPixels32())
+            {
+                sum += c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+            }
+            float average = (float)(sum / (size * size));
+            float light = Mathf.Pow(Mathf.Clamp(BrightLimit / average, 0.6f, 1f), 2.2f); // свет считается линейно
+            sun.intensity *= light;
+            RenderSettings.ambientLight = new Color(0.85f * light, 0.85f * light, 0.87f * light);
+            Debug.Log($"[Maps] Средняя яркость {average:F0}, свет ×{light:F2}");
+            camera.targetTexture = null;
+            Object.DestroyImmediate(target);
+            Object.DestroyImmediate(read);
+            Object.DestroyImmediate(cameraGo);
+        }
+
         private static Color32[] ToMask(Color32[] shot)
         {
             for (int i = 0; i < shot.Length; i++)
             {
                 Color32 c = shot[i];
-                bool empty = c.r > 250 && c.g < 5 && c.b > 250;
+                bool empty = c.r - c.g > 110 && c.b - c.g > 110; // розовый фон; на части локаций он приходит темнее
                 byte v = empty ? (byte)0 : (byte)255;
                 shot[i] = new Color32(v, v, v, 255);
             }
@@ -202,16 +247,26 @@ namespace SurvivalLife.EditorTools
                 if (weight[i] > 0.001f)
                 {
                     var calm = new Vector3(channels[0][i], channels[1][i], channels[2][i]) / weight[i];
-                    ground = Vector3.Lerp(ground, calm, GroundCalm) * 1.04f;
+                    ground = Vector3.Lerp(ground, calm, GroundCalm);
                 }
-                ground *= 1f - 0.75f * Mathf.Clamp01(near[i] * 2.2f);
-                float grey = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
-                var thing = new Vector3(c.r, c.g, c.b);
-                thing = Vector3.LerpUnclamped(Vector3.one * grey, thing, 1.2f);
-                thing = Vector3.LerpUnclamped(Vector3.one * 105f, thing, 1.18f) + Vector3.one * 8f;
-                Vector3 result = Vector3.Lerp(ground, thing, solid[i]);
+                ground = Vivid(ground) * (1f - 0.75f * Mathf.Clamp01(near[i] * 2.2f));
+                Vector3 result = Vector3.Lerp(ground, Vivid(new Vector3(c.r, c.g, c.b)), solid[i]);
                 pixels[i] = new Color32(ToByte(result.x), ToByte(result.y), ToByte(result.z), 255);
             }
+        }
+
+        /// <summary>Краски сочнее, контраст выше; самое светлое прижато, чтобы белые крыши и баки не слились в пятно.</summary>
+        private static Vector3 Vivid(Vector3 c)
+        {
+            const float bright = 210f;
+            float grey = c.x * 0.3f + c.y * 0.59f + c.z * 0.11f;
+            c = Vector3.LerpUnclamped(Vector3.one * grey, c, 1.2f);
+            c = Vector3.LerpUnclamped(Vector3.one * 105f, c, 1.18f) + Vector3.one * 8f;
+            for (int i = 0; i < 3; i++)
+            {
+                c[i] = c[i] > bright ? bright + (c[i] - bright) * 0.5f : c[i];
+            }
+            return c;
         }
 
         private static byte ToByte(float value) => (byte)Mathf.Clamp(Mathf.RoundToInt(value), 0, 255);
@@ -293,6 +348,10 @@ namespace SurvivalLife.EditorTools
                 {
                     r.enabled = false;
                 }
+                else if (r.name.Contains("WheelSeg") || r.name.Contains("WheelCab") || r.name.Contains("WheelHub") || r.name.Contains("WheelLegs"))
+                {
+                    r.shadowCastingMode = ShadowCastingMode.Off; // тень колеса обозрения перегораживала дорожку
+                }
             }
             foreach (Canvas canvas in Object.FindObjectsByType<Canvas>())
             {
@@ -300,7 +359,44 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        private static void SetLight()
+        /// <summary>
+        /// Тёмный край у основания предметов лежит на земле отдельной сеткой (BuildJunkContact, 16 вершин на предмет).
+        /// Ящиков на снимке нет, а их пятна выдавали бы ещё не найденные — убираем (в копии сетки, ассет не трогаем).
+        /// </summary>
+        private static void RemoveCrateShades()
+        {
+            const int verticesPerThing = 16;
+            LootContainer[] crates = Object.FindObjectsByType<LootContainer>();
+            foreach (MeshFilter filter in Object.FindObjectsByType<MeshFilter>())
+            {
+                if (!filter.name.StartsWith("Contact") || filter.sharedMesh == null)
+                {
+                    continue;
+                }
+                Vector3[] v = filter.sharedMesh.vertices;
+                var left = new List<int>();
+                foreach (int index in filter.sharedMesh.triangles)
+                {
+                    int start = index / verticesPerThing * verticesPerThing;
+                    Vector3 middle = filter.transform.TransformPoint((v[start] + v[start + verticesPerThing - 1]) * 0.5f);
+                    bool underCrate = false;
+                    foreach (LootContainer crate in crates)
+                    {
+                        Vector3 offset = crate.transform.position - middle;
+                        underCrate |= offset.x * offset.x + offset.z * offset.z < 0.16f;
+                    }
+                    if (!underCrate)
+                    {
+                        left.Add(index);
+                    }
+                }
+                Mesh copy = Object.Instantiate(filter.sharedMesh);
+                copy.SetTriangles(left, 0);
+                filter.sharedMesh = copy;
+            }
+        }
+
+        private static Light SetLight()
         {
             foreach (Light light in Object.FindObjectsByType<Light>())
             {
@@ -320,6 +416,7 @@ namespace SurvivalLife.EditorTools
             RenderSettings.ambientLight = new Color(0.85f, 0.85f, 0.87f);
             Shader.SetGlobalVector("_SLFill", Vector4.zero);
             Shader.SetGlobalColor("_SLHazeColor", Color.clear);
+            return sun;
         }
 
         private static void SetImport(string file)

@@ -40,7 +40,8 @@ namespace SurvivalLife.UI
         // Ящик найден: герой ближе этого, ящик в кадре и не за стеной
         private const float FindRadius = 13f;
         private const float EyeHeight = 1.5f;
-        private const float LowCover = 1.2f; // столы, бочки и мешки ниже этого взгляду не мешают
+        private const float LowCover = 0.7f; // столы, бочки и мешки не выше ящика на столько взгляду не мешают
+        private const float FindHeight = 1.5f; // ящик на дне бассейна находится, когда герой туда спустился
         private const string IconsFolder = "UI/MapIcons/";
 
         private static Color Paper => new Color(0.86f, 0.80f, 0.66f);
@@ -618,7 +619,8 @@ namespace SurvivalLife.UI
                     continue;
                 }
                 if (crate.IsSearched || (crate.gameObject.activeInHierarchy &&
-                    Flat(crate.transform.position - player.position) <= FindRadius && InView(crate.transform.position) && CanSee(crate)))
+                    Flat(crate.transform.position - player.position) <= FindRadius &&
+                    Mathf.Abs(crate.transform.position.y - player.position.y) < FindHeight && InView(crate.transform.position) && CanSee(crate)))
                 {
                     found.Add(crate);
                 }
@@ -658,7 +660,7 @@ namespace SurvivalLife.UI
             for (int i = 0; i < count; i++)
             {
                 Collider c = sightHits[i].collider;
-                if (c.bounds.max.y > LowCover && !crate.IsPartOf(c.transform) && c.GetComponentInParent<Health>() == null &&
+                if (c.bounds.max.y > crate.transform.position.y + LowCover && !crate.IsPartOf(c.transform) && c.GetComponentInParent<Health>() == null &&
                     c.GetComponentInParent<ItemPickup>() == null && c.GetComponentInParent<LootContainer>() == null)
                 {
                     return false;
@@ -922,21 +924,22 @@ namespace SurvivalLife.UI
             needleLetter.localEulerAngles = upright;
         }
 
-        private readonly float[] nameShifts = { 0f, -40f, 40f, -66f, 66f };
+        private readonly float[] nameShifts = { 0f, -27f, 27f, -40f, 40f, -54f, 54f };
 
         /// <summary>Название места не закрывает значки: остаётся, где было, пока там свободно, иначе — чуть ниже или выше.</summary>
         private void PlaceBetweenIcons(PlaceName place, float yaw, float iconScale)
         {
             float halfWidth = place.text.preferredWidth * 0.5f;
-            if (!IsFree(place, place.shift, halfWidth, yaw, iconScale))
+            float least = Crowding(place, place.shift, halfWidth, yaw, iconScale) - 0.5f; // чуть лучше — не повод прыгать
+            if (least > 0f)
             {
-                place.shift = 0f;
                 foreach (float shift in nameShifts)
                 {
-                    if (IsFree(place, shift, halfWidth, yaw, iconScale))
+                    float crowding = Crowding(place, shift, halfWidth, yaw, iconScale);
+                    if (crowding < least)
                     {
+                        least = crowding;
                         place.shift = shift;
-                        break;
                     }
                 }
             }
@@ -946,7 +949,9 @@ namespace SurvivalLife.UI
             place.rect.localScale = Vector3.one / zoom;
         }
 
-        private bool IsFree(PlaceName place, float shift, float halfWidth, float yaw, float iconScale)
+        /// <summary>Чем хуже место на этой высоте, тем больше: чужое название мешает сильнее значка, а далеко от своего
+        /// места название подписало бы соседнее.</summary>
+        private float Crowding(PlaceName place, float shift, float halfWidth, float yaw, float iconScale)
         {
             Quaternion rotation = Quaternion.Euler(0f, 0f, yaw);
             bool Covers(RectTransform icon)
@@ -955,21 +960,34 @@ namespace SurvivalLife.UI
                 float half = icon.sizeDelta.x * iconScale * 0.45f;
                 return Mathf.Abs(gap.x) < halfWidth + half && Mathf.Abs(gap.y - shift) < 13f + half;
             }
+            float crowding = Mathf.Abs(shift) / 13f + (Covers(fullArrow) ? 2f : 0f);
+            foreach (PlaceName other in placeNames)
+            {
+                if (other == place)
+                {
+                    break; // следующие подвинутся сами
+                }
+                Vector2 gap = rotation * (other.home - place.home) * zoom;
+                if (Mathf.Abs(gap.x) < halfWidth + other.text.preferredWidth * 0.5f + 8f && Mathf.Abs(gap.y + other.shift - shift) < 26f)
+                {
+                    crowding += 10f;
+                }
+            }
             foreach (CrateIcon mark in fullCrates)
             {
                 if (mark.merged > 0 && Covers(mark.icon.rectTransform))
                 {
-                    return false;
+                    crowding += 3.2f;
                 }
             }
             foreach (var marker in markers)
             {
                 if (marker.full != null && marker.full.gameObject.activeSelf && Covers(marker.full))
                 {
-                    return false;
+                    crowding += 9f; // флаг, босс, тайник
                 }
             }
-            return !Covers(fullArrow);
+            return crowding;
         }
 
         // ---------- Приближение и перемещение большой карты ----------
