@@ -16,6 +16,7 @@ namespace SurvivalLife.Enemies
     /// - Подошёл вплотную: иногда сначала бьёт палочкой (красный круг вокруг него), потом исчезает.
     /// - «Сюрпризы»: коробки по дуге (красный круг) — взрыв, огонь или кислота.
     ///   Жёстче (<see cref="BossDifficulty"/>): коробок больше, одна — на опережение; лопнул двойника — из него вылетает коробка.
+    ///   Ещё жёстче: град подарков — коробки сыплются одна за другой и взрываются.
     /// - Марш: громкоговорители зовут «зрителей» (зомби). Прострелить громкоговоритель — волн оттуда больше нет.
     /// - Ярость: американские горки — вагонетки по рельсам через арену (путь подсвечивается).
     /// Брони нет, взрывы ×1.5 (ZombieData).
@@ -238,7 +239,14 @@ namespace SurvivalLife.Enemies
 
             if (Time.time >= nextSurprise)
             {
-                ThrowSurprises(targetPos);
+                if (BarrageDue(BarrageRange))
+                {
+                    StartBarrage(); // тем же взмахом палочки
+                }
+                else
+                {
+                    ThrowSurprises(targetPos);
+                }
                 nextSurprise = Time.time + surpriseCooldown * CooldownMultiplier;
             }
 
@@ -525,6 +533,17 @@ namespace SurvivalLife.Enemies
             BossDebris.Launch(origin, point, surpriseFlightTime, surpriseRadius * 0.5f, Damage(5f), giftMaterial, 0.7f,
                 landed => OpenSurprise(landed, kind), giftModel);
         }
+
+        private const float BarrageRange = 40f;
+
+        /// <summary>Подарок из града: взрывается сразу, луж не оставляет.</summary>
+        protected override void BarrageShot(Vector3 point) =>
+            BarrageDebris(body != null ? body.WandTip : transform.position + Vector3.up * 1.8f * BodyScale, point, giftMaterial, giftModel, 0.7f,
+                landed =>
+                {
+                    ConfettiBurst.Spawn(landed + Vector3.up * 0.5f, 12, confettiMaterial, 5f);
+                    EffectPool.Explosion(landed, Hard.barrageRadius);
+                });
 
         private void OpenSurprise(Vector3 point, int kind)
         {

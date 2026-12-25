@@ -10,6 +10,7 @@ namespace SurvivalLife.Enemies
     /// - Бросок обломков по дуге: красный круг на месте падения, урон по площади. В ярости — 3 обломка веером.
     ///   Жёстче (<see cref="BossDifficulty"/>): ещё один обломок летит туда, куда герой бежит.
     /// - Топот, если герой рядом: замах (круг вокруг босса), потом урон + отбрасывание. В ярости топает второй раз, шире.
+    ///   Ещё жёстче: второй топот с начала боя, а раз в несколько секунд подбрасывает груду лома — сыплется кусок за куском.
     /// - Удар рукой вплотную.
     /// - Слабость: попадания по ногам — повышенный урон (ZombieData.legshotBonus) и накопительное замедление.
     /// Ярость (50% HP): быстрее ходит и чаще атакует.
@@ -22,6 +23,7 @@ namespace SurvivalLife.Enemies
             None,
             StompWindup,
             ThrowWindup,
+            BarrageWindup,
         }
 
         [Header("Бросок обломков")]
@@ -113,7 +115,7 @@ namespace SurvivalLife.Enemies
             if (current != BruteAction.None)
             {
                 StopMoving();
-                if (current == BruteAction.ThrowWindup)
+                if (current != BruteAction.StompWindup)
                 {
                     FaceTowards(throwTarget);
                 }
@@ -129,6 +131,13 @@ namespace SurvivalLife.Enemies
             if (distance <= stompTriggerRange && Time.time >= nextStomp)
             {
                 StartStomp();
+                return;
+            }
+
+            if (BarrageDue(throwMaxRange))
+            {
+                StartThrow(targetPos);
+                current = BruteAction.BarrageWindup; // замах тот же, но летит целая груда
                 return;
             }
 
@@ -186,7 +195,7 @@ namespace SurvivalLife.Enemies
             if (finished == BruteAction.StompWindup)
             {
                 DoStomp();
-                if (IsEnraged && !secondStomp && Hard != null && Hard.comboRadius > 0f)
+                if (Combos && !secondStomp && Hard.comboRadius > 0f)
                 {
                     secondStomp = true;
                     StartStomp(stompRadius * Hard.comboRadius, Hard.comboWindup); // круг шире: отбежал чуть-чуть — не хватит
@@ -201,7 +210,17 @@ namespace SurvivalLife.Enemies
                 DoThrow();
                 nextThrow = Time.time + throwCooldown * CooldownMultiplier;
             }
+            else if (finished == BruteAction.BarrageWindup)
+            {
+                DropHeldDebris();
+                StartBarrage();
+                nextThrow = Mathf.Max(nextThrow, Time.time + 2f);
+            }
         }
+
+        /// <summary>Кусок лома из подброшенной груды.</summary>
+        protected override void BarrageShot(Vector3 point) =>
+            BarrageDebris(transform.position + Vector3.up * 2.6f * BodyScale, point, debrisMaterial, debrisModel, DebrisSize * 0.8f);
 
         private void DoStomp()
         {
@@ -313,7 +332,7 @@ namespace SurvivalLife.Enemies
         /// <summary>Обломок в руках: появляется, когда руки у земли, и едет с кистями до броска.</summary>
         private void LateUpdate()
         {
-            if (current != BruteAction.ThrowWindup || Visual == null || IsDead)
+            if ((current != BruteAction.ThrowWindup && current != BruteAction.BarrageWindup) || Visual == null || IsDead)
             {
                 DropHeldDebris();
                 return;

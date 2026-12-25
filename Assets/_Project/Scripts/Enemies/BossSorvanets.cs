@@ -15,6 +15,7 @@ namespace SurvivalLife.Enemies
     /// В бою: держит дистанцию 8–15 м, перебегает; очередь из автомата; вблизи — обрез веером;
     /// гранаты (красный круг); поднимает тревогу всем рейдерам лагеря; в ярости и по таймеру зовёт подкрепление.
     /// Жёстче (<see cref="BossDifficulty"/>): очередь длиннее, гранаты по две — одна туда, куда герой бежит, подкрепления больше.
+    /// Ещё жёстче: раз в несколько секунд — связка гранат, одна за другой под ноги и на опережение.
     /// Модель и <see cref="SorvanetsBody"/> только показывают: пули видно из дула, гранату — из руки. Урон, разброс и
     /// частота те же, что на кубиках; если рука ещё занята, выстрел чуть ждёт, а перезарядка считается от срока.
     /// </summary>
@@ -86,6 +87,7 @@ namespace SurvivalLife.Enemies
         private bool sawedOut;
         private float shotDue = -1f;    // когда обрез должен был выстрелить (ждём руку)
         private float grenadeDue = -1f;
+        private bool volley; // этот бросок — связка гранат
 
         public override string DefeatedTextKey => "ui.boss.escaped";
         protected override bool MarksLocationDefeated => false;
@@ -200,6 +202,21 @@ namespace SurvivalLife.Enemies
                 shotDue = -1f;
             }
 
+            // Связка гранат: замах один, летят по очереди
+            if (grenadePrefab != null && grenadeDue < 0f && distance > 4f && BarrageDue(VolleyRange))
+            {
+                nextGrenade = Mathf.Max(nextGrenade, Time.time + 4f);
+                if (body == null)
+                {
+                    StartBarrage();
+                }
+                else if (!body.Throwing)
+                {
+                    volley = true;
+                    grenadeDue = Time.time;
+                }
+            }
+
             // Граната, если герой не слишком близко
             if (grenadePrefab != null && Time.time >= nextGrenade && distance > 6f && distance < 20f)
             {
@@ -222,7 +239,15 @@ namespace SurvivalLife.Enemies
             }
             if (body != null && body.TakeGrenade())
             {
-                ThrowGrenades(targetPos);
+                if (volley)
+                {
+                    volley = false;
+                    StartBarrage();
+                }
+                else
+                {
+                    ThrowGrenades(targetPos);
+                }
             }
 
             // Очередь из автомата
@@ -316,6 +341,10 @@ namespace SurvivalLife.Enemies
                 }
             }
         }
+
+        private const float VolleyRange = 22f;
+
+        protected override void BarrageShot(Vector3 point) => ThrowGrenade(point);
 
         private void ThrowGrenade(Vector3 point)
         {

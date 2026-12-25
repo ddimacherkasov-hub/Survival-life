@@ -12,7 +12,7 @@ namespace SurvivalLife.Enemies
     /// бронебойные и взрывы — да.
     /// - Рывок: красная линия, потом несётся по ней. Врезался в колонну (<see cref="StunPillar"/>) — оглушён,
     ///   броня в оглушении не держит. Об стену — просто останавливается. Задел героя — урон и отбрасывание.
-    ///   Жёстче (<see cref="BossDifficulty"/>): промахнулся — сразу рвётся ещё раз (в ярости ещё два), линия видна каждый раз.
+    ///   Жёстче (<see cref="BossDifficulty"/>): промахнулся — сразу рвётся ещё раз (в ярости и в бешенстве ещё по разу), линия видна каждый раз.
     /// - Крюк на цепи: линия, потом бросок; попал — подтягивает героя к себе. Кидает туда, куда герой бежит.
     /// - Тесак: удар по кругу перед собой.
     /// - Ярость (50% HP): зовёт Бегунов, потом подзывает ещё.
@@ -172,7 +172,7 @@ namespace SurvivalLife.Enemies
 
             if (distance >= chargeMinRange && Time.time >= nextCharge && HasClearShot(targetPos, 3f))
             {
-                chargesLeft = Hard != null && Hard.comboRepeats > 0 ? Hard.comboRepeats + (IsEnraged ? 1 : 0) : 0;
+                chargesLeft = Hard != null && Hard.comboRepeats > 0 ? Hard.comboRepeats + (IsEnraged ? 1 : 0) + (IsFrenzied ? 1 : 0) : 0;
                 StartCharge(targetPos, chargeWindup * (IsEnraged ? 0.8f : 1f));
                 return;
             }

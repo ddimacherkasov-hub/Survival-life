@@ -1037,6 +1037,7 @@ namespace SurvivalLife.Localization
             { "ui.raid.pile_blown", "Завал разнесло взрывом! Открылся короткий путь" },
             { "ui.raid.exit_distance", "ВЫХОД {0} м" },
             { "ui.boss.enraged", "ЯРОСТЬ" },
+            { "ui.boss.frenzy", "БЕШЕНСТВО" },
             { "ui.raid.armor", "Броня {0}%" },
             { "ui.raid.bag.hint", "Рюкзак — {key:bag}" },
             { "ui.raid.bag.title", "РЮКЗАК" },

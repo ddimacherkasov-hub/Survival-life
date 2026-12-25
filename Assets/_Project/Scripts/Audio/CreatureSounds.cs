@@ -159,6 +159,7 @@ namespace SurvivalLife.Audio
             if (boss != null)
             {
                 boss.Enraged += OnBossEnraged;
+                boss.Frenzied += OnBossEnraged;
                 boss.Defeated += OnDied;
             }
             if (boss != null || raider != null)
@@ -179,6 +180,7 @@ namespace SurvivalLife.Audio
             if (boss != null)
             {
                 boss.Enraged -= OnBossEnraged;
+                boss.Frenzied -= OnBossEnraged;
                 boss.Defeated -= OnDied;
             }
             NoiseEvents.NoiseMade -= OnNoise;

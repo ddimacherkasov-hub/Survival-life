@@ -13,6 +13,7 @@ namespace SurvivalLife.Enemies
     /// - Удар вблизи поджигает.
     /// - Жёстче (<see cref="BossDifficulty"/>): бьёт по земле — огненная дорога к герою (сначала полоса), обломок на опережение,
     ///   в ярости за волной сразу вторая, шире.
+    ///   Ещё жёстче: вторая волна с начала боя, огненный град — угли сыплются один за другим.
     /// Ярость (50% HP): след горит дольше, волны чаще, обломки по два.
     /// Модель (клипы Wave, Throw, Slam) и огонь на ней (<see cref="PyroFire"/>) только показывают атаки: урон и время — отсюда.
     /// </summary>
@@ -24,6 +25,7 @@ namespace SurvivalLife.Enemies
             WaveWindup,
             ThrowWindup,
             RoadWindup,
+            BarrageWindup,
         }
 
         [Header("Огненный след")]
@@ -138,7 +140,7 @@ namespace SurvivalLife.Enemies
             if (current != PyroAction.None)
             {
                 StopMoving();
-                if (current == PyroAction.ThrowWindup)
+                if (current == PyroAction.ThrowWindup || current == PyroAction.BarrageWindup)
                 {
                     FaceTowards(throwTarget);
                 }
@@ -181,9 +183,10 @@ namespace SurvivalLife.Enemies
                 nextRoad = Time.time + 0.3f;
             }
 
-            if (distance >= throwMinRange && distance <= throwMaxRange && Time.time >= nextThrow)
+            bool barrage = BarrageDue(throwMaxRange);
+            if (barrage || (distance >= throwMinRange && distance <= throwMaxRange && Time.time >= nextThrow))
             {
-                current = PyroAction.ThrowWindup;
+                current = barrage ? PyroAction.BarrageWindup : PyroAction.ThrowWindup;
                 actionEndTime = Time.time + throwWindup;
                 throwTarget = targetPos;
                 Visual?.Action("Throw", throwWindup); // выхватывает уголь из топки, отпускает к концу замаха
@@ -287,7 +290,7 @@ namespace SurvivalLife.Enemies
                 }
                 IsometricCameraFollow.ShakeMain(0.35f, 0.4f);
                 NoiseEvents.Emit(transform.position, 20f);
-                if (IsEnraged && !secondWave && Hard != null && Hard.comboRadius > 0f)
+                if (Combos && !secondWave && Hard.comboRadius > 0f)
                 {
                     secondWave = true;
                     StartWave(waveRadius * Hard.comboRadius, Hard.comboWindup);
@@ -302,6 +305,12 @@ namespace SurvivalLife.Enemies
                 ThrowDebris();
                 nextThrow = Time.time + throwCooldown * CooldownMultiplier;
             }
+            else if (finished == PyroAction.BarrageWindup)
+            {
+                DropHeldDebris();
+                StartBarrage();
+                nextThrow = Mathf.Max(nextThrow, Time.time + 2f);
+            }
             else if (finished == PyroAction.RoadWindup)
             {
                 LightRoad();
@@ -309,6 +318,14 @@ namespace SurvivalLife.Enemies
                 nextMelee = Time.time + 0.5f;
             }
         }
+
+        /// <summary>Уголь огненного града: где упал, недолго горит.</summary>
+        protected override void BarrageShot(Vector3 point) =>
+            BarrageDebris(transform.position + Vector3.up * 2.4f * BodyScale, point, debrisMaterial, debrisModel, DebrisSize * 0.8f,
+                landed => SpawnFire(landed, BarrageFireRadius, BarrageFireTime, trailDps));
+
+        private const float BarrageFireRadius = 1.4f;
+        private const float BarrageFireTime = 2.5f;
 
         private void ThrowDebris()
         {
@@ -344,7 +361,7 @@ namespace SurvivalLife.Enemies
         /// <summary>Уголь в большой руке: появляется, когда рука в топке, и едет с ладонью до броска.</summary>
         private void LateUpdate()
         {
-            if (current != PyroAction.ThrowWindup || fire == null || IsDead)
+            if ((current != PyroAction.ThrowWindup && current != PyroAction.BarrageWindup) || fire == null || IsDead)
             {
                 DropHeldDebris();
                 return;

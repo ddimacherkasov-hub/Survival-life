@@ -7,7 +7,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Большая полоска здоровья босса сверху по центру. Появляется, когда босс проснулся,
-    /// в ярости краснеет и подписывается «ЯРОСТЬ», после смерти — «ПОВЕРЖЕН» и прячется.
+    /// в ярости краснеет и подписывается «ЯРОСТЬ», в третьей фазе мигает — «БЕШЕНСТВО», после смерти — «ПОВЕРЖЕН» и прячется.
     /// </summary>
     public class BossHealthBar : MonoBehaviour
     {
@@ -18,6 +18,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Color normalColor = new Color(0.85f, 0.55f, 0.15f);
         [SerializeField] private Color enragedColor = new Color(0.9f, 0.12f, 0.1f);
         [SerializeField] private float smoothSpeed = 1.5f;
+
+        private static readonly Color FrenzyColor = new Color(1f, 0.55f, 0.1f);
 
         private float shown = 1f;
         private float hideAt = -1f;
@@ -38,12 +40,13 @@ namespace SurvivalLife.UI
             Arrange();
             boss.Awakened += Show;
             boss.Enraged += OnEnraged;
+            boss.Frenzied += OnFrenzied;
             boss.Defeated += OnDefeated;
             if (fill != null)
             {
                 fill.color = normalColor;
             }
-            SetTitle(false);
+            SetTitle(null);
         }
 
         private void OnDestroy()
@@ -52,6 +55,7 @@ namespace SurvivalLife.UI
             {
                 boss.Awakened -= Show;
                 boss.Enraged -= OnEnraged;
+                boss.Frenzied -= OnFrenzied;
                 boss.Defeated -= OnDefeated;
             }
         }
@@ -125,8 +129,10 @@ namespace SurvivalLife.UI
             {
                 namePaint.color = new Color(0.5f, 0.11f, 0.07f);
             }
-            SetTitle(true);
+            SetTitle("ui.boss.enraged");
         }
+
+        private void OnFrenzied() => SetTitle("ui.boss.frenzy");
 
         private void OnDefeated()
         {
@@ -142,14 +148,14 @@ namespace SurvivalLife.UI
             hideAt = Time.time + 3f;
         }
 
-        private void SetTitle(bool enraged)
+        private void SetTitle(string phaseKey)
         {
             if (nameText == null || boss == null)
             {
                 return;
             }
             string title = Loc.Get(boss.NameKey);
-            nameText.text = enraged ? title + " — " + Loc.Get("ui.boss.enraged") : title;
+            nameText.text = phaseKey != null ? title + " — " + Loc.Get(phaseKey) : title;
         }
 
         private void Update()
@@ -172,6 +178,10 @@ namespace SurvivalLife.UI
             float target = boss.Health.Max > 0f ? boss.Health.Current / boss.Health.Max : 0f;
             shown = Mathf.MoveTowards(shown, target, smoothSpeed * Time.deltaTime);
             fill.fillAmount = shown;
+            if (boss.IsFrenzied)
+            {
+                fill.color = Color.Lerp(enragedColor, FrenzyColor, 0.5f + 0.5f * Mathf.Sin(Time.time * 9f));
+            }
         }
     }
 }

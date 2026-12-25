@@ -9,6 +9,7 @@ namespace SurvivalLife.Enemies
     /// Матка — босс Очистных. Огромная, почти не ходит: сидит в центральном резервуаре.
     /// - Веер плевков: 3 (в ярости 5) кислотных плевка веером в сторону героя.
     ///   Жёстче (<see cref="BossDifficulty"/>): плевков больше, в ярости сразу второй веер — в промежутки первого.
+    ///   Ещё жёстче: второй веер с начала боя, кислотный дождь — сгустки падают один за другим.
     /// - Кислотные лужи: кидает сгустки по дуге (красные круги), на месте падения — лужа, которая жжёт и замедляет.
     /// - Выброс вблизи: подошёл вплотную — круг вокруг неё, потом удар кислотой и отталкивание.
     /// - Роды: раз в 16 с сама рожает личинку (не больше двух живых от неё); пока рожает, не атакует. Выключатель — givesBirth.
@@ -85,6 +86,7 @@ namespace SurvivalLife.Enemies
         private float actionEndTime;
         private Vector3 aimPoint;
         private bool secondSpit;
+        private bool rain; // этот бросок — кислотный дождь, а не лужи
         private float secondSpitSwing = -1f; // когда откидываться для второго веера
         private Vector3 home;
         private float nextSpit;
@@ -179,7 +181,8 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
-            if (distance <= (Hard != null ? HardLobRange : spitMaxRange) && Time.time >= nextLob)
+            rain = BarrageDue(HardLobRange);
+            if (rain || (distance <= (Hard != null ? HardLobRange : spitMaxRange) && Time.time >= nextLob))
             {
                 current = MatriarchAction.LobWindup;
                 actionEndTime = Time.time + lobWindup;
@@ -214,7 +217,7 @@ namespace SurvivalLife.Enemies
             {
                 case MatriarchAction.SpitWindup:
                     SpitFan();
-                    if (IsEnraged && !secondSpit && Hard != null && target != null)
+                    if (Combos && !secondSpit && target != null)
                     {
                         secondSpit = true;
                         current = MatriarchAction.SpitWindup;
@@ -227,8 +230,16 @@ namespace SurvivalLife.Enemies
                     nextSpit = Time.time + spitCooldown * CooldownMultiplier;
                     break;
                 case MatriarchAction.LobWindup:
-                    LobPuddles();
-                    nextLob = Time.time + lobCooldown * CooldownMultiplier;
+                    if (rain)
+                    {
+                        rain = false;
+                        StartBarrage();
+                    }
+                    else
+                    {
+                        LobPuddles();
+                        nextLob = Time.time + lobCooldown * CooldownMultiplier;
+                    }
                     nextSpit = Mathf.Max(nextSpit, Time.time + 0.8f);
                     break;
                 case MatriarchAction.BurstWindup:
@@ -357,11 +368,21 @@ namespace SurvivalLife.Enemies
             }
         }
 
-        private void SpawnPuddle(Vector3 position)
+        /// <summary>Сгусток кислотного дождя: от него остаётся маленькая лужа ненадолго.</summary>
+        protected override void BarrageShot(Vector3 point) =>
+            BarrageDebris(body != null ? body.Mouth : transform.position + Vector3.up * 1.8f * BodyScale, point, blobMaterial,
+                Resources.Load<GameObject>(EffectPool.AcidGlobPath), 0.6f, landed => SpawnPuddle(landed, RainPuddleRadius, RainPuddleTime));
+
+        private const float RainPuddleRadius = 1.5f;
+        private const float RainPuddleTime = 3f;
+
+        private void SpawnPuddle(Vector3 position) => SpawnPuddle(position, puddleRadius, puddleDuration);
+
+        private void SpawnPuddle(Vector3 position, float radius, float duration)
         {
             var zone = new GameObject("AcidPuddle");
             zone.transform.position = new Vector3(position.x, 0f, position.z);
-            zone.AddComponent<HazardZone>().Setup(puddleRadius, puddleDuration, Damage(puddleDps), puddleSlow, hazardMaterial,
+            zone.AddComponent<HazardZone>().Setup(radius, duration, Damage(puddleDps), puddleSlow, hazardMaterial,
                 new Color(0.45f, 0.95f, 0.15f), new Color(0.75f, 1f, 0.35f), DamageType.Acid);
         }
 

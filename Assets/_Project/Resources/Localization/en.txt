@@ -995,6 +995,7 @@ ui.raid.pile_hint	The way is blocked. An explosion will clear it: a grenade or a
 ui.raid.pile_blown	The wreck pile is blown apart! A shortcut is open
 ui.raid.exit_distance	EXIT {0} m
 ui.boss.enraged	ENRAGED
+ui.boss.frenzy	FRENZY
 ui.raid.armor	Armor {0}%
 ui.raid.bag.hint	Backpack — {key:bag}
 ui.raid.bag.title	BACKPACK

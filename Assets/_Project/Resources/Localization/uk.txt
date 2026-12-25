@@ -995,6 +995,7 @@ ui.raid.pile_hint	Прохід завалено. Завал знесе вибу�
 ui.raid.pile_blown	Завал рознесло вибухом! Відкрився короткий шлях
 ui.raid.exit_distance	ВИХІД {0} м
 ui.boss.enraged	ЛЮТЬ
+ui.boss.frenzy	ШАЛЕНСТВО
 ui.raid.armor	Броня {0}%
 ui.raid.bag.hint	Рюкзак — {key:bag}
 ui.raid.bag.title	РЮКЗАК

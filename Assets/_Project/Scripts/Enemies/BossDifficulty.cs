@@ -50,5 +50,33 @@ namespace SurvivalLife.Enemies
         [Min(0.5f)] public float lineWidth = 2.6f;
         [Tooltip("Урон линии (на общий множитель не умножается)")]
         [Min(0f)] public float lineDamage = 15f;
+
+        [Header("Серия ударов")]
+        [Tooltip("Удары с неба один за другим, раз в столько секунд (0 — нет). Половина — под ноги, половина — туда, куда герой бежит: " +
+                 "спасает только бег со сменой направления")]
+        [Min(0f)] public float barrageCooldown;
+        [Tooltip("Ударов в серии (в бешенстве на два больше)")]
+        [Min(0)] public int barrageShots;
+        [Tooltip("Секунд между ударами")]
+        [Min(0.1f)] public float barrageInterval = 0.4f;
+        [Tooltip("Сколько секунд красный круг виден до удара")]
+        [Min(0.3f)] public float barrageFlight = 1.1f;
+        [Min(0.5f)] public float barrageRadius = 2.2f;
+        [Tooltip("Урон одного удара (на общий множитель не умножается)")]
+        [Min(0f)] public float barrageDamage;
+
+        [Header("Бешенство — третья фаза")]
+        [Tooltip("При этой доле здоровья (0 — нет): бьёт ещё чаще, серии длиннее")]
+        [Range(0f, 1f)] public float frenzyAt;
+        [Tooltip("Перезарядка ударов в бешенстве, сверх ярости")]
+        [Range(0.3f, 1f)] public float frenzyCooldown = 0.8f;
+        [Tooltip("Второй топот, вторая волна, второй веер — с начала боя, а не только в ярости")]
+        public bool comboFromStart;
+
+        [Header("Патроны в бою")]
+        [Tooltip("Сколько раз за бой из босса сыплются патроны (по здоровью поровну: 3 — на 75, 50 и 25%)")]
+        [Min(0)] public int ammoDrops;
+        [Tooltip("На какую долю всего здоровья босса хватит патронов из одной горсти, если четверть уйдёт мимо")]
+        [Range(0f, 1f)] public float ammoShare = 0.2f;
     }
 }

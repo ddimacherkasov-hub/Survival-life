@@ -92,6 +92,9 @@ namespace SurvivalLife.Combat
         public WeaponData Weapon => weapons.Count > 0 ? weapons[Mathf.Clamp(currentIndex, 0, weapons.Count - 1)] : weapon;
 
         public IReadOnlyList<WeaponData> Weapons => weapons;
+
+        /// <summary>Бесплатный пистолет (даже если слот сейчас занят другим стволом).</summary>
+        public WeaponData StarterWeapon => weapon;
         public int CurrentWeaponIndex => currentIndex;
 
         public int AmmoInMagazine => Weapon != null && magazines.TryGetValue(Weapon, out int ammo) ? ammo : 0;

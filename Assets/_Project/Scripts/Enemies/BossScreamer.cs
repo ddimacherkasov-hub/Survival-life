@@ -11,7 +11,8 @@ namespace SurvivalLife.Enemies
     /// - держит дистанцию: подошёл ближе <see cref="fleeDistance"/> — убегает в палату подальше от героя;
     /// - орёт (красный круг вокруг — вблизи крик бьёт и отталкивает): на крик сбегаются все зомби
     ///   больницы (шум), ближние на время ускоряются, из палат выбегают новые — прячется за толпой;
-    /// - жёстче (<see cref="BossDifficulty"/>): визжит в героя — красная полоса, потом урон и отбрасывание. Стоит, пока визжит;
+    /// - жёстче (<see cref="BossDifficulty"/>): визжит в героя — красная полоса, потом урон и отбрасывание. Стоит, пока визжит.
+    ///   Ещё жёстче: сразу три полосы веером и повтор — уходить надо в промежуток;
     /// - слабость: хедшоты (ZombieData.headshotBonus 1.5 → у винтовки ×3).
     /// Ярость (50% HP): орёт чаще и зовёт больше.
     /// </summary>
@@ -50,6 +51,8 @@ namespace SurvivalLife.Enemies
         private bool shrieking;       // визг по линии, а не крик вокруг
         private Vector3 shriekDirection;
         private float shriekLength;
+        private int shriekRepeats;    // сколько раз ещё взвизгнет подряд
+        private readonly List<Vector3> shriekSides = new List<Vector3>(); // боковые полосы: направление, длина — в y
         private float nextShriek;
         private float screamEndTime;
         private float nextScream;
@@ -130,13 +133,9 @@ namespace SurvivalLife.Enemies
 
             if (Hard != null && Time.time >= nextShriek)
             {
-                float windup = Hard.lineWindup * (IsEnraged ? 0.85f : 1f);
-                if (TryAimLine(ShriekMinRange, windup, out shriekDirection, out shriekLength))
+                if (StartShriek(Hard.lineWindup * (IsEnraged ? 0.85f : 1f)))
                 {
-                    screaming = true;
-                    shrieking = true;
-                    screamEndTime = Time.time + windup;
-                    if (Visual != null) Visual.Scream(windup);
+                    shriekRepeats = Hard.comboRepeats + (IsFrenzied ? 1 : 0);
                     return;
                 }
                 nextShriek = Time.time + 0.3f; // не видит героя — попробует чуть позже
@@ -228,11 +227,50 @@ namespace SurvivalLife.Enemies
         private const float ShriekMinRange = 3f;
         private const float ShriekKnockback = 11f;
 
+        private const float ShriekFan = 28f; // градусов между полосами: в промежуток можно встать
+
+        private bool StartShriek(float windup)
+        {
+            if (!TryAimLine(ShriekMinRange, windup, out shriekDirection, out shriekLength))
+            {
+                return false;
+            }
+            shriekSides.Clear();
+            for (int i = 0; i < ExtraShots; i++)
+            {
+                float angle = ShriekFan * (i / 2 + 1) * (i % 2 == 0 ? 1f : -1f);
+                Vector3 side = Quaternion.Euler(0f, angle, 0f) * shriekDirection;
+                float length = ClearWay(side, Hard.lineLength);
+                TelegraphMarker.SpawnLine(transform.position, side, length, Hard.lineWidth, windup, telegraphMaterial);
+                shriekSides.Add(new Vector3(side.x, length, side.z));
+            }
+            screaming = true;
+            shrieking = true;
+            screamEndTime = Time.time + windup;
+            if (Visual != null) Visual.Scream(windup);
+            return true;
+        }
+
+        private bool ShriekHits(Vector3 point)
+        {
+            if (InLine(point, transform.position, shriekDirection, shriekLength, Hard.lineWidth))
+            {
+                return true;
+            }
+            foreach (Vector3 side in shriekSides)
+            {
+                if (InLine(point, transform.position, new Vector3(side.x, 0f, side.z), side.y, Hard.lineWidth))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private void DoShriek()
         {
             nextShriek = Time.time + Hard.lineCooldown * (IsEnraged ? 0.75f : 1f);
-            if (target != null && target.IsAlive
-                && InLine(target.transform.position, transform.position, shriekDirection, shriekLength, Hard.lineWidth))
+            if (target != null && target.IsAlive && ShriekHits(target.transform.position))
             {
                 target.TakeDamage(Hard.lineDamage);
                 if (target.TryGetComponent(out PlayerMovement movement))
@@ -242,6 +280,11 @@ namespace SurvivalLife.Enemies
             }
             NoiseEvents.Emit(transform.position, 25f);
             IsometricCameraFollow.ShakeMain(0.25f, 0.35f);
+            if (shriekRepeats > 0 && target != null && target.IsAlive)
+            {
+                shriekRepeats--;
+                StartShriek(Hard.comboWindup); // тут же в новую сторону
+            }
         }
 
         // ---------- Крик ----------

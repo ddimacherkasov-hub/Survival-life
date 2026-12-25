@@ -58,6 +58,7 @@ namespace SurvivalLife.Enemies
         public Health Health => health;
         public bool IsAwake { get; private set; }
         public bool IsEnraged { get; private set; }
+        public bool IsFrenzied { get; private set; }
         public bool IsDead => health != null && !health.IsAlive;
 
         /// <summary>Бой окончен без смерти (главарь рейдеров ранен и сбежал).</summary>
@@ -71,13 +72,18 @@ namespace SurvivalLife.Enemies
 
         public event Action Awakened;
         public event Action Enraged;
+        /// <summary>Третья фаза: здоровья почти не осталось, бьёт ещё чаще.</summary>
+        public event Action Frenzied;
         public event Action Defeated;
 
         /// <summary>Жёсткость босса из Data/Bosses; null — дерётся как задано в сцене.</summary>
         protected BossDifficulty Hard { get; private set; }
 
         protected float SpeedMultiplier => (IsEnraged ? enragedSpeedMultiplier : 1f) * slowFactor * (Hard != null ? Hard.speed : 1f);
-        protected float CooldownMultiplier => (IsEnraged ? enragedCooldownMultiplier : 1f) * (Hard != null ? Hard.cooldown : 1f);
+        protected float CooldownMultiplier => (IsEnraged ? enragedCooldownMultiplier : 1f) *
+                                              (Hard != null ? Hard.cooldown * (IsFrenzied ? Hard.frenzyCooldown : 1f) : 1f);
+        /// <summary>Пора ли бить двойными ударами (второй топот, волна, веер).</summary>
+        protected bool Combos => Hard != null && (IsEnraged || Hard.comboFromStart);
         protected int ExtraShots => Hard != null ? Hard.extraShots : 0;
         protected int ExtraMinions => Hard != null ? Hard.extraMinions : 0;
         protected float EnrageThreshold => Hard != null && Hard.enrageAt > 0f ? Hard.enrageAt : enrageThreshold;
@@ -162,6 +168,16 @@ namespace SurvivalLife.Enemies
                 Enraged?.Invoke();
             }
 
+            if (!IsFrenzied && Hard != null && health.Current <= health.Max * Hard.frenzyAt)
+            {
+                IsFrenzied = true;
+                nextBarrage = Mathf.Min(nextBarrage, Time.time + 1f); // начинается сразу с серии
+                IsometricCameraFollow.ShakeMain(0.35f, 0.6f);
+                Frenzied?.Invoke();
+            }
+            TickAmmoDrops();
+            TickBarrage();
+
             if (agent.enabled && agent.isOnNavMesh && data != null)
             {
                 agent.speed = data.chaseSpeed * SpeedMultiplier;
@@ -185,6 +201,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
             IsAwake = true;
+            nextBarrage = Time.time + FirstBarrage;
             NoiseEvents.Emit(transform.position, 25f); // рёв на всю округу
             IsometricCameraFollow.ShakeMain(0.25f, 0.4f);
             Awakened?.Invoke();
@@ -333,6 +350,122 @@ namespace SurvivalLife.Enemies
             var position = new Vector3(transform.position.x + offset.x, 0.35f, transform.position.z + offset.y);
             ItemPickup pickup = Instantiate(pickupPrefab, position, Quaternion.identity);
             pickup.Setup(item, count);
+        }
+
+        // ---------- Патроны в бою ----------
+
+        private const float AmmoMiss = 0.75f;    // доля пуль в цель, под которую считается горсть
+        private const float AmmoReach = 7f;      // не дальше от героя: за ними надо сбегать, но не через весь зал
+        private int ammoDropped;
+
+        /// <summary>
+        /// Бой длиннее, чем влезает в подсумок: на рубежах здоровья из босса сыплются патроны к тем стволам, что у героя с собой.
+        /// </summary>
+        private void TickAmmoDrops()
+        {
+            if (Hard == null || pickupPrefab == null || target == null || ammoDropped >= Hard.ammoDrops ||
+                health.Current > health.Max * (1f - (ammoDropped + 1f) / (Hard.ammoDrops + 1f)))
+            {
+                return;
+            }
+            ammoDropped++;
+            if (!target.TryGetComponent(out Inventory inventory))
+            {
+                return;
+            }
+
+            // Пистолет без патронов не бывает лишним, но если есть стволы получше — сыплются патроны к ним
+            var guns = new System.Collections.Generic.List<WeaponData>();
+            foreach (ItemStack stack in inventory.Weapons)
+            {
+                WeaponData gun = stack.IsEmpty ? null : stack.item.weapon;
+                if (gun != null && gun.ammoItem != null && !guns.Exists(g => g.ammoItem == gun.ammoItem))
+                {
+                    guns.Add(gun);
+                }
+            }
+            WeaponData pistol = target.TryGetComponent(out PlayerShooter shooter) ? shooter.StarterWeapon : null;
+            if (guns.Count < 2 && inventory.HasStarterWeapon && pistol != null && pistol.ammoItem != null &&
+                !guns.Exists(g => g.ammoItem == pistol.ammoItem))
+            {
+                guns.Add(pistol);
+            }
+            foreach (WeaponData gun in guns)
+            {
+                float perShot = gun.damage * Mathf.Max(1, gun.pelletsPerShot) * AmmoMiss * (1f - (data != null ? data.armor : 0f));
+                int count = Mathf.CeilToInt(health.Max * Hard.ammoShare / guns.Count / Mathf.Max(1f, perShot));
+                SpawnAmmo(gun.ammoItem, count);
+            }
+        }
+
+        /// <summary>Падают между боссом и героем — туда, куда герой точно может дойти.</summary>
+        private void SpawnAmmo(ItemData ammo, int count)
+        {
+            Vector3 hero = target.transform.position;
+            Vector3 way = transform.position - hero;
+            way.y = 0f;
+            way = Quaternion.Euler(0f, Random.Range(-50f, 50f), 0f) * Vector3.ClampMagnitude(way * 0.6f, AmmoReach);
+            if (!NavMesh.SamplePosition(hero, out NavMeshHit from, 2f, NavMesh.AllAreas))
+            {
+                from.position = hero;
+            }
+            Vector3 point = from.position + way;
+            if (NavMesh.Raycast(from.position, point, out NavMeshHit wall, NavMesh.AllAreas))
+            {
+                point = wall.position;
+            }
+            ItemPickup pickup = Instantiate(pickupPrefab, new Vector3(point.x, 0.35f, point.z), Quaternion.identity);
+            pickup.Setup(ammo, count);
+        }
+
+        // ---------- Серия ударов ----------
+
+        private const float FirstBarrage = 6f;
+        private float nextBarrage;
+        private float nextBarrageShot;
+        private int barrageLeft;
+        private int barrageShot;
+
+        /// <summary>Пора начинать серию (замах показывает наследник, потом зовёт <see cref="StartBarrage"/>).</summary>
+        protected bool BarrageDue(float range) => Hard != null && Hard.barrageCooldown > 0f && Hard.barrageShots > 0 && barrageLeft <= 0 &&
+                                                  Time.time >= nextBarrage && target != null && FlatDistance(target.transform.position) <= range;
+
+        /// <summary>Удары посыпались. Босс при этом свободен: идёт и бьёт дальше.</summary>
+        protected void StartBarrage()
+        {
+            barrageLeft = Hard.barrageShots + (IsFrenzied ? 2 : 0);
+            barrageShot = 0;
+            nextBarrageShot = Time.time;
+            nextBarrage = Time.time + barrageLeft * Hard.barrageInterval + Hard.barrageCooldown * CooldownMultiplier;
+        }
+
+        private void TickBarrage()
+        {
+            if (barrageLeft <= 0 || Time.time < nextBarrageShot)
+            {
+                return;
+            }
+            if (target == null)
+            {
+                barrageLeft = 0;
+                return;
+            }
+            barrageLeft--;
+            nextBarrageShot = Time.time + Hard.barrageInterval;
+            // По очереди: под ноги и на опережение. Стоишь — попадает всё, бежишь по прямой — половина
+            BarrageShot(barrageShot++ % 2 == 0 ? target.transform.position : LeadPoint(Hard.barrageFlight));
+        }
+
+        /// <summary>Один удар серии: чем и откуда — у каждого босса своё.</summary>
+        protected virtual void BarrageShot(Vector3 point)
+        {
+        }
+
+        /// <summary>Снаряд серии по дуге: красный круг ровно там и на столько, где и когда ударит.</summary>
+        protected void BarrageDebris(Vector3 from, Vector3 point, Material material, GameObject model, float size, Action<Vector3> landed = null)
+        {
+            TelegraphMarker.Spawn(point, Hard.barrageRadius, Hard.barrageFlight, telegraphMaterial);
+            BossDebris.Launch(from, point, Hard.barrageFlight, Hard.barrageRadius, Hard.barrageDamage, material, size, landed, model);
         }
 
         // ---------- Помощники для атак ----------
