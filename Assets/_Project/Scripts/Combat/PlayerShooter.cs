@@ -848,6 +848,10 @@ namespace SurvivalLife.Combat
                 {
                     continue;
                 }
+                if (candidate.DecoyOf != null && SeesRealOne(candidate.DecoyOf, origin))
+                {
+                    continue; // кукла, а настоящий на виду
+                }
 
                 if (Physics.Raycast(origin, toTarget / distance, out RaycastHit hit, distance,
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
@@ -865,6 +869,29 @@ namespace SurvivalLife.Combat
             }
 
             return best;
+        }
+
+        private const float DecoySightRange = 30f; // вся арена: настоящий бывает дальше автоприцела, тогда к нему надо подойти
+
+        /// <summary>Настоящий жив и не закрыт стеной или своей же куклой. Другие враги на пути не мешают.</summary>
+        private static bool SeesRealOne(Health real, Vector3 origin)
+        {
+            if (!real.IsAlive || !real.isActiveAndEnabled)
+            {
+                return false;
+            }
+            Vector3 point = TargetPoint(real);
+            point.y = origin.y;
+            Vector3 way = point - origin;
+            float distance = way.magnitude;
+            if (distance > DecoySightRange || distance < 0.01f ||
+                !Physics.Raycast(origin, way / distance, out RaycastHit hit, distance, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore))
+            {
+                return distance <= DecoySightRange;
+            }
+            Health first = hit.collider.GetComponentInParent<Health>();
+            return first != null && first.DecoyOf != real;
         }
 
         private static Vector3 TargetPoint(Health target)

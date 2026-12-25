@@ -948,7 +948,7 @@ namespace SurvivalLife.EditorTools
             data.devName = "Конферансье (босс)";
             data.nameKey = "enemy.boss_ringmaster.name";
             data.maxHealth = 3600f; // баланс 17.12 (Docs/02_Design/Balance.md)
-            data.aimPriority = 1f;           // как у двойников — автоприцел их не различает
+            data.aimPriority = 1f;           // как у двойников; автоприцел их различает по Health.DecoyOf
             data.armor = 0f;
             data.explosiveMultiplier = 1.5f; // взрывы ×1.5
             data.wanderSpeed = 1f;

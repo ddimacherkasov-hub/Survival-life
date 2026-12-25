@@ -44,6 +44,8 @@ namespace SurvivalLife.Enemies
         [SerializeField] private MannequinDecoy[] decoys = new MannequinDecoy[0];
         [SerializeField] private int decoyCount = 3;
         [SerializeField] private int enragedDecoyCount = 4;
+        [Tooltip("Автоприцел (телефон) не берёт двойников, пока виден настоящий. Снять — целится в ближайшего, кто бы это ни был")]
+        [SerializeField] private bool autoAimSkipsDecoys = true;
 
         [Header("Сюрпризы")]
         [SerializeField] private float surpriseCooldown = 3.5f;
@@ -146,6 +148,10 @@ namespace SurvivalLife.Enemies
                         d.Dress(data.skin, BodyScale, wandTrailMaterial); // та же модель, но без тени
                     }
                     d.Hide();
+                    if (autoAimSkipsDecoys && d.TryGetComponent(out Health decoyHealth))
+                    {
+                        decoyHealth.DecoyOf = health;
+                    }
                     if (Hard != null)
                     {
                         d.Popped += OnDecoyPopped;

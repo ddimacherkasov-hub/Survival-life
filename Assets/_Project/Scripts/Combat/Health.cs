@@ -43,6 +43,11 @@ namespace SurvivalLife.Combat
         public bool IsAlive => Current > 0f;
         public float AimPriority => Mathf.Max(0.1f, aimPriority);
 
+        /// <summary>
+        /// Это обманка: вот настоящий (куклы Конферансье). Автоприцел не берёт её, пока видит настоящего. null — обычная цель.
+        /// </summary>
+        public Health DecoyOf { get; set; }
+
         /// <summary>Получен урон (величина урона).</summary>
         public event Action<float> Damaged;
 
