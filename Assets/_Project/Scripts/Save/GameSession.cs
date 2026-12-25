@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
@@ -35,7 +34,6 @@ namespace SurvivalLife.Save
     [AutoStaticsCleanup]
     public partial class GameSession : MonoBehaviour
     {
-        private const string SaveFileName = "survival_life_save.json";
         // 1 — склад; 2 — + лагерь (постройки, стройки, производство); 3 — + рюкзак героя (неразгруженная добыча);
         // 4 — + крафт в постройках (поля craft* в LotState; в старых сохранениях их нет — крафта нет);
         // 5 — + детали радио в вышке (CampState.radioParts) и выбранная локация (в старых нет — ничего не установлено);
@@ -63,6 +61,7 @@ namespace SurvivalLife.Save
 
         private static GameSession instance;
 
+        private int slot; // прохождение, чьи файлы читаем и пишем (SaveSlots)
         private readonly List<ItemStack> stash = new List<ItemStack>();
         private readonly List<ItemStack> carried = new List<ItemStack>();
         private ItemDatabase database;
@@ -81,8 +80,20 @@ namespace SurvivalLife.Save
                     var go = new GameObject("[GameSession]");
                     DontDestroyOnLoad(go);
                     instance = go.AddComponent<GameSession>();
+                    instance.slot = SaveSlots.Current;
                 }
                 return instance;
+            }
+        }
+
+        /// <summary>Закрыть прохождение без сохранения: следующее обращение к <see cref="Instance"/> начнёт с чистого листа.</summary>
+        public static void Close()
+        {
+            if (instance != null)
+            {
+                instance.loaded = false; // до конца кадра объект ещё жив, писать в файлы ему уже нельзя
+                Destroy(instance.gameObject);
+                instance = null;
             }
         }
 
@@ -115,10 +126,7 @@ namespace SurvivalLife.Save
         private string firstPassedThisRaid;
         public bool HasPendingLoadout => pendingLoadout != null;
 
-        private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
-
-        /// <summary>Есть сохранение на диске (главное меню: «Продолжить»).</summary>
-        public static bool HasSaveFile => SaveFile.Exists(SavePath);
+        private string SavePath => SaveSlots.CampPath(slot);
 
         /// <summary>Вызывается из SessionBootstrap в каждой сцене.</summary>
         public void Initialize(ItemDatabase itemDatabase, LocationDatabase locations = null)
@@ -241,7 +249,10 @@ namespace SurvivalLife.Save
         /// Пройдена: босс побеждён хотя бы раз; без босса — герой вернулся оттуда живым. Деталь этого босса уже в вышке —
         /// тоже побеждён (сохранения до версии 6 побед не помнят). Боссы возвращаются каждый рейд, а отметка остаётся.
         /// </summary>
-        public bool IsLocationPassed(LocationData location)
+        public bool IsLocationPassed(LocationData location) => IsLocationPassed(Camp, location);
+
+        /// <summary>То же по лагерю из файла — для карточек прохождений в главном меню.</summary>
+        public static bool IsLocationPassed(CampState camp, LocationData location)
         {
             if (location == null)
             {
@@ -249,10 +260,12 @@ namespace SurvivalLife.Save
             }
             if (!location.HasBoss)
             {
-                return RaidsSurvivedAt(location.id) > 0;
+                return StatOf(camp, StatRaidsSurvivedAtPrefix + location.id) > 0;
             }
-            return IsBossDefeated(location.id) || IsRadioPartInstalled(location.radioPartReward) ||
-                   (location.id == RaiderCampId && GetStat("boss_kills:" + RaiderCampId) > 0); // Сорванца можно только ранить
+            ItemData part = location.radioPartReward;
+            return (camp.defeatedBosses != null && camp.defeatedBosses.Contains(location.id)) ||
+                   (part != null && camp.radioParts != null && camp.radioParts.Contains(part.id)) ||
+                   (location.id == RaiderCampId && StatOf(camp, "boss_kills:" + RaiderCampId) > 0); // Сорванца можно только ранить
         }
 
         /// <summary>
@@ -441,13 +454,15 @@ namespace SurvivalLife.Save
         /// <summary>Счётчик изменился (ключ).</summary>
         public event Action<string> StatChanged;
 
-        public int GetStat(string key)
+        public int GetStat(string key) => StatOf(Camp, key);
+
+        public static int StatOf(CampState camp, string key)
         {
-            if (string.IsNullOrEmpty(key) || Camp.stats == null)
+            if (string.IsNullOrEmpty(key) || camp.stats == null)
             {
                 return 0;
             }
-            ItemCount entry = Camp.stats.Find(s => s.id == key);
+            ItemCount entry = camp.stats.Find(s => s.id == key);
             return entry != null ? entry.count : 0;
         }
 
@@ -905,6 +920,10 @@ namespace SurvivalLife.Save
 
         public void Save()
         {
+            if (!loaded)
+            {
+                return; // прохождение не открыто: пустая запись затёрла бы настоящую
+            }
             var data = new SaveData { version = SaveVersion, camp = Camp, selectedLocation = selectedLocationId };
             WriteStacks(stash, data.stash);
             WriteStacks(carried, data.carried);

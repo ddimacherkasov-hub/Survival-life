@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using SurvivalLife.Save;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -10,7 +9,7 @@ namespace SurvivalLife.Player
     /// <summary>
     /// Прогресс героя между рейдами: уровень, опыт, свободные очки, вложенные очки навыков.
     /// Живёт всю игру (DontDestroyOnLoad), хранится ОТДЕЛЬНО от сохранения лагеря —
-    /// в <c>persistentDataPath/survival_life_hero.json</c> (поле version, сейчас 1), рядом запасная копия (<see cref="SaveFile"/>).
+    /// в своём файле у каждого прохождения (<see cref="SaveSlots.HeroPath"/>, поле version, сейчас 1), рядом запасная копия (<see cref="SaveFile"/>).
     /// Настройки (<see cref="HeroProgressionSettings"/>) задаёт тот, у кого есть ссылка: в рейде — PlayerSkills,
     /// на базе — сцена базы (вызвать <see cref="SetSettings"/>).
     /// </summary>
@@ -18,10 +17,10 @@ namespace SurvivalLife.Player
     public partial class HeroProgress : MonoBehaviour
     {
         private const int SaveVersion = 1;
-        private const string FileName = "survival_life_hero.json";
 
         private static HeroProgress instance;
 
+        private int slot; // прохождение (SaveSlots)
         private HeroProgressionSettings settings;
         private readonly Dictionary<string, int> skillPoints = new Dictionary<string, int>();
         private bool loaded;
@@ -35,11 +34,27 @@ namespace SurvivalLife.Player
                     var go = new GameObject("[HeroProgress]");
                     DontDestroyOnLoad(go);
                     instance = go.AddComponent<HeroProgress>();
+                    instance.slot = SaveSlots.Current;
                     instance.Load();
                 }
                 return instance;
             }
         }
+
+        /// <summary>Закрыть прохождение: следующее обращение к <see cref="Instance"/> прочитает героя выбранного слота.</summary>
+        public static void Close()
+        {
+            if (instance != null)
+            {
+                instance.loaded = false;
+                Destroy(instance.gameObject);
+                instance = null;
+            }
+        }
+
+        /// <summary>Уровень героя в слоте, не открывая его (карточка в главном меню).</summary>
+        public static int ReadLevel(int slot) =>
+            Mathf.Max(1, SaveFile.Read<SaveData>(SaveSlots.HeroPath(slot), saved => saved.version > 0)?.level ?? 1);
 
         public HeroProgressionSettings Settings => settings;
         public int Level { get; private set; } = 1;
@@ -170,7 +185,7 @@ namespace SurvivalLife.Player
             public int points;
         }
 
-        private static string SavePath => Path.Combine(Application.persistentDataPath, FileName);
+        private string SavePath => SaveSlots.HeroPath(slot);
 
         private void Load()
         {
@@ -254,7 +269,7 @@ namespace SurvivalLife.Player
             }
             else
             {
-                SaveFile.Delete(SavePath);
+                SaveFile.Delete(SaveSlots.HeroPath(SaveSlots.Current));
             }
             Debug.Log("[HeroProgress] Прогресс героя сброшен");
         }

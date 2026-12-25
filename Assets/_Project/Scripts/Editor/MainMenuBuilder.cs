@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using SurvivalLife.Camp;
 using SurvivalLife.Core;
+using SurvivalLife.Quests;
 using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
@@ -34,11 +36,14 @@ namespace SurvivalLife.EditorTools
             ComicMenu.EnsureComics();
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            new GameObject("SessionBootstrap").AddComponent<SessionBootstrap>().SetDatabaseInEditor(GetItemDatabase());
-
             BuildMenuFarm(scene);
 
-            new GameObject("MainMenu").AddComponent<MainMenuScreen>();
+            // SessionBootstrap тут не нужен: прохождение открывает база, когда игрок его выбрал
+            new GameObject("MainMenu").AddComponent<MainMenuScreen>().SetupInEditor(
+                AssetDatabase.LoadAssetAtPath<LocationDatabase>("Assets/_Project/Data/Locations/LocationDatabase.asset"),
+                AssetDatabase.LoadAssetAtPath<QuestDatabase>("Assets/_Project/Data/Quests/QuestDatabase.asset"),
+                AssetDatabase.LoadAssetAtPath<DayCycleSettings>("Assets/_Project/Data/Survivors/DayCycleSettings.asset"),
+                AssetDatabase.LoadAssetAtPath<SeasonSettings>("Assets/_Project/Data/Seasons/SeasonSettings.asset"));
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));

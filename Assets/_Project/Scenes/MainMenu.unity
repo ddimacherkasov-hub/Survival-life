@@ -3615,52 +3615,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 109939416}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &111097459
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 111097461}
-  - component: {fileID: 111097460}
-  m_Layer: 0
-  m_Name: SessionBootstrap
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &111097460
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 111097459}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed43da332c1242eeae162a4fe45e6a70, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Save.SessionBootstrap
-  itemDatabase: {fileID: 11400000, guid: f15fbf38bda64c4488286ce508ad1a5c, type: 2}
-  locationDatabase: {fileID: 0}
---- !u!4 &111097461
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 111097459}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &111126313
 GameObject:
   m_ObjectHideFlags: 0
@@ -36027,6 +35981,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 452b41d84f6f41f9880815a9a758e27c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.UI.MainMenuScreen
+  locations: {fileID: 11400000, guid: ba89bc17c0d239545a395d0019de99be, type: 2}
+  quests: {fileID: 11400000, guid: c4169fac115825842866c7aaaf020e21, type: 2}
+  dayCycle: {fileID: 11400000, guid: 1b7bcaf80e2fa214191e574e433c809b, type: 2}
+  seasons: {fileID: 11400000, guid: 3770070b86bd5694f976aa85fbef9d79, type: 2}
 --- !u!4 &1044950995
 Transform:
   m_ObjectHideFlags: 0
@@ -78242,7 +78200,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 139082036}
   - {fileID: 1295872028}
-  - {fileID: 111097461}
   - {fileID: 1861297715}
   - {fileID: 1044950995}
   - {fileID: 286491634}

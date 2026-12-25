@@ -1243,10 +1243,24 @@ ui.boss.escaped	ПОРАНЕНИЙ І ВТІК
 ui.menu.title	SURVIVAL LIFE
 ui.menu.subtitle	прототип · версія {0}
 ui.menu.continue	Продовжити
-ui.menu.continue_info	Віллі рів. {0} · вцілілих {1} · рейдів {2}
+ui.menu.continue_info	{0} · Віллі рів. {1} · вцілілих {2}
 ui.menu.new_game	Нова гра
-ui.menu.new_game_confirm	Почати нову гру?\nСтаре збереження видалиться: табір, склад, вцілілі й прокачка Віллі.
-ui.menu.new_game_yes	Почати заново
+ui.slots.title	Проходження
+ui.slots.default_title	Проходження {0}
+ui.slots.empty	Порожньо
+ui.slots.hero	Віллі: рівень {0}
+ui.slots.camp	Вцілілих: {0} · рейдів: {1}
+ui.slots.goal	Мета: {0}
+ui.slots.boss	Останній бос: {0}
+ui.slots.nobody	ще жодного
+ui.slots.locations	Пройдено локацій: {0} з {1}
+ui.slots.played	Остання гра: {0}
+ui.slots.rename	Назвати
+ui.slots.delete	Видалити
+ui.slots.delete_confirm	Видалити «{0}»?\nТабір, склад, вцілілі, завдання й прокачка Віллі зникнуть. Повернути буде не можна.
+ui.slots.title_hint	Як назвати проходження? Можна залишити порожнім
+ui.slots.start	Почати
+ui.slots.save	Зберегти
 ui.menu.settings	Налаштування
 ui.menu.about	Про гру
 ui.menu.quit	Вихід
@@ -1327,11 +1341,6 @@ ui.settings.camera_height	Висота камери в рейді
 ui.settings.text_size.0	Звичайний
 ui.settings.text_size.1	Великий
 ui.settings.text_size.2	Дуже великий
-ui.settings.reset_progress	Скинути прогрес
-ui.settings.reset_confirm1	Стерти весь прогрес?\nТабір, склад, вцілілі, завдання й прокачка Віллі зникнуть.
-ui.settings.reset_yes	Так, стерти
-ui.settings.reset_confirm2	Точно? Повернути буде не можна.
-ui.settings.reset_yes2	Стерти назавжди
 comic.intro.1_1	ТРИ ДНІ ДО СПАЛАХУ.\nОБ'ЄКТ «КАР'ЄР-4».
 comic.intro.1_2	ТУТ СТВОРЮВАЛИ\nСИРОВАТКУ РЕГЕНЕРАЦІЇ\n«R-7».
 comic.intro.1_3	Показники нестабільні...\nКлітини мутують.

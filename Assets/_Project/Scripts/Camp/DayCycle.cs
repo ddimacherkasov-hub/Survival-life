@@ -87,7 +87,9 @@ namespace SurvivalLife.Camp
         private int DaysPerSeason => seasons != null ? Mathf.Max(1, seasons.daysPerSeason) : 7;
 
         /// <summary>Сколько суток базы прошло к моменту (дробное; полночь — целое).</summary>
-        private double CyclesAt(long baseTicks)
+        private double CyclesAt(long baseTicks) => CyclesAt(settings, baseTicks);
+
+        private static double CyclesAt(DayCycleSettings settings, long baseTicks)
         {
             double cycle = settings != null ? settings.CycleSeconds : 1440.0;
             double offset = settings != null ? settings.hourOffset / 24.0 : 0.0;
@@ -113,11 +115,11 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Номер суток с начала календаря (0 — первые) в момент часов базы.</summary>
-        public int DayIndexAt(long baseTicks)
-        {
-            long start = CalendarStart;
-            return Mathf.Max(0, (int)(Math.Floor(CyclesAt(baseTicks)) - Math.Floor(CyclesAt(start))));
-        }
+        public int DayIndexAt(long baseTicks) => DayIndex(settings, CalendarStart, baseTicks);
+
+        /// <summary>То же без сцены базы (главное меню): <paramref name="start"/> — начало календаря из сохранения.</summary>
+        public static int DayIndex(DayCycleSettings settings, long start, long baseTicks) =>
+            Mathf.Max(0, (int)(Math.Floor(CyclesAt(settings, baseTicks)) - Math.Floor(CyclesAt(settings, start))));
 
         public Season SeasonAt(long baseTicks) => (Season)(DayIndexAt(baseTicks) / DaysPerSeason % 4);
 

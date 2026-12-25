@@ -1,6 +1,7 @@
+using SurvivalLife.Camp;
 using SurvivalLife.Core;
 using SurvivalLife.Localization;
-using SurvivalLife.Player;
+using SurvivalLife.Quests;
 using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -9,8 +10,8 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Главное меню (сцена MainMenu): логотип, «Продолжить» (если есть сохранение — с короткой сводкой),
-    /// «Новая игра» (стирает старую — с подтверждением), «Настройки», «Об игре», «Выход» (только ПК).
+    /// Главное меню (сцена MainMenu): логотип, «Продолжить» (последнее прохождение — с короткой сводкой),
+    /// «Прохождения» (<see cref="SlotsWindow"/>: три слота; пока ни одного нет — «Новая игра»), «Настройки», «Об игре», «Выход» (только ПК).
     /// Интерфейс строится кодом; фон — живая сцена фермы (генератор Create Main Menu Scene).
     /// </summary>
     public class MainMenuScreen : MonoBehaviour, IEscapeWindow
@@ -22,15 +23,22 @@ namespace SurvivalLife.UI
         private const float ButtonHeight = 92f;
         private const float Gap = 14f;
 
+        [Header("Для карточек прохождений")]
+        [SerializeField] private LocationDatabase locations;
+        [SerializeField] private QuestDatabase quests;
+        [SerializeField] private DayCycleSettings dayCycle;
+        [SerializeField] private SeasonSettings seasons;
+
         private Canvas canvas;
         private GameObject main;
         private Button continueButton;
-        private Button newGameButton;
+        private Button slotsButton;
         private Text continueInfo;
         private Texture2D shadeTexture;
         private GameObject about;
-        private GameObject confirm;
+        private SlotsWindow slots;
         private SettingsWindow settings;
+        private SlotInfo latest;
         private string builtLanguage;
         private float builtHeight;
 
@@ -38,6 +46,7 @@ namespace SurvivalLife.UI
         {
             Time.timeScale = 1f;
             AudioListener.pause = false;
+            SaveSlots.CloseSession(); // пришли с базы: она уже сохранилась, дальше может открыться другое прохождение
             canvas = MenuUi.CreateCanvas(transform, "MainMenuCanvas", 10);
             BuildMain();
             Refresh();
@@ -45,7 +54,7 @@ namespace SurvivalLife.UI
             gameObject.AddComponent<EscapeKey>();
         }
 
-        public bool IsOpen => settings != null || about != null || confirm != null;
+        public bool IsOpen => settings != null || about != null || slots != null;
 
         void IEscapeWindow.Escape()
         {
@@ -53,9 +62,9 @@ namespace SurvivalLife.UI
             {
                 settings.Back();
             }
-            else if (confirm != null)
+            else if (slots != null)
             {
-                Destroy(confirm);
+                slots.Back();
             }
             else
             {
@@ -139,11 +148,12 @@ namespace SurvivalLife.UI
             label.anchoredPosition = new Vector2(0f, 17f);
             continueInfo = MenuUi.Label(continueButton.transform, "ContinueInfo", string.Empty, 27, TextAnchor.MiddleCenter,
                 new Vector2(0f, -33f), new Vector2(ButtonWidth - 50f, 38f), new Color(1f, 0.90f, 0.72f));
-            continueInfo.resizeTextForBestFit = true;
+            continueInfo.resizeTextForBestFit = true; // длинная подпись прохождения — мельче, но в одну строку
+            continueInfo.verticalOverflow = VerticalWrapMode.Truncate;
             continueInfo.resizeTextMinSize = 18;
             continueInfo.resizeTextMaxSize = 27;
             Ink(continueInfo);
-            newGameButton = Sign("NewGame", "ui.menu.new_game", ref y, ButtonHeight, OnNewGame, null, 42, -0.6f);
+            slotsButton = Sign("Slots", "ui.slots.title", ref y, ButtonHeight, OnSlots, null, 42, -0.6f);
             Sign("Settings", "ui.menu.settings", ref y, ButtonHeight, OnSettings, null, 42, 0.4f);
             Sign("About", "ui.menu.about", ref y, ButtonHeight, OnAbout, null, 42, -0.3f);
             if (quit)
@@ -197,57 +207,55 @@ namespace SurvivalLife.UI
 
         private void Refresh()
         {
-            bool hasSave = GameSession.HasSaveFile;
-            continueButton.gameObject.SetActive(hasSave);
+            latest = SaveSlots.Latest(new[] { ReadSlot(0), ReadSlot(1), ReadSlot(2) });
+            bool any = latest != null;
+            continueButton.gameObject.SetActive(any);
             // Играть ещё не начинали — главная кнопка «Новая игра»
-            newGameButton.image.color = hasSave ? MenuUi.ButtonColor : MenuUi.AccentColor;
-            continueInfo.text = hasSave ? SaveSummary() : string.Empty;
+            slotsButton.image.color = any ? MenuUi.ButtonColor : MenuUi.AccentColor;
+            MenuUi.SetButtonText(slotsButton, Loc.Get(any ? "ui.slots.title" : "ui.menu.new_game"));
+            continueInfo.text = any
+                ? Loc.Format("ui.menu.continue_info", SlotsWindow.TitleOf(latest), latest.HeroLevel, latest.Survivors)
+                : string.Empty;
         }
 
-        private static string SaveSummary()
-        {
-            GameSession session = GameSession.Instance; // база предметов уже передана SessionBootstrap
-            return Loc.Format("ui.menu.continue_info", HeroProgress.Instance.Level, session.SurvivorCount,
-                session.GetStat(GameSession.StatRaids));
-        }
+        private SlotInfo ReadSlot(int slot) => SaveSlots.Read(slot, locations, quests, dayCycle);
 
         // ---------- Кнопки ----------
 
-        private void OnContinue()
+        private void OnContinue() => Continue(latest.Slot);
+
+        private static void Continue(int slot)
         {
+            SaveSlots.Select(slot);
             SceneManager.LoadScene(SceneNames.Base);
         }
 
-        private void OnNewGame()
+        private void OnSlots()
         {
-            if (!GameSession.HasSaveFile)
+            main.SetActive(false);
+            slots = SlotsWindow.Open(canvas.transform, ReadSlot, seasons, Continue, StartNewGame, () =>
             {
-                StartNewGame();
-                return;
-            }
-            confirm = MenuUi.Confirm(canvas.transform, Loc.Get("ui.menu.new_game_confirm"), Loc.Get("ui.menu.new_game_yes"),
-                Loc.Get("ui.settings.cancel"), StartNewGame);
+                slots = null;
+                main.SetActive(true);
+                Refresh();
+            });
         }
 
-        /// <summary>Новая игра: стереть прогресс, показать комикс-вступление (если есть Resources/Comics/intro), потом — база.</summary>
-        private void StartNewGame()
+        /// <summary>Новая игра в пустом слоте: комикс-вступление (если есть Resources/Comics/intro), потом — база.</summary>
+        private void StartNewGame(int slot, string title)
         {
-            WipeProgress();
+            SaveSlots.Delete(slot); // остатки: подпись без игры, если её закрыли на комиксе
+            SaveSlots.Select(slot);
+            SaveSlots.SetTitle(slot, title);
             var intro = Resources.Load<ComicData>(ComicData.Folder + ComicData.Intro);
             if (intro == null || intro.pages.Count == 0)
             {
                 SceneManager.LoadScene(SceneNames.Base);
                 return;
             }
-            main.SetActive(false);
+            Destroy(slots.gameObject);
+            slots = null;
             ComicScreen.Play(canvas.transform, intro, () => SceneManager.LoadScene(SceneNames.Base));
-        }
-
-        /// <summary>Стереть всё: лагерь, склад, рюкзак, задания (GameSession) и прогресс героя.</summary>
-        private static void WipeProgress()
-        {
-            GameSession.Instance.ResetSave();
-            HeroProgress.Instance.ResetProgress();
         }
 
         private void OnSettings()
@@ -256,10 +264,6 @@ namespace SurvivalLife.UI
             settings = SettingsWindow.Open(canvas.transform, () =>
             {
                 main.SetActive(true);
-                Refresh();
-            }, () =>
-            {
-                WipeProgress();
                 Refresh();
             });
         }
@@ -305,5 +309,16 @@ namespace SurvivalLife.UI
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
         }
+
+#if UNITY_EDITOR
+        /// <summary>Для генератора сцены меню.</summary>
+        public void SetupInEditor(LocationDatabase locationDatabase, QuestDatabase questDatabase, DayCycleSettings cycle, SeasonSettings seasonSettings)
+        {
+            locations = locationDatabase;
+            quests = questDatabase;
+            dayCycle = cycle;
+            seasons = seasonSettings;
+        }
+#endif
     }
 }

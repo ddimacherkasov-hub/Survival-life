@@ -1243,10 +1243,24 @@ ui.boss.escaped	WOUNDED AND FLED
 ui.menu.title	SURVIVAL LIFE
 ui.menu.subtitle	prototype · version {0}
 ui.menu.continue	Continue
-ui.menu.continue_info	Willy lvl {0} · survivors {1} · raids {2}
+ui.menu.continue_info	{0} · Willy lvl {1} · survivors {2}
 ui.menu.new_game	New Game
-ui.menu.new_game_confirm	Start a new game?\nThe old save will be deleted: camp, storage, survivors and Willy's progress.
-ui.menu.new_game_yes	Start over
+ui.slots.title	Playthroughs
+ui.slots.default_title	Playthrough {0}
+ui.slots.empty	Empty
+ui.slots.hero	Willy: level {0}
+ui.slots.camp	Survivors: {0} · raids: {1}
+ui.slots.goal	Goal: {0}
+ui.slots.boss	Last boss: {0}
+ui.slots.nobody	none yet
+ui.slots.locations	Locations cleared: {0} of {1}
+ui.slots.played	Last played: {0}
+ui.slots.rename	Rename
+ui.slots.delete	Delete
+ui.slots.delete_confirm	Delete “{0}”?\nThe camp, storage, survivors, quests and Willy's progress will be lost. This can't be undone.
+ui.slots.title_hint	Name this playthrough? You can leave it empty
+ui.slots.start	Start
+ui.slots.save	Save
 ui.menu.settings	Settings
 ui.menu.about	About
 ui.menu.quit	Quit
@@ -1327,11 +1341,6 @@ ui.settings.camera_height	Camera height in raids
 ui.settings.text_size.0	Normal
 ui.settings.text_size.1	Large
 ui.settings.text_size.2	Extra large
-ui.settings.reset_progress	Reset progress
-ui.settings.reset_confirm1	Erase all progress?\nThe camp, storage, survivors, quests and Willy's progress will be lost.
-ui.settings.reset_yes	Yes, erase
-ui.settings.reset_confirm2	Are you sure? It can't be undone.
-ui.settings.reset_yes2	Erase forever
 comic.intro.1_1	THREE DAYS BEFORE THE OUTBREAK.\nFACILITY “QUARRY-4”.
 comic.intro.1_2	HERE THEY DEVELOPED\nREGENERATION SERUM\n“R-7”.
 comic.intro.1_3	Readings are unstable...\nCells are mutating.

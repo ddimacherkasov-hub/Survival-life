@@ -163,6 +163,49 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>Поле ввода в одну строку. <paramref name="placeholder"/> виден, пока пусто.</summary>
+        public static InputField Input(Transform parent, string name, string value, string placeholder, int maxLength,
+            Vector2 position, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(InputField));
+            go.transform.SetParent(parent, false);
+            Rect(go, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, size);
+            var back = go.GetComponent<Image>();
+            back.color = new Color(0.085f, 0.075f, 0.065f, 1f);
+            UiSkin.Set(back, UiPlate.Kind.Groove, 4f, true);
+            var field = go.GetComponent<InputField>();
+            field.targetGraphic = back;
+            field.textComponent = Line("Text", TextColor);
+            Text hint = Line("Placeholder", new Color(DimTextColor.r, DimTextColor.g, DimTextColor.b, 0.55f));
+            hint.text = placeholder;
+            field.placeholder = hint;
+            field.characterLimit = maxLength;
+            field.lineType = InputField.LineType.SingleLine;
+            field.customCaretColor = true;
+            field.caretColor = TitleColor;
+            field.caretWidth = 3;
+            field.selectionColor = new Color(AccentColor.r, AccentColor.g, AccentColor.b, 0.6f);
+            field.text = value;
+            return field;
+
+            // Без UiText: текстом поля управляет сам InputField, увеличивать его поверх нельзя
+            Text Line(string lineName, Color color)
+            {
+                var line = new GameObject(lineName, typeof(RectTransform), typeof(Text));
+                line.transform.SetParent(go.transform, false);
+                Rect(line, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(56f, 16f));
+                var t = line.GetComponent<Text>();
+                t.font = Font;
+                t.fontSize = 42;
+                t.alignment = TextAnchor.MiddleLeft;
+                t.color = color;
+                t.supportRichText = false;
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                t.verticalOverflow = VerticalWrapMode.Overflow;
+                return t;
+            }
+        }
+
         /// <summary>
         /// Строка настройки: слева название, справа «‹  значение  ›». Возвращает текст значения (обновлять снаружи).
         /// <paramref name="meter"/> — полоска под значением (громкость, размер): заполнять через <see cref="SetMeter"/>.

@@ -11,7 +11,6 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Окно настроек (из главного меню и из паузы): вкладки «Графика / Звук / Управление / Игра».
     /// Каждая строка — «название  ‹ значение ›». Всё сразу применяется и сохраняется (<see cref="GameSettings"/>).
-    /// «Сбросить прогресс» — только из главного меню (<c>onResetProgress</c> не null).
     /// </summary>
     public class SettingsWindow : MonoBehaviour
     {
@@ -25,10 +24,8 @@ namespace SurvivalLife.UI
         private readonly List<Button> tabButtons = new List<Button>();
         private Transform body;
         private Action onClosed;
-        private Action onResetProgress;
         private int tab;
         private InputAction closeAction;
-        private GameObject confirm;
         private KeysWindow keys;
         private TouchLayoutEditor layout;
         private List<Vector2Int> resolutions;
@@ -39,7 +36,7 @@ namespace SurvivalLife.UI
         public bool IsOpen => this != null && gameObject.activeSelf;
 
         /// <summary>Открыть окно поверх холста <paramref name="canvas"/>.</summary>
-        public static SettingsWindow Open(Transform canvas, Action onClosed, Action onResetProgress = null)
+        public static SettingsWindow Open(Transform canvas, Action onClosed)
         {
             var go = new GameObject("SettingsWindow", typeof(RectTransform));
             go.transform.SetParent(canvas, false);
@@ -50,7 +47,6 @@ namespace SurvivalLife.UI
             rect.offsetMax = Vector2.zero;
             var window = go.AddComponent<SettingsWindow>();
             window.onClosed = onClosed;
-            window.onResetProgress = onResetProgress;
             window.Build();
             return window;
         }
@@ -104,17 +100,12 @@ namespace SurvivalLife.UI
             }
         }
 
-        /// <summary>Esc / B: снять вопрос, закрыть окно клавиш, закрыть настройки — по одному шагу за нажатие.</summary>
+        /// <summary>Esc / B: закрыть окно клавиш, закрыть настройки — по одному шагу за нажатие.</summary>
         public void Back()
         {
             if (layout != null)
             {
                 layout.Cancel();
-            }
-            else if (confirm != null)
-            {
-                Destroy(confirm);
-                confirm = null;
             }
             else if (keys != null)
             {
@@ -292,12 +283,6 @@ namespace SurvivalLife.UI
                 () => GameSettings.SetTextSize(GameSettings.TextSize + 1), () => Loc.Get("ui.settings.text_size." + GameSettings.TextSize));
             AddPercent("ui.settings.camera_height", () => GameSettings.CameraHeight, GameSettings.SetCameraHeight,
                 GameSettings.MinCameraHeight, GameSettings.MaxCameraHeight, 0.1f);
-            if (onResetProgress != null)
-            {
-                Vector2 pos = NextRow() + new Vector2(0f, -10f);
-                MenuUi.Button(body, "ResetProgress", Loc.Get("ui.settings.reset_progress"), pos,
-                    new Vector2(640f, 84f), AskReset, MenuUi.DangerColor, 36);
-            }
         }
 
         private static void StepLanguage(int dir)
@@ -305,21 +290,6 @@ namespace SurvivalLife.UI
             int i = Array.IndexOf(Languages, GameSettings.Language);
             i = ((i < 0 ? 0 : i) + dir + Languages.Length) % Languages.Length;
             GameSettings.SetLanguage(Languages[i]);
-        }
-
-        // Двойное подтверждение: второй раз — уже совсем точно
-        private void AskReset()
-        {
-            confirm = MenuUi.Confirm(transform, Loc.Get("ui.settings.reset_confirm1"), Loc.Get("ui.settings.reset_yes"),
-                Loc.Get("ui.settings.cancel"), () =>
-                {
-                    confirm = MenuUi.Confirm(transform, Loc.Get("ui.settings.reset_confirm2"), Loc.Get("ui.settings.reset_yes2"),
-                        Loc.Get("ui.settings.cancel"), () =>
-                        {
-                            confirm = null;
-                            onResetProgress?.Invoke();
-                        }, () => confirm = null);
-                }, () => confirm = null);
         }
 
         // ---------- Разрешение (ПК) ----------
