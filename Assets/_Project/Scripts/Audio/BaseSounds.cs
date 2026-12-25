@@ -89,7 +89,7 @@ namespace SurvivalLife.Audio
             raiders = FindAnyObjectByType<RaiderController>();
             gate = FindAnyObjectByType<BaseGate>();
 
-            if (camp != null) camp.LotChanged += OnLotChanged;
+            if (camp != null) { camp.LotChanged += OnLotChanged; camp.LotMoved += OnLotMoved; }
             if (day != null) day.NightChanged += OnNightChanged;
             if (trader != null) trader.Arrived += OnTrader;
             if (radio != null) radio.Signal += OnRadio;
@@ -111,7 +111,7 @@ namespace SurvivalLife.Audio
 
         private void Release()
         {
-            if (camp != null) camp.LotChanged -= OnLotChanged;
+            if (camp != null) { camp.LotChanged -= OnLotChanged; camp.LotMoved -= OnLotMoved; }
             if (day != null) day.NightChanged -= OnNightChanged;
             if (trader != null) trader.Arrived -= OnTrader;
             if (radio != null) radio.Signal -= OnRadio;
@@ -201,6 +201,8 @@ namespace SurvivalLife.Audio
                 }
             }
         }
+
+        private void OnLotMoved(BuildingLot from, BuildingLot to) => SoundPlayer.PlayAt("build_done", to.Center);
 
         /// <summary>Рядом с камерой что-то строится — стучат молотки.</summary>
         private void Hammer()

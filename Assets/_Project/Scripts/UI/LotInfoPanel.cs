@@ -247,7 +247,7 @@ namespace SurvivalLife.UI
                 switch (check.Code)
                 {
                     case BuildCheck.MaxCount:
-                        label = name + "\n" + Loc.Format("ui.camp.reason_max_count", data.maxCount);
+                        label = name + "\n" + UiFormat.MaxCount(data, camp);
                         break;
                     case BuildCheck.Requirement:
                         label = name + "\n" + UiFormat.Purpose(data) + "\n" + Loc.Format("ui.camp.reason_requires",
@@ -616,7 +616,34 @@ namespace SurvivalLife.UI
                     SetButton(index++, Loc.Get("ui.camp.worker_remove"), true, () => camp.RemoveWorker(lot));
                 }
             }
+            // Переставить: бесплатно, на свободное место или местами с другой постройкой. Мешает что-то — причина на кнопке
+            MoveCheck move = camp.CanMove(lot);
+            if (move != MoveCheck.Fixed)
+            {
+                string reason = MoveReasonKey(move);
+                SetButton(index++, Loc.Get("ui.move.button") + (reason != null ? "\n" + Loc.Get(reason) : string.Empty),
+                    move == MoveCheck.Ok, () =>
+                    {
+                        if (!camp.BeginMove(lot))
+                        {
+                            Refresh(); // начался бой, пока окно было открыто
+                        }
+                    }, "move");
+            }
             return index;
+        }
+
+        private static string MoveReasonKey(MoveCheck check)
+        {
+            switch (check)
+            {
+                case MoveCheck.Constructing: return "ui.move.reason_building";
+                case MoveCheck.Crafting: return "ui.move.reason_crafting";
+                case MoveCheck.Battle: return "ui.move.reason_battle";
+                case MoveCheck.NoPlace: return "ui.move.reason_no_place";
+                case MoveCheck.TooFar: return "ui.move.reason_far";
+                default: return null;
+            }
         }
 
         private void AppendBroadcast()

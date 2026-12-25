@@ -128,6 +128,29 @@ namespace SurvivalLife.Camp
             return sum;
         }
 
+        /// <summary>
+        /// Огонь турелей сверх первых free (сильнейшие — в счёт бесплатных): лишние стволы слышно дальше, орда растёт на долю их огня.
+        /// </summary>
+        public int ExtraTurretsFire(int free)
+        {
+            var fire = new List<int>();
+            foreach (LotState state in State.lots)
+            {
+                BuildingLevel level = LevelData(state);
+                if (level != null && level.defensePower > 0)
+                {
+                    fire.Add(level.defensePower);
+                }
+            }
+            fire.Sort((a, b) => b.CompareTo(a));
+            int sum = 0;
+            for (int i = Mathf.Max(0, free); i < fire.Count; i++)
+            {
+                sum += fire[i];
+            }
+            return sum;
+        }
+
         /// <summary>Все постройки с прочностью (по порядку участков).</summary>
         public List<BuildingLot> DefenseLots()
         {

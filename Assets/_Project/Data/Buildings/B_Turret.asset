@@ -19,6 +19,7 @@ MonoBehaviour:
   category: 4
   lotSize: 2
   maxCount: 4
+  extraPerHomeLevel: 2
   builtAtStart: 0
   requirements:
   - building: {fileID: 11400000, guid: af60594a3da78f94fabc329b631c6c44, type: 2}
@@ -45,6 +46,7 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 150
     defensePower: 8
     ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
@@ -65,6 +67,9 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 15
@@ -86,6 +91,7 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 250
     defensePower: 14
     ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
@@ -106,6 +112,9 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   branches:
   - id: flamethrower
     nameKey: building.turret.flamethrower.name
@@ -133,6 +142,7 @@ MonoBehaviour:
       survivorSlots: 0
       interiorWidth: 0
       interiorHeight: 0
+      interiorBeds: 0
       defenseHealth: 350
       defensePower: 28
       ammoItem: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
@@ -153,6 +163,9 @@ MonoBehaviour:
       traderIntervalFactor: 0
       traderExtraBarters: 0
       outpostSlots: 0
+      injuryTimeFactor: 0
+      healsHero: 0
+      heroHealCost: []
   - id: minigun
     nameKey: building.turret.minigun.name
     descriptionKey: building.turret.minigun.desc
@@ -179,6 +192,7 @@ MonoBehaviour:
       survivorSlots: 0
       interiorWidth: 0
       interiorHeight: 0
+      interiorBeds: 0
       defenseHealth: 350
       defensePower: 20
       ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
@@ -199,6 +213,9 @@ MonoBehaviour:
       traderIntervalFactor: 0
       traderExtraBarters: 0
       outpostSlots: 0
+      injuryTimeFactor: 0
+      healsHero: 0
+      heroHealCost: []
   recipes: []
   interiorFurniture: []
   workStat: 0

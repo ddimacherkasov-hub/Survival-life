@@ -184,7 +184,8 @@ namespace SurvivalLife.Camp
             : (Settings.baseStrength + DayStrength + Settings.strengthPerSurvivor * Session.Camp.survivors.Count +
                Settings.strengthPerBuildingLevel * camp.CampLevel + Settings.strengthPerAttack * State.attacks +
                Settings.strengthPerWallUpgrade * camp.DefenseUpgrades(turrets: false) +
-               Settings.strengthPerTurretUpgrade * camp.DefenseUpgrades(turrets: true)) * SeasonHordeFactor;
+               Settings.strengthPerTurretUpgrade * camp.DefenseUpgrades(turrets: true) +
+               Settings.extraTurretShare * camp.ExtraTurretsFire(Settings.freeTurrets)) * SeasonHordeFactor;
 
         /// <summary>Сезон в ночь нападения (6.5): осенью орда сильнее, зимой вялая.</summary>
         public float SeasonHordeFactor

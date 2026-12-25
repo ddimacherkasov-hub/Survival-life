@@ -186,6 +186,7 @@ namespace SurvivalLife.Camp
                 UpdateHeroWounds();
                 UpdateCrafts();
                 RefreshFinaleLocks();
+                StopMovingIfBlocked();
             }
         }
 
@@ -757,10 +758,13 @@ namespace SurvivalLife.Camp
         /// <summary>Сколько таких построек уже есть (включая строящиеся).</summary>
         public int CountBuildings(BuildingData data) => data != null ? State.CountBuildings(data.id) : 0;
 
+        /// <summary>Сколько таких построек можно иметь при нынешнем Доме (турелей с каждым уровнем Дома больше).</summary>
+        public int MaxCountOf(BuildingData data) => data != null ? data.MaxCountAt(HomeLevel) : 0;
+
         /// <summary>Правила, не зависящие от участка: лимит, требования, ресурсы.</summary>
         private BuildCheckResult CheckBuildingRules(BuildingData data)
         {
-            if (State.CountBuildings(data.id) >= data.maxCount)
+            if (State.CountBuildings(data.id) >= MaxCountOf(data))
             {
                 return new BuildCheckResult(BuildCheck.MaxCount);
             }
@@ -1008,15 +1012,22 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
+            Moving = null;
+            StartChoosing(data, cameraController != null ? cameraController.Focus : Vector3.zero);
+            return true;
+        }
+
+        /// <summary>Режим выбора участка: подходящие мигают, камера — к ближайшему от focus.</summary>
+        private void StartChoosing(BuildingData data, Vector3 focus)
+        {
             ClearSelection();
             Placing = data;
 
             BuildingLot nearest = null;
             float best = float.MaxValue;
-            Vector3 focus = cameraController != null ? cameraController.Focus : Vector3.zero;
             foreach (BuildingLot lot in lots)
             {
-                bool fits = lot.IsEmpty && lot.CanHost(data) && IsLotOpen(lot);
+                bool fits = CanPlaceAt(lot);
                 lot.SetPlacementHighlight(fits);
                 float distance = (lot.Center - focus).sqrMagnitude;
                 if (fits && distance < best)
@@ -1030,7 +1041,33 @@ namespace SurvivalLife.Camp
                 cameraController.MoveTo(nearest.Center);
             }
             PlacementChanged?.Invoke(data);
-            return true;
+        }
+
+        /// <summary>Подходит ли участок тому, что сейчас ставят или переставляют.</summary>
+        public bool CanPlaceAt(BuildingLot lot)
+        {
+            if (Placing == null || lot == null)
+            {
+                return false;
+            }
+            return Moving != null ? CanMoveTo(Moving, lot) : lot.IsEmpty && lot.CanHost(Placing) && IsLotOpen(lot);
+        }
+
+        /// <summary>Участок выбран: построить (нужно стоять рядом, иначе откроется окно участка) или переставить сюда.</summary>
+        private void PlaceAt(BuildingLot lot)
+        {
+            BuildingData data = Placing;
+            BuildingLot from = Moving;
+            CancelPlacement();
+            if (from == null)
+            {
+                TryBuild(lot, data);
+                Select(lot);
+            }
+            else if (!TryMove(from, lot))
+            {
+                Select(from); // пока выбирали, что-то изменилось (начался бой) — окно скажет, что мешает
+            }
         }
 
         public void CancelPlacement()
@@ -1040,6 +1077,7 @@ namespace SurvivalLife.Camp
                 return;
             }
             Placing = null;
+            Moving = null;
             foreach (BuildingLot lot in lots)
             {
                 lot.SetPlacementHighlight(false);
@@ -1088,12 +1126,9 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            if (Placing != null && lot.IsEmpty && lot.CanHost(Placing) && IsLotOpen(lot))
+            if (CanPlaceAt(lot))
             {
-                BuildingData data = Placing;
-                CancelPlacement();
-                TryBuild(lot, data);
-                Select(lot);
+                PlaceAt(lot);
                 return;
             }
             if (CanUnloadAtNearby)
@@ -1109,8 +1144,7 @@ namespace SurvivalLife.Camp
         public bool CanUnloadAtNearby => IsStorage(NearbyLot) && Session.CanUnloadLoot;
 
         /// <summary>Действие «Построить здесь» доступно (режим выбора участка + герой у подходящего участка).</summary>
-        public bool CanPlaceAtNearby => Placing != null && NearbyLot != null && NearbyLot.IsEmpty && NearbyLot.CanHost(Placing) &&
-                                        IsLotOpen(NearbyLot);
+        public bool CanPlaceAtNearby => CanPlaceAt(NearbyLot);
 
         // ---------- Внутреннее ----------
 
@@ -1120,16 +1154,24 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
+            // Пока выбирают место для постройки, подходящие участки важнее: малый участок не перебивает место у ограды
             // Строго «меньше»: при равенстве (герой в проходе между двумя участками) берём первый по списку
             BuildingLot nearest = null;
+            bool nearestFits = false;
             float best = interactDistance + 0.001f;
             foreach (BuildingLot lot in lots)
             {
                 float distance = DistanceToHero(lot);
-                if (distance < best)
+                if (distance > interactDistance)
+                {
+                    continue;
+                }
+                bool fits = CanPlaceAt(lot);
+                if ((fits && !nearestFits) || (fits == nearestFits && distance < best))
                 {
                     best = distance;
                     nearest = lot;
+                    nearestFits = fits;
                 }
             }
             if (nearest == NearbyLot)
@@ -1540,14 +1582,11 @@ namespace SurvivalLife.Camp
 
             if (Placing != null)
             {
-                // Режим выбора участка: реагируем только на подходящие свободные участки
-                if (lot != null && lot.IsEmpty && lot.CanHost(Placing) && IsLotOpen(lot))
+                // Режим выбора участка: реагируем только на подходящие участки
+                if (CanPlaceAt(lot))
                 {
-                    BuildingData data = Placing;
-                    CancelPlacement();
-                    // Герой рядом — строим сразу; далеко — открываем окно участка («Подойди ближе»)
-                    TryBuild(lot, data);
-                    SelectAndFocus(lot);
+                    PlaceAt(lot);
+                    cameraController.MoveTo(lot.Center);
                 }
                 return;
             }

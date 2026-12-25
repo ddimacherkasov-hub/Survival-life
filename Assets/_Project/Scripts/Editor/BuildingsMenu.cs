@@ -86,6 +86,8 @@ namespace SurvivalLife.EditorTools
             public BuildingCategory Category;
             public LotSize Lot = LotSize.Small;
             public int MaxCount = 1;
+            /// <summary>На сколько построек больше с каждым уровнем Дома после 1-го.</summary>
+            public int ExtraPerHome;
             public bool BuiltAtStart;
             public Color Color = Color.gray;
             public float Height = 2f;
@@ -347,6 +349,7 @@ namespace SurvivalLife.EditorTools
                 new Spec
                 {
                     Id = "turret", DevName = "Турель", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter, MaxCount = 4,
+                    ExtraPerHome = 2, // Дом 1 — 4, Дом 2 — 6, Дом 3 — 8
                     Color = new Color(0.30f, 0.32f, 0.35f), Height = 1.6f,
                     Requires = new[] { ("workshop", 1) },
                     Levels = new[]
@@ -577,6 +580,12 @@ namespace SurvivalLife.EditorTools
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: максимум {data.maxCount}");
                     }
+                    if (spec.ExtraPerHome > data.extraPerHomeLevel)
+                    {
+                        data.extraPerHomeLevel = spec.ExtraPerHome; // турели: больше с каждым Домом
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: +{data.extraPerHomeLevel} за уровень Дома");
+                    }
                     if (SyncStorageBoxes(data, spec, items))
                     {
                         EditorUtility.SetDirty(data);
@@ -634,6 +643,7 @@ namespace SurvivalLife.EditorTools
             data.category = spec.Category;
             data.lotSize = spec.Lot;
             data.maxCount = spec.MaxCount;
+            data.extraPerHomeLevel = spec.ExtraPerHome;
             data.builtAtStart = spec.BuiltAtStart;
             data.prototypeColor = spec.Color;
             data.prototypeHeight = spec.Height;

@@ -117,7 +117,10 @@ namespace SurvivalLife.UI
             }
             else if (camp.CanPlaceAtNearby)
             {
-                label.text = Loc.Format("ui.base.interact_build", Loc.Get(camp.Placing.nameKey));
+                string what = Loc.Get(camp.Placing.nameKey);
+                label.text = camp.Moving == null ? Loc.Format("ui.base.interact_build", what)
+                    : lot.IsEmpty ? Loc.Format("ui.base.interact_move", what)
+                    : Loc.Format("ui.base.interact_swap", what, name);
             }
             else if (camp.Selected == lot)
             {

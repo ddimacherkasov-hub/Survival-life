@@ -34,6 +34,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private Color constructionColor = new Color(0.95f, 0.55f, 0.15f);
         [Tooltip("Подсветка участков, куда можно поставить выбранную в меню постройку (мигает)")]
         [SerializeField] private Color placementColor = new Color(0.35f, 0.95f, 0.45f);
+        [Tooltip("То же для занятого участка: постройки поменяются местами")]
+        [SerializeField] private Color swapColor = new Color(0.3f, 0.65f, 1f);
         [SerializeField] private Color selectedColor = new Color(1f, 0.85f, 0.25f);
         [Tooltip("Закрытый участок (нужен Дом выше)")]
         [SerializeField] private Color lockedColor = new Color(0.28f, 0.27f, 0.25f);
@@ -70,6 +72,9 @@ namespace SurvivalLife.Camp
         // Стволы турели (не дети коробки — та масштабирована)
         private GameObject barrels;
         private ReadyBadge readyMarker;
+        /// <summary>«Сюда можно поставить»: место у ограды само закрыто забором, а значок над ним виден и нажимается.</summary>
+        private ReadyBadge placeMarker;
+        private bool ready;
         private bool selected;
         private bool placementHighlight;
         private bool nearby;
@@ -220,13 +225,31 @@ namespace SurvivalLife.Camp
         /// <summary>Подсветка «сюда можно поставить» в режиме выбора участка.</summary>
         public void SetPlacementHighlight(bool value)
         {
-            placementHighlight = value;
+            placementHighlight = value; // занятый участок (обмен местами) мигает другим цветом
+            if (value)
+            {
+                if (placeMarker == null)
+                {
+                    placeMarker = ReadyBadge.Create(transform);
+                    placeMarker.name = "PlaceMarker";
+                }
+                placeMarker.ShowPlace(!IsEmpty);
+            }
+            else if (placeMarker != null)
+            {
+                placeMarker.gameObject.SetActive(false);
+            }
+            if (readyMarker != null)
+            {
+                readyMarker.gameObject.SetActive(ready && !value);
+            }
             RefreshPlate();
         }
 
         /// <summary>Значок над постройкой «можно собрать»: иконка продукта.</summary>
         public void SetReadyMarker(ItemData item)
         {
+            ready = item != null;
             if (item == null)
             {
                 if (readyMarker != null)
@@ -241,6 +264,7 @@ namespace SurvivalLife.Camp
                 readyMarker = ReadyBadge.Create(transform);
             }
             readyMarker.Show(item);
+            readyMarker.gameObject.SetActive(!placementHighlight);
         }
 
         private void Update()
@@ -265,6 +289,13 @@ namespace SurvivalLife.Camp
 
             UpdateConstruction();
             UpdateHop();
+
+            if (placementHighlight && placeMarker != null)
+            {
+                // Не ниже роста человека: значок — ещё и коллайдер для нажатия
+                float bob = Mathf.Sin(Time.time * 4f) * 0.12f;
+                placeMarker.transform.localPosition = new Vector3(0f, Mathf.Max(RoofTop, 1.6f) + 1.4f + bob, 0f);
+            }
 
             if (readyMarker != null && readyMarker.gameObject.activeSelf)
             {
@@ -460,6 +491,9 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Достроили: облако пыли у основания и короткий «подпрыг» постройки.</summary>
+        /// <summary>Постройку переставили сюда: пыль и «подпрыг», как после стройки.</summary>
+        public void PlayArrived() => Finished();
+
         private void Finished()
         {
             BuildDust.Spawn(transform.position, footprint);
@@ -786,7 +820,7 @@ namespace SurvivalLife.Camp
                 return;
             }
             Color color = selected ? selectedColor
-                : placementHighlight ? Color.Lerp(freeColor, placementColor, 0.55f + 0.45f * Mathf.Sin(Time.time * 6f))
+                : placementHighlight ? Color.Lerp(freeColor, IsEmpty ? placementColor : swapColor, 0.85f + 0.15f * Mathf.Sin(Time.time * 6f)) // не гаснет совсем: иначе место теряется
                 : IsConstructing ? constructionColor
                 : locked ? lockedColor
                 : IsEmpty ? freeColor : builtColor;

@@ -218,7 +218,7 @@ def night_report():
     def setting(name):
         if name in s:
             return float(s[name])
-        return float(re.search(r'public float %s = ([\d.]+)f' % name, cls).group(1))
+        return float(re.search(r'public (?:float|int) %s = ([\d.]+)f?;' % name, cls).group(1))
 
     base, per_s, per_l = setting('baseStrength'), setting('strengthPerSurvivor'), setting('strengthPerBuildingLevel')
     turret = B['Turret']['levels'][0]
@@ -232,16 +232,27 @@ def night_report():
         ('середина', 9, 20, 3, 'shotgun', 2),
         ('поздно', 12, 26, 4, 'rifle', 3),
         ('всё построено', 14, 31, 4, 'assault_rifle', 4),
+        ('+4 турели', 14, 31, 4, 'assault_rifle', 8),
     ]
+    free, share = int(setting('freeTurrets')), setting('extraTurretShare')
+    per_up = setting('strengthPerTurretUpgrade')
     print('\nНочная орда: %.0f + %.0f × выжившие + %.0f × уровни построек (без обороны); осень ×1.15, эфир до +50%%'
           % (base, per_s, per_l))
     print('  %-14s %-8s %-7s %-6s %-26s %s' % ('стадия', 'выживш.', 'уровни', 'сила', 'огонь (охрана + турели)', 'итог'))
     for name, n, lv, guards, gun, turrets in stages:
-        strength = base + per_s * n + per_l * lv
+        strength = base + per_s * n + per_l * lv + share * t_power * max(0, turrets - free)
         fire = guards * (2 * AVG_STAT + guard_gear.get(gun, 0)) + turrets * t_power
         verdict = 'отбились' if fire >= strength else 'перелёт %d — держит частокол' % (strength - fire)
         print('  %-14s %-8d %-7d %-6.0f %-26s %s' % (name, n, lv, strength,
                                                     '%d (%d×%s + %d тур.)' % (fire, guards, gun, turrets), verdict))
+    # Лишняя турель (сверх freeTurrets): её огонь против того, на сколько усилилась орда — обычной ночью и в худшую
+    print('  Турель сверх %d: огонь / на сколько сильнее орда (обычная ночь; осень + эфир + разброс)' % free)
+    kinds = [('ур. 1', B['Turret']['levels'][0], 1), ('ур. 2', B['Turret']['levels'][1], 2)]
+    kinds += [(b['id'], b['levels'][0], 3) for b in B['Turret']['branches']]
+    for name, level, lv in kinds:
+        fire = int(level['defensePower'])
+        grow = per_up * (lv - 1) + share * fire
+        print('    %-13s %-3d / %.1f; %.1f' % (name, fire, grow, grow * 1.15 * 1.5 * 1.15))
     print('  Частокол 1 ур. держит %d урона (×10 за единицу перелёта): 4 секции гасят перелёт до ~%d.'
           % (int(B['Wall']['levels'][0]['defenseHealth']), 4 * int(B['Wall']['levels'][0]['defenseHealth']) / 10))
 

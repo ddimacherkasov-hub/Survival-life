@@ -77,8 +77,16 @@ Shader "SurvivalLife/LotPlate"
                 half peg = step(max(corner.x, corner.y), 0.085) * saturate(open + alarm);
                 c = lerp(c, half3(0.30, 0.20, 0.11), peg);
                 alpha = max(alpha, peg);
-                c = SeasonGround(c, dirt.a * 0.45 + 0.30 * open + 0.55 * alarm);
-                return half4(GroundLight(c, i.positionWS, i.positionCS, i.fog), alpha);
+                half cover = dirt.a * 0.45 + 0.30 * open + 0.55 * alarm;
+                c = SeasonGround(c, cover);
+                // Снег засыпает землю, но не разметку: верёвка с колышками и подсветка видны и зимой
+                half snow = smoothstep(0.0, 0.45, _SLSeason.a * 1.45 - cover);
+                c = lerp(c, c * 0.35 + _BaseColor.rgb * 0.50, alarm * 0.75 * snow);
+                c = lerp(c, lerp(half3(0.26, 0.20, 0.13), _BaseColor.rgb * 1.15, alarm), cord * snow);
+                c = lerp(c, half3(0.30, 0.20, 0.11), peg * snow);
+                half3 lit = GroundLight(c, i.positionWS, i.positionCS, i.fog);
+                lit += _BaseColor.rgb * alarm * (0.10 * body + 0.35 * cord); // выбор места виден и ночью
+                return half4(lit, alpha);
             }
             ENDHLSL
         }

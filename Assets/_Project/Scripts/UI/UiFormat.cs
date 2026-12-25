@@ -222,6 +222,17 @@ namespace SurvivalLife.UI
             return color == null ? name : "<color=" + color + ">" + name + "</color>";
         }
 
+        /// <summary>«Уже построено (максимум N)»; если с Домом выше можно больше (турели) — сколько.</summary>
+        public static string MaxCount(BuildingData data, CampController camp)
+        {
+            int now = camp.MaxCountOf(data);
+            BuildingData house = camp.Buildings != null ? camp.Buildings.GetById(CampController.HouseId) : null;
+            int next = camp.HomeLevel + 1;
+            return house != null && next <= house.MaxLevel && data.MaxCountAt(next) > now
+                ? Loc.Format("ui.camp.reason_max_count_home", now, next, data.MaxCountAt(next))
+                : Loc.Format("ui.camp.reason_max_count", now);
+        }
+
         /// <summary>Текст-предупреждение (оранжевый).</summary>
         public static string Warning(string text)
         {

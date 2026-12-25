@@ -362,6 +362,14 @@ namespace SurvivalLife.EditorTools
                 lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f, homeLevel: 3));
                 lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: 3));
             }
+            // 21–26 (25.12), запад и восток, под турели: середина — с Домом 2, у углов — с Домом 3.
+            // Не на 0 и ±9: рядом с каждым местом нужен проход пошире, иначе там не проломят забор (FenceBreach)
+            foreach (float z in new[] { 1.5f, -17.5f, 17.5f })
+            {
+                int home = z == 1.5f ? 2 : 3;
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f, homeLevel: home));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: home));
+            }
             return lots;
         }
 

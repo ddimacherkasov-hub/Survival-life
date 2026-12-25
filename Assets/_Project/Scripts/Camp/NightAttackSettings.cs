@@ -36,6 +36,11 @@ namespace SurvivalLife.Camp
         [Min(0f)] public float strengthPerWallUpgrade = 1f;
         [Tooltip("+ к силе за каждый уровень турели выше 1-го (спаренные, огнемёты и миниганы шумят на всю округу)")]
         [Min(0f)] public float strengthPerTurretUpgrade = 3f;
+        // 25.12: турелей до 8 — каждая сверх четырёх усиливает орду, но меньше, чем стреляет сама (даже осенью с эфиром)
+        [Tooltip("Сколько турелей не привлекают лишнюю орду")]
+        [Min(0)] public int freeTurrets = 4;
+        [Tooltip("+ к силе: такая доля огня каждой турели сверх freeTurrets. Больше ~0,2 — лишняя турель осенью станет во вред")]
+        [Range(0f, 1f)] public float extraTurretShare = 0.2f;
         // Плейтест 18.12: у пассивного лагеря (мало построек и людей) орда не росла всю неделю — оборона переставала быть решением
         [Tooltip("+ к силе за каждые реальные сутки с начала игры")]
         [Min(0f)] public float strengthPerDay = 1f;

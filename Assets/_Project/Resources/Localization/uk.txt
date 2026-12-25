@@ -956,6 +956,16 @@ ui.camp.cost_item	{1} {0}
 ui.camp.cost_progress	{0} {1}/{2}
 ui.camp.free	безкоштовно
 ui.camp.reason_max_count	Уже збудовано (максимум {0})
+ui.camp.reason_max_count_home	Максимум {0}. З Домом {1} рів. — до {2}
+ui.move.button	Переставити (безкоштовно)
+ui.move.choose_lot	Куди переставити «{0}»? Натисни на місце зі значком. Якщо там споруда — вони поміняються місцями
+ui.move.reason_building	спершу заверши будівництво
+ui.move.reason_crafting	спершу дочекайся, поки зроблять річ
+ui.move.reason_battle	не під час бою
+ui.move.reason_no_place	немає відповідного місця
+ui.move.reason_far	підійди ближче
+ui.base.interact_move	Переставити сюди\n{0}
+ui.base.interact_swap	Поміняти місцями\n{0} і {1}
 ui.camp.reason_requires	Потрібно: {0} рів. {1}
 ui.camp.debug_finish	Добудувати зараз\n(налагодження)
 ui.camp.debug_skip_hour	Промотати 1 годину\n(налагодження)

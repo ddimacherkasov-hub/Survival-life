@@ -956,6 +956,16 @@ ui.camp.cost_item	{1} {0}
 ui.camp.cost_progress	{0} {1}/{2}
 ui.camp.free	free
 ui.camp.reason_max_count	Already built (max {0})
+ui.camp.reason_max_count_home	Max {0}. House lvl {1} allows {2}
+ui.move.button	Move (free)
+ui.move.choose_lot	Where to move "{0}"? Tap a marked spot. If a building is there, they swap places
+ui.move.reason_building	finish construction first
+ui.move.reason_crafting	wait until crafting is done
+ui.move.reason_battle	not during a battle
+ui.move.reason_no_place	no suitable spot
+ui.move.reason_far	come closer
+ui.base.interact_move	Move here\n{0}
+ui.base.interact_swap	Swap\n{0} and {1}
 ui.camp.reason_requires	Requires: {0} lvl {1}
 ui.camp.debug_finish	Finish now\n(debug)
 ui.camp.debug_skip_hour	Skip 1 hour\n(debug)

@@ -240,6 +240,8 @@ namespace SurvivalLife.Camp
         public LotSize lotSize = LotSize.Small;
         [Tooltip("Сколько таких построек можно иметь")]
         [Min(1)] public int maxCount = 1;
+        [Tooltip("На сколько это число больше с каждым уровнем Дома после 1-го (турели: 4, 6, 8)")]
+        [Min(0)] public int extraPerHomeLevel;
         [Tooltip("Есть на ферме с самого начала (уровень 1 без постройки)")]
         public bool builtAtStart;
 
@@ -259,6 +261,9 @@ namespace SurvivalLife.Camp
         [Header("Интерьер")]
         [Tooltip("Какую мебель можно ставить внутрь (если у уровня есть сетка)")]
         public List<FurnitureData> interiorFurniture = new List<FurnitureData>();
+
+        /// <summary>Сколько таких построек можно иметь при Доме этого уровня.</summary>
+        public int MaxCountAt(int homeLevel) => maxCount + extraPerHomeLevel * Mathf.Max(0, homeLevel - 1);
 
         public FurnitureData GetFurniture(string furnitureId) => interiorFurniture.Find(f => f != null && f.id == furnitureId);
 

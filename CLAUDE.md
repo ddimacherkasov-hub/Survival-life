@@ -24,6 +24,7 @@
   - `Create Raid Prototype Scene` / `Create Base Prototype Scene` — пересоздают сцену целиком.
 - Генераторы: `Scripts/Editor/PrototypeSceneBuilder.cs`, `BaseSceneBuilder.cs`, `ItemsMenu.cs`, `BuildingsMenu.cs`.
 - Новое на сцене добавляй **через генератор**, а не руками в сцене — иначе пропадёт при пересоздании.
+- Новый участок у ограды (`LotSpec`) не должен закрывать проход, через который орда ломает ограду (`Camp/FenceBreach.cs`): у каждого места должен остаться свой пролёт. Предел построек, растущий с Домом, — `extraPerHomeLevel` в `BuildingData`.
 - Префабы `P_Zombie`, `P_ItemPickup`, `P_Grenade` пересоздаются генератором рейда; `P_Bullet` создаётся один раз.
 - Пересоздаёт сцены **один человек за раз** (договориться в чате), потом коммит + пуш. Второй делает `git pull`.
 

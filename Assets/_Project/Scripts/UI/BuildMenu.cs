@@ -198,7 +198,7 @@ namespace SurvivalLife.UI
                         UiFormat.Time(first.buildTimeSeconds));
                 string label = Loc.Format("ui.build.card",
                     Loc.Get(data.nameKey),
-                    Loc.Format("ui.build.count", camp.CountBuildings(data), data.maxCount),
+                    Loc.Format("ui.build.count", camp.CountBuildings(data), camp.MaxCountOf(data)),
                     costLine,
                     StatusText(data, check),
                     UiFormat.Purpose(data));
@@ -274,7 +274,7 @@ namespace SurvivalLife.UI
             switch (check.Code)
             {
                 case BuildCheck.MaxCount:
-                    return UiFormat.Warning(Loc.Format("ui.camp.reason_max_count", data.maxCount));
+                    return UiFormat.Warning(UiFormat.MaxCount(data, camp));
                 case BuildCheck.Requirement:
                     return UiFormat.Warning(Loc.Format("ui.camp.reason_requires",
                         Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level));
@@ -333,10 +333,16 @@ namespace SurvivalLife.UI
             if (hintRoot != null)
             {
                 hintRoot.SetActive(data != null);
+                if (data != null)
+                {
+                    // На планшете кнопка паузы стоит ниже — подсказка под ней, иначе закрыта «Отмена»
+                    var hintRect = (RectTransform)hintRoot.transform;
+                    hintRect.anchoredPosition = new Vector2(hintRect.anchoredPosition.x, PauseMenu.LowOnBase ? -204f : -120f);
+                }
             }
             if (data != null)
             {
-                SetText(hintText, Loc.Format("ui.build.choose_lot", Loc.Get(data.nameKey)));
+                SetText(hintText, Loc.Format(camp.Moving != null ? "ui.move.choose_lot" : "ui.build.choose_lot", Loc.Get(data.nameKey)));
             }
         }
 
