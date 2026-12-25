@@ -1,4 +1,5 @@
 // Зоны на земле: предупреждение об атаке (круг и полоса), трещины после топота, метка цели автоприцела.
+// Рисунок как в комиксе: тёмная тушь у края, лучи тушью к центру удара, заливка-жар растёт к краю; на полосе — бегущие стрелки.
 // Одна прозрачная плоскость и одна текстура — дёшево для телефона. Граница зоны — ровно край фигуры:
 // неровность идёт только внутрь, поэтому край совпадает с радиусом урона.
 Shader "SurvivalLife/AttackZone"
@@ -59,6 +60,20 @@ Shader "SurvivalLife/AttackZone"
                 return half4((color * alpha + under.rgb * under.a * (1 - alpha)) / max(a, 0.001), a);
             }
 
+            float Rand(float n) { return frac(sin(n * 127.1 + 3.7) * 43758.5453); }
+
+            // Лучи от края к центру: клинья разной длины и толщины. Больше нуля — внутри луча, в метрах
+            float Rays(float2 p, float r, float edge, float length)
+            {
+                float count = max(14, round(6.2832 * _Zone.x * 2));
+                float u = (atan2(p.y, p.x) * 0.1591549 + 0.5) * count;
+                float n = min(floor(u), count - 1);
+                float k = Rand(n);
+                float reach = length * (0.25 + 0.75 * k * k) * (1 + 0.1 * sin(_Time.y * 5 + k * 40));
+                float side = abs(u - n - 0.5 - (Rand(n + 5) - 0.5) * 0.3);
+                return ((1 - edge / reach) * (0.15 + 0.17 * Rand(n + 17)) - side) * 6.2832 * r * _Zone.x / count;
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 m = i.p * _Zone.xy;         // метры от центра
@@ -96,35 +111,50 @@ Shader "SurvivalLife/AttackZone"
                 // Дошла ли заливка до этой точки; фронт чуть рваный, к моменту удара — ровно край
                 float along = isLine ? (m.y + _Zone.y) / (2 * _Zone.y) : r;
                 float metres = isLine ? 2 * _Zone.y : _Zone.x;
-                float behind = (progress - along) * metres + (noise - 0.5) * 0.5 * (1 - progress);
+                float behind = (progress - along) * metres + (noise - 0.5) * 0.45 * (1 - progress);
                 half filled = smoothstep(0, max(aa, 0.03), behind);
                 half hot = smoothstep(0.8, 1, progress);   // перед самым ударом зона разгорается
+                half3 ink = half3(0.030, 0.002, 0.002);
 
-                half3 orange = lerp(half3(1.000, 0.107, 0.006), half3(1.000, 0.263, 0.020), hot);
-                half4 c = half4(_BaseColor.rgb * 0.75, 0.20 + 0.22 * noise);
-                c = Over(c, orange, filled * (0.22 + 0.34 * noise + 0.14 * hot));
+                // Середина почти прозрачная — видно землю и врагов; к краю темнее
+                half4 c = half4(0.20, 0.008, 0.006, 0.14 + 0.34 * (1 - smoothstep(0, 0.55 * _Zone.x, edge)));
+                // Жар: ярче всего у фронта, позади остывает
+                half tail = exp(-max(behind, 0) / (0.3 * metres));
+                c = Over(c, lerp(half3(0.80, 0.030, 0.006), half3(1.000, 0.200, 0.012), hot),
+                    filled * (0.16 + 0.34 * tail + 0.22 * hot) * (0.8 + 0.4 * noise));
+
+                if (!isLine)
+                {
+                    float reach = min(0.62 * _Zone.x, 2.4);
+                    float ray = Rays(i.p, r, edge, reach);
+                    c = Over(c, ink, 0.8 * smoothstep(0, aa, ray));
+                    c = Over(c, lerp(half3(0.85, 0.045, 0.010), half3(1.000, 0.360, 0.050), max(hot, 0.55 * filled)),
+                        smoothstep(0.045, 0.045 + aa, ray) * saturate(1 - edge / reach * 0.75));
+                }
+
+                // Светящийся фронт заливки
+                c = Over(c, half3(1.000, 0.420, 0.070), exp(-behind * behind / 0.0049) * 0.9 * step(0.02, progress) * (1 - hot));
 
                 if (isLine)
                 {
-                    // Шевроны показывают, куда пойдёт удар
-                    float v = frac((m.y + _Zone.y + abs(m.x)) / 1.6);
-                    c = Over(c, half3(1.000, 0.477, 0.100), smoothstep(0.70, 0.74, v) * (0.16 + 0.24 * filled));
+                    // Стрелки кистью бегут туда, куда пойдёт удар
+                    float wobble = (noise - 0.5) * 0.25;
+                    float v = frac((m.y + _Zone.y - _Time.y * 2.2 + abs(m.x) * 0.8 + wobble) / 2.2);
+                    half inside = smoothstep(0.30, 0.36, edge + wobble * 0.4);
+                    c = Over(c, ink, 0.75 * inside * smoothstep(0.58, 0.61, v) * (1 - smoothstep(0.83, 0.86, v)));
+                    c = Over(c, lerp(half3(0.85, 0.060, 0.012), half3(1.000, 0.500, 0.100), filled),
+                        inside * (0.55 + 0.4 * filled) * smoothstep(0.62, 0.65, v) * (1 - smoothstep(0.79, 0.82, v)));
                 }
-
-                // Яркая полоска на фронте заливки
-                float front = 1 - saturate(abs(behind) / 0.09);
-                c = Over(c, half3(1.000, 0.604, 0.133), front * 0.75 * step(0.02, progress) * (1 - hot));
 
                 // Трещины растут вместе с заливкой
                 half crack = smoothstep(0.35, 0.6, cracks) * _Cracks * filled;
                 c = Over(c, half3(1.000, 0.570, 0.100), smoothstep(0.08, 0.4, cracks) * _Cracks * filled * 0.55);
                 c = Over(c, half3(0.033, 0.004, 0.002), crack * 0.95);
 
-                // Край: снаружи тонкая тёмная линия, внутри яркая полоса с рваным внутренним краем
-                float band = 0.10 + 0.26 * noise * noise + 0.04 * hot;
-                half3 bright = lerp(half3(1.000, 0.051, 0.007), half3(1.000, 0.393, 0.040), hot);
-                c = Over(c, bright, 1 - smoothstep(band, band + max(aa, 0.03), edge));
-                c = Over(c, half3(0.064, 0.002, 0.001), 0.85 * (1 - smoothstep(0.035, 0.035 + aa, edge)));
+                // Край — ровно граница удара: снаружи линия тушью, внутри яркая полоса
+                float band = 0.10 + (isLine ? 0.20 : 0.08) * noise * noise + 0.03 * hot;
+                c = Over(c, lerp(half3(0.95, 0.030, 0.008), half3(1.000, 0.420, 0.050), hot), 1 - smoothstep(band, band + max(aa, 0.02), edge));
+                c = Over(c, half3(0.035, 0.001, 0.001), 0.95 * (1 - smoothstep(0.04, 0.04 + aa, edge)));
                 c.a *= smoothstep(0, aa, edge) * _Zone.w;
                 return c;
             }
