@@ -550,7 +550,8 @@ namespace SurvivalLife.Save
 
         /// <summary>
         /// Конец рейда. Выжил — всё из рейдового рюкзака остаётся у героя (<see cref="Carried"/>): снаряжение — на
-        /// следующий рейд, добычу он сложит у склада. Погиб — всё, что брал с собой, пропало.
+        /// следующий рейд, добычу он сложит у склада. Погиб — остаются броня и стволы, с которыми пришёл, и половина
+        /// патронов (<see cref="KeptAfterDeath"/>), остальное пропало.
         /// </summary>
         public void CompleteRaid(bool survived, Inventory raidPack)
         {
@@ -572,10 +573,10 @@ namespace SurvivalLife.Save
                         continue;
                     }
                     Merge(result.Items, stack.item, stack.count);
-                    if (survived)
-                    {
-                        Merge(carried, stack.item, stack.count);
-                    }
+                }
+                foreach (ItemStack stack in survived ? result.Items : KeptAfterDeath(result.Items))
+                {
+                    Merge(carried, stack.item, stack.count);
                 }
                 if (survived)
                 {
@@ -585,6 +586,8 @@ namespace SurvivalLife.Save
 
             LastRaid = result;
             pendingLoadout = null;
+            raidGear.Clear();
+            raidKeep.Clear();
             AddStat(StatRaids, 1, false);
             if (survived)
             {
@@ -828,6 +831,8 @@ namespace SurvivalLife.Save
             Camp = new CampState();
             LastRaid = null;
             pendingLoadout = null;
+            raidGear.Clear();
+            raidKeep.Clear();
             selectedLocationId = null;
             currentLocationId = null;
             kit.Clear();
@@ -890,6 +895,7 @@ namespace SurvivalLife.Save
             var data = new SaveData { version = SaveVersion, camp = Camp, selectedLocation = selectedLocationId };
             WriteStacks(stash, data.stash);
             WriteStacks(carried, data.carried);
+            WriteStacks(raidKeep, data.carried); // рейд идёт: закроют игру — это как гибель
             EnsureKit();
             foreach (KeyValuePair<ItemData, int> pair in kit)
             {

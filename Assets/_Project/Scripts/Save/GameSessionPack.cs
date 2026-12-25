@@ -541,7 +541,9 @@ namespace SurvivalLife.Save
             {
                 return loadout;
             }
-            MeasurePack(null, loadout);
+            PackUse use = MeasurePack(null, loadout);
+            raidGear.Clear();
+            raidGear.UnionWith(use.OnHero);
             foreach (ItemStack taken in loadout)
             {
                 ItemStack stack = carried.Find(s => s.item == taken.item);
@@ -566,7 +568,43 @@ namespace SurvivalLife.Save
                     pistolAmmo.count = EmergencyAmmo;
                 }
             }
+            raidKeep.Clear();
+            var left = new List<ItemStack>();
+            foreach (ItemStack taken in loadout)
+            {
+                Merge(left, taken.item, taken.count);
+            }
+            raidKeep.AddRange(KeptAfterDeath(left));
             return loadout;
+        }
+
+        // ---------- Гибель ----------
+
+        // Надетая броня и стволы в слотах, с которыми герой ушёл в этот рейд
+        private readonly HashSet<ItemData> raidGear = new HashSet<ItemData>();
+        // Что останется, если игру закроют посреди рейда (пишется в сохранение вместе с рюкзаком)
+        private readonly List<ItemStack> raidKeep = new List<ItemStack>();
+
+        /// <summary>
+        /// Что остаётся у погибшего героя: броня и стволы, с которыми он пришёл (даже если снял их в рюкзак), и половина
+        /// каждого вида патронов, с округлением вверх. Найденное в этом рейде пропадает. Оставленное вычитается из
+        /// <paramref name="items"/>: там остаётся только потерянное.
+        /// </summary>
+        private List<ItemStack> KeptAfterDeath(List<ItemStack> items)
+        {
+            var kept = new List<ItemStack>();
+            foreach (ItemStack stack in items)
+            {
+                int count = raidGear.Contains(stack.item) ? 1
+                    : stack.item.category == ItemCategory.Ammo ? (stack.count + 1) / 2 : 0;
+                if (count > 0)
+                {
+                    kept.Add(new ItemStack(stack.item, count));
+                    stack.count -= count;
+                }
+            }
+            items.RemoveAll(stack => stack.IsEmpty);
+            return kept;
         }
     }
 }

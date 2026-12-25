@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SurvivalLife.Player
 {
     /// <summary>
-    /// Смерть героя: всё, что было в рюкзаке, потеряно; через паузу — возврат на базу.
+    /// Смерть героя: добыча потеряна, броня, стволы и половина патронов остаются (GameSession); через паузу — возврат на базу.
     /// </summary>
     [RequireComponent(typeof(Health))]
     public class PlayerDeath : MonoBehaviour

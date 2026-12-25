@@ -184,12 +184,17 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            resultText.text = Loc.Get(last.Survived ? "ui.base.raid_success" : "ui.base.raid_failed");
+            resultText.text = Loc.Get(last.Survived ? "ui.base.raid_success"
+                : last.Items.Count > 0 ? "ui.base.raid_failed" : "ui.base.raid_failed_nothing");
             resultText.color = last.Survived ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.55f, 0.5f);
             var loot = new ItemListView(resultText);
             loot.Begin();
             // Новая локация — первой строкой: добычи бывает больше, чем видно без прокрутки
             AddOpened(loot, current, last.FirstPassed);
+            if (!last.Survived)
+            {
+                loot.AddRow(Loc.Get("ui.base.raid_failed_kept")); // тоже сверху, пока не прокрутил список потерь
+            }
             // Снаряжение и так остаётся при герое: в итоге — только то, что он принёс нового
             loot.AddItems(last.Survived ? NewLoot(current, last.Items) : last.Items);
             if (last.Survived && current.LootTotal > 0)

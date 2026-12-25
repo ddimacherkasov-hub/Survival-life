@@ -154,8 +154,8 @@ tutorial.raid_bag.touch	"To check what I've got — the backpack, button at the 
 tutorial.raid_bag.pc	"To check what I've got — the backpack, {key:bag}. I can put on armor and drop junk there too."
 tutorial.raid_heal.touch	"Got hit… I have a bandage — the green button, I'll patch up."
 tutorial.raid_heal.pc	"Got hit… I have a bandage — {key:heal}, I'll patch up."
-tutorial.raid_extract.touch	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, everything in the backpack is lost."
-tutorial.raid_extract.pc	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, everything in the backpack is lost."
+tutorial.raid_extract.touch	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, the loot is lost: only my armor, weapons and half the ammo stay."
+tutorial.raid_extract.pc	"Time to go home. The exit is the green circle, the arrow at the screen edge points to it. I stand in it and I'm back at the farm. If I die, the loot is lost: only my armor, weapons and half the ammo stay."
 ui.quests.toast_new_personal	Willy: "{0}"
 ui.quests.diary	Grandpa's diary
 ui.quests.record_page	{0} of {1}
@@ -764,6 +764,8 @@ ui.base.debug_fold	Debug
 ui.base.reset_save	Reset save
 ui.base.raid_success	Raid successful! Brought back:
 ui.base.raid_failed	You died. Lost:
+ui.base.raid_failed_nothing	You died. You had no loot on you.
+ui.base.raid_failed_kept	Willy kept the armor, weapons and half the ammo.
 ui.base.nothing	nothing
 ui.base.first_visit	Grandpa's farm. The gate is wide open, the house is silent.\n— Grandpa, where are you?..
 ui.base.debug_resources	+{0} resources (debug)
@@ -1253,7 +1255,7 @@ ui.pause.settings	Settings
 ui.pause.exit	Exit to menu
 ui.pause.exit_raid	Leave raid
 ui.pause.exit_confirm	Exit to the main menu?\nThe game will be saved. Construction and seasons keep going without you.
-ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: everything in the backpack and unloaded loot will be lost, raid XP will be gone.
+ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: the loot in the backpack and raid XP will be lost. Armor, weapons and half the ammo stay.
 ui.pause.exit_yes	Exit
 ui.raid.rescue.call	Someone is calling for help!
 ui.raid.rescue.freeing	Untying… {0}%
