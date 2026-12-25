@@ -36,6 +36,7 @@ Shader "SurvivalLife/Props/SchoolBusPaint"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/_Project/Art/Shaders/Haze.hlsl"
+            #include "Assets/_Project/Art/Shaders/HeroLamp.hlsl"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap);
@@ -110,6 +111,7 @@ Shader "SurvivalLife/Props/SchoolBusPaint"
                 half3 light = fill + key.color * diffuse * lerp(.55 * (1 - _SLFill.a), 1, key.shadowAttenuation);
                 half rim = pow(1 - saturate(dot(n,v)), 3) * saturate(dot(n, float3(-.72,.69,0)));
                 half3 color = paint * light * _Exposure + half3(.72,.85,1) * rim * _Rim;
+                color += paint * HeroLamp(i.world, n);
                 // Preserve local light from campfires and flashes on the painted characters.
                 #if defined(_ADDITIONAL_LIGHTS) || defined(_CLUSTER_LIGHT_LOOP)
                     InputData inputData = (InputData)0;

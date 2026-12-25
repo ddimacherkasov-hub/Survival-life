@@ -158,6 +158,19 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 160
+  - id: amb_rain
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: ee56ce6462e46504f84353635bc83a64, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
   - id: amb_treatment_plant
     channel: 3
     clips:

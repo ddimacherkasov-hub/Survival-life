@@ -15,6 +15,7 @@
 - Неймспейсы: `SurvivalLife.<Папка>` (Core, Player, Combat, Enemies, Items, Raid, Camp, Quests, Save, UI, Localization, Visual, EditorTools).
 - 3D-модели: FBX в `Art/Models/Characters/<id>.fbx` и `Art/Animations/Zombie|Human/`, меню **Survival Life → Models** (Build Animators, Setup Skins). Модель — только вид (`CharacterVisual`), коллайдеры и хитбоксы остаются у «кубиков». Подробно — `Docs/02_Design/Models_Plan.md`.
 - Комиксы: картинки и места надписей — `Art/Comics/<имя>/`, меню **Survival Life → Comics → Build Comics** собирает `Resources/Comics/<имя>.asset`. `intro` — при новой игре, имя как id локации — после первой победы над её боссом. Тексты — ключи `comic.*`, переносы строк в них стоят под рисунок.
+- Ночь, дождь и туман в рейде: правила, свет и шансы — `Resources/RaidConditions.asset`, всё ставит `Raid/RaidWeatherView` при загрузке сцены. Зрение, слух, автоприцел и число зомби умножать на `RaidConditions.*`. Новый шейдер для предметов в рейде должен звать `HeroLamp()` (`Art/Shaders/HeroLamp.hlsl`), иначе фонарь его не осветит; пол помещения — объект `Floor_…`, там не идёт дождь.
 - Скрипты редактора — в `Scripts/Editor/` (отдельная editor-сборка).
 
 ## Как устроены сцены (ВАЖНО)

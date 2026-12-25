@@ -111,7 +111,7 @@ namespace SurvivalLife.Enemies
 
         private void OnNoise(Vector3 position, float radius)
         {
-            if (!awake && Hears(position, radius))
+            if (!awake && Hears(position, radius * RaidConditions.EnemyHearing))
             {
                 WakeAll(position);
             }

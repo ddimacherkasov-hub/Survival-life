@@ -80,6 +80,7 @@ Shader "SurvivalLife/Props/ExitFlag"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/_Project/Art/Shaders/Haze.hlsl"
+            #include "Assets/_Project/Art/Shaders/HeroLamp.hlsl"
             struct Attributes
             {
                 float3 pos : POSITION; float3 normal : NORMAL; float4 tangent : TANGENT; float2 uv : TEXCOORD0; half4 color : COLOR;
@@ -122,6 +123,7 @@ Shader "SurvivalLife/Props/ExitFlag"
                 half3 light = fill + key.color * diffuse * lerp(.55 * (1 - _SLFill.a), 1, key.shadowAttenuation);
                 half rim = pow(1 - saturate(dot(n,v)), 3) * saturate(dot(n, float3(-.72,.69,0)));
                 half3 color = paint * light * _Exposure + half3(.72,.85,1) * rim * _Rim;
+                color += paint * HeroLamp(i.world, n);
                 #if defined(_ADDITIONAL_LIGHTS) || defined(_CLUSTER_LIGHT_LOOP)
                     InputData inputData = (InputData)0;
                     inputData.positionWS = i.world;

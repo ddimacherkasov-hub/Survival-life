@@ -61,7 +61,7 @@ namespace SurvivalLife.Raid
                 return;
             }
             // Стрельба совсем рядом будит
-            if ((position - transform.position).sqrMagnitude <= (radius * 0.35f) * (radius * 0.35f))
+            if ((position - transform.position).sqrMagnitude <= Mathf.Pow(radius * 0.35f * RaidConditions.EnemyHearing, 2f))
             {
                 StartCoroutine(Rise());
             }

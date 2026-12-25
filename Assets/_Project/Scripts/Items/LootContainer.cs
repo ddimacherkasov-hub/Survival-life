@@ -56,9 +56,10 @@ namespace SurvivalLife.Items
             {
                 var rolled = new System.Collections.Generic.List<ItemStack>(lootTable.Roll());
 
-                // Удача (навык): шанс на лишний предмет
+                // Удача (навык) и ночь: шанс на лишний предмет
                 var skills = inventory != null ? inventory.GetComponent<SurvivalLife.Player.PlayerSkills>() : null;
-                if (skills != null && skills.LuckChance > 0f && Random.value < skills.LuckChance)
+                float luck = (skills != null ? skills.LuckChance : 0f) + RaidConditions.ExtraLoot; // ночью ящики богаче
+                if (luck > 0f && Random.value < luck)
                 {
                     foreach (ItemStack extra in lootTable.Roll())
                     {

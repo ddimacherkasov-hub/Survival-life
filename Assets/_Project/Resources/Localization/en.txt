@@ -838,6 +838,16 @@ ui.base.location_closed	{0} (locked)
 ui.base.location_opened	New location unlocked: {0}
 ui.location.reward_left	the boss still has a part: {0}
 ui.location.boss_defeated	Boss defeated
+ui.condition.title	{0}, {1}
+ui.condition.day	Day
+ui.condition.night	Night
+ui.condition.clear	clear
+ui.condition.rain	rain
+ui.condition.fog	fog
+ui.condition.weather	Weather: {0}
+ui.condition.night_rules	Night: enemies see less, but there are more zombies. Richer crates
+ui.condition.rain_rules	Rain: enemies hear shots only up close
+ui.condition.fog_rules	Fog: everyone sees less far, auto-aim too
 ui.location.locked_radio	All radio parts must be in the tower: {0} of {1}
 ui.location.locked_visit	Locked: first come back alive from {0}
 ui.location.locked_boss	Locked: defeat {0} first

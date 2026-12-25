@@ -58,6 +58,10 @@ namespace SurvivalLife.UI
         private int startFontSize;
         private Button refillButton;
         private Button unloadButton;
+        private GameObject conditionRow;
+        private Button dayButton;
+        private Button nightButton;
+        private Text conditionText;
         private SurvivalLife.Camp.RadioEventController radioEvents;
         private SurvivalLife.Quests.QuestController quests;
         private Color startColor;
@@ -128,6 +132,7 @@ namespace SurvivalLife.UI
             SetText(closeLabel, Loc.Get("ui.loadout.cancel"));
             SetText(emptyText, Loc.Get("ui.loadout.empty"));
             BuildPackRow();
+            BuildConditionRow();
             ResetConfirm();
             Close();
         }
@@ -157,6 +162,70 @@ namespace SurvivalLife.UI
             {
                 button.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             }
+        }
+
+        /// <summary>Строка под локацией: «День / Ночь» — выбор игрока, рядом погода и что всё это меняет.</summary>
+        private void BuildConditionRow()
+        {
+            if (locationText == null)
+            {
+                return;
+            }
+            const float height = 96f, buttonWidth = 132f;
+            Transform location = locationText.transform.parent;
+            conditionRow = new GameObject("ConditionRow", typeof(RectTransform), typeof(LayoutElement));
+            conditionRow.transform.SetParent(location.parent, false);
+            conditionRow.transform.SetSiblingIndex(location.GetSiblingIndex() + 1);
+            var size = conditionRow.GetComponent<LayoutElement>();
+            size.minHeight = height;
+            size.preferredHeight = height;
+            dayButton = MenuUi.Button(conditionRow.transform, "Day", Loc.Get("ui.condition.day"), Vector2.zero,
+                new Vector2(buttonWidth, 72f), () => ChooseNight(false), null, 30);
+            nightButton = MenuUi.Button(conditionRow.transform, "Night", Loc.Get("ui.condition.night"), Vector2.zero,
+                new Vector2(buttonWidth, 72f), () => ChooseNight(true), null, 30);
+            Pin(dayButton, buttonWidth * 0.5f);
+            Pin(nightButton, buttonWidth * 1.5f + 8f);
+
+            conditionText = MenuUi.Label(conditionRow.transform, "Condition", string.Empty, 24, TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero);
+            RectTransform box = conditionText.rectTransform;
+            box.anchorMin = Vector2.zero;
+            box.anchorMax = Vector2.one;
+            box.offsetMin = new Vector2(buttonWidth * 2f + 28f, 0f);
+            box.offsetMax = Vector2.zero;
+            conditionText.lineSpacing = 0.9f;
+        }
+
+        private static void Pin(Button button, float x)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(x, 0f);
+        }
+
+        private void ChooseNight(bool night)
+        {
+            session.RaidAtNight = night;
+            Refresh();
+        }
+
+        private void RefreshCondition(LocationData location, bool canGo)
+        {
+            if (conditionRow == null)
+            {
+                return;
+            }
+            conditionRow.SetActive(canGo && session.HasConditions(location));
+            if (!conditionRow.activeSelf)
+            {
+                return;
+            }
+            bool night = session.RaidAtNight;
+            dayButton.image.color = night ? MenuUi.ButtonColor : MenuUi.AccentColor;
+            nightButton.image.color = night ? MenuUi.AccentColor : MenuUi.ButtonColor;
+            var condition = new RaidCondition(night, session.RaidForecast(location));
+            string rules = RaidConditionText.Rules(condition);
+            SetText(conditionText, "<b>" + Loc.Format("ui.condition.weather", RaidConditionText.Weather(condition.Weather)) + "</b>" +
+                (rules.Length > 0 ? "\n" + rules : string.Empty));
         }
 
         private void Update()
@@ -247,6 +316,7 @@ namespace SurvivalLife.UI
                 // Закрытая локация — кнопка серая (стандартное затемнение на красном почти не видно)
                 startButton.image.color = canGo ? startColor : new Color(0.32f, 0.32f, 0.32f, startColor.a);
             }
+            RefreshCondition(location, canGo);
             bool many = session.Locations != null && session.Locations.Locations.Count > 1;
             if (locationPrev != null)
             {

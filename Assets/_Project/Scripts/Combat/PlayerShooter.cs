@@ -968,6 +968,7 @@ namespace SurvivalLife.Combat
             Health best = null;
             float bestScore = float.MaxValue;
             Vector3 origin = MuzzleOrigin;
+            float seenRange = maxRange * SurvivalLife.Core.RaidConditions.AutoAim; // туман
 
             var all = Health.All;
             for (int i = 0; i < all.Count; i++)
@@ -982,7 +983,8 @@ namespace SurvivalLife.Combat
                 point.y = origin.y;
                 Vector3 toTarget = point - origin;
                 float distance = toTarget.magnitude;
-                if (distance > maxRange || distance < 0.01f)
+                if (distance > maxRange || distance < 0.01f ||
+                    (distance > seenRange && !candidate.TryGetComponent(out SurvivalLife.Enemies.BossBase _))) // босса видно и в тумане
                 {
                     continue;
                 }

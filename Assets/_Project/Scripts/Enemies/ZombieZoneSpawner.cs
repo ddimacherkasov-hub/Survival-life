@@ -138,7 +138,7 @@ namespace SurvivalLife.Enemies
             UpdateDormancy();
         }
 
-        private int Population(Zone zone) => Mathf.RoundToInt(zone.population * populationMultiplier);
+        private int Population(Zone zone) => Mathf.RoundToInt(zone.population * populationMultiplier * RaidConditions.Zombies);
 
         private bool PlayerFarFrom(Zone zone)
         {
@@ -188,7 +188,7 @@ namespace SurvivalLife.Enemies
             }
         }
 
-        private void OnNoise(Vector3 position, float radius) => WakeSleepers(position, radius, 0f);
+        private void OnNoise(Vector3 position, float radius) => WakeSleepers(position, radius * RaidConditions.EnemyHearing, 0f);
 
         /// <summary>Сигнализация: спящие в радиусе просыпаются и бегут к герою, а не к машине.</summary>
         private void OnAlarm(Vector3 position, float radius, float seconds) => WakeSleepers(position, radius, seconds);

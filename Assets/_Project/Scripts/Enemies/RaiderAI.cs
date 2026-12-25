@@ -246,7 +246,7 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
-            if (Vector3.Distance(transform.position, position) > radius * data.hearingMultiplier)
+            if (Vector3.Distance(transform.position, position) > radius * data.hearingMultiplier * RaidConditions.EnemyHearing)
             {
                 return;
             }
@@ -792,7 +792,7 @@ namespace SurvivalLife.Enemies
             Vector3 targetPoint = other.transform.position + Vector3.up * 0.3f;
             Vector3 to = targetPoint - eye;
             float distance = to.magnitude;
-            if (distance > data.sightDistance)
+            if (distance > data.sightDistance * RaidConditions.EnemySight)
             {
                 return false;
             }

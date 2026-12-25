@@ -43,6 +43,26 @@ namespace SurvivalLife.Visual
         /// <summary>Камеру отдалили — край кадра дальше.</summary>
         private float HideDistance => hideDistance * (view != null ? Mathf.Max(1f, view.Zoom) : 1f);
 
+        /// <summary>Ночью пыль темнее; в дождь и туман (<paramref name="calm"/>) её нет совсем. Звать до Start.</summary>
+        public void SetAir(Color tint, bool calm)
+        {
+            if (calm)
+            {
+                dust = new ParticleSystem[0]; // без Start не заиграет: сама по себе пыль не включается
+            }
+            foreach (ParticleSystem system in GetComponentsInChildren<ParticleSystem>())
+            {
+                ParticleSystem.MainModule main = system.main;
+                Color color = main.startColor.color * tint;
+                color.a = main.startColor.color.a;
+                main.startColor = color;
+                if (calm)
+                {
+                    system.gameObject.SetActive(false);
+                }
+            }
+        }
+
         private void Start()
         {
             GameObject go = GameObject.FindWithTag("Player");

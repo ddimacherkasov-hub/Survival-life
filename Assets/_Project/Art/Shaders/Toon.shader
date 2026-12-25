@@ -100,6 +100,7 @@ Shader "SurvivalLife/Toon"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/_Project/Art/Shaders/HeroLamp.hlsl"
 
             struct Attributes
             {
@@ -187,6 +188,7 @@ Shader "SurvivalLife/Toon"
                     color += albedo * light.color * light.distanceAttenuation * light.shadowAttenuation * band;
                 LIGHT_LOOP_END
             #endif
+                color += albedo * HeroLamp(input.positionWS, normalWS);
 
             #if defined(_EMISSION)
                 color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;

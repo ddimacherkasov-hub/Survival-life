@@ -622,7 +622,7 @@ namespace SurvivalLife.Enemies
                 return; // враг перед ним — на шум не отвлекается
             }
 
-            if (Vector3.Distance(transform.position, position) > radius * hearingMultiplier * StealthFactor())
+            if (Vector3.Distance(transform.position, position) > radius * hearingMultiplier * StealthFactor() * RaidConditions.EnemyHearing)
             {
                 return;
             }
@@ -656,7 +656,7 @@ namespace SurvivalLife.Enemies
             Vector3 toTarget = candidate.transform.position - eye;
             float distance = toTarget.magnitude;
 
-            if (distance > sightDistance * StealthFactor() || distance < 0.01f)
+            if (distance > sightDistance * StealthFactor() * RaidConditions.EnemySight || distance < 0.01f)
             {
                 return false;
             }

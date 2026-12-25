@@ -838,6 +838,16 @@ ui.base.location_closed	{0} (закрито)
 ui.base.location_opened	Відкрито нову локацію: «{0}»
 ui.location.reward_left	деталь ще в боса: {0}
 ui.location.boss_defeated	Боса переможено
+ui.condition.title	{0}, {1}
+ui.condition.day	День
+ui.condition.night	Ніч
+ui.condition.clear	ясно
+ui.condition.rain	дощ
+ui.condition.fog	туман
+ui.condition.weather	Погода: {0}
+ui.condition.night_rules	Ніч: вороги бачать гірше, але зомбі більше. Ящики багатші
+ui.condition.rain_rules	Дощ: вороги чують постріли лише зблизька
+ui.condition.fog_rules	Туман: усі бачать ближче, автоприціл теж
 ui.location.locked_radio	Потрібні всі деталі радіо у вежі: {0} з {1}
 ui.location.locked_visit	Закрито: спершу повернися живим з локації «{0}»
 ui.location.locked_boss	Закрито: спершу переможи {0}

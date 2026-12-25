@@ -165,6 +165,7 @@ namespace SurvivalLife.Save
                 }
                 scene = location.sceneName;
             }
+            PlanCondition(location);
             pendingLoadout = PackForRaid();
             PrepareHeroHealth();
             LastRaid = null;
