@@ -32,6 +32,8 @@ MonoBehaviour:
   spreadAngle: 0.74
   range: 32
   bulletSpeed: 70
+  projectile: {fileID: 0}
+  blastRadius: 3.5
   dualWield: 0
   dualOffset: 0.32
   noiseRadius: 30

@@ -1188,6 +1188,349 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 180
     minLevel: 1
+  - id: craft_ammo_grenade
+    category: 0
+    output: {fileID: 11400000, guid: 97a6e479f3ef7fa439a3929800d15794, type: 2}
+    outputCount: 4
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 9
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    craftTimeSeconds: 180
+    minLevel: 4
+  - id: craft_compact_smg
+    category: 1
+    output: {fileID: 11400000, guid: 7fa0c28b61c081b46b855f11e0518e29, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 30
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 18
+    craftTimeSeconds: 480
+    minLevel: 3
+  - id: craft_combat_shotgun
+    category: 1
+    output: {fileID: 11400000, guid: fe070f1d89d89ff41bdee257c21e4b3c, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 1d2bc5217387be74c95001137ad0ddae, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 35
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 22
+    craftTimeSeconds: 600
+    minLevel: 4
+  - id: craft_battle_rifle
+    category: 1
+    output: {fileID: 11400000, guid: a558f42098836f140b95157fbe541d0c, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 12
+    craftTimeSeconds: 720
+    minLevel: 4
+  - id: craft_grenade_launcher
+    category: 1
+    output: {fileID: 11400000, guid: 71d43238ff7e2ef4e9df5a6cdcef9729, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 45
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 28
+    craftTimeSeconds: 900
+    minLevel: 4
+  - id: upgrade_compact_smg_2
+    category: 4
+    output: {fileID: 11400000, guid: ce98255c889f0ee4986398b68cc79676, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: 7fa0c28b61c081b46b855f11e0518e29, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 24
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 15
+    craftTimeSeconds: 300
+    minLevel: 4
+  - id: upgrade_compact_smg_3
+    category: 4
+    output: {fileID: 11400000, guid: a6476f464ba4ad140b50a99b7a66e374, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: ce98255c889f0ee4986398b68cc79676, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 34
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 22
+    craftTimeSeconds: 420
+    minLevel: 4
+  - id: upgrade_combat_shotgun_2
+    category: 4
+    output: {fileID: 11400000, guid: 02aa7f23236e9bd438d359335a116323, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: fe070f1d89d89ff41bdee257c21e4b3c, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 28
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 18
+    craftTimeSeconds: 360
+    minLevel: 4
+  - id: upgrade_combat_shotgun_3
+    category: 4
+    output: {fileID: 11400000, guid: add9ace23c34e774582aafa70e8802b0, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: 02aa7f23236e9bd438d359335a116323, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 26
+    craftTimeSeconds: 540
+    minLevel: 4
+  - id: upgrade_battle_rifle_2
+    category: 4
+    output: {fileID: 11400000, guid: 4ac8ca6398c8b6a45abbe37edcae491a, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: a558f42098836f140b95157fbe541d0c, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 24
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 14
+    craftTimeSeconds: 360
+    minLevel: 4
+  - id: upgrade_battle_rifle_3
+    category: 4
+    output: {fileID: 11400000, guid: 91d4e3a006187f34196e62682908bfd4, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: 4ac8ca6398c8b6a45abbe37edcae491a, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 34
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 20
+    craftTimeSeconds: 540
+    minLevel: 4
+  - id: upgrade_grenade_launcher_2
+    category: 4
+    output: {fileID: 11400000, guid: b4a085c9f78900e4bbd24ef41f6674b9, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: 71d43238ff7e2ef4e9df5a6cdcef9729, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 25
+    craftTimeSeconds: 540
+    minLevel: 4
+  - id: recycle_compact_smg
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 12
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 7
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 7fa0c28b61c081b46b855f11e0518e29, type: 2}
+      count: 1
+    craftTimeSeconds: 120
+    minLevel: 1
+  - id: recycle_combat_shotgun
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 18
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 10
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: fe070f1d89d89ff41bdee257c21e4b3c, type: 2}
+      count: 1
+    craftTimeSeconds: 150
+    minLevel: 1
+  - id: recycle_battle_rifle
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 16
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 9
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: a558f42098836f140b95157fbe541d0c, type: 2}
+      count: 1
+    craftTimeSeconds: 150
+    minLevel: 1
+  - id: recycle_grenade_launcher
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 24
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 14
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 71d43238ff7e2ef4e9df5a6cdcef9729, type: 2}
+      count: 1
+    craftTimeSeconds: 180
+    minLevel: 1
+  - id: recycle_compact_smg_2
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 21
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 13
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: ce98255c889f0ee4986398b68cc79676, type: 2}
+      count: 1
+    craftTimeSeconds: 150
+    minLevel: 1
+  - id: recycle_compact_smg_3
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 34
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 21
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: a6476f464ba4ad140b50a99b7a66e374, type: 2}
+      count: 1
+    craftTimeSeconds: 180
+    minLevel: 1
+  - id: recycle_combat_shotgun_2
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 28
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 17
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 02aa7f23236e9bd438d359335a116323, type: 2}
+      count: 1
+    craftTimeSeconds: 180
+    minLevel: 1
+  - id: recycle_combat_shotgun_3
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 42
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 27
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: add9ace23c34e774582aafa70e8802b0, type: 2}
+      count: 1
+    craftTimeSeconds: 210
+    minLevel: 1
+  - id: recycle_battle_rifle_2
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 25
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 14
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 4ac8ca6398c8b6a45abbe37edcae491a, type: 2}
+      count: 1
+    craftTimeSeconds: 180
+    minLevel: 1
+  - id: recycle_battle_rifle_3
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 38
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 22
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 91d4e3a006187f34196e62682908bfd4, type: 2}
+      count: 1
+    craftTimeSeconds: 210
+    minLevel: 1
+  - id: recycle_grenade_launcher_2
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 38
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 23
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: b4a085c9f78900e4bbd24ef41f6674b9, type: 2}
+      count: 1
+    craftTimeSeconds: 210
+    minLevel: 1
   interiorFurniture: []
   workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}

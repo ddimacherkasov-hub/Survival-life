@@ -55,6 +55,12 @@ namespace SurvivalLife.Combat
         public float range = 20f;
         public float bulletSpeed = 40f;
 
+        [Header("Снаряд вместо пули (гранатомёт)")]
+        [Tooltip("Граната со взрывом при ударе. Пусто — обычные пули. Урон ствола — в центре взрыва")]
+        public ThrownProjectile projectile;
+        [Tooltip("Радиус взрыва, метров. Героя рядом тоже ранит")]
+        public float blastRadius = 3.5f;
+
         [Header("Два ствола (по одному в каждой руке)")]
         [Tooltip("Пули вылетают поочерёдно из левой и правой руки")]
         public bool dualWield;

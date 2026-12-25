@@ -1674,3 +1674,15 @@ item.rifle_2.name	Rifle, lvl 2
 item.rifle_3.name	Rifle, lvl 3
 item.assault_rifle_2.name	Assault Rifle, lvl 2
 item.assault_rifle_3.name	Assault Rifle, lvl 3
+item.compact_smg.name	Wasp SMG
+item.compact_smg_2.name	Wasp SMG, lvl 2
+item.compact_smg_3.name	Wasp SMG, lvl 3
+item.battle_rifle.name	Scar Rifle
+item.battle_rifle_2.name	Scar Rifle, lvl 2
+item.battle_rifle_3.name	Scar Rifle, lvl 3
+item.combat_shotgun.name	Poker Shotgun
+item.combat_shotgun_2.name	Poker Shotgun, lvl 2
+item.combat_shotgun_3.name	Poker Shotgun, lvl 3
+item.grenade_launcher.name	Grenade Launcher
+item.grenade_launcher_2.name	Grenade Launcher, lvl 2
+item.ammo_grenade.name	40 mm Shells

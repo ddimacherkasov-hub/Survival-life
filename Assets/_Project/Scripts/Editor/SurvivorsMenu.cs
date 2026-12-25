@@ -587,10 +587,16 @@ namespace SurvivalLife.EditorTools
             Add("uzi_dual", SurvivorStat.Aim, 1, 4);
             Add("rifle", SurvivorStat.Aim, 2, 5);
             Add("assault_rifle", SurvivorStat.Aim, 2, 6);
+            Add("compact_smg", SurvivorStat.Aim, 1, 5);
+            Add("combat_shotgun", SurvivorStat.Strength, 2, 6);
+            Add("battle_rifle", SurvivorStat.Aim, 2, 7);
             foreach ((string level, int more) in new[] { ("_2", 1), ("_3", 2) })
             {
                 Add("shotgun" + level, SurvivorStat.Strength, 1, 4 + more);
                 Add("uzi_dual" + level, SurvivorStat.Aim, 1, 4 + more);
+                Add("compact_smg" + level, SurvivorStat.Aim, 1, 5 + more);
+                Add("combat_shotgun" + level, SurvivorStat.Strength, 2, 6 + more);
+                Add("battle_rifle" + level, SurvivorStat.Aim, 2, 7 + more);
                 Add("rifle" + level, SurvivorStat.Aim, 2, 5 + more);
                 Add("assault_rifle" + level, SurvivorStat.Aim, 2, 6 + more);
             }

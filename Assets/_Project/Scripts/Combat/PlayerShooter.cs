@@ -765,7 +765,11 @@ namespace SurvivalLife.Combat
             WeaponStats stats = StatsOf(current);
             nextFireTime = Time.time + 1f / stats.FireRate;
 
-            int pellets = stats.Pellets;
+            int pellets = current.projectile != null ? 0 : stats.Pellets;
+            if (current.projectile != null)
+            {
+                LaunchShell(current, stats, spawn, direction, aimDirection.magnitude);
+            }
             float halfSpread = stats.Spread * 0.5f;
             float crit = skills != null ? skills.CritChance : 0f;
             for (int i = 0; i < pellets; i++)
@@ -805,6 +809,24 @@ namespace SurvivalLife.Combat
             {
                 StartReload();
             }
+        }
+
+        /// <summary>Гранатомёт: снаряд летит в точку прицела и рвётся там, где ударился. Вплотную — ранит и героя.</summary>
+        private void LaunchShell(WeaponData gun, WeaponStats stats, Vector3 muzzle, Vector3 direction, float aimDistance)
+        {
+            float half = stats.Spread * 0.5f;
+            direction = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * direction;
+            float distance = aimDistance > 0.1f ? Mathf.Clamp(aimDistance, 1f, stats.Range) : Mathf.Min(stats.Range, 9f);
+            Vector3 target = transform.position + direction * distance;
+            target.y = 0.15f;
+            // Враг вплотную: ствол уже внутри него — снаряд летит от плеча
+            Vector3 start = Vector3.Lerp(MuzzleOrigin, muzzle, Mathf.Clamp01(distance - 1f));
+            ThrownProjectile shell = Instantiate(gun.projectile, start, Quaternion.LookRotation(direction));
+            if (shell is Grenade grenade)
+            {
+                grenade.Arm(stats.Damage, gun.blastRadius);
+            }
+            shell.Launch(start, target, distance / Mathf.Max(1f, gun.bulletSpeed));
         }
 
         private void PlayShell(WeaponData current, Vector3 port, Vector3 direction, bool leftShot)

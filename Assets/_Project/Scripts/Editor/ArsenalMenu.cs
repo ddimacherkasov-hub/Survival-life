@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using System.Linq;
+using SurvivalLife.Combat;
+using Unity.Scripting.LifecycleManagement;
+using UnityEditor;
+using UnityEngine;
+
+namespace SurvivalLife.EditorTools
+{
+    /// <summary>
+    /// Модели нового оружия и обвесов: из ArsenalGuns.fbx и ArsenalTools.fbx (две общие текстуры на всё) собирает префабы
+    /// Art/Models/Arsenal/&lt;Имя&gt;.prefab с точками дула, рук и приклада. Запускается вместе с Weapons → Build Weapons.
+    /// Точки можно двигать здесь: префабы каждый раз собираются заново (guid сохраняется).
+    /// </summary>
+    public static partial class ArsenalMenu
+    {
+        internal const string Folder = "Assets/_Project/Art/Models/Arsenal/";
+        internal const string ShellPath = "Assets/_Project/Prefabs/P_LauncherShell.prefab";
+        private const string GrenadePath = "Assets/_Project/Prefabs/P_Grenade.prefab";
+        private const string DonorMaterial = "Assets/_Project/Art/Models/Weapons/AssaultRifle.mat";
+
+        private struct Point
+        {
+            public string Name;
+            public Vector3 Position;
+            public Quaternion Rotation;
+
+            public Point(string name, float x, float y, float z, Quaternion? rotation = null)
+            {
+                Name = name;
+                Position = new Vector3(x, y, z);
+                Rotation = rotation ?? Quaternion.identity;
+            }
+        }
+
+        // Кисти подобраны на автомате: рукоятки у новых стволов той же формы
+        [NoAutoStaticsCleanup] private static readonly Quaternion TriggerTurn = new Quaternion(0.6569f, 0.0071f, 0.0602f, 0.7515f);
+        [NoAutoStaticsCleanup] private static readonly Quaternion SupportTurn = new Quaternion(0.6306f, 0.7527f, 0.0708f, 0.1754f);
+
+        [NoAutoStaticsCleanup] private static readonly Dictionary<string, (string model, float ground)> Models = new Dictionary<string, (string, float)>
+        {
+            { "battle_rifle", ("BattleRifle", 1.2f) },
+            { "compact_smg", ("CompactSmg", 1.5f) },
+            { "combat_shotgun", ("CombatShotgun", 1.15f) },
+            { "grenade_launcher", ("GrenadeLauncher", 1.25f) },
+            { "ammo_grenade", ("GrenadeRound", 3.6f) },
+        };
+
+        private static Point[] PointsOf(string model)
+        {
+            switch (model)
+            {
+                case "BattleRifle": return Gun(0.108f, 0.910f, -0.075f, 0.008f, 0.385f, 0.012f);
+                case "CompactSmg": return Gun(0.082f, 0.351f, -0.075f, -0.050f, 0.130f, 0.010f);
+                case "CombatShotgun": return Gun(0.138f, 0.976f, -0.080f, -0.006f, 0.470f, 0.010f);
+                case "GrenadeLauncher": return Gun(0.138f, 0.648f, -0.080f, -0.002f, 0.420f, 0.000f);
+                default: return new Point[0];
+            }
+        }
+
+        private static Point[] Gun(float muzzleY, float muzzleZ, float supportX, float supportY, float supportZ, float stockY) => new[]
+        {
+            new Point("Muzzle", 0f, muzzleY, muzzleZ),
+            new Point("TriggerHand", 0.064f, -0.026f, -0.114f, TriggerTurn),
+            new Point("Support", supportX, supportY, supportZ, SupportTurn),
+            new Point("Stock", 0f, stockY, -0.33f),
+        };
+
+        /// <summary>Имя модели предмета или null — это не из этого набора.</summary>
+        internal static string ModelName(string id) => Models.TryGetValue(id, out var m) ? m.model : null;
+
+        internal static float GroundScale(string model)
+        {
+            foreach (var m in Models.Values)
+            {
+                if (m.model == model)
+                {
+                    return m.ground;
+                }
+            }
+            return 1.2f;
+        }
+
+        internal static GameObject Prefab(string id) =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(Folder + ModelName(id) + ".prefab");
+
+        [MenuItem("Survival Life/Weapons/Build Weapon Models")]
+        public static void BuildModels()
+        {
+            var built = new HashSet<string>();
+            foreach (string set in new[] { "ArsenalGuns", "ArsenalTools" })
+            {
+                Import(set);
+                Material material = MaterialOf(set);
+                foreach (Mesh mesh in AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>())
+                {
+                    if (Models.Values.All(m => m.model != mesh.name))
+                    {
+                        continue;
+                    }
+                    var root = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer));
+                    root.GetComponent<MeshFilter>().sharedMesh = mesh;
+                    root.GetComponent<MeshRenderer>().sharedMaterial = material;
+                    foreach (Point point in PointsOf(mesh.name))
+                    {
+                        Transform child = new GameObject(point.Name).transform;
+                        child.SetParent(root.transform, false);
+                        child.localPosition = point.Position;
+                        child.localRotation = point.Rotation;
+                    }
+                    PrefabUtility.SaveAsPrefabAsset(root, Folder + mesh.name + ".prefab");
+                    Object.DestroyImmediate(root);
+                    built.Add(mesh.name);
+                }
+            }
+            BuildShell();
+            AssetDatabase.SaveAssets();
+            string missing = string.Join(", ", Models.Values.Select(m => m.model).Where(m => !built.Contains(m)));
+            Debug.Log("[Weapons] Моделей собрано " + built.Count + (missing.Length > 0 ? ", нет в fbx: " + missing : "") + ".");
+        }
+
+        /// <summary>Снаряд гранатомёта — граната, которая рвётся от удара.</summary>
+        private static void BuildShell()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(ShellPath) == null)
+            {
+                AssetDatabase.CopyAsset(GrenadePath, ShellPath);
+            }
+            GameObject shell = PrefabUtility.LoadPrefabContents(ShellPath);
+            shell.name = "P_LauncherShell";
+            foreach (Transform child in shell.transform.Cast<Transform>().ToList())
+            {
+                Object.DestroyImmediate(child.gameObject);
+            }
+            foreach (Renderer old in shell.GetComponents<Renderer>())
+            {
+                Object.DestroyImmediate(old);
+            }
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "GrenadeRound.prefab"), shell.transform);
+            model.transform.localScale = Vector3.one * (1.5f / shell.transform.localScale.x); // в полёте видно с камеры
+            var data = new SerializedObject(shell.GetComponent<Grenade>());
+            data.FindProperty("explodeOnImpact").boolValue = true;
+            data.FindProperty("heroDamageFraction").floatValue = 0.45f; // вплотную больно, но не насмерть
+            data.FindProperty("fuseTime").floatValue = 4f;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(shell, ShellPath);
+            PrefabUtility.UnloadPrefabContents(shell);
+        }
+
+        private static void Import(string set)
+        {
+            var model = (ModelImporter)AssetImporter.GetAtPath(Folder + set + ".fbx");
+            if (model.materialImportMode != ModelImporterMaterialImportMode.None || model.importAnimation)
+            {
+                model.importBlendShapes = false;
+                model.importAnimation = false;
+                model.importCameras = false;
+                model.importLights = false;
+                model.isReadable = false;
+                model.importNormals = ModelImporterNormals.Import;
+                model.importTangents = ModelImporterTangents.None;
+                model.meshCompression = ModelImporterMeshCompression.Low;
+                model.materialImportMode = ModelImporterMaterialImportMode.None;
+                model.SaveAndReimport();
+            }
+            var texture = (TextureImporter)AssetImporter.GetAtPath(Folder + set + ".png");
+            if (texture.maxTextureSize != 2048 || !texture.mipmapEnabled)
+            {
+                texture.maxTextureSize = 2048;
+                texture.mipmapEnabled = true;
+                texture.anisoLevel = 4;
+                texture.textureCompression = TextureImporterCompression.CompressedHQ;
+                texture.SaveAndReimport();
+            }
+        }
+
+        private static Material MaterialOf(string set)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(Folder + set + ".mat");
+            if (material == null)
+            {
+                material = new Material(AssetDatabase.LoadAssetAtPath<Material>(DonorMaterial));
+                AssetDatabase.CreateAsset(material, Folder + set + ".mat");
+            }
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + set + ".png"));
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+    }
+}

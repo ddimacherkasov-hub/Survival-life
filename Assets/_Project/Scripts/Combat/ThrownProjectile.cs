@@ -62,6 +62,9 @@ namespace SurvivalLife.Combat
         {
         }
 
+        /// <summary>Поворот в полёте: брошенное кувыркается.</summary>
+        protected virtual void Turn(Vector3 speed) => transform.Rotate(speed.magnitude * 60f * Time.deltaTime, 0f, 0f, Space.Self);
+
         protected virtual void Update()
         {
             if (Flying)
@@ -89,7 +92,7 @@ namespace SurvivalLife.Combat
             }
 
             transform.position = next;
-            transform.Rotate(velocity.magnitude * 60f * Time.deltaTime, 0f, 0f, Space.Self);
+            Turn(velocity);
 
             if (transform.position.y <= GroundHeight)
             {

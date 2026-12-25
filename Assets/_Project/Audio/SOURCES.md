@@ -105,4 +105,8 @@
 | [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) | artisticdude | `brute_idle`, `far_moan`, `zombie_alert`, `zombie_attack`, `zombie_death`, `zombie_idle` |
 | [SFX Kit (npm: sfx-brain-kit)](https://www.npmjs.com/package/sfx-brain-kit) | Wyzowl | `far_drip`, `radio`, `switch_heavy`, `valve` |
 
+## Свои звуки (26.12, оружие)
+
+`shot_wasp`, `shot_scar`, `shot_combat`, `shot_launcher`, `reload_launcher` — свои миксы из CC0-выстрелов выше плюс синтез; `chainsaw_start`, `loop_chainsaw`, `loop_chainsaw_cut` — синтез с нуля.
+
 Новый звук добавил — допиши строку сюда. Берём только CC0 или своё: репозиторий открытый.

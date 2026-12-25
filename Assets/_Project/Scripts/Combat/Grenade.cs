@@ -16,6 +16,10 @@ namespace SurvivalLife.Combat
         [Tooltip("Доля урона на краю радиуса")]
         [Range(0f, 1f)] [SerializeField] private float edgeDamageFraction = 0.25f;
         [SerializeField] private float noiseRadius = 28f;
+        [Tooltip("Снаряд гранатомёта: взрывается сразу, как ударился, и летит носом вперёд")]
+        [SerializeField] private bool explodeOnImpact;
+        [Tooltip("Доля урона по самому герою")]
+        [Range(0f, 1f)] [SerializeField] private float heroDamageFraction = 1f;
 
         [Header("Вспышка взрыва")]
         [SerializeField] private Material explosionMaterial;
@@ -25,9 +29,36 @@ namespace SurvivalLife.Combat
         /// <summary>Урон в центре взрыва без множителей.</summary>
         public float FullDamage => damage;
 
+        /// <summary>Урон в центре и радиус от ствола, который выстрелил.</summary>
+        public void Arm(float blastDamage, float blastRadius)
+        {
+            damage = blastDamage;
+            radius = blastRadius;
+        }
+
         protected override void OnLaunched()
         {
             explodeTime = Time.time + fuseTime;
+        }
+
+        protected override void OnLanded(Vector3 point, Vector3 normal)
+        {
+            if (explodeOnImpact)
+            {
+                explodeTime = Time.time;
+            }
+        }
+
+        protected override void Turn(Vector3 speed)
+        {
+            if (explodeOnImpact)
+            {
+                transform.rotation = Quaternion.LookRotation(speed);
+            }
+            else
+            {
+                base.Turn(speed);
+            }
         }
 
         protected override void Update()
@@ -60,16 +91,13 @@ namespace SurvivalLife.Combat
                 float distance = toTarget.magnitude;
 
                 // Стена между взрывом и целью — урона нет
-                if (distance > 0.01f &&
-                    Physics.Raycast(origin, toTarget / distance, out RaycastHit hit, distance,
-                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-                    hit.collider.GetComponentInParent<Health>() != health)
+                if (distance > 0.01f && Covered(origin, toTarget / distance, distance, health))
                 {
                     continue;
                 }
 
                 float t = Mathf.Clamp01(distance / radius);
-                DamageCalc.Apply(health, damage * DamageMultiplier * Mathf.Lerp(1f, edgeDamageFraction, t), DamageType.Explosive);
+                DamageCalc.Apply(health, damage * DamageMultiplier * Mathf.Lerp(1f, edgeDamageFraction, t) * (health.CompareTag("Player") ? heroDamageFraction : 1f), DamageType.Explosive);
                 damaged.Add(health);
             }
 
@@ -77,6 +105,26 @@ namespace SurvivalLife.Combat
             SpawnFlash(center);
             IsometricCameraFollow.ShakeMain(0.55f, 0.4f);
             Destroy(gameObject);
+        }
+
+        private bool Covered(Vector3 origin, Vector3 direction, float distance, Health health)
+        {
+            if (!explodeOnImpact)
+            {
+                return Physics.Raycast(origin, direction, out RaycastHit first, distance,
+                           Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                       first.collider.GetComponentInParent<Health>() != health;
+            }
+            // Снаряд гранатомёта бьёт по толпе: стоящие впереди задних не закрывают, стена — закрывает
+            foreach (RaycastHit hit in Physics.RaycastAll(origin, direction, distance,
+                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.GetComponentInParent<Health>() == null)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void SpawnFlash(Vector3 center)

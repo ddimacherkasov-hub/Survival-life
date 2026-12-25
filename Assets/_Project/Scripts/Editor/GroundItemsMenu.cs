@@ -54,7 +54,7 @@ namespace SurvivalLife.EditorTools
                 case "rifle": return "Rifle";
                 case "assault_rifle": return "AssaultRifle";
                 case "uzi_dual": return "UziDual";
-                default: return null;
+                default: return ArsenalMenu.ModelName(id);
             }
         }
 
@@ -138,14 +138,15 @@ namespace SurvivalLife.EditorTools
 
         private static bool BuildWeapon(Transform root, string name, bool pair)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WeaponsFolder + name + ".prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WeaponsFolder + name + ".prefab") ??
+                         AssetDatabase.LoadAssetAtPath<GameObject>(ArsenalMenu.Folder + name + ".prefab");
             if (prefab == null)
             {
                 return false;
             }
             // Копия материала без метки героя: оружие на земле не должно попадать в его обводку
             Material source = prefab.GetComponent<MeshRenderer>().sharedMaterial;
-            string path = Folder + "M_Ground" + name + ".mat";
+            string path = Folder + "M_Ground" + (source.name.StartsWith("Arsenal") ? source.name : name) + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
@@ -162,7 +163,7 @@ namespace SurvivalLife.EditorTools
             {
                 // Лежит на боку, боком к камере; два УЗИ — крест-накрест
                 float yaw = pair ? (i == 0 ? 55f : 125f) : 90f;
-                Renderer part = AddPart(root, mesh, material, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-12f, 0f, 75f), Vector3.one * (pair ? 1.3f : 1.2f));
+                Renderer part = AddPart(root, mesh, material, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-12f, 0f, 75f), Vector3.one * (pair ? 1.3f : ArsenalMenu.GroundScale(name)));
                 part.transform.localPosition = new Vector3(0f, i * 0.09f, 0f) - part.bounds.center;
             }
             return true;

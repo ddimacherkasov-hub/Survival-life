@@ -723,6 +723,19 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 30
+  - id: chainsaw_start
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a3e49deddf4682449b417226721d50af, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
   - id: crate_open
     channel: 2
     clips:
@@ -1196,6 +1209,32 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 100
+  - id: loop_chainsaw
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3101c660cba5db84687cca69f6547cfe, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 18
+    cooldown: 0
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 100
+  - id: loop_chainsaw_cut
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0249cd2ea9a5c0e4ea5915cf78ce3e67, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 18
+    cooldown: 0
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 100
   - id: loop_conveyor
     channel: 2
     clips:
@@ -1450,6 +1489,19 @@ MonoBehaviour:
     maxVoices: 5
     replaceOldest: 0
     priority: 40
+  - id: reload_launcher
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8908c2b7c55dcb84396a76a3bda6ea67, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
   - id: reload_pistol
     channel: 2
     clips:
@@ -1534,6 +1586,36 @@ MonoBehaviour:
     maxVoices: 5
     replaceOldest: 1
     priority: 40
+  - id: shot_combat
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f6bc5f5efc92ca9409c0058df32cf943, type: 3}
+    - {fileID: 8300000, guid: ca5263f4b1783dc448b8b8d801a0b062, type: 3}
+    - {fileID: 8300000, guid: 9818b3e0e8e857243a195df2feaab633, type: 3}
+    volume: 0.85
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 30
+  - id: shot_launcher
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3bb32692837120046bc8f5abfb871b09, type: 3}
+    - {fileID: 8300000, guid: 82a995190cd065249a7384bd01b16c43, type: 3}
+    - {fileID: 8300000, guid: 8cf199df11639ae46a58a90cc387be1a, type: 3}
+    volume: 0.85
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 30
   - id: shot_pistol
     channel: 2
     clips:
@@ -1563,6 +1645,21 @@ MonoBehaviour:
     maxVoices: 5
     replaceOldest: 1
     priority: 30
+  - id: shot_scar
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6e273b25292c46e44a5cd3bce090c815, type: 3}
+    - {fileID: 8300000, guid: c71494cc7580b0d4bb92657326e51403, type: 3}
+    - {fileID: 8300000, guid: be03b156faf32a540aeb99c526268a53, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 40
   - id: shot_shotgun
     channel: 2
     clips:
@@ -1617,6 +1714,21 @@ MonoBehaviour:
     - {fileID: 8300000, guid: d183306ccac61ca43bd0025b65bd770b, type: 3}
     - {fileID: 8300000, guid: f94cf3f0ac223644eb23b677a39ab1c9, type: 3}
     volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.04
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 40
+  - id: shot_wasp
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 78baea4362549d74cb20468f1efcba8c, type: 3}
+    - {fileID: 8300000, guid: c8e58f7df3e897c4c844586d6be1edab, type: 3}
+    - {fileID: 8300000, guid: e1ad83a6ed15d5b41ba27f7932afe41d, type: 3}
+    volume: 0.55
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 6
@@ -2137,6 +2249,18 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: d1c5deb7714728845ab00b616922b41d, type: 2}
     shot: shot_shotgun
     reload: reload_shotgun
+  - weapon: {fileID: 11400000, guid: 1b4263d2fe2d81542a9d9bfd49379388, type: 2}
+    shot: shot_wasp
+    reload: reload_uzi
+  - weapon: {fileID: 11400000, guid: f3e0aeb8ff81bfd419349595336c1abf, type: 2}
+    shot: shot_scar
+    reload: reload_assault
+  - weapon: {fileID: 11400000, guid: c3c6f78b10d7671479c5eaf343c46cfa, type: 2}
+    shot: shot_combat
+    reload: reload_shotgun
+  - weapon: {fileID: 11400000, guid: 08488cdee8a18df4998a773435dcbc24, type: 2}
+    shot: shot_launcher
+    reload: reload_launcher
   figures:
   - skin: {fileID: 11400000, guid: 11b112f47e6253942bfd56da0d302277, type: 2}
     shot: shot_assault

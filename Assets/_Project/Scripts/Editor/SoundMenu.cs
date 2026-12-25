@@ -59,6 +59,10 @@ namespace SurvivalLife.EditorTools
             AddWeapon(library, "W_AssaultRifle", "shot_assault", "reload_assault");
             AddWeapon(library, "W_Rifle", "shot_rifle", "reload_rifle");
             AddWeapon(library, "W_Shotgun", "shot_shotgun", "reload_shotgun");
+            AddWeapon(library, "W_CompactSmg", "shot_wasp", "reload_uzi");
+            AddWeapon(library, "W_BattleRifle", "shot_scar", "reload_assault");
+            AddWeapon(library, "W_CombatShotgun", "shot_combat", "reload_shotgun");
+            AddWeapon(library, "W_GrenadeLauncher", "shot_launcher", "reload_launcher");
 
             AddFigure(library, "Skin_fighter_1", "shot_assault");
             AddFigure(library, "Skin_fighter_2", "shot_assault");
@@ -235,6 +239,9 @@ namespace SurvivalLife.EditorTools
             {
                 case "shot_uzi": cue.volume = 0.6f; cue.cooldown = 0.04f; break;
                 case "shot_assault": cue.volume = 0.65f; break;
+                case "shot_wasp": cue.volume = 0.55f; cue.cooldown = 0.04f; break;
+                case "shot_scar": cue.volume = 0.75f; break;
+                case "shot_combat": case "shot_launcher": cue.volume = 0.85f; cue.priority = 30; break;
                 case "shot_shotgun": case "shot_rifle": case "shot_sks": cue.volume = 0.85f; cue.priority = 30; break;
                 case "shot_turret": cue.volume = 0.45f; cue.cooldown = 0.06f; cue.maxVoices = 4; break;
                 case "flame_shot": cue.volume = 0.45f; cue.cooldown = 0.35f; cue.maxVoices = 2; break;

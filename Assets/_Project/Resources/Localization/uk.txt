@@ -1674,3 +1674,15 @@ item.rifle_2.name	Гвинтівка, рів. 2
 item.rifle_3.name	Гвинтівка, рів. 3
 item.assault_rifle_2.name	Автомат, рів. 2
 item.assault_rifle_3.name	Автомат, рів. 3
+item.compact_smg.name	ПП «Оса»
+item.compact_smg_2.name	ПП «Оса», рів. 2
+item.compact_smg_3.name	ПП «Оса», рів. 3
+item.battle_rifle.name	Гвинтівка «Шрам»
+item.battle_rifle_2.name	Гвинтівка «Шрам», рів. 2
+item.battle_rifle_3.name	Гвинтівка «Шрам», рів. 3
+item.combat_shotgun.name	Дробовик «Кочерга»
+item.combat_shotgun_2.name	Дробовик «Кочерга», рів. 2
+item.combat_shotgun_3.name	Дробовик «Кочерга», рів. 3
+item.grenade_launcher.name	Гранатомет
+item.grenade_launcher_2.name	Гранатомет, рів. 2
+item.ammo_grenade.name	Снаряди 40 мм

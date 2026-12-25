@@ -31,6 +31,12 @@ namespace SurvivalLife.EditorTools
             public ItemRarity Rarity;
             public int Levels = 3;
             public AttachmentSlot[] Slots = new AttachmentSlot[0];
+            /// <summary>Числа первого уровня: только для стволов, которых ещё нет в Data/Items.</summary>
+            public Action<WeaponData> Setup;
+            /// <summary>Чьи вспышка и гильзы.</summary>
+            public string EffectsOf;
+            public string Ammo;
+            public string[] AltAmmo = new string[0];
         }
 
         [NoAutoStaticsCleanup] internal static readonly Gun[] Guns =
@@ -40,7 +46,51 @@ namespace SurvivalLife.EditorTools
             new Gun { Id = "uzi_dual", DevName = "Два УЗИ", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
             new Gun { Id = "rifle", DevName = "Винтовка", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
             new Gun { Id = "assault_rifle", DevName = "Автомат", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Grip, AttachmentSlot.Magazine } },
+            new Gun
+            {
+                Id = "compact_smg", DevName = "ПП «Оса»", Rarity = ItemRarity.Uncommon, EffectsOf = "UziDual", Ammo = "ammo_pistol", AltAmmo = new[] { "ammo_pistol_ap" },
+                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine },
+                Setup = w => Numbers(w, 12f, 13f, 50, 2.1f, 6f, 16f, 45f, 16f, 0.06f),
+            },
+            new Gun
+            {
+                Id = "battle_rifle", DevName = "Штурмовая винтовка «Шрам»", Rarity = ItemRarity.Rare, EffectsOf = "AssaultRifle", Ammo = "ammo_rifle", AltAmmo = new[] { "ammo_rifle_ap", "ammo_rifle_inc" },
+                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Grip, AttachmentSlot.Magazine },
+                Setup = w => Numbers(w, 36f, 5f, 20, 2.3f, 2.5f, 26f, 60f, 28f, 0.12f),
+            },
+            new Gun
+            {
+                Id = "combat_shotgun", DevName = "Боевой дробовик «Кочерга»", Rarity = ItemRarity.Rare, EffectsOf = "Shotgun", Ammo = "ammo_shotgun", AltAmmo = new[] { "ammo_shotgun_inc" },
+                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Grip, AttachmentSlot.Magazine },
+                Setup = w => { Numbers(w, 13f, 2f, 8, 2.9f, 18f, 12f, 35f, 26f, 0.04f); w.pelletsPerShot = 8; w.legshotChance = 0.08f; },
+            },
+            new Gun
+            {
+                Id = "grenade_launcher", DevName = "Гранатомёт", Rarity = ItemRarity.Epic, Levels = 2, EffectsOf = "Shotgun", Ammo = "ammo_grenade",
+                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Magazine },
+                Setup = w =>
+                {
+                    Numbers(w, 150f, 0.9f, 4, 3.6f, 3f, 18f, 22f, 30f, 0f);
+                    w.legshotChance = 0f;
+                    w.blastRadius = 3.5f;
+                    w.projectile = AssetDatabase.LoadAssetAtPath<ThrownProjectile>(ArsenalMenu.ShellPath);
+                    w.shellEffect = null; // гильзы остаются в барабане
+                },
+            },
         };
+
+        private static void Numbers(WeaponData w, float damage, float rate, int magazine, float reload, float spread, float range, float speed, float noise, float headshot)
+        {
+            w.damage = damage;
+            w.fireRate = rate;
+            w.magazineSize = magazine;
+            w.reloadTime = reload;
+            w.spreadAngle = spread;
+            w.range = range;
+            w.bulletSpeed = speed;
+            w.noiseRadius = noise;
+            w.headshotChance = headshot;
+        }
 
         internal static string LevelId(string id, int level) => level == 1 ? id : id + "_" + level;
 
@@ -48,6 +98,7 @@ namespace SurvivalLife.EditorTools
         public static void BuildWeapons()
         {
             ItemsMenu.CreateDefaultItems();
+            ArsenalMenu.BuildModels();
             Dictionary<string, ItemData> items = AssetDatabase.FindAssets("t:ItemData", new[] { Folder.TrimEnd('/') })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(guid)))
                 .ToDictionary(item => item.id);
@@ -55,6 +106,10 @@ namespace SurvivalLife.EditorTools
             {
                 string basePath = Folder + "W_" + ItemsMenu.ToPascal(gun.Id) + ".asset";
                 var first = AssetDatabase.LoadAssetAtPath<WeaponData>(basePath);
+                if (first == null && gun.Setup != null)
+                {
+                    first = CreateFirst(gun, basePath, items);
+                }
                 if (first == null)
                 {
                     Debug.LogWarning("[Weapons] Нет " + basePath);
@@ -74,6 +129,22 @@ namespace SurvivalLife.EditorTools
             }
             AssetDatabase.SaveAssets();
             Debug.Log("[Weapons] Готово: стволов " + Guns.Length + ".");
+        }
+
+        private static WeaponData CreateFirst(Gun gun, string path, Dictionary<string, ItemData> items)
+        {
+            var data = ScriptableObject.CreateInstance<WeaponData>();
+            var donor = AssetDatabase.LoadAssetAtPath<WeaponData>(Folder + "W_" + gun.EffectsOf + ".asset");
+            data.nameKey = "item." + gun.Id + ".name";
+            data.muzzleEffect = donor.muzzleEffect;
+            data.shellEffect = donor.shellEffect;
+            data.gripPosition = Vector3.zero;
+            data.ammoItem = items[gun.Ammo];
+            data.altAmmoItems = gun.AltAmmo.Select(id => items[id]).ToList();
+            data.model = ArsenalMenu.Prefab(gun.Id);
+            gun.Setup(data);
+            AssetDatabase.CreateAsset(data, path);
+            return data;
         }
 
         private static WeaponData BuildLevel(WeaponData first, ItemData item, int level)

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 486e1e0118d84a02b1dc695688f7354f, type: 3}
+  m_Name: W_BattleRifle3
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
+  nameKey: item.battle_rifle_3.name
+  family: battle_rifle
+  level: 3
+  attachmentSlots: 01000000020000000300000004000000i
+  damage: 41.4
+  fireRate: 5
+  automatic: 1
+  pelletsPerShot: 1
+  ammoItem: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+  altAmmoItems:
+  - {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
+  - {fileID: 11400000, guid: 0220aaa7338e59748915249bda3d3a52, type: 2}
+  magazineSize: 20
+  reloadTime: 2
+  headshotChance: 0.12
+  headshotMultiplier: 2
+  legshotChance: 0.15
+  spreadAngle: 2.12
+  range: 26
+  bulletSpeed: 60
+  projectile: {fileID: 0}
+  blastRadius: 3.5
+  dualWield: 0
+  dualOffset: 0.32
+  noiseRadius: 28
+  muzzleEffect: {fileID: 1551641860299686760, guid: 645835b043672cf4db2b09c34b3906ec, type: 3}
+  shellEffect: {fileID: 4768173282930985455, guid: 133bd5efb13ffec43909526f73d9f6b2, type: 3}
+  model: {fileID: 1262311615636430664, guid: 3e9e85a7d771ed6448b11bc308951c0e, type: 3}
+  gripPosition: {x: 0, y: 0, z: 0}
+  gripRotation: {x: 0, y: 0, z: 0}
+  modelScale: 1

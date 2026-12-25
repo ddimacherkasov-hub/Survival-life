@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 486e1e0118d84a02b1dc695688f7354f, type: 3}
+  m_Name: W_GrenadeLauncher
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
+  nameKey: item.grenade_launcher.name
+  family: grenade_launcher
+  level: 1
+  attachmentSlots: 0100000004000000i
+  damage: 150
+  fireRate: 0.9
+  automatic: 1
+  pelletsPerShot: 1
+  ammoItem: {fileID: 11400000, guid: 97a6e479f3ef7fa439a3929800d15794, type: 2}
+  altAmmoItems: []
+  magazineSize: 4
+  reloadTime: 3.6
+  headshotChance: 0
+  headshotMultiplier: 2
+  legshotChance: 0
+  spreadAngle: 3
+  range: 18
+  bulletSpeed: 22
+  projectile: {fileID: 110569828285326103, guid: c6f6b8603c2846f4abf5d7caac752044, type: 3}
+  blastRadius: 3.5
+  dualWield: 0
+  dualOffset: 0.32
+  noiseRadius: 30
+  muzzleEffect: {fileID: 6919223953290607163, guid: de705061d94ec424381bcd647371ba36, type: 3}
+  shellEffect: {fileID: 0}
+  model: {fileID: 4240971800374565826, guid: 075949e951cf978428a9a4e070d53f95, type: 3}
+  gripPosition: {x: 0, y: 0, z: 0}
+  gripRotation: {x: 0, y: 0, z: 0}
+  modelScale: 1

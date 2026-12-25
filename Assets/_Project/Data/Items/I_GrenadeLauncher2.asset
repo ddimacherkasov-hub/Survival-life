@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22dac8c1e00142418d592c0635c813e7, type: 3}
+  m_Name: I_GrenadeLauncher2
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.ItemData
+  id: grenade_launcher_2
+  devName: "\u0413\u0440\u0430\u043D\u0430\u0442\u043E\u043C\u0451\u0442, \u0443\u0440. 2"
+  nameKey: item.grenade_launcher_2.name
+  descriptionKey: item.grenade_launcher_2.desc
+  category: 4
+  drink: 0
+  maxStack: 1
+  lootWeight: 0.01
+  foundFromLocation: 
+  rarity: 4
+  weapon: {fileID: 11400000, guid: 439d5344736cf7741ae524f5bd9b09bb, type: 2}
+  attachSlot: 0
+  attachment:
+    damage: 1
+    spread: 1
+    range: 0
+    noise: 1
+    magazine: 1
+    reload: 1
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 0
+  armor: 0
+  setId: 
+  healAmount: 0
+  icon: {fileID: 21300000, guid: 33158354ddb0bfc45afa54cfb2aaa210, type: 3}
+  pickupModel: {fileID: 887197634697276826, guid: c3f8bb10ab4bc4844a2569875ba80d14, type: 3}
+  prototypeColor: {r: 0.22, g: 0.22, b: 0.24, a: 1}

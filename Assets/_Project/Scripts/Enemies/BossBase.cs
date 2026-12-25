@@ -382,7 +382,7 @@ namespace SurvivalLife.Enemies
             var guns = new System.Collections.Generic.List<WeaponData>();
             foreach (WeaponData gun in shooter.Weapons)
             {
-                if (gun != null && gun.ammoItem != null && (gun != shooter.StarterWeapon || shooter.Weapons.Count == 1))
+                if (gun != null && gun.ammoItem != null && gun.projectile == null && (gun != shooter.StarterWeapon || shooter.Weapons.Count == 1))
                 {
                     guns.Add(gun);
                 }
