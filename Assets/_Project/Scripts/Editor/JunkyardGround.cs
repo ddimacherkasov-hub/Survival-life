@@ -42,6 +42,7 @@ namespace SurvivalLife.EditorTools
                 Object.DestroyImmediate(old.gameObject);
             List<GroundDecal> decals = PlaceJunkDecals(environment);
             BuildDecalMeshes(environment, decals, JunkDecalMeshes);
+            DressPuddles(environment, "OilPuddle_", JunkOilMaterial());
             return decals.Count;
         }
 

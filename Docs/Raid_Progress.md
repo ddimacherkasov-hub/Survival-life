@@ -31,6 +31,11 @@ _Обновлено: 17.12.2026. Лагерь — см. `PROGRESS.md`._
 - **Прицел мыши** — `UI/AimCursor`: в рейде на ПК вместо курсора; над кнопками, в окнах и на паузе обычный курсор; с геймпадом и на телефоне прицела нет.
 - **Выходы**: стрелка (`ExtractionPointer`) ведёт к ближайшему, отсчёт (`ExtractionHud`) — на любом; ждать `ExtractionZone.extractTime` = 5 с.
 - **Выживший в рейде** — `Raid/RescueSpawner` создаёт человека (`Camp/SurvivorMaker`, без двойников среди живущих, гостей и ждущих) и вид через `ResidentFigure`. Движения Tied, Rise, Run, Death лежат в FBX людей, верёвки — `Props/rescue_ropes.fbx` (у каждого тела своя). Материал верёвки в очереди 2501: иначе экранный контур делает её чёрной. Ждущие у ворот — `CampState.pendingPeople` рядом со счётчиком `pendingSurvivors`; счётчик больше списка только у старых сохранений, таких людей база придумывает сама. Проверить без ожидания: PlayerPrefs `debug_force_rescue_survivor` = 1.
+- **Лужи** — `Editor/PoolLook` (меню `Effects → Create Puddles And Gas`): один шейдер `OilSurface` для масла Нефтебазы, Автосвалки (`M_OilSwamp`) и крови (`M_BloodPool`). `_Radius` меньше нуля — радиус подставляет `HazardZone`, край пятна совпадает с зоной. Газ у земли — `GasGround.shader`.
+- **Выход** — `Raid/ExitLook` ставит `Resources/Effects/FX_Exit` на любой `ExtractionZone` (меню `Effects → Create Exit`), сцены не меняются; сектор на круге — отсчёт.
+- **Бросок** — модель предмета внутри `P_Grenade`, `P_Molotov`, `P_AcidGrenade` (меню `Models → Dress Thrown Items`).
+- **Мясник** — `Enemies/HookChain`: цепь и крюк из `Props/boss_chain.fbx`, только вид; урон и рывок считает `BossButcher`.
+- **Помощники с кодом** — `Raid/CodeCarrier` надевает бандану и кушак из `Props/carrier_wear.fbx` на кости модели (`Band_` и `Sash_` + имя модели). Новой модели помощника нужны свои.
 - Список «+3 Дерево» справа от карты — `UI/PickupFeed`. Находки кладёт `Inventory.PickUp` (предмет на земле, ящик); `Add` — всё остальное, без сообщения.
 - 12 ячеек рюкзака (всё, кроме патронов и оружия в слотах) + **подсумок на 6 ячеек только для патронов** (категория Ammo). `Inventory.AllStacks` — всё содержимое (для итогов рейда). Рюкзак героя на базе (`GameSession.Carried`) — те же ячейки, `Save/GameSessionPack.cs`.
 

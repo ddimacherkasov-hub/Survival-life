@@ -309,6 +309,7 @@ namespace SurvivalLife.Camp
             bool house = camp.HasInterior(lot);
             Vector2Int grid;
             var beds = new List<(int x, int y, int w, int h, Color color)>();
+            var things = new List<(int x, int y, int w, int h, Color color, float height)>(); // печь, стол, полки, верстак
             if (house)
             {
                 grid = camp.InteriorSize(lot);
@@ -320,13 +321,14 @@ namespace SurvivalLife.Camp
                         continue;
                     }
                     Vector2Int size = data.Size(item.rotated);
-                    for (int b = 0; b < Mathf.Max(1, data.beds); b++)
+                    if (data.beds <= 0)
+                    {
+                        things.Add((item.x, item.y, size.x, size.y, data.color, data.roomHeight)); // спать на печи нельзя
+                        continue;
+                    }
+                    for (int b = 0; b < data.beds; b++)
                     {
                         beds.Add((item.x, item.y, size.x, size.y, data.color));
-                        if (data.beds <= 1)
-                        {
-                            break;
-                        }
                     }
                 }
             }
@@ -374,6 +376,12 @@ namespace SurvivalLife.Camp
             // Стенки по краям пустоты за крыльцом, чтобы не уйти мимо двери
             CreateBox(root, "Porch_W", origin + new Vector3(-t * 0.5f, 0.5f, -cell * 0.5f), new Vector3(t, 1f, cell), walls, true, lowWallHeight);
             CreateBox(root, "Porch_E", origin + new Vector3(cell + t * 0.5f, 0.5f, -cell * 0.5f), new Vector3(t, 1f, cell), walls, true, lowWallHeight);
+
+            foreach (var (x, y, tw, th, color, height) in things)
+            {
+                Vector3 center = origin + new Vector3((x + tw * 0.5f) * cell, height * 0.5f, (y + th * 0.5f) * cell);
+                CreateBox(root, "Furniture", center, new Vector3(tw * cell - 0.25f, height, th * cell - 0.25f), color, true);
+            }
 
             foreach (var (x, y, bw, bh, color) in beds)
             {

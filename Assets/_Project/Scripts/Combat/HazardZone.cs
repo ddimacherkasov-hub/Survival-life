@@ -13,6 +13,8 @@ namespace SurvivalLife.Combat
     {
         private const float TickInterval = 0.25f;
         private const string AcidShapeId = "_Froth"; // есть только у AcidSurface.shader
+        private const string GasShapeId = "_Mist";   // есть только у GasGround.shader
+        private const string RadiusId = "_Radius";   // OilSurface.shader: меньше нуля — лужа берёт радиус зоны
 
         private readonly HashSet<Health> affectedThisTick = new HashSet<Health>();
 
@@ -27,7 +29,7 @@ namespace SurvivalLife.Combat
         private float startTime;
         private Transform outer;
         private Transform inner;
-        private bool calm; // кислота и ил: один диск, растекается и не дрожит — всё движение в шейдере
+        private bool calm; // кислота, ил и газ: один диск, растекается и не дрожит — всё движение в шейдере
 
         /// <summary>
         /// slow — множитель скорости внутри зоны (1 = без замедления, 0.4 = 40% скорости).
@@ -56,7 +58,7 @@ namespace SurvivalLife.Combat
                 Material liquid = Resources.Load<Material>(FireArea.AcidGroundPath); // живая кислота; у бассейна в сцене материал свой
                 material = liquid != null ? liquid : material;
             }
-            calm = material != null && material.HasProperty(AcidShapeId);
+            calm = material != null && (material.HasProperty(AcidShapeId) || material.HasProperty(GasShapeId));
             outer = CreateDisc("Outer", 0.03f, material, outerColor);
             if (!calm)
             {
@@ -108,6 +110,10 @@ namespace SurvivalLife.Combat
             rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", color);
+            if (material != null && material.HasProperty(RadiusId) && material.GetFloat(RadiusId) < 0f)
+            {
+                block.SetFloat(RadiusId, radius); // лужи разного размера с одним материалом: берег у края зоны
+            }
             rend.SetPropertyBlock(block);
             return disc.transform;
         }

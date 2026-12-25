@@ -55,6 +55,9 @@ namespace SurvivalLife.EditorTools
         private static void DressMeatGround(Transform environment, Transform root)
         {
             HideJunkBox(JunkChild(environment, "Ground"));
+            DressPuddles(environment, "BloodSlick_", BloodPoolMaterial());
+            foreach (SurvivalLife.Raid.AmmoniaTank tank in environment.GetComponentsInChildren<SurvivalLife.Raid.AmmoniaTank>(true))
+                SetHazardMaterial(tank, GasGroundMaterial());
             var blood = new Color(0.20f, 0.045f, 0.04f);
             Material street = MeatFloorMaterial("M_MeatStreet.mat", "Earth.png", MeatFolder + "Asphalt2.png", "SplatOut.png", new Vector2(10f, 11f), Color.white,
                 new Color(0.68f, 0.64f, 0.61f), new Color(0.15f, 0.075f, 0.065f), 0.26f);

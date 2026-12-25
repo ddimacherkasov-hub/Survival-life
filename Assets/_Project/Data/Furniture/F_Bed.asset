@@ -24,3 +24,4 @@ MonoBehaviour:
     count: 3
   beds: 1
   color: {r: 0.45, g: 0.55, b: 0.75, a: 1}
+  roomHeight: 0.8

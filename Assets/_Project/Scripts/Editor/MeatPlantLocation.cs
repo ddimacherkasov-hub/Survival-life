@@ -732,7 +732,7 @@ namespace SurvivalLife.EditorTools
                 slick.transform.SetParent(d, false);
                 slick.transform.localPosition = slicks[i];
                 slick.AddComponent<OilPuddle>().SetupInEditor(3.2f, m.Hazard,
-                    new Color(0.30f, 0.05f, 0.05f), new Color(0.45f, 0.09f, 0.08f), 0.5f);
+                    new Color(0.10f, 0.02f, 0.02f), new Color(0.45f, 0.09f, 0.08f), 0.5f); // цвет крови — в M_BloodPool
             }
             // Яма с отходами: кольцевой бортик с проходом, внутри ящики
             CreateRing(d, "BonePit", new Vector3(62f, 0f, 96f), 8f, 1f, 0.6f, 28, 200f, 20f, m.Concrete, true);
@@ -934,6 +934,8 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("telegraphMaterial").objectReferenceValue = telegraphMat;
             so.FindProperty("stunIndicator").objectReferenceValue = stun.gameObject;
             so.FindProperty("chainMaterial").objectReferenceValue = steelMat;
+            so.FindProperty("chainParts").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>(ModelImportRules.PropsFolder + "/boss_chain.fbx");
             so.FindProperty("minionPrefab").objectReferenceValue = ctx.FindZombie("runner");
             so.ApplyModifiedPropertiesWithoutUndo();
 

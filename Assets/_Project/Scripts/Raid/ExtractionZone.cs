@@ -28,6 +28,7 @@ namespace SurvivalLife.Raid
         private float elapsed;
         private bool completed;
         private Vector3 ringBaseScale;
+        private ExitLook look;
 
         public bool PlayerInside { get; private set; }
         public float TimeLeft => Mathf.Max(0f, extractTime - elapsed);
@@ -45,6 +46,7 @@ namespace SurvivalLife.Raid
             if (ring != null)
             {
                 ringBaseScale = ring.localScale;
+                look = ExitLook.Attach(transform, ring, radius);
             }
         }
 
@@ -82,6 +84,11 @@ namespace SurvivalLife.Raid
 
         private void AnimateRing()
         {
+            if (look != null)
+            {
+                look.Show(Progress);
+                return;
+            }
             if (ring == null)
             {
                 return;

@@ -13,7 +13,10 @@ Shader "SurvivalLife/OilSurface"
         _Deep ("Oil", Color) = (0.022, 0.019, 0.017, 1)
         _Sky ("Reflected sky", Color) = (0.40, 0.45, 0.52, 1)
         _Shape ("0 tile, 1 round pool, 2 only while burning", Float) = 1
-        _Radius ("Radius, m (0 = take from the disc)", Float) = 0
+        _Radius ("Radius, m (0 = take from the disc, below 0 = HazardZone sets the radius of the zone)", Float) = 0
+        _Fill ("How much closer the shore is to the edge of the zone", Range(0, 0.25)) = 0
+        _Soak ("Wet ground around (linear)", Vector) = (0.045, 0.034, 0.024, 1)
+        _Film ("Coloured film", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -38,7 +41,8 @@ Shader "SurvivalLife/OilSurface"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _Deep, _Sky;
-                half _Shape, _Radius;
+                half4 _Soak;
+                half _Shape, _Radius, _Fill, _Film;
             CBUFFER_END
             #include "../JunkGround/GroundLight.hlsl"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
@@ -137,8 +141,9 @@ Shader "SurvivalLife/OilSurface"
                 else
                 {
                     float r = max(length(i.metres), 0.001); float2 inward = -i.metres / r;
-                    rim = size * 0.66 - r + (outline.r - 0.5) * size * 0.95;
-                    uphill = inward + lobes * size * 0.95;
+                    float wild = size * 0.95 * (1 - 2 * _Fill);
+                    rim = size * (0.66 + _Fill) - r + (outline.r - 0.5) * wild;
+                    uphill = inward + lobes * wild;
                     // Капли вокруг: по одной на клетку, не дальше края опасного круга
                     float2 cell = floor(p / 0.62), at = p / 0.62 - cell; float3 h = frac(sin(float3(dot(cell, float2(127.1, 311.7)), dot(cell, float2(269.5, 183.3)), dot(cell, float2(419.2, 371.9)))) * 43758.5);
                     at -= 0.3 + 0.4 * h.xy;
@@ -162,14 +167,14 @@ Shader "SurvivalLife/OilSurface"
                 half cloud = smoothstep(0.50, 0.66, SAMPLE_TEXTURE2D(_Shapes, sampler_Shapes, above / 21 + float2(0.003, 0.0017) * _Time.y).a);
                 half3 sky = lerp(dot(_Sky.rgb, 0.3333), _Sky.rgb, 0.3) * lerp(3.4, 0.7, saturate(back.y)) * half3(1.05, 1.0, 0.88) * (0.30 + 0.75 * cloud) * smoothstep(-0.15, 0.1, back.y);
                 half3 film = 0.5 + 0.5 * cos(6.2832 * (slow.r * 2.2 + outline.r * 0.7 + half3(0, 0.33, 0.67)));
-                sky *= lerp(1, 0.5 + film, 0.35 * smoothstep(0.50, 0.70, slow.g)); // плёнка чуть цветная, только в отражении
+                sky *= lerp(1, 0.5 + film, 0.35 * _Film * smoothstep(0.50, 0.70, slow.g)); // плёнка чуть цветная, только в отражении
                 half3 lit = GroundLight(_Deep.rgb * 1.6, i.positionWS, i.positionCS, i.fog) + sky * fresnel * lerp(0.5, 1, open);
                 half shine = saturate(dot(back, sun.direction));
                 lit += sun.color * open * (pow(shine, 45) * 1.2 + pow(shine, 9) * 0.07);
 
                 half body = smoothstep(0.0, 0.025, rim);
                 half soak = smoothstep(-0.34, 0.0, rim) * 0.55; // пропитанный бетон вокруг
-                half3 wet = GroundLight(half3(0.045, 0.034, 0.024), i.positionWS, i.positionCS, i.fog);
+                half3 wet = GroundLight(_Soak.rgb, i.positionWS, i.positionCS, i.fog);
                 return half4(lerp(wet, lit, body), lerp(soak, 0.98, body) * (1 - spare));
             }
 

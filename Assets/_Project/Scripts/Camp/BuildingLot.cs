@@ -1,3 +1,4 @@
+using SurvivalLife.Items;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -68,7 +69,7 @@ namespace SurvivalLife.Camp
         private const float HopTime = 0.35f;
         // Стволы турели (не дети коробки — та масштабирована)
         private GameObject barrels;
-        private GameObject readyMarker;
+        private ReadyBadge readyMarker;
         private bool selected;
         private bool placementHighlight;
         private bool nearby;
@@ -223,32 +224,23 @@ namespace SurvivalLife.Camp
             RefreshPlate();
         }
 
-        /// <summary>Значок над постройкой «можно собрать» (цвет — цвет продукта).</summary>
-        public void SetReadyMarker(bool show, Color color)
+        /// <summary>Значок над постройкой «можно собрать»: иконка продукта.</summary>
+        public void SetReadyMarker(ItemData item)
         {
-            if (!show)
+            if (item == null)
             {
                 if (readyMarker != null)
                 {
-                    readyMarker.SetActive(false);
+                    readyMarker.gameObject.SetActive(false);
                 }
                 return;
             }
 
             if (readyMarker == null)
             {
-                readyMarker = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                readyMarker.name = "ReadyMarker";
-                readyMarker.transform.SetParent(transform, false);
-                readyMarker.transform.localScale = Vector3.one * 0.6f;
-                var markerRenderer = readyMarker.GetComponent<Renderer>();
-                if (buildingMaterial != null)
-                {
-                    markerRenderer.sharedMaterial = buildingMaterial;
-                }
+                readyMarker = ReadyBadge.Create(transform);
             }
-            readyMarker.SetActive(true);
-            SetColor(readyMarker.GetComponent<Renderer>(), color);
+            readyMarker.Show(item);
         }
 
         private void Update()
@@ -274,13 +266,12 @@ namespace SurvivalLife.Camp
             UpdateConstruction();
             UpdateHop();
 
-            if (readyMarker != null && readyMarker.activeSelf)
+            if (readyMarker != null && readyMarker.gameObject.activeSelf)
             {
-                // Покачивается и крутится над крышей, чтобы было заметно
+                // Покачивается над крышей, чтобы было заметно
                 float top = model != null ? modelTop : visual != null ? visual.transform.localScale.y : 0f;
                 float bob = Mathf.Sin(Time.time * 3f) * 0.15f;
-                readyMarker.transform.localPosition = new Vector3(0f, top + 1f + bob, 0f);
-                readyMarker.transform.localRotation = Quaternion.Euler(45f, Time.time * 90f, 45f);
+                readyMarker.transform.localPosition = new Vector3(0f, top + 1.3f + bob, 0f);
             }
         }
 
@@ -471,7 +462,7 @@ namespace SurvivalLife.Camp
         /// <summary>Достроили: облако пыли у основания и короткий «подпрыг» постройки.</summary>
         private void Finished()
         {
-            BuildDust.Spawn(transform.position, footprint, buildingMaterial);
+            BuildDust.Spawn(transform.position, footprint);
             Transform target = model != null ? model.transform : visual != null ? visual.transform : null;
             if (target == null)
             {

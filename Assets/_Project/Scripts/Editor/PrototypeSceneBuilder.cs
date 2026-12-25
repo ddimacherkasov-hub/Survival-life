@@ -1152,6 +1152,7 @@ namespace SurvivalLife.EditorTools
             Object.DestroyImmediate(bottle.GetComponent<Collider>());
             bottle.transform.localScale = new Vector3(0.18f, 0.16f, 0.18f);
             bottle.GetComponent<Renderer>().sharedMaterial = bottleMat;
+            DressThrown(bottle, prefabName == "P_Molotov" ? "molotov" : "acid_grenade");
 
             var throwable = bottle.AddComponent<ZoneThrowable>();
             var so = new SerializedObject(throwable);
@@ -1180,6 +1181,7 @@ namespace SurvivalLife.EditorTools
             Object.DestroyImmediate(grenade.GetComponent<Collider>());
             grenade.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f);
             grenade.GetComponent<Renderer>().sharedMaterial = grenadeMat;
+            DressThrown(grenade, "grenade");
 
             var component = grenade.AddComponent<Grenade>();
             var so = new SerializedObject(component);

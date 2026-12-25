@@ -840,7 +840,11 @@ namespace SurvivalLife.EditorTools
                     GameObject sash = CreateBox("Sash", new Vector3(0f, 0.1f, 0f), new Vector3(0.9f, 0.16f, 0.8f), bandana, go.transform);
                     Object.DestroyImmediate(sash.GetComponent<Collider>());
                     sash.isStatic = false;
-                    carriers.Add(go.AddComponent<CodeCarrier>());
+                    // «Кубики» спрячет модель рейдера; на ней повязку и кушак показывает CodeCarrier
+                    var carrier = go.AddComponent<CodeCarrier>();
+                    carrier.SetupInEditor(AssetDatabase.LoadAssetAtPath<GameObject>(ModelImportRules.PropsFolder + "/carrier_wear.fbx"),
+                        GetOrCreateMaterial("CarrierRed", new Color(0.42f, 0.045f, 0.04f)));
+                    carriers.Add(carrier);
                 }
             }
             if (vault != null)

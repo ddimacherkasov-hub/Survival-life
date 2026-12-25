@@ -47,6 +47,8 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float hookWidth = 1.2f;
         [SerializeField] private float hookDamage = 12f;
         [SerializeField] private Material chainMaterial;
+        [Tooltip("Props/boss_chain.fbx: цепь, крюк и звезда оглушения")]
+        [SerializeField] private GameObject chainParts;
 
         [Header("Тесак")]
         [SerializeField] private float cleaverRange = 3.6f;
@@ -84,6 +86,7 @@ namespace SurvivalLife.Enemies
             base.Start();
             nextCharge = Time.time + 2f;
             nextHook = Time.time + 4f;
+            DressStars();
             if (stunIndicator != null)
             {
                 stunIndicator.SetActive(false);
@@ -308,29 +311,81 @@ namespace SurvivalLife.Enemies
                 }
             }
 
-            ShowChain(origin, actionDirection, length);
+            ShowChain(origin, actionDirection, length, hit);
             if (hit)
             {
                 IsometricCameraFollow.ShakeMain(0.25f, 0.25f);
             }
         }
 
-        private void ShowChain(Vector3 origin, Vector3 direction, float length)
+        private void ShowChain(Vector3 origin, Vector3 direction, float length, bool caught)
         {
-            GameObject chain = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            chain.name = "HookChain";
-            Destroy(chain.GetComponent<Collider>());
-            // С моделью цепь летит из вытянутой руки (на высоте плеча), с кубиками — от пояса
-            float chainHeight = (Visual != null ? 1.4f : 0.6f) * BodyScale;
-            chain.transform.position = origin + Vector3.up * chainHeight + direction * length * 0.5f;
-            chain.transform.rotation = Quaternion.LookRotation(direction);
-            chain.transform.localScale = new Vector3(0.12f, 0.12f, length);
-            if (chainMaterial != null)
+            if (hookChain == null)
             {
-                chain.GetComponent<Renderer>().sharedMaterial = chainMaterial;
+                hookChain = HookChain.Create(chainParts, chainMaterial, hookMaxRange + 1f);
+                if (hookChain == null)
+                {
+                    return;
+                }
             }
-            Destroy(chain, 0.35f);
+            // С моделью цепь летит из руки, с кубиками — от пояса
+            Transform hand = Visual != null && Visual.Animator != null && Visual.Animator.isHuman
+                ? Visual.Animator.GetBoneTransform(HumanBodyBones.LeftHand)
+                : null;
+            Vector3 start = origin + Vector3.up * (0.6f * BodyScale);
+            Vector3 end = origin + direction * length;
+            end.y = target != null ? target.transform.position.y + 0.25f : start.y;
+            hookChain.Throw(hand, start, end, caught && target != null ? target.transform : null);
         }
+
+        private HookChain hookChain;
+
+        private void OnDestroy()
+        {
+            if (hookChain != null)
+            {
+                Destroy(hookChain.gameObject);
+            }
+        }
+
+        // ---------- Звёзды над оглушённым ----------
+
+        /// <summary>Шарики над головой становятся звёздами.</summary>
+        private void DressStars()
+        {
+            MeshFilter star = HookChain.FindPart(chainParts, "Star");
+            if (star == null || stunIndicator == null)
+            {
+                return;
+            }
+            foreach (MeshFilter ball in stunIndicator.GetComponentsInChildren<MeshFilter>(true))
+            {
+                ball.sharedMesh = star.sharedMesh;
+                starTurnInFile = star.transform.localRotation;
+                ball.transform.localScale *= StarScale;
+            }
+        }
+
+        private Quaternion starTurnInFile = Quaternion.identity; // модель в файле повёрнута
+        private const float StarScale = 1.7f;
+        private const float StarTurn = 200f; // градусов в секунду
+
+        private void LateUpdate()
+        {
+            if (stunIndicator != null && stunIndicator.activeSelf)
+            {
+                Transform circle = stunIndicator.transform;
+                circle.Rotate(0f, StarTurn * Time.deltaTime, 0f, Space.World);
+                foreach (Transform star in circle)
+                {
+                    // Звезда кружит, но лицом всегда к камере и покачивается
+                    star.rotation = Quaternion.LookRotation(IsometricForward()) *
+                                    Quaternion.Euler(0f, 0f, 14f * Mathf.Sin(Time.time * 7f + star.GetSiblingIndex() * 2f)) * starTurnInFile;
+                }
+            }
+        }
+
+        private static Vector3 IsometricForward() => Camera.main != null ? Camera.main.transform.forward : Vector3.forward;
 
         // ---------- Тесак ----------
 

@@ -783,13 +783,13 @@ namespace SurvivalLife.EditorTools
             CreateFurniture(items, "bed", "Кровать", 1, 2, 1, new Color(0.45f, 0.55f, 0.75f), ("wood", 5), ("cloth", 3));
             // 18.12: куда девать дерево, металл и ткань. Эффекты — FurnitureData (одна печь и верстак на лагерь)
             Setup(CreateFurniture(items, "stove", "Печь", 1, 1, 0, new Color(0.35f, 0.33f, 0.32f), ("metal", 20), ("parts", 4)),
-                f => { f.maxCount = 1; f.heatingFactor = 0.5f; f.moodPerMeal = 1f; });
+                f => { f.maxCount = 1; f.roomHeight = 1.1f; f.heatingFactor = 0.5f; f.moodPerMeal = 1f; });
             Setup(CreateFurniture(items, "table", "Стол", 2, 1, 0, new Color(0.6f, 0.45f, 0.3f), ("wood", 15), ("cloth", 4)),
-                f => { f.maxCount = 2; f.moodPerMeal = 1f; });
+                f => { f.maxCount = 2; f.roomHeight = 0.75f; f.moodPerMeal = 1f; });
             Setup(CreateFurniture(items, "shelves", "Полки с припасами", 1, 1, 0, new Color(0.5f, 0.38f, 0.25f), ("wood", 20), ("metal", 5)),
-                f => { f.maxCount = 4; f.foodBoxBonus = 100; f.waterBoxBonus = 100; });
+                f => { f.maxCount = 4; f.roomHeight = 1.8f; f.foodBoxBonus = 100; f.waterBoxBonus = 100; });
             Setup(CreateFurniture(items, "workbench", "Верстак", 2, 1, 0, new Color(0.45f, 0.4f, 0.32f), ("wood", 25), ("metal", 15), ("parts", 5)),
-                f => { f.maxCount = 1; f.craftSpeedBonus = 0.25f; });
+                f => { f.maxCount = 1; f.roomHeight = 0.9f; f.craftSpeedBonus = 0.25f; });
             AssetDatabase.SaveAssets();
         }
 

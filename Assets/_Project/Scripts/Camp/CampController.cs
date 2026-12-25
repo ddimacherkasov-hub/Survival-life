@@ -1399,15 +1399,14 @@ namespace SurvivalLife.Camp
         {
             BuildingLevel level = LevelData(state);
             bool ready = level != null && level.producedItem != null && state.stored >= 1f;
-            Color color = ready ? level.producedItem.prototypeColor : Color.white;
-            // Готовый крафт — тоже значок (цвет — цвет изделия)
+            ItemData item = ready ? level.producedItem : null;
+            // Готовый крафт — тоже значок (иконка изделия)
             CraftInfo craft = GetCraft(lot);
             if (!ready && craft.Ready)
             {
-                ready = true;
-                color = craft.Recipe.output.prototypeColor;
+                item = craft.Recipe.output;
             }
-            lot.SetReadyMarker(ready, color);
+            lot.SetReadyMarker(item);
         }
 
         private void AfterChange(BuildingLot lot, LotState state)

@@ -25,6 +25,8 @@ namespace SurvivalLife.Camp
         [Min(0)] public int beds;
         [Tooltip("Цвет на схеме интерьера")]
         public Color color = new Color(0.55f, 0.4f, 0.3f);
+        [Tooltip("Высота в комнате, метры (у кроватей не используется)")]
+        [Min(0.1f)] public float roomHeight = 0.8f;
         [Tooltip("Сколько штук можно поставить во всём лагере (0 — сколько влезет)")]
         [Min(0)] public int maxCount;
 

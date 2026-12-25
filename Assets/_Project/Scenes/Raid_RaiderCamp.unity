@@ -8850,6 +8850,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.CodeCarrier
   healthMultiplier: 1.8
+  wear: {fileID: 919132149155446097, guid: d0a7e5070e7e5da4e8e22ac8a42a5642, type: 3}
+  wearMaterial: {fileID: 2100000, guid: 8e73715ed3c57af4a8c4755b0e86caa6, type: 2}
 --- !u!1001 &40776468
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -125671,6 +125673,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.CodeCarrier
   healthMultiplier: 1.8
+  wear: {fileID: 919132149155446097, guid: d0a7e5070e7e5da4e8e22ac8a42a5642, type: 3}
+  wearMaterial: {fileID: 2100000, guid: 8e73715ed3c57af4a8c4755b0e86caa6, type: 2}
 --- !u!1 &530970899
 GameObject:
   m_ObjectHideFlags: 0
@@ -346335,6 +346339,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.CodeCarrier
   healthMultiplier: 1.8
+  wear: {fileID: 919132149155446097, guid: d0a7e5070e7e5da4e8e22ac8a42a5642, type: 3}
+  wearMaterial: {fileID: 2100000, guid: 8e73715ed3c57af4a8c4755b0e86caa6, type: 2}
 --- !u!1 &1524451189
 GameObject:
   m_ObjectHideFlags: 0

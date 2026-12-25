@@ -24,6 +24,7 @@ MonoBehaviour:
     count: 4
   beds: 0
   color: {r: 0.6, g: 0.45, b: 0.3, a: 1}
+  roomHeight: 0.75
   maxCount: 2
   heatingFactor: 0
   moodPerMeal: 1

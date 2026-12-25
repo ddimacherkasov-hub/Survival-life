@@ -15,10 +15,17 @@ namespace SurvivalLife.UI
         [SerializeField] private Text label;
         [Tooltip("Отступ от края экрана в пикселях")]
         [SerializeField] private float edgeMargin = 90f;
+        [Tooltip("Отступ снизу (доля высоты экрана): там ячейки оружия")]
+        [SerializeField] private float bottomMargin = 0.2f;
         [Tooltip("Исходная стрелка в спрайте смотрит вниз — поправка угла")]
         [SerializeField] private float spriteAngleOffset = 90f;
         [Tooltip("На столько метров другой выход должен быть ближе, чтобы стрелка перешла на него (не мечется на полпути)")]
         [SerializeField] private float switchMargin = 3f;
+
+        private const string ArrowSpritePath = "UI/ExitArrow"; // тоже смотрит вниз
+        private const float ArrowSize = 84f;
+        private const float LabelSide = 135f;
+        private const float LabelUp = 62f;
 
         private ExtractionZone[] zones;
         private ExtractionZone zone;
@@ -33,6 +40,14 @@ namespace SurvivalLife.UI
             zones = FindObjectsByType<ExtractionZone>();
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
+
+            var sprite = Resources.Load<Sprite>(ArrowSpritePath);
+            if (sprite != null && arrow != null && arrow.TryGetComponent(out Image image))
+            {
+                image.sprite = sprite; // вместо бледной галочки Unity
+                image.color = Color.white;
+                arrow.sizeDelta = new Vector2(ArrowSize, ArrowSize);
+            }
         }
 
         private void LateUpdate()
@@ -88,7 +103,7 @@ namespace SurvivalLife.UI
 
             // Точка на краю экрана по направлению к цели
             float halfW = Screen.width * 0.5f - edgeMargin;
-            float halfH = Screen.height * 0.5f - edgeMargin;
+            float halfH = Screen.height * 0.5f - (dir.y < 0f ? Mathf.Max(edgeMargin, Screen.height * bottomMargin) : edgeMargin);
             float scale = Mathf.Min(halfW / Mathf.Max(Mathf.Abs(dir.x), 0.001f), halfH / Mathf.Max(Mathf.Abs(dir.y), 0.001f));
             Vector2 edgePoint = center + dir * scale;
 
@@ -104,7 +119,10 @@ namespace SurvivalLife.UI
             {
                 // Подпись не вращаем вместе со стрелкой
                 label.rectTransform.localRotation = Quaternion.Inverse(arrow.localRotation);
-                label.rectTransform.anchoredPosition = -dir.normalized * 70f;
+                // Стоит от стрелки к середине экрана; вбок — дальше: надпись широкая. Стрелка повёрнута — переводим в её оси
+                Vector2 toCenter = -dir.normalized;
+                label.rectTransform.anchoredPosition = Quaternion.Inverse(arrow.localRotation) *
+                                                       new Vector3(toCenter.x * LabelSide, toCenter.y * LabelUp, 0f);
                 float meters = player != null
                     ? Vector3.Distance(new Vector3(player.position.x, 0f, player.position.z),
                         new Vector3(zone.transform.position.x, 0f, zone.transform.position.z))

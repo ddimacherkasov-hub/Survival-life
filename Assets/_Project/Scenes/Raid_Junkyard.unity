@@ -107973,7 +107973,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}
@@ -115994,7 +115994,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}
@@ -116338,7 +116338,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}
@@ -132684,7 +132684,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}
@@ -165364,7 +165364,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}
@@ -185405,7 +185405,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}
@@ -187652,7 +187652,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}
@@ -210778,7 +210778,7 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a8bbc3ca755a68d4fb472a8fb32b0cde, type: 2}
   flammable: 1
   outerColor: {r: 0.1, g: 0.09, b: 0.07, a: 1}
   innerColor: {r: 0.2, g: 0.17, b: 0.12, a: 1}

@@ -53220,9 +53220,9 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a207f465fda51ce4686661f7dc1afb53, type: 2}
   flammable: 0
-  outerColor: {r: 0.3, g: 0.05, b: 0.05, a: 1}
+  outerColor: {r: 0.1, g: 0.02, b: 0.02, a: 1}
   innerColor: {r: 0.45, g: 0.09, b: 0.08, a: 1}
 --- !u!1 &283980462
 GameObject:
@@ -57758,7 +57758,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &305300968
 MonoBehaviour:
@@ -100584,7 +100584,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &471245097
 MonoBehaviour:
@@ -102041,7 +102041,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &476203909
 MonoBehaviour:
@@ -121198,9 +121198,9 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a207f465fda51ce4686661f7dc1afb53, type: 2}
   flammable: 0
-  outerColor: {r: 0.3, g: 0.05, b: 0.05, a: 1}
+  outerColor: {r: 0.1, g: 0.02, b: 0.02, a: 1}
   innerColor: {r: 0.45, g: 0.09, b: 0.08, a: 1}
 --- !u!1 &588337745
 GameObject:
@@ -163765,9 +163765,9 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a207f465fda51ce4686661f7dc1afb53, type: 2}
   flammable: 0
-  outerColor: {r: 0.3, g: 0.05, b: 0.05, a: 1}
+  outerColor: {r: 0.1, g: 0.02, b: 0.02, a: 1}
   innerColor: {r: 0.45, g: 0.09, b: 0.08, a: 1}
 --- !u!1001 &820493287
 PrefabInstance:
@@ -192005,6 +192005,7 @@ MonoBehaviour:
   hookWidth: 1.2
   hookDamage: 12
   chainMaterial: {fileID: 2100000, guid: 06d3634ec79d25649968038d1208317e, type: 2}
+  chainParts: {fileID: 919132149155446097, guid: 2543e2dc07f132049af6d80b37b85af4, type: 3}
   cleaverRange: 3.6
   cleaverRadius: 2.8
   cleaverWindup: 0.75
@@ -195164,9 +195165,9 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a207f465fda51ce4686661f7dc1afb53, type: 2}
   flammable: 0
-  outerColor: {r: 0.3, g: 0.05, b: 0.05, a: 1}
+  outerColor: {r: 0.1, g: 0.02, b: 0.02, a: 1}
   innerColor: {r: 0.45, g: 0.09, b: 0.08, a: 1}
 --- !u!1001 &991714109
 PrefabInstance:
@@ -214147,7 +214148,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &1080433337
 MonoBehaviour:
@@ -245776,7 +245777,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &1242415503
 MonoBehaviour:
@@ -262411,9 +262412,9 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a207f465fda51ce4686661f7dc1afb53, type: 2}
   flammable: 0
-  outerColor: {r: 0.3, g: 0.05, b: 0.05, a: 1}
+  outerColor: {r: 0.1, g: 0.02, b: 0.02, a: 1}
   innerColor: {r: 0.45, g: 0.09, b: 0.08, a: 1}
 --- !u!1001 &1327747630
 PrefabInstance:
@@ -298051,7 +298052,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &1517209103
 MonoBehaviour:
@@ -316432,9 +316433,9 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a207f465fda51ce4686661f7dc1afb53, type: 2}
   flammable: 0
-  outerColor: {r: 0.3, g: 0.05, b: 0.05, a: 1}
+  outerColor: {r: 0.1, g: 0.02, b: 0.02, a: 1}
   innerColor: {r: 0.45, g: 0.09, b: 0.08, a: 1}
 --- !u!1 &1622970454
 GameObject:
@@ -324876,7 +324877,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &1660001986
 MonoBehaviour:
@@ -359588,9 +359589,9 @@ MonoBehaviour:
   slow: 0.5
   burnSeconds: 14
   burnDps: 18
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: a207f465fda51ce4686661f7dc1afb53, type: 2}
   flammable: 0
-  outerColor: {r: 0.3, g: 0.05, b: 0.05, a: 1}
+  outerColor: {r: 0.1, g: 0.02, b: 0.02, a: 1}
   innerColor: {r: 0.45, g: 0.09, b: 0.08, a: 1}
 --- !u!1001 &1860523557
 PrefabInstance:
@@ -381928,7 +381929,7 @@ MonoBehaviour:
   radius: 4.5
   cloudSeconds: 15
   dps: 10
-  hazardMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
+  hazardMaterial: {fileID: 2100000, guid: f06f6109da295274fb8765ebd1a6b2b2, type: 2}
   gasMaterial: {fileID: 2100000, guid: c0608988dbd808c4bac8955ec008ddef, type: 2}
 --- !u!114 &1986779117
 MonoBehaviour:
