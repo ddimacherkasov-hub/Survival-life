@@ -318,7 +318,7 @@ namespace SurvivalLife.Camp
             // Точка пала: гарнизон возвращается раненым
             Outposts.Remove(outpost);
             garrison.job = string.Empty;
-            garrison.injuredUntilUtcTicks = atTicks + Hours(Settings.injuryHours);
+            garrison.injuredUntilUtcTicks = atTicks + camp.InjuryTicks(Settings.injuryHours);
             garrison.AddMood(-Settings.injuryMood);
             if (!garrison.IsInjuredAt(now))
             {

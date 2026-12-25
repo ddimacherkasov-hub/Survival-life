@@ -241,7 +241,7 @@ namespace SurvivalLife.Camp
             {
                 float fraction = Mathf.Clamp01(left / Mathf.Max(1f, overflowDamage)) * s.maxStashLoss;
                 LoseStash(fraction, report);
-                long injuredUntil = DateTime.UtcNow.Ticks + (long)(s.injuryHours * TimeSpan.TicksPerHour);
+                long injuredUntil = DateTime.UtcNow.Ticks + camp.InjuryTicks(s.injuryHours);
                 foreach (SurvivorState survivor in inCamp)
                 {
                     float chance = survivor.IsGuard ? s.guardInjuryChance : s.campInjuryChance;

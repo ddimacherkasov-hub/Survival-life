@@ -65,6 +65,8 @@ namespace SurvivalLife.EditorTools
             public int TraderBarters;
             /// <summary>Штаб: сколько аванпостов.</summary>
             public int OutpostSlots;
+            /// <summary>Лазарет: доля обычного времени, сколько лежат раненые.</summary>
+            public float InjuryTime;
         }
 
         /// <summary>Ветка улучшения (турель 3 ур.): уровни после основных, на выбор.</summary>
@@ -290,12 +292,17 @@ namespace SurvivalLife.EditorTools
                 new Spec
                 {
                     Id = "infirmary", DevName = "Лазарет", Category = BuildingCategory.Utility,
-                    Color = new Color(0.90f, 0.90f, 0.88f), Height = 2f,
+                    Color = new Color(0.90f, 0.90f, 0.88f), Height = 2f, WorkStat = SurvivorStat.Wits,
                     Requires = new[] { ("house", 2) },
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 10), ("cloth", 10)), Time = 120f, Slots = 1 },
-                        new LevelSpec { Cost = C(("metal", 10), ("cloth", 15), ("parts", 3)), Time = 400f, Slots = 2 },
+                        new LevelSpec { Cost = C(("wood", 10), ("cloth", 10)), Time = 120f, Slots = 1, InjuryTime = 0.5f },
+                        new LevelSpec { Cost = C(("metal", 10), ("cloth", 15), ("parts", 3)), Time = 400f, Slots = 2, InjuryTime = 0.5f },
+                    },
+                    Recipes = new[]
+                    {
+                        R(CraftCategory.Medicine, "craft_bandage", "bandage", 2, 45f, 1, ("cloth", 3)),
+                        R(CraftCategory.Medicine, "craft_medkit", "medkit", 1, 120f, 2, ("cloth", 5), ("parts", 2)),
                     },
                 },
                 new Spec
@@ -697,6 +704,7 @@ namespace SurvivalLife.EditorTools
                     traderIntervalFactor = l.TraderInterval,
                     traderExtraBarters = l.TraderBarters,
                     outpostSlots = l.OutpostSlots,
+                    injuryTimeFactor = l.InjuryTime,
                 };
                 foreach (var (id, count) in l.Upkeep)
                 {

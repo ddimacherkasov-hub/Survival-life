@@ -493,7 +493,8 @@ namespace SurvivalLife.UI
             // Рецепты — в отдельном окне с разделами (смотреть можно издалека, делать — подойдя)
             if (recipes.Count > 0 && craftWindow != null)
             {
-                SetButton(index++, Loc.Get("ui.camp.craft_open"), true, () => craftWindow.Open(lot));
+                SetButton(index++, Loc.Get(recipes[0].category == CraftCategory.Medicine
+                    ? "ui.camp.craft_open_medicine" : "ui.camp.craft_open"), true, () => craftWindow.Open(lot));
             }
             // Оборона: починка (подойдя), отладочное «Повредить»
             if (camp.HasDurability(lot))
@@ -718,6 +719,10 @@ namespace SurvivalLife.UI
             if (level.tripSpeedBonus > 0f || level.tripLootBonus > 0f)
             {
                 builder.Append('\n').Append(prefix).Append(TruckText(level));
+            }
+            if (level.injuryTimeFactor > 0f && !nextLevel)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.camp.effect_injury", (1f / level.injuryTimeFactor).ToString("0.#")));
             }
             string outpost = OutpostText(level);
             if (!string.IsNullOrEmpty(outpost))

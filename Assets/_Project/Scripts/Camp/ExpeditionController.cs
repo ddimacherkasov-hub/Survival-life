@@ -259,7 +259,7 @@ namespace SurvivalLife.Camp
             if (report.Injured)
             {
                 // Раненый лежит с момента возвращения (пока игра была закрыта — тоже)
-                survivor.injuredUntilUtcTicks = endTicks + (long)(settings.injuryHours * TimeSpan.TicksPerHour);
+                survivor.injuredUntilUtcTicks = endTicks + camp.InjuryTicks(settings.injuryHours);
                 survivor.mood = Mathf.Max(0f, survivor.mood - settings.injuryMood);
                 if (!survivor.IsInjuredAt(now))
                 {

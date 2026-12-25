@@ -340,6 +340,42 @@ namespace SurvivalLife.Camp
             return moved;
         }
 
+        // ---------- Лазарет ----------
+
+        /// <summary>Какую долю обычного времени лежат раненые: 1 — лазарета нет.</summary>
+        public float InjuryTimeFactor
+        {
+            get
+            {
+                float best = 1f;
+                foreach (LotState state in State.lots)
+                {
+                    float factor = LevelData(state)?.injuryTimeFactor ?? 0f;
+                    if (factor > 0f)
+                    {
+                        best = Mathf.Min(best, factor);
+                    }
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Сколько лежать раненому, в тиках: обычный срок с поправкой на лазарет.</summary>
+        public long InjuryTicks(float hours) => (long)(hours * InjuryTimeFactor * TimeSpan.TicksPerHour);
+
+        /// <summary>Лазарет достроили — тем, кто уже лежит, остаток срока тоже короче.</summary>
+        private void ShortenInjuries(float factor, long sinceTicks)
+        {
+            foreach (SurvivorState survivor in State.survivors)
+            {
+                long left = survivor.injuredUntilUtcTicks - sinceTicks;
+                if (left > 0)
+                {
+                    survivor.injuredUntilUtcTicks = sinceTicks + (long)(left * factor);
+                }
+            }
+        }
+
         // ---------- Крафт ----------
 
         /// <summary>Рецепты постройки на участке (пусто — не крафтит).</summary>
@@ -1158,7 +1194,13 @@ namespace SurvivalLife.Camp
                 // Производство до момента окончания — по старому уровню, дальше — по новому
                 long finishedAt = Math.Min(state.finishUtcTicks, now.Ticks);
                 AccrueProduction(state, finishedAt);
+                float injuryBefore = InjuryTimeFactor;
                 state.CompleteConstruction();
+                float injuryAfter = InjuryTimeFactor;
+                if (injuryAfter < injuryBefore)
+                {
+                    ShortenInjuries(injuryAfter / injuryBefore, finishedAt);
+                }
                 state.productionUtcTicks = finishedAt;
                 state.damage = 0f; // новый уровень — целая
                 anyCompleted = true;

@@ -43,6 +43,7 @@ namespace SurvivalLife.UI
         private QuestController quests;
         private ExpeditionController expeditions;
         private LivingRooms rooms;
+        private CraftWindow craftWindow;
         private SurvivorsWindow survivorsWindow;
         private SurvivorGearWindow gearWindow;
         private BackpackWindow backpackWindow;
@@ -76,6 +77,7 @@ namespace SurvivalLife.UI
             }
             rooms = FindAnyObjectByType<LivingRooms>();
             survivorsWindow = FindAnyObjectByType<SurvivorsWindow>();
+            craftWindow = FindAnyObjectByType<CraftWindow>();
             gearWindow = FindAnyObjectByType<SurvivorGearWindow>();
             loadout = FindAnyObjectByType<LoadoutWindow>();
             questWindow = FindAnyObjectByType<QuestWindow>();
@@ -444,6 +446,10 @@ namespace SurvivalLife.UI
                 return true;
             }
             if (questWindow != null && questWindow.IsOpen && step.Id != "quest_reward")
+            {
+                return true;
+            }
+            if (craftWindow != null && craftWindow.IsOpen)
             {
                 return true;
             }

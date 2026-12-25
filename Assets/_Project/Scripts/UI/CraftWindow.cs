@@ -39,7 +39,8 @@ namespace SurvivalLife.UI
         [SerializeField] private Color makeDisabledColor = new Color(0.32f, 0.32f, 0.32f, 0.95f);
 
         private static readonly CraftCategory[] Categories =
-            { CraftCategory.Ammo, CraftCategory.Weapons, CraftCategory.Equipment, CraftCategory.Upgrade, CraftCategory.Recycle };
+            { CraftCategory.Ammo, CraftCategory.Weapons, CraftCategory.Equipment, CraftCategory.Upgrade, CraftCategory.Recycle,
+              CraftCategory.Medicine }; // лазарет: раздел один, вкладка ему не нужна
 
         private class Row
         {

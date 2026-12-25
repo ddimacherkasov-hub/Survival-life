@@ -406,7 +406,7 @@ namespace SurvivalLife.Camp
             }
             if (log.injured)
             {
-                survivor.injuredUntilUtcTicks = endTicks + Hours(settings.injuryHours);
+                survivor.injuredUntilUtcTicks = endTicks + camp.InjuryTicks(settings.injuryHours);
                 survivor.mood = Mathf.Max(0f, survivor.mood - settings.injuryMood);
                 if (!survivor.IsInjuredAt(now))
                 {

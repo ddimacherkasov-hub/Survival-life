@@ -900,6 +900,8 @@ ui.stash.box_ammo	ящик набоїв
 ui.stash.supply_hours	{0} год
 ui.stash.supply_days	{0} д
 ui.camp.craft_open	Крафт\n(боєприпаси, зброя, спорядження)
+ui.camp.craft_open_medicine	Крафт\n(бинти й аптечки)
+ui.camp.effect_injury	поранені одужують у {0} рази швидше
 ui.craft.title	{0} — крафт (рів. {1} з {2})
 ui.craft.tab_ammo	Боєприпаси
 ui.craft.tab_weapons	Зброя
@@ -1416,7 +1418,7 @@ building.woodpile.desc	Сам запасає деревину для будів�
 building.workshop.name	Майстерня
 building.workshop.desc	Робить набої, зброю та броню
 building.infirmary.name	Лазарет
-building.infirmary.desc	Лікує від укусу — потрібен наприкінці історії
+building.infirmary.desc	Швидше лікує поранених, робить аптечки
 building.generator.name	Генератор
 building.generator.desc	Потрібен, щоб збудувати радіовежу
 building.radio_tower.name	Радіовежа

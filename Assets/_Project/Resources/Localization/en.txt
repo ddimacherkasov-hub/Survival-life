@@ -900,6 +900,8 @@ ui.stash.box_ammo	ammo box
 ui.stash.supply_hours	{0} h
 ui.stash.supply_days	{0} d
 ui.camp.craft_open	Craft\n(ammo, weapons, gear)
+ui.camp.craft_open_medicine	Craft\n(bandages and medkits)
+ui.camp.effect_injury	the wounded recover {0} times faster
 ui.craft.title	{0} — crafting (lvl {1} of {2})
 ui.craft.tab_ammo	Ammo
 ui.craft.tab_weapons	Weapons
@@ -1416,7 +1418,7 @@ building.woodpile.desc	Stocks wood for building by itself
 building.workshop.name	Workshop
 building.workshop.desc	Makes ammo, weapons and armor
 building.infirmary.name	Infirmary
-building.infirmary.desc	Cures a bite — needed late in the story
+building.infirmary.desc	Heals the wounded faster, makes medkits
 building.generator.name	Generator
 building.generator.desc	Needed to build the radio tower
 building.radio_tower.name	Radio Tower

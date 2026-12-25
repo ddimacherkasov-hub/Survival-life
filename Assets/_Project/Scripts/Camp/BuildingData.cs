@@ -134,6 +134,8 @@ namespace SurvivalLife.Camp
         [Min(0)] public int traderExtraBarters;
         [Tooltip("Штаб: сколько аванпостов на локациях можно держать")]
         [Min(0)] public int outpostSlots;
+        [Tooltip("Лазарет: какую долю обычного времени лежат раненые (0.5 — вдвое быстрее). 0 — не влияет")]
+        [Range(0f, 1f)] public float injuryTimeFactor;
 
         /// <summary>Огонь против рейдеров (днём).</summary>
         public int RaidFirePower => Mathf.RoundToInt(defensePower * (raidFireFactor > 0f ? raidFireFactor : 1f));
@@ -177,6 +179,8 @@ namespace SurvivalLife.Camp
         Recycle,
         /// <summary>Улучшение своей брони (рецепты с upgradeFrom).</summary>
         Upgrade,
+        /// <summary>Лазарет: бинты и аптечки.</summary>
+        Medicine,
     }
 
     /// <summary>Рецепт крафта в постройке (Мастерская): что тратим, что получаем, сколько ждать.</summary>

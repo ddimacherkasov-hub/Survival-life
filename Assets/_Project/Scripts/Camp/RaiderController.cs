@@ -787,7 +787,7 @@ namespace SurvivalLife.Camp
             report.breach = overflow > 0 && left > 0.5f;
 
             List<SurvivorState> inCamp = Session.Camp.survivors.FindAll(x => x != null && !x.IsAway);
-            long injuredUntil = DateTime.UtcNow.Ticks + Hours(night.injuryHours);
+            long injuredUntil = DateTime.UtcNow.Ticks + camp.InjuryTicks(night.injuryHours);
             if (report.breach)
             {
                 Steal(Mathf.Clamp01(left / Mathf.Max(1f, overflowDamage)) * settings.maxStolen, report);
