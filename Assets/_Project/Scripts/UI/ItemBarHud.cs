@@ -196,14 +196,20 @@ namespace SurvivalLife.UI
         private void CollectHealing()
         {
             healing.Clear();
-            foreach (ItemStack stack in inventory.Slots)
+            CollectHealing(inventory.Slots);
+            CollectHealing(inventory.Safe);
+            healing.Sort((a, b) => a.healAmount.CompareTo(b.healAmount));
+        }
+
+        private void CollectHealing(IReadOnlyList<ItemStack> slots)
+        {
+            foreach (ItemStack stack in slots)
             {
                 if (!stack.IsEmpty && stack.item.category == ItemCategory.Medical && stack.item.healAmount > 0f && !healing.Contains(stack.item))
                 {
                     healing.Add(stack.item);
                 }
             }
-            healing.Sort((a, b) => a.healAmount.CompareTo(b.healAmount));
         }
 
         private void AddCell(Group group, ItemData item, bool selected, string keyId)

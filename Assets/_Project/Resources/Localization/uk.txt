@@ -35,6 +35,10 @@ ui.pack.unload	Скласти здобич
 ui.pack.tap	Натисни на річ, щоб перекласти
 ui.pack.come_closer	Перекладати речі можна біля складу
 ui.pack.over	Усе не влізе: зайве залишиться на базі
+ui.pack.safe	Сейв-слоти: у разі загибелі звідси нічого не пропаде
+ui.pack.safe_pick	Обери річ — вона ляже в сейв-слот
+ui.pack.safe_empty	Порожньо. Натисни, щоб покласти
+ui.pack.safe_story	Ця річ і так чекає на базі: сейв їй не потрібен
 ui.base.carried	У рюкзаку Віллі:
 ui.base.interact_unload	Скласти здобич\n{0} шт.
 ui.camp.unload	Скласти здобич\n{0} шт.
@@ -202,8 +206,8 @@ tutorial.raid_crates.task	Обшукай ще ящики: {0} з {1}
 tutorial.raid_crates.hint.touch	Йди за стрілкою. Що більше знайдеш, то більше збудуєш.
 tutorial.raid_crates.hint.pc	Йди за стрілкою. Що більше знайдеш, то більше збудуєш.
 tutorial.raid_bag.task	Відкрий рюкзак
-tutorial.raid_bag.hint.touch	Кнопка праворуч угорі. Там видно здобич, там же вдягають броню.
-tutorial.raid_bag.hint.pc	Тисни {key:bag}. Там видно здобич, там же вдягають броню.
+tutorial.raid_bag.hint.touch	Кнопка праворуч угорі. Там здобич і броня. Цінне прибери в сейв-слоти: у разі загибелі не пропаде.
+tutorial.raid_bag.hint.pc	Тисни {key:bag}. Там здобич і броня. Цінне прибери в сейв-слоти: у разі загибелі не пропаде.
 tutorial.raid_camera.task	Озирнися
 tutorial.raid_camera.hint.touch	Двома пальцями по вільному місцю: крути, щоб зазирнути за ріг, зводь і розводь — далі та ближче.
 tutorial.raid_camera.hint.pc	Тримай {key:cam_left} або {key:cam_right}, щоб зазирнути за ріг. Коліщатко миші — ближче й далі. Змінити зброю — {key:swap}.
@@ -882,7 +886,7 @@ ui.base.reset_save	Скинути збереження
 ui.base.raid_success	Рейд успішний! Винесено:
 ui.base.raid_failed	Ти загинув. Втрачено:
 ui.base.raid_failed_nothing	Ти загинув. Здобичі з собою не було.
-ui.base.raid_failed_kept	Броня, зброя й половина патронів залишилися у Віллі.
+ui.base.raid_failed_kept	Броня, зброя, половина патронів і все із сейв-слотів залишилися у Віллі.
 ui.base.nothing	нічого
 ui.base.first_visit	Ферма діда. Ворота навстіж, у домі тихо.\n— Дідусю, ти де?..
 ui.base.debug_resources	+{0} ресурсів (налагодження)
@@ -1181,7 +1185,13 @@ ui.raid.bag.drop	Викинути
 ui.raid.bag.no_space	У рюкзаку немає місця
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	Деталь для радіовежі!
-ui.raid.bag.story	Із собою для бази (місця не займає): {0}
+ui.raid.bag.story_title	Із собою для бази (місця не займає)
+ui.raid.bag.safe	Сейв-слоти {0}/{1}
+ui.raid.bag.safe_hint	Загинеш — звідси нічого не пропаде
+ui.raid.bag.safe_note	Не пропаде в разі загибелі
+ui.raid.bag.to_safe	У сейв
+ui.raid.bag.from_safe	Дістати
+ui.raid.bag.safe_full	Сейв-слоти зайняті: спершу звільни один
 ui.raid.bag.skills	Навички
 ui.raid.bag.skills_points	Навички (+{0})
 ui.raid.xp	Рів. {0} · досвід {1}/{2} · +{3} за рейд
@@ -1405,7 +1415,7 @@ ui.pause.settings	Налаштування
 ui.pause.exit	Вийти в меню
 ui.pause.exit_raid	Покинути рейд
 ui.pause.exit_confirm	Вийти в головне меню?\nГра збережеться. Будівництво й сезони йдуть і без тебе.
-ui.pause.exit_raid_confirm	Покинути рейд і повернутися в табір?\nЦе як загибель: здобич із рюкзака пропаде, досвід за рейд згорить. Залишаться броня, зброя й половина патронів.
+ui.pause.exit_raid_confirm	Покинути рейд і повернутися в табір?\nЦе як загибель: здобич із рюкзака пропаде, досвід за рейд згорить. Залишаться броня, зброя, половина патронів і все із сейв-слотів.
 ui.pause.exit_yes	Вийти
 ui.raid.rescue.call	Хтось кличе на допомогу!
 ui.raid.rescue.freeing	Розв'язую… {0}%

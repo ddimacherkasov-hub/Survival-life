@@ -103,7 +103,7 @@ namespace SurvivalLife.Save
             }
             PackUse use = MeasurePack(item, null);
             int free = FreeCells(use, item) * Inventory.StackSize(item);
-            return Mathf.Max(0, free + (GoesOnHero(use, item) ? 1 : 0) - CountCarried(item));
+            return Mathf.Max(0, free + (GoesOnHero(use, item) ? 1 : 0) - LooseCount(item));
         }
 
         private int FreeCells(PackUse use, ItemData item)
@@ -128,10 +128,11 @@ namespace SurvivalLife.Save
                 {
                     continue; // сюжетное места не занимает и в рейд не идёт: ждёт на базе, пока не разгрузят
                 }
-                int count = CountCarried(item);
-                int onHero = GoesOnHero(use, item) ? 1 : 0;
+                int inSafe = SafeCount(item); // в сейв-слотах своё место
+                int count = CountCarried(item) - inSafe;
+                int onHero = count > 0 && GoesOnHero(use, item) ? 1 : 0;
                 int inCells = count - onHero;
-                int fit = onHero + Mathf.Min(inCells, FreeCells(use, item) * Inventory.StackSize(item));
+                int fit = inSafe + onHero + Mathf.Min(inCells, FreeCells(use, item) * Inventory.StackSize(item));
                 if (fits != null && fit > 0)
                 {
                     fits.Add(new ItemStack(item, fit));
@@ -207,7 +208,11 @@ namespace SurvivalLife.Save
 
         /// <summary>Эта броня встанет вместо надетой: место в рюкзаке для неё не нужно.</summary>
         public bool CanSwapWorn(ItemData item) =>
-            IsWearable(item) && CountCarried(item) == 0 && carried.Exists(s => !s.IsEmpty && IsWearable(s.item) && s.item.equipSlot == item.equipSlot);
+            IsWearable(item) && CountCarried(item) == 0 && WornOn(item.equipSlot).Count > 0;
+
+        /// <summary>Броня на это место, которая при герое не в сейв-слотах.</summary>
+        private List<ItemData> WornOn(EquipmentSlot slot) =>
+            carried.Where(s => !s.IsEmpty && IsWearable(s.item) && s.item.equipSlot == slot && LooseCount(s.item) > 0).Select(s => s.item).ToList();
 
         /// <summary>Надеть броню со склада вместо той, что на этом месте: прежняя уходит на склад и не занимает ячейку рюкзака.</summary>
         private bool SwapWorn(ItemData item)
@@ -216,10 +221,9 @@ namespace SurvivalLife.Save
             {
                 return false;
             }
-            List<ItemData> worn = carried.Where(s => IsWearable(s.item) && s.item.equipSlot == item.equipSlot).Select(s => s.item).ToList();
-            foreach (ItemData old in worn)
+            foreach (ItemData old in WornOn(item.equipSlot))
             {
-                PutToStash(old, CountCarried(old));
+                PutToStash(old, LooseCount(old));
             }
             Merge(carried, item, 1);
             return true;
@@ -269,6 +273,135 @@ namespace SurvivalLife.Save
             return AddToStash(item, count);
         }
 
+        // ---------- Сейв-слоты ----------
+
+        // Что из рюкзака (carried) лежит в сейв-слотах, по ячейкам. Вещи посчитаны и там, и там: тратится сначала то, что
+        // не в сейве, а когда при герое осталось меньше, чем записано здесь, лишнее отсюда убирает SafeStacks.
+        private readonly List<ItemStack> safe = new List<ItemStack>();
+
+        /// <summary>Сейв-слоты героя на базе (занятые, до <see cref="Inventory.SafeSlotCount"/>): при гибели в рейде не пропадут.</summary>
+        public IReadOnlyList<ItemStack> Safe => SafeStacks();
+
+        /// <summary>Сколько этого предмета в сейв-слотах.</summary>
+        public int SafeCount(ItemData item)
+        {
+            int total = 0;
+            foreach (ItemStack stack in SafeStacks())
+            {
+                if (stack.item == item)
+                {
+                    total += stack.count;
+                }
+            }
+            return total;
+        }
+
+        /// <summary>Сколько этого предмета при герое, но не в сейв-слотах.</summary>
+        public int LooseCount(ItemData item) => CountCarried(item) - SafeCount(item);
+
+        private List<ItemStack> SafeStacks()
+        {
+            for (int i = 0; i < safe.Count; i++)
+            {
+                int before = 0;
+                for (int j = 0; j < i; j++)
+                {
+                    before += safe[j].item == safe[i].item ? safe[j].count : 0;
+                }
+                safe[i].count = Mathf.Min(safe[i].count, CountCarried(safe[i].item) - before);
+            }
+            safe.RemoveAll(stack => stack.IsEmpty);
+            return safe;
+        }
+
+        /// <summary>Герой вернулся: в сейв-слотах то же, что было в рейде. Сюжетному сейв не нужен: на базе оно не пропадёт.</summary>
+        private void SetSafe(IReadOnlyList<ItemStack> from)
+        {
+            safe.Clear();
+            foreach (ItemStack stack in from)
+            {
+                if (!stack.IsEmpty && !stack.item.IsStory)
+                {
+                    safe.Add(new ItemStack(stack.item, stack.count));
+                }
+            }
+        }
+
+        /// <summary>Сколько штук ещё влезет в сейв-слоты.</summary>
+        public int SafeRoom(ItemData item)
+        {
+            if (item == null || item.IsStory)
+            {
+                return 0;
+            }
+            int size = Inventory.StackSize(item);
+            int room = (Inventory.SafeSlotCount - SafeStacks().Count) * size;
+            foreach (ItemStack stack in safe)
+            {
+                room += stack.item == item ? Mathf.Max(0, size - stack.count) : 0;
+            }
+            return room;
+        }
+
+        /// <summary>Из рюкзака в сейв-слот — до одной стопки за раз. Возвращает, сколько переложили.</summary>
+        public int MoveToSafe(ItemData item)
+        {
+            int count = item == null ? 0 : Mathf.Min(LooseCount(item), Mathf.Min(SafeRoom(item), Inventory.StackSize(item)));
+            if (count > 0)
+            {
+                PutToSafe(item, count);
+                CarriedChanged?.Invoke();
+            }
+            return count;
+        }
+
+        /// <summary>Со склада сразу в сейв-слот — до одной стопки. Место в рюкзаке для этого не нужно.</summary>
+        public int MoveStashToSafe(ItemData item)
+        {
+            if (!IsRaidItem(item))
+            {
+                return 0;
+            }
+            EnsureKit();
+            int count = RemoveFromStash(item, Mathf.Min(SafeRoom(item), Inventory.StackSize(item)));
+            if (count > 0)
+            {
+                Merge(carried, item, count);
+                PutToSafe(item, count);
+                kit[item] = Mathf.Max(KitCount(item), CountCarried(item));
+                CarriedChanged?.Invoke();
+            }
+            return count;
+        }
+
+        private void PutToSafe(ItemData item, int count)
+        {
+            int size = Inventory.StackSize(item);
+            foreach (ItemStack stack in safe)
+            {
+                if (stack.item == item && stack.count < size)
+                {
+                    int take = Mathf.Min(count, size - stack.count);
+                    stack.count += take;
+                    count -= take;
+                }
+            }
+            for (; count > 0; count -= size)
+            {
+                safe.Add(new ItemStack(item, Mathf.Min(count, size)));
+            }
+        }
+
+        /// <summary>Освободить сейв-слот: вещи остаются при герое, в рюкзаке.</summary>
+        public void EmptySafe(int index)
+        {
+            if (index >= 0 && index < SafeStacks().Count)
+            {
+                safe.RemoveAt(index);
+                CarriedChanged?.Invoke();
+            }
+        }
+
         // ---------- Улучшение брони ----------
 
         /// <summary>Сколько таких вещей всего: при герое и на складе.</summary>
@@ -296,7 +429,7 @@ namespace SurvivalLife.Save
         /// <summary>При герое нет ничего на это место — улучшенная вещь сразу наденется.</summary>
         public bool CanWearNow(ItemData item)
         {
-            return IsWearable(item) && !carried.Exists(s => !s.IsEmpty && IsWearable(s.item) && s.item.equipSlot == item.equipSlot);
+            return IsWearable(item) && WornOn(item.equipSlot).Count == 0;
         }
 
         /// <summary>Надеть на героя готовую вещь, минуя склад.</summary>
@@ -542,6 +675,10 @@ namespace SurvivalLife.Save
                 return loadout;
             }
             PackUse use = MeasurePack(null, loadout);
+            raidSafe.Clear();
+            raidSafe.AddRange(SafeStacks());
+            safe.Clear();
+            inRaid = true;
             raidGear.Clear();
             raidGear.UnionWith(use.OnHero);
             foreach (ItemStack taken in loadout)
@@ -568,35 +705,87 @@ namespace SurvivalLife.Save
                     pistolAmmo.count = EmergencyAmmo;
                 }
             }
-            raidKeep.Clear();
             var left = new List<ItemStack>();
             foreach (ItemStack taken in loadout)
             {
                 Merge(left, taken.item, taken.count);
             }
-            raidKeep.AddRange(KeptAfterDeath(left));
+            KeepForDeath(left, raidSafe);
             return loadout;
+        }
+
+        /// <summary>Сейв-слоты для рейдового рюкзака — вместе с <see cref="TakePendingLoadout"/>, где эти вещи тоже посчитаны.</summary>
+        public List<ItemStack> TakePendingSafe()
+        {
+            var cells = new List<ItemStack>();
+            for (int i = 0; i < Inventory.SafeSlotCount; i++)
+            {
+                cells.Add(i < raidSafe.Count ? new ItemStack(raidSafe[i].item, raidSafe[i].count) : new ItemStack());
+            }
+            return cells;
         }
 
         // ---------- Гибель ----------
 
         // Надетая броня и стволы в слотах, с которыми герой ушёл в этот рейд
         private readonly HashSet<ItemData> raidGear = new HashSet<ItemData>();
+        // Сейв-слоты идущего рейда: для сохранения посреди него
+        private readonly List<ItemStack> raidSafe = new List<ItemStack>();
+        private bool inRaid;
         // Что останется, если игру закроют посреди рейда (пишется в сохранение вместе с рюкзаком)
         private readonly List<ItemStack> raidKeep = new List<ItemStack>();
 
+        /// <summary>Записать, что останется, если игру закроют посреди рейда: то же, что при гибели прямо сейчас.</summary>
+        private void KeepForDeath(List<ItemStack> items, IReadOnlyList<ItemStack> inSafe)
+        {
+            if (inSafe != raidSafe)
+            {
+                raidSafe.Clear();
+                raidSafe.AddRange(inSafe.Where(s => !s.IsEmpty && !s.item.IsStory).Select(s => new ItemStack(s.item, s.count)));
+            }
+            raidKeep.Clear();
+            raidKeep.AddRange(KeptAfterDeath(items, inSafe));
+        }
+
         /// <summary>
-        /// Что остаётся у погибшего героя: броня и стволы, с которыми он пришёл (даже если снял их в рюкзак), и половина
-        /// каждого вида патронов, с округлением вверх. Найденное в этом рейде пропадает. Оставленное вычитается из
+        /// Герой в рейде переложил вещи в сейв-слот или из него. <paramref name="save"/> — сразу на диск: игру могут закрыть
+        /// без предупреждения. Рейд, запущенный из редактора мимо базы, сохранения не касается.
+        /// </summary>
+        public void KeepSafe(Inventory raidPack, bool save)
+        {
+            if (!inRaid)
+            {
+                return;
+            }
+            var left = new List<ItemStack>();
+            foreach (ItemStack stack in raidPack.AllStacks)
+            {
+                if (!stack.IsEmpty)
+                {
+                    Merge(left, stack.item, stack.count);
+                }
+            }
+            KeepForDeath(left, raidPack.Safe);
+            if (save)
+            {
+                Save();
+            }
+        }
+
+        /// <summary>
+        /// Что остаётся у погибшего героя: всё из сейв-слотов (<paramref name="inSafe"/>), а из остального — броня и стволы,
+        /// с которыми он пришёл (даже если снял их в рюкзак), и половина каждого вида патронов, с округлением вверх. Найденное в этом рейде пропадает. Оставленное вычитается из
         /// <paramref name="items"/>: там остаётся только потерянное.
         /// </summary>
-        private List<ItemStack> KeptAfterDeath(List<ItemStack> items)
+        private List<ItemStack> KeptAfterDeath(List<ItemStack> items, IReadOnlyList<ItemStack> inSafe)
         {
             var kept = new List<ItemStack>();
             foreach (ItemStack stack in items)
             {
-                int count = raidGear.Contains(stack.item) ? 1
-                    : stack.item.category == ItemCategory.Ammo ? (stack.count + 1) / 2 : 0;
+                int saved = inSafe.Where(s => s.item == stack.item).Sum(s => s.count);
+                int rest = stack.count - saved;
+                int count = saved + (raidGear.Contains(stack.item) ? Mathf.Min(1, rest)
+                    : stack.item.category == ItemCategory.Ammo ? (rest + 1) / 2 : 0);
                 if (count > 0)
                 {
                     kept.Add(new ItemStack(stack.item, count));

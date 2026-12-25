@@ -57,7 +57,8 @@ namespace SurvivalLife.Save
         // 33 — локации открывает победа над боссом предыдущей, а не деталь радио (CampState.openedLocations); в старых — что было открыто, то и открыто
         // 34 — + кто именно ждёт у ворот (CampState.pendingPeople: имя, статы, внешность по имени); в старых — только число, людей придумает база
         // 35 — + раны Вилли (CampState.heroWounds, heroWoundsUtcTicks); в старых — 0, здоров
-        private const int SaveVersion = 36;
+        // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
+        private const int SaveVersion = 37;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -558,7 +559,7 @@ namespace SurvivalLife.Save
         /// <summary>
         /// Конец рейда. Выжил — всё из рейдового рюкзака остаётся у героя (<see cref="Carried"/>): снаряжение — на
         /// следующий рейд, добычу он сложит у склада. Погиб — остаются броня и стволы, с которыми пришёл, и половина
-        /// патронов (<see cref="KeptAfterDeath"/>), остальное пропало.
+        /// патронов и всё из сейв-слотов (<see cref="KeptAfterDeath"/>), остальное пропало.
         /// </summary>
         public void CompleteRaid(bool survived, Inventory raidPack)
         {
@@ -581,10 +582,11 @@ namespace SurvivalLife.Save
                     }
                     Merge(result.Items, stack.item, stack.count);
                 }
-                foreach (ItemStack stack in survived ? result.Items : KeptAfterDeath(result.Items))
+                foreach (ItemStack stack in survived ? result.Items : KeptAfterDeath(result.Items, raidPack.Safe))
                 {
                     Merge(carried, stack.item, stack.count);
                 }
+                SetSafe(raidPack.Safe);
                 if (survived)
                 {
                     AdoptGear(raidPack);
@@ -595,6 +597,8 @@ namespace SurvivalLife.Save
             pendingLoadout = null;
             raidGear.Clear();
             raidKeep.Clear();
+            raidSafe.Clear();
+            inRaid = false;
             AddStat(StatRaids, 1, false);
             WoundAfterRaid(raidPack);
             CountCleanRaid(survived);
@@ -843,6 +847,9 @@ namespace SurvivalLife.Save
             pendingHealth = 0f;
             raidGear.Clear();
             raidKeep.Clear();
+            raidSafe.Clear();
+            safe.Clear();
+            inRaid = false;
             selectedLocationId = null;
             currentLocationId = null;
             kit.Clear();
@@ -881,6 +888,8 @@ namespace SurvivalLife.Save
             public CampState camp;
             /// <summary>С версии 3: рюкзак героя (неразгруженная добыча). В старых сохранениях нет — пустой.</summary>
             public List<SavedStack> carried = new List<SavedStack>();
+            /// <summary>С версии 37: сейв-слоты. Эти же вещи посчитаны и в carried. В старых сохранениях нет — пусто.</summary>
+            public List<SavedStack> safe = new List<SavedStack>();
             /// <summary>С версии 32: набор героя (сколько чего он носит с собой). В старых сохранениях нет — набор по умолчанию.</summary>
             public List<SavedStack> kit = new List<SavedStack>();
             /// <summary>С версии 5: какую локацию выбрал игрок на экране сборов.</summary>
@@ -900,6 +909,7 @@ namespace SurvivalLife.Save
             WriteStacks(stash, data.stash);
             WriteStacks(carried, data.carried);
             WriteStacks(raidKeep, data.carried); // рейд идёт: закроют игру — это как гибель
+            WriteStacks(inRaid ? raidSafe : SafeStacks(), data.safe);
             EnsureKit();
             foreach (KeyValuePair<ItemData, int> pair in kit)
             {
@@ -920,6 +930,7 @@ namespace SurvivalLife.Save
         {
             stash.Clear();
             carried.Clear();
+            safe.Clear();
             kit.Clear();
             kitReady = false;
             Camp = new CampState();
@@ -1011,6 +1022,14 @@ namespace SurvivalLife.Save
                 selectedLocationId = data.selectedLocation;
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
                 ReadStacks(data.carried, carried);
+                foreach (SavedStack saved in data.safe ?? new List<SavedStack>())
+                {
+                    ItemData item = database.GetById(saved.id);
+                    if (item != null && saved.count > 0 && safe.Count < Inventory.SafeSlotCount)
+                    {
+                        safe.Add(new ItemStack(item, saved.count)); // по ячейкам: одинаковые не складываем
+                    }
+                }
                 // Версия 32: набор героя. До неё набора нет — соберёт EnsureKit
                 kitReady = data.version >= 32;
                 foreach (SavedStack saved in data.kit ?? new List<SavedStack>())

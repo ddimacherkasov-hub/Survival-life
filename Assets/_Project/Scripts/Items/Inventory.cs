@@ -36,7 +36,8 @@ namespace SurvivalLife.Items
     /// <summary>
     /// Рюкзак героя в рейде: экипировка (по слоту на шлем/броню/штаны/ботинки — <see cref="Equipped"/>),
     /// три слота оружия (<see cref="Weapons"/>), ячейки рюкзака (<see cref="Slots"/>) для всего, кроме патронов,
-    /// и отдельный подсумок (<see cref="AmmoSlots"/>) только для патронов (категория Ammo).
+    /// отдельный подсумок (<see cref="AmmoSlots"/>) только для патронов (категория Ammo)
+    /// и три сейв-слота (<see cref="Safe"/>) для чего угодно: что в них лежит, при гибели не пропадает.
     /// В каждой ячейке — стопка одного предмета (до <see cref="StackSize"/>).
     /// </summary>
     public class Inventory : MonoBehaviour
@@ -65,6 +66,10 @@ namespace SurvivalLife.Items
 
         // Своё оружие без пустот между слотами; бесплатный пистолет сюда не входит — см. HasStarterWeapon
         private readonly List<ItemStack> weapons = new List<ItemStack>();
+        /// <summary>Сколько сейв-слотов в рюкзаке.</summary>
+        public const int SafeSlotCount = 3;
+
+        private readonly List<ItemStack> safe = new List<ItemStack> { new ItemStack(), new ItemStack(), new ItemStack() };
         // Сюжетные вещи: ячеек не занимают, полный рюкзак им не помеха
         private readonly List<ItemStack> story = new List<ItemStack>();
 
@@ -86,6 +91,12 @@ namespace SurvivalLife.Items
         /// <summary>Сюжетные находки (<see cref="ItemData.IsStory"/>): ячеек не занимают, выбросить нельзя.</summary>
         public IReadOnlyList<ItemStack> Story => story;
 
+        /// <summary>
+        /// Сейв-слоты: при гибели остаются целиком. Кладёт сюда только игрок, находки сами не попадают. Патроны, лечение
+        /// и гранаты отсюда тоже идут в дело, но последними — когда в рюкзаке кончились.
+        /// </summary>
+        public IReadOnlyList<ItemStack> Safe => safe;
+
         /// <summary>Бесплатный пистолет под рукой: есть свободный слот. Заняли все три — вернётся, когда слот освободится.</summary>
         public bool HasStarterWeapon => weapons.Count < WeaponSlotCount;
 
@@ -106,7 +117,7 @@ namespace SurvivalLife.Items
             }
         }
 
-        /// <summary>Всё содержимое: надетое + оружие + рюкзак + подсумок (для итогов рейда).</summary>
+        /// <summary>Всё содержимое: надетое + оружие + рюкзак + подсумок + сейв-слоты (для итогов рейда).</summary>
         public IEnumerable<ItemStack> AllStacks
         {
             get
@@ -127,6 +138,10 @@ namespace SurvivalLife.Items
                 {
                     yield return s;
                 }
+                foreach (ItemStack s in safe)
+                {
+                    yield return s;
+                }
                 foreach (ItemStack s in story)
                 {
                     yield return s;
@@ -138,6 +153,7 @@ namespace SurvivalLife.Items
         public int AmmoSlotCount => ammoSlotCount;
         public int UsedSlots => CountUsed(slots);
         public int UsedAmmoSlots => CountUsed(ammoSlots);
+        public int UsedSafeSlots => CountUsed(safe);
 
         /// <summary>Содержимое рюкзака изменилось.</summary>
         public event Action Changed;
@@ -164,6 +180,7 @@ namespace SurvivalLife.Items
                 if (loadout != null)
                 {
                     initial = loadout;
+                    Replace(safe, GameSession.Instance.TakePendingSafe());
                 }
             }
 
@@ -171,13 +188,14 @@ namespace SurvivalLife.Items
             {
                 if (start != null && !start.IsEmpty)
                 {
+                    int loose = start.count - CountIn(safe, start.item); // в сборах посчитано всё вместе с сейв-слотами
                     // Собрал на базе три ствола — пистолет остаётся дома: выбор игрока
-                    int inSlot = CanHoldWeapon(start.item) ? 1 : 0;
+                    int inSlot = loose > 0 && CanHoldWeapon(start.item) ? 1 : 0;
                     if (inSlot > 0)
                     {
                         weapons.Add(new ItemStack(start.item, 1));
                     }
-                    Add(start.item, start.count - inSlot);
+                    Add(start.item, loose - inSlot);
                 }
             }
         }
@@ -224,15 +242,7 @@ namespace SurvivalLife.Items
 
             if (item.IsStory)
             {
-                ItemStack held = story.Find(s => s.item == item);
-                if (held != null)
-                {
-                    held.count += amount;
-                }
-                else
-                {
-                    story.Add(new ItemStack(item, amount));
-                }
+                Merge(story, item, amount);
                 Changed?.Invoke();
                 return amount;
             }
@@ -252,6 +262,19 @@ namespace SurvivalLife.Items
                 Changed?.Invoke();
             }
             return added;
+        }
+
+        private static void Merge(List<ItemStack> list, ItemData item, int amount)
+        {
+            ItemStack held = list.Find(s => s.item == item);
+            if (held != null)
+            {
+                held.count += amount;
+            }
+            else
+            {
+                list.Add(new ItemStack(item, amount));
+            }
         }
 
         /// <summary>
@@ -393,6 +416,95 @@ namespace SurvivalLife.Items
             return taken;
         }
 
+        // ---------- Сейв-слоты ----------
+
+        /// <summary>
+        /// Убрать в сейв-слоты: <paramref name="from"/> — любая ячейка этого рюкзака (надетое, оружие, сюжетное — тоже).
+        /// Возвращает, сколько штук поместилось.
+        /// </summary>
+        public int MoveToSafe(ItemStack from)
+        {
+            if (from == null || from.IsEmpty || safe.Contains(from))
+            {
+                return 0;
+            }
+            int moved = AddToList(safe, from.item, from.count);
+            if (moved > 0)
+            {
+                TakeFrom(from, moved);
+                SafeChanged(true);
+                Changed?.Invoke();
+            }
+            return moved;
+        }
+
+        /// <summary>Достать из сейв-слота: патроны — в подсумок, остальное — в рюкзак. Возвращает, сколько поместилось.</summary>
+        public int TakeOutOfSafe(int index)
+        {
+            if (index < 0 || index >= safe.Count || safe[index].IsEmpty)
+            {
+                return 0;
+            }
+            ItemStack from = safe[index];
+            int moved = from.count;
+            if (from.item.IsStory)
+            {
+                Merge(story, from.item, from.count);
+            }
+            else
+            {
+                moved = AddToList(ListFor(from.item), from.item, from.count);
+            }
+            if (moved > 0)
+            {
+                TakeFrom(from, moved);
+                SafeChanged(true);
+                Changed?.Invoke();
+            }
+            return moved;
+        }
+
+        /// <summary>Забрать всю стопку из сейв-слота (для «Выбросить»).</summary>
+        public ItemStack TakeSafeStack(int index)
+        {
+            if (index < 0 || index >= safe.Count || safe[index].IsEmpty)
+            {
+                return null;
+            }
+            var taken = new ItemStack(safe[index].item, safe[index].count);
+            safe[index].Clear();
+            SafeChanged(true);
+            Changed?.Invoke();
+            return taken;
+        }
+
+        private void TakeFrom(ItemStack from, int count)
+        {
+            from.count -= count;
+            if (from.count <= 0)
+            {
+                from.Clear();
+            }
+            weapons.RemoveAll(s => s.IsEmpty);
+            story.RemoveAll(s => s.IsEmpty);
+        }
+
+        /// <summary>Игру закроют посреди рейда — в сохранении должно остаться то, что в сейв-слотах сейчас.</summary>
+        private void SafeChanged(bool save) => GameSession.Instance.KeepSafe(this, save);
+
+        private static int CountIn(List<ItemStack> list, ItemData item)
+        {
+            int total = 0;
+            foreach (ItemStack slot in list)
+            {
+                if (slot.item == item)
+                {
+                    total += slot.count;
+                }
+            }
+            return total;
+        }
+
         // ---------- Экран рюкзака: надеть / снять / выбросить ----------
 
         /// <summary>Снять вещь в рюкзак. false — в рюкзаке нет места.</summary>
@@ -505,7 +617,31 @@ namespace SurvivalLife.Items
                 return 0;
             }
 
-            List<ItemStack> list = ListFor(item);
+            int remaining = amount - RemoveFromList(ListFor(item), item, amount);
+            story.RemoveAll(s => s.IsEmpty);
+            int held = remaining > 0 ? WeaponIndex(item) : -1;
+            if (held >= 0)
+            {
+                weapons.RemoveAt(held);
+                remaining--;
+            }
+            int fromSafe = RemoveFromList(safe, item, remaining); // сейв-слоты — в последнюю очередь
+            remaining -= fromSafe;
+            if (fromSafe > 0)
+            {
+                SafeChanged(false);
+            }
+
+            int removed = amount - remaining;
+            if (removed > 0)
+            {
+                Changed?.Invoke();
+            }
+            return removed;
+        }
+
+        private static int RemoveFromList(List<ItemStack> list, ItemData item, int amount)
+        {
             int remaining = amount;
             // С конца — чтобы первыми опустошались последние стопки
             for (int i = list.Count - 1; i >= 0 && remaining > 0; i--)
@@ -524,23 +660,10 @@ namespace SurvivalLife.Items
                     slot.Clear();
                 }
             }
-
-            story.RemoveAll(s => s.IsEmpty);
-            int held = remaining > 0 ? WeaponIndex(item) : -1;
-            if (held >= 0)
-            {
-                weapons.RemoveAt(held);
-                remaining--;
-            }
-
-            int removed = amount - remaining;
-            if (removed > 0)
-            {
-                Changed?.Invoke();
-            }
-            return removed;
+            return amount - remaining;
         }
 
+        /// <summary>Сколько всего с собой, вместе с сейв-слотами.</summary>
         public int Count(ItemData item)
         {
             if (item == null)
@@ -548,14 +671,7 @@ namespace SurvivalLife.Items
                 return 0;
             }
 
-            int total = 0;
-            foreach (ItemStack slot in ListFor(item))
-            {
-                if (slot.item == item)
-                {
-                    total += slot.count;
-                }
-            }
+            int total = CountIn(ListFor(item), item) + CountIn(safe, item);
             int equipIndex = EquipIndex(item);
             if (equipIndex >= 0 && equipment[equipIndex].item == item)
             {
@@ -568,7 +684,10 @@ namespace SurvivalLife.Items
             return total;
         }
 
-        /// <summary>Сколько ещё штук этого предмета влезет.</summary>
+        /// <summary>Лежит ли хоть один такой патрон в подсумке (а не только в сейв-слотах).</summary>
+        public bool InPouch(ItemData item) => ammoSlots.Exists(s => !s.IsEmpty && s.item == item);
+
+        /// <summary>Сколько ещё штук этого предмета влезет (сейв-слоты не в счёт: в них кладёт только игрок).</summary>
         public int SpaceFor(ItemData item)
         {
             if (item == null)
@@ -614,8 +733,10 @@ namespace SurvivalLife.Items
             internal List<ItemStack> Slots;
             internal List<ItemStack> Ammo;
             internal List<ItemStack> Story;
+            internal List<ItemStack> InSafe;
 
-            public IEnumerable<ItemStack> All => Equipment.Concat(Weapons).Concat(Slots).Concat(Ammo).Concat(Story);
+            public IReadOnlyList<ItemStack> Safe => InSafe;
+            public IEnumerable<ItemStack> All => Equipment.Concat(Weapons).Concat(Slots).Concat(Ammo).Concat(Story).Concat(InSafe);
         }
 
         public Contents Capture()
@@ -623,6 +744,7 @@ namespace SurvivalLife.Items
             return new Contents
             {
                 Equipment = Copy(equipment), Weapons = Copy(weapons), Slots = Copy(slots), Ammo = Copy(ammoSlots), Story = Copy(story),
+                InSafe = Copy(safe),
             };
         }
 
@@ -637,6 +759,7 @@ namespace SurvivalLife.Items
             Replace(slots, saved.Slots);
             Replace(ammoSlots, saved.Ammo);
             Replace(story, saved.Story);
+            Replace(safe, saved.InSafe);
             Changed?.Invoke();
         }
 
@@ -659,6 +782,10 @@ namespace SurvivalLife.Items
                 slot.Clear();
             }
             foreach (ItemStack slot in equipment)
+            {
+                slot.Clear();
+            }
+            foreach (ItemStack slot in safe)
             {
                 slot.Clear();
             }

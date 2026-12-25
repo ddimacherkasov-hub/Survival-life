@@ -35,6 +35,10 @@ ui.pack.unload	Store loot
 ui.pack.tap	Tap an item to move it
 ui.pack.come_closer	Move items while standing at the storage
 ui.pack.over	It won't all fit: the rest stays at the base
+ui.pack.safe	Safe slots: nothing in here is lost if you die
+ui.pack.safe_pick	Pick an item to put in the safe slot
+ui.pack.safe_empty	Empty. Tap to put something in
+ui.pack.safe_story	This item stays at the base anyway: it needs no safe slot
 ui.base.carried	In Willy's backpack:
 ui.base.interact_unload	Store loot\n{0} items
 ui.camp.unload	Store loot\n{0} items
@@ -202,8 +206,8 @@ tutorial.raid_crates.task	Search more crates: {0} of {1}
 tutorial.raid_crates.hint.touch	Follow the arrow. The more you find, the more you can build.
 tutorial.raid_crates.hint.pc	Follow the arrow. The more you find, the more you can build.
 tutorial.raid_bag.task	Open the backpack
-tutorial.raid_bag.hint.touch	The button at the top right. It shows your loot, and you put on armor there too.
-tutorial.raid_bag.hint.pc	Press {key:bag}. It shows your loot, and you put on armor there too.
+tutorial.raid_bag.hint.touch	The button at the top right. Loot and armor are there. Put valuables in the safe slots: you keep them if you die.
+tutorial.raid_bag.hint.pc	Press {key:bag}. Loot and armor are there. Put valuables in the safe slots: you keep them if you die.
 tutorial.raid_camera.task	Look around
 tutorial.raid_camera.hint.touch	Use two fingers on an empty spot: twist to look around a corner, pinch to move the camera closer or farther.
 tutorial.raid_camera.hint.pc	Hold {key:cam_left} or {key:cam_right} to look around a corner. Mouse wheel: closer and farther. Switch weapons: {key:swap}.
@@ -882,7 +886,7 @@ ui.base.reset_save	Reset save
 ui.base.raid_success	Raid successful! Brought back:
 ui.base.raid_failed	You died. Lost:
 ui.base.raid_failed_nothing	You died. You had no loot on you.
-ui.base.raid_failed_kept	Willy kept the armor, weapons and half the ammo.
+ui.base.raid_failed_kept	Willy kept the armor, weapons, half the ammo and everything in the safe slots.
 ui.base.nothing	nothing
 ui.base.first_visit	Grandpa's farm. The gate is wide open, the house is silent.\n— Grandpa, where are you?..
 ui.base.debug_resources	+{0} resources (debug)
@@ -1181,7 +1185,13 @@ ui.raid.bag.drop	Drop
 ui.raid.bag.no_space	No room in the backpack
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	A radio tower part!
-ui.raid.bag.story	Carrying for the base (takes no space): {0}
+ui.raid.bag.story_title	Carrying for the base (takes no space)
+ui.raid.bag.safe	Safe slots {0}/{1}
+ui.raid.bag.safe_hint	If you die, nothing in here is lost
+ui.raid.bag.safe_note	Kept if you die
+ui.raid.bag.to_safe	To safe
+ui.raid.bag.from_safe	Take out
+ui.raid.bag.safe_full	Safe slots are full: free one first
 ui.raid.bag.skills	Skills
 ui.raid.bag.skills_points	Skills (+{0})
 ui.raid.xp	Lvl {0} · XP {1}/{2} · +{3} this raid
@@ -1405,7 +1415,7 @@ ui.pause.settings	Settings
 ui.pause.exit	Exit to menu
 ui.pause.exit_raid	Leave raid
 ui.pause.exit_confirm	Exit to the main menu?\nThe game will be saved. Construction and seasons keep going without you.
-ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: the loot in the backpack and raid XP will be lost. Armor, weapons and half the ammo stay.
+ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: the loot in the backpack and raid XP will be lost. Armor, weapons, half the ammo and everything in the safe slots stay.
 ui.pause.exit_yes	Exit
 ui.raid.rescue.call	Someone is calling for help!
 ui.raid.rescue.freeing	Untying… {0}%

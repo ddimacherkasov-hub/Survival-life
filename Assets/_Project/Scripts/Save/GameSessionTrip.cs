@@ -71,8 +71,7 @@ namespace SurvivalLife.Save
                     Merge(left, stack.item, stack.count);
                 }
             }
-            raidKeep.Clear();
-            raidKeep.AddRange(KeptAfterDeath(left));
+            KeepForDeath(left, trip.Safe);
 
             pendingTrip = trip;
             currentLocationId = location.id;

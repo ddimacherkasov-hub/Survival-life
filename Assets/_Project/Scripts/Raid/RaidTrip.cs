@@ -21,6 +21,9 @@ namespace SurvivalLife.Raid
         /// <summary>Всё, что в рюкзаке и на герое.</summary>
         public IEnumerable<ItemStack> Items => pack != null ? pack.All : new List<ItemStack>();
 
+        /// <summary>Что из этого лежит в сейв-слотах.</summary>
+        public IReadOnlyList<ItemStack> Safe => pack != null ? pack.Safe : new List<ItemStack>();
+
         public RaidTrip(GameObject hero)
         {
             if (hero.TryGetComponent(out Inventory inventory))

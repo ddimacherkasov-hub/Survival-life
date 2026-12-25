@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SurvivalLife.Core;
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
@@ -89,12 +90,19 @@ namespace SurvivalLife.Player
         /// <summary>Чем вылечит кнопка лечения прямо сейчас; null — нечем.</summary>
         public ItemData Best => PickHealingItem(health.Max - health.Current);
 
+        /// <summary>Сначала из рюкзака; сейв-слоты — когда там лечиться уже нечем.</summary>
         private ItemData PickHealingItem(float missing)
+        {
+            ItemData item = PickHealingItem(inventory.Slots, missing);
+            return item != null ? item : PickHealingItem(inventory.Safe, missing);
+        }
+
+        private static ItemData PickHealingItem(IReadOnlyList<ItemStack> slots, float missing)
         {
             ItemData smallestEnough = null;
             ItemData strongest = null;
 
-            foreach (ItemStack slot in inventory.Slots)
+            foreach (ItemStack slot in slots)
             {
                 if (slot.IsEmpty || slot.item.category != ItemCategory.Medical || slot.item.healAmount <= 0f)
                 {

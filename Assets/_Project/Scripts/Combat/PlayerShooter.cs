@@ -674,7 +674,7 @@ namespace SurvivalLife.Combat
         private bool CanUnload(ItemData next)
         {
             return inventory.SpaceFor(LoadedAmmoItem) >= AmmoInMagazine ||
-                   inventory.Count(next) <= Weapon.magazineSize && Inventory.StackSize(LoadedAmmoItem) >= AmmoInMagazine;
+                   inventory.Count(next) <= Weapon.magazineSize && inventory.InPouch(next) && Inventory.StackSize(LoadedAmmoItem) >= AmmoInMagazine;
         }
 
         // ---------- Смена оружия ----------

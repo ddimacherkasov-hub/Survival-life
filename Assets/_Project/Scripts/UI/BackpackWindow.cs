@@ -12,6 +12,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Рюкзак героя на базе: слева — что при Вилли, справа — что можно взять со склада. Тап перекладывает (1, 10 или всё),
+    /// Внизу слева — три сейв-слота: пустой ждёт вещь («нажми, что убрать»), занятый отдаёт её обратно в рюкзак.
     /// «Пополнить» добирает набор, «Сложить добычу» уносит лишнее. Открывается где угодно (кнопка «Рюкзак», на ПК Tab),
     /// перекладывать можно только у склада. Строит себя сам: <see cref="BaseScreen"/> вешает его на холст базы.
     /// </summary>
@@ -20,10 +21,15 @@ namespace SurvivalLife.UI
         private const float ColumnX = 372f;
         private const float ColumnWidth = 696f;
         private const float CellHeight = 78f;
+        private const float ListHeight = 548f;
+        private const float ListBottom = -222f;
         private static readonly int[] Amounts = { 1, 10, int.MaxValue };
 
         private static Color GearColor => new Color(0.24f, 0.25f, 0.22f, 0.95f);
         private static Color LootColor => new Color(0.42f, 0.28f, 0.10f, 0.95f);
+        private static Color SafeColor => new Color(0.12f, 0.34f, 0.27f, 0.95f);
+        private const float SafeWidth = (ColumnWidth - 16f) / Inventory.SafeSlotCount;
+        private const float SafeHeight = 128f; // подпись и ряд сейв-слотов под списком рюкзака
 
         private class Row
         {
@@ -46,6 +52,8 @@ namespace SurvivalLife.UI
         private GameObject root;
         private Column pack;
         private Column stash;
+        private readonly Row[] safeRows = new Row[Inventory.SafeSlotCount];
+        private bool toSafe; // игрок нажал пустой сейв-слот: следующая вещь пойдёт туда
         private Text hint;
         private Button refillButton;
         private Button unloadButton;
@@ -124,6 +132,7 @@ namespace SurvivalLife.UI
             {
                 Build();
             }
+            toSafe = false;
             root.SetActive(true);
             root.transform.SetAsLastSibling();
             Refresh();
@@ -157,8 +166,8 @@ namespace SurvivalLife.UI
             {
                 foreach (ItemData item in session.Items.Items)
                 {
-                    int count = session.CountCarried(item);
-                    int loot = count > 0 ? session.LootCount(item) : 0;
+                    int count = session.LooseCount(item); // что в сейв-слотах — показано в них
+                    int loot = count > 0 ? Mathf.Min(count, session.LootCount(item)) : 0;
                     if (count > 0 && pass == (loot == count ? 1 : 0))
                     {
                         string note = loot == count ? Loc.Get("ui.pack.loot")
@@ -174,6 +183,7 @@ namespace SurvivalLife.UI
                 }
             }
             Trim(pack, used);
+            FillSafe();
 
             used = 0;
             foreach (ItemData item in session.Items.Items)
@@ -186,7 +196,14 @@ namespace SurvivalLife.UI
             }
             Trim(stash, used);
 
-            Say(!near ? "ui.pack.come_closer" : over ? "ui.pack.over" : "ui.pack.tap", !near || over);
+            if (toSafe)
+            {
+                Say("ui.pack.safe_pick", false);
+            }
+            else
+            {
+                Say(!near ? "ui.pack.come_closer" : over ? "ui.pack.over" : "ui.pack.tap", !near || over);
+            }
             refillButton.interactable = near && session.CanRefill;
             unloadButton.interactable = near && session.CanUnloadLoot;
             for (int i = 0; i < Amounts.Length; i++)
@@ -197,9 +214,58 @@ namespace SurvivalLife.UI
 
         private static string ArmorNote(ItemData item) => Loc.Format("ui.craft.armor", Mathf.RoundToInt(item.armor * 100f));
 
+        /// <summary>Три сейв-слота. Перекладывать между ними и рюкзаком можно где угодно, не только у склада.</summary>
+        private void FillSafe()
+        {
+            for (int i = 0; i < safeRows.Length; i++)
+            {
+                int index = i;
+                Row row = safeRows[i];
+                ItemStack stack = i < session.Safe.Count ? session.Safe[i] : null;
+                row.Button.onClick.RemoveAllListeners();
+                row.Button.onClick.AddListener(() => TapSafe(index));
+                row.Button.GetComponent<Image>().color = stack == null && toSafe ? MenuUi.AccentColor : SafeColor;
+                ItemIcon.Set(row.Icon, stack?.item);
+                row.Name.text = Loc.Get(stack != null ? stack.item.nameKey : "ui.pack.safe_empty");
+                // Пустой слот без значка: подпись — во всю ширину
+                row.Name.alignment = stack != null ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+                row.Name.rectTransform.anchoredPosition = new Vector2(stack != null ? 4f : 0f, 0f);
+                row.Name.rectTransform.sizeDelta = new Vector2(SafeWidth - (stack != null ? 156f : 28f), CellHeight - 6f);
+                row.Count.text = stack != null ? stack.count.ToString() : string.Empty;
+            }
+        }
+
+        private void TapSafe(int index)
+        {
+            if (index < session.Safe.Count)
+            {
+                toSafe = false;
+                session.EmptySafe(index);
+                return;
+            }
+            toSafe = !toSafe;
+            Refresh();
+        }
+
+        /// <summary>Вещь выбрана для сейв-слота — из рюкзака или прямо со склада.</summary>
+        private void Keep(ItemData item, bool fromStash)
+        {
+            toSafe = false;
+            if ((fromStash ? session.MoveStashToSafe(item) : session.MoveToSafe(item)) == 0)
+            {
+                Refresh();
+                Say(item.IsStory ? "ui.pack.safe_story" : "ui.raid.bag.safe_full", true);
+            }
+        }
+
         private void Put(ItemData item)
         {
-            if (session.MoveToStash(item, amount) == 0)
+            if (toSafe)
+            {
+                Keep(item, false);
+                return;
+            }
+            if (session.MoveToStash(item, Mathf.Min(amount, session.LooseCount(item))) == 0)
             {
                 hint.text = UiFormat.Warning(UiFormat.NoPlace(item));
             }
@@ -207,6 +273,11 @@ namespace SurvivalLife.UI
 
         private void Take(ItemData item)
         {
+            if (toSafe)
+            {
+                Keep(item, true);
+                return;
+            }
             if (session.MoveToPack(item, amount) == 0)
             {
                 Say("ui.raid.bag.no_space", true);
@@ -222,11 +293,11 @@ namespace SurvivalLife.UI
         {
             while (column.Rows.Count <= index)
             {
-                column.Rows.Add(CreateRow(column.Content, column.Rows.Count));
+                column.Rows.Add(CreateRow(column.Content, "Row_" + column.Rows.Count, (ColumnWidth - 24f) * 0.5f));
             }
             Row row = column.Rows[index];
             row.Button.gameObject.SetActive(true);
-            row.Button.interactable = near;
+            row.Button.interactable = near || toSafe && column == pack;
             row.Button.onClick.RemoveAllListeners();
             row.Button.onClick.AddListener(onTap);
             row.Button.GetComponent<Image>().color = loot ? LootColor : GearColor;
@@ -259,8 +330,16 @@ namespace SurvivalLife.UI
             Transform panel = MenuUi.Panel(root.transform, "Panel", new Vector2(1540f, 940f)).transform;
             MenuUi.Title(panel, Loc.Get("ui.raid.bag.title"), 460f);
 
-            pack = CreateColumn(panel, "Pack", -ColumnX, "ui.pack.hero", "ui.pack.empty");
-            stash = CreateColumn(panel, "Stash", ColumnX, "ui.base.stash", "ui.pack.stash_empty");
+            pack = CreateColumn(panel, "Pack", -ColumnX, "ui.pack.hero", "ui.pack.empty", SafeHeight);
+            stash = CreateColumn(panel, "Stash", ColumnX, "ui.base.stash", "ui.pack.stash_empty", 0f);
+            MenuUi.Label(panel, "SafeTitle", Loc.Get("ui.pack.safe"), 24, TextAnchor.MiddleLeft,
+                new Vector2(-ColumnX, ListBottom + 101f), new Vector2(ColumnWidth, 36f), new Color(0.55f, 0.95f, 0.75f));
+            for (int i = 0; i < safeRows.Length; i++)
+            {
+                safeRows[i] = CreateRow(panel, "Safe_" + i, SafeWidth);
+                ((RectTransform)safeRows[i].Button.transform).anchoredPosition =
+                    new Vector2(-ColumnX + (i - 1) * (SafeWidth + 8f), ListBottom + CellHeight * 0.5f);
+            }
 
             hint = MenuUi.Label(panel, "Hint", string.Empty, 26, TextAnchor.MiddleCenter, new Vector2(0f, -248f), new Vector2(1440f, 44f));
             for (int i = 0; i < Amounts.Length; i++)
@@ -281,7 +360,7 @@ namespace SurvivalLife.UI
                 new Vector2(440f, 88f), Close, null, 34);
         }
 
-        private static Column CreateColumn(Transform panel, string name, float x, string titleKey, string emptyKey)
+        private static Column CreateColumn(Transform panel, string name, float x, string titleKey, string emptyKey, float below)
         {
             MenuUi.Heading(panel, name + "Title", Loc.Get(titleKey), 34, TextAnchor.MiddleLeft, new Vector2(x, 388f), new Vector2(ColumnWidth, 44f));
             var column = new Column
@@ -291,7 +370,8 @@ namespace SurvivalLife.UI
 
             var view = new GameObject(name + "List", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
             view.transform.SetParent(panel, false);
-            MenuUi.Rect(view, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 52f), new Vector2(ColumnWidth, 548f));
+            MenuUi.Rect(view, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), 
+                new Vector2(x, ListBottom + (ListHeight + below) * 0.5f), new Vector2(ColumnWidth, ListHeight - below));
             var back = view.GetComponent<Image>();
             back.color = new Color(0.085f, 0.075f, 0.065f, 1f);
             UiSkin.Set(back, UiPlate.Kind.Groove, 3f, false);
@@ -323,10 +403,9 @@ namespace SurvivalLife.UI
             return column;
         }
 
-        private static Row CreateRow(Transform parent, int index)
+        private static Row CreateRow(Transform parent, string rowName, float width)
         {
-            float width = (ColumnWidth - 24f) * 0.5f;
-            Button button = MenuUi.Button(parent, "Row_" + index, string.Empty, Vector2.zero, new Vector2(width, CellHeight), null, GearColor, 30);
+            Button button = MenuUi.Button(parent, rowName, string.Empty, Vector2.zero, new Vector2(width, CellHeight), null, GearColor, 30);
             // Пробел и Enter не должны нажимать последнюю тронутую строку
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             UiSkin.Set(button.GetComponent<Image>(), UiPlate.Kind.Row, 5f, false);

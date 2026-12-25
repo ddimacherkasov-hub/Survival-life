@@ -13,8 +13,9 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Экран героя в рейде (Tab / I / Select на геймпаде / кнопка-рюкзак на телефоне). Игра на паузе.
-    /// Слева — герой: здоровье, броня, 4 слота экипировки; в центре — три слота оружия, рюкзак (12) и подсумок (6);
-    /// справа — выбранный предмет: надеть/снять, взять ствол в слот или убрать, использовать (лечение), выбросить.
+    /// Слева — герой: здоровье, броня, 4 слота экипировки, под ними три сейв-слота (при гибели не пропадают);
+    /// в центре — три слота оружия, рюкзак (12) и подсумок (6), ниже — сюжетные находки, если есть;
+    /// справа — выбранный предмет: надеть/снять, взять ствол в слот или убрать, использовать (лечение), выбросить, в сейв.
     /// Интерфейс строится кодом при запуске (генератору нужно только повесить компонент и дать ссылки).
     /// </summary>
     public class RaidInventoryScreen : MonoBehaviour, IEscapeWindow
@@ -26,6 +27,8 @@ namespace SurvivalLife.UI
             Pouch,
             Equipped,
             Weapon,
+            Safe,
+            Story,
         }
 
         [SerializeField] private Inventory inventory;
@@ -46,6 +49,9 @@ namespace SurvivalLife.UI
 
         private readonly Color cellColor = new Color(0.20f, 0.22f, 0.24f, 1f);
         private readonly Color cellSelectedColor = new Color(0.55f, 0.48f, 0.20f, 1f);
+        private readonly Color safeCellColor = new Color(0.12f, 0.34f, 0.27f, 1f);
+        private readonly Color storyCellColor = new Color(0.36f, 0.29f, 0.12f, 1f);
+        private const int StoryCells = 7; // столько в игре разных сюжетных вещей
 
         private Text hint;
         private Text closeHint;
@@ -62,10 +68,13 @@ namespace SurvivalLife.UI
         private Text detailsTitle;
         private Text detailsBody;
         private Text messageText;
-        private Text storyText; // сюжетные находки: своих ячеек у них нет
+        private Text storyLabel;
+        private Text safeLabel;
         private Button equipButton;
         private Button useButton;
         private Button dropButton;
+        private Button safeButton;
+        private Text safeButtonText;
         private Text equipButtonText;
         private Text skillsButtonText;
 
@@ -73,6 +82,8 @@ namespace SurvivalLife.UI
         private readonly List<Cell> backpackCells = new List<Cell>();
         private readonly List<Cell> pouchCells = new List<Cell>();
         private readonly List<Cell> weaponCells = new List<Cell>();
+        private readonly List<Cell> safeCells = new List<Cell>();
+        private readonly List<Cell> storyCells = new List<Cell>(); // сюжетное места в рюкзаке не занимает
         private Text weaponsLabel;
         private int swapFrom = -1; // ячейка рюкзака со стволом, которому игрок выбирает слот
 
@@ -193,7 +204,6 @@ namespace SurvivalLife.UI
             {
                 messageText.enabled = false;
             }
-            storyText.enabled = !messageText.enabled;
         }
 
         public void Open()
@@ -283,6 +293,8 @@ namespace SurvivalLife.UI
                 Source.Backpack => inventory.Slots,
                 Source.Pouch => inventory.AmmoSlots,
                 Source.Equipped => inventory.Equipped,
+                Source.Safe => inventory.Safe,
+                Source.Story => inventory.Story,
                 _ => null,
             };
             if (list == null || selectedIndex >= list.Count || list[selectedIndex].IsEmpty)
@@ -391,20 +403,40 @@ namespace SurvivalLife.UI
                 FillCell(pouchCells[i], s, selectedSource == Source.Pouch && selectedIndex == i, null);
             }
 
-            var story = new List<string>();
-            foreach (ItemStack s in inventory.Story)
+            safeLabel.text = Loc.Format("ui.raid.bag.safe", inventory.UsedSafeSlots, inventory.Safe.Count);
+            for (int i = 0; i < safeCells.Count; i++)
             {
-                story.Add(Loc.Get(s.item.nameKey) + (s.count > 1 ? " ×" + s.count : string.Empty));
+                FillCell(safeCells[i], inventory.Safe[i], selectedSource == Source.Safe && selectedIndex == i, null, safeCellColor);
             }
-            storyText.text = story.Count > 0 ? Loc.Format("ui.raid.bag.story", string.Join(", ", story)) : string.Empty;
+
+            int storyCount = Mathf.Min(inventory.Story.Count, storyCells.Count);
+            storyLabel.enabled = storyCount > 0;
+            float storyWidth = Mathf.Min(255f, (StoryRowWidth + 10f) / Mathf.Max(1, storyCount) - 10f);
+            for (int i = 0; i < storyCells.Count; i++)
+            {
+                Cell cell = storyCells[i];
+                cell.Background.gameObject.SetActive(i < storyCount);
+                if (i < storyCount)
+                {
+                    RectTransform rect = cell.Background.rectTransform;
+                    rect.anchoredPosition = new Vector2(StoryRowX + i * (storyWidth + 10f), rect.anchoredPosition.y);
+                    rect.sizeDelta = new Vector2(storyWidth, rect.sizeDelta.y);
+                    cell.Name.rectTransform.sizeDelta = new Vector2(storyWidth - 76f, cell.Name.rectTransform.sizeDelta.y);
+                    cell.Count.rectTransform.sizeDelta = new Vector2(storyWidth - 10f, cell.Count.rectTransform.sizeDelta.y);
+                    FillCell(cell, inventory.Story[i], selectedSource == Source.Story && selectedIndex == i, null, storyCellColor);
+                }
+            }
 
             RefreshDetails();
         }
 
-        private void FillCell(Cell cell, ItemStack stack, bool selected, string emptyLabel)
+        private void FillCell(Cell cell, ItemStack stack, bool selected, string emptyLabel) =>
+            FillCell(cell, stack, selected, emptyLabel, cellColor);
+
+        private void FillCell(Cell cell, ItemStack stack, bool selected, string emptyLabel, Color color)
         {
             bool empty = stack == null || stack.IsEmpty;
-            cell.Background.color = selected ? cellSelectedColor : cellColor;
+            cell.Background.color = selected ? cellSelectedColor : color;
             ItemIcon.Set(cell.Icon, empty ? null : stack.item);
             cell.Name.text = empty ? (emptyLabel ?? string.Empty) : UiFormat.ItemName(stack.item);
             cell.Name.color = empty ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
@@ -422,6 +454,7 @@ namespace SurvivalLife.UI
                 equipButton.gameObject.SetActive(false);
                 useButton.gameObject.SetActive(false);
                 dropButton.gameObject.SetActive(false);
+                safeButton.gameObject.SetActive(false);
                 return;
             }
 
@@ -439,7 +472,7 @@ namespace SurvivalLife.UI
                 {
                     lines.Add(Loc.Get("ui.raid.bag.starter"));
                 }
-                else if (selectedSource == Source.Backpack)
+                else if (selectedSource == Source.Backpack || selectedSource == Source.Safe)
                 {
                     lines.Add(Loc.Get("ui.raid.bag.weapon_cargo"));
                 }
@@ -456,16 +489,23 @@ namespace SurvivalLife.UI
             {
                 lines.Add(Loc.Format("ui.raid.bag.stat.count", stack.count));
             }
+            if (selectedSource == Source.Safe)
+            {
+                lines.Add(Loc.Get("ui.raid.bag.safe_note"));
+            }
             detailsBody.text = string.Join("\n", lines);
+            bool inSafe = selectedSource == Source.Safe;
 
             bool isEquipment = item.category == ItemCategory.Equipment && item.equipSlot != EquipmentSlot.None;
             bool canHold = weapon && Inventory.IsSlotWeapon(item) && (selectedSource == Source.Weapon || inventory.CountHeld(item) == 0);
-            equipButton.gameObject.SetActive(isEquipment && selectedSource != Source.Pouch || canHold && !starter);
+            equipButton.gameObject.SetActive(!inSafe && (isEquipment && selectedSource != Source.Pouch || canHold && !starter));
             equipButtonText.text = Loc.Get(selectedSource == Source.Weapon ? "ui.raid.bag.stow"
                 : canHold ? "ui.raid.bag.hold"
                 : selectedSource == Source.Equipped ? "ui.raid.bag.unequip" : "ui.raid.bag.equip");
-            useButton.gameObject.SetActive(item.healAmount > 0f && selectedSource == Source.Backpack);
-            dropButton.gameObject.SetActive(!starter);
+            useButton.gameObject.SetActive(item.healAmount > 0f && (selectedSource == Source.Backpack || inSafe));
+            dropButton.gameObject.SetActive(!starter && !item.IsStory);
+            safeButton.gameObject.SetActive(!starter);
+            safeButtonText.text = Loc.Get(inSafe ? "ui.raid.bag.from_safe" : "ui.raid.bag.to_safe");
         }
 
         private void ShowMessage(string key)
@@ -551,6 +591,41 @@ namespace SurvivalLife.UI
             Refresh();
         }
 
+        /// <summary>В сейв-слот или обратно.</summary>
+        private void OnSafePressed()
+        {
+            ItemStack stack = SelectedStack();
+            if (stack == null)
+            {
+                return;
+            }
+            if (selectedSource == Source.Safe)
+            {
+                if (inventory.TakeOutOfSafe(selectedIndex) == 0)
+                {
+                    ShowMessage("ui.raid.bag.no_space");
+                }
+                return;
+            }
+            ItemData item = stack.item;
+            if (inventory.MoveToSafe(stack) == 0)
+            {
+                ShowMessage("ui.raid.bag.safe_full");
+                return;
+            }
+            if (SelectedStack()?.item != item) // ушло целиком — показываем, куда
+            {
+                for (int i = 0; i < inventory.Safe.Count; i++)
+                {
+                    if (inventory.Safe[i].item == item)
+                    {
+                        Select(Source.Safe, i);
+                        return;
+                    }
+                }
+            }
+        }
+
         private void OnDropPressed()
         {
             ItemStack taken = selectedSource switch
@@ -559,6 +634,7 @@ namespace SurvivalLife.UI
                 Source.Backpack => inventory.TakeStack(false, selectedIndex),
                 Source.Pouch => inventory.TakeStack(true, selectedIndex),
                 Source.Weapon => inventory.TakeWeapon(WeaponIndex(selectedIndex)),
+                Source.Safe => inventory.TakeSafeStack(selectedIndex),
                 _ => null,
             };
             if (taken == null || taken.IsEmpty)
@@ -579,6 +655,9 @@ namespace SurvivalLife.UI
         }
 
         // ---------- Построение интерфейса ----------
+
+        private const float StoryRowX = 460f;
+        private const float StoryRowWidth = 1070f;
 
         private void BuildUi()
         {
@@ -671,6 +750,36 @@ namespace SurvivalLife.UI
                     () => Select(Source.Pouch, index), wide: false));
             }
 
+            // Сейв-слоты — под героем, в один ряд с подсумком
+            safeLabel = CreateText("SafeLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
+            safeLabel.fontStyle = FontStyle.Bold;
+            safeLabel.color = new Color(0.55f, 0.95f, 0.75f);
+            Place(safeLabel.rectTransform, 30f, -698f, 400f, 40f);
+            for (int i = 0; i < Inventory.SafeSlotCount; i++)
+            {
+                int index = i;
+                safeCells.Add(CreateCell("Safe_" + i, t, 30f + i * step, -746f, cell, cell, () => Select(Source.Safe, index), wide: false));
+            }
+            Text safeNote = CreateText("SafeNote", t, Loc.Get("ui.raid.bag.safe_hint"), 22, TextAnchor.UpperLeft);
+            safeNote.color = new Color(1f, 1f, 1f, 0.6f);
+            Place(safeNote.rectTransform, 30f, -876f, 400f, 90f);
+
+            // Сюжетные находки: видны, только когда есть
+            storyLabel = CreateText("StoryLabel", t, Loc.Get("ui.raid.bag.story_title"), 22, TextAnchor.MiddleLeft);
+            storyLabel.color = new Color(1f, 0.86f, 0.42f);
+            Place(storyLabel.rectTransform, StoryRowX, -872f, StoryRowWidth, 30f);
+            for (int i = 0; i < StoryCells; i++)
+            {
+                int index = i;
+                Cell c = CreateCell("Story_" + i, t, StoryRowX, -906f, 255f, 80f, () => Select(Source.Story, index), wide: true);
+                Place(c.Icon.rectTransform, 6f, -10f, 60f, 60f);
+                Place(c.Name.rectTransform, 70f, -4f, 179f, 72f);
+                c.Name.resizeTextForBestFit = true;
+                c.Name.resizeTextMinSize = 12;
+                c.Name.resizeTextMaxSize = 22;
+                storyCells.Add(c);
+            }
+
             // Выбранный предмет
             const float detailsX = 1270f;
             detailsIcon = CreateImage("DetailsIcon", t, Color.white);
@@ -691,17 +800,17 @@ namespace SurvivalLife.UI
             Place((RectTransform)useButton.transform, detailsX, -490f, 260f, 70f);
             dropButton = CreateButton("Drop", t, Loc.Get("ui.raid.bag.drop"), new Color(0.55f, 0.25f, 0.2f), OnDropPressed);
             Place((RectTransform)dropButton.transform, detailsX, -570f, 260f, 70f);
+            safeButton = CreateButton("ToSafe", t, string.Empty, new Color(0.13f, 0.45f, 0.35f), OnSafePressed);
+            safeButtonText = safeButton.GetComponentInChildren<Text>();
+            Place((RectTransform)safeButton.transform, detailsX, -650f, 260f, 70f);
 
-            messageText = CreateText("Message", t, string.Empty, 26, TextAnchor.MiddleCenter);
+            messageText = CreateText("Message", t, string.Empty, 26, TextAnchor.UpperCenter);
             messageText.color = new Color(1f, 0.7f, 0.3f);
-            Place(messageText.rectTransform, 460f, -890f, 1050f, 50f);
+            messageText.resizeTextForBestFit = true;
+            messageText.resizeTextMinSize = 16;
+            messageText.resizeTextMaxSize = 26;
+            Place(messageText.rectTransform, detailsX, -732f, 260f, 134f);
             messageText.enabled = false;
-            storyText = CreateText("Story", t, string.Empty, 24, TextAnchor.MiddleLeft);
-            storyText.color = new Color(1f, 0.86f, 0.42f);
-            storyText.resizeTextForBestFit = true;
-            storyText.resizeTextMinSize = 14;
-            storyText.resizeTextMaxSize = 24;
-            Place(storyText.rectTransform, 460f, -890f, 1050f, 50f);
         }
 
         private Cell CreateCell(string cellName, Transform parent, float x, float y, float w, float h,
