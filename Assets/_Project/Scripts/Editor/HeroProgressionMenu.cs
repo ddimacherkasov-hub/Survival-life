@@ -54,7 +54,7 @@ namespace SurvivalLife.EditorTools
                 (HeroSkills.Stealth, 0.02f, 15, SkillValueFormat.Percent),         // 30%
                 (HeroSkills.Throwing, 0.03f, 10, SkillValueFormat.Percent),        // 30%
                 (HeroSkills.Toughness, 0.005f, 20, SkillValueFormat.Percent),      // 10%
-                (HeroSkills.Stacks, 0.03f, 10, SkillValueFormat.Percent),          // 30%
+                (HeroSkills.Stacks, 0.05f, 10, SkillValueFormat.Percent),          // 50%
             };
 
             foreach (var d in defaults)

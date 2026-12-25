@@ -256,10 +256,15 @@ namespace SurvivalLife.Items
 
         /// <summary>
         /// Сколько штук входит в одну ячейку: maxStack предмета и навык «Плотная укладка». На базе и в рейде считается одинаково
-        /// (после HeroProgress.SetSettings). Стопки по одной-три штуки навык не увеличивает — округляем вниз.
+        /// (после HeroProgress.SetSettings), с округлением вниз. Лечение и броски навык не увеличивает: на их запасе держится
+        /// трудность боссов.
         /// </summary>
         public static int StackSize(ItemData item)
         {
+            if (item.category == ItemCategory.Medical || item.category == ItemCategory.Throwable)
+            {
+                return Mathf.Max(1, item.maxStack);
+            }
             return Mathf.Max(1, Mathf.FloorToInt(item.maxStack * (1f + HeroProgress.Instance.Value(HeroSkills.Stacks)) + 0.001f));
         }
 
