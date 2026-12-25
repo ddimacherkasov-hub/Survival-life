@@ -20,6 +20,9 @@ MonoBehaviour:
   baseHealth: 100
   regenDelay: 5
   maxDamageReduction: 0.75
+  woundHealHours: 4
+  woundMinHealth: 0.4
+  woundFreeRaids: 2
   skills:
   - id: health
     nameKey: skill.health.name

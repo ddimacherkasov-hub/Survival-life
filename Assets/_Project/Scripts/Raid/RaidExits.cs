@@ -48,7 +48,15 @@ namespace SurvivalLife.Raid
                 return; // не рейд
             }
             // Сцена загружена, Awake прошли, Start ещё нет
-            GameSession.Instance.TakeTrip()?.Apply(hero);
+            RaidTrip trip = GameSession.Instance.TakeTrip();
+            if (trip != null)
+            {
+                trip.Apply(hero);
+            }
+            else
+            {
+                GameSession.Instance.ApplyHeroHealth(hero); // вышел с базы: раненый — раненым и начинает
+            }
             new GameObject("RaidExits").AddComponent<RaidExits>();
         }
 

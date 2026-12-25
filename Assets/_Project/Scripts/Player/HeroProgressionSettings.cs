@@ -77,6 +77,14 @@ namespace SurvivalLife.Player
         [Tooltip("Потолок снижения урона: броня + закалка")]
         [Range(0f, 0.95f)] public float maxDamageReduction = 0.75f;
 
+        [Header("Раны после рейда")]
+        [Tooltip("За столько реальных часов здоровье само восстанавливается с нуля до полного (лазарет ускоряет: injuryTimeFactor)")]
+        [Min(0f)] public float woundHealHours = 4f;
+        [Tooltip("Меньше этой доли здоровья после рейда или гибели не остаётся")]
+        [Range(0.05f, 1f)] public float woundMinHealth = 0.4f;
+        [Tooltip("Первые рейды новой игры ран не оставляют")]
+        [Min(0)] public int woundFreeRaids = 2;
+
         [Header("Сброс навыков")]
         [Tooltip("Сбросить навыки можно только на базе. Выключить — можно и в рейде. Сброс бесплатный")]
         public bool resetOnlyAtHome = true;

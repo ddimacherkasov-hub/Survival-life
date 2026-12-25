@@ -902,6 +902,13 @@ ui.stash.supply_days	{0} d
 ui.camp.craft_open	Craft\n(ammo, weapons, gear)
 ui.camp.craft_open_medicine	Craft\n(bandages and medkits)
 ui.camp.effect_injury	the wounded recover {0} times faster
+ui.wound.panel	Willy is hurt: {0}/{1}\nheals in {2}
+ui.wound.bandage	Patch up\n{0} ({1})
+ui.wound.no_medicine	No bandages\nor medkits
+ui.wound.result	Willy is hurt: health {0}/{1}. Patch him up, treat him in the infirmary, or wait — he heals over time.
+ui.wound.infirmary	Willy is hurt: health {0}/{1}, heals by himself in {2}
+ui.wound.heal	Heal Willy fully\n{0}
+ui.wound.effect	Willy: full health ({0})
 ui.craft.title	{0} — crafting (lvl {1} of {2})
 ui.craft.tab_ammo	Ammo
 ui.craft.tab_weapons	Weapons
@@ -1418,7 +1425,7 @@ building.woodpile.desc	Stocks wood for building by itself
 building.workshop.name	Workshop
 building.workshop.desc	Makes ammo, weapons and armor
 building.infirmary.name	Infirmary
-building.infirmary.desc	Heals the wounded faster, makes medkits
+building.infirmary.desc	Heals Willy and the wounded, makes medkits
 building.generator.name	Generator
 building.generator.desc	Needed to build the radio tower
 building.radio_tower.name	Radio Tower

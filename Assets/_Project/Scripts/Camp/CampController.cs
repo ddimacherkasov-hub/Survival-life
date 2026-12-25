@@ -165,6 +165,7 @@ namespace SurvivalLife.Camp
             WarnUnknownLots();
             CompleteFinishedConstructions(); // то, что достроилось, пока были в рейде / игра была закрыта
             UpdateProduction();               // и что наросло за это время
+            UpdateHeroWounds();
             EnsureInteriors();
             RecalculateStorageCapacity();
             foreach (BuildingLot lot in lots)
@@ -182,6 +183,7 @@ namespace SurvivalLife.Camp
                 nextTimerCheck = Time.unscaledTime + timerCheckInterval;
                 CompleteFinishedConstructions();
                 UpdateProduction();
+                UpdateHeroWounds();
                 UpdateCrafts();
                 RefreshFinaleLocks();
             }
@@ -1195,6 +1197,7 @@ namespace SurvivalLife.Camp
                 long finishedAt = Math.Min(state.finishUtcTicks, now.Ticks);
                 AccrueProduction(state, finishedAt);
                 float injuryBefore = InjuryTimeFactor;
+                Session.RecoverHero(finishedAt, injuryBefore); // до окончания стройки рана заживала по-старому
                 state.CompleteConstruction();
                 float injuryAfter = InjuryTimeFactor;
                 if (injuryAfter < injuryBefore)

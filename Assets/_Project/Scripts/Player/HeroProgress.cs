@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using SurvivalLife.Save;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace SurvivalLife.Player
     /// <summary>
     /// Прогресс героя между рейдами: уровень, опыт, свободные очки, вложенные очки навыков.
     /// Живёт всю игру (DontDestroyOnLoad), хранится ОТДЕЛЬНО от сохранения лагеря —
-    /// в <c>persistentDataPath/survival_life_hero.json</c> (поле version, сейчас 1).
+    /// в <c>persistentDataPath/survival_life_hero.json</c> (поле version, сейчас 1), рядом запасная копия (<see cref="SaveFile"/>).
     /// Настройки (<see cref="HeroProgressionSettings"/>) задаёт тот, у кого есть ссылка: в рейде — PlayerSkills,
     /// на базе — сцена базы (вызвать <see cref="SetSettings"/>).
     /// </summary>
@@ -174,13 +175,9 @@ namespace SurvivalLife.Player
         private void Load()
         {
             loaded = true;
-            if (!File.Exists(SavePath))
-            {
-                return;
-            }
             try
             {
-                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
+                var data = SaveFile.Read<SaveData>(SavePath, saved => saved.version > 0);
                 if (data == null)
                 {
                     return;
@@ -225,7 +222,7 @@ namespace SurvivalLife.Player
             }
             try
             {
-                File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
+                SaveFile.Write(SavePath, JsonUtility.ToJson(data, true));
             }
             catch (Exception e)
             {
@@ -236,10 +233,7 @@ namespace SurvivalLife.Player
         /// <summary>Новая игра: уровень 1, опыт и навыки по нулям, файл героя удалён.</summary>
         public void ResetProgress()
         {
-            if (File.Exists(SavePath))
-            {
-                File.Delete(SavePath);
-            }
+            SaveFile.Delete(SavePath);
             Level = 1;
             Xp = 0;
             UnspentPoints = 0;
@@ -258,9 +252,9 @@ namespace SurvivalLife.Player
             {
                 instance.ResetProgress();
             }
-            else if (File.Exists(SavePath))
+            else
             {
-                File.Delete(SavePath);
+                SaveFile.Delete(SavePath);
             }
             Debug.Log("[HeroProgress] Прогресс героя сброшен");
         }

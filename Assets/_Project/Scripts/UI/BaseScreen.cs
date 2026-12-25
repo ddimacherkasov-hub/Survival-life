@@ -115,6 +115,7 @@ namespace SurvivalLife.UI
 
             // Окно и кнопка рюкзака ставятся кодом: сцену базы пересоздавать не нужно
             backpackWindow = gameObject.AddComponent<BackpackWindow>();
+            gameObject.AddComponent<HeroWoundPanel>();
             if (backpackRoot != null)
             {
                 backpackImage = backpackRoot.GetComponent<Image>();
@@ -194,6 +195,11 @@ namespace SurvivalLife.UI
             if (!last.Survived)
             {
                 loot.AddRow(Loc.Get("ui.base.raid_failed_kept")); // тоже сверху, пока не прокрутил список потерь
+            }
+            if (current.IsHeroWounded)
+            {
+                loot.AddRow("<color=#FF9A80>" + Loc.Format("ui.wound.result", Mathf.FloorToInt(current.HeroHealth),
+                    Mathf.RoundToInt(current.HeroMaxHealth)) + "</color>");
             }
             // Снаряжение и так остаётся при герое: в итоге — только то, что он принёс нового
             loot.AddItems(last.Survived ? NewLoot(current, last.Items) : last.Items);

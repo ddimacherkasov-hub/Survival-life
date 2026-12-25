@@ -56,7 +56,8 @@ namespace SurvivalLife.Save
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
         // 33 — локации открывает победа над боссом предыдущей, а не деталь радио (CampState.openedLocations); в старых — что было открыто, то и открыто
         // 34 — + кто именно ждёт у ворот (CampState.pendingPeople: имя, статы, внешность по имени); в старых — только число, людей придумает база
-        private const int SaveVersion = 34;
+        // 35 — + раны Вилли (CampState.heroWounds, heroWoundsUtcTicks); в старых — 0, здоров
+        private const int SaveVersion = 35;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -114,10 +115,9 @@ namespace SurvivalLife.Save
         public bool HasPendingLoadout => pendingLoadout != null;
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
-        private static string TempSavePath => SavePath + ".tmp";
 
         /// <summary>Есть сохранение на диске (главное меню: «Продолжить»).</summary>
-        public static bool HasSaveFile => File.Exists(SavePath) || File.Exists(TempSavePath);
+        public static bool HasSaveFile => SaveFile.Exists(SavePath);
 
         /// <summary>Вызывается из SessionBootstrap в каждой сцене.</summary>
         public void Initialize(ItemDatabase itemDatabase, LocationDatabase locations = null)
@@ -157,6 +157,7 @@ namespace SurvivalLife.Save
                 scene = location.sceneName;
             }
             pendingLoadout = PackForRaid();
+            PrepareHeroHealth();
             LastRaid = null;
             firstPassedThisRaid = null;
             currentLocationId = location != null ? location.id : null;
@@ -589,6 +590,7 @@ namespace SurvivalLife.Save
             raidGear.Clear();
             raidKeep.Clear();
             AddStat(StatRaids, 1, false);
+            WoundAfterRaid(raidPack);
             if (survived)
             {
                 AddStat(StatRaidsSurvived, 1, false);
@@ -831,19 +833,14 @@ namespace SurvivalLife.Save
             Camp = new CampState();
             LastRaid = null;
             pendingLoadout = null;
+            pendingHealth = 0f;
             raidGear.Clear();
             raidKeep.Clear();
             selectedLocationId = null;
             currentLocationId = null;
             kit.Clear();
             kitReady = false;
-            foreach (string path in new[] { SavePath, TempSavePath })
-            {
-                if (File.Exists(path))
-                {
-                    File.Delete(path);
-                }
-            }
+            SaveFile.Delete(SavePath);
             StashChanged?.Invoke();
             CarriedChanged?.Invoke();
             Debug.Log("[GameSession] Сохранение сброшено.");
@@ -904,14 +901,7 @@ namespace SurvivalLife.Save
 
             try
             {
-                // Сначала во временный файл, потом подменяем: если игру убьют посреди записи,
-                // старое сохранение останется целым
-                File.WriteAllText(TempSavePath, JsonUtility.ToJson(data, true));
-                if (File.Exists(SavePath))
-                {
-                    File.Delete(SavePath);
-                }
-                File.Move(TempSavePath, SavePath);
+                SaveFile.Write(SavePath, JsonUtility.ToJson(data, true));
             }
             catch (Exception e)
             {
@@ -927,16 +917,9 @@ namespace SurvivalLife.Save
             kitReady = false;
             Camp = new CampState();
 
-            // Запись прервалась между удалением старого и переименованием нового — берём новый
-            string path = File.Exists(SavePath) ? SavePath : TempSavePath;
-            if (!File.Exists(path))
-            {
-                return;
-            }
-
             try
             {
-                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
+                var data = SaveFile.Read<SaveData>(SavePath, saved => saved.version > 0);
                 if (data == null)
                 {
                     return;

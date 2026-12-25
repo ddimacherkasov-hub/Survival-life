@@ -512,6 +512,11 @@ namespace SurvivalLife.Camp
         [Tooltip("Первому охраннику без оружия уже выдали пистолет со склада (версия 30)")]
         public bool starterWeaponGiven;
 
+        [Header("Раны Вилли (с версии сохранения 35)")]
+        [Tooltip("Сколько здоровья не хватает на момент heroWoundsUtcTicks (0 — здоров). Меняет GameSession: конец рейда, лечение, время")]
+        public float heroWounds;
+        public long heroWoundsUtcTicks;
+
         [Header("Аванпосты на локациях (штаб заставы, с версии сохранения 29)")]
         public List<OutpostState> outposts = new List<OutpostState>();
 

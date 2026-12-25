@@ -136,6 +136,10 @@ namespace SurvivalLife.Camp
         [Min(0)] public int outpostSlots;
         [Tooltip("Лазарет: какую долю обычного времени лежат раненые (0.5 — вдвое быстрее). 0 — не влияет")]
         [Range(0f, 1f)] public float injuryTimeFactor;
+        [Tooltip("Лазарет: лечит Вилли, за один раз до полного здоровья")]
+        public bool healsHero;
+        [Tooltip("Лазарет: цена лечения Вилли")]
+        public List<ItemStack> heroHealCost = new List<ItemStack>();
 
         /// <summary>Огонь против рейдеров (днём).</summary>
         public int RaidFirePower => Mathf.RoundToInt(defensePower * (raidFireFactor > 0f ? raidFireFactor : 1f));

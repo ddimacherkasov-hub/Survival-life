@@ -902,6 +902,13 @@ ui.stash.supply_days	{0} д
 ui.camp.craft_open	Крафт\n(боєприпаси, зброя, спорядження)
 ui.camp.craft_open_medicine	Крафт\n(бинти й аптечки)
 ui.camp.effect_injury	поранені одужують у {0} рази швидше
+ui.wound.panel	Віллі поранений: {0}/{1}\nзагоїться за {2}
+ui.wound.bandage	Перев'язати\n{0} ({1})
+ui.wound.no_medicine	Немає бинтів\nі аптечок
+ui.wound.result	Віллі поранений: здоров'я {0}/{1}. Перев'яжи його, підлікуй у лазареті або почекай — загоїться саме.
+ui.wound.infirmary	Віллі поранений: здоров'я {0}/{1}, сам загоїться за {2}
+ui.wound.heal	Вилікувати Віллі повністю\n{0}
+ui.wound.effect	Віллі: повне здоров'я ({0})
 ui.craft.title	{0} — крафт (рів. {1} з {2})
 ui.craft.tab_ammo	Боєприпаси
 ui.craft.tab_weapons	Зброя
@@ -1418,7 +1425,7 @@ building.woodpile.desc	Сам запасає деревину для будів�
 building.workshop.name	Майстерня
 building.workshop.desc	Робить набої, зброю та броню
 building.infirmary.name	Лазарет
-building.infirmary.desc	Швидше лікує поранених, робить аптечки
+building.infirmary.desc	Лікує Віллі та поранених, робить аптечки
 building.generator.name	Генератор
 building.generator.desc	Потрібен, щоб збудувати радіовежу
 building.radio_tower.name	Радіовежа

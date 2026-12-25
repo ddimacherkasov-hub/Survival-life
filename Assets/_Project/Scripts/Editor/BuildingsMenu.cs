@@ -67,6 +67,8 @@ namespace SurvivalLife.EditorTools
             public int OutpostSlots;
             /// <summary>Лазарет: доля обычного времени, сколько лежат раненые.</summary>
             public float InjuryTime;
+            /// <summary>Лазарет: цена лечения Вилли до полного здоровья. Пусто — не лечит.</summary>
+            public (string id, int count)[] HeroHealCost = new (string, int)[0];
         }
 
         /// <summary>Ветка улучшения (турель 3 ур.): уровни после основных, на выбор.</summary>
@@ -296,8 +298,10 @@ namespace SurvivalLife.EditorTools
                     Requires = new[] { ("house", 2) },
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("wood", 10), ("cloth", 10)), Time = 120f, Slots = 1, InjuryTime = 0.5f },
-                        new LevelSpec { Cost = C(("metal", 10), ("cloth", 15), ("parts", 3)), Time = 400f, Slots = 2, InjuryTime = 0.5f },
+                        new LevelSpec { Cost = C(("wood", 10), ("cloth", 10)), Time = 120f, Slots = 1, InjuryTime = 0.5f,
+                            HeroHealCost = C(("cloth", 1)) },
+                        new LevelSpec { Cost = C(("metal", 10), ("cloth", 15), ("parts", 3)), Time = 400f, Slots = 2, InjuryTime = 0.3333f,
+                            HeroHealCost = C(("cloth", 1)) },
                     },
                     Recipes = new[]
                     {
@@ -705,6 +709,7 @@ namespace SurvivalLife.EditorTools
                     traderExtraBarters = l.TraderBarters,
                     outpostSlots = l.OutpostSlots,
                     injuryTimeFactor = l.InjuryTime,
+                    healsHero = l.HeroHealCost.Length > 0,
                 };
                 foreach (var (id, count) in l.Upkeep)
                 {
@@ -712,6 +717,14 @@ namespace SurvivalLife.EditorTools
                     if (item != null)
                     {
                         level.upkeepPerAttack.Add(new ItemStack(item, count));
+                    }
+                }
+                foreach (var (id, count) in l.HeroHealCost)
+                {
+                    ItemData item = items.GetById(id);
+                    if (item != null)
+                    {
+                        level.heroHealCost.Add(new ItemStack(item, count));
                     }
                 }
                 foreach (var (id, count) in l.TrainCost)

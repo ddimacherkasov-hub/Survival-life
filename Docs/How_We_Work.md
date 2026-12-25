@@ -31,7 +31,7 @@ _25.12.2026. Для того, кто подключается к игре: са�
 4. Unity Hub → **Add → Add project from disk** → папка игры. Первое открытие долгое: Unity обрабатывает все модели.
 5. Открой `Assets/_Project/Scenes/MainMenu` и нажми **Play**.
 
-Сохранение лежит в `Application.persistentDataPath` (на Windows — `AppData\LocalLow\SurvivalLife`), файл `survival_life_save.json`. Оно **общее у редактора и ПК-сборки**. Прежде чем нажать «Новая игра», скопируй его, если прогресс нужен.
+Сохранение лежит в `Application.persistentDataPath` (на Windows — `AppData\LocalLow\SurvivalLife`), файл `survival_life_save.json`. Рядом `.bak` — запасная копия, прошлая запись: если основной файл испорчен, игра откроется с неё. Оно **общее у редактора и ПК-сборки**. Прежде чем нажать «Новая игра», скопируй его, если прогресс нужен.
 
 ## 2. Как устроен проект
 Всё наше — в `Assets/_Project/`:

@@ -83,6 +83,7 @@ namespace SurvivalLife.UI
             session.StashChanged += Refresh;
             session.CarriedChanged += Refresh;
             session.SurvivorsChanged += Refresh;
+            session.HeroWoundsChanged += Refresh;
             if (radio != null)
             {
                 radio.Changed += Refresh;
@@ -106,6 +107,7 @@ namespace SurvivalLife.UI
                 session.StashChanged -= Refresh;
                 session.CarriedChanged -= Refresh;
                 session.SurvivorsChanged -= Refresh;
+                session.HeroWoundsChanged -= Refresh;
             }
             if (radio != null)
             {
@@ -147,7 +149,7 @@ namespace SurvivalLife.UI
             // Таймер стройки и накопление продукции меняются сами — обновляем плашку понемногу
             if (shown != null && !shown.IsEmpty && Time.unscaledTime >= nextTimerRefresh &&
                 (shown.IsConstructing || camp.GetProduction(shown).Active || camp.GetCraft(shown).Active ||
-                 BroadcastShown))
+                 BroadcastShown || (session.IsHeroWounded && camp.HealsHero(shown))))
             {
                 nextTimerRefresh = Time.unscaledTime + timerRefreshInterval;
                 Refresh();
@@ -295,6 +297,12 @@ namespace SurvivalLife.UI
             }
             AppendEffects(current, production, false);
             AppendDefense(lot);
+            bool healing = camp.HealsHero(lot) && session != null && session.IsHeroWounded;
+            if (healing)
+            {
+                builder.Append('\n').Append(UiFormat.Warning(Loc.Format("ui.wound.infirmary", Mathf.FloorToInt(session.HeroHealth),
+                    Mathf.RoundToInt(session.HeroMaxHealth), UiFormat.Duration(camp.HeroRecoverySeconds))));
+            }
             // Что даст следующий уровень / ветка — внутри кнопок улучшения (экономим место)
             if (fork && !lot.IsConstructing)
             {
@@ -357,7 +365,7 @@ namespace SurvivalLife.UI
             }
             bool hasAction = production.Active || ((next != null || fork) && !lot.IsConstructing) ||
                              (camp.IsStorage(lot) && session != null && session.LootTotal > 0) ||
-                             recipes.Count > 0 || canInstall || camp.IsRange(lot) ||
+                             recipes.Count > 0 || canInstall || camp.IsRange(lot) || healing ||
                              (camp.CanHaveTrap(lot) && camp.TrapOf(lot) == null);
             if (hasAction && !shownNear)
             {
@@ -375,6 +383,13 @@ namespace SurvivalLife.UI
                 ItemData captured = part;
                 SetButton(index++, Loc.Format("ui.radio.install", Loc.Get(part.nameKey)),
                     shownNear, () => camp.TryInstallRadioPart(lot, captured));
+            }
+
+            // Лазарет: первым делом — вылечить Вилли
+            if (healing)
+            {
+                SetButton(index++, Loc.Format("ui.wound.heal", UiFormat.Cost(current.heroHealCost, session)),
+                    camp.CanHealHero(lot) == HealCheck.Ok, () => camp.TryHealHero(lot), "heal");
             }
 
             // Склад: сначала «Сложить добычу»
@@ -724,6 +739,10 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.camp.effect_injury", (1f / level.injuryTimeFactor).ToString("0.#")));
             }
+            if (level.healsHero && !nextLevel)
+            {
+                builder.Append(", ").Append(Loc.Format("ui.wound.effect", UiFormat.Cost(level.heroHealCost, null)));
+            }
             string outpost = OutpostText(level);
             if (!string.IsNullOrEmpty(outpost))
             {
@@ -871,6 +890,10 @@ namespace SurvivalLife.UI
             {
                 parts.Add(TruckGain(level)); // коротко — в кнопке улучшения
             }
+            if (level.injuryTimeFactor > 0f)
+            {
+                parts.Add(Loc.Format("ui.camp.effect_injury", (1f / level.injuryTimeFactor).ToString("0.#")));
+            }
             string outpost = OutpostText(level);
             if (!string.IsNullOrEmpty(outpost))
             {
@@ -887,7 +910,7 @@ namespace SurvivalLife.UI
         // ---------- Кнопки ----------
 
         /// <summary>
-        /// Кнопка действия на открытой панели по метке (обучение подсвечивает её): build:&lt;id постройки&gt;, unload,
+        /// Кнопка действия на открытой панели по метке (обучение подсвечивает её): build:&lt;id постройки&gt;, unload, heal,
         /// collect, repair, assign, enter, broadcast_on, radio_events. null — панель закрыта или такой кнопки нет.
         /// </summary>
         public RectTransform Option(string tag)
