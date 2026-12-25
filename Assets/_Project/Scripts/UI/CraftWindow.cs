@@ -53,6 +53,11 @@ namespace SurvivalLife.UI
         }
 
         private readonly List<Row> rows = new List<Row>();
+        private const int MaxLines = 7;
+        private ScrollRect scroll;
+        private LayoutElement scrollHeight;
+        private GridLayoutGroup grid;
+        private CraftCategory? scrolledTab;
         private readonly List<CraftRecipe> shown = new List<CraftRecipe>();
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
@@ -87,6 +92,7 @@ namespace SurvivalLife.UI
             if (rowTemplate != null)
             {
                 rowTemplate.SetActive(false);
+                MakeScrollable((RectTransform)rowTemplate.transform.parent);
             }
             cancelAction = new InputAction("CloseCraft", InputActionType.Button, "<Gamepad>/buttonEast");
         }
@@ -309,6 +315,53 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>Рецептов бывает больше, чем влезает: список листается, а окно остаётся обычного размера.</summary>
+        private void MakeScrollable(RectTransform list)
+        {
+            var view = new GameObject("RowsView", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect), typeof(LayoutElement));
+            view.transform.SetParent(list.parent, false);
+            view.transform.SetSiblingIndex(list.GetSiblingIndex());
+            view.GetComponent<Image>().color = Color.clear; // принимает прокрутку и свайпы
+            list.SetParent(view.transform, false);
+            list.anchorMin = new Vector2(0f, 1f);
+            list.anchorMax = Vector2.one;
+            list.pivot = new Vector2(0.5f, 1f);
+            list.sizeDelta = list.anchoredPosition = Vector2.zero;
+            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll = view.GetComponent<ScrollRect>();
+            scroll.content = list;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 42f;
+            scrollHeight = view.GetComponent<LayoutElement>();
+            grid = list.GetComponent<GridLayoutGroup>();
+        }
+
+        /// <summary>Высота списка: по числу строк, но не больше семи; половина следующей подсказывает, что есть ещё.</summary>
+        private void FitScroll()
+        {
+            if (scroll == null || grid == null)
+            {
+                return;
+            }
+            int lines = (shown.Count + 1) / 2;
+            float step = grid.cellSize.y + grid.spacing.y;
+            scrollHeight.preferredHeight = scrollHeight.minHeight = lines > MaxLines ? (MaxLines - 0.5f) * step : Mathf.Max(0f, lines * step - grid.spacing.y);
+            if (scrolledTab != tab)
+            {
+                scrolledTab = tab;
+                // Две колонки ровно по ширине окна: лишнее обрезала бы маска
+                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)scroll.transform.parent);
+                float width = ((RectTransform)scroll.transform).rect.width;
+                if (width > 100f)
+                {
+                    grid.cellSize = new Vector2((width - grid.spacing.x) * 0.5f, grid.cellSize.y);
+                }
+                scroll.StopMovement();
+                scroll.content.anchoredPosition = Vector2.zero;
+            }
+        }
+
         private void RefreshRows()
         {
             shown.Clear();
@@ -335,6 +388,7 @@ namespace SurvivalLife.UI
             {
                 rows[i].Root.SetActive(false);
             }
+            FitScroll();
             if (emptyText != null)
             {
                 emptyText.gameObject.SetActive(shown.Count == 0);

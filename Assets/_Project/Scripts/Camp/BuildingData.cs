@@ -213,7 +213,7 @@ namespace SurvivalLife.Camp
 
         /// <summary>Какой ствол идёт на разборку; null — обычный рецепт. Берётся только со склада: оружие при герое не трогаем.</summary>
         public ItemData Dismantles =>
-            category == CraftCategory.Recycle && cost.Count == 1 && cost[0].item != null && cost[0].item.category == ItemCategory.Weapon
+            category == CraftCategory.Recycle && cost.Count == 1 && cost[0].item != null && (cost[0].item.category == ItemCategory.Weapon || cost[0].item.melee != null)
                 ? cost[0].item
                 : null;
     }

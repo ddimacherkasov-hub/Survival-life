@@ -59,9 +59,12 @@ namespace SurvivalLife.EditorTools
             public readonly float Shift;
             public readonly float Scale;
             public readonly bool Top;
+            /// <summary>Наклон вперёд, градусы: у изогнутых магазинов.</summary>
+            public readonly float Tilt;
 
-            public Place(AttachmentSlot slot, float z, float shift = 0f, float scale = 1f, bool top = false)
+            public Place(AttachmentSlot slot, float z, float shift = 0f, float scale = 1f, bool top = false, float tilt = 0f)
             {
+                Tilt = tilt;
                 Slot = slot;
                 Z = z;
                 Shift = shift;
@@ -95,15 +98,15 @@ namespace SurvivalLife.EditorTools
             } },
             { Weapons + "AssaultRifle.prefab", new[]
             {
-                new Place(AttachmentSlot.Laser, 0.52f), new Place(AttachmentSlot.Muzzle, 0f), new Place(AttachmentSlot.Grip, 0.38f), new Place(AttachmentSlot.Magazine, 0.23f, 0.12f),
+                new Place(AttachmentSlot.Laser, 0.52f), new Place(AttachmentSlot.Muzzle, 0f), new Place(AttachmentSlot.Grip, 0.38f), new Place(AttachmentSlot.Magazine, 0.24f, 0.09f, 1f, false, 24f),
             } },
             { Arsenal + "BattleRifle.prefab", new[]
             {
-                new Place(AttachmentSlot.Laser, 0.50f), new Place(AttachmentSlot.Muzzle, 0f), new Place(AttachmentSlot.Grip, 0.38f), new Place(AttachmentSlot.Magazine, 0.20f, 0.12f),
+                new Place(AttachmentSlot.Laser, 0.50f), new Place(AttachmentSlot.Muzzle, 0f), new Place(AttachmentSlot.Grip, 0.38f), new Place(AttachmentSlot.Magazine, 0.21f, 0.09f, 1f, false, 8f),
             } },
             { Arsenal + "CompactSmg.prefab", new[]
             {
-                new Place(AttachmentSlot.Laser, 0.24f, 0f, 0.8f), new Place(AttachmentSlot.Muzzle, 0f, 0f, 0.9f), new Place(AttachmentSlot.Magazine, 0.02f, 0f, 1f, true),
+                new Place(AttachmentSlot.Laser, 0.24f, 0f, 0.8f), new Place(AttachmentSlot.Muzzle, 0f, 0f, 0.9f), new Place(AttachmentSlot.Magazine, -0.03f, 0.005f, 1f, true),
             } },
             { Arsenal + "CombatShotgun.prefab", new[]
             {
@@ -128,9 +131,9 @@ namespace SurvivalLife.EditorTools
                     }
                     point.localPosition = place.Slot == AttachmentSlot.Muzzle
                         ? root.transform.Find("Muzzle").localPosition
-                        : new Vector3(0f, Edge(root, place.Z, place.Top) + place.Shift, place.Z);
+                        : new Vector3(0f, Edge(root, place.Top ? place.Z - 0.1f : place.Z, place.Top) + place.Shift, place.Z);
                     // Магазин сверху (как у «Осы») лежит вдоль ствола
-                    point.localRotation = place.Top ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity;
+                    point.localRotation = place.Top ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(-place.Tilt, 0f, 0f);
                     point.localScale = Vector3.one * place.Scale;
                 }
                 PrefabUtility.SaveAsPrefabAsset(root, gun.Key);
