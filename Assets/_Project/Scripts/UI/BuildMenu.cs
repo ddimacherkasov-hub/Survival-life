@@ -200,7 +200,8 @@ namespace SurvivalLife.UI
                     Loc.Get(data.nameKey),
                     Loc.Format("ui.build.count", camp.CountBuildings(data), data.maxCount),
                     costLine,
-                    StatusText(data, check));
+                    StatusText(data, check),
+                    UiFormat.Purpose(data));
 
                 BuildingData captured = data;
                 SetCard(index++, label, check.Ok, () =>
@@ -312,6 +313,14 @@ namespace SurvivalLife.UI
                 cards.Add((created, created.GetComponentInChildren<Text>(true)));
             }
             (Button button, Text text) = cards[index];
+            if (text != null && !text.resizeTextForBestFit)
+            {
+                // Длинное «Не хватает…» — ужать шрифт, а не обрезать
+                text.resizeTextMaxSize = UiText.BaseSize(text);
+                text.resizeTextMinSize = Mathf.Min(14, text.resizeTextMaxSize);
+                text.verticalOverflow = VerticalWrapMode.Truncate;
+                text.resizeTextForBestFit = true;
+            }
             button.gameObject.SetActive(true);
             button.interactable = interactable;
             button.onClick.RemoveAllListeners();

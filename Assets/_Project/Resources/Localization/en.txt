@@ -165,6 +165,8 @@ tutorial.night_prepare.task	Build a palisade
 tutorial.night_prepare.hint	Grandpa wrote: "They come at night". Walk up to the spot by the fence under the arrow and build a "Palisade".
 tutorial.night_report.task	Repair the fence
 tutorial.night_report.hint	It was damaged at night. Walk up to the broken spot and press "Repair".
+tutorial.build_workshop.task	Build the workshop
+tutorial.build_workshop.hint	It makes ammo, weapons and armor. Go to the large lot under the arrow.
 tutorial.radio_tower.task	Turn on the broadcast
 tutorial.radio_tower.hint	Open the radio tower. People will come to the signal, but the dead and the raiders will hear it too.
 tutorial.radio_signal.task	Answer the signal
@@ -762,6 +764,7 @@ ui.survivors.debug_add	+1 survivor (debug)
 ui.survivors.debug_skip	+8 hours (debug)
 ui.survivors.close	Close
 building.tent.name	Tent
+building.tent.desc	Beds for new people
 ui.base.location_closed	{0} (locked)
 ui.base.location_opened	New location unlocked: {0}
 ui.location.reward_left	the boss still has a part: {0}
@@ -826,7 +829,7 @@ ui.build.more_later	{0} more unlock later
 ui.unlock.survivors	Unlocked: Survivors — assign people to work and guard duty
 ui.unlock.trader	Unlocked: Trader — pulls up at the gate, swaps what you have for what you need
 ui.unlock.hero	Unlocked: Hero — raid experience goes into skills
-ui.build.card	<b>{0}</b>  {1}\n{2}\n{3}
+ui.build.card	<b>{0}</b>  {1}\n{4}\n{2}\n{3}
 ui.build.cost_line	{0} · {1}
 ui.build.built_at_start	On the farm from the start
 ui.build.count	{0}/{1}
@@ -850,7 +853,7 @@ ui.camp.gain_builders	builders {0}
 ui.camp.toast_lots_opened	House lvl {0}: {1} new lots opened
 ui.camp.no_options	Nothing to build here yet
 ui.camp.lot_built	Level {0} of {1} · {2}
-ui.camp.build_option	{0}\n{1} · {2}
+ui.camp.build_option	{0}\n{3}\n{1} · {2}
 ui.camp.upgrade	Upgrade to lvl {0}\n{1} · {2}
 ui.camp.max_level	Max level
 ui.camp.title_branch	{0} — {1}
@@ -1401,19 +1404,32 @@ item.armor_plate.name	Armor Plate
 item.assault_rifle_fragment.name	Assault Rifle Fragment
 item.rifle_fragment.name	Rifle Fragment
 building.house.name	Grandpa's House
+building.house.desc	Each level opens new lots and builders
 building.storage.name	Storage
+building.storage.desc	Holds loot, food, water and ammo
 building.garden.name	Garden
+building.garden.desc	Feeds the camp by itself, except in winter
 building.well.name	Well
+building.well.desc	Gives the camp water by itself
 building.woodpile.name	Woodpile
+building.woodpile.desc	Stocks wood for building by itself
 building.workshop.name	Workshop
+building.workshop.desc	Makes ammo, weapons and armor
 building.infirmary.name	Infirmary
+building.infirmary.desc	Cures a bite — needed late in the story
 building.generator.name	Generator
+building.generator.desc	Needed to build the radio tower
 building.radio_tower.name	Radio Tower
+building.radio_tower.desc	Calls survivors and picks up signals
 building.wall.name	Palisade
+building.wall.desc	Keeps the horde out at night
 building.turret.name	Turret
+building.turret.desc	Fires by itself at night, uses ammo
 # 18.12: куда девать ресурсы
 building.range.name	Shooting range
+building.range.desc	Teaches survivors to shoot straight
 building.truck.name	Grandpa's truck
+building.truck.desc	Faster trips, more loot
 ui.camp.lot_garage	Garage by the gate
 ui.camp.upgrade_locked	Lv. {0} — {1}
 ui.craft.tab_recycle	Recycling
@@ -1451,8 +1467,11 @@ ui.truck.faster	{0}% faster
 ui.truck.loot	+{0}% loot
 # 18.12: застава
 building.watchtower.name	Watchtower
+building.watchtower.desc	A sniper, and attacks are seen early
 building.minefield.name	Minefield
+building.minefield.desc	Weakens the horde before the fence
 building.trading_post.name	Trading post
+building.trading_post.desc	The trader comes more often with more
 ui.camp.lot_outpost	Outpost plot
 ui.camp.lot_locked_finale	The roadside outpost opens once grandpa's story is over.
 ui.attack.report_mines	The minefield took {0} off the horde
@@ -1463,6 +1482,7 @@ ui.outpost.trader_often	trader comes {0}% more often
 ui.outpost.trader_barters	+{0} trades
 # 18.12: аванпосты
 building.hq.name	Headquarters
+building.hq.desc	People hold outposts on locations
 ui.outpost.slots	outposts on locations: {0}
 ui.survivors.at_outpost	holding the outpost ({0})
 ui.outposts.no_hq	Needs headquarters at the outpost

@@ -248,13 +248,13 @@ namespace SurvivalLife.UI
                         label = name + "\n" + Loc.Format("ui.camp.reason_max_count", data.maxCount);
                         break;
                     case BuildCheck.Requirement:
-                        label = name + "\n" + Loc.Format("ui.camp.reason_requires",
+                        label = name + "\n" + UiFormat.Purpose(data) + "\n" + Loc.Format("ui.camp.reason_requires",
                             Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level);
                         break;
                     default:
                         // Строители заняты — цена всё равно видна, кнопка неактивна (причина — в тексте выше)
                         label = Loc.Format("ui.camp.build_option", name, UiFormat.Cost(first.cost, session),
-                            UiFormat.Time(first.buildTimeSeconds));
+                            UiFormat.Time(first.buildTimeSeconds), UiFormat.Purpose(data));
                         break;
                 }
 
@@ -281,6 +281,7 @@ namespace SurvivalLife.UI
 
             // Текст: уровень или стройка, эффекты, что даст следующий уровень
             builder.Clear();
+            builder.Append(UiFormat.Purpose(lot.Building, branch)).Append('\n');
             if (lot.IsConstructing)
             {
                 builder.Append(ConstructionText(lot));

@@ -151,6 +151,10 @@ namespace SurvivalLife.UI
             Add("night_report", () => attacks != null && attacks.Attacks > 0 && !attacks.HasReport && FindLot(CanFix) != null,
                 () => FindLot(IsBroken) == null, () => GoTo(IsBroken, "repair")).Sticky = false;
 
+            // Мастерская: когда её уже можно поставить и хватает материалов
+            AddBuild("build_workshop", "workshop", () => CanBuildNow("workshop"), () => Has("workshop"),
+                lot => lot.IsEmpty && lot.Size == LotSize.Large && camp.IsLotOpen(lot)).Sticky = false;
+
             // Радио и первый сигнал
             Add("radio_tower", () => Built("radio_tower") && radio != null && radio.CanTurnOn, // без топлива не включить
                 () => radio == null || radio.IsOn || radioEvents != null && radioEvents.IsOffered,
@@ -168,7 +172,7 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>«Построй…»: не хватает материалов — вместо участка ведёт в рейд и говорит, чего и где искать.</summary>
-        private void AddBuild(string id, string building, Func<bool> start, Func<bool> done, Predicate<BuildingLot> where)
+        private TutorialStep AddBuild(string id, string building, Func<bool> start, Func<bool> done, Predicate<BuildingLot> where)
         {
             TutorialStep step = Add(id, start, done, () => Lack(building).Length > 0 ? ToRaid() : GoTo(where, "build:" + building));
             step.Task = () => Loc.Get(Lack(building).Length > 0 ? "tutorial.need.task" : "tutorial." + id + ".task");
@@ -177,6 +181,19 @@ namespace SurvivalLife.UI
                 string lack = Lack(building);
                 return lack.Length > 0 ? lack : Loc.Get("tutorial." + id + ".hint");
             };
+            return step;
+        }
+
+        private bool CanBuildNow(string buildingId)
+        {
+            foreach (BuildingData data in camp.Buildings.Buildings)
+            {
+                if (data != null && data.id == buildingId)
+                {
+                    return camp.CanBuildAnywhere(data).Ok;
+                }
+            }
+            return false;
         }
 
         private string Lack(string buildingId)

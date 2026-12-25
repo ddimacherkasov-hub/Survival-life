@@ -13,6 +13,11 @@ namespace SurvivalLife.UI
     {
         private const string MissingColor = "#ff8a80";
         private const string WarningColor = "#ffb74d";
+        private const string PurposeColor = "#e8d9a8";
+
+        /// <summary>«Зачем она» — одна короткая строка про постройку (или её ветку: огнемёт, миниган).</summary>
+        public static string Purpose(BuildingData data, BuildingBranch branch = null) =>
+            $"<color={PurposeColor}>{Loc.Get(branch != null ? branch.descriptionKey : data.descriptionKey)}</color>";
 
         /// <summary>« (ещё 5 в рюкзаке)» — база считает только склад, а вещь, может, при герое. Нет в рюкзаке — пусто.</summary>
         public static string InPack(ItemData item, GameSession session)

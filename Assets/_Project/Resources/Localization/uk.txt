@@ -165,6 +165,8 @@ tutorial.night_prepare.task	Постав частокіл
 tutorial.night_prepare.hint	Дід писав: «Вони приходять уночі». Підійди до місця біля огорожі під стрілкою і збудуй «Частокіл».
 tutorial.night_report.task	Полагодь огорожу
 tutorial.night_report.hint	Уночі її поламали. Підійди до пошкодженого місця і тисни «Полагодити».
+tutorial.build_workshop.task	Збудуй майстерню
+tutorial.build_workshop.hint	У ній роблять набої, зброю та броню. Іди до великої ділянки під стрілкою.
 tutorial.radio_tower.task	Увімкни мовлення
 tutorial.radio_tower.hint	Відкрий радіовежу. На сигнал прийдуть люди, але почують його й мерці, і рейдери.
 tutorial.radio_signal.task	Відповідай на сигнал
@@ -762,6 +764,7 @@ ui.survivors.debug_add	+1 вцілілий (налагодження)
 ui.survivors.debug_skip	+8 годин (налагодження)
 ui.survivors.close	Закрити
 building.tent.name	Намет
+building.tent.desc	Ліжка для нових людей
 ui.base.location_closed	{0} (закрито)
 ui.base.location_opened	Відкрито нову локацію: «{0}»
 ui.location.reward_left	деталь ще в боса: {0}
@@ -826,7 +829,7 @@ ui.build.more_later	ще {0} відкриються пізніше
 ui.unlock.survivors	Відкрито: Вцілілі — признач людей на роботу й в охорону
 ui.unlock.trader	Відкрито: Торговець — під'їжджає до воріт, міняє зайве на потрібне
 ui.unlock.hero	Відкрито: Герой — досвід рейдів іде на навички
-ui.build.card	<b>{0}</b>  {1}\n{2}\n{3}
+ui.build.card	<b>{0}</b>  {1}\n{4}\n{2}\n{3}
 ui.build.cost_line	{0} · {1}
 ui.build.built_at_start	Є на фермі з початку гри
 ui.build.count	{0}/{1}
@@ -850,7 +853,7 @@ ui.camp.gain_builders	будівельників {0}
 ui.camp.toast_lots_opened	Дім {0} рів.: відкрито нових ділянок — {1}
 ui.camp.no_options	Сюди поки нічого поставити
 ui.camp.lot_built	Рівень {0} з {1} · {2}
-ui.camp.build_option	{0}\n{1} · {2}
+ui.camp.build_option	{0}\n{3}\n{1} · {2}
 ui.camp.upgrade	Покращити до рів. {0}\n{1} · {2}
 ui.camp.max_level	Максимальний рівень
 ui.camp.title_branch	{0} — {1}
@@ -1401,19 +1404,32 @@ item.armor_plate.name	Бронепластина
 item.assault_rifle_fragment.name	Фрагмент автомата
 item.rifle_fragment.name	Фрагмент гвинтівки
 building.house.name	Дім діда
+building.house.desc	Кожен рівень — нові ділянки й будівельники
 building.storage.name	Склад
+building.storage.desc	Зберігає здобич, їжу, воду й набої
 building.garden.name	Город
+building.garden.desc	Сам годує табір, окрім зими
 building.well.name	Колодязь
+building.well.desc	Сам дає воду табору
 building.woodpile.name	Дровітня
+building.woodpile.desc	Сам запасає деревину для будівництва
 building.workshop.name	Майстерня
+building.workshop.desc	Робить набої, зброю та броню
 building.infirmary.name	Лазарет
+building.infirmary.desc	Лікує від укусу — потрібен наприкінці історії
 building.generator.name	Генератор
+building.generator.desc	Потрібен, щоб збудувати радіовежу
 building.radio_tower.name	Радіовежа
+building.radio_tower.desc	Кличе вцілілих і ловить сигнали
 building.wall.name	Частокіл
+building.wall.desc	Уночі не пускає орду в табір
 building.turret.name	Турель
+building.turret.desc	Сама стріляє вночі, витрачає набої
 # 18.12: куда девать ресурсы
 building.range.name	Тир
+building.range.desc	Вчить вцілілих влучно стріляти
 building.truck.name	Вантажівка діда
+building.truck.desc	Вилазки швидші, здобичі більше
 ui.camp.lot_garage	Гараж біля воріт
 ui.camp.upgrade_locked	Рів. {0} — {1}
 ui.craft.tab_recycle	Переробка
@@ -1451,8 +1467,11 @@ ui.truck.faster	швидше на {0}%
 ui.truck.loot	здобичі +{0}%
 # 18.12: застава
 building.watchtower.name	Сторожова вежа
+building.watchtower.desc	Снайпер, і напад видно заздалегідь
 building.minefield.name	Мінне поле
+building.minefield.desc	Послаблює орду ще до огорожі
 building.trading_post.name	Торговий пост
+building.trading_post.desc	Торговець їздить частіше й везе більше
 ui.camp.lot_outpost	Ділянка застави
 ui.camp.lot_locked_finale	Застава біля дороги відкриється, коли закінчиться історія діда.
 ui.attack.report_mines	Мінне поле зняло {0} сили орди
@@ -1463,6 +1482,7 @@ ui.outpost.trader_often	торговець приїжджає частіше н�
 ui.outpost.trader_barters	обмінів +{0}
 # 18.12: аванпосты
 building.hq.name	Штаб
+building.hq.desc	Люди тримають аванпости на локаціях
 ui.outpost.slots	аванпостів на локаціях: {0}
 ui.survivors.at_outpost	тримає аванпост ({0})
 ui.outposts.no_hq	Потрібен штаб на заставі
