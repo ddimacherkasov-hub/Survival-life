@@ -93,8 +93,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 0.45, g: 1, b: 0.5, a: 1}
-  m_Intensity: 0.9
+  m_Color: {r: 0.62, g: 0.95, b: 0.6, a: 1}
+  m_Intensity: 0.6
   m_Range: 4.5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -175,7 +175,7 @@ Transform:
   m_GameObject: {fileID: 6046316197012392012}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.31, y: 0.43, z: -0.12}
+  m_LocalPosition: {x: -0.403, y: 0.42, z: 0.127}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -262,8 +262,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 0.26, g: 0.72, b: 0.32, a: 0.52}
-      maxColor: {r: 0.46, g: 0.92, b: 0.5, a: 0.52}
+      minColor: {r: 0.34, g: 0.56, b: 0.36, a: 0.5}
+      maxColor: {r: 0.54, g: 0.72, b: 0.52, a: 0.5}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -2482,7 +2482,7 @@ Transform:
   m_GameObject: {fileID: 7686860738510250434}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.31, y: 0.43, z: -0.12}
+  m_LocalPosition: {x: -0.403, y: 0.42, z: 0.127}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2634,8 +2634,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.11
-      minScalar: 0.05
+      scalar: 0.075
+      minScalar: 0.035
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -4762,18 +4762,6 @@ PrefabInstance:
     m_TransformParent: {fileID: 2902567506483682701}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.2
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.2
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.2
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -4813,26 +4801,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -2875702457235393960, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: f33bf9f89ab6153408bb72e689905800, type: 2}
     - target: {fileID: 919132149155446097, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
       propertyPath: m_Name
       value: Model
       objectReference: {fileID: 0}
+    - target: {fileID: 3371480857174845726, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0edc78cde1f840e4682b507db0ca22cc, type: 2}
     - target: {fileID: 3889123938455600210, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 932fcdf34dedcee4985d392bbe5ae8f6, type: 2}
-    - target: {fileID: 5696494855991954268, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: ddf4db3744920de4e9a4d5a0f82447a9, type: 2}
-    - target: {fileID: 7179178648491869696, guid: e7f19a631f496dc44b4837f7ea05b34d, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 2df825e23e610f74591643c7d1fccd1a, type: 2}
+      objectReference: {fileID: 2100000, guid: 224e76ad2e34a7a4d9af32e59ab49d1d, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

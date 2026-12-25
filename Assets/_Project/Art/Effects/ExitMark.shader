@@ -54,7 +54,7 @@ Shader "SurvivalLife/ExitMark"
                 clip(inside);
                 float aa = max(fwidth(inside), 0.002) * 1.2;
                 half3 rough = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, i.positionWS.xz / 3.1).rgb;
-                half worn = smoothstep(0.30, 0.44, rough.g * 0.55 + rough.b * 0.45); // стёртая краска
+                half worn = smoothstep(0.34, 0.52, rough.g * 0.55 + rough.b * 0.45); // стёртая краска
                 float turn = atan2(i.disc.y, i.disc.x) / 6.2831853 + 0.5;
 
                 float band = min(inside - 0.05, 0.36 - inside);               // широкая полоса у края
@@ -67,7 +67,7 @@ Shader "SurvivalLife/ExitMark"
                 float tip = abs(at.y - abs(at.x) * 0.85 - (big * 0.56 - slide * 0.35));
                 float arrow = min(0.12 - tip * 0.76, 0.42 - abs(at.x));
 
-                half paint = max(smoothstep(0, aa, band), smoothstep(0, aa, dash) * 0.85) * lerp(0.45, 1, worn);
+                half paint = max(smoothstep(0, aa, band), smoothstep(0, aa, dash) * 0.85) * lerp(0.38, 0.94, worn);
                 half moving = smoothstep(0, aa, arrow) * sin(slide * 3.1415927) * 0.9;
                 paint = max(paint, moving);
                 half ink = max(smoothstep(-0.05 - aa, -0.05, band), smoothstep(-0.035 - aa, -0.035, dash) * 0.8) * 0.5; // тёмная кромка
@@ -75,7 +75,7 @@ Shader "SurvivalLife/ExitMark"
                 half fill = lerp(0.10, 0.22, smoothstep(0.2, 1.0, r)) + done * 0.34;
 
                 half3 lit = GroundLight(_BaseColor.rgb, i.positionWS, i.positionCS, i.fog);
-                lit = max(lit, _BaseColor.rgb * 0.62); // и ночью видно
+                lit = max(lit, _BaseColor.rgb * 0.60); // и ночью видно
                 half cover = max(paint, max(ink, fill));
                 half3 c = lerp(lit * lerp(0.12, 1, saturate(fill * 6 - ink * 8)), lit * (1 + done * 0.35), paint);
                 return half4(c, cover);

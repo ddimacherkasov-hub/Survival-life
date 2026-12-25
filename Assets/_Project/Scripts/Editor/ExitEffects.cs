@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace SurvivalLife.EditorTools
 {
-    /// <summary>Вид выхода из рейда (ExitLook): кол с тряпкой, дымовая шашка, метка на земле и стрелка-указатель. Модель — Props/exit_mark.fbx.</summary>
+    /// <summary>Вид выхода из рейда (ExitLook): труба с флажком, дымовая шашка, метка на земле и стрелка-указатель. Модель — Props/exit_mark.fbx, текстуры — Props/ExitMark.</summary>
     public static partial class PrototypeSceneBuilder
     {
         private const string ExitResourcePath = "Assets/_Project/Resources/Effects/FX_Exit.prefab";
@@ -15,6 +15,7 @@ namespace SurvivalLife.EditorTools
         public static void CreateExit()
         {
             Material ground = ShaderMaterial(EffectsArtFolder + "/M_FX_ExitMark.mat", EffectsArtFolder + "/ExitMark.shader");
+            ground.SetColor("_BaseColor", new Color(0.43f, 0.64f, 0.39f));
             ground.SetTexture("_Noise", GroundTexture(OilFolder + "OilNoise.png", false, TextureWrapMode.Repeat, 256));
             Material puff = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
             Material spark = EffectMaterial("M_FX_Spark", EffectTexture("T_FX_Drop", 64, DropAlpha), true);
@@ -22,19 +23,14 @@ namespace SurvivalLife.EditorTools
             var root = new GameObject("FX_Exit");
             var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ModelImportRules.PropsFolder + "/exit_mark.fbx"), root.transform);
             model.name = "Model";
-            model.transform.localScale = Vector3.one * 1.2f; // с высоты камеры иначе мелко
+            Material post = ExitMaterial("ExitPost", false);
+            Material cloth = ExitMaterial("ExitFlag", true);
             foreach (Renderer part in model.GetComponentsInChildren<Renderer>())
             {
-                part.sharedMaterial = part.name switch
-                {
-                    "Wood" => GetOrCreateMaterial("ExitWood", new Color(0.42f, 0.30f, 0.19f)),
-                    "Cloth" => GetOrCreateMaterial("ExitCloth", new Color(0.10f, 0.34f, 0.15f)),
-                    "Can" => GetOrCreateMaterial("ExitCan", new Color(0.36f, 0.39f, 0.30f)),
-                    _ => GetOrCreateMaterial("ExitBand", new Color(0.14f, 0.44f, 0.19f)),
-                };
+                part.sharedMaterial = part.name == "Cloth" ? cloth : post;
             }
 
-            var mouth = new Vector3(-0.31f, 0.43f, -0.12f); // горлышко шашки
+            var mouth = new Vector3(-0.403f, 0.42f, 0.127f); // горлышко шашки
             ParticleSystem smoke = ChildSystem(root.transform, "Smoke");
             smoke.transform.localPosition = mouth;
             {
@@ -47,7 +43,7 @@ namespace SurvivalLife.EditorTools
                 main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 2.1f);
                 main.startSize = new ParticleSystem.MinMaxCurve(0.55f, 0.85f);
                 main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.26f, 0.72f, 0.32f, 0.52f), new Color(0.46f, 0.92f, 0.50f, 0.52f));
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.34f, 0.56f, 0.36f, 0.50f), new Color(0.54f, 0.72f, 0.52f, 0.50f));
                 main.maxParticles = 90;
                 var emission = smoke.emission;
                 emission.rateOverTime = 10f;
@@ -86,7 +82,7 @@ namespace SurvivalLife.EditorTools
                 main.simulationSpace = ParticleSystemSimulationSpace.World;
                 main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
                 main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 2.4f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.11f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.075f);
                 main.startColor = new Color(0.75f, 1f, 0.55f);
                 main.gravityModifier = 0.7f;
                 main.maxParticles = 20;
@@ -105,9 +101,9 @@ namespace SurvivalLife.EditorTools
             lightGo.transform.localPosition = new Vector3(-0.7f, 1.1f, -0.5f);
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = new Color(0.45f, 1f, 0.5f);
+            light.color = new Color(0.62f, 0.95f, 0.60f);
             light.range = 4.5f;
-            light.intensity = 0.9f;
+            light.intensity = 0.6f;
             light.shadows = LightShadows.None;
 
             root.AddComponent<ExitLook>().SetupInEditor(ground, smoke, light);
@@ -131,6 +127,31 @@ namespace SurvivalLife.EditorTools
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
             }
+        }
+
+        /// <summary>Материал флажка: ткань двусторонняя, с дырами и ветром (как снос дыма), древко с камнями и шашкой неподвижны.</summary>
+        private static Material ExitMaterial(string name, bool cloth)
+        {
+            const string folder = ModelImportRules.PropsFolder + "/ExitMark/";
+            Material material = ShaderMaterial(folder + "M_" + name + ".mat", folder + "ExitFlag.shader");
+            Texture2D paint = GroundTexture(folder + name + ".png", true, TextureWrapMode.Clamp, 1024);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(folder + name + ".png");
+            if (cloth && !importer.mipMapsPreserveCoverage)
+            {
+                importer.mipMapsPreserveCoverage = true; // нитки и рваный край не пропадают вдали
+                importer.alphaTestReferenceValue = 0.4f;
+                importer.SaveAndReimport();
+            }
+            material.SetTexture("_BaseMap", paint);
+            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(folder + name + "_N.png"));
+            material.SetFloat("_AlphaClip", cloth ? 1f : 0f);
+            CoreUtils.SetKeyword(material, "_ALPHATEST_ON", cloth);
+            material.SetFloat("_Cull", (float)(cloth ? CullMode.Off : CullMode.Back));
+            material.SetFloat("_Exposure", cloth ? 0.92f : 1f);
+            material.SetFloat("_Through", cloth ? 0.45f : 0f);
+            material.SetFloat("_Sway", cloth ? 0.26f : 0f);
+            material.renderQueue = 2501; // после силуэтов и без чёрной обводки, как остальные предметы
+            return material;
         }
     }
 }

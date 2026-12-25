@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SurvivalLife.Raid
 {
     /// <summary>
-    /// Вид выхода из рейда: метка краской на земле (ExitMark.shader), кол с зелёной тряпкой и шашка с зелёным дымом — видно издалека.
+    /// Вид выхода из рейда: метка краской на земле (ExitMark.shader), труба с зелёным флажком на ветру и шашка с зелёным дымом — видно издалека.
     /// Один префаб на все локации (Resources/Effects/FX_Exit, меню Survival Life → Effects → Create Exit): заменяет ровный диск и столбик,
     /// которые ставит генератор, поэтому сцены пересоздавать не нужно. Нет префаба — остаются диск и столбик.
     /// </summary>
@@ -22,7 +22,7 @@ namespace SurvivalLife.Raid
         private float glowPower;
         private float shown = -1f;
 
-        /// <summary>ring — диск генератора (станет меткой на земле), beacon — столбик (на его месте встанет кол с шашкой).</summary>
+        /// <summary>ring — диск генератора (станет меткой на земле), beacon — столбик (на его месте встанет флажок с шашкой).</summary>
         public static ExitLook Attach(Transform zone, Transform ring, float radius)
         {
             var prefab = Resources.Load<GameObject>(PrefabPath);
