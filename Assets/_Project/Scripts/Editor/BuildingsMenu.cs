@@ -102,6 +102,8 @@ namespace SurvivalLife.EditorTools
             public int MinLevel = 1;
             /// <summary>Улучшение: id вещи, которая уходит в работу.</summary>
             public string From;
+            /// <summary>Вторая вещь на выходе (разборка оружия).</summary>
+            public (string id, int count) Extra;
         }
 
         private static (string, int)[] C(params (string, int)[] cost) => cost;
@@ -123,6 +125,14 @@ namespace SurvivalLife.EditorTools
         {
             RecipeSpec recipe = R(CraftCategory.Upgrade, "upgrade_" + item + "_" + level, item + "_" + level, 1, time, minLevel, cost);
             recipe.From = level == 2 ? item : item + "_" + (level - 1);
+            return recipe;
+        }
+
+        /// <summary>Разборка ствола на металл и детали.</summary>
+        private static RecipeSpec Dismantle(string weapon, int metal, int parts, float time)
+        {
+            RecipeSpec recipe = R(CraftCategory.Recycle, "recycle_" + weapon, "metal", metal, time, 1, (weapon, 1));
+            recipe.Extra = ("parts", parts);
             return recipe;
         }
 
@@ -267,6 +277,12 @@ namespace SurvivalLife.EditorTools
                         R(CraftCategory.Recycle, "recycle_bandage", "bandage", 2, 45f, 1, ("cloth", 4)),
                         R(CraftCategory.Recycle, "recycle_ammo_metal", "metal", 2, 30f, 1, ("ammo_pistol", 30)),
                         R(CraftCategory.Recycle, "recycle_parts", "parts", 3, 120f, 2, ("metal", 10)),
+                        // Разборка лишнего оружия (25.12): около 40% цены крафта; ствол — только со склада
+                        Dismantle("pistol", 3, 1, 45f),
+                        Dismantle("shotgun", 6, 3, 60f),
+                        Dismantle("uzi_dual", 8, 5, 90f),
+                        Dismantle("rifle", 10, 6, 120f),
+                        Dismantle("assault_rifle", 10, 6, 120f),
                     },
                 },
                 new Spec
@@ -914,6 +930,7 @@ namespace SurvivalLife.EditorTools
                     craftTimeSeconds = r.Time,
                     minLevel = r.MinLevel,
                     upgradeFrom = string.IsNullOrEmpty(r.From) ? null : items.GetById(r.From),
+                    extraOutput = new ItemStack(string.IsNullOrEmpty(r.Extra.id) ? null : items.GetById(r.Extra.id), r.Extra.count),
                 };
                 foreach (var (id, count) in r.Cost)
                 {

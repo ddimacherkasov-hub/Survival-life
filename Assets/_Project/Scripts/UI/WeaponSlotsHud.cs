@@ -8,7 +8,8 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Три слота оружия внизу экрана рейда: картинка ствола, клавиша (на ПК), ствол в руках подсвечен. Тап — взять этот ствол.
+    /// Три слота оружия внизу экрана рейда: картинка ствола, клавиша (на ПК), сколько к нему осталось патронов; ствол в руках
+    /// подсвечен. Тап — взять этот ствол. Патроны, броски и бинты — строкой выше (<see cref="ItemBarHud"/>).
     /// Ставит себя сам рядом с <see cref="AmmoHud"/>: пересоздавать сцены не нужно.
     /// </summary>
     public class WeaponSlotsHud : MonoBehaviour
@@ -20,12 +21,14 @@ namespace SurvivalLife.UI
         private static Color IdleColor => new Color(0.38f, 0.36f, 0.32f, 0.92f);
         private static Color HeldColor => new Color(0.62f, 0.42f, 0.12f, 0.95f);
         private static Color EmptyColor => new Color(0.1f, 0.095f, 0.085f, 0.95f);
+        private static Color NoRoundsColor => new Color(1f, 0.45f, 0.35f);
 
         private class Cell
         {
             public Image Back;
             public Image Icon;
             public Text Key;
+            public Text Rounds;
             public Button Button;
         }
 
@@ -94,6 +97,8 @@ namespace SurvivalLife.UI
             cell.Key.rectTransform.sizeDelta = new Vector2(Width - 16f, Height - 8f);
             cell.Key.text = (index + 1).ToString();
             cell.Key.enabled = !touch;
+            cell.Rounds = MenuUi.Heading(button.transform, "Rounds", string.Empty, 20, TextAnchor.LowerRight, Vector2.zero,
+                new Vector2(Width - 16f, Height - 8f));
             return cell;
         }
 
@@ -108,6 +113,9 @@ namespace SurvivalLife.UI
                 ItemIcon.Set(cells[i].Icon, item);
                 cells[i].Back.color = item == null ? EmptyColor : held ? HeldColor : IdleColor;
                 cells[i].Button.interactable = item != null;
+                int rounds = item != null ? shooter.RoundsLeft(shooter.Weapons[i]) : -1;
+                cells[i].Rounds.text = rounds >= 0 ? rounds.ToString() : string.Empty;
+                cells[i].Rounds.color = rounds == 0 ? NoRoundsColor : MenuUi.TextColor;
             }
         }
 

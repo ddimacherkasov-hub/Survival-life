@@ -47,6 +47,7 @@ namespace SurvivalLife.Player
         public const string Stealth = "stealth";
         public const string Throwing = "throwing";
         public const string Toughness = "toughness";
+        public const string Stacks = "stacks";
     }
 
     /// <summary>

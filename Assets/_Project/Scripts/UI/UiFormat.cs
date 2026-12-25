@@ -100,6 +100,21 @@ namespace SurvivalLife.UI
             return builder.Length > 0 ? builder.ToString() : Loc.Get("ui.camp.free");
         }
 
+        /// <summary>Что получится; разборка даёт две вещи: «Детали ×3 + Металл» (количество основной окна пишут сами).</summary>
+        public static string CraftName(CraftRecipe recipe)
+        {
+            string name = ItemName(recipe.output);
+            return recipe.HasExtra ? ItemName(recipe.extraOutput.item) + " ×" + recipe.extraOutput.count + " + " + name : name;
+        }
+
+        /// <summary>Кнопка «Забрать»: «6 × Металл, 3 × Детали».</summary>
+        public static string CraftCollect(CraftInfo craft)
+        {
+            string text = Loc.Format("ui.camp.craft_collect", craft.Count, ItemName(craft.Recipe.output));
+            ItemStack extra = craft.Recipe.extraOutput;
+            return craft.Recipe.HasExtra ? text + ", " + extra.count + " × " + ItemName(extra.item) : text;
+        }
+
         /// <summary>0:45, 5:00, 1:30:00 — без слов, одинаково на всех языках.</summary>
         public static string Time(float seconds)
         {

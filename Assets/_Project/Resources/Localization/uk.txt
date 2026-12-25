@@ -865,6 +865,10 @@ ui.craft.set	сет «{0}»
 ui.craft.empty	Тут поки нічого не можна зробити
 ui.craft.tab_upgrade	Покращення
 ui.craft.empty_upgrade	Зараз покращувати нічого: потрібна броня на герої або на складі
+ui.craft.dismantle	Розібрати
+ui.craft.dismantle_gives	Отримаєш: {0} ×{1}
+ui.craft.dismantle_stash	Спочатку поклади на склад
+ui.craft.dismantle_confirm	Розібрати зброю «{0}»?\nОтримаєш: {1} ×{2}. Повернути її не можна буде.
 ui.craft.close	Закрити
 ui.equip.slot.head	Голова
 ui.equip.slot.body	Тіло
@@ -903,7 +907,7 @@ ui.map.north	Пн
 ui.map.east	Сх
 ui.map.south	Пд
 ui.map.west	Зх
-ui.map.hint	Коліщатко / щипок — наблизити · тягнути — рухати · зелене — виходи, червоне — бос, жовте — схованка
+ui.map.hint	Коліщатко / щипок — наблизити · тягнути — рухати\nЗелене — виходи, червоне — бос, жовте — схованка, синє — ящики, сіре — вже обшукані
 ui.map.close	Закрити ({key:map})
 ui.map.center	До себе
 ui.map.zone.entrance	В'їзд і офіс
@@ -1081,6 +1085,8 @@ skill.throwing.name	Метання
 skill.throwing.desc	Кидки далі й сильніше
 skill.toughness.name	Загартування
 skill.toughness.desc	Зниження шкоди поверх броні
+skill.stacks.name	Щільне пакування
+skill.stacks.desc	Більше набоїв і ресурсів в одній комірці
 ui.raid.bag.full_health	Здоров'я й так повне
 ui.boss.defeated	ПЕРЕМОЖЕНО
 ui.boss.escaped	ПОРАНЕНИЙ І ВТІК

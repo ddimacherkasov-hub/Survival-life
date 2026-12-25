@@ -865,6 +865,10 @@ ui.craft.set	set "{0}"
 ui.craft.empty	Nothing can be crafted here yet
 ui.craft.tab_upgrade	Upgrades
 ui.craft.empty_upgrade	Nothing to upgrade right now: you need armor on the hero or in the storage
+ui.craft.dismantle	Dismantle
+ui.craft.dismantle_gives	You get: {0} ×{1}
+ui.craft.dismantle_stash	Move it to the stash first
+ui.craft.dismantle_confirm	Dismantle “{0}”?\nYou get: {1} ×{2}. This cannot be undone.
 ui.craft.close	Close
 ui.equip.slot.head	Head
 ui.equip.slot.body	Body
@@ -903,7 +907,7 @@ ui.map.north	N
 ui.map.east	E
 ui.map.south	S
 ui.map.west	W
-ui.map.hint	Wheel / pinch — zoom · drag — move · green — exits, red — boss, yellow — stash
+ui.map.hint	Wheel / pinch — zoom · drag — move\nGreen: exits, red: boss, yellow: stash, blue: crates, gray: already searched
 ui.map.close	Close ({key:map})
 ui.map.center	Center on me
 ui.map.zone.entrance	Gate & office
@@ -1081,6 +1085,8 @@ skill.throwing.name	Throwing
 skill.throwing.desc	Throws go farther and hit harder
 skill.toughness.name	Toughness
 skill.toughness.desc	Damage reduction on top of armor
+skill.stacks.name	Tight Packing
+skill.stacks.desc	More ammo and resources per slot
 ui.raid.bag.full_health	Health is already full
 ui.boss.defeated	DEFEATED
 ui.boss.escaped	WOUNDED AND FLED

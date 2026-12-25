@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Окно навыков героя: уровень, опыт, свободные очки, 14 навыков с кнопкой «+».
+    /// Окно навыков героя: уровень, опыт, свободные очки, 15 навыков с кнопкой «+».
     /// Самостоятельное: строит интерфейс кодом, повесить на любой Canvas (в рейде открывается из экрана рюкзака;
     /// на базе — повесить на Canvas базы и вызвать <see cref="Open"/>). Паузу не трогает.
     /// Нужны настройки: <see cref="HeroProgress.Settings"/> (или поле settings здесь).
@@ -231,6 +231,9 @@ namespace SurvivalLife.UI
             xpLine = CreateText("Xp", t, string.Empty, 21, TextAnchor.MiddleRight);
             xpLine.color = new Color(1f, 1f, 1f, 0.75f);
             Place(xpLine.rectTransform, 500f, -70f, 690f, 34f);
+            xpLine.resizeTextForBestFit = true; // длинная фраза — одной строкой, без обрезки
+            xpLine.resizeTextMinSize = 14;
+            xpLine.resizeTextMaxSize = 21;
             xpFill = CreateGauge("XpBar", t, 48f, -112f, 1204f, 12f, new Color(1f, 0.78f, 0.25f));
 
             Button close = CreateButton("Close", t, "X", new Color(0.45f, 0.15f, 0.12f), Close);
@@ -251,7 +254,7 @@ namespace SurvivalLife.UI
         private Row CreateRow(HeroSkillDefinition def, int index)
         {
             const float width = 614f;
-            const float height = 90f;
+            const float height = 78f; // восемь строк в столбце
             int perColumn = (progress.Settings.skills.Count + 1) / 2;
             Image bg = CreateImage("Row_" + def.id, list, new Color(0.20f, 0.185f, 0.16f, 0.95f));
             UiSkin.Set(bg, UiPlate.Kind.Row, 5f, false);
@@ -261,20 +264,20 @@ namespace SurvivalLife.UI
             var row = new Row { Def = def };
             row.Name = CreateText("Name", t, Loc.Get(def.nameKey), 28, TextAnchor.MiddleLeft);
             row.Name.fontStyle = FontStyle.Bold;
-            Place(row.Name.rectTransform, 18f, -7f, 300f, 34f);
+            Place(row.Name.rectTransform, 18f, -4f, 300f, 34f);
             row.Value = CreateText("Value", t, string.Empty, 23, TextAnchor.MiddleRight);
             row.Value.color = new Color(0.65f, 0.85f, 1f);
-            Place(row.Value.rectTransform, 300f, -7f, 218f, 34f);
+            Place(row.Value.rectTransform, 300f, -4f, 218f, 34f);
             row.Description = CreateText("Desc", t, Loc.Get(def.descriptionKey), 20, TextAnchor.MiddleLeft);
             row.Description.color = new Color(1f, 1f, 1f, 0.72f);
-            Place(row.Description.rectTransform, 18f, -40f, 500f, 26f);
-            row.Fill = CreateGauge("PointsBar", t, 22f, -72f, 408f, 8f, PointsColor);
+            Place(row.Description.rectTransform, 18f, -35f, 500f, 26f);
+            row.Fill = CreateGauge("PointsBar", t, 22f, -64f, 408f, 8f, PointsColor);
             row.Points = CreateText("Points", t, string.Empty, 22, TextAnchor.MiddleRight);
-            Place(row.Points.rectTransform, 438f, -61f, 80f, 28f);
+            Place(row.Points.rectTransform, 438f, -49f, 80f, 28f); // ниже 28 строка прячется целиком
             string id = def.id;
             row.Plus = CreateButton("Plus", t, "+", new Color(0.25f, 0.55f, 0.3f), () => progress.TryAddPoint(id));
             row.Plus.GetComponentInChildren<Text>().fontSize = 44;
-            Place((RectTransform)row.Plus.transform, 532f, -11f, 68f, 68f);
+            Place((RectTransform)row.Plus.transform, 532f, -5f, 68f, 68f);
             return row;
         }
 

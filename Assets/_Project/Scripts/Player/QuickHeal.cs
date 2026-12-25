@@ -86,6 +86,9 @@ namespace SurvivalLife.Player
             return true;
         }
 
+        /// <summary>Чем вылечит кнопка лечения прямо сейчас; null — нечем.</summary>
+        public ItemData Best => PickHealingItem(health.Max - health.Current);
+
         private ItemData PickHealingItem(float missing)
         {
             ItemData smallestEnough = null;

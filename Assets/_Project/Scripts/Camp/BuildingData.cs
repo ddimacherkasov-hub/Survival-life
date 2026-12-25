@@ -170,7 +170,7 @@ namespace SurvivalLife.Camp
         Weapons,
         /// <summary>Шлем, броня, штаны, ботинки.</summary>
         Equipment,
-        /// <summary>Переработка лишнего: дерево → топливо, ткань → бинты, патроны → металл, металл → детали.</summary>
+        /// <summary>Переработка лишнего: дерево → топливо, ткань → бинты, патроны → металл, металл → детали, оружие → металл и детали.</summary>
         Recycle,
         /// <summary>Улучшение своей брони (рецепты с upgradeFrom).</summary>
         Upgrade,
@@ -187,6 +187,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Что получаем (редкость — у самого предмета)")]
         public ItemData output;
         [Min(1)] public int outputCount = 1;
+        [Tooltip("Что ещё получаем вместе с этим (разборка оружия: металл и детали). Пусто — ничего")]
+        public ItemStack extraOutput = new ItemStack();
         [Tooltip("Улучшение: какая вещь уходит в работу (одна штука, с героя или со склада). Пусто — обычный крафт")]
         public ItemData upgradeFrom;
         [Tooltip("Что тратим со склада")]
@@ -195,6 +197,14 @@ namespace SurvivalLife.Camp
         [Min(0)] public float craftTimeSeconds = 60f;
         [Tooltip("С какого уровня постройки доступен")]
         [Min(1)] public int minLevel = 1;
+
+        public bool HasExtra => extraOutput != null && !extraOutput.IsEmpty;
+
+        /// <summary>Какой ствол идёт на разборку; null — обычный рецепт. Берётся только со склада: оружие при герое не трогаем.</summary>
+        public ItemData Dismantles =>
+            category == CraftCategory.Recycle && cost.Count == 1 && cost[0].item != null && cost[0].item.category == ItemCategory.Weapon
+                ? cost[0].item
+                : null;
     }
 
     /// <summary>

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Ассет прокачки героя Data/Hero/HeroProgression.asset: 100 уровней, 3 очка за уровень, 14 навыков.
+    /// Ассет прокачки героя Data/Hero/HeroProgression.asset: 100 уровней, 3 очка за уровень, 15 навыков.
     /// Существующий ассет не перезаписывается — только дописываются недостающие навыки.
     /// </summary>
     public static class HeroProgressionMenu
@@ -54,6 +54,7 @@ namespace SurvivalLife.EditorTools
                 (HeroSkills.Stealth, 0.02f, 15, SkillValueFormat.Percent),         // 30%
                 (HeroSkills.Throwing, 0.03f, 10, SkillValueFormat.Percent),        // 30%
                 (HeroSkills.Toughness, 0.005f, 20, SkillValueFormat.Percent),      // 10%
+                (HeroSkills.Stacks, 0.03f, 10, SkillValueFormat.Percent),          // 30%
             };
 
             foreach (var d in defaults)

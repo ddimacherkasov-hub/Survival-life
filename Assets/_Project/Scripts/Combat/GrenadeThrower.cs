@@ -12,7 +12,7 @@ namespace SurvivalLife.Combat
     /// <summary>
     /// Броски: граната, коктейль Молотова и всё, что добавим в <see cref="throwables"/>.
     /// Бросить выбранное: G / правая кнопка мыши / правый бампер геймпада / экранная кнопка.
-    /// Сменить выбранное: T / крестовина вверх / маленькая экранная кнопка.
+    /// Сменить выбранное: T / крестовина вверх / маленькая экранная кнопка / ячейка на экране (<c>ItemBarHud</c>).
     /// ПК (прицел мышью): летит в точку под курсором (не дальше maxThrowDistance).
     /// Телефон/геймпад: в цель автоприцела, а если её нет — вперёд.
     /// Броски берутся из рюкзака.
@@ -123,19 +123,45 @@ namespace SurvivalLife.Combat
             }
         }
 
-        /// <summary>Следующий бросок, который есть в рюкзаке.</summary>
-        public void Cycle()
+        /// <summary>Броски, которые есть с собой, — в постоянном порядке.</summary>
+        public IEnumerable<ItemData> Available()
         {
-            for (int step = 1; step <= throwables.Count; step++)
+            foreach (ThrowableEntry entry in throwables)
             {
-                int index = (selected + step) % throwables.Count;
-                if (inventory.Count(throwables[index].item) > 0)
+                if (inventory.Count(entry.item) > 0)
                 {
-                    selected = index;
-                    SelectionChanged?.Invoke();
-                    return;
+                    yield return entry.item;
                 }
             }
+        }
+
+        /// <summary>На что переключит <see cref="Cycle"/>; null — другого с собой нет.</summary>
+        public ItemData NextItem()
+        {
+            for (int step = 1; step < throwables.Count; step++)
+            {
+                ItemData item = throwables[(selected + step) % throwables.Count].item;
+                if (inventory.Count(item) > 0)
+                {
+                    return item;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Следующий бросок, который есть в рюкзаке.</summary>
+        public void Cycle() => Select(NextItem());
+
+        /// <summary>Приготовить этот бросок.</summary>
+        public void Select(ItemData item)
+        {
+            int index = item != null ? throwables.FindIndex(t => t.item == item) : -1;
+            if (index < 0 || inventory.Count(item) <= 0)
+            {
+                return;
+            }
+            selected = index;
+            SelectionChanged?.Invoke();
         }
 
         public bool TryThrow()

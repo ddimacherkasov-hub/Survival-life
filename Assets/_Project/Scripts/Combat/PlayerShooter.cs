@@ -18,7 +18,8 @@ namespace SurvivalLife.Combat
     /// Телефон / геймпад: кнопка «Огонь» (правый курок), автоприцел в ближайшего видимого врага
     /// (с учётом приоритета цели). Если мышью не пользовались <see cref="mouseAimTimeout"/> секунд — автоприцел.
     /// Перезарядка: R / кнопка West геймпада / экранная кнопка, или автоматически при пустом магазине.
-    /// Тип патронов (обычные/бронебойные/зажигательные): B / крестовина вниз / ДОЛГОЕ нажатие перезарядки.
+    /// Тип патронов (обычные/бронебойные/зажигательные): B / крестовина вниз / ДОЛГОЕ нажатие перезарядки / ячейка
+    /// на экране (<c>ItemBarHud</c>). Старые патроны уходят из магазина в подсумок, когда вставлены новые.
     /// Смена оружия: Q / колесо мыши / 1-5 / левый бампер геймпада / экранная кнопка.
     /// Оружие — три слота (<see cref="Inventory.Weapons"/>); бесплатный пистолет (<see cref="weapon"/>) занимает один, пока есть место.
     /// Патроны для перезарядки берутся из рюкзака (ammoItem оружия). Удар битой — <see cref="PlayerMelee"/>.
@@ -135,6 +136,24 @@ namespace SurvivalLife.Combat
 
         public int CurrentWeaponIndex => currentIndex;
 
+        /// <summary>Сколько выстрелов осталось у ствола: магазин и все его патроны в подсумке. −1 — патроны не кончаются.</summary>
+        public int RoundsLeft(WeaponData gun)
+        {
+            if (gun == null || gun.ammoItem == null || inventory == null)
+            {
+                return -1;
+            }
+            int rounds = (magazines.TryGetValue(gun, out int loaded) ? loaded : 0) + inventory.Count(gun.ammoItem);
+            if (gun.altAmmoItems != null)
+            {
+                foreach (ItemData alt in gun.altAmmoItems)
+                {
+                    rounds += inventory.Count(alt);
+                }
+            }
+            return rounds;
+        }
+
         public int AmmoInMagazine => Weapon != null && magazines.TryGetValue(Weapon, out int ammo) ? ammo : 0;
 
         public int ReserveAmmo => UsesInventoryAmmo ? inventory.Count(CurrentAmmoItem) : reserveAmmo;
@@ -152,6 +171,17 @@ namespace SurvivalLife.Combat
                 return selectedAmmo.TryGetValue(w, out ItemData ammo) && ammo != null ? ammo : w.ammoItem;
             }
         }
+
+        /// <summary>Чем заряжен магазин прямо сейчас (выбран может быть уже другой тип).</summary>
+        private ItemData LoadedAmmoItem =>
+            Weapon != null && loadedAmmo.TryGetValue(Weapon, out ItemData ammo) && ammo != null ? ammo : CurrentAmmoItem;
+
+        /// <summary>В магазине ещё не тот тип, который выбран.</summary>
+        private bool WrongAmmoLoaded => AmmoInMagazine > 0 && LoadedAmmoItem != CurrentAmmoItem;
+
+        /// <summary>Есть чем и зачем заряжаться (для подсказки на экранной кнопке).</summary>
+        public bool CanReload => Weapon != null && (AmmoInMagazine < Weapon.magazineSize || WrongAmmoLoaded) &&
+                                 (ReserveAmmo > 0 || OtherAmmo() != null);
 
         private bool UsesInventoryAmmo => inventory != null && Weapon != null && CurrentAmmoItem != null;
         public bool IsReloading => isReloading;
@@ -529,50 +559,81 @@ namespace SurvivalLife.Combat
             }
         }
 
-        /// <summary>Следующий тип патронов для оружия в руках (из тех, что есть в рюкзаке).</summary>
-        public void CycleAmmo()
+        /// <summary>
+        /// Типы патронов для оружия в руках: выбранный и те, что есть в подсумке. Порядок — как у оружия: обычные, потом особые.
+        /// </summary>
+        public IReadOnlyList<ItemData> AmmoOptions()
         {
+            ammoOptions.Clear();
             WeaponData w = Weapon;
             if (w == null || w.ammoItem == null || inventory == null)
             {
-                return;
+                return ammoOptions;
             }
-
-            ammoOptions.Clear();
-            ammoOptions.Add(w.ammoItem);
+            AddAmmoOption(w.ammoItem);
             if (w.altAmmoItems != null)
             {
                 foreach (ItemData alt in w.altAmmoItems)
                 {
-                    if (alt != null && !ammoOptions.Contains(alt) && inventory.Count(alt) > 0)
-                    {
-                        ammoOptions.Add(alt);
-                    }
+                    AddAmmoOption(alt);
                 }
             }
-            if (ammoOptions.Count < 2)
+            return ammoOptions;
+        }
+
+        private void AddAmmoOption(ItemData ammo)
+        {
+            if (ammo != null && !ammoOptions.Contains(ammo) && (ammo == CurrentAmmoItem || inventory.Count(ammo) > 0))
+            {
+                ammoOptions.Add(ammo);
+            }
+        }
+
+        /// <summary>На какой тип переключит <see cref="CycleAmmo"/>; null — другого с собой нет.</summary>
+        public ItemData NextAmmo()
+        {
+            IReadOnlyList<ItemData> options = AmmoOptions();
+            return options.Count < 2 ? null : options[(ammoOptions.IndexOf(CurrentAmmoItem) + 1) % options.Count];
+        }
+
+        /// <summary>Другой тип, которым можно зарядиться, когда выбранный кончился; null — нечем.</summary>
+        private ItemData OtherAmmo()
+        {
+            foreach (ItemData ammo in AmmoOptions())
+            {
+                if (ammo != CurrentAmmoItem)
+                {
+                    return ammo;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Следующий тип патронов для оружия в руках (из тех, что есть в рюкзаке).</summary>
+        public void CycleAmmo() => SelectAmmo(NextAmmo());
+
+        /// <summary>Заряжаться этим типом патронов: сразу перезарядка, прежние патроны вернутся в подсумок.</summary>
+        public void SelectAmmo(ItemData ammo)
+        {
+            AmmoOptions();
+            if (ammo == null || ammo == CurrentAmmoItem || !ammoOptions.Contains(ammo))
             {
                 return;
             }
-
-            int index = ammoOptions.IndexOf(CurrentAmmoItem);
-            ItemData next = ammoOptions[(index + 1) % ammoOptions.Count];
-            if (next == CurrentAmmoItem)
-            {
-                return;
-            }
-
-            // Разряжаем магазин обратно в рюкзак и заряжаем новыми
             CancelReload();
-            int inMag = AmmoInMagazine;
-            if (inMag > 0 && loadedAmmo.TryGetValue(w, out ItemData loaded) && loaded != null)
-            {
-                inventory.Add(loaded, inMag);
-            }
-            magazines[w] = 0;
-            selectedAmmo[w] = next;
+            selectedAmmo[Weapon] = ammo;
             AmmoChanged?.Invoke();
             StartReload();
+        }
+
+        /// <summary>
+        /// Патронам из магазина найдётся место в подсумке, когда из него возьмут новые. Иначе их сначала достреливают:
+        /// терять патроны при смене типа нельзя.
+        /// </summary>
+        private bool CanUnload(ItemData next)
+        {
+            return inventory.SpaceFor(LoadedAmmoItem) >= AmmoInMagazine ||
+                   inventory.Count(next) <= Weapon.magazineSize && Inventory.StackSize(LoadedAmmoItem) >= AmmoInMagazine;
         }
 
         // ---------- Смена оружия ----------
@@ -720,15 +781,20 @@ namespace SurvivalLife.Combat
         {
             WeaponData current = Weapon;
 
-            // Особые патроны кончились — дальше заряжаемся обычными
-            if (current != null && inventory != null && CurrentAmmoItem != current.ammoItem &&
+            // Выбранные патроны кончились — дальше заряжаемся теми, что остались
+            if (!isReloading && current != null && UsesInventoryAmmo && AmmoInMagazine < current.magazineSize &&
                 inventory.Count(CurrentAmmoItem) <= 0)
             {
-                selectedAmmo[current] = current.ammoItem;
-                AmmoChanged?.Invoke();
+                ItemData other = OtherAmmo();
+                if (other != null)
+                {
+                    selectedAmmo[current] = other;
+                    AmmoChanged?.Invoke();
+                }
             }
 
-            if (isReloading || current == null || AmmoInMagazine >= current.magazineSize || ReserveAmmo <= 0)
+            if (isReloading || current == null || ReserveAmmo <= 0 ||
+                (WrongAmmoLoaded ? !CanUnload(CurrentAmmoItem) : AmmoInMagazine >= current.magazineSize))
             {
                 return;
             }
@@ -746,23 +812,29 @@ namespace SurvivalLife.Combat
         private void FinishReload()
         {
             WeaponData current = Weapon;
-            int needed = current.magazineSize - AmmoInMagazine;
-            int taken;
+            isReloading = false;
             if (UsesInventoryAmmo)
             {
-                taken = inventory.Remove(CurrentAmmoItem, needed);
-                if (taken > 0)
+                ItemData ammo = CurrentAmmoItem;
+                ItemData old = LoadedAmmoItem;
+                int oldRounds = WrongAmmoLoaded ? AmmoInMagazine : 0;
+                int kept = AmmoInMagazine - oldRounds;
+                int taken = Mathf.Min(current.magazineSize - kept, inventory.Count(ammo));
+                if (taken > 0 && (oldRounds == 0 || CanUnload(ammo)))
                 {
-                    loadedAmmo[current] = CurrentAmmoItem;
+                    // Сначала магазин, потом подсумок: он сообщит об изменении, и числа уже должны быть верными
+                    loadedAmmo[current] = ammo;
+                    magazines[current] = kept + taken;
+                    inventory.Remove(ammo, taken);
+                    inventory.Add(old, oldRounds);
                 }
             }
             else
             {
-                taken = Mathf.Min(needed, reserveAmmo);
+                int taken = Mathf.Min(current.magazineSize - AmmoInMagazine, reserveAmmo);
                 reserveAmmo -= taken;
+                magazines[current] = AmmoInMagazine + taken;
             }
-            magazines[current] = AmmoInMagazine + taken;
-            isReloading = false;
             AmmoChanged?.Invoke();
         }
 

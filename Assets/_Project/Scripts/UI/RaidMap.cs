@@ -14,8 +14,9 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Карта рейда (в каждой сцене рейда появляется сама — генератор трогать не нужно):
     /// • мини-карта слева сверху (под здоровьем): ты в центре стрелкой, выходы (зелёные; за краем — на ободке), арена босса,
-    ///   тайник, буквы сторон света; карта повёрнута как камера — «вверх по экрану» = «вверх по карте»;
-    /// • большая карта — нажать на мини-карту или M: вся локация, подписи районов, выходы, обысканные ящики,
+    ///   тайник, ящики там, где герой уже был (синие — не обысканы, серые — пустые), буквы сторон света; карта повёрнута
+    ///   как камера — «вверх по экрану» = «вверх по карте»;
+    /// • большая карта — нажать на мини-карту или M: вся локация, подписи районов, выходы, ящики,
     ///   туман войны (видно только где был). Приближать — колёсико / щипок двумя пальцами, двигать — тянуть
     ///   мышью / пальцем (не крутится). «К себе» — центр на герое, «Закрыть» или M. Пока открыта — пауза.
     /// Картинка рисуется один раз при старте по коллайдерам сцены (низкие укрытия светлее, стены и здания — тушью).
@@ -36,6 +37,10 @@ namespace SurvivalLife.UI
         private static Color ExitColor => new Color(0.25f, 0.85f, 0.35f);
         private static Color BossColor => new Color(0.85f, 0.15f, 0.12f);
         private static Color StashColor => new Color(1f, 0.82f, 0.22f);
+        private static Color CrateColor => new Color(0.12f, 0.45f, 0.95f);
+        private static Color SearchedColor => new Color(0.42f, 0.39f, 0.36f, 0.95f);
+        // Туман реже этого — место уже открыто
+        private const byte SeenFog = 100;
 
         private Bounds area;
         private Texture2D mapTexture;
@@ -49,7 +54,7 @@ namespace SurvivalLife.UI
         private Camera viewCamera;
         private readonly List<(Transform target, RectTransform mini, RectTransform full, bool clampToRim)> markers =
             new List<(Transform, RectTransform, RectTransform, bool)>();
-        private readonly List<(LootContainer crate, RectTransform icon)> crateIcons = new List<(LootContainer, RectTransform)>();
+        private readonly List<(LootContainer crate, Image icon, bool full)> crateIcons = new List<(LootContainer, Image, bool)>();
         private BossBase boss;
 
         private RectTransform miniPivot;
@@ -371,8 +376,8 @@ namespace SurvivalLife.UI
 
             var title = Label("Hint", fullCanvas.transform, Loc.Get("ui.map.hint"), 26, new Color(0.95f, 0.9f, 0.8f));
             title.anchorMin = title.anchorMax = new Vector2(0.5f, 0f);
-            title.anchoredPosition = new Vector2(0f, 40f);
-            title.sizeDelta = new Vector2(1200f, 40f);
+            title.anchoredPosition = new Vector2(0f, 48f);
+            title.sizeDelta = new Vector2(1500f, 76f); // управление и легенда — две строки
             closeLabel = MapButton(fullCanvas.transform, "Close", string.Empty, new Vector2(-40f, -40f), Toggle);
             MapButton(fullCanvas.transform, "Center", Loc.Get("ui.map.center"), new Vector2(-40f, -130f), CenterOnPlayer);
             fullRoot.SetActive(false);
@@ -416,6 +421,15 @@ namespace SurvivalLife.UI
                 }
             }
 
+            // Ящики — под остальными значками
+            foreach (LootContainer crate in FindObjectsByType<LootContainer>())
+            {
+                RectTransform icon = Icon("Crate", map, circle, CrateColor, full ? 11f : 13f);
+                icon.anchoredPosition = ToPixel(crate.transform.position, ppm);
+                icon.gameObject.SetActive(false);
+                crateIcons.Add((crate, icon.GetComponent<Image>(), full));
+            }
+
             // Выходы, босс, тайник
             foreach (ExtractionZone exit in FindObjectsByType<ExtractionZone>())
             {
@@ -432,18 +446,42 @@ namespace SurvivalLife.UI
                 AddMarker(map, ppm, stash.transform, circle, StashColor, full ? 24f : 18f, full, false);
             }
 
-            // Обысканные ящики — серыми точками (только на большой карте)
-            if (full)
+            return map;
+        }
+
+        /// <summary>Ящики на карте: только там, где герой уже был; обысканный меняет цвет. На мини-карте — лишь те, что рядом.</summary>
+        private void RefreshCrates()
+        {
+            const float near = MiniRadiusMeters * 1.1f;
+            foreach (var (crate, icon, full) in crateIcons)
             {
-                foreach (LootContainer crate in FindObjectsByType<LootContainer>())
+                if (icon == null)
                 {
-                    RectTransform icon = Icon("Crate", map, circle, new Color(0.35f, 0.3f, 0.26f, 0.9f), 9f);
-                    icon.anchoredPosition = ToPixel(crate.transform.position, ppm);
-                    icon.gameObject.SetActive(false);
-                    crateIcons.Add((crate, icon));
+                    continue;
+                }
+                bool visible = crate != null && crate.gameObject.activeInHierarchy;
+                if (visible && !full)
+                {
+                    Vector3 offset = crate.transform.position - player.position;
+                    visible = offset.x * offset.x + offset.z * offset.z <= near * near;
+                }
+                visible = visible && (crate.IsSearched || IsSeen(crate.transform.position));
+                if (icon.gameObject.activeSelf != visible)
+                {
+                    icon.gameObject.SetActive(visible);
+                }
+                if (visible)
+                {
+                    icon.color = crate.IsSearched ? SearchedColor : CrateColor;
                 }
             }
-            return map;
+        }
+
+        private bool IsSeen(Vector3 position)
+        {
+            int x = Mathf.FloorToInt((position.x - area.min.x) / FogCell);
+            int z = Mathf.FloorToInt((position.z - area.min.z) / FogCell);
+            return x >= 0 && z >= 0 && x < fogWidth && z < fogHeight && fogPixels[z * fogWidth + x].a < SeenFog;
         }
 
         private void AddMarker(RectTransform map, float ppm, Transform target, Sprite sprite, Color color, float size,
@@ -500,6 +538,7 @@ namespace SurvivalLife.UI
             {
                 nextReveal = Time.unscaledTime + 0.2f;
                 Reveal(player.position);
+                RefreshCrates();
                 if (fogDirty)
                 {
                     fogDirty = false;
@@ -589,12 +628,11 @@ namespace SurvivalLife.UI
                         marker.full.localScale = counter;
                     }
                 }
-                foreach (var (crate, icon) in crateIcons)
+                foreach (var (_, icon, full) in crateIcons)
                 {
-                    if (crate != null && icon != null)
+                    if (full && icon != null)
                     {
-                        icon.gameObject.SetActive(crate.IsSearched);
-                        icon.localScale = counter;
+                        icon.rectTransform.localScale = counter;
                     }
                 }
             }

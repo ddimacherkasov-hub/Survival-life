@@ -75,7 +75,7 @@ namespace SurvivalLife.Save
             {
                 return 0;
             }
-            int stack = Mathf.Max(1, item.maxStack);
+            int stack = Inventory.StackSize(item);
             return (count + stack - 1) / stack;
         }
 
@@ -102,7 +102,7 @@ namespace SurvivalLife.Save
                 return 0;
             }
             PackUse use = MeasurePack(item, null);
-            int free = FreeCells(use, item) * Mathf.Max(1, item.maxStack);
+            int free = FreeCells(use, item) * Inventory.StackSize(item);
             return Mathf.Max(0, free + (GoesOnHero(use, item) ? 1 : 0) - CountCarried(item));
         }
 
@@ -131,7 +131,7 @@ namespace SurvivalLife.Save
                 int count = CountCarried(item);
                 int onHero = GoesOnHero(use, item) ? 1 : 0;
                 int inCells = count - onHero;
-                int fit = onHero + Mathf.Min(inCells, FreeCells(use, item) * Mathf.Max(1, item.maxStack));
+                int fit = onHero + Mathf.Min(inCells, FreeCells(use, item) * Inventory.StackSize(item));
                 if (fits != null && fit > 0)
                 {
                     fits.Add(new ItemStack(item, fit));
@@ -525,7 +525,7 @@ namespace SurvivalLife.Save
             }
             if (ammo != null && KitCount(ammo) == 0)
             {
-                SetKit(ammo, Mathf.Min(CountCarried(ammo), Mathf.Max(1, ammo.maxStack)));
+                SetKit(ammo, Mathf.Min(CountCarried(ammo), Inventory.StackSize(ammo)));
             }
         }
 

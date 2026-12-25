@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Что выбрано для броска и сколько осталось: «Граната ×2».
+    /// Что выбрано для броска и сколько осталось: «Граната ×2». Когда на экране есть панель предметов
+    /// (<see cref="ItemBarHud"/>), надпись не нужна и прячется.
     /// </summary>
     public class ThrowableHud : MonoBehaviour
     {
@@ -19,6 +20,15 @@ namespace SurvivalLife.UI
             {
                 thrower.SelectionChanged += Refresh;
             }
+            Refresh();
+        }
+
+        private bool replaced;
+
+        /// <summary>Выбранный бросок теперь показывает панель предметов.</summary>
+        public void Hide()
+        {
+            replaced = true;
             Refresh();
         }
 
@@ -48,7 +58,7 @@ namespace SurvivalLife.UI
             }
 
             int count = thrower.SelectedCount;
-            text.enabled = thrower.SelectedItem != null && count > 0;
+            text.enabled = !replaced && thrower.SelectedItem != null && count > 0;
             if (text.enabled)
             {
                 text.text = Loc.Get(thrower.SelectedItem.nameKey) + "  ×" + count;

@@ -303,7 +303,7 @@ namespace SurvivalLife.UI
             CraftInfo craft = camp.GetCraft(lot);
             if (craft.Active)
             {
-                string item = Loc.Get(craft.Recipe.output.nameKey);
+                string item = UiFormat.CraftName(craft.Recipe);
                 builder.Append('\n').Append(craft.Ready
                     ? Loc.Format("ui.camp.craft_ready", item, craft.Count)
                     : Loc.Format("ui.camp.craft_in_progress", item, craft.Count, UiFormat.Time(craft.RemainingSeconds),
@@ -482,7 +482,7 @@ namespace SurvivalLife.UI
                 bool full = session != null && !camp.HasRoomForCraft(craft);
                 string label = full
                     ? UiFormat.FullText(craft.Recipe.output)
-                    : Loc.Format("ui.camp.craft_collect", craft.Count, Loc.Get(craft.Recipe.output.nameKey));
+                    : UiFormat.CraftCollect(craft);
                 SetButton(index++, label, !full && shownNear, () => camp.CollectCraft(lot));
             }
             else if (craft.Active && Debug.isDebugBuild)

@@ -13,7 +13,7 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Окно крафта постройки (Мастерская): вкладки-разделы (боеприпасы, оружие, экипировка), список рецептов
     /// с ценой и временем, закрытые по уровню — с подсказкой, что нужно. Улучшение брони — своя вкладка: только те вещи,
-    /// что есть у героя или на складе. Сверху — что делается сейчас и «Забрать».
+    /// что есть у героя или на складе; так же и разборка оружия. Сверху — что делается сейчас и «Забрать».
     /// Смотреть можно издалека, начать и забрать — только подойдя (как стройка).
     /// </summary>
     public class CraftWindow : MonoBehaviour, IEscapeWindow
@@ -57,12 +57,26 @@ namespace SurvivalLife.UI
         private BuildingLot lot;
         private CraftCategory tab;
         private InputAction cancelAction;
+        private GameObject confirm;
         private bool shownNear;
         private float nextRefresh;
 
         public bool IsOpen => root != null && root.activeSelf;
 
-        void IEscapeWindow.Escape() => Close();
+        /// <summary>Esc: сначала снять вопрос о разборке, потом закрыть окно.</summary>
+        void IEscapeWindow.Escape()
+        {
+            if (confirm != null)
+            {
+                Destroy(confirm);
+                confirm = null;
+            }
+            else
+            {
+                Close();
+            }
+        }
+
         public BuildingLot Lot => lot;
         public CraftCategory Tab => tab;
 
@@ -182,6 +196,10 @@ namespace SurvivalLife.UI
 
         public void Close()
         {
+            if (confirm != null)
+            {
+                Destroy(confirm);
+            }
             if (root != null)
             {
                 root.SetActive(false);
@@ -263,7 +281,7 @@ namespace SurvivalLife.UI
             }
             else
             {
-                string item = UiFormat.ItemName(craft.Recipe.output);
+                string item = UiFormat.CraftName(craft.Recipe);
                 builder.Append(craft.Ready
                     ? Loc.Format("ui.camp.craft_ready", item, craft.Count)
                     : Loc.Format("ui.camp.craft_in_progress", item, craft.Count, UiFormat.Time(craft.RemainingSeconds),
@@ -284,7 +302,7 @@ namespace SurvivalLife.UI
                     collectButton.interactable = !full && shownNear;
                     SetText(collectLabel, full
                         ? UiFormat.FullText(craft.Recipe.output)
-                        : Loc.Format("ui.camp.craft_collect", craft.Count, UiFormat.ItemName(craft.Recipe.output)));
+                        : UiFormat.CraftCollect(craft));
                 }
             }
         }
@@ -295,7 +313,8 @@ namespace SurvivalLife.UI
             foreach (CraftRecipe recipe in camp.RecipesOf(lot))
             {
                 if (recipe != null && recipe.output != null && recipe.category == tab &&
-                    (recipe.upgradeFrom == null || session.CountOwned(recipe.upgradeFrom) > 0))
+                    (recipe.upgradeFrom == null || session.CountOwned(recipe.upgradeFrom) > 0) &&
+                    (recipe.Dismantles == null || session.CountOwned(recipe.Dismantles) > 0))
                 {
                     shown.Add(recipe);
                 }
@@ -326,12 +345,13 @@ namespace SurvivalLife.UI
             row.Root.SetActive(true);
             BuildCheckResult check = camp.CanCraft(lot, recipe);
             bool locked = check.Code == BuildCheck.Requirement;
-            ItemData item = recipe.output;
+            ItemData gun = recipe.Dismantles;
+            ItemData item = gun != null ? gun : recipe.output; // разборка: в строке — сам ствол, ниже — что из него выйдет
             ItemIcon.Beside(row.Name, item, 48f);
 
             builder.Clear();
             builder.Append("<b>").Append(UiFormat.ItemName(item)).Append("</b>");
-            if (recipe.outputCount > 1)
+            if (gun == null && recipe.outputCount > 1)
             {
                 builder.Append(" ×").Append(recipe.outputCount);
             }
@@ -341,7 +361,9 @@ namespace SurvivalLife.UI
                     .Append(UiFormat.InPack(item, session)).Append("</size>");
             }
             builder.Append('\n');
-            string extra = ItemDetails(item, recipe.upgradeFrom);
+            string extra = gun != null
+                ? Loc.Format("ui.craft.dismantle_gives", UiFormat.CraftName(recipe), recipe.outputCount)
+                : ItemDetails(item, recipe.upgradeFrom);
             if (!string.IsNullOrEmpty(extra))
             {
                 builder.Append(extra).Append('\n');
@@ -349,6 +371,12 @@ namespace SurvivalLife.UI
             if (locked)
             {
                 builder.Append(UiFormat.Warning(Loc.Format("ui.craft.locked", Loc.Get(lot.Building.nameKey), recipe.minLevel)));
+            }
+            else if (gun != null)
+            {
+                // Разбираем только со склада: то, что в руках, случайно не пропадёт
+                builder.Append(session.CountInStash(gun) > 0 ? string.Empty : UiFormat.Warning(Loc.Get("ui.craft.dismantle_stash")) + " · ")
+                    .Append(UiFormat.Time(camp.CraftTime(lot, recipe)));
             }
             else
             {
@@ -362,15 +390,32 @@ namespace SurvivalLife.UI
             row.Make.image.color = row.Make.interactable ? makeColor : makeDisabledColor;
             SetText(row.MakeLabel, locked
                 ? Loc.Format("ui.craft.level_short", recipe.minLevel)
-                : Loc.Get(check.Code == BuildCheck.LotBusy ? "ui.craft.busy" : recipe.upgradeFrom != null ? "ui.craft.upgrade" : "ui.craft.make"));
+                : Loc.Get(check.Code == BuildCheck.LotBusy ? "ui.craft.busy" : gun != null ? "ui.craft.dismantle"
+                    : recipe.upgradeFrom != null ? "ui.craft.upgrade" : "ui.craft.make"));
             row.Make.onClick.RemoveAllListeners();
             row.Make.onClick.AddListener(() =>
             {
-                if (lot != null)
+                if (lot != null && gun != null)
+                {
+                    AskDismantle(lot, recipe, gun);
+                }
+                else if (lot != null)
                 {
                     camp.TryCraft(lot, recipe);
                 }
             });
+        }
+
+        /// <summary>Ствол из фрагментов собирают несколько рейдов — перед разборкой переспрашиваем.</summary>
+        private void AskDismantle(BuildingLot target, CraftRecipe recipe, ItemData gun)
+        {
+            if (confirm != null)
+            {
+                Destroy(confirm);
+            }
+            confirm = MenuUi.Confirm(root.GetComponentInParent<Canvas>().transform,
+                Loc.Format("ui.craft.dismantle_confirm", Loc.Get(gun.nameKey), UiFormat.CraftName(recipe), recipe.outputCount),
+                Loc.Get("ui.craft.dismantle"), Loc.Get("ui.settings.cancel"), () => camp.TryCraft(target, recipe));
         }
 
         /// <summary>Строка свойств: для экипировки — слот, броня, сет; для оружия — редкость (задел).</summary>

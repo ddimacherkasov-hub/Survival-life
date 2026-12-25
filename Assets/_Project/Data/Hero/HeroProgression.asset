@@ -105,3 +105,9 @@ MonoBehaviour:
     perPoint: 0.005
     maxPoints: 20
     format: 0
+  - id: stacks
+    nameKey: skill.stacks.name
+    descriptionKey: skill.stacks.desc
+    perPoint: 0.03
+    maxPoints: 10
+    format: 0

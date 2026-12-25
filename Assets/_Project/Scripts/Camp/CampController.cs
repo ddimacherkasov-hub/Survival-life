@@ -418,14 +418,26 @@ namespace SurvivalLife.Camp
         public bool WearsCraft(CraftInfo info) =>
             info.Active && info.Recipe.upgradeFrom != null && Session.CanWearNow(info.Recipe.output);
 
-        /// <summary>Есть куда забрать готовое: на героя или на склад.</summary>
-        public bool HasRoomForCraft(CraftInfo info) => WearsCraft(info) || (info.Active && Session.FreeFor(info.Recipe.output) > 0);
+        /// <summary>
+        /// Есть куда забрать готовое: на героя или на склад. Когда получаем две вещи сразу (разборка оружия), на складе
+        /// должно хватить места для обеих: частями их не отдаём.
+        /// </summary>
+        public bool HasRoomForCraft(CraftInfo info)
+        {
+            if (!info.Active)
+            {
+                return false;
+            }
+            return info.Recipe.HasExtra
+                ? Session.Fits(new[] { new ItemStack(info.Recipe.output, info.Count), info.Recipe.extraOutput })
+                : WearsCraft(info) || Session.FreeFor(info.Recipe.output) > 0;
+        }
 
         /// <summary>Забрать готовое на склад, сколько влезет (улучшенное — на героя). Возвращает, сколько забрали.</summary>
         public int CollectCraft(BuildingLot lot)
         {
             CraftInfo info = GetCraft(lot);
-            if (!IsHeroNear(lot) || !info.Ready)
+            if (!IsHeroNear(lot) || !info.Ready || !HasRoomForCraft(info))
             {
                 return 0;
             }
@@ -446,6 +458,10 @@ namespace SurvivalLife.Camp
             }
             state.craftCount -= added;
             Session.AddStat(GameSession.StatCrafted, added, false);
+            if (info.Recipe.HasExtra)
+            {
+                Session.AddToStash(info.Recipe.extraOutput.item, info.Recipe.extraOutput.count);
+            }
             if (state.craftCount <= 0)
             {
                 state.ClearCraft();

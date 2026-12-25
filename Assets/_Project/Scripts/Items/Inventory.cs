@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Player;
 using SurvivalLife.Save;
 using UnityEngine;
 
@@ -35,7 +36,7 @@ namespace SurvivalLife.Items
     /// Рюкзак героя в рейде: экипировка (по слоту на шлем/броню/штаны/ботинки — <see cref="Equipped"/>),
     /// три слота оружия (<see cref="Weapons"/>), ячейки рюкзака (<see cref="Slots"/>) для всего, кроме патронов,
     /// и отдельный подсумок (<see cref="AmmoSlots"/>) только для патронов (категория Ammo).
-    /// В каждой ячейке — стопка одного предмета (до maxStack).
+    /// В каждой ячейке — стопка одного предмета (до <see cref="StackSize"/>).
     /// </summary>
     public class Inventory : MonoBehaviour
     {
@@ -252,11 +253,20 @@ namespace SurvivalLife.Items
             return added;
         }
 
+        /// <summary>
+        /// Сколько штук входит в одну ячейку: maxStack предмета и навык «Плотная укладка». На базе и в рейде считается одинаково
+        /// (после HeroProgress.SetSettings). Стопки по одной-три штуки навык не увеличивает — округляем вниз.
+        /// </summary>
+        public static int StackSize(ItemData item)
+        {
+            return Mathf.Max(1, Mathf.FloorToInt(item.maxStack * (1f + HeroProgress.Instance.Value(HeroSkills.Stacks)) + 0.001f));
+        }
+
         /// <summary>Разложить по стопкам списка (без надевания). Возвращает, сколько положили.</summary>
         private static int AddToList(List<ItemStack> list, ItemData item, int amount)
         {
             int remaining = amount;
-            int maxStack = Mathf.Max(1, item.maxStack);
+            int maxStack = StackSize(item);
 
             // Сначала докладываем в уже начатые стопки
             foreach (ItemStack slot in list)
@@ -565,7 +575,7 @@ namespace SurvivalLife.Items
                 return int.MaxValue;
             }
 
-            int maxStack = Mathf.Max(1, item.maxStack);
+            int maxStack = StackSize(item);
             int space = 0;
             int equipIndex = EquipIndex(item);
             if (equipIndex >= 0 && equipment[equipIndex].IsEmpty)
@@ -584,7 +594,7 @@ namespace SurvivalLife.Items
                 }
                 else if (slot.item == item)
                 {
-                    space += maxStack - slot.count;
+                    space += Mathf.Max(0, maxStack - slot.count);
                 }
             }
             return space;

@@ -444,6 +444,71 @@ MonoBehaviour:
       count: 10
     craftTimeSeconds: 120
     minLevel: 2
+  - id: recycle_pistol
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 3
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 1
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}
+      count: 1
+    craftTimeSeconds: 45
+    minLevel: 1
+  - id: recycle_shotgun
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 6
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 1d2bc5217387be74c95001137ad0ddae, type: 2}
+      count: 1
+    craftTimeSeconds: 60
+    minLevel: 1
+  - id: recycle_uzi_dual
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 8
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 5
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da72ddf5623bc40479eed8041cd488a4, type: 2}
+      count: 1
+    craftTimeSeconds: 90
+    minLevel: 1
+  - id: recycle_rifle
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 10
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 6
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 32fac46a44680bb43abf6087d737739c, type: 2}
+      count: 1
+    craftTimeSeconds: 120
+    minLevel: 1
+  - id: recycle_assault_rifle
+    category: 3
+    output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+    outputCount: 10
+    extraOutput:
+      item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 6
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: fed1674709e589f42a92033f3a0a5aa6, type: 2}
+      count: 1
+    craftTimeSeconds: 120
+    minLevel: 1
   - id: craft_helmet_assault
     category: 2
     output: {fileID: 11400000, guid: e0a9923999af85d4882f7589ff24e0b3, type: 2}

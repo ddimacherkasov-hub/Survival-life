@@ -197,8 +197,7 @@ namespace SurvivalLife.UI
                 case Kind.Reload when shooter != null:
                 {
                     int mag = shooter.AmmoInMagazine;
-                    int full = shooter.Weapon != null ? shooter.Weapon.magazineSize : 0;
-                    bool canReload = shooter.ReserveAmmo > 0 && mag < full;
+                    bool canReload = shooter.CanReload;
                     progress.fillAmount = shooter.IsReloading ? shooter.ReloadProgress : 0f;
                     usable = canReload || shooter.IsReloading;
                     pulse = mag == 0 && canReload && !shooter.IsReloading;
