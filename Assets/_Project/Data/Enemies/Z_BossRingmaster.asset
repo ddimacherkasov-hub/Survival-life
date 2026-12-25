@@ -16,7 +16,7 @@ MonoBehaviour:
   devName: "\u041A\u043E\u043D\u0444\u0435\u0440\u0430\u043D\u0441\u044C\u0435 (\u0431\u043E\u0441\u0441)"
   nameKey: enemy.boss_ringmaster.name
   maxHealth: 3600
-  aimPriority: 1
+  aimPriority: 3
   armor: 0
   fireMultiplier: 1
   acidMultiplier: 1

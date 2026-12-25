@@ -948,7 +948,7 @@ namespace SurvivalLife.EditorTools
             data.devName = "Конферансье (босс)";
             data.nameKey = "enemy.boss_ringmaster.name";
             data.maxHealth = 3600f; // баланс 17.12 (Docs/02_Design/Balance.md)
-            data.aimPriority = 1f;           // как у двойников; автоприцел их различает по Health.DecoyOf
+            data.aimPriority = 3f;           // иначе прицел забирают зомби; двойников отличает по Health.DecoyOf
             data.armor = 0f;
             data.explosiveMultiplier = 1.5f; // взрывы ×1.5
             data.wanderSpeed = 1f;
@@ -1095,7 +1095,7 @@ namespace SurvivalLife.EditorTools
                 var dHealthSo = new SerializedObject(dHealth);
                 dHealthSo.FindProperty("maxHealth").floatValue = 1f;
                 dHealthSo.FindProperty("team").enumValueIndex = (int)Team.Enemy;
-                dHealthSo.FindProperty("aimPriority").floatValue = data.aimPriority;
+                dHealthSo.FindProperty("aimPriority").floatValue = 1f; // не важнее обычных врагов
                 dHealthSo.ApplyModifiedPropertiesWithoutUndo();
                 var decoy = d.AddComponent<MannequinDecoy>();
                 var dSo = new SerializedObject(decoy);

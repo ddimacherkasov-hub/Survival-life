@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BD_Ringmaster
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 1.2
+  health: 1
   damage: 1.2
   speed: 1
   cooldown: 1
