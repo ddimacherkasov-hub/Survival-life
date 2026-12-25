@@ -2,7 +2,7 @@
 # Російський текст-джерело — у Scripts/Localization/Loc.cs. Чого бракує — Survival Life → Localization → Check Translations.
 ui.base.title	Base — Grandpa's farm
 ui.base.stash	Storage
-ui.base.stash_capacity	Storage {0}/{1}
+ui.base.stash_capacity	General storage {0}/{1}
 ui.base.raid_unload_hint	Your gear stays with you — carry the loot to the storage.
 ui.loadout.title	Raid loadout
 ui.loadout.cancel	Cancel
@@ -35,7 +35,6 @@ ui.pack.unload	Store loot
 ui.pack.tap	Tap an item to move it
 ui.pack.come_closer	Move items while standing at the storage
 ui.pack.over	It won't all fit: the rest stays at the base
-ui.pack.stash_full	No room in storage
 ui.base.carried	In Willy's backpack:
 ui.base.interact_unload	Store loot\n{0} items
 ui.camp.unload	Store loot\n{0} items
@@ -106,7 +105,7 @@ ui.quests.empty_contracts	No contracts — neighbors will send them over the rad
 ui.quests.completed	done!
 ui.quests.claim	Claim reward
 ui.quests.reward	Reward: {0}
-ui.quests.stash_full	The reward won't fit in storage — make some room.
+ui.quests.stash_full	The reward won't fit, no room: {0}.
 ui.quests.missing_items	The required items are no longer in storage.
 ui.quests.debug_complete	Complete (debug)
 ui.quests.toast_new	New quest: "{0}"
@@ -621,7 +620,6 @@ ui.trader.left	trades left: {0}
 ui.trader.trade	Trade
 ui.trader.sold_out	Sold out
 ui.trader.not_enough	Not enough
-ui.trader.stash_full	Storage full
 ui.trader.watch_ad	Watch ad
 ui.trader.ad_not_ready	Ad not ready
 ui.trader.taken	Taken
@@ -839,6 +837,12 @@ ui.camp.box_full_water	Water box full\n(upgrade storage)
 ui.camp.box_full_ammo	Ammo box full\n(upgrade storage)
 ui.camp.effect_boxes	boxes: food {0}, water {1}, ammo {2}
 ui.stash.boxes	Boxes — food {0} · water {1} · ammo {2}
+ui.stash.no_place	No room: {0}
+ui.stash.upgrade	(upgrade storage)
+ui.stash.box_general	storage
+ui.stash.box_food	food box
+ui.stash.box_water	water box
+ui.stash.box_ammo	ammo box
 ui.stash.supply_hours	{0} h
 ui.stash.supply_days	{0} d
 ui.camp.craft_open	Craft\n(ammo, weapons, gear)
@@ -1382,7 +1386,7 @@ ui.outposts.recall	Recall
 tutorial.survivor_gear	"Newcomers arrive empty-handed. Check on the survivors: open their gear and try on what's in storage. With a weapon they can stand guard."
 ui.gear.starter_gift	Oh, something was lying around in storage! {0} gets a pistol, and {1} 9 mm rounds go to storage.
 ui.attack.report_hard	The horde attacked at night — driven off, barely
-ui.base.backpack_full	Loot: {0} items — storage is full: upgrade it or recycle the extras
+ui.base.backpack_full	Loot {0} items. No room: {1}\nUpgrade storage or recycle the extras
 ui.build.missing	Missing: {0}
 ui.build.missing_item	{0} {1}
 ui.build.where	{0}: {1}

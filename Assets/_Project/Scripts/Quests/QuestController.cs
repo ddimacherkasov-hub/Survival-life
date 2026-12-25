@@ -619,19 +619,29 @@ namespace SurvivalLife.Quests
             {
                 return QuestClaimCheck.NotCompleted;
             }
+            foreach (QuestGoal goal in quest.goals)
+            {
+                if (goal.type == QuestGoalType.HaveItems && goal.consume && goal.item != null &&
+                    Session.CountInStash(goal.item) < goal.count)
+                {
+                    return QuestClaimCheck.MissingItems;
+                }
+            }
+            return NoPlaceFor(quest).Count == 0 ? QuestClaimCheck.Ok : QuestClaimCheck.StashFull;
+        }
+
+        /// <summary>В какие ящики не влезет награда (сданное по заданию место освобождает).</summary>
+        public List<StashBox> NoPlaceFor(QuestData quest)
+        {
             var handedIn = new List<ItemStack>();
             foreach (QuestGoal goal in quest.goals)
             {
                 if (goal.type == QuestGoalType.HaveItems && goal.consume && goal.item != null)
                 {
-                    if (Session.CountInStash(goal.item) < goal.count)
-                    {
-                        return QuestClaimCheck.MissingItems;
-                    }
                     handedIn.Add(new ItemStack(goal.item, goal.count));
                 }
             }
-            return Session.Fits(quest.rewards, handedIn) ? QuestClaimCheck.Ok : QuestClaimCheck.StashFull;
+            return Session.NoPlaceFor(quest.rewards, handedIn);
         }
 
         /// <summary>Забрать награду: сдать предметы (если надо), положить награду на склад, открыть следующие задания.</summary>

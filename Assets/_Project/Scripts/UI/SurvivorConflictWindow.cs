@@ -10,7 +10,7 @@ namespace SurvivalLife.UI
     /// Окно ссоры выживших (этап 8.4): кто с кем и из-за чего, сколько ждут решения; «На стороне: А», «На стороне: Б»,
     /// «Помирить (припасы)». Открывается плашкой «Ссора в лагере» и кнопкой в окне выживших (видна, пока ссора идёт).
     /// </summary>
-    public class SurvivorConflictWindow : MonoBehaviour
+    public class SurvivorConflictWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private SurvivorStories stories;
         [SerializeField] private GameObject root;
@@ -30,6 +30,8 @@ namespace SurvivalLife.UI
         private float nextRefresh;
 
         public bool IsOpen => root != null && root.activeSelf;
+
+        void IEscapeWindow.Escape() => Close();
         public string Body => bodyText != null ? bodyText.text : string.Empty;
 
         private void Awake()
@@ -38,8 +40,7 @@ namespace SurvivalLife.UI
             {
                 stories = FindAnyObjectByType<SurvivorStories>();
             }
-            cancelAction = new InputAction("CloseConflict", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseConflict", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

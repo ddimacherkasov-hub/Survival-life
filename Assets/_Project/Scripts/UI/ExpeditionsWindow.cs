@@ -13,7 +13,7 @@ namespace SurvivalLife.UI
     /// Окно вылазок (кнопка «Вылазки» в окне выживших): кто где и когда вернётся, маршруты на локации —
     /// «Отправить» (уходит лучший свободный), пока босс не побеждён — недоступно (в отладке — «Босс побеждён»).
     /// </summary>
-    public class ExpeditionsWindow : MonoBehaviour
+    public class ExpeditionsWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private ExpeditionController expeditions;
         [SerializeField] private Button openButton;
@@ -42,6 +42,8 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape() => Close();
+
         private void Awake()
         {
             if (expeditions == null)
@@ -54,8 +56,7 @@ namespace SurvivalLife.UI
             {
                 rowTemplate.SetActive(false);
             }
-            cancelAction = new InputAction("CloseExpeditions", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseExpeditions", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

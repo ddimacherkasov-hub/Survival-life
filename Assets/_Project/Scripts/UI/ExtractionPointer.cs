@@ -6,18 +6,22 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Стрелка у края экрана, указывающая на зону эвакуации, с расстоянием («ВЫХОД 42 м»).
+    /// Стрелка у края экрана, указывающая на ближайший выход, с расстоянием («ВЫХОД 42 м»).
     /// Прячется, когда зона и так видна на экране.
     /// </summary>
     public class ExtractionPointer : MonoBehaviour
     {
-        [SerializeField] private ExtractionZone zone;
         [SerializeField] private RectTransform arrow;
         [SerializeField] private Text label;
         [Tooltip("Отступ от края экрана в пикселях")]
         [SerializeField] private float edgeMargin = 90f;
         [Tooltip("Исходная стрелка в спрайте смотрит вниз — поправка угла")]
         [SerializeField] private float spriteAngleOffset = 90f;
+        [Tooltip("На столько метров другой выход должен быть ближе, чтобы стрелка перешла на него (не мечется на полпути)")]
+        [SerializeField] private float switchMargin = 3f;
+
+        private ExtractionZone[] zones;
+        private ExtractionZone zone;
 
         private RectTransform canvasRect;
         private Camera cam;
@@ -26,6 +30,7 @@ namespace SurvivalLife.UI
         private void Start()
         {
             canvasRect = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
+            zones = FindObjectsByType<ExtractionZone>();
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
         }
@@ -36,6 +41,7 @@ namespace SurvivalLife.UI
             {
                 cam = Camera.main;
             }
+            PickNearest();
             if (zone == null || arrow == null || cam == null)
             {
                 SetVisible(false);
@@ -105,6 +111,32 @@ namespace SurvivalLife.UI
                     : 0f;
                 label.text = Loc.Format("ui.raid.exit_distance", Mathf.RoundToInt(meters));
             }
+        }
+
+        private void PickNearest()
+        {
+            Vector3 from = player != null ? player.position : transform.position;
+            float best = zone != null && zone.isActiveAndEnabled ? FlatDistance(from, zone) - switchMargin : float.MaxValue;
+            foreach (ExtractionZone z in zones)
+            {
+                if (z == null || z == zone || !z.isActiveAndEnabled)
+                {
+                    continue;
+                }
+                float distance = FlatDistance(from, z);
+                if (distance < best)
+                {
+                    best = distance;
+                    zone = z;
+                }
+            }
+        }
+
+        private static float FlatDistance(Vector3 from, ExtractionZone z)
+        {
+            Vector3 offset = z.transform.position - from;
+            offset.y = 0f;
+            return offset.magnitude;
         }
 
         private void SetVisible(bool visible)

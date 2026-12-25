@@ -14,7 +14,7 @@ namespace SurvivalLife.UI
     /// Выбрал мебель справа → нажал клетку (левый нижний угол) — поставить; нажал мебель → «Убрать».
     /// Ставить и убирать — подойдя к постройке.
     /// </summary>
-    public class InteriorWindow : MonoBehaviour
+    public class InteriorWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private CampController camp;
         [SerializeField] private GameObject root;
@@ -55,6 +55,8 @@ namespace SurvivalLife.UI
         private float nextCheck;
 
         public bool IsOpen => root != null && root.activeSelf;
+
+        void IEscapeWindow.Escape() => Close();
         public BuildingLot Lot => lot;
         public FurnitureData SelectedFurniture => selectedFurniture;
         public int SelectedPiece => selectedPiece;
@@ -73,8 +75,7 @@ namespace SurvivalLife.UI
                     template.gameObject.SetActive(false);
                 }
             }
-            cancelAction = new InputAction("CloseInterior", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseInterior", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

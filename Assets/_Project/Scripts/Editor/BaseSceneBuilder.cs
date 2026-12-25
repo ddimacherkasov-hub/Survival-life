@@ -2974,12 +2974,12 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>
-        /// Пауза напарника (UI/PauseMenu): на базе — «сохранить и выйти в меню», Esc не открывает (закрывает окна построек).
+        /// Пауза напарника (UI/PauseMenu): на базе — «сохранить и выйти в меню».
         /// Кнопка «II» — в верхней полосе между ресурсами и складом (стандартное место справа занято кнопками базы).
         /// </summary>
         private static void BuildPause()
         {
-            PrototypeSceneBuilder.AddPauseMenu(false, false);
+            PrototypeSceneBuilder.AddPauseMenu(false);
             var pause = Object.FindAnyObjectByType<PauseMenu>();
             var so = new SerializedObject(pause);
             so.FindProperty("buttonOffset").vector2Value = new Vector2(-340f, -3f);

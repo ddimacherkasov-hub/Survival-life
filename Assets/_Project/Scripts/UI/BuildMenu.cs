@@ -3,7 +3,6 @@ using SurvivalLife.Camp;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SurvivalLife.UI
@@ -14,7 +13,7 @@ namespace SurvivalLife.UI
     /// (<see cref="CampController.BeginPlacement"/>). Пока выбираешь участок — подсказка с кнопкой «Отмена».
     /// Esc закрывает меню / отменяет выбор участка.
     /// </summary>
-    public class BuildMenu : MonoBehaviour
+    public class BuildMenu : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private CampController camp;
 
@@ -104,19 +103,18 @@ namespace SurvivalLife.UI
             OnPlacementChanged(camp != null ? camp.Placing : null);
         }
 
-        private void Update()
+        bool IEscapeWindow.IsOpen => IsOpen || (camp != null && camp.Placing != null);
+
+        /// <summary>Esc: сначала отменить выбор участка под постройку, потом закрыть меню.</summary>
+        void IEscapeWindow.Escape()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            if (camp != null && camp.Placing != null)
             {
-                if (camp != null && camp.Placing != null)
-                {
-                    camp.CancelPlacement();
-                }
-                else if (IsOpen)
-                {
-                    Close();
-                }
+                camp.CancelPlacement();
+            }
+            else
+            {
+                Close();
             }
         }
 

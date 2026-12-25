@@ -12,7 +12,7 @@ namespace SurvivalLife.Raid
     public class ExtractionZone : MonoBehaviour
     {
         [SerializeField] private float radius = 3f;
-        [SerializeField] private float extractTime = 3f;
+        [SerializeField] private float extractTime = 5f;
 
         [Tooltip("Выживший этого рейда: идёт за героем и рядом — выходит вместе с ним (база получает его)")]
         [SerializeField] private RescueSpawner rescue;

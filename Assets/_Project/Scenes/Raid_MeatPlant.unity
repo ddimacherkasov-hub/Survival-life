@@ -138226,7 +138226,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ExtractionZone
   radius: 3
-  extractTime: 3
+  extractTime: 5
   rescue: {fileID: 958421645}
   ring: {fileID: 2102727601}
   pulseSpeed: 2
@@ -149044,7 +149044,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ExtractionZone
   radius: 3
-  extractTime: 3
+  extractTime: 5
   rescue: {fileID: 958421645}
   ring: {fileID: 1516736779}
   pulseSpeed: 2
@@ -288395,7 +288395,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ExtractionZone
   radius: 3
-  extractTime: 3
+  extractTime: 5
   rescue: {fileID: 958421645}
   ring: {fileID: 1808902796}
   pulseSpeed: 2
@@ -345256,7 +345256,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ExtractionZone
   radius: 3
-  extractTime: 3
+  extractTime: 5
   rescue: {fileID: 958421645}
   ring: {fileID: 630222145}
   pulseSpeed: 2
@@ -357266,7 +357266,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ExtractionZone
   radius: 3
-  extractTime: 3
+  extractTime: 5
   rescue: {fileID: 958421645}
   ring: {fileID: 696938468}
   pulseSpeed: 2

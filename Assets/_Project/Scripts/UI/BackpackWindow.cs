@@ -15,7 +15,7 @@ namespace SurvivalLife.UI
     /// «Пополнить» добирает набор, «Сложить добычу» уносит лишнее. Открывается где угодно (кнопка «Рюкзак», на ПК Tab),
     /// перекладывать можно только у склада. Строит себя сам: <see cref="BaseScreen"/> вешает его на холст базы.
     /// </summary>
-    public class BackpackWindow : MonoBehaviour
+    public class BackpackWindow : MonoBehaviour, IEscapeWindow
     {
         private const float ColumnX = 372f;
         private const float ColumnWidth = 696f;
@@ -57,12 +57,13 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape() => Close();
+
         private void Awake()
         {
             toggleAction = new InputAction("Backpack", InputActionType.Button, "<Keyboard>/tab");
             KeyBindings.Track(toggleAction);
-            closeAction = new InputAction("CloseBackpack", InputActionType.Button, "<Keyboard>/escape");
-            closeAction.AddBinding("<Gamepad>/buttonEast");
+            closeAction = new InputAction("CloseBackpack", InputActionType.Button, "<Gamepad>/buttonEast");
             camp = FindAnyObjectByType<CampController>();
         }
 
@@ -194,7 +195,7 @@ namespace SurvivalLife.UI
         {
             if (session.MoveToStash(item, amount) == 0)
             {
-                Say("ui.pack.stash_full", true);
+                hint.text = UiFormat.Warning(UiFormat.NoPlace(item));
             }
         }
 

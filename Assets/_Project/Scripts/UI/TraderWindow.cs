@@ -15,7 +15,7 @@ namespace SurvivalLife.UI
     /// чего не хватает — красным) и два спецпредложения — оружие и броня за просмотр рекламы. Открывается кнопкой
     /// «Торговец» слева и нажатием на плашку «Приехал торговец».
     /// </summary>
-    public class TraderWindow : MonoBehaviour
+    public class TraderWindow : MonoBehaviour, IEscapeWindow
     {
         private const string Missing = "#ff8a80";
 
@@ -51,6 +51,14 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape()
+        {
+            if (ads == null || !ads.IsShowing)
+            {
+                Close();
+            }
+        }
+
         /// <summary>Всё видимое в окне одной строкой (для тестов).</summary>
         public string Body
         {
@@ -85,8 +93,7 @@ namespace SurvivalLife.UI
             {
                 ads = FindAnyObjectByType<RewardedAds>();
             }
-            cancelAction = new InputAction("CloseTrader", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseTrader", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()
@@ -243,7 +250,7 @@ namespace SurvivalLife.UI
                 {
                     TradeCheck.SoldOut => Loc.Get("ui.trader.sold_out"),
                     TradeCheck.NotEnough => Loc.Get("ui.trader.not_enough"),
-                    TradeCheck.StashFull => Loc.Get("ui.trader.stash_full"),
+                    TradeCheck.StashFull => UiFormat.NoPlace(barter.get.item),
                     _ => Loc.Get("ui.trader.trade"),
                 });
             }
@@ -263,7 +270,7 @@ namespace SurvivalLife.UI
                 SetButton(specialButtons, specialLabels, i, ready, check switch
                 {
                     TradeCheck.SoldOut => Loc.Get("ui.trader.taken"),
-                    TradeCheck.StashFull => Loc.Get("ui.trader.stash_full"),
+                    TradeCheck.StashFull => UiFormat.NoPlace(item),
                     _ => ads != null && ads.IsReady ? Loc.Get("ui.trader.watch_ad") : Loc.Get("ui.trader.ad_not_ready"),
                 });
             }

@@ -10,7 +10,7 @@ namespace SurvivalLife.UI
     /// Предупреждение под часами: «Ночью — нападение орды через 6:30: сила ~12, огонь лагеря 8».
     /// Красное, если огня меньше силы (стенам придётся принять удар). И окно отчёта утром (NightReportWindow).
     /// </summary>
-    public class NightAttackHud : MonoBehaviour
+    public class NightAttackHud : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private NightAttackController attacks;
         [SerializeField] private CampController camp;
@@ -27,6 +27,10 @@ namespace SurvivalLife.UI
         private float nextRefresh;
 
         public bool ReportOpen => reportRoot != null && reportRoot.activeSelf;
+
+        bool IEscapeWindow.IsOpen => ReportOpen;
+
+        void IEscapeWindow.Escape() => CloseReport();
 
         private AwayWindow away;
         private RaiderWindow raiderWindow;

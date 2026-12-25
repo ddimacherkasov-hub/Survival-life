@@ -1,5 +1,6 @@
 using System;
 using SurvivalLife.Camp;
+using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Quests;
 using SurvivalLife.Save;
@@ -166,7 +167,7 @@ namespace SurvivalLife.UI
             SurvivorsLevel = SurvivorsState(out int good);
             Show(survivors, SurvivorsLevel, SurvivorsLevel == Level.Good ? good.ToString() : "!");
 
-            // Склад: еда, вода, дрова на обогрев; полный склад
+            // Склад: еда, вода, дрова на обогрев; полный склад или любой из его ящиков
             StashLevel = StashState(out bool noFood, out bool noWater);
             Show(stash, StashLevel, "!");
 
@@ -254,7 +255,9 @@ namespace SurvivalLife.UI
                 return Level.Now;
             }
             bool low = food >= 0f && food < soon || water >= 0f && water < soon || heat >= 0f && heat < soon;
-            return low || Session.StashFree <= 0 ? Level.Soon : Level.None;
+            bool full = Session.StashFree <= 0 || Session.IsBoxFull(StashBox.Food) || Session.IsBoxFull(StashBox.Water)
+                || Session.IsBoxFull(StashBox.Ammo);
+            return low || full ? Level.Soon : Level.None;
         }
 
         private Level DefenseState(out string weakest, out int percent)

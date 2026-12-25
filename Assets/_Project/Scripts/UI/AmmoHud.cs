@@ -32,6 +32,7 @@ namespace SurvivalLife.UI
         {
             WeaponSlotsHud.Install(transform, shooter);
             PickupFeed.Install(transform, shooter);
+            AimCursor.Install(shooter);
             // Герой мог проинициализироваться позже HUD — обновим ещё раз
             Refresh();
         }

@@ -12,17 +12,15 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Пауза: кнопка «II» на экране, Esc (если включено) и Start геймпада. «Продолжить / Настройки / Выйти в меню».
+    /// Пауза: кнопка «II» на экране, Esc (когда нет открытых окон, <see cref="EscapeKey"/>) и Start геймпада. «Продолжить / Настройки / Выйти в меню».
     /// В рейде «Покинуть рейд» = провал рейда (рюкзак и опыт за рейд пропадают), с предупреждением — и назад на базу
     /// (там окно «Рейд провален»). На базе — сохранить и выйти в главное меню:
     /// стройки, еда и сезоны идут в реальном времени, пауза останавливает только картинку.
     /// Свернул игру на телефоне посреди рейда — при возврате открыта пауза.
     /// </summary>
-    public class PauseMenu : MonoBehaviour
+    public class PauseMenu : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private bool isRaid = true;
-        [Tooltip("Открывать по Esc. На базе Esc закрывает окна построек — там выключено, пауза по кнопке и Start")]
-        [SerializeField] private bool escapeOpens = true;
         [Tooltip("Кнопка «II»: отступ от правого верхнего угла")]
         [SerializeField] private Vector2 buttonOffset = new Vector2(-60f, -300f);
 
@@ -70,11 +68,28 @@ namespace SurvivalLife.UI
             root.SetActive(false);
 
             pauseAction = new InputAction("Pause", InputActionType.Button);
-            if (escapeOpens)
-            {
-                pauseAction.AddBinding("<Keyboard>/escape");
-            }
             pauseAction.AddBinding("<Gamepad>/start");
+            gameObject.AddComponent<EscapeKey>();
+        }
+
+        /// <summary>Настройки и вопрос о выходе — часть паузы: Esc в них шагает назад, а не закрывает паузу.</summary>
+        bool IEscapeWindow.IsOpen => IsOpen || settings != null || confirm != null;
+
+        void IEscapeWindow.Escape()
+        {
+            if (settings != null)
+            {
+                settings.Back();
+            }
+            else if (confirm != null)
+            {
+                Destroy(confirm);
+                confirm = null;
+            }
+            else
+            {
+                Close();
+            }
         }
 
         private void Start()
@@ -114,7 +129,7 @@ namespace SurvivalLife.UI
                     Open();
                 }
             }
-            bagOpenLastFrame = bagOpen; // Esc, закрывший рюкзак, не открывает паузу в том же кадре
+            bagOpenLastFrame = bagOpen; // кнопка, закрывшая рюкзак, не открывает паузу в том же кадре
         }
 
         private void OnApplicationPause(bool paused)

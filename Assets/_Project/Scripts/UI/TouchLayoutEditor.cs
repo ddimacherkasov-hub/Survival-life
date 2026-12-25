@@ -25,19 +25,20 @@ namespace SurvivalLife.UI
         /// <summary>Есть ли на сцене экранные кнопки, которые можно двигать.</summary>
         public static bool Available => FindAnyObjectByType<TouchControlsVisibility>() != null;
 
-        public static void Begin(Action done)
+        public static TouchLayoutEditor Begin(Action done)
         {
             TouchControlsVisibility controls = FindAnyObjectByType<TouchControlsVisibility>();
             if (controls == null)
             {
                 done?.Invoke();
-                return;
+                return null;
             }
             var go = new GameObject("TouchLayoutEditor", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var editor = go.AddComponent<TouchLayoutEditor>();
             editor.target = controls;
             editor.onDone = done;
             editor.Build();
+            return editor;
         }
 
         private void Build()
@@ -156,7 +157,7 @@ namespace SurvivalLife.UI
             GameSettings.ResetButtonOffsets(names);
         }
 
-        private void Cancel()
+        public void Cancel()
         {
             target.Reapply();
             Finish();

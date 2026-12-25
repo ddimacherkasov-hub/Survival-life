@@ -21,7 +21,7 @@ namespace SurvivalLife.UI
     /// Картинка рисуется один раз при старте по коллайдерам сцены (низкие укрытия светлее, стены и здания — тушью).
     /// Подписи районов — объекты-дети Environment с переводом ui.map.zone.&lt;имя&gt;.
     /// </summary>
-    public class RaidMap : MonoBehaviour
+    public class RaidMap : MonoBehaviour, IEscapeWindow
     {
         private const float PixelsPerMeter = 2.5f;
         private const int MaxTextureSize = 1536;
@@ -717,6 +717,8 @@ namespace SurvivalLife.UI
             label.sizeDelta = new Vector2(220f, 70f);
             return label.GetComponent<Text>();
         }
+
+        void IEscapeWindow.Escape() => Toggle();
 
         public void Toggle()
         {

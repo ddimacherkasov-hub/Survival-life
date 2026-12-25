@@ -15,7 +15,7 @@ namespace SurvivalLife.UI
     /// на базе — повесить на Canvas базы и вызвать <see cref="Open"/>). Паузу не трогает.
     /// Нужны настройки: <see cref="HeroProgress.Settings"/> (или поле settings здесь).
     /// </summary>
-    public class HeroSkillsWindow : MonoBehaviour
+    public class HeroSkillsWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private HeroProgressionSettings settings;
         [SerializeField] private Sprite panelSprite;
@@ -41,6 +41,23 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        /// <summary>В рейде навыки — страница рюкзака: Esc там принимает рюкзак.</summary>
+        bool IEscapeWindow.IsOpen => closeOnEscape && IsOpen;
+
+        /// <summary>Esc: сначала снять вопрос о сбросе, потом закрыть окно.</summary>
+        public void Escape()
+        {
+            if (confirm != null)
+            {
+                Destroy(confirm);
+                confirm = null;
+            }
+            else
+            {
+                Close();
+            }
+        }
+
         private class Row
         {
             public HeroSkillDefinition Def;
@@ -62,7 +79,6 @@ namespace SurvivalLife.UI
             root.SetActive(false);
 
             closeAction = new InputAction("CloseSkills", InputActionType.Button);
-            closeAction.AddBinding("<Keyboard>/escape");
             closeAction.AddBinding("<Gamepad>/buttonEast");
         }
 

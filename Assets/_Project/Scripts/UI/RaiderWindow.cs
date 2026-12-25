@@ -16,7 +16,7 @@ namespace SurvivalLife.UI
     /// смекалке), отказать, застрелить. Плашка при приходе гонца, итог разговора — плашкой.
     /// После налёта (9.2) окно само открывается с отчётом; «Закрыть» — отчёт прочитан.
     /// </summary>
-    public class RaiderWindow : MonoBehaviour
+    public class RaiderWindow : MonoBehaviour, IEscapeWindow
     {
         private const string Missing = "#ff8a80";
 
@@ -63,6 +63,8 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape() => Close();
+
         private AwayWindow away;
         private NightAttackHud nightHud;
         /// <summary>Текст окна (для тестов).</summary>
@@ -79,8 +81,7 @@ namespace SurvivalLife.UI
             {
                 raiders = FindAnyObjectByType<RaiderController>();
             }
-            cancelAction = new InputAction("CloseRaiders", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseRaiders", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()
@@ -409,7 +410,7 @@ namespace SurvivalLife.UI
                 builder.Append(check switch
                 {
                     TradeCheck.SoldOut => Loc.Get("ui.raiders.market_sold"),
-                    TradeCheck.StashFull => Loc.Get("ui.trader.stash_full"),
+                    TradeCheck.StashFull => UiFormat.NoPlace(lot.get.item),
                     _ => "← " + UiFormat.Cost(lot.give, GameSession.Instance),
                 });
                 builder.Append("</size>");

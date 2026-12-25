@@ -14,7 +14,7 @@ namespace SurvivalLife.UI
     /// кто ушёл и когда вернётся / где тайник. Ниже — чем кончился прошлый сигнал. Открывается кнопкой на вышке
     /// и нажатием на плашку «Вышка поймала сигнал».
     /// </summary>
-    public class RadioEventWindow : MonoBehaviour
+    public class RadioEventWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private RadioEventController radio;
         [SerializeField] private GameObject root;
@@ -34,6 +34,8 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape() => Close();
+
         /// <summary>Текст окна (для тестов).</summary>
         public string Body => bodyText != null ? bodyText.text : string.Empty;
 
@@ -43,8 +45,7 @@ namespace SurvivalLife.UI
             {
                 radio = FindAnyObjectByType<RadioEventController>();
             }
-            cancelAction = new InputAction("CloseRadioEvent", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseRadioEvent", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

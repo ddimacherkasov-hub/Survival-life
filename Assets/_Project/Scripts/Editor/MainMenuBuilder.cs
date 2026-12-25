@@ -50,12 +50,11 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Пауза на сцене (рейд — выход = провал рейда; база — сохранить и выйти, Esc там не трогаем).</summary>
-        internal static void AddPauseMenu(bool isRaid, bool escapeOpens)
+        internal static void AddPauseMenu(bool isRaid)
         {
             var pause = new GameObject("PauseMenu").AddComponent<PauseMenu>();
             var so = new SerializedObject(pause);
             so.FindProperty("isRaid").boolValue = isRaid;
-            so.FindProperty("escapeOpens").boolValue = escapeOpens;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

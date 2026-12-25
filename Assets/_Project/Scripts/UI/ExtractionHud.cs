@@ -6,21 +6,35 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Надпись «Эвакуация… 2.4» по центру экрана, пока герой стоит в зоне выхода.
+    /// Надпись «Эвакуация… 2.4» по центру экрана, пока герой стоит в зоне любого из выходов.
     /// </summary>
     public class ExtractionHud : MonoBehaviour
     {
-        [SerializeField] private ExtractionZone zone;
         [SerializeField] private Text text;
+
+        private ExtractionZone[] zones;
+
+        private void Start()
+        {
+            zones = FindObjectsByType<ExtractionZone>();
+        }
 
         private void Update()
         {
-            if (zone == null || text == null)
+            if (text == null)
             {
                 return;
             }
 
-            bool visible = zone.PlayerInside;
+            ExtractionZone zone = null;
+            foreach (ExtractionZone z in zones)
+            {
+                if (z != null && z.PlayerInside)
+                {
+                    zone = z;
+                }
+            }
+            bool visible = zone != null;
             if (text.enabled != visible)
             {
                 text.enabled = visible;

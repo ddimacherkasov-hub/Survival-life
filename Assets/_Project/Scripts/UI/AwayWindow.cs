@@ -14,7 +14,7 @@ namespace SurvivalLife.UI
     /// одно окно со всем сразу (орда, налёт, гонец, ушли, вылазки, аванпосты...). Отчёты орды и налёта, досчитанные
     /// офлайн, уже в сводке — их окна не всплывают следом. По нажатию на часы — журнал: последние события.
     /// </summary>
-    public class AwayWindow : MonoBehaviour
+    public class AwayWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private CampJournal journal;
         [SerializeField] private GameObject root;
@@ -37,6 +37,8 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape() => Close();
+
         private void Awake()
         {
             if (journal == null)
@@ -48,8 +50,7 @@ namespace SurvivalLife.UI
                 attacks = journal.GetComponent<NightAttackController>();
                 raiders = journal.GetComponent<RaiderController>();
             }
-            cancelAction = new InputAction("CloseAway", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseAway", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable() => cancelAction.Enable();

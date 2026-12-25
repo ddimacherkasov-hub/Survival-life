@@ -13,7 +13,7 @@ namespace SurvivalLife.UI
     /// Окно «Дед» (финал личной линии): решение — лечить или отпустить, потом курс лечения (дозы раз в сутки).
     /// Кнопка на экране базы видна, пока решение не принято или лечение идёт.
     /// </summary>
-    public class GrandpaWindow : MonoBehaviour
+    public class GrandpaWindow : MonoBehaviour, IEscapeWindow
     {
         private const string Missing = "#ff8a80";
         private const string Good = "#a5d6a7";
@@ -46,6 +46,8 @@ namespace SurvivalLife.UI
         private int lastStage = -1;
 
         public bool IsOpen => root != null && root.activeSelf;
+
+        void IEscapeWindow.Escape() => Close();
         public string Body => bodyText != null ? bodyText.text : string.Empty;
         public string ButtonText => openLabel != null ? openLabel.text : string.Empty;
         public bool ButtonVisible => openButton != null && openButton.gameObject.activeSelf;
@@ -56,8 +58,7 @@ namespace SurvivalLife.UI
             {
                 grandpa = FindAnyObjectByType<GrandpaController>();
             }
-            cancelAction = new InputAction("CloseGrandpa", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseGrandpa", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

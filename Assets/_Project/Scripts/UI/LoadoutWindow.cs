@@ -16,7 +16,7 @@ namespace SurvivalLife.UI
     /// «Пополнить» и «Сложить добычу», сколько ячеек занято, что герой наденет (по вещи на слот — не занимает ячеек).
     /// «В РЕЙД» — старт; если в рюкзаке добыча — сначала переспрашивает (она займёт место и пропадёт, если герой погибнет).
     /// </summary>
-    public class LoadoutWindow : MonoBehaviour
+    public class LoadoutWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private GameObject root;
         [SerializeField] private Text titleText;
@@ -63,14 +63,15 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape() => Close();
+
         private void Awake()
         {
             if (rowTemplate != null)
             {
                 rowTemplate.SetActive(false);
             }
-            cancelAction = new InputAction("CloseLoadout", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseLoadout", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

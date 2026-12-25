@@ -30,6 +30,7 @@ namespace SurvivalLife.UI
         private InputAction closeAction;
         private GameObject confirm;
         private KeysWindow keys;
+        private TouchLayoutEditor layout;
         private List<Vector2Int> resolutions;
         private string builtLanguage;
         private GameObject dim;
@@ -58,7 +59,6 @@ namespace SurvivalLife.UI
         {
             BuildPanel(0);
             closeAction = new InputAction("CloseSettings", InputActionType.Button);
-            closeAction.AddBinding("<Keyboard>/escape");
             closeAction.AddBinding("<Gamepad>/buttonEast");
             closeAction.Enable();
             GameSettings.Changed += Refresh;
@@ -98,16 +98,31 @@ namespace SurvivalLife.UI
         private void Update()
         {
             // unscaled: окно работает и на паузе (timeScale = 0)
-            if (closeAction != null && closeAction.WasPressedThisFrame() && confirm == null)
+            if (closeAction != null && closeAction.WasPressedThisFrame())
             {
-                if (keys != null)
-                {
-                    keys.Back();
-                }
-                else
-                {
-                    Close();
-                }
+                Back();
+            }
+        }
+
+        /// <summary>Esc / B: снять вопрос, закрыть окно клавиш, закрыть настройки — по одному шагу за нажатие.</summary>
+        public void Back()
+        {
+            if (layout != null)
+            {
+                layout.Cancel();
+            }
+            else if (confirm != null)
+            {
+                Destroy(confirm);
+                confirm = null;
+            }
+            else if (keys != null)
+            {
+                keys.Back();
+            }
+            else
+            {
+                Close();
             }
         }
 
@@ -254,7 +269,7 @@ namespace SurvivalLife.UI
             {
                 // Своя раскладка: двигать кнопки по экрану (окна на это время прячутся)
                 MenuUi.Button(body, "ButtonsLayout", Loc.Get("ui.settings.buttons_layout"), pc ? place - half : place,
-                    new Vector2(640f, 74f), () => TouchLayoutEditor.Begin(null), null, 34);
+                    new Vector2(640f, 74f), () => layout = TouchLayoutEditor.Begin(null), null, 34);
             }
             if (pc)
             {

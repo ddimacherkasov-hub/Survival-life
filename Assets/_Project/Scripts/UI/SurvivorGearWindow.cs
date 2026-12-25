@@ -14,7 +14,7 @@ namespace SurvivalLife.UI
     /// Окно вещей выжившего (кнопка «Вещи» в окне выживших): статы с бонусами, 5 мест (голова, тело, ноги, обувь, оружие) —
     /// «Надеть»/«Сменить» берёт со склада, «Снять» — на склад; «В охрану» / «Снять с охраны».
     /// </summary>
-    public class SurvivorGearWindow : MonoBehaviour
+    public class SurvivorGearWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private CampController camp;
         [SerializeField] private GameObject root;
@@ -36,6 +36,8 @@ namespace SurvivalLife.UI
         private InputAction cancelAction;
 
         public bool IsOpen => root != null && root.activeSelf;
+
+        void IEscapeWindow.Escape() => Close();
         public SurvivorState Survivor => survivor;
 
         private void Awake()
@@ -48,8 +50,7 @@ namespace SurvivalLife.UI
             {
                 slotTemplate.SetActive(false);
             }
-            cancelAction = new InputAction("CloseGear", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseGear", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

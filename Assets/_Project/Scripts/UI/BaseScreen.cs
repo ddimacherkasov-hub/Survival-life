@@ -16,7 +16,7 @@ namespace SurvivalLife.UI
     /// кнопка «Рюкзак» (<see cref="BackpackWindow"/>). «В рейд» открывает экран сборов (<see cref="LoadoutWindow"/>).
     /// Ресурсы сверху — <see cref="ResourceBar"/>, постройки — <see cref="BuildMenu"/> и <see cref="LotInfoPanel"/>.
     /// </summary>
-    public class BaseScreen : MonoBehaviour
+    public class BaseScreen : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private Text titleText;
 
@@ -131,6 +131,13 @@ namespace SurvivalLife.UI
             ShowResult();
             Refresh();
         }
+
+        bool IEscapeWindow.IsOpen => IsActive(resultRoot) || IsActive(stashRoot);
+
+        /// <summary>Esc: итог рейда, под ним — список склада.</summary>
+        void IEscapeWindow.Escape() => SetActive(IsActive(resultRoot) ? resultRoot : stashRoot, false);
+
+        private static bool IsActive(GameObject root) => root != null && root.activeSelf;
 
         private void OnRaidClicked()
         {
@@ -280,9 +287,10 @@ namespace SurvivalLife.UI
         {
             GameSession.PackUse use = current.GetPackUse();
             int loot = current.LootTotal;
-            // Склад полон — сказать, что делать (а не просто «есть добыча»)
+            // Склад или ящик полон — сказать, какой именно и что делать (а не просто «есть добыча»)
             SetText(backpackText, loot <= 0 ? Loc.Format("ui.base.backpack", use.Backpack, current.RaidBackpackCapacity)
-                : Loc.Format(current.CanUnloadLoot ? "ui.base.backpack_banner" : "ui.base.backpack_full", loot));
+                : current.CanUnloadLoot ? Loc.Format("ui.base.backpack_banner", loot)
+                : Loc.Format("ui.base.backpack_full", loot, UiFormat.BoxNames(current.FullForLoot())));
             if (backpackImage != null)
             {
                 backpackImage.color = loot > 0 ? new Color(0.75f, 0.45f, 0.1f, 0.92f) : new Color(0.30f, 0.33f, 0.31f, 0.95f);

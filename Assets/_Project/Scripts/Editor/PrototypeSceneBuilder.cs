@@ -296,7 +296,7 @@ namespace SurvivalLife.EditorTools
                 BuildBossBar(boss);
             }
             BuildTouchControls();
-            AddPauseMenu(true, true); // «Покинуть рейд» = провал рейда (с предупреждением), назад на базу
+            AddPauseMenu(true); // «Покинуть рейд» = провал рейда (с предупреждением), назад на базу
             AddRaidTutorial(exits);
             if (layout.PrebakeNavMesh)
             {
@@ -982,9 +982,9 @@ namespace SurvivalLife.EditorTools
 
             BuildHealthBar(canvasGo.transform, shooter.GetComponent<Health>());
             BuildSearchBar(canvasGo, shooter.GetComponent<LootSearcher>());
-            BuildExtractionText(canvasGo, extraction, font);
+            BuildExtractionText(canvasGo, font);
             BuildThrowableText(canvasGo.transform, shooter.GetComponent<GrenadeThrower>(), font);
-            BuildExtractionPointer(canvasGo, extraction, font);
+            BuildExtractionPointer(canvasGo, font);
 
             var hud = canvasGo.AddComponent<AmmoHud>();
             var so = new SerializedObject(hud);
@@ -1088,7 +1088,7 @@ namespace SurvivalLife.EditorTools
             return zone;
         }
 
-        private static void BuildExtractionText(GameObject canvas, ExtractionZone zone, Font font)
+        private static void BuildExtractionText(GameObject canvas, Font font)
         {
             var go = new GameObject("ExtractionText", typeof(RectTransform), typeof(Text));
             go.transform.SetParent(canvas.transform, false);
@@ -1112,7 +1112,6 @@ namespace SurvivalLife.EditorTools
 
             var hud = go.AddComponent<ExtractionHud>();
             var so = new SerializedObject(hud);
-            so.FindProperty("zone").objectReferenceValue = zone;
             so.FindProperty("text").objectReferenceValue = text;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -1622,7 +1621,7 @@ namespace SurvivalLife.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void BuildExtractionPointer(GameObject canvas, ExtractionZone zone, Font font)
+        private static void BuildExtractionPointer(GameObject canvas, Font font)
         {
             var arrowGo = new GameObject("ExitArrow", typeof(RectTransform), typeof(Image));
             arrowGo.transform.SetParent(canvas.transform, false);
@@ -1655,7 +1654,6 @@ namespace SurvivalLife.EditorTools
 
             var pointer = canvas.AddComponent<ExtractionPointer>();
             var so = new SerializedObject(pointer);
-            so.FindProperty("zone").objectReferenceValue = zone;
             so.FindProperty("arrow").objectReferenceValue = arrowRect;
             so.FindProperty("label").objectReferenceValue = label;
             so.ApplyModifiedPropertiesWithoutUndo();

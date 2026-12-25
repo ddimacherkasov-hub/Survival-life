@@ -163,6 +163,22 @@ namespace SurvivalLife.UI
             _ => Loc.Get("ui.camp.stash_full"),
         };
 
+        /// <summary>«Нет места: ящик патронов» — одной строкой, полон ровно тот ящик, куда просится предмет.</summary>
+        public static string NoPlace(ItemData item) => NoPlace(new[] { item != null ? item.Box : StashBox.General });
+
+        public static string NoPlace(IEnumerable<StashBox> boxes) => Loc.Format("ui.stash.no_place", BoxNames(boxes));
+
+        /// <summary>«ящик еды, ящик патронов».</summary>
+        public static string BoxNames(IEnumerable<StashBox> boxes)
+        {
+            var names = new List<string>();
+            foreach (StashBox box in boxes)
+            {
+                names.Add(Loc.Get("ui.stash.box_" + box.ToString().ToLowerInvariant()));
+            }
+            return string.Join(", ", names);
+        }
+
         /// <summary>«хватит на 16 ч» / «на 3 д» — запас еды или воды для выживших. hours &lt; 0 — некому есть.</summary>
         public static string SupplyTime(float hours)
         {

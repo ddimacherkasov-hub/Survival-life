@@ -11,7 +11,7 @@ namespace SurvivalLife.UI
     /// «Дневник деда» (этап 8.2а): лист бумаги с записью задания — страница дневника, пометки, перехват эфира.
     /// Открывается сам, когда получена награда за задание с записью; из журнала — все записи по порядку (‹ ›).
     /// </summary>
-    public class QuestRecordWindow : MonoBehaviour
+    public class QuestRecordWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private QuestController quests;
         [SerializeField] private GameObject root;
@@ -36,6 +36,8 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        void IEscapeWindow.Escape() => Close();
+
         /// <summary>Что открыто (для тестов).</summary>
         public QuestData Current => IsOpen && index < records.Count ? records[index] : null;
 
@@ -45,8 +47,7 @@ namespace SurvivalLife.UI
             {
                 quests = FindAnyObjectByType<QuestController>();
             }
-            cancelAction = new InputAction("CloseRecord", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseRecord", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

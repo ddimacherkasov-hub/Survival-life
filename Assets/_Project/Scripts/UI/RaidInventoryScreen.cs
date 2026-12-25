@@ -17,7 +17,7 @@ namespace SurvivalLife.UI
     /// справа — выбранный предмет: надеть/снять, взять ствол в слот или убрать, использовать (лечение), выбросить.
     /// Интерфейс строится кодом при запуске (генератору нужно только повесить компонент и дать ссылки).
     /// </summary>
-    public class RaidInventoryScreen : MonoBehaviour
+    public class RaidInventoryScreen : MonoBehaviour, IEscapeWindow
     {
         private enum Source
         {
@@ -101,7 +101,6 @@ namespace SurvivalLife.UI
             toggleAction.AddBinding("<Gamepad>/select");
             KeyBindings.Track(toggleAction);
             closeAction = new InputAction("CloseBag", InputActionType.Button);
-            closeAction.AddBinding("<Keyboard>/escape");
             closeAction.AddBinding("<Gamepad>/buttonEast");
 
             BuildUi();
@@ -117,6 +116,19 @@ namespace SurvivalLife.UI
             if (inventory != null)
             {
                 inventory.Changed += Refresh;
+            }
+        }
+
+        void IEscapeWindow.Escape()
+        {
+            if (skillsWindow != null && skillsWindow.IsOpen)
+            {
+                skillsWindow.Escape();
+                Refresh();
+            }
+            else
+            {
+                Close();
             }
         }
 

@@ -773,7 +773,8 @@ namespace SurvivalLife.Combat
             return mouse.leftButton.isPressed;
         }
 
-        private static bool IsPointerOverUI()
+        /// <summary>Мышь над кнопкой или окном: клик уйдёт интерфейсу, а не в выстрел.</summary>
+        public static bool IsPointerOverUI()
         {
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         }

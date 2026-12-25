@@ -15,7 +15,7 @@ namespace SurvivalLife.UI
     /// с ценой и временем, закрытые по уровню — с подсказкой, что нужно. Сверху — что делается сейчас и «Забрать».
     /// Смотреть можно издалека, начать и забрать — только подойдя (как стройка).
     /// </summary>
-    public class CraftWindow : MonoBehaviour
+    public class CraftWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private CampController camp;
         [SerializeField] private GameObject root;
@@ -60,6 +60,8 @@ namespace SurvivalLife.UI
         private float nextRefresh;
 
         public bool IsOpen => root != null && root.activeSelf;
+
+        void IEscapeWindow.Escape() => Close();
         public BuildingLot Lot => lot;
         public CraftCategory Tab => tab;
 
@@ -69,8 +71,7 @@ namespace SurvivalLife.UI
             {
                 rowTemplate.SetActive(false);
             }
-            cancelAction = new InputAction("CloseCraft", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseCraft", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()

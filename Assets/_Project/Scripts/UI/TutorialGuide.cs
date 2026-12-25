@@ -334,6 +334,11 @@ namespace SurvivalLife.UI
                     return true;
                 }
             }
+            // Сборы в рейд карточка закрывала: ждёт, пока окно закроют (кроме шага, который ведёт в само окно)
+            if (loadoutWindow != null && loadoutWindow.activeInHierarchy && current.id != "first_raid")
+            {
+                return true;
+            }
             // Окно рюкзака ставит код (BaseScreen), в списке сцены его нет
             if (backpackWindow == null)
             {

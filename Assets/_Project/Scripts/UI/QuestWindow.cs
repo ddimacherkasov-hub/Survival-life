@@ -13,7 +13,7 @@ namespace SurvivalLife.UI
     /// цели с прогрессом (✓), награда и «Забрать награду». Сверху — выполненные, ждущие награду.
     /// Вкладки: все / сюжет / сезон / просьбы / заказы — с числом заданий и готовых наград («(1!)»).
     /// </summary>
-    public class QuestWindow : MonoBehaviour
+    public class QuestWindow : MonoBehaviour, IEscapeWindow
     {
         /// <summary>Вкладка журнала (порядок = порядок кнопок).</summary>
         public enum Tab
@@ -73,6 +73,8 @@ namespace SurvivalLife.UI
         private Tab tab = Tab.All;
 
         public bool IsOpen => root != null && root.activeSelf;
+
+        void IEscapeWindow.Escape() => Close();
         public Tab CurrentTab => tab;
 
         /// <summary>Надпись кнопки вкладки (для тестов).</summary>
@@ -111,8 +113,7 @@ namespace SurvivalLife.UI
             {
                 quests = FindAnyObjectByType<QuestController>();
             }
-            cancelAction = new InputAction("CloseQuests", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseQuests", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()
@@ -390,7 +391,7 @@ namespace SurvivalLife.UI
             QuestClaimCheck check = quests.CanClaim(quest);
             notice = check switch
             {
-                QuestClaimCheck.StashFull => Loc.Get("ui.quests.stash_full"),
+                QuestClaimCheck.StashFull => Loc.Format("ui.quests.stash_full", UiFormat.BoxNames(quests.NoPlaceFor(quest))),
                 QuestClaimCheck.MissingItems => Loc.Get("ui.quests.missing_items"),
                 _ => null,
             };

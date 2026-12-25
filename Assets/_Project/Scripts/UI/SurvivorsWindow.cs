@@ -13,7 +13,7 @@ namespace SurvivalLife.UI
     /// Кнопка «Выжившие N/кроватей» на базе и окно со списком: настроение, статы, когда поест, работа;
     /// сверху — кровати, кто ждёт у ворот, на сколько хватит еды и воды, кто недоволен / ушёл.
     /// </summary>
-    public class SurvivorsWindow : MonoBehaviour
+    public class SurvivorsWindow : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private SurvivorController survivors;
         [SerializeField] private Button openButton;
@@ -51,6 +51,8 @@ namespace SurvivalLife.UI
         /// <summary>Открыто (или спрятано под окном вылазок).</summary>
         public bool IsOpen => (root != null && root.activeSelf) || (expeditionsWindow != null && expeditionsWindow.IsOpen);
 
+        void IEscapeWindow.Escape() => Close();
+
         /// <summary>Кнопка «Выжившие» слева (для обучения).</summary>
         public RectTransform OpenButtonRect => openButton != null ? (RectTransform)openButton.transform : null;
 
@@ -85,8 +87,7 @@ namespace SurvivalLife.UI
             gearWindow = FindAnyObjectByType<SurvivorGearWindow>();
             expeditions = FindAnyObjectByType<ExpeditionController>();
             expeditionsWindow = FindAnyObjectByType<ExpeditionsWindow>();
-            cancelAction = new InputAction("CloseSurvivors", InputActionType.Button, "<Keyboard>/escape");
-            cancelAction.AddBinding("<Gamepad>/buttonEast");
+            cancelAction = new InputAction("CloseSurvivors", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()
@@ -199,7 +200,7 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
-            // Esc сначала закрывает окно вещей поверх
+            // B геймпада сначала закрывает окно вещей поверх
             if (IsOpen && cancelAction.WasPressedThisFrame() && (gearWindow == null || !gearWindow.IsOpen) &&
                 (expeditionsWindow == null || !expeditionsWindow.IsOpen))
             {

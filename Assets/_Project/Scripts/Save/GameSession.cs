@@ -671,8 +671,12 @@ namespace SurvivalLife.Save
         /// Влезет ли на склад всё из incoming, если сначала забрать outgoing (обмен, награда за сданное).
         /// Считается по ящикам: место под патроны не освобождает сданное дерево.
         /// </summary>
-        public bool Fits(IEnumerable<ItemStack> incoming, IEnumerable<ItemStack> outgoing = null)
+        public bool Fits(IEnumerable<ItemStack> incoming, IEnumerable<ItemStack> outgoing = null) => NoPlaceFor(incoming, outgoing).Count == 0;
+
+        /// <summary>В каких ящиках не хватит места (см. <see cref="Fits"/>): игроку надо сказать, какой из них полон.</summary>
+        public List<StashBox> NoPlaceFor(IEnumerable<ItemStack> incoming, IEnumerable<ItemStack> outgoing = null)
         {
+            var result = new List<StashBox>();
             var need = new Dictionary<StashBox, int>();
             if (incoming != null)
             {
@@ -698,10 +702,10 @@ namespace SurvivalLife.Save
             {
                 if (entry.Value > 0 && entry.Value > BoxFree(entry.Key))
                 {
-                    return false;
+                    result.Add(entry.Key);
                 }
             }
-            return true;
+            return result;
         }
 
         /// <summary>Кладёт на склад (в ящик предмета) сколько влезет. Возвращает, сколько положено.</summary>

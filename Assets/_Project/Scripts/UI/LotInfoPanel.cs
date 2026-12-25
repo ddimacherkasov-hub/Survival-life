@@ -15,7 +15,7 @@ namespace SurvivalLife.UI
     /// кнопки «Построить» / «Улучшить» / «Собрать». Скрыто, пока ничего не выбрано.
     /// Смотреть можно издалека, но кнопки действий работают, только когда герой рядом («Подойди ближе»).
     /// </summary>
-    public class LotInfoPanel : MonoBehaviour
+    public class LotInfoPanel : MonoBehaviour, IEscapeWindow
     {
         [SerializeField] private CampController camp;
         [SerializeField] private GameObject root;
@@ -66,6 +66,10 @@ namespace SurvivalLife.UI
             interiorWindow = FindAnyObjectByType<InteriorWindow>();
             livingRooms = FindAnyObjectByType<LivingRooms>();
         }
+
+        bool IEscapeWindow.IsOpen => camp != null && camp.Selected != null;
+
+        void IEscapeWindow.Escape() => camp.ClearSelection();
 
         private void OnEnable()
         {
@@ -377,7 +381,7 @@ namespace SurvivalLife.UI
             {
                 bool full = !session.CanUnloadLoot;
                 string label = full
-                    ? Loc.Get("ui.camp.stash_full")
+                    ? UiFormat.NoPlace(session.FullForLoot()) + "\n" + Loc.Get("ui.stash.upgrade")
                     : Loc.Format("ui.camp.unload", session.LootTotal);
                 SetButton(index++, label, !full && shownNear, () => camp.Unload(lot), "unload");
             }

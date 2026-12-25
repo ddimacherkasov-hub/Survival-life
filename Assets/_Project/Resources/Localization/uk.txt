@@ -2,7 +2,7 @@
 # Російський текст-джерело — у Scripts/Localization/Loc.cs. Чого бракує — Survival Life → Localization → Check Translations.
 ui.base.title	База — ферма діда
 ui.base.stash	Склад
-ui.base.stash_capacity	Склад {0}/{1}
+ui.base.stash_capacity	Загальний склад {0}/{1}
 ui.base.raid_unload_hint	Спорядження лишилося при тобі, а здобич віднеси на склад.
 ui.loadout.title	Збори в рейд
 ui.loadout.cancel	Скасувати
@@ -35,7 +35,6 @@ ui.pack.unload	Скласти здобич
 ui.pack.tap	Натисни на річ, щоб перекласти
 ui.pack.come_closer	Перекладати речі можна біля складу
 ui.pack.over	Усе не влізе: зайве залишиться на базі
-ui.pack.stash_full	На складі немає місця
 ui.base.carried	У рюкзаку Віллі:
 ui.base.interact_unload	Скласти здобич\n{0} шт.
 ui.camp.unload	Скласти здобич\n{0} шт.
@@ -106,7 +105,7 @@ ui.quests.empty_contracts	Замовлень немає — сусіди над�
 ui.quests.completed	виконано!
 ui.quests.claim	Забрати нагороду
 ui.quests.reward	Нагорода: {0}
-ui.quests.stash_full	Нагорода не влізе на склад — звільни місце.
+ui.quests.stash_full	Нагорода не влізе, немає місця: {0}.
 ui.quests.missing_items	Потрібних предметів уже немає на складі.
 ui.quests.debug_complete	Виконати (налагодження)
 ui.quests.toast_new	Нове завдання: «{0}»
@@ -621,7 +620,6 @@ ui.trader.left	залишилося обмінів: {0}
 ui.trader.trade	Обміняти
 ui.trader.sold_out	Закінчилося
 ui.trader.not_enough	Не вистачає
-ui.trader.stash_full	Склад повний
 ui.trader.watch_ad	Дивитися рекламу
 ui.trader.ad_not_ready	Реклама не готова
 ui.trader.taken	Забрано
@@ -839,6 +837,12 @@ ui.camp.box_full_water	Ящик води повний\n(покращ склад)
 ui.camp.box_full_ammo	Ящик набоїв повний\n(покращ склад)
 ui.camp.effect_boxes	ящики: їжа {0}, вода {1}, набої {2}
 ui.stash.boxes	Ящики — їжа {0} · вода {1} · набої {2}
+ui.stash.no_place	Немає місця: {0}
+ui.stash.upgrade	(покращ склад)
+ui.stash.box_general	склад
+ui.stash.box_food	ящик їжі
+ui.stash.box_water	ящик води
+ui.stash.box_ammo	ящик набоїв
 ui.stash.supply_hours	{0} год
 ui.stash.supply_days	{0} д
 ui.camp.craft_open	Крафт\n(боєприпаси, зброя, спорядження)
@@ -1382,7 +1386,7 @@ ui.outposts.recall	Зняти
 tutorial.survivor_gear	«Новенькі приходять з порожніми руками. Зазирни до вцілілих: відкрий речі й приміряй те, що є на складі. Зі зброєю можна стати на пост.»
 ui.gear.starter_gift	О, дещо завалялося на складі! {0} отримує пістолет, а на склад — {1} набоїв 9 мм.
 ui.attack.report_hard	Уночі напала орда — відігнали насилу
-ui.base.backpack_full	Здобич: {0} шт. — склад повний: покращ склад або перероби зайве
+ui.base.backpack_full	Здобич {0} шт. Немає місця: {1}\nПокращ склад або перероби зайве
 ui.build.missing	Бракує: {0}
 ui.build.missing_item	{0} {1}
 ui.build.where	{0} — {1}

@@ -265,6 +265,20 @@ namespace SurvivalLife.Save
             }
         }
 
+        /// <summary>Какие ящики не принимают принесённую добычу: полны именно они, а не весь склад.</summary>
+        public List<StashBox> FullForLoot()
+        {
+            var result = new List<StashBox>();
+            foreach (ItemStack stack in carried)
+            {
+                if (LootCount(stack.item) > 0 && FreeFor(stack.item) <= 0 && !result.Contains(stack.item.Box))
+                {
+                    result.Add(stack.item.Box);
+                }
+            }
+            return result;
+        }
+
         /// <summary>Влезет ли на склад хоть что-то из добычи.</summary>
         public bool CanUnloadLoot => carried.Exists(stack => LootCount(stack.item) > 0 && FreeFor(stack.item) > 0);
 

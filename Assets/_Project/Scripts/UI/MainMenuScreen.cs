@@ -13,7 +13,7 @@ namespace SurvivalLife.UI
     /// «Новая игра» (стирает старую — с подтверждением), «Настройки», «Об игре», «Выход» (только ПК).
     /// Интерфейс строится кодом; фон — живая сцена фермы (генератор Create Main Menu Scene).
     /// </summary>
-    public class MainMenuScreen : MonoBehaviour
+    public class MainMenuScreen : MonoBehaviour, IEscapeWindow
     {
         // Столбик табличек слева; от левого края, поэтому на любом экране лагерь справа остаётся открытым
         private const float ColumnX = 96f;
@@ -29,6 +29,8 @@ namespace SurvivalLife.UI
         private Text continueInfo;
         private Texture2D shadeTexture;
         private GameObject about;
+        private GameObject confirm;
+        private SettingsWindow settings;
         private string builtLanguage;
         private float builtHeight;
 
@@ -40,6 +42,25 @@ namespace SurvivalLife.UI
             BuildMain();
             Refresh();
             GameSettings.Changed += OnSettingsChanged;
+            gameObject.AddComponent<EscapeKey>();
+        }
+
+        public bool IsOpen => settings != null || about != null || confirm != null;
+
+        void IEscapeWindow.Escape()
+        {
+            if (settings != null)
+            {
+                settings.Back();
+            }
+            else if (confirm != null)
+            {
+                Destroy(confirm);
+            }
+            else
+            {
+                CloseAbout();
+            }
         }
 
         private void OnDestroy()
@@ -204,7 +225,7 @@ namespace SurvivalLife.UI
                 StartNewGame();
                 return;
             }
-            MenuUi.Confirm(canvas.transform, Loc.Get("ui.menu.new_game_confirm"), Loc.Get("ui.menu.new_game_yes"),
+            confirm = MenuUi.Confirm(canvas.transform, Loc.Get("ui.menu.new_game_confirm"), Loc.Get("ui.menu.new_game_yes"),
                 Loc.Get("ui.settings.cancel"), StartNewGame);
         }
 
@@ -232,7 +253,7 @@ namespace SurvivalLife.UI
         private void OnSettings()
         {
             main.SetActive(false);
-            SettingsWindow.Open(canvas.transform, () =>
+            settings = SettingsWindow.Open(canvas.transform, () =>
             {
                 main.SetActive(true);
                 Refresh();
@@ -263,6 +284,7 @@ namespace SurvivalLife.UI
             if (about != null)
             {
                 Destroy(about);
+                about = null;
             }
             main.SetActive(true);
         }
