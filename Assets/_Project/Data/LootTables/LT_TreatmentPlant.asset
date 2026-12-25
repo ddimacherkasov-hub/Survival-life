@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.LootTable
   minRolls: 2
   maxRolls: 3
+  lootChance: 1
   entries:
   - item: {fileID: 11400000, guid: c2f1622779d894b4f9aa6744e2c16f34, type: 2}
     minAmount: 1
@@ -79,3 +80,7 @@ MonoBehaviour:
     minAmount: 2
     maxAmount: 4
     weight: 0.25
+  - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0.09

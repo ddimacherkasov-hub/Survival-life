@@ -1583,7 +1583,7 @@ namespace SurvivalLife.EditorTools
             title.fontStyle = FontStyle.Bold;
             Text status = CreateLayoutText(window.transform, "Status", font, 26, TextAnchor.UpperLeft);
 
-            // Вкладки: боеприпасы, оружие, экипировка (порядок = CraftCategory)
+            // Вкладки: боеприпасы, оружие, экипировка, улучшение, переработка (порядок = CraftWindow.Categories)
             var tabsGo = new GameObject("Tabs", typeof(RectTransform));
             tabsGo.transform.SetParent(window.transform, false);
             var tabsLayout = tabsGo.AddComponent<HorizontalLayoutGroup>();
@@ -1593,12 +1593,12 @@ namespace SurvivalLife.EditorTools
             tabsLayout.childForceExpandWidth = true;
             tabsLayout.childForceExpandHeight = true;
             AddLayoutHeight(tabsGo, 64f);
-            var tabs = new Button[4];
-            string[] tabNames = { "TabAmmo", "TabWeapons", "TabEquipment", "TabRecycle" };
+            var tabs = new Button[5];
+            string[] tabNames = { "TabAmmo", "TabWeapons", "TabEquipment", "TabUpgrade", "TabRecycle" };
             for (int i = 0; i < tabs.Length; i++)
             {
-                tabs[i] = CreateButton(tabsGo.transform, tabNames[i], sprite, font, 30,
-                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(290f, 64f),
+                tabs[i] = CreateButton(tabsGo.transform, tabNames[i], sprite, font, 28,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(230f, 64f),
                     new Color(0.25f, 0.27f, 0.25f, 0.95f), out _);
             }
 

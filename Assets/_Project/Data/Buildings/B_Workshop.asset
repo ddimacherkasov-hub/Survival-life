@@ -190,6 +190,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
     outputCount: 20
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 3
@@ -201,6 +202,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
     outputCount: 10
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 3
@@ -212,6 +214,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: 0c704b7ba149715469fe5262eb964698, type: 2}
     outputCount: 2
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
       count: 2
@@ -223,6 +226,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
     outputCount: 15
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 4
@@ -234,6 +238,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: 12e6c988dfb892440a9fc82e010607d3, type: 2}
     outputCount: 15
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 4
@@ -245,6 +250,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: 694d15bf83ee789419730d37c75ae4e2, type: 2}
     outputCount: 10
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
       count: 2
@@ -256,6 +262,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 3
@@ -269,6 +276,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
     outputCount: 15
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 5
@@ -280,6 +288,7 @@ MonoBehaviour:
     category: 0
     output: {fileID: 11400000, guid: 0220aaa7338e59748915249bda3d3a52, type: 2}
     outputCount: 15
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
       count: 3
@@ -291,6 +300,7 @@ MonoBehaviour:
     category: 1
     output: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 8
@@ -302,6 +312,7 @@ MonoBehaviour:
     category: 1
     output: {fileID: 11400000, guid: 1d2bc5217387be74c95001137ad0ddae, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 5
@@ -315,6 +326,7 @@ MonoBehaviour:
     category: 1
     output: {fileID: 11400000, guid: da72ddf5623bc40479eed8041cd488a4, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 20
@@ -326,6 +338,7 @@ MonoBehaviour:
     category: 2
     output: {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 6
@@ -337,6 +350,7 @@ MonoBehaviour:
     category: 2
     output: {fileID: 11400000, guid: f52e7c497271ce847bbb3d32b64f98fd, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
       count: 4
@@ -348,6 +362,7 @@ MonoBehaviour:
     category: 2
     output: {fileID: 11400000, guid: bb3af8fd3a0e0ee46b949e197093ebb8, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
       count: 6
@@ -359,6 +374,7 @@ MonoBehaviour:
     category: 2
     output: {fileID: 11400000, guid: 11a43e7c86f0b8a4bbc8317b097b1ac3, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 12
@@ -372,6 +388,7 @@ MonoBehaviour:
     category: 1
     output: {fileID: 11400000, guid: fed1674709e589f42a92033f3a0a5aa6, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
       count: 6
@@ -381,6 +398,7 @@ MonoBehaviour:
     category: 1
     output: {fileID: 11400000, guid: 32fac46a44680bb43abf6087d737739c, type: 2}
     outputCount: 1
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
       count: 6
@@ -390,6 +408,7 @@ MonoBehaviour:
     category: 3
     output: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
     outputCount: 2
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 6
@@ -399,6 +418,7 @@ MonoBehaviour:
     category: 3
     output: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
     outputCount: 2
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
       count: 4
@@ -408,6 +428,7 @@ MonoBehaviour:
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
     outputCount: 2
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
       count: 30
@@ -417,11 +438,316 @@ MonoBehaviour:
     category: 3
     output: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
     outputCount: 3
+    upgradeFrom: {fileID: 0}
     cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 10
     craftTimeSeconds: 120
     minLevel: 2
+  - id: craft_helmet_assault
+    category: 2
+    output: {fileID: 11400000, guid: e0a9923999af85d4882f7589ff24e0b3, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    craftTimeSeconds: 300
+    minLevel: 3
+  - id: craft_boots_assault
+    category: 2
+    output: {fileID: 11400000, guid: c588b12c71e9eb5488f4b04ecef8fa0c, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 2
+    craftTimeSeconds: 240
+    minLevel: 3
+  - id: craft_pants_assault
+    category: 2
+    output: {fileID: 11400000, guid: b534984d7c6a1b7488a0271799c0d6c5, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    craftTimeSeconds: 360
+    minLevel: 4
+  - id: craft_armor_assault
+    category: 2
+    output: {fileID: 11400000, guid: 3b6ee59630069a0458f38312bb851583, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 8
+    craftTimeSeconds: 600
+    minLevel: 4
+  - id: upgrade_helmet_scavenger_2
+    category: 4
+    output: {fileID: 11400000, guid: fcd5b2719f55a324fb9f74db52bd78cc, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 2
+    craftTimeSeconds: 120
+    minLevel: 2
+  - id: upgrade_boots_scavenger_2
+    category: 4
+    output: {fileID: 11400000, guid: 965766265780f6244a89e56e82febde4, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: f52e7c497271ce847bbb3d32b64f98fd, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 1
+    craftTimeSeconds: 120
+    minLevel: 2
+  - id: upgrade_pants_scavenger_2
+    category: 4
+    output: {fileID: 11400000, guid: 0e8f69987984979448a3eec2f1445bdf, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: bb3af8fd3a0e0ee46b949e197093ebb8, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 1
+    craftTimeSeconds: 120
+    minLevel: 2
+  - id: upgrade_armor_scavenger_2
+    category: 4
+    output: {fileID: 11400000, guid: c615da8ea13a13645acc782a16d89471, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: 11a43e7c86f0b8a4bbc8317b097b1ac3, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 14
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    craftTimeSeconds: 180
+    minLevel: 2
+  - id: upgrade_helmet_scavenger_3
+    category: 4
+    output: {fileID: 11400000, guid: 80eb350302f051a49befbcf325028c77, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: fcd5b2719f55a324fb9f74db52bd78cc, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    craftTimeSeconds: 180
+    minLevel: 3
+  - id: upgrade_boots_scavenger_3
+    category: 4
+    output: {fileID: 11400000, guid: 509706c77e1d4514eadb1ddc3c56920c, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: 965766265780f6244a89e56e82febde4, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 2
+    craftTimeSeconds: 180
+    minLevel: 3
+  - id: upgrade_pants_scavenger_3
+    category: 4
+    output: {fileID: 11400000, guid: 34ee17186c47490459a24f0f40bf9c44, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: 0e8f69987984979448a3eec2f1445bdf, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    craftTimeSeconds: 180
+    minLevel: 3
+  - id: upgrade_armor_scavenger_3
+    category: 4
+    output: {fileID: 11400000, guid: 5507fec7422882042b55f3b630111650, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: c615da8ea13a13645acc782a16d89471, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 8
+    craftTimeSeconds: 300
+    minLevel: 3
+  - id: upgrade_helmet_assault_2
+    category: 4
+    output: {fileID: 11400000, guid: 5d6da6981aed0624d98d2a630b02859e, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: e0a9923999af85d4882f7589ff24e0b3, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    craftTimeSeconds: 240
+    minLevel: 3
+  - id: upgrade_boots_assault_2
+    category: 4
+    output: {fileID: 11400000, guid: 31c848b2236b9814b8e9963c68cb97ce, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: c588b12c71e9eb5488f4b04ecef8fa0c, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    craftTimeSeconds: 240
+    minLevel: 3
+  - id: upgrade_pants_assault_2
+    category: 4
+    output: {fileID: 11400000, guid: 5d3b9f613c5d73f4299f047bd655c84f, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: b534984d7c6a1b7488a0271799c0d6c5, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 4
+    craftTimeSeconds: 240
+    minLevel: 4
+  - id: upgrade_armor_assault_2
+    category: 4
+    output: {fileID: 11400000, guid: b6881e732512efa4f9e98b5f657e0d92, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: 3b6ee59630069a0458f38312bb851583, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 8
+    craftTimeSeconds: 300
+    minLevel: 4
+  - id: upgrade_helmet_assault_3
+    category: 4
+    output: {fileID: 11400000, guid: 1577d397ed45a0a4b80e3440aa1c1e2b, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: 5d6da6981aed0624d98d2a630b02859e, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 16
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 8
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 6
+    craftTimeSeconds: 300
+    minLevel: 4
+  - id: upgrade_boots_assault_3
+    category: 4
+    output: {fileID: 11400000, guid: 602bbdf62bb490d46bf5080a655f54d8, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: 31c848b2236b9814b8e9963c68cb97ce, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 14
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 5
+    craftTimeSeconds: 300
+    minLevel: 4
+  - id: upgrade_pants_assault_3
+    category: 4
+    output: {fileID: 11400000, guid: 23ca2b3af4c39d44c9b8d187eba18cd9, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: 5d3b9f613c5d73f4299f047bd655c84f, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 16
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 6
+    craftTimeSeconds: 300
+    minLevel: 4
+  - id: upgrade_armor_assault_3
+    category: 4
+    output: {fileID: 11400000, guid: b87ec8872bf27a34a83375f02bd689a2, type: 2}
+    outputCount: 1
+    upgradeFrom: {fileID: 11400000, guid: b6881e732512efa4f9e98b5f657e0d92, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 30
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 12
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 12
+    craftTimeSeconds: 480
+    minLevel: 4
   interiorFurniture: []
   workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}

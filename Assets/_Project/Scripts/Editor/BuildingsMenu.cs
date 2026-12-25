@@ -100,6 +100,8 @@ namespace SurvivalLife.EditorTools
             public (string id, int count)[] Cost = new (string, int)[0];
             public float Time;
             public int MinLevel = 1;
+            /// <summary>Улучшение: id вещи, которая уходит в работу.</summary>
+            public string From;
         }
 
         private static (string, int)[] C(params (string, int)[] cost) => cost;
@@ -114,6 +116,14 @@ namespace SurvivalLife.EditorTools
             {
                 Category = category, Id = id, Output = output, Count = count, Time = time, MinLevel = minLevel, Cost = cost,
             };
+        }
+
+        /// <summary>Улучшение брони до уровня level: сама вещь прошлого уровня + материалы.</summary>
+        private static RecipeSpec Up(string item, int level, float time, int minLevel, params (string, int)[] cost)
+        {
+            RecipeSpec recipe = R(CraftCategory.Upgrade, "upgrade_" + item + "_" + level, item + "_" + level, 1, time, minLevel, cost);
+            recipe.From = level == 2 ? item : item + "_" + (level - 1);
+            return recipe;
         }
 
         // Набор по Docs/02_Design/Mechanics.md (раздел «Лагерь»)
@@ -231,6 +241,27 @@ namespace SurvivalLife.EditorTools
                         R(CraftCategory.Equipment, "craft_boots_scavenger", "boots_scavenger", 1, 90f, 1, ("cloth", 4), ("metal", 2)),
                         R(CraftCategory.Equipment, "craft_pants_scavenger", "pants_scavenger", 1, 120f, 2, ("cloth", 6), ("metal", 2)),
                         R(CraftCategory.Equipment, "craft_armor_scavenger", "armor_scavenger", 1, 240f, 2, ("metal", 12), ("cloth", 4), ("parts", 2)),
+                        // Штурмовой комплект (25.12): 12 бронепластин; улучшения — Docs/02_Design/Balance.md, «Броня»
+                        R(CraftCategory.Equipment, "craft_helmet_assault", "helmet_assault", 1, 300f, 3, ("armor_plate", 2), ("metal", 12), ("cloth", 6), ("parts", 4)),
+                        R(CraftCategory.Equipment, "craft_boots_assault", "boots_assault", 1, 240f, 3, ("armor_plate", 2), ("metal", 6), ("cloth", 10), ("parts", 2)),
+                        R(CraftCategory.Equipment, "craft_pants_assault", "pants_assault", 1, 360f, 4, ("armor_plate", 3), ("metal", 8), ("cloth", 12), ("parts", 4)),
+                        R(CraftCategory.Equipment, "craft_armor_assault", "armor_assault", 1, 600f, 4, ("armor_plate", 5), ("metal", 20), ("cloth", 8), ("parts", 8)),
+                        Up("helmet_scavenger", 2, 120f, 2, ("metal", 8), ("cloth", 3), ("parts", 2)),
+                        Up("boots_scavenger", 2, 120f, 2, ("metal", 3), ("cloth", 5), ("parts", 1)),
+                        Up("pants_scavenger", 2, 120f, 2, ("metal", 4), ("cloth", 8), ("parts", 1)),
+                        Up("armor_scavenger", 2, 180f, 2, ("metal", 14), ("cloth", 5), ("parts", 4)),
+                        Up("helmet_scavenger", 3, 180f, 3, ("metal", 12), ("cloth", 5), ("parts", 4)),
+                        Up("boots_scavenger", 3, 180f, 3, ("metal", 6), ("cloth", 8), ("parts", 2)),
+                        Up("pants_scavenger", 3, 180f, 3, ("metal", 8), ("cloth", 12), ("parts", 3)),
+                        Up("armor_scavenger", 3, 300f, 3, ("metal", 20), ("cloth", 8), ("parts", 8)),
+                        Up("helmet_assault", 2, 240f, 3, ("armor_plate", 1), ("metal", 10), ("cloth", 6), ("parts", 4)),
+                        Up("boots_assault", 2, 240f, 3, ("armor_plate", 1), ("metal", 6), ("cloth", 10), ("parts", 3)),
+                        Up("pants_assault", 2, 240f, 4, ("armor_plate", 2), ("metal", 8), ("cloth", 12), ("parts", 4)),
+                        Up("armor_assault", 2, 300f, 4, ("armor_plate", 2), ("metal", 20), ("cloth", 8), ("parts", 8)),
+                        Up("helmet_assault", 3, 300f, 4, ("armor_plate", 2), ("metal", 16), ("cloth", 8), ("parts", 6)),
+                        Up("boots_assault", 3, 300f, 4, ("armor_plate", 2), ("metal", 10), ("cloth", 14), ("parts", 5)),
+                        Up("pants_assault", 3, 300f, 4, ("armor_plate", 3), ("metal", 12), ("cloth", 16), ("parts", 6)),
+                        Up("armor_assault", 3, 480f, 4, ("armor_plate", 3), ("metal", 30), ("cloth", 12), ("parts", 12)),
                         // Переработка (18.12): лишнее → дефицит, курс заведомо невыгодный
                         R(CraftCategory.Recycle, "recycle_charcoal", "fuel", 2, 60f, 1, ("wood", 6)),
                         R(CraftCategory.Recycle, "recycle_bandage", "bandage", 2, 45f, 1, ("cloth", 4)),
@@ -882,6 +913,7 @@ namespace SurvivalLife.EditorTools
                     outputCount = r.Count,
                     craftTimeSeconds = r.Time,
                     minLevel = r.MinLevel,
+                    upgradeFrom = string.IsNullOrEmpty(r.From) ? null : items.GetById(r.From),
                 };
                 foreach (var (id, count) in r.Cost)
                 {

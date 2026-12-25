@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using SurvivalLife.Items;
 using SurvivalLife.Player;
 using Unity.Scripting.LifecycleManagement;
@@ -159,16 +160,22 @@ namespace SurvivalLife.Save
             return use;
         }
 
-        /// <summary>Что при герое: сначала свой набор, потом остальное снаряжение, в конце добыча. Внутри — как в базе предметов.</summary>
+        /// <summary>Что при герое: сначала свой набор, потом остальное снаряжение, в конце добыча. Внутри — как в базе предметов, броня — от крепкой к слабой: наденется лучшая.</summary>
         private List<ItemData> PackOrder()
         {
             EnsureKit();
             var order = new List<ItemData>();
-            for (int rank = 0; database != null && rank < 3; rank++)
+            if (database == null)
             {
-                foreach (ItemData item in database.Items)
+                return order;
+            }
+            // База уже разложена по категориям, а броня есть только у экипировки — остальное остаётся на своих местах
+            List<ItemData> all = database.Items.Where(i => i != null).OrderBy(i => i.category).ThenByDescending(i => i.armor).ToList();
+            for (int rank = 0; rank < 3; rank++)
+            {
+                foreach (ItemData item in all)
                 {
-                    if (item != null && CountCarried(item) > 0 &&
+                    if (CountCarried(item) > 0 &&
                         rank == (!IsRaidItem(item) ? 2 : kit.ContainsKey(item) ? 0 : 1))
                     {
                         order.Add(item);
@@ -180,7 +187,7 @@ namespace SurvivalLife.Save
 
         // ---------- Переложить ----------
 
-        /// <summary>Со склада в рюкзак — сколько есть и сколько влезет. Возвращает, сколько взяли.</summary>
+        /// <summary>Со склада в рюкзак — сколько есть и сколько влезет. Броня меняется местами с надетой. Возвращает, сколько взяли.</summary>
         public int MoveToPack(ItemData item, int count)
         {
             if (!IsRaidItem(item))
@@ -188,7 +195,7 @@ namespace SurvivalLife.Save
                 return 0;
             }
             EnsureKit();
-            count = TakeFromStash(item, count);
+            count = SwapWorn(item) ? 1 : TakeFromStash(item, count);
             if (count > 0)
             {
                 kit[item] = Mathf.Max(KitCount(item), CountCarried(item));
@@ -196,6 +203,26 @@ namespace SurvivalLife.Save
                 CarriedChanged?.Invoke();
             }
             return count;
+        }
+
+        /// <summary>Эта броня встанет вместо надетой: место в рюкзаке для неё не нужно.</summary>
+        public bool CanSwapWorn(ItemData item) =>
+            IsWearable(item) && CountCarried(item) == 0 && carried.Exists(s => !s.IsEmpty && IsWearable(s.item) && s.item.equipSlot == item.equipSlot);
+
+        /// <summary>Надеть броню со склада вместо той, что на этом месте: прежняя уходит на склад и не занимает ячейку рюкзака.</summary>
+        private bool SwapWorn(ItemData item)
+        {
+            if (!CanSwapWorn(item) || RemoveFromStash(item, 1) == 0)
+            {
+                return false;
+            }
+            List<ItemData> worn = carried.Where(s => IsWearable(s.item) && s.item.equipSlot == item.equipSlot).Select(s => s.item).ToList();
+            foreach (ItemData old in worn)
+            {
+                PutToStash(old, CountCarried(old));
+            }
+            Merge(carried, item, 1);
+            return true;
         }
 
         /// <summary>Из рюкзака на склад — сколько влезет. Возвращает, сколько положили.</summary>
@@ -240,6 +267,46 @@ namespace SurvivalLife.Save
                 carried.Remove(stack);
             }
             return AddToStash(item, count);
+        }
+
+        // ---------- Улучшение брони ----------
+
+        /// <summary>Сколько таких вещей всего: при герое и на складе.</summary>
+        public int CountOwned(ItemData item) => CountCarried(item) + CountInStash(item);
+
+        /// <summary>Отдать вещь в Мастерскую: сначала ту, что при герое, иначе со склада. false — нет ни там, ни там.</summary>
+        public bool TakeForUpgrade(ItemData item)
+        {
+            EnsureKit();
+            ItemStack stack = carried.Find(s => s.item == item);
+            if (stack == null)
+            {
+                return RemoveFromStash(item, 1) > 0;
+            }
+            stack.count--;
+            if (stack.count <= 0)
+            {
+                carried.Remove(stack);
+            }
+            SetKit(item, Mathf.Min(KitCount(item), CountCarried(item)));
+            CarriedChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>При герое нет ничего на это место — улучшенная вещь сразу наденется.</summary>
+        public bool CanWearNow(ItemData item)
+        {
+            return IsWearable(item) && !carried.Exists(s => !s.IsEmpty && IsWearable(s.item) && s.item.equipSlot == item.equipSlot);
+        }
+
+        /// <summary>Надеть на героя готовую вещь, минуя склад.</summary>
+        public void Wear(ItemData item)
+        {
+            EnsureKit();
+            Merge(carried, item, 1);
+            kit[item] = 1;
+            ForgetReplaced(item);
+            CarriedChanged?.Invoke();
         }
 
         // ---------- Добыча ----------

@@ -855,10 +855,14 @@ ui.craft.in_stash	in storage {0}
 ui.craft.locked	Requires {0} lvl {1}
 ui.craft.level_short	Lvl {0}
 ui.craft.make	Craft
+ui.craft.upgrade	Upgrade
 ui.craft.busy	Busy
 ui.craft.armor	armor {0}%
+ui.craft.armor_change	armor {0}% → {1}%
 ui.craft.set	set "{0}"
 ui.craft.empty	Nothing can be crafted here yet
+ui.craft.tab_upgrade	Upgrades
+ui.craft.empty_upgrade	Nothing to upgrade right now: you need armor on the hero or in the storage
 ui.craft.close	Close
 ui.equip.slot.head	Head
 ui.equip.slot.body	Body
@@ -871,6 +875,7 @@ ui.rarity.rare	Rare
 ui.rarity.epic	Epic
 ui.rarity.legendary	Legendary
 set.scavenger.name	Scavenger
+set.assault.name	Assault
 ui.camp.craft_in_progress	In progress: {0} ×{1} — {2} left ({3}%)
 ui.camp.craft_ready	<color=#9be29b>Ready: {0} ×{1} — collect it</color>
 ui.camp.craft_collect	Collect\n{0} × {1}
@@ -1300,6 +1305,27 @@ item.helmet_scavenger.name	Scavenger Helmet
 item.armor_scavenger.name	Scavenger Armor
 item.pants_scavenger.name	Scavenger Pants
 item.boots_scavenger.name	Scavenger Boots
+item.helmet_scavenger_2.name	Scavenger Helmet, lvl 2
+item.helmet_scavenger_3.name	Scavenger Helmet, lvl 3
+item.armor_scavenger_2.name	Scavenger Armor, lvl 2
+item.armor_scavenger_3.name	Scavenger Armor, lvl 3
+item.pants_scavenger_2.name	Scavenger Pants, lvl 2
+item.pants_scavenger_3.name	Scavenger Pants, lvl 3
+item.boots_scavenger_2.name	Scavenger Boots, lvl 2
+item.boots_scavenger_3.name	Scavenger Boots, lvl 3
+item.helmet_assault.name	Assault Helmet
+item.helmet_assault_2.name	Assault Helmet, lvl 2
+item.helmet_assault_3.name	Assault Helmet, lvl 3
+item.armor_assault.name	Assault Armor
+item.armor_assault_2.name	Assault Armor, lvl 2
+item.armor_assault_3.name	Assault Armor, lvl 3
+item.pants_assault.name	Assault Pants
+item.pants_assault_2.name	Assault Pants, lvl 2
+item.pants_assault_3.name	Assault Pants, lvl 3
+item.boots_assault.name	Assault Boots
+item.boots_assault_2.name	Assault Boots, lvl 2
+item.boots_assault_3.name	Assault Boots, lvl 3
+item.armor_plate.name	Armor Plate
 item.assault_rifle_fragment.name	Assault Rifle Fragment
 item.rifle_fragment.name	Rifle Fragment
 building.house.name	Grandpa's House

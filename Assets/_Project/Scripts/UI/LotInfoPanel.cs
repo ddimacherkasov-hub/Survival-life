@@ -479,7 +479,7 @@ namespace SurvivalLife.UI
             // Крафт: «Забрать» (готово) / «Доделать» (отладка), потом все рецепты
             if (craft.Ready)
             {
-                bool full = session != null && session.FreeFor(craft.Recipe.output) <= 0;
+                bool full = session != null && !camp.HasRoomForCraft(craft);
                 string label = full
                     ? UiFormat.FullText(craft.Recipe.output)
                     : Loc.Format("ui.camp.craft_collect", craft.Count, Loc.Get(craft.Recipe.output.nameKey));

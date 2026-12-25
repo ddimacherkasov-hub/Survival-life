@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9521029610694912bff87c5df6237f23, type: 3}
   m_Name: LT_Boss_Ringmaster
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.LootTable
-  minRolls: 4
-  maxRolls: 6
+  minRolls: 5
+  maxRolls: 7
+  lootChance: 1
   entries:
   - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
     minAmount: 2
@@ -47,3 +48,7 @@ MonoBehaviour:
     minAmount: 25
     maxAmount: 40
     weight: 0.8
+  - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+    minAmount: 2
+    maxAmount: 3
+    weight: 1.6

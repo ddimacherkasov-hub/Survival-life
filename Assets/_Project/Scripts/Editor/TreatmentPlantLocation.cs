@@ -48,7 +48,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_pistol", 6, 12, 0.25f), ("ammo_rifle", 14, 22, 0.7f),
                     ("water", 1, 2, 0.5f), ("parts", 1, 3, 0.5f), ("metal", 1, 3, 0.4f),
                     ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.08f),
-                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f)),
+                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f), ("armor_plate", 1, 1, 0.09f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -727,10 +727,10 @@ namespace SurvivalLife.EditorTools
         private static BossBase BuildBossMatriarch(BossContext ctx)
         {
             ZombieData data = GetOrCreateBossMatriarchData();
-            LootTable loot = SaveLootTable("LT_Boss_Matriarch", 3, 5, ctx.Items,
+            LootTable loot = SaveLootTable("LT_Boss_Matriarch", 4, 6, ctx.Items,
                 ("molotov", 2, 3, 0.8f), ("ammo_rifle_inc", 15, 25, 0.7f), ("ammo_shotgun_inc", 10, 20, 0.7f),
                 ("ammo_rifle_ap", 15, 25, 0.7f), ("acid_grenade", 2, 3, 0.6f), ("medkit", 1, 2, 0.6f),
-                ("assault_rifle_fragment", 1, 2, 0.5f));
+                ("assault_rifle_fragment", 1, 2, 0.5f), ("armor_plate", 2, 3, 2f));
 
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Matriarch", data.bodyColor);

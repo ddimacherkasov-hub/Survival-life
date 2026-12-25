@@ -165,6 +165,10 @@ namespace SurvivalLife.UI
                             : loot > 0 ? Loc.Format("ui.pack.extra", loot)
                             : use.OnHero.Contains(item) ? Loc.Get(GameSession.IsWearable(item) ? "ui.pack.worn" : "ui.pack.held")
                             : string.Empty;
+                        if (GameSession.IsWearable(item))
+                        {
+                            note += (note.Length > 0 ? " · " : string.Empty) + ArmorNote(item);
+                        }
                         Fill(pack, used++, item, count, note, loot == count, () => Put(item));
                     }
                 }
@@ -177,7 +181,7 @@ namespace SurvivalLife.UI
                 int count = GameSession.IsRaidItem(item) ? session.CountInStash(item) : 0;
                 if (count > 0)
                 {
-                    Fill(stash, used++, item, count, string.Empty, false, () => Take(item));
+                    Fill(stash, used++, item, count, GameSession.IsWearable(item) ? ArmorNote(item) : string.Empty, false, () => Take(item));
                 }
             }
             Trim(stash, used);
@@ -190,6 +194,8 @@ namespace SurvivalLife.UI
                 amountButtons[i].GetComponent<Image>().color = amount == Amounts[i] ? MenuUi.AccentColor : MenuUi.ButtonColor;
             }
         }
+
+        private static string ArmorNote(ItemData item) => Loc.Format("ui.craft.armor", Mathf.RoundToInt(item.armor * 100f));
 
         private void Put(ItemData item)
         {

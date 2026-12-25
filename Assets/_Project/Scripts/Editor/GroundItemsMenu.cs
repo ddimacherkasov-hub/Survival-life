@@ -78,7 +78,7 @@ namespace SurvivalLife.EditorTools
                 string weapon = WeaponModel(item.id);
                 bool built = weapon != null
                     ? BuildWeapon(root.transform, weapon, item.id == "uzi_dual")
-                    : BuildItem(root.transform, item.id, meshes, material);
+                    : BuildItem(root.transform, ItemsMenu.BaseId(item.id), meshes, material);
                 if (built)
                 {
                     item.pickupModel = PrefabUtility.SaveAsPrefabAsset(root, PrefabsFolder + "/P_" + item.id + ".prefab");

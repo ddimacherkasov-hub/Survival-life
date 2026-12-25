@@ -42,7 +42,7 @@ namespace SurvivalLife.EditorTools
             // Готового оружия у торговца нет: дробовик — со Свалки, остальное собирают в мастерской
             foreach (var (id, count) in new[]
             {
-                ("ammo_shotgun", 12), ("ammo_pistol_ap", 20), ("ammo_rifle", 20), ("rifle_fragment", 1), ("assault_rifle_fragment", 1),
+                ("ammo_shotgun", 12), ("ammo_pistol_ap", 20), ("ammo_rifle", 20), ("rifle_fragment", 1), ("assault_rifle_fragment", 1), ("armor_plate", 2),
             })
             {
                 ItemData item = Find(items, id);

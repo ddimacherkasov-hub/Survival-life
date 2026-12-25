@@ -172,6 +172,8 @@ namespace SurvivalLife.Camp
         Equipment,
         /// <summary>Переработка лишнего: дерево → топливо, ткань → бинты, патроны → металл, металл → детали.</summary>
         Recycle,
+        /// <summary>Улучшение своей брони (рецепты с upgradeFrom).</summary>
+        Upgrade,
     }
 
     /// <summary>Рецепт крафта в постройке (Мастерская): что тратим, что получаем, сколько ждать.</summary>
@@ -185,6 +187,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Что получаем (редкость — у самого предмета)")]
         public ItemData output;
         [Min(1)] public int outputCount = 1;
+        [Tooltip("Улучшение: какая вещь уходит в работу (одна штука, с героя или со склада). Пусто — обычный крафт")]
+        public ItemData upgradeFrom;
         [Tooltip("Что тратим со склада")]
         public List<ItemStack> cost = new List<ItemStack>();
         [Tooltip("Время крафта в секундах (реальное время, идёт и когда игра закрыта)")]

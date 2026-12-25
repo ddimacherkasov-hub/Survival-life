@@ -29,8 +29,8 @@ MonoBehaviour:
   lineLength: 18
   lineWidth: 2.6
   lineDamage: 0
-  barrageCooldown: 9
-  barrageShots: 6
+  barrageCooldown: 8
+  barrageShots: 7
   barrageInterval: 0.4
   barrageFlight: 1.1
   barrageRadius: 2.2

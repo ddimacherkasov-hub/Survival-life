@@ -45,7 +45,7 @@ namespace SurvivalLife.EditorTools
                     ("bandage", 1, 2, 0.4f), ("medkit", 1, 1, 0.1f), ("grenade", 1, 1, 0.1f), ("molotov", 1, 1, 0.1f),
                     ("ammo_pistol", 6, 12, 0.35f), ("ammo_shotgun", 3, 8, 0.35f), ("ammo_rifle", 12, 20, 0.9f),
                     ("ammo_pistol_ap", 6, 12, 0.15f), ("ammo_rifle_ap", 8, 14, 0.25f), ("ammo_rifle_inc", 4, 10, 0.12f),
-                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f)), // веса — как в ассете (он главный)
+                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f), ("armor_plate", 1, 1, 0.08f)), // веса — как в ассете (он главный)
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -1018,10 +1018,10 @@ namespace SurvivalLife.EditorTools
         private static BossBase BuildBossRingmaster(BossContext ctx, List<Loudspeaker> speakers)
         {
             ZombieData data = GetOrCreateBossRingmasterData();
-            LootTable loot = SaveLootTable("LT_Boss_Ringmaster", 4, 6, ctx.Items,
+            LootTable loot = SaveLootTable("LT_Boss_Ringmaster", 5, 7, ctx.Items,
                 ("medkit", 2, 3, 1f), ("grenade", 2, 4, 0.8f), ("molotov", 2, 3, 0.6f),
                 ("ammo_rifle_ap", 20, 30, 0.8f), ("ammo_pistol_ap", 20, 40, 0.8f), ("ammo_rifle_inc", 15, 25, 0.6f),
-                ("assault_rifle_fragment", 1, 3, 0.6f));
+                ("assault_rifle_fragment", 1, 3, 0.6f), ("armor_plate", 2, 3, 1.6f));
 
             float s = data.scale;
             Material confettiMat = GetOrCreateConfettiMaterial();

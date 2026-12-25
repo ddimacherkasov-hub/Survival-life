@@ -20,6 +20,7 @@ MonoBehaviour:
   drink: 0
   maxStack: 30
   lootWeight: 0.15
+  foundFromLocation: 
   rarity: 0
   weapon: {fileID: 0}
   ammoType: 1

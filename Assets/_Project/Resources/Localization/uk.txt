@@ -855,10 +855,14 @@ ui.craft.in_stash	на складі {0}
 ui.craft.locked	Потрібна {0} рів. {1}
 ui.craft.level_short	Рів. {0}
 ui.craft.make	Зробити
+ui.craft.upgrade	Покращити
 ui.craft.busy	Зайнято
 ui.craft.armor	броня {0}%
+ui.craft.armor_change	броня {0}% → {1}%
 ui.craft.set	сет «{0}»
 ui.craft.empty	Тут поки нічого не можна зробити
+ui.craft.tab_upgrade	Покращення
+ui.craft.empty_upgrade	Зараз покращувати нічого: потрібна броня на герої або на складі
 ui.craft.close	Закрити
 ui.equip.slot.head	Голова
 ui.equip.slot.body	Тіло
@@ -871,6 +875,7 @@ ui.rarity.rare	Рідкісне
 ui.rarity.epic	Епічне
 ui.rarity.legendary	Легендарне
 set.scavenger.name	Мародер
+set.assault.name	Штурмовий
 ui.camp.craft_in_progress	Робиться: {0} ×{1} — залишилося {2} ({3}%)
 ui.camp.craft_ready	<color=#9be29b>Готово: {0} ×{1} — забери</color>
 ui.camp.craft_collect	Забрати\n{0} × {1}
@@ -1300,6 +1305,27 @@ item.helmet_scavenger.name	Шолом мародера
 item.armor_scavenger.name	Броня мародера
 item.pants_scavenger.name	Штани мародера
 item.boots_scavenger.name	Черевики мародера
+item.helmet_scavenger_2.name	Шолом мародера, рів. 2
+item.helmet_scavenger_3.name	Шолом мародера, рів. 3
+item.armor_scavenger_2.name	Броня мародера, рів. 2
+item.armor_scavenger_3.name	Броня мародера, рів. 3
+item.pants_scavenger_2.name	Штани мародера, рів. 2
+item.pants_scavenger_3.name	Штани мародера, рів. 3
+item.boots_scavenger_2.name	Черевики мародера, рів. 2
+item.boots_scavenger_3.name	Черевики мародера, рів. 3
+item.helmet_assault.name	Штурмовий шолом
+item.helmet_assault_2.name	Штурмовий шолом, рів. 2
+item.helmet_assault_3.name	Штурмовий шолом, рів. 3
+item.armor_assault.name	Штурмова броня
+item.armor_assault_2.name	Штурмова броня, рів. 2
+item.armor_assault_3.name	Штурмова броня, рів. 3
+item.pants_assault.name	Штурмові штани
+item.pants_assault_2.name	Штурмові штани, рів. 2
+item.pants_assault_3.name	Штурмові штани, рів. 3
+item.boots_assault.name	Штурмові черевики
+item.boots_assault_2.name	Штурмові черевики, рів. 2
+item.boots_assault_3.name	Штурмові черевики, рів. 3
+item.armor_plate.name	Бронепластина
 item.assault_rifle_fragment.name	Фрагмент автомата
 item.rifle_fragment.name	Фрагмент гвинтівки
 building.house.name	Дім діда

@@ -99,6 +99,8 @@ The weapon is placed diagonally, muzzle pointing to the upper right, side view.
 
 ## 7. Снаряжение мародёра (один сет: ржавый металл, резина, ремни)
 
+Штурмовой комплект (`*_assault.png`) и `armor_plate.png` (25.12.2026) сделаны не по промптам, а снимком 3D-моделей этих вещей из Blender. Картинка на все уровни вещи одна.
+
 | Файл | Предмет | Середина промпта |
 |---|---|---|
 | `helmet_scavenger.png` | Шлем | `a scavenger helmet made from a bike helmet reinforced with riveted rusty metal strips` |

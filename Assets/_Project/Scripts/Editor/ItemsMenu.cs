@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace SurvivalLife.EditorTools
     /// (уже существующие не трогает — их значения можно спокойно менять в Inspector);
     /// Survival Life → Refresh Item Database — собирает все предметы проекта в ItemDatabase.
     /// </summary>
+    [NoAutoStaticsCleanup] // только таблица брони, между запусками не меняется
     public static class ItemsMenu
     {
         private const string ItemsFolder = "Assets/_Project/Data/Items";
@@ -80,16 +82,35 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("grandpa_headphones", "Дедовы наушники", ItemCategory.Quest, 1, 0.01f, 0f, new Color(0.35f, 0.30f, 0.25f)),
                 // Крафт в Мастерской (база). Пистолет-предмет = стартовый пистолет (W_Pistol); позже — варианты по редкости
                 new ItemSpec("pistol", "Пистолет", ItemCategory.Weapon, 1, 0.05f, 0f, new Color(0.30f, 0.30f, 0.32f)),
-                // Экипировка: сет «Мародёр» (обычная редкость). Броня в рейде пока не действует
+                // Экипировка: сет «Мародёр». Уровни 2–3 каждой вещи — в ArmorItems
                 new ItemSpec("helmet_scavenger", "Шлем мародёра", ItemCategory.Equipment, 1, 0.04f, 0f, new Color(0.45f, 0.50f, 0.40f)),
                 new ItemSpec("armor_scavenger", "Броня мародёра", ItemCategory.Equipment, 1, 0.03f, 0f, new Color(0.40f, 0.45f, 0.35f)),
                 new ItemSpec("pants_scavenger", "Штаны мародёра", ItemCategory.Equipment, 1, 0.04f, 0f, new Color(0.35f, 0.40f, 0.45f)),
                 new ItemSpec("boots_scavenger", "Ботинки мародёра", ItemCategory.Equipment, 1, 0.04f, 0f, new Color(0.35f, 0.28f, 0.22f)),
-                // Фрагменты оружия: падают в рейде (шанс — в таблицах лута рейда), 8 шт. → оружие в Мастерской ур. 4
+                // Бронепластины: штурмовая броня и её улучшения; падают с Нефтебазы и дальше
+                new ItemSpec("armor_plate", "Бронепластина", ItemCategory.WeaponFragment, 8, 0.05f, 0f, new Color(0.35f, 0.42f, 0.38f)),
+                // Фрагменты оружия: падают в рейде (шанс — в таблицах лута рейда), 6 шт. → оружие в Мастерской ур. 4
                 new ItemSpec("assault_rifle_fragment", "Фрагмент автомата", ItemCategory.WeaponFragment, 8, 0.05f, 0f, new Color(0.30f, 0.30f, 0.30f)),
                 new ItemSpec("rifle_fragment", "Фрагмент винтовки", ItemCategory.WeaponFragment, 8, 0.05f, 0f, new Color(0.35f, 0.38f, 0.30f)),
             };
         }
+
+        // Броня (25.12.2026): вещь, слот, доля защиты на 1–3 уровне. Уровень — отдельный предмет: id, id_2, id_3
+        private static readonly (string id, string devName, EquipmentSlot slot, float[] armor, Color color)[] ArmorItems =
+        {
+            ("helmet_scavenger", "Шлем мародёра", EquipmentSlot.Head, new[] { 0.05f, 0.06f, 0.07f }, new Color(0.45f, 0.50f, 0.40f)),
+            ("armor_scavenger", "Броня мародёра", EquipmentSlot.Body, new[] { 0.12f, 0.14f, 0.16f }, new Color(0.40f, 0.45f, 0.35f)),
+            ("pants_scavenger", "Штаны мародёра", EquipmentSlot.Legs, new[] { 0.06f, 0.07f, 0.08f }, new Color(0.35f, 0.40f, 0.45f)),
+            ("boots_scavenger", "Ботинки мародёра", EquipmentSlot.Feet, new[] { 0.03f, 0.04f, 0.05f }, new Color(0.35f, 0.28f, 0.22f)),
+            ("helmet_assault", "Штурмовой шлем", EquipmentSlot.Head, new[] { 0.08f, 0.09f, 0.10f }, new Color(0.22f, 0.27f, 0.25f)),
+            ("armor_assault", "Штурмовая броня", EquipmentSlot.Body, new[] { 0.18f, 0.20f, 0.22f }, new Color(0.20f, 0.25f, 0.23f)),
+            ("pants_assault", "Штурмовые штаны", EquipmentSlot.Legs, new[] { 0.09f, 0.10f, 0.11f }, new Color(0.23f, 0.26f, 0.27f)),
+            ("boots_assault", "Штурмовые ботинки", EquipmentSlot.Feet, new[] { 0.05f, 0.06f, 0.07f }, new Color(0.16f, 0.16f, 0.17f)),
+        };
+
+        /// <summary>id вещи 1 уровня: у helmet_assault_3 — helmet_assault. Иконка и модель на земле у всех уровней общие.</summary>
+        public static string BaseId(string id) =>
+            ArmorItems.Any(a => id == a.id + "_2" || id == a.id + "_3") ? id.Substring(0, id.Length - 2) : id;
 
         [MenuItem("Survival Life/Create Default Items")]
         public static void CreateDefaultItems()
@@ -97,7 +118,21 @@ namespace SurvivalLife.EditorTools
             int created = 0;
             int skipped = 0;
 
-            foreach (ItemSpec spec in DefaultItems())
+            var specs = new List<ItemSpec>(DefaultItems());
+            foreach (var a in ArmorItems)
+            {
+                for (int level = 1; level <= a.armor.Length; level++)
+                {
+                    string id = level == 1 ? a.id : a.id + "_" + level;
+                    if (!specs.Exists(s => s.Id == id))
+                    {
+                        specs.Add(new ItemSpec(id, level == 1 ? a.devName : a.devName + ", ур. " + level,
+                            ItemCategory.Equipment, 1, 0.04f, 0f, a.color));
+                    }
+                }
+            }
+
+            foreach (ItemSpec spec in specs)
             {
                 string path = ItemsFolder + "/I_" + ToPascal(spec.Id) + ".asset";
                 var item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
@@ -127,6 +162,7 @@ namespace SurvivalLife.EditorTools
                 item.drink = spec.Id == "water";
                 ConfigureAmmo(item);
                 ConfigureEquipment(item);
+                item.foundFromLocation = item.id == "assault_rifle_fragment" ? "hospital" : item.id == "armor_plate" ? "oil_depot" : string.Empty;
                 if (item.id == "pistol")
                 {
                     item.weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(ItemsFolder + "/W_Pistol.asset");
@@ -174,21 +210,17 @@ namespace SurvivalLife.EditorTools
         /// <summary>Слот, броня и сет экипировки (только для только что созданных предметов).</summary>
         private static void ConfigureEquipment(ItemData item)
         {
-            switch (item.id)
+            string baseId = BaseId(item.id);
+            int index = System.Array.FindIndex(ArmorItems, a => a.id == baseId);
+            if (index < 0)
             {
-                case "helmet_scavenger": Equip(item, EquipmentSlot.Head, 0.05f, "scavenger"); break;
-                case "armor_scavenger": Equip(item, EquipmentSlot.Body, 0.12f, "scavenger"); break;
-                case "pants_scavenger": Equip(item, EquipmentSlot.Legs, 0.06f, "scavenger"); break;
-                case "boots_scavenger": Equip(item, EquipmentSlot.Feet, 0.03f, "scavenger"); break;
+                return;
             }
-        }
-
-        private static void Equip(ItemData item, EquipmentSlot slot, float armor, string setId)
-        {
-            item.equipSlot = slot;
-            item.armor = armor;
-            item.setId = setId;
-            item.rarity = ItemRarity.Common;
+            int level = item.id == baseId ? 1 : item.id[item.id.Length - 1] - '0';
+            item.equipSlot = ArmorItems[index].slot;
+            item.armor = ArmorItems[index].armor[level - 1];
+            item.setId = baseId.Substring(baseId.IndexOf('_') + 1);
+            item.rarity = item.setId == "assault" ? ItemRarity.Rare : ItemRarity.Common;
         }
 
         [MenuItem("Survival Life/Refresh Item Database")]

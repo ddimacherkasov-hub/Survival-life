@@ -44,7 +44,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_pistol_ap", 6, 12, 0.1f), ("ammo_rifle_ap", 4, 10, 0.1f), ("grenade", 1, 1, 0.15f),
                     ("food_can", 1, 3, 0.5f), ("water", 1, 2, 0.4f), ("fuel", 1, 3, 0.4f), ("metal", 2, 4, 0.5f),
                     ("parts", 1, 3, 0.5f), ("bandage", 1, 2, 0.35f), ("medkit", 1, 1, 0.1f),
-                    ("rifle_fragment", 1, 1, 0.06f), ("assault_rifle_fragment", 1, 1, 0.06f), ("wood", 2, 4, 0.3f)),
+                    ("rifle_fragment", 1, 1, 0.06f), ("assault_rifle_fragment", 1, 1, 0.06f), ("wood", 2, 4, 0.3f), ("armor_plate", 1, 1, 0.09f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -666,10 +666,10 @@ namespace SurvivalLife.EditorTools
             PlaceCampGuards(ctx.Raiders, vault);
 
             ZombieData data = GetOrCreateBossSorvanetsData();
-            LootTable loot = SaveLootTable("LT_Boss_Sorvanets", 4, 6, ctx.Items,
+            LootTable loot = SaveLootTable("LT_Boss_Sorvanets", 5, 7, ctx.Items,
                 ("ammo_rifle", 20, 40, 1f), ("ammo_rifle_ap", 15, 30, 0.8f), ("ammo_pistol_ap", 20, 40, 0.7f),
                 ("grenade", 2, 4, 0.7f), ("medkit", 2, 3, 0.8f),
-                ("rifle_fragment", 1, 3, 0.6f), ("assault_rifle_fragment", 1, 3, 0.6f));
+                ("rifle_fragment", 1, 3, 0.6f), ("assault_rifle_fragment", 1, 3, 0.6f), ("armor_plate", 2, 3, 1.4f));
 
             float s = data.scale;
             Material jacket = GetOrCreateMaterial("Boss_Sorvanets_Jacket", data.bodyColor);

@@ -42,7 +42,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_shotgun_inc", 3, 8, 0.12f), ("metal", 1, 3, 0.5f), ("parts", 1, 2, 0.4f),
                     ("ammo_pistol", 6, 12, 0.2f), ("ammo_rifle", 14, 22, 0.4f), ("ammo_shotgun", 3, 8, 0.15f),
                     ("acid_grenade", 1, 1, 0.1f), ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.06f),
-                    ("assault_rifle_fragment", 1, 1, 0.07f), ("ammo_rifle_ap", 8, 14, 0.1f), ("wood", 2, 4, 0.13f)),
+                    ("assault_rifle_fragment", 1, 1, 0.07f), ("ammo_rifle_ap", 8, 14, 0.1f), ("wood", 2, 4, 0.13f), ("armor_plate", 1, 1, 0.06f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]
@@ -916,10 +916,10 @@ namespace SurvivalLife.EditorTools
         private static BossBase BuildBossPyro(BossContext ctx)
         {
             ZombieData data = GetOrCreateBossPyroData();
-            LootTable loot = SaveLootTable("LT_Boss_Pyro", 3, 5, ctx.Items,
+            LootTable loot = SaveLootTable("LT_Boss_Pyro", 4, 6, ctx.Items,
                 ("fuel", 4, 8, 1f), ("molotov", 2, 3, 0.8f), ("ammo_rifle_inc", 15, 25, 0.7f),
                 ("ammo_shotgun_inc", 10, 20, 0.7f), ("acid_grenade", 1, 2, 0.5f), ("medkit", 1, 2, 0.6f),
-                ("assault_rifle_fragment", 1, 2, 0.5f));
+                ("assault_rifle_fragment", 1, 2, 0.5f), ("armor_plate", 2, 3, 2f));
 
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Pyro", data.bodyColor);

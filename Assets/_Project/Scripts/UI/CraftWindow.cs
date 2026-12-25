@@ -12,7 +12,8 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Окно крафта постройки (Мастерская): вкладки-разделы (боеприпасы, оружие, экипировка), список рецептов
-    /// с ценой и временем, закрытые по уровню — с подсказкой, что нужно. Сверху — что делается сейчас и «Забрать».
+    /// с ценой и временем, закрытые по уровню — с подсказкой, что нужно. Улучшение брони — своя вкладка: только те вещи,
+    /// что есть у героя или на складе. Сверху — что делается сейчас и «Забрать».
     /// Смотреть можно издалека, начать и забрать — только подойдя (как стройка).
     /// </summary>
     public class CraftWindow : MonoBehaviour, IEscapeWindow
@@ -21,7 +22,7 @@ namespace SurvivalLife.UI
         [SerializeField] private GameObject root;
         [SerializeField] private Text titleText;
         [SerializeField] private Text statusText;
-        [Tooltip("Вкладки по порядку CraftCategory: боеприпасы, оружие, экипировка, переработка")]
+        [Tooltip("Вкладки по порядку Categories: боеприпасы, оружие, экипировка, улучшение, переработка")]
         [SerializeField] private Button[] tabButtons;
         [Tooltip("Неактивный образец строки: дети Name (Text), Make (Button с Text)")]
         [SerializeField] private GameObject rowTemplate;
@@ -38,7 +39,7 @@ namespace SurvivalLife.UI
         [SerializeField] private Color makeDisabledColor = new Color(0.32f, 0.32f, 0.32f, 0.95f);
 
         private static readonly CraftCategory[] Categories =
-            { CraftCategory.Ammo, CraftCategory.Weapons, CraftCategory.Equipment, CraftCategory.Recycle };
+            { CraftCategory.Ammo, CraftCategory.Weapons, CraftCategory.Equipment, CraftCategory.Upgrade, CraftCategory.Recycle };
 
         private class Row
         {
@@ -79,6 +80,7 @@ namespace SurvivalLife.UI
             cancelAction.Enable();
             session = GameSession.Instance;
             session.StashChanged += Refresh;
+            session.CarriedChanged += Refresh;
             if (camp == null)
             {
                 camp = FindAnyObjectByType<CampController>();
@@ -95,6 +97,7 @@ namespace SurvivalLife.UI
             if (session != null)
             {
                 session.StashChanged -= Refresh;
+                session.CarriedChanged -= Refresh;
             }
             if (camp != null)
             {
@@ -129,7 +132,6 @@ namespace SurvivalLife.UI
                 closeButton.onClick.AddListener(Close);
             }
             SetText(closeLabel, Loc.Get("ui.craft.close"));
-            SetText(emptyText, Loc.Get("ui.craft.empty"));
             if (!IsOpen)
             {
                 Close();
@@ -278,7 +280,7 @@ namespace SurvivalLife.UI
                 collectButton.gameObject.SetActive(craft.Ready);
                 if (craft.Ready)
                 {
-                    bool full = session.FreeFor(craft.Recipe.output) <= 0;
+                    bool full = !camp.HasRoomForCraft(craft);
                     collectButton.interactable = !full && shownNear;
                     SetText(collectLabel, full
                         ? UiFormat.FullText(craft.Recipe.output)
@@ -292,7 +294,8 @@ namespace SurvivalLife.UI
             shown.Clear();
             foreach (CraftRecipe recipe in camp.RecipesOf(lot))
             {
-                if (recipe != null && recipe.output != null && recipe.category == tab)
+                if (recipe != null && recipe.output != null && recipe.category == tab &&
+                    (recipe.upgradeFrom == null || session.CountOwned(recipe.upgradeFrom) > 0))
                 {
                     shown.Add(recipe);
                 }
@@ -314,6 +317,7 @@ namespace SurvivalLife.UI
             if (emptyText != null)
             {
                 emptyText.gameObject.SetActive(shown.Count == 0);
+                SetText(emptyText, Loc.Get(tab == CraftCategory.Upgrade ? "ui.craft.empty_upgrade" : "ui.craft.empty"));
             }
         }
 
@@ -331,10 +335,13 @@ namespace SurvivalLife.UI
             {
                 builder.Append(" ×").Append(recipe.outputCount);
             }
-            builder.Append("  <size=17>").Append(Loc.Format("ui.craft.in_stash", session.CountInStash(item)))
-                .Append(UiFormat.InPack(item, session)).Append("</size>");
+            if (recipe.upgradeFrom == null) // улучшаемая вещь и так своя: сколько её на складе, не важно
+            {
+                builder.Append("  <size=17>").Append(Loc.Format("ui.craft.in_stash", session.CountInStash(item)))
+                    .Append(UiFormat.InPack(item, session)).Append("</size>");
+            }
             builder.Append('\n');
-            string extra = ItemDetails(item);
+            string extra = ItemDetails(item, recipe.upgradeFrom);
             if (!string.IsNullOrEmpty(extra))
             {
                 builder.Append(extra).Append('\n');
@@ -355,7 +362,7 @@ namespace SurvivalLife.UI
             row.Make.image.color = row.Make.interactable ? makeColor : makeDisabledColor;
             SetText(row.MakeLabel, locked
                 ? Loc.Format("ui.craft.level_short", recipe.minLevel)
-                : Loc.Get(check.Code == BuildCheck.LotBusy ? "ui.craft.busy" : "ui.craft.make"));
+                : Loc.Get(check.Code == BuildCheck.LotBusy ? "ui.craft.busy" : recipe.upgradeFrom != null ? "ui.craft.upgrade" : "ui.craft.make"));
             row.Make.onClick.RemoveAllListeners();
             row.Make.onClick.AddListener(() =>
             {
@@ -367,14 +374,16 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Строка свойств: для экипировки — слот, броня, сет; для оружия — редкость (задел).</summary>
-        private static string ItemDetails(ItemData item)
+        private static string ItemDetails(ItemData item, ItemData before)
         {
             switch (item.category)
             {
                 case ItemCategory.Equipment:
                 {
                     string text = Loc.Get("ui.equip.slot." + item.equipSlot.ToString().ToLowerInvariant()) + " · " +
-                                  Loc.Format("ui.craft.armor", Mathf.RoundToInt(item.armor * 100f));
+                                  (before != null
+                                      ? Loc.Format("ui.craft.armor_change", Mathf.RoundToInt(before.armor * 100f), Mathf.RoundToInt(item.armor * 100f))
+                                      : Loc.Format("ui.craft.armor", Mathf.RoundToInt(item.armor * 100f)));
                     if (!string.IsNullOrEmpty(item.setId))
                     {
                         text += " · " + Loc.Format("ui.craft.set", Loc.Get("set." + item.setId + ".name"));
@@ -394,6 +403,7 @@ namespace SurvivalLife.UI
             {
                 case CraftCategory.Weapons: return "ui.craft.tab_weapons";
                 case CraftCategory.Equipment: return "ui.craft.tab_equipment";
+                case CraftCategory.Upgrade: return "ui.craft.tab_upgrade";
                 case CraftCategory.Recycle: return "ui.craft.tab_recycle";
                 default: return "ui.craft.tab_ammo";
             }

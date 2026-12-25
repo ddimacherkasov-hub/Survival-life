@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22dac8c1e00142418d592c0635c813e7, type: 3}
+  m_Name: I_HelmetAssault
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.ItemData
+  id: helmet_assault
+  devName: "\u0428\u0442\u0443\u0440\u043C\u043E\u0432\u043E\u0439 \u0448\u043B\u0435\u043C"
+  nameKey: item.helmet_assault.name
+  descriptionKey: item.helmet_assault.desc
+  category: 7
+  drink: 0
+  maxStack: 1
+  lootWeight: 0.04
+  foundFromLocation: 
+  rarity: 2
+  weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 1
+  armor: 0.08
+  setId: assault
+  healAmount: 0
+  icon: {fileID: 21300000, guid: 38bdd57b83d4ef3458c2550b59f4acdb, type: 3}
+  pickupModel: {fileID: 6759776094828986391, guid: 101a5548daa0b5a4f8fed4f82fbee25c, type: 3}
+  prototypeColor: {r: 0.22, g: 0.27, b: 0.25, a: 1}

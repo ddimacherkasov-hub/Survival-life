@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22dac8c1e00142418d592c0635c813e7, type: 3}
+  m_Name: I_PantsAssault
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Items.ItemData
+  id: pants_assault
+  devName: "\u0428\u0442\u0443\u0440\u043C\u043E\u0432\u044B\u0435 \u0448\u0442\u0430\u043D\u044B"
+  nameKey: item.pants_assault.name
+  descriptionKey: item.pants_assault.desc
+  category: 7
+  drink: 0
+  maxStack: 1
+  lootWeight: 0.04
+  foundFromLocation: 
+  rarity: 2
+  weapon: {fileID: 0}
+  ammoType: 0
+  ammoDamageMultiplier: 1
+  ammoPierce: 0
+  ammoBurnDps: 0
+  ammoBurnDuration: 0
+  equipSlot: 3
+  armor: 0.09
+  setId: assault
+  healAmount: 0
+  icon: {fileID: 21300000, guid: 11c8be5e915632b49bec72c969b0f026, type: 3}
+  pickupModel: {fileID: 6699475843761505932, guid: 31b3fed24a05c84499af1c5f635a5a09, type: 3}
+  prototypeColor: {r: 0.23, g: 0.26, b: 0.27, a: 1}

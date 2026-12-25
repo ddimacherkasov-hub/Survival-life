@@ -147,6 +147,8 @@ MonoBehaviour:
     count: 1
   - item: {fileID: 11400000, guid: 2b95a2030ae34064380097715f3e40b6, type: 2}
     count: 1
+  - item: {fileID: 11400000, guid: 467bcdb46d051d0498e2531b3952b111, type: 2}
+    count: 2
   specialArmor:
   - {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}
   - {fileID: 11400000, guid: 11a43e7c86f0b8a4bbc8317b097b1ac3, type: 2}

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
@@ -417,16 +418,19 @@ namespace SurvivalLife.UI
             }
             builder.Append('\n').Append(Loc.Format("ui.loadout.weapons", use.Weapons, Inventory.WeaponSlotCount));
             var wornNames = new List<string>();
+            float armor = 0f;
             foreach (ItemData item in use.Worn)
             {
                 if (item != null)
                 {
                     wornNames.Add(Loc.Get(item.nameKey));
+                    armor += item.armor;
                 }
             }
             if (wornNames.Count > 0)
             {
-                builder.Append('\n').Append(Loc.Format("ui.loadout.wear", string.Join(", ", wornNames)));
+                builder.Append('\n').Append(Loc.Format("ui.loadout.wear", string.Join(", ", wornNames)))
+                    .Append(" · ").Append(Loc.Format("ui.craft.armor", Mathf.RoundToInt(armor * 100f)));
             }
             if (use.Backpack > session.RaidBackpackCapacity || use.Pouch > GameSession.RaidPouchSlots)
             {
@@ -464,13 +468,18 @@ namespace SurvivalLife.UI
                 foreach (ItemData item in database.Items)
                 {
                     if (item != null && item.category == category && GameSession.IsRaidItem(item) &&
-                        session.CountInStash(item) + session.CountCarried(item) > 0)
+                        session.CountInStash(item) + session.CountCarried(item) > 0 && !IsWeakSpare(item))
                     {
                         shownItems.Add(item);
                     }
                 }
             }
         }
+
+        /// <summary>Броня лежит на складе, а на это место есть вещь крепче: в сборах не показываем (в окне рюкзака она видна).</summary>
+        private bool IsWeakSpare(ItemData item) =>
+            GameSession.IsWearable(item) && session.CountCarried(item) == 0 &&
+            database.Items.Any(i => i != null && GameSession.IsWearable(i) && i.equipSlot == item.equipSlot && i.armor > item.armor && session.CountOwned(i) > 0);
 
         private void FillRow(Row row, ItemData item)
         {
@@ -486,7 +495,7 @@ namespace SurvivalLife.UI
             int step = item.category == ItemCategory.Ammo ? Mathf.Max(1, ammoStep) : 1;
             // «−» выключен, если на складе нет места; «+» — если на складе пусто или ячейки кончились
             row.Minus.interactable = carried > 0 && session.FreeFor(item) > 0;
-            row.Plus.interactable = stash > 0 && session.PackRoom(item) > 0;
+            row.Plus.interactable = stash > 0 && (session.PackRoom(item) > 0 || session.CanSwapWorn(item));
 
             row.Minus.onClick.RemoveAllListeners();
             row.Plus.onClick.RemoveAllListeners();

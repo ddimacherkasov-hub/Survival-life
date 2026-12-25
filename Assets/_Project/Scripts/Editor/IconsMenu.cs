@@ -44,13 +44,14 @@ namespace SurvivalLife.EditorTools
 
             foreach (ItemData item in items.OrderBy(i => i.id))
             {
-                string path = IconsFolder + "/" + item.id + ".png";
+                string file = ItemsMenu.BaseId(item.id); // у уровней брони картинка общая
+                string path = IconsFolder + "/" + file + ".png";
                 if (!File.Exists(path))
                 {
                     missing.Add(item.id);
                     continue;
                 }
-                usedFiles.Add(item.id);
+                usedFiles.Add(file);
 
                 PrepareImporter(path);
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);

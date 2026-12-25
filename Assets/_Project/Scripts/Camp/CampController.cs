@@ -384,19 +384,23 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.LotBusy);
             }
-            if (!Session.HasInStash(recipe.cost))
+            if (!Session.HasInStash(recipe.cost) || (recipe.upgradeFrom != null && Session.CountOwned(recipe.upgradeFrom) <= 0))
             {
                 return new BuildCheckResult(BuildCheck.NotEnoughResources);
             }
             return new BuildCheckResult(BuildCheck.Ok);
         }
 
-        /// <summary>Начать крафт: списать цену со склада, запустить таймер (реальное время).</summary>
+        /// <summary>Начать крафт: списать цену со склада (улучшение забирает и саму вещь), запустить таймер (реальное время).</summary>
         public bool TryCraft(BuildingLot lot, CraftRecipe recipe)
         {
             if (!IsHeroNear(lot) || !CanCraft(lot, recipe).Ok || !Session.TryPayFromStash(recipe.cost))
             {
                 return false;
+            }
+            if (recipe.upgradeFrom != null)
+            {
+                Session.TakeForUpgrade(recipe.upgradeFrom);
             }
             LotState state = State.GetOrCreate(lot.Id);
             float seconds = CraftTime(lot, recipe); // скорость — по работникам на момент запуска
@@ -410,7 +414,14 @@ namespace SurvivalLife.Camp
             return true;
         }
 
-        /// <summary>Забрать готовое на склад (сколько влезет). Возвращает, сколько забрали.</summary>
+        /// <summary>Улучшенную вещь герой сразу надевает, если это место у него пустое. Обычный крафт идёт на склад.</summary>
+        public bool WearsCraft(CraftInfo info) =>
+            info.Active && info.Recipe.upgradeFrom != null && Session.CanWearNow(info.Recipe.output);
+
+        /// <summary>Есть куда забрать готовое: на героя или на склад.</summary>
+        public bool HasRoomForCraft(CraftInfo info) => WearsCraft(info) || (info.Active && Session.FreeFor(info.Recipe.output) > 0);
+
+        /// <summary>Забрать готовое на склад, сколько влезет (улучшенное — на героя). Возвращает, сколько забрали.</summary>
         public int CollectCraft(BuildingLot lot)
         {
             CraftInfo info = GetCraft(lot);
@@ -419,7 +430,16 @@ namespace SurvivalLife.Camp
                 return 0;
             }
             LotState state = GetState(lot);
-            int added = Session.AddToStash(info.Recipe.output, info.Count);
+            int added;
+            if (WearsCraft(info))
+            {
+                Session.Wear(info.Recipe.output);
+                added = 1;
+            }
+            else
+            {
+                added = Session.AddToStash(info.Recipe.output, info.Count);
+            }
             if (added <= 0)
             {
                 return 0;

@@ -522,11 +522,7 @@ namespace SurvivalLife.EditorTools
                     settings.fuel = db != null ? db.GetById("fuel") : null;
                     dirty = true;
                 }
-                if (settings.gear.Count == 0)
-                {
-                    FillGear(settings, db);
-                    dirty = settings.gear.Count > 0 || dirty;
-                }
+                dirty = FillGear(settings, db) || dirty; // новые вещи — в конец списка, прежние строки не трогаем
                 if (settings.starterWeapon == null && db != null)
                 {
                     SetStarter(settings, db);
@@ -560,30 +556,38 @@ namespace SurvivalLife.EditorTools
             return settings;
         }
 
-        /// <summary>Бонусы вещей выжившим по умолчанию: экипировка мародёра — +1 к стату, оружие — меткость/сила и сила в охране.</summary>
-        private static void FillGear(SurvivorSettings settings, ItemDatabase items)
+        /// <summary>Бонусы вещей выжившим по умолчанию: экипировка мародёра — +1 к стату, штурмовая — +2, оружие — меткость/сила и сила в охране.</summary>
+        private static bool FillGear(SurvivorSettings settings, ItemDatabase items)
         {
             if (items == null)
             {
-                return;
+                return false;
             }
+            int before = settings.gear.Count;
             void Add(string id, SurvivorStat stat, int bonus, int guardPower)
             {
                 ItemData item = items.GetById(id);
-                if (item != null)
+                if (item != null && !settings.gear.Exists(row => row.item == item))
                 {
                     settings.gear.Add(new SurvivorGearBonus { item = item, stat = stat, bonus = bonus, guardPower = guardPower });
                 }
             }
-            Add("helmet_scavenger", SurvivorStat.Wits, 1, 0);
-            Add("armor_scavenger", SurvivorStat.Strength, 1, 0);
-            Add("pants_scavenger", SurvivorStat.Endurance, 1, 0);
-            Add("boots_scavenger", SurvivorStat.Endurance, 1, 0);
+            foreach (string level in new[] { "", "_2", "_3" })
+            {
+                foreach ((string set, int bonus) in new[] { ("_scavenger", 1), ("_assault", 2) })
+                {
+                    Add("helmet" + set + level, SurvivorStat.Wits, bonus, 0);
+                    Add("armor" + set + level, SurvivorStat.Strength, bonus, 0);
+                    Add("pants" + set + level, SurvivorStat.Endurance, bonus, 0);
+                    Add("boots" + set + level, SurvivorStat.Endurance, bonus, 0);
+                }
+            }
             Add("pistol", SurvivorStat.Aim, 1, 2);
             Add("shotgun", SurvivorStat.Strength, 1, 4);
             Add("uzi_dual", SurvivorStat.Aim, 1, 4);
             Add("rifle", SurvivorStat.Aim, 2, 5);
             Add("assault_rifle", SurvivorStat.Aim, 2, 6);
+            return settings.gear.Count > before;
         }
     }
 }

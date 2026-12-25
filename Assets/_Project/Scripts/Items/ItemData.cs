@@ -14,11 +14,11 @@ namespace SurvivalLife.Items
         Throwable,
         /// <summary>Надеваемое: шлем, броня, штаны, ботинки (см. equipSlot). Новые категории — только в конец (сериализуются числом).</summary>
         Equipment,
-        /// <summary>Фрагмент оружия из рейда: N штук собираются в Мастерской в целое оружие.</summary>
+        /// <summary>Фрагмент из рейда (части оружия, бронепластины): N штук уходят в Мастерской на целую вещь.</summary>
         WeaponFragment,
     }
 
-    /// <summary>Редкость предмета. Сейчас у всех Common; каждая редкость — отдельный ассет со своим id (helmet_scavenger_rare...).</summary>
+    /// <summary>Редкость предмета. Каждая редкость — отдельный ассет со своим id. Уровни брони — тоже: helmet_scavenger, helmet_scavenger_2, helmet_scavenger_3.</summary>
     public enum ItemRarity
     {
         Common,
@@ -82,6 +82,8 @@ namespace SurvivalLife.Items
         [Min(1)] public int maxStack = 20;
         [Tooltip("Редкость 0..1 — для таблиц лута (1 = часто, 0.1 = редко)")]
         [Range(0.01f, 1f)] public float lootWeight = 0.5f;
+        [Tooltip("id локации, с которой предмет начинает попадаться (добыча, торговец, чёрный рынок). Пусто — сразу")]
+        public string foundFromLocation;
         [Tooltip("Редкость: цвет названия в интерфейсе; позже — разные статы у вариантов одного предмета")]
         public ItemRarity rarity = ItemRarity.Common;
 
@@ -114,7 +116,7 @@ namespace SurvivalLife.Items
 
         [Header("Экипировка (для категории Equipment)")]
         public EquipmentSlot equipSlot = EquipmentSlot.None;
-        [Tooltip("Доля снижения урона 0..0.9 (0.05 = −5%). В рейде пока не действует — подключит рейд")]
+        [Tooltip("Доля снижения урона 0..0.9 (0.05 = −5%); доли надетого складываются")]
         [Range(0f, 0.9f)] public float armor;
         [Tooltip("id сета (scavenger...). Бонус за полный сет — позже (данные сетов). Пусто — не из сета")]
         public string setId;

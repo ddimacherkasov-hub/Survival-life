@@ -253,18 +253,17 @@ namespace SurvivalLife.Save
                    (location.id == RaiderCampId && GetStat("boss_kills:" + RaiderCampId) > 0); // Сорванца можно только ранить
         }
 
-        /// <summary>Фрагменты автомата попадаются только с Больницы: пока она закрыта, их нет ни в ящиках, ни у рейдеров, ни в обмене.</summary>
-        private const string LateItemId = "assault_rifle_fragment";
-        private const string LateItemLocationId = "hospital";
-
-        /// <summary>Может ли предмет уже попадаться (добыча, торговец, чёрный рынок).</summary>
+        /// <summary>
+        /// Может ли предмет уже попадаться (добыча, торговец, чёрный рынок): пока закрыта его первая локация
+        /// (<see cref="ItemData.foundFromLocation"/>: фрагменты автомата — Больница, бронепластины — Нефтебаза), его нет нигде.
+        /// </summary>
         public bool CanBeFound(ItemData item)
         {
-            if (item == null || item.id != LateItemId || locationDatabase == null)
+            if (item == null || string.IsNullOrEmpty(item.foundFromLocation) || locationDatabase == null)
             {
                 return true;
             }
-            LocationData from = locationDatabase.GetById(LateItemLocationId);
+            LocationData from = locationDatabase.GetById(item.foundFromLocation);
             return from == null || IsLocationUnlocked(from);
         }
 
