@@ -9,7 +9,7 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Ближний бой в слот экипировки: бита с гвоздями, топор, бензопила. Собирается вместе со стволами
+    /// Ближний бой в слот экипировки: бита с гвоздями, топор, бензопила, катана. Собирается вместе со стволами
     /// (Survival Life → Weapons → Build Weapons). Числа есть и в таблице Docs/02_Design/Balance.md, раздел «Оружие».
     /// </summary>
     public static partial class MeleeMenu
@@ -64,6 +64,25 @@ namespace SurvivalLife.EditorTools
                     // Плашмя на спине, шиной вверх и влево
                     m.backPosition = new Vector3(0.12f, -0.22f, -0.24f);
                     m.backRotation = Quaternion.LookRotation(new Vector3(-0.42f, 0.9f, 0f), new Vector3(0.9f, 0.42f, 0f)).eulerAngles;
+                },
+            },
+            // Подарок по коду (Survival Life → Promo Codes): рецепта, лута и торговца для неё нет нарочно
+            new Tool
+            {
+                Id = "katana", DevName = "Катана", Rarity = ItemRarity.Legendary,
+                Setup = m =>
+                {
+                    Hit(m, 46f, 2.15f, 140f, 3, 0.3f, 2f);
+                    Time(m, 0.17f, 0.42f, 0.5f);
+                    m.bleedDps = 12f;
+                    m.bleedTime = 4f;
+                    m.bossDamage = 0.6f;
+                    m.swingSound = "slash_swing";
+                    m.hitSound = "slash_hit";
+                    m.sheath = ArsenalMenu.Prefab("katana_sheath");
+                    // Рукоять над правым плечом, изгиб от спины
+                    m.backPosition = new Vector3(0.2f, 0.29f, -0.2f);
+                    m.backRotation = Quaternion.LookRotation(new Vector3(0.82f, -0.57f, 0f), new Vector3(-0.57f, -0.82f, 0f)).eulerAngles;
                 },
             },
         };

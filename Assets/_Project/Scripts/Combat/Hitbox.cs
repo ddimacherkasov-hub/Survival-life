@@ -10,6 +10,8 @@ namespace SurvivalLife.Combat
         Legshot,
         /// <summary>Крит (навык героя): урон ×2. Хедшот/ноги важнее — крит ставится только на обычное попадание.</summary>
         Critical,
+        /// <summary>Кровотечение (<see cref="BleedEffect"/>): мелкий красный урон.</summary>
+        Bleed,
     }
 
     public enum HitboxZone

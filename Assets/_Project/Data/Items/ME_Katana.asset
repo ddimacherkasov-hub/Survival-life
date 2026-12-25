@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71eac0c685dc419a9f4c3a37a7b4d0b9, type: 3}
+  m_Name: ME_Katana
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.MeleeWeaponData
+  kind: 0
+  damage: 46
+  reach: 2.15
+  arc: 140
+  maxTargets: 3
+  push: 0.3
+  noiseRadius: 2
+  bleedDps: 12
+  bleedTime: 4
+  swingSound: slash_swing
+  hitSound: slash_hit
+  hitTime: 0.17
+  swingTime: 0.42
+  cooldown: 0.5
+  fuelSeconds: 0
+  bossDamage: 0.6
+  moveSpeed: 1
+  model: {fileID: 5175223410706026545, guid: 0816bf50b07807d49a58eeb1dd6333ab, type: 3}
+  sheath: {fileID: 3341310225769203092, guid: b941bb68e32fbe341821ac1b310b9193, type: 3}
+  backPosition: {x: 0.2, y: 0.29, z: -0.2}
+  backRotation: {x: 34.804016, y: 90, z: 180}

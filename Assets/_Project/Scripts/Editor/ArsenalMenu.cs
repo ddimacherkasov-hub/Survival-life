@@ -8,7 +8,7 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Модели нового оружия и обвесов: из ArsenalGuns.fbx и ArsenalTools.fbx (две общие текстуры на всё) собирает префабы
+    /// Модели нового оружия и обвесов: из ArsenalGuns.fbx, ArsenalTools.fbx и ArsenalKatana.fbx (на набор одна текстура) собирает префабы
     /// Art/Models/Arsenal/&lt;Имя&gt;.prefab с точками дула, рук и приклада. Запускается вместе с Weapons → Build Weapons.
     /// Точки можно двигать здесь: префабы каждый раз собираются заново (guid сохраняется).
     /// </summary>
@@ -47,6 +47,8 @@ namespace SurvivalLife.EditorTools
             { "bat_nails", ("BatNails", 1.2f) },
             { "fire_axe", ("FireAxe", 1.2f) },
             { "chainsaw", ("Chainsaw", 1.2f) },
+            { "katana", ("Katana", 1.2f) },
+            { "katana_sheath", ("KatanaSheath", 1.2f) }, // не предмет: ножны на спине героя
             { "att_laser", ("AttLaser", 3.5f) },
             { "att_silencer", ("AttSilencer", 2.4f) },
             { "att_grip", ("AttGrip", 3f) },
@@ -111,7 +113,7 @@ namespace SurvivalLife.EditorTools
         public static void BuildModels()
         {
             var built = new HashSet<string>();
-            foreach (string set in new[] { "ArsenalGuns", "ArsenalTools" })
+            foreach (string set in new[] { "ArsenalGuns", "ArsenalTools", "ArsenalKatana" })
             {
                 Import(set);
                 Material material = MaterialOf(set);

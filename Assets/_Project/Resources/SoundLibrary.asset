@@ -1750,6 +1750,36 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 20
+  - id: slash_hit
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 27a5c6cdede4c78498b892c1901b74f1, type: 3}
+    - {fileID: 8300000, guid: de759bcd7966aea4297346aa09160e77, type: 3}
+    - {fileID: 8300000, guid: 245eecb94e53c62469b3bd9ec0371a22, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: slash_swing
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e131cf5260bdd8445ab35edb89b3de5d, type: 3}
+    - {fileID: 8300000, guid: 8c4cf9dffb170de47af0dcd19d5d35d3, type: 3}
+    - {fileID: 8300000, guid: efce9852e73b5814fb59143c31c1f4c8, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 70
   - id: spit
     channel: 2
     clips:

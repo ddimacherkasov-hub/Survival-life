@@ -25,6 +25,7 @@ namespace SurvivalLife.UI
         [SerializeField] private float bigDamage = 60f;
         [SerializeField] private Color headshotColor = new Color(1f, 0.25f, 0.25f);
         [SerializeField] private Color legshotColor = new Color(0.55f, 0.8f, 1f);
+        [SerializeField] private Color bleedColor = new Color(1f, 0.32f, 0.28f);
         [SerializeField] private Color critColor = new Color(1f, 0.85f, 0.1f);
 
         private class Entry
@@ -117,6 +118,7 @@ namespace SurvivalLife.UI
             e.Text.color = head ? headshotColor
                 : crit ? critColor
                 : e.Kind == HitKind.Legshot ? legshotColor
+                : e.Kind == HitKind.Bleed ? bleedColor
                 : big ? bigColor : normalColor;
         }
 
@@ -198,6 +200,10 @@ namespace SurvivalLife.UI
             if (a == HitKind.Critical || b == HitKind.Critical)
             {
                 return HitKind.Critical;
+            }
+            if (a == HitKind.Bleed && b == HitKind.Bleed)
+            {
+                return HitKind.Bleed;
             }
             return a == HitKind.Legshot || b == HitKind.Legshot ? HitKind.Legshot : HitKind.Normal;
         }

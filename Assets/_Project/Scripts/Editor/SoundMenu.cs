@@ -246,7 +246,7 @@ namespace SurvivalLife.EditorTools
                 case "shot_turret": cue.volume = 0.45f; cue.cooldown = 0.06f; cue.maxVoices = 4; break;
                 case "flame_shot": cue.volume = 0.45f; cue.cooldown = 0.35f; cue.maxVoices = 2; break;
                 case "explosion": cue.volume = 1f; cue.minDistance = 12f; cue.maxDistance = 60f; cue.priority = 5; cue.maxVoices = 3; break;
-                case "weapon_swap": case "dry_fire": case "throw": cue.volume = 0.5f; cue.priority = 70; break;
+                case "weapon_swap": case "dry_fire": case "throw": case "slash_swing": cue.volume = 0.5f; cue.priority = 70; break;
                 case "stomp": cue.volume = 0.9f; cue.minDistance = 9f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "acid_geyser": cue.minDistance = 7f; break;
                 case "step_zombie_dirt": case "step_zombie_grass": case "step_zombie_concrete":

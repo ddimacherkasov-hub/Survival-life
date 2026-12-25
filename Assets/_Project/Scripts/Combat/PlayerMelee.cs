@@ -58,6 +58,7 @@ namespace SurvivalLife.Combat
         private readonly Dictionary<MeleeWeaponData, Transform> models = new Dictionary<MeleeWeaponData, Transform>();
         private BatPose pose;
         private SawPose sawPose;
+        private Transform sheath;                  // ножны: на спине всегда, даже пока клинок в руках
         private Transform posed;                   // на какую модель собрана поза
         private float startTime = float.NegativeInfinity;
         private bool landed = true;
@@ -175,6 +176,16 @@ namespace SurvivalLife.Combat
                 pair.Value.gameObject.SetActive(pair.Key == worn);
             }
             Model(worn);
+            if (sheath != null)
+            {
+                Destroy(sheath.gameObject);
+                sheath = null;
+            }
+            if (visual != null && worn.sheath != null)
+            {
+                sheath = Instantiate(worn.sheath).transform;
+                sheath.SetParent(transform, true);
+            }
         }
 
         /// <summary>Модель оружия у героя; создаётся, когда впервые понадобилась.</summary>
@@ -224,7 +235,9 @@ namespace SurvivalLife.Combat
             Direction = aim.sqrMagnitude > 0.001f ? aim.normalized : transform.forward;
             startTime = Time.time;
             landed = false;
-            SoundPlayer.Play("throw", 0.9f, Mathf.Clamp(0.8f * 0.24f / data.hitTime, 0.55f, 0.8f), data.hitTime * 0.4f);
+            // Тяжёлое гудит ниже. У клинка свой звук, его высоту не трогаем
+            float pitch = data.bleedDps > 0f ? 1f : Mathf.Clamp(0.8f * 0.24f / data.hitTime, 0.55f, 0.8f);
+            SoundPlayer.Play(data.swingSound, 0.9f, pitch, data.hitTime * 0.4f);
             return true;
         }
 
@@ -335,6 +348,11 @@ namespace SurvivalLife.Combat
                 float boss = data.bossDamage < 1f && enemy.TryGetComponent(out BossBase _) ? data.bossDamage : 1f;
                 DamageCalc.Apply(enemy, data.damage * boss * (critical ? 2f : 1f), DamageType.Physical,
                     critical ? HitKind.Critical : HitKind.Normal);
+                if (data.bleedDps > 0f && enemy != null && enemy.TryGetComponent(out HitEffect flesh)) // есть кровь — есть чем истекать
+                {
+                    flesh.Play(enemy.transform.position + Vector3.up * 0.2f, away, critical ? HitKind.Critical : HitKind.Normal);
+                    BleedEffect.Apply(enemy, data.bleedDps * boss, data.bleedTime);
+                }
                 if (enemy != null && enemy.IsAlive && enemy.TryGetComponent(out IShovable shovable))
                 {
                     // Больше вбок по взмаху не кидаем: от героя, чтобы разорвать дистанцию
@@ -345,7 +363,7 @@ namespace SurvivalLife.Combat
             if (count > 0)
             {
                 bool saw = data.kind == MeleeKind.Saw;
-                SoundPlayer.PlayAt("punch", transform.position + Direction, saw ? 0.45f : 1f, saw ? 1.15f : 0.85f);
+                SoundPlayer.PlayAt(data.hitSound, transform.position + Direction, saw ? 0.45f : 1f, saw ? 1.15f : data.bleedDps > 0f ? 1f : 0.85f);
                 IsometricCameraFollow.ShakeMain(saw ? 0.03f : 0.07f, 0.09f);
             }
             if (data.kind != MeleeKind.Saw)
@@ -412,6 +430,10 @@ namespace SurvivalLife.Combat
 
         private void LateUpdate()
         {
+            if (sheath != null && !visual.IsDead)
+            {
+                Carry(sheath, worn);
+            }
             Transform model = visual != null && !visual.IsDead ? Model(data) : null;
             if (model == null)
             {

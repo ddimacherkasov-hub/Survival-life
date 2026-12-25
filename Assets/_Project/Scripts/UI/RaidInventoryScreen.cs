@@ -486,6 +486,10 @@ namespace SurvivalLife.UI
             if (item.melee != null)
             {
                 lines.Add(Loc.Format("ui.raid.bag.stat.melee", Mathf.RoundToInt(item.melee.damage), item.melee.maxTargets));
+                if (item.melee.bleedDps > 0f)
+                {
+                    lines.Add(Loc.Format("ui.raid.bag.stat.bleed", Mathf.RoundToInt(item.melee.bleedDps * item.melee.bleedTime), item.melee.bleedTime));
+                }
             }
             else if (item.category == ItemCategory.Equipment)
             {
