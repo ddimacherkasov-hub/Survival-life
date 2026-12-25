@@ -940,6 +940,8 @@ namespace SurvivalLife.Localization
             { "ui.raid.leave_note", "Рюкзак, патроны и здоровье останутся как есть. Добыча и опыт станут твоими, только когда вернёшься на ферму." },
             { "ui.raid.leave_home", "Домой, на ферму" },
             { "ui.raid.leave_stay", "Остаться здесь" },
+            { "ui.raid.leave_boss_alive", "Босс не побеждён" },
+            { "ui.raid.leave_not_passed", "Ещё не пройдена" },
             { "ui.raid.conveyor_off", "Лента остановлена" },
             { "ui.map.zone.checkpoint", "КПП и стоянка фур" },
             { "ui.map.zone.cattleyard", "Скотный двор" },

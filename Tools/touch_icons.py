@@ -288,6 +288,28 @@ def melee():
     save(surface, 'melee')
 
 
+def lock():
+    """Навесной замок: дужка, корпус и скважина (серые локации в окне «Куда дальше?»)."""
+    surface, ctx = canvas()
+
+    def shackle(c):
+        c.new_path()
+        c.move_to(84, 130)
+        c.line_to(84, 88)
+        c.arc(128, 88, 44, math.pi, 2 * math.pi)
+        c.line_to(172, 130)
+    lines(ctx, shackle, 20)
+    shape(ctx, lambda c: rounded(c, 50, 116, 206, 230, 22))
+    ctx.set_source_rgb(*INK)
+    ctx.arc(128, 160, 16, 0, 2 * math.pi)
+    ctx.fill()
+    ctx.set_line_width(14)
+    ctx.move_to(128, 164)
+    ctx.line_to(128, 196)
+    ctx.stroke()
+    save(surface, 'lock')
+
+
 def stick_base():
     """Основа стика: тёмный круг, светлый ободок и четыре метки направлений."""
     surface, ctx = canvas()
@@ -324,6 +346,6 @@ def stick_knob():
 
 
 if __name__ == '__main__':
-    for make in (fire, reload, melee, grenade, cycle, swap, bag, heal, disc, ring, stick_base, stick_knob):
+    for make in (fire, reload, melee, grenade, cycle, swap, bag, heal, lock, disc, ring, stick_base, stick_knob):
         make()
     print('ok →', os.path.normpath(OUT))

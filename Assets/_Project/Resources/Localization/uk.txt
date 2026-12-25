@@ -898,6 +898,8 @@ ui.raid.leave_title	КУДИ ДАЛІ?
 ui.raid.leave_note	Рюкзак, набої та здоров’я залишаться як є. Здобич і досвід стануть твоїми, лише коли повернешся на ферму.
 ui.raid.leave_home	Додому, на ферму
 ui.raid.leave_stay	Залишитися тут
+ui.raid.leave_boss_alive	Боса не переможено
+ui.raid.leave_not_passed	Ще не пройдена
 ui.raid.conveyor_off	Стрічку зупинено
 ui.map.zone.checkpoint	КПП і стоянка фур
 ui.map.zone.cattleyard	Скотний двір

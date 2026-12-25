@@ -38,6 +38,21 @@ namespace SurvivalLife.Save
             return result;
         }
 
+        /// <summary>Что показать в выборе на выходе: все локации по порядку, кроме этой и ещё не найденного лагеря рейдеров.</summary>
+        public List<LocationData> OtherLocations()
+        {
+            var result = new List<LocationData>();
+            LocationData here = CurrentLocation;
+            foreach (LocationData location in locationDatabase.Locations)
+            {
+                if (location != null && location != here && !IsLocationHidden(location))
+                {
+                    result.Add(location);
+                }
+            }
+            return result;
+        }
+
         /// <summary>Уйти на другую зачищенную локацию со всем, что при герое.</summary>
         public bool Travel(LocationData location, RaidTrip trip)
         {

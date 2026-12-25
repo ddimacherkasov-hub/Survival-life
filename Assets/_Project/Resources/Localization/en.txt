@@ -898,6 +898,8 @@ ui.raid.leave_title	WHERE TO NEXT?
 ui.raid.leave_note	Backpack, ammo and health stay as they are. Loot and XP become yours only when you return to the farm.
 ui.raid.leave_home	Home, to the farm
 ui.raid.leave_stay	Stay here
+ui.raid.leave_boss_alive	Boss not defeated
+ui.raid.leave_not_passed	Not cleared yet
 ui.raid.conveyor_off	Conveyor stopped
 ui.map.zone.checkpoint	Checkpoint & trucks
 ui.map.zone.cattleyard	Cattle yard

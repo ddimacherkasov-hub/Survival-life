@@ -169,7 +169,7 @@ namespace SurvivalLife.Raid
                 zone.GoHome();
                 return;
             }
-            exits.choice.Open(zone, targets);
+            exits.choice.Open(zone, GameSession.Instance.OtherLocations(), targets);
         }
     }
 }
