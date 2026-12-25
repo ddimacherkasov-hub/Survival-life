@@ -199,7 +199,7 @@ namespace SurvivalLife.Visual
             if (screamRateId != 0) animator.SetFloat(screamRateId, 1f / Mathf.Max(.01f, windup));
             if (hitId != 0) animator.ResetTrigger(hitId);
             nextHit = Time.time + windup;
-            animator.SetTrigger(screamId);
+            if (!Again("Scream")) animator.SetTrigger(screamId); // визг сразу за криком — новый замах, а не хвост старого
         }
 
         public void Shoot() => Trigger(shootId);
@@ -221,7 +221,34 @@ namespace SurvivalLife.Visual
                 return;
             }
             ActionRate(name, windup);
-            Trigger(id);
+            if (!Again(name))
+            {
+                Trigger(id);
+            }
+        }
+
+        /// <summary>
+        /// Начать действие сразу, если оно ещё не доиграло (второй топот, вторая волна, второй веер) или идёт смена клипов
+        /// (крюк сразу после рывка): в то же состояние аниматор сам не переходит, а во время смены триггер ждёт, и тело
+        /// отставало бы от удара. false — ничего не мешает, хватит обычного триггера.
+        /// </summary>
+        public bool Again(string state)
+        {
+            if (dead || animator == null)
+            {
+                return false;
+            }
+            int id = Animator.StringToHash(state);
+            for (int layer = 0; layer < animator.layerCount; layer++)
+            {
+                if (animator.HasState(layer, id) &&
+                    (animator.IsInTransition(layer) || animator.GetCurrentAnimatorStateInfo(layer).shortNameHash == id))
+                {
+                    animator.CrossFadeInFixedTime(id, 0.08f, layer, 0f);
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Сменить скорость уже идущего действия: замах был коротким, а рука возвращается не спеша.</summary>

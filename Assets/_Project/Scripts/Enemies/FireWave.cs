@@ -101,7 +101,8 @@ namespace SurvivalLife.Enemies
                 }
                 Vector3 d = h.transform.position - transform.position;
                 d.y = 0f;
-                if (Mathf.Abs(d.magnitude - radius) <= 1f)
+                // Дальше красного круга не достаёт (0.4 — тело героя); раньше обжигало ещё метр за краем
+                if (Mathf.Abs(d.magnitude - radius) <= 1f && d.magnitude <= maxRadius + 0.4f)
                 {
                     hitPlayer = true;
                     h.TakeDamage(damage);

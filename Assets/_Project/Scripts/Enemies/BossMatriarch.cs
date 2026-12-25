@@ -85,6 +85,7 @@ namespace SurvivalLife.Enemies
         private float actionEndTime;
         private Vector3 aimPoint;
         private bool secondSpit;
+        private float secondSpitSwing = -1f; // когда откидываться для второго веера
         private Vector3 home;
         private float nextSpit;
         private float nextLob;
@@ -126,6 +127,14 @@ namespace SurvivalLife.Enemies
                     {
                         born = true;
                         DropLarva();
+                    }
+                }
+                if (secondSpitSwing >= 0f && Time.time >= secondSpitSwing)
+                {
+                    secondSpitSwing = -1f;
+                    if (Visual != null && !Visual.Again("Spit"))
+                    {
+                        Visual.Attack();
                     }
                 }
                 if (current != MatriarchAction.BurstWindup && current != MatriarchAction.Birth)
@@ -211,7 +220,7 @@ namespace SurvivalLife.Enemies
                         current = MatriarchAction.SpitWindup;
                         actionEndTime = Time.time + Hard.comboWindup;
                         aimPoint = target.transform.position;
-                        Visual?.Attack();
+                        secondSpitSwing = actionEndTime - spitWindup; // клип рассчитан на замах 0.4 с: плюёт ровно к вееру
                         break;
                     }
                     secondSpit = false;
@@ -274,7 +283,7 @@ namespace SurvivalLife.Enemies
             body?.Die();
         }
 
-        private const float MinSpitStep = 11f;
+        private const float MinSpitStep = 15f;
         private const float HardLobRange = 34f; // дальше винтовки (32 м): безопасного места для стрельбы издали нет
 
         private void SpitFan()

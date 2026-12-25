@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: BD_Screamer
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 1.5
+  health: 1.25
   damage: 1.3
   speed: 1
-  cooldown: 0.8
+  cooldown: 1
   enrageAt: 0.6
   lead: 0
   extraShots: 0
-  extraMinions: 1
+  extraMinions: 0
   comboRepeats: 0
   comboWindup: 0.9
   comboRadius: 0
-  lineCooldown: 6
+  lineCooldown: 8
   lineWindup: 1
   lineLength: 20
   lineWidth: 3

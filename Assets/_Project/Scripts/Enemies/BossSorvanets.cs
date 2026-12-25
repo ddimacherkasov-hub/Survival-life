@@ -324,13 +324,16 @@ namespace SurvivalLife.Enemies
             {
                 start = body.HandPoint;
             }
-            TelegraphMarker.Spawn(point, grenadeRadius, grenadeFuse, telegraphMaterial);
+            Vector3 aim = point + Vector3.up * 0.15f;
+            Vector3 lands = ThrownProjectile.LandingPoint(start, aim, 1f); // могло поймать укрытие — круг там, где рванёт
+            lands.y = point.y;
+            TelegraphMarker.Spawn(lands, grenadeRadius, grenadeFuse, telegraphMaterial);
             ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
             if (body != null)
             {
                 body.Dress(grenade.gameObject);
             }
-            grenade.Launch(start, point + Vector3.up * 0.15f, 1f);
+            grenade.Launch(start, aim, 1f);
         }
 
         /// <summary>Рука не торчит сквозь стену: иначе граната полетела бы с той стороны.</summary>

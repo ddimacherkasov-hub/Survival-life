@@ -27,6 +27,31 @@ namespace SurvivalLife.Combat
             OnLaunched();
         }
 
+        /// <summary>
+        /// Где снаряд на самом деле остановится (на земле): по пути его может поймать укрытие.
+        /// Красный круг надо рисовать здесь, а не там, куда целились.
+        /// </summary>
+        public static Vector3 LandingPoint(Vector3 start, Vector3 target, float flightTime)
+        {
+            const float step = 1f / 60f;
+            flightTime = Mathf.Max(0.1f, flightTime);
+            Vector3 speed = (target - start) / flightTime - 0.5f * flightTime * Physics.gravity;
+            Vector3 at = start;
+            for (float t = 0f; t < flightTime * 2f && (at.y > GroundHeight || t <= 0f); t += step)
+            {
+                speed += Physics.gravity * step;
+                Vector3 move = speed * step;
+                if (Physics.Raycast(at, move.normalized, out RaycastHit hit, move.magnitude,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    at = hit.point + hit.normal * GroundHeight;
+                    break;
+                }
+                at += move;
+            }
+            return new Vector3(at.x, 0f, at.z);
+        }
+
         /// <summary>Сразу после броска.</summary>
         protected virtual void OnLaunched()
         {

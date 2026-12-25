@@ -198,6 +198,8 @@ namespace SurvivalLife.Enemies
         // ---------- Рывок ----------
 
         private const float EarlyCallAt = 0.8f;
+        private const float HeroBody = 0.4f;
+        private float ChargeReach => 0.75f * BodyScale + 0.6f; // задевает героя на таком расстоянии; полоса — столько же без тела героя
 
         private void StartCharge(Vector3 targetPos, float windup)
         {
@@ -206,7 +208,7 @@ namespace SurvivalLife.Enemies
             chargeLength = Mathf.Max(2f, obstacle);
             current = ButcherAction.ChargeWindup;
             actionEndTime = Time.time + windup;
-            TelegraphMarker.SpawnLine(transform.position, actionDirection, chargeLength + 1f, 2.2f * BodyScale * 0.6f,
+            TelegraphMarker.SpawnLine(transform.position, actionDirection, chargeLength + 1f, (ChargeReach - HeroBody) * 2f,
                 windup, telegraphMaterial);
             Visual?.Action("ChargeWindup", windup); // роет землю и пригибается — срывается ровно к концу линии
         }
@@ -217,7 +219,7 @@ namespace SurvivalLife.Enemies
             float obstacle = DistanceToObstacle(actionDirection, step + 0.2f, out Collider hitCollider);
 
             // Задел героя — урон и отбрасывание вбок (один раз за рывок)
-            if (!chargeHitPlayer && target != null && FlatDistance(target.transform.position) <= 0.75f * BodyScale + 0.6f)
+            if (!chargeHitPlayer && target != null && FlatDistance(target.transform.position) <= ChargeReach)
             {
                 chargeHitPlayer = true;
                 target.TakeDamage(Damage(chargeDamage));
