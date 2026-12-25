@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
@@ -10,6 +11,7 @@ namespace SurvivalLife.Core
     /// Клавиши ПК, которые игрок меняет в настройках («Управление» → «Клавиши»). Каждое действие узнаётся по клавише,
     /// заданной в коде: собрал <see cref="InputAction"/> — позвал <see cref="Track"/>, дальше замена подставляется сама.
     /// Стрелки, цифры и вторые клавиши (I — рюкзак) не меняются, но уступают, если игрок занял их под другое действие.
+    /// Камера рейда и «Действие на базе» никогда не нужны сразу, поэтому могут делить клавишу (E).
     /// Геймпад и экранные кнопки не затрагиваются. Хранится в <see cref="GameSettings"/> (id действий не менять).
     /// </summary>
     [AutoStaticsCleanup]
@@ -19,14 +21,24 @@ namespace SurvivalLife.Core
 
         public const string Fire = "fire";
         public const string SeeThrough = "see_through";
+        public const string Interact = "interact";
+        public const string CameraLeft = "cam_left";
+        public const string CameraRight = "cam_right";
+
+        /// <summary>Свободные буквы: на них уходит действие, если его клавишу заняли, а поменяться местами нельзя.</summary>
+        private static readonly string[] Spare = { "x", "v", "z", "n", "y", "u", "j", "k", "l", "o", "p" };
+
+        /// <summary>Номер набора клавиш по умолчанию. 2 — на Q и E камера рейда, смена оружия — C.</summary>
+        private const int Layout = 2;
 
         /// <summary>id действия → клавиша по умолчанию. Порядок — как в окне настроек.</summary>
         private static readonly string[,] Defaults =
         {
             { "move_up", "w" }, { "move_down", "s" }, { "move_left", "a" }, { "move_right", "d" },
-            { "interact", "e" }, { Fire, "space" }, { "reload", "r" }, { "melee", "f" }, { "swap", "q" },
+            { Interact, "e" }, { Fire, "space" }, { "reload", "r" }, { "melee", "f" }, { "swap", "c" },
             { "ammo", "b" }, { "grenade", "g" }, { "grenade_next", "t" }, { "heal", "h" },
             { "bag", "tab" }, { "map", "m" }, { SeeThrough, "leftAlt" },
+            { CameraLeft, "q" }, { CameraRight, "e" },
         };
 
         private static readonly List<WeakReference<InputAction>> tracked = new List<WeakReference<InputAction>>();
@@ -64,10 +76,14 @@ namespace SurvivalLife.Core
                 return;
             }
             var changes = new Dictionary<string, string> { [id] = Stored(index, path) };
-            int other = Owner(path);
-            if (other >= 0)
+            for (int other = 0; other < Count; other++)
             {
-                changes[IdAt(other)] = Stored(other, old);
+                if (PathOf(other) != path || !Clash(other, index))
+                {
+                    continue;
+                }
+                // Прежнюю клавишу может держать третий (E — и камера, и «Действие на базе»): тогда берём свободную
+                changes[IdAt(other)] = Stored(other, IsTaken(old, other, index) ? SpareKey() : old);
             }
             GameSettings.SetKeyPaths(changes);
             ApplyAll();
@@ -111,6 +127,62 @@ namespace SurvivalLife.Core
             }
             string saved = GameSettings.KeyPath(IdAt(index));
             return string.IsNullOrEmpty(saved) ? Default(index) : saved;
+        }
+
+        /// <summary>Могут ли два действия понадобиться в одном месте — тогда клавиша у них разная.</summary>
+        private static bool Clash(int a, int b)
+        {
+            return a != b && !(IsBaseOnly(a) && IsCamera(b)) && !(IsBaseOnly(b) && IsCamera(a));
+        }
+
+        private static bool IsBaseOnly(int index) => IdAt(index) == Interact;
+
+        private static bool IsCamera(int index) => IdAt(index) == CameraLeft || IdAt(index) == CameraRight;
+
+        /// <summary>Помешает ли клавиша <paramref name="path"/> действию <paramref name="index"/>; <paramref name="except"/> её как раз отпускает.</summary>
+        private static bool IsTaken(string path, int index, int except = -1)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                if (i != except && Clash(i, index) && PathOf(i) == path)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static string SpareKey()
+        {
+            foreach (string key in Spare)
+            {
+                if (Owner(Device + key) < 0)
+                {
+                    return Device + key;
+                }
+            }
+            return Device + "f1"; // занять все буквы разом нельзя: действий меньше
+        }
+
+        /// <summary>
+        /// Клавиши по умолчанию сменились, а игрок уже назначал свои: его выбор остаётся, а новое действие,
+        /// которому не досталось своей клавиши, уходит на свободную. Один раз.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void UpdateLayout()
+        {
+            if (GameSettings.KeyLayout >= Layout)
+            {
+                return;
+            }
+            GameSettings.KeyLayout = Layout;
+            for (int i = 0; i < Count; i++)
+            {
+                if (string.IsNullOrEmpty(GameSettings.KeyPath(IdAt(i))) && IsTaken(PathOf(i), i))
+                {
+                    GameSettings.SetKeyPaths(new Dictionary<string, string> { [IdAt(i)] = SpareKey() });
+                }
+            }
         }
 
         /// <summary>Какое действие сейчас на этой клавише; −1 — свободна.</summary>

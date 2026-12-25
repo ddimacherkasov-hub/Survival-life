@@ -16,7 +16,7 @@ namespace SurvivalLife.UI
         private float hideAt;
 
         /// <summary>Показать надпись (уже переведённый текст: Loc.Get).</summary>
-        public static void Show(string message)
+        public static void Show(string message, float seconds = ShowSeconds)
         {
             if (string.IsNullOrEmpty(message))
             {
@@ -28,7 +28,7 @@ namespace SurvivalLife.UI
                 notice = Create();
             }
             notice.label.text = message;
-            notice.hideAt = Time.unscaledTime + ShowSeconds;
+            notice.hideAt = Time.unscaledTime + seconds;
             notice.gameObject.SetActive(true);
         }
 

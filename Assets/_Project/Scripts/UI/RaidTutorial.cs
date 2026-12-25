@@ -15,7 +15,7 @@ namespace SurvivalLife.UI
     /// (<see cref="TutorialBanner"/>, <see cref="TutorialFlow"/>). На ПК вместо кнопки — клавиша на жёлтой плашке.
     /// Сначала срочное (рана, зомби, пустой магазин), остальное — по порядку: пройтись, обыскать, рюкзак, ещё ящики, домой.
     /// Состояние общее с базой — <c>CampState.tutorial</c>. id шагов (в сохранении — не менять): raid_move, raid_shoot,
-    /// raid_reload, raid_melee, raid_heal, raid_hold, raid_weapon, raid_ammo, raid_loot, raid_bag, raid_crates, raid_extract.
+    /// raid_reload, raid_melee, raid_heal, raid_hold, raid_weapon, raid_ammo, raid_loot, raid_bag, raid_crates, raid_extract, raid_camera.
     /// </summary>
     public class RaidTutorial : MonoBehaviour
     {
@@ -46,6 +46,7 @@ namespace SurvivalLife.UI
         private ExitChoiceWindow exitChoice;
         private ItemBarHud itemBar;
         private BossHealthBar bossBar;
+        private RaidCameraControl cameraControl;
         private GameObject touchControls;
         private LootContainer[] crates = new LootContainer[0];
 
@@ -168,6 +169,8 @@ namespace SurvivalLife.UI
             Add("raid_loot", () => NearestCrate() != null, () => cratesOpened > 0, CrateTarget, null);
             Add("raid_bag", () => cratesOpened > 0 || TutorialFlow.IsDone("raid_loot"), () => openedBag,
                 () => Button("BagButton"), () => KeyBindings.Label("bag"));
+            Add("raid_camera", () => TutorialFlow.IsDone("raid_bag") && Calm, () => CameraUsed, null,
+                () => KeyBindings.Label(KeyBindings.CameraLeft) + "  " + KeyBindings.Label(KeyBindings.CameraRight)).Sticky = false;
             Add("raid_extract", () => TutorialFlow.IsDone("raid_bag") && (TutorialFlow.IsDone("raid_crates") || BagFull || NearestCrate() == null)
                                       || Time.time - startTime >= ExtractAfterSeconds,
                 PlayerInExit, ExitTarget, null);
@@ -196,6 +199,18 @@ namespace SurvivalLife.UI
         }
 
         private string HintKey(string id) => "tutorial." + id + (Touch ? ".hint.touch" : ".hint.pc");
+
+        private bool CameraUsed
+        {
+            get
+            {
+                if (cameraControl == null)
+                {
+                    cameraControl = FindAnyObjectByType<RaidCameraControl>();
+                }
+                return cameraControl != null && cameraControl.Used;
+            }
+        }
 
         private bool Calm => !EnemyWithin(EnemyNoticeRadius);
 

@@ -204,6 +204,9 @@ tutorial.raid_crates.hint.pc	Йди за стрілкою. Що більше з�
 tutorial.raid_bag.task	Відкрий рюкзак
 tutorial.raid_bag.hint.touch	Кнопка праворуч угорі. Там видно здобич, там же вдягають броню.
 tutorial.raid_bag.hint.pc	Тисни {key:bag}. Там видно здобич, там же вдягають броню.
+tutorial.raid_camera.task	Озирнися
+tutorial.raid_camera.hint.touch	Двома пальцями по вільному місцю: крути, щоб зазирнути за ріг, зводь і розводь — далі та ближче.
+tutorial.raid_camera.hint.pc	Тримай {key:cam_left} або {key:cam_right}, щоб зазирнути за ріг. Коліщатко миші — ближче й далі. Змінити зброю — {key:swap}.
 tutorial.raid_extract.task	Повертайся додому
 tutorial.raid_extract.hint.touch	Йди за стрілкою до зеленого кола і постій у ньому. Загинеш — здобич пропаде.
 tutorial.raid_extract.hint.pc	Йди за стрілкою до зеленого кола і постій у ньому. Загинеш — здобич пропаде.
@@ -1277,7 +1280,7 @@ ui.settings.keys	Клавіші
 ui.keys.title	Клавіші
 ui.keys.hint	Обери дію, потім натисни нову клавішу. Зайняті клавіші поміняються місцями
 ui.keys.press	{0}: натисни клавішу. Esc — скасувати
-ui.keys.fixed	Завжди працюють: стрілки, цифри 1–3, миша (ліва кнопка — вогонь, права — кидок)
+ui.keys.fixed	Завжди працюють: стрілки, цифри 1–3, миша (ліва кнопка — вогонь, права — кидок, коліщатко — камера ближче й далі)
 ui.keys.reset	Повернути як було
 ui.keys.move_up	Вперед
 ui.keys.move_down	Назад
@@ -1295,6 +1298,8 @@ ui.keys.heal	Лікуватися
 ui.keys.bag	Рюкзак
 ui.keys.map	Карта
 ui.keys.see_through	Просвіт навколо героя
+ui.keys.cam_left	Камера ліворуч
+ui.keys.cam_right	Камера праворуч
 ui.layout.hint	Тягни кнопки, куди зручно
 ui.layout.done	Готово
 ui.layout.reset	Скинути
@@ -1308,6 +1313,7 @@ ui.settings.language_note	Уже відкриті вікна в грі змін�
 ui.settings.damage_numbers	Цифри шкоди
 ui.settings.camera_shake	Тряска камери
 ui.settings.text_size	Розмір тексту
+ui.settings.camera_height	Висота камери в рейді
 ui.settings.text_size.0	Звичайний
 ui.settings.text_size.1	Великий
 ui.settings.text_size.2	Дуже великий

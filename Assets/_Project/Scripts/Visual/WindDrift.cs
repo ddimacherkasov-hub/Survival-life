@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SurvivalLife.Combat;
+using SurvivalLife.Core;
 using UnityEngine;
 
 namespace SurvivalLife.Visual
@@ -36,7 +37,11 @@ namespace SurvivalLife.Visual
         private readonly Collider[] around = new Collider[8];
         private float[] dustRate;
         private Transform hero;
+        private IsometricCameraFollow view;
         private float nextWeed;
+
+        /// <summary>Камеру отдалили — край кадра дальше.</summary>
+        private float HideDistance => hideDistance * (view != null ? Mathf.Max(1f, view.Zoom) : 1f);
 
         private void Start()
         {
@@ -47,6 +52,7 @@ namespace SurvivalLife.Visual
                 return;
             }
             hero = go.transform;
+            view = FindAnyObjectByType<IsometricCameraFollow>();
             dustRate = new float[dust.Length];
             for (int i = 0; i < dust.Length; i++)
             {
@@ -104,7 +110,7 @@ namespace SurvivalLife.Visual
         private bool Launch(Weed weed)
         {
             Vector3 along = wind.normalized, across = new Vector3(-along.z, 0f, along.x);
-            Vector3 p = hero.position - along * (hideDistance - 2f) + across * Random.Range(-9f, 9f);
+            Vector3 p = hero.position - along * (HideDistance - 2f) + across * Random.Range(-9f, 9f);
             p.y = weed.Radius;
             if (Mathf.Abs(p.x) > halfArea.x || Mathf.Abs(p.z) > halfArea.y ||
                 Physics.OverlapSphereNonAlloc(p + Vector3.up * 0.4f, weed.Radius, around, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) > 0)
@@ -123,7 +129,7 @@ namespace SurvivalLife.Visual
         {
             Vector3 p = weed.Body.position, flat = p - hero.position;
             flat.y = 0f;
-            if (flat.sqrMagnitude > hideDistance * hideDistance)
+            if (flat.sqrMagnitude > HideDistance * HideDistance)
             {
                 weed.Active = false;
                 weed.Body.gameObject.SetActive(false);

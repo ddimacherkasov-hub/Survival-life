@@ -14,7 +14,9 @@ namespace SurvivalLife.UI
     /// </summary>
     public class KeysWindow : MonoBehaviour
     {
-        private const int PerColumn = 8;
+        private const int PerColumn = 9;
+        private const float RowStep = 64f;
+        private const float RowHeight = 58f;
         private const float RowWidth = 640f;
 
         private static Color RowColor => new Color(0.20f, 0.185f, 0.16f, 1f);
@@ -63,13 +65,13 @@ namespace SurvivalLife.UI
             for (int i = 0; i < KeyBindings.Count; i++)
             {
                 int index = i;
-                var position = new Vector2((i / PerColumn - 0.5f) * (RowWidth + 20f), 290f - i % PerColumn * 72f);
-                Button row = MenuUi.Button(panel, "Key_" + KeyBindings.IdAt(i), string.Empty, position, new Vector2(RowWidth, 64f),
+                var position = new Vector2((i / PerColumn - 0.5f) * (RowWidth + 20f), 292f - i % PerColumn * RowStep);
+                Button row = MenuUi.Button(panel, "Key_" + KeyBindings.IdAt(i), string.Empty, position, new Vector2(RowWidth, RowHeight),
                     () => Wait(index), RowColor);
                 rows[i] = row.GetComponent<Image>();
                 UiSkin.Set(rows[i], UiPlate.Kind.Row, 5f, false);
                 MenuUi.Label(row.transform, "Name", Loc.Get("ui.keys." + KeyBindings.IdAt(i)), 30, TextAnchor.MiddleLeft,
-                    new Vector2(-98f, 0f), new Vector2(400f, 64f));
+                    new Vector2(-98f, 0f), new Vector2(400f, RowHeight));
                 labels[i] = row.transform.Find("Text").GetComponent<Text>();
                 labels[i].fontSize = 30;
                 labels[i].rectTransform.anchoredPosition = new Vector2(208f, 0f);
@@ -84,8 +86,8 @@ namespace SurvivalLife.UI
                 groove.raycastTarget = false;
                 UiSkin.Set(groove, UiPlate.Kind.Groove, 3f, false);
             }
-            MenuUi.Label(panel, "Fixed", Loc.Get("ui.keys.fixed"), 26, TextAnchor.MiddleCenter, new Vector2(0f, -286f),
-                new Vector2(1280f, 40f), MenuUi.DimTextColor);
+            MenuUi.Label(panel, "Fixed", Loc.Get("ui.keys.fixed"), 26, TextAnchor.MiddleCenter, new Vector2(0f, -288f),
+                new Vector2(1280f, 68f), MenuUi.DimTextColor);
             MenuUi.Button(panel, "ResetKeys", Loc.Get("ui.keys.reset"), new Vector2(-250f, -376f), new Vector2(460f, 86f), () =>
             {
                 KeyBindings.ResetAll();

@@ -290,10 +290,11 @@ namespace SurvivalLife.UI
             AddToggle("ui.settings.camera_shake", () => GameSettings.CameraShake, GameSettings.SetCameraShake);
             AddStepper("ui.settings.text_size", () => GameSettings.SetTextSize(GameSettings.TextSize - 1),
                 () => GameSettings.SetTextSize(GameSettings.TextSize + 1), () => Loc.Get("ui.settings.text_size." + GameSettings.TextSize));
+            AddPercent("ui.settings.camera_height", () => GameSettings.CameraHeight, GameSettings.SetCameraHeight,
+                GameSettings.MinCameraHeight, GameSettings.MaxCameraHeight, 0.1f);
             if (onResetProgress != null)
             {
-                row++;
-                Vector2 pos = NextRow();
+                Vector2 pos = NextRow() + new Vector2(0f, -10f);
                 MenuUi.Button(body, "ResetProgress", Loc.Get("ui.settings.reset_progress"), pos,
                     new Vector2(640f, 84f), AskReset, MenuUi.DangerColor, 36);
             }

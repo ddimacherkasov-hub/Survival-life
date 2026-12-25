@@ -44,6 +44,7 @@ namespace SurvivalLife.Core
         private static bool autoAim;
         private static bool damageNumbers;
         private static bool cameraShake;
+        private static float cameraHeight;
         private static int textSize;
         private static string language;
 
@@ -65,6 +66,11 @@ namespace SurvivalLife.Core
         public static bool AutoAim { get { Init(); return autoAim; } }
         public static bool DamageNumbers { get { Init(); return damageNumbers; } }
         public static bool CameraShake { get { Init(); return cameraShake; } }
+        public const float MinCameraHeight = 0.7f;
+        /// <summary>Дальше не пускаем: в бою видно слишком много, а за забором локаций кончается местность.</summary>
+        public const float MaxCameraHeight = 1.3f;
+        /// <summary>Высота камеры в рейде, доля обычной. Её же меняют колесо и щипок.</summary>
+        public static float CameraHeight { get { Init(); return cameraHeight; } }
         /// <summary>Размер текста: 0 — обычный, 1 — крупный, 2 — очень крупный.</summary>
         public static int TextSize { get { Init(); return textSize; } }
         public static float TextScale => 1f + 0.15f * TextSize;
@@ -131,6 +137,7 @@ namespace SurvivalLife.Core
             autoAim = PlayerPrefs.GetInt(Prefix + "auto_aim", 1) == 1;
             damageNumbers = PlayerPrefs.GetInt(Prefix + "damage_numbers", 1) == 1;
             cameraShake = PlayerPrefs.GetInt(Prefix + "camera_shake", 1) == 1;
+            cameraHeight = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "camera_height", 1f), MinCameraHeight, MaxCameraHeight);
             textSize = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "text_size", 0), 0, 2);
             language = PlayerPrefs.GetString(Prefix + "language", SystemLanguageCode());
         }
@@ -306,6 +313,7 @@ namespace SurvivalLife.Core
         public static void SetAutoAim(bool value) => SetBool("auto_aim", ref autoAim, value, false);
         public static void SetDamageNumbers(bool value) => SetBool("damage_numbers", ref damageNumbers, value, false);
         public static void SetCameraShake(bool value) => SetBool("camera_shake", ref cameraShake, value, false);
+        public static void SetCameraHeight(float value) => SetFloat("camera_height", ref cameraHeight, Mathf.Clamp(value, MinCameraHeight, MaxCameraHeight), false);
 
         public static void SetTextSize(int value)
         {
@@ -422,6 +430,13 @@ namespace SurvivalLife.Core
 
         /// <summary>Своя клавиша действия (см. <see cref="KeyBindings"/>); пусто — по умолчанию.</summary>
         public static string KeyPath(string id) => PlayerPrefs.GetString(Prefix + "key." + id, string.Empty);
+
+        /// <summary>Под какой набор клавиш по умолчанию записан выбор игрока (<see cref="KeyBindings"/>).</summary>
+        public static int KeyLayout
+        {
+            get => PlayerPrefs.GetInt(Prefix + "key_layout", 1);
+            set => PlayerPrefs.SetInt(Prefix + "key_layout", value);
+        }
 
         /// <summary>Сохранить клавиши (null — вернуть по умолчанию) и обновить подсказки.</summary>
         public static void SetKeyPaths(IEnumerable<KeyValuePair<string, string>> paths)

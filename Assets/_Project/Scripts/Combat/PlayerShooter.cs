@@ -20,7 +20,7 @@ namespace SurvivalLife.Combat
     /// Перезарядка: R / кнопка West геймпада / экранная кнопка, или автоматически при пустом магазине.
     /// Тип патронов (обычные/бронебойные/зажигательные): B / крестовина вниз / ДОЛГОЕ нажатие перезарядки / ячейка
     /// на экране (<c>ItemBarHud</c>). Старые патроны уходят из магазина в подсумок, когда вставлены новые.
-    /// Смена оружия: Q / колесо мыши / 1-5 / левый бампер геймпада / экранная кнопка.
+    /// Смена оружия: C / 1-5 / левый бампер геймпада / экранная кнопка.
     /// Оружие — три слота (<see cref="Inventory.Weapons"/>); бесплатный пистолет (<see cref="weapon"/>) занимает один, пока есть место.
     /// Патроны для перезарядки берутся из рюкзака (ammoItem оружия). Удар битой — <see cref="PlayerMelee"/>.
     /// </summary>
@@ -252,7 +252,7 @@ namespace SurvivalLife.Combat
             ammoAction.AddBinding("<Gamepad>/dpad/down");
 
             swapAction = new InputAction("SwapWeapon", InputActionType.Button);
-            swapAction.AddBinding("<Keyboard>/q");
+            swapAction.AddBinding("<Keyboard>/c");
             swapAction.AddBinding("<Gamepad>/leftShoulder");
 
             selectActions = new InputAction[5];
@@ -698,16 +698,6 @@ namespace SurvivalLife.Combat
                 {
                     SelectWeapon(i);
                     return;
-                }
-            }
-
-            Mouse mouse = Mouse.current;
-            if (mouse != null && !Application.isMobilePlatform && !IsPointerOverUI())
-            {
-                float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > 0.01f)
-                {
-                    SelectWeapon(currentIndex + (scroll > 0f ? 1 : -1));
                 }
             }
         }
