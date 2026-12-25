@@ -622,6 +622,8 @@ namespace SurvivalLife.Camp
             renderer.SetPropertyBlock(block);
         }
 
+        public Button ExitButton => exitButton;
+
 #if UNITY_EDITOR
         public void SetupInEditor(CampController controller, BaseCameraController cameraControl, Material roomMaterial,
             Button exit, Text exitText)
@@ -640,7 +642,6 @@ namespace SurvivalLife.Camp
             tentYard = yardOfTent;
         }
 
-        public Button ExitButton => exitButton;
         public Vector3 HouseOrigin => houseOrigin;
         public Vector3 TentOrigin => roomsOrigin;
 #endif
