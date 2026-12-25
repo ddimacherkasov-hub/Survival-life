@@ -68,9 +68,130 @@ namespace SurvivalLife.Raid
                                     s.component.GetComponentInParent<NavMeshAgent>() != null ||
                                     s.component.GetComponentInParent<NavMeshObstacle>() != null));
 
-            NavMeshBuildSettings settings = NavMesh.GetSettingsByID(agentTypeId);
-            return NavMeshBuilder.BuildNavMeshData(
-                settings, sources, new Bounds(Vector3.zero, size), transform.position, Quaternion.identity);
+            NavMeshData data = Build(sources);
+            // Крыши машин, автобусов, ящиков и построек тоже «пол»: зомби появлялись наверху. Убираем всё, куда с земли не зайти
+            for (int pass = 0; pass < 3; pass++)
+            {
+                int roofs = BlockRoofs(data, sources);
+                if (roofs == 0)
+                {
+                    break;
+                }
+                data = Build(sources);
+            }
+            return data;
+        }
+
+        private NavMeshData Build(List<NavMeshBuildSource> sources) => NavMeshBuilder.BuildNavMeshData(
+            NavMesh.GetSettingsByID(agentTypeId), sources, new Bounds(Vector3.zero, size), transform.position, Quaternion.identity);
+
+        private const float RoofHeight = 0.45f; // ниже — пол, порог, насыпь
+
+        /// <summary>
+        /// Находит на карте проходимости площадки выше <see cref="RoofHeight"/>, до которых от героя не дойти, и добавляет в
+        /// <paramref name="sources"/> коробки «не для ходьбы». Возвращает, сколько площадок закрыто.
+        /// </summary>
+        private int BlockRoofs(NavMeshData data, List<NavMeshBuildSource> sources)
+        {
+            GameObject hero = GameObject.FindWithTag("Player");
+            if (hero == null)
+            {
+                return 0;
+            }
+            NavMeshDataInstance trial = NavMesh.AddNavMeshData(data);
+            int closed = 0;
+            if (NavMesh.SamplePosition(hero.transform.position, out NavMeshHit start, 4f, NavMesh.AllAreas))
+            {
+                NavMeshTriangulation map = NavMesh.CalculateTriangulation();
+                foreach (List<int> island in Islands(map))
+                {
+                    float low = float.MaxValue;
+                    foreach (int t in island)
+                    {
+                        for (int k = 0; k < 3; k++)
+                        {
+                            low = Mathf.Min(low, map.vertices[map.indices[t * 3 + k]].y);
+                        }
+                    }
+                    // Выше области коробки не действуют, но туда и зомби не достать
+                    if (low < transform.position.y + RoofHeight || low > transform.position.y + size.y * 0.5f || Reachable(map, island, start.position))
+                    {
+                        continue;
+                    }
+                    closed++;
+                    foreach (int t in island)
+                    {
+                        Vector3 a = map.vertices[map.indices[t * 3]];
+                        var box = new Bounds(a, Vector3.zero);
+                        box.Encapsulate(map.vertices[map.indices[t * 3 + 1]]);
+                        box.Encapsulate(map.vertices[map.indices[t * 3 + 2]]);
+                        box.Expand(new Vector3(0.7f, 0.5f, 0.7f));
+                        box.max += Vector3.up * 1.2f; // камень между вершинами бывает выше треугольника
+                        sources.Add(new NavMeshBuildSource
+                        {
+                            shape = NavMeshBuildSourceShape.ModifierBox, size = box.size, area = 1,
+                            transform = Matrix4x4.Translate(box.center),
+                        });
+                    }
+                }
+            }
+            trial.Remove();
+            return closed;
+        }
+
+        private static bool Reachable(NavMeshTriangulation map, List<int> island, Vector3 start)
+        {
+            int t = island[0] * 3;
+            Vector3 inside = (map.vertices[map.indices[t]] + map.vertices[map.indices[t + 1]] + map.vertices[map.indices[t + 2]]) / 3f;
+            var path = new NavMeshPath();
+            // Ищем с площадки: она маленькая, и поиск сразу упирается в край
+            return NavMesh.CalculatePath(inside, start, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+        }
+
+        /// <summary>Треугольники, сгруппированные по общим вершинам (на стыках плиток группа может распасться — не страшно).</summary>
+        private static IEnumerable<List<int>> Islands(NavMeshTriangulation map)
+        {
+            int count = map.indices.Length / 3;
+            var parent = new int[count];
+            for (int i = 0; i < count; i++)
+            {
+                parent[i] = i;
+            }
+            int Root(int i)
+            {
+                while (parent[i] != i)
+                {
+                    i = parent[i] = parent[parent[i]];
+                }
+                return i;
+            }
+            var owner = new Dictionary<Vector3Int, int>();
+            for (int t = 0; t < count; t++)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    Vector3Int key = Vector3Int.RoundToInt(map.vertices[map.indices[t * 3 + k]] * 50f);
+                    if (owner.TryGetValue(key, out int other))
+                    {
+                        parent[Root(t)] = Root(other);
+                    }
+                    else
+                    {
+                        owner[key] = t;
+                    }
+                }
+            }
+            var groups = new Dictionary<int, List<int>>();
+            for (int t = 0; t < count; t++)
+            {
+                int root = Root(t);
+                if (!groups.TryGetValue(root, out List<int> list))
+                {
+                    groups[root] = list = new List<int>();
+                }
+                list.Add(t);
+            }
+            return groups.Values;
         }
 
 #if UNITY_EDITOR

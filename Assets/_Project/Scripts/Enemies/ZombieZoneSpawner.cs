@@ -248,10 +248,9 @@ namespace SurvivalLife.Enemies
                 Vector3 offset = Random.insideUnitSphere * 2.5f;
                 offset.y = 0f;
                 Vector3 position = center + offset;
-                if (NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
-                {
-                    position = hit.position;
-                }
+                // На крышу машины или ящика рядом не ставим: тогда в середину группы
+                position = NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, NavMesh.AllAreas) &&
+                           Mathf.Abs(hit.position.y - center.y) < 0.8f ? hit.position : center;
                 ZombieAI zombie = Instantiate(prefab, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
                 zombie.name = prefab.name + "_" + zone.name + "_" + zoneAlive[zoneIndex].Count;
                 if (player != null && Vector3.Distance(position, player.position) > activeRadius)

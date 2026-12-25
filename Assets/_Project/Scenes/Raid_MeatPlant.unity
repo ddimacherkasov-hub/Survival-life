@@ -156243,7 +156243,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.UI.PauseMenu
   isRaid: 1
-  escapeOpens: 1
   buttonOffset: {x: -60, y: -300}
 --- !u!4 &777601290
 Transform:
@@ -167975,7 +167974,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56da1834f575441f958bc9f4549c91ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.UI.ExtractionHud
-  zone: {fileID: 1461515493}
   text: {fileID: 843610709}
 --- !u!114 &843610708
 MonoBehaviour:
@@ -403740,11 +403738,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14b1292ddb541a4a62e33838b161b55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.UI.ExtractionPointer
-  zone: {fileID: 1461515493}
   arrow: {fileID: 870540031}
   label: {fileID: 1739637158}
   edgeMargin: 90
+  bottomMargin: 0.2
   spriteAngleOffset: 90
+  switchMargin: 3
 --- !u!114 &2113942456
 MonoBehaviour:
   m_ObjectHideFlags: 0
