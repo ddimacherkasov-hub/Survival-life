@@ -87,8 +87,7 @@ namespace SurvivalLife.Camp
             bool changed = false;
             while (State.pendingSurvivors > 0 && FreeBeds > 0)
             {
-                State.pendingSurvivors--;
-                State.survivors.Add(Generate());
+                State.survivors.Add(NextPending());
                 changed = true;
             }
             int max = settings != null ? settings.maxPendingSurvivors : 3;
@@ -96,6 +95,11 @@ namespace SurvivalLife.Camp
             {
                 int gone = State.pendingSurvivors - max;
                 State.pendingSurvivors = max;
+                int known = State.pendingPeople.Count;
+                if (known > max)
+                {
+                    State.pendingPeople.RemoveRange(max, known - max); // уходят те, кто пришёл последним
+                }
                 changed = true;
                 Debug.Log($"[Survivors] У ворот нет места — ушли: {gone}");
                 PendingTurnedAway?.Invoke(gone);
@@ -105,6 +109,26 @@ namespace SurvivalLife.Camp
                 Session.NotifySurvivorsChanged();
                 Session.Save();
             }
+        }
+
+        /// <summary>
+        /// Кто первый в очереди у ворот. Спасённые в рейде — с именем и внешностью (CampState.pendingPeople); в очереди из
+        /// старого сохранения было только число — эти стоят первыми, и кто они, выясняется при заселении.
+        /// </summary>
+        private SurvivorState NextPending()
+        {
+            bool nameless = State.pendingSurvivors > State.pendingPeople.Count;
+            State.pendingSurvivors--;
+            if (nameless)
+            {
+                return Generate();
+            }
+            SurvivorState person = State.pendingPeople[0];
+            State.pendingPeople.RemoveAt(0);
+            long now = DateTime.UtcNow.Ticks;
+            person.lastMealUtcTicks = now; // первая еда — через интервал после заселения
+            person.arrivedUtcTicks = now;
+            return person;
         }
 
         /// <summary>Поселить нового выжившего (нужна свободная кровать). null — места нет.</summary>
@@ -137,64 +161,7 @@ namespace SurvivalLife.Camp
         /// Новый выживший со случайными именем и статами (ещё не в лагере). Изредка это боец: своё имя и вид,
         /// сильный и меткий, но слабый в работе.
         /// </summary>
-        public SurvivorState Generate()
-        {
-            long now = DateTime.UtcNow.Ticks;
-            string fighter = PickFighter();
-            bool fights = fighter != null;
-            return new SurvivorState
-            {
-                id = Guid.NewGuid().ToString("N").Substring(0, 12),
-                name = fighter ?? PickName(),
-                strength = fights ? RollFighter(true) : RollStat(),
-                aim = fights ? RollFighter(true) : RollStat(),
-                wits = fights ? RollFighter(false) : RollStat(),
-                endurance = fights ? RollFighter(false) : RollStat(),
-                mood = settings != null ? settings.startMood : 70f,
-                lastMealUtcTicks = now, // первая еда — через интервал после прихода
-                job = string.Empty,
-                arrivedUtcTicks = now,
-            };
-        }
-
-        private int RollStat()
-        {
-            int min = settings != null ? settings.statMin : 1;
-            int max = settings != null ? settings.statMax : 5;
-            return UnityEngine.Random.Range(min, Mathf.Max(min, max) + 1);
-        }
-
-        /// <summary>Имя свободного бойца, если в этот раз пришёл он; иначе null.</summary>
-        private string PickFighter()
-        {
-            if (settings == null || settings.fighters.Count == 0 || UnityEngine.Random.value >= settings.fighterChance)
-            {
-                return null;
-            }
-            List<string> free = settings.fighters.FindAll(n => !State.survivors.Exists(s => SurvivorNames.Key(s.name) == n) &&
-                                                               !State.visitors.Exists(s => SurvivorNames.Key(s.name) == n));
-            return free.Count > 0 ? free[UnityEngine.Random.Range(0, free.Count)] : null;
-        }
-
-        private int RollFighter(bool combat)
-        {
-            int min = combat ? settings.fighterCombatMin : settings.fighterWorkMin;
-            int max = combat ? settings.fighterCombatMax : settings.fighterWorkMax;
-            return UnityEngine.Random.Range(min, Mathf.Max(min, max) + 1);
-        }
-
-        /// <summary>Случайное имя, по возможности не повторяющееся в лагере.</summary>
-        private string PickName()
-        {
-            if (settings == null || settings.names.Count == 0)
-            {
-                return "#" + (State.survivors.Count + 1);
-            }
-            var free = settings.names.FindAll(n => !State.survivors.Exists(s => SurvivorNames.Key(s.name) == n) &&
-                                                   !State.visitors.Exists(s => SurvivorNames.Key(s.name) == n));
-            List<string> pool = free.Count > 0 ? free : settings.names;
-            return pool[UnityEngine.Random.Range(0, pool.Count)];
-        }
+        public SurvivorState Generate() => SurvivorMaker.Create(settings, State);
 
         // ---------- Еда, вода, настроение ----------
 

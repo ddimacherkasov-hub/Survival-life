@@ -117033,8 +117033,9 @@ MonoBehaviour:
   moveSpeed: 5.2
   leaveRadius: 12
   rescueXp: 75
-  clothesMaterial: {fileID: 2100000, guid: e9a070c0ced874d49af03b3a413ba621, type: 2}
-  skinMaterial: {fileID: 2100000, guid: aee1413045af984409b451a3e2c9fe82, type: 2}
+  settings: {fileID: 11400000, guid: 4d4548014a4b0d04faa86656741f0f2d, type: 2}
+  looks: {fileID: 11400000, guid: 5eec647e850b7ee40b310732fb660617, type: 2}
+  ropes: {fileID: 919132149155446097, guid: c24903fd54c94aa43a11f86bb61a2eb5, type: 3}
   ropeMaterial: {fileID: 2100000, guid: 39c19fa07bb82fe4b815fa4a53357849, type: 2}
   markerMaterial: {fileID: 2100000, guid: 67d674f184024b64bb717621d5dcb030, type: 2}
 --- !u!4 &1122821015

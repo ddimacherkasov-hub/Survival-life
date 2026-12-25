@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Camp;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using UnityEngine;
@@ -11,7 +12,8 @@ namespace SurvivalLife.Raid
     /// <see cref="freeTime"/> секунд — развязал (шум). Дальше идёт за героем; зомби видят его и нападают
     /// (Team.Player), свои пули сквозь него пролетают (слой Ignore Raycast, как у героя).
     /// Дошёл живым до выхода вместе с героем — <see cref="RescueSpawner"/> отдаёт его базе
-    /// (GameSession.RegisterRescuedSurvivor). Создаётся кодом — см. <see cref="RescueSpawner"/>.
+    /// (GameSession.RegisterRescuedSurvivor): туда придёт этот же человек, <see cref="Person"/>.
+    /// Вид — модель жителя базы (<see cref="ResidentFigure"/>). Создаётся кодом — см. <see cref="RescueSpawner"/>.
     /// </summary>
     public class RescueSurvivor : MonoBehaviour
     {
@@ -19,6 +21,10 @@ namespace SurvivalLife.Raid
 
         private const float FreeRadius = 2.2f;
         private const float FollowDistance = 2.4f;
+        private const float CatchUpDistance = 3.2f; // остановился — снова идёт, когда герой отошёл дальше: не дёргается на месте
+        private const float SlowSpeed = 2.2f;       // рядом с героем идёт шагом, отстал — бежит
+        private const float RunDistance = 4.4f;
+        private const float RiseTime = 1.35f;       // встаёт с земли (клип Rise)
         private const float WaitDistance = 28f;   // герой убежал далеко — ждёт на месте
         private const float CallRadius = 22f;     // ближе — «Помогите!»
         private const float FreeNoise = 12f;
@@ -32,10 +38,14 @@ namespace SurvivalLife.Raid
         private Health playerHealth;
         private Health health;
         private NavMeshAgent agent;
-        private Transform body;
-        private Transform ropes;
+        private ResidentFigure figure;
+        private float risenAt;
+        private bool resting;
         private Transform marker;
         private float markerBaseY;
+
+        /// <summary>Кто это: имя, статы, внешность. Он же придёт на базу.</summary>
+        public SurvivorState Person { get; private set; }
 
         public event Action Freed;
         public event Action Died;
@@ -54,13 +64,13 @@ namespace SurvivalLife.Raid
         /// <summary>Отстал: герой ушёл дальше, чем он идёт следом.</summary>
         public bool IsWaiting => state == State.Following && FlatDistanceToPlayer() > WaitDistance;
 
-        public void Init(Transform playerTransform, Transform bodyRoot, Transform ropesRoot, Transform markerRoot,
+        public void Init(Transform playerTransform, SurvivorState person, ResidentFigure look, Transform markerRoot,
             float hp, float freeSeconds, float moveSpeed)
         {
             player = playerTransform;
             playerHealth = player != null ? player.GetComponent<Health>() : null;
-            body = bodyRoot;
-            ropes = ropesRoot;
+            Person = person;
+            figure = look;
             marker = markerRoot;
             markerBaseY = marker != null ? marker.localPosition.y : 0f;
             maxHealth = hp;
@@ -105,6 +115,10 @@ namespace SurvivalLife.Raid
                     TickFollow();
                     break;
             }
+            if (figure != null)
+            {
+                figure.Show(false, false, false, WorkPose.None); // модель стоит на земле под своей точкой
+            }
         }
 
         private void TickCaptive()
@@ -129,14 +143,10 @@ namespace SurvivalLife.Raid
             state = State.Following;
             elapsed = freeTime;
             health.enabled = true;
-            if (body != null)
+            risenAt = Time.time + RiseTime;
+            if (figure != null)
             {
-                body.localScale = Vector3.one; // встал
-                body.localPosition = Vector3.zero;
-            }
-            if (ropes != null)
-            {
-                ropes.gameObject.SetActive(false);
+                figure.Untie();
             }
             if (marker != null)
             {
@@ -157,16 +167,19 @@ namespace SurvivalLife.Raid
 
         private void TickFollow()
         {
-            if (player == null)
+            if (player == null || Time.time < risenAt)
             {
-                return;
+                return; // ещё встаёт
             }
             float distance = FlatDistanceToPlayer();
             Vector3 heroPos = player.position;
+            resting = distance > WaitDistance || distance <= (resting ? CatchUpDistance : FollowDistance);
+            float pace = Mathf.Lerp(Mathf.Min(SlowSpeed, speed), speed, Mathf.InverseLerp(FollowDistance, RunDistance, distance));
 
             if (agent.enabled && agent.isOnNavMesh)
             {
-                if (distance > WaitDistance || distance <= FollowDistance)
+                agent.speed = pace;
+                if (resting)
                 {
                     agent.isStopped = true;
                 }
@@ -176,17 +189,17 @@ namespace SurvivalLife.Raid
                     agent.SetDestination(heroPos);
                 }
             }
-            else if (distance > FollowDistance && distance <= WaitDistance)
+            else if (!resting)
             {
                 // Запасной вариант без NavMesh — просто идёт к герою
                 Vector3 dir = heroPos - transform.position;
                 dir.y = 0f;
-                transform.position += dir.normalized * speed * Time.deltaTime;
+                transform.position += dir.normalized * pace * Time.deltaTime;
             }
 
             Vector3 look = heroPos - transform.position;
             look.y = 0f;
-            if (look.sqrMagnitude > 0.01f && distance <= FollowDistance * 1.5f)
+            if (look.sqrMagnitude > 0.01f && resting && distance <= WaitDistance)
             {
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), 540f * Time.deltaTime);
             }
@@ -203,8 +216,10 @@ namespace SurvivalLife.Raid
             {
                 c.enabled = false;
             }
-            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
-            transform.position = new Vector3(transform.position.x, 0.35f, transform.position.z);
+            if (figure != null)
+            {
+                figure.Fall();
+            }
             Died?.Invoke();
         }
 

@@ -605,7 +605,7 @@ ui.radio_event.trip	сигнал «{0}»
 ui.hero.button	Герой · рів. {0}
 ui.hero.button_points	Герой · рів. {0} (+{1})
 ui.base.raid_xp	Досвід героя за рейд: +{0}
-ui.base.raid_rescued	Врятовано вцілілого ({0}) — чекає біля воріт табору
+ui.base.raid_rescued	Врятовано вцілілого: {0} — чекає біля воріт табору
 ui.base.raid_level_up	Новий рівень: {0}! Очок навичок: +{1} — кнопка «Герой»
 ui.base.raid_xp_lost	Досвід за рейд згорів.
 ui.loadout.carry_bonus	Рюкзак більший на {0} — навичка «Вантажопідйомність»
@@ -1251,8 +1251,8 @@ ui.pause.exit_raid_confirm	Покинути рейд і повернутися �
 ui.pause.exit_yes	Вийти
 ui.raid.rescue.call	Хтось кличе на допомогу!
 ui.raid.rescue.freeing	Розв'язую… {0}%
-ui.raid.rescue.following	Вцілілий із тобою ({0}/{1}) — доведи до виходу
-ui.raid.rescue.waiting	Вцілілий відстав — повернися по нього
+ui.raid.rescue.following	{0} з тобою ({1}/{2}) — доведи до виходу
+ui.raid.rescue.waiting	{0} не встигає за тобою — повернися
 ui.raid.rescue.dead	Вцілілий загинув
 enemy.boss_brute.name	Бугай
 enemy.boss_butcher.name	М'ясник

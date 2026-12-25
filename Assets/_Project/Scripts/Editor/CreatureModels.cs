@@ -118,7 +118,7 @@ namespace SurvivalLife.EditorTools
                                 lower.EndsWith("_lounge") || lower.EndsWith("_level") || lower.EndsWith("_walk") ||
                                 lower.EndsWith("_aim") || lower.EndsWith("_cover") ||
                                 lower.EndsWith("_guard") || lower.EndsWith("_sleep") ||
-                                lower.EndsWith("_step") ||
+                                lower.EndsWith("_step") || lower.EndsWith("_tied") ||
                                 lower.EndsWith("_dig") || lower.EndsWith("_repair") || lower.EndsWith("_heal");
             }
             return clips;
@@ -402,7 +402,15 @@ namespace SurvivalLife.EditorTools
             tree.useAutomaticThresholds = false;
             tree.AddChild(clips["idle"], 0f);
             tree.AddChild(clips["walk"], 1f);
+            if (clips.TryGetValue("run", out AnimationClip run))
+            {
+                tree.AddChild(run, RescueRunSpeed / ResidentWalkSpeed); // бежит за героем в рейде
+            }
             body.defaultState = locomotion;
+            if (clips.ContainsKey("tied") && clips.ContainsKey("rise") && clips.ContainsKey("death"))
+            {
+                AddRescue(controller, body, locomotion, clips);
+            }
             foreach ((string flag, float blend) in new[] { ("Guard", 0.35f), ("Sleep", 0f), // ложится сразу: до кровати его не видно
                          ("Dig", 0.35f), ("Repair", 0.35f), ("Heal", 0.35f) }) // работа — только у моделей с такими клипами
             {
@@ -426,6 +434,35 @@ namespace SurvivalLife.EditorTools
             {
                 AddShooting(controller, body, clips);
             }
+        }
+
+        private const float ResidentWalkSpeed = 2.2f; // CharacterSkin.runSpeed жителей: Speed = 1
+        private const float RescueRunSpeed = 5.2f;    // RescueSpawner.moveSpeed, под неё снят клип Run
+
+        /// <summary>Выживший в рейде: связан (Tied, пока поднят флаг), встаёт (Rise), погиб (Death, флаг Dead).</summary>
+        private static void AddRescue(AnimatorController controller, AnimatorStateMachine body, AnimatorState locomotion,
+            Dictionary<string, AnimationClip> clips)
+        {
+            controller.AddParameter("Tied", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("Dead", AnimatorControllerParameterType.Bool);
+            AnimatorState tied = body.AddState("Tied"); // сюда сажает ResidentFigure.Tie, перехода из покоя нет
+            tied.motion = clips["tied"];
+            AnimatorState rise = body.AddState("Rise");
+            rise.motion = clips["rise"];
+            AnimatorStateTransition up = tied.AddTransition(rise);
+            up.AddCondition(AnimatorConditionMode.IfNot, 0f, "Tied");
+            up.hasExitTime = false;
+            up.duration = 0.12f;
+            AnimatorStateTransition stand = rise.AddTransition(locomotion);
+            stand.hasExitTime = true;
+            stand.exitTime = 0.88f;
+            stand.duration = 0.12f;
+            AnimatorState death = body.AddState("Death");
+            death.motion = clips["death"];
+            AnimatorStateTransition fall = body.AddAnyStateTransition(death);
+            fall.AddCondition(AnimatorConditionMode.If, 0f, "Dead");
+            fall.duration = 0.12f;
+            fall.canTransitionToSelf = false;
         }
 
         /// <summary>Боец или житель в бою: с поста вскидывает оружие (Aim, пока поднят флаг), каждый выстрел — триггер Fire.</summary>

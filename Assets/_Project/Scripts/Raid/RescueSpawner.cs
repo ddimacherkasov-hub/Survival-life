@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Camp;
 using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.AI;
@@ -26,10 +27,17 @@ namespace SurvivalLife.Raid
         [SerializeField] private int rescueXp = 75;
 
         [Header("Вид")]
-        [SerializeField] private Material clothesMaterial;
-        [SerializeField] private Material skinMaterial;
+        [Tooltip("Имена и статы — те же, что у выживших на базе")]
+        [SerializeField] private SurvivorSettings settings;
+        [Tooltip("Модели и одежда — те же, что на базе")]
+        [SerializeField] private SurvivorLooks looks;
+        [Tooltip("Props/rescue_ropes: верёвки под каждую модель, верёвка на земле и знак «!»")]
+        [SerializeField] private GameObject ropes;
         [SerializeField] private Material ropeMaterial;
         [SerializeField] private Material markerMaterial;
+
+        private const float SeatBehind = 0.7f; // сидит на столько позади своей точки, ступни — чуть впереди
+        private const float FeetAhead = 0.5f;
 
         private RescueSurvivor survivor;
 
@@ -59,7 +67,7 @@ namespace SurvivalLife.Raid
                 return;
             }
             survivor = Build(point, heroPos, playerGo != null ? playerGo.transform : null);
-            Debug.Log("[Rescue] В этом рейде есть выживший: " + point);
+            Debug.Log("[Rescue] В этом рейде есть выживший: " + survivor.Person.name + " " + point);
             Spawned?.Invoke(survivor);
         }
 
@@ -88,59 +96,63 @@ namespace SurvivalLife.Raid
 
         private RescueSurvivor Build(Vector3 point, Vector3 heroPos, Transform player)
         {
+            // Кого нашли здесь, тот и придёт к воротам: имя, статы и внешность решаются сразу
+            SurvivorState person = SurvivorMaker.Create(settings, GameSession.Instance.Camp);
+
             var root = new GameObject("RescueSurvivor");
             root.layer = 2; // Ignore Raycast — как герой: свои пули пролетают
             root.transform.position = new Vector3(point.x, 1f, point.z);
-            Vector3 toHero = heroPos - point;
-            toHero.y = 0f;
-            if (toHero.sqrMagnitude > 0.01f)
-            {
-                root.transform.rotation = Quaternion.LookRotation(toHero);
-            }
+            root.transform.rotation = Quaternion.LookRotation(FreeSide(point, heroPos));
             var capsule = root.AddComponent<CapsuleCollider>();
             capsule.radius = 0.35f;
             capsule.height = 2f;
 
-            // Тело — «сидит» (сжато и опущено), когда развяжут — встанет
-            var body = new GameObject("Body").transform;
-            body.SetParent(root.transform, false);
-            body.localScale = new Vector3(1f, 0.6f, 1f);
-            body.localPosition = new Vector3(0f, -0.4f, 0f);
-            Part(PrimitiveType.Capsule, "Torso", body, new Vector3(0f, -0.1f, 0f), new Vector3(0.7f, 0.85f, 0.6f), clothesMaterial);
-            Part(PrimitiveType.Sphere, "Head", body, new Vector3(0f, 0.78f, 0f), Vector3.one * 0.42f, skinMaterial);
-            Part(PrimitiveType.Cube, "Arm_L", body, new Vector3(-0.38f, 0.1f, 0f), new Vector3(0.15f, 0.6f, 0.15f), clothesMaterial);
-            Part(PrimitiveType.Cube, "Arm_R", body, new Vector3(0.38f, 0.1f, 0f), new Vector3(0.15f, 0.6f, 0.15f), clothesMaterial);
-
-            var ropes = new GameObject("Ropes").transform;
-            ropes.SetParent(body, false);
-            Part(PrimitiveType.Cylinder, "Rope_1", ropes, new Vector3(0f, 0.05f, 0f), new Vector3(0.82f, 0.05f, 0.72f), ropeMaterial);
-            Part(PrimitiveType.Cylinder, "Rope_2", ropes, new Vector3(0f, -0.25f, 0f), new Vector3(0.82f, 0.05f, 0.72f), ropeMaterial);
+            ResidentFigure figure = looks != null ? ResidentFigure.Attach(root, looks.SkinFor(person), looks.IsFighter(person)) : null;
+            if (figure == null)
+            {
+                Debug.LogError("[Rescue] Нет модели для выжившего " + person.name, this);
+            }
+            else
+            {
+                looks.Dress(figure, person);
+                figure.Tie(ropes, ropeMaterial);
+            }
 
             // Жёлтый «!» над головой — видно издалека
-            var marker = new GameObject("Marker").transform;
-            marker.SetParent(root.transform, false);
-            marker.localPosition = new Vector3(0f, 1.6f, 0f);
-            Part(PrimitiveType.Cube, "Bar", marker, new Vector3(0f, 0.2f, 0f), new Vector3(0.14f, 0.5f, 0.14f), markerMaterial);
-            Part(PrimitiveType.Cube, "Dot", marker, new Vector3(0f, -0.2f, 0f), new Vector3(0.14f, 0.14f, 0.14f), markerMaterial);
+            Transform marker = null;
+            Transform bang = ropes != null ? ropes.transform.Find("Bang") : null;
+            if (bang != null)
+            {
+                marker = new GameObject("Marker").transform;
+                marker.SetParent(root.transform, false);
+                marker.localPosition = new Vector3(0f, 1.35f, 0f);
+                GameObject sign = Instantiate(bang.gameObject, marker);
+                sign.transform.localPosition = Vector3.zero;
+                sign.GetComponent<Renderer>().sharedMaterial = markerMaterial;
+            }
 
             var rescue = root.AddComponent<RescueSurvivor>();
-            rescue.Init(player, body, ropes, marker, health, freeTime, moveSpeed);
+            rescue.Init(player, person, figure, marker, health, freeTime, moveSpeed);
             return rescue;
         }
 
-        private static void Part(PrimitiveType type, string name, Transform parent, Vector3 position, Vector3 scale, Material material)
+        /// <summary>Куда смотрит связанный: к герою, а если сзади ящик или стена — ближайшая сторона, где есть место.</summary>
+        private static Vector3 FreeSide(Vector3 point, Vector3 heroPos)
         {
-            GameObject go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            go.layer = 2;
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = scale;
-            if (material != null)
+            Vector3 toHero = heroPos - point;
+            toHero.y = 0f;
+            toHero = toHero.sqrMagnitude > 0.01f ? toHero.normalized : Vector3.back;
+            for (int i = 0; i < 8; i++)
             {
-                go.GetComponent<Renderer>().sharedMaterial = material;
+                // 0, 45, −45, 90, −90… от направления на героя
+                Vector3 side = Quaternion.Euler(0f, (i + 1) / 2 * (i % 2 == 0 ? -45f : 45f), 0f) * toHero;
+                if (!NavMesh.Raycast(point, point - side * SeatBehind, out _, NavMesh.AllAreas) &&
+                    !NavMesh.Raycast(point, point + side * FeetAhead, out _, NavMesh.AllAreas))
+                {
+                    return side;
+                }
             }
+            return toHero;
         }
 
         /// <summary>
@@ -154,7 +166,7 @@ namespace SurvivalLife.Raid
             }
             survivor.MarkRescued();
             SurvivalLife.Player.RaidXp.ReportXp(rescueXp);
-            GameSession.Instance.RegisterRescuedSurvivor();
+            GameSession.Instance.RegisterRescuedSurvivor(survivor.Person);
             return true;
         }
 

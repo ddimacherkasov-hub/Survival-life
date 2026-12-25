@@ -20,6 +20,8 @@ namespace SurvivalLife.Save
         public List<ItemStack> Items = new List<ItemStack>();
         /// <summary>Сколько выживших герой вывел из этого рейда (ждут у ворот).</summary>
         public int Rescued;
+        /// <summary>Их имена (как в сохранении).</summary>
+        public List<string> RescuedNames = new List<string>();
         /// <summary>id локации, которую герой в этом рейде прошёл впервые (открывает следующую); null — не прошёл.</summary>
         public string FirstPassed;
     }
@@ -53,7 +55,8 @@ namespace SurvivalLife.Save
         // 19 — + заказы на рейд (CampState.nextRaidContractUtcTicks); в старых — заказов ещё не было
         // 20 — + рейдеры (CampState.raiders: угроза, гонец, налёт, украденное, отчёт о налёте); в старых — ещё не заметили лагерь
         // 33 — локации открывает победа над боссом предыдущей, а не деталь радио (CampState.openedLocations); в старых — что было открыто, то и открыто
-        private const int SaveVersion = 33;
+        // 34 — + кто именно ждёт у ворот (CampState.pendingPeople: имя, статы, внешность по имени); в старых — только число, людей придумает база
+        private const int SaveVersion = 34;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -105,6 +108,7 @@ namespace SurvivalLife.Save
 
         // Выжившие, выведенные в текущем рейде (RegisterRescuedSurvivor до CompleteRaid) — для итога рейда
         private int rescuedThisRaid;
+        private readonly List<string> rescuedNames = new List<string>();
         // Босс, впервые побеждённый в текущем рейде: id локации — для итога рейда («Открыта локация…»)
         private string firstPassedThisRaid;
         public bool HasPendingLoadout => pendingLoadout != null;
@@ -357,12 +361,14 @@ namespace SurvivalLife.Save
         /// Рейд: герой вывел спасённого выжившего. Он придёт к воротам лагеря и поселится,
         /// как только освободится кровать (лагерь сам разберётся). Вызывать после успешной эвакуации.
         /// </summary>
-        public void RegisterRescuedSurvivor()
+        public void RegisterRescuedSurvivor(SurvivorState person)
         {
             rescuedThisRaid++;
+            rescuedNames.Add(person.name);
             Camp.pendingSurvivors++;
+            Camp.pendingPeople.Add(person);
             AddStat(StatRescued, 1, false);
-            Debug.Log("[GameSession] Спасён выживший, ждёт у ворот: " + Camp.pendingSurvivors);
+            Debug.Log("[GameSession] Спасён выживший " + person.name + ", ждут у ворот: " + Camp.pendingSurvivors);
             NotifySurvivorsChanged();
             Save();
         }
@@ -553,7 +559,9 @@ namespace SurvivalLife.Save
             {
                 Survived = survived, LocationId = currentLocationId, Rescued = rescuedThisRaid, FirstPassed = firstPassedThisRaid,
             };
+            result.RescuedNames.AddRange(rescuedNames);
             rescuedThisRaid = 0;
+            rescuedNames.Clear();
             firstPassedThisRaid = null;
             currentLocationId = null;
             if (raidPack != null)
@@ -943,6 +951,12 @@ namespace SurvivalLife.Save
                 }
                 Camp.survivors ??= new List<SurvivorState>(); // до версии 6
                 Camp.defeatedBosses ??= new List<string>();
+                Camp.pendingPeople ??= new List<SurvivorState>(); // до версии 34
+                foreach (SurvivorState waiting in Camp.pendingPeople)
+                {
+                    waiting.gear ??= new List<string>();
+                }
+                Camp.pendingSurvivors = Mathf.Max(Camp.pendingSurvivors, Camp.pendingPeople.Count);
                 Camp.openedLocations ??= new List<string>(); // до версии 33
                 if (data.version < 33 && !Camp.openedLocations.Contains("junkyard"))
                 {

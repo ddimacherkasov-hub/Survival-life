@@ -457,6 +457,8 @@ namespace SurvivalLife.Camp
         public int bedCapacity;
         [Tooltip("Спасённые в рейде, ждут у ворот свободную кровать")]
         public int pendingSurvivors;
+        [Tooltip("Кто именно ждёт у ворот (с версии сохранения 34). Меньше числа pendingSurvivors — остальные из старой игры: кто они, выяснится при заселении")]
+        public List<SurvivorState> pendingPeople = new List<SurvivorState>();
         [Tooltip("id локаций, где босс побеждён (для вылазок)")]
         public List<string> defeatedBosses = new List<string>();
         [Tooltip("id локаций, открытых ещё до версии сохранения 33 (тогда их открывали детали радио, Свалка — сразу)")]

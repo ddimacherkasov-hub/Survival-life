@@ -605,7 +605,7 @@ ui.radio_event.trip	signal "{0}"
 ui.hero.button	Hero · lvl {0}
 ui.hero.button_points	Hero · lvl {0} (+{1})
 ui.base.raid_xp	Hero XP from the raid: +{0}
-ui.base.raid_rescued	Survivor rescued ({0}) — waiting at the camp gate
+ui.base.raid_rescued	Survivor rescued: {0} — waiting at the camp gate
 ui.base.raid_level_up	New level: {0}! Skill points: +{1} — "Hero" button
 ui.base.raid_xp_lost	Raid XP was lost.
 ui.loadout.carry_bonus	Backpack bigger by {0} — "Carry capacity" skill
@@ -1251,8 +1251,8 @@ ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: 
 ui.pause.exit_yes	Exit
 ui.raid.rescue.call	Someone is calling for help!
 ui.raid.rescue.freeing	Untying… {0}%
-ui.raid.rescue.following	Survivor with you ({0}/{1}) — get them to the exit
-ui.raid.rescue.waiting	The survivor fell behind — go back for them
+ui.raid.rescue.following	{0} is with you ({1}/{2}) — get to the exit together
+ui.raid.rescue.waiting	{0} fell behind — go back
 ui.raid.rescue.dead	The survivor died
 enemy.boss_brute.name	The Brute
 enemy.boss_butcher.name	The Butcher

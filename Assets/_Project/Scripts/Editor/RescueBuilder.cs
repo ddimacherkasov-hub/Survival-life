@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SurvivalLife.Camp;
 using SurvivalLife.Enemies;
 using SurvivalLife.Items;
 using SurvivalLife.Raid;
@@ -61,9 +62,13 @@ namespace SurvivalLife.EditorTools
             {
                 arr.GetArrayElementAtIndex(i).vector3Value = points[i];
             }
-            so.FindProperty("clothesMaterial").objectReferenceValue = GetOrCreateMaterial("Survivor_Clothes", new Color(0.25f, 0.45f, 0.78f));
-            so.FindProperty("skinMaterial").objectReferenceValue = GetOrCreateMaterial("Raider_Skin", new Color(0.80f, 0.62f, 0.50f));
-            so.FindProperty("ropeMaterial").objectReferenceValue = GetOrCreateMaterial("Survivor_Rope", new Color(0.62f, 0.50f, 0.30f));
+            // Те же люди, что и на базе: имена, статы, модели и одежда
+            so.FindProperty("settings").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SurvivorSettings>("Assets/_Project/Data/Survivors/SurvivorSettings.asset");
+            so.FindProperty("looks").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SurvivorLooks>("Assets/_Project/Data/Survivors/SurvivorLooks.asset");
+            so.FindProperty("ropes").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(ModelImportRules.PropsFolder + "/rescue_ropes.fbx");
+            Material rope = GetOrCreateMaterial("Survivor_Rope", new Color(0.62f, 0.53f, 0.38f));
+            rope.renderQueue = 2501; // после экранного контура: тонкую верёвку он закрашивает чёрным
+            so.FindProperty("ropeMaterial").objectReferenceValue = rope;
             so.FindProperty("markerMaterial").objectReferenceValue = GetOrCreateUnlitMaterial("RescueMarker", new Color(1f, 0.85f, 0.1f));
             so.ApplyModifiedPropertiesWithoutUndo();
 

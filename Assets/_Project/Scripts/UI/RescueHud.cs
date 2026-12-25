@@ -90,9 +90,9 @@ namespace SurvivalLife.UI
             {
                 if (s.IsWaiting)
                 {
-                    return Loc.Get("ui.raid.rescue.waiting");
+                    return Loc.Format("ui.raid.rescue.waiting", s.Person.DisplayName);
                 }
-                return Loc.Format("ui.raid.rescue.following", Mathf.CeilToInt(s.Health.Current), Mathf.RoundToInt(s.Health.Max));
+                return Loc.Format("ui.raid.rescue.following", s.Person.DisplayName, Mathf.CeilToInt(s.Health.Current), Mathf.RoundToInt(s.Health.Max));
             }
             return string.Empty;
         }

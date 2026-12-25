@@ -199,7 +199,8 @@ namespace SurvivalLife.UI
             builder.Clear();
             if (last.Rescued > 0)
             {
-                builder.Append("\n\n<color=#8CD9FF>").Append(Loc.Format("ui.base.raid_rescued", last.Rescued)).Append("</color>");
+                builder.Append("\n\n<color=#8CD9FF>").Append(Loc.Format("ui.base.raid_rescued",
+                    string.Join(", ", last.RescuedNames.ConvertAll(Camp.SurvivorNames.Show)))).Append("</color>");
             }
             AppendHeroXp(last.Survived);
             if (builder.Length > 0)
