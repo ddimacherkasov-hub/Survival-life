@@ -26,6 +26,10 @@ namespace SurvivalLife.UI
 
         private Canvas canvas;
         private Button pauseButton;
+
+        /// <summary>Спрятать кнопку «II»: открыта карта рейда на весь экран.</summary>
+        public bool HideButton { get; set; }
+
         private GameObject root;
         private InputAction pauseAction;
         private SettingsWindow settings;
@@ -114,9 +118,10 @@ namespace SurvivalLife.UI
         private void Update()
         {
             bool bagOpen = bag != null && bag.IsOpen;
-            if (pauseButton.gameObject.activeSelf == bagOpen)
+            bool hidden = bagOpen || HideButton;
+            if (pauseButton.gameObject.activeSelf == hidden)
             {
-                pauseButton.gameObject.SetActive(!bagOpen); // под ней «X» рюкзака
+                pauseButton.gameObject.SetActive(!hidden); // под ней «X» рюкзака
             }
             if (pauseAction.WasPressedThisFrame() && !bagOpen && !bagOpenLastFrame && settings == null && confirm == null)
             {

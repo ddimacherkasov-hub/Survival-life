@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Enemies;
 using SurvivalLife.Items;
@@ -13,36 +14,43 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Карта рейда (в каждой сцене рейда появляется сама — генератор трогать не нужно):
-    /// • мини-карта слева сверху (под здоровьем): ты в центре стрелкой, выходы (зелёные; за краем — на ободке), арена босса,
-    ///   тайник, ящики там, где герой уже был (синие — не обысканы, серые — пустые), буквы сторон света; карта повёрнута
-    ///   как камера — «вверх по экрану» = «вверх по карте»;
-    /// • большая карта — нажать на мини-карту или M: вся локация, подписи районов, выходы, ящики,
-    ///   туман войны (видно только где был). Приближать — колёсико / щипок двумя пальцами, двигать — тянуть
-    ///   мышью / пальцем (не крутится). «К себе» — центр на герое, «Закрыть» или M. Пока открыта — пауза.
-    /// Картинка рисуется один раз при старте по коллайдерам сцены (низкие укрытия светлее, стены и здания — тушью).
+    /// • мини-карта слева сверху (под здоровьем): место вокруг героя крупно, ты в центре стрелкой, выход — флажок (за краем —
+    ///   на ободке), босс и тайник — когда рядом, буквы сторон света; карта повёрнута как камера — «вверх по экрану» = «вверх
+    ///   по карте»;
+    /// • ящик появляется на картах, когда герой его увидел (<see cref="FindCrates"/>), и остаётся до конца рейда; обысканный —
+    ///   серый, открытый, с галочкой;
+    /// • большая карта — нажать на мини-карту или M: открывается крупно на герое, отдалить можно до всей локации. Приближать —
+    ///   колёсико / щипок, двигать — тянуть, крутить — правая кнопка мыши / два пальца. Компас возвращает поворот, «К себе» —
+    ///   обычный вид, «Закрыть» или M. Пока открыта — пауза, герой кнопок не слушает.
+    /// Картинка — снимок локации сверху из Resources/Maps/&lt;имя сцены&gt; (меню Survival Life → Maps, переснимать после
+    /// правок сцены). Нет снимка — схема по коллайдерам сцены (низкие укрытия светлее, стены и здания — тушью).
     /// Подписи районов — объекты-дети Environment с переводом ui.map.zone.&lt;имя&gt;.
     /// </summary>
     public class RaidMap : MonoBehaviour, IEscapeWindow
     {
+        /// <summary>Папка снимков локаций внутри Resources.</summary>
+        public const string PicturesFolder = "Maps";
+
         private const float PixelsPerMeter = 2.5f;
         private const int MaxTextureSize = 1536;
-        private const float FogCell = 2f;
+        private const float FogCell = 1f;
         private const float RevealRadius = 24f;
         private const float MiniSize = 270f;
-        private const float MiniRadiusMeters = 45f;
+        private const float MiniRadiusMeters = 19f;
+        // Ящик найден: герой ближе этого, ящик в кадре и не за стеной
+        private const float FindRadius = 13f;
+        private const float EyeHeight = 1.5f;
+        private const float LowCover = 1.2f; // столы, бочки и мешки ниже этого взгляду не мешают
+        private const string IconsFolder = "UI/MapIcons/";
 
         private static Color Paper => new Color(0.86f, 0.80f, 0.66f);
         private static Color LowInk => new Color(0.56f, 0.49f, 0.39f);
         private static Color TallInk => new Color(0.17f, 0.14f, 0.12f);
-        private static Color ExitColor => new Color(0.25f, 0.85f, 0.35f);
-        private static Color BossColor => new Color(0.85f, 0.15f, 0.12f);
-        private static Color StashColor => new Color(1f, 0.82f, 0.22f);
-        private static Color CrateColor => new Color(0.12f, 0.45f, 0.95f);
-        private static Color SearchedColor => new Color(0.42f, 0.39f, 0.36f, 0.95f);
-        // Туман реже этого — место уже открыто
-        private const byte SeenFog = 100;
+        // Над схемой туман полупрозрачный, над снимком — сплошной: иначе видно неразведанные дома
+        private byte FogAlpha => picture != null ? (byte)255 : (byte)215;
 
         private Bounds area;
+        private Texture2D picture;
         private Texture2D mapTexture;
         private Texture2D fogTexture;
         private Color32[] fogPixels;
@@ -54,7 +62,11 @@ namespace SurvivalLife.UI
         private Camera viewCamera;
         private readonly List<(Transform target, RectTransform mini, RectTransform full, bool clampToRim)> markers =
             new List<(Transform, RectTransform, RectTransform, bool)>();
-        private readonly List<(LootContainer crate, Image icon, bool full)> crateIcons = new List<(LootContainer, Image, bool)>();
+        private readonly List<CrateIcon> miniCrates = new List<CrateIcon>();
+        private readonly List<CrateIcon> fullCrates = new List<CrateIcon>();
+        private readonly List<PlaceName> placeNames = new List<PlaceName>();
+        private readonly HashSet<LootContainer> found = new HashSet<LootContainer>();
+        private readonly RaycastHit[] sightHits = new RaycastHit[16];
         private BossBase boss;
 
         private RectTransform miniPivot;
@@ -70,18 +82,56 @@ namespace SurvivalLife.UI
         private RectTransform fullArrow;
         private float fullScale = 1f;
         private float zoom = 1f;
+        private float turn; // на сколько игрок повернул большую карту от вида камеры
+        private float laidOutZoom;
+        private RectTransform needle;
+        private RectTransform needleLetter;
+        private Text hint;
+        private PauseMenu pause;
+        private Behaviour[] stoppedHero = new Behaviour[0];
         private RectTransform fullCanvasRect;
         private Canvas fullCanvasComponent;
         private Vector2 lastPinchMid;
         private float lastPinchDistance;
+        private float lastPinchAngle;
+        private float pinchTurn;
+        private bool turning;
         private int lastTouchCount;
 
-        private const float MaxZoom = 5f;
+        private const float OpenPixelsPerMeter = 10f;
+        private const float MaxPixelsPerMeter = 14f;
+        private const float TurnThreshold = 9f;      // градусов: обычный щипок карту не крутит
+        private const float MouseTurnSpeed = 0.3f;   // градусов на пиксель интерфейса
+        private float OpenZoom => Mathf.Max(1f, OpenPixelsPerMeter / fullScale);
+        private float MaxZoom => Mathf.Max(2f, MaxPixelsPerMeter / fullScale);
         private InputAction toggleAction;
         private float savedTimeScale = 1f;
         private float nextReveal;
         private Sprite circle;
         private Sprite arrow;
+        private Sprite crateSprite;
+        private Sprite emptySprite;
+        private Sprite exitSprite;
+        private Sprite bossSprite;
+        private Sprite stashSprite;
+
+        /// <summary>Название места на большой карте: сдвигается выше или ниже, если под ним оказался значок.</summary>
+        private class PlaceName
+        {
+            public RectTransform rect;
+            public Text text;
+            public Vector2 home;
+            public float shift;
+        }
+
+        /// <summary>Значок ящика; несколько ящиков вплотную показывает один значок с числом.</summary>
+        private class CrateIcon
+        {
+            public LootContainer crate;
+            public Image icon;
+            public Text count;
+            public int merged;
+        }
 
         public bool IsOpen => fullRoot != null && fullRoot.activeSelf;
 
@@ -117,8 +167,22 @@ namespace SurvivalLife.UI
             area = FindAnyObjectByType<RuntimeNavMeshBaker>().Area;
             circle = MakeCircleSprite();
             arrow = MakeArrowSprite();
+            crateSprite = Resources.Load<Sprite>(IconsFolder + "crate");
+            emptySprite = Resources.Load<Sprite>(IconsFolder + "crate_empty");
+            exitSprite = Resources.Load<Sprite>(IconsFolder + "exit");
+            bossSprite = Resources.Load<Sprite>(IconsFolder + "boss");
+            stashSprite = Resources.Load<Sprite>(IconsFolder + "stash");
+            pause = FindAnyObjectByType<PauseMenu>();
 
-            BuildMapTexture();
+            picture = Resources.Load<Texture2D>(PicturesFolder + "/" + gameObject.scene.name);
+            if (picture != null)
+            {
+                mapTexture = picture;
+            }
+            else
+            {
+                BuildMapTexture();
+            }
             BuildFog();
             BuildUi();
 
@@ -149,6 +213,10 @@ namespace SurvivalLife.UI
             if (IsOpen)
             {
                 Time.timeScale = savedTimeScale;
+            }
+            if (picture != null)
+            {
+                Resources.UnloadAsset(picture); // в памяти — только снимок текущей локации
             }
         }
 
@@ -244,7 +312,7 @@ namespace SurvivalLife.UI
             fogWidth = Mathf.Max(4, Mathf.CeilToInt(area.size.x / FogCell));
             fogHeight = Mathf.Max(4, Mathf.CeilToInt(area.size.z / FogCell));
             fogPixels = new Color32[fogWidth * fogHeight];
-            var fog = new Color32(28, 24, 22, 215);
+            var fog = new Color32(28, 24, 22, FogAlpha);
             for (int i = 0; i < fogPixels.Length; i++)
             {
                 fogPixels[i] = fog;
@@ -282,7 +350,7 @@ namespace SurvivalLife.UI
                     }
                     int index = z * fogWidth + x;
                     // Край круга — мягкий
-                    byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01((d - 0.75f) / 0.25f) * 215f);
+                    byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01((d - 0.75f) / 0.25f) * FogAlpha);
                     if (alpha < fogPixels[index].a)
                     {
                         fogPixels[index].a = alpha;
@@ -320,7 +388,7 @@ namespace SurvivalLife.UI
             maskImage.raycastTarget = false;
             maskRect.gameObject.AddComponent<Mask>().showMaskGraphic = false;
 
-            float miniPpm = (MiniSize * 0.5f - 6f) / MiniRadiusMeters;
+            const float miniPpm = (MiniSize * 0.5f - 6f) / MiniRadiusMeters;
             miniPivot = NewRect("Pivot", maskRect);
             miniPivot.anchorMin = miniPivot.anchorMax = new Vector2(0.5f, 0.5f);
             miniPivot.sizeDelta = Vector2.zero;
@@ -333,7 +401,7 @@ namespace SurvivalLife.UI
             frameImage.raycastTarget = false;
             UiSkin.Set(frameImage, UiPlate.Kind.Rim, 12f, false);
 
-            miniArrow = Icon("Player", mini, arrow, Color.white, 26f, centered: true);
+            miniArrow = Icon("Player", mini, arrow, Color.white, 32f, centered: true);
             miniArrow.anchoredPosition = Vector2.zero;
 
             // Буквы сторон света по ободку
@@ -361,26 +429,97 @@ namespace SurvivalLife.UI
             var shade = NewRect("Shade", fullCanvas.transform);
             Stretch(shade, 0f);
             Image shadeImage = shade.gameObject.AddComponent<Image>();
-            shadeImage.color = new Color(0.05f, 0.04f, 0.04f, 0.88f);
+            shadeImage.color = new Color(0.065f, 0.055f, 0.05f, 1f); // сплошной: игра под картой не видна
 
             fullPivot = NewRect("Pivot", fullCanvas.transform);
             fullPivot.anchorMin = fullPivot.anchorMax = new Vector2(0.5f, 0.5f);
             fullPivot.sizeDelta = Vector2.zero;
-            float yaw = CameraYaw();
-            float cos = Mathf.Abs(Mathf.Cos(yaw * Mathf.Deg2Rad)), sin = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad));
+            AxisParts(CameraYaw(), out float cos, out float sin);
             float rotatedWidth = area.size.x * cos + area.size.z * sin;
             float rotatedHeight = area.size.x * sin + area.size.z * cos;
-            fullScale = Mathf.Min(1700f / rotatedWidth, 950f / rotatedHeight);
+            fullScale = Mathf.Min(1700f / rotatedWidth, 830f / rotatedHeight); // снизу место под подсказку
             fullMap = BuildMapLayer(fullPivot, fullScale, true);
-            fullArrow = Icon("Player", fullMap, arrow, Color.white, 30f);
+            fullMap.anchoredPosition = -FullSize * 0.5f;
+            fullArrow = Icon("Player", fullMap, arrow, Color.white, 44f);
 
-            var title = Label("Hint", fullCanvas.transform, Loc.Get("ui.map.hint"), 26, new Color(0.95f, 0.9f, 0.8f));
-            title.anchorMin = title.anchorMax = new Vector2(0.5f, 0f);
-            title.anchoredPosition = new Vector2(0f, 48f);
-            title.sizeDelta = new Vector2(1500f, 76f); // управление и легенда — две строки
+            BuildLegend(fullCanvas.transform);
+            BuildCompass(fullCanvas.transform);
             closeLabel = MapButton(fullCanvas.transform, "Close", string.Empty, new Vector2(-40f, -40f), Toggle);
             MapButton(fullCanvas.transform, "Center", Loc.Get("ui.map.center"), new Vector2(-40f, -130f), CenterOnPlayer);
             fullRoot.SetActive(false);
+        }
+
+        /// <summary>Плашка внизу большой карты: значки с подписями и строка управления.</summary>
+        private void BuildLegend(Transform parent)
+        {
+            RectTransform plate = NewRect("Legend", parent);
+            plate.anchorMin = plate.anchorMax = plate.pivot = new Vector2(0.5f, 0f);
+            plate.anchoredPosition = new Vector2(0f, 18f);
+            Image back = plate.gameObject.AddComponent<Image>();
+            back.color = new Color(0.16f, 0.13f, 0.11f, 0.95f);
+            back.raycastTarget = false;
+            UiSkin.Set(back, UiPlate.Kind.Row, 7f, true);
+            var column = plate.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.padding = new RectOffset(28, 28, 10, 10);
+            column.spacing = 2f;
+            column.childAlignment = TextAnchor.MiddleCenter;
+            column.childForceExpandWidth = column.childForceExpandHeight = false;
+            var fit = plate.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            RectTransform row = Row("Icons", plate, 30f);
+            LegendItem(row, exitSprite, "ui.map.legend.exit");
+            LegendItem(row, bossSprite, "ui.map.legend.boss");
+            LegendItem(row, stashSprite, "ui.map.legend.stash");
+            LegendItem(row, crateSprite, "ui.map.legend.crate");
+            LegendItem(row, emptySprite, "ui.map.legend.searched");
+            hint = Label("Hint", plate, string.Empty, 22, new Color(0.8f, 0.74f, 0.64f)).GetComponent<Text>();
+        }
+
+        private static RectTransform Row(string name, Transform parent, float spacing)
+        {
+            RectTransform rect = NewRect(name, parent);
+            var row = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = spacing;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            return rect;
+        }
+
+        private static void LegendItem(Transform parent, Sprite sprite, string key)
+        {
+            RectTransform item = Row(key, parent, 8f);
+            var size = Icon("Icon", item, sprite, Color.white, 42f).gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = size.preferredHeight = 42f;
+            Label("Text", item, Loc.Get(key), 26, new Color(0.96f, 0.92f, 0.82f));
+        }
+
+        /// <summary>Компас большой карты: стрелка на север; нажать — вернуть обычный поворот.</summary>
+        private void BuildCompass(Transform parent)
+        {
+            RectTransform rect = NewRect("Compass", parent);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(40f, -40f);
+            rect.sizeDelta = new Vector2(124f, 124f);
+            Image back = rect.gameObject.AddComponent<Image>();
+            back.sprite = circle;
+            back.color = new Color(0.16f, 0.13f, 0.11f, 1f);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() => TurnTo(0f));
+            RectTransform frame = NewRect("Frame", rect);
+            Stretch(frame, -4f);
+            Image frameImage = frame.gameObject.AddComponent<Image>();
+            frameImage.raycastTarget = false;
+            UiSkin.Set(frameImage, UiPlate.Kind.Rim, 10f, false);
+
+            needle = NewRect("Needle", rect);
+            needle.anchorMin = needle.anchorMax = new Vector2(0.5f, 0.5f);
+            needle.sizeDelta = Vector2.zero;
+            Icon("Arrow", needle, arrow, new Color(0.9f, 0.27f, 0.18f), 56f, centered: true).anchoredPosition = new Vector2(0f, -14f);
+            needleLetter = Label("North", needle, Loc.Get("ui.map.north"), 28, new Color(1f, 0.95f, 0.85f), centered: true);
+            needleLetter.anchoredPosition = new Vector2(0f, 30f);
+            needleLetter.sizeDelta = new Vector2(60f, 34f);
         }
 
         /// <summary>Слой карты (картинка, туман, значки) на повороте; ppm — пикселей интерфейса на метр.</summary>
@@ -399,6 +538,24 @@ namespace SurvivalLife.UI
             fogImage.texture = fogTexture;
             fogImage.raycastTarget = false;
 
+            // Ящики — под остальными значками
+            foreach (LootContainer crate in FindObjectsByType<LootContainer>())
+            {
+                RectTransform icon = Icon("Crate", map, crateSprite, Color.white, 40f);
+                icon.anchoredPosition = ToPixel(crate.transform.position, ppm);
+                RectTransform count = Label("Count", icon, string.Empty, 22, Color.white);
+                count.anchorMin = count.anchorMax = new Vector2(0.92f, 0.12f);
+                count.sizeDelta = new Vector2(30f, 26f);
+                var ink = count.GetComponent<Outline>();
+                ink.effectColor = Color.black;
+                ink.effectDistance = new Vector2(2f, -2f);
+                icon.gameObject.SetActive(false);
+                (full ? fullCrates : miniCrates).Add(new CrateIcon
+                {
+                    crate = crate, icon = icon.GetComponent<Image>(), count = count.GetComponent<Text>(),
+                });
+            }
+
             // Подписи районов (только на большой карте)
             if (full)
             {
@@ -413,81 +570,173 @@ namespace SurvivalLife.UI
                         {
                             continue;
                         }
-                        RectTransform label = Label("Zone_" + district.name, map, text, 22, new Color(0.25f, 0.18f, 0.12f));
+                        RectTransform label = Label("Zone_" + district.name, map, text, 22,
+                            picture != null ? new Color(1f, 0.96f, 0.85f) : new Color(0.25f, 0.18f, 0.12f));
                         label.sizeDelta = new Vector2(320f, 30f);
                         label.anchoredPosition = ToPixel(center, ppm);
-                        markers.Add((null, null, label, false)); // только поворот
+                        if (picture != null)
+                        {
+                            var ink = label.GetComponent<Outline>(); // на пёстром снимке — обводка плотнее
+                            ink.effectColor = new Color(0.05f, 0.04f, 0.03f, 0.95f);
+                            ink.effectDistance = new Vector2(1.6f, -1.6f);
+                        }
+                        placeNames.Add(new PlaceName { rect = label, home = label.anchoredPosition, text = label.GetComponent<Text>() });
                     }
                 }
-            }
-
-            // Ящики — под остальными значками
-            foreach (LootContainer crate in FindObjectsByType<LootContainer>())
-            {
-                RectTransform icon = Icon("Crate", map, circle, CrateColor, full ? 11f : 13f);
-                icon.anchoredPosition = ToPixel(crate.transform.position, ppm);
-                icon.gameObject.SetActive(false);
-                crateIcons.Add((crate, icon.GetComponent<Image>(), full));
             }
 
             // Выходы, босс, тайник
             foreach (ExtractionZone exit in FindObjectsByType<ExtractionZone>())
             {
-                AddMarker(map, ppm, exit.transform, circle, ExitColor, full ? 26f : 20f, full, true);
+                AddMarker(map, ppm, exit.transform, exitSprite, full ? 48f : 40f, full, true);
             }
             boss = FindAnyObjectByType<BossBase>();
             if (boss != null)
             {
-                AddMarker(map, ppm, boss.transform, circle, BossColor, full ? 30f : 22f, full, false);
+                AddMarker(map, ppm, boss.transform, bossSprite, full ? 50f : 40f, full, false);
             }
             StashGate stash = FindAnyObjectByType<StashGate>();
             if (stash != null)
             {
-                AddMarker(map, ppm, stash.transform, circle, StashColor, full ? 24f : 18f, full, false);
+                AddMarker(map, ppm, stash.transform, stashSprite, full ? 46f : 38f, full, false);
             }
 
             return map;
         }
 
-        /// <summary>Ящики на карте: только там, где герой уже был; обысканный меняет цвет. На мини-карте — лишь те, что рядом.</summary>
-        private void RefreshCrates()
+        /// <summary>
+        /// Герой нашёл ящик: подошёл ближе <see cref="FindRadius"/>, ящик в кадре и не закрыт стеной или машиной.
+        /// Дальние не проверяем; найденный остаётся на карте до конца рейда (в сохранение не пишется).
+        /// </summary>
+        private void FindCrates()
         {
-            const float near = MiniRadiusMeters * 1.1f;
-            foreach (var (crate, icon, full) in crateIcons)
+            foreach (CrateIcon mark in fullCrates)
             {
-                if (icon == null)
+                LootContainer crate = mark.crate;
+                if (crate == null || found.Contains(crate))
                 {
                     continue;
                 }
-                bool visible = crate != null && crate.gameObject.activeInHierarchy;
-                if (visible && !full)
+                if (crate.IsSearched || (crate.gameObject.activeInHierarchy &&
+                    Flat(crate.transform.position - player.position) <= FindRadius && InView(crate.transform.position) && CanSee(crate)))
                 {
-                    Vector3 offset = crate.transform.position - player.position;
-                    visible = offset.x * offset.x + offset.z * offset.z <= near * near;
-                }
-                visible = visible && (crate.IsSearched || IsSeen(crate.transform.position));
-                if (icon.gameObject.activeSelf != visible)
-                {
-                    icon.gameObject.SetActive(visible);
-                }
-                if (visible)
-                {
-                    icon.color = crate.IsSearched ? SearchedColor : CrateColor;
+                    found.Add(crate);
                 }
             }
         }
 
-        private bool IsSeen(Vector3 position)
+        private bool InView(Vector3 position)
         {
-            int x = Mathf.FloorToInt((position.x - area.min.x) / FogCell);
-            int z = Mathf.FloorToInt((position.z - area.min.z) / FogCell);
-            return x >= 0 && z >= 0 && x < fogWidth && z < fogHeight && fogPixels[z * fogWidth + x].a < SeenFog;
+            if (viewCamera == null)
+            {
+                return false;
+            }
+            Vector3 view = viewCamera.WorldToViewportPoint(position);
+            return view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f;
         }
 
-        private void AddMarker(RectTransform map, float ppm, Transform target, Sprite sprite, Color color, float size,
+        /// <summary>Виден хотя бы один край ящика или середина; закрывают стены и машины, низкие вещи — нет.</summary>
+        private bool CanSee(LootContainer crate)
+        {
+            Vector3 target = crate.transform.position;
+            target.y = Mathf.Max(target.y, 0.7f);
+            var eye = new Vector3(player.position.x, EyeHeight, player.position.z);
+            Vector3 side = Vector3.Cross(Vector3.up, target - eye).normalized * 0.4f;
+            return IsClear(eye, target, crate) || IsClear(eye, target + side, crate) || IsClear(eye, target - side, crate);
+        }
+
+        private bool IsClear(Vector3 eye, Vector3 target, LootContainer crate)
+        {
+            Vector3 way = target - eye;
+            float distance = way.magnitude;
+            if (distance < 0.1f)
+            {
+                return true;
+            }
+            int count = Physics.RaycastNonAlloc(eye, way / distance, sightHits, distance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Collider c = sightHits[i].collider;
+                if (c.bounds.max.y > LowCover && !crate.IsPartOf(c.transform) && c.GetComponentInParent<Health>() == null &&
+                    c.GetComponentInParent<ItemPickup>() == null && c.GetComponentInParent<LootContainer>() == null)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Значки ящиков одного слоя: только найденные. Кто стоит вплотную (на экране — ближе размера значка), собран в один
+        /// значок с числом; обысканный рядом с необысканным прячется под ним. ppm — пикселей экрана на метр.
+        /// </summary>
+        private void LayOutCrates(List<CrateIcon> marks, float ppm, float iconScale, float maxDistance)
+        {
+            foreach (CrateIcon mark in marks)
+            {
+                mark.merged = 0;
+            }
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool searched = pass == 1; // сначала необысканные: они важнее
+                foreach (CrateIcon mark in marks)
+                {
+                    LootContainer crate = mark.crate;
+                    if (crate == null || crate.IsSearched != searched || !found.Contains(crate) ||
+                        !crate.gameObject.activeInHierarchy ||
+                        Flat(crate.transform.position - player.position) > maxDistance)
+                    {
+                        continue;
+                    }
+                    float size = searched ? 30f : 40f;
+                    CrateIcon near = NearestShown(marks, crate.transform.position, size * iconScale * 0.75f / ppm);
+                    if (near == null)
+                    {
+                        mark.merged = 1;
+                        mark.icon.sprite = searched ? emptySprite : crateSprite;
+                        mark.icon.rectTransform.sizeDelta = new Vector2(size, size);
+                    }
+                    else if (near.crate.IsSearched == searched)
+                    {
+                        near.merged++;
+                    }
+                }
+            }
+            foreach (CrateIcon mark in marks)
+            {
+                bool shown = mark.merged > 0;
+                if (mark.icon.gameObject.activeSelf != shown)
+                {
+                    mark.icon.gameObject.SetActive(shown);
+                }
+                if (shown)
+                {
+                    string text = mark.merged > 1 ? mark.merged.ToString() : string.Empty;
+                    if (mark.count.text != text)
+                    {
+                        mark.count.text = text;
+                    }
+                }
+            }
+        }
+
+        private static CrateIcon NearestShown(List<CrateIcon> marks, Vector3 position, float distance)
+        {
+            foreach (CrateIcon mark in marks)
+            {
+                if (mark.merged > 0 && Flat(mark.crate.transform.position - position) < distance)
+                {
+                    return mark;
+                }
+            }
+            return null;
+        }
+
+        private void AddMarker(RectTransform map, float ppm, Transform target, Sprite sprite, float size,
             bool full, bool clampToRim)
         {
-            RectTransform icon = Icon(target.name, map, sprite, color, size);
+            RectTransform icon = Icon(target.name, map, sprite, Color.white, size);
             icon.anchoredPosition = ToPixel(target.position, ppm);
             if (full)
             {
@@ -505,13 +754,25 @@ namespace SurvivalLife.UI
             }
         }
 
+        private static float Flat(Vector3 offset) => new Vector2(offset.x, offset.z).magnitude;
+
         private static bool TryDistrictCenter(Transform district, out Vector3 center)
         {
             center = Vector3.zero;
+            StashGate gate = district.GetComponentInChildren<StashGate>();
+            if (gate != null)
+            {
+                center = gate.transform.position; // ключ от тайника лежит далеко и сдвинул бы середину
+                return true;
+            }
             bool any = false;
             var bounds = new Bounds();
             foreach (Renderer r in district.GetComponentsInChildren<Renderer>())
             {
+                if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer)
+                {
+                    continue; // дым и искры разлетаются, их границы сдвигают название
+                }
                 if (!any)
                 {
                     bounds = r.bounds;
@@ -538,7 +799,8 @@ namespace SurvivalLife.UI
             {
                 nextReveal = Time.unscaledTime + 0.2f;
                 Reveal(player.position);
-                RefreshCrates();
+                FindCrates();
+                LayOutCrates(miniCrates, miniMap.sizeDelta.x / area.size.x, 1f, MiniRadiusMeters * 1.1f);
                 if (fogDirty)
                 {
                     fogDirty = false;
@@ -564,7 +826,12 @@ namespace SurvivalLife.UI
                 compass[i].anchoredPosition = dirs[i] * rimRadius;
             }
 
-            float rimMeters = MiniRadiusMeters * 0.82f; // значок выхода — внутри обода
+            foreach (CrateIcon mark in miniCrates)
+            {
+                mark.icon.rectTransform.localEulerAngles = new Vector3(0f, 0f, -yaw);
+            }
+            float mapYaw = MapYaw;
+            float rimMeters = MiniRadiusMeters * 0.8f; // значок выхода — внутри обода
             foreach (var marker in markers)
             {
                 RectTransform mini = marker.mini;
@@ -590,7 +857,7 @@ namespace SurvivalLife.UI
                 }
                 if (marker.full != null)
                 {
-                    marker.full.localEulerAngles = new Vector3(0f, 0f, -yaw);
+                    marker.full.localEulerAngles = new Vector3(0f, 0f, -mapYaw);
                     if (marker.target != null)
                     {
                         marker.full.anchoredPosition = ToPixel(marker.target.position, fullScale);
@@ -613,69 +880,170 @@ namespace SurvivalLife.UI
             if (IsOpen)
             {
                 HandleZoomPan();
-                fullPivot.localEulerAngles = new Vector3(0f, 0f, yaw);
-                fullPivot.localScale = Vector3.one * zoom;
-                fullMap.anchoredPosition = -new Vector2(area.size.x, area.size.z) * fullScale * 0.5f;
-                fullArrow.anchoredPosition = ToPixel(player.position, fullScale);
-                fullArrow.localEulerAngles = new Vector3(0f, 0f, -player.eulerAngles.y);
-                // Значки и подписи — одного размера при любом приближении
-                Vector3 counter = Vector3.one / zoom;
-                fullArrow.localScale = counter;
-                foreach (var marker in markers)
-                {
-                    if (marker.full != null)
-                    {
-                        marker.full.localScale = counter;
-                    }
-                }
-                foreach (var (_, icon, full) in crateIcons)
-                {
-                    if (full && icon != null)
-                    {
-                        icon.rectTransform.localScale = counter;
-                    }
-                }
+                PlaceFull();
             }
         }
 
+        /// <summary>Большая карта на экране: поворот, приближение, значки ровно и одного размера.</summary>
+        private void PlaceFull()
+        {
+            float yaw = MapYaw;
+            var upright = new Vector3(0f, 0f, -yaw);
+            fullPivot.localEulerAngles = new Vector3(0f, 0f, yaw);
+            fullPivot.localScale = Vector3.one * zoom;
+            fullArrow.anchoredPosition = ToPixel(player.position, fullScale);
+            fullArrow.localEulerAngles = new Vector3(0f, 0f, -player.eulerAngles.y);
+            // Значки и подписи — одного размера при любом приближении, только на карте целиком чуть меньше
+            float iconScale = Mathf.Lerp(0.65f, 1f, Mathf.InverseLerp(1f, 3f, zoom));
+            fullArrow.localScale = Vector3.one * (Mathf.Max(0.8f, iconScale) / zoom);
+            foreach (var marker in markers)
+            {
+                if (marker.full != null)
+                {
+                    marker.full.localScale = Vector3.one * (iconScale / zoom);
+                    marker.full.localEulerAngles = upright;
+                }
+            }
+            if (!Mathf.Approximately(laidOutZoom, zoom))
+            {
+                laidOutZoom = zoom;
+                LayOutCrates(fullCrates, fullScale * zoom, iconScale, float.MaxValue);
+            }
+            foreach (CrateIcon mark in fullCrates)
+            {
+                mark.icon.rectTransform.localScale = Vector3.one * (iconScale / zoom);
+                mark.icon.rectTransform.localEulerAngles = upright;
+            }
+            foreach (PlaceName place in placeNames)
+            {
+                PlaceBetweenIcons(place, yaw, iconScale);
+            }
+            needle.localEulerAngles = new Vector3(0f, 0f, yaw);
+            needleLetter.localEulerAngles = upright;
+        }
+
+        private readonly float[] nameShifts = { 0f, -40f, 40f, -66f, 66f };
+
+        /// <summary>Название места не закрывает значки: остаётся, где было, пока там свободно, иначе — чуть ниже или выше.</summary>
+        private void PlaceBetweenIcons(PlaceName place, float yaw, float iconScale)
+        {
+            float halfWidth = place.text.preferredWidth * 0.5f;
+            if (!IsFree(place, place.shift, halfWidth, yaw, iconScale))
+            {
+                place.shift = 0f;
+                foreach (float shift in nameShifts)
+                {
+                    if (IsFree(place, shift, halfWidth, yaw, iconScale))
+                    {
+                        place.shift = shift;
+                        break;
+                    }
+                }
+            }
+            place.rect.anchoredPosition = place.home +
+                (Vector2)(Quaternion.Euler(0f, 0f, -yaw) * new Vector3(0f, place.shift / zoom, 0f));
+            place.rect.localEulerAngles = new Vector3(0f, 0f, -yaw);
+            place.rect.localScale = Vector3.one / zoom;
+        }
+
+        private bool IsFree(PlaceName place, float shift, float halfWidth, float yaw, float iconScale)
+        {
+            Quaternion rotation = Quaternion.Euler(0f, 0f, yaw);
+            bool Covers(RectTransform icon)
+            {
+                Vector2 gap = rotation * (icon.anchoredPosition - place.home) * zoom;
+                float half = icon.sizeDelta.x * iconScale * 0.45f;
+                return Mathf.Abs(gap.x) < halfWidth + half && Mathf.Abs(gap.y - shift) < 13f + half;
+            }
+            foreach (CrateIcon mark in fullCrates)
+            {
+                if (mark.merged > 0 && Covers(mark.icon.rectTransform))
+                {
+                    return false;
+                }
+            }
+            foreach (var marker in markers)
+            {
+                if (marker.full != null && marker.full.gameObject.activeSelf && Covers(marker.full))
+                {
+                    return false;
+                }
+            }
+            return !Covers(fullArrow);
+        }
+
         // ---------- Приближение и перемещение большой карты ----------
+
+        private Vector2 FullSize => new Vector2(area.size.x, area.size.z) * fullScale;
+
+        /// <summary>Поворот большой карты сейчас: вид камеры плюс то, что накрутил игрок.</summary>
+        private float MapYaw => CameraYaw() + turn;
+
+        private static void AxisParts(float yaw, out float cos, out float sin)
+        {
+            cos = Mathf.Abs(Mathf.Cos(yaw * Mathf.Deg2Rad));
+            sin = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad));
+        }
 
         private void HandleZoomPan()
         {
             float uiScale = fullCanvasComponent != null && fullCanvasComponent.scaleFactor > 0f ? fullCanvasComponent.scaleFactor : 1f;
             Touchscreen touch = Touchscreen.current;
             int touches = 0;
+            Vector2 a = default, b = default, slide = default;
             if (touch != null)
             {
                 foreach (var t in touch.touches)
                 {
-                    if (t.press.isPressed)
+                    if (!t.press.isPressed)
                     {
-                        touches++;
+                        continue;
                     }
+                    if (touches == 0)
+                    {
+                        a = t.position.ReadValue();
+                        slide = t.delta.ReadValue();
+                    }
+                    else if (touches == 1)
+                    {
+                        b = t.position.ReadValue();
+                    }
+                    touches++;
                 }
             }
 
             if (touches >= 2)
             {
-                // Щипок: два пальца — приближение вокруг середины между ними, и перемещение за серединой
-                Vector2 a = touch.touches[0].position.ReadValue();
-                Vector2 b = touch.touches[1].position.ReadValue();
+                // Два пальца: приближение и поворот вокруг середины между ними, перемещение — за серединой
                 Vector2 mid = (a + b) * 0.5f;
                 float distance = Vector2.Distance(a, b);
+                float angle = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
                 if (lastTouchCount >= 2 && lastPinchDistance > 1f)
                 {
                     PanBy((mid - lastPinchMid) / uiScale);
                     ZoomAt(mid, zoom * distance / lastPinchDistance);
+                    float step = Mathf.DeltaAngle(lastPinchAngle, angle);
+                    pinchTurn += step;
+                    if (turning)
+                    {
+                        TurnAt(mid, step);
+                    }
+                    turning |= Mathf.Abs(pinchTurn) > TurnThreshold; // дальше карта идёт за пальцами, без рывка
+                }
+                else
+                {
+                    pinchTurn = 0f;
+                    turning = false;
                 }
                 lastPinchMid = mid;
                 lastPinchDistance = distance;
+                lastPinchAngle = angle;
             }
             else if (touches == 1)
             {
                 if (lastTouchCount == 1)
                 {
-                    PanBy(touch.touches[0].delta.ReadValue() / uiScale);
+                    PanBy(slide / uiScale);
                 }
             }
             else if (Mouse.current != null)
@@ -686,7 +1054,14 @@ namespace SurvivalLife.UI
                 {
                     ZoomAt(mouse.position.ReadValue(), zoom * (scroll > 0f ? 1.15f : 1f / 1.15f));
                 }
-                if (mouse.leftButton.isPressed && !mouse.leftButton.wasPressedThisFrame)
+                if (mouse.rightButton.isPressed)
+                {
+                    if (!mouse.rightButton.wasPressedThisFrame)
+                    {
+                        TurnTo(turn + mouse.delta.ReadValue().x / uiScale * MouseTurnSpeed);
+                    }
+                }
+                else if (mouse.leftButton.isPressed && !mouse.leftButton.wasPressedThisFrame)
                 {
                     PanBy(mouse.delta.ReadValue() / uiScale);
                 }
@@ -712,32 +1087,60 @@ namespace SurvivalLife.UI
             zoom = newZoom;
         }
 
-        /// <summary>Не даём утащить карту за край: центр карты — не дальше половины её размера от центра экрана.</summary>
-        private void ClampPan()
+        /// <summary>Повернуть так, чтобы точка карты под экранной точкой осталась на месте.</summary>
+        private void TurnAt(Vector2 screenPoint, float degrees)
         {
-            float yaw = CameraYaw() * Mathf.Deg2Rad;
-            float cos = Mathf.Abs(Mathf.Cos(yaw)), sin = Mathf.Abs(Mathf.Sin(yaw));
-            float halfW = (area.size.x * cos + area.size.z * sin) * fullScale * zoom * 0.5f;
-            float halfH = (area.size.x * sin + area.size.z * cos) * fullScale * zoom * 0.5f;
-            Vector2 p = fullPivot.anchoredPosition;
-            fullPivot.anchoredPosition = new Vector2(Mathf.Clamp(p.x, -halfW, halfW), Mathf.Clamp(p.y, -halfH, halfH));
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(fullCanvasRect, screenPoint, null, out Vector2 cursor))
+            {
+                TurnAround(cursor, degrees);
+            }
         }
 
-        /// <summary>Центр большой карты — на герое (приближение не меняется).</summary>
+        /// <summary>Повернуть вокруг центра экрана; 0 — обычный поворот, как у камеры.</summary>
+        private void TurnTo(float newTurn) => TurnAround(Vector2.zero, newTurn - turn);
+
+        private void TurnAround(Vector2 point, float degrees)
+        {
+            Vector2 arm = fullPivot.anchoredPosition - point;
+            fullPivot.anchoredPosition = point + (Vector2)(Quaternion.Euler(0f, 0f, degrees) * arm);
+            turn = Mathf.DeltaAngle(0f, turn + degrees);
+        }
+
+        /// <summary>
+        /// Карту нельзя потерять: в центре экрана всегда какое-то её место. Чем дальше отдалена, тем ближе к середине —
+        /// карта целиком стоит ровно посередине.
+        /// </summary>
+        private void ClampPan()
+        {
+            Quaternion rotation = Quaternion.Euler(0f, 0f, MapYaw);
+            Vector2 center = Quaternion.Inverse(rotation) * -fullPivot.anchoredPosition;
+            Vector2 limit = FullSize * (zoom * 0.5f * Mathf.InverseLerp(1f, 1.5f, zoom));
+            center = new Vector2(Mathf.Clamp(center.x, -limit.x, limit.x), Mathf.Clamp(center.y, -limit.y, limit.y));
+            fullPivot.anchoredPosition = -(Vector2)(rotation * center);
+        }
+
+        /// <summary>
+        /// Обычный вид большой карты: крупно, поворот как у камеры, герой в центре. У края локации карта сдвинута так, чтобы
+        /// за краем было меньше пустоты, но герой остаётся недалеко от середины.
+        /// </summary>
         public void CenterOnPlayer()
         {
             if (player == null || fullPivot == null)
             {
                 return;
             }
-            Vector2 local = fullMap.anchoredPosition + ToPixel(player.position, fullScale);
-            Vector2 rotated = Quaternion.Euler(0f, 0f, CameraYaw()) * local;
-            fullPivot.anchoredPosition = -rotated * zoom;
-            if (zoom < 2f)
-            {
-                zoom = 2f;
-                fullPivot.anchoredPosition = -rotated * zoom;
-            }
+            turn = 0f;
+            zoom = OpenZoom;
+            Quaternion rotation = Quaternion.Euler(0f, 0f, MapYaw);
+            Vector2 hero = (ToPixel(player.position, fullScale) - FullSize * 0.5f) * zoom;
+            Vector2 half = fullCanvasRect.rect.size * 0.5f;
+            AxisParts(MapYaw, out float cos, out float sin);
+            Vector2 limit = Vector2.Max(FullSize * (zoom * 0.5f) - new Vector2(half.x * cos + half.y * sin, half.x * sin + half.y * cos),
+                Vector2.zero);
+            var center = new Vector2(Mathf.Clamp(hero.x, -limit.x, limit.x), Mathf.Clamp(hero.y, -limit.y, limit.y));
+            Vector2 shift = rotation * (hero - center); // где на экране окажется герой
+            float keep = Mathf.Min(1f, half.x * 0.5f / Mathf.Max(1f, Mathf.Abs(shift.x)), half.y * 0.35f / Mathf.Max(1f, Mathf.Abs(shift.y)));
+            fullPivot.anchoredPosition = shift * keep - (Vector2)(rotation * hero);
         }
 
         private static Text MapButton(Transform parent, string name, string text, Vector2 position, UnityEngine.Events.UnityAction action)
@@ -772,17 +1175,27 @@ namespace SurvivalLife.UI
             fullRoot.SetActive(open);
             if (open)
             {
-                closeLabel.text = Loc.Get(FindAnyObjectByType<TouchControlsVisibility>() != null ? "ui.common.close" : "ui.map.close");
-                // Каждый раз — вся карта целиком
-                zoom = 1f;
-                fullPivot.anchoredPosition = Vector2.zero;
+                bool touch = FindAnyObjectByType<TouchControlsVisibility>() != null;
+                closeLabel.text = Loc.Get(touch ? "ui.common.close" : "ui.map.close");
+                hint.text = Loc.Get(touch ? "ui.map.hint_touch" : "ui.map.hint_mouse");
+                Canvas.ForceUpdateCanvases(); // размер экрана мог измениться, пока карта была закрыта
+                laidOutZoom = 0f;
+                CenterOnPlayer(); // каждый раз — обычный вид
+                PlaceFull();
                 lastTouchCount = 0;
+                stoppedHero = PauseMenu.DisableHero(); // правая кнопка и клавиши не бросают гранату
                 savedTimeScale = Time.timeScale;
                 Time.timeScale = 0f;
             }
             else
             {
                 Time.timeScale = savedTimeScale > 0f ? savedTimeScale : 1f;
+                PauseMenu.EnableHero(stoppedHero);
+                stoppedHero = new Behaviour[0];
+            }
+            if (pause != null)
+            {
+                pause.HideButton = open;
             }
         }
 
@@ -879,24 +1292,44 @@ namespace SurvivalLife.UI
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
 
-        private static Sprite MakeArrowSprite()
+        /// <summary>Стрелка остриём вверх: треугольник с вырезом снизу, с тёмной каймой.</summary>
+        private static Sprite MakeArrowSprite() => MakeOutlined("MapArrow", 6f, p =>
+        {
+            float u = p.x / 64f, v = p.y / 64f + 0.5f;
+            return v > 0.1f && v < 0.9f && Mathf.Abs(u) < (0.9f - v) * 0.52f && !(v < 0.35f && Mathf.Abs(u) < (0.35f - v) * 0.9f);
+        });
+
+        /// <summary>Белая фигура (её красит Image.color) с чёрной каймой; точки — от центра картинки 64×64.</summary>
+        private static Sprite MakeOutlined(string name, float outline, System.Func<Vector2, bool> inside)
         {
             const int size = 64;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "MapArrow" };
+            int r = Mathf.CeilToInt(outline) + 1;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = name, filterMode = FilterMode.Trilinear };
             var pixels = new Color32[size * size];
             for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
-                    // Стрелка остриём вверх: треугольник с вырезом снизу
-                    float u = (x + 0.5f) / size - 0.5f, v = (y + 0.5f) / size;
-                    bool inside = v > 0.08f && v < 0.95f && Mathf.Abs(u) < (0.95f - v) * 0.55f &&
-                                  !(v < 0.35f && Mathf.Abs(u) < (0.35f - v) * 0.9f);
-                    pixels[y * size + x] = inside ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
+                    var p = new Vector2(x + 0.5f - size * 0.5f, y + 0.5f - size * 0.5f);
+                    float nearest = float.MaxValue;
+                    for (int dy = -r; dy <= r; dy++)
+                    {
+                        for (int dx = -r; dx <= r; dx++)
+                        {
+                            float d = dx * dx + dy * dy;
+                            if (d < nearest && inside(p + new Vector2(dx, dy)))
+                            {
+                                nearest = d;
+                            }
+                        }
+                    }
+                    byte white = nearest <= 0f ? (byte)255 : (byte)0;
+                    byte alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(outline + 0.5f - Mathf.Sqrt(nearest)) * 255f);
+                    pixels[y * size + x] = new Color32(white, white, white, alpha);
                 }
             }
             tex.SetPixels32(pixels);
-            tex.Apply();
+            tex.Apply(true, true);
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
     }

@@ -39,6 +39,11 @@ namespace SurvivalLife.Items
         }
         public float SearchTime => searchTime;
 
+        /// <summary>Коллайдер самого ящика или его модели, если она стоит отдельно.</summary>
+        public bool IsPartOf(Transform part) => part.IsChildOf(transform) ||
+            (separateVisual != null && part.IsChildOf(separateVisual.transform)) ||
+            (searchedVisual != null && part.IsChildOf(searchedVisual.transform));
+
         public void Open(Inventory inventory)
         {
             if (IsSearched)

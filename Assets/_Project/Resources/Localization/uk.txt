@@ -915,7 +915,13 @@ ui.map.north	Пн
 ui.map.east	Сх
 ui.map.south	Пд
 ui.map.west	Зх
-ui.map.hint	Коліщатко / щипок — наблизити · тягнути — рухати\nЗелене — виходи, червоне — бос, жовте — схованка, синє — ящики, сіре — вже обшукані
+ui.map.legend.exit	Вихід
+ui.map.legend.boss	Бос
+ui.map.legend.stash	Схованка
+ui.map.legend.crate	Ящик
+ui.map.legend.searched	Обшукано
+ui.map.hint_mouse	Коліщатко — наблизити · тягнути — рухати · права кнопка — повернути
+ui.map.hint_touch	Два пальці — наблизити й повернути · один — рухати
 ui.map.close	Закрити ({key:map})
 ui.map.center	До себе
 ui.map.zone.entrance	В'їзд і офіс

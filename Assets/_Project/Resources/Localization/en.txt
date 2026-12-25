@@ -915,7 +915,13 @@ ui.map.north	N
 ui.map.east	E
 ui.map.south	S
 ui.map.west	W
-ui.map.hint	Wheel / pinch — zoom · drag — move\nGreen: exits, red: boss, yellow: stash, blue: crates, gray: already searched
+ui.map.legend.exit	Exit
+ui.map.legend.boss	Boss
+ui.map.legend.stash	Stash
+ui.map.legend.crate	Crate
+ui.map.legend.searched	Searched
+ui.map.hint_mouse	Wheel: zoom · drag: move · right button: rotate
+ui.map.hint_touch	Two fingers: zoom and rotate · one finger: move
 ui.map.close	Close ({key:map})
 ui.map.center	Center on me
 ui.map.zone.entrance	Gate & office
