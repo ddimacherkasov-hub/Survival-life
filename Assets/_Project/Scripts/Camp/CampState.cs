@@ -486,6 +486,9 @@ namespace SurvivalLife.Camp
         [Tooltip("id локаций, открытых ещё до версии сохранения 33 (тогда их открывали детали радио, Свалка — сразу)")]
         public List<string> openedLocations = new List<string>();
 
+        [Tooltip("Отпечатки введённых подарочных кодов (PromoBook). С версии сохранения 39")]
+        public List<string> usedCodes = new List<string>();
+
         [Header("Радиовещание (с версии сохранения 7)")]
         public bool broadcastOn;
         [Tooltip("Когда был последний сигнал (оплачен период до следующего): DateTime.UtcNow.Ticks")]

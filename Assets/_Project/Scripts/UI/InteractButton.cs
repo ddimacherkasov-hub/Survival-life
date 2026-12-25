@@ -80,7 +80,7 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
-            if (interactAction.WasPressedThisFrame())
+            if (Time.timeScale > 0f && interactAction.WasPressedThisFrame()) // на паузе набирают код, в нём есть буква E
             {
                 Press();
             }

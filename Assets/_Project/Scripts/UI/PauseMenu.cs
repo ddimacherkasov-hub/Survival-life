@@ -13,7 +13,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Пауза: кнопка «II» на экране, Esc (когда нет открытых окон, <see cref="EscapeKey"/>) и Start геймпада.
-    /// На базе — «Продолжить / Сохранить / Настройки / В главное меню», при выходе игра сохраняется сама.
+    /// На базе — «Продолжить / Сохранить / Настройки / Ввести код / В главное меню», при выходе игра сохраняется сама.
     /// В рейде сохраниться нельзя: «Покинуть рейд» (назад на базу, там окно «Рейд провален») и «В главное меню» —
     /// провал рейда, как гибель, с предупреждением. Иначе выходом спасались бы от смерти.
     /// Стройки, еда и сезоны идут в реальном времени, пауза останавливает только картинку.
@@ -38,6 +38,7 @@ namespace SurvivalLife.UI
         private InputAction pauseAction;
         private SettingsWindow settings;
         private GameObject confirm;
+        private PromoWindow promo;       // только на базе
         private Button saveButton;       // только на базе
         private float savedUntil;        // до какого времени на кнопке ответ «Сохранено» (настоящее время, пауза его не держит)
         private const float SavedShown = 2.5f;
@@ -70,7 +71,7 @@ namespace SurvivalLife.UI
             root.transform.SetParent(canvas.transform, false);
             Stretch(root.GetComponent<RectTransform>());
             MenuUi.Dim(root.transform, 0.6f);
-            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, PanelHeight));
+            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, isRaid ? PanelHeight : BasePanelHeight));
             panelRect = (RectTransform)panel.transform;
             if (isRaid)
             {
@@ -92,7 +93,8 @@ namespace SurvivalLife.UI
             {
                 saveButton = AddButton(panel, 1, "Save", "ui.pause.save", SaveByHand, MenuUi.ButtonColor);
                 AddButton(panel, 2, "Settings", "ui.pause.settings", OpenSettings, MenuUi.ButtonColor);
-                AddButton(panel, 3, "MainMenu", "ui.pause.exit", () => AskExit(true), MenuUi.ButtonColor);
+                AddButton(panel, 3, "Promo", "ui.pause.promo", OpenPromo, MenuUi.ButtonColor);
+                AddButton(panel, 4, "MainMenu", "ui.pause.exit", () => AskExit(true), MenuUi.ButtonColor);
             }
             root.SetActive(false);
 
@@ -102,12 +104,14 @@ namespace SurvivalLife.UI
         }
 
         private const float PanelHeight = 764f;
+        private const float RowStep = 144f;
+        private const float BasePanelHeight = PanelHeight + RowStep; // на базе на кнопку больше
 
-        private static Button AddButton(GameObject panel, int row, string name, string key, UnityEngine.Events.UnityAction onClick, Color color) =>
-            MenuUi.Button(panel.transform, name, Loc.Get(key), new Vector2(0f, 202f - row * 144f), new Vector2(600f, 116f), onClick, color);
+        private Button AddButton(GameObject panel, int row, string name, string key, UnityEngine.Events.UnityAction onClick, Color color) =>
+            MenuUi.Button(panel.transform, name, Loc.Get(key), new Vector2(0f, (isRaid ? 202f : 202f + RowStep * 0.5f) - row * RowStep), new Vector2(600f, 116f), onClick, color);
 
         /// <summary>Настройки и вопрос о выходе — часть паузы: Esc в них шагает назад, а не закрывает паузу.</summary>
-        bool IEscapeWindow.IsOpen => IsOpen || settings != null || confirm != null;
+        bool IEscapeWindow.IsOpen => IsOpen || settings != null || confirm != null || promo != null;
 
         void IEscapeWindow.Escape()
         {
@@ -119,6 +123,10 @@ namespace SurvivalLife.UI
             {
                 Destroy(confirm);
                 confirm = null;
+            }
+            else if (promo != null)
+            {
+                promo.Close();
             }
             else
             {
@@ -153,7 +161,7 @@ namespace SurvivalLife.UI
             {
                 pauseButton.gameObject.SetActive(!hidden); // под ней «X» рюкзака
             }
-            if (pauseAction.WasPressedThisFrame() && !bagOpen && !bagOpenLastFrame && settings == null && confirm == null)
+            if (pauseAction.WasPressedThisFrame() && !bagOpen && !bagOpenLastFrame && settings == null && confirm == null && promo == null)
             {
                 if (IsOpen)
                 {
@@ -263,6 +271,16 @@ namespace SurvivalLife.UI
             settings = SettingsWindow.Open(canvas.transform, () =>
             {
                 settings = null;
+                root.SetActive(true);
+            });
+        }
+
+        private void OpenPromo()
+        {
+            root.SetActive(false);
+            promo = PromoWindow.Open(canvas.transform, () =>
+            {
+                promo = null;
                 root.SetActive(true);
             });
         }

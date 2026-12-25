@@ -1709,3 +1709,19 @@ item.att_grip.desc	Ствол менше водить, кулі лягають �
 item.att_magazine.name	Великий магазин
 item.att_magazine.desc	Набоїв у півтора раза більше, перезаряджання трохи довше.
 ui.craft.attachment	Обвіс для зброї
+item.katana.name	Катана
+item.katana.desc	Швидка й тиха. Поранений ворог стікає кров’ю, броня його не врятує.
+ui.weapon.bleed	Кровотеча
+ui.weapon.bleed_value	{0} за {1} с
+ui.raid.bag.stat.bleed	Кровотеча: {0} за {1} с
+ui.pause.promo	Ввести код
+ui.promo.title	Подарунок за кодом
+ui.promo.hint	Код дають тим, хто допомагає грі відгуками.\nРиски можна не ставити.
+ui.promo.paste	Вставити
+ui.promo.apply	Отримати
+ui.promo.back	Назад
+ui.promo.ok	Отримано: {0}\nПодарунок лежить на складі.
+ui.promo.wrong	Такого коду немає. Перевір, чи немає помилки.
+ui.promo.used	У цьому проходженні код уже використано.
+ui.promo.expired	Термін дії цього коду минув.
+ui.promo.noroom	На складі немає місця для подарунка. Звільни місце та введи код ще раз: він не витрачений.

@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969e0598f745a780a5af766f5e8e5a80, type: 3}
+  m_Name: PromoCodes
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Promo.PromoBook
+  salt: 4G4YHTT8MN2FHUCCYUD5GVPA
+  entries:
+  - print: f4bee750bcafa09cfed9df5cf8faef31d4eca37682231f8587e2eb418dca9340
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: e2ef4cb1272d4e4bed50d485afc17d88cfaadc3e633985d2209fad6aaf61a933
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: 63ede49e02dae9b92a702fa8693e8dc66e46fe2b11cfe9fb40bc1befd2bc67a7
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: 7b6a8cf75a246b1dd1be2972d4c3ea5b293b66d676417d6d119474bd6de1cf4d
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: ad8d2c9b07b09b6869a4c0b7c2c1badf76c6497ccb3f5bbabd39df9553f13644
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: a43e6367908139de1a6397fd8bb6020761e09795bf40a1b81d8fed72afe47754
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: 8f615d5aa4436c7c394f8642f1c42fa5458abf8e8ecc5b58e1def485f686e5a4
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: 3bd062fa98521f3c4aca5fdaec622b2575f2106ed0558b189dac955d463695f9
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: ba3e9d7dd5116c037f217677b800a9e77064e517a1702baee379f06cf0f1b642
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: 7022020739811716dfece1f9428d3f3385dcc34d65942637db350c1d561218fe
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: d19dae996a3928474c173d83dac22e5d6e9ac925b14679059456e953a22b4e59
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: b4b44457243d069948f9cb4a8d4d4e2f37a4fac92e4c7848468ff699a1fe08d4
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: a29aad1d41b6f612f23619cc3b83547a8701f6e24797c0ef9a9f8f4032bb7be1
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: 79a60deeb63af3dccb319337b61bd5ffec7974cf1b36e9529ac100ea4023071f
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: ff041bc49e9afaf4dbdc7ae9ff0c1f607de167363f0e6e6aa40ee1ffd3784d61
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: b1206005b1c7d6ef8dcd95e2a7d56327239add4d87620a68fd9df7701b909062
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: cda932b11f54006d86c5aafa26aaa8b156733fd760b19fbf7af2248986176c1b
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: ee51d43ba4c8c70909bc0e774e8eeba8c06099413ab3ceda2272bc24583daef8
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: b96c735587042747532034732860c3c20b1b1ac36270195e74991057bb469e2d
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1
+  - print: ba1320855cae0e7bd563ca704a8b1d1adfd0d6fa20a63ce7b58ff59889df8906
+    lastDay: 
+    note: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F"
+    gifts:
+    - item: {fileID: 11400000, guid: 4984ae6e7c4e1f74086c48928f495624, type: 2}
+      count: 1

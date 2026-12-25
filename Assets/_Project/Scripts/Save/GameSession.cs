@@ -56,7 +56,8 @@ namespace SurvivalLife.Save
         // 34 — + кто именно ждёт у ворот (CampState.pendingPeople: имя, статы, внешность по имени); в старых — только число, людей придумает база
         // 35 — + раны Вилли (CampState.heroWounds, heroWoundsUtcTicks); в старых — 0, здоров
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
-        private const int SaveVersion = 38;
+        // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
+        private const int SaveVersion = 39;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -996,6 +997,7 @@ namespace SurvivalLife.Save
                 {
                     Camp.openedLocations.Add("junkyard"); // раньше Свалка была открыта сразу — такой и остаётся
                 }
+                Camp.usedCodes ??= new List<string>(); // до версии 39
                 Camp.quests ??= new List<QuestState>(); // до версии 15
                 Camp.stats ??= new List<ItemCount>();
                 Camp.daily ??= new DailyState(); // до версии 36 (квесты на день)

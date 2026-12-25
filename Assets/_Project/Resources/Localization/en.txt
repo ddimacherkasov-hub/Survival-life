@@ -1709,3 +1709,19 @@ item.att_grip.desc	Steadier gun, tighter shots.
 item.att_magazine.name	Extended magazine
 item.att_magazine.desc	Half again as many rounds, slightly slower reload.
 ui.craft.attachment	Weapon attachment
+item.katana.name	Katana
+item.katana.desc	Fast and quiet. A wounded enemy keeps bleeding, armour or not.
+ui.weapon.bleed	Bleeding
+ui.weapon.bleed_value	{0} in {1} s
+ui.raid.bag.stat.bleed	Bleeding: {0} in {1} s
+ui.pause.promo	Enter a code
+ui.promo.title	Gift code
+ui.promo.hint	Codes go to players who help the game with feedback.\nYou can skip the dashes.
+ui.promo.paste	Paste
+ui.promo.apply	Get the gift
+ui.promo.back	Back
+ui.promo.ok	You got: {0}\nThe gift is in your storage.
+ui.promo.wrong	No such code. Check it for typos.
+ui.promo.used	This code was already used in this playthrough.
+ui.promo.expired	This code has expired.
+ui.promo.noroom	No room in storage for the gift. Free some space and enter the code again, it is not spent.
