@@ -68,6 +68,8 @@ namespace SurvivalLife.Enemies
         private float nextRetarget;
         private float nextGrenade;
         private bool retreated;
+        private float lastHurt = -999f;
+        private bool bitten; // цель — зомби, который грызёт: отбивается в упор, без пряток
         private float slowFactor = 1f;
         private float slowUntil;
         private float nextGuardMove;
@@ -162,7 +164,7 @@ namespace SurvivalLife.Enemies
                 ammo = data.magazineSize;
             }
 
-            if (Time.time >= nextRetarget)
+            if (Time.time >= nextRetarget || (bitten && (target == null || !target.IsAlive)))
             {
                 nextRetarget = Time.time + 0.5f;
                 PickTarget();
@@ -301,6 +303,7 @@ namespace SurvivalLife.Enemies
 
         private void OnDamaged(float amount)
         {
+            lastHurt = Time.time;
             if (state != State.Combat && state != State.Dead)
             {
                 lastSeenPosition = player != null ? player.transform.position : transform.position;
@@ -311,9 +314,28 @@ namespace SurvivalLife.Enemies
 
         // ---------- Выбор цели ----------
 
-        /// <summary>Герой — если видно; иначе ближайший видимый зомби рядом (враждуют).</summary>
+        private const float BiteReach = 2.8f;      // зомби так близко и рейдеру только что досталось — значит, грызёт он
+        private const float BiteMemory = 2.5f;     // сколько секунд помнит укус
+        private const float BiterLetGo = 4.5f;     // взялся за зомби — не бросает его, пока тот не отстал на столько
+
+        /// <summary>Кто грызёт — тот и цель; иначе герой, если видно; иначе ближайший видимый зомби рядом (враждуют).</summary>
         private void PickTarget()
         {
+            Health biter = FindBiter();
+            bitten = biter != null;
+            if (bitten)
+            {
+                bool turned = target != biter;
+                target = biter;
+                if (turned && state == State.Combat && phase != CombatPhase.MoveToFire)
+                {
+                    StopAim();
+                    phase = CombatPhase.MoveToFire; // не досиживает в укрытии и не доцеливается в героя
+                    phaseEndTime = Time.time + 1f;
+                }
+                return;
+            }
+
             if (player != null && player.IsAlive && CanSee(player))
             {
                 target = player;
@@ -330,9 +352,9 @@ namespace SurvivalLife.Enemies
                 {
                     continue;
                 }
-                if (!h.TryGetComponent(out ZombieAI _) && !h.TryGetComponent(out BossBase _))
+                if (!h.TryGetComponent(out ZombieAI _) && (!h.TryGetComponent(out BossBase boss) || boss is BossSorvanets))
                 {
-                    continue; // манекены, кладки и т. п. — не цели
+                    continue; // манекены, кладки и т. п. — не цели, свой главарь — тоже
                 }
                 float d = FlatDistance(h.transform.position);
                 if (d < bestDistance && CanSee(h))
@@ -342,6 +364,38 @@ namespace SurvivalLife.Enemies
                 }
             }
             target = best != null ? best : (player != null && player.IsAlive ? player : null);
+        }
+
+        /// <summary>Зомби, который грызёт рейдера (null — никто). Начал отбиваться — добивает его.</summary>
+        private Health FindBiter()
+        {
+            if (target != null && target.IsAlive && target != player && Time.time - lastHurt < BiteMemory * 2f &&
+                target.TryGetComponent(out ZombieAI _) && FlatDistance(target.transform.position) <= BiterLetGo * Scale && CanSee(target))
+            {
+                return target;
+            }
+            if (Time.time - lastHurt > BiteMemory)
+            {
+                return null;
+            }
+            Health best = null;
+            float bestDistance = BiteReach * Scale;
+            var all = Health.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Health h = all[i];
+                if (h == null || !h.IsAlive || h.Team != Team.Enemy || !h.TryGetComponent(out ZombieAI _))
+                {
+                    continue;
+                }
+                float d = FlatDistance(h.transform.position);
+                if (d < bestDistance && CanSee(h))
+                {
+                    bestDistance = d;
+                    best = h;
+                }
+            }
+            return best;
         }
 
         // ---------- Бой ----------
@@ -412,7 +466,7 @@ namespace SurvivalLife.Enemies
                     break;
 
                 case CombatPhase.MoveToFire:
-                    if (sees && (InPreferredRange(target.transform.position) || ArrivedOrStuck()))
+                    if (sees && (bitten || InPreferredRange(target.transform.position) || ArrivedOrStuck()))
                     {
                         agent.isStopped = true;
                         StartFiring();
@@ -525,6 +579,12 @@ namespace SurvivalLife.Enemies
 
         private void GoHide()
         {
+            if (bitten && ammo > 0 && !reloading && target != null && target.IsAlive)
+            {
+                phase = CombatPhase.MoveToFire; // зомби вплотную — прятаться поздно, следующая очередь сразу
+                phaseEndTime = Time.time + 1f;
+                return;
+            }
             phase = CombatPhase.Hide;
             phaseEndTime = Time.time + Random.Range(1f, 2.5f);
             if (ammo < Mathf.Max(1, data.magazineSize / 3))
