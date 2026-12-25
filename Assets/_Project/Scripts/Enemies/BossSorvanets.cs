@@ -412,10 +412,12 @@ namespace SurvivalLife.Enemies
         private void AlertCamp()
         {
             Vector3 heroPos = target != null ? target.transform.position : transform.position;
+            float radius = Hard != null && Hard.alertRadius > 0f ? Hard.alertRadius : float.PositiveInfinity;
             var all = Health.All;
             for (int i = all.Count - 1; i >= 0; i--)
             {
-                if (all[i] != null && all[i].IsAlive && all[i].TryGetComponent(out RaiderAI raider))
+                if (all[i] != null && all[i].IsAlive && FlatDistance(all[i].transform.position) <= radius &&
+                    all[i].TryGetComponent(out RaiderAI raider))
                 {
                     raider.Alert(heroPos);
                 }
@@ -433,7 +435,12 @@ namespace SurvivalLife.Enemies
                 body.Whistle();
             }
             reinforcements.RemoveAll(r => r == null || r.IsDead);
-            int toSpawn = Mathf.Min(count, maxReinforcementsAlive + ExtraMinions - reinforcements.Count);
+            int limit = maxReinforcementsAlive + ExtraMinions;
+            if (Hard != null && Hard.guardedReinforcements > 0 && GuardsFighting())
+            {
+                limit = Mathf.Min(limit, Hard.guardedReinforcements);
+            }
+            int toSpawn = Mathf.Min(count, limit - reinforcements.Count);
             Vector3 heroPos = target != null ? target.transform.position : transform.position;
             for (int i = 0; i < toSpawn; i++)
             {
@@ -449,6 +456,21 @@ namespace SurvivalLife.Enemies
                 reinforcements.Add(raider);
                 StartCoroutine(AlertNextFrame(raider, heroPos));
             }
+        }
+
+        /// <summary>С героем дерётся кто-то из охраны лагеря (своё подкрепление не в счёт).</summary>
+        private bool GuardsFighting()
+        {
+            var all = Health.All;
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                if (all[i] != null && all[i].IsAlive && all[i].TryGetComponent(out RaiderAI raider) && raider.InCombat &&
+                    !reinforcements.Contains(raider))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static IEnumerator AlertNextFrame(RaiderAI raider, Vector3 heroPos)

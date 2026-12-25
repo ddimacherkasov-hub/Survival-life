@@ -41,3 +41,5 @@ MonoBehaviour:
   ammoLow: 250
   ammoShare: 0.1
   ammoPause: 10
+  alertRadius: 28
+  guardedReinforcements: 2

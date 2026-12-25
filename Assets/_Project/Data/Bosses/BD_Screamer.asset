@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BD_Screamer
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 1.5
+  health: 1.75
   damage: 1.3
   speed: 1
   cooldown: 1
@@ -24,7 +24,7 @@ MonoBehaviour:
   comboRepeats: 1
   comboWindup: 0.9
   comboRadius: 0
-  lineCooldown: 8
+  lineCooldown: 7
   lineWindup: 1
   lineLength: 20
   lineWidth: 3

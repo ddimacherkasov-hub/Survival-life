@@ -81,5 +81,11 @@ namespace SurvivalLife.Enemies
         [Range(0f, 1f)] public float ammoShare = 0.1f;
         [Tooltip("Не чаще, чем раз в столько секунд")]
         [Min(0f)] public float ammoPause = 10f;
+
+        [Header("Банда (только Сорванец)")]
+        [Tooltip("Начался бой — поднимает рейдеров не дальше стольких метров от себя (0 — весь лагерь)")]
+        [Min(0f)] public float alertRadius;
+        [Tooltip("Пока с героем дерётся охрана лагеря, подкрепления живых не больше стольких (0 — как обычно)")]
+        [Min(0)] public int guardedReinforcements;
     }
 }
