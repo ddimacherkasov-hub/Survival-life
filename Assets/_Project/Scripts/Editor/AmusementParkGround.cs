@@ -63,9 +63,9 @@ namespace SurvivalLife.EditorTools
             Material steel = ParkFloorMaterial("M_ParkSteel.mat", ParkFolder + "Steel.png", concrete, "PSplatIn.png", new Vector2(8f, 11f), Color.white, new Color(0.70f, 0.66f, 0.62f), new Color(0.13f, 0.12f, 0.11f), 0.18f);
             Material boards = ParkFloorMaterial("M_ParkBoards.mat", parquet, concrete, "PSplatIn.png", new Vector2(3.6f, 11f), new Color(1f, 0.95f, 0.88f), new Color(0.72f, 0.66f, 0.58f), new Color(0.17f, 0.14f, 0.12f), 0.18f);
 
-            const float up = 0.005f, x0 = -MeatGroundX / 2f, x1 = MeatGroundX / 2f;
-            MeatFloor(root, "Street_Lot", Rect.MinMaxRect(x0, -MeatGroundZ / 2f, x1, ParkFenceZ), 0f, lot);
-            MeatFloor(root, "Street", Rect.MinMaxRect(x0, ParkFenceZ, x1, MeatGroundZ / 2f), 0f, street);
+            const float up = 0.005f;
+            MeatFloor(root, "Street_Lot", Rect.MinMaxRect(-ParkHalfWidth, -ParkHalfLength, ParkHalfWidth, ParkFenceZ), 0f, lot);
+            MeatFloor(root, "Street", Rect.MinMaxRect(-ParkHalfWidth, ParkFenceZ, ParkHalfWidth, ParkHalfLength), 0f, street);
             MeatFloor(root, "Floor_Arena", Rect.MinMaxRect(-26.2f, 149.8f, 26.2f, 202.2f), up, arena);
             root.Find("Floor_Arena").GetComponent<MeshFilter>().sharedMesh = ParkMesh("ParkRound", Enumerable.Range(0, 48).Select(i => new Vector2(Mathf.Sin(i * Mathf.PI / 24f), Mathf.Cos(i * Mathf.PI / 24f)) * 5f).ToArray(), Vector2.one * 5f);
             MeatFloor(root, "Floor_Fear", ParkFearArea, up, fear);
@@ -87,7 +87,7 @@ namespace SurvivalLife.EditorTools
             disc.gameObject.isStatic = false;
             disc.SetParent(carousel, true);
 
-            BuildDecalMeshes(environment, PlaceParkDecals(root), ParkFolder + "ParkDecals.asset", ParkSign("M_ParkDecals.mat", "ParkDecals.png"));
+            BuildDecalMeshes(environment, InsideMap(PlaceParkDecals(root), ParkHalfWidth, ParkHalfLength), ParkFolder + "ParkDecals.asset", ParkSign("M_ParkDecals.mat", "ParkDecals.png"));
         }
 
         /// <summary>Вода в пруду: тёмная, цветущая, со слабой рябью. Тот же шейдер, что у кислоты, но без свечения; зайти в неё нельзя, как и раньше.</summary>
@@ -316,7 +316,8 @@ namespace SurvivalLife.EditorTools
             BuildParkSurroundings(root);
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(look, false);
-            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), PlaceParkPlants(environment));
+            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), InsideMap(PlaceParkPlants(environment), ParkHalfWidth, ParkHalfLength));
+            DressParkOutskirts(environment); // местность за оградой (LocationOutskirts.cs)
         }
 
         private static VolumeProfile ParkLookProfile()
@@ -350,26 +351,6 @@ namespace SurvivalLife.EditorTools
         {
             var rng = new System.Random(6120);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            var big = new List<Vector3>(); // x, z, радиус: здесь не ставим деревья
-            void Far(string id, float x, float z, float radius, float yaw = 180f, float scale = 1f)
-            {
-                Oil(root, Pk + id, new Vector3(x, 0f, z), Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale);
-                big.Add(new Vector3(x, z, radius));
-            }
-            foreach (var (x, z) in new[] { (118f, 92f), (-40f, 235f), (62f, 236f) })
-                Far("CoastHill", x, z, 11f);
-            foreach (var (x, z, yaw) in new[] { (112f, -70f, 200f), (113f, 20f, 160f), (112f, 158f, 190f), (-86f, 232f, 170f), (26f, 232f, 200f) })
-                Far("CageWagon", x, z, 5f, yaw);
-            foreach (var (x, z) in new[] { (113f, -140f), (112f, -22f), (113f, 196f), (-10f, 233f), (94f, 232f) })
-                Far("CartCandy", x, z, 4f, 200f);
-            Meat(root, "WaterTower", new Vector3(116f, 0f, 58f), Vector3.back);
-            big.Add(new Vector3(116f, 58f, 6f));
-            string[] trees = { "Tree_A", "Tree_B", "Tree_C", "Tree_B" };
-            void Tree(float x, float z)
-            {
-                if (big.All(b => (b.x - x) * (b.x - x) + (b.y - z) * (b.y - z) > b.z * b.z))
-                    FarmModel(root, trees[rng.Next(4)], x, z, R(0f, 360f), R(0.85f, 1.2f));
-            }
             // Разросшиеся кусты на газонах парка: низкие, без коллайдеров
             Physics.SyncTransforms();
             for (int i = 0; i < 260; i++)
@@ -382,17 +363,6 @@ namespace SurvivalLife.EditorTools
                 if (!busy)
                     FarmModel(root, "Bush", x, z, R(0f, 360f), R(0.5f, 0.95f));
             }
-            for (float z = -ParkHalfLength; z < ParkHalfLength + 6f; z += R(6f, 14f))
-                Tree(ParkHalfWidth + R(5f, 13f), z);
-            for (float x = -ParkHalfWidth; x < ParkHalfWidth + 6f; x += R(6f, 14f))
-                Tree(x, ParkHalfLength + R(5f, 13f));
-            for (float s = -ParkHalfLength; s < ParkHalfLength; s += R(5f, 11f))
-                foreach (float side in new[] { -1f, 1f })
-                    FarmModel(root, "Bush", side * (ParkHalfWidth + R(1.8f, 8f)), s, R(0f, 360f), R(0.6f, 1.05f));
-            for (float s = -ParkHalfWidth; s < ParkHalfWidth; s += R(5f, 11f))
-                foreach (float side in new[] { -1f, 1f })
-                    if (side > 0f || Mathf.Abs(s) > 9f)
-                        FarmModel(root, "Bush", s, side * (ParkHalfLength + R(1.8f, 8f)), R(0f, 360f), R(0.6f, 1.05f));
         }
 
         // Трава пробилась между плитами и густо растёт на газонах. В помещениях, пруду и на манеже её нет

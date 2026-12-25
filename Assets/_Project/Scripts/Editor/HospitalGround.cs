@@ -53,7 +53,7 @@ namespace SurvivalLife.EditorTools
             Material tile = HospFloorMaterial("M_HospTile.mat", HospFolder + "HTile.png", concrete, "HSplatIn.png", new Vector2(7.2f, 11f), new Color(0.90f, 0.92f, 0.93f),
                 new Color(0.72f, 0.67f, 0.60f), blood, 0.18f);
 
-            MeatFloor(root, "Street", new Rect(-MeatGroundX / 2f, -MeatGroundZ / 2f, MeatGroundX, MeatGroundZ), 0f, street);
+            MeatFloor(root, "Street", Rect.MinMaxRect(-HospHalfWidth, -HospHalfLength, HospHalfWidth, HospHalfLength), 0f, street);
             const float up = 0.005f;
             MeatFloor(root, "Floor_Yard", HospYard, up, yard);
             Material[] floors = { lino, tile, tile, tile, tile, lino, lino };
@@ -76,7 +76,7 @@ namespace SurvivalLife.EditorTools
             Material decals = GroundMaterialAsset(HospFolder + "M_HospDecals.mat", "GroundDecal.shader");
             decals.SetTexture("_BaseMap", GroundTexture(HospFolder + "HospDecals.png", true, TextureWrapMode.Clamp, 1024));
             EditorUtility.SetDirty(decals);
-            BuildDecalMeshes(environment, PlaceHospDecals(environment, root), HospFolder + "HospDecals.asset", decals);
+            BuildDecalMeshes(environment, InsideMap(PlaceHospDecals(environment, root), HospHalfWidth, HospHalfLength), HospFolder + "HospDecals.asset", decals);
         }
 
         // Ячейки HospDecals.png: 0–1 лужи крови, 2 волок, 3 брызги, 4 бумаги, 5 таблетки и шприцы, 6 битая плитка, 7 стекло, 8 листья,
@@ -239,10 +239,10 @@ namespace SurvivalLife.EditorTools
             if (sun)
                 sun.color = new Color(0.97f, 0.95f, 0.88f); // холоднее Мясокомбината: больничный дневной свет
             BuildJunkContact(environment, look, HospFolder + "HospContact.asset");
-            BuildHospSurroundings(root);
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(look, false);
-            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), PlaceHospPlants(environment));
+            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), InsideMap(PlaceHospPlants(environment), HospHalfWidth, HospHalfLength));
+            DressHospOutskirts(environment); // местность за оградой (LocationOutskirts.cs)
         }
 
         private static VolumeProfile HospLookProfile()
@@ -272,31 +272,6 @@ namespace SurvivalLife.EditorTools
         }
 
         // За оградой игрок не бывает, но камера это видит. С юга и запада (ближе к камере) только низкое, чтобы не закрывать бой.
-        private static void BuildHospSurroundings(Transform root)
-        {
-            var rng = new System.Random(5120);
-            float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            Meat(root, "Chimney", new Vector3(113f, 0f, 102f), Vector3.back); // труба котельной
-            Meat(root, "WaterTower", new Vector3(114f, 0f, -60f), Vector3.back);
-            string[] trees = { "Tree_A", "Tree_B", "Tree_C", "Tree_B" };
-            void Tree(float x, float z)
-            {
-                if ((x - 113f) * (x - 113f) + (z - 102f) * (z - 102f) > 50f && (x - 114f) * (x - 114f) + (z + 60f) * (z + 60f) > 50f)
-                    FarmModel(root, trees[rng.Next(4)], x, z, R(0f, 360f), R(0.9f, 1.25f));
-            }
-            for (float z = -HospHalfLength; z < HospHalfLength + 6f; z += R(5f, 12f))
-                Tree(HospHalfWidth + R(4f, 13f), z);
-            for (float x = -HospHalfWidth; x < HospHalfWidth + 6f; x += R(5f, 12f))
-                Tree(x, HospHalfLength + R(4f, 13f));
-            for (float s = -HospHalfLength; s < HospHalfLength; s += R(4f, 9f))
-                foreach (float side in new[] { -1f, 1f })
-                    FarmModel(root, "Bush", side * (HospHalfWidth + R(1.6f, 8f)), s, R(0f, 360f), R(0.65f, 1.1f));
-            for (float s = -HospHalfWidth; s < HospHalfWidth; s += R(4f, 9f))
-                foreach (float side in new[] { -1f, 1f })
-                    if (side > 0f || Mathf.Abs(s) > 10f)
-                        FarmModel(root, "Bush", s, side * (HospHalfLength + R(1.6f, 8f)), R(0f, 360f), R(0.65f, 1.1f));
-        }
-
         // Трава: у ограды и стен снаружи помещений, островками по двору, густо в саду и за оградой
         private static Vector4[] PlaceHospPlants(Transform environment)
         {

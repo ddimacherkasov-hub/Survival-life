@@ -65,7 +65,7 @@ namespace SurvivalLife.EditorTools
             Material beds = PlantFloorMaterial("M_PlantBeds.mat", PlantFolder + "Mud.png", "Earth.png", "TSplatIn.png", new Vector2(8f, 10f), Color.white, new Color(0.74f, 0.72f, 0.62f), new Color(0.185f, 0.190f, 0.095f), 0.2f);
 
             const float up = 0.005f;
-            PlantFloorAround(root, "Street", new Rect(-MeatGroundX / 2f, -MeatGroundZ / 2f, MeatGroundX, MeatGroundZ), PlantPitArea, 0f, street);
+            PlantFloorAround(root, "Street", Rect.MinMaxRect(-PlantHalfWidth, -PlantHalfLength, PlantHalfWidth, PlantHalfLength), PlantPitArea, 0f, street);
             MeatFloor(root, "Floor_Trucks", Rect.MinMaxRect(20f, -212f, 98f, -188f), up, slabs);
             MeatFloor(root, "Floor_Basins", Rect.MinMaxRect(-PlantHalfWidth, -125.9f, PlantHalfWidth, 14f), up, slabs);
             MeatFloor(root, "Floor_Arena", Rect.MinMaxRect(-37f, 148f, 17.5f, 202.6f), up, slabs);
@@ -89,7 +89,7 @@ namespace SurvivalLife.EditorTools
             Material decals = GroundMaterialAsset(PlantFolder + "M_PlantDecals.mat", "GroundDecal.shader");
             decals.SetTexture("_BaseMap", GroundTexture(PlantFolder + "TDecals.png", true, TextureWrapMode.Clamp, 1024));
             EditorUtility.SetDirty(decals);
-            BuildDecalMeshes(environment, PlacePlantDecals(environment, root), PlantFolder + "PlantDecals.asset", decals);
+            BuildDecalMeshes(environment, InsideMap(PlacePlantDecals(environment, root), PlantHalfWidth, PlantHalfLength), PlantFolder + "PlantDecals.asset", decals);
         }
 
         /// <summary>Кислота в бассейнах вместо зелёных плит (AcidSurface.shader): урон и границы остаются у прежних коробок AcidPool.</summary>
@@ -391,10 +391,10 @@ namespace SurvivalLife.EditorTools
             if (sun)
                 sun.color = new Color(0.98f, 0.93f, 0.76f); // солнце сквозь едкие испарения
             BuildJunkContact(environment, look, PlantFolder + "PlantContact.asset");
-            BuildPlantSurroundings(root);
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(look, false);
-            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), PlacePlantPlants(environment));
+            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), InsideMap(PlacePlantPlants(environment), PlantHalfWidth, PlantHalfLength));
+            DressPlantOutskirts(environment); // местность за оградой (LocationOutskirts.cs)
         }
 
         private static VolumeProfile PlantLookProfile()
@@ -424,45 +424,6 @@ namespace SurvivalLife.EditorTools
         }
 
         // За оградой игрок не бывает, но камера это видит. С юга и запада (ближе к камере) только низкое, чтобы не закрывать бой.
-        private static void BuildPlantSurroundings(Transform root)
-        {
-            var rng = new System.Random(5120);
-            float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            var big = new List<Vector3>(); // x, z, радиус: здесь не ставим деревья
-            foreach (var (x, z, scale) in new[] { (114f, -96f, 2f), (115f, -84f, 1.6f), (114f, 40f, 2.2f), (116f, 54f, 1.7f), (114f, 176f, 2f), (-70f, 235f, 2.1f), (-58f, 234f, 1.6f), (46f, 235f, 2.2f) })
-            {
-                Oil(root, Tp + "Caustic", new Vector3(x, 0f, z), Vector3.back, Vector3.one * scale);
-                big.Add(new Vector3(x, z, 2.6f * scale + 1f));
-            }
-            Meat(root, "Chimney", new Vector3(113f, 0f, 112f), Vector3.back);
-            big.Add(new Vector3(113f, 112f, 6f));
-            Meat(root, "WaterTower", new Vector3(-14f, 0f, 236f), Vector3.back);
-            big.Add(new Vector3(-14f, 236f, 6f));
-            foreach (var (x, z) in new[] { (110f, -30f), (111f, -10f), (16f, 231f), (84f, 231f) })
-            {
-                Oil(root, Tp + "PipePile", new Vector3(x, 0f, z), Vector3.back);
-                Oil(root, Tp + "Rings", new Vector3(x + 5f, 0f, z + 1f), Vector3.back);
-                big.Add(new Vector3(x + 2f, z, 6f));
-            }
-            string[] trees = { "Tree_A", "Tree_B", "Tree_C", "Tree_B" };
-            void Tree(float x, float z)
-            {
-                if (big.All(b => (b.x - x) * (b.x - x) + (b.y - z) * (b.y - z) > b.z * b.z))
-                    FarmModel(root, trees[rng.Next(4)], x, z, R(0f, 360f), R(0.85f, 1.2f));
-            }
-            for (float z = -PlantHalfLength; z < PlantHalfLength + 6f; z += R(6f, 14f))
-                Tree(PlantHalfWidth + R(5f, 13f), z);
-            for (float x = -PlantHalfWidth; x < PlantHalfWidth + 6f; x += R(6f, 14f))
-                Tree(x, PlantHalfLength + R(5f, 13f));
-            for (float s = -PlantHalfLength; s < PlantHalfLength; s += R(5f, 11f))
-                foreach (float side in new[] { -1f, 1f })
-                    FarmModel(root, "Bush", side * (PlantHalfWidth + R(1.8f, 8f)), s, R(0f, 360f), R(0.6f, 1.05f));
-            for (float s = -PlantHalfWidth; s < PlantHalfWidth; s += R(5f, 11f))
-                foreach (float side in new[] { -1f, 1f })
-                    if (side > 0f || Mathf.Abs(s) > 9f)
-                        FarmModel(root, "Bush", s, side * (PlantHalfLength + R(1.8f, 8f)), R(0f, 360f), R(0.6f, 1.05f));
-        }
-
         // Трава гуще и зеленее, чем на Нефтебазе: сыро. В бассейнах, помещениях, яме и на дорогах её нет
         private static Vector4[] PlacePlantPlants(Transform environment)
         {

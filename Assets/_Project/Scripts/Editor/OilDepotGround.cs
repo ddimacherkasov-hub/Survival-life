@@ -53,7 +53,7 @@ namespace SurvivalLife.EditorTools
                 new Color(0.72f, 0.67f, 0.60f), new Color(0.20f, 0.045f, 0.04f), 0.18f);
             Material halls = OilFloorMaterial("M_OilHalls.mat", concrete, slab, "OSplatIn.png", new Vector2(11f, 12f), new Color(0.86f, 0.86f, 0.87f), new Color(0.70f, 0.65f, 0.58f), oil, 0.2f);
 
-            MeatFloor(root, "Street", new Rect(-MeatGroundX / 2f, -MeatGroundZ / 2f, MeatGroundX, MeatGroundZ), 0f, street);
+            MeatFloor(root, "Street", Rect.MinMaxRect(-OilHalfWidth, -OilHalfLength, OilHalfWidth, OilHalfLength), 0f, street);
             const float up = 0.005f;
             MeatFloor(root, "Floor_Loading", Rect.MinMaxRect(-OilHalfWidth, -OilHalfLength, OilHalfWidth, -176f), up, slabs);
             MeatFloor(root, "Floor_Arena", Rect.MinMaxRect(-64f, 124f, 4f, 220f), up, slabs);
@@ -74,7 +74,7 @@ namespace SurvivalLife.EditorTools
             Material decals = GroundMaterialAsset(OilFolder + "M_OilDecals.mat", "GroundDecal.shader");
             decals.SetTexture("_BaseMap", GroundTexture(OilFolder + "OilDecals.png", true, TextureWrapMode.Clamp, 1024));
             EditorUtility.SetDirty(decals);
-            BuildDecalMeshes(environment, PlaceOilDecals(environment, root), OilFolder + "OilDecals.asset", decals);
+            BuildDecalMeshes(environment, InsideMap(PlaceOilDecals(environment, root), OilHalfWidth, OilHalfLength), OilFolder + "OilDecals.asset", decals);
         }
 
         /// <summary>Живое масло, огонь и кислота: вместо ровных кругов — блестящая лужа и тлеющая земля (OilSurface.shader).</summary>
@@ -437,10 +437,10 @@ namespace SurvivalLife.EditorTools
             if (sun)
                 sun.color = new Color(1f, 0.86f, 0.66f); // солнце сквозь дым пожара
             BuildJunkContact(environment, look, OilFolder + "OilContact.asset");
-            BuildOilSurroundings(root);
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(look, false);
-            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), PlaceOilPlants(environment));
+            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), InsideMap(PlaceOilPlants(environment), OilHalfWidth, OilHalfLength));
+            DressOilOutskirts(environment); // местность за оградой (LocationOutskirts.cs)
         }
 
         private static VolumeProfile OilLookProfile()
@@ -470,48 +470,6 @@ namespace SurvivalLife.EditorTools
         }
 
         // За оградой игрок не бывает, но камера это видит. С юга и запада (ближе к камере) только низкое, чтобы не закрывать бой.
-        private static void BuildOilSurroundings(Transform root)
-        {
-            var rng = new System.Random(6120);
-            float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            var big = new List<Vector3>(); // x, z, радиус: здесь не ставим деревья
-            void Far(string id, float x, float z, float radius) { Oil(root, id, new Vector3(x, 0f, z), Vector3.back); big.Add(new Vector3(x, z, radius)); }
-            Far("Tank_B", 118f, -84f, 9f);
-            Far("Tank_A", 118f, -58f, 9f);
-            Far("Tank_B", 118f, 24f, 9f);
-            Far("Tank_C", 118f, 52f, 9f);
-            Far("Tank_A", 118f, 150f, 9f);
-            Far("Tank_B", -76f, 239f, 9f);
-            Far("Tank_A", -48f, 239f, 9f);
-            Far("Tank_B", 66f, 239f, 9f);
-            Meat(root, "Chimney", new Vector3(113f, 0f, 104f), Vector3.back);
-            big.Add(new Vector3(113f, 104f, 6f));
-            Meat(root, "WaterTower", new Vector3(20f, 0f, 236f), Vector3.back);
-            big.Add(new Vector3(20f, 236f, 6f));
-            foreach (float z in new[] { -31f, 4f }) // трубы парка уходят за ограду
-                foreach (float x in new[] { -127.5f, -118.5f, -109.5f, 109.5f, 118.5f, 127.5f })
-                    if (x < 0f || z > 0f || x < 111f)
-                        Oil(root, "RackPipe", new Vector3(x, 0f, z), Vector3.back);
-            string[] trees = { "Tree_A", "Tree_B", "Tree_C", "Tree_B" };
-            void Tree(float x, float z)
-            {
-                if (big.All(b => (b.x - x) * (b.x - x) + (b.y - z) * (b.y - z) > b.z * b.z) && OilTracks.All(t => Mathf.Abs(t - z) > 3f))
-                    FarmModel(root, trees[rng.Next(4)], x, z, R(0f, 360f), R(0.85f, 1.2f));
-            }
-            for (float z = -OilHalfLength; z < OilHalfLength + 6f; z += R(7f, 16f))
-                Tree(OilHalfWidth + R(5f, 13f), z);
-            for (float x = -OilHalfWidth; x < OilHalfWidth + 6f; x += R(7f, 16f))
-                Tree(x, OilHalfLength + R(5f, 13f));
-            for (float s = -OilHalfLength; s < OilHalfLength; s += R(5f, 12f))
-                foreach (float side in new[] { -1f, 1f })
-                    if (OilTracks.All(t => Mathf.Abs(t - s) > 3f))
-                        FarmModel(root, "Bush", side * (OilHalfWidth + R(1.8f, 8f)), s, R(0f, 360f), R(0.6f, 1.05f));
-            for (float s = -OilHalfWidth; s < OilHalfWidth; s += R(5f, 12f))
-                foreach (float side in new[] { -1f, 1f })
-                    if (side > 0f || Mathf.Abs(s) > 9f)
-                        FarmModel(root, "Bush", s, side * (OilHalfLength + R(1.8f, 8f)), R(0f, 360f), R(0.6f, 1.05f));
-        }
-
         // Трава больше сухая: у стен, оград и валов, между путями, на пустырях; на гари, у прудов и на дорогах её почти нет
         private static Vector4[] PlaceOilPlants(Transform environment)
         {

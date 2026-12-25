@@ -33,7 +33,36 @@ namespace SurvivalLife.EditorTools
             /// <summary>Постройки: сторона, место вдоль ограды, расстояние от неё, модель, поворот.</summary>
             public List<(MapSide Side, float Along, float Away, string Model, float Yaw)> Landmarks = new List<(MapSide, float, float, string, float)>();
             public string[] Trees, Tall, Low;     // деревья; хлам выше метра (север и восток); низкий хлам (везде)
+            /// <summary>Полосы, где ничего не ставим и не сажаем (рельсы, трубы); на земле не видны.</summary>
+            public List<(Vector2 From, Vector2 To, float Width)> Keep = new List<(Vector2, Vector2, float)>();
+            /// <summary>Здания из стеновых панелей: видны только юг и запад, камера не поворачивается.</summary>
+            public List<OutskirtsBlock> Blocks = new List<OutskirtsBlock>();
+            public List<Vector4> Corn = new List<Vector4>(); // x, y — юго-западный угол (X, Z), z, w — северо-восточный
+            public float Raised;                  // высота земли на севере и востоке (карьер: верх скал)
             public float TreeStep = 6f, TallStep = 24f, LowStep = 17f;
+        }
+
+        private struct OutskirtsBlock
+        {
+            public MapSide Side;
+            public float Along, Away;     // середина вдоль ограды и расстояние до ближней стены
+            public string[] Panels;       // стеновые панели, лицо — +Z модели
+            public float Width, Height;   // размер панели
+            public int X, Z, Floors;      // панелей по X, по Z и этажей
+        }
+
+        /// <summary>То, что старый генератор клал за ограду, теперь делает BuildOutskirts.</summary>
+        private static Vector4[] InsideMap(Vector4[] plants, float halfWidth, float halfLength) =>
+            plants.Where(p => Mathf.Abs(p.x) < halfWidth && Mathf.Abs(p.z) < halfLength).ToArray();
+
+        private static List<GroundDecal> InsideMap(List<GroundDecal> decals, float halfWidth, float halfLength) =>
+            decals.Where(d => Mathf.Abs(d.Position.x) < halfWidth && Mathf.Abs(d.Position.y) < halfLength).ToList();
+
+        private static string OutskirtsFolder(string name)
+        {
+            if (!AssetDatabase.IsValidFolder(PropsFolder + name))
+                AssetDatabase.CreateFolder(PropsFolder.TrimEnd('/'), name);
+            return PropsFolder + name + "/";
         }
 
         private static int BuildOutskirts(Transform environment, SceneLook look, OutskirtsPlan plan)
@@ -54,13 +83,17 @@ namespace SurvivalLife.EditorTools
             var taken = new List<Vector3>(); // x, z — место, y — радиус
             bool Free(Vector2 p, float radius) =>
                 taken.All(q => (new Vector2(q.x, q.z) - p).sqrMagnitude > (q.y + radius) * (q.y + radius)) &&
-                plan.Roads.All(r => DistanceToSegment(p, r.From, r.To) > r.Width * 0.5f + radius);
+                plan.Roads.All(r => DistanceToSegment(p, r.From, r.To) > r.Width * 0.5f + radius) &&
+                plan.Keep.All(r => DistanceToSegment(p, r.From, r.To) > r.Width * 0.5f + radius) &&
+                plan.Corn.All(c => p.x < c.x - radius || p.x > c.z + radius || p.y < c.y - radius || p.y > c.w + radius);
+            bool OnTop(Vector2 p) => plan.Raised > 0f && (p.x > plan.HalfWidth + 1.6f || p.y > plan.HalfLength + 1.6f);
+            float edge = plan.Raised > 0f ? 2.5f : 0f; // толщина скалы
             int models = 0;
             void Put(string model, Vector2 p, float yaw, float size, bool trunk)
             {
                 GameObject prefab = OutskirtsPrefab(model);
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
-                go.transform.SetPositionAndRotation(new Vector3(p.x, 0f, p.y), Quaternion.Euler(0f, yaw, 0f));
+                go.transform.SetPositionAndRotation(new Vector3(p.x, OnTop(p) ? plan.Raised : 0f, p.y), Quaternion.Euler(0f, yaw, 0f));
                 go.transform.localScale = Vector3.one * size;
                 foreach (Collider c in go.GetComponentsInChildren<Collider>(true))
                     Object.DestroyImmediate(c);
@@ -76,6 +109,7 @@ namespace SurvivalLife.EditorTools
 
             foreach (var mark in plan.Landmarks)
                 Put(mark.Model, OutskirtsPoint(plan, mark.Side, mark.Along, mark.Away), mark.Yaw, 1f, false);
+            models += BuildOutskirtsBlocks(root, plan, taken);
 
             foreach (MapSide side in new[] { MapSide.North, MapSide.East, MapSide.South, MapSide.West })
             {
@@ -85,14 +119,14 @@ namespace SurvivalLife.EditorTools
                     for (float s = -half; s < half; s += plan.TallStep)
                     {
                         string model = Pick(plan.Tall);
-                        Vector2 p = OutskirtsPoint(plan, side, s + R(0f, plan.TallStep * 0.7f), R(5f, 14f));
+                        Vector2 p = OutskirtsPoint(plan, side, s + R(0f, plan.TallStep * 0.7f), R(5f, 14f) + edge);
                         if (Free(p, OutskirtsRadius(model)))
                             Put(model, p, R(0f, 360f), 1f, false);
                     }
                 for (float s = -half; s < half; s += plan.LowStep)
                 {
                     string model = Pick(plan.Low);
-                    Vector2 p = OutskirtsPoint(plan, side, s + R(0f, plan.LowStep * 0.8f), R(2.6f, behind ? 9f : 7f));
+                    Vector2 p = OutskirtsPoint(plan, side, s + R(0f, plan.LowStep * 0.8f), R(2.6f, behind ? 9f : 7f) + (behind ? edge : 0f));
                     if (Free(p, OutskirtsRadius(model)))
                         Put(model, p, R(0f, 360f), 1f, false);
                 }
@@ -100,7 +134,7 @@ namespace SurvivalLife.EditorTools
                 for (float s = -half; s < half; s += plan.TreeStep)
                     for (int row = 0; row < 3; row++)
                     {
-                        float at = s + R(-3f, 3f), away = behind ? R(3.5f, 8f) + row * 6.5f : R(8.5f, 12f) + row * 6f;
+                        float at = s + R(-3f, 3f), away = behind ? edge + R(3.5f, 8f) + row * 6.5f : R(8.5f, 12f) + row * 6f;
                         if (Mathf.PerlinNoise(at * 0.045f + (int)side * 17f, row * 0.4f + 3f) < 0.36f)
                             continue;
                         Vector2 p = OutskirtsPoint(plan, side, at, away);
@@ -112,13 +146,104 @@ namespace SurvivalLife.EditorTools
             Vector4[] plants = PlaceOutskirtsPlants(plan, taken, rng);
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(root, false);
-            field.GetComponent<PlantField>().Setup(plan.Plants, plants);
+            field.GetComponent<PlantField>().Setup(plan.Plants, plants.Where(p => !OnTop(new Vector2(p.x, p.z))).ToArray());
+            if (plan.Corn.Count > 0)
+                field.GetComponent<PlantField>().SetupCorn(plan.Corn.ToArray(), new Vector3[0]);
+            if (plan.Raised > 0f)
+            {
+                var top = new GameObject("PlantsTop", typeof(PlantField));
+                top.transform.SetParent(root, false);
+                top.transform.localPosition = Vector3.up * plan.Raised;
+                top.GetComponent<PlantField>().Setup(plan.Plants, plants.Where(p => OnTop(new Vector2(p.x, p.z))).ToArray());
+            }
 
-            BuildDecalMeshes(root, PlaceOutskirtsDecals(plan, taken, rng), plan.Folder + "OutskirtsDecals.asset");
+            BuildDecalMeshes(root, PlaceOutskirtsDecals(plan, taken, rng).Where(d => !OnTop(d.Position)).ToList(), plan.Folder + "OutskirtsDecals.asset");
             BuildJunkContact(root, root, plan.Folder + "OutskirtsContact.asset");
             foreach (Collider c in root.GetComponentsInChildren<Collider>(true))
                 Object.DestroyImmediate(c);
             Debug.Log("[Survival Life] За оградой: моделей " + models + ", растений " + plants.Length + ".");
+            return models;
+        }
+
+        // Здание — панели на южной и западной стене и коробка внутри: она даёт крышу и тень
+        private static int BuildOutskirtsBlocks(Transform root, OutskirtsPlan plan, List<Vector3> taken)
+        {
+            if (plan.Blocks.Count == 0)
+                return 0;
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            int models = 0;
+            foreach (OutskirtsBlock b in plan.Blocks)
+            {
+                float sizeX = b.X * b.Width, sizeZ = b.Z * b.Width;
+                float x0 = b.Side == MapSide.East ? plan.HalfWidth + b.Away : b.Side == MapSide.West ? -plan.HalfWidth - b.Away - sizeX : b.Along - sizeX * 0.5f;
+                float z0 = b.Side == MapSide.North ? plan.HalfLength + b.Away : b.Side == MapSide.South ? -plan.HalfLength - b.Away - sizeZ : b.Along - sizeZ * 0.5f;
+                void Panel(int i, int floor, Vector3 at, Vector3 facing)
+                {
+                    GameObject prefab = OutskirtsPrefab(b.Panels[(i * 7 + floor * 3 + Mathf.Abs((int)b.Along)) % b.Panels.Length]);
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
+                    go.transform.SetPositionAndRotation(at + Vector3.up * floor * b.Height, Quaternion.LookRotation(facing));
+                    foreach (Collider c in go.GetComponentsInChildren<Collider>(true))
+                        Object.DestroyImmediate(c);
+                    MarkStatic(go);
+                    models++;
+                }
+                for (int floor = 0; floor < b.Floors; floor++)
+                {
+                    for (int i = 0; i < b.X; i++)
+                        Panel(i, floor, new Vector3(x0 + (i + 0.5f) * b.Width, 0f, z0), Vector3.back);
+                    for (int i = 0; i < b.Z; i++)
+                        Panel(i + b.X, floor, new Vector3(x0, 0f, z0 + (i + 0.5f) * b.Width), Vector3.left);
+                }
+                for (float x = 2f; x < sizeX; x += 4f)
+                    for (float z = 2f; z < sizeZ; z += 4f)
+                        taken.Add(new Vector3(x0 + x, 3.2f, z0 + z));
+                var low = new Vector3(x0 + 0.05f, 0f, z0 + 0.05f);
+                var high = new Vector3(x0 + sizeX, b.Floors * b.Height - 0.3f, z0 + sizeZ);
+                void Face(Vector3 p, Vector3 u, Vector3 v)
+                {
+                    int s = vertices.Count;
+                    vertices.AddRange(new[] { p, p + v, p + u + v, p + u });
+                    foreach (Vector2 q in new[] { Vector2.zero, new Vector2(0f, v.magnitude), new Vector2(u.magnitude, v.magnitude), new Vector2(u.magnitude, 0f) })
+                        uvs.Add(q / 9f);
+                    triangles.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+                }
+                Vector3 dx = Vector3.right * (high.x - low.x), dy = Vector3.up * high.y, dz = Vector3.forward * (high.z - low.z);
+                Face(low, dx, dy);
+                Face(low + dz, -dz, dy);
+                Face(low + dx, dz, dy);
+                Face(low + dx + dz, -dx, dy);
+                Face(low + dy, dx, dz);
+            }
+            string path = plan.Folder + "OutskirtsBlocks.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (!mesh)
+                AssetDatabase.CreateAsset(mesh = new Mesh { name = "OutskirtsBlocks" }, path);
+            mesh.Clear();
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+
+            string materialPath = plan.Folder + "M_OutskirtsRoof.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (!material)
+            {
+                material = new Material(Shader.Find("SurvivalLife/Props/ChainFence")) { renderQueue = 2501 };
+                material.SetTexture("_BaseMap", GroundTexture(MeatFolder + "Concrete.png", true, TextureWrapMode.Repeat, 1024));
+                material.SetColor("_BaseColor", new Color(0.62f, 0.60f, 0.58f));
+                material.SetFloat("_Rim", 0f);
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            var core = new GameObject("Blocks", typeof(MeshFilter), typeof(MeshRenderer));
+            core.transform.SetParent(root, false);
+            core.GetComponent<MeshFilter>().sharedMesh = mesh;
+            core.GetComponent<MeshRenderer>().sharedMaterial = material;
+            MarkStatic(core);
             return models;
         }
 
@@ -161,7 +286,7 @@ namespace SurvivalLife.EditorTools
             return Mathf.Max(size.x, size.z) * 0.5f;
         }
 
-        // Кольцо земли вокруг карты. Карта смешивания у самой ограды — зеркало карты смешивания локации, поэтому стыка не видно
+        // Кольцо земли вокруг карты. Карта смешивания продолжает карту смешивания локации, поэтому стыка не видно
         private static void BuildOutskirtsGround(Transform root, OutskirtsPlan plan)
         {
             const int texWidth = 1024, texHeight = 2048;
@@ -174,8 +299,10 @@ namespace SurvivalLife.EditorTools
                 for (int i = 0; i < texWidth; i++)
                 {
                     float x = -W + (i + 0.5f) / texWidth * W * 2f, z = -L + (j + 0.5f) / texHeight * L * 2f;
-                    float mx = Mathf.Abs(x) > w ? Mathf.Sign(x) * (2f * w - Mathf.Abs(x)) : x, mz = Mathf.Abs(z) > l ? Mathf.Sign(z) * (2f * l - Mathf.Abs(z)) : z;
-                    float away = Mathf.Max(Mathf.Abs(x) - w, Mathf.Abs(z) - l);
+                    float cx = area.x + area.z * 0.5f, cz = area.y + area.w * 0.5f, hx = area.z * 0.5f, hz = area.w * 0.5f;
+                    float dx = Mathf.Abs(x - cx), dz = Mathf.Abs(z - cz);
+                    float mx = dx > hx ? cx + Mathf.Sign(x - cx) * (2f * hx - dx) : x, mz = dz > hz ? cz + Mathf.Sign(z - cz) * (2f * hz - dz) : z;
+                    float away = Mathf.Max(dx - hx, dz - hz); // за краем готовой карты смешивания — её зеркало
                     Color c = inner.GetPixelBilinear((mx - area.x) / area.z, (mz - area.y) / area.w);
                     float near = Mathf.Clamp01(1f - away / 3f);
                     c.r = Mathf.Lerp(c.r * 0.6f, c.r, near);
@@ -223,7 +350,10 @@ namespace SurvivalLife.EditorTools
                 new Vector3(-w, 0f, -l), new Vector3(-w, 0f, l), new Vector3(w, 0f, l), new Vector3(w, 0f, -l),
                 new Vector3(-W, 0f, -L), new Vector3(-W, 0f, L), new Vector3(W, 0f, L), new Vector3(W, 0f, -L),
             };
-            mesh.triangles = new[] { 4, 5, 1, 4, 1, 0, 5, 6, 2, 5, 2, 1, 6, 7, 3, 6, 3, 2, 7, 4, 0, 7, 0, 3 };
+            // Там, где земля поднята, кольца нет: север и восток строит сама локация
+            mesh.triangles = plan.Raised > 0f
+                ? new[] { 4, 5, 1, 4, 1, 0, 7, 4, 0, 7, 0, 3 }
+                : new[] { 4, 5, 1, 4, 1, 0, 5, 6, 2, 5, 2, 1, 6, 7, 3, 6, 3, 2, 7, 4, 0, 7, 0, 3 };
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             EditorUtility.SetDirty(mesh);
@@ -252,6 +382,8 @@ namespace SurvivalLife.EditorTools
                     if (rng.NextDouble() > thick * 2.1f || (away > 14f && rng.NextDouble() < 0.4))
                         continue;
                     bool Open(Vector2 q, float r) => plan.Roads.All(road => DistanceToSegment(q, road.From, road.To) > road.Width * 0.5f + r)
+                        && plan.Keep.All(k => DistanceToSegment(q, k.From, k.To) > k.Width * 0.5f + r)
+                        && plan.Corn.All(c => q.x < c.x || q.x > c.z || q.y < c.y || q.y > c.w)
                         && taken.All(t => t.y < 1.7f || (new Vector2(t.x, t.z) - q).sqrMagnitude > t.y * t.y * 0.55f);
                     if (away > 2f && thick > 0.4f && rng.NextDouble() < 0.3 && Open(p, 0.8f))
                         plants.Add(new Vector4(p.x, R(0.6f, 1.35f), p.y, 2f));

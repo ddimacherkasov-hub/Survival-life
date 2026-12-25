@@ -66,7 +66,7 @@ namespace SurvivalLife.EditorTools
             Material office = MeatFloorMaterial("M_MeatParquet.mat", MeatFolder + "Parquet.png", MeatFolder + "Concrete.png", "SplatIn.png", new Vector2(3.6f, 11f), Color.white,
                 new Color(0.74f, 0.70f, 0.64f), blood, 0.16f);
 
-            MeatFloor(root, "Street", new Rect(-MeatGroundX / 2f, -MeatGroundZ / 2f, MeatGroundX, MeatGroundZ), 0f, street);
+            MeatFloor(root, "Street", Rect.MinMaxRect(-MeatHalfWidth, -MeatHalfLength, MeatHalfWidth, MeatHalfLength), 0f, street);
             const float up = 0.005f;
             for (int i = 0; i < 4; i++)
                 MeatFloor(root, "Floor_" + i, MeatIndoor[i], up, shop);
@@ -81,7 +81,7 @@ namespace SurvivalLife.EditorTools
             Material decals = GroundMaterialAsset(MeatFolder + "M_MeatDecals.mat", "GroundDecal.shader");
             decals.SetTexture("_BaseMap", GroundTexture(MeatFolder + "MeatDecals.png", true, TextureWrapMode.Clamp, 1024));
             EditorUtility.SetDirty(decals);
-            BuildDecalMeshes(environment, PlaceMeatDecals(environment, root), MeatFolder + "MeatDecals.asset", decals);
+            BuildDecalMeshes(environment, InsideMap(PlaceMeatDecals(environment, root), MeatHalfWidth, MeatHalfLength), MeatFolder + "MeatDecals.asset", decals);
         }
 
         // Ячейки MeatDecals.png: 0–1 лужи крови, 2 волок, 3 брызги, 4 решётка стока, 5 бумаги, 6–7 солома, 8 копыта, 9 кровавые следы,
@@ -226,10 +226,10 @@ namespace SurvivalLife.EditorTools
             if (sun)
                 sun.color = new Color(1f, 0.93f, 0.82f); // холоднее, чем на Свалке: пасмурное утро
             BuildJunkContact(environment, look, MeatFolder + "MeatContact.asset");
-            BuildMeatSurroundings(root);
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(look, false);
-            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), PlaceMeatPlants(environment));
+            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), InsideMap(PlaceMeatPlants(environment), MeatHalfWidth, MeatHalfLength));
+            DressMeatOutskirts(environment); // местность за оградой (LocationOutskirts.cs)
         }
 
         private static VolumeProfile MeatLookProfile()
@@ -259,31 +259,6 @@ namespace SurvivalLife.EditorTools
         }
 
         // За оградой игрок не бывает, но камера это видит. С юга и запада (ближе к камере) только низкое, чтобы не закрывать бой.
-        private static void BuildMeatSurroundings(Transform root)
-        {
-            var rng = new System.Random(6120);
-            float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            Meat(root, "Chimney", new Vector3(113f, 0f, -52f), Vector3.back);
-            Meat(root, "WaterTower", new Vector3(114f, 0f, 62f), Vector3.back);
-            string[] trees = { "Tree_A", "Tree_B", "Tree_A", "Tree_C" };
-            void Tree(float x, float z)
-            {
-                if ((x - 113f) * (x - 113f) + (z + 52f) * (z + 52f) > 50f && (x - 114f) * (x - 114f) + (z - 62f) * (z - 62f) > 50f)
-                    FarmModel(root, trees[rng.Next(4)], x, z, R(0f, 360f), R(0.9f, 1.25f));
-            }
-            for (float z = -MeatHalfLength; z < MeatHalfLength + 6f; z += R(5f, 13f))
-                Tree(MeatHalfWidth + R(4f, 13f), z);
-            for (float x = -MeatHalfWidth; x < MeatHalfWidth + 6f; x += R(5f, 13f))
-                Tree(x, MeatHalfLength + R(4f, 13f));
-            for (float s = -MeatHalfLength; s < MeatHalfLength; s += R(4f, 9f))
-                foreach (float side in new[] { -1f, 1f })
-                    FarmModel(root, "Bush", side * (MeatHalfWidth + R(1.6f, 8f)), s, R(0f, 360f), R(0.65f, 1.1f));
-            for (float s = -MeatHalfWidth; s < MeatHalfWidth; s += R(4f, 9f))
-                foreach (float side in new[] { -1f, 1f })
-                    if (side > 0f || Mathf.Abs(s) > 10f)
-                        FarmModel(root, "Bush", s, side * (MeatHalfLength + R(1.6f, 8f)), R(0f, 360f), R(0.65f, 1.1f));
-        }
-
         // Трава: у ограды, стен и загонов снаружи помещений, островками по двору и за оградой
         private static Vector4[] PlaceMeatPlants(Transform environment)
         {

@@ -69,7 +69,7 @@ namespace SurvivalLife.EditorTools
             Material slab = QuarryFloorMaterial("M_QuarrySlab.mat", concrete, sand, "QSplatIn.png", new Vector2(6f, 10f), new Color(1f, 0.97f, 0.92f), new Color(0.76f, 0.70f, 0.60f), oil, 0.2f);
 
             const float up = 0.005f, x0 = -MeatGroundX / 2f, x1 = MeatGroundX / 2f, z0 = -MeatGroundZ / 2f, z1 = MeatGroundZ / 2f;
-            MeatFloor(root, "Pit", Rect.MinMaxRect(x0, z0, x1, z1), 0f, pit);
+            MeatFloor(root, "Pit", Rect.MinMaxRect(-QuarryHalfWidth, -QuarryHalfLength, QuarryHalfWidth, QuarryHalfLength), 0f, pit);
             MeatFloor(root, "Floor_Shed", QuarryShedArea, up, slab);
             MeatFloor(root, "Floor_Booth", QuarryBoothArea, up, slab);
             MeatFloor(root, "Floor_Canteen", QuarryCanteenArea, up, boards);
@@ -80,10 +80,13 @@ namespace SurvivalLife.EditorTools
             Material steppe = QuarryFloorMaterial("M_QuarrySteppe.mat", "Earth.png", "Earth.png", "QSplatIn.png", new Vector2(10f, 10f), new Color(0.98f, 0.94f, 0.84f), new Color(0.86f, 0.83f, 0.68f), oil, 0.2f);
             MeatFloor(root, "Steppe_N", Rect.MinMaxRect(x0, QuarryHalfLength + 1.6f, x1, z1 + 20f), QuarryPlateau, steppe);
             MeatFloor(root, "Steppe_E", Rect.MinMaxRect(QuarryHalfWidth + 1.6f, z0, x1 + 20f, QuarryHalfLength + 1.6f), QuarryPlateau, steppe);
+            // Ступенька под краем плато: в низких местах скалы за ней не видно пустоты
+            MeatFloor(root, "Steppe_LipN", Rect.MinMaxRect(x0, QuarryHalfLength + 0.8f, x1, QuarryHalfLength + 7f), QuarryPlateau - 1.2f, steppe);
+            MeatFloor(root, "Steppe_LipE", Rect.MinMaxRect(QuarryHalfWidth + 0.8f, z0, QuarryHalfWidth + 7f, QuarryHalfLength + 1.6f), QuarryPlateau - 1.2f, steppe);
 
             MeatFloor(root, "Floor_Mark", new Rect(-7f, 161f, 14f, 14f), up * 1.6f, QuarryPaint("M_QuarryMark.mat", "QMark.png"));
             JunkChild(root, "Floor_Mark").rotation = Quaternion.Euler(0f, 225f, 0f); // знак рейдеров верхом от камеры
-            BuildDecalMeshes(environment, PlaceQuarryDecals(environment, root), QuarryFolder + "QuarryDecals.asset", QuarryPaint("M_QuarryDecals.mat", "QDecals.png"));
+            BuildDecalMeshes(environment, InsideMap(PlaceQuarryDecals(environment, root), QuarryHalfWidth, QuarryHalfLength), QuarryFolder + "QuarryDecals.asset", QuarryPaint("M_QuarryDecals.mat", "QDecals.png"));
         }
 
         // Ячейки QDecals.png: 0–1 грязная вода, 2 масло, 3 галька, 4 камни, 5 болты и ржавчина, 6 битый бетон, 7 стекло, 8 сухая трава,
@@ -236,7 +239,8 @@ namespace SurvivalLife.EditorTools
             BuildQuarrySurroundings(root);
             var field = new GameObject("Plants", typeof(PlantField));
             field.transform.SetParent(look, false);
-            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), PlaceQuarryPlants(environment));
+            field.GetComponent<PlantField>().Setup(JunkLookMaterial("M_JunkPlants.mat", "SurvivalLife/Props/ChainFence"), InsideMap(PlaceQuarryPlants(environment), QuarryHalfWidth, QuarryHalfLength));
+            DressQuarryOutskirts(environment); // местность за оградой (LocationOutskirts.cs)
         }
 
         private static VolumeProfile QuarryLookProfile()
@@ -270,57 +274,6 @@ namespace SurvivalLife.EditorTools
         {
             var rng = new System.Random(5120);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            var busy = new List<Vector3>(); // x, z, радиус: здесь не ставим деревья
-            void Up(GameObject model) => model.transform.position += Vector3.up * QuarryPlateau;
-            void Far(string id, float x, float z, float radius, float yaw)
-            {
-                Up(QuarryModel(root, id, x, z, yaw));
-                busy.Add(new Vector3(x, z, radius));
-            }
-            // На краю обрыва: брошенная техника и вышки дозорных
-            Far("DumpTruck_B", 116f, -118f, 6f, 250f);
-            Far("Excavator", 118f, -40f, 7f, 230f);
-            Far("DrillRig", 113f, 40f, 4f, 200f);
-            Far("Compressor", 114f, 128f, 4f, 160f);
-            Far("DumpTruck_A", -52f, 236f, 6f, 200f);
-            Far("Excavator", 48f, 238f, 7f, 150f);
-            foreach (var (x, z) in new[] { (111f, -170f), (111f, 84f), (-90f, 231f), (2f, 231.5f), (88f, 231f) })
-                Far("Watchtower", x, z, 4f, 180f);
-            foreach (var (x, z) in new[] { (110.5f, -4f), (-24f, 230.6f), (28f, 230.6f), (110.5f, 170f) })
-                Far("RaidFlag", x, z, 3f, 180f);
-
-            string[] trees = { "Tree_A", "Tree_B", "Tree_C", "Tree_B" };
-            void Tree(float x, float z)
-            {
-                if (busy.All(b => (b.x - x) * (b.x - x) + (b.y - z) * (b.y - z) > b.z * b.z))
-                    Up(FarmModel(root, trees[rng.Next(4)], x, z, R(0f, 360f), R(0.8f, 1.15f)));
-            }
-            void Bush(float x, float z, bool above)
-            {
-                GameObject bush = FarmModel(root, "Bush", x, z, R(0f, 360f), R(0.5f, 1f));
-                if (above) Up(bush);
-            }
-            for (float z = -QuarryHalfLength; z < QuarryHalfLength + 6f; z += R(9f, 20f))
-                Tree(QuarryHalfWidth + R(7f, 18f), z);
-            for (float x = -QuarryHalfWidth; x < QuarryHalfWidth + 6f; x += R(9f, 20f))
-                Tree(x, QuarryHalfLength + R(7f, 18f));
-            for (float s = -QuarryHalfLength; s < QuarryHalfLength; s += R(6f, 13f))
-            {
-                Bush(QuarryHalfWidth + R(3.4f, 9f), s, true);
-                Bush(-QuarryHalfWidth - R(3.4f, 10f), s, false);
-            }
-            for (float s = -QuarryHalfWidth; s < QuarryHalfWidth; s += R(6f, 13f))
-            {
-                Bush(s, QuarryHalfLength + R(3.4f, 9f), true);
-                if (Mathf.Abs(s) > 9f)
-                    Bush(s, -QuarryHalfLength - R(2.4f, 9f), false);
-            }
-            // Низкие глыбы за западным бортом и южным забором
-            for (float s = -QuarryHalfLength + 8f; s < QuarryHalfLength; s += R(14f, 26f))
-                QuarryModel(root, rng.Next(2) == 0 ? "Boulder_A" : "Boulder_B", -QuarryHalfWidth - R(4f, 11f), s, R(0f, 360f), Vector3.one * R(0.8f, 1.3f));
-            for (float s = -QuarryHalfWidth + 8f; s < QuarryHalfWidth; s += R(12f, 24f))
-                if (Mathf.Abs(s) > 10f)
-                    QuarryModel(root, rng.Next(2) == 0 ? "Boulder_A" : "Stones_A", s, -QuarryHalfLength - R(3f, 10f), R(0f, 360f), Vector3.one * R(0.8f, 1.3f));
             // Осыпи у подножия скал и уступов: только вид, ниже колена
             Physics.SyncTransforms();
             for (float s = -QuarryHalfLength + 6f; s < QuarryHalfLength; s += R(5f, 11f))
