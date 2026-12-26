@@ -63,6 +63,7 @@ namespace SurvivalLife.UI
         private Camera viewCamera;
         private readonly List<(Transform target, RectTransform mini, RectTransform full, bool clampToRim)> markers =
             new List<(Transform, RectTransform, RectTransform, bool)>();
+        private readonly List<EventMark> eventMarks = new List<EventMark>();
         private readonly List<CrateIcon> miniCrates = new List<CrateIcon>();
         private readonly List<CrateIcon> fullCrates = new List<CrateIcon>();
         private readonly List<PlaceName> placeNames = new List<PlaceName>();
@@ -468,7 +469,7 @@ namespace SurvivalLife.UI
             var fit = plate.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            RectTransform row = Row("Icons", plate, 30f);
+            RectTransform row = legendRow = Row("Icons", plate, 30f);
             LegendItem(row, exitSprite, "ui.map.legend.exit");
             LegendItem(row, bossSprite, "ui.map.legend.boss");
             LegendItem(row, stashSprite, "ui.map.legend.stash");
@@ -524,6 +525,8 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Слой карты (картинка, туман, значки) на повороте; ppm — пикселей интерфейса на метр.</summary>
+        private RectTransform legendRow;
+
         private RectTransform BuildMapLayer(RectTransform pivot, float ppm, bool full)
         {
             var map = NewRect("Map", pivot);
@@ -756,6 +759,71 @@ namespace SurvivalLife.UI
             }
         }
 
+        // ---------- События рейда ----------
+
+        private const float MarkPulseSeconds = 6f;
+
+        private class EventMark
+        {
+            public Transform target;
+            public GameObject legend;
+            public float since;
+        }
+
+        /// <summary>
+        /// Значок события (ящик с припасами, сильный зомби): на мини-карте — и за краем, на ободке, на большой — с подписью внизу.
+        /// Туман его не прячет. Сам исчезает вместе с целью.
+        /// </summary>
+        public void AddMark(Transform target, string icon, string legendKey)
+        {
+            if (miniMap == null || target == null || eventMarks.Exists(m => m.target == target))
+            {
+                return;
+            }
+            Sprite sprite = Resources.Load<Sprite>(IconsFolder + icon);
+            AddMarker(miniMap, miniMap.sizeDelta.x / area.size.x, target, sprite, 46f, false, true);
+            AddMarker(fullMap, fullScale, target, sprite, 54f, true, true);
+            LegendItem(legendRow, sprite, legendKey);
+            eventMarks.Add(new EventMark
+            {
+                target = target, since = Time.time, legend = legendRow.GetChild(legendRow.childCount - 1).gameObject,
+            });
+        }
+
+        public void RemoveMark(Transform target)
+        {
+            int index = eventMarks.FindIndex(m => m.target == target);
+            if (index < 0)
+            {
+                return;
+            }
+            Destroy(eventMarks[index].legend);
+            eventMarks.RemoveAt(index);
+            foreach (var marker in markers.FindAll(m => m.target == target))
+            {
+                Destroy(marker.mini.gameObject);
+                Destroy(marker.full.gameObject);
+                markers.Remove(marker);
+            }
+        }
+
+        private void UpdateMarks()
+        {
+            for (int i = eventMarks.Count - 1; i >= 0; i--)
+            {
+                EventMark mark = eventMarks[i];
+                if (mark.target == null)
+                {
+                    RemoveMark(mark.target);
+                    continue;
+                }
+                // Новый значок несколько секунд пульсирует — его видно краем глаза
+                float age = Time.time - mark.since;
+                float pulse = age < MarkPulseSeconds ? 0.4f * Mathf.Abs(Mathf.Sin(age * 4f)) * (1f - age / MarkPulseSeconds) : 0f;
+                markers.Find(m => m.target == mark.target).mini.localScale = Vector3.one * (1f + pulse);
+            }
+        }
+
         private static float Flat(Vector3 offset) => new Vector2(offset.x, offset.z).magnitude;
 
         private static bool TryDistrictCenter(Transform district, out Vector3 center)
@@ -828,6 +896,7 @@ namespace SurvivalLife.UI
                 compass[i].anchoredPosition = dirs[i] * rimRadius;
             }
 
+            UpdateMarks();
             foreach (CrateIcon mark in miniCrates)
             {
                 mark.icon.rectTransform.localEulerAngles = new Vector3(0f, 0f, -yaw);

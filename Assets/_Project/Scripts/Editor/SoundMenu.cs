@@ -261,6 +261,11 @@ namespace SurvivalLife.EditorTools
                 case "step_larva": Set(cue, 0.6f, 2f, 16f, 0f, 6, 190); cue.pitch = new Vector2(0.9f, 1.12f); break;
                 case "step_boss": cue.volume = 0.6f; cue.minDistance = 7f; cue.maxDistance = 32f; cue.priority = 50; break;
                 case "zombie_idle": case "brute_idle": case "larva_idle": cue.volume = 0.7f; cue.cooldown = 0.5f; cue.priority = 180; break;
+                case "roadman_idle": cue.volume = 0.9f; cue.minDistance = 7f; cue.maxDistance = 34f; cue.cooldown = 1f; cue.priority = 60; break;
+                case "roadman_roar": cue.volume = 1f; cue.minDistance = 12f; cue.maxDistance = 50f; cue.cooldown = 1f; cue.maxVoices = 1; cue.priority = 8; break;
+                case "plane": case "roadman_far": cue.spatial = false; cue.pitch = Vector2.one; cue.volume = 0.8f; cue.cooldown = 1f;
+                    cue.maxVoices = 1; cue.priority = 10; break;
+                case "supply_land": cue.volume = 1f; cue.minDistance = 10f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "zombie_alert": cue.cooldown = 0.35f; cue.priority = 90; break;
                 case "hero_hurt": case "hero_death": cue.cooldown = 0.45f; cue.maxVoices = 1; cue.priority = 20; break;
                 case "heartbeat": cue.volume = 0.6f; cue.pitch = Vector2.one; cue.priority = 25; break;

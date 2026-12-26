@@ -1079,6 +1079,13 @@ ui.map.legend.boss	Boss
 ui.map.legend.stash	Stash
 ui.map.legend.crate	Crate
 ui.map.legend.searched	Searched
+ui.map.legend.supply	Supplies
+ui.map.legend.rare	Roadman
+ui.event.supply	A plane dropped supplies!
+ui.event.supply_hint	The zombies heard it too. The spot is on your map
+ui.event.roadman	The Roadman is roaming nearby
+ui.event.roadman_hint	A strong zombie with good loot. He is marked on your map
+ui.event.roadman_dead	The Roadman is down!
 ui.map.hint_mouse	Wheel: zoom · drag: move · right button: rotate
 ui.map.hint_touch	Two fingers: zoom and rotate · one finger: move
 ui.map.close	Close ({key:map})
@@ -1466,6 +1473,7 @@ ui.raid.rescue.following	{0} is with you ({1}/{2}) — get to the exit together
 ui.raid.rescue.waiting	{0} fell behind — go back
 ui.raid.rescue.dead	The survivor died
 enemy.boss_brute.name	The Brute
+enemy.roadman.name	The Roadman
 enemy.boss_butcher.name	The Butcher
 enemy.boss_screamer.name	The Screamer
 enemy.boss_pyro.name	The Pyro

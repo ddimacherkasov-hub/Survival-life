@@ -19,6 +19,7 @@
 - Комиксы: картинки и места надписей — `Art/Comics/<имя>/`, меню **Survival Life → Comics → Build Comics** собирает `Resources/Comics/<имя>.asset`. `intro` — при новой игре, имя как id локации — после первой победы над её боссом. Тексты — ключи `comic.*`, переносы строк в них стоят под рисунок.
 - Ночь, дождь и туман в рейде: правила, свет и шансы — `Resources/RaidConditions.asset`, всё ставит `Raid/RaidWeatherView` при загрузке сцены. Зрение, слух, автоприцел и число зомби умножать на `RaidConditions.*`. Новый шейдер для предметов в рейде должен звать `HeroLamp()` (`Art/Shaders/HeroLamp.hlsl`), иначе фонарь его не осветит; пол помещения — объект `Floor_…`, там не идёт дождь.
 - Уровни опасности (I, II, III): числа — `Resources/RaidDanger.asset`. Новый враг, удар или добыча в рейде должны умножаться на `RaidDanger.*` (вне рейда там единицы); победы по уровням — счётчики `boss_kills:<локация>:2`, `:3`, ключи не менять.
+- События рейда (ящик с припасами, Дорожник): ведущий `Raid/Events/RaidEvents.cs` ставит себя сам, шансы и список — `Resources/RaidEvents.asset`, сами события — `Data/RaidEvents/`, префабы собирает **Survival Life → Raid Events → Build**. Новое событие — наследник `RaidEventData`, как добавить — `Docs/Raid_Progress.md`. id события и врага (`roadman`: счётчик `kills:roadman`) не менять.
 - Скрипты редактора — в `Scripts/Editor/` (отдельная editor-сборка).
 
 ## Как устроены сцены (ВАЖНО)

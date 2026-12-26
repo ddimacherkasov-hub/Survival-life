@@ -1481,6 +1481,19 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 80
+  - id: plane
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 579bb16d8470be64ca6b2dd0aa96f21e, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 10
   - id: punch
     channel: 2
     clips:
@@ -1642,6 +1655,47 @@ MonoBehaviour:
     maxVoices: 5
     replaceOldest: 0
     priority: 40
+  - id: roadman_far
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 051d3be98a4281c4282ab96e078fc157, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 4
+    maxDistance: 24
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 10
+  - id: roadman_idle
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: fdb5211bea620cb4cad5833d8f5f0a6a, type: 3}
+    - {fileID: 8300000, guid: ac514d3f11e98ad478651098af5fbb69, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 7
+    maxDistance: 34
+    cooldown: 1
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 60
+  - id: roadman_roar
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 2cebab25aa6372a468ab07528ca23a6f, type: 3}
+    - {fileID: 8300000, guid: 4cc9c7a11158e5f49904e5a6e560392d, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 50
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 8
   - id: rummage
     channel: 2
     clips:
@@ -2127,6 +2181,19 @@ MonoBehaviour:
     maxDistance: 45
     cooldown: 0.04
     maxVoices: 4
+    replaceOldest: 0
+    priority: 15
+  - id: supply_land
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 17fc692337c1ce24394efa063f2761c3, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 10
+    maxDistance: 45
+    cooldown: 0.06
+    maxVoices: 3
     replaceOldest: 0
     priority: 15
   - id: switch_heavy

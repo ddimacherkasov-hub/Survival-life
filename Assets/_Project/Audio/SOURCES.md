@@ -120,4 +120,6 @@
 - Голоса зомби дополнены слоями `brute_idle`, `zombie_attack` и `zombie_idle`. Выстрелы, взрывы, перезарядки и интерфейс используют слои из оружия и `crate_open`.
 - Для пролома забора и попаданий использованы удары, `build_hammer` и шаги. В механизмах и радио — `gate_metal`, `crate_open`, `dry_fire`, `reload_uzi`, `hit_metal` и синтез.
 
+- События рейда: `plane` — чистый синтез (винты, мотор, ветер). `supply_land` — `stomp`, `crate_open`, `gate_metal` и синтез. Голос Дорожника (`roadman_roar`, `roadman_far`, `roadman_idle`) — замедленные `zombie_alert`, `brute_idle` и `hit_metal` с эхом.
+
 Новый звук добавил — допиши строку сюда. Берём только CC0 или своё: репозиторий открытый.

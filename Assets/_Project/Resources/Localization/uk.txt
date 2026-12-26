@@ -1079,6 +1079,13 @@ ui.map.legend.boss	Бос
 ui.map.legend.stash	Схованка
 ui.map.legend.crate	Ящик
 ui.map.legend.searched	Обшукано
+ui.map.legend.supply	Припаси
+ui.map.legend.rare	Дорожник
+ui.event.supply	З літака скинули припаси!
+ui.event.supply_hint	Зомбі теж це чули — місце на карті
+ui.event.roadman	Десь поруч бродить Дорожник
+ui.event.roadman_hint	Сильний зомбі з доброю здобиччю. Він позначений на карті
+ui.event.roadman_dead	Дорожника подолано!
 ui.map.hint_mouse	Коліщатко — наблизити · тягнути — рухати · права кнопка — повернути
 ui.map.hint_touch	Два пальці — наблизити й повернути · один — рухати
 ui.map.close	Закрити ({key:map})
@@ -1466,6 +1473,7 @@ ui.raid.rescue.following	{0} з тобою ({1}/{2}) — доведи до ви�
 ui.raid.rescue.waiting	{0} не встигає за тобою — повернися
 ui.raid.rescue.dead	Вцілілий загинув
 enemy.boss_brute.name	Бугай
+enemy.roadman.name	Дорожник
 enemy.boss_butcher.name	М'ясник
 enemy.boss_screamer.name	Крикун
 enemy.boss_pyro.name	Піроман

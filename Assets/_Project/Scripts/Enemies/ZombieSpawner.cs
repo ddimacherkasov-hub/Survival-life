@@ -78,6 +78,13 @@ namespace SurvivalLife.Enemies
             alive.Add(zombie);
         }
 
+        /// <summary>Зомби сверх обычного числа — пришёл на шум события. Погибнет — замены не будет.</summary>
+        public ZombieAI SpawnGuest(Vector3 position)
+        {
+            ZombieAI prefab = PickPrefab();
+            return prefab != null ? Instantiate(prefab, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f)) : null;
+        }
+
         private ZombieAI PickPrefab()
         {
             float total = 0f;

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b77d65316746e6a93e6439e6da13cd, type: 3}
+  m_Name: Skin_roadman
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
+  model: {fileID: 919132149155446097, guid: d99d26bb41d78be42ae49992c4ee7962, type: 3}
+  pistolPrefab: {fileID: 0}
+  pistolGripMesh: {fileID: 0}
+  kind: 0
+  height: 1.96
+  fitStandingMesh: 1
+  yawOffset: 0
+  controller: {fileID: 0}
+  runSpeed: 4
+  attachments:
+  - prefab: {fileID: 99574481238454790, guid: c1adabfef4ff5b54f8be0abbd26f7eb4, type: 3}
+    bone: 18
+    position: {x: -0.02789388, y: 0.19602652, z: -0.06086383}
+    rotation: {x: 58.55933, y: 155.7144, z: 164.68912}
+    scale: 1
+  - prefab: {fileID: 2083692875103809235, guid: 1bfbd3422d320cf48a09417b1ae521b8, type: 3}
+    bone: 54
+    position: {x: -0.00000024215052, y: 0.27287477, z: 0.5705606}
+    rotation: {x: 7.124861, y: 179.99998, z: -0.00000084699064}
+    scale: 1
+  - prefab: {fileID: 5938378876129801628, guid: aa36462bdf2cb3a42ada60b6cf56df19, type: 3}
+    bone: 54
+    position: {x: -0.00000024215052, y: 0.27287477, z: 0.5705606}
+    rotation: {x: 7.124861, y: 179.99998, z: -0.00000084699064}
+    scale: 1
+  - prefab: {fileID: 2737074995228028389, guid: 29ce755ccc152e142b87cecec0c14e45, type: 3}
+    bone: 13
+    position: {x: -0.000000015587815, y: 0.11999997, z: 0.000000083946546}
+    rotation: {x: 357.68533, y: 270.5787, z: 180}
+    scale: 1
+  materials:
+  - source: {fileID: 4611759551533685079, guid: d99d26bb41d78be42ae49992c4ee7962, type: 3}
+    material: {fileID: 2100000, guid: 9465a276d3535264ca85c7c392670dc7, type: 2}
+  keepParts: []
+  silhouetteBias: 2.6

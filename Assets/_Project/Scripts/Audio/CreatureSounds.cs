@@ -127,6 +127,10 @@ namespace SurvivalLife.Audio
                 case "brute":
                     idleCue = "brute_idle";
                     break;
+                case "roadman":
+                    idleCue = "roadman_idle";
+                    pitch = 0.9f;
+                    break;
                 case "spitter":
                     attackCue = "spit";
                     break;

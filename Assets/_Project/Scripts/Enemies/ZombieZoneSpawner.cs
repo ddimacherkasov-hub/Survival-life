@@ -55,6 +55,7 @@ namespace SurvivalLife.Enemies
         [SerializeField] private int maxTotal = 160;
 
         private const float CheckInterval = 0.5f;
+        private const int MaxGuests = 24;
 
         private List<ZombieAI>[] zoneAlive;
         private float[] nextRefill;
@@ -96,7 +97,8 @@ namespace SurvivalLife.Enemies
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
 
-            zoneAlive = new List<ZombieAI>[zones.Length];
+            zoneAlive = new List<ZombieAI>[zones.Length + 1]; // последний — гости события, у них зоны нет
+            zoneAlive[zones.Length] = new List<ZombieAI>();
             nextRefill = new float[zones.Length];
             for (int i = 0; i < zones.Length; i++)
             {
@@ -135,7 +137,25 @@ namespace SurvivalLife.Enemies
                     nextRefill[i] = Time.time + refillDelay;
                 }
             }
+            zoneAlive[zones.Length].RemoveAll(z => z == null || z.IsDead);
             UpdateDormancy();
+        }
+
+        /// <summary>
+        /// Зомби сверх населения зон — пришёл на шум события (<c>RaidEvents</c>). Предел карты его не касается: ночью на
+        /// уровне III карта и так полная, а толпа всё равно должна прийти. null — гостей уже слишком много.
+        /// </summary>
+        public ZombieAI SpawnGuest(Vector3 position)
+        {
+            ZombieAI prefab = zoneAlive != null && zoneAlive[zones.Length].Count < MaxGuests ? PickPrefab(null) : null;
+            if (prefab == null)
+            {
+                return null;
+            }
+            ZombieAI zombie = Instantiate(prefab, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            zombie.name = prefab.name + "_Guest_" + zoneAlive[zones.Length].Count;
+            zoneAlive[zones.Length].Add(zombie);
+            return zombie;
         }
 
         private int Population(Zone zone) => Mathf.RoundToInt(zone.population * populationMultiplier * RaidConditions.Zombies * RaidDanger.Zombies);

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b61301c33ce94b4da559b8b0d89fd49, type: 3}
+  m_Name: RV_SupplyDrop
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.SupplyDropEvent
+  id: supply_drop
+  devName: "\u042F\u0449\u0438\u043A \u0441 \u043F\u0440\u0438\u043F\u0430\u0441\u0430\u043C\u0438"
+  weight: 1.2
+  nightWeight: 1
+  fogWeight: 0.6
+  notAt: []
+  mapIcon: supply
+  legendKey: ui.map.legend.supply
+  prefab: {fileID: 3143926459730118950, guid: 264fa0150ac663d43b7d5be8a68cb9c4, type: 3}
+  distance: {x: 22, y: 40}
+  room: 2
+  crowd: 4
+  crowdPerLocation: 0.7
