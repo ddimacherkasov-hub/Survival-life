@@ -33,5 +33,32 @@ MonoBehaviour:
   sheath: {fileID: 3341310225769203092, guid: b941bb68e32fbe341821ac1b310b9193, type: 3}
   swing: 2
   handGap: 0.1
+  lowHand: -0.145
+  oneHand: -0.05
+  maxHandGap: 0.17
+  attacks:
+  - name: katana_1
+    use: 0
+    clip: {fileID: -203655887218126122, guid: 9d28fe352a90a86488e1eff0bdb453cb, type: 3}
+    clipStart: 0.31666666
+    clipHits:
+    - 0.6
+    clipEnd: 1
+    speed: 1.5
+    damage: 1
+    arc: 140
+    cooldown: 0.5
+  - name: katana_2
+    use: 1
+    clip: {fileID: -203655887218126122, guid: 05182919406e2b24ea560a17d4b8292c, type: 3}
+    clipStart: 0.13333334
+    clipHits:
+    - 0.75
+    - 1.4
+    clipEnd: 1.6333333
+    speed: 1.7
+    damage: 1
+    arc: 140
+    cooldown: 1
   backPosition: {x: 0.2, y: 0.29, z: -0.2}
   backRotation: {x: 34.804016, y: 90, z: 180}

@@ -83,6 +83,8 @@ namespace SurvivalLife.EditorTools
                     m.swingSound = "slash_swing";
                     m.hitSound = "slash_hit";
                     m.sheath = ArsenalMenu.Prefab("katana_sheath");
+                    m.lowHand = -0.145f;
+                    m.maxHandGap = 0.17f;
                     // Рукоять над правым плечом, изгиб от спины
                     m.backPosition = new Vector3(0.2f, 0.29f, -0.2f);
                     m.backRotation = Quaternion.LookRotation(new Vector3(0.82f, -0.57f, 0f), new Vector3(-0.57f, -0.82f, 0f)).eulerAngles;

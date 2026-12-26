@@ -38,6 +38,8 @@ namespace SurvivalLife.Combat
 
         private const float SawHold = 0.2f;        // пила не глохнет между кадрами
         private const float SawNoiseInterval = 0.5f;
+        private const float ChainPause = 0.6f;     // нажал не позже этого после готовности — удар подряд
+        private const int SurroundedBy = 3;        // столько врагов рядом и не все спереди — обступили
 
         private MeleeWeaponData bat;               // бита, которая всегда с собой
         private MeleeWeaponData worn;              // что в слоте; пусто — бита
@@ -62,7 +64,9 @@ namespace SurvivalLife.Combat
         private Transform sheath;                  // ножны: на спине всегда, даже пока клинок в руках
         private Transform posed;                   // на какую модель собрана поза
         private float startTime = float.NegativeInfinity;
-        private bool landed = true;
+        private int landed = int.MaxValue;         // сколько попаданий этого взмаха уже прошло
+        private MeleeAttack attack;                // удар клипом; null — взмах из кода
+        private float chainUntil;                  // до этого времени следующий удар — продолжение
 
         /// <summary>Чем герой вооружён для ближнего боя (пила — и без топлива).</summary>
         public MeleeWeaponData Data => worn;
@@ -71,9 +75,12 @@ namespace SurvivalLife.Combat
         public bool IsSawing => data.kind == MeleeKind.Saw && IsSwinging;
 
         /// <summary>Идёт взмах: стрелять нельзя, герой смотрит в сторону удара.</summary>
-        public bool IsSwinging => Time.time < startTime + (data.kind == MeleeKind.Saw ? SawHold : data.swingTime);
+        public bool IsSwinging => Time.time < startTime + (data.kind == MeleeKind.Saw ? SawHold : SwingTime);
 
-        public bool Ready => Time.time >= startTime + data.cooldown;
+        private float SwingTime => attack != null ? attack.SwingTime : data.swingTime;
+        private float Cooldown => attack != null ? attack.cooldown : data.cooldown;
+
+        public bool Ready => Time.time >= startTime + Cooldown;
 
         /// <summary>Игрок просит удар: взмах — по нажатию, пила — пока держит.</summary>
         public bool Wanted => hitAction.WasPressedThisFrame() || worn.kind == MeleeKind.Saw && data == worn && hitAction.IsPressed();
@@ -111,7 +118,7 @@ namespace SurvivalLife.Combat
         {
             hitAction.Disable();
             startTime = float.NegativeInfinity;
-            landed = true;
+            landed = int.MaxValue;
             movement.WorkSpeed = 1f;
             if (sawSound != null)
             {
@@ -126,6 +133,7 @@ namespace SurvivalLife.Combat
         private void OnDestroy()
         {
             hitAction.Dispose();
+            (pose as System.IDisposable)?.Dispose();
             if (inventory != null)
             {
                 inventory.Changed -= Refresh;
@@ -166,7 +174,8 @@ namespace SurvivalLife.Combat
                 sawSound.Set(false, false);
             }
             startTime = float.NegativeInfinity;
-            landed = true;
+            landed = int.MaxValue;
+            attack = null;
             fuel = worn.kind == MeleeKind.Saw ? GameSession.Instance.Items.GetById("fuel") : null;
             if (worn.kind == MeleeKind.Saw && sawSound == null)
             {
@@ -234,12 +243,56 @@ namespace SurvivalLife.Combat
             }
             aim.y = 0f;
             Direction = aim.sqrMagnitude > 0.001f ? aim.normalized : transform.forward;
+            attack = PickAttack();
             startTime = Time.time;
-            landed = false;
+            landed = 0;
+            chainUntil = Time.time + Cooldown + ChainPause;
+            Whoosh(attack != null ? attack.HitTime(0) : data.hitTime);
+            return true;
+        }
+
+        private void Whoosh(float untilHit)
+        {
             // Тяжёлое гудит ниже. У клинка свой звук, его высоту не трогаем
             float pitch = data.bleedDps > 0f ? 1f : Mathf.Clamp(0.8f * 0.24f / data.hitTime, 0.55f, 0.8f);
-            SoundPlayer.Play(data.swingSound, 0.9f, pitch, data.hitTime * 0.4f);
-            return true;
+            SoundPlayer.Play(data.swingSound, 0.9f, pitch, untilHit * 0.4f);
+        }
+
+        /// <summary>
+        /// Обступили — круговой; бьёт подряд — обычный и продолжение по очереди; иначе обычный. Клипов нет — null, взмах из кода.
+        /// </summary>
+        private MeleeAttack PickAttack()
+        {
+            MeleeAttack first = Attack(MeleeAttackUse.First);
+            if (first == null)
+            {
+                return null;
+            }
+            MeleeAttack around = Attack(MeleeAttackUse.Surrounded);
+            if (around != null)
+            {
+                Collect(Direction, 360f, data.reach);
+                int near = targets.Count;
+                Collect(Direction, first.arc, data.reach);
+                if (near >= SurroundedBy && targets.Count < near)
+                {
+                    return around;
+                }
+            }
+            MeleeAttack chain = Attack(MeleeAttackUse.Chain);
+            return chain != null && attack == first && Time.time < chainUntil ? chain : first;
+        }
+
+        private MeleeAttack Attack(MeleeAttackUse use)
+        {
+            foreach (MeleeAttack one in data.attacks)
+            {
+                if (one.use == use && one.clip != null && visual != null)
+                {
+                    return one;
+                }
+            }
+            return null;
         }
 
         // ---------- Бензопила ----------
@@ -253,6 +306,7 @@ namespace SurvivalLife.Combat
                 RaidNotice.Show(Loc.Get("ui.raid.saw_empty"));
             }
             data = now;
+            attack = null;
         }
 
         private bool Refuel()
@@ -315,6 +369,7 @@ namespace SurvivalLife.Combat
                 startTime = float.NegativeInfinity; // заглохла; дальше бьёт бита, по новому нажатию
                 RaidNotice.Show(Loc.Get("ui.raid.saw_empty"));
                 data = bat;
+                attack = null;
             }
         }
 
@@ -328,16 +383,21 @@ namespace SurvivalLife.Combat
             {
                 return;
             }
-            if (!landed && Time.time >= startTime + data.hitTime)
+            int hits = attack != null ? attack.clipHits.Length : 1;
+            if (landed < hits && Time.time >= startTime + (attack != null ? attack.HitTime(landed) : data.hitTime))
             {
-                landed = true;
+                landed++;
+                if (landed < hits)
+                {
+                    Whoosh(attack.HitTime(landed) - attack.HitTime(landed - 1));
+                }
                 Hit();
             }
         }
 
         private int Hit()
         {
-            Collect(Direction, data.arc, data.reach);
+            Collect(Direction, attack != null ? attack.arc : data.arc, data.reach);
             int count = Mathf.Min(targets.Count, data.maxTargets);
             int killsBefore = RaidStats.KillCount;
             for (int i = 0; i < count; i++)
@@ -347,7 +407,7 @@ namespace SurvivalLife.Combat
                 Vector3 away = enemy.transform.position - transform.position;
                 away.y = 0f;
                 float boss = data.bossDamage < 1f && enemy.TryGetComponent(out BossBase _) ? data.bossDamage : 1f;
-                DamageCalc.Apply(enemy, data.damage * boss * (critical ? 2f : 1f), DamageType.Physical,
+                DamageCalc.Apply(enemy, data.damage * (attack != null ? attack.damage : 1f) * boss * (critical ? 2f : 1f), DamageType.Physical,
                     critical ? HitKind.Critical : HitKind.Normal);
                 if (data.bleedDps > 0f && enemy != null && enemy.TryGetComponent(out HitEffect flesh)) // есть кровь — есть чем истекать
                 {
@@ -431,10 +491,6 @@ namespace SurvivalLife.Combat
 
         private void LateUpdate()
         {
-            if (sheath != null && !visual.IsDead)
-            {
-                Carry(sheath, worn);
-            }
             Transform model = visual != null && !visual.IsDead ? Model(data) : null;
             if (model == null)
             {
@@ -443,15 +499,21 @@ namespace SurvivalLife.Combat
             if (posed != model)
             {
                 posed = model;
+                (pose as System.IDisposable)?.Dispose();
                 grip?.Close(0f);
                 grip = new HandleGrip(visual.Animator);
                 pose = data.kind != MeleeKind.Swing ? null
-                    : data.swing == MeleeSwing.Chop ? new BodySwing(visual.Animator, model, grip) : new BatPose(visual.Animator, model, data, grip);
+                    : Attack(MeleeAttackUse.First) != null ? new ClipSwing(visual.Animator, model, data, grip)
+                    : data.swing == MeleeSwing.Chop ? new BodySwing(visual.Animator, model, data, grip) : new BatPose(visual.Animator, model, data, grip);
                 sawPose = data.kind == MeleeKind.Saw ? new SawPose(visual.Animator, model, grip) : null;
             }
             float time = Time.time - startTime;
+            if (pose is ClipSwing clips && attack != null)
+            {
+                clips.Use(attack);
+            }
             float weight = sawPose != null ? sawPose.Apply(Direction, IsSawing, Time.time < cutUntil)
-                : time < data.swingTime ? pose.Apply(Direction, time, data.hitTime, data.swingTime) : 0f;
+                : time < SwingTime ? pose.Apply(Direction, time, data.hitTime, SwingTime) : 0f;
             if (weight <= 0f)
             {
                 grip.Close(0f);
@@ -467,17 +529,28 @@ namespace SurvivalLife.Combat
             {
                 Carry(Model(worn), worn);
             }
+            if (sheath != null)
+            {
+                Carry(sheath, worn, weight); // после позы удара: спина уже наклонилась
+            }
         }
 
         /// <summary>За спину. Наклоняется вместе со спиной: на бегу корпус подан вперёд.</summary>
-        private void Carry(Transform model, MeleeWeaponData weapon)
+        private void Carry(Transform model, MeleeWeaponData weapon, float swing = 0f)
         {
             if (model == null || chest == null)
             {
                 return;
             }
             Vector3 up = (chest.position - hips.position).normalized;
-            Quaternion back = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, up), up);
+            Vector3 front = transform.forward;
+            if (swing > 0f) // в ударе корпус крутится отдельно от героя — ведём по плечам
+            {
+                Vector3 across = visual.Animator.GetBoneTransform(HumanBodyBones.RightUpperArm).position
+                    - visual.Animator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position;
+                front = Vector3.Slerp(front, Vector3.Cross(across, up).normalized, swing);
+            }
+            Quaternion back = Quaternion.LookRotation(Vector3.ProjectOnPlane(front, up), up);
             model.SetPositionAndRotation(chest.position + back * weapon.backPosition, back * Quaternion.Euler(weapon.backRotation));
         }
     }

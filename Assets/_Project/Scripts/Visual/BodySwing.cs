@@ -46,7 +46,6 @@ namespace SurvivalLife.Visual
             new Key { at = 2f, low = new Vector3(0.05f, -0.3f, 0.28f), tip = new Vector2(40f, 30f), slide = 0.14f, twist = 12f, lean = 8f, side = 0f, hipsTurn = 6f, hips = new Vector3(0f, 0.03f, 0f) },
         };
 
-        private const float LowHand = -0.13f;  // нижняя рука на рукояти, от нуля модели
         private const float FistGap = 0.1f;
 
         // Стойка: левая впереди, правая сзади и развёрнута наружу. Вправо, вперёд, разворот
@@ -57,14 +56,16 @@ namespace SurvivalLife.Visual
         private readonly Transform weapon;
         private readonly Transform hips, spine, chest, head;
         private readonly HandleGrip grip;
+        private readonly float lowHand;
         private readonly Leg left, right;
         private readonly Transform[] bones;
         private readonly Quaternion[] before;
         private Vector3 lastRoot;
         private float still = 1f;
 
-        public BodySwing(Animator animator, Transform weapon, HandleGrip grip)
+        public BodySwing(Animator animator, Transform weapon, MeleeWeaponData data, HandleGrip grip)
         {
+            lowHand = data.lowHand;
             root = animator.transform;
             this.weapon = weapon;
             this.grip = grip;
@@ -140,7 +141,7 @@ namespace SurvivalLife.Visual
             grip.Hold(false, low, tip, -side - up * 0.7f);
 
             Quaternion turnOfWeapon = Quaternion.LookRotation(Edge(at, tip, facing), tip);
-            Vector3 place = low - tip * LowHand;
+            Vector3 place = low - tip * lowHand;
             Transform hand = grip.right.hand;
             Quaternion heldTurn = Quaternion.Inverse(hand.rotation) * turnOfWeapon;
             Vector3 heldAt = Quaternion.Inverse(hand.rotation) * (place - hand.position);

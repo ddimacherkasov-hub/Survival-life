@@ -9,6 +9,33 @@ namespace SurvivalLife.Combat
         Saw,
     }
 
+    /// <summary>Когда бить этой атакой.</summary>
+    public enum MeleeAttackUse { First, Chain, Surrounded }
+
+    /// <summary>Удар готовым клипом: может попасть несколько раз. Клип играет ровно, в speed раз быстрее записи.</summary>
+    [System.Serializable]
+    public class MeleeAttack
+    {
+        public string name;
+        [Tooltip("First — обычный удар, Chain — следующий подряд, Surrounded — враги с разных сторон.")]
+        public MeleeAttackUse use;
+        public AnimationClip clip;
+        [Tooltip("Секунды в клипе: откуда играть, когда попадает и где кончить.")]
+        public float clipStart;
+        public float[] clipHits;
+        public float clipEnd;
+        public float speed = 1f;
+        [Tooltip("Доля урона оружия за каждое попадание.")]
+        public float damage = 1f;
+        [Tooltip("Дуга попадания, градусы. 360 — вокруг.")]
+        public float arc = 170f;
+        [Tooltip("Секунды до следующего удара, от начала этого.")]
+        public float cooldown = 1.35f;
+
+        public float SwingTime => (clipEnd - clipStart) / speed;
+        public float HitTime(int hit) => (clipHits[hit] - clipStart) / speed;
+    }
+
     /// <summary>Как идёт взмах: сбоку, сверху вниз или наискось. Только вид, кого заденет — решают reach и arc.</summary>
     public enum MeleeSwing
     {
@@ -74,6 +101,18 @@ namespace SurvivalLife.Combat
         public MeleeSwing swing;
         [Tooltip("Насколько левая рука ниже правой на рукояти, метров")]
         public float handGap = 0.1f;
+        [Tooltip("Нижняя рука на рукояти: метры от нуля модели, минус — к концу рукояти.")]
+        public float lowHand = -0.13f;
+
+        [Tooltip("Где на рукояти кулак, когда бьют одной правой.")]
+        public float oneHand = -0.05f;
+
+        [Tooltip("Готовые клипы двумя руками: дальше друг от друга кулаки не расходятся, иначе верхний съедет с рукояти, м")]
+        public float maxHandGap = 0.5f;
+
+        [Header("Готовые анимации")]
+        [Tooltip("Удары гуманоидными клипами на всё тело. Пусто или клипов нет на этом компьютере — поза из кода и числа выше.")]
+        public MeleeAttack[] attacks = new MeleeAttack[0];
         [Tooltip("За спиной, относительно груди")]
         public Vector3 backPosition = new Vector3(0.12f, 0.1f, -0.2f);
         public Vector3 backRotation = new Vector3(0f, 0f, 150f);

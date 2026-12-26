@@ -89,7 +89,16 @@ namespace SurvivalLife.Visual
             (rightHand ? RightCentre : LeftCentre) * arm.hand.lossyScale.x;
 
         /// <summary>Середина рукояти в правом кулаке, как он сейчас стоит.</summary>
-        public Vector3 RightHandle => right.hand.position + right.hand.rotation * Centre(true, right);
+        public Vector3 RightHandle => Handle(true);
+
+        public Vector3 Handle(bool rightHand)
+        {
+            SidearmPose.Arm arm = rightHand ? right : left;
+            return arm.hand.position + arm.hand.rotation * Centre(rightHand, arm);
+        }
+
+        /// <summary>Куда смотрит рукоять в кулаке: в сторону большого пальца.</summary>
+        public Vector3 HandleAxis(bool rightHand) => (rightHand ? right : left).hand.rotation * Along;
 
         /// <summary>Сжать кулаки: 0 — руки как для ствола, 1 — на рукояти.</summary>
         public void Close(float weight)
