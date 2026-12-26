@@ -201,6 +201,7 @@ namespace SurvivalLife.UI
                     loot.AddRow("<color=#FF9F45>" + Loc.Format("ui.base.danger_opened", Loc.Get(place.nameKey), RaidDangerText.Number(danger.Value)) + "</color>");
                 }
             }
+            AddTrophies(loot);
             if (!last.Survived)
             {
                 loot.AddRow(Loc.Get("ui.base.raid_failed_kept")); // тоже сверху, пока не прокрутил список потерь
@@ -229,6 +230,18 @@ namespace SurvivalLife.UI
             }
             loot.End();
             SetActive(resultRoot, true);
+        }
+
+        /// <summary>В доме деда висит трофей, который ещё не рассмотрели.</summary>
+        private static void AddTrophies(ItemListView loot)
+        {
+            Camp.TrophySet set = Camp.TrophySet.Load();
+            List<Camp.Trophy> fresh = set != null ? set.NewOnes : null;
+            if (fresh != null && fresh.Count > 0)
+            {
+                loot.AddRow("<color=#FFC75C>" + Loc.Format("ui.base.trophy_new",
+                    string.Join(", ", fresh.ConvertAll(t => Loc.Get(t.nameKey)))) + "</color>");
+            }
         }
 
         private static List<ItemStack> NewLoot(GameSession current, List<ItemStack> raidItems)

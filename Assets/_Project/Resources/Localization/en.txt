@@ -648,6 +648,48 @@ chatter.raid.6	These are people... but there's no choice.
 chatter.raid.7	They're at the storage! Taking everything!
 chatter.raid.8	They're running! We held!
 ui.room.exit	Go outside
+ui.trophies.title	Trophies and records
+ui.trophies.tab	Trophies
+ui.trophies.records	Records
+ui.trophies.close	Close
+ui.trophies.count	trophies collected
+ui.trophies.new	NEW
+ui.trophies.missing	Still empty
+ui.trophies.how	Beat this boss and the trophy will hang here.
+ui.trophies.wins	Wins: {0}
+ui.trophies.fastest	Fastest: {0}
+ui.base.trophy_new	New trophy in Grandpa's house: {0}
+trophy.junkyard.name	Brute's gear
+trophy.junkyard.story	He threw it at Willy. He missed. One tooth is still stuck in a bus.
+trophy.meat_plant.name	Butcher's cleaver
+trophy.meat_plant.story	It never came quite clean. Willy does not cut bread with it.
+trophy.hospital.name	Screamer's stethoscope
+trophy.hospital.story	She still smiles on the badge. Willy hung it facing the light.
+trophy.oil_depot.name	Pyro's claw
+trophy.oil_depot.story	The coals inside never went out. Handy for warming your hands in winter.
+trophy.treatment_plant.name	Matriarch's eggs
+trophy.treatment_plant.story	Willy checked twice: empty. He still puts a bucket over them at night.
+trophy.raider_camp.name	Rascal's sawed-off
+trophy.raider_camp.story	He ran so fast he left the gun and the bandana. He will be back for them.
+trophy.amusement_park.name	Ringmaster's top hat
+trophy.amusement_park.story	The show is over. It sits above the fireplace for everyone to see.
+ui.records.best	Personal best
+ui.records.total	All time
+ui.records.raid_kills	Kills in one raid
+ui.records.night_kills	Kills in one night horde
+ui.records.raid_row	Raids in a row without dying
+ui.records.clean_raids	Raids without a scratch
+ui.records.boss_time	Fastest boss win
+ui.records.danger	Highest danger level beaten
+ui.records.kills	Enemies killed
+ui.records.head	Headshot kills
+ui.records.melee	Melee kills
+ui.records.raiders	Raiders killed
+ui.records.bosses	Boss wins
+ui.records.raids	Raids survived
+ui.records.nights	Night hordes repelled
+ui.records.rescued	People rescued
+ui.records.crates	Crates searched
 ui.clock.day	{0} · day
 ui.clock.night	{0} · night — the camp sleeps
 ui.clock.debug_skip	+{0} h (debug)

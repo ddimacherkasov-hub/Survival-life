@@ -624,6 +624,16 @@ namespace SurvivalLife.Camp
 
         public Button ExitButton => exitButton;
 
+        /// <summary>Комната Дома с моделью (сюда вешается стена трофеев); null — Дом собран из коробок. После <see cref="RoomsChanged"/> — новая.</summary>
+        public Transform HouseRoot
+        {
+            get
+            {
+                Room house = rooms.Find(r => r.Model && camp.HasInterior(r.Lot));
+                return house != null && house.Root != null ? house.Root.transform : null;
+            }
+        }
+
 #if UNITY_EDITOR
         public void SetupInEditor(CampController controller, BaseCameraController cameraControl, Material roomMaterial,
             Button exit, Text exitText)

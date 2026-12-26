@@ -620,6 +620,7 @@ namespace SurvivalLife.Save
             raidKeep.Clear();
             raidSafe.Clear();
             inRaid = false;
+            KeepRaidRecords(survived);
             AddStat(StatRaids, 1, false);
             WoundAfterRaid(raidPack);
             CountCleanRaid(survived);

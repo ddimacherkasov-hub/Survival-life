@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ae44f337e6c41746aaa5eba7800fc17, type: 3}
+  m_Name: Trophies
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.TrophySet
+  wall: {fileID: 7068502141149903479, guid: e20a31ee858ebe547a5dc8afe7e2a2ac, type: 3}
+  trophies:
+  - locationId: junkyard
+    picture: {fileID: 2800000, guid: fe8fac1c3c52ada4d81ea2252edb5909, type: 3}
+    nameKey: trophy.junkyard.name
+    storyKey: trophy.junkyard.story
+  - locationId: meat_plant
+    picture: {fileID: 2800000, guid: 6dfb6e03930ccbe42935e5c59820af97, type: 3}
+    nameKey: trophy.meat_plant.name
+    storyKey: trophy.meat_plant.story
+  - locationId: hospital
+    picture: {fileID: 2800000, guid: 07f700b16752d7847ba8df2750d29d1e, type: 3}
+    nameKey: trophy.hospital.name
+    storyKey: trophy.hospital.story
+  - locationId: oil_depot
+    picture: {fileID: 2800000, guid: 4017d50a670db284f8cf1085641bd3cd, type: 3}
+    nameKey: trophy.oil_depot.name
+    storyKey: trophy.oil_depot.story
+  - locationId: treatment_plant
+    picture: {fileID: 2800000, guid: ce80f7d662f8dde4a97d77a6b61a8d81, type: 3}
+    nameKey: trophy.treatment_plant.name
+    storyKey: trophy.treatment_plant.story
+  - locationId: raider_camp
+    picture: {fileID: 2800000, guid: 2862d51c29c4779428c15b23a20a4064, type: 3}
+    nameKey: trophy.raider_camp.name
+    storyKey: trophy.raider_camp.story
+  - locationId: amusement_park
+    picture: {fileID: 2800000, guid: 670e629122c730449b6fa3efb57ee513, type: 3}
+    nameKey: trophy.amusement_park.name
+    storyKey: trophy.amusement_park.story

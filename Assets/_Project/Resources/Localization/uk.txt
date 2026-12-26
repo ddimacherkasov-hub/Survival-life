@@ -648,6 +648,48 @@ chatter.raid.6	Це люди... але вибору немає.
 chatter.raid.7	Вони біля складу! Тягнуть усе!
 chatter.raid.8	Тікають! Відбилися!
 ui.room.exit	Вийти надвір
+ui.trophies.title	Трофеї та рекорди
+ui.trophies.tab	Трофеї
+ui.trophies.records	Рекорди
+ui.trophies.close	Закрити
+ui.trophies.count	трофеїв зібрано
+ui.trophies.new	НОВИЙ
+ui.trophies.missing	Місце чекає
+ui.trophies.how	Здолай цього боса, і трофей повисне тут.
+ui.trophies.wins	Перемог: {0}
+ui.trophies.fastest	Найшвидше: {0}
+ui.base.trophy_new	Новий трофей у домі діда: {0}
+trophy.junkyard.name	Шестерня Бугая
+trophy.junkyard.story	Він жбурнув її у Віллі. Схибив. Один зуб лишився в стіні автобуса.
+trophy.meat_plant.name	Тесак М'ясника
+trophy.meat_plant.story	Відмити до кінця не вийшло. Хліб ним Віллі не ріже.
+trophy.hospital.name	Стетоскоп Крикуна
+trophy.hospital.story	На бейджі вона ще усміхається. Віллі повісив його обличчям до світла.
+trophy.oil_depot.name	Лапа Піромана
+trophy.oil_depot.story	Жар усередині так і не згас. Узимку об неї можна гріти руки.
+trophy.treatment_plant.name	Кладка Матки
+trophy.treatment_plant.story	Віллі перевірив двічі: порожні. Та на ніч накриває їх відром.
+trophy.raider_camp.name	Обріз Шибеника
+trophy.raider_camp.story	Утік так швидко, що кинув і обріз, і хустку. Повернеться по них.
+trophy.amusement_park.name	Циліндр Конферансьє
+trophy.amusement_park.story	Виставу закінчено. Його місце над каміном, у всіх на видноті.
+ui.records.best	Найкраще
+ui.records.total	За всю гру
+ui.records.raid_kills	Вбито за один рейд
+ui.records.night_kills	Вбито за одну нічну орду
+ui.records.raid_row	Рейдів поспіль без смерті
+ui.records.clean_raids	Рейдів без жодної рани
+ui.records.boss_time	Найшвидша перемога над босом
+ui.records.danger	Найнебезпечніший пройдений рівень
+ui.records.kills	Ворогів убито
+ui.records.head	Пострілом у голову
+ui.records.melee	У ближньому бою
+ui.records.raiders	Рейдерів
+ui.records.bosses	Перемог над босами
+ui.records.raids	Рейдів пережито
+ui.records.nights	Нічних орд відбито
+ui.records.rescued	Людей врятовано
+ui.records.crates	Ящиків обшукано
 ui.clock.day	{0} · день
 ui.clock.night	{0} · ніч — табір спить
 ui.clock.debug_skip	+{0} год (налагодження)

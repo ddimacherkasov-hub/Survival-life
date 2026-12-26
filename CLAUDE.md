@@ -21,6 +21,7 @@
 - Уровни опасности (I, II, III): числа — `Resources/RaidDanger.asset`. Новый враг, удар или добыча в рейде должны умножаться на `RaidDanger.*` (вне рейда там единицы); победы по уровням — счётчики `boss_kills:<локация>:2`, `:3`, ключи не менять.
 - Ночная орда на базе: Вилли дерётся сам, правила — `Docs/02_Design/Night_Attacks.md`, «Бой с Вилли». Герой для боя — `Resources/NightDefenseKit.prefab`: после любых правок героя, HUD или кнопок рейда собрать заново, **Survival Life → Night Defense → Build Kit**. Нападения без игрока не бывает, исход на цифрах считается только когда Вилли упал.
 - События рейда (ящик с припасами, Дорожник): ведущий `Raid/Events/RaidEvents.cs` ставит себя сам, шансы и список — `Resources/RaidEvents.asset`, сами события — `Data/RaidEvents/`, префабы собирает **Survival Life → Raid Events → Build**. Новое событие — наследник `RaidEventData`, как добавить — `Docs/Raid_Progress.md`. id события и врага (`roadman`: счётчик `kills:roadman`) не менять.
+- Трофеи и рекорды в доме деда: список — `Resources/Trophies.asset`, собирает **Survival Life → Trophies → Build**, на базу ставит себя `Camp/TrophyRoom.cs`. Новый босс — новая строка в `TrophiesMenu.cs` и модель. Рекорды — счётчики `best:…`, `raid_row`, просмотр — `trophy_seen:<id локации>` (`Save/GameSessionRecords.cs`), ключи не менять.
 - Скрипты редактора — в `Scripts/Editor/` (отдельная editor-сборка).
 
 ## Как устроены сцены (ВАЖНО)
