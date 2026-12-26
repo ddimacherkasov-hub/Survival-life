@@ -10,6 +10,8 @@ namespace SurvivalLife.Audio
 
         private readonly AudioSource[] sources = new AudioSource[2];
         private readonly SoundCue[] cues = new SoundCue[2];
+        private readonly float[] fades = new float[2];
+        private float revs;
         private bool running;
         private bool cutting;
 
@@ -43,6 +45,13 @@ namespace SurvivalLife.Audio
 
         private void Update()
         {
+            if (AudioListener.pause)
+            {
+                return;
+            }
+            // Под нагрузкой цепь чуть замедляется, после выхода из реза снова набирает обороты.
+            float throttle = running ? (cutting ? 0.62f : 1f) : 0f;
+            revs = Mathf.MoveTowards(revs, throttle, Time.deltaTime / (running ? 0.22f : FadeSeconds));
             for (int i = 0; i < sources.Length; i++)
             {
                 AudioSource source = sources[i];
@@ -50,8 +59,11 @@ namespace SurvivalLife.Audio
                 {
                     continue;
                 }
-                float target = running && cutting == (i == 1) ? cues[i].volume * GameSettings.Volume(cues[i].channel) : 0f;
-                source.volume = Mathf.MoveTowards(source.volume, target, Time.deltaTime / FadeSeconds);
+                // Время перехода не зависит от ползунка эффектов и громкости каждой петли.
+                float target = running && cutting == (i == 1) ? 1f : 0f;
+                fades[i] = Mathf.MoveTowards(fades[i], target, Time.deltaTime / FadeSeconds);
+                source.pitch = Mathf.Lerp(0.78f, 1.08f, revs);
+                source.volume = Mathf.Sqrt(fades[i]) * cues[i].volume * GameSettings.Volume(cues[i].channel);
                 if (source.volume > 0f && !source.isPlaying)
                 {
                     source.Play();

@@ -787,7 +787,7 @@ MonoBehaviour:
     channel: 2
     clips:
     - {fileID: 8300000, guid: a3e49deddf4682449b417226721d50af, type: 3}
-    volume: 0.75
+    volume: 0.62
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 6
@@ -800,7 +800,7 @@ MonoBehaviour:
     channel: 2
     clips:
     - {fileID: 8300000, guid: 0e93d857310b12c4ba88db897adb39a8, type: 3}
-    volume: 0.75
+    volume: 0.56
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 6
@@ -881,7 +881,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: df4339504c784dd4bb2ca12e8980858a, type: 3}
     - {fileID: 8300000, guid: be721a72dd3b35d4c846b4cfb2b14fe0, type: 3}
     - {fileID: 8300000, guid: 04a1c96de3ae3ba459373f439cd67fab, type: 3}
-    volume: 1
+    volume: 0.82
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 12
@@ -1581,7 +1581,7 @@ MonoBehaviour:
     channel: 2
     clips:
     - {fileID: 8300000, guid: 8908c2b7c55dcb84396a76a3bda6ea67, type: 3}
-    volume: 0.75
+    volume: 0.57
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 6
