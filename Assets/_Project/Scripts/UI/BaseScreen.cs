@@ -202,6 +202,7 @@ namespace SurvivalLife.UI
                 }
             }
             AddTrophies(loot);
+            AddDiary(loot);
             if (!last.Survived)
             {
                 loot.AddRow(Loc.Get("ui.base.raid_failed_kept")); // тоже сверху, пока не прокрутил список потерь
@@ -230,6 +231,18 @@ namespace SurvivalLife.UI
             }
             loot.End();
             SetActive(resultRoot, true);
+        }
+
+        /// <summary>В дневнике есть записи, которых ещё не читали.</summary>
+        private static void AddDiary(ItemListView loot)
+        {
+            Quests.DiaryBook book = Quests.DiaryBook.Load();
+            List<Quests.DiaryEntry> fresh = book != null ? book.NewOnes : null;
+            if (fresh != null && fresh.Count > 0)
+            {
+                loot.AddRow("<color=#FFC75C>" + Loc.Format("ui.base.diary_new",
+                    string.Join(", ", fresh.ConvertAll(e => Loc.Get(e.NameKey)))) + "</color>");
+            }
         }
 
         /// <summary>В доме деда висит трофей, который ещё не рассмотрели.</summary>

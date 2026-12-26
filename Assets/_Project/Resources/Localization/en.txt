@@ -238,7 +238,7 @@ tutorial.raid_extract.task	Head back home
 tutorial.raid_extract.hint.touch	Follow the arrow to the green circle and stand in it. If you die, the loot is lost.
 tutorial.raid_extract.hint.pc	Follow the arrow to the green circle and stand in it. If you die, the loot is lost.
 ui.quests.toast_new_personal	Willy: "{0}"
-ui.quests.diary	Grandpa's diary
+ui.quests.diary	Diary
 ui.quests.record_page	{0} of {1}
 ui.quests.record_prev	‹ Back
 ui.quests.record_next	Next ›
@@ -648,6 +648,76 @@ chatter.raid.6	These are people... but there's no choice.
 chatter.raid.7	They're at the storage! Taking everything!
 chatter.raid.8	They're running! We held!
 ui.room.exit	Go outside
+enemy.walker.name	Walker
+enemy.runner.name	Runner
+enemy.brute.name	Bloater
+enemy.police.name	Cop
+enemy.armored.name	Armored
+enemy.spitter.name	Spitter
+enemy.charred.name	Charred
+enemy.larva.name	Larva
+enemy.animator.name	Mascot
+ui.diary.title	Willy's diary
+ui.diary.notes	Notes
+ui.diary.enemies	Enemies
+ui.diary.bosses	Bosses
+ui.diary.count	entries unlocked
+ui.diary.new	NEW
+ui.diary.new_entry	Diary: {0}
+ui.diary.kills	Killed: {0}
+ui.diary.wins	Wins: {0}
+ui.diary.unknown	Haven't met this one yet. Kill one and an entry will appear here.
+ui.diary.unknown_boss	This one is still out there. Beat it and an entry will appear here.
+ui.diary.no_notes	No notes yet. You find them along the way: follow the personal story in your tasks.
+ui.diary.health	Health
+ui.diary.damage	Hit
+ui.diary.shot	Shot
+ui.diary.range	Reach
+ui.diary.metres	{0} m
+ui.diary.speed	Speed
+ui.diary.speed.faster	faster than you
+ui.diary.speed.same	same as you
+ui.diary.speed.slower	slower than you
+ui.diary.speed.crawl	barely walks
+ui.diary.armor	Armor
+ui.diary.none	none
+ui.diary.rage	Rage
+ui.diary.rage_at	below {0} health
+ui.diary.weak	Weak to
+ui.diary.weak_none	Nothing special. Aim for the head
+ui.diary.strong	Shrugs off
+ui.diary.piercing	Armor-piercing rounds
+ui.diary.head	Head {0}
+ui.diary.legs	Legs {0}
+ui.diary.plain	Regular rounds and melee {0}
+ui.diary.fire	Fire {0}
+ui.diary.acid	Acid {0}
+ui.diary.blast	Blasts {0}
+ui.diary.immune	no effect
+ui.diary.burn	Sets you on fire: {0} damage per second for {1} s
+ui.diary.remarks	My notes
+ui.base.diary_new	New diary entry: {0}
+ui.pause.diary	Diary
+diary.walker.text	There are more of these than anything else. They shamble toward any noise, so one shot gathers a whole party. A lone one I take up close, no shooting. Quiet, and it saves ammo.
+diary.runner.text	It spots me and it's already here. I never turn my back on it: stop, aim, fire. Trouble starts when there are three at once.
+diary.brute.text	A mountain of meat. It doesn't swing often, but when it lands everything goes dark. You can hardly shove it back, so I keep my distance and stay out of corners.
+diary.police.text	Used to be cops. The helmet and vest are still on and still soak up some of the damage. Better aim for the head or load something tougher.
+diary.armored.text	Hard hat, pads, vest. Regular rounds just get stuck in it and half a magazine goes to waste. I keep a separate box of armor-piercing for these.
+diary.spitter.text	Keeps away and spits from a distance. The spit flies straight and not very fast: one step aside and it misses. In a crowd I take it out first.
+diary.charred.text	Burnt to a crisp and still smouldering inside. One touch and I'm the one on fire. Never let it get close.
+diary.larva.text	Small and quick. They crawl out of the egg clutches at the treatment plant and out of the Matriarch herself. While a clutch is whole there will be more, so I burn the clutch first.
+diary.animator.text	A mascot from the amusement park, and it's no longer a person in there. Sometimes it stands still like a dummy. Step closer and it twitches.
+diary.roadman.text	Roams the whole map on his own. He saw me, roared, called everyone nearby and charged. While he roars you have a second to get clear. He drops good loot.
+diary.raider_shooter.text	Alive, which is worse. Fires a burst from cover and ducks to reload. That's when I flank. Sit still too long and a grenade comes over. They hate the dead too, so let them fight.
+diary.raider_brawler.text	Shotgun, and he comes straight at me. Up close it's brutal, from afar the pellets do little. I don't let him near.
+diary.raider_sniper.text	See a red line, get behind a wall: he's already aiming. Once he fires there is time to run closer.
+diary.boss_brute.text	Hurls scrap at where I stand and at where I'm running: watch the red circles. Get close and he stomps and throws you back. Shots to the legs also make him limp.
+diary.boss_butcher.text	A red strip means he's about to charge along it. Stand in front of a pillar and jump aside. He crashes, gets dizzy, and his armor won't help until he recovers. The hook drags you in.
+diary.boss_screamer.text	Hardly fights on her own: she runs and screams, and the whole hospital comes running. While she shrieks she stands still, so shoot then. There's a gap between the red strips.
+diary.boss_pyro.text	He leaves fire behind him and rings of flame around him: get past the edge of the red circle. Shoot the acid tank and lure him into the puddle.
+diary.boss_matriarch.text	Barely moves, but spits in a fan and floods everything with acid. Burn the clutches first or the larvae never end. Don't get close: she'll douse you and throw you back.
+diary.boss_sorvanets.text	Fights smart: keeps his distance, fires bursts, throws grenades, calls his men. Couldn't finish him, he dropped a smoke bomb and ran. He'll rest up and be back.
+diary.boss_ringmaster.text	He jumps from stage to stage. The doubles pop from a single bullet, the real one has a shadow. Shoot the loudspeakers and no more spectators come from there. Beware of the coaster cars: their path lights up.
 ui.trophies.title	Trophies and records
 ui.trophies.tab	Trophies
 ui.trophies.records	Records

@@ -14,6 +14,9 @@ namespace SurvivalLife.UI
         /// <summary>Сколько торчит над окном (табличка с названием).</summary>
         public float Above { get; set; }
 
+        /// <summary>Окно почти во всю ширину: на планшете (4:3) уменьшать и по ширине.</summary>
+        public bool Wide { get; set; }
+
         private float home = float.NaN; // где окно стоит само
         private float placed = float.NaN;
         private RectTransform rect;
@@ -48,7 +51,7 @@ namespace SurvivalLife.UI
             float pivot = rect.anchorMin.y * full + rect.anchoredPosition.y; // от нижнего края холста
             float above = rect.pivot.y < 0.99f ? (full - pivot - Margin) / ((1f - rect.pivot.y) * height + Above) : 1f;
             float below = rect.pivot.y > 0.01f ? (pivot - Margin) / (rect.pivot.y * height) : 1f;
-            float scale = Mathf.Clamp(Mathf.Min(above, below), 0.5f, 1f);
+            float scale = Mathf.Clamp(Mathf.Min(above, below, Wide ? (area.rect.width - 2f * Margin) / rect.rect.width : 1f), 0.5f, 1f);
             if (Mathf.Abs(rect.localScale.y - scale) > 0.001f)
             {
                 rect.localScale = new Vector3(scale, scale, 1f);

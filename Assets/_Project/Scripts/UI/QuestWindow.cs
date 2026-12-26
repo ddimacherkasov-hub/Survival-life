@@ -38,7 +38,7 @@ namespace SurvivalLife.UI
         [Tooltip("Неактивный образец строки: дети Info (Text) и ClaimButton (Button с Label)")]
         [SerializeField] private GameObject rowTemplate;
         [SerializeField] private Text emptyText;
-        [Tooltip("«Дневник деда» — все полученные записи")]
+        [Tooltip("«Дневник» — все найденные записки (DiaryWindow)")]
         [SerializeField] private Button diaryButton;
         [SerializeField] private Text diaryLabel;
         [SerializeField] private QuestRecordWindow recordWindow;
@@ -197,11 +197,13 @@ namespace SurvivalLife.UI
             }
             if (diaryButton != null)
             {
+                // Все записки — в дневнике Вилли; лист recordWindow открывается сам, когда записка только что найдена
                 diaryButton.onClick.AddListener(() =>
                 {
-                    if (recordWindow != null)
+                    var diary = FindAnyObjectByType<DiaryWindow>();
+                    if (diary != null)
                     {
-                        recordWindow.OpenDiary();
+                        diary.Open(DiaryWindow.Tab.Notes);
                     }
                 });
             }
@@ -235,7 +237,8 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
-            if (IsOpen && cancelAction.WasPressedThisFrame() && (recordWindow == null || !recordWindow.IsOpen))
+            if (IsOpen && cancelAction.WasPressedThisFrame() && (recordWindow == null || !recordWindow.IsOpen) &&
+                (FindAnyObjectByType<DiaryWindow>() is not { IsOpen: true }))
             {
                 Close();
                 return;

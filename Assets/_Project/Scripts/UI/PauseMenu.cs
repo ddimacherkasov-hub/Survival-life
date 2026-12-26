@@ -14,7 +14,7 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Пауза: кнопка «II» на экране, Esc (когда нет открытых окон, <see cref="EscapeKey"/>) и Start геймпада.
     /// На базе — «Продолжить / Сохранить / Настройки / Ввести код / В главное меню», при выходе игра сохраняется сама.
-    /// В рейде сохраниться нельзя: «Покинуть рейд» (назад на базу, там окно «Рейд провален») и «В главное меню» —
+    /// В рейде — ещё «Дневник» (на базе у него своя кнопка). Сохраниться там нельзя: «Покинуть рейд» (назад на базу, там окно «Рейд провален») и «В главное меню» —
     /// провал рейда, как гибель, с предупреждением. Иначе выходом спасались бы от смерти.
     /// Стройки, еда и сезоны идут в реальном времени, пауза останавливает только картинку.
     /// Свернул игру на телефоне посреди рейда — при возврате открыта пауза.
@@ -64,6 +64,7 @@ namespace SurvivalLife.UI
         private static Vector2 TabletBaseOffset => new Vector2(-330f, -104f);
 
         private RaidInventoryScreen bag;
+        private DiaryWindow diary; // в рейде открывается отсюда, лежит поверх паузы и закрывается сам
         private bool bagOpenLastFrame;
         private float previousTimeScale = 1f;
         private Behaviour[] disabled = new Behaviour[0];
@@ -85,7 +86,7 @@ namespace SurvivalLife.UI
             root.transform.SetParent(canvas.transform, false);
             Stretch(root.GetComponent<RectTransform>());
             MenuUi.Dim(root.transform, 0.6f);
-            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, isRaid ? PanelHeight : BasePanelHeight));
+            GameObject panel = MenuUi.Panel(root.transform, "Panel", new Vector2(760f, PanelHeight));
             panelRect = (RectTransform)panel.transform;
             if (isRaid)
             {
@@ -99,9 +100,10 @@ namespace SurvivalLife.UI
             AddButton(panel, 0, "Resume", "ui.pause.resume", Close, MenuUi.AccentColor);
             if (isRaid)
             {
-                AddButton(panel, 1, "Settings", "ui.pause.settings", OpenSettings, MenuUi.ButtonColor);
-                AddButton(panel, 2, "Exit", "ui.pause.exit_raid", () => AskExit(false), MenuUi.DangerColor);
-                AddButton(panel, 3, "MainMenu", "ui.pause.exit", () => AskExit(true), MenuUi.DangerColor);
+                AddButton(panel, 1, "Diary", "ui.pause.diary", OpenDiary, MenuUi.ButtonColor);
+                AddButton(panel, 2, "Settings", "ui.pause.settings", OpenSettings, MenuUi.ButtonColor);
+                AddButton(panel, 3, "Exit", "ui.pause.exit_raid", () => AskExit(false), MenuUi.DangerColor);
+                AddButton(panel, 4, "MainMenu", "ui.pause.exit", () => AskExit(true), MenuUi.DangerColor);
             }
             else
             {
@@ -117,12 +119,11 @@ namespace SurvivalLife.UI
             gameObject.AddComponent<EscapeKey>();
         }
 
-        private const float PanelHeight = 764f;
+        private const float PanelHeight = 908f;
         private const float RowStep = 144f;
-        private const float BasePanelHeight = PanelHeight + RowStep; // на базе на кнопку больше
 
         private Button AddButton(GameObject panel, int row, string name, string key, UnityEngine.Events.UnityAction onClick, Color color) =>
-            MenuUi.Button(panel.transform, name, Loc.Get(key), new Vector2(0f, (isRaid ? 202f : 202f + RowStep * 0.5f) - row * RowStep), new Vector2(600f, 116f), onClick, color);
+            MenuUi.Button(panel.transform, name, Loc.Get(key), new Vector2(0f, 274f - row * RowStep), new Vector2(600f, 116f), onClick, color);
 
         /// <summary>Настройки и вопрос о выходе — часть паузы: Esc в них шагает назад, а не закрывает паузу.</summary>
         bool IEscapeWindow.IsOpen => IsOpen || settings != null || confirm != null || promo != null;
@@ -151,6 +152,15 @@ namespace SurvivalLife.UI
         private void Start()
         {
             bag = FindAnyObjectByType<RaidInventoryScreen>();
+            diary = FindAnyObjectByType<DiaryWindow>();
+        }
+
+        private void OpenDiary()
+        {
+            if (diary != null)
+            {
+                diary.Open();
+            }
         }
 
         private void OnEnable() => pauseAction.Enable();
@@ -175,7 +185,8 @@ namespace SurvivalLife.UI
             {
                 pauseButton.gameObject.SetActive(!hidden); // под ней «X» рюкзака
             }
-            if (pauseAction.WasPressedThisFrame() && !bagOpen && !bagOpenLastFrame && settings == null && confirm == null && promo == null)
+            if (pauseAction.WasPressedThisFrame() && !bagOpen && !bagOpenLastFrame && settings == null && confirm == null && promo == null &&
+                (diary == null || !diary.IsOpen))
             {
                 if (IsOpen)
                 {

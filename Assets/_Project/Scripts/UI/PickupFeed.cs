@@ -32,7 +32,7 @@ namespace SurvivalLife.UI
             public CanvasGroup Group;
             public Image Icon;
             public Text Label;
-            public ItemData Item;
+            public ItemData Item; // пусто — строка дневника
             public int Count;
             public float HideAt;
             public float Bump;
@@ -68,23 +68,42 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>Строка не о вещи: «В дневнике: Бронированный». Висит дольше находок, в бою её легко проглядеть.</summary>
+        public void Note(Sprite icon, string text)
+        {
+            Row row = Add(null);
+            row.Icon.sprite = icon;
+            row.Icon.color = Color.white;
+            row.Icon.enabled = true;
+            row.Label.color = StoryColor;
+            row.Label.text = text;
+            row.Bump = 1f;
+            row.HideAt = Time.unscaledTime + StorySeconds;
+        }
+
+        private Row Add(ItemData item)
+        {
+            if (shown.Count >= maxRows)
+            {
+                Hide(shown[0]);
+            }
+            Row row = spare.Count > 0 ? spare.Pop() : Create();
+            row.Item = item;
+            row.Count = 0;
+            row.Rect.anchoredPosition = new Vector2(-30f, -shown.Count * RowHeight);
+            row.Rect.gameObject.SetActive(true);
+            shown.Add(row);
+            return row;
+        }
+
         private void Show(ItemData item, int count)
         {
             Row row = shown.Find(r => r.Item == item);
             if (row == null)
             {
-                if (shown.Count >= maxRows)
-                {
-                    Hide(shown[0]);
-                }
-                row = spare.Count > 0 ? spare.Pop() : Create();
-                row.Item = item;
-                row.Count = 0;
-                row.Rect.anchoredPosition = new Vector2(-30f, -shown.Count * RowHeight);
-                row.Rect.gameObject.SetActive(true);
+                row = Add(item);
                 ItemIcon.Set(row.Icon, item);
                 row.Label.color = item.IsStory ? StoryColor : MenuUi.TextColor;
-                shown.Add(row);
             }
             row.Count += count;
             row.Bump = 1f;

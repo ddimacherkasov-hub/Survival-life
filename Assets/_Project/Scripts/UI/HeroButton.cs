@@ -23,6 +23,9 @@ namespace SurvivalLife.UI
 
         private HeroProgress progress;
 
+        /// <summary>Рядом с ней стоит кнопка дневника (<see cref="DiaryWindow"/>).</summary>
+        public Button Button => button;
+
         private void Awake()
         {
             progress = HeroProgress.Instance;

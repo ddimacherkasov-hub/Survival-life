@@ -12,8 +12,11 @@ namespace SurvivalLife.Player
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMovement : MonoBehaviour
     {
+        /// <summary>Обычная скорость героя, м/с (для сравнения в дневнике там, где героя на сцене нет).</summary>
+        public const float DefaultSpeed = 5f;
+
         [Header("Движение")]
-        [SerializeField] private float moveSpeed = 5f;
+        [SerializeField] private float moveSpeed = DefaultSpeed;
         [Tooltip("Градусов в секунду")]
         [SerializeField] private float rotationSpeed = 720f;
         [SerializeField] private float gravity = -20f;
@@ -66,6 +69,9 @@ namespace SurvivalLife.Player
         }
 
         public void Release() => heldUntil = 0f;
+
+        /// <summary>Скорость бега без навыков и замедлений.</summary>
+        public float BaseSpeed => moveSpeed;
 
         private void Awake()
         {
