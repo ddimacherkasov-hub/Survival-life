@@ -41,6 +41,10 @@ namespace SurvivalLife.UI
             bar.Update();
         }
 
+        /// <summary>Шкала и табличка с именем: место, которое занято на экране.</summary>
+        public RectTransform Bar => root;
+        public RectTransform Plate => namePlate;
+
         private static EliteHealthBar Create()
         {
             var canvasGo = new GameObject("EliteHealthBar", typeof(Canvas), typeof(CanvasScaler));

@@ -32,6 +32,20 @@ namespace SurvivalLife.UI
             notice.gameObject.SetActive(true);
         }
 
+        /// <summary>Лежит ли на надписи прямоугольник (середина и половины сторон, экранные пиксели) — для стрелки выхода.</summary>
+        public bool Covers(Vector2 middle, Vector2 half)
+        {
+            if (!isActiveAndEnabled)
+            {
+                return false;
+            }
+            RectTransform rect = label.rectTransform;
+            Vector2 at = rect.TransformPoint(rect.rect.center); // холст поверх экрана: сразу в пикселях
+            float width = Mathf.Min(label.preferredWidth, rect.rect.width);
+            Vector2 size = (new Vector2(width, label.preferredHeight) * 0.5f + Vector2.one * 8f) * rect.lossyScale.x;
+            return Mathf.Abs(middle.x - at.x) < half.x + size.x && Mathf.Abs(middle.y - at.y) < half.y + size.y;
+        }
+
         private static RaidNotice Create()
         {
             var canvasGo = new GameObject("RaidNotice", typeof(Canvas), typeof(CanvasScaler));

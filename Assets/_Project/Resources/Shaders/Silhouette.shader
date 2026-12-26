@@ -1,5 +1,5 @@
 // Силуэт персонажа сквозь стены: рисуется только там, где персонажа закрывает что-то ближе к камере
-// (ZTest Greater). Вершины чуть сдвинуты к камере — свои руки и оружие силуэт не дают.
+// (ZTest Greater) и это не сам персонаж и не другой: видимых помечает SilhouetteMark.shader.
 // Материалы создаёт Visual/SeeThroughController (герой — синий, зомби в зоне видимости героя — красный).
 // Лежит в Resources, чтобы шейдер попал в сборку.
 Shader "SurvivalLife/Silhouette"
@@ -22,6 +22,9 @@ Shader "SurvivalLife/Silhouette"
             ZWrite Off
             Cull Back
             Blend SrcAlpha OneMinusSrcAlpha
+            // Не поверх видимого героя (1) и видимых персонажей (8, ставит SilhouetteMark). Закрашенное место
+            // помечаем тоже: руки поверх тела не делают силуэт гуще
+            Stencil { Ref 0 ReadMask 9 WriteMask 8 Comp Equal Pass Invert }
 
             HLSLPROGRAM
             #pragma vertex Vert

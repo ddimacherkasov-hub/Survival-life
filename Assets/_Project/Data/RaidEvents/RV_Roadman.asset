@@ -22,7 +22,7 @@ MonoBehaviour:
   - raider_camp
   mapIcon: rare
   legendKey: ui.map.legend.rare
-  prefab: {fileID: 5562075672257115421, guid: ea256b60455fc8b43ae43a2a9b5c4b02, type: 3}
+  prefab: {fileID: 1952348129085169190, guid: ea256b60455fc8b43ae43a2a9b5c4b02, type: 3}
   distance: {x: 40, y: 75}
   healthPerLocation: 0.15
   startKey: ui.event.roadman

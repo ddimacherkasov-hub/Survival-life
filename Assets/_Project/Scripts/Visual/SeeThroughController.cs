@@ -14,6 +14,7 @@ namespace SurvivalLife.Visual
     /// • герой за стеной — синий силуэт поверх стены;
     /// • враг, которого герой видит (между ними ничего), а камере его закрывает стена, — красный силуэт.
     ///   Враг за стеной и для героя — без силуэта (честно: герой его тоже не видит).
+    ///   Поверх самих персонажей силуэт не рисуется: видимых рядом с героем помечает SilhouetteMark.shader.
     /// Персонажи помечены битом 9 слоя рендера — просвет их не режет.
     /// Ставится сам на каждую сцену, где есть герой (тег Player).
     /// </summary>
@@ -36,6 +37,7 @@ namespace SurvivalLife.Visual
         {
             public Renderer[] Renderers;
             public bool Silhouette;
+            public bool Marked;
             public Material Material;
         }
 
@@ -49,6 +51,7 @@ namespace SurvivalLife.Visual
         private Material heroMaterial;
         private Material enemyMaterial;
         private Material giantMaterial;
+        private Material markMaterial;
         private Dictionary<float, Material> ownMaterials;
         private bool heroSilhouette;
         private bool inRaid;
@@ -88,6 +91,11 @@ namespace SurvivalLife.Visual
                 giantMaterial = new Material(enemyMaterial) { name = "Silhouette_Giant" };
                 giantMaterial.SetFloat("_Bias", GiantBias);
             }
+            var mark = Resources.Load<Shader>("Shaders/SilhouetteMark");
+            if (mark != null)
+            {
+                markMaterial = new Material(mark) { name = "Silhouette_Mark" };
+            }
         }
 
         private void OnDisable() => Shader.SetGlobalVector(positionId, Vector4.zero);
@@ -106,6 +114,10 @@ namespace SurvivalLife.Visual
             if (giantMaterial != null)
             {
                 Destroy(giantMaterial);
+            }
+            if (markMaterial != null)
+            {
+                Destroy(markMaterial);
             }
             if (ownMaterials != null)
             {
@@ -192,7 +204,13 @@ namespace SurvivalLife.Visual
             float rangeSqr = silhouetteRange * silhouetteRange;
             foreach (Health health in FindObjectsByType<Health>())
             {
-                if (health == null || health == heroHealth || health.Team != Team.Enemy)
+                if (health == null || health == heroHealth)
+                {
+                    continue;
+                }
+                // Свои (жители, бойцы) силуэта не имеют, но и красное поверх них рисовать нельзя
+                bool enemy = health.Team == Team.Enemy;
+                if (!enemy && !health.TryGetComponent(out CharacterVisual _))
                 {
                     continue;
                 }
@@ -203,14 +221,15 @@ namespace SurvivalLife.Visual
                     if (enemies.TryGetValue(health, out Entry far))
                     {
                         SetSilhouette(far, false);
+                        SetMark(far, false);
                     }
                     continue;
                 }
                 if (!enemies.TryGetValue(health, out Entry entry))
                 {
                     bool giant = health.TryGetComponent(out Collider body) && body.bounds.size.y > GiantHeight;
-                    entry = new Entry { Material = giant ? giantMaterial : enemyMaterial };
-                    if (enemyMaterial != null && health.TryGetComponent(out CharacterVisual visual) && visual.Skin != null &&
+                    entry = new Entry { Material = !enemy ? null : giant ? giantMaterial : enemyMaterial };
+                    if (enemy && enemyMaterial != null && health.TryGetComponent(out CharacterVisual visual) && visual.Skin != null &&
                         visual.Skin.silhouetteBias > 0f)
                     {
                         entry.Material = OwnMaterial(visual.Skin.silhouetteBias);
@@ -218,7 +237,8 @@ namespace SurvivalLife.Visual
                     enemies.Add(health, entry);
                     Refresh(entry, health.gameObject, entry.Material, false);
                 }
-                bool visible = health.IsAlive && (target - eye).sqrMagnitude <= rangeSqr && HeroSees(eye, target, health);
+                SetMark(entry, true);
+                bool visible = enemy && health.IsAlive && (target - eye).sqrMagnitude <= rangeSqr && HeroSees(eye, target, health);
                 SetSilhouette(entry, visible);
             }
 
@@ -278,7 +298,7 @@ namespace SurvivalLife.Visual
         }
 
         /// <summary>Пометить части персонажа (просвет не режет) и добавить материал силуэта.</summary>
-        private static void Refresh(Entry entry, GameObject owner, Material silhouette, bool alwaysOn)
+        private void Refresh(Entry entry, GameObject owner, Material silhouette, bool alwaysOn)
         {
             if (entry == null || owner == null)
             {
@@ -300,6 +320,8 @@ namespace SurvivalLife.Visual
             entry.Renderers = list.ToArray();
             if (alwaysOn)
             {
+                entry.Marked = false;
+                SetMark(entry, true);
                 entry.Silhouette = false;
                 SetSilhouette(entry, true, silhouette);
             }
@@ -319,19 +341,34 @@ namespace SurvivalLife.Visual
                 return;
             }
             entry.Silhouette = on;
-            foreach (Renderer r in entry.Renderers)
+            Toggle(entry.Renderers, silhouette, on);
+        }
+
+        private void SetMark(Entry entry, bool on)
+        {
+            if (entry.Renderers == null || markMaterial == null || entry.Marked == on)
+            {
+                return;
+            }
+            entry.Marked = on;
+            Toggle(entry.Renderers, markMaterial, on);
+        }
+
+        private static void Toggle(Renderer[] renderers, Material extra, bool on)
+        {
+            foreach (Renderer r in renderers)
             {
                 if (r == null)
                 {
                     continue;
                 }
                 Material[] current = r.sharedMaterials;
-                int index = System.Array.IndexOf(current, silhouette);
+                int index = System.Array.IndexOf(current, extra);
                 if (on && index < 0)
                 {
                     var next = new Material[current.Length + 1];
                     current.CopyTo(next, 0);
-                    next[current.Length] = silhouette;
+                    next[current.Length] = extra;
                     r.sharedMaterials = next;
                 }
                 else if (!on && index >= 0)

@@ -76,6 +76,8 @@ namespace SurvivalLife.UI
         private RectTransform miniArrow;
         private RectTransform[] compass;
         private RectTransform miniRect;
+        /// <summary>Круглая карта в углу: место, которое занято на экране.</summary>
+        public RectTransform Mini => miniRect;
         private Text closeLabel;
         private Vector2 miniPlace;
         private GameObject fullRoot;

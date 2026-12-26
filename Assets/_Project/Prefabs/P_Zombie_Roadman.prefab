@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 2448859530966306981}
   - component: {fileID: 7276650864794348231}
   - component: {fileID: 4602722698491727369}
-  - component: {fileID: 5562075672257115421}
+  - component: {fileID: 1952348129085169190}
   m_Layer: 0
   m_Name: P_Zombie_Roadman
   m_TagString: Untagged
@@ -181,7 +181,7 @@ MonoBehaviour:
   minInterval: 0.06
   headshotScale: 1.5
   lifetime: 8
---- !u!114 &5562075672257115421
+--- !u!114 &1952348129085169190
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

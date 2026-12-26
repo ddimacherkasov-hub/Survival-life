@@ -31,6 +31,7 @@ namespace SurvivalLife.UI
         private static Vector2 LabelHalf => new Vector2(105f, 22f);
         private const float SlideStep = 0.04f;   // шаг к середине экрана в поисках свободного места
         private const float NearestSlide = 0.3f; // ближе к герою не заходит
+        private const float SlideSpeed = 4f;
 
         private ExtractionZone[] zones;
         private ExtractionZone zone;
@@ -39,12 +40,19 @@ namespace SurvivalLife.UI
         private Camera cam;
         private Transform player;
         private TouchControlsVisibility touch;
+        private RaidNotice notice;
+        private RaidMap map;
+        private BossHealthBar bossBar;
+        private EliteHealthBar eliteBar;
+        private float nextSearch;
+        private float slideNow = 1f;
         private readonly Vector3[] corners = new Vector3[4];
 
         private void Start()
         {
             canvasRect = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
             touch = FindAnyObjectByType<TouchControlsVisibility>(); // на ПК экранных кнопок нет — null
+            bossBar = FindAnyObjectByType<BossHealthBar>();
             zones = FindObjectsByType<ExtractionZone>();
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
@@ -115,7 +123,9 @@ namespace SurvivalLife.UI
             float scale = Mathf.Min(halfW / Mathf.Max(Mathf.Abs(dir.x), 0.001f), halfH / Mathf.Max(Mathf.Abs(dir.y), 0.001f));
             Vector2 toCenter = -dir.normalized;
             var labelShift = new Vector2(toCenter.x * LabelSide, toCenter.y * LabelUp);
-            Vector2 edgePoint = center + dir * (scale * FreeSlide(center, dir * scale, labelShift));
+            // Надпись появилась или ушла — стрелка отъезжает плавно, а не прыгает
+            slideNow = Mathf.MoveTowards(slideNow, FreeSlide(center, dir * scale, labelShift), SlideSpeed * Time.unscaledDeltaTime);
+            Vector2 edgePoint = center + dir * (scale * slideNow);
 
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, edgePoint, null, out Vector2 local))
             {
@@ -139,18 +149,25 @@ namespace SurvivalLife.UI
             }
         }
 
-        /// <summary>Доля пути от середины экрана к краю, где стрелка с подписью не лежит на экранных кнопках телефона.</summary>
+        /// <summary>
+        /// Доля пути от середины экрана к краю, где стрелка с подписью ни на чём не лежит: ни на экранных кнопках телефона,
+        /// ни на надписи рейда, ни на шкале босса или редкого зомби, ни на круглой карте.
+        /// </summary>
         private float FreeSlide(Vector2 center, Vector2 toEdge, Vector2 labelShift)
         {
-            if (touch == null)
+            if (Time.unscaledTime >= nextSearch)
             {
-                return 1f;
+                nextSearch = Time.unscaledTime + 0.25f;
+                map = map != null ? map : FindAnyObjectByType<RaidMap>();
+                // Обе создают себя сами при первом показе
+                notice = notice != null ? notice : FindAnyObjectByType<RaidNotice>();
+                eliteBar = eliteBar != null ? eliteBar : FindAnyObjectByType<EliteHealthBar>();
             }
             float pixel = canvasRect.lossyScale.x; // экранных пикселей в пикселе интерфейса
             for (float slide = 1f; slide >= NearestSlide; slide -= SlideStep)
             {
                 Vector2 point = center + toEdge * slide;
-                if (!OnButton(point, ArrowHalf * pixel) && !OnButton(point + labelShift * pixel, LabelHalf * pixel))
+                if (!Busy(point, ArrowHalf * pixel) && !Busy(point + labelShift * pixel, LabelHalf * pixel))
                 {
                     return slide;
                 }
@@ -158,22 +175,37 @@ namespace SurvivalLife.UI
             return 1f;
         }
 
-        private bool OnButton(Vector2 middle, Vector2 half)
+        private bool Busy(Vector2 middle, Vector2 half)
         {
+            if ((notice != null && notice.Covers(middle, half)) || (map != null && On(map.Mini, middle, half)) ||
+                (bossBar != null && bossBar.Shown && (On(bossBar.Bar, middle, half) || On(bossBar.Plate, middle, half))) ||
+                (eliteBar != null && (On(eliteBar.Bar, middle, half) || On(eliteBar.Plate, middle, half))))
+            {
+                return true;
+            }
+            if (touch == null)
+            {
+                return false;
+            }
             foreach (RectTransform button in touch.Buttons)
             {
-                if (!button.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-                button.GetWorldCorners(corners); // холст поверх экрана: углы сразу в пикселях
-                if (middle.x + half.x > corners[0].x && middle.x - half.x < corners[2].x &&
-                    middle.y + half.y > corners[0].y && middle.y - half.y < corners[2].y)
+                if (On(button, middle, half))
                 {
                     return true;
                 }
             }
             return false;
+        }
+
+        private bool On(RectTransform item, Vector2 middle, Vector2 half)
+        {
+            if (item == null || !item.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+            item.GetWorldCorners(corners); // холст поверх экрана: углы сразу в пикселях
+            return middle.x + half.x > corners[0].x && middle.x - half.x < corners[2].x &&
+                   middle.y + half.y > corners[0].y && middle.y - half.y < corners[2].y;
         }
 
         private void PickNearest()

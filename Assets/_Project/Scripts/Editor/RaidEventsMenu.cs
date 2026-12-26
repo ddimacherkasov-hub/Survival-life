@@ -438,9 +438,9 @@ namespace SurvivalLife.EditorTools
             glowGo.transform.position = bounds.center + Vector3.up * 0.5f;
             var glow = glowGo.AddComponent<Light>();
             glow.type = LightType.Point;
-            glow.color = new Color(1f, 0.58f, 0.15f);
+            glow.color = new Color(1f, 0.74f, 0.36f); // желтее самой лампы: от рыжего света волосы и знак казались красными
             glow.range = 5f;
-            glow.intensity = 1.8f;
+            glow.intensity = 1.1f;
             glow.shadows = LightShadows.None;
             model.AddComponent<BlinkingLamp>().SetupInEditor(model.GetComponentInChildren<Renderer>(), lit, dark, glow);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(model, RaidEventsArt + "RoadLamps.prefab");
