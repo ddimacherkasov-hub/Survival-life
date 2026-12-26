@@ -247,7 +247,13 @@ namespace SurvivalLife.EditorTools
                 case "flame_shot": cue.volume = 0.45f; cue.cooldown = 0.35f; cue.maxVoices = 2; break;
                 case "explosion": cue.volume = 1f; cue.minDistance = 12f; cue.maxDistance = 60f; cue.priority = 5; cue.maxVoices = 3; break;
                 case "weapon_swap": case "dry_fire": case "throw": cue.volume = 0.5f; cue.priority = 70; break;
-                case "slash_swing": case "bat_swing": case "axe_swing": cue.volume = 0.8f; cue.priority = 60; break;
+                case "slash_swing": case "bat_swing": case "axe_swing": cue.volume = 0.45f; cue.priority = 60; break;
+                // Попадание главнее свиста и мотора
+                case "axe_hit": case "nails_hit": cue.volume = 0.6f; cue.priority = 45; break;
+                case "bat_hit": cue.volume = 0.75f; cue.priority = 45; break;
+                case "slash_hit": cue.volume = 0.55f; cue.priority = 45; break;
+                case "saw_hit": cue.volume = 0.5f; cue.priority = 45; break;
+                case "loop_chainsaw_cut": cue.volume = 0.4f; break;
                 case "stomp": cue.volume = 0.9f; cue.minDistance = 9f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "acid_geyser": cue.minDistance = 7f; break;
                 case "step_zombie_dirt": case "step_zombie_grass": case "step_zombie_concrete":

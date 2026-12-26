@@ -253,8 +253,8 @@ namespace SurvivalLife.Combat
 
         private void Whoosh(float untilHit)
         {
-            // Громче всего свистит у самой цели
-            SoundPlayer.Play(data.swingSound, 1f, 1f, Mathf.Max(0f, untilHit - 0.015f - data.swingPeak));
+            // Свист чуть раньше удара, иначе он закрывает звук попадания
+            SoundPlayer.Play(data.swingSound, 1f, 1f, Mathf.Max(0f, untilHit - 0.08f - data.swingPeak));
         }
 
         /// <summary>
@@ -423,7 +423,7 @@ namespace SurvivalLife.Combat
             if (count > 0)
             {
                 bool saw = data.kind == MeleeKind.Saw;
-                SoundPlayer.PlayAt(data.hitSound, transform.position + Direction, saw ? 0.7f : 1f);
+                SoundPlayer.PlayAt(data.hitSound, transform.position + Direction, saw ? 0.85f : 1f);
                 IsometricCameraFollow.ShakeMain(saw ? 0.03f : 0.07f, 0.09f);
             }
             if (data.kind != MeleeKind.Saw)

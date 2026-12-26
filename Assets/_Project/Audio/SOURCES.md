@@ -50,6 +50,7 @@
 | [Bubble Sound Effects](https://opengameart.org/content/bubble-sound-effects) | BMacZero | `far_drip` |
 | [Car Sound Effects Pack (Low Quality)](https://opengameart.org/content/car-sound-effects-pack-low-quality) | GGBotNet | `car_alarm`, `trader` |
 | [CC0 Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar) | trazzz123 | `boss_brute_awake` |
+| [Chainsaw, Using (0983)](https://bigsoundbank.com/chainsaw-using-s0983.html) | Joseph SARDIN, BigSoundBank | `chainsaw_start`, `chainsaw_stop`, `loop_chainsaw`, `loop_chainsaw_cut` |
 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | `explosion` |
 | [Creepy Incoherent Chanting](https://opengameart.org/content/creepy-incoherent-chanting) | OwlishMedia | `far_whisper` |
 | [cricket sounds](https://opengameart.org/content/cricket-sounds) | syncopika | `amb_base_night` |
@@ -107,6 +108,6 @@
 
 ## Свои звуки (26.12, оружие)
 
-`shot_wasp`, `shot_scar`, `shot_combat`, `shot_launcher`, `reload_launcher` — свои миксы из CC0-выстрелов выше плюс синтез; `chainsaw_start`, `loop_chainsaw`, `loop_chainsaw_cut` — синтез с нуля. `slash_swing`, `slash_hit`, `axe_swing`, `bat_swing`, `saw_hit`, `chainsaw_stop` — синтез с нуля; `axe_hit`, `bat_hit`, `nails_hit` — синтез плюс `punch` из таблицы выше.
+`shot_wasp`, `shot_scar`, `shot_combat`, `shot_launcher`, `reload_launcher` — свои миксы из CC0-выстрелов выше плюс синтез; `slash_swing`, `axe_swing`, `bat_swing` — синтез с нуля; `axe_hit`, `bat_hit`, `nails_hit`, `slash_hit`, `saw_hit` — CC0-записи `hit_head`, `hit_flesh`, `punch`, `fence_break` из таблицы выше плюс синтез.
 
 Новый звук добавил — допиши строку сюда. Берём только CC0 или своё: репозиторий открытый.
