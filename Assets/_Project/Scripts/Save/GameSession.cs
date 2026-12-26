@@ -60,7 +60,7 @@ namespace SurvivalLife.Save
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
         // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
         // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
-        private const int SaveVersion = 41;
+        private const int SaveVersion = 42;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -1037,6 +1037,13 @@ namespace SurvivalLife.Save
                 // (starterWeaponGiven), мягкий старт рейдеров (RaiderState.activeSinceUtcTicks: 0 — старая игра, без него).
                 // Версия 31: мягкий старт и рост орды по суткам (NightAttackState.startUtcTicks: 0 — старая игра,
                 // NightAttackController ставит «мягкий старт уже прошёл»), разведчики в отчёте (NightAttackReport.gentle).
+                // Версия 42: ночную орду отбивает сам Вилли, она ждёт его на базе (NightAttackState.fighting и ход боя,
+                // новые строки отчёта). Старое сохранение посреди прежней ночи: срок прошёл или вот-вот — орда у ворот.
+                Camp.attack ??= new NightAttackState();
+                Camp.attack.draft ??= new NightAttackReport();
+                Camp.attack.report ??= new NightAttackReport();
+                Camp.attack.draft.loot ??= new List<ItemCount>();
+                Camp.attack.report.loot ??= new List<ItemCount>();
                 if (data.version < 22 && GetStat(StatRaids) > 0)
                 {
                     Camp.tutorial.skipped = true; // игра уже идёт — обучение не показываем

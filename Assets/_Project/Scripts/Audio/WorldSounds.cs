@@ -155,7 +155,7 @@ namespace SurvivalLife.Audio
                     SoundPlayer.PlayAt("acid_geyser", point);
                     break;
                 case EffectPool.DeathPath:
-                    if (battle != null && battle.IsActive) // в рейде враг кричит сам (CreatureSounds)
+                    if (battle != null && battle.IsActive && !battle.IsLive) // в рейде враг кричит сам (CreatureSounds)
                     {
                         SoundPlayer.PlayAt(battle.IsRaid ? "raider_death" : "zombie_death", point);
                     }

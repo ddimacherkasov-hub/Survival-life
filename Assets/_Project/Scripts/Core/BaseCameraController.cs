@@ -86,6 +86,38 @@ namespace SurvivalLife.Core
         /// <summary>За кем следует камера (герой). null — свободная камера.</summary>
         public Transform FollowTarget => followTarget;
 
+        /// <summary>
+        /// Бой с ордой: камера только ведёт героя — ЛКМ стреляет, палец на стике, осматриваться и тыкать участки нельзя.
+        /// Зум остаётся на колесе.
+        /// </summary>
+        public bool Combat { get; private set; }
+
+        private float zoomBeforeCombat;
+
+        public void SetCombat(bool on, float combatZoom = 0f)
+        {
+            if (on == Combat)
+            {
+                return;
+            }
+            Combat = on;
+            freeLook = false;
+            movingToTarget = false;
+            dragging = false;
+            wasMultiTouch = false;
+            prevPointerCount = 0;
+            if (on)
+            {
+                zoomBeforeCombat = zoom;
+                zoom = Mathf.Clamp(combatZoom, minZoom, maxZoom);
+            }
+            else
+            {
+                zoom = zoomBeforeCombat;
+            }
+            Apply();
+        }
+
         /// <summary>Игрок «осматривается» (камера отпущена от героя до его следующего шага).</summary>
         public bool IsFreeLook => followTarget != null && freeLook;
 
@@ -125,7 +157,10 @@ namespace SurvivalLife.Core
                 HandleKeyboard();
             }
             HandleWheel();
-            HandlePointers();
+            if (!Combat)
+            {
+                HandlePointers();
+            }
 
             if (followTarget != null && freeLook && Flat(followTarget.position - freeLookAnchor).magnitude > returnDistance)
             {

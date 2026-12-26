@@ -66,7 +66,15 @@ namespace SurvivalLife.Camp
             return afterTicks + (long)(delta * SecondsPerHour * TimeSpan.TicksPerSecond);
         }
 
-        public bool IsNight => settings != null && IsNightHour(Hour, MorningHour, NightHour);
+        public bool IsNight => settings != null && (BattleNight || IsNightHour(Hour, MorningHour, NightHour));
+
+        /// <summary>
+        /// Идёт бой с ордой: на базе глухая ночь, даже если Вилли вернулся днём и орда ждала его. Только свет и сон
+        /// жителей: часы, сезон и производство идут как шли.
+        /// </summary>
+        public bool BattleNight { get; set; }
+
+        private const float BattleHour = 1.5f;
 
         /// <summary>Утро и вечер текущего сезона (без сезонов — из DayCycleSettings).</summary>
         public float MorningHour => CurrentSeasonData?.morningHour ?? (settings != null ? settings.morningHour : 6f);
@@ -308,7 +316,7 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            float hour = Hour;
+            float hour = BattleNight ? BattleHour : Hour;
             float lightHour = LightHour(hour); // кривые света — по сезонным рассвету и закату
             if (sun != null)
             {

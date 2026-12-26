@@ -82,7 +82,8 @@ namespace SurvivalLife.Audio
             }
         }
 
-        private void Adopt()
+        /// <summary>Герой на сцене сменился (бой за базу): слушать нового.</summary>
+        public void Adopt()
         {
             Release();
             shooter = null;

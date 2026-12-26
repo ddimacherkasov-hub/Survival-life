@@ -366,6 +366,11 @@ namespace SurvivalLife.UI
 
         private void OnStartClicked()
         {
+            if (HordeAtGate)
+            {
+                RefreshLocation(); // окно было открыто, когда орда подошла
+                return;
+            }
             if (session.CanUnloadLoot && confirmUntil <= 0f)
             {
                 confirmUntil = Time.unscaledTime + confirmSeconds;
@@ -401,10 +406,22 @@ namespace SurvivalLife.UI
             session.SelectLocation(locations.Locations[index]);
         }
 
+        private Camp.NightAttackController night;
+
+        /// <summary>Орда у ворот: в рейд уже не уйти, сначала отбиться.</summary>
+        private bool HordeAtGate
+        {
+            get
+            {
+                night ??= FindAnyObjectByType<Camp.NightAttackController>();
+                return night != null && night.HoldsHero;
+            }
+        }
+
         private void RefreshLocation()
         {
             LocationData location = session.SelectedLocation;
-            bool canGo = location == null || session.CanStartRaid(location);
+            bool canGo = (location == null || session.CanStartRaid(location)) && !HordeAtGate;
             if (startButton != null)
             {
                 startButton.interactable = canGo;
@@ -421,6 +438,11 @@ namespace SurvivalLife.UI
             if (locationNext != null)
             {
                 locationNext.interactable = many;
+            }
+            if (HordeAtGate)
+            {
+                SetText(locationText, UiFormat.Warning(Loc.Get("ui.attack.no_raid")));
+                return;
             }
             if (location == null)
             {

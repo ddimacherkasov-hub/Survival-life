@@ -52,7 +52,7 @@ namespace SurvivalLife.Camp
                 {
                     raiderAttacks = GetComponent<RaiderController>();
                 }
-                return (nightAttacks != null && nightAttacks.IsBattle) || (raiderAttacks != null && raiderAttacks.IsBattle);
+                return (nightAttacks != null && nightAttacks.HoldsHero) || (raiderAttacks != null && raiderAttacks.IsBattle);
             }
         }
 

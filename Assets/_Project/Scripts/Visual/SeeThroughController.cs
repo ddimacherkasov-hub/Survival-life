@@ -238,7 +238,9 @@ namespace SurvivalLife.Visual
                     Refresh(entry, health.gameObject, entry.Material, false);
                 }
                 SetMark(entry, true);
-                bool visible = enemy && health.IsAlive && (target - eye).sqrMagnitude <= rangeSqr && HeroSees(eye, target, health);
+                // Орда за забором базы (её ведут рукой) видна поверх досок — красными были бы одни ноги
+                bool beyondFence = health.TryGetComponent(out Enemies.ZombieAI zombie) && zombie.IsLed;
+                bool visible = enemy && !beyondFence && health.IsAlive && (target - eye).sqrMagnitude <= rangeSqr && HeroSees(eye, target, health);
                 SetSilhouette(entry, visible);
             }
 

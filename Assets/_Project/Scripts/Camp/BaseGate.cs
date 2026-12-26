@@ -35,7 +35,7 @@ namespace SurvivalLife.Camp
         public event Action<bool> Changed;
 
         /// <summary>Бой на базе — ворота должны быть закрыты.</summary>
-        public bool ShouldBeClosed => night != null && night.IsBattle || raiders != null && raiders.IsBattle ||
+        public bool ShouldBeClosed => night != null && night.HoldsHero || raiders != null && raiders.IsBattle ||
                                       battle != null && battle.IsActive; // прорыв: лезут через пролом, а не в ворота
 
         /// <summary>Герой за оградой, на площадке перед воротами.</summary>

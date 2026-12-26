@@ -121,7 +121,7 @@ namespace SurvivalLife.Audio
             {
                 cam = Camera.main;
             }
-            if (battle != null)
+            if (battle != null && !battle.IsLive) // ночная орда настоящая — как в рейде
             {
                 ChooseInBattle(library);
                 return;

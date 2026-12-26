@@ -8,6 +8,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Предупреждение под часами: «Ночью — нападение орды через 6:30: сила ~12, огонь лагеря 8».
+    /// Орда у ворот — отсчёт до боя и кнопки «К бою» и «Пополнить» (26.12).
     /// Красное, если огня меньше силы (стенам придётся принять удар). И окно отчёта утром (NightReportWindow).
     /// </summary>
     public class NightAttackHud : MonoBehaviour, IEscapeWindow
@@ -25,6 +26,9 @@ namespace SurvivalLife.UI
         [SerializeField] private Text reportOkLabel;
 
         private float nextRefresh;
+        private Button fightButton;
+        private Button refillButton;
+        private RectTransform prepRow;
 
         public bool ReportOpen => reportRoot != null && reportRoot.activeSelf;
 
@@ -49,6 +53,10 @@ namespace SurvivalLife.UI
             {
                 reportRoot.SetActive(false);
             }
+            if (root != null)
+            {
+                root.transform.SetSiblingIndex(transform.GetSiblingIndex() + 1); // под окнами, а не поверх
+            }
             Refresh();
         }
 
@@ -67,11 +75,13 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            bool warn = attacks.WarningActive;
+            bool prep = attacks.Phase == NightPhase.Prep;
+            bool warn = attacks.WarningActive || prep;
             if (root != null)
             {
                 root.SetActive(warn);
             }
+            ShowPrep(prep);
             if (warn && label != null)
             {
                 int strength = attacks.ExpectedStrength;
@@ -111,10 +121,10 @@ namespace SurvivalLife.UI
                 {
                     label.text = fire < strength ? UiFormat.Warning(text + ". " + Loc.Get("ui.attack.warning_weak")) : text;
                 }
-                if (attacks.IsBattle)
+                if (prep)
                 {
-                    label.text = UiFormat.Warning(Loc.Format(fire > 0 ? "ui.attack.battle" : "ui.attack.battle_nobody",
-                        UiFormat.Time(attacks.SecondsToAttack)));
+                    label.text = UiFormat.Warning(Loc.Format("ui.attack.prep", UiFormat.Time(attacks.PrepLeft))) + "\n" +
+                                 Loc.Format(attacks.IsGentle ? "ui.attack.prep_gentle" : "ui.attack.prep_hint", strength, fire);
                 }
             }
             // Отчёт — утром
@@ -123,10 +133,48 @@ namespace SurvivalLife.UI
             away ??= FindAnyObjectByType<AwayWindow>();
             raiderWindow ??= FindAnyObjectByType<RaiderWindow>();
             bool busy = away != null && away.IsOpen || raiderWindow != null && raiderWindow.IsOpen;
-            if (attacks.HasReport && !night && !ReportOpen && !busy)
+            // После боя с Вилли — сразу, старый посчитанный (сохранение до версии 42) — утром
+            if (attacks.HasReport && (!night || attacks.Report.live) && !attacks.HoldsHero && !ReportOpen && !busy)
             {
                 ShowReport();
             }
+        }
+
+        /// <summary>Кнопки под отсчётом: начать раньше и добрать рюкзак со склада.</summary>
+        private void ShowPrep(bool prep)
+        {
+            if (fightButton == null)
+            {
+                if (!prep || root == null)
+                {
+                    return;
+                }
+                // Оба в один ряд: ниже — строка цели и кнопки базы
+                var row = new GameObject("PrepRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+                row.transform.SetParent(root.transform, false);
+                prepRow = (RectTransform)row.transform;
+                var layout = row.GetComponent<HorizontalLayoutGroup>();
+                layout.spacing = 10f;
+                layout.childControlWidth = layout.childControlHeight = true;
+                layout.childForceExpandWidth = true;
+                refillButton = PrepButton("Refill", "ui.pack.refill", MenuUi.ButtonColor, () =>
+                {
+                    GameSession.Instance.Refill();
+                    Refresh();
+                });
+                fightButton = PrepButton("Fight", "ui.attack.fight", MenuUi.AccentColor, attacks.StartBattle);
+            }
+            prepRow.gameObject.SetActive(prep);
+            refillButton.gameObject.SetActive(GameSession.Instance.CanRefill);
+        }
+
+        private Button PrepButton(string name, string key, Color color, UnityEngine.Events.UnityAction onClick)
+        {
+            Button button = MenuUi.Button(prepRow, name, Loc.Get(key), Vector2.zero, new Vector2(230f, 60f), onClick, color, 28);
+            LayoutElement size = button.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = 60f;
+            size.flexibleWidth = 1f;
+            return button;
         }
 
         private void ShowReport()

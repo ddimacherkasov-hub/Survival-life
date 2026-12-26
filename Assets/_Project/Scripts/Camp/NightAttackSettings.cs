@@ -53,15 +53,57 @@ namespace SurvivalLife.Camp
         [Tooltip("Первые столько реальных часов новой игры приходят разведчики: сила не выше обороны (огонь + ловушки, " +
                  "минимум 1), прорыва нет — только царапины. Раньше новичок ловил 2–4 «прорыва», пока строить было нечем")]
         [Min(0f)] public float gentleHours = 24f;
+        [Tooltip("Разведчиков приходит не меньше, чем на такую силу (если орда вообще такая): иначе Вилли не с кем драться")]
+        [Min(1f)] public float gentleStrength = 5f;
 
         [Header("Риск радио (этап 6.4)")]
         [Tooltip("Эфир слышат и зомби: если вещание шло весь промежуток между нападениями, орда сильнее на эту долю " +
                  "(шло половину времени — на половину от неё)")]
         [Range(0f, 3f)] public float broadcastStrengthBonus = 0.5f;
 
-        [Header("Ночь нападения на базе (6.3)")]
-        [Tooltip("Бой виден на базе столько игровых часов до расчёта (орда у стен, охрана и турели стреляют)")]
-        [Min(0f)] public float battleHours = 1f;
+        [Header("Бой вместе с Вилли (26.12): орда приходит, только когда игрок на базе")]
+        [Tooltip("Орда у ворот: столько секунд на подготовку перед боем (уйти в рейд уже нельзя)")]
+        [Min(0f)] public float prepSeconds = 60f;
+        [Tooltip("Вернулся, а орда уже ждёт: столько секунд на подготовку")]
+        [Min(0f)] public float returnPrepSeconds = 120f;
+        [Tooltip("Здоровья зомби на единицу силы орды (Ходок — 60, это ровно 1)")]
+        [Min(1f)] public float healthPerStrength = 60f;
+        [Tooltip("Какую долю своего огня охрана и турели переводят в настоящий урон за бой. Остальное — дело Вилли")]
+        [Range(0f, 2f)] public float defenseShare = 0.6f;
+        [Tooltip("За сколько секунд охрана и турели отстреливают свою долю: слабая орда — X, сильная — Y")]
+        public Vector2 battleSeconds = new Vector2(60f, 150f);
+        [Tooltip("При такой силе орды бой длится дольше всего, и в ней больше всего тяжёлых зомби")]
+        [Min(1f)] public float fullStrength = 110f;
+        [Tooltip("Сколько зомби на базе одновременно: слабая орда — X, сильная — Y (телефон)")]
+        public Vector2Int maxAlive = new Vector2Int(12, 22);
+        [Tooltip("Сколько волн: слабая орда — X, сильная — Y")]
+        public Vector2Int waves = new Vector2Int(2, 5);
+        [Tooltip("Пауза между волнами (с)")]
+        [Min(0f)] public float waveGap = 5f;
+        [Tooltip("Волну не добили за столько секунд — следующая всё равно выходит")]
+        [Min(5f)] public float waveMax = 25f;
+        [Tooltip("Кто приходит. weight — у слабой орды, fullWeight — у сильной")]
+        public List<HordeMember> horde = new List<HordeMember>();
+        [Tooltip("Единица силы орды у ограды снимает столько прочности в секунду")]
+        [Min(0f)] public float clawPerSecond = 0.6f;
+        [Tooltip("Прочность пролёта забора, рядом с которым нет частокола и турели")]
+        [Min(1f)] public float bareFenceHealth = 60f;
+        [Tooltip("Ловушка бьёт зомби у своего участка: урона в секунду каждому")]
+        [Min(0f)] public float trapDamagePerSecond = 25f;
+        [Tooltip("Ловушка замедляет: доля скорости")]
+        [Range(0.05f, 1f)] public float trapSlow = 0.4f;
+        [Tooltip("Прорыв опустошает склад не сразу: столько секунд, помноженных на силу зомби во дворе, — полный ущерб")]
+        [Min(1f)] public float breachSeconds = 150f;
+        [Tooltip("+ к ним за каждую единицу силы орды")]
+        [Min(0f)] public float breachSecondsPerStrength = 3f;
+        [Tooltip("Столько секунд на силу во дворе не страшны: быстро перебили — прорыва не было")]
+        [Min(0f)] public float breachGrace = 20f;
+        [Tooltip("Доля обычной добычи с убитых ночью зомби")]
+        [Range(0f, 1f)] public float lootShare = 0.35f;
+        [Tooltip("Вилли упал: какая доля опыта за ночь остаётся")]
+        [Range(0f, 1f)] public float fallXpShare = 0.5f;
+        [Tooltip("Зум камеры в бою")]
+        [Min(1f)] public float combatZoom = 9.5f;
         [Tooltip("Реплики охранников в бою (ключи Loc)")]
         public List<string> battleKeys = new List<string>
         {
@@ -102,6 +144,15 @@ namespace SurvivalLife.Camp
         [Header("Отладка")]
         [Tooltip("Кнопка «Повредить (отладка)» снимает эту долю прочности")]
         [Range(0f, 1f)] public float debugDamageFraction = 0.4f;
+    }
+
+    /// <summary>Кто приходит в ночной орде: рейдовый префаб зомби и как часто он встречается.</summary>
+    [System.Serializable]
+    public class HordeMember
+    {
+        public GameObject prefab;
+        [Min(0f)] public float weight = 1f;
+        [Min(0f)] public float fullWeight = 1f;
     }
 
     /// <summary>Ловушка у ограды: цена и на сколько ослабляет орду. id в сохранениях не менять.</summary>

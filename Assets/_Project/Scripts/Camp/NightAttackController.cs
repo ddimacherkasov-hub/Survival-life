@@ -7,12 +7,32 @@ using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
+    /// <summary>Что с ордой сейчас: спокойно, стоит у ворот (подготовка), бой.</summary>
+    public enum NightPhase
+    {
+        Quiet,
+        Prep,
+        Battle,
+    }
+
+    /// <summary>Чем кончился бой, в котором дрался Вилли (<see cref="NightDefense"/>).</summary>
+    public class NightBattleResult
+    {
+        public bool HeroFell;
+        public int HeroKills;
+        public int CampKills;
+        /// <summary>Сколько зомби пролезло во двор.</summary>
+        public int Inside;
+        public int Xp;
+        public List<ItemStack> Loot = new List<ItemStack>();
+    }
+
     /// <summary>
-    /// Ночные нападения на цифрах (этап 6.2, на объекте Camp). Орда приходит в attackHour часов базы — в ближайшую ночь
-    /// не раньше чем через hoursBetweenAttacks реальных часов после прошлой. Бой: огонь (охрана + турели с патронами)
-    /// против силы орды; непогашенное бьёт по частоколу и турелям; не выдержали — прорыв: пропадает часть склада,
-    /// ранения, настроение. Пока игра закрыта — одно нападение за отсутствие, считается при входе.
-    /// Отчёт сохраняется и показывается утром (NightReportWindow).
+    /// Ночные нападения (на объекте Camp). Орда приходит в attackHour часов базы — в ближайшую ночь не раньше чем через
+    /// hoursBetweenAttacks реальных часов после прошлой — и только когда игрок на базе (26.12): был в рейде или закрыл
+    /// игру — орда ждёт у ворот, без него ничего не случится. Сначала подготовка (<see cref="NightPhase.Prep"/>), потом бой:
+    /// его ведут <see cref="NightDefense"/> и <see cref="NightBattleView"/>, а здесь — расписание, сила орды,
+    /// последствия и отчёт. Вилли упал — остаток орды досчитывается на цифрах, как раньше считалась вся ночь.
     /// </summary>
     [DefaultExecutionOrder(26)]
     public class NightAttackController : MonoBehaviour
@@ -23,14 +43,44 @@ namespace SurvivalLife.Camp
 
         private float nextCheck;
 
-        /// <summary>Нападение посчитано (отчёт в State.report).</summary>
+        /// <summary>Нападение кончилось (отчёт в State.report).</summary>
         public event Action<NightAttackReport> Resolved;
+
+        /// <summary>Орда пошла на приступ.</summary>
+        public event Action BattleStarted;
 
         private GameSession Session => GameSession.Instance;
         private NightAttackState State => Session.Camp.attack;
         private NightAttackSettings Settings => camp != null ? camp.AttackSettings : null;
         private long Now => dayCycle != null ? dayCycle.NowTicks : DateTime.UtcNow.Ticks;
         private float SecondsPerHour => dayCycle != null ? dayCycle.SecondsPerHour : 60f;
+
+        private float prepLeft;
+        private bool firstCheck = true;
+        private int brokenAtStart;
+        private RaiderController raiders;
+
+        public NightPhase Phase { get; private set; }
+
+        /// <summary>Орда у ворот или уже бой: в рейд не уйти, постройки не двигать.</summary>
+        public bool HoldsHero => Phase != NightPhase.Quiet;
+
+        /// <summary>Идёт бой.</summary>
+        public bool IsBattle => Phase == NightPhase.Battle;
+
+        /// <summary>Сколько секунд осталось на подготовку.</summary>
+        public float PrepLeft => Phase == NightPhase.Prep ? Mathf.Max(0f, prepLeft) : 0f;
+
+        /// <summary>Сила орды, которая сейчас на базе (с разбросом), и сколько из неё перебито.</summary>
+        public float BattleStrength => State.battleStrength;
+        public float BattleSlain => State.battleSlain;
+        /// <summary>Ущерб от прорвавшихся за этот бой, 0..1.</summary>
+        public float BattleHarm => State.battleHarm;
+        /// <summary>Идёт бой с разведчиками: прорыв ничем не грозит.</summary>
+        public bool IsGentleBattle => State.draft.gentle;
+        /// <summary>Сколько силы этой орды снимет минное поле.</summary>
+        public int MinesNow => State.draft.mines;
+        public NightAttackSettings Numbers => Settings;
 
         public int Attacks => State.attacks;
         public bool HasReport => State.hasReport;
@@ -50,6 +100,11 @@ namespace SurvivalLife.Camp
             {
                 radio = GetComponent<RadioBroadcast>();
             }
+            raiders = FindAnyObjectByType<RaiderController>();
+            if (!TryGetComponent(out NightDefense _))
+            {
+                gameObject.AddComponent<NightDefense>(); // ведёт бой с Вилли; ставит себя сам, без генератора сцены
+            }
             // Пока игра была закрыта: вещание было включено — шло всё это время (до того, как радио досчитает топливо)
             AccrueNoise(Session != null && Session.Camp.broadcastOn);
         }
@@ -67,12 +122,10 @@ namespace SurvivalLife.Camp
             if (State.nextAttackUtcTicks == 0)
             {
                 // Новая игра или сохранение до нападений: первое — не сразу
-                Schedule(Now + HoursToTicks(Settings != null ? Settings.firstAttackDelayHours : 1f, true));
+                Schedule(Now + HoursToTicks(Settings != null ? Settings.firstAttackDelayHours : 1f));
             }
-            else
-            {
-                Check(true);
-            }
+            Check();
+            firstCheck = false;
         }
 
         private void Update()
@@ -81,7 +134,15 @@ namespace SurvivalLife.Camp
             {
                 nextCheck = Time.unscaledTime + 1f;
                 AccrueNoise(radio != null && radio.IsOn);
-                Check(false);
+                Check();
+            }
+            if (Phase == NightPhase.Prep && (raiders == null || !raiders.IsBattle))
+            {
+                prepLeft -= Time.deltaTime; // на паузе и в комиксе не идёт
+                if (prepLeft <= 0f)
+                {
+                    StartBattle();
+                }
             }
         }
 
@@ -116,23 +177,90 @@ namespace SurvivalLife.Camp
         /// <summary>Шло бы вещание весь промежуток — на столько процентов сильнее (для подсказки у вышки).</summary>
         public int MaxRadioBonusPercent => Settings != null ? Mathf.RoundToInt(Settings.broadcastStrengthBonus * 100f) : 0;
 
-        private void Check(bool atStart)
+        /// <summary>Пора? Орда ждёт, пока игрок на базе и пока не кончился дневной налёт рейдеров.</summary>
+        private void Check()
         {
-            if (Settings == null || State.nextAttackUtcTicks == 0 || Now < State.nextAttackUtcTicks)
+            if (Phase != NightPhase.Quiet || Settings == null || State.nextAttackUtcTicks == 0 ||
+                raiders != null && raiders.IsBattle)
             {
                 return;
             }
-            long attackAt = State.nextAttackUtcTicks;
-            Resolve(atStart);
-            // Следующее — через интервал после этого; если и оно уже прошло (долго не было) — от сейчас, не подряд
-            long next = attackAt + HoursToTicks(Settings.hoursBetweenAttacks, true);
-            if (next <= Now)
+            bool resumed = State.fighting && State.battleStrength > 0f;
+            if (!resumed && SecondsToAttack > Settings.prepSeconds)
             {
-                next = Now + HoursToTicks(Settings.hoursBetweenAttacks * 0.5f, true);
+                return;
             }
-            Schedule(next);
-            Session.Save();
+            // Вернулся, а орда уже тут — времени больше: разложить добычу, перевязаться, взять патроны
+            Phase = NightPhase.Prep;
+            prepLeft = firstCheck ? Mathf.Max(Settings.returnPrepSeconds, SecondsToAttack) : Mathf.Max(20f, SecondsToAttack);
+            Debug.Log($"[Camp] Орда у ворот: подготовка {prepLeft:0} с");
         }
+
+        /// <summary>Готов раньше времени (кнопка «К бою») или время вышло.</summary>
+        public void StartBattle()
+        {
+            if (Phase == NightPhase.Battle || Settings == null)
+            {
+                return;
+            }
+            if (!State.fighting || State.battleStrength <= 0f)
+            {
+                RollBattle();
+            }
+            Phase = NightPhase.Battle;
+            brokenAtStart = camp.DefenseLots().FindAll(camp.IsBroken).Count;
+            Session.Save();
+            Debug.Log($"[Camp] Бой: орда {State.battleStrength:0.#} (перебито {State.battleSlain:0.#}), огонь {State.draft.fire}, " +
+                      $"мины {State.draft.mines}, разведчики {State.draft.gentle}");
+            BattleStarted?.Invoke();
+        }
+
+        /// <summary>Какая орда пришла на этот раз. Дальше, даже если закрыть игру посреди боя, она та же.</summary>
+        private void RollBattle()
+        {
+            NightAttackSettings s = Settings;
+            var report = new NightAttackReport { utcTicks = Now, live = true };
+            float roll = UnityEngine.Random.Range(1f - s.strengthSpread, 1f + s.strengthSpread);
+            float strength = Mathf.Max(1f, BaseStrength * (1f + RadioBonusFraction) * roll);
+            report.radioBonus = Mathf.RoundToInt(BaseStrength * RadioBonusFraction * roll);
+            State.broadcastSeconds = 0f; // эфир «услышан» — копится заново
+            report.fire = camp.NightFirePower;
+            report.ammoSpent = camp.SpendTurretAmmo();
+            report.mines = camp.SpendMines(); // минное поле заставы — если хватило на перезарядку
+            if (IsGentle)
+            {
+                // Мягкий старт: разведчики — не сильнее обороны (но хоть кто-то), склад не тронут
+                report.gentle = true;
+                strength = Mathf.Min(strength, Mathf.Max(s.gentleStrength, report.fire + camp.TrapsPower + report.mines));
+                report.radioBonus = Mathf.Min(report.radioBonus, Mathf.RoundToInt(strength));
+            }
+            report.strength = Mathf.Max(1, Mathf.RoundToInt(strength));
+            State.battleStrength = strength;
+            State.battleSlain = 0f;
+            State.battleHarm = 0f;
+            State.draft = report;
+            State.fighting = true;
+        }
+
+        // ---------- По ходу боя ----------
+
+        /// <summary>Зомби убит: столько силы орды больше нет.</summary>
+        public void ReportSlain(float strength)
+        {
+            State.battleSlain = Mathf.Min(State.battleStrength, State.battleSlain + strength);
+        }
+
+        /// <summary>Прорвавшиеся хозяйничают во дворе: strengthSeconds — сила × секунды.</summary>
+        public void ReportHarm(float strengthSeconds)
+        {
+            float full = Settings.breachSeconds + Settings.breachSecondsPerStrength * State.battleStrength;
+            State.battleHarm = Mathf.Clamp01(State.battleHarm + strengthSeconds / Mathf.Max(1f, full));
+        }
+
+        public void ReportTrap(int power) => State.draft.traps += power;
+        public void ReportDamage(float amount) => damageDone += amount;
+
+        private float damageDone;
 
         // ---------- Расписание и предупреждение ----------
 
@@ -142,18 +270,7 @@ namespace SurvivalLife.Camp
             State.nextAttackUtcTicks = dayCycle != null ? dayCycle.NextHourTicks(hour, notBefore) : notBefore;
         }
 
-        private long HoursToTicks(float hours, bool realHours)
-        {
-            double seconds = realHours ? hours * 3600.0 : hours * SecondsPerHour;
-            return (long)(seconds * TimeSpan.TicksPerSecond);
-        }
-
-        /// <summary>Идёт бой на базе: последние battleHours игровых часов перед расчётом (6.3).</summary>
-        public bool IsBattle => Settings != null && State.nextAttackUtcTicks != 0 && Now < State.nextAttackUtcTicks &&
-                                SecondsToAttack <= Settings.battleHours * SecondsPerHour;
-
-        /// <summary>Сколько секунд длится бой.</summary>
-        public float BattleSeconds => Settings != null ? Settings.battleHours * SecondsPerHour : 0f;
+        private static long HoursToTicks(float realHours) => (long)(realHours * 3600.0 * TimeSpan.TicksPerSecond);
 
         public IReadOnlyList<string> BattleKeys => Settings != null ? Settings.battleKeys : new List<string>();
 
@@ -203,65 +320,47 @@ namespace SurvivalLife.Camp
 
         // ---------- Бой ----------
 
-        /// <summary>Посчитать нападение сейчас (по расписанию, при входе — офлайн, или отладка).</summary>
-        public NightAttackReport Resolve(bool offline)
+        /// <summary>
+        /// Бой кончился. Вилли упал — остаток орды встречают охрана и турели, на цифрах: огонь против силы, непогашенное
+        /// бьёт по обороне, не выдержала — прорыв. Потом последствия, отчёт и дата следующей ночи.
+        /// </summary>
+        public NightAttackReport FinishBattle(NightBattleResult result)
         {
             NightAttackSettings s = Settings;
-            var report = new NightAttackReport { utcTicks = Now, offline = offline };
-            float spread = s.strengthSpread;
-            float roll = UnityEngine.Random.Range(1f - spread, 1f + spread);
-            float strength = BaseStrength * (1f + RadioBonusFraction) * roll;
-            report.strength = Mathf.Max(1, Mathf.RoundToInt(strength));
-            report.radioBonus = Mathf.RoundToInt(BaseStrength * RadioBonusFraction * roll);
-            State.broadcastSeconds = 0f; // эфир «услышан» — копится заново
-            report.fire = camp.NightFirePower;
-            report.ammoSpent = camp.SpendTurretAmmo();
-            report.traps = camp.SpendTraps(); // колья и проволока перед оградой — сгорают за ночь
-            report.mines = camp.SpendMines(); // минное поле заставы — если хватило на перезарядку
-            if (IsGentle)
-            {
-                // Мягкий старт: разведчики — не сильнее обороны, только царапают
-                report.gentle = true;
-                report.strength = Mathf.Min(report.strength, Mathf.Max(1, report.fire + report.traps + report.mines));
-                report.radioBonus = Mathf.Min(report.radioBonus, report.strength);
-            }
-
-            // Урон по обороне: царапины от любой орды + всё, что не погасили ловушки и огонь
-            int overflow = report.gentle ? 0 : Mathf.Max(0, report.strength - report.traps - report.mines - report.fire);
-            float overflowDamage = overflow * s.damagePerStrength;
-            float total = report.strength * s.damagePerStrength * s.scratchFactor + overflowDamage;
+            NightAttackReport report = State.draft;
+            report.heroFell = result.HeroFell;
+            report.heroKills = result.HeroKills;
+            report.campKills = result.CampKills;
+            report.inside = result.Inside;
+            report.xp = result.Xp;
+            float harm = State.battleHarm;
             List<BuildingLot> defense = camp.DefenseLots();
-            int brokenBefore = defense.FindAll(camp.IsBroken).Count;
-            float left = DistributeDamage(defense, total);
-            report.damage = Mathf.RoundToInt(total - left);
-            report.broken = defense.FindAll(camp.IsBroken).Count - brokenBefore;
-
-            report.breach = overflow > 0 && left > 0.5f;
-            List<SurvivorState> inCamp = Session.Camp.survivors.FindAll(x => !x.IsAway);
-            if (report.breach)
+            if (result.HeroFell && !report.gentle)
             {
-                float fraction = Mathf.Clamp01(left / Mathf.Max(1f, overflowDamage)) * s.maxStashLoss;
-                LoseStash(fraction, report);
-                long injuredUntil = DateTime.UtcNow.Ticks + camp.InjuryTicks(s.injuryHours);
-                foreach (SurvivorState survivor in inCamp)
+                float rest = Mathf.Max(0f, State.battleStrength - State.battleSlain);
+                float restFire = report.fire * rest / Mathf.Max(1f, State.battleStrength); // доля огня на оставшихся
+                float overflow = Mathf.Max(0f, rest - restFire - camp.TrapsPower);
+                report.traps += camp.SpendTraps();
+                float damage = overflow * s.damagePerStrength;
+                float left = DistributeDamage(defense, damage);
+                damageDone += damage - left;
+                if (left > 0.5f)
                 {
-                    float chance = survivor.IsGuard ? s.guardInjuryChance : s.campInjuryChance;
-                    if (!survivor.IsInjuredNow && UnityEngine.Random.value < chance)
-                    {
-                        survivor.injuredUntilUtcTicks = injuredUntil;
-                        report.injured.Add(survivor.name);
-                    }
-                    survivor.mood = Mathf.Clamp(survivor.mood - s.breachMood, 0f, 100f);
-                }
-                State.breaches++;
-            }
-            else
-            {
-                foreach (SurvivorState survivor in inCamp)
-                {
-                    survivor.mood = Mathf.Clamp(survivor.mood + s.victoryMood, 0f, 100f);
+                    harm = Mathf.Max(harm, Mathf.Clamp01(left / Mathf.Max(1f, State.battleStrength * s.damagePerStrength)));
                 }
             }
+            report.damage = Mathf.RoundToInt(damageDone);
+            report.broken = Mathf.Max(0, defense.FindAll(camp.IsBroken).Count - brokenAtStart);
+            report.breach = !report.gentle && harm > 0.01f;
+            foreach (ItemStack stack in result.Loot)
+            {
+                int put = stack != null && !stack.IsEmpty ? Session.AddToStash(stack.item, stack.count) : 0;
+                if (put > 0)
+                {
+                    report.loot.Add(new ItemCount { id = stack.item.id, count = put });
+                }
+            }
+            Consequences(report, harm);
 
             State.attacks++;
             Session.AddStat(GameSession.StatAttacks, 1, false);
@@ -271,10 +370,45 @@ namespace SurvivalLife.Camp
             }
             State.report = report;
             State.hasReport = true;
-            Debug.Log($"[Camp] Нападение: орда {report.strength}, огонь {report.fire}, урон {report.damage}, " +
-                      $"разрушено {report.broken}, прорыв {report.breach}, офлайн {offline}");
+            State.draft = new NightAttackReport();
+            State.fighting = false;
+            State.battleStrength = State.battleSlain = State.battleHarm = 0f;
+            damageDone = 0f;
+            Phase = NightPhase.Quiet;
+            Schedule(Now + HoursToTicks(s.hoursBetweenAttacks));
+            Debug.Log($"[Camp] Нападение: орда {report.strength}, огонь {report.fire}, Вилли {report.heroKills}, лагерь {report.campKills}, " +
+                      $"урон {report.damage}, разрушено {report.broken}, пролезло {report.inside}, ущерб {harm:0.00}, упал {report.heroFell}");
             Resolved?.Invoke(report);
+            Session.Save();
             return report;
+        }
+
+        /// <summary>Прорыв: склад, ранения и настроение — тем сильнее, чем дольше орда хозяйничала во дворе (harm 0..1).</summary>
+        private void Consequences(NightAttackReport report, float harm)
+        {
+            NightAttackSettings s = Settings;
+            List<SurvivorState> inCamp = Session.Camp.survivors.FindAll(x => !x.IsAway);
+            if (!report.breach)
+            {
+                foreach (SurvivorState survivor in inCamp)
+                {
+                    survivor.mood = Mathf.Clamp(survivor.mood + s.victoryMood, 0f, 100f);
+                }
+                return;
+            }
+            LoseStash(harm * s.maxStashLoss, report);
+            long injuredUntil = DateTime.UtcNow.Ticks + camp.InjuryTicks(s.injuryHours);
+            foreach (SurvivorState survivor in inCamp)
+            {
+                float chance = (survivor.IsGuard ? s.guardInjuryChance : s.campInjuryChance) * harm;
+                if (!survivor.IsInjuredNow && UnityEngine.Random.value < chance)
+                {
+                    survivor.injuredUntilUtcTicks = injuredUntil;
+                    report.injured.Add(survivor.name);
+                }
+                survivor.mood = Mathf.Clamp(survivor.mood - s.breachMood * Mathf.Lerp(0.3f, 1f, harm), 0f, 100f);
+            }
+            State.breaches++;
         }
 
         /// <summary>Урон кусками по случайным неразрушенным постройкам обороны. Возвращает, сколько не принято (некому).</summary>
@@ -351,7 +485,22 @@ namespace SurvivalLife.Camp
             {
                 lines.Add(Loc.Get("ui.attack.report_offline"));
             }
-            lines.Add(Loc.Format("ui.attack.report_battle", report.strength, report.fire));
+            if (report.live)
+            {
+                lines.Add(Loc.Format("ui.attack.report_live", report.strength, report.heroKills, report.campKills));
+                if (report.heroFell)
+                {
+                    lines.Add(Loc.Get("ui.attack.report_fell"));
+                }
+                if (report.inside > 0)
+                {
+                    lines.Add(Loc.Format("ui.attack.report_inside", report.inside));
+                }
+            }
+            else
+            {
+                lines.Add(Loc.Format("ui.attack.report_battle", report.strength, report.fire));
+            }
             if (report.traps > 0)
             {
                 lines.Add(Loc.Format("ui.attack.report_traps", report.traps));
@@ -378,14 +527,8 @@ namespace SurvivalLife.Camp
             }
             if (report.breach)
             {
-                var lost = new List<string>();
-                foreach (ItemCount item in report.lost)
-                {
-                    ItemData data = Session.Items != null ? Session.Items.GetById(item.id) : null;
-                    lost.Add((data != null ? Loc.Get(data.nameKey) : item.id) + " " + item.count);
-                }
-                lines.Add(lost.Count > 0
-                    ? Loc.Format("ui.attack.report_lost", string.Join(", ", lost))
+                lines.Add(report.lost.Count > 0
+                    ? Loc.Format("ui.attack.report_lost", ItemsText(report.lost))
                     : Loc.Get("ui.attack.report_lost_none"));
                 if (report.injured.Count > 0)
                 {
@@ -397,6 +540,14 @@ namespace SurvivalLife.Camp
             {
                 lines.Add(Loc.Get("ui.attack.report_mood_up"));
             }
+            if (report.loot.Count > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_loot", ItemsText(report.loot)));
+            }
+            if (report.xp > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_xp", report.xp));
+            }
             if (report.gentle)
             {
                 lines.Add(Loc.Get("ui.attack.report_gentle"));
@@ -404,20 +555,23 @@ namespace SurvivalLife.Camp
             return string.Join("\n", lines);
         }
 
+        private string ItemsText(List<ItemCount> items) => string.Join(", ", items.ConvertAll(item =>
+        {
+            ItemData data = Session.Items != null ? Session.Items.GetById(item.id) : null;
+            return (data != null ? Loc.Get(data.nameKey) : item.id) + " " + item.count;
+        }));
+
         // ---------- Отладка ----------
 
-        /// <summary>Орда сейчас (отладка): посчитать и назначить следующее как обычно.</summary>
+        /// <summary>Орда у ворот сейчас (отладка): подготовка, потом бой.</summary>
         public void DebugAttackNow()
         {
             State.nextAttackUtcTicks = Now;
-            Check(false);
+            Check();
         }
 
-        /// <summary>Ночь нападения (отладка): бой начинается сейчас, расчёт — через battleHours игровых часов.</summary>
-        public void DebugBattleNow()
-        {
-            State.nextAttackUtcTicks = Now + (long)(Mathf.Max(1f, BattleSeconds - 0.2f) * TimeSpan.TicksPerSecond);
-        }
+        /// <summary>Бой сразу (отладка).</summary>
+        public void DebugBattleNow() => StartBattle();
 
 #if UNITY_EDITOR
         public void SetupInEditor(CampController controller, DayCycle cycle, RadioBroadcast broadcast)

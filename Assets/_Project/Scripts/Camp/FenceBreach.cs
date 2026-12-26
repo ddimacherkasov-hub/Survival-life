@@ -322,6 +322,35 @@ namespace SurvivalLife.Camp
             return chosen;
         }
 
+        /// <summary>
+        /// Настоящая ночная орда: в этом месте уже можно пролезть? Открытый пролом на той же стороне не дальше reach метров.
+        /// </summary>
+        public Hole OpenNear(Vector3 from, float reach)
+        {
+            Hole best = null;
+            foreach (Hole hole in holes)
+            {
+                float distance = (hole.Lane - from).magnitude;
+                if (hole.IsOpen && distance <= reach && Outside(hole.Lane, hole.Outward, from) &&
+                    (best == null || distance < (best.Lane - from).magnitude))
+                {
+                    best = hole;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Доски поддались: проломить ближайший пролёт сейчас. null — ломать нечего.</summary>
+        public Hole BreakAt(Vector3 from)
+        {
+            Hole hole = OpenNear(from, look.attackerReach) ?? BreakNear(from);
+            if (hole != null && !hole.IsOpen)
+            {
+                Collapse(hole);
+            }
+            return hole;
+        }
+
         /// <summary>По доскам ударили. Возвращает true, если пролёт рухнул от этого удара.</summary>
         public bool Strike(Hole hole)
         {

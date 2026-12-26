@@ -237,6 +237,18 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Ловушка отработала — сгорела только она (бой вместе с Вилли).</summary>
+        public void SpendTrap(BuildingLot lot)
+        {
+            if (TrapOf(lot) == null)
+            {
+                return;
+            }
+            GetState(lot).trapId = null;
+            ShowLot(lot);
+            LotChanged?.Invoke(lot);
+        }
+
         /// <summary>Нападение: ловушки срабатывают и сгорают. Возвращает, сколько силы сняли.</summary>
         public int SpendTraps()
         {
@@ -382,9 +394,13 @@ namespace SurvivalLife.Camp
         public int SpendTurretAmmo()
         {
             var reserved = new Dictionary<ItemData, int>();
+            loadedTurrets = new HashSet<BuildingLot>();
             foreach (BuildingLot lot in DefenseLots())
             {
-                FirePower(lot, reserved);
+                if (FirePower(lot, reserved) > 0)
+                {
+                    loadedTurrets.Add(lot);
+                }
             }
             int spent = 0;
             foreach (KeyValuePair<ItemData, int> pair in reserved)
@@ -392,6 +408,18 @@ namespace SurvivalLife.Camp
                 spent += Session.RemoveFromStash(pair.Key, pair.Value);
             }
             return spent;
+        }
+
+        // Какие турели заряжены на этот бой: патроны уже списаны со склада. null — игру закрыли посреди боя, заряжены все
+        private HashSet<BuildingLot> loadedTurrets;
+
+        /// <summary>Огонь турели, когда бой уже идёт (патроны на него списаны в начале). Разрушенная не стреляет.</summary>
+        public int LoadedFirePower(BuildingLot lot)
+        {
+            BuildingLevel level = LevelData(GetState(lot));
+            return level == null || IsBroken(lot) || loadedTurrets != null && !loadedTurrets.Contains(lot)
+                ? 0
+                : level.defensePower;
         }
 
         /// <summary>Огонь лагеря ночью: охрана + турели.</summary>

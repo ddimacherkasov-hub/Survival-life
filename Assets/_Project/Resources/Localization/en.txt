@@ -608,8 +608,6 @@ ui.attack.report_gentle	Those were scouts: on the first day the horde is just si
 ui.attack.report_ok	Got it
 ui.attack.debug_now	Attack now (debug)
 ui.attack.debug_battle	Attack night (debug)
-ui.attack.battle	The horde is at the walls! Guards and turrets are fighting · result in {0}
-ui.attack.battle_nobody	The horde is at the walls! Nobody to shoot — only the palisade holds · result in {0}
 chatter.battle.1	They're coming! Hold the wall!
 chatter.battle.2	Ammo! Where's the ammo?!
 chatter.battle.3	Left, more on the left!
@@ -1749,3 +1747,24 @@ ui.promo.wrong	No such code. Check it for typos.
 ui.promo.used	This code was already used in this playthrough.
 ui.promo.expired	This code has expired.
 ui.promo.noroom	No room in storage for the gift. Free some space and enter the code again, it is not spent.
+ui.attack.prep	The horde is at the gate! Battle in {0}
+ui.attack.prep_hint	You fight this one yourself, guards and turrets will help. Out of ammo? Run to the Storage. Horde strength ~{0}, camp fire {1}
+ui.attack.prep_gentle	These are only scouts: they will not touch the storage. You fight them yourself, take ammo and bandages
+ui.attack.fight	To battle!
+ui.attack.no_raid	The horde is at the gate, you cannot leave now. Fight it off first
+ui.attack.report_live	Horde strength {0}. Willy killed {1}; guards, turrets and traps {2}
+ui.attack.report_fell	Willy went down. Guards and turrets faced the rest of the horde.
+ui.attack.report_inside	Zombies that got into the yard: {0}
+ui.attack.report_loot	Collected from the dead: {0}
+ui.attack.report_xp	Experience for the night: +{0}
+ui.defense.bar	Horde · wave {0}/{1}
+ui.defense.inside	in the yard: {0}
+ui.defense.wave	Wave {0} of {1}: coming {2}
+ui.defense.breach	The fence is broken {0}!
+ui.defense.side.0	from the north
+ui.defense.side.1	from the east
+ui.defense.side.2	from the south
+ui.defense.side.3	from the west
+ui.defense.won	The horde is beaten back!
+ui.defense.fell	Willy is down. The guards are holding the camp...
+ui.defense.refilled	Took ammo and bandages from the storage

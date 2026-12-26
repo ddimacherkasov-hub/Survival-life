@@ -229,7 +229,7 @@ namespace SurvivalLife.Camp
 
         private void Update()
         {
-            if (navDirty && Time.unscaledTime >= navRebuildAt)
+            if (navDirty && !KeepNavMesh && Time.unscaledTime >= navRebuildAt)
             {
                 BuildNavMesh();
             }
@@ -822,6 +822,9 @@ namespace SurvivalLife.Camp
 
         /// <summary>Идёт ночной бой (NightBattleView): охрана кричит свои реплики боя, а не обычные «на посту».</summary>
         public bool BattleMode { get; set; }
+
+        /// <summary>Пока Вилли отбивает орду, ограда не мешает пулям (другой слой) — сетка собралась бы сквозь неё.</summary>
+        public bool KeepNavMesh { get; set; }
 
         /// <summary>Охранник стоит на посту (ночью) — фигура для ночного боя; иначе null.</summary>
         public Transform GuardOnPost(SurvivorState survivor)

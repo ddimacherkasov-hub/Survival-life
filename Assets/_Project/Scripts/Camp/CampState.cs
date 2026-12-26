@@ -379,6 +379,15 @@ namespace SurvivalLife.Camp
         public long noiseUtcTicks;
         [Tooltip("С какого момента (тики UTC) лагерь знают орды: мягкий старт и рост силы по суткам (версия 31)")]
         public long startUtcTicks;
+        [Tooltip("Бой с ордой начат и не закончен: игру закрыли посреди боя (версия 42)")]
+        public bool fighting;
+        [Tooltip("Сила этой орды с разбросом и сколько уже перебито — продолжаем с того же места (версия 42)")]
+        public float battleStrength;
+        public float battleSlain;
+        [Tooltip("Урон от прорвавшихся за этот бой 0..1 (версия 42)")]
+        public float battleHarm;
+        [Tooltip("Отчёт, который пишется по ходу боя (версия 42)")]
+        public NightAttackReport draft = new NightAttackReport();
         public NightAttackReport report = new NightAttackReport();
     }
 
@@ -401,6 +410,19 @@ namespace SurvivalLife.Camp
         public int mines;
         [Tooltip("Мягкий старт: приходили разведчики, прорыва не может быть (версия 31)")]
         public bool gentle;
+        [Tooltip("Отбивались вместе с Вилли (версия 42). false — отчёт старой, посчитанной ночи")]
+        public bool live;
+        [Tooltip("Сколько зомби уложил Вилли и сколько — охрана, турели и ловушки (версия 42)")]
+        public int heroKills;
+        public int campKills;
+        [Tooltip("Вилли упал, не добив орду (версия 42)")]
+        public bool heroFell;
+        [Tooltip("Сколько зомби пролезло во двор (версия 42)")]
+        public int inside;
+        [Tooltip("Опыт за ночь (версия 42)")]
+        public int xp;
+        [Tooltip("Собрали с убитых на склад (версия 42)")]
+        public List<ItemCount> loot = new List<ItemCount>();
         public List<ItemCount> lost = new List<ItemCount>();
         public List<string> injured = new List<string>();
     }

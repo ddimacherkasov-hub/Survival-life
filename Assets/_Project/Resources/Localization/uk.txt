@@ -608,8 +608,6 @@ ui.attack.report_gentle	Це були розвідники: першу добу 
 ui.attack.report_ok	Зрозуміло
 ui.attack.debug_now	Напад зараз (налагодження)
 ui.attack.debug_battle	Ніч нападу (налагодження)
-ui.attack.battle	Орда біля стін! Охорона й турелі відбиваються · підсумок через {0}
-ui.attack.battle_nobody	Орда біля стін! Стріляти нікому — тримає лише частокіл · підсумок через {0}
 chatter.battle.1	Лізуть! Тримаємо стіну!
 chatter.battle.2	Набої! Де набої?!
 chatter.battle.3	Ліворуч, ліворуч ще!
@@ -1749,3 +1747,24 @@ ui.promo.wrong	Такого коду немає. Перевір, чи немає
 ui.promo.used	У цьому проходженні код уже використано.
 ui.promo.expired	Термін дії цього коду минув.
 ui.promo.noroom	На складі немає місця для подарунка. Звільни місце та введи код ще раз: він не витрачений.
+ui.attack.prep	Орда біля воріт! Бій через {0}
+ui.attack.prep_hint	Відбиватимешся сам, охорона й турелі допоможуть. Скінчаться набої — біжи до Складу. Сила орди ~{0}, вогонь табору {1}
+ui.attack.prep_gentle	Поки це розвідники: склад вони не зачеплять. Відбиватимешся сам, візьми набої та бинти
+ui.attack.fight	До бою!
+ui.attack.no_raid	Орда біля воріт, зараз не піти. Спершу відбийся
+ui.attack.report_live	Сила орди {0}. Віллі поклав: {1}, охорона, турелі та пастки: {2}
+ui.attack.report_fell	Віллі впав. Решту орди зустріли охорона й турелі.
+ui.attack.report_inside	У двір пролізло зомбі: {0}
+ui.attack.report_loot	Зібрали з убитих: {0}
+ui.attack.report_xp	Досвід за ніч: +{0}
+ui.defense.bar	Орда · хвиля {0}/{1}
+ui.defense.inside	у дворі: {0}
+ui.defense.wave	Хвиля {0} з {1}: ідуть {2}
+ui.defense.breach	Огорожу проламали {0}!
+ui.defense.side.0	з півночі
+ui.defense.side.1	зі сходу
+ui.defense.side.2	з півдня
+ui.defense.side.3	із заходу
+ui.defense.won	Орду відбито!
+ui.defense.fell	Віллі впав. Охорона тримає табір...
+ui.defense.refilled	Узяв зі складу набої та бинти

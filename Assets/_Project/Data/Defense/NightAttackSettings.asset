@@ -22,12 +22,50 @@ MonoBehaviour:
   strengthPerAttack: 0
   strengthPerWallUpgrade: 1
   strengthPerTurretUpgrade: 3
+  freeTurrets: 4
+  extraTurretShare: 0.2
   strengthPerDay: 1
   maxDayStrength: 10
   strengthSpread: 0.15
   gentleHours: 24
+  gentleStrength: 5
   broadcastStrengthBonus: 0.5
-  battleHours: 1
+  prepSeconds: 60
+  returnPrepSeconds: 120
+  healthPerStrength: 60
+  defenseShare: 0.6
+  battleSeconds: {x: 60, y: 150}
+  fullStrength: 110
+  maxAlive: {x: 12, y: 22}
+  waves: {x: 2, y: 5}
+  waveGap: 5
+  waveMax: 25
+  horde:
+  - prefab: {fileID: 2521356692079516537, guid: 6d355e50f88042445a99004fa92d6d6d, type: 3}
+    weight: 1
+    fullWeight: 1
+  - prefab: {fileID: 2490234918560862020, guid: 6b209fcd60e17ee4e8715697c5789102, type: 3}
+    weight: 0.3
+    fullWeight: 0.7
+  - prefab: {fileID: 5855500826826768452, guid: 7d4f7f0fbb28fa44d9bb874571bb73db, type: 3}
+    weight: 0.05
+    fullWeight: 0.35
+  - prefab: {fileID: 7421302420282670271, guid: 80d87250905e0594ba807e15f938d417, type: 3}
+    weight: 0
+    fullWeight: 0.12
+  - prefab: {fileID: 5601056097195968720, guid: 2cef513b6b13c4147bb0b182a50ae040, type: 3}
+    weight: 0
+    fullWeight: 0.08
+  clawPerSecond: 0.8
+  bareFenceHealth: 60
+  trapDamagePerSecond: 25
+  trapSlow: 0.4
+  breachSeconds: 150
+  breachSecondsPerStrength: 3
+  breachGrace: 20
+  lootShare: 0.35
+  fallXpShare: 0.5
+  combatZoom: 9.5
   battleKeys:
   - chatter.battle.1
   - chatter.battle.2

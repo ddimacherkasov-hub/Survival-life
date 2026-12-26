@@ -1,0 +1,836 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Combat;
+using SurvivalLife.Enemies;
+using UnityEngine;
+using UnityEngine.AI;
+using Random = UnityEngine.Random;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>
+    /// Ночная орда, которую Вилли отбивает сам (26.12). Зомби — рейдовые префабы: здоровье, броня, удары и смерть обычные.
+    /// Снаружи сетки для ходьбы нет, поэтому до пролома их ведёт этот класс: идут к обороне волнами, рвут частокол или
+    /// голый забор, достают Вилли через доски. Сломали — лезут в дыру (<see cref="FenceBreach"/>), и во дворе
+    /// <see cref="ZombieAI"/> охотится сам. Охрана и турели стреляют, как раньше, но теперь по-настоящему.
+    /// Начинает и заканчивает бой <see cref="NightDefense"/>.
+    /// </summary>
+    public partial class NightBattleView
+    {
+        private class LiveZombie
+        {
+            public ZombieAI Ai;
+            public Health Body;
+            /// <summary>Сколько единиц силы орды в этом зомби.</summary>
+            public float Weight;
+            /// <summary>Поднял мину заставы: не дойдёт.</summary>
+            public bool Mined;
+            public float Walked;
+            public bool Inside;
+            public float Height;
+            public BuildingLot Goal;
+            public float NextSwing;
+            public float NextLook;
+            public float BrokeAt;
+            public float NextHunt;
+            public float TrapTick;
+            public Action Died;
+            /// <summary>Сначала сюда (в обход застав у дороги), потом к ограде.</summary>
+            public Vector3? Via;
+        }
+
+        private class Wave
+        {
+            public Vector3 Side;
+            public readonly List<(GameObject prefab, float weight)> Members = new List<(GameObject, float)>();
+        }
+
+        /// <summary>Что творится с одной стороны ограды — для стрелок на экране.</summary>
+        public struct Threat
+        {
+            public int Count;
+            /// <summary>Ближайший к герою зомби с этой стороны.</summary>
+            public Vector3 Nearest;
+            /// <summary>Когда по ограде с этой стороны били в последний раз.</summary>
+            public float HitAt;
+        }
+
+        private const float ApproachFrom = 13f;   // из темноты выходят в стольких метрах от ограды
+        private const float LotReach = 5f;        // обороной считается то, что не дальше от места удара
+        private const float HoleReach = 16f;      // свернёт к готовой дыре, если она не дальше
+        private const float FenceBite = 2.3f;     // достаёт Вилли через доски
+        private const float Quiet = 45f;          // столько секунд ничего не происходит — отставшие уходят
+        private const float RoadHalf = 3f;        // дорога к воротам
+        private const float OutpostEnd = 14.5f;   // по сторонам от неё — участки заставы
+        private const float SideShare = 0.75f;    // доля волны, что идёт с главной стороны
+
+        private static Vector3 SideOf(int index) => index switch
+        {
+            0 => Vector3.forward,
+            1 => Vector3.right,
+            2 => Vector3.back,
+            _ => Vector3.left,
+        };
+
+        private bool live;
+        private Health hero;
+        private readonly Queue<Wave> waves = new Queue<Wave>();
+        private Wave current;
+        private float nextSpawn;
+        private float nextWave;
+        private int maxAlive;
+        private float estimate;          // на сколько секунд растянут огонь охраны и турелей
+        private bool campHits;           // этот урон нанёс лагерь, а не Вилли
+        private float eventAt;
+        private float insideSeconds;
+        private float nextFlush;
+        private readonly Dictionary<BuildingLot, float> clawed = new Dictionary<BuildingLot, float>();
+        private readonly Dictionary<BuildingLot, float> trapLeft = new Dictionary<BuildingLot, float>();
+        private readonly Dictionary<Vector2Int, float> bare = new Dictionary<Vector2Int, float>();
+        private readonly Threat[] threats = new Threat[4];
+
+        /// <summary>Идёт настоящий бой с ордой.</summary>
+        public bool IsLive => live;
+        public int WaveCount { get; private set; }
+        public int WaveNumber { get; private set; }
+        /// <summary>Сколько зомби сейчас на базе.</summary>
+        public int AliveCount => zombies.Count;
+        public int InsideCount { get; private set; }
+        public int EverInside { get; private set; }
+        /// <summary>Орда кончилась.</summary>
+        public bool IsWon => live && current == null && waves.Count == 0 && zombies.Count == 0;
+        public IReadOnlyList<Threat> Threats => threats;
+
+        /// <summary>Зомби убит. true — это сделал Вилли, false — охрана, турели, ловушка или мина.</summary>
+        public event Action<ZombieAI, bool> Slain;
+        /// <summary>Пошла волна: номер и сторона света (0 — север, дальше по часовой).</summary>
+        public event Action<int, int> WaveStarted;
+        /// <summary>Пролом: в этом месте ограда рухнула.</summary>
+        public event Action<Vector3> Breached;
+
+        public static int SideIndex(Vector3 outward) => Mathf.Abs(outward.x) > Mathf.Abs(outward.z)
+            ? (outward.x > 0f ? 1 : 3)
+            : (outward.z > 0f ? 0 : 2);
+
+        // ---------- Начало и конец ----------
+
+        public void BeginLive(Health player)
+        {
+            if (active)
+            {
+                Clear();
+            }
+            NightAttackSettings s = attacks.Numbers;
+            live = active = true;
+            ending = raidMode = breaking = false;
+            hero = player;
+            if (fence == null)
+            {
+                fence = FindAnyObjectByType<FenceBreach>();
+            }
+            focusPoints.Clear();
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                focusPoints.Add(Flat(lot.transform.position));
+            }
+            clawed.Clear();
+            trapLeft.Clear();
+            bare.Clear();
+            announced.Clear();
+            if (fence != null)
+            {
+                foreach (FenceBreach.Hole hole in fence.Holes)
+                {
+                    announced.Add(hole); // эти дыры были и до боя: оборону не починили
+                }
+            }
+            insideSeconds = 0f;
+            InsideCount = EverInside = 0;
+            float size = SizeOf(attacks.BattleStrength);
+            estimate = Mathf.Lerp(s.battleSeconds.x, s.battleSeconds.y, size);
+            maxAlive = Mathf.RoundToInt(Mathf.Lerp(s.maxAlive.x, s.maxAlive.y, size));
+            PlanWaves(size);
+            current = null;
+            nextWave = Time.time + 2f;
+            eventAt = Time.time;
+            nextLine = Time.time + 3f;
+            for (int i = 0; i < threats.Length; i++)
+            {
+                threats[i] = new Threat { HitAt = float.NegativeInfinity };
+            }
+            RefreshShooters();
+            Debug.Log($"[Camp] Орда пошла: сила {attacks.BattleStrength - attacks.BattleSlain:0.#}, волн {WaveCount}, " +
+                      $"стрелков {shooters.Count}, огонь растянут на {estimate:0} с");
+        }
+
+        /// <summary>Бой окончен: живых убрать, оборону досчитать.</summary>
+        public void EndLive()
+        {
+            if (!live)
+            {
+                return;
+            }
+            FlushDamage();
+            foreach (KeyValuePair<BuildingLot, float> trap in new List<KeyValuePair<BuildingLot, float>>(trapLeft))
+            {
+                SpendTrap(trap.Key); // хоть раз сработала — к утру от неё ничего не осталось
+            }
+            foreach (Zombie z in zombies)
+            {
+                z.Live.Body.Died -= z.Live.Died;
+                Destroy(z.Go);
+            }
+            zombies.Clear();
+            waves.Clear();
+            current = null;
+            hero = null;
+            live = false;
+            Clear();
+        }
+
+        private float SizeOf(float strength) =>
+            Mathf.Clamp01((strength - 8f) / Mathf.Max(1f, attacks.Numbers.fullStrength - 8f));
+
+        // ---------- Волны ----------
+
+        private void PlanWaves(float size)
+        {
+            NightAttackSettings s = attacks.Numbers;
+            waves.Clear();
+            float left = Mathf.Max(0f, attacks.BattleStrength - attacks.BattleSlain);
+            WaveCount = Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(s.waves.x, s.waves.y, size)));
+            WaveNumber = 0;
+            float parts = WaveCount * (WaveCount + 3) / 2f; // волны растут: 2, 3, 4...
+            int lastSide = -1;
+            float budget = 0f;
+            for (int i = 0; i < WaveCount; i++)
+            {
+                int side = PickSide(lastSide);
+                lastSide = side;
+                var wave = new Wave { Side = SideOf(side) };
+                budget += left * (i + 2) / parts;
+                while (budget > 0.05f)
+                {
+                    GameObject prefab = PickMember(s, size, budget, out float weight);
+                    if (prefab == null)
+                    {
+                        break;
+                    }
+                    wave.Members.Add((prefab, Mathf.Min(weight, budget)));
+                    budget -= weight;
+                }
+                waves.Enqueue(wave);
+            }
+        }
+
+        /// <summary>Идут на свет и шум: чаще туда, где стоит оборона, и не два раза подряд с одной стороны.</summary>
+        private int PickSide(int not)
+        {
+            var weights = new float[4];
+            for (int i = 0; i < 4; i++)
+            {
+                weights[i] = i == not ? 0f : 1f;
+            }
+            foreach (Vector3 focus in focusPoints)
+            {
+                int side = SideIndex(focus);
+                weights[side] += side == not ? 0f : 0.5f;
+            }
+            float roll = Random.value * (weights[0] + weights[1] + weights[2] + weights[3]);
+            for (int i = 0; i < 4; i++)
+            {
+                roll -= weights[i];
+                if (roll <= 0f && weights[i] > 0f)
+                {
+                    return i;
+                }
+            }
+            return not == 0 ? 1 : 0;
+        }
+
+        private GameObject PickMember(NightAttackSettings s, float size, float budget, out float weight)
+        {
+            weight = 1f;
+            float total = 0f;
+            HordeMember lightest = null;
+            float lightestWeight = float.MaxValue;
+            foreach (HordeMember member in s.horde)
+            {
+                float own = WeightOf(member, s);
+                if (own <= 0f)
+                {
+                    continue;
+                }
+                if (own < lightestWeight)
+                {
+                    lightestWeight = own;
+                    lightest = member;
+                }
+                total += own <= budget + 0.5f ? Mathf.Lerp(member.weight, member.fullWeight, size) : 0f;
+            }
+            float roll = Random.value * total;
+            foreach (HordeMember member in s.horde)
+            {
+                float own = WeightOf(member, s);
+                if (own <= 0f || own > budget + 0.5f)
+                {
+                    continue;
+                }
+                roll -= Mathf.Lerp(member.weight, member.fullWeight, size);
+                if (roll <= 0f)
+                {
+                    weight = own;
+                    return member.prefab;
+                }
+            }
+            weight = lightestWeight;
+            return lightest?.prefab;
+        }
+
+        private static float WeightOf(HordeMember member, NightAttackSettings s)
+        {
+            if (member == null || member.prefab == null || !member.prefab.TryGetComponent(out ZombieAI ai) || ai.Data == null)
+            {
+                return 0f;
+            }
+            return ai.Data.maxHealth / s.healthPerStrength;
+        }
+
+        private void UpdateWaves()
+        {
+            if (current == null)
+            {
+                if (waves.Count == 0 || Time.time < nextWave)
+                {
+                    return;
+                }
+                current = waves.Dequeue();
+                WaveNumber++;
+                nextSpawn = Time.time;
+                WaveStarted?.Invoke(WaveNumber, SideIndex(current.Side));
+            }
+            if (current.Members.Count == 0)
+            {
+                // Следующая — когда эту почти перебили или когда с ней возятся слишком долго
+                bool late = Time.time - nextSpawn > attacks.Numbers.waveMax && zombies.Count < maxAlive * 0.7f;
+                if (zombies.Count <= Mathf.Max(1, maxAlive / 4) || late)
+                {
+                    current = null;
+                    nextWave = Time.time + attacks.Numbers.waveGap;
+                }
+                return;
+            }
+            if (Time.time < nextSpawn || zombies.Count >= maxAlive)
+            {
+                return;
+            }
+            nextSpawn = Time.time + Random.Range(0.35f, 0.9f);
+            (GameObject prefab, float weight) member = current.Members[current.Members.Count - 1];
+            current.Members.RemoveAt(current.Members.Count - 1);
+            SpawnLive(member.prefab, member.weight, Random.value < SideShare ? current.Side : SideOf(Random.Range(0, 4)));
+        }
+
+        private void SpawnLive(GameObject prefab, float weight, Vector3 outward)
+        {
+            Vector3 along = Vector3.Cross(Vector3.up, outward);
+            float shift = Random.Range(-fenceHalf + 2f, fenceHalf - 2f);
+            // На этой стороне есть оборона — большинство идёт к ней, а не в пустой угол
+            var near = focusPoints.FindAll(f => Vector3.Dot(f.normalized, outward) > 0.7f);
+            if (near.Count > 0 && Random.value < 0.7f)
+            {
+                shift = Mathf.Clamp(Vector3.Dot(near[Random.Range(0, near.Count)], along) + Random.Range(-3f, 3f),
+                    -fenceHalf + 1f, fenceHalf - 1f);
+            }
+            Vector3 target = outward * (fenceHalf + 0.9f) + along * shift;
+            Vector3 start = target + outward * (ApproachFrom + Random.Range(-1f, 2.5f)) + along * Random.Range(-2.5f, 2.5f);
+            float height = prefab.TryGetComponent(out NavMeshAgent agent) ? agent.baseOffset : 1f;
+            GameObject go = Instantiate(prefab, start + Vector3.up * height, Quaternion.LookRotation(-outward), transform);
+            var ai = go.GetComponent<ZombieAI>();
+            ai.LeadByHand();
+            if (go.TryGetComponent(out Items.LootDropOnDeath drop))
+            {
+                drop.enabled = false; // добычу за ночь собирают утром, см. отчёт
+            }
+            var zombie = new Zombie
+            {
+                Go = go,
+                State = ZState.Walking,
+                Target = target,
+                Live = new LiveZombie
+                {
+                    Ai = ai, Body = go.GetComponent<Health>(), Weight = weight, Height = height,
+                    NextLook = Time.time + Random.Range(0f, 0.5f),
+                },
+            };
+            if (outward.z < -0.5f && Mathf.Abs(shift) > RoadHalf && Mathf.Abs(shift) < OutpostEnd)
+            {
+                // Перед воротами по сторонам дороги стоят застава и минное поле: идут по дороге, а у забора расходятся
+                float lane = Mathf.Sign(shift) * Random.Range(0.3f, RoadHalf);
+                go.transform.position = outward * (fenceHalf + ApproachFrom + Random.Range(0f, 2.5f)) + along * lane + Vector3.up * height;
+                zombie.Live.Via = outward * (fenceHalf + 1.1f) + along * lane;
+            }
+            zombie.Live.Mined = minesLeft > 0f;
+            minesLeft -= zombie.Live.Mined ? weight : 0f;
+            zombie.Live.Died = () => OnLiveDied(zombie);
+            zombie.Live.Body.Died += zombie.Live.Died;
+            zombies.Add(zombie);
+            eventAt = Time.time;
+        }
+
+        private float minesLeft;
+
+        /// <summary>Минное поле заставы: первые зомби на столько силы подорвутся на подходе.</summary>
+        public void LayMines(float strength) => minesLeft = strength;
+
+        private void OnLiveDied(Zombie z)
+        {
+            z.State = ZState.Dying;
+            zombies.Remove(z);
+            InsideCount -= z.Live.Inside ? 1 : 0;
+            eventAt = Time.time;
+            attacks.ReportSlain(z.Live.Weight);
+            Slain?.Invoke(z.Live.Ai, !campHits);
+        }
+
+        // ---------- Кадр боя ----------
+
+        private void UpdateLive(float dt)
+        {
+            if (hero == null)
+            {
+                return;
+            }
+            if (Time.time >= nextShooterRefresh)
+            {
+                RefreshShooters();
+            }
+            Shoot();
+            UpdateFlashes();
+            Chatter();
+            UpdateWaves();
+            for (int i = 0; i < threats.Length; i++)
+            {
+                threats[i].Count = 0;
+            }
+            for (int i = zombies.Count - 1; i >= 0; i--)
+            {
+                if (i < zombies.Count) // мина могла убить и соседа
+                {
+                    MoveLive(zombies[i], dt);
+                }
+            }
+            Separate();
+            if (Time.time >= nextFlush)
+            {
+                nextFlush = Time.time + 1f;
+                FlushDamage();
+            }
+            if (zombies.Count > 0 && Time.time - eventAt > Quiet)
+            {
+                LeaveStragglers();
+            }
+        }
+
+        private void MoveLive(Zombie z, float dt)
+        {
+            LiveZombie own = z.Live;
+            Transform t = z.Go.transform;
+            Vector3 at = Flat(t.position);
+            if (own.Inside)
+            {
+                Rampage(z, dt);
+                return;
+            }
+            Note(z, at);
+            if (own.Mined && z.State == ZState.Walking && own.Walked > 4.5f)
+            {
+                EffectPool.Explosion(at + Vector3.up * 0.3f, 2.5f);
+                CampHit(z, 100000f);
+                return;
+            }
+            if (Bite(z, at))
+            {
+                return;
+            }
+            switch (z.State)
+            {
+                case ZState.Walking:
+                    if (LookForHole(z, at))
+                    {
+                        return;
+                    }
+                    if (own.Via.HasValue)
+                    {
+                        if (StepTo(z, own.Via.Value, Mathf.Lerp(own.Ai.LedSpeed, own.Ai.LedRunSpeed, 0.4f), dt))
+                        {
+                            own.Via = null;
+                        }
+                        return;
+                    }
+                    if (StepTo(z, z.Target, Mathf.Lerp(own.Ai.LedSpeed, own.Ai.LedRunSpeed, 0.4f), dt))
+                    {
+                        z.State = ZState.AtFence;
+                        own.NextSwing = Time.time + Random.Range(0.1f, 0.6f);
+                    }
+                    Trap(z, at, dt);
+                    break;
+                case ZState.AtFence:
+                    if (LookForHole(z, at))
+                    {
+                        return;
+                    }
+                    if ((z.Target - at).sqrMagnitude > 0.35f)
+                    {
+                        StepTo(z, z.Target, own.Ai.LedSpeed, dt); // оттолкнули соседи или взрыв
+                    }
+                    t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(-Facing(z.Target)), 240f * dt);
+                    Claw(z);
+                    Trap(z, at, dt);
+                    break;
+                case ZState.Breaking:
+                    if (StepTo(z, z.Target, own.Ai.LedRunSpeed, dt))
+                    {
+                        if (z.Route.Count > 0)
+                        {
+                            z.Target = z.Route.Dequeue();
+                        }
+                        else
+                        {
+                            GetIn(z);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        private void Note(Zombie z, Vector3 at)
+        {
+            ref Threat threat = ref threats[SideIndex(at)];
+            Vector3 from = Flat(hero.transform.position);
+            if (threat.Count == 0 || (at - from).sqrMagnitude < (Flat(threat.Nearest) - from).sqrMagnitude)
+            {
+                threat.Nearest = z.Go.transform.position;
+            }
+            threat.Count++;
+        }
+
+        /// <summary>Шаг рукой: модель сама поймёт, идёт она или бежит. true — дошёл.</summary>
+        private static bool StepTo(Zombie z, Vector3 target, float speed, float dt)
+        {
+            Transform t = z.Go.transform;
+            Vector3 at = Flat(t.position);
+            Vector3 left = Flat(target) - at;
+            if (left.sqrMagnitude > 0.0004f)
+            {
+                t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(left), 360f * dt);
+            }
+            Vector3 next = Vector3.MoveTowards(at, Flat(target), speed * dt);
+            z.Live.Walked += (next - at).magnitude;
+            t.position = next + Vector3.up * z.Live.Height;
+            return left.magnitude <= speed * dt + 0.15f;
+        }
+
+        /// <summary>Рядом уже дыра — туда. Раз в полсекунды.</summary>
+        private bool LookForHole(Zombie z, Vector3 at)
+        {
+            LiveZombie own = z.Live;
+            if (fence == null || Time.time < own.NextLook)
+            {
+                return false;
+            }
+            own.NextLook = Time.time + 0.4f;
+            FenceBreach.Hole hole = fence.OpenNear(at, HoleReach);
+            if (hole == null && own.BrokeAt > 0f && Time.time - own.BrokeAt > 1.6f)
+            {
+                hole = fence.BreakAt(at); // оборону снесли, а доски рядом ещё держатся
+                Announce(hole);
+            }
+            if (hole == null)
+            {
+                return false;
+            }
+            Announce(hole);
+            Vector3 along = Vector3.Cross(Vector3.up, hole.Outward) * Random.Range(-0.3f, 0.3f);
+            z.Hole = hole;
+            z.State = ZState.Breaking;
+            z.Route.Clear();
+            z.Target = hole.Lane + hole.Outward * 1.3f + along;
+            z.Route.Enqueue(hole.Lane + hole.Outward * 0.2f + along);
+            z.Route.Enqueue(hole.Lane - hole.Outward * 2.6f + along);
+            return true;
+        }
+
+        private void Announce(FenceBreach.Hole hole)
+        {
+            if (hole != null && !announced.Contains(hole))
+            {
+                announced.Add(hole);
+                eventAt = Time.time;
+                Breached?.Invoke(hole.Lane);
+            }
+        }
+
+        private readonly HashSet<FenceBreach.Hole> announced = new HashSet<FenceBreach.Hole>();
+
+        // ---------- У ограды ----------
+
+        /// <summary>Вилли стоит прямо за досками — достаёт его, а не ограду.</summary>
+        private bool Bite(Zombie z, Vector3 at)
+        {
+            LiveZombie own = z.Live;
+            Vector3 to = Flat(hero.transform.position) - at;
+            if (!hero.IsAlive || to.magnitude > FenceBite)
+            {
+                return false;
+            }
+            Transform t = z.Go.transform;
+            t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(to), 360f * Time.deltaTime);
+            if (Time.time >= own.NextSwing)
+            {
+                own.NextSwing = Time.time + own.Ai.AttackCooldown;
+                own.Ai.Swing();
+                hero.TakeDamage(own.Ai.AttackDamage);
+            }
+            return true;
+        }
+
+        private void Claw(Zombie z)
+        {
+            LiveZombie own = z.Live;
+            if (Time.time < own.NextSwing || own.BrokeAt > 0f)
+            {
+                return;
+            }
+            float pause = own.Ai.AttackCooldown;
+            own.NextSwing = Time.time + pause;
+            own.Ai.Swing();
+            Vector3 outward = Facing(z.Target);
+            threats[SideIndex(outward)].HitAt = Time.time;
+            eventAt = Time.time;
+            float damage = Mathf.Max(0.3f, own.Weight) * attacks.Numbers.clawPerSecond * pause *
+                           (attacks.IsGentleBattle ? 0.4f : 1f);
+            BuildingLot lot = LotAt(z.Target);
+            EffectPool.Impact(z.Target - outward * 0.7f + Vector3.up * Random.Range(0.5f, 1.2f), outward,
+                lot != null ? lot.GetComponentInChildren<Collider>() : null);
+            if (lot != null)
+            {
+                own.Goal = lot;
+                clawed.TryGetValue(lot, out float sum);
+                clawed[lot] = sum + damage;
+                lot.FlashHit();
+                WallHits++;
+                return;
+            }
+            if (own.Goal != null && camp.IsBroken(own.Goal))
+            {
+                own.BrokeAt = Time.time; // частокол снесён: ждём, пока рухнут доски (FenceBreach), и лезем
+                return;
+            }
+            // Обороны рядом нет: держит только сам забор
+            Vector3 along = Vector3.Cross(Vector3.up, outward);
+            var cell = new Vector2Int(SideIndex(outward), Mathf.RoundToInt(Vector3.Dot(z.Target, along) / 4f));
+            bare.TryGetValue(cell, out float done);
+            bare[cell] = done + damage;
+            if (bare[cell] >= attacks.Numbers.bareFenceHealth && fence != null)
+            {
+                Announce(fence.BreakAt(Flat(z.Go.transform.position)));
+            }
+        }
+
+        /// <summary>Какую оборону тут рвут: ближайшая целая не дальше пяти метров.</summary>
+        private BuildingLot LotAt(Vector3 point)
+        {
+            BuildingLot nearest = null;
+            float best = LotReach * LotReach;
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                float d = (Flat(lot.transform.position) - point).sqrMagnitude;
+                if (d < best && !camp.IsBroken(lot))
+                {
+                    best = d;
+                    nearest = lot;
+                }
+            }
+            return nearest;
+        }
+
+        /// <summary>Урон ограде — раз в секунду: каждая поломка перерисовывает постройку.</summary>
+        private void FlushDamage()
+        {
+            foreach (KeyValuePair<BuildingLot, float> hit in clawed)
+            {
+                attacks.ReportDamage(camp.DamageLot(hit.Key, hit.Value));
+            }
+            clawed.Clear();
+        }
+
+        // ---------- Ловушки ----------
+
+        private void Trap(Zombie z, Vector3 at, float dt)
+        {
+            LiveZombie own = z.Live;
+            own.TrapTick += dt;
+            if (own.TrapTick < 0.5f)
+            {
+                return;
+            }
+            own.TrapTick = 0f;
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                TrapData trap = camp.TrapOf(lot);
+                if (trap == null || (Flat(lot.transform.position) + Facing(lot.transform.position) * 2f - at).sqrMagnitude > 9f)
+                {
+                    continue;
+                }
+                if (!trapLeft.TryGetValue(lot, out float left))
+                {
+                    left = trap.power * attacks.Numbers.healthPerStrength;
+                }
+                float damage = Mathf.Min(left, attacks.Numbers.trapDamagePerSecond * 0.5f);
+                trapLeft[lot] = left - damage;
+                own.Ai.ApplySlow(attacks.Numbers.trapSlow, 0.7f);
+                if (trapLeft[lot] <= 0f)
+                {
+                    SpendTrap(lot);
+                }
+                CampHit(z, damage);
+                return;
+            }
+        }
+
+        private void SpendTrap(BuildingLot lot)
+        {
+            TrapData trap = camp.TrapOf(lot);
+            trapLeft.Remove(lot);
+            if (trap != null)
+            {
+                attacks.ReportTrap(trap.power);
+                camp.SpendTrap(lot);
+            }
+        }
+
+        // ---------- Во дворе ----------
+
+        private void GetIn(Zombie z)
+        {
+            LiveZombie own = z.Live;
+            z.State = ZState.Leaving; // по нему охрана тоже стреляет
+            own.Inside = true;
+            InsideCount++;
+            EverInside++;
+            eventAt = Time.time;
+            if (!own.Ai.LetGo())
+            {
+                Debug.LogWarning("[Camp] Зомби пролез, а сетки рядом нет: " + z.Go.transform.position);
+            }
+        }
+
+        private void Rampage(Zombie z, float dt)
+        {
+            LiveZombie own = z.Live;
+            if (Time.time >= own.NextHunt)
+            {
+                own.NextHunt = Time.time + 4f;
+                own.Ai.HuntPlayer(8f);
+            }
+            insideSeconds += own.Weight * dt;
+            if (insideSeconds > attacks.Numbers.breachGrace && !attacks.IsGentleBattle)
+            {
+                attacks.ReportHarm(own.Weight * dt);
+            }
+        }
+
+        /// <summary>Не слипались: снаружи их ведут руками, сетка их не расталкивает.</summary>
+        private void Separate()
+        {
+            for (int i = 0; i < zombies.Count; i++)
+            {
+                for (int j = i + 1; j < zombies.Count; j++)
+                {
+                    Zombie a = zombies[i], b = zombies[j];
+                    if (a.Live.Inside || b.Live.Inside)
+                    {
+                        continue;
+                    }
+                    Vector3 apart = Flat(a.Go.transform.position - b.Go.transform.position);
+                    float distance = apart.magnitude;
+                    float need = a.State == ZState.Breaking || b.State == ZState.Breaking ? 0.55f : 0.85f;
+                    if (distance >= need || distance < 0.001f)
+                    {
+                        continue;
+                    }
+                    Vector3 push = apart / distance * ((need - distance) * 0.5f * Mathf.Min(1f, Time.deltaTime * 8f));
+                    // У ограды — только вдоль неё: иначе вдавят сквозь доски
+                    Slide(a, push);
+                    Slide(b, -push);
+                }
+            }
+        }
+
+        private void Slide(Zombie z, Vector3 push)
+        {
+            Vector3 at = z.Go.transform.position + push;
+            Vector3 outward = Facing(at);
+            float depth = Vector3.Dot(at, outward) - (fenceHalf + 0.6f);
+            if (z.State != ZState.Breaking && depth < 0f)
+            {
+                at -= outward * depth;
+            }
+            z.Go.transform.position = at;
+        }
+
+        /// <summary>Долго ничего не происходит (кто-то застрял) — орда отходит, ночь засчитана.</summary>
+        private void LeaveStragglers()
+        {
+            Debug.Log($"[Camp] Отставшие ушли: {zombies.Count}");
+            foreach (Zombie z in zombies)
+            {
+                z.Live.Body.Died -= z.Live.Died;
+                attacks.ReportSlain(z.Live.Weight);
+                Destroy(z.Go);
+            }
+            zombies.Clear();
+            InsideCount = 0;
+            eventAt = Time.time;
+        }
+
+        // ---------- Огонь лагеря ----------
+
+        private void CampHit(Zombie z, float damage)
+        {
+            campHits = true;
+            z.Live.Body.TakeDamage(damage);
+            campHits = false;
+        }
+
+        /// <summary>
+        /// Урон в секунду каждого стрелка: доля его огня (defenseShare), растянутая на весь бой. Дольше бой — больше и
+        /// настреляют, так что стойкая оборона орду дожмёт и сама, только не так быстро, как с Вилли.
+        /// </summary>
+        private void RateShooters()
+        {
+            NightAttackSettings s = attacks.Numbers;
+            float perPower = s.defenseShare * s.healthPerStrength / Mathf.Max(10f, estimate);
+            foreach (Shooter shooter in shooters)
+            {
+                float power = 0f;
+                if (shooter.Turret)
+                {
+                    BuildingLot lot = shooter.Source != null ? shooter.Source.GetComponent<BuildingLot>() : null;
+                    power = lot != null ? camp.LoadedFirePower(lot) : 0f;
+                }
+                else
+                {
+                    foreach (SurvivorState guard in camp.Guards)
+                    {
+                        if (life != null && life.GuardOnPost(guard) == shooter.Source)
+                        {
+                            power = camp.GuardPower(guard) * (1f + camp.GuardFireBonus);
+                        }
+                    }
+                }
+                shooter.DamagePerSecond = power * perPower;
+            }
+        }
+    }
+}

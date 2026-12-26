@@ -34,25 +34,30 @@ namespace SurvivalLife.Player
                 raidXp.Discard(); // погиб — опыт за рейд пропал
             }
             GameSession.Instance.CompleteRaid(false, inventory);
+            LayDown(gameObject);
+            StartCoroutine(ReturnToBase());
+        }
 
-            foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
+        /// <summary>Герой упал: больше не ходит и не стреляет, лежит. Так же падает и в бою за базу.</summary>
+        public static void LayDown(GameObject hero)
+        {
+            foreach (MonoBehaviour behaviour in hero.GetComponents<MonoBehaviour>())
             {
-                if (behaviour != this && !(behaviour is Health) && !(behaviour is HitFlash))
+                if (!(behaviour is PlayerDeath) && !(behaviour is Health) && !(behaviour is HitFlash))
                 {
                     behaviour.enabled = false;
                 }
             }
 
-            var controller = GetComponent<CharacterController>();
+            var controller = hero.GetComponent<CharacterController>();
             if (controller != null)
             {
                 controller.enabled = false;
             }
 
-            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
-            transform.position = new Vector3(transform.position.x, 0.5f, transform.position.z);
-
-            StartCoroutine(ReturnToBase());
+            Transform body = hero.transform;
+            body.rotation = Quaternion.Euler(-90f, body.eulerAngles.y, 0f);
+            body.position = new Vector3(body.position.x, 0.5f, body.position.z);
         }
 
         private IEnumerator ReturnToBase()

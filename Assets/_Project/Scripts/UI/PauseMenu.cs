@@ -31,6 +31,20 @@ namespace SurvivalLife.UI
         /// <summary>Спрятать кнопку «II»: открыта карта рейда на весь экран.</summary>
         public bool HideButton { get; set; }
 
+        private bool fighting;
+
+        /// <summary>Бой с ордой на базе: кнопка «II» встаёт туда же, где в рейде, а свёрнутая игра ставится на паузу.</summary>
+        public bool Fighting
+        {
+            get => fighting;
+            set
+            {
+                fighting = value;
+                ((RectTransform)pauseButton.transform).anchoredPosition =
+                    isRaid || value ? RaidButtonOffset : LowOnBase ? TabletBaseOffset : buttonOffset;
+            }
+        }
+
         private GameObject root;
         private RectTransform panelRect;
         private GameObject today;   // квесты на день — справа от кнопок, только в рейде
@@ -181,7 +195,7 @@ namespace SurvivalLife.UI
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && isRaid && !IsOpen)
+            if (paused && (isRaid || fighting) && !IsOpen)
             {
                 Open();
             }

@@ -94,6 +94,7 @@ namespace SurvivalLife.Enemies
         private Vector3 shove;
         private bool dormant;
         private bool started;
+        private bool led;
 
         public State CurrentState { get; private set; } = State.Wander;
 
@@ -108,6 +109,44 @@ namespace SurvivalLife.Enemies
 
         public bool IsDead => CurrentState == State.Dead;
         public ZombieData Data => data;
+
+        /// <summary>
+        /// За оградой базы ходить не по чему (сетка есть только во дворе), поэтому ночную орду до пролома ведёт
+        /// <see cref="SurvivalLife.Camp.NightBattleView"/>. Здоровье, броня, смерть и модель при этом обычные.
+        /// </summary>
+        public bool IsLed => led;
+
+        /// <summary>Скорость и замах, пока ведут за руку.</summary>
+        public float LedSpeed => wanderSpeed * LedSlow;
+        public float LedRunSpeed => chaseSpeed * LedSlow;
+        public float AttackDamage => attackDamage;
+        public float AttackCooldown => attackCooldown / LedSlow;
+
+        private float LedSlow => Time.time < slowUntil ? slowMultiplier : 1f;
+
+        /// <summary>Вызывать сразу после создания, до Start.</summary>
+        public void LeadByHand() => led = true;
+
+        /// <summary>Пролез во двор: дальше думает и ходит сам. false — рядом нет сетки.</summary>
+        public bool LetGo()
+        {
+            if (!led || IsDead)
+            {
+                return false;
+            }
+            led = false;
+            Settle();
+            return started;
+        }
+
+        /// <summary>Замах без цели: бьёт по ограде.</summary>
+        public void Swing()
+        {
+            if (visual != null)
+            {
+                visual.Attack();
+            }
+        }
 
         /// <summary>Замедлен ли сейчас (кислота и т.п.).</summary>
         public bool IsSlowed => slowMultiplier < 1f;
@@ -277,6 +316,15 @@ namespace SurvivalLife.Enemies
         }
 
         private void Start()
+        {
+            if (!led)
+            {
+                Settle();
+            }
+        }
+
+        /// <summary>Встать на сетку и начать жить самому.</summary>
+        private void Settle()
         {
             if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
             {

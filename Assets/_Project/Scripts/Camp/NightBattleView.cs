@@ -7,8 +7,10 @@ using UnityEngine.AI;
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Ночь нападения на базе (этап 6.3) — только вид, исход считает NightAttackController на цифрах.
-    /// Пока идёт бой: заглушки-зомби бредут из темноты к ограде и бьются в неё (частокол и турели вспыхивают),
+    /// Бои у ограды базы. Ночная орда с 26.12 настоящая: зомби из рейдов, урон и проломы, Вилли дерётся сам — всё это
+    /// во второй половине класса (NightBattleView.Live.cs). Здесь — налёт рейдеров днём (9.2): только вид, исход считает
+    /// RaiderController на цифрах, — и стрельба охраны с турелями, общая для обоих боёв.
+    /// Как было с ордой до 26.12 (осталось про запас, без моделей): заглушки-зомби бредут из темноты к ограде и бьются в неё (частокол и турели вспыхивают),
     /// охранники на постах и турели стреляют (трассер + вспышка), попавшие падают, на их место приходят новые;
     /// охрана кричит. После расчёта: отбились — орда редеет и отходит; прорыв — оставшиеся проламывают забор
     /// (<see cref="FenceBreach"/>), лезут в дыры, бегут в лагерь и исчезают.
@@ -16,7 +18,7 @@ namespace SurvivalLife.Camp
     /// Днём так же показывается налёт рейдеров (9.2, RaiderController): люди останавливаются поодаль от ограды
     /// и стреляют по обороне, охрана отвечает; прорыв — бегут в лагерь.
     /// </summary>
-    public class NightBattleView : MonoBehaviour
+    public partial class NightBattleView : MonoBehaviour
     {
         private enum ZState { Walking, AtFence, Dying, Leaving, Breaking }
 
@@ -42,6 +44,8 @@ namespace SurvivalLife.Camp
             public float Turn;
             /// <summary>Путь через пролом во двор; Target — ближайшая точка.</summary>
             public readonly Queue<Vector3> Route = new Queue<Vector3>();
+            /// <summary>Настоящий зомби ночной орды; null — фигура для вида.</summary>
+            public LiveZombie Live;
         }
 
         /// <summary>Граната или Молотов рейдера в полёте: светящаяся точка по дуге к ограде.</summary>
@@ -66,6 +70,8 @@ namespace SurvivalLife.Camp
             public TurretStyle Style;
             /// <summary>Кого ведёт снайпер на вышке: одного, пока не упадёт.</summary>
             public Zombie Target;
+            /// <summary>Настоящий урон в секунду (бой с ордой), пока есть в кого стрелять.</summary>
+            public float DamagePerSecond;
         }
 
         [SerializeField] private NightAttackController attacks;
@@ -171,10 +177,6 @@ namespace SurvivalLife.Camp
 
         private void Start()
         {
-            if (attacks != null)
-            {
-                attacks.Resolved += OnResolved;
-            }
             if (raiders != null)
             {
                 raiders.RaidResolved += OnRaidResolved;
@@ -183,10 +185,6 @@ namespace SurvivalLife.Camp
 
         private void OnDestroy()
         {
-            if (attacks != null)
-            {
-                attacks.Resolved -= OnResolved;
-            }
             if (raiders != null)
             {
                 raiders.RaidResolved -= OnRaidResolved;
@@ -199,11 +197,12 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            if (!active && attacks.IsBattle)
+            if (live)
             {
-                Begin(false);
+                UpdateLive(Time.deltaTime);
+                return;
             }
-            else if (!active && raiders != null && raiderTemplate != null && raiders.IsBattle)
+            if (!active && !attacks.HoldsHero && raiders != null && raiderTemplate != null && raiders.IsBattle)
             {
                 Begin(true);
             }
@@ -283,14 +282,6 @@ namespace SurvivalLife.Camp
             nextLine = Time.time + 1.5f;
             Debug.Log(raid ? $"[Camp] Налёт рейдеров: рейдеров {count}, стрелков {shooters.Count}"
                 : $"[Camp] Ночь нападения: зомби {count}, стрелков {shooters.Count}");
-        }
-
-        private void OnResolved(NightAttackReport report)
-        {
-            if (active && !raidMode)
-            {
-                End(report.breach);
-            }
         }
 
         private void OnRaidResolved(RaiderRaidReport report)
@@ -911,7 +902,7 @@ namespace SurvivalLife.Camp
             }
             foreach (BuildingLot lot in camp.DefenseLots())
             {
-                if (camp.FirePower(lot) > 0)
+                if ((live ? camp.LoadedFirePower(lot) : camp.FirePower(lot)) > 0)
                 {
                     Shooter turret = Keep(lot.transform, true);
                     BuildingLevel level = camp.LevelOf(lot);
@@ -921,6 +912,10 @@ namespace SurvivalLife.Camp
             }
             shooters.Clear();
             shooters.AddRange(list);
+            if (live)
+            {
+                RateShooters();
+            }
         }
 
         private Shooter Keep(Transform source, bool turret)
@@ -1008,7 +1003,7 @@ namespace SurvivalLife.Camp
                 {
                     chance = raidMode ? 0.35f : killChance * 0.6f; // часто и много, но вразброс
                 }
-                Struck(target, muzzle, hit, chance, flame);
+                Struck(shooter, target, muzzle, hit, chance, flame);
             }
         }
 
@@ -1033,8 +1028,14 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Пуля дошла: убит или только ранен.</summary>
-        private void Struck(Zombie target, Vector3 muzzle, Vector3 hit, float chance, bool flame)
+        private void Struck(Shooter shooter, Zombie target, Vector3 muzzle, Vector3 hit, float chance, bool flame)
         {
+            if (target.Live != null)
+            {
+                // Орда настоящая: урон за выстрел — столько, чтобы за секунду набегало положенное
+                CampHit(target, shooter.DamagePerSecond * Mathf.Max(0.05f, shooter.NextShot - Time.time));
+                return;
+            }
             if (Random.value < chance)
             {
                 Die(target, hit, hit - muzzle, flame);
@@ -1089,7 +1090,7 @@ namespace SurvivalLife.Camp
             Muzzle(Burst(ref shells, shellPrefab), barrel, hit, 1f);
             ShowShot(barrel, hit);
             ShotsFired++;
-            Struck(target, barrel, hit, sniperHit, false);
+            Struck(shooter, target, barrel, hit, sniperHit, false);
         }
 
         /// <summary>Пауза между выстрелами: охранник — редко, турель — очередью, миниган — сплошным огнём.</summary>
