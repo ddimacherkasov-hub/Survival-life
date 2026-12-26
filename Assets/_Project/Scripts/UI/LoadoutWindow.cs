@@ -62,6 +62,12 @@ namespace SurvivalLife.UI
         private Button dayButton;
         private Button nightButton;
         private Text conditionText;
+        private GameObject dangerRow;
+        private readonly List<Button> dangerButtons = new List<Button>(); // I, II, III
+        private Text dangerText;
+        private ScrollRect scroll;
+        private LayoutElement scrollHeight;
+        private GridLayoutGroup grid;
         private SurvivalLife.Camp.RadioEventController radioEvents;
         private SurvivalLife.Quests.QuestController quests;
         private Color startColor;
@@ -131,8 +137,10 @@ namespace SurvivalLife.UI
             SetText(titleText, Loc.Get("ui.loadout.title"));
             SetText(closeLabel, Loc.Get("ui.loadout.cancel"));
             SetText(emptyText, Loc.Get("ui.loadout.empty"));
+            MakeScrollable();
             BuildPackRow();
             BuildConditionRow();
+            BuildDangerRow();
             ResetConfirm();
             Close();
         }
@@ -171,14 +179,8 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            const float height = 96f, buttonWidth = 132f;
-            Transform location = locationText.transform.parent;
-            conditionRow = new GameObject("ConditionRow", typeof(RectTransform), typeof(LayoutElement));
-            conditionRow.transform.SetParent(location.parent, false);
-            conditionRow.transform.SetSiblingIndex(location.GetSiblingIndex() + 1);
-            var size = conditionRow.GetComponent<LayoutElement>();
-            size.minHeight = height;
-            size.preferredHeight = height;
+            const float buttonWidth = 132f;
+            conditionRow = AddRow("ConditionRow", 1);
             dayButton = MenuUi.Button(conditionRow.transform, "Day", Loc.Get("ui.condition.day"), Vector2.zero,
                 new Vector2(buttonWidth, 72f), () => ChooseNight(false), null, 30);
             nightButton = MenuUi.Button(conditionRow.transform, "Night", Loc.Get("ui.condition.night"), Vector2.zero,
@@ -186,13 +188,106 @@ namespace SurvivalLife.UI
             Pin(dayButton, buttonWidth * 0.5f);
             Pin(nightButton, buttonWidth * 1.5f + 8f);
 
-            conditionText = MenuUi.Label(conditionRow.transform, "Condition", string.Empty, 24, TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero);
-            RectTransform box = conditionText.rectTransform;
+            conditionText = AddRowText(conditionRow, "Condition");
+        }
+
+        /// <summary>Ещё строка: уровень опасности I, II, III. Закрытые — серые с замком, рядом написано, что меняется и как открыть.</summary>
+        private void BuildDangerRow()
+        {
+            if (locationText == null)
+            {
+                return;
+            }
+            const float buttonWidth = 85f, step = buttonWidth + 8.5f;
+            dangerRow = AddRow("DangerRow", 2);
+            for (int i = 1; i <= session.DangerSettings.Max; i++)
+            {
+                int level = i;
+                Button button = MenuUi.Button(dangerRow.transform, "Danger" + level, RaidDangerText.Number(level), Vector2.zero,
+                    new Vector2(buttonWidth, 72f), () => ChooseDanger(level), null, 32);
+                Pin(button, buttonWidth * 0.5f + step * (level - 1));
+                ColorBlock colors = button.colors;
+                colors.disabledColor = Color.white; // серым кнопку красим сами
+                button.colors = colors;
+
+                var go = new GameObject("Lock", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(button.transform, false);
+                MenuUi.Rect(go, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -16f), new Vector2(26f, 26f));
+                var icon = go.GetComponent<Image>();
+                icon.sprite = Resources.Load<Sprite>("UI/TouchIcons/lock");
+                icon.color = new Color(0.66f, 0.63f, 0.57f);
+                icon.raycastTarget = false;
+                dangerButtons.Add(button);
+            }
+            dangerText = AddRowText(dangerRow, "Danger");
+        }
+
+        /// <summary>Строка под названием локации: слева кнопки, справа пояснение (<see cref="AddRowText"/>).</summary>
+        private GameObject AddRow(string rowName, int below)
+        {
+            const float height = 84f;
+            Transform location = locationText.transform.parent;
+            var row = new GameObject(rowName, typeof(RectTransform), typeof(LayoutElement));
+            row.transform.SetParent(location.parent, false);
+            row.transform.SetSiblingIndex(location.GetSiblingIndex() + below);
+            var size = row.GetComponent<LayoutElement>();
+            size.minHeight = height;
+            size.preferredHeight = height;
+            return row;
+        }
+
+        private static Text AddRowText(GameObject row, string textName)
+        {
+            const float left = 292f; // правее кнопок
+            Text text = MenuUi.Label(row.transform, textName, string.Empty, 24, TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero);
+            RectTransform box = text.rectTransform;
             box.anchorMin = Vector2.zero;
             box.anchorMax = Vector2.one;
-            box.offsetMin = new Vector2(buttonWidth * 2f + 28f, 0f);
+            box.offsetMin = new Vector2(left, 0f);
             box.offsetMax = Vector2.zero;
-            conditionText.lineSpacing = 0.9f;
+            text.lineSpacing = 0.9f;
+            return text;
+        }
+
+        private void ChooseDanger(int level)
+        {
+            session.ChooseDanger(session.SelectedLocation, level);
+            Refresh();
+        }
+
+        private void RefreshDanger(LocationData location, bool canGo)
+        {
+            if (dangerRow == null)
+            {
+                return;
+            }
+            dangerRow.SetActive(canGo && session.HasDanger(location));
+            if (!dangerRow.activeSelf)
+            {
+                return;
+            }
+            int open = session.OpenDanger(location), chosen = session.ChosenDanger(location);
+            for (int i = 0; i < dangerButtons.Count; i++)
+            {
+                Button button = dangerButtons[i];
+                bool locked = i + 1 > open;
+                button.interactable = !locked;
+                button.image.color = locked ? new Color(0.17f, 0.165f, 0.155f, 1f) : i + 1 == chosen ? MenuUi.AccentColor : MenuUi.ButtonColor;
+                Text number = button.GetComponentInChildren<Text>();
+                number.color = locked ? new Color(0.60f, 0.58f, 0.53f) : MenuUi.TextColor;
+                number.rectTransform.anchoredPosition = new Vector2(0f, locked ? 13f : 0f);
+                button.transform.Find("Lock").gameObject.SetActive(locked);
+            }
+            builder.Clear();
+            builder.Append("<b>").Append(RaidDangerText.Title(chosen)).Append("</b>");
+            if (open < session.DangerSettings.Max)
+            {
+                builder.Append("  <size=20>").Append(open == 1
+                    ? Loc.Format("ui.danger.next_first", RaidDangerText.Number(2))
+                    : Loc.Format("ui.danger.next", RaidDangerText.Number(open + 1), RaidDangerText.Number(open))).Append("</size>");
+            }
+            builder.Append('\n').Append(RaidDangerText.Rules(chosen, session.DangerSettings.RulesFor(chosen)));
+            SetText(dangerText, builder.ToString());
         }
 
         private static void Pin(Button button, float x)
@@ -317,6 +412,7 @@ namespace SurvivalLife.UI
                 startButton.image.color = canGo ? startColor : new Color(0.32f, 0.32f, 0.32f, startColor.a);
             }
             RefreshCondition(location, canGo);
+            RefreshDanger(location, canGo);
             bool many = session.Locations != null && session.Locations.Locations.Count > 1;
             if (locationPrev != null)
             {
@@ -457,6 +553,59 @@ namespace SurvivalLife.UI
 
         // ---------- Список ----------
 
+        /// <summary>Вещей бывает больше, чем влезает на экран: список листается, а кнопки «В РЕЙД» и «Отмена» видны всегда.</summary>
+        private void MakeScrollable()
+        {
+            if (rowTemplate == null || !rowTemplate.transform.parent.TryGetComponent(out grid))
+            {
+                return;
+            }
+            var list = (RectTransform)grid.transform;
+            var view = new GameObject("RowsView", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect), typeof(LayoutElement));
+            view.transform.SetParent(list.parent, false);
+            view.transform.SetSiblingIndex(list.GetSiblingIndex());
+            view.GetComponent<Image>().color = Color.clear; // принимает прокрутку и свайпы
+            list.SetParent(view.transform, false);
+            list.anchorMin = new Vector2(0f, 1f);
+            list.anchorMax = Vector2.one;
+            list.pivot = new Vector2(0.5f, 1f);
+            list.sizeDelta = list.anchoredPosition = Vector2.zero;
+            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll = view.GetComponent<ScrollRect>();
+            scroll.content = list;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 42f;
+            scrollHeight = view.GetComponent<LayoutElement>();
+            grid.spacing = new Vector2(4f, grid.spacing.y); // колонки шире: «броня 12%» не заезжает под «−»
+        }
+
+        /// <summary>Высота списка: сколько осталось на экране; половина следующей строки подсказывает, что есть ещё.</summary>
+        private void FitScroll()
+        {
+            if (scroll == null)
+            {
+                return;
+            }
+            const float margin = 24f;
+            const int minLines = 2;
+            var window = (RectTransform)scroll.transform.parent;
+            scrollHeight.minHeight = scrollHeight.preferredHeight = 0f;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(window);
+            float width = ((RectTransform)scroll.transform).rect.width;
+            if (width > 100f)
+            {
+                grid.cellSize = new Vector2((width - grid.spacing.x) * 0.5f, grid.cellSize.y); // лишнее обрезала бы маска
+            }
+            float room = ((RectTransform)window.parent).rect.height - margin - LayoutUtility.GetPreferredHeight(window);
+            float step = grid.cellSize.y + grid.spacing.y;
+            int lines = (shownItems.Count + 1) / 2;
+            float full = Mathf.Max(0f, lines * step - grid.spacing.y);
+            float fits = (Mathf.Max(minLines, Mathf.Floor(room / step + 0.5f)) - 0.5f) * step;
+            scrollHeight.minHeight = scrollHeight.preferredHeight = full <= room ? full : fits;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(window);
+        }
+
         private void Refresh()
         {
             if (!IsOpen || session == null)
@@ -526,6 +675,7 @@ namespace SurvivalLife.UI
                 builder.Append('\n').Append(Loc.Get("ui.loadout.emergency_ammo"));
             }
             SetText(slotsText, builder.ToString());
+            FitScroll();
         }
 
         /// <summary>Что показываем: всё, что можно взять в рейд и что есть при герое или на складе. Оружие → экипировка → патроны → броски → медицина.</summary>

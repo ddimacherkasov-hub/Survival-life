@@ -345,7 +345,7 @@ namespace SurvivalLife.Enemies
         private const float VolleyRange = 22f;
 
         /// <summary>Гранаты в связке слабее одиночных: их сразу несколько (barrageDamage — урон в центре, 0 — полный).</summary>
-        protected override void BarrageShot(Vector3 point) => ThrowGrenade(point, Hard.barrageDamage);
+        protected override void BarrageShot(Vector3 point) => ThrowGrenade(point, Hard.barrageDamage * RaidDanger.BossDamage);
 
         private void ThrowGrenade(Vector3 point, float fullDamage = 0f)
         {

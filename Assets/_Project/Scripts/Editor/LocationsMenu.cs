@@ -84,6 +84,31 @@ namespace SurvivalLife.EditorTools
             Debug.Log($"[Survival Life] Локации: создано {created}, в базе {database.Locations.Count}.");
         }
 
+        /// <summary>Уровни опасности: создаёт Resources/RaidDanger.asset, если его нет. Дальше числа правятся в самом ассете.</summary>
+        [MenuItem("Survival Life/Create Raid Danger Settings")]
+        public static void CreateRaidDanger()
+        {
+            const string path = "Assets/_Project/Resources/" + RaidDangerSettings.ResourcePath + ".asset";
+            if (AssetDatabase.LoadAssetAtPath<RaidDangerSettings>(path) != null)
+            {
+                Debug.Log("[Survival Life] Уровни опасности уже есть: " + path);
+                return;
+            }
+            var items = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            var settings = ScriptableObject.CreateInstance<RaidDangerSettings>();
+            foreach (string id in new[]
+            {
+                "rifle_fragment", "assault_rifle_fragment", "armor_plate", "medkit", "serum", "grenade", "ammo_grenade",
+            })
+            {
+                settings.valuables.Add(Item(items, id, RaidDangerSettings.ResourcePath));
+            }
+            settings.valuables.RemoveAll(item => item == null);
+            AssetDatabase.CreateAsset(settings, path);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Уровни опасности созданы: " + path);
+        }
+
         public static LocationDatabase GetOrCreateDatabase()
         {
             var database = AssetDatabase.LoadAssetAtPath<LocationDatabase>(DatabasePath);

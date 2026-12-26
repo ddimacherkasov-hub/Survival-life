@@ -74,6 +74,7 @@ namespace SurvivalLife.Raid
             RaidCondition condition = session.CurrentCondition;
             if (condition.IsPlain)
             {
+                RaidNotice.Show(DangerNotice(), NoticeSeconds); // уровень I — пусто, надписи не будет
                 return;
             }
             RaidConditions.Set(condition, session.ConditionSettings.RulesFor(condition));
@@ -105,7 +106,12 @@ namespace SurvivalLife.Raid
             }
         }
 
-        private void Start() => RaidNotice.Show(RaidConditionText.Title(condition) + "\n<size=26>" + RaidConditionText.Rules(condition) + "</size>", NoticeSeconds);
+        /// <summary>«Уровень опасности II» и чем он грозит; на первом — пусто.</summary>
+        private static string DangerNotice() => RaidDanger.Level > 1
+            ? RaidDangerText.Title(RaidDanger.Level) + "\n<size=26>" + Loc.Get("ui.danger.notice") + "</size>"
+            : string.Empty;
+
+        private void Start() => RaidNotice.Show((RaidDanger.Level > 1 ? DangerNotice() + "\n" : string.Empty) + RaidConditionText.Title(condition) + "\n<size=26>" + RaidConditionText.Rules(condition) + "</size>", NoticeSeconds);
 
         private void OnDestroy()
         {

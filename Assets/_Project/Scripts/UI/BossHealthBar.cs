@@ -146,10 +146,14 @@ namespace SurvivalLife.UI
             }
             if (nameText != null)
             {
-                nameText.text = Loc.Get(boss.NameKey) + " — " + Loc.Get(boss.DefeatedTextKey);
+                nameText.text = BossName() + " — " + Loc.Get(boss.DefeatedTextKey);
             }
             hideAt = Time.time + 3f;
         }
+
+        /// <summary>Имя, а на уровне опасности выше первого — ещё и он: «Бугай · II».</summary>
+        private string BossName() => Loc.Get(boss.NameKey) +
+            (SurvivalLife.Core.RaidDanger.Level > 1 ? " · " + RaidDangerText.Number(SurvivalLife.Core.RaidDanger.Level) : string.Empty);
 
         private void SetTitle(string phaseKey)
         {
@@ -157,7 +161,7 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            string title = Loc.Get(boss.NameKey);
+            string title = BossName();
             nameText.text = phaseKey != null ? title + " — " + Loc.Get(phaseKey) : title;
         }
 

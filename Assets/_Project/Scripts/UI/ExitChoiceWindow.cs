@@ -93,7 +93,8 @@ namespace SurvivalLife.UI
                 var place = new Vector2(x, y - RowStep * (i / 2 + 1));
                 if (targets.Contains(target))
                 {
-                    AddButton(panel, "Go_" + target.id, Loc.Get(target.nameKey), place, column, MenuUi.ButtonColor, () => zone.GoTo(target));
+                    int danger = SurvivalLife.Save.GameSession.Instance.TravelDanger(target);
+                    AddButton(panel, "Go_" + target.id, Loc.Get(target.nameKey) + (danger > 1 ? " · " + RaidDangerText.Number(danger) : string.Empty), place, column, MenuUi.ButtonColor, () => zone.GoTo(target));
                 }
                 else
                 {

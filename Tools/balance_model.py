@@ -140,20 +140,50 @@ QUARRY_GUARDS = ['shooter'] * 14 + ['brawler'] * 8 + ['sniper'] * 8  # 210×450:
 BOSS_EFFECTIVE = {'BossSorvanets': 0.8}  # Сорванец сбегает на 20% HP
 
 
-def ammo_report():
-    print('\nПатроны за рейд (%d убийств + босс; попадание %d%%, дробь %d%%): нужно / находишь, покрытие'
-          % (KILLS, HIT * 100, PELLET_HIT * 100))
+# ---------- уровни опасности (Resources/RaidDanger.asset) ----------
+def danger_levels():
+    """Числа уровней I, II, III и список ценного (имена ассетов предметов)."""
+    levels, valuables = [], []
+    for line in open(os.path.join(ROOT, '..', 'Resources', 'RaidDanger.asset'), encoding='utf-8'):
+        m = re.match(r'^  (- |  )(\w+): ([\d.]+)\s*$', line)
+        if m:
+            if m.group(1) == '- ':
+                levels.append({})
+            levels[-1][m.group(2)] = float(m.group(3))
+        g = re.match(r'^  - \{fileID: \d+, guid: (\w+)', line)
+        if g:
+            valuables.append(GUID.get(g.group(1), '?')[2:])
+    return levels, valuables
+
+
+def expect_at(name, level, valuables):
+    """expect() на уровне опасности: больше вещей, стопки крупнее, ценное чаще."""
+    lo, hi, ents = table(name)
+    worth = lambda it: it in valuables or f(A['I_' + it], 'rarity', 0) > 0
+    weights = [w * (level['rareWeight'] if worth(it) else 1) for it, _, _, w in ents]
+    rolls = (lo + hi) / 2 * level['lootRolls']
+    return {it: rolls * w / sum(weights) * (mn + mx) / 2 * (level['lootAmount'] if mx > 1 else 1)
+            for (it, mn, mx, _), w in zip(ents, weights)}
+
+
+def ammo_report(number=1):
+    levels, valuables = danger_levels()
+    level = levels[number - 1]
+    expect = lambda name: expect_at(name, level, valuables)
+    tough = lambda e, key: dict(e, maxHealth=str(f(e, 'maxHealth', 100) * level[key]))
+    print('\nПатроны за рейд, уровень опасности %d (%d убийств + босс; попадание %d%%, дробь %d%%): нужно / находишь, покрытие'
+          % (number, KILLS, HIT * 100, PELLET_HIT * 100))
     for loc, (lt, crates, zs, boss, mix) in LOCATIONS.items():
-        kills = 20 if loc == 'Quarry' else KILLS_BY_LOC.get(loc, KILLS)
+        kills = (20 if loc == 'Quarry' else KILLS_BY_LOC.get(loc, KILLS)) * level['zombies']
         need = {'9mm': 0.0, '12ga': 0.0, '7.62': 0.0}
         sup = dict(need)
         total_w = sum(zs.values())
         for wn, share in mix.items():
             w = W[wn]
-            n = sum(shots_exact(w, Z[z]) * zw / total_w for z, zw in zs.items()) * kills
-            n += shots_exact(w, Z[boss]) * BOSS_EFFECTIVE.get(boss, 1)
+            n = sum(shots_exact(w, tough(Z[z], 'enemyHealth')) * zw / total_w for z, zw in zs.items()) * kills
+            n += shots_exact(w, tough(Z[boss], 'bossHealth')) * BOSS_EFFECTIVE.get(boss, 1)
             if loc == 'Quarry':
-                n += sum(shots_exact(w, R[r], zombie=False) for r in QUARRY_GUARDS)
+                n += sum(shots_exact(w, tough(R[r], 'enemyHealth'), zombie=False) for r in QUARRY_GUARDS)
             need[WPOOL[wn]] += n * share
         for it, v in expect(lt).items():
             if it in POOL:
@@ -201,5 +231,6 @@ def combat_report():
 
 if __name__ == '__main__':
     combat_report()
-    ammo_report()
+    for danger in (1, 2, 3):
+        ammo_report(danger)
     fragments_report()

@@ -28,6 +28,7 @@ namespace SurvivalLife.Raid
         private ExitChoiceWindow choice;
         private bool arranged;
         private bool open;
+        private bool dangerShown;
         private float nextCheck;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -75,15 +76,21 @@ namespace SurvivalLife.Raid
                 Arrange();
                 return;
             }
-            if (open || Time.time < nextCheck)
+            if (dangerShown || Time.time < nextCheck)
             {
                 return;
             }
             nextCheck = Time.time + CheckInterval;
-            if (IsCleared)
+            if (!open && IsCleared)
             {
                 Open();
+                dangerShown = true; // об уровне скажет та же надпись
                 StartCoroutine(Announce());
+            }
+            else if (open && NewDanger > 1)
+            {
+                dangerShown = true; // выходы были открыты с начала рейда: победа на II открыла III
+                StartCoroutine(AnnounceDanger());
             }
         }
 
@@ -128,8 +135,20 @@ namespace SurvivalLife.Raid
         private IEnumerator Announce()
         {
             yield return new WaitForSeconds(NoticeDelay);
-            RaidNotice.Show(Loc.Get(GameSession.Instance.TravelTargets().Count > 0 ? "ui.raid.exits_open" : "ui.raid.exits_open_home"));
+            string text = Loc.Get(GameSession.Instance.TravelTargets().Count > 0 ? "ui.raid.exits_open" : "ui.raid.exits_open_home");
+            RaidNotice.Show(NewDanger > 1 ? text + "\n<size=28>" + DangerLine() + "</size>" : text);
         }
+
+        private IEnumerator AnnounceDanger()
+        {
+            yield return new WaitForSeconds(NoticeDelay);
+            RaidNotice.Show(DangerLine());
+        }
+
+        /// <summary>Уровень опасности, который открылся здесь в этом рейде; 0 — никакой.</summary>
+        private static int NewDanger => GameSession.Instance.NewDanger(GameSession.Instance.CurrentLocation);
+
+        private static string DangerLine() => Loc.Format("ui.danger.opened_here", RaidDangerText.Number(NewDanger));
 
         /// <summary>
         /// Свободное место рядом со стартом, куда можно дойти по прямой: сначала вбок, потом наискосок (в Карьере по бокам — опоры ворот).

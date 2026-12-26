@@ -193,6 +193,14 @@ namespace SurvivalLife.UI
             loot.Begin();
             // Новая локация — первой строкой: добычи бывает больше, чем видно без прокрутки
             AddOpened(loot, current, last.FirstPassed);
+            foreach (KeyValuePair<string, int> danger in last.OpenedDanger)
+            {
+                LocationData place = current.Locations != null ? current.Locations.GetById(danger.Key) : null;
+                if (place != null)
+                {
+                    loot.AddRow("<color=#FF9F45>" + Loc.Format("ui.base.danger_opened", Loc.Get(place.nameKey), RaidDangerText.Number(danger.Value)) + "</color>");
+                }
+            }
             if (!last.Survived)
             {
                 loot.AddRow(Loc.Get("ui.base.raid_failed_kept")); // тоже сверху, пока не прокрутил список потерь

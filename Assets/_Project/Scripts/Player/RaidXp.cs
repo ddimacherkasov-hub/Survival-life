@@ -29,7 +29,7 @@ namespace SurvivalLife.Player
             RaidXp tracker = FindAnyObjectByType<RaidXp>();
             if (tracker != null)
             {
-                tracker.Add(data.xpReward);
+                tracker.Add(SurvivalLife.Core.RaidDanger.ScaleXp(data.xpReward));
             }
         }
 
@@ -43,7 +43,7 @@ namespace SurvivalLife.Player
             RaidXp tracker = FindAnyObjectByType<RaidXp>();
             if (tracker != null)
             {
-                tracker.Add(amount);
+                tracker.Add(SurvivalLife.Core.RaidDanger.ScaleXp(amount));
             }
         }
 

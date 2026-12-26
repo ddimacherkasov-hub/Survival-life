@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Core;
 using SurvivalLife.Save;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -34,6 +35,7 @@ namespace SurvivalLife.Items
 
         /// <summary>
         /// Случайная добыча (пусто, если не выпал <see cref="lootChance"/>). Одинаковые предметы складываются.
+        /// На уровнях опасности II и III вещей больше и они лучше (<see cref="RaidDanger"/>).
         /// Чему ещё рано попадаться (<see cref="GameSession.CanBeFound"/>), того в таблице как будто нет.
         /// </summary>
         public List<ItemStack> Roll()
@@ -47,7 +49,7 @@ namespace SurvivalLife.Items
                 if (entry.item != null && GameSession.Instance.CanBeFound(entry.item))
                 {
                     open.Add(entry);
-                    totalWeight += entry.EffectiveWeight;
+                    totalWeight += WeightOf(entry);
                 }
             }
             if (totalWeight <= 0f || (lootChance < 1f && Random.value >= lootChance))
@@ -55,7 +57,7 @@ namespace SurvivalLife.Items
                 return result;
             }
 
-            int rolls = Random.Range(minRolls, Mathf.Max(minRolls, maxRolls) + 1);
+            int rolls = RaidDanger.ScaleRolls(Random.Range(minRolls, Mathf.Max(minRolls, maxRolls) + 1));
             for (int r = 0; r < rolls; r++)
             {
                 Entry picked = Pick(open, totalWeight);
@@ -64,7 +66,7 @@ namespace SurvivalLife.Items
                     continue;
                 }
 
-                int amount = Random.Range(picked.minAmount, Mathf.Max(picked.minAmount, picked.maxAmount) + 1);
+                int amount = RaidDanger.ScaleAmount(Random.Range(picked.minAmount, Mathf.Max(picked.minAmount, picked.maxAmount) + 1), picked.maxAmount <= 1);
                 ItemStack existing = result.Find(s => s.item == picked.item);
                 if (existing != null)
                 {
@@ -79,12 +81,15 @@ namespace SurvivalLife.Items
             return result;
         }
 
+        /// <summary>Вес с учётом уровня опасности рейда: ценное попадается чаще.</summary>
+        private static float WeightOf(Entry entry) => RaidDanger.ScaleWeight(entry.item, entry.EffectiveWeight);
+
         private static Entry Pick(List<Entry> open, float totalWeight)
         {
             float roll = Random.value * totalWeight;
             foreach (Entry entry in open)
             {
-                roll -= entry.EffectiveWeight;
+                roll -= WeightOf(entry);
                 if (roll <= 0f)
                 {
                     return entry;

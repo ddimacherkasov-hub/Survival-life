@@ -79,8 +79,8 @@ namespace SurvivalLife.Enemies
         /// <summary>Жёсткость босса из Data/Bosses; null — дерётся как задано в сцене.</summary>
         protected BossDifficulty Hard { get; private set; }
 
-        protected float SpeedMultiplier => (IsEnraged ? enragedSpeedMultiplier : 1f) * slowFactor * (Hard != null ? Hard.speed : 1f);
-        protected float CooldownMultiplier => (IsEnraged ? enragedCooldownMultiplier : 1f) *
+        protected float SpeedMultiplier => (IsEnraged ? enragedSpeedMultiplier : 1f) * slowFactor * RaidDanger.EnemySpeed * (Hard != null ? Hard.speed : 1f);
+        protected float CooldownMultiplier => (IsEnraged ? enragedCooldownMultiplier : 1f) * RaidDanger.BossCooldown *
                                               (Hard != null ? Hard.cooldown * (IsFrenzied ? Hard.frenzyCooldown : 1f) : 1f);
         /// <summary>Пора ли бить двойными ударами (второй топот, волна, веер).</summary>
         protected bool Combos => Hard != null && (IsEnraged || Hard.comboFromStart);
@@ -99,7 +99,7 @@ namespace SurvivalLife.Enemies
             if (data != null)
             {
                 Hard = data.bossDifficulty != null && data.bossDifficulty.enabled ? data.bossDifficulty : null;
-                health.Configure(data.maxHealth * (Hard != null ? Hard.health : 1f), data.aimPriority);
+                health.Configure(data.maxHealth * (Hard != null ? Hard.health : 1f) * RaidDanger.BossHealth, data.aimPriority);
                 if (TryGetComponent(out HitEffect hitEffect))
                 {
                     hitEffect.SetTint(data.BloodTint); // зелёная у Матки, тёмная у Пиромана
@@ -432,7 +432,7 @@ namespace SurvivalLife.Enemies
         /// <summary>Удары посыпались. Босс при этом свободен: идёт и бьёт дальше.</summary>
         protected void StartBarrage()
         {
-            barrageLeft = Hard.barrageShots + (IsFrenzied ? 2 : 0);
+            barrageLeft = Hard.barrageShots + RaidDanger.BossExtraBarrage + (IsFrenzied ? 2 : 0);
             barrageShot = 0;
             nextBarrageShot = Time.time;
             nextBarrage = Time.time + barrageLeft * Hard.barrageInterval + Hard.barrageCooldown * CooldownMultiplier;
@@ -464,13 +464,16 @@ namespace SurvivalLife.Enemies
         protected void BarrageDebris(Vector3 from, Vector3 point, Material material, GameObject model, float size, Action<Vector3> landed = null)
         {
             TelegraphMarker.Spawn(point, Hard.barrageRadius, Hard.barrageFlight, telegraphMaterial);
-            BossDebris.Launch(from, point, Hard.barrageFlight, Hard.barrageRadius, Hard.barrageDamage, material, size, landed, model);
+            BossDebris.Launch(from, point, Hard.barrageFlight, Hard.barrageRadius, Hard.barrageDamage * RaidDanger.BossDamage, material, size, landed, model);
         }
 
         // ---------- Помощники для атак ----------
 
-        /// <summary>Урон удара с учётом жёсткости босса.</summary>
-        protected float Damage(float amount) => amount * (Hard != null ? Hard.damage : 1f);
+        /// <summary>Урон удара с учётом жёсткости босса и уровня опасности.</summary>
+        protected float Damage(float amount) => amount * (Hard != null ? Hard.damage : 1f) * RaidDanger.BossDamage;
+
+        /// <summary>Урон удара по линии: на жёсткость не умножается, на уровень опасности — да.</summary>
+        protected float LineDamage => Hard != null ? Hard.lineDamage * RaidDanger.BossDamage : 0f;
 
         private Health trackedTarget;
         private Vector3 trackedPosition;

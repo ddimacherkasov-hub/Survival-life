@@ -303,7 +303,7 @@ namespace SurvivalLife.Enemies
 
         private void Bite()
         {
-            playerHealth.TakeDamage(grabDamage);
+            playerHealth.TakeDamage(grabDamage * SurvivalLife.Core.RaidDanger.EnemyDamage);
             SoundPlayer.PlayAt("punch", player.position);
             IsometricCameraFollow.ShakeMain(0.08f, 0.12f);
         }

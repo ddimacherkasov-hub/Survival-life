@@ -23,6 +23,8 @@ namespace SurvivalLife.Save
         public List<string> RescuedNames = new List<string>();
         /// <summary>id локации, которую герой в этом рейде прошёл впервые (открывает следующую); null — не прошёл.</summary>
         public string FirstPassed;
+        /// <summary>Какие уровни опасности открылись за рейд: id локации и новый уровень (поход бывает по нескольким).</summary>
+        public readonly List<KeyValuePair<string, int>> OpenedDanger = new List<KeyValuePair<string, int>>();
     }
 
     /// <summary>
@@ -168,6 +170,7 @@ namespace SurvivalLife.Save
                 scene = location.sceneName;
             }
             PlanCondition(location);
+            PlanDanger(location);
             pendingLoadout = PackForRaid();
             PrepareHeroHealth();
             LastRaid = null;
@@ -633,6 +636,7 @@ namespace SurvivalLife.Save
                     }
                 }
             }
+            ReportDanger(result);
             CarriedChanged?.Invoke();
             Save();
         }
@@ -869,6 +873,7 @@ namespace SurvivalLife.Save
             raidSafe.Clear();
             safe.Clear();
             inRaid = false;
+            chosenDanger.Clear();
             selectedLocationId = null;
             currentLocationId = null;
             kit.Clear();

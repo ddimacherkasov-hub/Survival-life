@@ -75,6 +75,7 @@ namespace SurvivalLife.Save
 
             pendingTrip = trip;
             currentLocationId = location.id;
+            currentDanger = TravelDanger(location);
             Save();
             SceneManager.LoadScene(location.sceneName);
             return true;

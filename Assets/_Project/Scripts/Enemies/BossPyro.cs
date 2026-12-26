@@ -249,7 +249,7 @@ namespace SurvivalLife.Enemies
             if (target != null && target.IsAlive
                 && InLine(target.transform.position, start, roadDirection, roadLength, Hard.lineWidth))
             {
-                target.TakeDamage(Hard.lineDamage);
+                target.TakeDamage(LineDamage);
                 BurnEffect.Apply(target, Damage(meleeBurnDps), meleeBurnDuration);
             }
             for (float along = RoadStep; along <= roadLength; along += RoadStep)

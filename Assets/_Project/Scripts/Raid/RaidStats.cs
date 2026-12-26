@@ -13,6 +13,7 @@ namespace SurvivalLife.Raid
     /// <item><c>kills_at:&lt;id локации&gt;</c> — убийства на локации: <c>kills_at:hospital</c>;</item>
     /// <item><c>boss_kills</c> — все убийства боссов (повторные тоже);</item>
     /// <item><c>boss_kills:&lt;id локации&gt;</c> — босс этой локации: <c>boss_kills:hospital</c>;</item>
+    /// <item><c>boss_kills:&lt;id локации&gt;:2</c> — он же на уровне опасности II (III — <c>:3</c>), сверх общего счётчика;</item>
     /// <item><c>kills_bat</c>, <c>kills_head</c> — добиты в ближнем бою (битой, топором, пилой), выстрелом в голову;</item>
     /// <item><c>crates</c> — обыскано ящиков.</item>
     /// </list>
@@ -69,6 +70,10 @@ namespace SurvivalLife.Raid
             {
                 // Босс — редкое событие, сохраняем сразу
                 session.AddStat(BossKills, 1, false);
+                if (session.CurrentDanger > 1)
+                {
+                    session.AddStat(GameSession.BossWinsKey(locationId ?? "unknown", session.CurrentDanger), 1, false);
+                }
                 session.AddStat(BossKillsAtPrefix + (locationId ?? "unknown"), 1, true);
             }
         }

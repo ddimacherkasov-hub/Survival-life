@@ -95,7 +95,7 @@ namespace SurvivalLife.Enemies
             health = GetComponent<Health>();
             if (data != null)
             {
-                health.Configure(data.maxHealth, data.aimPriority);
+                health.Configure(data.maxHealth * RaidDanger.EnemyHealth, data.aimPriority);
                 ammo = data.magazineSize;
                 visual = CharacterVisual.Attach(gameObject, data.skin, Scale); // 3D-модель, если есть
                 body = RaiderBody.Attach(visual, data);
@@ -246,7 +246,7 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
-            if (Vector3.Distance(transform.position, position) > radius * data.hearingMultiplier * RaidConditions.EnemyHearing)
+            if (Vector3.Distance(transform.position, position) > radius * data.hearingMultiplier * RaidDanger.EnemySenses * RaidConditions.EnemyHearing)
             {
                 return;
             }
@@ -643,7 +643,7 @@ namespace SurvivalLife.Enemies
             for (int i = 0; i < Mathf.Max(1, data.pellets); i++)
             {
                 Vector3 shot = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * dir;
-                RaiderBullet.Fire(origin, shot, data.bulletSpeed, data.damage, data.range, player, bulletMaterial,
+                RaiderBullet.Fire(origin, shot, data.bulletSpeed, data.damage * RaidDanger.EnemyDamage, data.range, player, bulletMaterial,
                     body != null ? body.Muzzle : (Vector3?)null, transform.position);
             }
             NoiseEvents.Emit(transform.position, data.shotNoiseRadius); // стрельба стягивает зомби
@@ -687,6 +687,7 @@ namespace SurvivalLife.Enemies
         {
             Vector3 start = transform.position + Vector3.up * 0.5f * Scale + transform.forward * 0.4f;
             ThrownProjectile grenade = Instantiate(grenadePrefab, start, Quaternion.identity);
+            grenade.DamageMultiplier *= RaidDanger.EnemyDamage;
             grenade.Launch(start, grenadeTarget, 1f);
             return grenade.gameObject;
         }
@@ -792,7 +793,7 @@ namespace SurvivalLife.Enemies
             Vector3 targetPoint = other.transform.position + Vector3.up * 0.3f;
             Vector3 to = targetPoint - eye;
             float distance = to.magnitude;
-            if (distance > data.sightDistance * RaidConditions.EnemySight)
+            if (distance > data.sightDistance * RaidDanger.EnemySenses * RaidConditions.EnemySight)
             {
                 return false;
             }

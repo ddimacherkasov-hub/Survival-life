@@ -272,7 +272,7 @@ namespace SurvivalLife.Enemies
             nextShriek = Time.time + Hard.lineCooldown * (IsEnraged ? 0.75f : 1f);
             if (target != null && target.IsAlive && ShriekHits(target.transform.position))
             {
-                target.TakeDamage(Hard.lineDamage);
+                target.TakeDamage(LineDamage);
                 if (target.TryGetComponent(out PlayerMovement movement))
                 {
                     movement.AddImpulse(shriekDirection * ShriekKnockback);

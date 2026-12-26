@@ -132,14 +132,14 @@ namespace SurvivalLife.Enemies
             }
 
             wanderSpeed = data.wanderSpeed;
-            investigateSpeed = data.investigateSpeed;
-            chaseSpeed = data.chaseSpeed;
-            sightDistance = data.sightDistance;
+            investigateSpeed = data.investigateSpeed * RaidDanger.EnemySpeed;
+            chaseSpeed = data.chaseSpeed * RaidDanger.EnemySpeed;
+            sightDistance = data.sightDistance * RaidDanger.EnemySenses;
             sightAngle = data.sightAngle;
-            hearingMultiplier = data.hearingMultiplier;
+            hearingMultiplier = data.hearingMultiplier * RaidDanger.EnemySenses;
             attackKind = data.attackKind;
             attackRange = data.attackRange;
-            attackDamage = data.attackDamage;
+            attackDamage = data.attackDamage * RaidDanger.EnemyDamage;
             attackCooldown = data.attackCooldown;
             projectileSpeed = data.projectileSpeed;
             bodyScale = data.scale;
@@ -154,7 +154,7 @@ namespace SurvivalLife.Enemies
                 : null;
             visual = CharacterVisual.Attach(gameObject, data.PickSkin(locationId), bodyScale);
 
-            health.Configure(data.maxHealth, data.aimPriority);
+            health.Configure(data.maxHealth * RaidDanger.EnemyHealth, data.aimPriority);
         }
 
         private void OnEnable()

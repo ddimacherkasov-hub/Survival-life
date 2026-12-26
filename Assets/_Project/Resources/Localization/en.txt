@@ -848,6 +848,15 @@ ui.condition.weather	Weather: {0}
 ui.condition.night_rules	Night: enemies see less, but there are more zombies. Richer crates
 ui.condition.rain_rules	Rain: enemies hear shots only up close
 ui.condition.fog_rules	Fog: everyone sees less far, auto-aim too
+ui.danger.title	Danger level {0}
+ui.danger.plain	Normal enemies, normal loot
+ui.danger.enemies	Enemies: health +{0}%, damage +{1}%, fiercer boss
+ui.danger.loot	Loot +{0}%, valuables +{1}% more often, XP +{2}%
+ui.danger.next_first	Beat the boss to unlock {0}
+ui.danger.next	Beat the boss on {1} to unlock {0}
+ui.danger.notice	Enemies are tougher and hit harder, but the loot is richer
+ui.danger.opened_here	Danger level {0} unlocked here
+ui.base.danger_opened	{0}: danger level {1} unlocked
 ui.location.locked_radio	All radio parts must be in the tower: {0} of {1}
 ui.location.locked_visit	Locked: first come back alive from {0}
 ui.location.locked_boss	Locked: defeat {0} first
