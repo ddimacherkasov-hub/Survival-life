@@ -857,9 +857,11 @@ ui.radio_event.away	Went after the signal. Back in {0}.
 ui.radio_event.trip	signal "{0}"
 ui.hero.button	Hero · lvl {0}
 ui.hero.button_points	Hero · lvl {0} (+{1})
+ui.hero.toast_points	Free skill points: {0}. Tap to spend them
 ui.base.raid_xp	Hero XP from the raid: +{0}
 ui.base.raid_rescued	Survivor rescued: {0} — waiting at the camp gate
 ui.base.raid_level_up	New level: {0}! Skill points: +{1} — "Hero" button
+ui.base.raid_points	Free skill points: {0} — "Hero" button
 ui.base.raid_xp_lost	Raid XP was lost.
 ui.loadout.carry_bonus	Backpack bigger by {0} — "Carry capacity" skill
 ui.trader.button	Trader
@@ -983,7 +985,9 @@ ui.condition.rain_rules	Rain: enemies hear shots only up close
 ui.condition.fog_rules	Fog: everyone sees less far, auto-aim too
 ui.danger.title	Danger level {0}
 ui.danger.plain	Normal enemies, normal loot
-ui.danger.enemies	Enemies: health +{0}%, damage +{1}%, fiercer boss
+ui.danger.enemies	Enemies: health +{0}%, damage +{1}%
+ui.danger.boss	Boss: health +{0}%, damage +{1}%
+ui.danger.boss_series	, hits per series +{0}
 ui.danger.loot	Loot +{0}%, valuables +{1}% more often, XP +{2}%
 ui.danger.next_first	Beat the boss to unlock {0}
 ui.danger.next	Beat the boss on {1} to unlock {0}
@@ -999,6 +1003,8 @@ ui.location.stolen_more	and {0} more
 ui.location.leader_away	Rascal is wounded — he's not in the camp
 ui.location.in_development	Unlocked, but the location is still in development
 ui.location.reward	the boss guards: {0}
+ui.location.reward_chance	 ({0}% chance)
+ui.location.reward_sure	 (guaranteed drop)
 ui.location.radio_cache	a cache by coordinates is here
 ui.radio.status	Radio parts installed: {0} of {1}
 ui.radio.next	Next: {0}, held by the boss of {1}
@@ -1354,6 +1360,9 @@ ui.raid.bag.drop	Drop
 ui.raid.bag.no_space	No room in the backpack
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	A radio tower part!
+ui.raid.part_dropped	A radio tower part dropped!
+ui.raid.part_missed	No part. Next time: {0}% chance
+ui.raid.part_next	No part. Next time for sure!
 ui.raid.bag.story_title	Carrying for the base (takes no space)
 ui.raid.bag.safe	Safe slots {0}/{1}
 ui.raid.bag.safe_hint	If you die, nothing in here is lost
@@ -1367,6 +1376,8 @@ ui.raid.xp	Lvl {0} · XP {1}/{2} · +{3} this raid
 ui.raid.xp_max	Lvl {0} (max) · +{1} this raid
 ui.raid.xp_points	Skill points: {0} ({key:bag})
 ui.raid.xp_points_touch	Skill points: {0}
+ui.raid.points_note	Skill points: {0}. Spend: backpack ({key:bag})
+ui.raid.points_note_touch	Skill points: {0}. Spend in backpack
 ui.skills.title	SKILLS
 ui.skills.header	Level {0} · free points: {1}
 ui.skills.xp	XP: {0}/{1} to next level. Raid XP counts once you are home

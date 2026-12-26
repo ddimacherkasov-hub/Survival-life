@@ -60,3 +60,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 60951d0e6d50c634d90e155cced3ef49, type: 2}
   - {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
   - {fileID: 11400000, guid: 97a6e479f3ef7fa439a3929800d15794, type: 2}
+  radioPartChances:
+  - 0.5
+  - 0.75
+  - 1

@@ -1,3 +1,4 @@
+using System.Collections;
 using SurvivalLife.Core;
 using SurvivalLife.Localization;
 using SurvivalLife.Player;
@@ -12,6 +13,8 @@ namespace SurvivalLife.UI
         [SerializeField] private RaidXp raidXp;
         [SerializeField] private Text text;
 
+        private const float RemindDelay = 5f; // после надписей о погоде и уровне опасности
+
         private HeroProgress progress;
 
         private void Start()
@@ -24,7 +27,22 @@ namespace SurvivalLife.UI
                 raidXp.Changed += Refresh;
             }
             Refresh();
+            StartCoroutine(Remind());
         }
+
+        /// <summary>Один раз, в начале рейда: очки остались с базы. Строка в ленте находок, бою не мешает.</summary>
+        private IEnumerator Remind()
+        {
+            yield return new WaitForSeconds(RemindDelay);
+            int points = progress.PointsToSpend;
+            if (points > 0 && FindAnyObjectByType<Raid.RaidLocation>() != null) // не в бою за базу
+            {
+                PickupFeed.Tell(Resources.Load<Sprite>("UI/TouchIcons/bag"),
+                    Loc.Format(IsTouch ? "ui.raid.points_note_touch" : "ui.raid.points_note", points));
+            }
+        }
+
+        private static bool IsTouch => FindAnyObjectByType<TouchControlsVisibility>() != null; // на телефоне клавиши Tab нет
 
         private void OnDestroy()
         {
@@ -49,10 +67,9 @@ namespace SurvivalLife.UI
             string line = progress.IsMaxLevel
                 ? Loc.Format("ui.raid.xp_max", progress.Level, pending)
                 : Loc.Format("ui.raid.xp", progress.Level, progress.Xp, progress.XpToNext, pending);
-            if (progress.UnspentPoints > 0)
+            if (progress.PointsToSpend > 0)
             {
-                bool touch = FindAnyObjectByType<TouchControlsVisibility>() != null; // на телефоне клавиши Tab нет
-                line += "   " + Loc.Format(touch ? "ui.raid.xp_points_touch" : "ui.raid.xp_points", progress.UnspentPoints);
+                line += "   <color=#FFC94D>" + Loc.Format(IsTouch ? "ui.raid.xp_points_touch" : "ui.raid.xp_points", progress.PointsToSpend) + "</color>";
             }
             text.text = line;
         }

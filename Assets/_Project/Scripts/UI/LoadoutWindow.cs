@@ -286,6 +286,7 @@ namespace SurvivalLife.UI
                     ? Loc.Format("ui.danger.next_first", RaidDangerText.Number(2))
                     : Loc.Format("ui.danger.next", RaidDangerText.Number(open + 1), RaidDangerText.Number(open))).Append("</size>");
             }
+            dangerRow.GetComponent<LayoutElement>().minHeight = dangerRow.GetComponent<LayoutElement>().preferredHeight = chosen > 1 ? 112f : 84f;
             builder.Append('\n').Append(RaidDangerText.Rules(chosen, session.DangerSettings.RulesFor(chosen)));
             SetText(dangerText, builder.ToString());
         }
@@ -475,6 +476,9 @@ namespace SurvivalLife.UI
                     // Босса уже победили, а деталь не выпала — видно, куда за ней вернуться
                     builder.Append(" · ").Append(Loc.Format(session.IsLocationPassed(location)
                         ? "ui.location.reward_left" : "ui.location.reward", Loc.Get(location.radioPartReward.nameKey)));
+                    float chance = session.RadioPartChance(location.radioPartReward, location.id);
+                    builder.Append(chance >= 1f ? Loc.Get("ui.location.reward_sure")
+                        : Loc.Format("ui.location.reward_chance", Mathf.RoundToInt(chance * 100f)));
                 }
                 // Записаны координаты тайника (вышка, 8.3) — вернись отсюда живым
                 if (radioEvents == null)

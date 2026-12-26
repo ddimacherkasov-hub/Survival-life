@@ -98,6 +98,24 @@ namespace SurvivalLife.Player
             return def != null && UnspentPoints > 0 && GetPoints(skillId) < def.maxPoints;
         }
 
+        /// <summary>Свободные очки, которые есть куда вложить: все навыки полные — 0, напоминать незачем.</summary>
+        public int PointsToSpend
+        {
+            get
+            {
+                if (UnspentPoints <= 0 || settings == null)
+                {
+                    return 0;
+                }
+                int room = 0;
+                foreach (HeroSkillDefinition def in settings.skills)
+                {
+                    room += def != null ? Mathf.Max(0, def.maxPoints - GetPoints(def.id)) : 0;
+                }
+                return Mathf.Min(UnspentPoints, room);
+            }
+        }
+
         public bool TryAddPoint(string skillId)
         {
             if (!CanAddPoint(skillId))

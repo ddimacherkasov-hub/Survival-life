@@ -68,6 +68,16 @@ namespace SurvivalLife.UI
             }
         }
 
+        /// <summary>То же из любого места рейда; ленты на экране нет — ничего.</summary>
+        public static void Tell(Sprite icon, string text)
+        {
+            var feed = FindAnyObjectByType<PickupFeed>();
+            if (feed != null)
+            {
+                feed.Note(icon, text);
+            }
+        }
+
         /// <summary>Строка не о вещи: «В дневнике: Бронированный». Висит дольше находок, в бою её легко проглядеть.</summary>
         public void Note(Sprite icon, string text)
         {

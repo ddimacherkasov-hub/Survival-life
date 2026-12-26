@@ -67,6 +67,13 @@ namespace SurvivalLife.Core
         [Tooltip("Ценное, хоть редкость у него и обычная: фрагменты, бронепластины, аптечки. Попадается чаще (rareWeight)")]
         public List<ItemData> valuables = new List<ItemData>();
 
+        [Tooltip("Шанс детали для радио с 1-й, 2-й, 3-й… победы над боссом, пока её нет; дальше — как у последней. Уровень опасности не важен")]
+        public float[] radioPartChances = { 0.5f, 0.75f, 1f };
+
+        /// <summary>Шанс детали, если побед над этим боссом уже <paramref name="wins"/>.</summary>
+        public float RadioPartChance(int wins) => radioPartChances == null || radioPartChances.Length == 0
+            ? 1f : Mathf.Clamp01(radioPartChances[Mathf.Clamp(wins, 0, radioPartChances.Length - 1)]);
+
         public int Max => Mathf.Max(1, levels.Length);
 
         public RaidDangerLevel RulesFor(int level) =>

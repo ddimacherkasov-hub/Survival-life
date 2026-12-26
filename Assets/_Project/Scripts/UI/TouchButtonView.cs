@@ -1,5 +1,6 @@
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
+using SurvivalLife.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.OnScreen;
@@ -11,7 +12,7 @@ namespace SurvivalLife.UI
     /// Внешний вид экранной кнопки: крашеная железная кнопка (<see cref="UiPlate"/>, UiControls.shader), иконка
     /// (Resources/UI/TouchIcons, рисует Tools/touch_icons.py) и подсказки прямо на кнопке:
     /// огонь — патроны «12 / 30», перезарядка — кольцо прогресса и пульс при пустом магазине,
-    /// граната и аптечка — сколько осталось, смена оружия — тусклая, если ствол один.
+    /// граната и аптечка — сколько осталось, рюкзак — свободные очки навыков, смена оружия — тусклая, если ствол один.
     /// Ставится сам на все кнопки холста (<see cref="SkinAll"/> из <see cref="TouchControlsVisibility"/>):
     /// пересоздавать сцены не нужно. Кнопка определяется по имени объекта (FireButton, ReloadButton…).
     /// </summary>
@@ -22,7 +23,7 @@ namespace SurvivalLife.UI
         private static Color ProgressColor => new Color(1f, 0.86f, 0.42f);
         private static Color EmptyColor => new Color(1f, 0.45f, 0.35f);
 
-        private enum Kind { Other, Fire, Reload, Grenade, Heal, Swap, Cycle }
+        private enum Kind { Other, Fire, Reload, Grenade, Heal, Swap, Cycle, Bag }
 
         private Kind kind;
         private RectTransform visual;
@@ -94,6 +95,7 @@ namespace SurvivalLife.UI
             if (name.StartsWith("Heal")) return Kind.Heal;
             if (name.StartsWith("Swap")) return Kind.Swap;
             if (name.StartsWith("Cycle")) return Kind.Cycle;
+            if (name.StartsWith("Bag")) return Kind.Bag;
             return Kind.Other;
         }
 
@@ -107,7 +109,8 @@ namespace SurvivalLife.UI
                 case Kind.Heal: return "heal";
                 case Kind.Swap: return "swap";
                 case Kind.Cycle: return "cycle";
-                default: return name.StartsWith("Bag") ? "bag" : name.StartsWith("Melee") ? "melee" : null;
+                case Kind.Bag: return "bag";
+                default: return name.StartsWith("Melee") ? "melee" : null;
             }
         }
 
@@ -151,15 +154,16 @@ namespace SurvivalLife.UI
                 label = AddText(Child("Ammo", visual, new Vector2(0f, -size * 0.29f), new Vector2(size * 0.8f, size * 0.2f)),
                     Mathf.RoundToInt(size * 0.14f));
             }
-            if (kind == Kind.Grenade || kind == Kind.Heal)
+            if (kind == Kind.Grenade || kind == Kind.Heal || kind == Kind.Bag)
             {
                 float d = size * 0.4f;
                 RectTransform b = Child("Badge", visual, new Vector2(size * 0.36f, size * 0.36f), new Vector2(d, d));
-                Color rim = Color.Lerp(paint, Color.white, 0.15f);
+                Color rim = kind == Kind.Bag ? HeroButton.BadgeColor : Color.Lerp(paint, Color.white, 0.15f);
                 rim.a = 1f;
                 AddPlate(b, UiPlate.Kind.Badge, rim);
                 badge = AddText(Child("Count", b, Vector2.zero, Vector2.zero, stretch: true), Mathf.RoundToInt(d * 0.55f));
                 badgeRoot = b.gameObject;
+                badgeRoot.SetActive(kind != Kind.Bag); // очки навыков бывают не всегда
             }
         }
 
@@ -218,6 +222,14 @@ namespace SurvivalLife.UI
                         badge.text = HealingCount().ToString();
                     }
                     usable = badge.text != "0";
+                    break;
+                case Kind.Bag:
+                    if (time >= nextCount)
+                    {
+                        int points = HeroProgress.Instance.PointsToSpend; // навыки открываются из рюкзака
+                        badge.text = points.ToString();
+                        badgeRoot.SetActive(points > 0);
+                    }
                     break;
                 case Kind.Swap when shooter != null:
                     usable = shooter.Weapons.Count > 1;

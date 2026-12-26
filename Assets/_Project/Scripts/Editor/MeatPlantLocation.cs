@@ -930,7 +930,6 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("lootTable").objectReferenceValue = loot;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
             so.FindProperty("radioPart").objectReferenceValue = ctx.Items.GetById("radio_copper_coil");
-            so.FindProperty("radioPartChance").floatValue = 0.5f;
             so.FindProperty("telegraphMaterial").objectReferenceValue = telegraphMat;
             so.FindProperty("stunIndicator").objectReferenceValue = stun.gameObject;
             so.FindProperty("chainMaterial").objectReferenceValue = steelMat;

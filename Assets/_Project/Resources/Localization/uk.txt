@@ -857,9 +857,11 @@ ui.radio_event.away	Пішли на сигнал. Повернуться чер�
 ui.radio_event.trip	сигнал «{0}»
 ui.hero.button	Герой · рів. {0}
 ui.hero.button_points	Герой · рів. {0} (+{1})
+ui.hero.toast_points	Вільні очки навичок: {0}. Натисни, щоб вкласти
 ui.base.raid_xp	Досвід героя за рейд: +{0}
 ui.base.raid_rescued	Врятовано вцілілого: {0} — чекає біля воріт табору
 ui.base.raid_level_up	Новий рівень: {0}! Очок навичок: +{1} — кнопка «Герой»
+ui.base.raid_points	Вільні очки навичок: {0} — кнопка «Герой»
 ui.base.raid_xp_lost	Досвід за рейд згорів.
 ui.loadout.carry_bonus	Рюкзак більший на {0} — навичка «Вантажопідйомність»
 ui.trader.button	Торговець
@@ -983,7 +985,9 @@ ui.condition.rain_rules	Дощ: вороги чують постріли лиш�
 ui.condition.fog_rules	Туман: усі бачать ближче, автоприціл теж
 ui.danger.title	Рівень небезпеки {0}
 ui.danger.plain	Звичайні вороги, звичайна здобич
-ui.danger.enemies	Вороги: здоров'я +{0}%, шкода +{1}%, бос лютіший
+ui.danger.enemies	Вороги: здоров'я +{0}%, шкода +{1}%
+ui.danger.boss	Бос: здоров'я +{0}%, шкода +{1}%
+ui.danger.boss_series	, ударів у серії +{0}
 ui.danger.loot	Здобичі +{0}%, цінне частіше на {1}%, досвід +{2}%
 ui.danger.next_first	{0} відкриє перемога над босом
 ui.danger.next	{0} відкриє перемога над босом на {1}
@@ -999,6 +1003,8 @@ ui.location.stolen_more	і ще {0}
 ui.location.leader_away	Шибеник поранений — його в таборі немає
 ui.location.in_development	Відкрито, але локація ще в розробці
 ui.location.reward	бос охороняє: {0}
+ui.location.reward_chance	 (шанс {0}%)
+ui.location.reward_sure	 (випаде точно)
 ui.location.radio_cache	тут схованка за координатами
 ui.radio.status	Деталей радіо встановлено: {0} з {1}
 ui.radio.next	Наступна: {0} — у боса, локація «{1}»
@@ -1354,6 +1360,9 @@ ui.raid.bag.drop	Викинути
 ui.raid.bag.no_space	У рюкзаку немає місця
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	Деталь для радіовежі!
+ui.raid.part_dropped	Випала деталь для радіовежі!
+ui.raid.part_missed	Деталі немає. Наступного разу шанс {0}%
+ui.raid.part_next	Деталі немає. Наступного разу точно!
 ui.raid.bag.story_title	Із собою для бази (місця не займає)
 ui.raid.bag.safe	Сейв-слоти {0}/{1}
 ui.raid.bag.safe_hint	Загинеш — звідси нічого не пропаде
@@ -1367,6 +1376,8 @@ ui.raid.xp	Рів. {0} · досвід {1}/{2} · +{3} за рейд
 ui.raid.xp_max	Рів. {0} (максимум) · +{1} за рейд
 ui.raid.xp_points	Очки навичок: {0} ({key:bag})
 ui.raid.xp_points_touch	Очки навичок: {0}
+ui.raid.points_note	Очки навичок: {0}. Вклади: рюкзак ({key:bag})
+ui.raid.points_note_touch	Очки навичок: {0}. Вклади в рюкзаку
 ui.skills.title	НАВИЧКИ
 ui.skills.header	Рівень {0} · вільних очок: {1}
 ui.skills.xp	Досвід: {0}/{1} до наступного рівня. Досвід за рейд зараховується вдома

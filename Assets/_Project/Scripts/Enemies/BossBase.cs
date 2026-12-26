@@ -40,9 +40,8 @@ namespace SurvivalLife.Enemies
         [Header("Лут")]
         [SerializeField] private LootTable lootTable;
         [SerializeField] private ItemPickup pickupPrefab;
-        [Tooltip("Деталь для радио (сюжет)")]
+        [Tooltip("Деталь для радио (сюжет). Шансы — Resources/RaidDanger.asset")]
         [SerializeField] private ItemData radioPart;
-        [Range(0f, 1f)] [SerializeField] private float radioPartChance = 0.5f;
 
         [Header("Предупреждения")]
         [SerializeField] protected Material telegraphMaterial;
@@ -326,11 +325,36 @@ namespace SurvivalLife.Enemies
                 }
             }
 
-            if (radioPart != null && !PlayerHasRadioPart() && Random.value < radioPartChance)
+            DropRadioPart();
+        }
+
+        /// <summary>Вызывать до <see cref="SurvivalLife.Raid.RaidStats.RecordKill"/>: эта победа в прошлые ещё не входит.</summary>
+        private void DropRadioPart()
+        {
+            if (radioPart == null || PlayerHasRadioPart())
             {
-                SpawnPickup(radioPart, 1, 1.2f);
-                Debug.Log("[Boss] Выпала деталь для радио: " + radioPart.devName);
+                return;
             }
+            GameSession session = GameSession.Instance;
+            float chance = session.RadioPartChance(radioPart, locationId);
+            if (chance >= 1f || Random.value < chance)
+            {
+                // Не за стеной и не в машине: до детали герой должен дойти
+                Vector2 offset = Random.insideUnitCircle * 1.2f;
+                Vector3 point = transform.position + new Vector3(offset.x, 0f, offset.y);
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit from, 3f, NavMesh.AllAreas))
+                {
+                    point = NavMesh.Raycast(from.position, from.position + new Vector3(offset.x, 0f, offset.y), out NavMeshHit wall, NavMesh.AllAreas)
+                        ? wall.position : from.position + new Vector3(offset.x, 0f, offset.y);
+                }
+                Instantiate(pickupPrefab, new Vector3(point.x, 0.35f, point.z), Quaternion.identity).Setup(radioPart, 1);
+                UI.PickupFeed.Tell(radioPart.icon, Localization.Loc.Get("ui.raid.part_dropped"));
+                return;
+            }
+            float next = session.DangerSettings.RadioPartChance(session.WinsAt(locationId) + 1);
+            UI.PickupFeed.Tell(radioPart.icon, next < 1f
+                ? Localization.Loc.Format("ui.raid.part_missed", Mathf.RoundToInt(next * 100f))
+                : Localization.Loc.Get("ui.raid.part_next"));
         }
 
         /// <summary>Деталь уже есть (в рейде, в рюкзаке героя, на складе или стоит в радиовышке) — второй раз не выпадает.</summary>

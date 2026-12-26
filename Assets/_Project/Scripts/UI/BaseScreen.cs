@@ -359,17 +359,19 @@ namespace SurvivalLife.UI
             if (!survived)
             {
                 builder.Append("\n\n").Append(Loc.Get("ui.base.raid_xp_lost"));
-                return;
             }
-            if (progress.LastRaidXp <= 0)
+            else if (progress.LastRaidXp > 0)
             {
-                return;
+                builder.Append("\n\n").Append(Loc.Format("ui.base.raid_xp", progress.LastRaidXp));
             }
-            builder.Append("\n\n").Append(Loc.Format("ui.base.raid_xp", progress.LastRaidXp));
-            if (progress.LastRaidLevels > 0)
+            if (survived && progress.LastRaidXp > 0 && progress.LastRaidLevels > 0)
             {
                 int points = progress.LastRaidLevels * (progress.Settings != null ? progress.Settings.pointsPerLevel : 0);
                 builder.Append('\n').Append(Loc.Format("ui.base.raid_level_up", progress.Level, points));
+            }
+            else if (progress.PointsToSpend > 0)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.base.raid_points", progress.PointsToSpend)); // остались с прошлых раз
             }
         }
 

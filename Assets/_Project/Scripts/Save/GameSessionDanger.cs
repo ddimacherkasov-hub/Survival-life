@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SurvivalLife.Core;
+using SurvivalLife.Items;
 using UnityEngine;
 
 namespace SurvivalLife.Save
@@ -58,6 +59,18 @@ namespace SurvivalLife.Save
         /// <summary>Счётчик побед: <c>boss_kills:junkyard</c> — всего, <c>boss_kills:junkyard:2</c> — на уровне II.</summary>
         public static string BossWinsKey(string locationId, int level) =>
             Raid.RaidStats.BossKillsAtPrefix + locationId + (level > 1 ? ":" + level : string.Empty);
+
+        // ---------- Деталь для радио ----------
+
+        /// <summary>
+        /// Шанс детали со следующей победы над этим боссом: растёт с каждой победой (<see cref="RaidDangerSettings.radioPartChances"/>),
+        /// 0 — деталь уже есть. Считаем по счётчику побед, поэтому старые сохранения тоже знают, кому не везло.
+        /// </summary>
+        public float RadioPartChance(ItemData part, string locationId) =>
+            part == null || HasRadioPart(part) ? 0f : DangerSettings.RadioPartChance(WinsAt(locationId));
+
+        /// <summary>Побед над боссом локации. Самые старые сохранения помнят только «побеждён» — это одна.</summary>
+        public int WinsAt(string locationId) => Mathf.Max(BossWinsAt(locationId, 1), IsBossDefeated(locationId) ? 1 : 0);
 
         /// <summary>Уровень, выбранный на сборах для этой локации.</summary>
         public int ChosenDanger(LocationData location) =>

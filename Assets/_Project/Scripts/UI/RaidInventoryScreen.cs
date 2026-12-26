@@ -78,6 +78,7 @@ namespace SurvivalLife.UI
         private Text safeButtonText;
         private Text equipButtonText;
         private Text skillsButtonText;
+        private static Color SkillsColor => new Color(0.55f, 0.45f, 0.15f);
 
         private readonly List<Cell> equipCells = new List<Cell>();
         private readonly List<Cell> backpackCells = new List<Cell>();
@@ -397,7 +398,8 @@ namespace SurvivalLife.UI
             }
             if (skillsButtonText != null)
             {
-                int points = HeroProgress.Instance.UnspentPoints;
+                int points = HeroProgress.Instance.PointsToSpend;
+                skillsButtonText.GetComponentInParent<Button>(true).image.color = points > 0 ? MenuUi.AccentColor : SkillsColor;
                 skillsButtonText.text = points > 0
                     ? Loc.Format("ui.raid.bag.skills_points", points)
                     : Loc.Get("ui.raid.bag.skills");
@@ -718,7 +720,7 @@ namespace SurvivalLife.UI
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, 30f, -20f, 260f, 56f);
 
-            Button skills = CreateButton("Skills", t, Loc.Get("ui.raid.bag.skills"), new Color(0.55f, 0.45f, 0.15f), OpenSkills);
+            Button skills = CreateButton("Skills", t, Loc.Get("ui.raid.bag.skills"), SkillsColor, OpenSkills);
             skillsButtonText = skills.GetComponentInChildren<Text>();
             Place((RectTransform)skills.transform, 300f, -18f, 320f, 60f);
 

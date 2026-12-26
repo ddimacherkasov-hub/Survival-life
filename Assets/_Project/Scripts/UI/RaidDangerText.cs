@@ -11,14 +11,19 @@ namespace SurvivalLife.UI
 
         public static string Title(int level) => Loc.Format("ui.danger.title", Number(level));
 
-        /// <summary>Чем этот уровень отличается от первого: враги и добыча.</summary>
+        /// <summary>Чем этот уровень отличается от первого: враги, босс и добыча.</summary>
         public static string Rules(int level, RaidDangerLevel rules)
         {
             if (level <= 1)
             {
                 return Loc.Get("ui.danger.plain");
             }
-            return Loc.Format("ui.danger.enemies", Percent(rules.enemyHealth), Percent(rules.enemyDamage)) + "\n" +
+            string boss = Loc.Format("ui.danger.boss", Percent(rules.bossHealth), Percent(rules.bossDamage));
+            if (rules.bossExtraBarrage > 0)
+            {
+                boss += Loc.Format("ui.danger.boss_series", rules.bossExtraBarrage);
+            }
+            return Loc.Format("ui.danger.enemies", Percent(rules.enemyHealth), Percent(rules.enemyDamage)) + "\n" + boss + "\n" +
                    Loc.Format("ui.danger.loot", Percent(rules.lootRolls * rules.lootAmount), Percent(rules.rareWeight), Percent(rules.xp));
         }
 
