@@ -1,0 +1,178 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.treatment_plant.1_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 186.5,
+       "h": 56.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.treatment_plant.2_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 219.9,
+       "y": 28.7,
+       "w": 104.1,
+       "h": 46.6
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "3_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.treatment_plant.3_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 185.1,
+       "h": 51.4
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.treatment_plant.4_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 216.2,
+       "h": 51.4
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.treatment_plant.5_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 239.8,
+       "y": 33.4,
+       "w": 88.4,
+       "h": 25.3
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.treatment_plant.6_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 279.1,
+       "h": 56.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f900c619aa4badb34200e6c1637ce1, type: 3}
+  m_Name: hospital
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.ComicData
+  pages:
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: 56c0e4dceaf81bd44848440bfad0352f, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.hospital.1_1
+        kind: 0
+        size: 22
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 179.2
+          height: 56
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: 20120b736d457e54d9e9150be787bcd2, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.hospital.2_1
+        kind: 1
+        size: 19
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 62.2
+          y: 41.4
+          width: 83.6
+          height: 25.3
+      patches: []
+    - image: {fileID: 2800000, guid: 611e5cd9594d9784992ee4f36df026f9, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.hospital.3_1
+        kind: 0
+        size: 20
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 266.9
+          height: 51.4
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: a5b5ecdf765906948994927a81c4c3ed, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.hospital.4_1
+        kind: 0
+        size: 20
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 200.9
+          y: 13
+          width: 139.1
+          height: 74.6
+      patches: []
+    - image: {fileID: 2800000, guid: 672cce133828ecd49b0414ebb6f3a68f, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.hospital.5_1
+        kind: 1
+        size: 19
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 183.6
+          y: 30.1
+          width: 153.2
+          height: 67.8
+      patches: []
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: 51750ec6251d4f84d837c9adc9f5fd12, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.hospital.6_1
+        kind: 0
+        size: 22
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 211.1
+          height: 56
+      - key: comic.hospital.6_2
+        kind: 1
+        size: 21
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 369.2
+          y: 42.2
+          width: 133.7
+          height: 27.5
+      patches: []
+  fadeTime: 0.35
+  lastButtonKey: ui.pause.resume

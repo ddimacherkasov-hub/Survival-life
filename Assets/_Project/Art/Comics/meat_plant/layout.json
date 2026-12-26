@@ -1,0 +1,191 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.meat_plant.1_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 169.7,
+       "h": 56.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.meat_plant.2_1",
+       "kind": "cap",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 196.6,
+       "y": 13,
+       "w": 143.4,
+       "h": 49.1
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "3_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.meat_plant.3_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 246.2,
+       "y": 34.7,
+       "w": 75.7,
+       "h": 46.6
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.meat_plant.4_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 229.3,
+       "h": 74.6
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.meat_plant.5_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 53.3,
+       "y": 38.1,
+       "w": 173.5,
+       "h": 67.8
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.meat_plant.6_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 221.7,
+       "h": 56.0
+      },
+      {
+       "key": "comic.meat_plant.6_2",
+       "kind": "think",
+       "size": 21,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 341.0,
+       "y": 58.5,
+       "w": 158.1,
+       "h": 51.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}

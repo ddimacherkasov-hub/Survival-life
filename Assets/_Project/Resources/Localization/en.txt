@@ -1448,6 +1448,46 @@ comic.final.10_1	Willy...\nI heard on the\nradio...\nthere's a cure at\nthe city
 comic.final.10_2	We'll get to\nthe base, then hit\nthe hospital.\nI'll save you,\nGrandpa!
 comic.final.10_3	THE STORY IS JUST BEGINNING...
 comic.final.10_4	TO BE CONTINUED.
+comic.junkyard.1_1	THE JUNKYARD.\nAFTER THE FIGHT.
+comic.junkyard.2_1	He was huge...\nBut he fell\nlike the rest.
+comic.junkyard.3_1	GRANDPA WROTE HE CAME\nHERE FOR RADIO PARTS.
+comic.junkyard.4_1	His handwriting...\nHe was here!
+comic.junkyard.5_1	“HUGE, SLOW,\nTHROWS SCRAP.\nI BARELY\nGOT AWAY...”
+comic.junkyard.6_1	THE SIGNAL LEADS ON,\nINTO THE CITY.
+comic.junkyard.6_2	Hang on, Grandpa.\nI'm coming for you.
+comic.meat_plant.1_1	THE MEAT PLANT.\nMAIN HALL.
+comic.meat_plant.2_1	THE CHAIN IS\nSILENT NOW.
+comic.meat_plant.3_1	Anyone\nalive?..
+comic.meat_plant.4_1	THEY FOLLOWED\nTHE SIGNAL. AND STOPPED\nFOR THE NIGHT.
+comic.meat_plant.5_1	...it's safe here...\ncome to us...\nha-ha-ha...
+comic.meat_plant.6_1	SOMEONE CALLS THEM.\nAND NO ONE MAKES IT.
+comic.meat_plant.6_2	Grandpa followed\nthat voice too...
+comic.hospital.1_1	THE HOSPITAL.\nTHE SCREAM DIED.
+comic.hospital.2_1	Doctor...
+comic.hospital.3_1	EVERYONE WAS EVACUATED.\nSHE STAYED WITH THE SICK.
+comic.hospital.4_1	SHE CALLED\nFOR HELP.\nDAY AFTER DAY.
+comic.hospital.5_1	It's over, Doctor.\nNo need to scream\nanymore.
+comic.hospital.6_1	BEYOND THE CITY\nTHE SKY WAS ON FIRE.
+comic.hospital.6_2	The oil depot...
+comic.oil_depot.1_1	THE OIL DEPOT.\nHE BURNED OUT.
+comic.oil_depot.2_1	A VALVE WHEEL ON HIS BELT.\nHE CARRIED IT TO THE END.
+comic.oil_depot.3_1	HE RAN TO SHUT OFF\nTHE FUEL. TOO LATE.
+comic.oil_depot.4_1	I'll finish it\nfor you...
+comic.oil_depot.5_1	ONE LESS\nFIRE.
+comic.oil_depot.6_1	THE SMOKE CLEARED.\nTHE WATER BELOW\nWAS GLOWING.
+comic.oil_depot.6_2	Water doesn't\nglow like that...
+comic.treatment_plant.1_1	TREATMENT PLANT.\nTHE NEST IS QUIET.
+comic.treatment_plant.2_1	I won't leave\na single one.
+comic.treatment_plant.3_1	BARRELS FROM\nFACILITY “QUARRY-4”.
+comic.treatment_plant.4_1	DUMPED HERE LONG\nBEFORE THE OUTBREAK.
+comic.treatment_plant.5_1	Music?..
+comic.treatment_plant.6_1	LIGHTS ACROSS THE RIVER.\nSOMEONE AWAITED A CROWD.
+comic.raider_camp.1_1	THE OLD QUARRY.\nTHE LEADER IS HIT.
+comic.raider_camp.2_1	Not bad, farmer!\nSee you again!
+comic.raider_camp.3_1	THE SMOKE CLEARED.\nHE WAS GONE.
+comic.raider_camp.4_1	OUR FARM\nWAS ON THE MAP.
+comic.raider_camp.5_1	You won't get\nthe farm.
+comic.raider_camp.6_1	HE'LL BE BACK.\nBUT NOW WE'LL BE READY.
 ui.intro.next	Next
 ui.intro.start	Start
 ui.intro.skip	Skip

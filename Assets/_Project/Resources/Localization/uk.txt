@@ -1448,6 +1448,46 @@ comic.final.10_1	Віллі...\nя чув по рації...\nу міськом�
 comic.final.10_2	Ми дістанемося\nбази, а потім —\nдо шпиталю.\nЯ врятую тебе,\nдіду!
 comic.final.10_3	ІСТОРІЯ ТІЛЬКИ ПОЧИНАЄТЬСЯ...
 comic.final.10_4	ДАЛІ БУДЕ.
+comic.junkyard.1_1	АВТОЗВАЛИЩЕ.\nПІСЛЯ БОЮ.
+comic.junkyard.2_1	Здоровий був...\nА впав,\nяк усі.
+comic.junkyard.3_1	ДІД ПИСАВ, ЩО ШУКАВ\nТУТ ДЕТАЛІ ДЛЯ РАЦІЇ.
+comic.junkyard.4_1	Його почерк...\nВін був тут!
+comic.junkyard.5_1	«ЗДОРОВЕННИЙ,\nПОВІЛЬНИЙ,\nЖБУРЛЯЄ УЛАМКИ.\nЛЕДЬ УТІК...»
+comic.junkyard.6_1	СИГНАЛ ВЕДЕ ДАЛІ,\nУ МІСТО.
+comic.junkyard.6_2	Тримайся, дідусю.\nЯ йду за тобою.
+comic.meat_plant.1_1	М'ЯСОКОМБІНАТ.\nГОЛОВНИЙ ЦЕХ.
+comic.meat_plant.2_1	ЛАНЦЮГ БІЛЬШЕ\nНЕ ДЗВЕНИТЬ.
+comic.meat_plant.3_1	Є хто\nживий?..
+comic.meat_plant.4_1	ВОНИ ЙШЛИ НА СИГНАЛ.\nІ ЗУПИНИЛИСЯ\nПЕРЕНОЧУВАТИ.
+comic.meat_plant.5_1	...тут безпечно...\nприходьте...\nха-ха-ха...
+comic.meat_plant.6_1	ХТОСЬ КЛИЧЕ ЇХ.\nІ НІХТО НЕ ДОХОДИТЬ.
+comic.meat_plant.6_2	Дід теж пішов\nна цей голос...
+comic.hospital.1_1	ЛІКАРНЯ.\nКРИК ОБІРВАВСЯ.
+comic.hospital.2_1	Лікарко...
+comic.hospital.3_1	КОЛИ ВСІХ ВИВОЗИЛИ,\nВОНА ЛИШИЛАСЯ З ХВОРИМИ.
+comic.hospital.4_1	ВОНА КЛИКАЛА\nНА ДОПОМОГУ.\nДЕНЬ ЗА ДНЕМ.
+comic.hospital.5_1	Усе, лікарко.\nБільше не треба\nкричати.
+comic.hospital.6_1	ЗА МІСТОМ\nПАЛАЛО НЕБО.
+comic.hospital.6_2	Нафтобаза...
+comic.oil_depot.1_1	НАФТОБАЗА.\nВІН ДОГОРІВ.
+comic.oil_depot.2_1	НА ПОЯСІ ВЕНТИЛЬ.\nВІН НОСИВ ЙОГО ДО КІНЦЯ.
+comic.oil_depot.3_1	ВІН БІГ ПЕРЕКРИТИ\nПАЛЬНЕ. НЕ ВСТИГ.
+comic.oil_depot.4_1	Я закінчу\nза тебе...
+comic.oil_depot.5_1	ОДНІЄЮ ПОЖЕЖЕЮ\nМЕНШЕ.
+comic.oil_depot.6_1	ДИМ РОЗВІЯВСЯ.\nВНИЗУ СВІТИЛАСЯ\nВОДА.
+comic.oil_depot.6_2	Вода так\nне світиться...
+comic.treatment_plant.1_1	ОЧИСНІ СПОРУДИ.\nГНІЗДО ЗАТИХЛО.
+comic.treatment_plant.2_1	Жодної\nне залишу.
+comic.treatment_plant.3_1	БОЧКИ З ОБ'ЄКТА\n«КАР'ЄР-4».
+comic.treatment_plant.4_1	ЇХ ЗЛИВАЛИ СЮДИ.\nЗАДОВГО ДО СПАЛАХУ.
+comic.treatment_plant.5_1	Музика?..
+comic.treatment_plant.6_1	ЗА РІЧКОЮ СЯЯЛИ ВОГНІ.\nХТОСЬ ЧЕКАВ ГЛЯДАЧІВ.
+comic.raider_camp.1_1	СТАРИЙ КАР'ЄР.\nВАТАЖКА ПОРАНЕНО.
+comic.raider_camp.2_1	Непогано, фермере!\nЩе побачимось!
+comic.raider_camp.3_1	ДИМ РОЗСІЯВСЯ.\nЙОГО ВЖЕ НЕ БУЛО.
+comic.raider_camp.4_1	НА КАРТІ БУЛА\nНАША ФЕРМА.
+comic.raider_camp.5_1	Ферму ви\nне отримаєте.
+comic.raider_camp.6_1	ВІН ПОВЕРНЕТЬСЯ.\nАЛЕ ТЕПЕР МИ ЧЕКАЄМО.
 ui.intro.next	Далі
 ui.intro.start	Почати
 ui.intro.skip	Пропустити

@@ -1,0 +1,191 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.hospital.1_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 179.2,
+       "h": 56.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.hospital.2_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 62.2,
+       "y": 41.4,
+       "w": 83.6,
+       "h": 25.3
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "3_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.hospital.3_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 266.9,
+       "h": 51.4
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.hospital.4_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 200.9,
+       "y": 13,
+       "w": 139.1,
+       "h": 74.6
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.hospital.5_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 183.6,
+       "y": 30.1,
+       "w": 153.2,
+       "h": 67.8
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.hospital.6_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 211.1,
+       "h": 56.0
+      },
+      {
+       "key": "comic.hospital.6_2",
+       "kind": "say",
+       "size": 21,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 369.2,
+       "y": 42.2,
+       "w": 133.7,
+       "h": 27.5
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}

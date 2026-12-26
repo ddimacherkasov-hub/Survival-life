@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f900c619aa4badb34200e6c1637ce1, type: 3}
+  m_Name: treatment_plant
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.ComicData
+  pages:
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: 273451c8b985db4408102123b0561482, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.treatment_plant.1_1
+        kind: 0
+        size: 22
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 186.5
+          height: 56
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: 43e4bccf545074e43bfb6b28776aea93, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.treatment_plant.2_1
+        kind: 1
+        size: 19
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 219.9
+          y: 28.7
+          width: 104.1
+          height: 46.6
+      patches: []
+    - image: {fileID: 2800000, guid: 50bda7a6fc9f44d49bae7de2f2ac984a, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.treatment_plant.3_1
+        kind: 0
+        size: 20
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 185.1
+          height: 51.4
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: 89b8c6f2b580853469fc0e1808a18817, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.treatment_plant.4_1
+        kind: 0
+        size: 20
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 216.2
+          height: 51.4
+      patches: []
+    - image: {fileID: 2800000, guid: fd04bd1614605a64695d35e9fc84de5e, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.treatment_plant.5_1
+        kind: 1
+        size: 19
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 239.8
+          y: 33.4
+          width: 88.4
+          height: 25.3
+      patches: []
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: cb94582e72bf1a4418e1a727bc84267e, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.treatment_plant.6_1
+        kind: 0
+        size: 22
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 279.1
+          height: 56
+      patches: []
+  fadeTime: 0.35
+  lastButtonKey: ui.pause.resume

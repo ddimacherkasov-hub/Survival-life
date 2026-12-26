@@ -1,0 +1,182 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f900c619aa4badb34200e6c1637ce1, type: 3}
+  m_Name: oil_depot
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.ComicData
+  pages:
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: 7564e991d5ae0ac47b76ca0881ba8f09, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.oil_depot.1_1
+        kind: 0
+        size: 22
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 157.6
+          height: 56
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: 7b2f4b533365c964db51dd0b2219296d, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.oil_depot.2_1
+        kind: 0
+        size: 20
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 247.8
+          height: 51.4
+      patches: []
+    - image: {fileID: 2800000, guid: 82235fb129a2ecf42b13ef0a577c840c, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.oil_depot.3_1
+        kind: 0
+        size: 20
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 202.6
+          height: 51.4
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: b1a2fb58be2174646bc1a723afd11fa3, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.oil_depot.4_1
+        kind: 1
+        size: 19
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 225.3
+          y: 32.7
+          width: 85.4
+          height: 46.6
+      patches: []
+    - image: {fileID: 2800000, guid: 3bf0c5115602ca64e9e85a5d48f8972e, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.oil_depot.5_1
+        kind: 0
+        size: 18
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 156.5
+          height: 46.8
+      patches: []
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: 66999aa6b43ddd94ab5727341e5c6b85, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.oil_depot.6_1
+        kind: 0
+        size: 18
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 18
+          y: 13
+          width: 167.9
+          height: 67.6
+      - key: comic.oil_depot.6_2
+        kind: 1
+        size: 21
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 303.4
+          y: 44.5
+          width: 137.3
+          height: 51
+      patches: []
+  fadeTime: 0.35
+  lastButtonKey: ui.pause.resume

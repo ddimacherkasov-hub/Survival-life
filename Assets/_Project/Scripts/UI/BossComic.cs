@@ -8,13 +8,16 @@ using UnityEngine.SceneManagement;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Комикс после первой победы над боссом локации: Resources/Comics/&lt;id локации&gt;. Нет такого — ничего не происходит.
+    /// Комикс после победы над боссом локации, один раз за прохождение: Resources/Comics/&lt;id локации&gt;. Нет такого — ничего не происходит.
     /// Ставит себя сам при загрузке рейда, сцены пересоздавать не нужно. Рейд на время показа стоит на паузе и идёт дальше после него.
     /// </summary>
     public class BossComic : MonoBehaviour
     {
         /// <summary>Дать боссу упасть, а игроку — увидеть «ПОВЕРЖЕН».</summary>
         private const float Delay = 2.6f;
+
+        private const string ShownPrefix = "comic:";
+        private const string FinaleLocation = "amusement_park";
 
         private BossBase boss;
         private string locationId;
@@ -30,7 +33,7 @@ namespace SurvivalLife.UI
         {
             foreach (BossBase found in FindObjectsByType<BossBase>())
             {
-                if (!string.IsNullOrEmpty(found.LocationId) && !GameSession.Instance.IsBossDefeated(found.LocationId))
+                if (IsDue(found.LocationId))
                 {
                     var comic = new GameObject("BossComic").AddComponent<BossComic>();
                     comic.boss = found;
@@ -38,6 +41,18 @@ namespace SurvivalLife.UI
                     found.Defeated += comic.OnDefeated;
                 }
             }
+        }
+
+        /// <summary>
+        /// Комикс этой локации в прохождении ещё не показан. Отметка — счётчик <c>comic:&lt;id локации&gt;</c>: по «босс побеждён»
+        /// судить нельзя, Сорванца можно только ранить. В старых сохранениях счётчика нет, и комикс покажется при следующей победе;
+        /// но после победы над Конферансье дед уже найден, и комиксы о дороге к нему (все, кроме Сорванца) больше не нужны.
+        /// </summary>
+        public static bool IsDue(string locationId)
+        {
+            GameSession session = GameSession.Instance;
+            return !string.IsNullOrEmpty(locationId) && session.GetStat(ShownPrefix + locationId) == 0 &&
+                   (locationId == GameSession.RaiderCampId || !session.IsBossDefeated(FinaleLocation));
         }
 
         private void OnDestroy()
@@ -62,6 +77,7 @@ namespace SurvivalLife.UI
                 yield break;
             }
 
+            GameSession.Instance.AddStat(ShownPrefix + locationId);
             var pause = FindAnyObjectByType<PauseMenu>();
             if (pause != null)
             {

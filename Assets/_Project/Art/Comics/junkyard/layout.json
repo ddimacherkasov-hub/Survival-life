@@ -1,0 +1,191 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.junkyard.1_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 168.9,
+       "h": 56.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.junkyard.2_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 190.0,
+       "y": 28.1,
+       "w": 144.1,
+       "h": 67.8
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "3_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.junkyard.3_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 247.1,
+       "h": 51.4
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.junkyard.4_1",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 193.7,
+       "y": 38.7,
+       "w": 143.3,
+       "h": 46.6
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.junkyard.5_1",
+       "kind": "cap",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 158.6,
+       "h": 83.9
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.junkyard.6_1",
+       "kind": "cap",
+       "size": 22,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 18,
+       "y": 13,
+       "w": 237.9,
+       "h": 56.0
+      },
+      {
+       "key": "comic.junkyard.6_2",
+       "kind": "say",
+       "size": 21,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 284.4,
+       "y": 70.5,
+       "w": 175.3,
+       "h": 51.0
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}
