@@ -21,8 +21,9 @@ MonoBehaviour:
   noiseRadius: 3
   bleedDps: 0
   bleedTime: 0
-  swingSound: throw
-  hitSound: punch
+  swingSound: bat_swing
+  swingPeak: 0.14
+  hitSound: nails_hit
   hitTime: 0.24
   swingTime: 0.55
   cooldown: 0.8

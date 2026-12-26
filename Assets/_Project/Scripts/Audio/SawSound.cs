@@ -33,6 +33,10 @@ namespace SurvivalLife.Audio
             {
                 SoundPlayer.Play("chainsaw_start");
             }
+            else if (!isRunning && running && SoundPlayer.Library != null && SoundPlayer.Library.Find("chainsaw_stop") != null)
+            {
+                SoundPlayer.Play("chainsaw_stop");
+            }
             running = isRunning;
             cutting = isCutting;
         }

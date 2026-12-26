@@ -72,8 +72,10 @@ namespace SurvivalLife.Combat
         public float bleedTime;
 
         [Header("Звук")]
-        public string swingSound = "throw";
-        public string hitSound = "punch";
+        public string swingSound = "bat_swing";
+        [Tooltip("На какой секунде свист громче всего: это место ставим на сам удар")]
+        public float swingPeak = 0.14f;
+        public string hitSound = "bat_hit";
 
         [Header("Время, секунд")]
         [Tooltip("Через сколько бита попадает по врагу")]

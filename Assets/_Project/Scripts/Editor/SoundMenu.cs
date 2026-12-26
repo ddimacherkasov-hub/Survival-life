@@ -109,7 +109,7 @@ namespace SurvivalLife.EditorTools
             {
                 foreach (Match m in Regex.Matches(File.ReadAllText(file),
                              "\"((?:shot|reload|weapon|dry|throw|explosion|flame|hit|body|stomp|acid|punch|step|zombie|brute|larva|spit|bag|" +
-                             "hero|raider|chainsaw|heartbeat|heal|pickup|crate|rummage|exit|switch|valve|gate|steam|siren|car|fence|march|loop|build|quest|" +
+                             "hero|raider|chainsaw|slash|bat|axe|nails|saw|heartbeat|heal|pickup|crate|rummage|exit|switch|valve|gate|steam|siren|car|fence|march|loop|build|quest|" +
                              "radio|trader|night|dawn|ui|far|amb|music)(?:_[a-z_]+)?)\""))
                 {
                     used.Add(m.Groups[1].Value);
@@ -246,7 +246,8 @@ namespace SurvivalLife.EditorTools
                 case "shot_turret": cue.volume = 0.45f; cue.cooldown = 0.06f; cue.maxVoices = 4; break;
                 case "flame_shot": cue.volume = 0.45f; cue.cooldown = 0.35f; cue.maxVoices = 2; break;
                 case "explosion": cue.volume = 1f; cue.minDistance = 12f; cue.maxDistance = 60f; cue.priority = 5; cue.maxVoices = 3; break;
-                case "weapon_swap": case "dry_fire": case "throw": case "slash_swing": cue.volume = 0.5f; cue.priority = 70; break;
+                case "weapon_swap": case "dry_fire": case "throw": cue.volume = 0.5f; cue.priority = 70; break;
+                case "slash_swing": case "bat_swing": case "axe_swing": cue.volume = 0.8f; cue.priority = 60; break;
                 case "stomp": cue.volume = 0.9f; cue.minDistance = 9f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "acid_geyser": cue.minDistance = 7f; break;
                 case "step_zombie_dirt": case "step_zombie_grass": case "step_zombie_concrete":

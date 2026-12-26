@@ -21,8 +21,9 @@ MonoBehaviour:
   noiseRadius: 5
   bleedDps: 0
   bleedTime: 0
-  swingSound: throw
-  hitSound: punch
+  swingSound: axe_swing
+  swingPeak: 0.2
+  hitSound: axe_hit
   hitTime: 0.42
   swingTime: 0.86
   cooldown: 1.35

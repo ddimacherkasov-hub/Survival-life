@@ -197,6 +197,36 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 160
+  - id: axe_hit
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 127e9f874fafbc84897a1bc0c9dcc457, type: 3}
+    - {fileID: 8300000, guid: fdf74b93fbe0c804799e68783dd2ac3a, type: 3}
+    - {fileID: 8300000, guid: 09f5d58035b35c44d80736a372c9f4d5, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: axe_swing
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 416d1501311f97946a77cef6a84a890e, type: 3}
+    - {fileID: 8300000, guid: dbb64ecfd3068d345ad0108d4c619c7d, type: 3}
+    - {fileID: 8300000, guid: 2124bc297313cdd4c8f7ca8402f99b27, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 70
   - id: bag_burst
     channel: 2
     clips:
@@ -210,6 +240,36 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 120
+  - id: bat_hit
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 34d0aff0751ad564d8547d1bc174278d, type: 3}
+    - {fileID: 8300000, guid: 5b75fbb0bc6e2bf40b39efb0d80b05cd, type: 3}
+    - {fileID: 8300000, guid: b2cc9f924a0db0d4a8fa32fc3bc7a09d, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
+  - id: bat_swing
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 08a98eb5c1ecacd4290c52dd12468f7c, type: 3}
+    - {fileID: 8300000, guid: 0cb8f5eb3191ac64bb4eb2f5dcf39941, type: 3}
+    - {fileID: 8300000, guid: 11e6cea7a2e24744ea1050fe0ceaee9e, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 70
   - id: body_fall
     channel: 2
     clips:
@@ -727,6 +787,19 @@ MonoBehaviour:
     channel: 2
     clips:
     - {fileID: 8300000, guid: a3e49deddf4682449b417226721d50af, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: chainsaw_stop
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0e93d857310b12c4ba88db897adb39a8, type: 3}
     volume: 0.75
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -1365,6 +1438,21 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 0
+  - id: nails_hit
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a2ba078b023a9f34ca381ae407bd4754, type: 3}
+    - {fileID: 8300000, guid: a64bde7bf114ce74fa4157965c2f3992, type: 3}
+    - {fileID: 8300000, guid: 36b18e9ff1cb48847848be597e565f04, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
   - id: night_alarm
     channel: 2
     clips:
@@ -1570,6 +1658,21 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 80
+  - id: saw_hit
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 58052752c3f58ec45b0f2d7d3dad8e85, type: 3}
+    - {fileID: 8300000, guid: 2d0c2d022747fed4a8c30d961253ac7a, type: 3}
+    - {fileID: 8300000, guid: a4ecbcb8726b17f46ba45660400c4041, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
   - id: shot_assault
     channel: 2
     clips:
@@ -1771,7 +1874,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: e131cf5260bdd8445ab35edb89b3de5d, type: 3}
     - {fileID: 8300000, guid: 8c4cf9dffb170de47af0dcd19d5d35d3, type: 3}
     - {fileID: 8300000, guid: efce9852e73b5814fb59143c31c1f4c8, type: 3}
-    volume: 0.5
+    volume: 0.8
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 6

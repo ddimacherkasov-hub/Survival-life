@@ -107,6 +107,6 @@
 
 ## Свои звуки (26.12, оружие)
 
-`shot_wasp`, `shot_scar`, `shot_combat`, `shot_launcher`, `reload_launcher` — свои миксы из CC0-выстрелов выше плюс синтез; `chainsaw_start`, `loop_chainsaw`, `loop_chainsaw_cut` — синтез с нуля.
+`shot_wasp`, `shot_scar`, `shot_combat`, `shot_launcher`, `reload_launcher` — свои миксы из CC0-выстрелов выше плюс синтез; `chainsaw_start`, `loop_chainsaw`, `loop_chainsaw_cut` — синтез с нуля. `slash_swing`, `slash_hit`, `axe_swing`, `bat_swing`, `saw_hit`, `chainsaw_stop` — синтез с нуля; `axe_hit`, `bat_hit`, `nails_hit` — синтез плюс `punch` из таблицы выше.
 
 Новый звук добавил — допиши строку сюда. Берём только CC0 или своё: репозиторий открытый.

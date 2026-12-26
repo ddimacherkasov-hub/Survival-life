@@ -19,6 +19,9 @@ MonoBehaviour:
   maxTargets: 3
   push: 0.15
   noiseRadius: 24
+  swingSound: 
+  swingPeak: 0.14
+  hitSound: saw_hit
   hitTime: 0
   swingTime: 0.2
   cooldown: 0.2

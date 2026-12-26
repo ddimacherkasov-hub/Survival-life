@@ -22,6 +22,7 @@ MonoBehaviour:
   bleedDps: 12
   bleedTime: 4
   swingSound: slash_swing
+  swingPeak: 0.075
   hitSound: slash_hit
   hitTime: 0.17
   swingTime: 0.42
