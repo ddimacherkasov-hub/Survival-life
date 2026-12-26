@@ -31,5 +31,7 @@ MonoBehaviour:
   moveSpeed: 1
   model: {fileID: 5175223410706026545, guid: 0816bf50b07807d49a58eeb1dd6333ab, type: 3}
   sheath: {fileID: 3341310225769203092, guid: b941bb68e32fbe341821ac1b310b9193, type: 3}
+  swing: 2
+  handGap: 0.1
   backPosition: {x: 0.2, y: 0.29, z: -0.2}
   backRotation: {x: 34.804016, y: 90, z: 180}

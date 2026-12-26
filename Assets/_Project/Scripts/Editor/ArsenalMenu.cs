@@ -64,12 +64,11 @@ namespace SurvivalLife.EditorTools
                 case "CombatShotgun": return Gun(0.138f, 0.976f, -0.080f, -0.006f, 0.470f, 0.010f);
                 case "GrenadeLauncher": return Gun(0.138f, 0.648f, -0.080f, -0.002f, 0.420f, 0.000f);
                 case "Chainsaw":
-                    // Левая сверху на дуге перед мотором: пальцы вперёд, большой — вправо
+                    // Середины рукоятей, +Y — к большому пальцу: задняя стоит с наклоном вперёд, передняя дуга лежит поперёк
                     return new[]
                     {
-                        new Point("TriggerHand", 0.064f, -0.026f, -0.114f, TriggerTurn),
-                        new Point("Support", -0.015f, 0.331f, 0.075f,
-                            Quaternion.LookRotation(Vector3.forward, Vector3.right) * Quaternion.Euler(90f, 0f, 0f)),
+                        new Point("TriggerHand", 0f, 0.05f, -0.045f, Quaternion.Euler(28f, 0f, 0f)),
+                        new Point("Support", 0f, 0.286f, 0.188f, Quaternion.Euler(0f, 0f, -90f)),
                     };
                 case "AttSilencer": return new[] { new Point("Muzzle", 0f, 0f, 0.212f) };
                 case "AttGrip":

@@ -9,6 +9,14 @@ namespace SurvivalLife.Combat
         Saw,
     }
 
+    /// <summary>Как идёт взмах: сбоку, сверху вниз или наискось. Только вид, кого заденет — решают reach и arc.</summary>
+    public enum MeleeSwing
+    {
+        Side,
+        Chop,
+        Slash,
+    }
+
     /// <summary>
     /// Ближний бой (<see cref="PlayerMelee"/>). Бита, которая всегда с героем, — Resources/Melee/Bat.asset; остальное надевают
     /// в слот «Ближний бой» (<see cref="Items.ItemData.melee"/>), ассеты — Data/Items/ME_*.asset.
@@ -63,6 +71,9 @@ namespace SurvivalLife.Combat
         public GameObject model;
         [Tooltip("Ножны, если есть: остаются на спине, когда клинок в руках. Оси — как у модели")]
         public GameObject sheath;
+        public MeleeSwing swing;
+        [Tooltip("Насколько левая рука ниже правой на рукояти, метров")]
+        public float handGap = 0.1f;
         [Tooltip("За спиной, относительно груди")]
         public Vector3 backPosition = new Vector3(0.12f, 0.1f, -0.2f);
         public Vector3 backRotation = new Vector3(0f, 0f, 150f);

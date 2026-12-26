@@ -58,6 +58,7 @@ namespace SurvivalLife.Combat
         private readonly Dictionary<MeleeWeaponData, Transform> models = new Dictionary<MeleeWeaponData, Transform>();
         private BatPose pose;
         private SawPose sawPose;
+        private HandleGrip grip;
         private Transform sheath;                  // ножны: на спине всегда, даже пока клинок в руках
         private Transform posed;                   // на какую модель собрана поза
         private float startTime = float.NegativeInfinity;
@@ -442,12 +443,18 @@ namespace SurvivalLife.Combat
             if (posed != model)
             {
                 posed = model;
-                pose = data.kind == MeleeKind.Swing ? new BatPose(visual.Animator, model) : null;
-                sawPose = data.kind == MeleeKind.Saw ? new SawPose(visual.Animator, model) : null;
+                grip?.Close(0f);
+                grip = new HandleGrip(visual.Animator);
+                pose = data.kind == MeleeKind.Swing ? new BatPose(visual.Animator, model, data, grip) : null;
+                sawPose = data.kind == MeleeKind.Saw ? new SawPose(visual.Animator, model, grip) : null;
             }
             float time = Time.time - startTime;
             float weight = sawPose != null ? sawPose.Apply(Direction, IsSawing, Time.time < cutUntil)
                 : time < data.swingTime ? pose.Apply(Direction, time, data.hitTime, data.swingTime) : 0f;
+            if (weight <= 0f)
+            {
+                grip.Close(0f);
+            }
             bool inHands = weight > 0.5f;
             visual.SetHeldVisible(!inHands);
             // Бита вместо пустой пилы видна только в руках, сама пила остаётся за спиной

@@ -19,6 +19,10 @@ MonoBehaviour:
   maxTargets: 6
   push: 1.2
   noiseRadius: 5
+  bleedDps: 0
+  bleedTime: 0
+  swingSound: throw
+  hitSound: punch
   hitTime: 0.42
   swingTime: 0.86
   cooldown: 1.35
@@ -26,5 +30,8 @@ MonoBehaviour:
   bossDamage: 1
   moveSpeed: 1
   model: {fileID: 3608489660049874775, guid: 6c0995f6e571c9847af14edf4bf2827d, type: 3}
+  sheath: {fileID: 0}
+  swing: 1
+  handGap: 0.13
   backPosition: {x: 0.14, y: -0.28, z: -0.2}
   backRotation: {x: 21.16126, y: 270, z: -0.00000091550817}

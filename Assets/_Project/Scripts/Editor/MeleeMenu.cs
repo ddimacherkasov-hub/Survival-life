@@ -45,6 +45,8 @@ namespace SurvivalLife.EditorTools
                 {
                     Hit(m, 90f, 2.2f, 170f, 6, 1.2f, 5f);
                     Time(m, 0.42f, 0.86f, 1.35f);
+                    m.swing = MeleeSwing.Chop;
+                    m.handGap = 0.13f;
                     // Лезвием вбок, головой над плечом
                     m.backPosition = new Vector3(0.14f, -0.28f, -0.2f);
                     m.backRotation = Quaternion.LookRotation(new Vector3(-0.93f, -0.36f, 0f), new Vector3(-0.36f, 0.93f, 0f)).eulerAngles;
@@ -74,6 +76,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Hit(m, 46f, 2.15f, 140f, 3, 0.3f, 2f);
                     Time(m, 0.17f, 0.42f, 0.5f);
+                    m.swing = MeleeSwing.Slash;
                     m.bleedDps = 12f;
                     m.bleedTime = 4f;
                     m.bossDamage = 0.6f;
