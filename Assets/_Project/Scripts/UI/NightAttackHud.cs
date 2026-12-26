@@ -185,7 +185,7 @@ namespace SurvivalLife.UI
             }
             NightAttackReport report = attacks.Report;
             reportTitle.text = attacks.ReportTitle(report);
-            reportTitle.color = NightAttackController.IsHardHold(report) ? new Color(1f, 0.82f, 0.4f) // жёлтым: с трудом, но без потерь
+            reportTitle.color = NightAttackController.IsHardHold(report) ? new Color(1f, 0.82f, 0.4f) // жёлтым: с трудом, но отогнали
                 : report.breach ? new Color(1f, 0.55f, 0.5f) : new Color(0.6f, 1f, 0.6f);
             reportText.text = attacks.ReportText(report);
             reportRoot.SetActive(true);

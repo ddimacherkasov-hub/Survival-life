@@ -1766,5 +1766,6 @@ ui.defense.side.1	зі сходу
 ui.defense.side.2	з півдня
 ui.defense.side.3	із заходу
 ui.defense.won	Орду відбито!
+ui.defense.won_hard	Орду відігнали насилу!
 ui.defense.fell	Віллі впав. Охорона тримає табір...
 ui.defense.refilled	Узяв зі складу набої та бинти

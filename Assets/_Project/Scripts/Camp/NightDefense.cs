@@ -116,7 +116,7 @@ namespace SurvivalLife.Camp
             }
             else
             {
-                RaidNotice.Show(Loc.Get("ui.defense.won"), VictorySeconds);
+                RaidNotice.Show(Loc.Get(attacks.YardSuffered ? "ui.defense.won_hard" : "ui.defense.won"), VictorySeconds);
                 yield return new WaitForSeconds(VictorySeconds);
             }
 

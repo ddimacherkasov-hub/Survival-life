@@ -55,6 +55,8 @@ namespace SurvivalLife.Camp
         private long Now => dayCycle != null ? dayCycle.NowTicks : DateTime.UtcNow.Ticks;
         private float SecondsPerHour => dayCycle != null ? dayCycle.SecondsPerHour : 60f;
 
+        private const float BreachHarm = 0.01f; // меньше — прорывом не считается
+
         private float prepLeft;
         private bool firstCheck = true;
         private int brokenAtStart;
@@ -351,7 +353,7 @@ namespace SurvivalLife.Camp
             }
             report.damage = Mathf.RoundToInt(damageDone);
             report.broken = Mathf.Max(0, defense.FindAll(camp.IsBroken).Count - brokenAtStart);
-            report.breach = !report.gentle && harm > 0.01f;
+            report.breach = !report.gentle && harm > BreachHarm;
             foreach (ItemStack stack in result.Loot)
             {
                 int put = stack != null && !stack.IsEmpty ? Session.AddToStash(stack.item, stack.count) : 0;
@@ -474,9 +476,16 @@ namespace SurvivalLife.Camp
         public string ReportTitle(NightAttackReport report) =>
             Loc.Get(IsHardHold(report) ? "ui.attack.report_hard" : report.breach ? "ui.attack.report_breach" : "ui.attack.report_held");
 
-        /// <summary>Прорыв без последствий (со склада ничего, никто не ранен) — «отогнали с трудом», не «прорыв!».</summary>
+        /// <summary>
+        /// «Отогнали с трудом», а не «прорыв!»: Вилли перебил орду, хоть она и побывала во дворе, или прорыв прошёл без
+        /// последствий (со склада ничего, никто не ранен).
+        /// </summary>
         public static bool IsHardHold(NightAttackReport report) =>
-            report != null && report.breach && report.lost.Count == 0 && report.injured.Count == 0;
+            report != null && report.breach &&
+            (report.live && !report.heroFell || report.lost.Count == 0 && report.injured.Count == 0);
+
+        /// <summary>Орда успела похозяйничать во дворе этого боя: будут потери, и чистой победой его не назвать.</summary>
+        public bool YardSuffered => !IsGentleBattle && BattleHarm > BreachHarm;
 
         public string ReportText(NightAttackReport report)
         {

@@ -1766,5 +1766,6 @@ ui.defense.side.1	from the east
 ui.defense.side.2	from the south
 ui.defense.side.3	from the west
 ui.defense.won	The horde is beaten back!
+ui.defense.won_hard	The horde is driven off, barely!
 ui.defense.fell	Willy is down. The guards are holding the camp...
 ui.defense.refilled	Took ammo and bandages from the storage

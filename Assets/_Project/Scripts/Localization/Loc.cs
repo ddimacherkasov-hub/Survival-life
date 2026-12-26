@@ -652,6 +652,7 @@ namespace SurvivalLife.Localization
             { "ui.defense.side.2", "с юга" },
             { "ui.defense.side.3", "с запада" },
             { "ui.defense.won", "Орда отбита!" },
+            { "ui.defense.won_hard", "Орду отогнали с трудом!" },
             { "ui.defense.fell", "Вилли упал. Охрана держит лагерь..." },
             { "ui.defense.refilled", "Взял со склада патроны и бинты" },
             { "ui.attack.debug_now", "Орда у ворот (отладка)" },
