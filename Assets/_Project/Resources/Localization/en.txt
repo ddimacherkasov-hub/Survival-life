@@ -606,8 +606,8 @@ ui.attack.report_mood_down	Everyone in the camp is scared (lower mood).
 ui.attack.report_mood_up	The camp held — higher mood.
 ui.attack.report_gentle	Those were scouts: on the first day the horde is just sizing you up. Then it comes for real — build the palisade and post guards.
 ui.attack.report_ok	Got it
-ui.attack.debug_now	Attack now (debug)
-ui.attack.debug_battle	Attack night (debug)
+ui.attack.debug_now	Horde at the gate (debug)
+ui.attack.debug_battle	Horde battle now (debug)
 chatter.battle.1	They're coming! Hold the wall!
 chatter.battle.2	Ammo! Where's the ammo?!
 chatter.battle.3	Left, more on the left!

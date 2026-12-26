@@ -606,8 +606,8 @@ ui.attack.report_mood_down	Усі в таборі налякані (настрі
 ui.attack.report_mood_up	Табір вистояв — настрій вищий.
 ui.attack.report_gentle	Це були розвідники: першу добу орда придивляється. Потім прийде всерйоз — будуй частокіл і став охорону.
 ui.attack.report_ok	Зрозуміло
-ui.attack.debug_now	Напад зараз (налагодження)
-ui.attack.debug_battle	Ніч нападу (налагодження)
+ui.attack.debug_now	Орда біля воріт (налагодження)
+ui.attack.debug_battle	Бій з ордою одразу (налагодження)
 chatter.battle.1	Лізуть! Тримаємо стіну!
 chatter.battle.2	Набої! Де набої?!
 chatter.battle.3	Ліворуч, ліворуч ще!
