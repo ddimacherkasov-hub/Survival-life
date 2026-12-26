@@ -32,6 +32,13 @@ namespace SurvivalLife.UI
 
         public bool ReportOpen => reportRoot != null && reportRoot.activeSelf;
 
+        /// <summary>Кнопки сборов, пока они на экране (для обучения).</summary>
+        public RectTransform FightButton => Shown(fightButton);
+        public RectTransform RefillButton => Shown(refillButton);
+
+        private static RectTransform Shown(Button button) =>
+            button != null && button.gameObject.activeInHierarchy ? (RectTransform)button.transform : null;
+
         bool IEscapeWindow.IsOpen => ReportOpen;
 
         void IEscapeWindow.Escape() => CloseReport();

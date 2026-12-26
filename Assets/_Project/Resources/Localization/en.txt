@@ -175,6 +175,29 @@ tutorial.radio_tower.task	Turn on the broadcast
 tutorial.radio_tower.hint	Open the radio tower. People will come to the signal, but the dead and the raiders will hear it too.
 tutorial.radio_signal.task	Answer the signal
 tutorial.radio_signal.hint	The tower picked something up. Open it and press "On Air".
+ui.tutorial.read	Got it
+tutorial.horde_refill.task	Pack for the fight
+tutorial.horde_refill.hint	Press “Refill” to take ammo, bandages and grenades from the storage. The horde will wait.
+tutorial.horde_ready.task	The horde is at the gate!
+tutorial.horde_ready.hint	You fight them off yourself. Stand by the fence and press “To battle!”. No rush this time.
+tutorial.horde_bar.task	Wipe out the horde
+tutorial.horde_bar.hint	The bar on top shows how many are left. They come in waves, with a short break in between.
+tutorial.horde_sides.task	See where they come from
+tutorial.horde_sides.hint	The arrow shows the side, the number shows how many. If it turns red, they are breaking the fence: run there.
+tutorial.horde_shoot.task	Shoot over the fence
+tutorial.horde_shoot.hint.touch	Press the big red button: the aim finds the target. Do not stand right at the planks, they will reach you.
+tutorial.horde_shoot.hint.pc	Aim with the mouse and shoot. Do not stand right at the planks, they will reach you.
+tutorial.horde_yard.task	They are in the yard!
+tutorial.horde_yard.hint	The fence is broken. Kill those inside first. You will repair the fence after the fight.
+tutorial.horde_heal.task	Patch yourself up
+tutorial.horde_heal.hint.touch	Step back from the fence and press the green button. If you fall, the camp is left without you.
+tutorial.horde_heal.hint.pc	Step back from the fence and press {key:heal}. If you fall, the camp is left without you.
+tutorial.horde_helpers.task	You are not alone
+tutorial.horde_helpers.hint	Guards and turrets shoot on their own. They cannot hold the whole horde, so cover the side without them.
+tutorial.horde_alone.task	Get some help
+tutorial.horde_alone.hint	Put a survivor on guard and build a turret by the fence: next night they will shoot on their own.
+tutorial.horde_storage.task	Low on ammo? To the Storage!
+tutorial.horde_storage.hint	Run right up to it: Willy takes ammo, bandages and grenades by himself.
 tutorial.raid_move.task	Walk forward a little
 tutorial.raid_move.hint.touch	Move with the stick on the left.
 tutorial.raid_move.hint.pc	The hero looks where the mouse is.
@@ -1788,8 +1811,8 @@ ui.promo.used	This code was already used in this playthrough.
 ui.promo.expired	This code has expired.
 ui.promo.noroom	No room in storage for the gift. Free some space and enter the code again, it is not spent.
 ui.attack.prep	The horde is at the gate! Battle in {0}
-ui.attack.prep_hint	You fight this one yourself, guards and turrets will help. Out of ammo? Run to the Storage. Horde strength ~{0}, camp fire {1}
-ui.attack.prep_gentle	These are only scouts: they will not touch the storage. You fight them yourself, take ammo and bandages
+ui.attack.prep_hint	Horde strength ~{0}, camp fire {1}. You fight yourself
+ui.attack.prep_gentle	Only scouts: they will not touch the storage
 ui.attack.fight	To battle!
 ui.attack.no_raid	The horde is at the gate, you cannot leave now. Fight it off first
 ui.attack.report_live	Horde strength {0}. Willy killed {1}; guards, turrets and traps {2}

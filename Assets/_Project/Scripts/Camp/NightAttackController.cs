@@ -71,6 +71,9 @@ namespace SurvivalLife.Camp
         public bool IsBattle => Phase == NightPhase.Battle;
 
         /// <summary>Сколько секунд осталось на подготовку.</summary>
+        /// <summary>Отсчёт стоит: игрок читает подсказку о первой орде.</summary>
+        public bool PrepHeld { get; set; }
+
         public float PrepLeft => Phase == NightPhase.Prep ? Mathf.Max(0f, prepLeft) : 0f;
 
         /// <summary>Сила орды, которая сейчас на базе (с разбросом), и сколько из неё перебито.</summary>
@@ -138,7 +141,7 @@ namespace SurvivalLife.Camp
                 AccrueNoise(radio != null && radio.IsOn);
                 Check();
             }
-            if (Phase == NightPhase.Prep && (raiders == null || !raiders.IsBattle))
+            if (Phase == NightPhase.Prep && !PrepHeld && (raiders == null || !raiders.IsBattle))
             {
                 prepLeft -= Time.deltaTime; // на паузе и в комиксе не идёт
                 if (prepLeft <= 0f)

@@ -50,6 +50,7 @@ namespace SurvivalLife.UI
         private LoadoutWindow loadout;
         private QuestWindow questWindow;
         private GoalLine goalLine;
+        private NightAttackHud nightHud;
         private RectTransform toast;
         private float toastHome;
 
@@ -82,6 +83,7 @@ namespace SurvivalLife.UI
             loadout = FindAnyObjectByType<LoadoutWindow>();
             questWindow = FindAnyObjectByType<QuestWindow>();
             goalLine = FindAnyObjectByType<GoalLine>();
+            nightHud = FindAnyObjectByType<NightAttackHud>();
             toast = transform.Find("QuestToast") as RectTransform;
         }
 
@@ -107,6 +109,16 @@ namespace SurvivalLife.UI
 
         private void BuildSteps()
         {
+            // Первая орда у ворот: пока эти подсказки висят, отсчёт стоит. Сам бой — NightTutorial
+            TutorialStep refill = Add("horde_refill", () => HordeWaits && Session.CanRefill && !TutorialFlow.IsDone("horde_ready"),
+                () => !Session.CanRefill,
+                () => PrepButton(nightHud != null ? nightHud.RefillButton : null, Vector2.down));
+            refill.Horde = true;
+            refill.Sticky = false;
+            TutorialStep ready = Add("horde_ready", () => HordeWaits, () => attacks.IsBattle,
+                () => PrepButton(nightHud != null ? nightHud.FightButton : null, Vector2.right));
+            ready.Horde = true;
+
             // Первые минуты: дом, награда, рейд
             Add("enter_house", () => Raids == 0, () => Session.GetStat(GameSession.StatHouseEntered) > 0, HouseDoor)
                 .Hint = () => Loc.Get(touch ? "tutorial.enter_house.hint.touch" : "tutorial.enter_house.hint.pc");
@@ -213,6 +225,8 @@ namespace SurvivalLife.UI
         /// <summary>На ПК большую кнопку действия нажимают клавишей — она и стоит на плашке.</summary>
         private string InteractKey() => !touch && flow.Target.Ui == interactButton && interactButton != null
             ? KeyBindings.Label("interact") : null;
+
+        private bool HordeWaits => attacks != null && attacks.Phase == NightPhase.Prep;
 
         private int Raids => Session.GetStat(GameSession.StatRaids);
 
@@ -382,6 +396,9 @@ namespace SurvivalLife.UI
         private static TutorialTarget At(BuildingLot lot) =>
             TutorialTarget.Place(lot.transform.position + Vector3.up * (lot.IsEmpty ? 0.6f : 3.4f));
 
+        /// <summary>Над кнопками сборов — сила орды, стрелка не должна её закрывать.</summary>
+        private static TutorialTarget PrepButton(RectTransform rect, Vector2 side) => new TutorialTarget { Ui = rect, Side = side };
+
         private static TutorialTarget Ui(RectTransform rect) => TutorialTarget.Button(rect);
 
         private static RectTransform FindIn(GameObject root, string name)
@@ -411,6 +428,23 @@ namespace SurvivalLife.UI
         {
             nextCheck = Time.unscaledTime + 0.2f;
             flow.Evaluate();
+            if (attacks != null)
+            {
+                attacks.PrepHeld = flow.Current != null && flow.Current.Horde;
+            }
+        }
+
+        // Экран базы спрятан (ночной бой): табличка на своём холсте, сама бы не ушла
+        private void OnDisable()
+        {
+            if (banner != null)
+            {
+                banner.Hide();
+            }
+            if (attacks != null)
+            {
+                attacks.PrepHeld = false;
+            }
         }
 
         // Строка «Цель» ждёт, пока висит задача: две разные цели на экране путали. Плашки — под табличку

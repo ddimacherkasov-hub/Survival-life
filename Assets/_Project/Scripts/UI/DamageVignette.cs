@@ -55,7 +55,7 @@ namespace SurvivalLife.UI
                 return;
             }
 
-            flash = Mathf.MoveTowards(flash, 0f, fadeSpeed * Time.deltaTime);
+            flash = Mathf.MoveTowards(flash, 0f, fadeSpeed * Time.unscaledDeltaTime);
 
             float low = 0f;
             if (health != null && health.IsAlive && health.Max > 0f && health.Current / health.Max <= lowHealthThreshold)

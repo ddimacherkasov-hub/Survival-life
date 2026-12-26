@@ -11,6 +11,7 @@ namespace SurvivalLife.UI
     {
         private const float ShowSeconds = 3.5f;
         private const float FadeSeconds = 0.5f;
+        private const float HomeTop = 150f;
 
         private Text label;
         private float hideAt;
@@ -31,6 +32,9 @@ namespace SurvivalLife.UI
             notice.hideAt = Time.unscaledTime + seconds;
             notice.gameObject.SetActive(true);
         }
+
+        /// <summary>Уступить место табличке обучения: не выше этого отступа от верха (0 — обычное место).</summary>
+        public void KeepBelow(float top) => label.rectTransform.anchoredPosition = new Vector2(0f, -Mathf.Max(HomeTop, top));
 
         /// <summary>Лежит ли на надписи прямоугольник (середина и половины сторон, экранные пиксели) — для стрелки выхода.</summary>
         public bool Covers(Vector2 middle, Vector2 half)
@@ -63,7 +67,7 @@ namespace SurvivalLife.UI
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -150f);
+            rect.anchoredPosition = new Vector2(0f, -HomeTop);
             rect.sizeDelta = new Vector2(1200f, 60f);
             var text = textGo.GetComponent<Text>();
             text.font = UiSkin.Heavy;

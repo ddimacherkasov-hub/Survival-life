@@ -12,6 +12,8 @@ namespace SurvivalLife.UI
     {
         public RectTransform Ui;
         public Vector3? World;
+        /// <summary>С какой стороны от кнопки стрелка; ноль — где свободно.</summary>
+        public Vector2 Side;
 
         public static TutorialTarget Button(RectTransform rect) => new TutorialTarget { Ui = rect };
         public static TutorialTarget Place(Vector3 position) => new TutorialTarget { World = position };
@@ -34,6 +36,10 @@ namespace SurvivalLife.UI
         public Func<string> Hint;
         /// <summary>Клавиша на жёлтой плашке (ПК).</summary>
         public Func<string> Key;
+        /// <summary>Урок ночного боя: показывается один раз и тем, у кого обычное обучение позади (старые игры).</summary>
+        public bool Horde;
+        /// <summary>Просто прочитать: без «Готово!».</summary>
+        public bool Silent;
     }
 
     /// <summary>
@@ -43,6 +49,9 @@ namespace SurvivalLife.UI
     public class TutorialFlow
     {
         private const float KeepSeconds = 2f; // короткая подсказка не мигает, когда зомби то ближе, то дальше
+
+        /// <summary>Отметка в «пройдено»: уроки ночного боя выключены.</summary>
+        private const string HordeOff = "horde_off";
 
         private readonly List<TutorialStep> steps = new List<TutorialStep>();
         private readonly HashSet<string> shown = new HashSet<string>();
@@ -71,7 +80,7 @@ namespace SurvivalLife.UI
 
         public void Evaluate()
         {
-            if (Session == null || State == null || State.skipped)
+            if (Session == null || State == null)
             {
                 Clear();
                 return;
@@ -89,14 +98,14 @@ namespace SurvivalLife.UI
             TutorialStep next = null;
             foreach (TutorialStep step in steps)
             {
-                if (IsDone(step.Id) || !Wanted(step))
+                if (Off(step) || IsDone(step.Id) || !Wanted(step))
                 {
                     continue;
                 }
                 if (step.Done())
                 {
                     MarkDone(step.Id);
-                    if (step == Current && banner.Visible)
+                    if (step == Current && banner.Visible && !step.Silent)
                     {
                         Current = null;
                         banner.Celebrate();
@@ -122,8 +131,10 @@ namespace SurvivalLife.UI
             }
             banner.Show(next.Task != null ? next.Task() : Loc.Get("tutorial." + next.Id + ".task"),
                 next.Hint != null ? next.Hint() : Loc.Get("tutorial." + next.Id + ".hint"), next.Key?.Invoke());
-            banner.Point(Target.Ui, Target.World);
+            banner.Point(Target.Ui, Target.World, Target.Side);
         }
+
+        private static bool Off(TutorialStep step) => step.Horde ? IsDone(HordeOff) : State.skipped;
 
         private bool Wanted(TutorialStep step)
         {
@@ -162,11 +173,12 @@ namespace SurvivalLife.UI
         private void SkipAll()
         {
             State.skipped = true; // общий флаг: выключает и базу, и рейд
+            MarkDone(HordeOff);   // и ночной бой
             Session.Save();
             Clear();
         }
 
-        private static void MarkDone(string id)
+        public static void MarkDone(string id)
         {
             if (!State.done.Contains(id))
             {

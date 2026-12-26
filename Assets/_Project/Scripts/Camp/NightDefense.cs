@@ -61,6 +61,8 @@ namespace SurvivalLife.Camp
         public bool IsFighting => kit != null;
         public NightDefenseKit Kit => kit;
         public NightBattleView View => view;
+        /// <summary>Скольких в этом бою уложил сам Вилли.</summary>
+        public int HeroKills => result != null ? result.HeroKills : 0;
 
         private void Awake()
         {
@@ -195,6 +197,7 @@ namespace SurvivalLife.Camp
             view.LayMines(attacks.BattleSlain > 0f ? 0f : attacks.MinesNow);
             view.BeginLive(body);
             hud = NightBattleHud.Create(kit.transform, attacks, view, kit.Hero.transform);
+            NightTutorial.Create(kit.transform, this, hud);
             ReplaceHeroHelpers();
             nextSync = nextSave = nextRefill = 0f;
         }
@@ -232,6 +235,21 @@ namespace SurvivalLife.Camp
         /// <summary>У Склада Вилли добирает патроны, бинты и гранаты до своего набора.</summary>
         private void Refill()
         {
+            if (AtStorage && GameSession.Instance.RefillDefense(pack) > 0)
+            {
+                RaidNotice.Show(Loc.Get("ui.defense.refilled"), 2f);
+                nextRefill = Time.time + RefillEvery;
+            }
+        }
+
+        /// <summary>Вилли у стен Склада: здесь добирают патроны.</summary>
+        public bool AtStorage => NearestStorage(out float distance) != null && distance <= RefillReach;
+
+        /// <summary>Ближайший построенный Склад и сколько до его стены; null — Склада нет.</summary>
+        public BuildingLot NearestStorage(out float distance)
+        {
+            BuildingLot best = null;
+            distance = float.MaxValue;
             Vector3 at = kit.Hero.transform.position;
             foreach (BuildingLot lot in camp.Lots)
             {
@@ -241,17 +259,14 @@ namespace SurvivalLife.Camp
                 }
                 Vector3 to = at - lot.Center;
                 float x = Mathf.Max(0f, Mathf.Abs(to.x) - lot.Footprint.x / 2f), z = Mathf.Max(0f, Mathf.Abs(to.z) - lot.Footprint.y / 2f);
-                if (x * x + z * z > RefillReach * RefillReach)
+                float d = Mathf.Sqrt(x * x + z * z);
+                if (d < distance)
                 {
-                    continue;
+                    distance = d;
+                    best = lot;
                 }
-                if (GameSession.Instance.RefillDefense(pack) > 0)
-                {
-                    RaidNotice.Show(Loc.Get("ui.defense.refilled"), 2f);
-                    nextRefill = Time.time + RefillEvery;
-                }
-                return;
             }
+            return best;
         }
 
         private void OnSlain(ZombieAI zombie, bool byHero)

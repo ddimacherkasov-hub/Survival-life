@@ -4,6 +4,7 @@ using SurvivalLife.Audio;
 using SurvivalLife.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SurvivalLife.UI
@@ -22,6 +23,9 @@ namespace SurvivalLife.UI
         private const float SpotSeconds = 2.4f, SpotEvery = 20f, SpotPause = 5f, SpotAlpha = 0.6f;
         private const float BelowTarget = 170f;  // стрелка под целью: ниже её на высоту ящика
         private const float OrbitRadius = 250f;
+        private const float ReadWidth = 360f, ReadHeight = 78f;
+        private const float ReadDelay = 0.4f;   // нажатие, которым стреляли, не закрывает подсказку
+        private const float ReadShade = 0.4f;
         private const string DoneSound = "quest_done";
 
         private static Color PlateColor => new Color(0.12f, 0.13f, 0.15f, 1f);
@@ -37,6 +41,10 @@ namespace SurvivalLife.UI
         private Text taskText;
         private Text hintText;
         private Button skipButton;
+        private Button readButton;
+        private Curtain curtain;
+        private float readAt;
+        private bool reading;
         private RectTransform frame;
         private CanvasGroup frameGroup;
         private TutorialShape arrow;
@@ -60,6 +68,7 @@ namespace SurvivalLife.UI
         private Vector3? world;
         private Transform hero;
         private float spotAt = -100f;
+        private Vector2 arrowSide;
         private bool uiReachable;
         private float nextReach;
         private float savedTimeScale;
@@ -68,6 +77,25 @@ namespace SurvivalLife.UI
         public event Action StepSkipped;
         /// <summary>«Пропустить всё обучение».</summary>
         public event Action AllSkipped;
+
+        /// <summary>Подсказку прочитали: «Понятно», Enter или сама подсвеченная кнопка.</summary>
+        public event Action ReadDone;
+
+        /// <summary>
+        /// Подсказку читают: под табличкой кнопка «Понятно», остальное темнеет и не нажимается. Остановить игру — дело обучения.
+        /// </summary>
+        public bool Reading
+        {
+            get => reading;
+            set
+            {
+                if (reading != value)
+                {
+                    reading = value;
+                    readAt = Time.unscaledTime;
+                }
+            }
+        }
 
         /// <summary>Затемнять всё, кроме нужной кнопки (на базе и в рюкзаке; в бою — нет).</summary>
         public bool Spotlight { get; set; }
@@ -82,7 +110,7 @@ namespace SurvivalLife.UI
         public string Task => taskText.text;
         public string Hint => hintText.text;
         /// <summary>Нижний край таблички от верха холста.</summary>
-        public float Bottom => top + Height;
+        public float Bottom => top + Height + (Reading ? ReadHeight + 10f : 0f);
 
         bool IEscapeWindow.IsOpen => DialogOpen;
         void IEscapeWindow.Escape() => CloseDialog();
@@ -128,8 +156,9 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Куда показывать: кнопка на экране или место в мире (можно ничего).</summary>
-        public void Point(RectTransform button, Vector3? place)
+        public void Point(RectTransform button, Vector3? place, Vector2 side = default)
         {
+            arrowSide = side;
             if (button != ui)
             {
                 ui = button;
@@ -168,10 +197,14 @@ namespace SurvivalLife.UI
         {
             shown = false;
             doneUntil = 0f;
+            Reading = false;
+            readButton.gameObject.SetActive(false);
+            curtain.gameObject.SetActive(false);
             Point(null, null);
             plate.gameObject.SetActive(false);
             frame.gameObject.SetActive(false);
             arrow.gameObject.SetActive(false);
+            distance.enabled = false;
             shadeGroup.gameObject.SetActive(false);
         }
 
@@ -184,6 +217,13 @@ namespace SurvivalLife.UI
                 return;
             }
             PlacePlate();
+            bool read = Reading && !DialogOpen;
+            readButton.gameObject.SetActive(read);
+            curtain.gameObject.SetActive(read);
+            if (read && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+            {
+                Read();
+            }
             bool button = ui != null && ui.gameObject.activeInHierarchy && !DialogOpen && Reachable();
             frame.gameObject.SetActive(button);
             arrow.gameObject.SetActive(false);
@@ -193,7 +233,17 @@ namespace SurvivalLife.UI
             }
             else
             {
-                shadeGroup.gameObject.SetActive(false);
+                shadeGroup.gameObject.SetActive(read);
+                if (read)
+                {
+                    shadeGroup.alpha = ReadShade;
+                    Rect full = layer.rect;
+                    Cover(shade[0], full.xMin, full.yMin, full.xMax, full.yMax);
+                    for (int i = 1; i < shade.Length; i++)
+                    {
+                        Cover(shade[i], 0f, 0f, 0f, 0f);
+                    }
+                }
                 if (world.HasValue && !DialogOpen)
                 {
                     PlaceArrow(world.Value);
@@ -247,6 +297,7 @@ namespace SurvivalLife.UI
             Fit(taskText, middle, compact ? 0f : 31f, textWidth, compact ? 60f : 50f);
             Fit(hintText, middle, -26f, textWidth, 62f);
             hintText.enabled = !compact;
+            ((RectTransform)readButton.transform).anchoredPosition = new Vector2(0f, -(height + ReadHeight) * 0.5f - 6f);
             ((RectTransform)skipButton.transform).anchoredPosition = new Vector2(width * 0.5f - 20f - SkipWidth * 0.5f, 0f);
         }
 
@@ -289,6 +340,10 @@ namespace SurvivalLife.UI
         /// <summary>Кнопку не закрыло окно: иначе рамка мигала бы поверх чужого окна.</summary>
         private bool Reachable()
         {
+            if (Reading)
+            {
+                return true; // её закрывает только сама шторка подсказки
+            }
             if (Time.unscaledTime < nextReach)
             {
                 return uiReachable;
@@ -319,7 +374,7 @@ namespace SurvivalLife.UI
             // Стрелка — с той стороны, где есть место; у мелких клеток соседи по бокам, поэтому сверху
             Rect full = layer.rect;
             const float room = 120f;
-            Vector2 side = rect.width < 130f && rect.center.y < full.yMax * 0.5f ? Vector2.up
+            Vector2 side = arrowSide != Vector2.zero ? arrowSide : rect.width < 130f && rect.center.y < full.yMax * 0.5f ? Vector2.up
                 : full.xMax - rect.xMax > room && rect.center.x > full.width * 0.1f ? Vector2.right
                 : rect.xMin - full.xMin > room && rect.center.x > 0f ? Vector2.left
                 : full.yMax - rect.yMax > room ? Vector2.up
@@ -340,7 +395,7 @@ namespace SurvivalLife.UI
                 spotAt = Time.unscaledTime;
                 since = 0f;
             }
-            float alpha = !Spotlight ? 0f : SpotAlpha * Mathf.Min(Mathf.Clamp01(since / 0.25f), Mathf.Clamp01((SpotSeconds - since) / 0.6f));
+            float alpha = Reading ? SpotAlpha : !Spotlight ? 0f : SpotAlpha * Mathf.Min(Mathf.Clamp01(since / 0.25f), Mathf.Clamp01((SpotSeconds - since) / 0.6f));
             shadeGroup.gameObject.SetActive(alpha > 0.01f);
             if (alpha <= 0.01f)
             {
@@ -395,7 +450,7 @@ namespace SurvivalLife.UI
             RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out Vector2 local);
             Rect full = layer.rect;
             float bounce = 14f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f));
-            float ceiling = full.yMax - top - Height; // низ таблички
+            float ceiling = full.yMax - Bottom; // низ таблички
             bool visible = screen.z > 0f && local.x > full.xMin + 70f && local.x < full.xMax - 70f
                            && local.y > full.yMin + 60f && local.y < ceiling;
             if (visible || hero == null)
@@ -426,9 +481,16 @@ namespace SurvivalLife.UI
                 radius = Mathf.Clamp((ceiling - 70f - center.y) / direction.y, 130f, OrbitRadius); // не залезать на табличку
             }
             Vector2 at = center + direction * (radius + bounce);
+            Vector2 text = center + direction * (radius - 78f);
+            if (Reading && at.y > ceiling - 60f)
+            {
+                // Над героем кнопка «Понятно» — стрелка сбоку от него
+                at = new Vector2(center.x + (direction.x < 0f ? -130f : 130f), Mathf.Min(center.y, ceiling - 70f)) + direction * bounce;
+                text = at + Vector2.down * 72f;
+            }
             ShowArrow(at, direction, 88f);
             distance.enabled = true;
-            distance.rectTransform.anchoredPosition = center + direction * (radius - 78f);
+            distance.rectTransform.anchoredPosition = text;
             Set(distance, Loc.Format("ui.tutorial.meters", Mathf.RoundToInt(flat.magnitude)));
         }
 
@@ -439,6 +501,33 @@ namespace SurvivalLife.UI
             rect.anchoredPosition = at;
             rect.sizeDelta = new Vector2(size, size);
             rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 90f);
+        }
+
+        // ---------- «Понятно» ----------
+
+        private void Read()
+        {
+            if (Reading && !DialogOpen && Time.unscaledTime - readAt >= ReadDelay)
+            {
+                ReadDone?.Invoke();
+            }
+        }
+
+        /// <summary>Нажали мимо таблички: показанную кнопку — значит, поняли, остальное не считается.</summary>
+        private void OnCurtain(Vector2 at)
+        {
+            if (ui != null && RectTransformUtility.RectangleContainsScreenPoint(ui, at, null))
+            {
+                Read();
+            }
+        }
+
+        /// <summary>Ловит нажатия, пока подсказку читают: игра под ней стоит.</summary>
+        private class Curtain : MonoBehaviour, IPointerDownHandler
+        {
+            public Action<Vector2> Pressed;
+
+            public void OnPointerDown(PointerEventData data) => Pressed?.Invoke(data.position);
         }
 
         // ---------- «Пропустить» ----------
@@ -507,6 +596,13 @@ namespace SurvivalLife.UI
                 shade[i] = Bar(shadeRoot.transform, "Shade_" + i, Color.black);
             }
 
+            var curtainGo = new GameObject("Curtain", typeof(RectTransform), typeof(Image));
+            curtainGo.transform.SetParent(layer, false);
+            Stretch((RectTransform)curtainGo.transform);
+            curtainGo.GetComponent<Image>().color = Color.clear;
+            curtain = curtainGo.AddComponent<Curtain>();
+            curtain.Pressed = OnCurtain;
+
             GameObject body = MenuUi.Panel(layer, "TutorialTask", new Vector2(Width, Height));
             DestroyImmediate(body.GetComponent<UiWindowFit>()); // это не окно, место выбираем сами
             plate = MenuUi.Rect(body, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(Width, Height));
@@ -535,6 +631,9 @@ namespace SurvivalLife.UI
                 OpenDialog, new Color(0.27f, 0.27f, 0.27f), 22);
             // Пробел в рейде — огонь: выбранная кнопка не должна нажиматься от него
             skipButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            readButton = MenuUi.Button(plate, "ReadButton", Loc.Get("ui.tutorial.read"), Vector2.zero, new Vector2(ReadWidth, ReadHeight),
+                Read, new Color(0.24f, 0.5f, 0.2f), 34);
+            readButton.navigation = new Navigation { mode = Navigation.Mode.None };
             Arrange(Width);
 
             var frameGo = new GameObject("Frame", typeof(RectTransform), typeof(CanvasGroup));

@@ -175,6 +175,29 @@ tutorial.radio_tower.task	Увімкни мовлення
 tutorial.radio_tower.hint	Відкрий радіовежу. На сигнал прийдуть люди, але почують його й мерці, і рейдери.
 tutorial.radio_signal.task	Відповідай на сигнал
 tutorial.radio_signal.hint	Вежа щось упіймала. Відкрий її й натисни «Ефір».
+ui.tutorial.read	Зрозуміло
+tutorial.horde_refill.task	Збери рюкзак до бою
+tutorial.horde_refill.hint	Тисни «Поповнити»: візьмеш зі складу набої, бинти й гранати. Орда поки зачекає.
+tutorial.horde_ready.task	Орда біля воріт!
+tutorial.horde_ready.hint	Відбиваєшся ти сам. Стань біля паркану й тисни «До бою!». Цього разу час не підганяє.
+tutorial.horde_bar.task	Перебий усю орду
+tutorial.horde_bar.hint	Смуга вгорі: скільки їх лишилося. Йдуть хвилями, між хвилями є перепочинок.
+tutorial.horde_sides.task	Дивись, звідки лізуть
+tutorial.horde_sides.hint	Стрілка: з якого боку йдуть, цифра: скільки їх. Стала червоною: там ламають паркан, біжи туди.
+tutorial.horde_shoot.task	Стріляй через паркан
+tutorial.horde_shoot.hint.touch	Тисни велику червону кнопку: приціл сам наведеться. Впритул до дощок не стій, дістануть.
+tutorial.horde_shoot.hint.pc	Наведи мишу й стріляй. Впритул до дощок не стій, дістануть.
+tutorial.horde_yard.task	Вони у дворі!
+tutorial.horde_yard.hint	Паркан зламали. Спершу бий тих, хто всередині. Паркан полагодиш після бою.
+tutorial.horde_heal.task	Перев'яжись
+tutorial.horde_heal.hint.touch	Відійди від паркану й тисни зелену кнопку. Впадеш, і базу доб'ють без тебе.
+tutorial.horde_heal.hint.pc	Відійди від паркану й тисни {key:heal}. Впадеш, і базу доб'ють без тебе.
+tutorial.horde_helpers.task	Ти не сам
+tutorial.horde_helpers.hint	Охорона й турелі стріляють самі. Але всю орду вони не втримають, йди туди, де їх немає.
+tutorial.horde_alone.task	Знайди собі підмогу
+tutorial.horde_alone.hint	Постав вцілілого на охорону й збудуй турель біля паркану: наступної ночі вони стрілятимуть самі.
+tutorial.horde_storage.task	Закінчуються набої? До Складу!
+tutorial.horde_storage.hint	Підбіжи до нього впритул: Віллі сам добере набої, бинти й гранати.
 tutorial.raid_move.task	Пройди трохи вперед
 tutorial.raid_move.hint.touch	Ходити — стіком ліворуч.
 tutorial.raid_move.hint.pc	Герой дивиться туди, де миша.
@@ -1788,8 +1811,8 @@ ui.promo.used	У цьому проходженні код уже викорис�
 ui.promo.expired	Термін дії цього коду минув.
 ui.promo.noroom	На складі немає місця для подарунка. Звільни місце та введи код ще раз: він не витрачений.
 ui.attack.prep	Орда біля воріт! Бій через {0}
-ui.attack.prep_hint	Відбиватимешся сам, охорона й турелі допоможуть. Скінчаться набої — біжи до Складу. Сила орди ~{0}, вогонь табору {1}
-ui.attack.prep_gentle	Поки це розвідники: склад вони не зачеплять. Відбиватимешся сам, візьми набої та бинти
+ui.attack.prep_hint	Сила орди ~{0}, вогонь табору {1}. Відбиваєшся сам
+ui.attack.prep_gentle	Це лише розвідники: склад не зачеплять
 ui.attack.fight	До бою!
 ui.attack.no_raid	Орда біля воріт, зараз не піти. Спершу відбийся
 ui.attack.report_live	Сила орди {0}. Віллі поклав: {1}, охорона, турелі та пастки: {2}

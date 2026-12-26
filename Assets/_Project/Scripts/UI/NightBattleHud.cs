@@ -35,8 +35,29 @@ namespace SurvivalLife.UI
         private Image fill;
         private Text title;
         private readonly Arrow[] arrows = new Arrow[4];
+        private RectTransform bar;
         private float shown = 1f;
         private float titleAt;
+
+        /// <summary>Докуда сверху достаёт табличка обучения (единицы холста, 0 — её нет): стрелки ниже.</summary>
+        public float TaughtTop { get; set; }
+        /// <summary>Шкала орды (для обучения).</summary>
+        public RectTransform Bar => bar;
+        /// <summary>Любая видимая стрелка стороны; null — все на экране.</summary>
+        public RectTransform SideArrow
+        {
+            get
+            {
+                foreach (Arrow arrow in arrows)
+                {
+                    if (arrow != null && arrow.Root.gameObject.activeSelf)
+                    {
+                        return arrow.Root;
+                    }
+                }
+                return null;
+            }
+        }
 
         public static NightBattleHud Create(Transform parent, NightAttackController attacks, NightBattleView view, Transform hero)
         {
@@ -56,7 +77,7 @@ namespace SurvivalLife.UI
         {
             var body = new GameObject("Horde", typeof(RectTransform), typeof(Image));
             body.transform.SetParent(transform, false);
-            RectTransform bar = MenuUi.Rect(body, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(620f, 34f));
+            bar = MenuUi.Rect(body, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(620f, 34f));
             var back = body.GetComponent<Image>();
             back.color = new Color(0.1f, 0.09f, 0.08f, 0.95f);
             back.raycastTarget = false;
@@ -86,7 +107,7 @@ namespace SurvivalLife.UI
                 var pointer = new GameObject("Arrow", typeof(RectTransform), typeof(Image));
                 pointer.transform.SetParent(root.transform, false);
                 var arrow = new Arrow { Root = (RectTransform)root.transform, Pointer = (RectTransform)pointer.transform, Image = pointer.GetComponent<Image>() };
-                arrow.Root.sizeDelta = Vector2.zero;
+                arrow.Root.sizeDelta = new Vector2(120f, 120f); // рамка обучения берёт размер отсюда
                 arrow.Pointer.sizeDelta = new Vector2(76f, 76f);
                 arrow.Image.sprite = sprite;
                 arrow.Image.raycastTarget = false;
@@ -169,7 +190,7 @@ namespace SurvivalLife.UI
             float scale = canvasRect.lossyScale.x;
             // На телефоне по бокам стик и кнопки — стрелки ближе к середине
             float halfW = touch != null && touch.isActiveAndEnabled ? Screen.width * TouchHalf : Screen.width * 0.5f - EdgeMargin * scale;
-            float halfH = Screen.height * (0.5f - (dir.y < 0f ? BottomShare : TopShare));
+            float halfH = Screen.height * (0.5f - (dir.y < 0f ? BottomShare : Mathf.Max(TopShare, TaughtTop / canvasRect.rect.height)));
             float k = Mathf.Min(halfW / Mathf.Max(0.001f, Mathf.Abs(dir.x)), halfH / Mathf.Max(0.001f, Mathf.Abs(dir.y)));
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, center + dir * k, null, out Vector2 local))
             {

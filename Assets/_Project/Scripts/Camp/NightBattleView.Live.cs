@@ -100,6 +100,38 @@ namespace SurvivalLife.Camp
         /// <summary>Орда кончилась.</summary>
         public bool IsWon => live && current == null && waves.Count == 0 && zombies.Count == 0;
         public IReadOnlyList<Threat> Threats => threats;
+        /// <summary>Волну перебили, следующая ещё не пошла.</summary>
+        public bool BetweenWaves => live && WaveNumber > 0 && current == null && waves.Count > 0;
+
+        /// <summary>Ближайший живой зомби (inside — только во дворе); null — таких нет.</summary>
+        public Vector3? NearestZombie(Vector3 from, bool inside = false)
+        {
+            Vector3? best = null;
+            foreach (Zombie z in zombies)
+            {
+                if (z.Go != null && z.Live != null && (!inside || z.Live.Inside) &&
+                    (best == null || Flat(z.Go.transform.position - from).sqrMagnitude < Flat(best.Value - from).sqrMagnitude))
+                {
+                    best = z.Go.transform.position;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Ближайший охранник или турель; null — помочь некому.</summary>
+        public Vector3? NearestHelper(Vector3 from)
+        {
+            Vector3? best = null;
+            foreach (Shooter shooter in shooters)
+            {
+                if (shooter.Source != null &&
+                    (best == null || Flat(shooter.Source.position - from).sqrMagnitude < Flat(best.Value - from).sqrMagnitude))
+                {
+                    best = shooter.Source.position;
+                }
+            }
+            return best;
+        }
 
         /// <summary>Зомби убит. true — это сделал Вилли, false — охрана, турели, ловушка или мина.</summary>
         public event Action<ZombieAI, bool> Slain;
