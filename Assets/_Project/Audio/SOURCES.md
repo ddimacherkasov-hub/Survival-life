@@ -50,7 +50,8 @@
 | [Bubble Sound Effects](https://opengameart.org/content/bubble-sound-effects) | BMacZero | `far_drip` |
 | [Car Sound Effects Pack (Low Quality)](https://opengameart.org/content/car-sound-effects-pack-low-quality) | GGBotNet | `car_alarm`, `trader` |
 | [CC0 Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar) | trazzz123 | `boss_brute_awake` |
-| [Chainsaw, Using (0983)](https://bigsoundbank.com/chainsaw-using-s0983.html) | Joseph SARDIN, BigSoundBank | `chainsaw_start`, `chainsaw_stop`, `loop_chainsaw`, `loop_chainsaw_cut` |
+| [Chainsaw #2 (0707)](https://bigsoundbank.com/chainsaw-2-s0707.html) | Joseph SARDIN, BigSoundBank | `chainsaw_start`, `chainsaw_stop`, `loop_chainsaw`, `loop_chainsaw_cut` |
+| BigSoundBank: [Punches (0444)](https://bigsoundbank.com/punches-s0444.html), [Bones cracking (0596)](https://bigsoundbank.com/bones-cracking-s0596.html), [Ax on wood (0536)](https://bigsoundbank.com/ax-on-wood-s0536.html), [Gavel (1588)](https://bigsoundbank.com/gavel-1-blow-s1588.html), [Raw carrot (1598](https://bigsoundbank.com/raw-carrot-cut-1-s1598.html), [1599](https://bigsoundbank.com/raw-carrot-cut-2-s1599.html), [1600)](https://bigsoundbank.com/raw-carrot-cut-3-s1600.html) | Joseph SARDIN | `axe_hit`, `bat_hit`, `nails_hit`, `slash_hit`, `saw_hit` |
 | [Chunky Explosion](https://opengameart.org/content/chunky-explosion) | Joth | `explosion` |
 | [Creepy Incoherent Chanting](https://opengameart.org/content/creepy-incoherent-chanting) | OwlishMedia | `far_whisper` |
 | [cricket sounds](https://opengameart.org/content/cricket-sounds) | syncopika | `amb_base_night` |
@@ -108,6 +109,6 @@
 
 ## Свои звуки (26.12, оружие)
 
-`shot_wasp`, `shot_scar`, `shot_combat`, `shot_launcher`, `reload_launcher` — свои миксы из CC0-выстрелов выше плюс синтез; `slash_swing`, `axe_swing`, `bat_swing` — синтез с нуля; `axe_hit`, `bat_hit`, `nails_hit`, `slash_hit`, `saw_hit` — CC0-записи `hit_head`, `hit_flesh`, `punch`, `fence_break` из таблицы выше плюс синтез.
+`shot_wasp`, `shot_scar`, `shot_combat`, `shot_launcher`, `reload_launcher` — свои миксы из CC0-выстрелов выше плюс синтез; `slash_swing`, `axe_swing`, `bat_swing` — синтез с нуля; `axe_hit`, `bat_hit`, `nails_hit`, `slash_hit`, `saw_hit` — миксы из CC0-записей BigSoundBank (таблица выше).
 
 Новый звук добавил — допиши строку сюда. Берём только CC0 или своё: репозиторий открытый.

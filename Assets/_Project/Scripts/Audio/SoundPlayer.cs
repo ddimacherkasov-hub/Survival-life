@@ -15,11 +15,13 @@ namespace SurvivalLife.Audio
     public partial class SoundPlayer : MonoBehaviour
     {
         private const int VoiceCount = 28;
+        private const int FlatVoiceCount = 10; // звуки без места: у героя в руках, сигналы
         private const int UiVoiceCount = 4;
 
         private class Voice
         {
             public AudioSource Source;
+            public bool Flat;
             public SoundCue Cue;
             public double BusyUntil;
         }
@@ -30,6 +32,7 @@ namespace SurvivalLife.Audio
         private readonly List<AudioSource> uiVoices = new List<AudioSource>();
         private readonly Dictionary<SoundCue, float> lastPlayed = new Dictionary<SoundCue, float>();
         private readonly Dictionary<SoundCue, int> lastClip = new Dictionary<SoundCue, int>();
+        private readonly Dictionary<string, float> hushed = new Dictionary<string, float>();
         private SoundLibrary library;
         private Transform ears;
         private int nextUiVoice;
@@ -81,6 +84,13 @@ namespace SurvivalLife.Audio
             {
                 voices.Add(new Voice { Source = NewSource("Voice " + i) });
             }
+            // Отдельно: источник, который только что звучал вдалеке, первые миллисекунды играет тихо, и короткий удар теряется
+            for (int i = 0; i < FlatVoiceCount; i++)
+            {
+                AudioSource source = NewSource("Flat " + i);
+                source.spatialBlend = 0f;
+                voices.Add(new Voice { Source = source, Flat = true });
+            }
             for (int i = 0; i < UiVoiceCount; i++)
             {
                 AudioSource source = NewSource("UI " + i);
@@ -121,6 +131,15 @@ namespace SurvivalLife.Audio
             }
         }
 
+        /// <summary>Не играть этот звук ближайшие секунды: вместо него сейчас прозвучит другой.</summary>
+        public static void Hush(string id, float seconds)
+        {
+            if (instance != null)
+            {
+                instance.hushed[id] = Time.unscaledTime + seconds;
+            }
+        }
+
         /// <summary>Звук интерфейса: слышно и на паузе.</summary>
         public static void PlayUi(string id)
         {
@@ -146,6 +165,10 @@ namespace SurvivalLife.Audio
                 return false;
             }
             float now = Time.unscaledTime;
+            if (hushed.TryGetValue(id, out float until) && now < until)
+            {
+                return false;
+            }
             if (lastPlayed.TryGetValue(cue, out float last) && now - last < cue.cooldown)
             {
                 return false;
@@ -169,7 +192,7 @@ namespace SurvivalLife.Audio
             {
                 return; // всё равно не слышно
             }
-            Voice voice = FreeVoice(cue);
+            Voice voice = FreeVoice(cue, !spatial);
             if (voice == null)
             {
                 return;
@@ -186,7 +209,10 @@ namespace SurvivalLife.Audio
             source.volume = Mathf.Clamp01(loudness);
             source.pitch = Mathf.Clamp(Random.Range(cue.pitch.x, cue.pitch.y) * pitch, 0.3f, 3f);
             source.priority = cue.priority;
-            source.spatialBlend = spatial ? 1f : 0f;
+            if (spatial)
+            {
+                source.spatialBlend = 1f;
+            }
             source.minDistance = cue.minDistance;
             source.maxDistance = Mathf.Max(cue.minDistance + 0.1f, cue.maxDistance);
             if (spatial)
@@ -208,7 +234,7 @@ namespace SurvivalLife.Audio
 
         /// <summary>Свободный голос. Нет свободного — забираем у самого неважного звука. Лимит этого звука исчерпан — null
         /// или (выстрелы, replaceOldest) самый старый такой же: он уже почти отзвучал.</summary>
-        private Voice FreeVoice(SoundCue cue)
+        private Voice FreeVoice(SoundCue cue, bool flat)
         {
             double now = AudioSettings.dspTime;
             Voice free = null;
@@ -219,18 +245,18 @@ namespace SurvivalLife.Audio
             {
                 if (voice.Cue == null || now >= voice.BusyUntil)
                 {
-                    free ??= voice;
+                    free ??= voice.Flat == flat ? voice : null;
                     continue;
                 }
                 if (voice.Cue == cue)
                 {
                     same++;
-                    if (oldest == null || voice.BusyUntil < oldest.BusyUntil)
+                    if (voice.Flat == flat && (oldest == null || voice.BusyUntil < oldest.BusyUntil))
                     {
                         oldest = voice;
                     }
                 }
-                if (weakest == null || voice.Cue.priority > weakest.Cue.priority)
+                if (voice.Flat == flat && (weakest == null || voice.Cue.priority > weakest.Cue.priority))
                 {
                     weakest = voice;
                 }

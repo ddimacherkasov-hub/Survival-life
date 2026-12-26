@@ -399,6 +399,7 @@ namespace SurvivalLife.Combat
             Collect(Direction, attack != null ? attack.arc : data.arc, data.reach);
             int count = Mathf.Min(targets.Count, data.maxTargets);
             int killsBefore = RaidStats.KillCount;
+            SoundPlayer.Hush("hit_flesh", 0.05f); // у оружия свой звук попадания, общий мокрый поверх не нужен
             for (int i = 0; i < count; i++)
             {
                 Health enemy = targets[i].health;
@@ -423,7 +424,8 @@ namespace SurvivalLife.Combat
             if (count > 0)
             {
                 bool saw = data.kind == MeleeKind.Saw;
-                SoundPlayer.PlayAt(data.hitSound, transform.position + Direction, saw ? 0.85f : 1f);
+                // Не PlayAt: у звука из точки может пропасть начало, а удар весь в нём
+                SoundPlayer.Play(data.hitSound, saw ? 0.85f : 1f);
                 IsometricCameraFollow.ShakeMain(saw ? 0.03f : 0.07f, 0.09f);
             }
             if (data.kind != MeleeKind.Saw)

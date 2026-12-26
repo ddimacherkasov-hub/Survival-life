@@ -299,7 +299,11 @@ namespace SurvivalLife.Audio
             {
                 return;
             }
-            SoundPlayer.PlayAt(kind == HitKind.Headshot ? "hit_head" : hitCue, transform.position);
+            // Кровотечение капает молча: иначе каждая капля хлюпает, как новый удар
+            if (kind != HitKind.Bleed)
+            {
+                SoundPlayer.PlayAt(kind == HitKind.Headshot ? "hit_head" : hitCue, transform.position);
+            }
             if (hurtCue != null && health.IsAlive && Time.time >= nextHurt)
             {
                 nextHurt = Time.time + Random.Range(0.7f, 1.4f);
