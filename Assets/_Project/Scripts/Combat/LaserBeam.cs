@@ -15,6 +15,8 @@ namespace SurvivalLife.Combat
 
         private LineRenderer line;
 
+        public void SetLens(Vector3 point) => lens = point;
+
         private void Awake() => line = GetComponent<LineRenderer>();
 
         // После позы оружия: иначе луч отстаёт от ствола на кадр

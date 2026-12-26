@@ -37,6 +37,10 @@ namespace SurvivalLife.Combat
         [Tooltip("Особые патроны того же калибра (бронебойные, зажигательные). Переключение — B / долгое нажатие перезарядки")]
         public System.Collections.Generic.List<ItemData> altAmmoItems = new System.Collections.Generic.List<ItemData>();
         public int magazineSize = 12;
+        [Tooltip("Патронов с увеличенным магазином (обвес); 0 — на этот ствол не ставится")]
+        public int extendedMagazine;
+        [Tooltip("Патронов с быстросъёмным магазином (обвес)")]
+        public int quickMagazine;
         [Tooltip("Секунд на перезарядку")]
         public float reloadTime = 1.2f;
 

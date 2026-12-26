@@ -28,9 +28,9 @@ MonoBehaviour:
   attachment:
     damage: 1
     spread: 0.8
-    range: 0
+    rangeScale: 1
     noise: 1
-    magazine: 1
+    magazineKind: 0
     reload: 1
   ammoType: 0
   ammoDamageMultiplier: 1

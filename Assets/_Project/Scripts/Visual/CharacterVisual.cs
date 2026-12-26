@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
+using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -327,8 +328,8 @@ namespace SurvivalLife.Visual
                 heldLeft = AttachToBone(weapon.model, HumanBodyBones.LeftHand, new Vector3(-p.x, p.y, p.z),
                     new Vector3(r.x, -r.y, -r.z), weapon.modelScale);
             }
-            Equip(held, attachments);
-            Equip(heldLeft, attachments);
+            Equip(held, weapon, attachments);
+            Equip(heldLeft, weapon, attachments);
             if (held && held.Find("Muzzle") is Transform muzzle)
             {
                 var grip = activeSkin ? activeSkin.pistolGripMesh : null;
@@ -340,7 +341,7 @@ namespace SurvivalLife.Visual
         /// Поставить обвесы. Точка обвеса задаёт место, поворот и размер; точки самой модели обвеса двигают точки ствола:
         /// Muzzle — пуля выходит из глушителя, Support — левая рука берётся за рукоятку.
         /// </summary>
-        private static void Equip(Transform gun, IReadOnlyList<ItemData> attachments)
+        private static void Equip(Transform gun, WeaponData weapon, IReadOnlyList<ItemData> attachments)
         {
             for (int i = 0; gun != null && attachments != null && i < attachments.Count; i++)
             {
@@ -350,6 +351,8 @@ namespace SurvivalLife.Visual
                     continue;
                 }
                 Transform model = Instantiate(attachments[i].attachmentModel, place).transform;
+                AttachmentSlot slot = attachments[i].attachSlot;
+                AttachmentVisuals.Apply(gun, model, weapon, attachments[i]);
                 foreach (string name in new[] { "Muzzle", "Support" })
                 {
                     Transform from = model.Find(name);

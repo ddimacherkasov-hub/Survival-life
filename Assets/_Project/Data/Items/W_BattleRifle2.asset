@@ -25,6 +25,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
   - {fileID: 11400000, guid: 0220aaa7338e59748915249bda3d3a52, type: 2}
   magazineSize: 20
+  extendedMagazine: 35
+  quickMagazine: 45
   reloadTime: 2.14
   headshotChance: 0.12
   headshotMultiplier: 2

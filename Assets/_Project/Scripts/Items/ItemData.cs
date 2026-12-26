@@ -30,6 +30,14 @@ namespace SurvivalLife.Items
         Magazine,
     }
 
+    /// <summary>Какой магазин ставит обвес. Сколько в нём патронов, знает сам ствол (WeaponData).</summary>
+    public enum MagazineKind
+    {
+        Standard,
+        Extended,
+        Quick,
+    }
+
     /// <summary>Что обвес меняет в стволе. Множители: 1 — не меняет.</summary>
     [System.Serializable]
     public class AttachmentMods
@@ -37,11 +45,11 @@ namespace SurvivalLife.Items
         public float damage = 1f;
         [Tooltip("Разброс: меньше 1 — точнее")]
         public float spread = 1f;
-        [Tooltip("Прибавка к дальности, метры")]
-        public float range;
+        [Tooltip("Дальность: 1.15 — на 15% дальше")]
+        public float rangeScale = 1f;
         [Tooltip("Слышимость выстрела: меньше 1 — тише")]
         public float noise = 1f;
-        public float magazine = 1f;
+        public MagazineKind magazineKind;
         [Tooltip("Время перезарядки: больше 1 — дольше")]
         public float reload = 1f;
     }

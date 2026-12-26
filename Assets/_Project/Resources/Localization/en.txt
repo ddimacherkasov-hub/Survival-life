@@ -1660,6 +1660,11 @@ ui.weapon.seconds	 s
 ui.weapon.compare	Compare with:
 ui.weapon.attachments	Attachments
 ui.weapon.attach_hint	Tap to fit or remove. Made in the Workshop
+ui.weapon.spread	Spread
+ui.weapon.remove_part	Remove
+ui.weapon.fit_part	Fit
+ui.weapon.part_on	Fitted
+ui.weapon.part_stock	In storage: {0}
 ui.weapon.attach_base	Fitted and removed at the base
 ui.weapon.attach_on	fitted
 ui.weapon.attach_put	fit
@@ -1701,13 +1706,15 @@ ui.weapon.targets	Enemies per hit
 ui.weapon.reach	Reach
 ui.raid.saw_empty	The chainsaw needs fuel in your backpack, using the bat
 item.att_laser.name	Laser sight
-item.att_laser.desc	More accurate and a little farther. The beam is visible.
+item.att_laser.desc	Tighter shots and longer range. The beam is visible.
 item.att_silencer.name	Silencer
 item.att_silencer.desc	Shots are much quieter, damage is slightly lower.
 item.att_grip.name	Foregrip
 item.att_grip.desc	Steadier gun, tighter shots.
 item.att_magazine.name	Extended magazine
-item.att_magazine.desc	Half again as many rounds, slightly slower reload.
+item.att_magazine.desc	Many more rounds, slightly slower reload.
+item.att_magazine_quick.name	Quick-release magazine
+item.att_magazine_quick.desc	The biggest magazine, and it swaps faster than the standard one.
 ui.craft.attachment	Weapon attachment
 item.katana.name	Katana
 item.katana.desc	Fast and quiet. A wounded enemy keeps bleeding, armour or not.

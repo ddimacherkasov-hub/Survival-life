@@ -36,6 +36,16 @@ namespace SurvivalLife.Combat
         [SerializeField] private MuzzleFlash muzzleFlash;
 
         private CharacterVisual visual;
+        private GameSession weaponSession;
+
+        private void RefreshAttachments()
+        {
+            if (visual != null && Weapon != null)
+            {
+                ShowWeapon(Weapon);
+            }
+            AmmoChanged?.Invoke();
+        }
         private Vector3 shotDirection;
         // Столько герой держит стойку после выстрела: между нажатиями «Огонь» на бегу он не вертится от врага и обратно
         private const float AimHold = .7f;
@@ -296,6 +306,8 @@ namespace SurvivalLife.Combat
             if (TryGetComponent(out visual))
             {
                 WeaponChanged += ShowWeapon;
+                weaponSession = GameSession.Instance;
+                weaponSession.AttachmentsChanged += RefreshAttachments;
             }
             // Рюкзак заполняется в своём Awake — к Start оружие из него уже видно
             RefreshWeapons();
@@ -348,6 +360,10 @@ namespace SurvivalLife.Combat
             if (visual != null)
             {
                 WeaponChanged -= ShowWeapon;
+            }
+            if (weaponSession != null)
+            {
+                weaponSession.AttachmentsChanged -= RefreshAttachments;
             }
             fireAction.Dispose();
             reloadAction.Dispose();

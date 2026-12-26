@@ -24,6 +24,8 @@ MonoBehaviour:
   altAmmoItems:
   - {fileID: 11400000, guid: 12e6c988dfb892440a9fc82e010607d3, type: 2}
   magazineSize: 64
+  extendedMagazine: 96
+  quickMagazine: 120
   reloadTime: 2.42
   headshotChance: 0.05
   headshotMultiplier: 2

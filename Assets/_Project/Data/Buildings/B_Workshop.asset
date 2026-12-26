@@ -1683,6 +1683,21 @@ MonoBehaviour:
       count: 9
     craftTimeSeconds: 240
     minLevel: 3
+  - id: craft_att_magazine_quick
+    category: 4
+    output: {fileID: 11400000, guid: d24eb70eb34bdaa42831d4116bc6e935, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 26
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 18
+    craftTimeSeconds: 360
+    minLevel: 4
   interiorFurniture: []
   workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}

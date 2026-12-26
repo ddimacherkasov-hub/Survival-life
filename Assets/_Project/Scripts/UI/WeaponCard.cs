@@ -4,6 +4,7 @@ using SurvivalLife.Combat;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
+using SurvivalLife.Visual;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -45,7 +46,7 @@ namespace SurvivalLife.UI
         private class SlotView
         {
             public Button Button;
-            public Image Icon;
+            public RawImage Icon;
             public Text Text;
         }
 
@@ -71,10 +72,15 @@ namespace SurvivalLife.UI
         private ItemData plainBat;
         private int other;
         private bool canEdit;
+        private GameObject dialog;
 
         public bool IsOpen => canvas != null && canvas.gameObject.activeSelf;
 
-        void IEscapeWindow.Escape() => Close();
+        void IEscapeWindow.Escape()
+        {
+            if (dialog != null) HidePart();
+            else Close();
+        }
 
         /// <summary>Есть ли у вещи характеристики: стволы и ближний бой.</summary>
         public static bool Has(ItemData item) => item != null && (item.category == ItemCategory.Weapon && item.weapon != null || item.melee != null);
@@ -91,6 +97,7 @@ namespace SurvivalLife.UI
             {
                 Build();
             }
+            HidePart();
             item = shown;
             canEdit = edit;
             others.Clear();
@@ -112,6 +119,7 @@ namespace SurvivalLife.UI
 
         public void Close()
         {
+            HidePart();
             if (canvas != null)
             {
                 canvas.gameObject.SetActive(false);
@@ -240,6 +248,7 @@ namespace SurvivalLife.UI
             attachTitle.gameObject.SetActive(any);
             attachHint.gameObject.SetActive(any);
             attachHint.text = Loc.Get(canEdit ? "ui.weapon.attach_hint" : "ui.weapon.attach_base");
+            int place = 0; // места без дыр: у пистолета нет рукоятки, у дробовика магазина
             for (int i = 0; i < slots.Length; i++)
             {
                 AttachmentSlot slot = AllSlots[i];
@@ -250,35 +259,109 @@ namespace SurvivalLife.UI
                     continue;
                 }
                 ItemData on = session.AttachmentIn(gun, slot);
-                ItemData spare = on == null ? Spare(slot) : null;
-                ItemData shown = on ?? spare ?? session.Items.Items.FirstOrDefault(i2 => i2 != null && i2.attachSlot == slot);
-                ItemIcon.Set(slots[i].Icon, shown);
+                ItemData spare = on == null ? Spare(gun, slot) : null;
+                ItemData shown = on ?? spare ?? session.Items.Items.FirstOrDefault(i2 => i2 != null && i2.attachSlot == slot && GameSession.Fits(gun, i2));
+                if (shown == null)
+                {
+                    slots[i].Button.gameObject.SetActive(false);
+                    continue;
+                }
+                ((RectTransform)slots[i].Button.transform).anchoredPosition = new Vector2(-435f + place++ * 290f, -236f);
+                AttachmentVisuals.Preview(slots[i].Icon, gun, shown);
                 slots[i].Icon.color = on != null ? Color.white : new Color(1f, 1f, 1f, 0.35f);
-                slots[i].Text.text = (shown != null ? Loc.Get(shown.nameKey) : string.Empty) + "\n<size=20>" +
+                slots[i].Text.text = Loc.Get(shown.nameKey) + "\n<size=20>" +
                                      Loc.Get(on != null ? "ui.weapon.attach_on" : spare != null ? "ui.weapon.attach_put" : "ui.weapon.attach_none") + "</size>";
-                slots[i].Button.interactable = canEdit && (on != null || spare != null);
+                slots[i].Button.interactable = canEdit;
                 slots[i].Button.image.color = on != null ? new Color(0.24f, 0.44f, 0.22f) : MenuUi.ButtonColor;
             }
         }
 
         /// <summary>Обвес на это место, который лежит на складе.</summary>
-        private static ItemData Spare(AttachmentSlot slot)
+        private static ItemData Spare(WeaponData gun, AttachmentSlot slot)
         {
             GameSession session = GameSession.Instance;
-            return session.Items.Items.FirstOrDefault(i => i != null && i.category == ItemCategory.Attachment && i.attachSlot == slot && session.CountInStash(i) > 0);
+            return session.Items.Items.FirstOrDefault(i => i != null && i.attachSlot == slot && GameSession.Fits(gun, i) && session.CountInStash(i) > 0);
         }
 
         private void TapSlot(int index)
         {
-            GameSession session = GameSession.Instance;
-            AttachmentSlot slot = AllSlots[index];
-            bool taken = session.AttachmentIn(item.weapon, slot) != null;
-            bool done = taken ? session.Detach(item.weapon, slot) : session.Attach(item.weapon, Spare(slot));
-            Refresh();
-            if (!done && taken)
+            if (canEdit && dialog == null)
             {
-                attachHint.text = UiFormat.Warning(Loc.Get("ui.weapon.attach_full"));
+                ShowParts(AllSlots[index]);
             }
+        }
+
+        private void HidePart()
+        {
+            if (dialog == null) return;
+            dialog.SetActive(false);
+            Destroy(dialog);
+            dialog = null;
+        }
+
+        /// <summary>Всё, что ставится на это место: картинка, числа «без него › с ним» и кнопка. Магазинов два — два столбца.</summary>
+        private void ShowParts(AttachmentSlot slot)
+        {
+            GameSession session = GameSession.Instance;
+            List<ItemData> parts = session.Items.Items
+                .Where(i => i != null && i.attachSlot == slot && GameSession.Fits(item.weapon, i)).ToList();
+            dialog = MenuUi.Dim(canvas.transform, 0.78f);
+            Transform panel = MenuUi.Panel(dialog.transform, "Attachment", new Vector2(parts.Count * 470f + 90f, 730f)).transform;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                ShowPart(panel, parts[i], (i - (parts.Count - 1) * 0.5f) * 470f);
+            }
+            MenuUi.Button(panel, "Back", Loc.Get("ui.common.close"), new Vector2(0f, -297f), new Vector2(256f, 80f), HidePart, null, 30);
+        }
+
+        private void ShowPart(Transform panel, ItemData part, float x)
+        {
+            GameSession session = GameSession.Instance;
+            WeaponData gun = item.weapon;
+            AttachmentSlot slot = part.attachSlot;
+            bool on = session.AttachmentIn(gun, slot) == part;
+            int spares = session.CountInStash(part);
+            Text name = MenuUi.Heading(panel, "Name", Loc.Get(part.nameKey), 34, TextAnchor.MiddleCenter, new Vector2(x, 306f), new Vector2(440f, 60f));
+            name.resizeTextForBestFit = true;
+            name.resizeTextMinSize = 20;
+            name.resizeTextMaxSize = 34;
+            var picture = new GameObject("Preview", typeof(RectTransform), typeof(RawImage));
+            picture.transform.SetParent(panel, false);
+            MenuUi.Rect(picture, Vector2.one * 0.5f, Vector2.one * 0.5f, new Vector2(x, 168f), new Vector2(272f, 204f));
+            AttachmentVisuals.Preview(picture.GetComponent<RawImage>(), gun, part);
+
+            WeaponStats before = WeaponStats.With(gun, slot, null);
+            WeaponStats after = WeaponStats.With(gun, slot, part);
+            int row = 0;
+            void Change(string key, float from, float to, bool lessIsBetter, string suffix = "")
+            {
+                if (Mathf.Approximately(from, to)) return;
+                float y = 32f - row++ * 44f;
+                MenuUi.Label(panel, "Stat", Loc.Get("ui.weapon." + key), 26, TextAnchor.MiddleLeft, new Vector2(x - 120f, y), new Vector2(190f, 42f));
+                MenuUi.Label(panel, "Before", from.ToString("0.##") + suffix, 26, TextAnchor.MiddleRight, new Vector2(x + 28f, y), new Vector2(110f, 42f));
+                MenuUi.Label(panel, "After", "›  " + to.ToString("0.##") + suffix, 28, TextAnchor.MiddleLeft, new Vector2(x + 164f, y), new Vector2(140f, 42f),
+                    to < from == lessIsBetter ? BetterColor : WorseColor);
+            }
+            string metres = Loc.Get("ui.weapon.metres");
+            Change("magazine", before.Magazine, after.Magazine, false);
+            Change("spread", before.Spread, after.Spread, true, "°");
+            Change("range", before.Range, after.Range, false, metres);
+            Change("noise", before.Noise, after.Noise, true, metres);
+            Change("damage", before.Damage, after.Damage, false);
+            Change("reload", before.ReloadTime, after.ReloadTime, true, Loc.Get("ui.weapon.seconds"));
+
+            MenuUi.Label(panel, "Stock", on ? Loc.Get("ui.weapon.part_on") : Loc.Format("ui.weapon.part_stock", spares), 24, TextAnchor.MiddleCenter,
+                new Vector2(x, -132f), new Vector2(440f, 40f), on || spares > 0 ? BetterColor : MenuUi.DimTextColor);
+            Button action = MenuUi.Button(panel, on ? "Remove" : "Fit", Loc.Get(on ? "ui.weapon.remove_part" : "ui.weapon.fit_part"),
+                new Vector2(x, -198f), new Vector2(300f, 84f), () =>
+                {
+                    if (!canEdit || dialog == null) return;
+                    bool done = on ? session.Detach(gun, slot) : session.Attach(gun, part);
+                    HidePart();
+                    Refresh();
+                    if (!done && on) attachHint.text = UiFormat.Warning(Loc.Get("ui.weapon.attach_full"));
+                }, on ? (Color?)null : new Color(0.24f, 0.44f, 0.22f), 30);
+            action.interactable = on || spares > 0;
         }
 
         // ---------- Построение ----------
@@ -320,14 +403,14 @@ namespace SurvivalLife.UI
             {
                 int index = i;
                 Button button = MenuUi.Button(panel, "Attach_" + AllSlots[i], string.Empty, new Vector2(-435f + i * 290f, -236f), new Vector2(280f, 100f), () => TapSlot(index));
-                var pic = new GameObject("ItemIcon", typeof(RectTransform), typeof(Image));
+                var pic = new GameObject("ItemIcon", typeof(RectTransform), typeof(RawImage));
                 pic.transform.SetParent(button.transform, false);
-                MenuUi.Rect(pic, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-92f, 0f), new Vector2(72f, 72f));
+                MenuUi.Rect(pic, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-91f, 0f), new Vector2(92f, 69f));
                 Text text = MenuUi.Label(button.transform, "Name", string.Empty, 24, TextAnchor.MiddleLeft, new Vector2(42f, 0f), new Vector2(182f, 88f));
                 text.resizeTextForBestFit = true;
                 text.resizeTextMinSize = 15;
                 text.resizeTextMaxSize = 24;
-                slots[i] = new SlotView { Button = button, Icon = pic.GetComponent<Image>(), Text = text };
+                slots[i] = new SlotView { Button = button, Icon = pic.GetComponent<RawImage>(), Text = text };
             }
 
             compareRow = new GameObject("Compare", typeof(RectTransform));

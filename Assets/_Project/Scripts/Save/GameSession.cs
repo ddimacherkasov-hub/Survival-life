@@ -57,7 +57,8 @@ namespace SurvivalLife.Save
         // 35 — + раны Вилли (CampState.heroWounds, heroWoundsUtcTicks); в старых — 0, здоров
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
         // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
-        private const int SaveVersion = 39;
+        // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
+        private const int SaveVersion = 41;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -914,6 +915,7 @@ namespace SurvivalLife.Save
             public string selectedLocation;
             /// <summary>С версии 38: обвесы на оружии. В старых сохранениях нет — стволы без обвесов.</summary>
             public List<SavedAttachment> attachments = new List<SavedAttachment>();
+            public List<SavedRank> attachmentRanks = new List<SavedRank>(); // только читаем: версия 40
         }
 
         [Serializable]
@@ -1052,6 +1054,8 @@ namespace SurvivalLife.Save
                 selectedLocationId = data.selectedLocation;
                 ReadAttachments(data.attachments);
                 ReadStacks(data.stash, stash); // без лимита: вместимость пересчитает база
+                ConvertRanks(data.attachmentRanks);
+                ReplaceUnfit();
                 ReadStacks(data.carried, carried);
                 foreach (SavedStack saved in data.safe ?? new List<SavedStack>())
                 {

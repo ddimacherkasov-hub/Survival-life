@@ -15,7 +15,7 @@ MonoBehaviour:
   nameKey: item.grenade_launcher_2.name
   family: grenade_launcher
   level: 2
-  attachmentSlots: 01000000i
+  attachmentSlots: 0100000003000000i
   damage: 162
   fireRate: 0.9
   automatic: 1
@@ -23,6 +23,8 @@ MonoBehaviour:
   ammoItem: {fileID: 11400000, guid: 97a6e479f3ef7fa439a3929800d15794, type: 2}
   altAmmoItems: []
   magazineSize: 4
+  extendedMagazine: 0
+  quickMagazine: 0
   reloadTime: 3.35
   headshotChance: 0
   headshotMultiplier: 2

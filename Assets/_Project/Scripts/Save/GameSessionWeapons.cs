@@ -15,6 +15,53 @@ namespace SurvivalLife.Save
 
         private readonly Dictionary<string, List<ItemData>> attachments = new Dictionary<string, List<ItemData>>();
 
+        [Serializable]
+        private class SavedRank
+        {
+            public string gun;
+            public AttachmentSlot slot;
+            public int rank;
+        }
+
+        /// <summary>
+        /// До версии 41 место обвеса качалось до III за такие же детали. Уровней больше нет: потраченные детали
+        /// возвращаются на склад, а большой магазин III, который стоял на стволе, становится быстросъёмным.
+        /// </summary>
+        private void ConvertRanks(List<SavedRank> saved)
+        {
+            foreach (SavedRank entry in saved ?? new List<SavedRank>())
+            {
+                if (entry == null || string.IsNullOrEmpty(entry.gun) || entry.rank < 2)
+                {
+                    continue;
+                }
+                ItemData part = null;
+                attachments.TryGetValue(entry.gun, out List<ItemData> list);
+                int at = list == null ? -1 : list.FindIndex(i => i.attachSlot == entry.slot);
+                if (at >= 0)
+                {
+                    part = list[at];
+                    ItemData quick = database.GetById("att_magazine_quick");
+                    if (entry.slot == AttachmentSlot.Magazine && entry.rank >= 3 && quick != null)
+                    {
+                        list[at] = quick;
+                        continue;
+                    }
+                }
+                part ??= database.GetById(entry.slot switch
+                {
+                    AttachmentSlot.Laser => "att_laser",
+                    AttachmentSlot.Muzzle => "att_silencer",
+                    AttachmentSlot.Grip => "att_grip",
+                    _ => "att_magazine",
+                });
+                if (part != null)
+                {
+                    Merge(stash, part, entry.rank >= 3 ? 3 : 1); // II стоил одну деталь, III — ещё две
+                }
+            }
+        }
+
         public event Action AttachmentsChanged;
 
         public IReadOnlyList<ItemData> AttachmentsOf(string family) =>
@@ -33,7 +80,8 @@ namespace SurvivalLife.Save
         }
 
         public static bool Fits(WeaponData gun, ItemData item) =>
-            item != null && item.category == ItemCategory.Attachment && Array.IndexOf(gun.attachmentSlots, item.attachSlot) >= 0;
+            item != null && item.category == ItemCategory.Attachment && Array.IndexOf(gun.attachmentSlots, item.attachSlot) >= 0 &&
+            (item.attachment.magazineKind != MagazineKind.Extended || gun.extendedMagazine > 0);
 
         /// <summary>Поставить обвес со склада. Прежний на этом месте возвращается на склад.</summary>
         public bool Attach(WeaponData gun, ItemData item)
@@ -51,7 +99,8 @@ namespace SurvivalLife.Save
             list.Add(item);
             if (old != null)
             {
-                AddToStash(old, 1); // место есть: только что освободили
+                Merge(stash, old, 1); // мимо лимита: на переполненном складе снятая деталь не должна пропасть
+                StashChanged?.Invoke();
             }
             AttachmentsChanged?.Invoke();
             Save();
@@ -107,6 +156,34 @@ namespace SurvivalLife.Save
                     attachments[entry.gun] = list = new List<ItemData>();
                 }
                 list.Add(item);
+            }
+        }
+
+        /// <summary>
+        /// Обвес из старого сохранения больше не подходит стволу. Увеличенный магазин на пистолете становится быстросъёмным,
+        /// остальное (магазин с дробовика) снимается на склад.
+        /// </summary>
+        private void ReplaceUnfit()
+        {
+            ItemData quick = database.GetById("att_magazine_quick");
+            foreach (KeyValuePair<string, List<ItemData>> gun in attachments)
+            {
+                WeaponData weapon = database.GetById(gun.Key)?.weapon; // семейство — id ствола первого уровня
+                for (int i = gun.Value.Count - 1; weapon != null && i >= 0; i--)
+                {
+                    ItemData part = gun.Value[i];
+                    if (Fits(weapon, part))
+                    {
+                        continue;
+                    }
+                    if (part.attachSlot == AttachmentSlot.Magazine && quick != null && Fits(weapon, quick))
+                    {
+                        gun.Value[i] = quick;
+                        continue;
+                    }
+                    gun.Value.RemoveAt(i);
+                    Merge(stash, part, 1);
+                }
             }
         }
     }

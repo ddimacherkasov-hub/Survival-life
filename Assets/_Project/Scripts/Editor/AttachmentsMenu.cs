@@ -32,7 +32,7 @@ namespace SurvivalLife.EditorTools
             new Spec
             {
                 Id = "att_laser", DevName = "Лазерный целеуказатель", Rarity = ItemRarity.Rare, Slot = AttachmentSlot.Laser,
-                Mods = new AttachmentMods { spread = 0.75f, range = 2f },
+                Mods = new AttachmentMods { spread = 0.75f, rangeScale = 1.15f },
             },
             new Spec
             {
@@ -46,8 +46,13 @@ namespace SurvivalLife.EditorTools
             },
             new Spec
             {
-                Id = "att_magazine", DevName = "Большой магазин", Rarity = ItemRarity.Rare, Slot = AttachmentSlot.Magazine,
-                Mods = new AttachmentMods { magazine = 1.5f, reload = 1.15f },
+                Id = "att_magazine", DevName = "Увеличенный магазин", Rarity = ItemRarity.Rare, Slot = AttachmentSlot.Magazine,
+                Mods = new AttachmentMods { magazineKind = MagazineKind.Extended, reload = 1.1f },
+            },
+            new Spec
+            {
+                Id = "att_magazine_quick", DevName = "Быстросъёмный магазин", Rarity = ItemRarity.Epic, Slot = AttachmentSlot.Magazine,
+                Mods = new AttachmentMods { magazineKind = MagazineKind.Quick, reload = 0.85f },
             },
         };
 
@@ -90,7 +95,7 @@ namespace SurvivalLife.EditorTools
             } },
             { Weapons + "Shotgun.prefab", new[]
             {
-                new Place(AttachmentSlot.Laser, 0.72f), new Place(AttachmentSlot.Grip, 0.46f), new Place(AttachmentSlot.Magazine, 0.16f, 0.02f),
+                new Place(AttachmentSlot.Laser, 0.72f), new Place(AttachmentSlot.Grip, 0.46f),
             } },
             { Weapons + "Rifle.prefab", new[]
             {
@@ -102,17 +107,17 @@ namespace SurvivalLife.EditorTools
             } },
             { Arsenal + "BattleRifle.prefab", new[]
             {
-                new Place(AttachmentSlot.Laser, 0.50f), new Place(AttachmentSlot.Muzzle, 0f), new Place(AttachmentSlot.Grip, 0.38f), new Place(AttachmentSlot.Magazine, 0.21f, 0.09f, 1f, false, 8f),
+                new Place(AttachmentSlot.Laser, 0.44f), new Place(AttachmentSlot.Muzzle, 0f), new Place(AttachmentSlot.Grip, 0.38f), new Place(AttachmentSlot.Magazine, 0.17f),
             } },
             { Arsenal + "CompactSmg.prefab", new[]
             {
-                new Place(AttachmentSlot.Laser, 0.24f, 0f, 0.8f), new Place(AttachmentSlot.Muzzle, 0f, 0f, 0.9f), new Place(AttachmentSlot.Magazine, -0.03f, 0.005f, 1f, true),
+                new Place(AttachmentSlot.Laser, 0.24f, 0f, 0.8f), new Place(AttachmentSlot.Muzzle, 0f, 0f, 0.9f), new Place(AttachmentSlot.Magazine, -0.03f, 0.015f, 1f, true),
             } },
             { Arsenal + "CombatShotgun.prefab", new[]
             {
-                new Place(AttachmentSlot.Laser, 0.80f), new Place(AttachmentSlot.Grip, 0.45f), new Place(AttachmentSlot.Magazine, 0.16f, 0.02f),
+                new Place(AttachmentSlot.Laser, 0.80f), new Place(AttachmentSlot.Grip, 0.45f),
             } },
-            { Arsenal + "GrenadeLauncher.prefab", new[] { new Place(AttachmentSlot.Laser, 0.55f) } },
+            { Arsenal + "GrenadeLauncher.prefab", new[] { new Place(AttachmentSlot.Laser, 0.55f), new Place(AttachmentSlot.Grip, 0.42f) } },
         };
 
         internal static void AddPoints()

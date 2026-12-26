@@ -31,6 +31,9 @@ namespace SurvivalLife.EditorTools
             public ItemRarity Rarity;
             public int Levels = 3;
             public AttachmentSlot[] Slots = new AttachmentSlot[0];
+            /// <summary>Патронов с увеличенным и быстросъёмным магазином (обвесы).</summary>
+            public int Extended;
+            public int Quick;
             /// <summary>Числа первого уровня: только для стволов, которых ещё нет в Data/Items.</summary>
             public Action<WeaponData> Setup;
             /// <summary>Чьи вспышка и гильзы.</summary>
@@ -41,33 +44,33 @@ namespace SurvivalLife.EditorTools
 
         [NoAutoStaticsCleanup] internal static readonly Gun[] Guns =
         {
-            new Gun { Id = "pistol", DevName = "Пистолет", Levels = 1, Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
-            new Gun { Id = "shotgun", DevName = "Дробовик", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Grip, AttachmentSlot.Magazine } },
-            new Gun { Id = "uzi_dual", DevName = "Два УЗИ", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
-            new Gun { Id = "rifle", DevName = "Винтовка", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
-            new Gun { Id = "assault_rifle", DevName = "Автомат", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Grip, AttachmentSlot.Magazine } },
+            new Gun { Id = "pistol", DevName = "Пистолет", Levels = 1, Quick = 18, Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
+            new Gun { Id = "shotgun", DevName = "Дробовик", Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Grip } }, // патроны в трубке под стволом: магазинов нет
+            new Gun { Id = "uzi_dual", DevName = "Два УЗИ", Extended = 96, Quick = 120, Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
+            new Gun { Id = "rifle", DevName = "Винтовка", Extended = 8, Quick = 10, Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine } },
+            new Gun { Id = "assault_rifle", DevName = "Автомат", Extended = 45, Quick = 60, Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Grip, AttachmentSlot.Magazine } },
             new Gun
             {
                 Id = "compact_smg", DevName = "ПП «Оса»", Rarity = ItemRarity.Uncommon, EffectsOf = "UziDual", Ammo = "ammo_pistol", AltAmmo = new[] { "ammo_pistol_ap" },
-                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine },
+                Extended = 75, Quick = 90, Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Magazine },
                 Setup = w => Numbers(w, 12f, 13f, 50, 2.1f, 6f, 16f, 45f, 16f, 0.06f),
             },
             new Gun
             {
                 Id = "battle_rifle", DevName = "Штурмовая винтовка «Шрам»", Rarity = ItemRarity.Rare, EffectsOf = "AssaultRifle", Ammo = "ammo_rifle", AltAmmo = new[] { "ammo_rifle_ap", "ammo_rifle_inc" },
-                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Grip, AttachmentSlot.Magazine },
+                Extended = 35, Quick = 45, Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Muzzle, AttachmentSlot.Grip, AttachmentSlot.Magazine },
                 Setup = w => Numbers(w, 36f, 5f, 20, 2.3f, 2.5f, 26f, 60f, 28f, 0.12f),
             },
             new Gun
             {
                 Id = "combat_shotgun", DevName = "Боевой дробовик «Кочерга»", Rarity = ItemRarity.Rare, EffectsOf = "Shotgun", Ammo = "ammo_shotgun", AltAmmo = new[] { "ammo_shotgun_inc" },
-                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Grip, AttachmentSlot.Magazine },
+                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Grip }, // тоже заряжается в трубку
                 Setup = w => { Numbers(w, 13f, 2f, 8, 2.9f, 18f, 12f, 35f, 26f, 0.04f); w.pelletsPerShot = 8; w.legshotChance = 0.08f; },
             },
             new Gun
             {
                 Id = "grenade_launcher", DevName = "Гранатомёт", Rarity = ItemRarity.Epic, Levels = 2, EffectsOf = "Shotgun", Ammo = "ammo_grenade",
-                Slots = new[] { AttachmentSlot.Laser }, // в барабан больше четырёх снарядов не лезет
+                Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Grip }, // в барабан больше четырёх снарядов не лезет
                 Setup = w =>
                 {
                     Numbers(w, 150f, 0.9f, 4, 3.6f, 3f, 18f, 22f, 30f, 0f);
@@ -118,6 +121,8 @@ namespace SurvivalLife.EditorTools
                 first.family = gun.Id;
                 first.level = 1;
                 first.attachmentSlots = gun.Slots;
+                first.extendedMagazine = gun.Extended;
+                first.quickMagazine = gun.Quick;
                 EditorUtility.SetDirty(first);
                 for (int level = 1; level <= gun.Levels; level++)
                 {

@@ -15,7 +15,7 @@ MonoBehaviour:
   nameKey: item.shotgun.name
   family: shotgun
   level: 1
-  attachmentSlots: 010000000300000004000000i
+  attachmentSlots: 0100000003000000i
   damage: 14
   fireRate: 1.1
   automatic: 1
@@ -24,6 +24,8 @@ MonoBehaviour:
   altAmmoItems:
   - {fileID: 11400000, guid: 694d15bf83ee789419730d37c75ae4e2, type: 2}
   magazineSize: 6
+  extendedMagazine: 0
+  quickMagazine: 0
   reloadTime: 2.2
   headshotChance: 0.04
   headshotMultiplier: 2

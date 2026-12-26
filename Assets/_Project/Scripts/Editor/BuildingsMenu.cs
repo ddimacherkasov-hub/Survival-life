@@ -269,6 +269,7 @@ namespace SurvivalLife.EditorTools
                         R(CraftCategory.Upgrade, "craft_att_silencer", "att_silencer", 1, 180f, 2, ("metal", 16), ("parts", 6), ("cloth", 3)),
                         R(CraftCategory.Upgrade, "craft_att_laser", "att_laser", 1, 240f, 2, ("metal", 6), ("parts", 14)),
                         R(CraftCategory.Upgrade, "craft_att_magazine", "att_magazine", 1, 240f, 3, ("metal", 18), ("parts", 9)),
+                        R(CraftCategory.Upgrade, "craft_att_magazine_quick", "att_magazine_quick", 1, 360f, 4, ("metal", 26), ("parts", 18)),
                         // Экипировка: сет «Мародёр»
                         R(CraftCategory.Equipment, "craft_helmet_scavenger", "helmet_scavenger", 1, 120f, 1, ("metal", 6), ("cloth", 2)),
                         R(CraftCategory.Equipment, "craft_boots_scavenger", "boots_scavenger", 1, 90f, 1, ("cloth", 4), ("metal", 2)),

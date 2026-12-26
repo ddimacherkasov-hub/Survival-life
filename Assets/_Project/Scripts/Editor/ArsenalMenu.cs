@@ -8,7 +8,7 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Модели нового оружия и обвесов: из ArsenalGuns.fbx, ArsenalTools.fbx и ArsenalKatana.fbx (на набор одна текстура) собирает префабы
+    /// Модели нового оружия и обвесов: из ArsenalGuns.fbx, ArsenalTools.fbx и ArsenalKatana.fbx собирает префабы
     /// Art/Models/Arsenal/&lt;Имя&gt;.prefab с точками дула, рук и приклада. Запускается вместе с Weapons → Build Weapons.
     /// Точки можно двигать здесь: префабы каждый раз собираются заново (guid сохраняется).
     /// </summary>
@@ -53,13 +53,18 @@ namespace SurvivalLife.EditorTools
             { "att_silencer", ("AttSilencer", 2.4f) },
             { "att_grip", ("AttGrip", 3f) },
             { "att_magazine", ("AttMagazine", 2.6f) },
+            { "att_magazine_quick", ("AttMagazine", 2.6f) }, // на стволе вид меняет AttachmentVisuals
         };
 
         private static Point[] PointsOf(string model)
         {
             switch (model)
             {
-                case "BattleRifle": return Gun(0.108f, 0.910f, -0.075f, 0.008f, 0.385f, 0.012f);
+                case "BattleRifle":
+                    Point[] scar = Gun(0.1235f, 0.728f, -0.075f, 0.018f, 0.385f, 0.030f, -0.362f);
+                    // Рукоятка ниже и ближе к прикладу, чем у остальных: палец ложится на спуск
+                    scar[1] = new Point("TriggerHand", 0.054f, -0.051f, -0.164f, TriggerTurn);
+                    return scar;
                 case "CompactSmg": return Gun(0.082f, 0.351f, -0.075f, -0.050f, 0.130f, 0.010f);
                 case "CombatShotgun": return Gun(0.138f, 0.976f, -0.080f, -0.006f, 0.470f, 0.010f);
                 case "GrenadeLauncher": return Gun(0.138f, 0.648f, -0.080f, -0.002f, 0.420f, 0.000f);
@@ -82,12 +87,12 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        private static Point[] Gun(float muzzleY, float muzzleZ, float supportX, float supportY, float supportZ, float stockY) => new[]
+        private static Point[] Gun(float muzzleY, float muzzleZ, float supportX, float supportY, float supportZ, float stockY, float stockZ = -0.33f) => new[]
         {
             new Point("Muzzle", 0f, muzzleY, muzzleZ),
             new Point("TriggerHand", 0.064f, -0.026f, -0.114f, TriggerTurn),
             new Point("Support", supportX, supportY, supportZ, SupportTurn),
-            new Point("Stock", 0f, stockY, -0.33f),
+            new Point("Stock", 0f, stockY, stockZ),
         };
 
         /// <summary>Имя модели предмета или null — это не из этого набора.</summary>
@@ -108,23 +113,29 @@ namespace SurvivalLife.EditorTools
         internal static GameObject Prefab(string id) =>
             AssetDatabase.LoadAssetAtPath<GameObject>(Folder + ModelName(id) + ".prefab");
 
+        // SCAR со своим магазином: корпус из Meshy, облегчён и перекрашен в Blender (одна текстура)
+        private const string ScarSet = "ArsenalScar";
+
         [MenuItem("Survival Life/Weapons/Build Weapon Models")]
         public static void BuildModels()
         {
             var built = new HashSet<string>();
-            foreach (string set in new[] { "ArsenalGuns", "ArsenalTools", "ArsenalKatana" })
+            // Своя краска «Осы»: без неё ствол остаётся с общей текстурой набора
+            Material field = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "ArsenalField.png") != null ? MaterialOf("ArsenalField") : null;
+            foreach (string set in new[] { "ArsenalGuns", ScarSet, "ArsenalTools", "ArsenalKatana" })
             {
                 Import(set);
                 Material material = MaterialOf(set);
                 foreach (Mesh mesh in AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>())
                 {
-                    if (Models.Values.All(m => m.model != mesh.name))
+                    if (Models.Values.All(m => m.model != mesh.name) || (mesh.name == "BattleRifle") != (set == ScarSet))
                     {
                         continue;
                     }
                     var root = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer));
                     root.GetComponent<MeshFilter>().sharedMesh = mesh;
-                    root.GetComponent<MeshRenderer>().sharedMaterial = material;
+                    root.GetComponent<MeshRenderer>().sharedMaterial =
+                        mesh.name == "CompactSmg" && field != null ? field : material;
                     foreach (Point point in PointsOf(mesh.name))
                     {
                         Transform child = new GameObject(point.Name).transform;
@@ -141,11 +152,44 @@ namespace SurvivalLife.EditorTools
                     built.Add(mesh.name);
                 }
             }
+            BuildKits();
             BuildShell();
             AttachmentsMenu.AddPoints();
             AssetDatabase.SaveAssets();
             string missing = string.Join(", ", Models.Values.Select(m => m.model).Where(m => !built.Contains(m)));
             Debug.Log("[Weapons] Моделей собрано " + built.Count + (missing.Length > 0 ? ", нет в fbx: " + missing : "") + ".");
+        }
+
+        /// <summary>
+        /// Обвесы, сделанные под каждый ствол: модели, материалы и лист картинок берёт AttachmentVisuals из Resources.
+        /// ScarParts — «Шрам», GunParts — все остальные.
+        /// </summary>
+        private static void BuildKits()
+        {
+            const string resources = "Assets/_Project/Resources/";
+            foreach ((string name, int size) in new[] { ("ScarParts", 1024), ("GunParts", 2048) })
+            {
+                SetModel(resources + name + ".fbx");
+                SetTexture(Folder + name + ".png", size);
+                var material = AssetDatabase.LoadAssetAtPath<Material>(resources + name + ".mat");
+                if (material == null)
+                {
+                    material = new Material(AssetDatabase.LoadAssetAtPath<Material>(DonorMaterial));
+                    AssetDatabase.CreateAsset(material, resources + name + ".mat");
+                }
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + name + ".png"));
+                EditorUtility.SetDirty(material);
+            }
+            var sheet = (TextureImporter)AssetImporter.GetAtPath(resources + "GunAttachmentSheet.png");
+            if (sheet.mipmapEnabled || !sheet.alphaIsTransparency)
+            {
+                sheet.mipmapEnabled = false;
+                sheet.alphaIsTransparency = true;
+                sheet.wrapMode = TextureWrapMode.Clamp;
+                sheet.maxTextureSize = 2048;
+                sheet.textureCompression = TextureImporterCompression.CompressedHQ;
+                sheet.SaveAndReimport();
+            }
         }
 
         /// <summary>Снаряд гранатомёта — граната, которая рвётся от удара.</summary>
@@ -178,7 +222,13 @@ namespace SurvivalLife.EditorTools
 
         private static void Import(string set)
         {
-            var model = (ModelImporter)AssetImporter.GetAtPath(Folder + set + ".fbx");
+            SetModel(Folder + set + ".fbx");
+            SetTexture(Folder + set + ".png", 2048);
+        }
+
+        private static void SetModel(string path)
+        {
+            var model = (ModelImporter)AssetImporter.GetAtPath(path);
             if (model.materialImportMode != ModelImporterMaterialImportMode.None || model.importAnimation)
             {
                 model.importBlendShapes = false;
@@ -192,10 +242,14 @@ namespace SurvivalLife.EditorTools
                 model.materialImportMode = ModelImporterMaterialImportMode.None;
                 model.SaveAndReimport();
             }
-            var texture = (TextureImporter)AssetImporter.GetAtPath(Folder + set + ".png");
-            if (texture.maxTextureSize != 2048 || !texture.mipmapEnabled)
+        }
+
+        private static void SetTexture(string path, int size)
+        {
+            var texture = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (texture.maxTextureSize != size || !texture.mipmapEnabled)
             {
-                texture.maxTextureSize = 2048;
+                texture.maxTextureSize = size;
                 texture.mipmapEnabled = true;
                 texture.anisoLevel = 4;
                 texture.textureCompression = TextureImporterCompression.CompressedHQ;
