@@ -46,7 +46,7 @@ namespace SurvivalLife.Visual
         }
 
         private const int SheetColumns = 5;
-        private const int SheetRows = 8;
+        private const int SheetRows = 9;
 
         private static Dictionary<string, Kit> kits;
         private static Dictionary<string, Mesh> kitMeshes;
@@ -63,6 +63,8 @@ namespace SurvivalLife.Visual
                 { "shotgun", new Kit("Shotgun", "GunParts", 3, new Vector3(0f, -0.008f, 0.880f), 0f, new Vector3(0f, 0.002f, 0.545f)) },
                 { "rifle", new Kit("Rifle", "GunParts", 4, new Vector3(0f, 0.066f, 0.872f), 0.1165f) },
                 { "uzi_dual", new Kit("Uzi", "GunParts", 5, new Vector3(0f, 0.025f, 0.232f), 0.0972f) },
+                { "compact_smg", new Kit("Osa", "OsaParts", 7, new Vector3(0.049f, 0.1535f, 0.216f), 0.072f) },
+                { "grenade_launcher", new Kit("Thunder", "ThunderParts", 8, new Vector3(0.066f, 0.145f, 0.566f), 0.125f, new Vector3(0f, 0.047f, 0.462f)) },
                 { "combat_shotgun", new Kit("Combat", "GunParts", 6, new Vector3(0f, 0.031f, 0.842f), 0f, new Vector3(0f, 0.048f, 0.490f)) },
             };
             return kits.TryGetValue(family, out kit);

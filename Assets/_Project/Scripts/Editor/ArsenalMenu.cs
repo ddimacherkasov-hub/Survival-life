@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using SurvivalLife.Combat;
+using SurvivalLife.Visual;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
@@ -65,9 +66,9 @@ namespace SurvivalLife.EditorTools
                     // Рукоятка ниже и ближе к прикладу, чем у остальных: палец ложится на спуск
                     scar[1] = new Point("TriggerHand", 0.054f, -0.051f, -0.164f, TriggerTurn);
                     return scar;
-                case "CompactSmg": return Gun(0.082f, 0.351f, -0.075f, -0.050f, 0.130f, 0.010f);
+                case "CompactSmg": return Gun(0.072f, 0.299f, -0.075f, -0.045f, 0.125f, 0.020f, -0.385f);
                 case "CombatShotgun": return Gun(0.138f, 0.976f, -0.080f, -0.006f, 0.470f, 0.010f);
-                case "GrenadeLauncher": return Gun(0.138f, 0.648f, -0.080f, -0.002f, 0.420f, 0.000f);
+                case "GrenadeLauncher": return Gun(0.125f, 0.663f, -0.080f, 0.002f, 0.450f, 0.000f);
                 case "Chainsaw":
                     // Середины рукоятей, +Y — к большому пальцу: задняя стоит с наклоном вперёд, передняя дуга лежит поперёк
                     return new[]
@@ -113,35 +114,37 @@ namespace SurvivalLife.EditorTools
         internal static GameObject Prefab(string id) =>
             AssetDatabase.LoadAssetAtPath<GameObject>(Folder + ModelName(id) + ".prefab");
 
-        // SCAR со своим магазином: корпус из Meshy, облегчён и перекрашен в Blender (одна текстура)
-        private const string ScarSet = "ArsenalScar";
+        // Стволы со своим файлом и текстурой: корпуса из Meshy, облегчены в Blender, магазины сделаны под них
+        private static string OwnSet(string model) =>
+            model == "BattleRifle" ? "ArsenalScar" : model == "CompactSmg" ? "ArsenalOsa" : model == "GrenadeLauncher" ? "ArsenalThunder" : null;
 
         [MenuItem("Survival Life/Weapons/Build Weapon Models")]
         public static void BuildModels()
         {
             var built = new HashSet<string>();
-            // Своя краска «Осы»: без неё ствол остаётся с общей текстурой набора
-            Material field = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "ArsenalField.png") != null ? MaterialOf("ArsenalField") : null;
-            foreach (string set in new[] { "ArsenalGuns", ScarSet, "ArsenalTools", "ArsenalKatana" })
+            foreach (string set in new[] { "ArsenalGuns", "ArsenalScar", "ArsenalOsa", "ArsenalThunder", "ArsenalTools", "ArsenalKatana" })
             {
                 Import(set);
                 Material material = MaterialOf(set);
                 foreach (Mesh mesh in AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>())
                 {
-                    if (Models.Values.All(m => m.model != mesh.name) || (mesh.name == "BattleRifle") != (set == ScarSet))
+                    if (Models.Values.All(m => m.model != mesh.name) || (OwnSet(mesh.name) ?? set) != set)
                     {
                         continue;
                     }
                     var root = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer));
                     root.GetComponent<MeshFilter>().sharedMesh = mesh;
-                    root.GetComponent<MeshRenderer>().sharedMaterial =
-                        mesh.name == "CompactSmg" && field != null ? field : material;
+                    root.GetComponent<MeshRenderer>().sharedMaterial = material;
                     foreach (Point point in PointsOf(mesh.name))
                     {
                         Transform child = new GameObject(point.Name).transform;
                         child.SetParent(root.transform, false);
                         child.localPosition = point.Position;
                         child.localRotation = point.Rotation;
+                    }
+                    if (mesh.name == "GrenadeLauncher")
+                    {
+                        AddDrum(root, set, material);
                     }
                     if (mesh.name == "AttLaser")
                     {
@@ -160,14 +163,25 @@ namespace SurvivalLife.EditorTools
             Debug.Log("[Weapons] Моделей собрано " + built.Count + (missing.Length > 0 ? ", нет в fbx: " + missing : "") + ".");
         }
 
+        /// <summary>Барабан гранатомёта — отдельная модель из того же файла, ноль на своей оси: крутится при выстреле и перезарядке.</summary>
+        private static void AddDrum(GameObject root, string set, Material material)
+        {
+            Mesh mesh = AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>().First(m => m.name == "GrenadeDrum");
+            var drum = new GameObject("Drum", typeof(MeshFilter), typeof(MeshRenderer), typeof(DrumSpin));
+            drum.transform.SetParent(root.transform, false);
+            drum.transform.localPosition = new Vector3(0f, 0.0693f, 0f);
+            drum.GetComponent<MeshFilter>().sharedMesh = mesh;
+            drum.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
         /// <summary>
         /// Обвесы, сделанные под каждый ствол: модели, материалы и лист картинок берёт AttachmentVisuals из Resources.
-        /// ScarParts — «Шрам», GunParts — все остальные.
+        /// ScarParts — «Шрам», OsaParts — «Оса», ThunderParts — гранатомёт, GunParts — все остальные.
         /// </summary>
         private static void BuildKits()
         {
             const string resources = "Assets/_Project/Resources/";
-            foreach ((string name, int size) in new[] { ("ScarParts", 1024), ("GunParts", 2048) })
+            foreach ((string name, int size) in new[] { ("ScarParts", 1024), ("OsaParts", 2048), ("ThunderParts", 1024), ("GunParts", 2048) })
             {
                 SetModel(resources + name + ".fbx");
                 SetTexture(Folder + name + ".png", size);
@@ -181,12 +195,12 @@ namespace SurvivalLife.EditorTools
                 EditorUtility.SetDirty(material);
             }
             var sheet = (TextureImporter)AssetImporter.GetAtPath(resources + "GunAttachmentSheet.png");
-            if (sheet.mipmapEnabled || !sheet.alphaIsTransparency)
+            if (sheet.mipmapEnabled || !sheet.alphaIsTransparency || sheet.maxTextureSize != 4096)
             {
                 sheet.mipmapEnabled = false;
                 sheet.alphaIsTransparency = true;
                 sheet.wrapMode = TextureWrapMode.Clamp;
-                sheet.maxTextureSize = 2048;
+                sheet.maxTextureSize = 4096; // девять рядов по 240 точек
                 sheet.textureCompression = TextureImporterCompression.CompressedHQ;
                 sheet.SaveAndReimport();
             }

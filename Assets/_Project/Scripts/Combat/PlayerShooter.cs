@@ -888,7 +888,7 @@ namespace SurvivalLife.Combat
             isReloading = true;
             if (visual != null)
             {
-                visual.Reload();
+                visual.Reload(StatsOf(current).ReloadTime);
             }
             reloadStartTime = Time.time;
             reloadEndTime = Time.time + StatsOf(current).ReloadTime;

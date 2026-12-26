@@ -50,6 +50,7 @@ namespace SurvivalLife.Visual
         }
         private Transform model;
         private Transform held;
+        private DrumSpin drum; // барабан гранатомёта, у остальных стволов нет
         private Transform heldLeft;
         private Health health;
         private Vector3 lastPosition;
@@ -205,9 +206,18 @@ namespace SurvivalLife.Visual
             if (!Again("Scream")) animator.SetTrigger(screamId); // визг сразу за криком — новый замах, а не хвост старого
         }
 
-        public void Shoot() => Trigger(shootId);
+        public void Shoot()
+        {
+            Trigger(shootId);
+            if (drum) drum.Step();
+        }
 
-        public void Reload() => Trigger(reloadId);
+        /// <param name="seconds">Сколько длится перезарядка: столько крутится барабан.</param>
+        public void Reload(float seconds = 1.5f)
+        {
+            Trigger(reloadId);
+            if (drum) drum.Reload(seconds);
+        }
 
         public void Throw() => Trigger(throwId);
 
@@ -304,6 +314,7 @@ namespace SurvivalLife.Visual
         {
             Sidearm?.ReleaseGrip();
             Sidearm = null;
+            drum = null;
             if (held != null)
             {
                 held.gameObject.SetActive(false);
@@ -328,6 +339,7 @@ namespace SurvivalLife.Visual
                 heldLeft = AttachToBone(weapon.model, HumanBodyBones.LeftHand, new Vector3(-p.x, p.y, p.z),
                     new Vector3(r.x, -r.y, -r.z), weapon.modelScale);
             }
+            drum = held ? held.GetComponentInChildren<DrumSpin>() : null;
             Equip(held, weapon, attachments);
             Equip(heldLeft, weapon, attachments);
             if (held && held.Find("Muzzle") is Transform muzzle)

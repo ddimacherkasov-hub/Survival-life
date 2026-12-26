@@ -165,6 +165,10 @@ namespace SurvivalLife.EditorTools
                 float yaw = pair ? (i == 0 ? 55f : 125f) : 90f;
                 Renderer part = AddPart(root, mesh, material, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-12f, 0f, 75f), Vector3.one * (pair ? 1.3f : ArsenalMenu.GroundScale(name)));
                 part.transform.localPosition = new Vector3(0f, i * 0.09f, 0f) - part.bounds.center;
+                if (prefab.transform.Find("Drum") is Transform drum) // барабан гранатомёта — отдельная модель
+                {
+                    AddPart(part.transform, drum.GetComponent<MeshFilter>().sharedMesh, material, Quaternion.identity, Vector3.one).transform.localPosition = drum.localPosition;
+                }
             }
             return true;
         }
