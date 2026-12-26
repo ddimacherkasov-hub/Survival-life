@@ -36,6 +36,17 @@ namespace SurvivalLife.UI
         public RectTransform FightButton => Shown(fightButton);
         public RectTransform RefillButton => Shown(refillButton);
 
+        /// <summary>
+        /// «Пополнить» справа от «К бою!»: рядом с ней свободно, и стрелка обучения ничего не закрывает (под кнопками — «Задания»).
+        /// </summary>
+        public void RefillOnRight(bool right)
+        {
+            if (refillButton != null && right != refillButton.transform.GetSiblingIndex() > fightButton.transform.GetSiblingIndex())
+            {
+                (right ? refillButton : fightButton).transform.SetAsLastSibling();
+            }
+        }
+
         private static RectTransform Shown(Button button) =>
             button != null && button.gameObject.activeInHierarchy ? (RectTransform)button.transform : null;
 
@@ -162,6 +173,7 @@ namespace SurvivalLife.UI
                 prepRow = (RectTransform)row.transform;
                 var layout = row.GetComponent<HorizontalLayoutGroup>();
                 layout.spacing = 10f;
+                layout.padding = new RectOffset(0, 0, 12, 0); // рамка обучения вокруг кнопки не ложится на строку выше
                 layout.childControlWidth = layout.childControlHeight = true;
                 layout.childForceExpandWidth = true;
                 refillButton = PrepButton("Refill", "ui.pack.refill", MenuUi.ButtonColor, () =>

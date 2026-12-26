@@ -112,11 +112,11 @@ namespace SurvivalLife.UI
             // Первая орда у ворот: пока эти подсказки висят, отсчёт стоит. Сам бой — NightTutorial
             TutorialStep refill = Add("horde_refill", () => HordeWaits && Session.CanRefill && !TutorialFlow.IsDone("horde_ready"),
                 () => !Session.CanRefill,
-                () => PrepButton(nightHud != null ? nightHud.RefillButton : null, Vector2.down));
+                () => PrepButton(nightHud != null ? nightHud.RefillButton : null));
             refill.Horde = true;
             refill.Sticky = false;
             TutorialStep ready = Add("horde_ready", () => HordeWaits, () => attacks.IsBattle,
-                () => PrepButton(nightHud != null ? nightHud.FightButton : null, Vector2.right));
+                () => PrepButton(nightHud != null ? nightHud.FightButton : null));
             ready.Horde = true;
 
             // Первые минуты: дом, награда, рейд
@@ -397,7 +397,7 @@ namespace SurvivalLife.UI
             TutorialTarget.Place(lot.transform.position + Vector3.up * (lot.IsEmpty ? 0.6f : 3.4f));
 
         /// <summary>Над кнопками сборов — сила орды, стрелка не должна её закрывать.</summary>
-        private static TutorialTarget PrepButton(RectTransform rect, Vector2 side) => new TutorialTarget { Ui = rect, Side = side };
+        private static TutorialTarget PrepButton(RectTransform rect) => new TutorialTarget { Ui = rect, Side = Vector2.right };
 
         private static TutorialTarget Ui(RectTransform rect) => TutorialTarget.Button(rect);
 
@@ -428,6 +428,10 @@ namespace SurvivalLife.UI
         {
             nextCheck = Time.unscaledTime + 0.2f;
             flow.Evaluate();
+            if (nightHud != null)
+            {
+                nightHud.RefillOnRight(flow.Current != null && flow.Current.Id == "horde_refill");
+            }
             if (attacks != null)
             {
                 attacks.PrepHeld = flow.Current != null && flow.Current.Horde;
