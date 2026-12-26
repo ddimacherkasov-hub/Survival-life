@@ -118,6 +118,12 @@ namespace SurvivalLife.Visual
         }
     }
 
+    /// <summary>Взмах оружием в руках. Возвращает, насколько поза включена (0..1).</summary>
+    internal interface IMeleeSwing
+    {
+        float Apply(Vector3 forward, float time, float hitTime, float swingTime);
+    }
+
     /// <summary>Корпус при ударе: поворот и наклон делят поясница и грудь, лицо остаётся повёрнутым к цели.</summary>
     internal sealed class MeleeTorso
     {

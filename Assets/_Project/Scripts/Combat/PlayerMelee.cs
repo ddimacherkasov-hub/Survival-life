@@ -56,7 +56,7 @@ namespace SurvivalLife.Combat
         private Transform chest;
         private Transform hips;
         private readonly Dictionary<MeleeWeaponData, Transform> models = new Dictionary<MeleeWeaponData, Transform>();
-        private BatPose pose;
+        private IMeleeSwing pose;
         private SawPose sawPose;
         private HandleGrip grip;
         private Transform sheath;                  // ножны: на спине всегда, даже пока клинок в руках
@@ -445,7 +445,8 @@ namespace SurvivalLife.Combat
                 posed = model;
                 grip?.Close(0f);
                 grip = new HandleGrip(visual.Animator);
-                pose = data.kind == MeleeKind.Swing ? new BatPose(visual.Animator, model, data, grip) : null;
+                pose = data.kind != MeleeKind.Swing ? null
+                    : data.swing == MeleeSwing.Chop ? new BodySwing(visual.Animator, model, grip) : new BatPose(visual.Animator, model, data, grip);
                 sawPose = data.kind == MeleeKind.Saw ? new SawPose(visual.Animator, model, grip) : null;
             }
             float time = Time.time - startTime;

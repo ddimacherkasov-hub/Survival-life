@@ -8,7 +8,7 @@ namespace SurvivalLife.Visual
     /// задаёт <see cref="MeleeSwing"/>. Модель: хват правой руки в нуле, конец вдоль +Y, лезвие к +Z.
     /// Зовётся после позы оружия (<see cref="SidearmPose"/>).
     /// </summary>
-    internal sealed class BatPose
+    internal sealed class BatPose : IMeleeSwing
     {
         private const float BlendIn = 0.07f;
         private const float BlendOut = 0.14f;
