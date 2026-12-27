@@ -65,5 +65,8 @@ namespace SurvivalLife.Visual
         [Tooltip("Красный силуэт за стеной: преграда должна быть ближе к камере на столько метров. 0 — сам по росту. " +
                  "Больше — если оружие или руки далеко от тела и силуэт рисуется поверх него самого")]
         [Min(0f)] public float silhouetteBias;
+
+        /// <summary>Низ подошв в исходной позе, в единицах модели. Меряется один раз на вид (<see cref="CharacterVisual"/>), в ассет не пишется.</summary>
+        [NonSerialized] public float? soles;
     }
 }

@@ -584,8 +584,20 @@ namespace SurvivalLife.Visual
         // assigning the AnimatorController, while the hero is still in the upright bind pose.
         private bool FitStandingMesh(float targetHeight, float feet)
         {
+            if (!MeasureMesh(out float bottom, out float top)) return false;
+            if (TryGetComponent(out CharacterController capsule)) feet -= capsule.skinWidth;
+            float scale = targetHeight / (top - bottom);
+            model.localScale = Vector3.one * scale;
+            model.localPosition = Vector3.up * (feet - bottom * scale);
+            return true;
+        }
+
+        /// <summary>Подошвы и макушка самой фигуры в исходной позе, в единицах модели.</summary>
+        private bool MeasureMesh(out float bottom, out float top)
+        {
             var mesh = new Mesh();
-            float bottom = float.PositiveInfinity, top = float.NegativeInfinity;
+            bottom = float.PositiveInfinity;
+            top = float.NegativeInfinity;
             foreach (var part in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (!part.enabled || !part.sharedMesh) continue;
@@ -600,12 +612,7 @@ namespace SurvivalLife.Visual
                 }
             }
             Destroy(mesh);
-            if (top - bottom < .01f) return false;
-            if (TryGetComponent(out CharacterController capsule)) feet -= capsule.skinWidth;
-            float scale = targetHeight / (top - bottom);
-            model.localScale = Vector3.one * scale;
-            model.localPosition = Vector3.up * (feet - bottom * scale);
-            return true;
+            return top - bottom >= .01f;
         }
 
         private void FitToHeight(float targetHeight, float feet)
@@ -620,7 +627,16 @@ namespace SurvivalLife.Visual
             {
                 model.localScale = Vector3.one * (targetHeight / measured);
             }
-            if (ModelBounds(out bounds))
+            // Подошвы — ровно на землю. По самой фигуре: в границах есть запас на анимацию, по ним зомби висели над землёй
+            if (activeSkin.soles == null && MeasureMesh(out float soles, out _))
+            {
+                activeSkin.soles = soles; // у орды сотни одинаковых: каждого не меряем
+            }
+            if (activeSkin.soles != null)
+            {
+                model.localPosition = Vector3.up * (feet - activeSkin.soles.Value * model.localScale.y);
+            }
+            else if (ModelBounds(out bounds))
             {
                 float bottom = transform.InverseTransformPoint(bounds.min).y;
                 model.localPosition += Vector3.up * (feet - bottom); // ступни — ровно на землю
