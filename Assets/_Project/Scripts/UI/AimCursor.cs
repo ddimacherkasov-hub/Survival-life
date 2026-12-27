@@ -2,7 +2,6 @@ using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
 
 namespace SurvivalLife.UI
@@ -10,6 +9,7 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Прицел вместо курсора в рейде на ПК: пуля летит туда, где перекрестие. Над кнопками, в окнах, на паузе и карте —
     /// обычный курсор. Играешь с геймпада — нет ни того, ни другого, двинул мышь — прицел вернулся. На телефоне прицела нет.
+    /// Краснеет, когда выстрел попадёт во врага, и расходится на бегу, когда стреляешь хуже (<see cref="ShootingFeel"/>).
     /// Ставится кодом (<see cref="Install"/>): сцены рейда пересоздавать не нужно.
     /// </summary>
     public class AimCursor : MonoBehaviour
@@ -22,7 +22,8 @@ namespace SurvivalLife.UI
         private Image image;
         private Texture2D texture;
         private Sprite sprite;
-        private bool gamepadLast;
+        private float spread = 1f;
+        private static readonly Color OnEnemy = new Color(1f, 0.2f, 0.14f);
 
         /// <summary>Перекрестие сейчас на экране.</summary>
         public bool Shown => image != null && image.enabled;
@@ -56,17 +57,20 @@ namespace SurvivalLife.UI
         private void LateUpdate()
         {
             Mouse mouse = Mouse.current;
-            WatchDevices(mouse);
             bool playing = mouse != null && shooter != null && shooter.isActiveAndEnabled && Time.timeScale > 0f
                 && (health == null || health.IsAlive);
-            bool overUi = playing && !gamepadLast && PlayerShooter.IsPointerOverUI();
-            image.enabled = playing && !gamepadLast && !overUi;
+            bool mouseAim = playing && shooter.UsingMouseAim;
+            bool overUi = mouseAim && PlayerShooter.IsPointerOverUI();
+            image.enabled = mouseAim && !overUi;
             Cursor.visible = !playing || overUi;
             if (image.enabled)
             {
                 transform.localScale = Vector3.one;
                 image.rectTransform.position = mouse.position.ReadValue();
-                image.rectTransform.sizeDelta = Vector2.one * (Size * Screen.height / 1080f);
+                image.color = shooter.AimOnEnemy && shooter.Feel != null && shooter.Feel.redCrosshair ? OnEnemy : Color.white;
+                // На бегу перекрестие шире, стоя — собирается обратно
+                spread = Mathf.Lerp(spread, Mathf.Clamp(shooter.SpreadFactor, 0.85f, 1.4f), 1f - Mathf.Exp(-14f * Time.deltaTime));
+                image.rectTransform.sizeDelta = Vector2.one * (Size * spread * Screen.height / 1080f);
             }
         }
 
@@ -79,35 +83,6 @@ namespace SurvivalLife.UI
         {
             Destroy(sprite);
             Destroy(texture);
-        }
-
-        /// <summary>Чем играют сейчас: что трогали последним.</summary>
-        private void WatchDevices(Mouse mouse)
-        {
-            if (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0.01f || mouse.leftButton.isPressed))
-            {
-                gamepadLast = false;
-                return;
-            }
-            Gamepad pad = Gamepad.current;
-            if (pad == null)
-            {
-                gamepadLast = false;
-                return;
-            }
-            if (pad.leftStick.ReadValue().sqrMagnitude > 0.04f || pad.rightStick.ReadValue().sqrMagnitude > 0.04f)
-            {
-                gamepadLast = true;
-                return;
-            }
-            foreach (InputControl control in pad.allControls)
-            {
-                if (control is ButtonControl button && !button.synthetic && button.isPressed)
-                {
-                    gamepadLast = true;
-                    return;
-                }
-            }
         }
 
         /// <summary>Кольцо, четыре штриха и точка с тёмной обводкой: видно и на снегу, и ночью.</summary>

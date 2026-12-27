@@ -16,6 +16,7 @@ namespace SurvivalLife.Raid
     {
         private const float PlaneSpeed = 17f;
         private const float PlaneHeight = 20f;
+        private const float PropellerSpeed = 1300f; // градусов в секунду
         private const float PlaneNoise = 5.2f;    // секунда записи, на которой самолёт над головой
         private const float SmallCanopy = 0.7f;
         private const float CrushRadius = 1.3f;
@@ -150,6 +151,10 @@ namespace SurvivalLife.Raid
         {
             float along = (planeTime - PlaneNoise) * PlaneSpeed;
             plane.position = place + course * along + toSun * PlaneHeight;
+            foreach (Transform part in plane)
+            {
+                part.Rotate(course, PropellerSpeed * Time.deltaTime, Space.World); // дети самолёта — четыре винта
+            }
             if (along > 90f)
             {
                 Destroy(plane.gameObject);

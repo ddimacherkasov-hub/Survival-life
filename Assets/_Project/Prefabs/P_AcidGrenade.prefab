@@ -30,7 +30,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 638570525884346804}
+  - {fileID: 4238793572162758320}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1023001445819450835
@@ -56,7 +56,7 @@ MonoBehaviour:
   zoneMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
   outerColor: {r: 0.45, g: 0.85, b: 0.15, a: 1}
   innerColor: {r: 0.75, g: 1, b: 0.35, a: 1}
---- !u!1001 &1275288465629469508
+--- !u!1001 &2575263848761773120
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -69,12 +69,24 @@ PrefabInstance:
       value: Model
       objectReference: {fileID: 0}
     - target: {fileID: 1832424744752884464, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.6310096
+      objectReference: {fileID: 0}
+    - target: {fileID: 1832424744752884464, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.6310096
+      objectReference: {fileID: 0}
+    - target: {fileID: 1832424744752884464, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.6310096
+      objectReference: {fileID: 0}
+    - target: {fileID: 1832424744752884464, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 1832424744752884464, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.17034288
+      value: 0.022512004
       objectReference: {fileID: 0}
     - target: {fileID: 1832424744752884464, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
       propertyPath: m_LocalPosition.z
@@ -113,8 +125,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
---- !u!4 &638570525884346804 stripped
+--- !u!4 &4238793572162758320 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1832424744752884464, guid: 1b833f1dd81bbc446a79a0bbc67fa399, type: 3}
-  m_PrefabInstance: {fileID: 1275288465629469508}
+  m_PrefabInstance: {fileID: 2575263848761773120}
   m_PrefabAsset: {fileID: 0}

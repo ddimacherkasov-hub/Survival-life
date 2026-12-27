@@ -7,6 +7,7 @@ using SurvivalLife.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.Pool;
 using Random = UnityEngine.Random;
 using SurvivalLife.Visual;
@@ -17,7 +18,9 @@ namespace SurvivalLife.Combat
     /// Стрельба героя и смена оружия.
     /// ПК: герой смотрит на курсор, огонь — ЛКМ (или пробел).
     /// Телефон / геймпад: кнопка «Огонь» (правый курок), автоприцел в ближайшего видимого врага
-    /// (с учётом приоритета цели). Если мышью не пользовались <see cref="mouseAimTimeout"/> секунд — автоприцел.
+    /// (с учётом приоритета цели). Взялся за мышь — прицел её, пока не тронули геймпад.
+    /// Навёл мышь на врага — пуля летит в него самого, куда бы на нём ни указал (<see cref="AimPicker"/>).
+    /// Красный прицел, доводка, упреждение и разброс стоя/на бегу — <see cref="ShootingFeel"/>.
     /// Перезарядка: R / кнопка West геймпада / экранная кнопка, или автоматически при пустом магазине.
     /// Тип патронов (обычные/бронебойные/зажигательные): B / крестовина вниз / ДОЛГОЕ нажатие перезарядки / ячейка
     /// на экране (<c>ItemBarHud</c>). Старые патроны уходят из магазина в подсумок, когда вставлены новые.
@@ -64,8 +67,6 @@ namespace SurvivalLife.Combat
         [SerializeField] private float muzzleForward = 0.7f;
 
         [Header("Прицел")]
-        [Tooltip("Через сколько секунд без мыши переключаться на автоприцел")]
-        [SerializeField] private float mouseAimTimeout = 3f;
         [Tooltip("Автоприцел не берёт цели дальше этого (чтобы не стрелять за край экрана)")]
         [SerializeField] private float autoAimMaxRange = 15f;
 
@@ -98,7 +99,9 @@ namespace SurvivalLife.Combat
         private bool dualLeftNext;
         private float reloadStartTime;
         private float reloadEndTime;
-        private float lastMouseActivityTime = float.NegativeInfinity;
+        private ShootingFeel feel;
+        private bool touchControls;
+        private float unsteady; // 0 — стоит и целится, 1 — бежит
 
         /// <summary>Текущее оружие в руках.</summary>
         public WeaponData Weapon => weapons.Count > 0 ? weapons[Mathf.Clamp(currentIndex, 0, weapons.Count - 1)] : weapon;
@@ -207,6 +210,17 @@ namespace SurvivalLife.Combat
         /// <summary>Текущая цель автоприцела (null, если нет или включён прицел мышью).</summary>
         public Health CurrentTarget { get; private set; }
 
+        /// <summary>На ком стоит прицел мыши (или рядом с кем, если включена доводка). null — ни на ком.</summary>
+        public Health MouseTarget { get; private set; }
+
+        /// <summary>Прицел мыши на враге, и выстрел до него долетит.</summary>
+        public bool AimOnEnemy { get; private set; }
+
+        /// <summary>Во сколько раз разброс сейчас шире или уже обычного: стоя — меньше 1, на бегу — больше.</summary>
+        public float SpreadFactor => feel != null && Weapon != null ? feel.SpreadFactor(unsteady, Weapon.pelletsPerShot) : 1f;
+
+        public ShootingFeel Feel => feel;
+
         /// <summary>0..1 во время перезарядки.</summary>
         public float ReloadProgress =>
             isReloading ? Mathf.InverseLerp(reloadStartTime, reloadEndTime, Time.time) : 0f;
@@ -248,6 +262,7 @@ namespace SurvivalLife.Combat
         private void Awake()
         {
             melee = PlayerMelee.Install(gameObject);
+            feel = Resources.Load<ShootingFeel>(ShootingFeel.ResourcePath);
             skills = GetComponent<PlayerSkills>();
             movement = GetComponent<PlayerMovement>();
             if (inventory == null)
@@ -309,6 +324,9 @@ namespace SurvivalLife.Combat
                 weaponSession = GameSession.Instance;
                 weaponSession.AttachmentsChanged += RefreshAttachments;
             }
+            // На ПК прицел с самого начала у мыши; экранные кнопки — это геймпад, там автоприцел
+            touchControls = FindAnyObjectByType<SurvivalLife.UI.TouchControlsVisibility>() != null;
+            UsingMouseAim = Mouse.current != null && !Application.isMobilePlatform && !touchControls;
             // Рюкзак заполняется в своём Awake — к Start оружие из него уже видно
             RefreshWeapons();
             AmmoChanged?.Invoke();
@@ -459,11 +477,14 @@ namespace SurvivalLife.Combat
             bool fireDown = fireAction.WasPressedThisFrame() || mouseFireDown;
             bool wantsToFire = current.automatic ? fireHeld : fireDown;
 
+            UpdateSteadiness();
             Vector3 aimDirection = Vector3.zero;
+            MouseTarget = null;
+            AimOnEnemy = false;
             if (UsingMouseAim)
             {
                 CurrentTarget = null;
-                TryGetMouseAim(out aimDirection);
+                TryGetMouseAim(current, out aimDirection);
             }
             else
             {
@@ -471,7 +492,7 @@ namespace SurvivalLife.Combat
                 CurrentTarget = GameSettings.AutoAim ? FindAutoAimTarget(Mathf.Min(StatsOf(current).Range, autoAimMaxRange)) : null;
                 if (CurrentTarget != null && (fireHeld || !movement.IsMoving || Time.time < holdAimUntil))
                 {
-                    aimDirection = Flat(TargetPoint(CurrentTarget) - transform.position);
+                    aimDirection = AimAt(CurrentTarget, current);
                 }
             }
             movement.CombatAim = (fireHeld && aimDirection.sqrMagnitude > .001f) || Time.time < holdAimUntil;
@@ -797,7 +818,7 @@ namespace SurvivalLife.Combat
             {
                 LaunchShell(current, stats, spawn, direction, aimDirection.magnitude);
             }
-            float halfSpread = stats.Spread * 0.5f;
+            float halfSpread = stats.Spread * SpreadFactor * 0.5f;
             float crit = skills != null ? skills.CritChance : 0f;
             for (int i = 0; i < pellets; i++)
             {
@@ -841,7 +862,7 @@ namespace SurvivalLife.Combat
         /// <summary>Гранатомёт: снаряд летит в точку прицела и рвётся там, где ударился. Вплотную — ранит и героя.</summary>
         private void LaunchShell(WeaponData gun, WeaponStats stats, Vector3 muzzle, Vector3 direction, float aimDistance)
         {
-            float half = stats.Spread * 0.5f;
+            float half = stats.Spread * SpreadFactor * 0.5f;
             direction = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * direction;
             float distance = aimDistance > 0.1f ? Mathf.Clamp(aimDistance, 1f, stats.Range) : Mathf.Min(stats.Range, 9f);
             Vector3 target = transform.position + direction * distance;
@@ -950,14 +971,48 @@ namespace SurvivalLife.Combat
         private void UpdateAimMode()
         {
             Mouse mouse = Mouse.current;
-            if (mouse != null && !Application.isMobilePlatform && !IsPointerOverUI())
+            if (mouse == null || Application.isMobilePlatform)
             {
-                if (mouse.delta.ReadValue().sqrMagnitude > 0.01f || mouse.leftButton.isPressed)
+                UsingMouseAim = false;
+                return;
+            }
+            // Что трогали последним. По времени не переключаемся: прицел стоит на месте, а герой вдруг стрелял бы в другую сторону
+            if ((!touchControls || !IsPointerOverUI()) && (mouse.delta.ReadValue().sqrMagnitude > 0.01f || mouse.leftButton.isPressed))
+            {
+                UsingMouseAim = true;
+            }
+            else if (UsingMouseAim && GamepadTouched())
+            {
+                UsingMouseAim = false;
+            }
+        }
+
+        private static bool GamepadTouched()
+        {
+            Gamepad pad = Gamepad.current;
+            if (pad == null)
+            {
+                return false;
+            }
+            if (pad.leftStick.ReadValue().sqrMagnitude > 0.04f || pad.rightStick.ReadValue().sqrMagnitude > 0.04f)
+            {
+                return true;
+            }
+            foreach (InputControl control in pad.allControls)
+            {
+                if (control is ButtonControl button && !button.synthetic && button.isPressed)
                 {
-                    lastMouseActivityTime = Time.time;
+                    return true;
                 }
             }
-            UsingMouseAim = Time.time - lastMouseActivityTime < mouseAimTimeout;
+            return false;
+        }
+
+        /// <summary>Побежал — руки сразу гуляют, остановился — успокаиваются за settleTime.</summary>
+        private void UpdateSteadiness()
+        {
+            float settle = feel != null ? feel.settleTime : 0f;
+            unsteady = movement.IsMoving ? 1f : settle > 0f ? Mathf.MoveTowards(unsteady, 0f, Time.deltaTime / settle) : 0f;
         }
 
         private bool MouseFireHeld(out bool pressedThisFrame)
@@ -978,7 +1033,18 @@ namespace SurvivalLife.Combat
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         }
 
-        private bool TryGetMouseAim(out Vector3 direction)
+        /// <summary>Куда стрелять, чтобы попасть в этого врага (с упреждением, если оно включено).</summary>
+        private Vector3 AimAt(Health target, WeaponData gun)
+        {
+            Vector3 point = AimPicker.Center(target);
+            if (feel != null && feel.leadTargets)
+            {
+                point += AimPicker.Lead(target, MuzzleOrigin, gun.bulletSpeed, feel.maxLead);
+            }
+            return Flat(point - transform.position);
+        }
+
+        private bool TryGetMouseAim(WeaponData gun, out Vector3 direction)
         {
             direction = Vector3.zero;
             if (cam == null)
@@ -990,8 +1056,19 @@ namespace SurvivalLife.Combat
                 return false;
             }
 
-            Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
-            var aimPlane = new Plane(Vector3.up, MuzzleOrigin);
+            Vector2 pointer = Mouse.current.position.ReadValue();
+            float range = StatsOf(gun).Range;
+            MouseTarget = AimPicker.Find(cam, pointer, MuzzleOrigin, range, feel != null && feel.aimAssist ? feel.assistRadius : 0f);
+            if (MouseTarget != null)
+            {
+                AimOnEnemy = MouseTarget.Team == Team.Enemy && AimPicker.WillHit(MuzzleOrigin, MouseTarget, range);
+                direction = AimAt(MouseTarget, gun);
+                return direction.sqrMagnitude > 0.01f;
+            }
+
+            Ray ray = cam.ScreenPointToRay(pointer);
+            // Пуля летит на высоте пояса и проходит на экране через прицел; граната из гранатомёта падает на землю
+            var aimPlane = new Plane(Vector3.up, gun.projectile != null ? new Vector3(0f, FeetHeight, 0f) : MuzzleOrigin);
             if (!aimPlane.Raycast(ray, out float enter))
             {
                 return false;
@@ -1034,7 +1111,7 @@ namespace SurvivalLife.Combat
                     continue;
                 }
 
-                Vector3 point = TargetPoint(candidate);
+                Vector3 point = AimPicker.Center(candidate);
                 point.y = origin.y;
                 Vector3 toTarget = point - origin;
                 float distance = toTarget.magnitude;
@@ -1081,7 +1158,7 @@ namespace SurvivalLife.Combat
             {
                 return false;
             }
-            Vector3 point = TargetPoint(real);
+            Vector3 point = AimPicker.Center(real);
             point.y = origin.y;
             Vector3 way = point - origin;
             float distance = way.magnitude;
@@ -1093,12 +1170,6 @@ namespace SurvivalLife.Combat
             }
             Health first = hit.collider.GetComponentInParent<Health>();
             return first != null && first.DecoyOf != real;
-        }
-
-        private static Vector3 TargetPoint(Health target)
-        {
-            var col = target.GetComponentInChildren<Collider>();
-            return col != null ? col.bounds.center : target.transform.position;
         }
 
         private static Vector3 Flat(Vector3 v)

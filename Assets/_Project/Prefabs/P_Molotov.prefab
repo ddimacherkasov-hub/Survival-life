@@ -30,7 +30,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5499202910506923500}
+  - {fileID: 1398173135361255625}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4480141555397140906
@@ -56,7 +56,7 @@ MonoBehaviour:
   zoneMaterial: {fileID: 2100000, guid: 20eacefee4adbcd4aaa6c8c590a0a966, type: 2}
   outerColor: {r: 1, g: 0.42, b: 0.08, a: 1}
   innerColor: {r: 1, g: 0.82, b: 0.25, a: 1}
---- !u!1001 &5999659458591930596
+--- !u!1001 &897705731477972417
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -65,12 +65,24 @@ PrefabInstance:
     m_TransformParent: {fileID: 3754552937228758680}
     m_Modifications:
     - target: {fileID: 2238858099280579848, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.650405
+      objectReference: {fileID: 0}
+    - target: {fileID: 2238858099280579848, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.650405
+      objectReference: {fileID: 0}
+    - target: {fileID: 2238858099280579848, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.650405
+      objectReference: {fileID: 0}
+    - target: {fileID: 2238858099280579848, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2238858099280579848, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.22050099
+      value: -0.02341497
       objectReference: {fileID: 0}
     - target: {fileID: 2238858099280579848, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
       propertyPath: m_LocalPosition.z
@@ -113,8 +125,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
---- !u!4 &5499202910506923500 stripped
+--- !u!4 &1398173135361255625 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2238858099280579848, guid: d6821b27b046f1a47af3350103e4e9f7, type: 3}
-  m_PrefabInstance: {fileID: 5999659458591930596}
+  m_PrefabInstance: {fileID: 897705731477972417}
   m_PrefabAsset: {fileID: 0}

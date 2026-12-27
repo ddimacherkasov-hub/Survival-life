@@ -202,8 +202,8 @@ tutorial.raid_move.task	Walk forward a little
 tutorial.raid_move.hint.touch	Move with the stick on the left.
 tutorial.raid_move.hint.pc	The hero looks where the mouse is.
 tutorial.raid_shoot.task	Shoot the zombie
-tutorial.raid_shoot.hint.touch	Press the big red button: the aim locks onto the nearest one.
-tutorial.raid_shoot.hint.pc	Aim with the mouse and shoot. The head is best.
+tutorial.raid_shoot.hint.touch	Press the big red button: the aim locks onto the nearest one. You shoot straighter standing than running.
+tutorial.raid_shoot.hint.pc	Put the crosshair on the zombie: red means you will hit. You shoot straighter standing than running.
 tutorial.raid_reload.task	Reload your weapon
 tutorial.raid_reload.hint.touch	The yellow button on the right, while nobody is close.
 tutorial.raid_reload.hint.pc	Press {key:reload} while nobody is close.

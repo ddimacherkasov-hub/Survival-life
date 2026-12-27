@@ -31,14 +31,14 @@ namespace SurvivalLife.EditorTools
         {
             switch (id)
             {
-                case "molotov": return 1.05f;
-                case "grenade": return 1.15f;
+                case "molotov": return 0.6f;       // 0,49 м
+                case "grenade": return 0.5f;       // 0,27 м — с голову героя, раньше была вдвое больше головы
                 case "ammo_rifle":
                 case "ammo_rifle_ap":
                 case "ammo_rifle_inc":
                 case "water":
-                case "food_can":
-                case "acid_grenade": return 1.2f;
+                case "food_can": return 1.2f;
+                case "acid_grenade": return 0.55f; // 0,35 м
                 case "serum": return 1.25f;
                 case "pistol": return 1.5f;
                 default: return DefaultScale;

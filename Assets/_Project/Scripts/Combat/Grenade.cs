@@ -24,7 +24,11 @@ namespace SurvivalLife.Combat
         [Header("Вспышка взрыва")]
         [SerializeField] private Material explosionMaterial;
 
+        private const float RestHeight = 0.15f; // на такой высоте останавливается и та, что упала сама
+
         private float explodeTime = float.PositiveInfinity;
+        private bool dropping;
+        private float dropSpeed;
 
         /// <summary>Урон в центре взрыва без множителей.</summary>
         public float FullDamage => damage;
@@ -47,6 +51,58 @@ namespace SurvivalLife.Combat
             {
                 explodeTime = Time.time;
             }
+            else if (normal.y > 0.5f)
+            {
+                LayDown(point.y);
+            }
+            else
+            {
+                dropping = true; // попала во врага или в стену — падает под ноги, а не висит в воздухе
+            }
+        }
+
+        private void Drop()
+        {
+            dropSpeed += Physics.gravity.y * Time.deltaTime;
+            Vector3 at = transform.position;
+            float step = -dropSpeed * Time.deltaTime;
+            if (Physics.Raycast(at, Vector3.down, out RaycastHit hit, step + RestHeight, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                dropping = false;
+                at.y = hit.point.y + RestHeight;
+            }
+            else
+            {
+                at.y -= step;
+                dropping = at.y > RestHeight;
+                at.y = Mathf.Max(at.y, RestHeight);
+            }
+            transform.position = at;
+            if (!dropping)
+            {
+                LayDown(at.y - RestHeight);
+            }
+        }
+
+        /// <summary>Модель ложится на землю: сама граната останавливается чуть выше, а она маленькая — висела бы в воздухе.</summary>
+        private void LayDown(float ground)
+        {
+            float bottom = float.PositiveInfinity;
+            foreach (Renderer part in GetComponentsInChildren<Renderer>())
+            {
+                if (part.enabled)
+                {
+                    bottom = Mathf.Min(bottom, part.bounds.min.y);
+                }
+            }
+            if (float.IsPositiveInfinity(bottom))
+            {
+                return;
+            }
+            foreach (Transform model in transform)
+            {
+                model.position += Vector3.up * (ground - bottom);
+            }
         }
 
         protected override void Turn(Vector3 speed)
@@ -64,6 +120,10 @@ namespace SurvivalLife.Combat
         protected override void Update()
         {
             base.Update();
+            if (dropping)
+            {
+                Drop();
+            }
 
             if (Time.time >= explodeTime)
             {

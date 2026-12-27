@@ -202,8 +202,8 @@ tutorial.raid_move.task	Пройди трохи вперед
 tutorial.raid_move.hint.touch	Ходити — стіком ліворуч.
 tutorial.raid_move.hint.pc	Герой дивиться туди, де миша.
 tutorial.raid_shoot.task	Застрель мерця
-tutorial.raid_shoot.hint.touch	Тисни велику червону кнопку: приціл сам наведеться на найближчого.
-tutorial.raid_shoot.hint.pc	Наведи мишу і стріляй. Краще в голову.
+tutorial.raid_shoot.hint.touch	Тисни велику червону кнопку: приціл сам наведеться на найближчого. Стоячи стріляєш влучніше, ніж на бігу.
+tutorial.raid_shoot.hint.pc	Наведи приціл на мерця: почервонів — влучиш. Стоячи стріляєш влучніше, ніж на бігу.
 tutorial.raid_reload.task	Перезаряди зброю
 tutorial.raid_reload.hint.touch	Жовта кнопка праворуч, поки ніхто не лізе.
 tutorial.raid_reload.hint.pc	Тисни {key:reload}, поки ніхто не лізе.

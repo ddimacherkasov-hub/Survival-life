@@ -13,7 +13,7 @@ namespace SurvivalLife.Combat
     /// Броски: граната, коктейль Молотова и всё, что добавим в <see cref="throwables"/>.
     /// Бросить выбранное: G / правая кнопка мыши / правый бампер геймпада / экранная кнопка.
     /// Сменить выбранное: T / крестовина вверх / маленькая экранная кнопка / ячейка на экране (<c>ItemBarHud</c>).
-    /// ПК (прицел мышью): летит в точку под курсором (не дальше maxThrowDistance).
+    /// ПК (прицел мышью): летит в точку под курсором, навёл на врага — ему под ноги (не дальше maxThrowDistance).
     /// Телефон/геймпад: в цель автоприцела, а если её нет — вперёд.
     /// Броски берутся из рюкзака.
     /// </summary>
@@ -219,7 +219,11 @@ namespace SurvivalLife.Combat
             origin.y = 0f;
             Vector3 point;
 
-            if (shooter != null && shooter.UsingMouseAim && TryGetMouseGroundPoint(out Vector3 mousePoint))
+            if (shooter != null && shooter.UsingMouseAim && shooter.MouseTarget != null)
+            {
+                point = shooter.MouseTarget.transform.position; // навёл на врага — под ноги ему, а не за спину
+            }
+            else if (shooter != null && shooter.UsingMouseAim && TryGetMouseGroundPoint(out Vector3 mousePoint))
             {
                 point = mousePoint;
             }

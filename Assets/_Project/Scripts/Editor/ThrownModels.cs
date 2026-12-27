@@ -24,6 +24,17 @@ namespace SurvivalLife.EditorTools
             Debug.Log("[Survival Life] Бросок: модели предметов в P_Grenade, P_Molotov, P_AcidGrenade. Сцены пересоздавать не нужно.");
         }
 
+        /// <summary>Высота брошенного в метрах: чуть крупнее настоящего, но меньше головы героя (0,25 м). На земле предмет крупнее.</summary>
+        private static float ThrownHeight(string itemId)
+        {
+            switch (itemId)
+            {
+                case "molotov": return 0.32f;
+                case "acid_grenade": return 0.22f;
+                default: return 0.17f;
+            }
+        }
+
         private static void DressThrown(GameObject thrown, string itemId)
         {
             ItemData item = AssetDatabase.FindAssets("t:ItemData").Select(g => AssetDatabase.LoadAssetAtPath<ItemData>(AssetDatabase.GUIDToAssetPath(g)))
@@ -44,14 +55,21 @@ namespace SurvivalLife.EditorTools
             thrown.transform.localScale = Vector3.one;
             var model = (GameObject)PrefabUtility.InstantiatePrefab(item.pickupModel, thrown.transform);
             model.name = "Model";
+            float scale = ThrownHeight(itemId) / BoundsOf(model).size.y;
+            model.transform.localScale *= scale;
             // Кувыркается вокруг своей середины
+            model.transform.localPosition = -thrown.transform.InverseTransformPoint(BoundsOf(model).center);
+        }
+
+        private static Bounds BoundsOf(GameObject model)
+        {
             Renderer[] parts = model.GetComponentsInChildren<Renderer>();
             Bounds bounds = parts[0].bounds;
             foreach (Renderer part in parts)
             {
                 bounds.Encapsulate(part.bounds);
             }
-            model.transform.localPosition = -thrown.transform.InverseTransformPoint(bounds.center);
+            return bounds;
         }
     }
 }
