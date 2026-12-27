@@ -14,7 +14,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Первое нападение в новой игре — не раньше, чем через столько реальных часов")]
         [Min(0f)] public float firstAttackDelayHours = 1f;
         [Tooltip("Между нападениями — не меньше стольких реальных часов (нападение — в ближайшую ночь после)")]
-        [Min(0.1f)] public float hoursBetweenAttacks = 2f;
+        // 27.12: час — это каждая третья ночь (сутки базы — 24 мин, бой с подготовкой — ещё несколько минут)
+        [Min(0.1f)] public float hoursBetweenAttacks = 1f;
         [Tooltip("В котором часу ночи (часы базы) приходит орда")]
         [Range(0f, 24f)] public float attackHour = 2f;
         [Tooltip("За сколько игровых часов до нападения появляется предупреждение")]
@@ -46,6 +47,17 @@ namespace SurvivalLife.Camp
         [Min(0f)] public float strengthPerDay = 1f;
         [Tooltip("Прибавка от суток — не больше этого")]
         [Min(0f)] public float maxDayStrength = 10f;
+        // 27.12: орда растёт вместе с прокачкой. Слабый лагерь — прежняя сила, развитый — почти вдвое больше
+        [Tooltip("+ к силе за каждый уровень Вилли выше 1-го")]
+        [Min(0f)] public float strengthPerHeroLevel = 0.15f;
+        [Tooltip("До такой силы (без сезона и эфира) орда не усиливается...")]
+        [Min(0f)] public float growthFrom = 15f;
+        [Tooltip("...а с такой усилена полностью")]
+        [Min(1f)] public float growthFull = 60f;
+        [Tooltip("Во сколько раз сильнее орда у развитого лагеря")]
+        [Min(1f)] public float growthMax = 1.6f;
+        [Tooltip("Сильнее орда не бывает, даже осенью с эфиром: иначе бой тянется слишком долго")]
+        [Min(1f)] public float maxStrength = 260f;
         [Tooltip("Разброс силы: ±доля")]
         [Range(0f, 0.5f)] public float strengthSpread = 0.15f;
 
@@ -99,7 +111,7 @@ namespace SurvivalLife.Camp
         [Tooltip("Столько секунд на силу во дворе не страшны: быстро перебили — прорыва не было")]
         [Min(0f)] public float breachGrace = 20f;
         [Tooltip("Доля обычной добычи с убитых ночью зомби")]
-        [Range(0f, 1f)] public float lootShare = 0.35f;
+        [Range(0f, 1f)] public float lootShare = 0.25f; // 27.12: было 0,35 — орды стали вдвое чаще и больше
         [Tooltip("Вилли упал: какая доля опыта за ночь остаётся")]
         [Range(0f, 1f)] public float fallXpShare = 0.5f;
         [Tooltip("Зум камеры в бою")]
@@ -119,7 +131,7 @@ namespace SurvivalLife.Camp
 
         [Header("Прорыв (обороны не хватило)")]
         [Tooltip("Сколько ресурсов, еды, патронов и медицины со склада пропадает при полном прорыве (доля каждого)")]
-        [Range(0f, 1f)] public float maxStashLoss = 0.3f;
+        [Range(0f, 1f)] public float maxStashLoss = 0.2f; // 27.12: было 0,3 — орды стали вдвое чаще
         [Tooltip("Шанс ранения охранника на посту")]
         [Range(0f, 1f)] public float guardInjuryChance = 0.3f;
         [Tooltip("Шанс ранения остальных в лагере")]

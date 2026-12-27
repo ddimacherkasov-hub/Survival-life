@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
+using SurvivalLife.Player;
 using SurvivalLife.Save;
 using UnityEngine;
 
@@ -129,6 +130,12 @@ namespace SurvivalLife.Camp
                 // Новая игра или сохранение до нападений: первое — не сразу
                 Schedule(Now + HoursToTicks(Settings != null ? Settings.firstAttackDelayHours : 1f));
             }
+            else if (Settings != null && !State.fighting &&
+                     SecondsToAttack > Settings.hoursBetweenAttacks * 3600f + 24f * SecondsPerHour)
+            {
+                // Назначено ещё по старым числам, когда орда ходила реже (до 27.12) — по новым она придёт раньше
+                Schedule(Now + HoursToTicks(Settings.hoursBetweenAttacks));
+            }
             Check();
             firstCheck = false;
         }
@@ -177,7 +184,7 @@ namespace SurvivalLife.Camp
             : Mathf.Clamp01(State.broadcastSeconds / IntervalSeconds) * Settings.broadcastStrengthBonus;
 
         /// <summary>Сколько силы прибавит эфир к следующей орде (если вещание дальше не пойдёт).</summary>
-        public int RadioBonus => Mathf.RoundToInt(BaseStrength * RadioBonusFraction);
+        public int RadioBonus => Mathf.RoundToInt(Capped(BaseStrength * (1f + RadioBonusFraction)) - Capped(BaseStrength));
 
         /// <summary>Шло бы вещание весь промежуток — на столько процентов сильнее (для подсказки у вышки).</summary>
         public int MaxRadioBonusPercent => Settings != null ? Mathf.RoundToInt(Settings.broadcastStrengthBonus * 100f) : 0;
@@ -228,8 +235,8 @@ namespace SurvivalLife.Camp
             NightAttackSettings s = Settings;
             var report = new NightAttackReport { utcTicks = Now, live = true };
             float roll = UnityEngine.Random.Range(1f - s.strengthSpread, 1f + s.strengthSpread);
-            float strength = Mathf.Max(1f, BaseStrength * (1f + RadioBonusFraction) * roll);
-            report.radioBonus = Mathf.RoundToInt(BaseStrength * RadioBonusFraction * roll);
+            float strength = Mathf.Max(1f, Capped(BaseStrength * (1f + RadioBonusFraction) * roll));
+            report.radioBonus = Mathf.RoundToInt(strength - Mathf.Max(1f, Capped(BaseStrength * roll)));
             State.broadcastSeconds = 0f; // эфир «услышан» — копится заново
             report.fire = camp.NightFirePower;
             State.battleSilent.Clear();
@@ -301,7 +308,7 @@ namespace SurvivalLife.Camp
                                      SecondsToAttack > 0f && SecondsToAttack <= (Settings.warnHours + camp.WarnBonusHours) * SecondsPerHour;
 
         /// <summary>Ожидаемая сила следующей орды (без разброса).</summary>
-        public int ExpectedStrength => Mathf.RoundToInt(BaseStrength * (1f + RadioBonusFraction));
+        public int ExpectedStrength => Mathf.RoundToInt(Capped(BaseStrength * (1f + RadioBonusFraction)));
 
         /// <summary>Мягкий старт: первые gentleHours реальных часов приходят разведчики — без прорыва.</summary>
         public bool IsGentle => Settings != null && State.startUtcTicks > 0 &&
@@ -313,13 +320,27 @@ namespace SurvivalLife.Camp
             : Mathf.Min(Settings.maxDayStrength, Settings.strengthPerDay *
                 Mathf.Max(0f, (float)((DateTime.UtcNow.Ticks - State.startUtcTicks) / (double)TimeSpan.TicksPerDay)));
 
-        private float BaseStrength => Settings == null
+        private float BaseStrength => PlainStrength * GrowthFactor(PlainStrength) * SeasonHordeFactor;
+
+        private float Capped(float strength) => Settings == null ? strength : Mathf.Min(Settings.maxStrength, strength);
+
+        /// <summary>Во сколько раз орда сильнее из-за прокачки: слабый лагерь — 1, развитый — growthMax.</summary>
+        private float GrowthFactor(float plain) => Settings == null
+            ? 1f
+            : Mathf.Lerp(1f, Settings.growthMax, Mathf.InverseLerp(Settings.growthFrom,
+                Mathf.Max(Settings.growthFrom + 1f, Settings.growthFull), plain));
+
+        private static int HeroLevel => HeroProgress.Instance != null ? HeroProgress.Instance.Level : 1;
+
+        /// <summary>Сила по размеру лагеря, обороне и уровню Вилли — без роста, сезона и эфира.</summary>
+        private float PlainStrength => Settings == null
             ? 0f
-            : (Settings.baseStrength + DayStrength + Settings.strengthPerSurvivor * Session.Camp.survivors.Count +
+            : Settings.baseStrength + DayStrength + Settings.strengthPerSurvivor * Session.Camp.survivors.Count +
                Settings.strengthPerBuildingLevel * camp.CampLevel + Settings.strengthPerAttack * State.attacks +
                Settings.strengthPerWallUpgrade * camp.DefenseUpgrades(turrets: false) +
                Settings.strengthPerTurretUpgrade * camp.DefenseUpgrades(turrets: true) +
-               Settings.extraTurretShare * camp.ExtraTurretsFire(Settings.freeTurrets)) * SeasonHordeFactor;
+               Settings.extraTurretShare * camp.ExtraTurretsFire(Settings.freeTurrets) +
+              Settings.strengthPerHeroLevel * (HeroLevel - 1);
 
         /// <summary>Сезон в ночь нападения (6.5): осенью орда сильнее, зимой вялая.</summary>
         public float SeasonHordeFactor

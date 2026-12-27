@@ -650,7 +650,7 @@ ui.attack.report_lost_none	Nothing was lost from storage
 ui.attack.report_injured	Injured: {0}
 ui.attack.report_mood_down	Everyone in the camp is scared (lower mood).
 ui.attack.report_mood_up	The camp held — higher mood.
-ui.attack.report_gentle	Those were scouts: on the first day the horde is just sizing you up. Then it comes for real — build the palisade and post guards.
+ui.attack.report_gentle	Those were scouts: on the first day the horde is just sizing you up. Then it comes for real, every third night — build the palisade and post guards.
 ui.attack.report_ok	Got it
 ui.attack.debug_now	Horde at the gate (debug)
 ui.attack.debug_battle	Horde battle now (debug)
@@ -2086,7 +2086,7 @@ guide.truck.do	Open "Expeditions" and send someone: they take the truck by thems
 guide.watchtower.why	You can see far from the tower: you learn about attacks earlier, and a sniper helps the guards.
 guide.watchtower.do	The sniper shoots without any ammo from you.\nSee a horde warning? Repair the fence and give your guards guns. They need no ammo either.
 guide.minefield.why	Mines weaken the horde before it reaches the fence.
-guide.minefield.do	Mines go off every night, and new ones are laid automatically from materials in the storage.\nMake sure those materials are in the storage.
+guide.minefield.do	Mines go off when the horde comes, and new ones are laid automatically from materials in the storage.\nMake sure those materials are in the storage.
 guide.trading_post.why	With the trading post the trader comes more often and brings more.
 guide.trading_post.do	Wait for the trader: when he comes, the "Trader" button appears.\nTrade what you don't need for what you lack.
 guide.hq.why	From the HQ your people hold outposts on locations. An outpost sends loot to the camp by itself.

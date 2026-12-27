@@ -96,10 +96,10 @@ namespace SurvivalLife.EditorTools
             if (settings.horde.Count == 0)
             {
                 Add(settings, "P_Zombie_Walker", 1f, 1f);
-                Add(settings, "P_Zombie_Runner", 0.3f, 0.7f);
-                Add(settings, "P_Zombie_Police", 0.05f, 0.35f);
-                Add(settings, "P_Zombie_Armored", 0f, 0.12f);
-                Add(settings, "P_Zombie_Brute", 0f, 0.08f);
+                Add(settings, "P_Zombie_Runner", 0.3f, 0.9f);
+                Add(settings, "P_Zombie_Police", 0.05f, 0.45f);
+                Add(settings, "P_Zombie_Armored", 0f, 0.2f);
+                Add(settings, "P_Zombie_Brute", 0f, 0.14f);
             }
             EditorUtility.SetDirty(settings);
         }
