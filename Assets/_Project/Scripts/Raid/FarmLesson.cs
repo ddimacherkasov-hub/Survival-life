@@ -20,6 +20,7 @@ namespace SurvivalLife.Raid
     {
         private const float SpawnNear = 12f, SpawnFar = 20f;
         private const float HuntSeconds = 3f;
+        private const float ExitNotice = 1.5f; // за сколько метров до круга сказать, что закрыто
 
         [SerializeField] private FarmLessonSettings settings;
         [SerializeField] private ZombieSpawner spawner;
@@ -35,6 +36,7 @@ namespace SurvivalLife.Raid
         private float nextZombieAt = -1f;
         private bool strollersOut;
         private bool exitClosed;
+        private bool walkedAway;    // урок начинается у выхода: подсказка — когда ушёл и вернулся
         private int kitsGiven;
 
         /// <summary>Идёт урок (не просто рейд на ферму).</summary>
@@ -46,6 +48,19 @@ namespace SurvivalLife.Raid
 
         /// <summary>Мертвец урока, пока он жив.</summary>
         public ZombieAI Zombie => pupil != null && !pupil.IsDead ? pupil : null;
+
+        /// <summary>Герой пришёл к выходу, а тот ещё закрыт.</summary>
+        public bool AtClosedExit => exitClosed && walkedAway && HeroToExit <= exit.Radius + ExitNotice;
+
+        private float HeroToExit
+        {
+            get
+            {
+                Vector3 way = hero != null ? hero.transform.position - exit.transform.position : Vector3.zero;
+                way.y = 0f;
+                return way.magnitude;
+            }
+        }
 
         private static bool Due
         {
@@ -129,6 +144,7 @@ namespace SurvivalLife.Raid
                 Finish();
                 return;
             }
+            walkedAway |= exitClosed && HeroToExit > exit.Radius + ExitNotice * 2f;
             if (needZombie)
             {
                 BringZombie();

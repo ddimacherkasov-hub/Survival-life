@@ -17,7 +17,7 @@ namespace SurvivalLife.UI
     /// Первый рейд на ферму — урок (<see cref="FarmLesson"/>): шаги строго по одному, <see cref="BuildLesson"/>.
     /// Состояние общее с базой — <c>CampState.tutorial</c>. id шагов (в сохранении — не менять): raid_move, raid_shoot,
     /// raid_reload, raid_melee, raid_heal, raid_hold, raid_weapon, raid_ammo, raid_loot, raid_bag, raid_bag_close, raid_crates,
-    /// raid_rescue, raid_extract, raid_camera.
+    /// raid_rescue, raid_extract, raid_camera, raid_exit_closed. Советы о боссах — <see cref="BossTip"/>.
     /// </summary>
     public class RaidTutorial : MonoBehaviour
     {
@@ -25,6 +25,7 @@ namespace SurvivalLife.UI
         private const float MoveDistance = 2.5f;
         private const float EnemyNoticeRadius = 14f;
         private const float MeleeNoticeRadius = 4f;
+        private const float CloseEnemyRadius = 8f;
         private const float ExtractAfterSeconds = 240f;
         private const float LeaveProgress = 0.9f; // из круга выхода уже не уйдёт
         private const int CratesToSearch = 3;
@@ -53,6 +54,7 @@ namespace SurvivalLife.UI
         private GameObject touchControls;
         private LootContainer[] crates = new LootContainer[0];
         private FarmLesson lesson;
+        private TutorialStep closedExit;
 
         private Vector3 startPosition;
         private int killsAtStart;
@@ -124,6 +126,7 @@ namespace SurvivalLife.UI
             banner = TutorialBanner.Create(transform, 55, LeftEdge, RightEdge, BannerTop, player);
             banner.Grow = true;
             flow = new TutorialFlow(banner, Blocked);
+            BossTip.Attach(transform, player);
             if (Lesson)
             {
                 BuildLesson();
@@ -174,6 +177,13 @@ namespace SurvivalLife.UI
                                    && playerHealth.Current < playerHealth.Max * lesson.Settings.healLessonBelow,
                 () => healed, HealTarget, () => KeyBindings.Label("heal")).Sticky = false;
 
+            // Пришёл к выходу раньше времени: почему закрыто и что сделать. Стрелка — к делу, которое сейчас ждёт
+            closedExit = Add("raid_exit_closed", () => lesson.AtClosedExit && !EnemyWithin(CloseEnemyRadius), () => false,
+                () => flow.Waiting(closedExit)?.Target?.Invoke() ?? default, null);
+            closedExit.Sticky = false;
+            closedExit.Hint = ClosedExitHint;
+            closedExit.Why = () => Captive ? Loc.Get("tutorial.raid_exit_closed.why") : null;
+
             // Ходить и лутать
             TutorialStep move = Add("raid_move", Always, () => cratesOpened > 0 || Flat(player.position - startPosition) >= MoveDistance,
                 () => OnStick ? Button("MoveStick_Background") : CrateTarget(), () => Loc.Get("ui.tutorial.move_keys"));
@@ -200,6 +210,19 @@ namespace SurvivalLife.UI
             AddExtract(Always);
         }
 
+        private bool Captive => lesson.Survivor != null && lesson.Survivor.IsCaptive;
+
+        private string ClosedExitHint()
+        {
+            TutorialStep next = flow.Waiting(closedExit);
+            if (next == null || next.Id == "raid_rescue")
+            {
+                return Loc.Get("tutorial.raid_exit_closed.hint");
+            }
+            string task = next.Task != null ? next.Task() : Loc.Get("tutorial." + next.Id + ".task");
+            return Loc.Format(Captive ? "tutorial.raid_exit_closed.hint_first" : "tutorial.raid_exit_closed.hint_last", task);
+        }
+
         private static bool Always() => true;
 
         /// <summary>На телефоне сначала показываем сам круг, а стрелку к ящику — когда герой тронулся с места.</summary>
@@ -219,7 +242,8 @@ namespace SurvivalLife.UI
 
         private void TickLesson()
         {
-            string step = flow.Current?.Id;
+            // У закрытого выхода урок не стоит: идёт то дело, что ждёт под подсказкой
+            string step = (flow.Current == closedExit ? flow.Waiting(closedExit) : flow.Current)?.Id;
             if (step == "raid_shoot")
             {
                 lesson.SpareAmmo(shooter, inventory);

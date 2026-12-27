@@ -31,10 +31,14 @@ namespace SurvivalLife.Raid
         private bool waitForLeave;
         private Vector3 ringBaseScale;
         private ExitLook look;
+        private bool dressed;
 
         public bool PlayerInside { get; private set; }
         public float TimeLeft => Mathf.Max(0f, extractTime - elapsed);
         public float Progress => extractTime > 0f ? Mathf.Clamp01(elapsed / extractTime) : 1f;
+
+        /// <summary>Радиус круга на земле.</summary>
+        public float Radius => radius;
 
         private void Start()
         {
@@ -45,8 +49,14 @@ namespace SurvivalLife.Raid
                 playerHealth = playerGo.GetComponent<Health>();
                 playerInventory = playerGo.GetComponent<Inventory>();
             }
-            if (ring != null)
+            Dress();
+        }
+
+        private void Dress()
+        {
+            if (ring != null && !dressed)
             {
+                dressed = true;
                 ringBaseScale = ring.localScale;
                 look = ExitLook.Attach(transform, ring, radius);
             }
@@ -77,12 +87,15 @@ namespace SurvivalLife.Raid
             }
         }
 
-        /// <summary>Выход пока закрыт: его не видно, и он не работает (урок на ферме).</summary>
+        /// <summary>
+        /// Выход пока закрыт и не работает: круг красный, дыма нет (урок на ферме). Почему закрыт, говорит обучение.
+        /// </summary>
         public void SetClosed(bool closed)
         {
-            foreach (Transform part in transform)
+            Dress();
+            if (look != null)
             {
-                part.gameObject.SetActive(!closed);
+                look.SetClosed(closed);
             }
             PlayerInside = false;
             elapsed = 0f;

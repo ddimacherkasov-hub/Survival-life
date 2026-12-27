@@ -40,6 +40,26 @@ namespace SurvivalLife.UI
         void IEscapeWindow.Escape() => Close();
         public SurvivorState Survivor => survivor;
 
+        /// <summary>«Надеть» у места, для которого на складе что-то есть: сначала оружие (для обучения). null — нечего или окно закрыто.</summary>
+        public RectTransform EquipButton
+        {
+            get
+            {
+                if (!IsOpen)
+                {
+                    return null;
+                }
+                for (int i = slots.Count - 1; i >= 0; i--)
+                {
+                    if (slots[i].change.interactable && camp.GearIn(survivor, SurvivorGear.Slots[i]) == null)
+                    {
+                        return (RectTransform)slots[i].change.transform;
+                    }
+                }
+                return null;
+            }
+        }
+
         private void Awake()
         {
             if (camp == null)
@@ -91,6 +111,7 @@ namespace SurvivalLife.UI
             {
                 closeLabel.text = Loc.Get("ui.gear.close");
             }
+            GuideMark.OnTopic(root, BuildingGuideWindow.PeopleGear, new Vector2(-14f, -12f));
             if (root != null && survivor == null)
             {
                 root.SetActive(false);
@@ -122,12 +143,6 @@ namespace SurvivalLife.UI
             }
             Message(string.Empty);
             Refresh();
-            // Обучение «примерь вещи» — пройдено, как только окно открыли (хоть раньше, чем шаг показан)
-            TutorialState tutorial = GameSession.Instance != null ? GameSession.Instance.Camp.tutorial : null;
-            if (tutorial != null && !tutorial.done.Contains("survivor_gear"))
-            {
-                tutorial.done.Add("survivor_gear");
-            }
         }
 
         public void Close()

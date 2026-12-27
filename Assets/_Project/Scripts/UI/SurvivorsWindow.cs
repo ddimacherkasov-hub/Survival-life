@@ -56,16 +56,24 @@ namespace SurvivalLife.UI
         /// <summary>Кнопка «Выжившие» слева (для обучения).</summary>
         public RectTransform OpenButtonRect => openButton != null ? (RectTransform)openButton.transform : null;
 
-        /// <summary>Карточка первого выжившего — кнопка «Вещи» (для обучения), null — окно закрыто или пусто.</summary>
+        /// <summary>Кнопка «Вещи» первого, кто сейчас в лагере и не дед (для обучения), null — окно закрыто или никого.</summary>
         public RectTransform FirstGearButton
         {
             get
             {
-                if (root == null || !root.activeSelf || rows.Count == 0 || !rows[0].transform.parent.gameObject.activeSelf)
+                if (root == null || !root.activeSelf)
                 {
                     return null;
                 }
-                return rows[0].transform.parent.Find("GearButton") as RectTransform;
+                for (int i = 0; i < rows.Count && i < survivors.Survivors.Count; i++)
+                {
+                    SurvivorState survivor = survivors.Survivors[i];
+                    if (!survivor.IsAway && !survivor.IsGrandpa && rows[i].transform.parent.gameObject.activeSelf)
+                    {
+                        return rows[i].transform.parent.Find("GearButton") as RectTransform;
+                    }
+                }
+                return null;
             }
         }
 
@@ -190,6 +198,7 @@ namespace SurvivalLife.UI
                 });
             }
             SetText(titleText, Loc.Get("ui.survivors.title"));
+            GuideMark.OnTopic(root, BuildingGuideWindow.People, new Vector2(-14f, -12f));
             SetText(closeLabel, Loc.Get("ui.survivors.close"));
             SetText(debugAddLabel, Loc.Get("ui.survivors.debug_add"));
             SetText(debugSkipLabel, Loc.Get("ui.survivors.debug_skip"));

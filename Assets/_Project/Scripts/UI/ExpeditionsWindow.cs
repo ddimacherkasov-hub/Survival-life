@@ -44,6 +44,30 @@ namespace SurvivalLife.UI
 
         void IEscapeWindow.Escape() => Close();
 
+        /// <summary>Кнопка «Вылазки» в окне выживших, пока оно открыто (для обучения).</summary>
+        public RectTransform OpenButtonRect => openButton != null && openButton.gameObject.activeInHierarchy
+            ? (RectTransform)openButton.transform : null;
+
+        /// <summary>Первая кнопка «Отправить», которую можно нажать (для обучения).</summary>
+        public RectTransform FirstSendButton
+        {
+            get
+            {
+                if (!IsOpen)
+                {
+                    return null;
+                }
+                foreach (var row in rows)
+                {
+                    if (row.send.interactable)
+                    {
+                        return (RectTransform)row.send.transform;
+                    }
+                }
+                return null;
+            }
+        }
+
         private void Awake()
         {
             if (expeditions == null)
@@ -134,6 +158,7 @@ namespace SurvivalLife.UI
             {
                 titleText.text = Loc.Get("ui.expeditions.title");
             }
+            GuideMark.OnTopic(root, BuildingGuideWindow.PeopleTrips, new Vector2(-14f, -12f));
             if (root != null)
             {
                 root.SetActive(false);

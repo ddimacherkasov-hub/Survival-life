@@ -159,8 +159,6 @@ tutorial.collect.task	Collect the harvest
 tutorial.collect.hint	Walk up to the building under the arrow and press "Collect". It won't grow more than it can hold.
 tutorial.survivor_work.task	Give a survivor a job
 tutorial.survivor_work.hint	Open the garden and press "+ Worker". With a worker everything grows faster.
-tutorial.survivor_gear.task	Dress and arm a survivor
-tutorial.survivor_gear.hint	Open "Survivors", then "Gear". With a weapon they can guard the base at night.
 tutorial.night_prepare.task	Build a palisade
 tutorial.night_prepare.hint	Grandpa wrote: "They come at night". Walk up to the spot by the fence under the arrow and build a "Palisade".
 tutorial.night_report.task	Repair the fence
@@ -2135,3 +2133,36 @@ tutorial.build_generator.why	it powers the radio tower.
 tutorial.build_radio_tower.task	Build the radio tower
 tutorial.build_radio_tower.hint	Go to the small lot under the arrow and pick "Radio tower".
 tutorial.build_radio_tower.why	it calls new people to the camp.
+tutorial.raid_exit_closed.task	The exit is closed for now
+tutorial.raid_exit_closed.hint	First save the survivor: they are tied up here on the farm. Follow the arrow, it leads to them.
+tutorial.raid_exit_closed.hint_first	It opens once you save the survivor. Right now the next step is: "{0}". Look at the arrow.
+tutorial.raid_exit_closed.hint_last	It opens once you finish this: "{0}". Look at the arrow.
+tutorial.raid_exit_closed.why	you will go home together, and the base gets a helper.
+tutorial.tip_boss_butcher.task	The Butcher wears armor
+tutorial.tip_boss_butcher.hint	Normal bullets barely hurt him. Stand in front of a pillar and jump aside when a red strip lights up. He crashes, and for a couple of seconds his armor does not hold: shoot!\nArmor-piercing ammo and grenades work well too. The Workshop makes them.
+tutorial.tip_boss_butcher.remind	Lure the Butcher into a pillar: while he is dizzy, armor won't save him
+tutorial.tip_boss_butcher.stunned	Stunned! His armor is down, shoot!
+tutorial.survivor_work.more	Follow the arrow to the garden. When you get there, a big button appears below: press it, then "+ Worker".
+tutorial.people_gear.task	Give someone a weapon or armor
+tutorial.people_gear.task.window	Press "Equip"
+tutorial.people_gear.hint	Open "Survivors" and press "Gear" next to a person. The storage has something for them.
+tutorial.people_gear.hint.craft	Make them a gun, a helmet or a vest: open the Workshop and press "Craft". Collect it when ready, it goes to the storage.
+tutorial.people_gear.hint.window	The item comes from the storage. Changed your mind? Press "Remove" and it goes back.
+tutorial.people_gear.why	with a weapon they can guard the base at night and get hurt less on expeditions. They need no ammo.
+tutorial.people_trip.task	Send someone out for loot
+tutorial.people_trip.task.window	Pick a place and press "Send"
+tutorial.people_trip.hint	It is a raid without Willy. Open "Survivors", then "Expeditions". Whoever is free will go.
+tutorial.people_trip.hint.window	They only go where you have already beaten the boss. Each place shows how long it takes.
+tutorial.people_trip.why	in a few hours they bring loot to the storage, even while the game is closed.
+tutorial.people_work.task	Give one more person a job
+tutorial.people_work.hint	You have a free person. Open the building under the arrow ({0}) and press "+ Worker".
+tutorial.people_work.why	a worker speeds the building up.
+guide.people.title	Your people
+guide.people.why	An idle person only eats. Give them a job, put them on guard or send them for loot, and they will help the camp.
+guide.people.do	Work: open the garden, well, woodpile, workshop or infirmary and press "+ Worker". The best free person goes there and speeds it up.\nGear: press "Gear" next to a person and give them a weapon and armor from the storage.\nGuard: in "Gear" press "To guard duty". At night an armed person shoots at the horde.\nExpeditions: press "Expeditions" and send a free person for loot. They go where you have already beaten the boss.\nEveryone busy? Open a building and press "Remove worker" to free someone.\nNeed more people? Save them in raids. Each one needs a bed: a tent and the House have them.
+guide.people_gear.title	Gear for people
+guide.people_gear.why	With a weapon a person can guard the base. With gear they work better and get hurt less on expeditions.
+guide.people_gear.do	Make a weapon or armor: open the Workshop and press "Craft". Collect it when ready, it goes to the storage.\nFound gear in a raid? Unload your backpack at the storage first: people can only take what is there.\nPress "Equip". If there are several items, press "Change" until you see the one you want.\nGreen text shows what the item adds: strength, aim, wits or endurance.\nGave them a weapon? Press "To guard duty" and at night they stand by the fence. They need no ammo.
+guide.people_trips.title	Expeditions
+guide.people_trips.why	An expedition is a raid without Willy. A person goes there alone and brings loot to the storage while you are busy or not playing.
+guide.people_trips.do	First beat the boss of a location yourself. After that you can send people there.\nYou need a free person: no job, not on guard and not wounded.\nPress "Send". The game picks the one with the best aim and endurance.\nWait: each place shows how many hours it takes. You can close the game.\nFree up space in the storage: whatever does not fit is lost.\nA person can get wounded, then they rest and recover. With a weapon and armor it happens less often.

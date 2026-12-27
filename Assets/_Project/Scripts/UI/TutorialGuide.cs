@@ -46,6 +46,9 @@ namespace SurvivalLife.UI
         private CraftWindow craftWindow;
         private SurvivorsWindow survivorsWindow;
         private SurvivorGearWindow gearWindow;
+        private ExpeditionsWindow tripsWindow;
+        private float nextGearCheck;
+        private bool canMakeGear;
         private BackpackWindow backpackWindow;
         private LoadoutWindow loadout;
         private QuestWindow questWindow;
@@ -83,6 +86,7 @@ namespace SurvivalLife.UI
             survivorsWindow = FindAnyObjectByType<SurvivorsWindow>();
             craftWindow = FindAnyObjectByType<CraftWindow>();
             gearWindow = FindAnyObjectByType<SurvivorGearWindow>();
+            tripsWindow = FindAnyObjectByType<ExpeditionsWindow>();
             loadout = FindAnyObjectByType<LoadoutWindow>();
             questWindow = FindAnyObjectByType<QuestWindow>();
             goalLine = FindAnyObjectByType<GoalLine>();
@@ -168,10 +172,7 @@ namespace SurvivalLife.UI
             // Первый выживший: работа и вещи
             Add("survivor_work", () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway) && FindLot(IsWorkplace) != null,
                 () => Session.Camp.survivors.Exists(s => s != null && s.WorkLotId != null), () => GoTo(IsWorkplace, "assign"));
-            Add("survivor_gear", () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway && !s.IsGrandpa),
-                () => gearWindow == null || gearWindow.IsOpen,
-                () => survivorsWindow == null ? default
-                    : Ui(survivorsWindow.FirstGearButton != null ? survivorsWindow.FirstGearButton : survivorsWindow.OpenButtonRect));
+            AddPeopleSteps();
 
             // Первая ночь
             AddBuild("night_prepare", "wall", () => attacks != null && attacks.Attacks == 0 && Has("garden"),
@@ -208,6 +209,122 @@ namespace SurvivalLife.UI
             AddBuild("build_generator", "generator", () => Built("workshop") && Has("infirmary"), () => Has("generator"), FreeSmall);
             AddBuild("build_radio_tower", "radio_tower", () => Built("generator"), () => Has("radio_tower"), FreeSmall);
         }
+
+        /// <summary>
+        /// Что ещё можно с людьми: вещи, вылазка, другие постройки. Каждый шаг — когда это впервые можно сделать;
+        /// кто уже делал сам (старые игры), тому не показываем. Перечитать — «?» в окнах выживших, вещей и вылазок.
+        /// </summary>
+        private void AddPeopleSteps()
+        {
+            // Окно часто закрывает подсказку, и на табличке остаётся только задача: в окне она говорит, что нажать
+            TutorialStep gear = Add("people_gear", () => Session.LootTotal <= 0 && Session.Camp.survivors.Exists(CanDress) && (GearInStash || CanMakeGear),
+                () => Session.Camp.survivors.FindAll(IsDressed).Count > 0, () =>
+                {
+                    if (!GearInStash)
+                    {
+                        return GoTo(lot => IsBuilding(lot, "workshop"), "craft");
+                    }
+                    RectTransform button = gearWindow != null && gearWindow.IsOpen ? gearWindow.EquipButton
+                        : survivorsWindow == null ? null : survivorsWindow.FirstGearButton ?? survivorsWindow.OpenButtonRect;
+                    return Ui(button);
+                });
+            gear.Sticky = false;
+            gear.Task = () => Loc.Get(gearWindow != null && gearWindow.IsOpen ? "tutorial.people_gear.task.window" : "tutorial.people_gear.task");
+            gear.Hint = () => Loc.Get(!GearInStash ? "tutorial.people_gear.hint.craft"
+                : gearWindow != null && gearWindow.IsOpen ? "tutorial.people_gear.hint.window" : "tutorial.people_gear.hint");
+
+            TutorialStep trip = Add("people_trip", () => CanSendSomeone, () => Session.GetStat(GameSession.StatExpeditionsSent) > 0, () =>
+                Ui(tripsWindow == null || survivorsWindow == null ? null : tripsWindow.IsOpen ? tripsWindow.FirstSendButton
+                    : tripsWindow.OpenButtonRect ?? survivorsWindow.OpenButtonRect));
+            trip.Sticky = false;
+            trip.Task = () => Loc.Get(tripsWindow != null && tripsWindow.IsOpen ? "tutorial.people_trip.task.window" : "tutorial.people_trip.task");
+            trip.Hint = () => Loc.Get(tripsWindow != null && tripsWindow.IsOpen ? "tutorial.people_trip.hint.window" : "tutorial.people_trip.hint");
+
+            TutorialStep work = Add("people_work", () => WorkedKinds == 1 && Session.Camp.survivors.Exists(s => s != null && s.IsFree) && FindLot(NeedsHands) != null,
+                () => WorkedKinds > 1, () => GoTo(NeedsHands, "assign"));
+            work.Sticky = false;
+            work.Hint = () =>
+            {
+                BuildingLot lot = FindLot(NeedsHands);
+                return Loc.Format("tutorial.people_work.hint", lot != null ? Loc.Get(lot.Building.nameKey) : string.Empty);
+            };
+        }
+
+        private static bool CanDress(SurvivorState survivor) => survivor != null && !survivor.IsAway && !survivor.IsGrandpa;
+
+        /// <summary>На человеке есть вещь, которую дал игрок: пистолет-подарок первому охраннику не в счёт.</summary>
+        private bool IsDressed(SurvivorState survivor)
+        {
+            if (survivor?.gear == null || survivor.IsGrandpa)
+            {
+                return false;
+            }
+            ItemData gift = Session.Camp.starterWeaponGiven && camp.SurvivorSettings != null ? camp.SurvivorSettings.starterWeapon : null;
+            return survivor.gear.Exists(id => gift == null || id != gift.id);
+        }
+
+        private bool GearInStash => Array.Exists(SurvivorGear.Slots, slot => camp.GearOptions(slot).Count > 0);
+
+        /// <summary>В Мастерской хватает на оружие или броню. Рецептов много, поэтому проверяем раз в пару секунд.</summary>
+        private bool CanMakeGear
+        {
+            get
+            {
+                if (Time.unscaledTime >= nextGearCheck)
+                {
+                    nextGearCheck = Time.unscaledTime + 2f;
+                    BuildingLot lot = FindLot(l => IsBuilding(l, "workshop") && l.Level > 0);
+                    canMakeGear = false;
+                    if (lot != null)
+                    {
+                        foreach (CraftRecipe recipe in camp.RecipesOf(lot))
+                        {
+                            canMakeGear |= SurvivorGear.SlotOf(recipe.output) != GearSlot.None && recipe.upgradeFrom == null && camp.CanCraft(lot, recipe).Ok;
+                        }
+                    }
+                }
+                return canMakeGear;
+            }
+        }
+
+        private bool CanSendSomeone
+        {
+            get
+            {
+                if (expeditions == null)
+                {
+                    return false;
+                }
+                foreach (ExpeditionRoute route in expeditions.Routes)
+                {
+                    if (expeditions.CanSendTo(route))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>В скольких разных постройках кто-то работает.</summary>
+        private int WorkedKinds
+        {
+            get
+            {
+                var kinds = new HashSet<string>();
+                foreach (BuildingLot lot in camp.Lots)
+                {
+                    if (lot != null && !lot.IsEmpty && camp.WorkersOf(lot).Count > 0)
+                    {
+                        kinds.Add(lot.Building.id);
+                    }
+                }
+                return kinds.Count;
+            }
+        }
+
+        /// <summary>Постройка, где ещё никто не работает, а место есть.</summary>
+        private bool NeedsHands(BuildingLot lot) => !lot.IsEmpty && camp.WorkplacesOf(lot) > 0 && camp.WorkersOf(lot).Count == 0;
 
         private bool FreeSmall(BuildingLot lot) => lot.IsEmpty && lot.Size == LotSize.Small && camp.IsLotOpen(lot);
 

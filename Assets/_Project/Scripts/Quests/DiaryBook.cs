@@ -37,8 +37,11 @@ namespace SurvivalLife.Quests
             }
         }
 
-        /// <summary>Уже встречали и победили: запись открыта.</summary>
-        public bool IsOpen => Kills > 0;
+        /// <summary>Запись открыта: победили — или это босс, о котором в бою дали совет (его можно перечитать до победы).</summary>
+        public bool IsOpen => Kills > 0 || IsBoss && GameSession.Instance.Camp.tutorial.done.Contains(TipPrefix + Id);
+
+        /// <summary>Начало id совета о боссе в пройденных шагах обучения: <c>tip_boss_butcher</c> (в сохранении — не менять).</summary>
+        public const string TipPrefix = "tip_";
 
         /// <summary>Открыта, но в дневнике её ещё не читали.</summary>
         public bool IsNew => IsOpen && GameSession.Instance.GetStat(DiaryBook.SeenPrefix + Id) == 0;
@@ -54,7 +57,7 @@ namespace SurvivalLife.Quests
 
     /// <summary>
     /// Дневник Вилли: кто в нём может быть и записки. Своего списка в сохранении нет: запись открыта, если есть счётчик убийств
-    /// (<c>kills:armored</c>), босс — если побеждён, записка — если получена награда за её задание. Поэтому в старых играх
+    /// (<c>kills:armored</c>), босс — если побеждён или о нём уже дали совет в бою, записка — если получена награда за её задание. Поэтому в старых играх
     /// всё уже убитое и найденное открыто сразу. Ассет Resources/Diary собирает Survival Life → Diary → Build.
     /// </summary>
     public class DiaryBook : ScriptableObject

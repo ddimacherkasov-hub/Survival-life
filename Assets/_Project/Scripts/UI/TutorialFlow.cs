@@ -43,7 +43,7 @@ namespace SurvivalLife.UI
         public Func<string> Why;
         /// <summary>Клавиша на жёлтой плашке (ПК).</summary>
         public Func<string> Key;
-        /// <summary>Урок ночного боя: показывается один раз и тем, у кого обычное обучение позади (старые игры).</summary>
+        /// <summary>Урок ночного боя или совет о боссе: показывается один раз и тем, у кого обычное обучение позади (старые игры).</summary>
         public bool Horde;
         /// <summary>Просто прочитать: без «Готово!».</summary>
         public bool Silent;
@@ -59,7 +59,7 @@ namespace SurvivalLife.UI
         private const float KeepSeconds = 2f; // короткая подсказка не мигает, когда зомби то ближе, то дальше
 
         /// <summary>Отметка в «пройдено»: уроки ночного боя выключены.</summary>
-        private const string HordeOff = "horde_off";
+        public const string HordeOff = "horde_off";
 
         private readonly List<TutorialStep> steps = new List<TutorialStep>();
         private readonly HashSet<string> shown = new HashSet<string>();
@@ -89,6 +89,10 @@ namespace SurvivalLife.UI
         }
 
         public void Add(TutorialStep step) => steps.Add(step);
+
+        /// <summary>Дело, которое ждёт, пока на экране срочная подсказка <paramref name="over"/>.</summary>
+        public TutorialStep Waiting(TutorialStep over) =>
+            steps.Find(step => step != over && step.Sticky && !Off(step) && !IsDone(step.Id) && step.Start() && !step.Done());
 
         public static bool IsDone(string id) => State.done.Contains(id);
 

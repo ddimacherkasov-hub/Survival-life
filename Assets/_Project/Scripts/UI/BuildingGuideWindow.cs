@@ -15,10 +15,13 @@ namespace SurvivalLife.UI
     /// Открывается само один раз на каждый вид, когда построили первую (счётчик <c>guide_seen:&lt;id постройки&gt;</c>, ключ не менять),
     /// и по кнопке «?» (<see cref="GuideMark"/>) у построек в меню и на панели участка. Ставит себя само на базе, в сцене его нет.
     /// Тексты: <c>guide.&lt;id&gt;.why</c> и <c>guide.&lt;id&gt;.do</c>; цены, места и «открывает» — из данных построек.
+    /// Так же рассказывает о людях лагеря (<see cref="People"/>, <see cref="PeopleGear"/>, <see cref="PeopleTrips"/>): тема вместо
+    /// постройки, название — <c>guide.&lt;тема&gt;.title</c>, открывается только по «?» в окнах выживших, вещей и вылазок.
     /// </summary>
     public class BuildingGuideWindow : MonoBehaviour, IEscapeWindow
     {
         public const string SeenPrefix = "guide_seen:";
+        public const string People = "people", PeopleGear = "people_gear", PeopleTrips = "people_trips";
         /// <summary>С этого места ведём счёт: что стояло раньше (старая игра), само уже не рассказываем.</summary>
         public const string StatBegun = "guide_begun";
 
@@ -164,7 +167,14 @@ namespace SurvivalLife.UI
             {
                 MarkSeen(data);
             }
-            Build(data, justBuilt);
+            Build(data, data.id, Loc.Get(data.nameKey), justBuilt);
+        }
+
+        /// <summary>Рассказать о теме без постройки: <see cref="People"/> и другие.</summary>
+        public void OpenTopic(string topic)
+        {
+            Close();
+            Build(null, topic, Loc.Get("guide." + topic + ".title"), false);
         }
 
         public void Close()
@@ -180,7 +190,7 @@ namespace SurvivalLife.UI
 
         // ---------- Вид ----------
 
-        private void Build(BuildingData data, bool justBuilt)
+        private void Build(BuildingData data, string id, string title, bool justBuilt)
         {
             canvas = MenuUi.CreateCanvas(transform, "BuildingGuideWindow", Order);
             MenuUi.Dim(canvas.transform, 0.7f);
@@ -194,28 +204,31 @@ namespace SurvivalLife.UI
                 y = Line(root, "Built", Loc.Get("ui.guide.built"), 28, y, new Color(0.62f, 0.88f, 0.54f), TextAnchor.UpperCenter) + 6f;
             }
             y = Section(root, "ui.guide.why", y);
-            y = Line(root, "Why", Loc.Get(WhyKey(data)), 29, y) + 18f;
+            y = Line(root, "Why", Loc.Get("guide." + id + ".why"), 29, y) + 18f;
             y = Section(root, "ui.guide.do", y);
-            string[] steps = Loc.Get("guide." + data.id + ".do").Split('\n');
+            string[] steps = Loc.Get("guide." + id + ".do").Split('\n');
             for (int i = 0; i < steps.Length; i++)
             {
                 y = Step(root, i + 1, steps[i], y) + 8f;
             }
             y += 10f;
 
-            string opens = Opens(data);
-            if (opens.Length > 0)
+            if (data != null)
             {
-                y = Line(root, "Opens", "<color=#f9c75c>" + Loc.Get("ui.guide.opens") + "</color> " + opens, 27, y) + 18f;
+                string opens = Opens(data);
+                if (opens.Length > 0)
+                {
+                    y = Line(root, "Opens", "<color=#f9c75c>" + Loc.Get("ui.guide.opens") + "</color> " + opens, 27, y) + 18f;
+                }
+                y = Needs(root, data, y);
             }
-            y = Needs(root, data, y);
 
             const float buttonHeight = 82f;
             float height = y + 8f + buttonHeight + 34f;
             ((RectTransform)root).sizeDelta = new Vector2(Width, height);
             Button close = MenuUi.Button(root, "Close", Loc.Get("ui.tutorial.read"), Vector2.zero, new Vector2(420f, buttonHeight), Close, MenuUi.AccentColor, 38);
             Top((RectTransform)close.transform, 0f, y + 8f, new Vector2(420f, buttonHeight));
-            MenuUi.Title(root, Loc.Get(data.nameKey), 760f);
+            MenuUi.Title(root, title, 760f);
         }
 
         private static float Section(Transform root, string key, float y)
@@ -400,6 +413,19 @@ namespace SurvivalLife.UI
             }
             mark.data = data;
             mark.gameObject.SetActive(has);
+        }
+
+        /// <summary>«?» в углу окна: рассказать о теме (<see cref="BuildingGuideWindow.OpenTopic"/>).</summary>
+        public static void OnTopic(GameObject window, string topic, Vector2 corner, float size = 56f)
+        {
+            if (window == null || window.transform.Find("GuideMark") != null)
+            {
+                return;
+            }
+            Button button = MenuUi.Button(window.transform, "GuideMark", "?", Vector2.zero, new Vector2(size, size),
+                () => FindAnyObjectByType<BuildingGuideWindow>()?.OpenTopic(topic), new Color(0.72f, 0.5f, 0.12f), Mathf.RoundToInt(size * 0.7f));
+            button.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            MenuUi.Rect(button.gameObject, Vector2.one, Vector2.one, corner, new Vector2(size, size));
         }
 
         private void Tell() => FindAnyObjectByType<BuildingGuideWindow>()?.Open(data);

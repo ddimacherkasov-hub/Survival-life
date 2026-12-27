@@ -12,6 +12,8 @@ namespace SurvivalLife.Raid
     {
         private const string PrefabPath = "Effects/FX_Exit";
         private static readonly int ProgressId = Shader.PropertyToID("_Progress");
+        private static readonly int ColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly Color ClosedPaint = new Color(0.72f, 0.2f, 0.14f);
 
         [SerializeField] private Material groundMaterial;
         [SerializeField] private ParticleSystem smoke;
@@ -75,6 +77,21 @@ namespace SurvivalLife.Raid
             shown = progress;
             block.SetFloat(ProgressId, progress);
             mark.SetPropertyBlock(block);
+        }
+
+        /// <summary>Закрытый выход: красный круг, без зелёного дыма и света.</summary>
+        public void SetClosed(bool closed)
+        {
+            block.SetColor(ColorId, closed ? ClosedPaint : groundMaterial.GetColor(ColorId));
+            mark.SetPropertyBlock(block);
+            foreach (ParticleSystem part in GetComponentsInChildren<ParticleSystem>(true)) // дым и искры шашки
+            {
+                part.gameObject.SetActive(!closed);
+            }
+            if (glow != null)
+            {
+                glow.gameObject.SetActive(!closed);
+            }
         }
 
         private void Update()
