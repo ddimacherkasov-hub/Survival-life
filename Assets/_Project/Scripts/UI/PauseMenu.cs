@@ -56,8 +56,8 @@ namespace SurvivalLife.UI
         private float savedUntil;        // до какого времени на кнопке ответ «Сохранено» (настоящее время, пауза его не держит)
         private const float SavedShown = 2.5f;
 
-        /// <summary>В рейде — левее счётчика патронов: на вытянутом экране пауза ложилась на переключатель гранат.</summary>
-        private static Vector2 RaidButtonOffset => new Vector2(-300f, -16f);
+        /// <summary>В рейде — левее счётчика патронов и значка их смены: на вытянутом экране пауза ложилась на переключатель гранат.</summary>
+        private static Vector2 RaidButtonOffset => new Vector2(-372f, -16f);
 
         /// <summary>База на планшете 4:3: полоса ресурсов занимает всю ширину, кнопка — под ней.</summary>
         private static Vector2 TabletBaseOffset => new Vector2(-330f, -96f);

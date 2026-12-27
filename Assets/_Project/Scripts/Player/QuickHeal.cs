@@ -90,10 +90,10 @@ namespace SurvivalLife.Player
         /// <summary>Чем вылечит кнопка лечения прямо сейчас; null — нечем.</summary>
         public ItemData Best => PickHealingItem(health.Max - health.Current);
 
-        /// <summary>Сначала из рюкзака; сейв-слоты — когда там лечиться уже нечем.</summary>
+        /// <summary>Сначала из кармана; сейв-слоты — когда там лечиться уже нечем.</summary>
         private ItemData PickHealingItem(float missing)
         {
-            ItemData item = PickHealingItem(inventory.Slots, missing);
+            ItemData item = PickHealingItem(inventory.Pockets, missing);
             return item != null ? item : PickHealingItem(inventory.Safe, missing);
         }
 

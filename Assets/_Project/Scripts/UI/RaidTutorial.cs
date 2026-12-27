@@ -161,7 +161,7 @@ namespace SurvivalLife.UI
             Add("raid_weapon", () => shooter != null && shooter.Weapons.Count > 1 && Calm, () => weaponChanged,
                 () => Button("WeaponCell_" + OtherWeapon), () => (OtherWeapon + 1).ToString()).Sticky = false;
             TutorialStep ammo = Add("raid_ammo", () => OtherAmmo() != null && Calm, () => ammoChanged,
-                () => TutorialTarget.Button(ItemBar != null ? ItemBar.CellOf(OtherAmmo()) : null), () => KeyBindings.Label("ammo"));
+                () => Button(AmmoSwapHud.ButtonName), () => KeyBindings.Label("ammo"));
             ammo.Sticky = false;
             ammo.Hint = () => Loc.Format(HintKey("raid_ammo"), OtherAmmo() is ItemData item ? Loc.Get(item.nameKey) : string.Empty);
 

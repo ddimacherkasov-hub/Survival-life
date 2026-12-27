@@ -10,7 +10,7 @@ ui.loadout.empty	Ні при собі, ні на складі немає збр�
 ui.loadout.row	<b>{0}</b>\nна складі {1}
 ui.loadout.row_wear	<b>{0}</b>\nна складі {1} · броня {2}%
 ui.loadout.wear	Вдягне (без комірок): {0}
-ui.loadout.slots	Рюкзак: {0}/{1} комірок · Підсумок (набої): {2}/{3}
+ui.loadout.slots	Рюкзак: {0}/{1} комірок · Гранати: {2}/{3}
 ui.loadout.weapons	Зброя: {0}/{1} (рюкзак не займає)
 ui.loadout.no_room_for_loot	Рюкзак забитий — для здобичі місця не залишиться
 ui.loadout.emergency_ammo	Пістолет із тобою завжди; 12 набоїв 9 мм дамо безкоштовно
@@ -21,7 +21,7 @@ ui.camp.open_pack	Рюкзак і склад
 ui.build.in_pack	ще {0} у рюкзаку
 ui.loadout.loot	У рюкзаку здобич ({0} шт.) — вона займає місце
 ui.pack.hero	У Віллі
-ui.pack.use	Зброя {0}/{1} · Рюкзак {2}/{3} · Набої {4}/{5}
+ui.pack.use	Зброя {0}/{1} · Рюкзак {2}/{3} · Гранати {4}/{5}
 ui.pack.stash_note	Що можна взяти з собою
 ui.pack.empty	Рюкзак порожній. Пістолет завжди з тобою.
 ui.pack.stash_empty	На складі немає спорядження
@@ -32,7 +32,7 @@ ui.pack.held	під рукою
 ui.pack.all	усе
 ui.pack.refill	Поповнити
 ui.pack.unload	Скласти здобич
-ui.pack.tap	Натисни на річ, щоб перекласти
+ui.pack.tap	Натисни на річ, щоб перекласти. Набої, гранати й лікування не займають рюкзак
 ui.pack.come_closer	Перекладати речі можна біля складу
 ui.pack.over	Усе не влізе: зайве залишиться на базі
 ui.pack.safe	Сейв-слоти: у разі загибелі звідси нічого не пропаде
@@ -43,7 +43,7 @@ ui.base.carried	У рюкзаку Віллі:
 ui.base.interact_unload	Скласти здобич\n{0} шт.
 ui.camp.unload	Скласти здобич\n{0} шт.
 ui.base.stash_empty	Склад порожній
-ui.base.loadout_summary	<b>{5}</b>\n{0} шт. · рюкзак {1}/{2} · підсумок {3}/{4}
+ui.base.loadout_summary	<b>{5}</b>\n{0} шт. · рюкзак {1}/{2} · гранати {3}/{4}
 ui.location.boss	бос: {0}
 ui.survivors.title	Вцілілі
 ui.survivors.button	Вцілілі {0}/{1}
@@ -220,8 +220,8 @@ tutorial.raid_weapon.task	Зміни зброю
 tutorial.raid_weapon.hint.touch	Натисни на картинку іншої зброї внизу екрана.
 tutorial.raid_weapon.hint.pc	Тисни {key:swap}, цифри 1–3 або картинку зброї внизу.
 tutorial.raid_ammo.task	Зміни набої
-tutorial.raid_ammo.hint.touch	У тебе є «{0}». Натисни на картинку набоїв унизу екрана.
-tutorial.raid_ammo.hint.pc	У тебе є «{0}». Тисни {key:ammo} або картинку набоїв унизу.
+tutorial.raid_ammo.hint.touch	У тебе є «{0}». Натисни на значок із кулею праворуч угорі.
+tutorial.raid_ammo.hint.pc	У тебе є «{0}». Тисни {key:ammo} або значок із кулею праворуч угорі.
 tutorial.raid_loot.task	Обшукай ящик
 tutorial.raid_loot.hint.touch	Підійди до ящика під стрілкою і постій поруч. Шум почують мерці.
 tutorial.raid_loot.hint.pc	Підійди до ящика під стрілкою і постій поруч. Шум почують мерці.
@@ -1336,7 +1336,6 @@ ui.raid.bag.hero	Герой
 ui.raid.bag.health	Здоров'я {0}/{1}
 ui.raid.bag.armor	Броня {0}%
 ui.raid.bag.backpack	Рюкзак {0}/{1}
-ui.raid.bag.pouch	Підсумок (набої) {0}/{1}
 ui.raid.bag.slot.head	Голова — порожньо
 ui.raid.bag.slot.body	Тіло — порожньо
 ui.raid.bag.slot.legs	Ноги — порожньо
@@ -1358,6 +1357,25 @@ ui.raid.bag.unequip	Зняти
 ui.raid.bag.use	Використати
 ui.raid.bag.drop	Викинути
 ui.raid.bag.no_space	У рюкзаку немає місця
+ui.loadout.pockets	Набої, гранати й лікування не займають рюкзак
+ui.pocket.of	із {0}
+ui.pocket.ammo	Набої
+ui.pocket.throwables	Гранати {0}/{1}
+ui.pocket.heal	Лікування
+ui.pocket.note	Набої, гранати й лікування не займають рюкзак. Навичка «Щільне пакування» — візьмеш більше.
+ui.pocket.carry	Із собою: {0} з {1}
+ui.pocket.how.ammo.pc	Перезарядка — {key:reload}, інший вид — {key:ammo}.
+ui.pocket.how.ammo.touch	Інший вид — значок із кулею біля лічильника набоїв.
+ui.pocket.how.throw.pc	Кинути — {key:grenade}, інший вид — {key:grenade_next}.
+ui.pocket.how.throw.touch	Кинути — кнопка з гранатою.
+ui.pocket.how.heal.pc	Вилікуватися — {key:heal}.
+ui.pocket.how.heal.touch	Вилікуватися — кнопка з хрестом.
+ui.pocket.where.workshop	Де взяти: ящики в рейді, Майстерня на базі.
+ui.pocket.where.infirmary	Де взяти: ящики в рейді, Лазарет на базі.
+ui.pocket.where.loot	Де взяти: ящики в рейді.
+ui.pocket.full	{0}: більше {1} не понести
+ui.pocket.throw_full	Гранат уже {0}, більше не понести
+ui.pocket.no_other_ammo	Інших набоїв до цієї зброї немає. Шукай у ящиках або зроби в Майстерні
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	Деталь для радіовежі!
 ui.raid.part_dropped	Випала деталь для радіовежі!
@@ -1416,7 +1434,7 @@ skill.throwing.desc	Кидки далі й сильніше
 skill.toughness.name	Загартування
 skill.toughness.desc	Зниження шкоди поверх броні
 skill.stacks.name	Щільне пакування
-skill.stacks.desc	Більше набоїв і ресурсів в одній комірці
+skill.stacks.desc	Візьмеш більше набоїв, гранат і аптечок, а ресурсів у комірку влізе більше
 ui.raid.bag.full_health	Здоров'я й так повне
 ui.boss.defeated	ПЕРЕМОЖЕНО
 ui.boss.escaped	ПОРАНЕНИЙ І ВТІК

@@ -187,6 +187,26 @@ namespace SurvivalLife.UI
         };
 
         /// <summary>«Нет места: ящик патронов» — одной строкой, полон ровно тот ящик, куда просится предмет.</summary>
+        /// <summary>«81/150».</summary>
+        public static string OfLimit(int count, int limit) => count + "/" + limit;
+
+        /// <summary>
+        /// Почему вещь не взять с собой: карман этого вида полон, гранат уже предел или в рюкзаке нет места.
+        /// inPocket — сколько такого уже в кармане.
+        /// </summary>
+        public static string NoRoom(ItemData item, int inPocket)
+        {
+            if (!PocketLimits.InPocket(item))
+            {
+                return Loc.Get("ui.raid.bag.no_space");
+            }
+            PocketLimits limits = PocketLimits.Load();
+            int limit = limits.Of(item);
+            return item.category == ItemCategory.Throwable && inPocket < limit
+                ? Loc.Format("ui.pocket.throw_full", limits.ThrowableTotal)
+                : Loc.Format("ui.pocket.full", Loc.Get(item.nameKey), limit);
+        }
+
         public static string NoPlace(ItemData item) => NoPlace(new[] { item != null ? item.Box : StashBox.General });
 
         public static string NoPlace(IEnumerable<StashBox> boxes) => Loc.Format("ui.stash.no_place", BoxNames(boxes));

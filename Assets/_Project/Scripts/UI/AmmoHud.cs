@@ -34,6 +34,7 @@ namespace SurvivalLife.UI
             ItemBarHud.Install(transform, shooter);
             PickupFeed.Install(transform, shooter);
             AimCursor.Install(shooter);
+            AmmoSwapHud.Install(ammoText, shooter);
             // Герой мог проинициализироваться позже HUD — обновим ещё раз
             Refresh();
         }

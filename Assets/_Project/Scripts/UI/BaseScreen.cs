@@ -349,7 +349,7 @@ namespace SurvivalLife.UI
                 : current.CanStartRaid(location) ? Loc.Get(location.nameKey)
                 : UiFormat.Warning(Loc.Format("ui.base.location_closed", Loc.Get(location.nameKey)));
             SetText(loadoutText, Loc.Format("ui.base.loadout_summary", current.CarriedTotal, use.Backpack, current.RaidBackpackCapacity,
-                use.Pouch, GameSession.RaidPouchSlots, where));
+                use.Throwables, PocketLimits.Load().ThrowableTotal, where));
         }
 
         /// <summary>Опыт героя за рейд (прокачка напарника): при выходе — сколько и новые уровни, погиб — сгорел.</summary>

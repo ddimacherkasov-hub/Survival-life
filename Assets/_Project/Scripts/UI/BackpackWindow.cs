@@ -155,9 +155,9 @@ namespace SurvivalLife.UI
             }
             near = IsNearStash;
             GameSession.PackUse use = session.GetPackUse();
-            bool over = use.Backpack > session.RaidBackpackCapacity || use.Pouch > GameSession.RaidPouchSlots;
+            bool over = use.Over;
             string places = Loc.Format("ui.pack.use", use.Weapons, Inventory.WeaponSlotCount, use.Backpack,
-                session.RaidBackpackCapacity, use.Pouch, GameSession.RaidPouchSlots);
+                session.RaidBackpackCapacity, use.Throwables, PocketLimits.Load().ThrowableTotal);
             pack.Use.text = over ? UiFormat.Warning(places) : places;
             stash.Use.text = Loc.Get("ui.pack.stash_note");
 
@@ -180,6 +180,10 @@ namespace SurvivalLife.UI
                             note += (note.Length > 0 ? " · " : string.Empty) + ArmorNote(item);
                         }
                         Fill(pack, used++, item, count, note, loot == count, () => Put(item));
+                        if (PocketLimits.InPocket(item))
+                        {
+                            pack.Rows[used - 1].Count.text = count + "<size=20>/" + PocketLimits.Load().Of(item) + "</size>";
+                        }
                     }
                 }
             }
@@ -281,7 +285,7 @@ namespace SurvivalLife.UI
             }
             if (session.MoveToPack(item, amount) == 0)
             {
-                Say("ui.raid.bag.no_space", true);
+                hint.text = UiFormat.Warning(UiFormat.NoRoom(item, session.LooseCount(item)));
             }
         }
 

@@ -24,6 +24,7 @@ namespace SurvivalLife.UI
         private const float RowHeight = 46f;
         private const float RowWidth = 372f;
 
+        private static Color NoRoomColor => new Color(1f, 0.6f, 0.42f);
         private static Color StoryColor => new Color(1f, 0.86f, 0.42f);
 
         private class Row
@@ -58,6 +59,7 @@ namespace SurvivalLife.UI
             feed.inventory = inventory;
             feed.maxRows = FindAnyObjectByType<TouchControlsVisibility>() != null ? MaxRowsTouch : MaxRows;
             inventory.PickedUp += feed.Show;
+            inventory.NoRoom += feed.ShowNoRoom;
         }
 
         private void OnDestroy()
@@ -65,6 +67,7 @@ namespace SurvivalLife.UI
             if (inventory != null)
             {
                 inventory.PickedUp -= Show;
+                inventory.NoRoom -= ShowNoRoom;
             }
         }
 
@@ -76,6 +79,22 @@ namespace SurvivalLife.UI
             {
                 feed.Note(icon, text);
             }
+        }
+
+        /// <summary>Находка осталась лежать: карман или рюкзак полон. Рядом несколько таких — строка одна.</summary>
+        private void ShowNoRoom(ItemData item)
+        {
+            string text = UiFormat.NoRoom(item, inventory.CountInPocket(item));
+            Row old = shown.Find(r => r.Item == null && r.Label.text == text);
+            if (old != null)
+            {
+                old.HideAt = Time.unscaledTime + ShowSeconds;
+                return;
+            }
+            Note(item.icon, text);
+            Row row = shown[shown.Count - 1];
+            row.Label.color = NoRoomColor;
+            row.HideAt = Time.unscaledTime + ShowSeconds;
         }
 
         /// <summary>Строка не о вещи: «В дневнике: Бронированный». Висит дольше находок, в бою её легко проглядеть.</summary>

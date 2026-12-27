@@ -663,7 +663,8 @@ namespace SurvivalLife.UI
             GameSession.PackUse use = session.GetPackUse();
             builder.Clear();
             builder.Append(Loc.Format("ui.loadout.slots", use.Backpack, session.RaidBackpackCapacity,
-                use.Pouch, GameSession.RaidPouchSlots));
+                use.Throwables, PocketLimits.Load().ThrowableTotal));
+            builder.Append('\n').Append(Loc.Get("ui.loadout.pockets"));
             if (session.CarryBonusSlots > 0)
             {
                 builder.Append('\n').Append(Loc.Format("ui.loadout.carry_bonus", session.CarryBonusSlots));
@@ -684,7 +685,7 @@ namespace SurvivalLife.UI
                 builder.Append('\n').Append(Loc.Format("ui.loadout.wear", string.Join(", ", wornNames)))
                     .Append(" · ").Append(Loc.Format("ui.craft.armor", Mathf.RoundToInt(armor * 100f)));
             }
-            if (use.Backpack > session.RaidBackpackCapacity || use.Pouch > GameSession.RaidPouchSlots)
+            if (use.Over)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.pack.over")));
             }
@@ -744,7 +745,10 @@ namespace SurvivalLife.UI
             SetText(row.Name, GameSession.IsWearable(item)
                 ? Loc.Format("ui.loadout.row_wear", UiFormat.ItemName(item), stash, Mathf.RoundToInt(item.armor * 100f))
                 : Loc.Format("ui.loadout.row", UiFormat.ItemName(item), stash));
-            SetText(row.Count, carried.ToString());
+            SetText(row.Count, PocketLimits.InPocket(item)
+                ? carried + "\n<size=17>" + Loc.Format("ui.pocket.of", PocketLimits.Load().Of(item)) + "</size>" : carried.ToString());
+            row.Count.lineSpacing = 0.8f;
+            row.Count.verticalOverflow = VerticalWrapMode.Overflow; // две строки: сколько взято и предел
 
             int step = item.category == ItemCategory.Ammo ? Mathf.Max(1, ammoStep) : 1;
             // «−» выключен, если на складе нет места; «+» — если на складе пусто или ячейки кончились

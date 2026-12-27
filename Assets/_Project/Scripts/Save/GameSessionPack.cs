@@ -16,10 +16,8 @@ namespace SurvivalLife.Save
     /// </summary>
     public partial class GameSession
     {
-        /// <summary>Ячеек рейдового рюкзака (без патронов). Должно совпадать с Inventory в сцене рейда.</summary>
+        /// <summary>Ячеек рейдового рюкзака (патроны, гранаты и лечение — в карманах, <see cref="PocketLimits"/>). Должно совпадать с Inventory в сцене рейда.</summary>
         public const int RaidBackpackSlots = 12;
-        /// <summary>Ячеек подсумка для патронов. Должно совпадать с Inventory в сцене рейда.</summary>
-        public const int RaidPouchSlots = 6;
 
         private const string EmergencyAmmoId = "ammo_pistol";
 
@@ -41,7 +39,10 @@ namespace SurvivalLife.Save
             public readonly HashSet<ItemData> OnHero = new HashSet<ItemData>();
             public int Weapons;
             public int Backpack;
-            public int Pouch;
+            /// <summary>Гранат всех видов в карманах.</summary>
+            public int Throwables;
+            /// <summary>Что-то не влезает: ячейки кончились или в кармане больше предела. Лишнее останется на базе.</summary>
+            public bool Over;
         }
 
         /// <summary>
@@ -102,13 +103,14 @@ namespace SurvivalLife.Save
                 return 0;
             }
             PackUse use = MeasurePack(item, null);
-            int free = FreeCells(use, item) * Inventory.StackSize(item);
-            return Mathf.Max(0, free + (GoesOnHero(use, item) ? 1 : 0) - LooseCount(item));
+            return Mathf.Max(0, SpaceInPack(use, item) + (GoesOnHero(use, item) ? 1 : 0) - LooseCount(item));
         }
 
-        private int FreeCells(PackUse use, ItemData item)
+        /// <summary>Сколько штук войдёт в карман этого вида или в оставшиеся ячейки рюкзака.</summary>
+        private int SpaceInPack(PackUse use, ItemData item)
         {
-            return Mathf.Max(0, item.category == ItemCategory.Ammo ? RaidPouchSlots - use.Pouch : RaidBackpackCapacity - use.Backpack);
+            return PocketLimits.InPocket(item) ? PocketLimits.Load().Room(item, 0, use.Throwables)
+                : Mathf.Max(0, RaidBackpackCapacity - use.Backpack) * Inventory.StackSize(item);
         }
 
         /// <summary>Одна штука встанет в свободный слот: наденется или попадёт под руку.</summary>
@@ -132,7 +134,9 @@ namespace SurvivalLife.Save
                 int count = CountCarried(item) - inSafe;
                 int onHero = count > 0 && GoesOnHero(use, item) ? 1 : 0;
                 int inCells = count - onHero;
-                int fit = inSafe + onHero + Mathf.Min(inCells, FreeCells(use, item) * Inventory.StackSize(item));
+                int free = SpaceInPack(use, item);
+                int fit = inSafe + onHero + Mathf.Min(inCells, free);
+                use.Over |= inCells > free;
                 if (fits != null && fit > 0)
                 {
                     fits.Add(new ItemStack(item, fit));
@@ -149,11 +153,11 @@ namespace SurvivalLife.Save
                 {
                     use.Weapons += onHero;
                 }
-                if (item.category == ItemCategory.Ammo)
+                if (item.category == ItemCategory.Throwable)
                 {
-                    use.Pouch += SlotsFor(item, inCells);
+                    use.Throwables += inCells;
                 }
-                else
+                else if (!PocketLimits.InPocket(item))
                 {
                     use.Backpack += SlotsFor(item, inCells);
                 }
@@ -449,7 +453,38 @@ namespace SurvivalLife.Save
         public int LootCount(ItemData item)
         {
             EnsureKit();
-            return Mathf.Max(0, CountCarried(item) - (IsRaidItem(item) ? KitCount(item) : 0));
+            return Mathf.Max(0, CountCarried(item) - (IsRaidItem(item) ? OwnCount(item) : 0));
+        }
+
+        /// <summary>
+        /// Сколько из набора и правда можно носить. В старых сохранениях гранат и аптечек при герое бывает больше, чем входит
+        /// в карман: лишнее — добыча, и «Сложить добычу» унесёт его на склад.
+        /// </summary>
+        private int OwnCount(ItemData item)
+        {
+            int own = KitCount(item);
+            if (own == 0 || !PocketLimits.InPocket(item))
+            {
+                return own;
+            }
+            int throwables = 0;
+            if (item.category == ItemCategory.Throwable)
+            {
+                // Общий предел занимают по порядку базы предметов, как при укладке
+                foreach (ItemData other in database.Items)
+                {
+                    if (other == item)
+                    {
+                        break;
+                    }
+                    if (other != null && other.category == ItemCategory.Throwable)
+                    {
+                        int loose = Mathf.Min(KitCount(other), LooseCount(other));
+                        throwables += Mathf.Min(loose, PocketLimits.Load().Room(other, 0, throwables));
+                    }
+                }
+            }
+            return Mathf.Min(own, PocketLimits.Load().Room(item, 0, throwables) + SafeCount(item));
         }
 
         /// <summary>Сколько всего штук унесёт на склад «Сложить добычу».</summary>

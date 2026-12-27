@@ -62,8 +62,7 @@ namespace SurvivalLife.UI
             }
 
             builder.Clear();
-            builder.Append("[DEBUG] Рюкзак ").Append(inventory.UsedSlots).Append('/').Append(inventory.SlotCount)
-                .Append("   Патроны ").Append(inventory.UsedAmmoSlots).Append('/').Append(inventory.AmmoSlotCount);
+            builder.Append("[DEBUG] Рюкзак ").Append(inventory.UsedSlots).Append('/').Append(inventory.SlotCount);
             foreach (ItemData item in order)
             {
                 builder.Append('\n').Append(item.devName).Append("  ×").Append(totals[item]);

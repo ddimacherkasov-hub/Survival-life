@@ -24,6 +24,7 @@ namespace SurvivalLife.Items
         private Vector3 visualBasePosition;
         private float phase;
         private bool waitForLeave;
+        private bool toldNoRoom;
         private ItemData shownItem;
         private GameObject model;
 
@@ -79,11 +80,17 @@ namespace SurvivalLife.Items
             }
             if (offset.sqrMagnitude > pickupRadius * pickupRadius)
             {
+                toldNoRoom &= offset.sqrMagnitude < pickupRadius * pickupRadius * 4f; // отошёл — в следующий раз скажем снова
                 return;
             }
 
             int added = target.PickUp(item, amount);
             amount -= added;
+            if (amount > 0 && !toldNoRoom)
+            {
+                toldNoRoom = true;
+                target.TellNoRoom(item);
+            }
             if (amount <= 0)
             {
                 Destroy(gameObject);

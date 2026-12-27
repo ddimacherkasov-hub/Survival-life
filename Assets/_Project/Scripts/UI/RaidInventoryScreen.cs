@@ -14,7 +14,8 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Экран героя в рейде (Tab / I / Select на геймпаде / кнопка-рюкзак на телефоне). Игра на паузе.
     /// Слева — герой: здоровье, броня, 4 слота экипировки, под ними три сейв-слота (при гибели не пропадают);
-    /// в центре — три слота оружия, рюкзак (12) и подсумок (6), ниже — сюжетные находки, если есть;
+    /// в центре — три слота оружия, рюкзак (12) и карманы: патроны, гранаты, лечение — по ячейке на вид, пустые тоже видны;
+    /// ниже — сюжетные находки, если есть;
     /// справа — выбранный предмет: надеть/снять, взять ствол в слот или убрать, использовать (лечение), выбросить, в сейв.
     /// Интерфейс строится кодом при запуске (генератору нужно только повесить компонент и дать ссылки).
     /// </summary>
@@ -24,7 +25,7 @@ namespace SurvivalLife.UI
         {
             None,
             Backpack,
-            Pouch,
+            Pocket,
             Equipped,
             Weapon,
             Safe,
@@ -64,7 +65,12 @@ namespace SurvivalLife.UI
         private Text healthText;
         private Text armorText;
         private Text backpackLabel;
-        private Text pouchLabel;
+        private Text throwLabel;
+        private Text ammoLabel;
+        private Text healLabel;
+        private Text pocketNote;
+        private PocketLimits pocketLimits;
+        private bool touch;
         private Image detailsIcon;
         private Text detailsTitle;
         private Text detailsBody;
@@ -82,7 +88,7 @@ namespace SurvivalLife.UI
 
         private readonly List<Cell> equipCells = new List<Cell>();
         private readonly List<Cell> backpackCells = new List<Cell>();
-        private readonly List<Cell> pouchCells = new List<Cell>();
+        private readonly List<Cell> pocketCells = new List<Cell>(); // по порядку PocketLimits.Items
         private readonly List<Cell> weaponCells = new List<Cell>();
         private readonly List<Cell> safeCells = new List<Cell>();
         private readonly List<Cell> storyCells = new List<Cell>(); // сюжетное места в рюкзаке не занимает
@@ -119,6 +125,8 @@ namespace SurvivalLife.UI
             closeAction.AddBinding("<Gamepad>/buttonEast");
 
             card = gameObject.AddComponent<WeaponCard>();
+            pocketLimits = PocketLimits.Load();
+            touch = FindAnyObjectByType<TouchControlsVisibility>() != null;
             BuildUi();
             RefreshHints();
             GameSettings.Changed += RefreshHints;
@@ -294,10 +302,13 @@ namespace SurvivalLife.UI
                 ItemStack held = HeldAt(selectedIndex);
                 return held == null || held.IsEmpty ? null : held;
             }
+            if (selectedSource == Source.Pocket)
+            {
+                return InPocket(PocketItem(selectedIndex));
+            }
             IReadOnlyList<ItemStack> list = selectedSource switch
             {
                 Source.Backpack => inventory.Slots,
-                Source.Pouch => inventory.AmmoSlots,
                 Source.Equipped => inventory.Equipped,
                 Source.Safe => inventory.Safe,
                 Source.Story => inventory.Story,
@@ -308,6 +319,21 @@ namespace SurvivalLife.UI
                 return null;
             }
             return list[selectedIndex];
+        }
+
+        private ItemData PocketItem(int index) => pocketLimits.Items[index].item;
+
+        /// <summary>Стопка этого вида в кармане; null — пусто.</summary>
+        private ItemStack InPocket(ItemData item)
+        {
+            foreach (ItemStack stack in inventory.Pockets)
+            {
+                if (stack.item == item)
+                {
+                    return stack;
+                }
+            }
+            return null;
         }
 
         /// <summary>Слот на экране → номер в <see cref="Inventory.Weapons"/>; -1 — бесплатный пистолет (он всегда первый).</summary>
@@ -370,7 +396,10 @@ namespace SurvivalLife.UI
             }
             armorText.text = Loc.Format("ui.raid.bag.armor", Mathf.RoundToInt(inventory.TotalArmor * 100f));
             backpackLabel.text = Loc.Format("ui.raid.bag.backpack", inventory.UsedSlots, inventory.SlotCount);
-            pouchLabel.text = Loc.Format("ui.raid.bag.pouch", inventory.UsedAmmoSlots, inventory.AmmoSlotCount);
+            ammoLabel.text = Loc.Get("ui.pocket.ammo");
+            healLabel.text = Loc.Get("ui.pocket.heal");
+            pocketNote.text = Loc.Get("ui.pocket.note");
+            throwLabel.text = Loc.Format("ui.pocket.throwables", inventory.PocketThrowables, pocketLimits.ThrowableTotal);
 
             for (int i = 0; i < equipCells.Count; i++)
             {
@@ -404,10 +433,9 @@ namespace SurvivalLife.UI
                     ? Loc.Format("ui.raid.bag.skills_points", points)
                     : Loc.Get("ui.raid.bag.skills");
             }
-            for (int i = 0; i < pouchCells.Count; i++)
+            for (int i = 0; i < pocketCells.Count; i++)
             {
-                ItemStack s = i < inventory.AmmoSlots.Count ? inventory.AmmoSlots[i] : null;
-                FillCell(pouchCells[i], s, selectedSource == Source.Pouch && selectedIndex == i, null);
+                FillPocket(pocketCells[i], PocketItem(i), selectedSource == Source.Pocket && selectedIndex == i);
             }
 
             safeLabel.text = Loc.Format("ui.raid.bag.safe", inventory.UsedSafeSlots, inventory.Safe.Count);
@@ -450,9 +478,41 @@ namespace SurvivalLife.UI
             cell.Count.text = !empty && stack.count > 1 ? "×" + stack.count : string.Empty;
         }
 
+        /// <summary>Ячейка кармана: вид и предел видны, даже когда пусто.</summary>
+        private void FillPocket(Cell cell, ItemData item, bool selected)
+        {
+            int count = inventory.CountInPocket(item);
+            int limit = pocketLimits.Of(item);
+            cell.Background.color = selected ? cellSelectedColor : cellColor;
+            ItemIcon.Set(cell.Icon, item);
+            float alpha = count > 0 ? 1f : 0.3f;
+            Color tint = cell.Icon.color;
+            tint.a = alpha;
+            cell.Icon.color = tint;
+            cell.Name.text = Loc.Get(item.nameKey);
+            cell.Name.color = new Color(1f, 1f, 1f, count > 0 ? 1f : 0.45f);
+            cell.Count.text = UiFormat.OfLimit(count, limit);
+            cell.Count.color = count >= limit ? FullColor : new Color(1f, 1f, 1f, count > 0 ? 1f : 0.6f);
+        }
+
+        private static Color FullColor => new Color(1f, 0.78f, 0.35f);
+
+        /// <summary>Что это, сколько можно нести, как пользоваться и где взять — для любого вида из карманов, даже когда его нет.</summary>
+        private void PocketDetails(ItemData item, List<string> lines)
+        {
+            lines.Add(Loc.Format("ui.pocket.carry", inventory.CountInPocket(item), pocketLimits.Of(item)));
+            string kind = item.category == ItemCategory.Ammo ? "ammo" : item.category == ItemCategory.Throwable ? "throw" : "heal";
+            lines.Add(Loc.Get("ui.pocket.how." + kind + (touch ? ".touch" : ".pc")));
+            lines.Add(Loc.Get(pocketLimits.Items[selectedIndex].whereKey));
+        }
+
         private void RefreshDetails()
         {
             ItemStack stack = SelectedStack();
+            if (stack == null && selectedSource == Source.Pocket)
+            {
+                stack = new ItemStack(PocketItem(selectedIndex), 0); // пустой карман тоже рассказывает о себе
+            }
             ItemIcon.Set(detailsIcon, stack?.item);
             if (stack == null)
             {
@@ -501,7 +561,12 @@ namespace SurvivalLife.UI
             {
                 lines.Add(Loc.Format("ui.raid.bag.stat.heal", Mathf.RoundToInt(item.healAmount)));
             }
-            if (stack.count > 1)
+            bool pocket = selectedSource == Source.Pocket;
+            if (pocket)
+            {
+                PocketDetails(item, lines);
+            }
+            else if (stack.count > 1)
             {
                 lines.Add(Loc.Format("ui.raid.bag.stat.count", stack.count));
             }
@@ -511,18 +576,18 @@ namespace SurvivalLife.UI
             }
             detailsBody.text = string.Join("\n", lines);
             infoButton.gameObject.SetActive(WeaponCard.Has(item));
-            detailsBody.rectTransform.sizeDelta = new Vector2(270f, WeaponCard.Has(item) ? 66f : 130f);
+            detailsBody.rectTransform.sizeDelta = new Vector2(270f, WeaponCard.Has(item) ? 66f : pocket ? 222f : 130f);
             bool inSafe = selectedSource == Source.Safe;
 
             bool isEquipment = item.category == ItemCategory.Equipment && item.equipSlot != EquipmentSlot.None;
             bool canHold = weapon && Inventory.IsSlotWeapon(item) && (selectedSource == Source.Weapon || inventory.CountHeld(item) == 0);
-            equipButton.gameObject.SetActive(!inSafe && (isEquipment && selectedSource != Source.Pouch || canHold && !starter));
+            equipButton.gameObject.SetActive(!inSafe && (isEquipment || canHold && !starter));
             equipButtonText.text = Loc.Get(selectedSource == Source.Weapon ? "ui.raid.bag.stow"
                 : canHold ? "ui.raid.bag.hold"
                 : selectedSource == Source.Equipped ? "ui.raid.bag.unequip" : "ui.raid.bag.equip");
-            useButton.gameObject.SetActive(item.healAmount > 0f && (selectedSource == Source.Backpack || inSafe));
-            dropButton.gameObject.SetActive(!starter && !item.IsStory);
-            safeButton.gameObject.SetActive(!starter);
+            useButton.gameObject.SetActive(item.healAmount > 0f && !stack.IsEmpty && (pocket || selectedSource == Source.Backpack || inSafe));
+            dropButton.gameObject.SetActive(!starter && !item.IsStory && !stack.IsEmpty);
+            safeButton.gameObject.SetActive(!starter && !stack.IsEmpty);
             safeButtonText.text = Loc.Get(inSafe ? "ui.raid.bag.from_safe" : "ui.raid.bag.to_safe");
         }
 
@@ -540,9 +605,11 @@ namespace SurvivalLife.UI
             card.Show(item, guns, false);
         }
 
-        private void ShowMessage(string key)
+        private void ShowMessage(string key) => ShowText(Loc.Get(key));
+
+        private void ShowText(string text)
         {
-            messageText.text = Loc.Get(key);
+            messageText.text = text;
             messageText.enabled = true;
             messageUntil = Time.unscaledTime + 2f;
         }
@@ -635,7 +702,7 @@ namespace SurvivalLife.UI
             {
                 if (inventory.TakeOutOfSafe(selectedIndex) == 0)
                 {
-                    ShowMessage("ui.raid.bag.no_space");
+                    ShowText(UiFormat.NoRoom(stack.item, inventory.CountInPocket(stack.item)));
                 }
                 return;
             }
@@ -663,8 +730,8 @@ namespace SurvivalLife.UI
             ItemStack taken = selectedSource switch
             {
                 Source.Equipped => inventory.TakeEquipped(selectedIndex),
-                Source.Backpack => inventory.TakeStack(false, selectedIndex),
-                Source.Pouch => inventory.TakeStack(true, selectedIndex),
+                Source.Backpack => inventory.TakeStack(selectedIndex),
+                Source.Pocket => inventory.TakePocket(PocketItem(selectedIndex)),
                 Source.Weapon => inventory.TakeWeapon(WeaponIndex(selectedIndex)),
                 Source.Safe => inventory.TakeSafeStack(selectedIndex),
                 _ => null,
@@ -750,6 +817,9 @@ namespace SurvivalLife.UI
             const float gridX = 460f;
             const float cell = 120f;
             const float step = 130f;
+            const float smallCell = 90f; // рюкзак и карманы — по восемь в ряд
+            const float smallHeight = 114f;
+            const float smallStep = 97.5f;
             const float weaponWidth = 250f;
             weaponsLabel = CreateText("WeaponsLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
             weaponsLabel.fontStyle = FontStyle.Bold;
@@ -761,28 +831,46 @@ namespace SurvivalLife.UI
                     () => Select(Source.Weapon, index), wide: true));
             }
 
-            // Рюкзак 6×2 и подсумок 6×1
+            // Рюкзак 8×2: 12 ячеек и до 4 от «Грузоподъёмности», лишние прячутся
             backpackLabel = CreateText("BackpackLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
             backpackLabel.fontStyle = FontStyle.Bold;
-            Place(backpackLabel.rectTransform, gridX, -252f, 600f, 40f);
-            // До 18 ячеек: 12 + «Грузоподъёмность»; лишние прячутся
-            for (int i = 0; i < 18; i++)
+            Place(backpackLabel.rectTransform, gridX, -250f, 600f, 40f);
+            for (int i = 0; i < 16; i++)
             {
                 int index = i;
-                backpackCells.Add(CreateCell("Backpack_" + i, t, gridX + (i % 6) * step, -300f - (i / 6) * step,
-                    cell, cell, () => Select(Source.Backpack, index), wide: false));
-            }
-            pouchLabel = CreateText("PouchLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
-            pouchLabel.fontStyle = FontStyle.Bold;
-            Place(pouchLabel.rectTransform, gridX, -698f, 600f, 40f);
-            for (int i = 0; i < 6; i++)
-            {
-                int index = i;
-                pouchCells.Add(CreateCell("Pouch_" + i, t, gridX + i * step, -746f, cell, cell,
-                    () => Select(Source.Pouch, index), wide: false));
+                backpackCells.Add(CreateCell("Backpack_" + i, t, gridX + (i % 8) * smallStep, -292f - (i / 8) * (smallHeight + 7f),
+                    smallCell, smallHeight, () => Select(Source.Backpack, index), wide: false));
             }
 
-            // Сейв-слоты — под героем, в один ряд с подсумком
+            // Карманы: ряд патронов, под ним гранаты и лечение
+            ammoLabel = Label("AmmoLabel", gridX, -534f, 780f);
+            throwLabel = Label("ThrowLabel", gridX, -694f, 290f);
+            healLabel = Label("HealLabel", gridX + 3.2f * smallStep, -694f, 200f);
+            int ammo = 0, throwables = 0, heals = 0;
+            for (int i = 0; i < pocketLimits.Items.Count; i++)
+            {
+                int index = i;
+                ItemCategory category = PocketItem(i).category;
+                float column = category == ItemCategory.Ammo ? ammo++ : category == ItemCategory.Throwable ? throwables++ : 3.2f + heals++;
+                pocketCells.Add(CreateCell("Pocket_" + i, t, gridX + column * smallStep, category == ItemCategory.Ammo ? -572f : -732f,
+                    smallCell, smallHeight, () => Select(Source.Pocket, index), wide: false));
+            }
+            pocketNote = CreateText("PocketNote", t, Loc.Get("ui.pocket.note"), 20, TextAnchor.UpperLeft);
+            pocketNote.color = new Color(1f, 1f, 1f, 0.6f);
+            pocketNote.resizeTextForBestFit = true;
+            pocketNote.resizeTextMinSize = 14;
+            pocketNote.resizeTextMaxSize = 20;
+            Place(pocketNote.rectTransform, gridX + 5.35f * smallStep, -700f, 256f, 146f);
+
+            Text Label(string labelName, float x, float y, float width)
+            {
+                Text label = CreateText(labelName, t, string.Empty, 26, TextAnchor.MiddleLeft);
+                label.fontStyle = FontStyle.Bold;
+                Place(label.rectTransform, x, y, width, 36f);
+                return label;
+            }
+
+            // Сейв-слоты — под героем, в один ряд с гранатами
             safeLabel = CreateText("SafeLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
             safeLabel.fontStyle = FontStyle.Bold;
             safeLabel.color = new Color(0.55f, 0.95f, 0.75f);
@@ -869,13 +957,16 @@ namespace SurvivalLife.UI
             }
             else
             {
-                Place(c.Icon.rectTransform, (w - 72f) * 0.5f, -4f, 72f, 72f);
+                Place(c.Icon.rectTransform, (w - 72f) * 0.5f, w < 100f ? -8f : -4f, 72f, 72f);
                 Place(c.Name.rectTransform, 4f, -76f, w - 8f, h - 79f);
                 c.Name.resizeTextForBestFit = true;
                 c.Name.resizeTextMinSize = 11;
                 c.Name.resizeTextMaxSize = 17;
             }
             Place(c.Count.rectTransform, 4f, -4f, w - 10f, 30f);
+            c.Count.resizeTextForBestFit = true; // «240/240»
+            c.Count.resizeTextMinSize = 14;
+            c.Count.resizeTextMaxSize = 22;
             c.Count.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1.5f, -1.5f);
             return c;
         }

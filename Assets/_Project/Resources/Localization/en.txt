@@ -10,7 +10,7 @@ ui.loadout.empty	No weapons, armor, ammo or medicine on you or in storage. You'l
 ui.loadout.row	<b>{0}</b>\nin storage {1}
 ui.loadout.row_wear	<b>{0}</b>\nin storage {1} · armor {2}%
 ui.loadout.wear	Will wear (no slots): {0}
-ui.loadout.slots	Backpack: {0}/{1} slots · Pouch (ammo): {2}/{3}
+ui.loadout.slots	Backpack: {0}/{1} slots · Grenades: {2}/{3}
 ui.loadout.weapons	Weapons: {0}/{1} (no backpack space)
 ui.loadout.no_room_for_loot	Backpack is full — no room left for loot
 ui.loadout.emergency_ammo	The pistol is always with you; 12 rounds of 9 mm are free
@@ -21,7 +21,7 @@ ui.camp.open_pack	Backpack and storage
 ui.build.in_pack	{0} more in backpack
 ui.loadout.loot	Loot in your backpack ({0}) takes up space
 ui.pack.hero	On Willy
-ui.pack.use	Weapons {0}/{1} · Backpack {2}/{3} · Ammo {4}/{5}
+ui.pack.use	Weapons {0}/{1} · Backpack {2}/{3} · Grenades {4}/{5}
 ui.pack.stash_note	What you can take with you
 ui.pack.empty	The backpack is empty. The pistol is always with you.
 ui.pack.stash_empty	No gear in storage
@@ -32,7 +32,7 @@ ui.pack.held	in hand
 ui.pack.all	all
 ui.pack.refill	Refill
 ui.pack.unload	Store loot
-ui.pack.tap	Tap an item to move it
+ui.pack.tap	Tap an item to move it. Ammo, grenades and healing take no backpack space
 ui.pack.come_closer	Move items while standing at the storage
 ui.pack.over	It won't all fit: the rest stays at the base
 ui.pack.safe	Safe slots: nothing in here is lost if you die
@@ -43,7 +43,7 @@ ui.base.carried	In Willy's backpack:
 ui.base.interact_unload	Store loot\n{0} items
 ui.camp.unload	Store loot\n{0} items
 ui.base.stash_empty	Storage is empty
-ui.base.loadout_summary	<b>{5}</b>\n{0} items · backpack {1}/{2} · pouch {3}/{4}
+ui.base.loadout_summary	<b>{5}</b>\n{0} items · backpack {1}/{2} · grenades {3}/{4}
 ui.location.boss	boss: {0}
 ui.survivors.title	Survivors
 ui.survivors.button	Survivors {0}/{1}
@@ -220,8 +220,8 @@ tutorial.raid_weapon.task	Switch weapons
 tutorial.raid_weapon.hint.touch	Tap the picture of the other weapon at the bottom of the screen.
 tutorial.raid_weapon.hint.pc	Press {key:swap}, keys 1–3 or the weapon picture at the bottom.
 tutorial.raid_ammo.task	Switch ammo
-tutorial.raid_ammo.hint.touch	You have "{0}". Tap the ammo picture at the bottom of the screen.
-tutorial.raid_ammo.hint.pc	You have "{0}". Press {key:ammo} or the ammo picture at the bottom.
+tutorial.raid_ammo.hint.touch	You have "{0}". Tap the bullet icon at the top right.
+tutorial.raid_ammo.hint.pc	You have "{0}". Press {key:ammo} or the bullet icon at the top right.
 tutorial.raid_loot.task	Search a crate
 tutorial.raid_loot.hint.touch	Walk to the crate under the arrow and stand next to it. The dead will hear the noise.
 tutorial.raid_loot.hint.pc	Walk to the crate under the arrow and stand next to it. The dead will hear the noise.
@@ -1336,7 +1336,6 @@ ui.raid.bag.hero	Hero
 ui.raid.bag.health	Health {0}/{1}
 ui.raid.bag.armor	Armor {0}%
 ui.raid.bag.backpack	Backpack {0}/{1}
-ui.raid.bag.pouch	Pouch (ammo) {0}/{1}
 ui.raid.bag.slot.head	Head — empty
 ui.raid.bag.slot.body	Body — empty
 ui.raid.bag.slot.legs	Legs — empty
@@ -1358,6 +1357,25 @@ ui.raid.bag.unequip	Unequip
 ui.raid.bag.use	Use
 ui.raid.bag.drop	Drop
 ui.raid.bag.no_space	No room in the backpack
+ui.loadout.pockets	Ammo, grenades and healing take no backpack space
+ui.pocket.of	of {0}
+ui.pocket.ammo	Ammo
+ui.pocket.throwables	Grenades {0}/{1}
+ui.pocket.heal	Healing
+ui.pocket.note	Ammo, grenades and healing take no backpack space. The Tight Packing skill lets you carry more.
+ui.pocket.carry	Carrying: {0} of {1}
+ui.pocket.how.ammo.pc	Reload: {key:reload}. Other type: {key:ammo}.
+ui.pocket.how.ammo.touch	Other type: the bullet icon next to the ammo count.
+ui.pocket.how.throw.pc	Throw: {key:grenade}. Other type: {key:grenade_next}.
+ui.pocket.how.throw.touch	Throw: the grenade button.
+ui.pocket.how.heal.pc	Heal: {key:heal}.
+ui.pocket.how.heal.touch	Heal: the cross button.
+ui.pocket.where.workshop	Where to get: crates in raids, the Workshop at the base.
+ui.pocket.where.infirmary	Where to get: crates in raids, the Infirmary at the base.
+ui.pocket.where.loot	Where to get: crates in raids.
+ui.pocket.full	{0}: you can carry {1} at most
+ui.pocket.throw_full	You already have {0} grenades, the most you can carry
+ui.pocket.no_other_ammo	No other ammo for this weapon. Look in crates or make some in the Workshop
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	A radio tower part!
 ui.raid.part_dropped	A radio tower part dropped!
@@ -1416,7 +1434,7 @@ skill.throwing.desc	Throws go farther and hit harder
 skill.toughness.name	Toughness
 skill.toughness.desc	Damage reduction on top of armor
 skill.stacks.name	Tight Packing
-skill.stacks.desc	More ammo and resources per slot
+skill.stacks.desc	Carry more ammo, grenades and medkits, and more resources per slot
 ui.raid.bag.full_health	Health is already full
 ui.boss.defeated	DEFEATED
 ui.boss.escaped	WOUNDED AND FLED

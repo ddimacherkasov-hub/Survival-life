@@ -196,7 +196,7 @@ namespace SurvivalLife.UI
         private void CollectHealing()
         {
             healing.Clear();
-            CollectHealing(inventory.Slots);
+            CollectHealing(inventory.Pockets);
             CollectHealing(inventory.Safe);
             healing.Sort((a, b) => a.healAmount.CompareTo(b.healAmount));
         }
