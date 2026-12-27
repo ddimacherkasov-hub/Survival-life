@@ -42,6 +42,7 @@ namespace SurvivalLife.UI
         private Button openButton;
         private GameObject openMark;
         private bool newsDirty;
+        private float nextCoverCheck;
         private Canvas canvas;
         private RectTransform spread;
         private RectTransform left;
@@ -114,6 +115,15 @@ namespace SurvivalLife.UI
             {
                 newsDirty = false;
                 RefreshMark();
+            }
+            if (openButton != null && Time.unscaledTime >= nextCoverCheck)
+            {
+                nextCoverCheck = Time.unscaledTime + 0.1f;
+                bool free = !UiWindowFit.Covers((RectTransform)openButton.transform, transform);
+                if (openButton.gameObject.activeSelf != free)
+                {
+                    openButton.gameObject.SetActive(free); // планшет: иначе лежит поверх окна сборов
+                }
             }
         }
 

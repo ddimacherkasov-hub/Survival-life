@@ -17,6 +17,26 @@ namespace SurvivalLife.UI
         /// <summary>Окно почти во всю ширину: на планшете (4:3) уменьшать и по ширине.</summary>
         public bool Wide { get; set; }
 
+        /// <summary>Лежит ли на этой кнопке открытое окно (своё — <paramref name="own"/> — не в счёт). На планшете окна шире свободного места.</summary>
+        public static bool Covers(RectTransform button, Transform own)
+        {
+            Rect place = OnScreen(button);
+            foreach (UiWindowFit window in FindObjectsByType<UiWindowFit>())
+            {
+                if (window.isActiveAndEnabled && !window.transform.IsChildOf(own) && OnScreen((RectTransform)window.transform).Overlaps(place))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static Rect OnScreen(RectTransform rect)
+        {
+            Vector2 low = rect.TransformPoint(rect.rect.min), high = rect.TransformPoint(rect.rect.max); // холсты поверх экрана: сразу в пикселях
+            return Rect.MinMaxRect(low.x, low.y, high.x, high.y);
+        }
+
         private float home = float.NaN; // где окно стоит само
         private float placed = float.NaN;
         private RectTransform rect;

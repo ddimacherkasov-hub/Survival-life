@@ -40,8 +40,7 @@ namespace SurvivalLife.UI
             set
             {
                 fighting = value;
-                ((RectTransform)pauseButton.transform).anchoredPosition =
-                    isRaid || value ? RaidButtonOffset : LowOnBase ? TabletBaseOffset : buttonOffset;
+                PlaceButton();
             }
         }
 
@@ -61,11 +60,21 @@ namespace SurvivalLife.UI
         private static Vector2 RaidButtonOffset => new Vector2(-300f, -16f);
 
         /// <summary>База на планшете 4:3: полоса ресурсов занимает всю ширину, кнопка — под ней.</summary>
-        private static Vector2 TabletBaseOffset => new Vector2(-330f, -104f);
+        private static Vector2 TabletBaseOffset => new Vector2(-330f, -96f);
+        private const float TabletBaseSize = 76f; // ровно между полосой ресурсов и кнопкой «Дневник»
+
+        private void PlaceButton()
+        {
+            bool inBattle = isRaid || fighting, tablet = !inBattle && LowOnBase;
+            MenuUi.Rect(pauseButton.gameObject, Vector2.one, Vector2.one,
+                inBattle ? RaidButtonOffset : tablet ? TabletBaseOffset : buttonOffset, Vector2.one * (tablet ? TabletBaseSize : 90f));
+        }
 
         private RaidInventoryScreen bag;
         private DiaryWindow diary; // в рейде открывается отсюда, лежит поверх паузы и закрывается сам
         private bool bagOpenLastFrame;
+        private bool covered;
+        private float nextCoverCheck;
         private float previousTimeScale = 1f;
         private Behaviour[] disabled = new Behaviour[0];
 
@@ -79,8 +88,7 @@ namespace SurvivalLife.UI
 
             pauseButton = MenuUi.Button(canvas.transform, "PauseButton", "II", Vector2.zero, new Vector2(90f, 90f), Open,
                 new Color(0.24f, 0.22f, 0.19f, 0.95f), 40);
-            MenuUi.Rect(pauseButton.gameObject, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                isRaid ? RaidButtonOffset : LowOnBase ? TabletBaseOffset : buttonOffset, new Vector2(90f, 90f));
+            PlaceButton();
 
             root = new GameObject("Pause", typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);
@@ -180,7 +188,12 @@ namespace SurvivalLife.UI
         private void Update()
         {
             bool bagOpen = bag != null && bag.IsOpen;
-            bool hidden = bagOpen || HideButton;
+            if (!isRaid && Time.unscaledTime >= nextCoverCheck)
+            {
+                nextCoverCheck = Time.unscaledTime + 0.1f;
+                covered = UiWindowFit.Covers((RectTransform)pauseButton.transform, transform); // планшет: кнопка легла бы на окно
+            }
+            bool hidden = bagOpen || HideButton || covered;
             if (pauseButton.gameObject.activeSelf == hidden)
             {
                 pauseButton.gameObject.SetActive(!hidden); // под ней «X» рюкзака
