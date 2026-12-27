@@ -62,6 +62,8 @@ namespace SurvivalLife.UI
         private float top;
         private bool shown;
         private bool compact;
+        private float extra; // на сколько табличка выросла
+        private string fitted;
         private float doneUntil;
         private float appearedAt;
         private RectTransform ui;
@@ -99,6 +101,8 @@ namespace SurvivalLife.UI
 
         /// <summary>Затемнять всё, кроме нужной кнопки (на базе и в рюкзаке; в бою — нет).</summary>
         public bool Spotlight { get; set; }
+        /// <summary>Длинной подсказке («зачем» и подробности) табличка растёт вниз, а не ужимает буквы. На базе; в бою — нет.</summary>
+        public bool Grow { get; set; }
         /// <summary>Табличка у нижнего края (рюкзак рейда: сверху у него кнопки).</summary>
         public bool Low { get; set; }
 
@@ -110,7 +114,7 @@ namespace SurvivalLife.UI
         public string Task => taskText.text;
         public string Hint => hintText.text;
         /// <summary>Нижний край таблички от верха холста.</summary>
-        public float Bottom => top + Height + (Reading ? ReadHeight + 10f : 0f);
+        public float Bottom => top + Height + extra + (Reading ? ReadHeight + 10f : 0f);
 
         bool IEscapeWindow.IsOpen => DialogOpen;
         void IEscapeWindow.Escape() => CloseDialog();
@@ -174,6 +178,9 @@ namespace SurvivalLife.UI
             }
             world = place;
         }
+
+        /// <summary>Долго не выходит: ещё раз затемнить всё вокруг нужной кнопки.</summary>
+        public void Remind() => spotAt = Time.unscaledTime;
 
         /// <summary>Шаг сделан: табличка на секунду зеленеет.</summary>
         public void Celebrate()
@@ -260,14 +267,14 @@ namespace SurvivalLife.UI
             if (Time.unscaledTime >= nextWindows)
             {
                 nextWindows = Time.unscaledTime + 0.2f;
-                bool tight = Low || WindowAbove(top + Height);
+                bool tight = Low || WindowAbove(top + Height + extra);
                 if (tight != compact)
                 {
                     compact = tight;
                     Arrange(width);
                 }
             }
-            if (!Mathf.Approximately(plate.sizeDelta.x, width))
+            if (!Mathf.Approximately(plate.sizeDelta.x, width) || fitted != hintText.text)
             {
                 Arrange(width);
             }
@@ -283,8 +290,11 @@ namespace SurvivalLife.UI
 
         private void Arrange(float width)
         {
-            float height = compact ? CompactHeight : Height;
             float size = compact ? 64f : BadgeSize;
+            float textWidth = width - 40f - size - 20f - SkipWidth - 16f;
+            fitted = hintText.text;
+            extra = Grow ? Mathf.Clamp(HintHeight(textWidth) - 62f, 0f, 150f) : 0f;
+            float height = compact ? CompactHeight : Height + extra;
             plate.sizeDelta = new Vector2(width, height);
             float left = -width * 0.5f + 20f;
             badge.rectTransform.sizeDelta = new Vector2(size, size);
@@ -292,13 +302,22 @@ namespace SurvivalLife.UI
             badgeText.rectTransform.sizeDelta = new Vector2(size - 14f, size - 14f);
             badgeCheck.rectTransform.sizeDelta = new Vector2(size * 0.6f, size * 0.6f);
             float textLeft = left + size + 20f;
-            float textWidth = width * 0.5f - 20f - SkipWidth - 16f - textLeft;
             float middle = textLeft + textWidth * 0.5f;
-            Fit(taskText, middle, compact ? 0f : 31f, textWidth, compact ? 60f : 50f);
-            Fit(hintText, middle, -26f, textWidth, 62f);
+            Fit(taskText, middle, compact ? 0f : height * 0.5f - 35f, textWidth, compact ? 60f : 50f);
+            Fit(hintText, middle, height * 0.5f - 61f - (62f + extra) * 0.5f, textWidth, 62f + extra);
             hintText.enabled = !compact;
             ((RectTransform)readButton.transform).anchoredPosition = new Vector2(0f, -(height + ReadHeight) * 0.5f - 6f);
             ((RectTransform)skipButton.transform).anchoredPosition = new Vector2(width * 0.5f - 20f - SkipWidth * 0.5f, 0f);
+        }
+
+        /// <summary>Высота подсказки обычными буквами, без ужимания.</summary>
+        private float HintHeight(float width)
+        {
+            TextGenerationSettings settings = hintText.GetGenerationSettings(new Vector2(width, 0f));
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = hintText.resizeTextMaxSize;
+            settings.generateOutOfBounds = true;
+            return hintText.cachedTextGeneratorForLayout.GetPreferredHeight(hintText.text, settings) / hintText.pixelsPerUnit + 6f;
         }
 
         private static void Fit(Text text, float x, float y, float width, float height)

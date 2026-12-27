@@ -47,7 +47,61 @@ namespace SurvivalLife.Camp
             return InteriorLayout.Occupancy(state, lot.Building, size)[x, y];
         }
 
-        public FurnitureCheck CanPlaceFurniture(BuildingLot lot, FurnitureData data, int x, int y, bool rotated)
+        /// <summary>Помещается ли мебель здесь (без цены и расстояния). ignore — индекс её самой, когда двигают.</summary>
+        public FurnitureCheck FurnitureFits(BuildingLot lot, FurnitureData data, int x, int y, bool rotated, int ignore = -1)
+        {
+            LotState state = GetState(lot);
+            return state == null || lot.IsEmpty ? FurnitureCheck.NoInterior
+                : InteriorLayout.Fits(state, lot.Building, LevelData(state), data, x, y, rotated, ignore);
+        }
+
+        /// <summary>Место для мебели, накрывающее клетку (<see cref="InteriorLayout.FindPlace"/>).</summary>
+        public bool FindFurniturePlace(BuildingLot lot, FurnitureData data, Vector2Int cell, bool rotated, int ignore,
+            Vector2Int from, out Vector2Int place, out bool turned)
+        {
+            LotState state = GetState(lot);
+            if (state == null || lot.IsEmpty || data == null)
+            {
+                place = default;
+                turned = rotated;
+                return false;
+            }
+            return InteriorLayout.FindPlace(state, lot.Building, LevelData(state), data, cell, rotated, ignore, from, out place, out turned);
+        }
+
+        /// <summary>Можно ли сейчас поставить ещё одну такую: предел, кровати по уровню, цена, герой рядом, есть ли где.</summary>
+        public FurnitureCheck CanAddFurniture(BuildingLot lot, FurnitureData data)
+        {
+            FurnitureCheck rules = CheckFurnitureRules(lot, data);
+            if (rules != FurnitureCheck.Ok)
+            {
+                return rules;
+            }
+            Vector2Int size = InteriorSize(lot);
+            for (int x = 0; x < size.x; x++)
+            {
+                for (int y = 0; y < size.y; y++)
+                {
+                    if (FurnitureFits(lot, data, x, y, false) == FurnitureCheck.Ok || FurnitureFits(lot, data, x, y, true) == FurnitureCheck.Ok)
+                    {
+                        return CheckFurniturePrice(lot, data);
+                    }
+                }
+            }
+            return FurnitureCheck.OutOfBounds;
+        }
+
+        private FurnitureCheck CheckFurniturePrice(BuildingLot lot, FurnitureData data)
+        {
+            if (!Session.HasForCamp(data.cost))
+            {
+                return FurnitureCheck.NotEnoughResources;
+            }
+            return IsHeroNear(lot) ? FurnitureCheck.Ok : FurnitureCheck.TooFar;
+        }
+
+        /// <summary>Правила, не зависящие от места и цены: сколько такой мебели и кроватей можно.</summary>
+        private FurnitureCheck CheckFurnitureRules(BuildingLot lot, FurnitureData data)
         {
             LotState state = GetState(lot);
             if (state == null || lot.IsEmpty || data == null || !lot.Building.interiorFurniture.Contains(data))
@@ -64,22 +118,50 @@ namespace SurvivalLife.Camp
             {
                 return FurnitureCheck.BedLimit;
             }
-            FurnitureCheck fits = InteriorLayout.Fits(state, lot.Building, level, data, x, y, rotated);
-            if (fits != FurnitureCheck.Ok)
-            {
-                return fits;
-            }
-            if (!Session.HasInStash(data.cost))
-            {
-                return FurnitureCheck.NotEnoughResources;
-            }
-            return IsHeroNear(lot) ? FurnitureCheck.Ok : FurnitureCheck.TooFar;
+            return FurnitureCheck.Ok;
         }
 
-        /// <summary>Поставить мебель (левый нижний угол — x, y): списать цену со склада. Герой — у постройки.</summary>
+        public FurnitureCheck CanPlaceFurniture(BuildingLot lot, FurnitureData data, int x, int y, bool rotated)
+        {
+            FurnitureCheck check = CheckFurnitureRules(lot, data);
+            if (check == FurnitureCheck.Ok)
+            {
+                check = FurnitureFits(lot, data, x, y, rotated);
+            }
+            return check == FurnitureCheck.Ok ? CheckFurniturePrice(lot, data) : check;
+        }
+
+        public FurnitureCheck CanMoveFurniture(BuildingLot lot, int index, int x, int y, bool rotated)
+        {
+            LotState state = GetState(lot);
+            if (state == null || lot.IsEmpty || index < 0 || index >= state.furniture.Count)
+            {
+                return FurnitureCheck.NoInterior;
+            }
+            FurnitureCheck fits = FurnitureFits(lot, lot.Building.GetFurniture(state.furniture[index].id), x, y, rotated, index);
+            return fits != FurnitureCheck.Ok ? fits : IsHeroNear(lot) ? FurnitureCheck.Ok : FurnitureCheck.TooFar;
+        }
+
+        /// <summary>Передвинуть или повернуть стоящую мебель: бесплатно и сразу.</summary>
+        public bool TryMoveFurniture(BuildingLot lot, int index, int x, int y, bool rotated)
+        {
+            if (CanMoveFurniture(lot, index, x, y, rotated) != FurnitureCheck.Ok)
+            {
+                return false;
+            }
+            FurnitureState item = GetState(lot).furniture[index];
+            item.x = x;
+            item.y = y;
+            item.rotated = rotated;
+            Debug.Log($"[Camp] Мебель {item.id} в {lot.Id} переставлена: ({x},{y}){(rotated ? " повёрнута" : string.Empty)}");
+            OnInteriorChanged(lot);
+            return true;
+        }
+
+        /// <summary>Поставить мебель (левый нижний угол — x, y) и списать цену. Герой — у постройки.</summary>
         public bool TryPlaceFurniture(BuildingLot lot, FurnitureData data, int x, int y, bool rotated)
         {
-            if (CanPlaceFurniture(lot, data, x, y, rotated) != FurnitureCheck.Ok || !Session.TryPayFromStash(data.cost))
+            if (CanPlaceFurniture(lot, data, x, y, rotated) != FurnitureCheck.Ok || !Session.TryPayForCamp(data.cost))
             {
                 return false;
             }
@@ -102,22 +184,10 @@ namespace SurvivalLife.Camp
             {
                 return FurnitureCheck.BedInUse;
             }
-            int refund = 0;
-            if (data != null)
-            {
-                foreach (ItemStack stack in data.cost)
-                {
-                    refund += stack.count;
-                }
-            }
-            if (refund > Session.StashFree)
-            {
-                return FurnitureCheck.StashFull;
-            }
             return IsHeroNear(lot) ? FurnitureCheck.Ok : FurnitureCheck.TooFar;
         }
 
-        /// <summary>Убрать мебель: цена возвращается на склад целиком.</summary>
+        /// <summary>Убрать мебель: цена возвращается целиком — на склад, а что не влезло, в рюкзак.</summary>
         public bool TryRemoveFurniture(BuildingLot lot, int index)
         {
             if (CanRemoveFurniture(lot, index) != FurnitureCheck.Ok)
@@ -132,7 +202,11 @@ namespace SurvivalLife.Camp
             {
                 foreach (ItemStack stack in data.cost)
                 {
-                    Session.AddToStash(stack.item, stack.count);
+                    int added = Session.AddToStash(stack.item, stack.count);
+                    if (added < stack.count)
+                    {
+                        Session.AddToCarried(stack.item, stack.count - added);
+                    }
                 }
             }
             Debug.Log($"[Camp] Убрана мебель {item.id} из {lot.Id}");

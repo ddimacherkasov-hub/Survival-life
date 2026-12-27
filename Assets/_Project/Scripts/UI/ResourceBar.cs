@@ -10,7 +10,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Полоса ресурсов вверху экрана базы: значок + количество каждого ресурса; у еды и воды — не количество,
-    /// а на сколько их хватит выжившим («16 ч», «3 д»). Справа — заполненность общего склада (ящики еды, воды, патронов — в окне склада).
+    /// (и сколько ещё в рюкзаке: «34 +8»), а на сколько их хватит выжившим («16 ч», «3 д»). Справа — заполненность общего склада (ящики еды, воды, патронов — в окне склада).
     /// Значок — <see cref="ItemData.icon"/>, пока его нет — квадрат цвета предмета.
     /// </summary>
     public class ResourceBar : MonoBehaviour
@@ -48,6 +48,7 @@ namespace SurvivalLife.UI
         {
             session = GameSession.Instance;
             session.StashChanged += Refresh;
+            session.CarriedChanged += Refresh;
             session.SurvivorsChanged += Refresh;
         }
 
@@ -56,6 +57,7 @@ namespace SurvivalLife.UI
             if (session != null)
             {
                 session.StashChanged -= Refresh;
+                session.CarriedChanged -= Refresh;
                 session.SurvivorsChanged -= Refresh;
             }
         }
@@ -141,7 +143,9 @@ namespace SurvivalLife.UI
                 }
                 else
                 {
-                    count.text = current.CountInStash(item).ToString();
+                    // «34 +8»: восемь ещё в рюкзаке героя, стройка и крафт берут и их
+                    int inPack = current.CountForCamp(item) - current.CountInStash(item);
+                    count.text = current.CountInStash(item) + (inPack > 0 ? " <color=#9fd48a>+" + inPack + "</color>" : string.Empty);
                 }
             }
 

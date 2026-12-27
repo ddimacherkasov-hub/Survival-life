@@ -19,7 +19,10 @@ namespace SurvivalLife.UI
         public static TutorialTarget Place(Vector3 position) => new TutorialTarget { World = position };
     }
 
-    /// <summary>Шаг обучения. Тексты: <c>tutorial.&lt;id&gt;.task</c> — что сделать, <c>tutorial.&lt;id&gt;.hint</c> — как.</summary>
+    /// <summary>
+    /// Шаг обучения. Тексты: <c>tutorial.&lt;id&gt;.task</c> — что сделать, <c>tutorial.&lt;id&gt;.hint</c> — как,
+    /// <c>tutorial.&lt;id&gt;.why</c> — зачем (может не быть).
+    /// </summary>
     public class TutorialStep
     {
         /// <summary>Лежит в сохранениях — не менять.</summary>
@@ -34,6 +37,8 @@ namespace SurvivalLife.UI
         /// <summary>Свои тексты вместо обычных: числа, названия предметов.</summary>
         public Func<string> Task;
         public Func<string> Hint;
+        /// <summary>Подробнее, когда долго не получается. Обычно — <c>tutorial.&lt;id&gt;.more</c>, если такой текст есть.</summary>
+        public Func<string> More;
         /// <summary>Клавиша на жёлтой плашке (ПК).</summary>
         public Func<string> Key;
         /// <summary>Урок ночного боя: показывается один раз и тем, у кого обычное обучение позади (старые игры).</summary>
@@ -48,6 +53,7 @@ namespace SurvivalLife.UI
     /// </summary>
     public class TutorialFlow
     {
+        private const float StuckSeconds = 35f; // столько ничего не меняется — подсказка подробнее
         private const float KeepSeconds = 2f; // короткая подсказка не мигает, когда зомби то ближе, то дальше
 
         /// <summary>Отметка в «пройдено»: уроки ночного боя выключены.</summary>
@@ -62,7 +68,13 @@ namespace SurvivalLife.UI
         private static GameSession Session => GameSession.Instance;
         private static TutorialState State => Session.Camp.tutorial;
 
+        private string place;       // шаг и куда он показывает: сменилось — человек продвинулся
+        private float placeSince;
+        private bool stuck;
+
         public TutorialStep Current { get; private set; }
+        /// <summary>Шаг давно не выходит, на табличке подробная подсказка.</summary>
+        public bool Stuck => stuck;
         public TutorialTarget Target { get; private set; }
 
         /// <summary>blocked — этому шагу сейчас нельзя быть на экране: открыто чужое окно.</summary>
@@ -129,9 +141,31 @@ namespace SurvivalLife.UI
                 banner.Hide();
                 return;
             }
+            string now = next.Id + (Target.Ui != null ? Target.Ui.name : Target.World.HasValue ? " место" : string.Empty);
+            if (now != place)
+            {
+                place = now;
+                placeSince = Time.unscaledTime;
+                stuck = false;
+            }
+            string more = Time.unscaledTime - placeSince > StuckSeconds ? next.More != null ? next.More() : TextOf(next.Id, "more") : null;
+            string hint = !string.IsNullOrEmpty(more) ? more : next.Hint != null ? next.Hint() : Loc.Get("tutorial." + next.Id + ".hint");
+            string why = TextOf(next.Id, "why");
             banner.Show(next.Task != null ? next.Task() : Loc.Get("tutorial." + next.Id + ".task"),
-                next.Hint != null ? next.Hint() : Loc.Get("tutorial." + next.Id + ".hint"), next.Key?.Invoke());
+                why != null ? hint + "\n<color=#e8c56a>" + Loc.Format("ui.tutorial.why", why) + "</color>" : hint, next.Key?.Invoke());
             banner.Point(Target.Ui, Target.World, Target.Side);
+            if (!stuck && !string.IsNullOrEmpty(more))
+            {
+                stuck = true;
+                banner.Remind();
+            }
+        }
+
+        /// <summary>Текст шага, если он написан (иначе null).</summary>
+        public static string TextOf(string id, string part)
+        {
+            string key = "tutorial." + id + "." + part;
+            return Loc.Russian.ContainsKey(key) ? Loc.Get(key) : null;
         }
 
         private static bool Off(TutorialStep step) => step.Horde ? IsDone(HordeOff) : State.skipped;

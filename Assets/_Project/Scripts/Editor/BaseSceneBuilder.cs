@@ -989,7 +989,7 @@ namespace SurvivalLife.EditorTools
             AddLayoutHeight(resultOk.gameObject, 70f);
 
             BuildSurvivorsWindow(canvas, survivors, survivorsButton, survivorsLabel, font, sprite);
-            BuildInteriorWindow(canvas, camp, font, sprite);
+            BuildInteriorWindow(canvas, camp);
             BuildSurvivorGearWindow(canvas, camp, font, sprite);
             LoadoutWindow loadoutWindow = BuildLoadoutWindow(canvas, font, sprite);
 
@@ -1672,78 +1672,9 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        /// <summary>Окно интерьера (по центру): слева схема (клетки и мебель создаёт скрипт), справа — выбор мебели и кнопки.</summary>
-        private static void BuildInteriorWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
-        {
-            GameObject window = CreateWindow(canvas.transform, "InteriorWindow", sprite,
-                new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(0.5f, 1f), 1120f);
-            window.GetComponent<Image>().color = new Color(0.06f, 0.06f, 0.06f, 0.95f);
-            Text title = CreateLayoutText(window.transform, "Title", font, 36, TextAnchor.UpperLeft);
-            title.fontStyle = FontStyle.Bold;
-            Text status = CreateLayoutText(window.transform, "Status", font, 24, TextAnchor.UpperLeft);
-            status.supportRichText = true;
-
-            var body = new GameObject("Body", typeof(RectTransform));
-            body.transform.SetParent(window.transform, false);
-            var bodyLayout = body.AddComponent<HorizontalLayoutGroup>();
-            bodyLayout.spacing = 16f;
-            bodyLayout.childControlWidth = true;
-            bodyLayout.childControlHeight = true;
-            bodyLayout.childForceExpandWidth = false;
-            bodyLayout.childForceExpandHeight = false;
-            AddLayoutHeight(body, 500f);
-
-            // Схема
-            var area = new GameObject("GridArea", typeof(RectTransform), typeof(Image));
-            area.transform.SetParent(body.transform, false);
-            var areaImage = area.GetComponent<Image>();
-            areaImage.color = new Color(0.14f, 0.12f, 0.1f, 1f);
-            var areaElement = area.AddComponent<LayoutElement>();
-            areaElement.preferredWidth = 680f;
-            areaElement.preferredHeight = 500f;
-            Button cell = CreateButton(area.transform, "CellTemplate", sprite, font, 20,
-                Vector2.zero, Vector2.zero, new Vector2(100f, 100f), Color.white, out Text cellLabel);
-            StretchLabel(cellLabel);
-            cell.gameObject.SetActive(false);
-            Button piece = CreateButton(area.transform, "PieceTemplate", sprite, font, 22,
-                Vector2.zero, Vector2.zero, new Vector2(100f, 200f), Color.white, out Text pieceLabel);
-            StretchLabel(pieceLabel);
-            piece.gameObject.SetActive(false);
-
-            // Справа: мебель, повернуть, убрать, закрыть
-            var side = new GameObject("Side", typeof(RectTransform));
-            side.transform.SetParent(body.transform, false);
-            var sideLayout = side.AddComponent<VerticalLayoutGroup>();
-            sideLayout.spacing = 10f;
-            sideLayout.childControlWidth = true;
-            sideLayout.childControlHeight = true;
-            sideLayout.childForceExpandWidth = true;
-            sideLayout.childForceExpandHeight = false;
-            var sideElement = side.AddComponent<LayoutElement>();
-            sideElement.preferredWidth = 384f;
-            sideElement.preferredHeight = 500f;
-            Button palette = CreateButton(side.transform, "PaletteTemplate", sprite, font, 24,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(384f, 90f), Color.white, out _);
-            AddLayoutHeight(palette.gameObject, 90f);
-            palette.gameObject.SetActive(false);
-            Button rotate = CreateButton(side.transform, "RotateButton", sprite, font, 26,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(384f, 70f),
-                new Color(0.35f, 0.3f, 0.45f, 0.95f), out Text rotateLabel);
-            AddLayoutHeight(rotate.gameObject, 70f);
-            Button remove = CreateButton(side.transform, "RemoveButton", sprite, font, 24,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(384f, 70f),
-                new Color(0.55f, 0.25f, 0.2f, 0.95f), out Text removeLabel);
-            AddLayoutHeight(remove.gameObject, 70f);
-            Button close = CreateButton(side.transform, "CloseButton", sprite, font, 30,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(384f, 70f),
-                new Color(0.3f, 0.3f, 0.3f, 0.95f), out Text closeLabel);
-            AddLayoutHeight(close.gameObject, 70f);
-
-            canvas.AddComponent<InteriorWindow>().SetupInEditor(camp, window, title, status,
-                area.GetComponent<RectTransform>(), cell, piece, palette, rotate, rotateLabel, remove, removeLabel,
-                close, closeLabel);
-            window.SetActive(false);
-        }
+        /// <summary>Окно мебели строит себя само, на холсте только его скрипт (кнопку «Расставить мебель» подключает BaseRooms).</summary>
+        private static void BuildInteriorWindow(GameObject canvas, CampController camp) =>
+            canvas.AddComponent<InteriorWindow>().SetupInEditor(camp);
 
         /// <summary>Окно вылазок: сводка (кто где), строки маршрутов: «Отправить» и отладочное «Босс побеждён».</summary>
         private static void BuildExpeditionsWindow(GameObject canvas, ExpeditionController expeditions, Button openButton,

@@ -295,6 +295,7 @@ namespace SurvivalLife.UI
                     : Loc.Format("ui.camp.craft_in_progress", item, craft.Count, UiFormat.Time(craft.RemainingSeconds),
                         Mathf.FloorToInt(craft.Progress * 100f)));
             }
+            builder.Append("\n<size=23>").Append(HelpText()).Append("</size>");
             if (!shownNear)
             {
                 builder.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.camp.come_closer")));
@@ -314,6 +315,34 @@ namespace SurvivalLife.UI
                 }
             }
         }
+
+        /// <summary>Кто работает: Вилли делает сам, а работник — помощник, с ним быстрее.</summary>
+        private string HelpText()
+        {
+            List<SurvivorState> workers = camp.WorkersOf(lot);
+            if (workers.Count > 0)
+            {
+                var names = new List<string>();
+                workers.ForEach(worker => names.Add(worker.DisplayName));
+                return Loc.Format("ui.craft.helped", string.Join(", ", names), Mathf.RoundToInt(camp.WorkBonus(lot) * 100f));
+            }
+            SurvivorState free = camp.BestFreeWorker(lot);
+            return free != null
+                ? Loc.Format("ui.craft.alone_free", free.DisplayName, Mathf.RoundToInt(camp.WorkerBonus(free, camp.WorkStatOf(lot)) * 100f))
+                : Loc.Get("ui.craft.alone");
+        }
+
+        /// <summary>Первая вещь, которую можно сделать прямо сейчас (обучению); null — не на что.</summary>
+        public RectTransform FirstMakeButton
+        {
+            get
+            {
+                Row row = IsOpen ? rows.Find(r => r.Root.activeSelf && r.Make.interactable) : null;
+                return row != null ? (RectTransform)row.Make.transform : null;
+            }
+        }
+
+        public RectTransform CollectButton => IsOpen && collectButton != null && collectButton.gameObject.activeSelf ? (RectTransform)collectButton.transform : null;
 
         /// <summary>Рецептов бывает больше, чем влезает: список листается, а окно остаётся обычного размера.</summary>
         private void MakeScrollable(RectTransform list)

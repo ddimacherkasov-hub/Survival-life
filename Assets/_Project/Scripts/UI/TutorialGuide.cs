@@ -51,6 +51,9 @@ namespace SurvivalLife.UI
         private QuestWindow questWindow;
         private GoalLine goalLine;
         private NightAttackHud nightHud;
+        private InteriorWindow interiorWindow;
+        private BuildingGuideWindow guideWindow;
+        private Vector3? walkedFrom;
         private RectTransform toast;
         private float toastHome;
 
@@ -84,6 +87,7 @@ namespace SurvivalLife.UI
             questWindow = FindAnyObjectByType<QuestWindow>();
             goalLine = FindAnyObjectByType<GoalLine>();
             nightHud = FindAnyObjectByType<NightAttackHud>();
+            interiorWindow = FindAnyObjectByType<InteriorWindow>();
             toast = transform.Find("QuestToast") as RectTransform;
         }
 
@@ -101,6 +105,7 @@ namespace SurvivalLife.UI
                 ? TutorialBanner.Create(transform.parent, 45, 20f, TabletRightEdge, TabletTop, camp.Hero)
                 : TutorialBanner.Create(transform.parent, 45, LeftEdge, RightEdge, BannerTop, camp.Hero);
             banner.Spotlight = true;
+            banner.Grow = true;
             flow = new TutorialFlow(banner, Blocked);
             BuildSteps();
         }
@@ -119,7 +124,9 @@ namespace SurvivalLife.UI
                 () => PrepButton(nightHud != null ? nightHud.FightButton : null));
             ready.Horde = true;
 
-            // Первые минуты: дом, награда, рейд
+            // Первые минуты: походить, дом, награда, рейд
+            Add("base_move", () => Raids == 0 && Session.GetStat(GameSession.StatHouseEntered) == 0, Walked, null)
+                .Hint = () => Loc.Get(touch ? "tutorial.base_move.hint.touch" : "tutorial.base_move.hint.pc");
             Add("enter_house", () => Raids == 0, () => Session.GetStat(GameSession.StatHouseEntered) > 0, HouseDoor)
                 .Hint = () => Loc.Get(touch ? "tutorial.enter_house.hint.touch" : "tutorial.enter_house.hint.pc");
             Add("quest_reward", () => ReadyReward, () => quests == null || quests.ClaimedCount > 0,
@@ -148,6 +155,14 @@ namespace SurvivalLife.UI
             // Первая постройка
             AddBuild("build_garden", "garden", () => Raids > 0 && Session.LootTotal <= 0, () => Has("garden"),
                 lot => lot.IsEmpty && lot.Size == LotSize.Small && camp.IsLotOpen(lot));
+            TutorialStep wait = Add("build_wait", () => Has("garden") && !Built("garden"), () => Built("garden"), null);
+            wait.Sticky = false;
+            wait.Silent = true;
+            wait.Hint = () =>
+            {
+                BuildingLot lot = FindLot(l => IsBuilding(l, "garden"));
+                return Loc.Format("tutorial.build_wait.hint", UiFormat.Time(lot != null ? camp.RemainingSeconds(lot) : 0f));
+            };
             Add("collect", () => FindLot(HasHarvest) != null, () => FindLot(HasHarvest) == null, () => GoTo(HasHarvest, "collect"));
 
             // Первый выживший: работа и вещи
@@ -165,10 +180,6 @@ namespace SurvivalLife.UI
             Add("night_report", () => attacks != null && attacks.Attacks > 0 && !attacks.HasReport && FindLot(CanFix) != null,
                 () => FindLot(IsBroken) == null, () => GoTo(IsBroken, "repair")).Sticky = false;
 
-            // Мастерская: когда её уже можно поставить и хватает материалов
-            AddBuild("build_workshop", "workshop", () => CanBuildNow("workshop"), () => Has("workshop"),
-                lot => lot.IsEmpty && lot.Size == LotSize.Large && camp.IsLotOpen(lot)).Sticky = false;
-
             // Радио и первый сигнал
             Add("radio_tower", () => Built("radio_tower") && radio != null && radio.CanTurnOn, // без топлива не включить
                 () => radio == null || radio.IsOn || radioEvents != null && radioEvents.IsOffered,
@@ -176,6 +187,83 @@ namespace SurvivalLife.UI
             Add("radio_signal", () => radioEvents != null && radioEvents.IsOffered,
                 () => radioEvents == null || !radioEvents.IsOffered || radioEventWindow != null && radioEventWindow.activeInHierarchy,
                 () => GoTo(lot => IsBuilding(lot, "radio_tower"), "radio_events"));
+
+            // Дальше — лагерь по порядку, одна постройка за раз. Стоит в конце списка: всё срочное выше важнее
+            bool AfterWall() => Raids > 0 && Has("garden") && (Has("wall") || attacks != null && attacks.Attacks > 0);
+            AddBuild("build_well", "well", AfterWall, () => Has("well"), FreeSmall);
+            AddBuild("upgrade_house", "house", () => AfterWall() && Has("well"), () => camp.HomeLevel >= 2 || HouseGrows,
+                lot => IsBuilding(lot, "house"), 2);
+            Add("furniture", () => camp.HomeLevel >= 2 && BedToAdd, () => Session.GetStat(InteriorWindow.StatOpened) > 0,
+                () => GoTo(lot => IsBuilding(lot, "house"), "furniture")).Sticky = false;
+            AddBuild("build_workshop", "workshop", () => camp.HomeLevel >= 2 && !HouseGrows, () => Has("workshop"),
+                lot => lot.IsEmpty && lot.Size == LotSize.Large && camp.IsLotOpen(lot));
+            TutorialStep craft = Add("craft_first", () => Built("workshop"), () => Crafts > 0 || FindLot(l => camp.GetCraft(l).Active) != null, () =>
+                craftWindow != null && craftWindow.IsOpen ? Ui(craftWindow.FirstMakeButton)
+                    : CanCraftNow ? GoTo(lot => IsBuilding(lot, "workshop"), "craft") : ToRaid());
+            craft.Hint = () => Loc.Get(craftWindow != null && craftWindow.IsOpen ? "tutorial.craft_first.hint.window"
+                : CanCraftNow ? "tutorial.craft_first.hint" : "tutorial.craft_first.hint.need");
+            Add("craft_take", () => Crafts == 0 && FindLot(l => camp.GetCraft(l).Ready) != null, () => FindLot(l => camp.GetCraft(l).Ready) == null, () =>
+                craftWindow != null && craftWindow.IsOpen ? Ui(craftWindow.CollectButton) : GoTo(lot => camp.GetCraft(lot).Ready, "craft_collect")).Sticky = false;
+            AddBuild("build_infirmary", "infirmary", () => Built("workshop") && Crafts > 0, () => Has("infirmary"), FreeSmall);
+            AddBuild("build_generator", "generator", () => Built("workshop") && Has("infirmary"), () => Has("generator"), FreeSmall);
+            AddBuild("build_radio_tower", "radio_tower", () => Built("generator"), () => Has("radio_tower"), FreeSmall);
+        }
+
+        private bool FreeSmall(BuildingLot lot) => lot.IsEmpty && lot.Size == LotSize.Small && camp.IsLotOpen(lot);
+
+        /// <summary>Герой отошёл от места, где появился: ходить умеет.</summary>
+        private bool Walked()
+        {
+            if (camp.Hero == null)
+            {
+                return true;
+            }
+            walkedFrom ??= camp.Hero.position;
+            return (camp.Hero.position - walkedFrom.Value).sqrMagnitude > 9f;
+        }
+
+        private bool HouseGrows => FindLot(lot => IsBuilding(lot, "house") && lot.IsConstructing) != null;
+
+        private int Crafts => Session.GetStat(GameSession.StatCraftBatches);
+
+        private bool CanCraftNow
+        {
+            get
+            {
+                BuildingLot lot = FindLot(l => IsBuilding(l, "workshop") && l.Level > 0);
+                if (lot != null)
+                {
+                    foreach (CraftRecipe recipe in camp.RecipesOf(lot))
+                    {
+                        if (camp.CanCraft(lot, recipe).Ok)
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>В Дом можно поставить ещё одну кровать, и на неё хватает.</summary>
+        private bool BedToAdd
+        {
+            get
+            {
+                BuildingLot house = FindLot(lot => IsBuilding(lot, "house") && camp.HasInterior(lot));
+                if (house == null)
+                {
+                    return false;
+                }
+                foreach (FurnitureData data in camp.FurnitureOptions(house))
+                {
+                    if (data.beds > 0 && camp.CanAddFurniture(house, data) is FurnitureCheck.Ok or FurnitureCheck.TooFar)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
         }
 
         private TutorialStep Add(string id, Func<bool> start, Func<bool> done, Func<TutorialTarget> target)
@@ -186,37 +274,39 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>«Построй…»: не хватает материалов — вместо участка ведёт в рейд и говорит, чего и где искать.</summary>
-        private TutorialStep AddBuild(string id, string building, Func<bool> start, Func<bool> done, Predicate<BuildingLot> where)
+        private TutorialStep AddBuild(string id, string building, Func<bool> start, Func<bool> done, Predicate<BuildingLot> where, int level = 1)
         {
-            TutorialStep step = Add(id, start, done, () => Lack(building).Length > 0 ? ToRaid() : GoTo(where, "build:" + building));
-            step.Task = () => Loc.Get(Lack(building).Length > 0 ? "tutorial.need.task" : "tutorial." + id + ".task");
+            TutorialStep step = Add(id, start, done, () => Lack(building, level).Length > 0 ? ToRaid()
+                : GoTo(where, level > 1 ? "upgrade" : "build:" + building));
+            step.Task = () => Lack(building, level).Length > 0
+                ? Loc.Format("tutorial.need.task_for", Loc.Get("tutorial." + id + ".task")) : Loc.Get("tutorial." + id + ".task");
             step.Hint = () =>
             {
-                string lack = Lack(building);
+                string lack = Lack(building, level);
                 return lack.Length > 0 ? lack : Loc.Get("tutorial." + id + ".hint");
+            };
+            step.More = () =>
+            {
+                string lack = Lack(building, level);
+                return lack.Length > 0 ? lack + "\n" + Loc.Get("tutorial.need.more")
+                    : Loc.Format(level > 1 ? "tutorial.upgrade.more" : "tutorial.build.more", BuildingName(building));
             };
             return step;
         }
 
-        private bool CanBuildNow(string buildingId)
+        private string BuildingName(string id)
         {
-            foreach (BuildingData data in camp.Buildings.Buildings)
-            {
-                if (data != null && data.id == buildingId)
-                {
-                    return camp.CanBuildAnywhere(data).Ok;
-                }
-            }
-            return false;
+            BuildingData data = camp.Buildings.GetById(id);
+            return data != null ? Loc.Get(data.nameKey) : string.Empty;
         }
 
-        private string Lack(string buildingId)
+        private string Lack(string buildingId, int level)
         {
             foreach (BuildingData data in camp.Buildings.Buildings)
             {
                 if (data != null && data.id == buildingId)
                 {
-                    return UiFormat.Missing(data.GetLevel(1)?.cost, Session, expeditions != null ? expeditions.Settings : null);
+                    return UiFormat.Missing(data.GetLevel(level)?.cost, Session, expeditions != null ? expeditions.Settings : null);
                 }
             }
             return string.Empty;
@@ -489,7 +579,15 @@ namespace SurvivalLife.UI
             }
             if (craftWindow != null && craftWindow.IsOpen)
             {
-                return true;
+                return where.Ui == null || step.Id != "craft_first" && step.Id != "craft_take";
+            }
+            if (guideWindow == null)
+            {
+                guideWindow = FindAnyObjectByType<BuildingGuideWindow>();
+            }
+            if (guideWindow != null && (guideWindow.IsOpen || guideWindow.Waiting && !step.Horde) || interiorWindow != null && interiorWindow.IsOpen)
+            {
+                return true; // читает, зачем постройка, или расставляет мебель
             }
             // Окно рюкзака ставит код (BaseScreen), в списке сцены его нет
             if (backpackWindow == null)

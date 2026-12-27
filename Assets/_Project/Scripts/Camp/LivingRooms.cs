@@ -33,6 +33,10 @@ namespace SurvivalLife.Camp
 
         [Header("Модели")]
         [SerializeField] private RoomKit kit;
+
+        /// <summary>Модели комнат и мебели и их картинки сверху (может не быть).</summary>
+        public RoomKit Kit => kit;
+
         [Tooltip("Земля, трава и деревья вокруг Дома и Палатки: видны, только пока герой внутри")]
         [SerializeField] private GameObject houseYard;
         [SerializeField] private GameObject tentYard;
@@ -550,14 +554,15 @@ namespace SurvivalLife.Camp
             Vector2 living = kit.LivingSize;
             room.View = new Rect(-living.x, 0f, living.x + room.Size.x, Mathf.Max(living.y, room.Size.y));
             Instantiate(kit.HouseLiving, room.Root.transform, false);
-            foreach (FurnitureState item in camp.FurnitureOf(lot))
+            for (int i = 0; i < camp.FurnitureOf(lot).Count; i++)
             {
-                PlaceFurniture(room, item);
+                PlaceFurniture(room, camp.FurnitureOf(lot)[i], i);
             }
             return room;
         }
 
-        private void PlaceFurniture(Room room, FurnitureState item)
+        // index — номер мебели в Доме: от него вид (какое одеяло), чтобы он не менялся, когда её двигают
+        private void PlaceFurniture(Room room, FurnitureState item, int index)
         {
             FurnitureData data = camp.FurnitureDataOf(room.Lot, item);
             if (data == null)
@@ -566,7 +571,7 @@ namespace SurvivalLife.Camp
             }
             Vector2Int size = data.Size(item.rotated);
             var center = new Vector3((item.x + size.x * 0.5f) * cell, 0f, (item.y + size.y * 0.5f) * cell);
-            GameObject prefab = kit.Furniture(data.id, item.x + item.y);
+            GameObject prefab = kit.Furniture(data.id, index);
             if (prefab != null)
             {
                 Transform piece = Instantiate(prefab, room.Root.transform, false).transform;

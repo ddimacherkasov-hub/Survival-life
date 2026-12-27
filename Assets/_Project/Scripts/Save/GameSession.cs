@@ -545,16 +545,16 @@ namespace SurvivalLife.Save
         public IReadOnlyList<string> InstalledRadioParts => Camp.radioParts;
 
         /// <summary>
-        /// Поставить деталь радио со склада в вышку (проверки «вышка построена, герой рядом» — у CampController).
-        /// Деталь списывается со склада. Возвращает false, если её нет на складе или она уже стоит.
+        /// Поставить деталь радио (со склада или из рюкзака) в вышку (проверки «вышка построена, герой рядом» — у CampController).
+        /// Возвращает false, если детали нет или она уже стоит.
         /// </summary>
         public bool InstallRadioPart(ItemData part)
         {
-            if (part == null || IsRadioPartInstalled(part) || CountInStash(part) <= 0)
+            if (part == null || IsRadioPartInstalled(part) || CountForCamp(part) <= 0)
             {
                 return false;
             }
-            if (!TryPayFromStash(new List<ItemStack> { new ItemStack(part, 1) }))
+            if (!TryPayForCamp(new List<ItemStack> { new ItemStack(part, 1) }))
             {
                 return false;
             }

@@ -42,7 +42,7 @@ namespace SurvivalLife.Camp
             {
                 return HealCheck.NotWounded;
             }
-            if (!Session.HasInStash(LevelOf(lot).heroHealCost))
+            if (!Session.HasForCamp(LevelOf(lot).heroHealCost))
             {
                 return HealCheck.NotEnoughResources;
             }
@@ -52,7 +52,7 @@ namespace SurvivalLife.Camp
         /// <summary>Вылечить Вилли в лазарете: цена со склада, здоровье сразу полное.</summary>
         public bool TryHealHero(BuildingLot lot)
         {
-            if (CanHealHero(lot) != HealCheck.Ok || !Session.TryPayFromStash(LevelOf(lot).heroHealCost))
+            if (CanHealHero(lot) != HealCheck.Ok || !Session.TryPayForCamp(LevelOf(lot).heroHealCost))
             {
                 return false;
             }

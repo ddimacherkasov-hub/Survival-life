@@ -82,7 +82,7 @@ namespace SurvivalLife.Camp
             {
                 return TrainCheck.Cooldown;
             }
-            if (!Session.HasInStash(level.trainCost))
+            if (!Session.HasForCamp(level.trainCost))
             {
                 return TrainCheck.NotEnoughResources;
             }
@@ -92,7 +92,7 @@ namespace SurvivalLife.Camp
         /// <summary>Тренировка: цена со склада, +1 меткость (сразу), следующая — через trainCooldownHours.</summary>
         public bool TryTrain(BuildingLot lot, SurvivorState survivor)
         {
-            if (CanTrain(lot, survivor) != TrainCheck.Ok || !Session.TryPayFromStash(LevelOf(lot).trainCost))
+            if (CanTrain(lot, survivor) != TrainCheck.Ok || !Session.TryPayForCamp(LevelOf(lot).trainCost))
             {
                 return false;
             }

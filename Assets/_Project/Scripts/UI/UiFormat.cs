@@ -19,14 +19,13 @@ namespace SurvivalLife.UI
         public static string Purpose(BuildingData data, BuildingBranch branch = null) =>
             $"<color={PurposeColor}>{Loc.Get(branch != null ? branch.descriptionKey : data.descriptionKey)}</color>";
 
-        /// <summary>« (ещё 5 в рюкзаке)» — база считает только склад, а вещь, может, при герое. Нет в рюкзаке — пусто.</summary>
+        /// <summary>« (ещё 5 в рюкзаке)» — оружие, броню и обвесы база берёт только со склада, а вещь, может, при герое. Нет в рюкзаке — пусто.</summary>
         public static string InPack(ItemData item, GameSession session)
         {
             int carried = session.CountCarried(item);
             return carried > 0 ? " (" + Loc.Format("ui.build.in_pack", carried) + ")" : string.Empty;
         }
 
-        /// <summary>«8 Дерево, 2 Ткань»; чего не хватает на складе — красным. Пусто — «бесплатно».</summary>
         /// <summary>
         /// Чего не хватает до цены и где это искать: «Не хватает: Дерево 12, Металл 4 · дерево: Окрестности фермы, Свалка».
         /// Пусто — всего хватает. Где искать — для первого недостающего (настройки вылазок: lootSources).
@@ -45,10 +44,11 @@ namespace SurvivalLife.UI
                 {
                     continue;
                 }
-                int lack = stack.count - session.CountInStash(stack.item);
+                int lack = stack.count - session.CountForCamp(stack.item);
                 if (lack > 0)
                 {
-                    parts.Add(Loc.Format("ui.build.missing_item", Loc.Get(stack.item.nameKey), lack) + InPack(stack.item, session));
+                    parts.Add(Loc.Format("ui.build.missing_item", Loc.Get(stack.item.nameKey), lack)
+                        + (GameSession.PaysFromPack(stack.item) ? string.Empty : InPack(stack.item, session)));
                     first ??= stack.item;
                 }
             }
@@ -57,21 +57,29 @@ namespace SurvivalLife.UI
                 return string.Empty;
             }
             string text = Loc.Format("ui.build.missing", string.Join(", ", parts));
-            List<SurvivalLife.Core.LocationData> where = sources != null && first != null
-                ? sources.SourcesOf(first, session.IsLocationUnlocked) : new List<SurvivalLife.Core.LocationData>();
-            if (where.Count > 0)
+            string where = Places(first, session, sources);
+            return where.Length > 0 ? text + " · " + Loc.Format("ui.build.where", Loc.Get(first.nameKey), where) : text;
+        }
+
+        /// <summary>Открытые локации, где лежит этот предмет: «Окрестности фермы, Свалка». Нигде — пусто.</summary>
+        public static string Places(ItemData item, GameSession session, ExpeditionSettings sources)
+        {
+            var names = new List<string>();
+            if (sources != null && item != null)
             {
-                var names = new List<string>();
-                foreach (SurvivalLife.Core.LocationData location in where)
+                foreach (SurvivalLife.Core.LocationData location in sources.SourcesOf(item, session.IsLocationUnlocked))
                 {
                     names.Add(Loc.Get(location.nameKey));
                 }
-                text += " · " + Loc.Format("ui.build.where", Loc.Get(first.nameKey), string.Join(", ", names));
             }
-            return text;
+            return string.Join(", ", names);
         }
 
-        public static string Cost(List<ItemStack> cost, GameSession session)
+        /// <summary>
+        /// «8 Дерево, 2 Ткань»; чего не хватает — красным. Пусто — «бесплатно». Считает склад и рюкзак героя (так платит стройка);
+        /// stashOnly — только склад (так платят торговцам).
+        /// </summary>
+        public static string Cost(List<ItemStack> cost, GameSession session, bool stashOnly = false)
         {
             var builder = new StringBuilder();
             if (cost != null)
@@ -86,7 +94,7 @@ namespace SurvivalLife.UI
                     {
                         builder.Append(", ");
                     }
-                    int have = session != null ? session.CountInStash(stack.item) : 0;
+                    int have = session == null ? 0 : stashOnly ? session.CountInStash(stack.item) : session.CountForCamp(stack.item);
                     // Фрагменты копятся рейд за рейдом — показываем, сколько уже есть: «Фрагмент автомата 5/8»
                     string part = session != null && stack.item.category == ItemCategory.WeaponFragment
                         ? Loc.Format("ui.camp.cost_progress", Loc.Get(stack.item.nameKey), Mathf.Min(have, stack.count), stack.count)

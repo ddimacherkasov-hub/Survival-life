@@ -244,8 +244,8 @@ namespace SurvivalLife.EditorTools
         private static void BuildRoomKit()
         {
             GameObject Prefab(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(RoomsFolder + name + ".prefab");
-            RoomKit.Shell Shell(string name, int x, int y) => new RoomKit.Shell { grid = new Vector2Int(x, y), prefab = Prefab(name) };
-            RoomKit.Piece Piece(string id, params string[] names) => new RoomKit.Piece { id = id, variants = names.Select(Prefab).ToArray() };
+            RoomKit.Shell Shell(string name, int x, int y) => new RoomKit.Shell { grid = new Vector2Int(x, y), prefab = Prefab(name), plan = FurniturePictures.Load(name) };
+            RoomKit.Piece Piece(string id, params string[] names) => new RoomKit.Piece { id = id, variants = names.Select(Prefab).ToArray(), pictures = names.Select(FurniturePictures.Load).Where(s => s != null).ToArray() };
             var kit = AssetDatabase.LoadAssetAtPath<RoomKit>(RoomKitPath);
             if (kit == null)
             {

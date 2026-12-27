@@ -43,6 +43,7 @@ namespace SurvivalLife.UI
         private RadioEventWindow radioEventWindow;
         private DayCycle dayCycle;
         private InteriorWindow interiorWindow;
+        private static Vector2 OptionMarkCorner => new Vector2(-6f, -6f);
         private LivingRooms livingRooms;
         private BuildingLot shown;
         private bool shownNear;
@@ -206,6 +207,10 @@ namespace SurvivalLife.UI
                 float progress = constructing ? camp.Progress(shown) : craft.Progress;
                 progressFill.anchorMax = new Vector2(Mathf.Clamp01(progress), progressFill.anchorMax.y);
             }
+            if (root != null)
+            {
+                GuideMark.On((RectTransform)root.transform, shown != null && !shown.IsEmpty ? shown.Building : null, new Vector2(-76f, -6f), 56f);
+            }
             for (int i = used; i < buttons.Count; i++)
             {
                 buttons[i].button.gameObject.SetActive(false);
@@ -262,6 +267,7 @@ namespace SurvivalLife.UI
 
                 BuildingData captured = data;
                 SetButton(index++, label, check.Ok && shownNear, () => camp.TryBuild(lot, captured), "build:" + data.id);
+                GuideMark.On((RectTransform)buttons[index - 1].button.transform, data, OptionMarkCorner, label: buttons[index - 1].label);
             }
             return index;
         }
@@ -325,10 +331,12 @@ namespace SurvivalLife.UI
             if (workplaces > 0)
             {
                 SurvivorStat stat = camp.WorkStatOf(lot);
-                string names = workers.Count > 0 ? string.Join(", ", workers.ConvertAll(w => w.DisplayName)) : "—";
-                builder.Append('\n').Append(Loc.Format("ui.camp.workers", workers.Count, workplaces, names,
-                    Mathf.RoundToInt(camp.WorkBonus(lot) * 100f)));
-                if (stat != SurvivorStat.None)
+                // Никого нет — главное сказать, что постройка работает и так
+                builder.Append('\n').Append(workers.Count == 0
+                    ? Loc.Format("ui.camp.workers_none", workplaces)
+                    : Loc.Format("ui.camp.workers", workers.Count, workplaces,
+                        string.Join(", ", workers.ConvertAll(w => w.DisplayName)), Mathf.RoundToInt(camp.WorkBonus(lot) * 100f)));
+                if (workers.Count > 0 && stat != SurvivorStat.None)
                 {
                     builder.Append(' ').Append(Loc.Format("ui.camp.workers_stat", Loc.Get(UiFormat.StatKey(stat))));
                 }
@@ -352,7 +360,7 @@ namespace SurvivalLife.UI
                 {
                     builder.Append('\n').Append(Loc.Get("ui.radio.all_installed"));
                 }
-                canInstall = radio.Exists(p => !session.IsRadioPartInstalled(p.part) && session.CountInStash(p.part) > 0);
+                canInstall = radio.Exists(p => !session.IsRadioPartInstalled(p.part) && session.CountForCamp(p.part) > 0);
             }
             if (BroadcastShown)
             {
@@ -373,10 +381,10 @@ namespace SurvivalLife.UI
             }
             SetText(detailsText, builder.ToString());
 
-            // Кнопки. Радиовышка: «Установить» для каждой детали, что лежит на складе
+            // Кнопки. Радиовышка: «Установить» для каждой детали, что есть на складе или в рюкзаке
             foreach ((ItemData part, LocationData _) in radio)
             {
-                if (session.IsRadioPartInstalled(part) || session.CountInStash(part) <= 0)
+                if (session.IsRadioPartInstalled(part) || session.CountForCamp(part) <= 0)
                 {
                     continue;
                 }
@@ -484,7 +492,7 @@ namespace SurvivalLife.UI
                     label = Loc.Format("ui.camp.upgrade_locked", lot.Level + 1, Loc.Format("ui.camp.reason_requires",
                         Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level));
                 }
-                SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot));
+                SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot), "upgrade");
             }
 
             if (production.Active && Debug.isDebugBuild)
@@ -499,7 +507,7 @@ namespace SurvivalLife.UI
                 string label = full
                     ? UiFormat.FullText(craft.Recipe.output)
                     : UiFormat.CraftCollect(craft);
-                SetButton(index++, label, !full && shownNear, () => camp.CollectCraft(lot));
+                SetButton(index++, label, !full && shownNear, () => camp.CollectCraft(lot), "craft_collect");
             }
             else if (craft.Active && Debug.isDebugBuild)
             {
@@ -509,7 +517,7 @@ namespace SurvivalLife.UI
             if (recipes.Count > 0 && craftWindow != null)
             {
                 SetButton(index++, Loc.Get(recipes[0].category == CraftCategory.Medicine
-                    ? "ui.camp.craft_open_medicine" : "ui.camp.craft_open"), true, () => craftWindow.Open(lot));
+                    ? "ui.camp.craft_open_medicine" : "ui.camp.craft_open"), true, () => craftWindow.Open(lot), "craft");
             }
             // Оборона: починка (подойдя), отладочное «Повредить»
             if (camp.HasDurability(lot))
@@ -572,7 +580,7 @@ namespace SurvivalLife.UI
             // Интерьер (Дом): схема с мебелью — смотреть можно издалека, расставлять — подойдя
             if (interiorWindow != null && camp.HasInterior(lot))
             {
-                SetButton(index++, Loc.Get("ui.interior.open"), true, () => interiorWindow.Open(lot));
+                SetButton(index++, Loc.Get("ui.interior.open"), true, () => interiorWindow.Open(lot), "furniture");
             }
             // Эфир (события вышки, 8.3) — окно открывается издалека
             if (BroadcastShown && radioEventWindow != null && radioEvents != null)
@@ -976,6 +984,7 @@ namespace SurvivalLife.UI
             buttonTags[index] = tag;
 
             (Button button, Text text) = buttons[index];
+            GuideMark.On((RectTransform)button.transform, null, OptionMarkCorner, label: text); // «?» — только у вариантов постройки
             if (text != null && !text.resizeTextForBestFit)
             {
                 // Длинная цена (3 ресурса и время) — ужать шрифт, а не обрезать

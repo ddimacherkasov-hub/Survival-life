@@ -63,6 +63,7 @@ namespace SurvivalLife.UI
             }
             session = GameSession.Instance;
             session.StashChanged += RefreshIfOpen;
+            session.CarriedChanged += RefreshIfOpen;
         }
 
         private void OnDisable()
@@ -76,6 +77,7 @@ namespace SurvivalLife.UI
             if (session != null)
             {
                 session.StashChanged -= RefreshIfOpen;
+                session.CarriedChanged -= RefreshIfOpen;
             }
         }
 
@@ -209,6 +211,7 @@ namespace SurvivalLife.UI
                     Close();
                     camp.BeginPlacement(captured);
                 });
+                GuideMark.On((RectTransform)cards[index - 1].button.transform, data, new Vector2(-6f, -6f), label: cards[index - 1].label);
             }
             for (int i = index; i < cards.Count; i++)
             {

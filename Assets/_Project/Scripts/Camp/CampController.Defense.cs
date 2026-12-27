@@ -204,13 +204,13 @@ namespace SurvivalLife.Camp
             {
                 return RepairCheck.TooFar;
             }
-            return Session.HasInStash(trap.cost) ? RepairCheck.Ok : RepairCheck.NotEnoughResources;
+            return Session.HasForCamp(trap.cost) ? RepairCheck.Ok : RepairCheck.NotEnoughResources;
         }
 
         /// <summary>Поставить ловушку (герой рядом, цена со склада). Сгорит в ближайшее нападение.</summary>
         public bool TryPlaceTrap(BuildingLot lot, TrapData trap)
         {
-            if (CanPlaceTrap(lot, trap) != RepairCheck.Ok || !Session.TryPayFromStash(trap.cost))
+            if (CanPlaceTrap(lot, trap) != RepairCheck.Ok || !Session.TryPayForCamp(trap.cost))
             {
                 return false;
             }
@@ -307,13 +307,13 @@ namespace SurvivalLife.Camp
             {
                 return RepairCheck.TooFar;
             }
-            return Session.HasInStash(RepairCost(lot)) ? RepairCheck.Ok : RepairCheck.NotEnoughResources;
+            return Session.HasForCamp(RepairCost(lot)) ? RepairCheck.Ok : RepairCheck.NotEnoughResources;
         }
 
         /// <summary>Починить сразу (герой рядом, ресурсы со склада).</summary>
         public bool TryRepair(BuildingLot lot)
         {
-            if (CanRepair(lot) != RepairCheck.Ok || !Session.TryPayFromStash(RepairCost(lot)))
+            if (CanRepair(lot) != RepairCheck.Ok || !Session.TryPayForCamp(RepairCost(lot)))
             {
                 return false;
             }

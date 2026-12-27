@@ -427,7 +427,7 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.LotBusy);
             }
-            if (!Session.HasInStash(recipe.cost) || (recipe.upgradeFrom != null && Session.CountOwned(recipe.upgradeFrom) <= 0))
+            if (!Session.HasForCamp(recipe.cost) || (recipe.upgradeFrom != null && Session.CountOwned(recipe.upgradeFrom) <= 0))
             {
                 return new BuildCheckResult(BuildCheck.NotEnoughResources);
             }
@@ -437,7 +437,7 @@ namespace SurvivalLife.Camp
         /// <summary>Начать крафт: списать цену со склада (улучшение забирает и саму вещь), запустить таймер (реальное время).</summary>
         public bool TryCraft(BuildingLot lot, CraftRecipe recipe)
         {
-            if (!IsHeroNear(lot) || !CanCraft(lot, recipe).Ok || !Session.TryPayFromStash(recipe.cost))
+            if (!IsHeroNear(lot) || !CanCraft(lot, recipe).Ok || !Session.TryPayForCamp(recipe.cost))
             {
                 return false;
             }
@@ -779,7 +779,7 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.BuildersBusy);
             }
-            if (!Session.HasInStash(data.GetLevel(1).cost))
+            if (!Session.HasForCamp(data.GetLevel(1).cost))
             {
                 return new BuildCheckResult(BuildCheck.NotEnoughResources);
             }
@@ -818,7 +818,7 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.BuildersBusy);
             }
-            if (!Session.HasInStash(next.cost))
+            if (!Session.HasForCamp(next.cost))
             {
                 return new BuildCheckResult(BuildCheck.NotEnoughResources);
             }
@@ -835,7 +835,7 @@ namespace SurvivalLife.Camp
                 return false;
             }
             BuildingLevel level = data.GetLevel(1);
-            if (!Session.TryPayFromStash(level.cost))
+            if (!Session.TryPayForCamp(level.cost))
             {
                 return false;
             }
@@ -857,7 +857,7 @@ namespace SurvivalLife.Camp
             }
             bool fork = lot.Building.BranchesAfter(lot.Level);
             BuildingLevel next = lot.Building.GetLevel(lot.Level + 1, fork ? branchId : lot.Branch);
-            if (!Session.TryPayFromStash(next.cost))
+            if (!Session.TryPayForCamp(next.cost))
             {
                 return false;
             }
@@ -896,7 +896,7 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.BuildersBusy);
             }
-            if (!Session.HasInStash(branch.levels[0].cost))
+            if (!Session.HasForCamp(branch.levels[0].cost))
             {
                 return new BuildCheckResult(BuildCheck.NotEnoughResources);
             }
@@ -910,7 +910,7 @@ namespace SurvivalLife.Camp
                 return false;
             }
             BuildingLevel first = lot.Building.GetBranch(branchId).levels[0];
-            if (!Session.TryPayFromStash(first.cost))
+            if (!Session.TryPayForCamp(first.cost))
             {
                 return false;
             }

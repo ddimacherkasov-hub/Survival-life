@@ -411,7 +411,7 @@ namespace SurvivalLife.UI
                 {
                     TradeCheck.SoldOut => Loc.Get("ui.raiders.market_sold"),
                     TradeCheck.StashFull => UiFormat.NoPlace(lot.get.item),
-                    _ => "← " + UiFormat.Cost(lot.give, GameSession.Instance),
+                    _ => "← " + UiFormat.Cost(lot.give, GameSession.Instance, true),
                 });
                 builder.Append("</size>");
                 Text label = i < marketLabels.Length ? marketLabels[i] : null;

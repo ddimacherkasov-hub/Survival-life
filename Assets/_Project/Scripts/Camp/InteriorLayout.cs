@@ -23,7 +23,6 @@ namespace SurvivalLife.Camp
         NotEnoughResources,
         TooFar,
         BedInUse,
-        StashFull,
         /// <summary>Такой мебели в лагере уже столько, сколько можно (FurnitureData.maxCount).</summary>
         MaxCount,
         /// <summary>Кроватей в этой постройке уже предел для её уровня (BuildingLevel.interiorBeds).</summary>
@@ -43,8 +42,8 @@ namespace SurvivalLife.Camp
         public static Vector2Int Size(BuildingLevel level) =>
             HasInterior(level) ? new Vector2Int(level.interiorWidth, level.interiorHeight) : Vector2Int.zero;
 
-        /// <summary>Занятость клеток: -1 — свободно, -2 — дверь, иначе индекс мебели в state.furniture.</summary>
-        public static int[,] Occupancy(LotState state, BuildingData building, Vector2Int size)
+        /// <summary>Занятость клеток: -1 — свободно, -2 — дверь, иначе индекс мебели в state.furniture. ignore — эту мебель не считать.</summary>
+        public static int[,] Occupancy(LotState state, BuildingData building, Vector2Int size, int ignore = -1)
         {
             var grid = new int[size.x, size.y];
             for (int x = 0; x < size.x; x++)
@@ -62,7 +61,7 @@ namespace SurvivalLife.Camp
             {
                 FurnitureState item = state.furniture[i];
                 FurnitureData data = building.GetFurniture(item.id);
-                if (data == null)
+                if (data == null || i == ignore)
                 {
                     continue;
                 }
@@ -81,9 +80,9 @@ namespace SurvivalLife.Camp
             return grid;
         }
 
-        /// <summary>Поместится ли мебель (границы, дверь, другая мебель).</summary>
+        /// <summary>Поместится ли мебель (границы, дверь, другая мебель). ignore — индекс самой этой мебели, когда её двигают.</summary>
         public static FurnitureCheck Fits(LotState state, BuildingData building, BuildingLevel level, FurnitureData data,
-            int x, int y, bool rotated)
+            int x, int y, bool rotated, int ignore = -1)
         {
             if (!HasInterior(level) || data == null)
             {
@@ -95,7 +94,7 @@ namespace SurvivalLife.Camp
             {
                 return FurnitureCheck.OutOfBounds;
             }
-            int[,] grid = Occupancy(state, building, size);
+            int[,] grid = Occupancy(state, building, size, ignore);
             for (int cx = x; cx < x + footprint.x; cx++)
             {
                 for (int cy = y; cy < y + footprint.y; cy++)
@@ -107,6 +106,41 @@ namespace SurvivalLife.Camp
                 }
             }
             return FurnitureCheck.Ok;
+        }
+
+        /// <summary>
+        /// Место для мебели, которое закрывает клетку cell: сначала в том же положении, потом повёрнутой.
+        /// Из нескольких — ближайшее к from (для новой мебели — к самой клетке).
+        /// </summary>
+        public static bool FindPlace(LotState state, BuildingData building, BuildingLevel level, FurnitureData data,
+            Vector2Int cell, bool rotated, int ignore, Vector2Int from, out Vector2Int place, out bool turned)
+        {
+            place = default;
+            turned = rotated;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                turned = pass == 0 ? rotated : !rotated;
+                Vector2Int footprint = data.Size(turned);
+                int best = int.MaxValue;
+                for (int x = cell.x - footprint.x + 1; x <= cell.x; x++)
+                {
+                    for (int y = cell.y - footprint.y + 1; y <= cell.y; y++)
+                    {
+                        int far = Mathf.Abs(x - from.x) + Mathf.Abs(y - from.y);
+                        if (far < best && Fits(state, building, level, data, x, y, turned, ignore) == FurnitureCheck.Ok)
+                        {
+                            best = far;
+                            place = new Vector2Int(x, y);
+                        }
+                    }
+                }
+                if (best < int.MaxValue)
+                {
+                    return true;
+                }
+            }
+            turned = rotated;
+            return false;
         }
 
         /// <summary>Кроватей от мебели.</summary>

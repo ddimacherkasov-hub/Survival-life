@@ -18,6 +18,8 @@ namespace SurvivalLife.Camp
             [Tooltip("Размер сетки интерьера, под который сделаны стены")]
             public Vector2Int grid;
             public GameObject prefab;
+            [Tooltip("Комната сверху для окна мебели: сетка и по PlanMargin метра с каждой стороны")]
+            public Sprite plan;
         }
 
         [Serializable]
@@ -27,7 +29,12 @@ namespace SurvivalLife.Camp
             public string id;
             [Tooltip("Несколько видов — чередуются по месту. Середина занятых клеток — в нуле")]
             public GameObject[] variants = new GameObject[0];
+            [Tooltip("Те же виды сверху, для окна мебели")]
+            public Sprite[] pictures = new Sprite[0];
         }
+
+        /// <summary>Поле вокруг сетки на картинке комнаты, метры.</summary>
+        public const float PlanMargin = 0.35f;
 
         [Header("Дом")]
         [SerializeField] private List<Shell> houseShells = new List<Shell>();
@@ -55,6 +62,16 @@ namespace SurvivalLife.Camp
             return shell != null ? shell.prefab : null;
         }
 
+        /// <summary>Комната сверху (null — картинки нет, окно рисует простую сетку).</summary>
+        public Sprite Plan(Vector2Int grid) => houseShells.Find(s => s.grid == grid)?.plan;
+
+        /// <summary>Мебель сверху, без поворота. index — как у <see cref="Furniture"/>.</summary>
+        public Sprite Picture(string id, int index)
+        {
+            Piece piece = furniture.Find(p => p.id == id);
+            return piece != null && piece.pictures.Length > 0 ? piece.pictures[Mathf.Abs(index) % piece.pictures.Length] : null;
+        }
+
         public GameObject Tent(Vector2Int grid) => tent.grid == grid ? tent.prefab : null;
 
         /// <summary>Модель мебели; index — любое число, постоянное для этого места.</summary>
@@ -65,6 +82,9 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
+        public List<Shell> ShellsInEditor => houseShells;
+        public List<Piece> PiecesInEditor => furniture;
+
         public void SetupInEditor(List<Shell> shells, GameObject living, List<Piece> pieces, Shell tentShell)
         {
             houseShells = shells;

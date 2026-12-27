@@ -57,24 +57,19 @@ ui.survivors.stats	Strength {0} · aim {1} · wits {2} · endur. {3}
 ui.survivors.meal_in	eats in {0}
 ui.survivors.no_job	no job
 ui.survivors.works_at	works at: {0}
-ui.interior.open	Interior: beds
-ui.interior.title	{0} — interior (lvl {1}, {2}×{3})
-ui.interior.status	Beds in camp: {0} · survivors: {1}
-ui.interior.selected	Placing: {0} {1} — {2}. Tap a cell (bottom-left corner)
-ui.interior.option	{0} {1}\n{2}
-ui.interior.rotate	Rotate: {0}
-ui.interior.remove	Remove (refund resources)
-ui.interior.remove_hint	Tap furniture to remove it
-ui.interior.close	Close
-ui.interior.door	Passage
+ui.interior.open	Furniture:\nplace, move
+ui.interior.title	{0}: furniture
+ui.interior.status	The room from above · beds in camp: {0}, people: {1}
+ui.interior.rotate	Turn
+ui.interior.remove	Remove
+ui.interior.close	Done
+ui.interior.door	Entrance
 ui.interior.arrange	Arrange furniture
-ui.interior.bed_limit	Can't place more beds at this House level
+ui.interior.bed_limit	No more than {0} beds fit here. Build a tent for new people.
 ui.interior.come_closer	Go to the House to arrange furniture
-ui.interior.no_room	Doesn't fit: goes past the walls
-ui.interior.blocked	Spot is taken (furniture or passage)
-ui.interior.no_resources	Not enough resources
-ui.interior.bed_in_use	The bed is in use: survivors would have nowhere to sleep
-ui.interior.stash_full	Storage is full — nowhere to return resources
+ui.interior.no_room	No space in the room. Move or remove something.
+ui.interior.blocked	It doesn't fit here: the spot is taken or it blocks the entrance.
+ui.interior.bed_in_use	Someone sleeps in this bed. Put another one first.
 ui.interior.cant	Not allowed
 furniture.bed.name	Bed
 ui.room.enter	Go inside
@@ -143,7 +138,6 @@ ui.tutorial.done	Done!
 ui.tutorial.meters	{0} m
 ui.tutorial.mouse_left	LMB
 ui.tutorial.move_keys	{key:move_up}\n{key:move_left} {key:move_down} {key:move_right}
-tutorial.need.task	Go on a raid for supplies
 tutorial.enter_house.task	Go into Grandpa's house
 tutorial.enter_house.hint.touch	Move with the stick on the left. At the door press "Open", then "Go inside".
 tutorial.enter_house.hint.pc	Move with {key:move_up} {key:move_left} {key:move_down} {key:move_right}. At the door press "Open" ({key:interact}), then "Go inside".
@@ -152,7 +146,7 @@ tutorial.quest_reward.hint	Open "Quests" and press "Claim reward".
 tutorial.first_raid.task	Set out on a raid
 tutorial.first_raid.hint	The house is empty. Press "RAID": the farm nearby has crates with food and boards. You already have a pistol.
 tutorial.unload.task	Take the loot to the storage
-tutorial.unload.hint	Go to the storage under the arrow and press "Store loot". You can't build with things that are still in the backpack.
+tutorial.unload.hint	Go to the storage under the arrow and press "Store loot".
 tutorial.pack_weapon.task	Take a weapon on the raid
 tutorial.pack_weapon.hint	"{0}" is in the storage. Open "RAID" and press "+" next to it.
 tutorial.pack_ammo.task	Take ammo
@@ -170,7 +164,7 @@ tutorial.night_prepare.hint	Grandpa wrote: "They come at night". Walk up to the 
 tutorial.night_report.task	Repair the fence
 tutorial.night_report.hint	It was damaged at night. Walk up to the broken spot and press "Repair".
 tutorial.build_workshop.task	Build the workshop
-tutorial.build_workshop.hint	It makes ammo, weapons and armor. Go to the large lot under the arrow.
+tutorial.build_workshop.hint	Go to the large lot under the arrow and pick "Workshop".
 tutorial.radio_tower.task	Turn on the broadcast
 tutorial.radio_tower.hint	Open the radio tower. People will come to the signal, but the dead and the raiders will hear it too.
 tutorial.radio_signal.task	Answer the signal
@@ -910,6 +904,7 @@ radio_event.cache_military.text	A short army report on an open frequency: "Suppl
 ui.broadcast.horde_risk	Zombies hear the air too: the horde is {0}% stronger (max +{1}%)
 ui.broadcast.horde_risk_off	Zombies hear the air too: while broadcasting, the horde grows stronger (up to +{0}%)
 ui.camp.workers	Workers {0}/{1}: {2} · {3}% faster
+ui.camp.workers_none	Works without people, faster with a helper (places: {0})
 ui.camp.workers_stat	({0} matters)
 ui.camp.worker_add	+ Worker: {0} (+{1}%)
 ui.camp.worker_none	No free survivors
@@ -1089,7 +1084,7 @@ ui.camp.branch_line	<b>{0}</b>: firepower vs horde {1}, vs raiders {2} · {3} {4
 ui.camp.upgrade_branch	Lvl {0}: {1}\n{2} · {3}
 ui.camp.refit	Refit: {0}\n{1} · {2}
 ui.camp.refit_with	Refit: {0} ({1})\n{2} · {3}
-ui.camp.upgrade_with	Lvl {0}: {1}\n{2} · {3}
+ui.camp.upgrade_with	Upgrade to lvl {0}\n<color=#e8d9a8>{1}</color>\n{2} · {3}
 ui.camp.upgrade_branch_with	Lvl {0}: <b>{1}</b> — {2}\n{3} · {5}\n{4}
 ui.camp.branch_stats	horde {0}, raiders {1}
 ui.camp.branch_upkeep	uses {0} {1} per fight
@@ -1795,13 +1790,13 @@ furniture.stove.name	Stove
 furniture.table.name	Table
 furniture.shelves.name	Supply shelves
 furniture.workbench.name	Workbench
-ui.furniture.beds	beds {0}
-ui.furniture.heating	heating wood −{0}%
-ui.furniture.mood	mood +{0} per meal
-ui.furniture.boxes	boxes: food +{0}, water +{1}
-ui.furniture.craft	crafting {0}% faster
-ui.furniture.count	(in camp {0}/{1})
-ui.interior.max_count	Can't place any more of this
+ui.furniture.beds	room for one more person
+ui.furniture.heating	burns {0}% less wood in winter
+ui.furniture.mood	people enjoy meals more (+{0})
+ui.furniture.boxes	storage holds more: food +{0}, water +{1}
+ui.furniture.craft	the workshop works {0}% faster
+ui.furniture.count	placed {0} of {1}
+ui.interior.max_count	You don't need more of these: already placed.
 ui.base.heating_label	{0} · {1}
 ui.truck.faster	{0}% faster
 ui.truck.loot	+{0}% loot
@@ -1847,7 +1842,7 @@ ui.attack.report_hard	The horde attacked at night — driven off, barely
 ui.base.backpack_full	Loot {0} items. No room: {1}\nUpgrade storage or recycle the extras
 ui.build.missing	Missing: {0}
 ui.build.missing_item	{0} {1}
-ui.build.where	{0}: {1}
+ui.build.where	{0}: look on raids at {1}
 ui.journal.trader	The trader has arrived
 ui.journal.visitor	A guest at the gate: {0}
 ui.journal.conflict	A quarrel in camp — check on the survivors
@@ -1973,3 +1968,115 @@ ui.defense.won	The horde is beaten back!
 ui.defense.won_hard	The horde is driven off, barely!
 ui.defense.fell	Willy is down. The guards are holding the camp...
 ui.defense.refilled	Took ammo and bandages from the storage
+ui.interior.rotate_key	Turn (R)
+ui.interior.remove_back	you get back: {0}
+ui.interior.new	Add something new
+ui.interior.price	Needs: {0}
+ui.interior.hint_idle	To move furniture, drag it around the room. New furniture is on the right.
+ui.interior.hint_empty	The room is empty. Pick something on the right and drag it into the room.
+ui.interior.hint_new	{0}: drag it into the room or tap a green square there.
+ui.interior.hint_piece	{0}: drag it to a new spot or tap a green square. It's free.
+ui.interior.placed	Done! {0}: {1}.
+ui.interior.moved	Moved.
+ui.interior.turned	Turned.
+ui.interior.removed	{0}: removed. You got back: {1}.
+ui.interior.no_turn	Can't turn it here: a wall or other furniture is in the way. Move it first.
+ui.interior.pick_first	First tap the furniture you want to turn.
+ui.interior.outside	Let go over the room to put it down.
+ui.interior.bed_next	Only {0} beds for now. Upgrade the House to level {1} for more.
+ui.furniture.have	placed {0}
+ui.craft.alone	Willy makes everything himself, nobody has to be assigned. When people join you, a helper will speed it up.
+ui.craft.alone_free	Willy makes everything himself. {0} can help and make it {1}% faster: the "+ Worker" button at the building.
+ui.craft.helped	Willy does the work, {0} helps: {1}% faster.
+ui.guide.built	Built! Here is what to do with it.
+ui.guide.why	What it's for
+ui.guide.do	What to do
+ui.guide.opens	Lets you build:
+ui.guide.opens_level	{0} (from level {1})
+ui.guide.need	What you need to build it
+ui.guide.need_level	What you need for level {0}
+ui.guide.have	{0}: need {2}, have {1}
+ui.guide.enough	enough
+ui.guide.where	look on raids: {0}
+ui.guide.where_own	your own building gives it: {0}
+ui.guide.where_raid	look on raids, in crates and cabinets
+guide.house.why	Willy and his people live here. Every new House level opens places for buildings and the buildings themselves.
+guide.house.do	Press "Upgrade" when you have the materials. This is what moves the camp forward.\nPress "Furniture" to place beds, a stove and shelves, or to move what is there.\nNeed more people? Put beds for them first.
+guide.storage.why	Everything you bring home is kept here. Food, water and ammo have their own boxes.
+guide.storage.do	Back from a raid? Come here and unload your loot.\nBefore a raid, take weapons, ammo and bandages from here: the "RAID" button.\nOut of space? Upgrade the storage.
+guide.garden.why	Food grows here. Without food people go hungry and sad.
+guide.garden.do	Wait until the food grows. Then come up and press "Collect".\nPress "+ Worker" and it grows faster.\nNothing grows in winter, so stock up in autumn.
+guide.well.why	Water gathers here. People drink every day and suffer without it.
+guide.well.do	Wait until the water gathers. Then come up and press "Collect".\nPress "+ Worker" and it gets faster.
+guide.woodpile.why	Wood piles up here. Almost every building needs it, and in winter it heats the camp.
+guide.woodpile.do	Wait until the wood piles up. Then come up and press "Collect".\nPress "+ Worker" and you get more wood.
+guide.workshop.why	Willy makes ammo, weapons, armor and weapon parts here. No need to hope you find them on a raid.
+guide.workshop.do	Open the workshop and press "Craft".\nPick an item and press "Craft" next to it. Willy works himself, nobody has to be assigned.\nWhen it's ready, come back and press "Collect".\nGot people? Press "+ Worker": a helper speeds it up.
+guide.infirmary.why	Willy heals his wounds here after raids, and injured people recover faster. Bandages and medkits are made here too.
+guide.infirmary.do	Is Willy hurt? Come up and press "Heal Willy fully".\nPress "Craft" to make bandages and medkits for raids.\nA helper ("+ Worker") speeds it up.
+guide.generator.why	The generator gives power. You can't build the radio tower without it, and the tower brings people to the camp.
+guide.generator.do	No need to switch it on, it runs by itself.\nNow build the radio tower on a small lot.
+guide.radio_tower.why	The tower calls people to the camp and picks up signals. People work, guard the base and go out for loot.
+guide.radio_tower.do	Open the tower and press "Turn on broadcast". It uses fuel.\nWhen guests come to the gate, talk to them and take them in. Each one needs a free bed.\nCaught a signal? Press "On Air" and decide what to do.\nThe dead hear the radio too, so the night horde gets stronger. Check the fence.
+guide.tent.why	The tent gives beds. You can take in as many people as you have beds.
+guide.tent.do	The beds are already inside, nothing to place.\nNow you can call people by radio or rescue them on raids.
+guide.wall.why	The palisade holds the horde at night. Where there is no fence, the dead walk straight into the camp.
+guide.wall.do	Build palisades on the other spots by the fence too, nearest first.\nAfter the night, walk along the fence and press "Repair" where it's broken.\nYou can put a trap in front of it: it weakens the horde for one night.
+guide.turret.why	The turret shoots the horde and raiders by itself at night.
+guide.turret.do	Keep ammo in the storage: the turret takes it from there. Without ammo it stays silent.\nBroken? Come up and press "Repair".\nAt the last level choose a flamethrower (against the horde) or a minigun (against raiders).
+guide.range.why	People learn to shoot straight at the range. A good shot guards the base better.
+guide.range.do	Open the range and press the name of the person you want to train.\nThey need rest after a lesson, then you can train them again.\nGive a good shot a weapon and put them on guard: the "Survivors" window.
+guide.truck.why	With the truck people travel for loot faster and bring back more.
+guide.truck.do	Open "Expeditions" and send someone: they take the truck by themselves.\nWatch the fuel in the storage, trips use it up.
+guide.watchtower.why	You can see far from the tower: you learn about attacks earlier, and a sniper helps the guards.
+guide.watchtower.do	Nothing to do, the tower works by itself.\nSee a horde warning? Repair the fence and check the ammo in the storage.
+guide.minefield.why	Mines weaken the horde before it reaches the fence.
+guide.minefield.do	Mines go off every night, and new ones are laid automatically from materials in the storage.\nMake sure those materials are in the storage.
+guide.trading_post.why	With the trading post the trader comes more often and brings more.
+guide.trading_post.do	Wait for the trader: when he comes, the "Trader" button appears.\nTrade what you don't need for what you lack.
+guide.hq.why	From the HQ your people hold outposts on locations. An outpost sends loot to the camp by itself.
+guide.hq.do	Open "Expeditions" and find a place where the boss is already beaten.\nSet up an outpost there and send people.
+ui.tutorial.why	Why: {0}
+tutorial.base_move.task	Take a walk around the yard
+tutorial.base_move.hint.touch	Put a finger on the circle at the bottom left and slide it where you want to go.
+tutorial.base_move.hint.pc	Hold {key:move_up}, {key:move_left}, {key:move_down} or {key:move_right}: up, left, down, right.
+tutorial.enter_house.why	this is your home, everything starts here.
+tutorial.enter_house.more	Walk where the yellow arrow points until a big button appears at the bottom. Press it, then "Go inside".
+tutorial.quest_reward.why	quests give you materials, food and ammo.
+tutorial.first_raid.why	planks and metal build the base, and food feeds people.
+tutorial.unload.why	your backpack gets empty, and things in the storage are safe even if Willy falls on a raid.
+tutorial.build_garden.why	people need to eat every day, and the garden feeds them.
+tutorial.build_wait.task	The garden is being built
+tutorial.build_wait.hint	{0} left. Building goes on by itself, look around meanwhile.
+tutorial.survivor_work.why	an idle person only eats, a working one helps the camp.
+tutorial.night_prepare.why	the horde comes at night. Where there is no fence, it gets into the camp.
+tutorial.need.task_for	{0}: raid first
+tutorial.need.more	Press "RAID", pick that place and search the crates and cabinets there. What you need is inside.
+tutorial.build.more	Follow the yellow arrow to the empty spot. When you are close, a big button appears at the bottom: press it and pick "{0}".
+tutorial.upgrade.more	Follow the yellow arrow, it's the {0}. Press the big button at the bottom, then "Upgrade".
+tutorial.build_well.task	Build a well
+tutorial.build_well.hint	Go to the small lot under the arrow and pick "Well".
+tutorial.build_well.why	people need water every day.
+tutorial.upgrade_house.task	Upgrade the House
+tutorial.upgrade_house.hint	Go to Grandpa's house and press "Upgrade to lvl 2".
+tutorial.upgrade_house.why	it opens new lots, the workshop and the infirmary.
+tutorial.furniture.task	Put a bed in the house
+tutorial.furniture.hint	Open the House and press "Furniture". You move and remove it there too.
+tutorial.furniture.why	a new person won't join the camp without a free bed.
+tutorial.build_workshop.why	Willy makes ammo, weapons and armor there himself.
+tutorial.craft_first.task	Make something in the workshop
+tutorial.craft_first.hint	Open the workshop under the arrow and press "Craft".
+tutorial.craft_first.hint.window	Press "Craft" next to an item. Willy will do it himself.
+tutorial.craft_first.hint.need	Nothing to make it from yet: go on a raid for metal and parts.
+tutorial.craft_first.why	your own ammo keeps you ready for any raid.
+tutorial.craft_take.task	Take what's ready
+tutorial.craft_take.hint	Willy is done. Open the building under the arrow and press "Collect".
+tutorial.build_infirmary.task	Build the infirmary
+tutorial.build_infirmary.hint	Go to the small lot under the arrow and pick "Infirmary".
+tutorial.build_infirmary.why	wounds take long to heal, and here Willy gets well at once.
+tutorial.build_generator.task	Build the generator
+tutorial.build_generator.hint	Go to the small lot under the arrow and pick "Generator".
+tutorial.build_generator.why	it powers the radio tower.
+tutorial.build_radio_tower.task	Build the radio tower
+tutorial.build_radio_tower.hint	Go to the small lot under the arrow and pick "Radio tower".
+tutorial.build_radio_tower.why	it calls new people to the camp.
