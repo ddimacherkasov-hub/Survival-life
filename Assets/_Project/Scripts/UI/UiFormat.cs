@@ -61,15 +61,18 @@ namespace SurvivalLife.UI
             return where.Length > 0 ? text + " · " + Loc.Format("ui.build.where", Loc.Get(first.nameKey), where) : text;
         }
 
-        /// <summary>Открытые локации, где лежит этот предмет: «Окрестности фермы, Свалка». Нигде — пусто.</summary>
-        public static string Places(ItemData item, GameSession session, ExpeditionSettings sources)
+        /// <summary>Открытые локации, где лежит этот предмет: «Окрестности фермы, Свалка». Нигде — пусто. limit — не больше стольких.</summary>
+        public static string Places(ItemData item, GameSession session, ExpeditionSettings sources, int limit = int.MaxValue)
         {
             var names = new List<string>();
             if (sources != null && item != null)
             {
                 foreach (SurvivalLife.Core.LocationData location in sources.SourcesOf(item, session.IsLocationUnlocked))
                 {
-                    names.Add(Loc.Get(location.nameKey));
+                    if (names.Count < limit)
+                    {
+                        names.Add(Loc.Get(location.nameKey));
+                    }
                 }
             }
             return string.Join(", ", names);

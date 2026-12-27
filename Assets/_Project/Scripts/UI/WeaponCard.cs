@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using SurvivalLife.Camp;
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
@@ -11,7 +13,7 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Характеристики оружия: полоски с числами и сравнение с другим стволом. На базе здесь же ставят и снимают обвесы.
+    /// Характеристики оружия: полоски с числами и сравнение с другим стволом. На базе здесь же делают, ставят и снимают обвесы.
     /// Открывают рюкзак (в рейде и на базе), сборы и Мастерская — <see cref="Show"/>. Ставится на тот же объект, что и экран.
     /// </summary>
     public class WeaponCard : MonoBehaviour, IEscapeWindow
@@ -73,6 +75,7 @@ namespace SurvivalLife.UI
         private int other;
         private bool canEdit;
         private GameObject dialog;
+        private CampController camp;
 
         public bool IsOpen => canvas != null && canvas.gameObject.activeSelf;
 
@@ -261,8 +264,9 @@ namespace SurvivalLife.UI
                     continue;
                 }
                 ItemData on = session.AttachmentIn(gun, slot);
-                ItemData spare = on == null ? Spare(gun, slot) : null;
-                ItemData shown = on ?? spare ?? session.Items.Items.FirstOrDefault(i2 => i2 != null && i2.attachSlot == slot && GameSession.Fits(gun, i2));
+                List<ItemData> parts = PartsFor(gun, slot);
+                ItemData spare = on == null ? parts.Find(p => session.CountOwned(p) > 0) : null;
+                ItemData shown = on ?? spare ?? parts.Find(CanMake) ?? parts.FirstOrDefault();
                 if (shown == null)
                 {
                     slots[i].Button.gameObject.SetActive(false);
@@ -272,17 +276,88 @@ namespace SurvivalLife.UI
                 AttachmentVisuals.Preview(slots[i].Icon, gun, shown);
                 slots[i].Icon.color = on != null ? Color.white : new Color(1f, 1f, 1f, 0.35f);
                 slots[i].Text.text = Loc.Get(shown.nameKey) + "\n<size=20>" +
-                                     Loc.Get(on != null ? "ui.weapon.attach_on" : spare != null ? "ui.weapon.attach_put" : "ui.weapon.attach_none") + "</size>";
+                                     (on != null ? Loc.Get("ui.weapon.attach_on") : spare != null ? Loc.Get("ui.weapon.attach_put") : MakeState(shown)) + "</size>";
                 slots[i].Button.interactable = canEdit;
                 slots[i].Button.image.color = on != null ? new Color(0.24f, 0.44f, 0.22f) : MenuUi.ButtonColor;
             }
         }
 
-        /// <summary>Обвес на это место, который лежит на складе.</summary>
-        private static ItemData Spare(WeaponData gun, AttachmentSlot slot)
+        private static List<ItemData> PartsFor(WeaponData gun, AttachmentSlot slot) =>
+            GameSession.Instance.Items.Items.Where(i => i != null && i.attachSlot == slot && GameSession.Fits(gun, i)).ToList();
+
+        /// <summary>Лагерь есть только на базе; в рейде обвесы не делают — null.</summary>
+        private CampController Camp => !canEdit ? null : camp != null ? camp : camp = FindAnyObjectByType<CampController>();
+
+        private bool CanMake(ItemData part)
+        {
+            if (Camp == null) return false;
+            CampController.PartOrder order = Camp.OrderOf(part);
+            return order.Unlocked && GameSession.Instance.HasForCamp(order.Recipe.cost);
+        }
+
+        /// <summary>Коротко на кнопке места: можно сделать, не хватает материалов или мал уровень Мастерской.</summary>
+        private string MakeState(ItemData part)
+        {
+            if (Camp == null) return Loc.Get("ui.weapon.attach_empty");
+            CampController.PartOrder order = Camp.OrderOf(part);
+            if (order.Recipe == null) return Loc.Get("ui.weapon.attach_empty");
+            return !order.Unlocked ? UiFormat.Warning(Loc.Format("ui.weapon.attach_locked", Loc.Get(order.Building.nameKey), order.Recipe.minLevel))
+                : Loc.Get(CanMake(part) ? "ui.weapon.attach_make" : "ui.weapon.attach_short");
+        }
+
+        /// <summary>Под числами обвеса: стоит он, есть в запасе или как его сделать — цена, чего не хватает и где искать, что открыть.</summary>
+        private string PartInfo(ItemData part, bool on, int spares)
+        {
+            if (on) return Colored(Loc.Get("ui.weapon.part_on"));
+            GameSession session = GameSession.Instance;
+            var text = new StringBuilder();
+            ItemData old = session.AttachmentIn(item.weapon, part.attachSlot);
+            string swap = old != null ? "\n" + Loc.Format("ui.weapon.part_old", Loc.Get(old.nameKey)) : string.Empty;
+            if (spares > 0) return Colored(Loc.Format("ui.weapon.part_stock", spares)) + swap;
+            CampController.PartOrder order = Camp != null ? Camp.OrderOf(part) : default;
+            if (order.Recipe == null) return Loc.Format("ui.weapon.part_stock", 0);
+
+            string building = Loc.Get(order.Building.nameKey);
+            if (order.InWork.Active)
+            {
+                text.Append(Colored(order.InWork.Ready ? Loc.Format("ui.weapon.part_ready", building)
+                    : Loc.Format("ui.weapon.part_in_work", building, UiFormat.Time(order.InWork.RemainingSeconds)))).Append('\n');
+            }
+            if (!order.Unlocked)
+            {
+                text.Append(UiFormat.Warning(order.Level > 0
+                    ? Loc.Format("ui.weapon.part_level", building, order.Recipe.minLevel, order.Level)
+                    : Loc.Format("ui.weapon.part_build", building, order.Recipe.minLevel))).Append('\n');
+            }
+            text.Append(Loc.Format("ui.weapon.part_cost", UiFormat.Cost(order.Recipe.cost, session)));
+            if (!order.Unlocked) return text.ToString();
+            if (session.HasForCamp(order.Recipe.cost))
+            {
+                text.Append('\n').Append(Loc.Get("ui.weapon.part_pay")).Append(swap);
+                if (!OwnsGun()) text.Append('\n').Append(UiFormat.Warning(Loc.Get("ui.weapon.part_no_gun")));
+                return text.ToString();
+            }
+            ExpeditionController expeditions = Camp.GetComponent<ExpeditionController>();
+            foreach (ItemStack stack in order.Recipe.cost)
+            {
+                int lack = stack.count - session.CountForCamp(stack.item);
+                if (lack <= 0) continue;
+                string places = UiFormat.Places(stack.item, session, expeditions != null ? expeditions.Settings : null, 3);
+                text.Append('\n').Append(Loc.Format("ui.weapon.part_lack", Loc.Get(stack.item.nameKey), lack,
+                    places.Length > 0 ? Loc.Format("ui.guide.where", places) : Loc.Get("ui.guide.where_raid")));
+            }
+            return text.ToString();
+        }
+
+        private static string Colored(string text) => "<color=#" + ColorUtility.ToHtmlStringRGB(BetterColor) + ">" + text + "</color>";
+
+        /// <summary>Есть ли у игрока такой ствол любого уровня: карточку открывают и из рецептов Мастерской.</summary>
+        private bool OwnsGun()
         {
             GameSession session = GameSession.Instance;
-            return session.Items.Items.FirstOrDefault(i => i != null && i.attachSlot == slot && GameSession.Fits(gun, i) && session.CountInStash(i) > 0);
+            string family = item.weapon.Family;
+            return family == Inventory.StarterWeaponId ||
+                   session.Items.Items.Any(i => i != null && i.weapon != null && i.weapon.Family == family && session.CountOwned(i) > 0);
         }
 
         private void TapSlot(int index)
@@ -304,16 +379,14 @@ namespace SurvivalLife.UI
         /// <summary>Всё, что ставится на это место: картинка, числа «без него › с ним» и кнопка. Магазинов два — два столбца.</summary>
         private void ShowParts(AttachmentSlot slot)
         {
-            GameSession session = GameSession.Instance;
-            List<ItemData> parts = session.Items.Items
-                .Where(i => i != null && i.attachSlot == slot && GameSession.Fits(item.weapon, i)).ToList();
+            List<ItemData> parts = PartsFor(item.weapon, slot);
             dialog = MenuUi.Dim(canvas.transform, 0.78f);
-            Transform panel = MenuUi.Panel(dialog.transform, "Attachment", new Vector2(parts.Count * 470f + 90f, 730f)).transform;
+            Transform panel = MenuUi.Panel(dialog.transform, "Attachment", new Vector2(parts.Count * 470f + 90f, 880f)).transform;
             for (int i = 0; i < parts.Count; i++)
             {
                 ShowPart(panel, parts[i], (i - (parts.Count - 1) * 0.5f) * 470f);
             }
-            MenuUi.Button(panel, "Back", Loc.Get("ui.common.close"), new Vector2(0f, -297f), new Vector2(256f, 80f), HidePart, null, 30);
+            MenuUi.Button(panel, "Back", Loc.Get("ui.common.close"), new Vector2(0f, -372f), new Vector2(256f, 80f), HidePart, null, 30);
         }
 
         private void ShowPart(Transform panel, ItemData part, float x)
@@ -322,14 +395,14 @@ namespace SurvivalLife.UI
             WeaponData gun = item.weapon;
             AttachmentSlot slot = part.attachSlot;
             bool on = session.AttachmentIn(gun, slot) == part;
-            int spares = session.CountInStash(part);
-            Text name = MenuUi.Heading(panel, "Name", Loc.Get(part.nameKey), 34, TextAnchor.MiddleCenter, new Vector2(x, 306f), new Vector2(440f, 60f));
+            int spares = session.CountOwned(part);
+            Text name = MenuUi.Heading(panel, "Name", Loc.Get(part.nameKey), 34, TextAnchor.MiddleCenter, new Vector2(x, 381f), new Vector2(440f, 60f));
             name.resizeTextForBestFit = true;
             name.resizeTextMinSize = 20;
             name.resizeTextMaxSize = 34;
             var picture = new GameObject("Preview", typeof(RectTransform), typeof(RawImage));
             picture.transform.SetParent(panel, false);
-            MenuUi.Rect(picture, Vector2.one * 0.5f, Vector2.one * 0.5f, new Vector2(x, 168f), new Vector2(272f, 204f));
+            MenuUi.Rect(picture, Vector2.one * 0.5f, Vector2.one * 0.5f, new Vector2(x, 243f), new Vector2(272f, 204f));
             AttachmentVisuals.Preview(picture.GetComponent<RawImage>(), gun, part);
 
             WeaponStats before = WeaponStats.With(gun, slot, null);
@@ -338,7 +411,7 @@ namespace SurvivalLife.UI
             void Change(string key, float from, float to, bool lessIsBetter, string suffix = "")
             {
                 if (Mathf.Approximately(from, to)) return;
-                float y = 32f - row++ * 44f;
+                float y = 107f - row++ * 44f;
                 MenuUi.Label(panel, "Stat", Loc.Get("ui.weapon." + key), 26, TextAnchor.MiddleLeft, new Vector2(x - 120f, y), new Vector2(190f, 42f));
                 MenuUi.Label(panel, "Before", from.ToString("0.##") + suffix, 26, TextAnchor.MiddleRight, new Vector2(x + 28f, y), new Vector2(110f, 42f));
                 MenuUi.Label(panel, "After", "›  " + to.ToString("0.##") + suffix, 28, TextAnchor.MiddleLeft, new Vector2(x + 164f, y), new Vector2(140f, 42f),
@@ -352,18 +425,23 @@ namespace SurvivalLife.UI
             Change("damage", before.Damage, after.Damage, false);
             Change("reload", before.ReloadTime, after.ReloadTime, true, Loc.Get("ui.weapon.seconds"));
 
-            MenuUi.Label(panel, "Stock", on ? Loc.Get("ui.weapon.part_on") : Loc.Format("ui.weapon.part_stock", spares), 24, TextAnchor.MiddleCenter,
-                new Vector2(x, -132f), new Vector2(440f, 40f), on || spares > 0 ? BetterColor : MenuUi.DimTextColor);
-            Button action = MenuUi.Button(panel, on ? "Remove" : "Fit", Loc.Get(on ? "ui.weapon.remove_part" : "ui.weapon.fit_part"),
-                new Vector2(x, -198f), new Vector2(300f, 84f), () =>
+            Text info = MenuUi.Label(panel, "Stock", PartInfo(part, on, spares), 24, TextAnchor.MiddleCenter, new Vector2(x, -83f), new Vector2(444f, 250f));
+            info.resizeTextForBestFit = true;
+            info.resizeTextMinSize = 16;
+            info.resizeTextMaxSize = 24;
+            bool make = !on && spares == 0;
+            Button action = MenuUi.Button(panel, on ? "Remove" : make ? "Make" : "Fit",
+                Loc.Get(on ? "ui.weapon.remove_part" : make ? "ui.weapon.make_part" : "ui.weapon.fit_part"),
+                new Vector2(x, -266f), new Vector2(380f, 84f), () =>
                 {
                     if (!canEdit || dialog == null) return;
-                    bool done = on ? session.Detach(gun, slot) : session.Attach(gun, part);
+                    bool done = on ? session.Detach(gun, slot) : make ? Camp != null && Camp.TryCraftOnGun(gun, part) : session.Attach(gun, part);
                     HidePart();
                     Refresh();
                     if (!done && on) attachHint.text = UiFormat.Warning(Loc.Get("ui.weapon.attach_full"));
+                    else if (done && !on) attachHint.text = Colored(Loc.Format("ui.weapon.part_done", Loc.Get(part.nameKey)));
                 }, on ? (Color?)null : new Color(0.24f, 0.44f, 0.22f), 30);
-            action.interactable = on || spares > 0;
+            action.interactable = !make || CanMake(part);
         }
 
         // ---------- Построение ----------

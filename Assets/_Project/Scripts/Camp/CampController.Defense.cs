@@ -394,7 +394,8 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>
-        /// Патроны на нападение со склада: сейчас их тратит только снайпер на вышке, турелям они не нужны. Возвращает, сколько
+        /// Патроны на нападение со склада для построек, у которых задан ammoItem. Сейчас таких нет: ни турелям, ни снайперу, ни
+        /// охране патроны не нужны (решение ddimacherkasov-hub, 27.12). Возвращает, сколько
         /// потрачено; в <paramref name="silent"/> — участки, которые не заряжены.
         /// </summary>
         public int SpendDefenseAmmo(List<string> silent = null)
@@ -417,13 +418,13 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>
-        /// Огонь турели или вышки, когда ночной бой уже идёт (патроны вышки списаны в начале). Разрушенная не стреляет, и та,
+        /// Огонь турели или вышки, когда ночной бой уже идёт (патроны, если они нужны, списаны в начале). Разрушенная не стреляет, и та,
         /// которой не хватило патронов, — тоже, даже если игру закрыли посреди боя.
         /// </summary>
         public int LoadedFirePower(BuildingLot lot)
         {
             BuildingLevel level = LevelData(GetState(lot));
-            return level == null || IsBroken(lot) || Session.Camp.attack.battleSilent.Contains(lot.Id)
+            return level == null || IsBroken(lot) || level.ammoItem != null && Session.Camp.attack.battleSilent.Contains(lot.Id)
                 ? 0
                 : level.defensePower;
         }

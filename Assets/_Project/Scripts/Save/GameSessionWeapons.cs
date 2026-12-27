@@ -83,13 +83,43 @@ namespace SurvivalLife.Save
             item != null && item.category == ItemCategory.Attachment && Array.IndexOf(gun.attachmentSlots, item.attachSlot) >= 0 &&
             (item.attachment.magazineKind != MagazineKind.Extended || gun.extendedMagazine > 0);
 
-        /// <summary>Поставить обвес со склада. Прежний на этом месте возвращается на склад.</summary>
+        /// <summary>Поставить свой обвес: со склада, а если там нет — из рюкзака. Прежний на этом месте возвращается на склад.</summary>
         public bool Attach(WeaponData gun, ItemData item)
         {
-            if (!Fits(gun, item) || RemoveFromStash(item, 1) == 0)
+            if (!Fits(gun, item) || AttachmentIn(gun, item.attachSlot) == item)
             {
                 return false;
             }
+            if (RemoveFromStash(item, 1) == 0)
+            {
+                if (TakeCarried(item, 1) == 0)
+                {
+                    return false;
+                }
+                CarriedChanged?.Invoke();
+            }
+            PutOn(gun, item);
+            return true;
+        }
+
+        /// <summary>
+        /// Сделать обвес и сразу поставить: цена списывается как у всех дел лагеря (рюкзак, потом склад), сам обвес через склад
+        /// не проходит, так что полный склад не мешает. Открыт ли рецепт, проверяет лагерь (CampController.TryCraftOnGun).
+        /// </summary>
+        public bool CraftOnGun(WeaponData gun, ItemData item, List<ItemStack> cost)
+        {
+            if (!Fits(gun, item) || AttachmentIn(gun, item.attachSlot) == item || !TryPayForCamp(cost))
+            {
+                return false;
+            }
+            AddStat(StatCrafted, 1, false);
+            AddStat(StatCraftBatches, 1, false);
+            PutOn(gun, item);
+            return true;
+        }
+
+        private void PutOn(WeaponData gun, ItemData item)
+        {
             ItemData old = AttachmentIn(gun, item.attachSlot);
             if (!attachments.TryGetValue(gun.Family, out List<ItemData> list))
             {
@@ -104,7 +134,6 @@ namespace SurvivalLife.Save
             }
             AttachmentsChanged?.Invoke();
             Save();
-            return true;
         }
 
         /// <summary>Снять обвес на склад. false — на складе нет места.</summary>

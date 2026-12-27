@@ -655,7 +655,7 @@ ui.attack.report_ok	Got it
 ui.attack.debug_now	Horde at the gate (debug)
 ui.attack.debug_battle	Horde battle now (debug)
 chatter.battle.1	They're coming! Hold the wall!
-chatter.battle.2	Ammo! Where's the ammo?!
+chatter.battle.2	Reloading! Cover me!
 chatter.battle.3	Left, more on the left!
 chatter.battle.4	Keep them away from the gate!
 chatter.battle.5	So many of them...
@@ -981,8 +981,8 @@ ui.gear.stash_full	Storage is full — nowhere to put it.
 ui.gear.equipped	Equipped: {0}.
 ui.gear.guard_on	To guard duty ({0}/{1})
 ui.gear.guard_off	Remove from guard duty
-ui.gear.guard_ok	On guard: sleeps by day, stands watch by the fence at night.
-ui.gear.guard_no_weapon	Guard duty requires a weapon.
+ui.gear.guard_ok	On guard: sleeps by day, stands watch by the fence at night. Needs no ammo.
+ui.gear.guard_no_weapon	Guard duty requires a weapon. Just give a gun, no ammo needed.
 ui.gear.guard_full	Guard duty is full ({0}).
 ui.gear.guard_lost	No weapon — removed from guard duty.
 ui.gear.guard_power	guard power {0}
@@ -1878,7 +1878,7 @@ ui.outposts.fortify	Fortify
 ui.outposts.found	Outpost
 ui.outposts.recall	Recall
 # 18.12: правки по плейтесту
-ui.gear.starter_gift	Oh, something was lying around in storage! {0} gets a pistol, and {1} 9 mm rounds go to storage.
+ui.gear.starter_gift	Oh, something was lying around in storage! {0} gets a pistol. Your people need no ammo; the {1} 9 mm rounds in storage are for Willy.
 ui.attack.report_hard	The horde attacked at night — driven off, barely
 ui.base.backpack_full	Loot {0} items. No room: {1}\nUpgrade storage or recycle the extras
 ui.build.missing	Missing: {0}
@@ -1914,16 +1914,30 @@ ui.weapon.metres	 m
 ui.weapon.seconds	 s
 ui.weapon.compare	Compare with:
 ui.weapon.attachments	Attachments
-ui.weapon.attach_hint	Tap to fit or remove. Made in the Workshop
+ui.weapon.attach_hint	Tap a slot: craft, fit or remove an attachment right here
 ui.weapon.spread	Spread
 ui.weapon.remove_part	Remove
 ui.weapon.fit_part	Fit
 ui.weapon.part_on	Fitted
-ui.weapon.part_stock	In storage: {0}
+ui.weapon.part_stock	You have: {0}
 ui.weapon.attach_base	Fitted and removed at the base
 ui.weapon.attach_on	fitted
 ui.weapon.attach_put	fit
-ui.weapon.attach_none	none in stash
+ui.weapon.attach_empty	empty
+ui.weapon.attach_make	can be crafted
+ui.weapon.attach_short	few materials
+ui.weapon.attach_locked	{0} lvl {1}
+ui.weapon.make_part	Craft and fit
+ui.weapon.part_cost	Cost: {0}
+ui.weapon.part_pay	Fitted at once, no waiting. Materials come from the backpack first, then from storage
+ui.weapon.part_lack	{0}: {1} short, {2}
+ui.weapon.part_level	Needs {0} lvl {1}, yours is lvl {2}. Upgrade it
+ui.weapon.part_build	Needs {0} lvl {1}. Build it first
+ui.weapon.part_in_work	One is being made, {0}: {1} left
+ui.weapon.part_ready	One is ready, collect it: {0}
+ui.weapon.part_old	Goes to storage: {0}
+ui.weapon.part_no_gun	You don't have this gun yet, the attachment will wait for it
+ui.weapon.part_done	Done, now on the weapon: {0}
 ui.weapon.attach_full	No room in the stash to put it back
 ui.craft.weapon_change	damage {0} → {1} · reload {2} → {3} s
 item.shotgun_2.name	Shotgun, lvl 2
@@ -1970,7 +1984,7 @@ item.att_magazine.name	Extended magazine
 item.att_magazine.desc	Many more rounds, slightly slower reload.
 item.att_magazine_quick.name	Quick-release magazine
 item.att_magazine_quick.desc	The biggest magazine, and it swaps faster than the standard one.
-ui.craft.attachment	Weapon attachment
+ui.craft.attachment	A spare. Right on the gun it is instant
 item.katana.name	Katana
 item.katana.desc	Fast and quiet. A wounded enemy keeps bleeding, armour or not.
 ui.weapon.bleed	Bleeding
@@ -2052,7 +2066,7 @@ guide.well.do	Wait until the water gathers. Then come up and press "Collect".\nP
 guide.woodpile.why	Wood piles up here. Almost every building needs it, and in winter it heats the camp.
 guide.woodpile.do	Wait until the wood piles up. Then come up and press "Collect".\nPress "+ Worker" and you get more wood.
 guide.workshop.why	Willy makes ammo, weapons, armor and weapon parts here. No need to hope you find them on a raid.
-guide.workshop.do	Open the workshop and press "Craft".\nPick an item and press "Craft" next to it. Willy works himself, nobody has to be assigned.\nWhen it's ready, come back and press "Collect".\nGot people? Press "+ Worker": a helper speeds it up.
+guide.workshop.do	Open the workshop and press "Craft".\nPick an item and press "Craft" next to it. Willy works himself, nobody has to be assigned.\nWhen it's ready, come back and press "Collect".\nGot people? Press "+ Worker": a helper speeds it up.\nMake sights, silencers and magazines right on the gun: tap its icon with the yellow "i". No waiting.
 guide.infirmary.why	Willy heals his wounds here after raids, and injured people recover faster. Bandages and medkits are made here too.
 guide.infirmary.do	Is Willy hurt? Come up and press "Heal Willy fully".\nPress "Craft" to make bandages and medkits for raids.\nA helper ("+ Worker") speeds it up.
 guide.generator.why	The generator gives power. You can't build the radio tower without it, and the tower brings people to the camp.
@@ -2070,7 +2084,7 @@ guide.range.do	Open the range and press the name of the person you want to train
 guide.truck.why	With the truck people travel for loot faster and bring back more.
 guide.truck.do	Open "Expeditions" and send someone: they take the truck by themselves.\nWatch the fuel in the storage, trips use it up.
 guide.watchtower.why	You can see far from the tower: you learn about attacks earlier, and a sniper helps the guards.
-guide.watchtower.do	Keep rifle ammo in the storage: the sniper uses it. The tower does the rest by itself.\nSee a horde warning? Repair the fence and check the ammo in the storage.
+guide.watchtower.do	The sniper shoots without any ammo from you.\nSee a horde warning? Repair the fence and give your guards guns. They need no ammo either.
 guide.minefield.why	Mines weaken the horde before it reaches the fence.
 guide.minefield.do	Mines go off every night, and new ones are laid automatically from materials in the storage.\nMake sure those materials are in the storage.
 guide.trading_post.why	With the trading post the trader comes more often and brings more.

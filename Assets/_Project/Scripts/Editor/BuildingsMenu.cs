@@ -474,7 +474,7 @@ namespace SurvivalLife.EditorTools
                     },
                 },
                 // ---------- Застава у дороги (18.12): открывается после финала истории деда ----------
-                // Сторожевая вышка: снайпер (огонь, винтовочные патроны), прожектор (огонь охраны +), обзор (предупреждение раньше)
+                // Сторожевая вышка: снайпер (огонь, патроны ему не нужны), прожектор (огонь охраны +), обзор (предупреждение раньше)
                 new Spec
                 {
                     Id = CampController.WatchtowerId, DevName = "Сторожевая вышка", Category = BuildingCategory.Defense,
@@ -482,9 +482,9 @@ namespace SurvivalLife.EditorTools
                     Levels = new[]
                     {
                         new LevelSpec { Cost = C(("wood", 40), ("metal", 30), ("parts", 10)), Time = 900f, Defense = 300f,
-                            Fire = 10, Ammo = "ammo_rifle", AmmoPerAttack = 6, GuardFire = 0.25f, WarnHours = 6f },
+                            Fire = 10, GuardFire = 0.25f, WarnHours = 6f },
                         new LevelSpec { Cost = C(("wood", 30), ("metal", 60), ("parts", 20)), Time = 1800f, Defense = 500f,
-                            Fire = 16, Ammo = "ammo_rifle", AmmoPerAttack = 8, GuardFire = 0.5f, WarnHours = 12f },
+                            Fire = 16, GuardFire = 0.5f, WarnHours = 12f },
                     },
                 },
                 // Минное поле: каждую ночь снимает силу орды, но мины надо перезаряжать (металл и топливо)
