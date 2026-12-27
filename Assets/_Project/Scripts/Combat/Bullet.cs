@@ -109,7 +109,7 @@ namespace SurvivalLife.Combat
             }
             if (flying)
             {
-                Sweep(from, (to - from).normalized, Vector3.Distance(from, to));
+                Sweep(from, (to - from).normalized, Vector3.Distance(from, to), false);
             }
         }
 
@@ -200,11 +200,18 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>Пройти отрезок и попасть во всё, что на нём. true — пуля на нём и осталась.</summary>
-        private bool Sweep(Vector3 origin, Vector3 along, float remaining)
+        /// <param name="checkStart">Искать врага и в самом начале отрезка. У стрелка — нет: там может быть враг за спиной.</param>
+        private bool Sweep(Vector3 origin, Vector3 along, float remaining, bool checkStart = true)
         {
             // Несколько проверок за раз — бронебойная пуля может пробить цель и лететь дальше
             for (int guard = 0; guard < 6 && remaining > 0.0001f; guard++)
             {
+                // Враг сам набежал на пулю между кадрами: она уже внутри него, а луч не видит коллайдер, в котором начался
+                if ((checkStart || guard > 0) && HitInside(origin, along))
+                {
+                    return true;
+                }
+
                 // «Толстая» пуля: задела цель краем (hitRadius) — попадание. Так легче по мелким (личинки, бочки)
                 if (!Physics.SphereCast(origin, hitRadius, along, out RaycastHit hit, remaining,
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -218,8 +225,25 @@ namespace SurvivalLife.Combat
                 {
                     return true;
                 }
-                origin = hit.point + along * 0.02f;
+                // Дальше от середины пули, а не от точки касания: иначе после пробития она уходит вбок
+                origin += along * (hit.distance + 0.02f);
                 remaining -= hit.distance + 0.02f;
+            }
+            return false;
+        }
+
+        /// <summary>Пуля уже внутри живого врага. Стены так не ищем: в них она упирается лучом. true — пуля в нём и осталась.</summary>
+        private bool HitInside(Vector3 at, Vector3 along)
+        {
+            int count = Physics.OverlapSphereNonAlloc(at, hitRadius, touching, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Health health = HealthOf(touching[i], out Hitbox hitbox);
+                if (health != null && health.Team == Team.Enemy && health.IsAlive && health != lastHit &&
+                    HitTarget(touching[i], health, hitbox, at, -along))
+                {
+                    return true;
+                }
             }
             return false;
         }

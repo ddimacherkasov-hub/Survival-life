@@ -1163,7 +1163,7 @@ namespace SurvivalLife.EditorTools
             boss.transform.position = new Vector3(0f, s, BossStartZ);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             var capsule = boss.AddComponent<CapsuleCollider>();
-            capsule.radius = 0.4f * s;
+            capsule.radius = 0.6f * s; // шире тела: полы халата и раскинутые руки тоже ловят пули
             capsule.height = 2f * s;
 
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
