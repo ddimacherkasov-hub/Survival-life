@@ -177,20 +177,6 @@ namespace SurvivalLife.EditorTools
             CreateWallAlongX(dividers, "Divider_Top", 116f, -w, w,
                 new[] { (-88f, 8f), (-30f, 8f), (0f, 8f), (28f, 8f), (80f, 6f) }, m.Fence, 2.5f);
 
-            CreateTestLoot(ctx, new (string, int, Vector3)[]
-            {
-                ("acid_grenade", 6, new Vector3(-3f, 0.35f, -212f)),
-                ("rifle", 1, new Vector3(-4.5f, 0.35f, -212f)),
-                ("ammo_rifle_ap", 40, new Vector3(-6f, 0.35f, -212f)),
-                ("shotgun", 1, new Vector3(3f, 0.35f, -212f)),
-                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -212f)),
-                ("molotov", 3, new Vector3(6f, 0.35f, -212f)),
-                ("medkit", 3, new Vector3(0f, 0.35f, -210.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
-            });
             DressOilDepot(environment); // модели, земля, свет (OilDepotModels.cs); кубики остаются коллайдерами
             Debug.Log("[Survival Life] Нефтебаза: ящиков " + crates.Value + ".");
         }

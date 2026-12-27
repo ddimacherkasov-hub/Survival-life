@@ -167,20 +167,6 @@ namespace SurvivalLife.EditorTools
 
             DressAmusementPark(environment); // модели, земля, свет (AmusementParkModels.cs)
 
-            CreateTestLoot(ctx, new (string, int, Vector3)[]
-            {
-                ("molotov", 4, new Vector3(-3f, 0.35f, -212f)),
-                ("grenade", 4, new Vector3(-4.5f, 0.35f, -212f)),
-                ("rifle", 1, new Vector3(-6f, 0.35f, -212f)),
-                ("ammo_rifle", 40, new Vector3(-7.5f, 0.35f, -212f)),
-                ("shotgun", 1, new Vector3(3f, 0.35f, -212f)),
-                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -212f)),
-                ("medkit", 3, new Vector3(0f, 0.35f, -210.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
-            });
             Debug.Log("[Survival Life] Луна-парк: ящиков " + crates.Value + ", громкоговорителей в парке " + mapSpeakers.Count + ".");
         }
 

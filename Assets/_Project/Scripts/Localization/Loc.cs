@@ -1258,6 +1258,7 @@ namespace SurvivalLife.Localization
             { "ui.location.locked_radio", "Нужны все детали радио в вышке: {0} из {1}" },
             { "ui.location.locked_visit", "Закрыто: сначала вернись живым с локации «{0}»" },
             { "ui.location.locked_boss", "Закрыто: сначала победи {0}" },
+            { "ui.location.finished", "Закрыто: обучение пройдено, на ферме больше делать нечего" },
             { "ui.location.locked_scout", "Закрыто: сначала выследите, где их лагерь" },
             { "ui.location.stolen", "Там ваше: {0}" },
             { "ui.location.stolen_more", "и ещё {0}" },

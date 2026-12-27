@@ -464,6 +464,10 @@ namespace SurvivalLife.UI
             {
                 builder.Append(UiFormat.Warning(LockedText(location)));
             }
+            else if (session.IsLocationFinished(location))
+            {
+                builder.Append(UiFormat.Warning(Loc.Get("ui.location.finished")));
+            }
             else if (!location.HasScene)
             {
                 builder.Append(UiFormat.Warning(Loc.Get("ui.location.in_development")));

@@ -162,20 +162,6 @@ namespace SurvivalLife.EditorTools
             CreateWallAlongX(dividers, "Divider_North", 114f, -w, w,
                 new[] { (-80f, 8f), (-30f, 8f), (10f, 8f), (40f, 8f), (90f, 6f) }, m.Concrete, 2.5f);
 
-            CreateTestLoot(ctx, new (string, int, Vector3)[]
-            {
-                ("molotov", 6, new Vector3(-3f, 0.35f, -212f)),
-                ("ammo_rifle_inc", 30, new Vector3(-4.5f, 0.35f, -212f)),
-                ("rifle", 1, new Vector3(-6f, 0.35f, -212f)),
-                ("shotgun", 1, new Vector3(3f, 0.35f, -212f)),
-                ("ammo_shotgun_inc", 24, new Vector3(4.5f, 0.35f, -212f)),
-                ("grenade", 4, new Vector3(6f, 0.35f, -212f)),
-                ("medkit", 3, new Vector3(0f, 0.35f, -210.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
-            });
             DressTreatmentPlant(environment); // модели, земля, кислота, свет (TreatmentPlantModels.cs); кубики остаются коллайдерами
             Debug.Log("[Survival Life] Очистные: ящиков " + crates.Value + ", кладок по карте " + clutchSpots.Count + ".");
         }

@@ -205,20 +205,6 @@ namespace SurvivalLife.EditorTools
                 new[] { (-70f, 6f), (-20f, 6f), (31f, 10f), (90f, 6f) }, m.Fence, 2.2f);
             CreateWallAlongX(dividers, "Divider_Helipad", 190f, -w, w, new[] { (-60f, 8f), (0f, 8f), (31f, 10f) }, m.Fence, 2.2f);
 
-            CreateTestLoot(ctx, new (string, int, Vector3)[]
-            {
-                ("rifle", 1, new Vector3(-3f, 0.35f, -212f)),
-                ("ammo_rifle", 40, new Vector3(-4.5f, 0.35f, -212f)),
-                ("ammo_rifle_ap", 20, new Vector3(-6f, 0.35f, -212f)),
-                ("shotgun", 1, new Vector3(3f, 0.35f, -212f)),
-                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -212f)),
-                ("grenade", 3, new Vector3(6f, 0.35f, -212f)),
-                ("medkit", 3, new Vector3(0f, 0.35f, -210.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
-            });
             DressHospital(environment); // модели, полы, свет (HospitalModels.cs); кубики остаются коллайдерами
             Debug.Log("[Survival Life] Больница: ящиков " + crates.Value + ", ламп " + lamps.Count + ", точек Крикуна " +
                       fleePoints.Count + ".");

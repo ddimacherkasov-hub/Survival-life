@@ -169,20 +169,6 @@ namespace SurvivalLife.EditorTools
             });
             DressMeatPlant(environment); // модели, полы, свет и окрестности поверх кубиков, вызывать последним (MeatPlantModels.cs)
 
-            CreateTestLoot(ctx, new (string, int, Vector3)[]
-            {
-                ("rifle", 1, new Vector3(-3f, 0.35f, -212f)),
-                ("ammo_rifle_ap", 40, new Vector3(-4.5f, 0.35f, -212f)),
-                ("ammo_pistol_ap", 36, new Vector3(-6f, 0.35f, -212f)),
-                ("grenade", 4, new Vector3(3f, 0.35f, -212f)),
-                ("shotgun", 1, new Vector3(4.5f, 0.35f, -212f)),
-                ("ammo_shotgun", 24, new Vector3(6f, 0.35f, -212f)),
-                ("medkit", 3, new Vector3(0f, 0.35f, -210.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
-            });
             Debug.Log("[Survival Life] Мясокомбинат: ящиков " + crates.Value + ", мест для ключа " + keySpots.Count + ".");
         }
 
@@ -776,28 +762,6 @@ namespace SurvivalLife.EditorTools
             JunkCrate(hall, ctx, crates, new Vector3(-82f, 0f, 150f));
             JunkCrate(hall, ctx, crates, new Vector3(-90f, 0f, 195f));
             CreateBox("Pallets_NW", new Vector3(-76f, 0.6f, 180f), new Vector3(2f, 1.2f, 1.6f), m.Pallet, hall);
-        }
-
-        /// <summary>Тестовое снаряжение у старта: только при запуске сцены напрямую (см. DevTestLoot).</summary>
-        private static void CreateTestLoot(EnvContext ctx, (string id, int amount, Vector3 position)[] entries)
-        {
-            var test = new GameObject("TestLoot (только при запуске сцены напрямую)").transform;
-            test.gameObject.AddComponent<DevTestLoot>();
-            foreach (var t in entries)
-            {
-                ItemData item = ctx.Items.GetById(t.id);
-                if (item == null)
-                {
-                    continue;
-                }
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(ctx.PickupPrefab.gameObject, test);
-                go.name = "Pickup_" + t.id;
-                go.transform.position = t.position;
-                var so = new SerializedObject(go.GetComponent<ItemPickup>());
-                so.FindProperty("item").objectReferenceValue = item;
-                so.FindProperty("amount").intValue = t.amount;
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
         }
 
         // ---------- Мясник ----------

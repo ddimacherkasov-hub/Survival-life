@@ -57,7 +57,10 @@ namespace SurvivalLife.Player
             Changed?.Invoke();
         }
 
-        /// <summary>Выход из рейда: опыт за рейд + бонус за выход → герою. Возвращает полученные уровни.</summary>
+        /// <summary>
+        /// Выход из рейда: опыт за рейд + бонус за выход → герою. Бонус не больше заработанного: зашёл и сразу вышел — ничего.
+        /// Возвращает полученные уровни.
+        /// </summary>
         public int Commit()
         {
             if (committed)
@@ -66,7 +69,7 @@ namespace SurvivalLife.Player
             }
             committed = true;
             HeroProgress progress = HeroProgress.Instance;
-            int bonus = progress.Settings != null ? progress.Settings.extractionBonusXp : 0;
+            int bonus = progress.Settings != null ? Mathf.Min(progress.Settings.extractionBonusXp, Pending) : 0;
             int total = Pending + bonus;
             int levels = progress.AddXp(total);
             progress.RecordRaid(total, levels);

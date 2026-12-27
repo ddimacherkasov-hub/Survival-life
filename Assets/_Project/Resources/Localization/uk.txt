@@ -1046,6 +1046,7 @@ ui.base.danger_opened	{0}: відкрито рівень небезпеки {1}
 ui.location.locked_radio	Потрібні всі деталі радіо у вежі: {0} з {1}
 ui.location.locked_visit	Закрито: спершу повернися живим з локації «{0}»
 ui.location.locked_boss	Закрито: спершу переможи {0}
+ui.location.finished	Закрито: навчання пройдено, на фермі більше нема чого робити
 ui.location.locked_scout	Закрито: спершу вистежте, де їхній табір
 ui.location.stolen	Там ваше: {0}
 ui.location.stolen_more	і ще {0}

@@ -152,8 +152,31 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Тайник на ферме, а она закрылась насовсем — координаты ведут на другую локацию.</summary>
+        private bool MoveCache()
+        {
+            LocationData place = Session.Locations != null ? Session.Locations.GetById(Event.locationId) : null;
+            if (!Session.IsLocationFinished(place) ||
+                (Event.status == RadioEventState.CacheAccepted && Session.RaidsSurvivedAt(place.id) > Event.baseline))
+            {
+                return false; // оттуда уже вернулись — тайник найден
+            }
+            List<LocationData> places = CacheLocations();
+            if (places.Count == 0)
+            {
+                return false;
+            }
+            Event.locationId = places[UnityEngine.Random.Range(0, places.Count)].id;
+            Event.baseline = Session.RaidsSurvivedAt(Event.locationId);
+            return true;
+        }
+
         private bool ProcessCurrent(RadioEventData data, long now)
         {
+            if (MoveCache())
+            {
+                return true;
+            }
             switch (Event.status)
             {
                 case RadioEventState.Offered:

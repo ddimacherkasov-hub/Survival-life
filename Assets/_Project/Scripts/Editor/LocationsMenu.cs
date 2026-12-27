@@ -28,6 +28,8 @@ namespace SurvivalLife.EditorTools
             public bool AllRadioParts;
             public string Reward;
             public bool Boss;
+            /// <summary>Вернулся живым — закрыта насовсем.</summary>
+            public bool Once;
         }
 
         // Порядок = сложность. Следующая открывается, когда предыдущая пройдена: побеждён её босс (на ферме босса нет — вернуться живым)
@@ -35,7 +37,7 @@ namespace SurvivalLife.EditorTools
         {
             return new[]
             {
-                new Spec { Id = "farm_outskirts", DevName = "Окрестности фермы", Scene = "Raid_Prototype" },
+                new Spec { Id = "farm_outskirts", DevName = "Окрестности фермы", Scene = "Raid_Prototype", Once = true },
                 new Spec { Id = "junkyard", DevName = "Автосвалка", Scene = "Raid_Junkyard", Boss = true, After = "farm_outskirts", Reward = "radio_power_unit" },
                 new Spec { Id = "meat_plant", DevName = "Мясокомбинат", Boss = true, After = "junkyard", Reward = "radio_copper_coil" },
                 new Spec { Id = "hospital", DevName = "Больница", Boss = true, After = "meat_plant", Reward = "radio_amplifier" },
@@ -75,6 +77,7 @@ namespace SurvivalLife.EditorTools
                 data.sceneName = spec.Scene ?? string.Empty;
                 data.requiredLocationId = spec.After ?? string.Empty;
                 data.requiresAllRadioParts = spec.AllRadioParts;
+                data.oneTime = spec.Once;
                 data.radioPartReward = Item(items, spec.Reward, spec.Id);
                 AssetDatabase.CreateAsset(data, path);
                 created++;

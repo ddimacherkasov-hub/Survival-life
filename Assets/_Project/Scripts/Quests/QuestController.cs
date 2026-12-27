@@ -299,7 +299,13 @@ namespace SurvivalLife.Quests
                 }
                 else if (quest.raidContract)
                 {
-                    if (state.status == QuestState.Active && now >= RequestDeadline(quest, state))
+                    if (state.status == QuestState.Active && Session.Locations != null &&
+                        Session.IsLocationFinished(Session.Locations.GetById(quest.contractLocationId)))
+                    {
+                        state.status = QuestState.Failed; // ферма закрылась насовсем — заказ пропал, без последствий
+                        changed = true;
+                    }
+                    else if (state.status == QuestState.Active && now >= RequestDeadline(quest, state))
                     {
                         Fail(quest, state, null); // просрочен (без последствий, если failMood = 0)
                         changed = true;
@@ -476,7 +482,7 @@ namespace SurvivalLife.Quests
             {
                 return false;
             }
-            return location != null && Session.CanStartRaid(location) &&
+            return location != null && !location.oneTime && Session.CanStartRaid(location) &&
                    (!quest.requiresBossDefeated || Session.IsBossDefeated(quest.contractLocationId));
         }
 

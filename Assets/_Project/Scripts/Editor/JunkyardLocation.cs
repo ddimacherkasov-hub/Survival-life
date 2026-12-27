@@ -185,20 +185,6 @@ namespace SurvivalLife.EditorTools
             DressJunkGround(environment); // пол: земля, колеи, асфальт, масло и наклейки, после всех моделей (JunkyardGround.cs)
             DressJunkLook(environment); // свет, тени у основания, трава и кусты, вызывать последним (JunkyardLook.cs)
 
-            // Тестовое оружие у старта: только если сцену открыли напрямую (с базы со сборами — исчезает)
-            CreateTestLoot(ctx, new (string id, int amount, Vector3 position)[]
-            {
-                ("shotgun", 1, new Vector3(3f, 0.35f, -212f)),
-                ("ammo_shotgun", 24, new Vector3(4.5f, 0.35f, -212f)),
-                ("rifle", 1, new Vector3(-3f, 0.35f, -212f)),
-                ("ammo_rifle_ap", 30, new Vector3(-4.5f, 0.35f, -212f)),
-                ("medkit", 2, new Vector3(0f, 0.35f, -210.5f)),
-                ("grenade", 3, new Vector3(1.5f, 0.35f, -210.5f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
-            });
             Debug.Log("[Survival Life] Свалка: ящиков " + crates.Value + ", мест для ключа " + keySpots.Count + ".");
         }
 

@@ -137,11 +137,17 @@ namespace SurvivalLife.Visual
                 return;
             }
             Vector3 center = heroCollider != null ? heroCollider.bounds.center : hero.position + Vector3.up;
-            bool cutaway = !inRaid || !heroSilhouette || KeyBindings.IsHeld(KeyBindings.SeeThrough);
+            // Погибший лежит на земле: силуэт красил бы всё, что чуть ушло в неё. Вместо силуэта — прозрачные стены
+            bool fallen = heroHealth != null && !heroHealth.IsAlive;
+            bool cutaway = !inRaid || !heroSilhouette || fallen || KeyBindings.IsHeld(KeyBindings.SeeThrough);
             Shader.SetGlobalVector(positionId, new Vector4(center.x, center.y, center.z, cutaway ? radius : 0f));
 
             // Оружие в руках меняется — новые части героя тоже помечаем
-            if (Time.unscaledTime >= nextHeroRefresh)
+            if (fallen)
+            {
+                SetSilhouette(heroEntry, false, heroMaterial);
+            }
+            else if (Time.unscaledTime >= nextHeroRefresh)
             {
                 nextHeroRefresh = Time.unscaledTime + 1f;
                 Refresh(heroEntry, hero.gameObject, heroMaterial, true);

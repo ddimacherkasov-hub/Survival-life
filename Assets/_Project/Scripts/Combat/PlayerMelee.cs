@@ -62,6 +62,7 @@ namespace SurvivalLife.Combat
         private SawPose sawPose;
         private HandleGrip grip;
         private Transform sheath;                  // ножны: на спине всегда, даже пока клинок в руках
+        private bool inHands;                      // оружие сейчас в руках, а не за спиной
         private Transform posed;                   // на какую модель собрана поза
         private float startTime = float.NegativeInfinity;
         private int landed = int.MaxValue;         // сколько попаданий этого взмаха уже прошло
@@ -519,7 +520,7 @@ namespace SurvivalLife.Combat
             {
                 grip.Close(0f);
             }
-            bool inHands = weight > 0.5f;
+            inHands = weight > 0.5f;
             visual.SetHeldVisible(!inHands);
             // Бита вместо пустой пилы видна только в руках, сама пила остаётся за спиной
             if (data != worn)
@@ -534,6 +535,28 @@ namespace SurvivalLife.Combat
             {
                 Carry(sheath, worn, weight); // после позы удара: спина уже наклонилась
             }
+        }
+
+        /// <summary>
+        /// Герой погиб и падает своей анимацией: оружие больше никто не ведёт, поэтому крепим его к телу —
+        /// к руке, если погиб в ударе, иначе к спине. Без этого оно повисло бы в воздухе.
+        /// </summary>
+        public void FallWithBody()
+        {
+            if (visual == null)
+            {
+                return;
+            }
+            Transform hand = visual.Animator.GetBoneTransform(HumanBodyBones.RightHand);
+            foreach (var pair in models)
+            {
+                pair.Value.SetParent(inHands && pair.Key == data ? hand : chest, true);
+            }
+            if (sheath != null)
+            {
+                sheath.SetParent(chest, true);
+            }
+            visual.SetHeldVisible(!inHands);
         }
 
         /// <summary>За спину. Наклоняется вместе со спиной: на бегу корпус подан вперёд.</summary>

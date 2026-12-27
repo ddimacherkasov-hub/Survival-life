@@ -45,7 +45,7 @@ namespace SurvivalLife.Save
             LocationData here = CurrentLocation;
             foreach (LocationData location in locationDatabase.Locations)
             {
-                if (location != null && location != here && !IsLocationHidden(location))
+                if (location != null && location != here && !IsLocationHidden(location) && !IsLocationFinished(location))
                 {
                     result.Add(location);
                 }

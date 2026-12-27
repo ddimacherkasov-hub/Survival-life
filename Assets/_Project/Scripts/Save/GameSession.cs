@@ -128,7 +128,6 @@ namespace SurvivalLife.Save
         private readonly List<string> rescuedNames = new List<string>();
         // Босс, впервые побеждённый в текущем рейде: id локации — для итога рейда («Открыта локация…»)
         private string firstPassedThisRaid;
-        public bool HasPendingLoadout => pendingLoadout != null;
 
         private string SavePath => SaveSlots.CampPath(slot);
 
@@ -147,6 +146,10 @@ namespace SurvivalLife.Save
             {
                 Load();
                 loaded = true;
+                if (locationDatabase != null && IsLocationFinished(locationDatabase.GetById(selectedLocationId)))
+                {
+                    selectedLocationId = null; // в сборах стояла ферма, а она уже закрылась: первая открытая
+                }
             }
         }
 
@@ -302,10 +305,13 @@ namespace SurvivalLife.Save
         public bool IsLocationHidden(LocationData location) =>
             location != null && location.id == RaiderCampId && !IsRaiderCampFound;
 
-        /// <summary>Можно идти: открыта и сцена уже сделана (есть в Build Settings).</summary>
+        /// <summary>Одноразовая и уже пройдена (ферма после обучения): больше туда не ходят ни с базы, ни с другой локации.</summary>
+        public bool IsLocationFinished(LocationData location) => location != null && location.oneTime && IsLocationPassed(location);
+
+        /// <summary>Можно идти: открыта, не закрылась насовсем и сцена уже сделана (есть в Build Settings).</summary>
         public bool CanStartRaid(LocationData location)
         {
-            return IsLocationUnlocked(location) && location.HasScene;
+            return IsLocationUnlocked(location) && !IsLocationFinished(location) && location.HasScene;
         }
 
         // ---------- Рейдеры (этап 9; база считает угрозу, рейд читает и сообщает) ----------

@@ -22,3 +22,4 @@ MonoBehaviour:
   requiredLocationId: 
   requiresAllRadioParts: 0
   radioPartReward: {fileID: 0}
+  oneTime: 1

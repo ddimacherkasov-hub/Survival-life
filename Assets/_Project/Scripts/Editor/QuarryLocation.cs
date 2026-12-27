@@ -142,19 +142,6 @@ namespace SurvivalLife.EditorTools
             CreateWallAlongX(dividers, "Ridge_Ledges", 64f, -w, w,
                 new[] { (-80f, 8f), (-30f, 8f), (10f, 10f), (55f, 8f), (92f, 8f) }, m.Rock, 3f);
 
-            CreateTestLoot(ctx, new (string, int, Vector3)[]
-            {
-                ("rifle", 1, new Vector3(-3f, 0.35f, -212f)),
-                ("ammo_rifle_ap", 40, new Vector3(-4.5f, 0.35f, -212f)),
-                ("assault_rifle", 1, new Vector3(-6f, 0.35f, -212f)),
-                ("ammo_rifle", 60, new Vector3(-7.5f, 0.35f, -212f)),
-                ("grenade", 4, new Vector3(3f, 0.35f, -212f)),
-                ("medkit", 4, new Vector3(4.5f, 0.35f, -212f)),
-                ("helmet_scavenger", 1, new Vector3(-3f, 0.35f, -209f)),
-                ("armor_scavenger", 1, new Vector3(-1f, 0.35f, -209f)),
-                ("pants_scavenger", 1, new Vector3(1f, 0.35f, -209f)),
-                ("boots_scavenger", 1, new Vector3(3f, 0.35f, -209f)),
-            });
             DressQuarry(environment); // модели, земля, свет (QuarryModels.cs)
             Debug.Log("[Survival Life] Карьер: ящиков " + crates.Value + ".");
         }

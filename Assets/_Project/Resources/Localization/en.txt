@@ -1046,6 +1046,7 @@ ui.base.danger_opened	{0}: danger level {1} unlocked
 ui.location.locked_radio	All radio parts must be in the tower: {0} of {1}
 ui.location.locked_visit	Locked: first come back alive from {0}
 ui.location.locked_boss	Locked: defeat {0} first
+ui.location.finished	Closed: the tutorial is done, there is nothing left to do at the farm
 ui.location.locked_scout	Locked: first track down where their camp is
 ui.location.stolen	Your stuff is there: {0}
 ui.location.stolen_more	and {0} more

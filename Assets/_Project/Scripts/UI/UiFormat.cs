@@ -67,9 +67,9 @@ namespace SurvivalLife.UI
             var names = new List<string>();
             if (sources != null && item != null)
             {
-                foreach (SurvivalLife.Core.LocationData location in sources.SourcesOf(item, session.IsLocationUnlocked))
+                foreach (SurvivalLife.Core.LocationData location in sources.SourcesOf(item, l => session.IsLocationUnlocked(l) && !session.IsLocationFinished(l)))
                 {
-                    if (names.Count < limit)
+                    if (names.Count < limit && !session.IsLocationFinished(location))
                     {
                         names.Add(Loc.Get(location.nameKey));
                     }

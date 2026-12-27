@@ -35,6 +35,9 @@ namespace SurvivalLife.Core
         [Tooltip("Деталь радио, которую охраняет босс (для подсказок; шанс выпадения — у босса)")]
         public ItemData radioPartReward;
 
+        [Tooltip("Только один раз: вернулся живым — локация закрыта насовсем (учебная ферма)")]
+        public bool oneTime;
+
         public bool HasBoss => !string.IsNullOrEmpty(bossNameKey);
 
         /// <summary>Сцена есть и добавлена в Build Settings — можно загрузить.</summary>
