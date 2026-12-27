@@ -330,7 +330,7 @@ namespace SurvivalLife.UI
             text.rectTransform.sizeDelta = new Vector2(width, height);
         }
 
-        /// <summary>Есть открытое окно, верх которого выше <paramref name="line"/> (в единицах холста от верха).</summary>
+        /// <summary>Есть открытое окно, верх которого (с табличкой названия) выше <paramref name="line"/> (в единицах холста от верха).</summary>
         private bool WindowAbove(float line)
         {
             foreach (UiWindowFit window in FindObjectsByType<UiWindowFit>())
@@ -341,7 +341,7 @@ namespace SurvivalLife.UI
                 }
                 Rect rect = Local((RectTransform)window.transform);
                 Rect mine = Local(plate);
-                if (rect.width > 1f && layer.rect.yMax - rect.yMax < line && rect.xMin < mine.xMax && rect.xMax > mine.xMin)
+                if (rect.width > 1f && layer.rect.yMax - rect.yMax - window.Above * window.transform.localScale.y < line && rect.xMin < mine.xMax && rect.xMax > mine.xMin)
                 {
                     return true;
                 }

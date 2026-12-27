@@ -102,6 +102,9 @@ namespace SurvivalLife.Camp
         /// <summary>Можно занять делом: без работы, не на вылазке и не ранен.</summary>
         public bool IsFree => !HasJob && !IsInjuredNow;
 
+        /// <summary>В лагере и здоров: можно поставить на любое дело (с прежнего места уйдёт).</summary>
+        public bool IsAvailable => !IsAway && !IsInjuredNow;
+
         /// <summary>id участка, где работает, или null.</summary>
         public string WorkLotId => job != null && job.StartsWith(LotJobPrefix) ? job.Substring(LotJobPrefix.Length) : null;
 

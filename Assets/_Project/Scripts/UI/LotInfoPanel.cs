@@ -50,6 +50,9 @@ namespace SurvivalLife.UI
         private float nextTimerRefresh;
 
         private BackpackWindow backpackWindow;
+        private PersonPicker picker;
+
+        private PersonPicker Picker => picker != null ? picker : picker = FindAnyObjectByType<PersonPicker>();
 
         private void Awake()
         {
@@ -327,7 +330,6 @@ namespace SurvivalLife.UI
             // Работники: сколько мест, кто работает, насколько быстрее
             int workplaces = camp.WorkplacesOf(lot);
             List<SurvivorState> workers = workplaces > 0 ? camp.WorkersOf(lot) : null;
-            SurvivorState nextWorker = workplaces > 0 ? camp.BestFreeWorker(lot) : null;
             if (workplaces > 0)
             {
                 SurvivorStat stat = camp.WorkStatOf(lot);
@@ -608,20 +610,29 @@ namespace SurvivalLife.UI
                     SetButton(index++, Loc.Get("ui.broadcast.debug_signal"), true, () => this.radio.DebugSignalNow());
                 }
             }
-            // Работники назначаются издалека: лучший свободный по стату постройки / снять самого слабого
+            // Работники назначаются издалека; кого поставить или снять, выбирает игрок
             if (workplaces > 0)
             {
-                bool hasPlace = workers.Count < workplaces;
-                string addLabel = nextWorker == null
+                List<SurvivorState> people = session.Camp.survivors;
+                string addLabel = people.Count == 0
                     ? Loc.Get("ui.camp.worker_none")
-                    : !hasPlace
-                        ? Loc.Get("ui.camp.worker_full")
-                        : Loc.Format("ui.camp.worker_add", nextWorker.DisplayName,
-                            Mathf.RoundToInt(camp.WorkerBonus(nextWorker, camp.WorkStatOf(lot)) * 100f));
-                SetButton(index++, addLabel, nextWorker != null && hasPlace, () => camp.TryAssignWorker(lot), "assign");
+                    : workers.Count >= workplaces
+                        ? Loc.Get("ui.camp.worker_change")
+                        : Loc.Format("ui.camp.worker_add", people.FindAll(s => s != null && s.IsFree).Count);
+                SetButton(index++, addLabel, people.Count > 0, () => Picker.OpenWork(lot), "assign");
                 if (workers.Count > 0)
                 {
-                    SetButton(index++, Loc.Get("ui.camp.worker_remove"), true, () => camp.RemoveWorker(lot));
+                    SetButton(index++, Loc.Get("ui.camp.worker_remove"), true, () =>
+                    {
+                        if (workers.Count == 1)
+                        {
+                            camp.ClearJob(workers[0]);
+                        }
+                        else
+                        {
+                            Picker.OpenWork(lot);
+                        }
+                    });
                 }
             }
             // Переставить: бесплатно, на свободное место или местами с другой постройкой. Мешает что-то — причина на кнопке

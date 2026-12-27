@@ -1387,53 +1387,39 @@ namespace SurvivalLife.Camp
             return recipe == null ? 0f : recipe.craftTimeSeconds / (1f + WorkBonus(lot) + FurnitureCraftBonus);
         }
 
-        /// <summary>Кто встанет на работу следующим: свободный выживший с лучшим подходящим статом. null — некого.</summary>
+        /// <summary>Кого посоветовать на эту работу: свободный с лучшим подходящим статом. null — некого.</summary>
         public SurvivorState BestFreeWorker(BuildingLot lot)
         {
             SurvivorStat stat = WorkStatOf(lot);
-            SurvivorState best = null;
-            foreach (SurvivorState survivor in State.survivors)
-            {
-                if (survivor.IsFree && (best == null || StatWithGear(survivor, stat) > StatWithGear(best, stat)))
-                {
-                    best = survivor;
-                }
-            }
-            return best;
+            SurvivorState best = SurvivorPick.Best(State.survivors, s => StatWithGear(s, stat), false);
+            return best != null && best.IsFree ? best : null;
         }
 
-        /// <summary>Поставить на работу лучшего свободного выжившего.</summary>
-        public bool TryAssignWorker(BuildingLot lot)
+        /// <summary>
+        /// Поставить на работу того, кого выбрал игрок. Он уходит со своего прежнего места. Рабочее место одно и занято —
+        /// меняются: прежний работник освобождается. Мест несколько и все заняты — сначала надо кого-то снять.
+        /// </summary>
+        public bool TryAssignWorker(BuildingLot lot, SurvivorState survivor)
         {
-            SurvivorState survivor = BestFreeWorker(lot);
-            if (survivor == null || WorkersOf(lot).Count >= WorkplacesOf(lot))
+            int places = WorkplacesOf(lot);
+            if (places <= 0 || survivor == null || !State.survivors.Contains(survivor) || !survivor.IsAvailable || survivor.WorkLotId == lot.Id)
+            {
+                return false;
+            }
+            List<SurvivorState> workers = WorkersOf(lot);
+            if (workers.Count >= places && places > 1)
             {
                 return false;
             }
             AccrueProduction(State.GetOrCreate(lot.Id), DateTime.UtcNow.Ticks); // до смены скорости — по старой
+            if (workers.Count >= places)
+            {
+                ClearJob(workers[0]);
+            }
+            ClearJob(survivor);
             survivor.job = SurvivorState.LotJobPrefix + lot.Id;
             Debug.Log($"[Camp] {survivor.name} работает: {lot.Building.id} ({lot.Id})");
             OnWorkersChanged(lot);
-            return true;
-        }
-
-        /// <summary>Снять с работы самого слабого (по подходящему стату) работника постройки.</summary>
-        public bool RemoveWorker(BuildingLot lot)
-        {
-            SurvivorStat stat = WorkStatOf(lot);
-            SurvivorState weakest = null;
-            foreach (SurvivorState survivor in WorkersOf(lot))
-            {
-                if (weakest == null || StatWithGear(survivor, stat) < StatWithGear(weakest, stat))
-                {
-                    weakest = survivor;
-                }
-            }
-            if (weakest == null)
-            {
-                return false;
-            }
-            ClearJob(weakest);
             return true;
         }
 

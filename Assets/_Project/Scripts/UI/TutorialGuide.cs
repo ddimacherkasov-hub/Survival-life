@@ -46,6 +46,10 @@ namespace SurvivalLife.UI
         private CraftWindow craftWindow;
         private SurvivorsWindow survivorsWindow;
         private SurvivorGearWindow gearWindow;
+        private PersonPicker picker;
+
+        /// <summary>Окно выбора ставит себя после загрузки сцены, позже Awake: ищем при первом обращении.</summary>
+        private PersonPicker Picker => picker != null ? picker : picker = FindAnyObjectByType<PersonPicker>();
         private ExpeditionsWindow tripsWindow;
         private float nextGearCheck;
         private bool canMakeGear;
@@ -170,8 +174,10 @@ namespace SurvivalLife.UI
             Add("collect", () => FindLot(HasHarvest) != null, () => FindLot(HasHarvest) == null, () => GoTo(HasHarvest, "collect"));
 
             // Первый выживший: работа и вещи
-            Add("survivor_work", () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway) && FindLot(IsWorkplace) != null,
-                () => Session.Camp.survivors.Exists(s => s != null && s.WorkLotId != null), () => GoTo(IsWorkplace, "assign"));
+            TutorialStep first = Add("survivor_work", () => Session.Camp.survivors.Exists(s => s != null && !s.IsAway) && FindLot(IsWorkplace) != null,
+                () => Session.Camp.survivors.Exists(s => s != null && s.WorkLotId != null), () => Choice() ?? GoTo(IsWorkplace, "assign"));
+            first.Task = () => Loc.Get(Picking ? "tutorial.people_work.task.window" : "tutorial.survivor_work.task");
+            first.Hint = () => Loc.Get(Picking ? "tutorial.people_work.hint.window" : "tutorial.survivor_work.hint");
             AddPeopleSteps();
 
             // Первая ночь
@@ -234,21 +240,32 @@ namespace SurvivalLife.UI
                 : gearWindow != null && gearWindow.IsOpen ? "tutorial.people_gear.hint.window" : "tutorial.people_gear.hint");
 
             TutorialStep trip = Add("people_trip", () => CanSendSomeone, () => Session.GetStat(GameSession.StatExpeditionsSent) > 0, () =>
-                Ui(tripsWindow == null || survivorsWindow == null ? null : tripsWindow.IsOpen ? tripsWindow.FirstSendButton
+                Choice() ?? Ui(tripsWindow == null || survivorsWindow == null ? null : tripsWindow.IsOpen ? tripsWindow.FirstSendButton
                     : tripsWindow.OpenButtonRect ?? survivorsWindow.OpenButtonRect));
             trip.Sticky = false;
-            trip.Task = () => Loc.Get(tripsWindow != null && tripsWindow.IsOpen ? "tutorial.people_trip.task.window" : "tutorial.people_trip.task");
-            trip.Hint = () => Loc.Get(tripsWindow != null && tripsWindow.IsOpen ? "tutorial.people_trip.hint.window" : "tutorial.people_trip.hint");
+            trip.Task = () => Loc.Get(Picking ? "tutorial.people_trip.task.choose" : tripsWindow != null && tripsWindow.IsOpen ? "tutorial.people_trip.task.window" : "tutorial.people_trip.task");
+            trip.Hint = () => Loc.Get(Picking ? "tutorial.people_work.hint.window" : tripsWindow != null && tripsWindow.IsOpen ? "tutorial.people_trip.hint.window" : "tutorial.people_trip.hint");
 
             TutorialStep work = Add("people_work", () => WorkedKinds == 1 && Session.Camp.survivors.Exists(s => s != null && s.IsFree) && FindLot(NeedsHands) != null,
-                () => WorkedKinds > 1, () => GoTo(NeedsHands, "assign"));
+                () => WorkedKinds > 1, () => Choice() ?? GoTo(NeedsHands, "assign"));
             work.Sticky = false;
+            work.Task = () => Loc.Get(Picking ? "tutorial.people_work.task.window" : "tutorial.people_work.task");
             work.Hint = () =>
             {
+                if (Picking)
+                {
+                    return Loc.Get("tutorial.people_work.hint.window");
+                }
                 BuildingLot lot = FindLot(NeedsHands);
                 return Loc.Format("tutorial.people_work.hint", lot != null ? Loc.Get(lot.Building.nameKey) : string.Empty);
             };
         }
+
+        /// <summary>Открыто окно, где выбирают человека.</summary>
+        private bool Picking => Picker != null && Picker.IsOpen;
+
+        /// <summary>Окно выбора открыто: стрелка на того, кого игра советует (выбрать можно любого).</summary>
+        private TutorialTarget? Choice() => Picking ? Ui(Picker.AdvisedButton) : (TutorialTarget?)null;
 
         private static bool CanDress(SurvivorState survivor) => survivor != null && !survivor.IsAway && !survivor.IsGrandpa;
 
@@ -291,7 +308,8 @@ namespace SurvivalLife.UI
         {
             get
             {
-                if (expeditions == null)
+                // Снимать людей с работы ради урока не просим: ждём свободного
+                if (expeditions == null || !Session.Camp.survivors.Exists(s => s != null && s.IsFree && !s.IsGrandpa))
                 {
                     return false;
                 }

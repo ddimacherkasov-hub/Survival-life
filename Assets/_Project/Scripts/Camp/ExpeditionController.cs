@@ -94,30 +94,20 @@ namespace SurvivalLife.Camp
             return BestCandidate() == null ? "ui.expeditions.nobody" : null;
         }
 
-        /// <summary>Кто пойдёт: свободный (без работы, не ранен) с лучшей суммой двух статов.</summary>
-        public SurvivorState BestCandidate()
-        {
-            SurvivorState best = null;
-            foreach (SurvivorState survivor in Survivors)
-            {
-                if (survivor.IsFree && !survivor.IsGrandpa && (best == null || PickScore(survivor) > PickScore(best)))
-                {
-                    best = survivor;
-                }
-            }
-            return best;
-        }
+        /// <summary>Кого посоветовать: свободный с лучшей суммой двух статов, а если все заняты — лучший из тех, кто в лагере и здоров.</summary>
+        public SurvivorState BestCandidate() => SurvivorPick.Best(Survivors, s => PickScore(s), true);
 
         private int PickScore(SurvivorState survivor) =>
             camp.StatWithGear(survivor, settings.pickStatA) + camp.StatWithGear(survivor, settings.pickStatB);
 
-        public bool TrySend(ExpeditionRoute route)
+        /// <summary>Отправить того, кого выбрал игрок. Работал или был в охране — уходит со своего места.</summary>
+        public bool TrySend(ExpeditionRoute route, SurvivorState survivor)
         {
-            if (!CanSendTo(route))
+            if (!CanSendTo(route) || !SurvivorPick.CanLeave(survivor) || !Survivors.Contains(survivor))
             {
                 return false;
             }
-            SurvivorState survivor = BestCandidate();
+            camp.ClearJob(survivor);
             survivor.job = SurvivorState.ExpeditionJobPrefix + route.location.id;
             survivor.expeditionStartUtcTicks = DateTime.UtcNow.Ticks;
             survivor.byTruck = camp.TryFuelTruck(); // грузовик деда: быстрее и больше добычи, за топливо
@@ -136,6 +126,13 @@ namespace SurvivalLife.Camp
             int stats = camp.StatWithGear(survivor, SurvivorStat.Aim) + camp.StatWithGear(survivor, SurvivorStat.Strength);
             return Mathf.Max(settings.minInjuryChance, route.injuryChance - settings.injuryPerStat * stats);
         }
+
+        /// <summary>Шанс ранения, если отправить сейчас: с грузовиком деда, когда на него есть топливо.</summary>
+        public float RiskNow(SurvivorState survivor, ExpeditionRoute route) =>
+            InjuryChance(survivor, route) * (camp.CanUseTruck ? 1f - camp.TruckLevel.tripInjuryReduction : 1f);
+
+        /// <summary>На сколько больше лута принесёт благодаря выносливости (0.35 = +35%).</summary>
+        public float LootBonus(SurvivorState survivor) => settings.lootPerEndurance * camp.StatWithGear(survivor, SurvivorStat.Endurance);
 
         public CampController Camp => camp;
 

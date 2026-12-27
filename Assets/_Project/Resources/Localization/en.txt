@@ -865,9 +865,9 @@ ui.radio_event.quiet	Just static and noise on the air. Next signal in about {0}.
 ui.radio_event.reward	If you answer: {0}
 ui.radio_event.reward_rescued	rescued to the gate {0}
 ui.radio_event.answer_in	You can answer for another {0}.
-ui.radio_event.send_hint	{0} will go: {1} h, injury risk {2}%.
-ui.radio_event.send	Send: {0}
-ui.radio_event.nobody	Nobody to send: everyone is busy, injured, or the camp is empty.
+ui.radio_event.send_hint	Suggested: {0}. {1} h, injury risk {2}%.
+ui.radio_event.send	Choose who goes
+ui.radio_event.nobody	Nobody to send: everyone is away, injured, or the camp is empty.
 ui.radio_event.send_nobody	Nobody to send
 ui.radio_event.cache_hint	The cache is at "{0}". Write down the coordinates and come back from there alive.
 ui.radio_event.accept_cache	Write down coordinates
@@ -933,10 +933,37 @@ ui.broadcast.horde_risk_off	Zombies hear the air too: while broadcasting, the ho
 ui.camp.workers	Workers {0}/{1}: {2} · {3}% faster
 ui.camp.workers_none	Works without people, faster with a helper (places: {0})
 ui.camp.workers_stat	({0} matters)
-ui.camp.worker_add	+ Worker: {0} (+{1}%)
-ui.camp.worker_none	No free survivors
-ui.camp.worker_full	All slots taken
+ui.camp.worker_add	+ Worker\nfree people: {0}
+ui.camp.worker_change	Change worker
+ui.camp.worker_none	No people in the camp yet
 ui.camp.worker_remove	Remove worker
+ui.pick.title_work	Who works: {0}
+ui.pick.title_trip	Who goes: {0}
+ui.pick.title_outpost	Who holds the outpost: {0}
+ui.pick.hint_work	What matters most is {0}: the higher it is, the faster the work goes. Gear counts too.
+ui.pick.hint_any	Anyone will do here: everybody works equally fast.
+ui.pick.hint_trip	Aim and strength protect from wounds, endurance brings more loot. Gear counts too.
+ui.pick.hint_signal	Aim and strength protect from wounds. Gear counts too.
+ui.pick.hint_outpost	Aim, strength and a weapon matter: they make the defense. The person stays there until you recall them.
+ui.pick.faster	{0}% faster
+ui.pick.risk	injury chance {0}%
+ui.pick.loot	{0}% more loot
+ui.pick.advice	Suggested: {0}
+ui.pick.why_work	the work goes faster
+ui.pick.why_guard	the strongest defense
+ui.pick.why_both	less risk and more loot
+ui.pick.why_safe	the lowest risk
+ui.pick.why_loot	the most loot
+ui.pick.why_mix	a good mix of risk and loot
+ui.pick.why_free	free now, no other job stops
+ui.pick.leaves	{0}. Will leave that job
+ui.pick.works_here	works here
+ui.pick.no_place	no free place: remove someone first
+ui.pick.grandpa	Grandpa stays in the camp
+ui.pick.assign	Assign
+ui.pick.replace	Swap in
+ui.pick.remove	Remove
+ui.pick.post	Assign
 ui.stat.strength	strength
 ui.stat.aim	aim
 ui.stat.wits	wits
@@ -953,13 +980,13 @@ ui.expeditions.close	Close
 ui.expeditions.count	On expeditions: {0}/{1}. They only go where the boss is already defeated.
 ui.expeditions.away_line	{0} — {1}, back in {2}
 ui.expeditions.hours	{0} h
-ui.expeditions.who	Going: {0} · injury chance {1}%
+ui.expeditions.who	Suggested: {0} · injury chance {1}%
 ui.expeditions.send	Send
 ui.expeditions.debug_boss	Boss defeated (debug)
 ui.expeditions.no_route	No route
 ui.expeditions.boss_alive	The boss isn't defeated yet
 ui.expeditions.full	All expedition slots are taken
-ui.expeditions.nobody	Nobody to send: everyone is busy or injured
+ui.expeditions.nobody	Nobody to send: everyone is away or injured
 ui.expeditions.returned	{0} returned from the expedition ({1}): {2}.
 ui.expeditions.nothing	found nothing
 ui.expeditions.injured	Injured — resting for now.
@@ -1871,7 +1898,7 @@ ui.outposts.attack_breach	Outpost ({0}) barely held: attack {1}, defense {2} —
 ui.outposts.fallen	Outpost ({0}) has fallen: attack {1}, defense {2}. {3} came back wounded
 ui.outposts.summary	Outposts: {0} of {1} — loot every {2} h, attacks every {3} h, stronger each time
 ui.outposts.state	Outpost ({0}): defense {1} / attack {2}, fort. {3}/{4}, next attack in {5}
-ui.outposts.found_who	Outpost: {0} will hold it
+ui.outposts.found_who	Outpost: {0} is suggested
 ui.outposts.fortify	Fortify
 ui.outposts.found	Outpost
 ui.outposts.recall	Recall
@@ -2142,7 +2169,7 @@ tutorial.tip_boss_butcher.task	The Butcher wears armor
 tutorial.tip_boss_butcher.hint	Normal bullets barely hurt him. Stand in front of a pillar and jump aside when a red strip lights up. He crashes, and for a couple of seconds his armor does not hold: shoot!\nArmor-piercing ammo and grenades work well too. The Workshop makes them.
 tutorial.tip_boss_butcher.remind	Lure the Butcher into a pillar: while he is dizzy, armor won't save him
 tutorial.tip_boss_butcher.stunned	Stunned! His armor is down, shoot!
-tutorial.survivor_work.more	Follow the arrow to the garden. When you get there, a big button appears below: press it, then "+ Worker".
+tutorial.survivor_work.more	Follow the arrow to the garden. When you get there, a big button appears below: press it, then "+ Worker", and choose a person.
 tutorial.people_gear.task	Give someone a weapon or armor
 tutorial.people_gear.task.window	Press "Equip"
 tutorial.people_gear.hint	Open "Survivors" and press "Gear" next to a person. The storage has something for them.
@@ -2151,18 +2178,21 @@ tutorial.people_gear.hint.window	The item comes from the storage. Changed your m
 tutorial.people_gear.why	with a weapon they can guard the base at night and get hurt less on expeditions. They need no ammo.
 tutorial.people_trip.task	Send someone out for loot
 tutorial.people_trip.task.window	Pick a place and press "Send"
-tutorial.people_trip.hint	It is a raid without Willy. Open "Survivors", then "Expeditions". Whoever is free will go.
+tutorial.people_trip.task.choose	Choose who goes
+tutorial.people_trip.hint	It is a raid without Willy. Open "Survivors", then "Expeditions". You choose who goes.
 tutorial.people_trip.hint.window	They only go where you have already beaten the boss. Each place shows how long it takes.
 tutorial.people_trip.why	in a few hours they bring loot to the storage, even while the game is closed.
 tutorial.people_work.task	Give one more person a job
-tutorial.people_work.hint	You have a free person. Open the building under the arrow ({0}) and press "+ Worker".
+tutorial.people_work.task.window	Choose who will work
+tutorial.people_work.hint.window	You can choose anyone who is in the camp and not wounded. If there are several people, the game suggests who fits best.
+tutorial.people_work.hint	You have a free person. Open the building under the arrow ({0}), press "+ Worker" and choose who works there.
 tutorial.people_work.why	a worker speeds the building up.
 guide.people.title	Your people
 guide.people.why	An idle person only eats. Give them a job, put them on guard or send them for loot, and they will help the camp.
-guide.people.do	Work: open the garden, well, woodpile, workshop or infirmary and press "+ Worker". The best free person goes there and speeds it up.\nGear: press "Gear" next to a person and give them a weapon and armor from the storage.\nGuard: in "Gear" press "To guard duty". At night an armed person shoots at the horde.\nExpeditions: press "Expeditions" and send a free person for loot. They go where you have already beaten the boss.\nEveryone busy? Open a building and press "Remove worker" to free someone.\nNeed more people? Save them in raids. Each one needs a bed: a tent and the House have them.
+guide.people.do	Work: open the garden, well, woodpile, workshop or infirmary and press "+ Worker". Choose who works there: the game suggests who fits best.\nGear: press "Gear" next to a person and give them a weapon and armor from the storage.\nGuard: in "Gear" press "To guard duty". At night an armed person shoots at the horde.\nExpeditions: press "Expeditions" and choose who goes for loot. They go where you have already beaten the boss.\nChanged your mind? Open the building and press "Change worker" or "Remove worker".\nNeed more people? Save them in raids. Each one needs a bed: a tent and the House have them.
 guide.people_gear.title	Gear for people
 guide.people_gear.why	With a weapon a person can guard the base. With gear they work better and get hurt less on expeditions.
 guide.people_gear.do	Make a weapon or armor: open the Workshop and press "Craft". Collect it when ready, it goes to the storage.\nFound gear in a raid? Unload your backpack at the storage first: people can only take what is there.\nPress "Equip". If there are several items, press "Change" until you see the one you want.\nGreen text shows what the item adds: strength, aim, wits or endurance.\nGave them a weapon? Press "To guard duty" and at night they stand by the fence. They need no ammo.
 guide.people_trips.title	Expeditions
 guide.people_trips.why	An expedition is a raid without Willy. A person goes there alone and brings loot to the storage while you are busy or not playing.
-guide.people_trips.do	First beat the boss of a location yourself. After that you can send people there.\nYou need a free person: no job, not on guard and not wounded.\nPress "Send". The game picks the one with the best aim and endurance.\nWait: each place shows how many hours it takes. You can close the game.\nFree up space in the storage: whatever does not fit is lost.\nA person can get wounded, then they rest and recover. With a weapon and armor it happens less often.
+guide.people_trips.do	First beat the boss of a location yourself. After that you can send people there.\nPress "Send" and choose a person. The wounded and those already away cannot go.\nEach one shows the injury chance and how much loot they bring. The best one is marked "Suggested".\nYou can also take someone who works or stands guard, but they leave that place.\nWait: each place shows how many hours it takes. You can close the game.\nFree up space in the storage: whatever does not fit is lost.\nA person can get wounded, then they rest and recover. With a weapon and armor it happens less often.

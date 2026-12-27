@@ -43,6 +43,10 @@ namespace SurvivalLife.UI
         private SurvivorGearWindow gearWindow;
         private ExpeditionController expeditions;
         private ExpeditionsWindow expeditionsWindow;
+        private PersonPicker picker;
+
+        /// <summary>Окно выбора ставит себя после загрузки сцены, позже Awake: ищем при первом обращении.</summary>
+        private PersonPicker Picker => picker != null ? picker : picker = FindAnyObjectByType<PersonPicker>();
         private readonly StringBuilder builder = new StringBuilder();
         private GameSession session;
         private InputAction cancelAction;
@@ -211,7 +215,7 @@ namespace SurvivalLife.UI
         {
             // B геймпада сначала закрывает окно вещей поверх
             if (IsOpen && cancelAction.WasPressedThisFrame() && (gearWindow == null || !gearWindow.IsOpen) &&
-                (expeditionsWindow == null || !expeditionsWindow.IsOpen))
+                (expeditionsWindow == null || !expeditionsWindow.IsOpen) && (Picker == null || !Picker.Catches))
             {
                 Close();
                 return;

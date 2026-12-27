@@ -68,19 +68,7 @@ namespace SurvivalLife.Camp
         // ---------- Основать ----------
 
         /// <summary>Кто встанет гарнизоном: свободный (не дед) с лучшей силой охраны.</summary>
-        public SurvivorState BestGarrison()
-        {
-            SurvivorState best = null;
-            foreach (SurvivorState survivor in Session.Camp.survivors)
-            {
-                if (survivor != null && survivor.IsFree && !survivor.IsGrandpa &&
-                    (best == null || camp.GuardPower(survivor) > camp.GuardPower(best)))
-                {
-                    best = survivor;
-                }
-            }
-            return best;
-        }
+        public SurvivorState BestGarrison() => SurvivorPick.Best(Session.Camp.survivors, s => camp.GuardPower(s), true);
 
         /// <summary>Почему нельзя основать аванпост на маршруте (ключ Loc) или null.</summary>
         public string CheckFound(ExpeditionRoute route)
@@ -112,13 +100,15 @@ namespace SurvivalLife.Camp
             return Session.HasInStash(Settings.outpostCost) ? null : "ui.outposts.no_resources";
         }
 
-        public bool TryFound(ExpeditionRoute route)
+        /// <summary>Основать аванпост: держать его будет тот, кого выбрал игрок.</summary>
+        public bool TryFound(ExpeditionRoute route, SurvivorState survivor)
         {
-            if (CheckFound(route) != null || !Session.TryPayFromStash(Settings.outpostCost))
+            if (CheckFound(route) != null || !SurvivorPick.CanLeave(survivor) || !Session.Camp.survivors.Contains(survivor) ||
+                !Session.TryPayFromStash(Settings.outpostCost))
             {
                 return false;
             }
-            SurvivorState survivor = BestGarrison();
+            camp.ClearJob(survivor);
             long now = DateTime.UtcNow.Ticks;
             survivor.job = SurvivorState.OutpostJobPrefix + route.location.id;
             Outposts.Add(new OutpostState

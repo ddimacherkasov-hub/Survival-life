@@ -312,19 +312,8 @@ namespace SurvivalLife.Camp
 
         // ---------- Ответ ----------
 
-        /// <summary>Кто пойдёт: свободный (без работы, не ранен) с лучшей суммой меткости и выносливости.</summary>
-        public SurvivorState Candidate()
-        {
-            SurvivorState best = null;
-            foreach (SurvivorState survivor in State.survivors)
-            {
-                if (survivor.IsFree && !survivor.IsGrandpa && (best == null || PickScore(survivor) > PickScore(best)))
-                {
-                    best = survivor;
-                }
-            }
-            return best;
-        }
+        /// <summary>Кого посоветовать: лучшая сумма меткости и выносливости, сначала из свободных. null — некого.</summary>
+        public SurvivorState Candidate() => SurvivorPick.Best(State.survivors, s => PickScore(s), true);
 
         private int PickScore(SurvivorState survivor) =>
             camp.StatWithGear(survivor, SurvivorStat.Aim) + camp.StatWithGear(survivor, SurvivorStat.Endurance);
@@ -339,15 +328,15 @@ namespace SurvivalLife.Camp
             return Mathf.Clamp01(Mathf.Max(settings.minInjuryChance, data.injuryChance - settings.injuryPerStat * stats));
         }
 
-        /// <summary>Отправить выжившего (бедствие, караван).</summary>
-        public bool SendSurvivor()
+        /// <summary>Отправить того, кого выбрал игрок (бедствие, караван).</summary>
+        public bool SendSurvivor(SurvivorState survivor)
         {
             RadioEventData data = Current;
-            SurvivorState survivor = Candidate();
-            if (!IsOffered || data.type == RadioEventType.Cache || survivor == null)
+            if (!IsOffered || data.type == RadioEventType.Cache || !SurvivorPick.CanLeave(survivor) || !State.survivors.Contains(survivor))
             {
                 return false;
             }
+            camp.ClearJob(survivor);
             long now = DateTime.UtcNow.Ticks;
             survivor.job = SurvivorState.RadioJobPrefix + data.id;
             survivor.expeditionStartUtcTicks = now;

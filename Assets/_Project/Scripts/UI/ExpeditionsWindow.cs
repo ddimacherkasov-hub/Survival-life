@@ -11,7 +11,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Окно вылазок (кнопка «Вылазки» в окне выживших): кто где и когда вернётся, маршруты на локации —
-    /// «Отправить» (уходит лучший свободный), пока босс не побеждён — недоступно (в отладке — «Босс побеждён»).
+    /// «Отправить» (кого — выбирает игрок в <see cref="PersonPicker"/>), пока босс не побеждён — недоступно (в отладке — «Босс побеждён»).
     /// </summary>
     public class ExpeditionsWindow : MonoBehaviour, IEscapeWindow
     {
@@ -39,6 +39,7 @@ namespace SurvivalLife.UI
         private InputAction cancelAction;
         private float nextRefresh;
         private bool hidReplaced;
+        private PersonPicker picker;
 
         public bool IsOpen => root != null && root.activeSelf;
 
@@ -171,7 +172,7 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            if (cancelAction.WasPressedThisFrame())
+            if (cancelAction.WasPressedThisFrame() && !Picker.Catches)
             {
                 Close();
                 return;
@@ -217,23 +218,35 @@ namespace SurvivalLife.UI
             Refresh();
         }
 
-        /// <summary>Отправить на маршрут номер index (лучший свободный).</summary>
-        public bool Send(int index)
+        private PersonPicker Picker => picker != null ? picker : picker = FindAnyObjectByType<PersonPicker>();
+
+        /// <summary>Выбрать, кого отправить на маршрут номер index.</summary>
+        public void Send(int index)
         {
             IReadOnlyList<ExpeditionRoute> routes = expeditions.Routes;
-            return index < routes.Count && expeditions.TrySend(routes[index]);
+            if (index < routes.Count)
+            {
+                Picker.OpenTrip(routes[index]);
+            }
         }
 
-        /// <summary>Аванпост на маршруте номер index: основать или укрепить.</summary>
-        public bool OutpostAction(int index)
+        /// <summary>Аванпост на маршруте номер index: укрепить или выбрать, кто будет его держать.</summary>
+        public void OutpostAction(int index)
         {
             IReadOnlyList<ExpeditionRoute> routes = expeditions.Routes;
             if (outposts == null || index >= routes.Count || routes[index].location == null)
             {
-                return false;
+                return;
             }
             OutpostState outpost = outposts.At(routes[index].location.id);
-            return outpost != null ? outposts.TryFortify(outpost) : outposts.TryFound(routes[index]);
+            if (outpost != null)
+            {
+                outposts.TryFortify(outpost);
+            }
+            else
+            {
+                Picker.OpenOutpost(routes[index]);
+            }
         }
 
         /// <summary>Снять гарнизон с аванпоста на маршруте номер index.</summary>
@@ -314,7 +327,7 @@ namespace SurvivalLife.UI
                 if (problem == null)
                 {
                     builder.Append(Loc.Format("ui.expeditions.who", candidate.DisplayName,
-                        Mathf.RoundToInt(expeditions.InjuryChance(candidate, route) * 100f)));
+                        Mathf.RoundToInt(expeditions.RiskNow(candidate, route) * 100f)));
                 }
                 else
                 {
