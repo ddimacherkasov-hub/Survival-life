@@ -15,7 +15,8 @@ namespace SurvivalLife.Enemies
     /// Зомби в брошенной машине (Свалка). Сидит за открытым окном, рука свисает наружу. Герой рядом — поднимает голову и рычит,
     /// подошёл вплотную к окну — хватает и держит <see cref="holdTime"/> секунд (удар битой вырывает сразу), потом вылезает
     /// через окно и дальше обычный <see cref="ZombieAI"/>. Вылезает и сам: если герой долго стоит рядом, если в машину попала
-    /// пуля или рядом воет сигнализация. Пока сидит, его не видит автоприцел и не берут пули.
+    /// пуля или рядом воет сигнализация. Пока сидит, его не видит автоприцел и не берут пули; высунулся из окна — можно убить,
+    /// тогда он вываливается и остаётся лежать.
     /// </summary>
     public class CarZombie : MonoBehaviour, IBulletReaction
     {
@@ -30,6 +31,7 @@ namespace SurvivalLife.Enemies
         }
 
         private const float ShowDistance = 27f; // дальше зомби выключен целиком: за кадром он не нужен
+        private const float ExposedAt = 0.25f;  // с этой доли вылезания голова и плечи снаружи: его видно — его можно подстрелить
         private const float SeatScale = 0.8f;   // за рулём сидит сгорбившись; пока вылезает — распрямляется до своего роста
 
         [SerializeField] private ZombieAI prefab;
@@ -78,6 +80,7 @@ namespace SurvivalLife.Enemies
         private bool growled;
         private bool secondBite;
         private Vector3 landing;
+        private bool exposed;
 
         public Stage Current { get; private set; } = Stage.Wait;
 
@@ -94,7 +97,14 @@ namespace SurvivalLife.Enemies
 
         private void OnEnable() => NoiseEvents.AlarmRaised += OnAlarm;
 
-        private void OnDisable() => NoiseEvents.AlarmRaised -= OnAlarm;
+        private void OnDisable()
+        {
+            NoiseEvents.AlarmRaised -= OnAlarm;
+            if (zombieHealth != null)
+            {
+                zombieHealth.Died -= OnShotClimbing;
+            }
+        }
 
         private IEnumerator Start()
         {
@@ -270,9 +280,20 @@ namespace SurvivalLife.Enemies
                     break;
 
                 case Stage.Climb:
+                    if (!exposed && StageTime >= climbTime * ExposedAt)
+                    {
+                        Expose();
+                    }
                     if (StageTime >= climbTime)
                     {
-                        StandUp();
+                        if (zombieHealth.IsAlive)
+                        {
+                            StandUp();
+                        }
+                        else
+                        {
+                            LieDead();
+                        }
                     }
                     break;
 
@@ -331,13 +352,49 @@ namespace SurvivalLife.Enemies
             Go(Stage.Climb);
         }
 
-        /// <summary>Упал на землю: теперь это обычный зомби, его можно бить, но первые полсекунды он поднимается.</summary>
+        /// <summary>Вылез из окна по пояс: с этого мига его берут пули, граната, бита и автоприцел.</summary>
+        private void Expose()
+        {
+            exposed = true;
+            FollowBody();
+            zombieHealth.enabled = true;
+            zombieHealth.Died += OnShotClimbing;
+            SetColliders(true);
+        }
+
+        /// <summary>Хитбокс едет за видимым телом: от окна до места, куда зомби падает. Саму модель ставит <see cref="ClimbPose"/>.</summary>
+        private void FollowBody()
+        {
+            Vector3 start = Window;
+            start.y = landing.y;
+            Vector3 way = landing - start;
+            float body = Vector3.Dot((head.position + hips.position) * 0.5f - start, way.normalized) / Mathf.Max(0.1f, way.magnitude);
+            zombie.transform.SetPositionAndRotation(start + way * Mathf.Clamp(body, 0.35f, 1f) + Vector3.up, Quaternion.LookRotation(Out));
+        }
+
+        private void OnShotClimbing()
+        {
+            if (Current == Stage.Climb)
+            {
+                zombie.DieBeforeAwake(); // опыт, счётчики, кровь; тело довалится из окна само
+            }
+        }
+
+        /// <summary>Убит в окне: выпал и лежит, как упал.</summary>
+        private void LieDead()
+        {
+            visual.Animator.enabled = false;
+            ClimbPose(1f);
+            Current = Stage.Done;
+            enabled = false;
+        }
+
+        /// <summary>Упал на землю: теперь это обычный зомби, но первые полсекунды он поднимается.</summary>
         private void StandUp()
         {
+            zombieHealth.Died -= OnShotClimbing; // дальше о своей смерти знает сам
             Go(Stage.Rise);
             zombie.transform.SetPositionAndRotation(landing + Vector3.up, Quaternion.LookRotation(Out));
-            zombieHealth.enabled = true;
-            SetColliders(true);
             zombie.enabled = true;
             zombie.ApplySlow(0.05f, riseTime);
             StartCoroutine(Hunt());
@@ -397,6 +454,10 @@ namespace SurvivalLife.Enemies
             }
             else if (Current == Stage.Climb)
             {
+                if (exposed)
+                {
+                    FollowBody();
+                }
                 ClimbPose(Mathf.Clamp01(StageTime / climbTime));
             }
             else
@@ -458,7 +519,8 @@ namespace SurvivalLife.Enemies
             model.localScale = modelScale * Mathf.Lerp(SeatScale, 1f, slide);
             model.rotation = body * modelRotation;
             Bend(body * Vector3.right, Mathf.Lerp(35f, 0f, t * 1.4f));
-            Look((Out + Vector3.up * 0.3f).normalized, 0.8f);
+            float limp = zombieHealth.IsAlive ? 0f : Mathf.Clamp01((t - 0.7f) / 0.3f); // мёртвый на руки не опирается
+            Look((Out + Vector3.up * Mathf.Lerp(0.3f, -0.6f, limp)).normalized, 0.8f);
 
             // Таз: с сиденья на край окна, через него и вниз на землю
             Vector3 a = SeatHips(lunge), b = Window + Vector3.up * 0.18f, c = landing + Vector3.up * 0.24f;
@@ -470,12 +532,13 @@ namespace SurvivalLife.Enemies
             }
             PutHips(p);
 
-            float struggle = Mathf.Sin(t * 26f) * 0.35f * (1f - t);
+            float struggle = zombieHealth.IsAlive ? Mathf.Sin(t * 26f) * 0.35f * (1f - t) : 0f;
             for (int i = 0; i < 2; i++)
             {
                 float s = i * 2 - 1;
                 Vector3 side = Front * (0.3f * s);
                 Vector3 reach = Vector3.Slerp(Out + side, Out * 0.7f + Vector3.down + side, Mathf.Clamp01(t * 1.6f));
+                reach = Vector3.Slerp(reach, Out * 0.7f + side * 2f + Vector3.down * 0.12f, limp);
                 Aim(arms[i * 3], arms[i * 3 + 1], reach + Vector3.up * struggle * s);
                 Aim(arms[i * 3 + 1], arms[i * 3 + 2], reach + Vector3.up * struggle * -s);
                 // Ноги выходят через окно, а не сквозь крышу: тянутся к сиденью, пока зомби не лёг на землю

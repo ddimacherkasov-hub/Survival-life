@@ -752,6 +752,15 @@ namespace SurvivalLife.Enemies
             return !SurvivalLife.Raid.QuarantineCurtain.Blocks(eye, eye + toTarget);
         }
 
+        /// <summary>Убит раньше, чем начал думать (вылезал из машины): сам он на Health.Died ещё не подписан.</summary>
+        public void DieBeforeAwake()
+        {
+            if (!enabled)
+            {
+                OnDied();
+            }
+        }
+
         private void OnDied()
         {
             SurvivalLife.Player.RaidXp.ReportKill(data);
