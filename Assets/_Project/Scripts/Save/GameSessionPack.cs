@@ -793,19 +793,46 @@ namespace SurvivalLife.Save
             {
                 return;
             }
-            var left = new List<ItemStack>();
-            foreach (ItemStack stack in raidPack.AllStacks)
-            {
-                if (!stack.IsEmpty)
-                {
-                    Merge(left, stack.item, stack.count);
-                }
-            }
-            KeepForDeath(left, raidPack.Safe);
+            KeepForDeath(AllOf(raidPack), raidPack.Safe);
             if (save)
             {
                 Save();
             }
+        }
+
+        // Рюкзак идущего рейда: перед записью на диск пересчитать, что от него останется
+        private Inventory raidPack;
+
+        /// <summary>Рейдовый рюкзак забрал сборы и дальше живёт сам.</summary>
+        public void TrackRaidPack(Inventory pack) => raidPack = pack;
+
+        /// <summary>Патроны и бинты в рейде тратятся: закрыть игру должно быть не выгоднее, чем погибнуть.</summary>
+        private void RefreshRaidKeep()
+        {
+            if (inRaid && raidPack != null)
+            {
+                KeepForDeath(AllOf(raidPack), raidPack.Safe);
+            }
+        }
+
+        /// <summary>Что останется и что пропадёт, если уйти из рейда или погибнуть прямо сейчас, — теми же правилами.</summary>
+        public void PreviewLoss(Inventory pack, out List<ItemStack> kept, out List<ItemStack> lost)
+        {
+            lost = AllOf(pack);
+            kept = KeptAfterDeath(lost, pack.Safe);
+        }
+
+        private static List<ItemStack> AllOf(Inventory pack)
+        {
+            var all = new List<ItemStack>();
+            foreach (ItemStack stack in pack.AllStacks)
+            {
+                if (stack != null && !stack.IsEmpty)
+                {
+                    Merge(all, stack.item, stack.count);
+                }
+            }
+            return all;
         }
 
         /// <summary>

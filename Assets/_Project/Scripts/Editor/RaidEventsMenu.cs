@@ -45,7 +45,7 @@ namespace SurvivalLife.EditorTools
             LootTable roadmanLoot = SaveLootTable("LT_Roadman", 5, 6, items,
                 ("rifle_fragment", 1, 3, 0.6f), ("assault_rifle_fragment", 1, 2, 0.4f), ("armor_plate", 1, 2, 0.6f), ("serum", 1, 1, 0.5f),
                 ("medkit", 1, 2, 0.7f), ("parts", 6, 12, 0.8f), ("metal", 8, 15, 0.8f), ("fuel", 3, 6, 0.5f), ("ammo_rifle_ap", 15, 25, 0.6f),
-                ("ammo_shotgun_inc", 5, 10, 0.5f), ("ammo_grenade", 1, 2, 0.3f), ("grenade", 1, 2, 0.5f));
+                ("ammo_shotgun_inc", 5, 10, 0.5f), ("grenade", 1, 2, 0.5f));
 
             SupplyDrop drop = BuildSupplyDrop(paint, cloth, crateLoot, pickup);
             RoamingElite roadman = BuildRoadman(paint, roadmanLoot, pickup);

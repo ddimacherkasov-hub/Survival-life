@@ -93,7 +93,7 @@ namespace SurvivalLife.Camp
         [Min(0)] public float defenseHealth;
         [Tooltip("Огневая мощь в ночном бою (турели)")]
         [Min(0)] public int defensePower;
-        [Tooltip("Чем стреляет: за одно нападение тратит ammoPerAttack со склада; нет патронов — не стреляет")]
+        [Tooltip("Чем стреляет вышка: за одно нападение тратит ammoPerAttack со склада; нет патронов — не стреляет. Турелям патроны не нужны — пусто")]
         public ItemData ammoItem;
         [Min(0)] public int ammoPerAttack;
         [Tooltip("Огонь против рейдеров днём = defensePower × это (0 — как ночью, ×1). Огнемёт < 1, миниган > 1")]

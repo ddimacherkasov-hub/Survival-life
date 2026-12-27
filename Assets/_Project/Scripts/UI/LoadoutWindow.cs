@@ -740,13 +740,16 @@ namespace SurvivalLife.UI
             row.Root.SetActive(true);
             int stash = session.CountInStash(item);
             int carried = session.CountCarried(item);
+            // Предел — только у кармана: что лежит в сейв-слотах, пишем отдельно
+            int inSafe = PocketLimits.InPocket(item) ? session.SafeCount(item) : 0;
             ItemIcon.Beside(row.Name, item, 44f);
             WeaponCardButton.On(row.Name, item);
             SetText(row.Name, GameSession.IsWearable(item)
                 ? Loc.Format("ui.loadout.row_wear", UiFormat.ItemName(item), stash, Mathf.RoundToInt(item.armor * 100f))
+                : inSafe > 0 ? Loc.Format("ui.loadout.row_safe", UiFormat.ItemName(item), stash, inSafe)
                 : Loc.Format("ui.loadout.row", UiFormat.ItemName(item), stash));
             SetText(row.Count, PocketLimits.InPocket(item)
-                ? carried + "\n<size=17>" + Loc.Format("ui.pocket.of", PocketLimits.Load().Of(item)) + "</size>" : carried.ToString());
+                ? carried - inSafe + "\n<size=17>" + Loc.Format("ui.pocket.of", PocketLimits.Load().Of(item)) + "</size>" : carried.ToString());
             row.Count.lineSpacing = 0.8f;
             row.Count.verticalOverflow = VerticalWrapMode.Overflow; // две строки: сколько взято и предел
 

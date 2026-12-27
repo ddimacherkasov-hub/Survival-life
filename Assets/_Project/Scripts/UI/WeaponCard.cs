@@ -169,6 +169,8 @@ namespace SurvivalLife.UI
 
         private string Note() => item.melee != null
             ? Loc.Get(item.descriptionKey)
+            : item.weapon.projectile != null && item.weapon.ammoItem != null
+                ? Loc.Format("ui.weapon.shells", Loc.Get(item.weapon.ammoItem.nameKey))
             : item.weapon.ammoItem != null ? Loc.Get(item.weapon.ammoItem.nameKey) : string.Empty;
 
         private static List<Stat> StatsOf(ItemData item)

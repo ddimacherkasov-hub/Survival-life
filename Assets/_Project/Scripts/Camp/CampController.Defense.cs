@@ -271,7 +271,7 @@ namespace SurvivalLife.Camp
         // ---------- Починка ----------
 
         /// <summary>Цена починки: доля цены уровня, пропорционально поломке (каждый ресурс — с округлением вверх).
-        /// Боезапас турели (её ammoItem) в починку не входит.</summary>
+        /// Боезапас турели (патроны, топливо огнемёта) в починку не входит.</summary>
         public List<ItemStack> RepairCost(BuildingLot lot)
         {
             var cost = new List<ItemStack>();
@@ -285,13 +285,16 @@ namespace SurvivalLife.Camp
             foreach (ItemStack stack in level.cost)
             {
                 int count = Mathf.CeilToInt(stack.count * factor - 0.001f);
-                if (stack.item != null && count > 0 && stack.item != level.ammoItem)
+                if (stack.item != null && count > 0 && !IsWarload(level, stack.item))
                 {
                     cost.Add(new ItemStack(stack.item, count));
                 }
             }
             return cost;
         }
+
+        private static bool IsWarload(BuildingLevel level, ItemData item) =>
+            level.defensePower > 0 && (item.category == ItemCategory.Ammo || item.id == "fuel");
 
         public RepairCheck CanRepair(BuildingLot lot)
         {
@@ -390,16 +393,19 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Турели отстреляли нападение: патроны со склада (только тем, кто стрелял). Возвращает, сколько потрачено.</summary>
-        public int SpendTurretAmmo()
+        /// <summary>
+        /// Патроны на нападение со склада: сейчас их тратит только снайпер на вышке, турелям они не нужны. Возвращает, сколько
+        /// потрачено; в <paramref name="silent"/> — участки, которые не заряжены.
+        /// </summary>
+        public int SpendDefenseAmmo(List<string> silent = null)
         {
             var reserved = new Dictionary<ItemData, int>();
-            loadedTurrets = new HashSet<BuildingLot>();
             foreach (BuildingLot lot in DefenseLots())
             {
-                if (FirePower(lot, reserved) > 0)
+                BuildingLevel level = LevelData(GetState(lot));
+                if (FirePower(lot, reserved) <= 0 && level != null && level.ammoItem != null)
                 {
-                    loadedTurrets.Add(lot);
+                    silent?.Add(lot.Id);
                 }
             }
             int spent = 0;
@@ -410,14 +416,14 @@ namespace SurvivalLife.Camp
             return spent;
         }
 
-        // Какие турели заряжены на этот бой: патроны уже списаны со склада. null — игру закрыли посреди боя, заряжены все
-        private HashSet<BuildingLot> loadedTurrets;
-
-        /// <summary>Огонь турели, когда бой уже идёт (патроны на него списаны в начале). Разрушенная не стреляет.</summary>
+        /// <summary>
+        /// Огонь турели или вышки, когда ночной бой уже идёт (патроны вышки списаны в начале). Разрушенная не стреляет, и та,
+        /// которой не хватило патронов, — тоже, даже если игру закрыли посреди боя.
+        /// </summary>
         public int LoadedFirePower(BuildingLot lot)
         {
             BuildingLevel level = LevelData(GetState(lot));
-            return level == null || IsBroken(lot) || loadedTurrets != null && !loadedTurrets.Contains(lot)
+            return level == null || IsBroken(lot) || Session.Camp.attack.battleSilent.Contains(lot.Id)
                 ? 0
                 : level.defensePower;
         }

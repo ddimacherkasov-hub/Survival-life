@@ -98,7 +98,7 @@ namespace SurvivalLife.EditorTools
             var settings = ScriptableObject.CreateInstance<RaidDangerSettings>();
             foreach (string id in new[]
             {
-                "rifle_fragment", "assault_rifle_fragment", "armor_plate", "medkit", "serum", "grenade", "ammo_grenade",
+                "rifle_fragment", "assault_rifle_fragment", "armor_plate", "medkit", "serum", "grenade",
             })
             {
                 settings.valuables.Add(Item(items, id, RaidDangerSettings.ResourcePath));

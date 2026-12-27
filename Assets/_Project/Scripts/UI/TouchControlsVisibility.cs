@@ -124,8 +124,11 @@ namespace SurvivalLife.UI
             }
         }
 
-        /// <summary>Показать кнопку со сдвигом (пока игрок тащит её в редакторе раскладки; не сохраняется).</summary>
-        public void Preview(RectTransform button, Vector2 offset)
+        /// <summary>
+        /// Показать кнопку со сдвигом (пока игрок тащит её в редакторе раскладки; не сохраняется). Возвращает сдвиг, с которым
+        /// кнопка осталась целиком на экране.
+        /// </summary>
+        public Vector2 Preview(RectTransform button, Vector2 offset)
         {
             float scale = GameSettings.ButtonsScale;
             bool mirror = GameSettings.LeftHanded;
@@ -135,9 +138,11 @@ namespace SurvivalLife.UI
                 {
                     continue;
                 }
-                Vector2 position = o.Position * scale * (o.IsStick ? StickExtraScale : 1f);
+                Vector2 position = BasePosition(o, scale);
                 o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + offset + SafeShift(o.Rect);
+                offset += KeepInside(o.Rect);
             }
+            return offset;
         }
 
         /// <summary>Вернуть кнопки по сохранённой раскладке.</summary>
@@ -146,6 +151,65 @@ namespace SurvivalLife.UI
         private void OnEnable() => GameSettings.Changed += Apply;
 
         private void OnDisable() => GameSettings.Changed -= Apply;
+
+        /// <summary>Холст получил настоящий размер или экран поменялся: какие кнопки влезают, решается заново.</summary>
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled)
+            {
+                Apply();
+            }
+        }
+
+        /// <summary>
+        /// Место кнопки в раскладке генератора. Крупный столбик справа выше экрана: рюкзак остаётся под счётчиком патронов,
+        /// а выбор гранаты — под рюкзаком.
+        /// </summary>
+        private Vector2 BasePosition(Original o, float scale)
+        {
+            Vector2 position = o.Position * (scale * (o.IsStick ? StickExtraScale : 1f));
+            Original bag = originals.Find(x => x.Rect != null && x.Rect.name == "BagButton");
+            Canvas canvas = GetComponent<Canvas>();
+            if (bag.Rect == null || canvas == null || o.Rect != bag.Rect && o.Rect.name != "CycleThrowableButton")
+            {
+                return position;
+            }
+            float height = ((RectTransform)canvas.transform).rect.height - UiSafeArea.Inset(canvas).w;
+            float bagHalf = bag.Rect.sizeDelta.y * 0.5f * scale;
+            float bagTop = Mathf.Min(bag.Position.y * scale, height - AmmoHudHeight - bagHalf);
+            float top = o.Rect == bag.Rect ? bagTop : bagTop - bagHalf - o.Rect.sizeDelta.y * 0.5f * scale;
+            return new Vector2(position.x, top > 0f ? Mathf.Min(position.y, top) : position.y); // холст ещё не разложен — как есть
+        }
+
+        private const float AmmoHudHeight = 140f; // счётчик патронов справа вверху
+
+        /// <summary>
+        /// Кнопка не помещается (крупный размер, своя раскладка с другого экрана) — вернуть её целиком на экран, мимо выреза.
+        /// Возвращает, на сколько подвинули.
+        /// </summary>
+        private Vector2 KeepInside(RectTransform button)
+        {
+            Canvas canvas = GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                return Vector2.zero;
+            }
+            var area = (RectTransform)canvas.transform;
+            Vector4 inset = UiSafeArea.Inset(canvas);
+            Vector2 min = area.rect.min + new Vector2(inset.x, inset.z), max = area.rect.max - new Vector2(inset.y, inset.w);
+            button.GetWorldCorners(corners);
+            Vector2 from = area.InverseTransformPoint(corners[0]), to = area.InverseTransformPoint(corners[2]);
+            if (max.x - min.x < to.x - from.x || max.y - min.y < to.y - from.y)
+            {
+                return Vector2.zero; // холст ещё не разложен
+            }
+            var shift = new Vector2(Mathf.Max(0f, min.x - from.x) - Mathf.Max(0f, to.x - max.x),
+                Mathf.Max(0f, min.y - from.y) - Mathf.Max(0f, to.y - max.y));
+            button.anchoredPosition += shift;
+            return shift;
+        }
+
+        private readonly Vector3[] corners = new Vector3[4];
 
         /// <summary>Вырез экрана: кнопки у края сдвигаются внутрь безопасной зоны.</summary>
         private Vector2 SafeShift(RectTransform button)
@@ -171,11 +235,12 @@ namespace SurvivalLife.UI
                 o.Rect.pivot = mirror ? new Vector2(1f - o.Pivot.x, o.Pivot.y) : o.Pivot;
                 // Отступ от края тоже растёт с размером, чтобы большая кнопка не уезжала за экран
                 float size = scale * (o.IsStick ? StickExtraScale : 1f);
-                Vector2 position = o.Position * size;
+                Vector2 position = BasePosition(o, scale);
                 // Своя раскладка игрока (Настройки → Управление → Расположение кнопок) — сдвиг поверх
                 o.Rect.anchoredPosition = (mirror ? new Vector2(-position.x, position.y) : position) + GameSettings.ButtonOffset(o.Rect.name)
                                           + SafeShift(o.Rect);
                 o.Rect.localScale = o.Scale * size;
+                KeepInside(o.Rect);
             }
             if (group != null)
             {

@@ -87,7 +87,12 @@ namespace SurvivalLife.UI
             Image top = bar.gameObject.AddComponent<Image>();
             top.color = new Color(0.17f, 0.155f, 0.135f, 0.97f);
             UiSkin.Set(top, UiPlate.Kind.Strip, 0f, false);
-            Label(bar, Loc.Get("ui.layout.hint"), new Vector2(0f, -60f), new Vector2(900f, 60f));
+            hint = Label(bar, Loc.Get("ui.layout.hint"), new Vector2(0f, -60f), new Vector2(900f, 60f));
+            // Между «Отмена» и «Сбросить», на узком экране — в две строки
+            hint.rectTransform.anchorMin = new Vector2(0f, 1f);
+            hint.rectTransform.anchorMax = Vector2.one;
+            hint.rectTransform.offsetMin = new Vector2(320f, -114f);
+            hint.rectTransform.offsetMax = new Vector2(-620f, -6f);
             TopButton(bar, Loc.Get("ui.layout.done"), new Vector2(-150f, -60f), MenuUi.AccentColor, Done, right: true);
             TopButton(bar, Loc.Get("ui.layout.reset"), new Vector2(-460f, -60f), MenuUi.DangerColor, ResetLayout, right: true);
             TopButton(bar, Loc.Get("ui.layout.cancel"), new Vector2(160f, -60f), MenuUi.ButtonColor, Cancel, right: false);
@@ -105,28 +110,45 @@ namespace SurvivalLife.UI
                     frame.gameObject.SetActive(false);
                     continue;
                 }
+                target.Preview(button, offsets[button]); // экран сменил размер — раскладка разложилась заново без сдвигов
                 button.GetWorldCorners(corners);
                 frame.gameObject.SetActive(true);
                 frame.anchoredPosition = (Vector2)corners[0] / scale;
                 frame.sizeDelta = ((Vector2)corners[2] - (Vector2)corners[0]) / scale;
             }
+            WarnOverlaps();
         }
 
         private void Move(RectTransform button, Vector2 screenDelta)
         {
             float scale = overlay.scaleFactor > 0f ? overlay.scaleFactor : 1f;
-            Vector2 offset = offsets[button] + screenDelta / scale;
-            // Не даём утащить за экран: центр кнопки — внутри экрана
-            var corners = new Vector3[4];
-            button.GetWorldCorners(corners);
-            Vector2 center = ((Vector2)corners[0] + (Vector2)corners[2]) * 0.5f + screenDelta;
-            if (center.x < 0f || center.y < 0f || center.x > Screen.width || center.y > Screen.height)
-            {
-                return;
-            }
-            offsets[button] = offset;
-            target.Preview(button, offset);
+            // За экран не утащить даже край: Preview вернёт кнопку и скажет, где она на самом деле
+            offsets[button] = target.Preview(button, offsets[button] + screenDelta / scale);
         }
+
+        /// <summary>Кнопки круглые: налезли — центры ближе, чем сумма радиусов. Касание краями не в счёт.</summary>
+        private static bool Overlap(RectTransform a, RectTransform b) =>
+            Vector2.Distance(a.anchoredPosition + a.sizeDelta * 0.5f, b.anchoredPosition + b.sizeDelta * 0.5f)
+            < (a.sizeDelta.x + b.sizeDelta.x) * 0.5f * TouchPart;
+
+        private const float TouchPart = 0.85f;
+
+        /// <summary>Налезшие друг на друга кнопки — красные рамки и строка вверху: палец нажмёт не то.</summary>
+        private void WarnOverlaps()
+        {
+            bool any = false;
+            foreach (var (_, frame) in frames)
+            {
+                bool bad = frame.gameObject.activeSelf &&
+                    frames.Exists(other => other.frame != frame && other.frame.gameObject.activeSelf && Overlap(frame, other.frame));
+                any |= bad;
+                frame.GetComponent<Image>().color = bad ? new Color(1f, 0.2f, 0.15f, 0.45f) : new Color(1f, 0.85f, 0.3f, 0.1f);
+            }
+            hint.text = Loc.Get(any ? "ui.layout.overlap" : "ui.layout.hint");
+            hint.color = any ? new Color(1f, 0.6f, 0.45f) : new Color(0.95f, 0.9f, 0.8f);
+        }
+
+        private Text hint;
 
         private void Done()
         {
@@ -197,7 +219,7 @@ namespace SurvivalLife.UI
             image.raycastTarget = false;
         }
 
-        private static void Label(RectTransform parent, string text, Vector2 position, Vector2 size)
+        private static Text Label(RectTransform parent, string text, Vector2 position, Vector2 size)
         {
             RectTransform rect = NewRect("Hint", parent);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
@@ -210,6 +232,7 @@ namespace SurvivalLife.UI
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(0.95f, 0.9f, 0.8f);
             label.raycastTarget = false;
+            return label;
         }
 
         private static void TopButton(RectTransform parent, string text, Vector2 position, Color color, Action action, bool right)

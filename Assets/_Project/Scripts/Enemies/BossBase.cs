@@ -402,14 +402,20 @@ namespace SurvivalLife.Enemies
                 return;
             }
 
-            // Горсть — к одному стволу, в следующий раз к другому. К пистолету — если ничего лучше нет
+            // Горсть — к одному стволу, в следующий раз к другому. К пистолету — если ничего лучше нет. К гранатомёту — никогда:
+            // снаряды только делают в Мастерской, иначе он слишком силён
             var guns = new System.Collections.Generic.List<WeaponData>();
             foreach (WeaponData gun in shooter.Weapons)
             {
-                if (gun != null && gun.ammoItem != null && gun.projectile == null && (gun != shooter.StarterWeapon || shooter.Weapons.Count == 1))
+                if (gun != null && gun.ammoItem != null && gun.projectile == null && gun != shooter.StarterWeapon)
                 {
                     guns.Add(gun);
                 }
+            }
+            if (guns.Count == 0 && shooter.StarterWeapon != null && shooter.StarterWeapon.ammoItem != null &&
+                System.Linq.Enumerable.Contains(shooter.Weapons, shooter.StarterWeapon))
+            {
+                guns.Add(shooter.StarterWeapon);
             }
             if (guns.Count == 0)
             {

@@ -386,7 +386,9 @@ namespace SurvivalLife.Camp
         public float battleSlain;
         [Tooltip("Урон от прорвавшихся за этот бой 0..1 (версия 42)")]
         public float battleHarm;
-        [Tooltip("Отчёт, который пишется по ходу боя (версия 42)")]
+        [Tooltip("Кому не хватило патронов в начале боя — участки: и после перезапуска не стреляют (версия 43)")]
+        public List<string> battleSilent = new List<string>();
+        [Tooltip("Отчёт, который пишется по ходу боя: убитые, опыт и добыча тоже, чтобы не пропали, если игру закроют (версия 42)")]
         public NightAttackReport draft = new NightAttackReport();
         public NightAttackReport report = new NightAttackReport();
     }

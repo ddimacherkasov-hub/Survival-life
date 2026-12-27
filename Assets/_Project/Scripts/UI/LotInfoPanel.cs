@@ -727,7 +727,7 @@ namespace SurvivalLife.UI
                     fire += " · " + Loc.Format("ui.defense.fire_raid", level.RaidFirePower);
                 }
                 builder.Append(sameLine ? " · " : "\n")
-                    .Append(camp.FirePower(lot) > 0 ? fire : UiFormat.Warning(fire + " — " + Loc.Get("ui.defense.silent")));
+                    .Append(camp.FirePower(lot) > 0 ? fire : UiFormat.Warning(fire + " — " + Loc.Get(level.ammoItem != null ? "ui.defense.silent" : "ui.defense.silent_broken")));
             }
             TrapData trap = camp.TrapOf(lot);
             if (trap != null)

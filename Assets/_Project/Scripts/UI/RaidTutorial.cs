@@ -26,7 +26,6 @@ namespace SurvivalLife.UI
         private const float EnemyNoticeRadius = 14f;
         private const float MeleeNoticeRadius = 4f;
         private const float ExtractAfterSeconds = 240f;
-        private const float ShotKillSeconds = 2f; // убит так скоро после выстрела — значит, выстрелом
         private const float LeaveProgress = 0.9f; // из круга выхода уже не уйдёт
         private const int CratesToSearch = 3;
         private const float BannerTop = 12f;
@@ -59,8 +58,6 @@ namespace SurvivalLife.UI
         private int killsAtStart;
         private int cratesOpened;
         private int lastMagazine = -1;
-        private int lastKills;
-        private float lastShotAt = float.NegativeInfinity;
         private bool shotKill;
         private WeaponData lastWeapon;
         private ItemData lastAmmo;
@@ -105,7 +102,7 @@ namespace SurvivalLife.UI
             bossBar = FindAnyObjectByType<BossHealthBar>();
             touchControls = GameObject.Find("TouchControls");
             crates = FindObjectsByType<LootContainer>();
-            killsAtStart = lastKills = Session.GetStat(RaidStats.Kills);
+            killsAtStart = Session.GetStat(RaidStats.Kills);
             lesson = FindAnyObjectByType<FarmLesson>();
 
             if (searcher != null)
@@ -119,6 +116,10 @@ namespace SurvivalLife.UI
             if (melee != null)
             {
                 melee.Landed += OnMelee;
+            }
+            if (shooter != null)
+            {
+                shooter.EnemyHit += OnEnemyHit;
             }
             banner = TutorialBanner.Create(transform, 55, LeftEdge, RightEdge, BannerTop, player);
             banner.Grow = true;
@@ -147,9 +148,15 @@ namespace SurvivalLife.UI
             {
                 melee.Landed -= OnMelee;
             }
+            if (shooter != null)
+            {
+                shooter.EnemyHit -= OnEnemyHit;
+            }
         }
 
-        private void OnMelee(int hits) => meleeUsed = true;
+        private void OnMelee(int hits) => meleeUsed |= hits > 0; // взмах мимо — не урок
+
+        private void OnEnemyHit(Health enemy) => shotKill |= !enemy.IsAlive;
 
         private void OnContainerOpened(LootContainer container) => cratesOpened++;
 
@@ -305,7 +312,8 @@ namespace SurvivalLife.UI
         /// <summary>На телефоне и ПК по-разному — два текста, одинаково — один.</summary>
         private string HintKey(string id)
         {
-            string part = Touch ? "hint.touch" : "hint.pc";
+            string part = Touch ? !GameSettings.AutoAim && TutorialFlow.TextOf(id, "hint.touch_manual") != null
+                ? "hint.touch_manual" : "hint.touch" : "hint.pc";
             return "tutorial." + id + "." + (TutorialFlow.TextOf(id, part) != null ? part : "hint");
         }
 
@@ -379,14 +387,10 @@ namespace SurvivalLife.UI
             {
                 WeaponData weapon = shooter.Weapon;
                 int magazine = shooter.AmmoInMagazine;
-                ItemData ammo = shooter.CurrentAmmoItem;
+                ItemData ammo = shooter.LoadedAmmoItem; // не выбранные, а уже заряженные: смену могли отменить
                 if (lastWeapon == weapon)
                 {
                     reloaded |= lastMagazine >= 0 && magazine > lastMagazine;
-                    if (magazine < lastMagazine)
-                    {
-                        lastShotAt = Time.time;
-                    }
                     // Прежние кончились — оружие само берёт другие, это не заслуга игрока
                     ammoChanged |= lastAmmo != null && ammo != lastAmmo && inventory != null && inventory.Count(lastAmmo) > 0;
                 }
@@ -398,9 +402,6 @@ namespace SurvivalLife.UI
                 lastMagazine = magazine;
                 lastAmmo = ammo;
             }
-            int kills = Session.GetStat(RaidStats.Kills);
-            shotKill |= kills > lastKills && Time.time - lastShotAt < ShotKillSeconds;
-            lastKills = kills;
             openedBag |= bag != null && bag.IsOpen;
         }
 

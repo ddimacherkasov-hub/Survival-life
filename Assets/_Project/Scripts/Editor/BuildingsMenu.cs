@@ -409,13 +409,13 @@ namespace SurvivalLife.EditorTools
                     Levels = new[]
                     {
                         new LevelSpec { Cost = C(("metal", 15), ("parts", 6), ("ammo_pistol", 30)), Time = 300f, Defense = 150f,
-                            Fire = 8, Ammo = "ammo_pistol", AmmoPerAttack = 10 },
+                            Fire = 8 },
                         // 2: спаренный ствол — два пулемёта в одной турели
                         new LevelSpec { Cost = C(("metal", 15), ("parts", 8), ("ammo_pistol", 30)), Time = 600f, Defense = 250f,
-                            Fire = 14, Ammo = "ammo_pistol", AmmoPerAttack = 16, Style = TurretStyle.Twin },
+                            Fire = 14, Style = TurretStyle.Twin },
                     },
-                    // 3: на выбор. Огнемёт — по орде сильнее всех, по рейдерам (держат дистанцию) вдвое слабее, жжёт топливо.
-                    // Миниган — по орде средне, по рейдерам сильнее всех, но много 9 мм. Переделать — за цену другой ветки
+                    // 3: на выбор. Огнемёт — по орде сильнее всех, по рейдерам (держат дистанцию) вдвое слабее. Патронов турели не тратят.
+                    // Миниган — по орде средне, по рейдерам сильнее всех. Переделать — за цену другой ветки
                     Branches = new[]
                     {
                         new BranchSpec
@@ -424,7 +424,7 @@ namespace SurvivalLife.EditorTools
                             Levels = new[]
                             {
                                 new LevelSpec { Cost = C(("metal", 20), ("parts", 10), ("fuel", 10)), Time = 1200f, Defense = 350f,
-                                    Fire = 28, Ammo = "fuel", AmmoPerAttack = 2, RaidFactor = 0.5f, Style = TurretStyle.Flamethrower },
+                                    Fire = 28, RaidFactor = 0.5f, Style = TurretStyle.Flamethrower },
                             },
                         },
                         new BranchSpec
@@ -433,7 +433,7 @@ namespace SurvivalLife.EditorTools
                             Levels = new[]
                             {
                                 new LevelSpec { Cost = C(("metal", 25), ("parts", 12), ("ammo_pistol", 60)), Time = 1200f, Defense = 350f,
-                                    Fire = 20, Ammo = "ammo_pistol", AmmoPerAttack = 24, RaidFactor = 1.5f, Style = TurretStyle.Minigun },
+                                    Fire = 20, RaidFactor = 1.5f, Style = TurretStyle.Minigun },
                             },
                         },
                     },

@@ -180,6 +180,7 @@ namespace SurvivalLife.Items
                 {
                     initial = loadout;
                     Replace(safe, GameSession.Instance.TakePendingSafe());
+                    GameSession.Instance.TrackRaidPack(this);
                 }
             }
 

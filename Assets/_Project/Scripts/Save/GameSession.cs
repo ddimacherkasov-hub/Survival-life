@@ -60,7 +60,7 @@ namespace SurvivalLife.Save
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
         // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
         // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
-        private const int SaveVersion = 42;
+        private const int SaveVersion = 43;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -949,6 +949,7 @@ namespace SurvivalLife.Save
             {
                 return false; // прохождение не открыто: пустая запись затёрла бы настоящую
             }
+            RefreshRaidKeep();
             var data = new SaveData { version = SaveVersion, camp = Camp, selectedLocation = selectedLocationId };
             data.attachments = WriteAttachments();
             WriteStacks(stash, data.stash);
@@ -1052,6 +1053,8 @@ namespace SurvivalLife.Save
                 // Версия 42: ночную орду отбивает сам Вилли, она ждёт его на базе (NightAttackState.fighting и ход боя,
                 // новые строки отчёта). Старое сохранение посреди прежней ночи: срок прошёл или вот-вот — орда у ворот.
                 Camp.attack ??= new NightAttackState();
+                // Версия 43: кому не хватило патронов в идущем бою (NightAttackState.battleSilent); до неё — стреляют все.
+                Camp.attack.battleSilent ??= new List<string>();
                 Camp.attack.draft ??= new NightAttackReport();
                 Camp.attack.report ??= new NightAttackReport();
                 Camp.attack.draft.loot ??= new List<ItemCount>();
@@ -1102,7 +1105,7 @@ namespace SurvivalLife.Save
             }
             catch (Exception e)
             {
-                Debug.LogError("[GameSession] Не удалось загрузить сохранение: " + e.Message);
+                Debug.LogError("[GameSession] Не удалось загрузить сохранение: " + e);
             }
         }
 

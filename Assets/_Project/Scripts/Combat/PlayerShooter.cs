@@ -193,7 +193,7 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>Чем заряжен магазин прямо сейчас (выбран может быть уже другой тип).</summary>
-        private ItemData LoadedAmmoItem =>
+        public ItemData LoadedAmmoItem =>
             Weapon != null && loadedAmmo.TryGetValue(Weapon, out ItemData ammo) && ammo != null ? ammo : CurrentAmmoItem;
 
         /// <summary>В магазине ещё не тот тип, который выбран.</summary>
@@ -227,6 +227,9 @@ namespace SurvivalLife.Combat
 
         /// <summary>Изменились патроны, оружие или состояние перезарядки.</summary>
         public event Action AmmoChanged;
+
+        /// <summary>Пуля героя попала во врага (урон уже нанесён: жив он или нет, видно по <see cref="Health.IsAlive"/>).</summary>
+        public event Action<Health> EnemyHit;
 
         /// <summary>Сменилось оружие в руках.</summary>
         public event Action<WeaponData> WeaponChanged;
@@ -818,7 +821,7 @@ namespace SurvivalLife.Combat
                 Vector3 shotDirection = Quaternion.Euler(0f, Random.Range(-halfSpread, halfSpread), 0f) * direction;
                 Bullet bullet = bulletPool.Get();
                 bullet.Launch(spawn, shotDirection, current, stats, loadedAmmo.TryGetValue(current, out ItemData ammoInGun) ? ammoInGun : null,
-                    bulletPool.Release, crit, MuzzleOrigin);
+                    bulletPool.Release, crit, MuzzleOrigin, EnemyHit);
                 pendingBullets.Add(bullet);
             }
 

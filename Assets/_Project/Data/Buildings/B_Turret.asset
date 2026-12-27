@@ -49,8 +49,8 @@ MonoBehaviour:
     interiorBeds: 0
     defenseHealth: 150
     defensePower: 8
-    ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-    ammoPerAttack: 10
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
     raidFireFactor: 0
     turretStyle: 0
     trainMaxAim: 0
@@ -94,8 +94,8 @@ MonoBehaviour:
     interiorBeds: 0
     defenseHealth: 250
     defensePower: 14
-    ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-    ammoPerAttack: 16
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
     raidFireFactor: 0
     turretStyle: 1
     trainMaxAim: 0
@@ -145,8 +145,8 @@ MonoBehaviour:
       interiorBeds: 0
       defenseHealth: 350
       defensePower: 28
-      ammoItem: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
-      ammoPerAttack: 2
+      ammoItem: {fileID: 0}
+      ammoPerAttack: 0
       raidFireFactor: 0.5
       turretStyle: 2
       trainMaxAim: 0
@@ -195,8 +195,8 @@ MonoBehaviour:
       interiorBeds: 0
       defenseHealth: 350
       defensePower: 20
-      ammoItem: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-      ammoPerAttack: 24
+      ammoItem: {fileID: 0}
+      ammoPerAttack: 0
       raidFireFactor: 1.5
       turretStyle: 3
       trainMaxAim: 0

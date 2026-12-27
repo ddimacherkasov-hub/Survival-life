@@ -213,7 +213,9 @@ namespace SurvivalLife.Camp
                 RollBattle();
             }
             Phase = NightPhase.Battle;
-            brokenAtStart = camp.DefenseLots().FindAll(camp.IsBroken).Count;
+            // Игру закрывали посреди боя — урон и разрушенное до этого тоже в отчёт
+            brokenAtStart = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - State.draft.broken);
+            damageDone = State.draft.damage;
             Session.Save();
             Debug.Log($"[Camp] Бой: орда {State.battleStrength:0.#} (перебито {State.battleSlain:0.#}), огонь {State.draft.fire}, " +
                       $"мины {State.draft.mines}, разведчики {State.draft.gentle}");
@@ -230,7 +232,8 @@ namespace SurvivalLife.Camp
             report.radioBonus = Mathf.RoundToInt(BaseStrength * RadioBonusFraction * roll);
             State.broadcastSeconds = 0f; // эфир «услышан» — копится заново
             report.fire = camp.NightFirePower;
-            report.ammoSpent = camp.SpendTurretAmmo();
+            State.battleSilent.Clear();
+            report.ammoSpent = camp.SpendDefenseAmmo(State.battleSilent);
             report.mines = camp.SpendMines(); // минное поле заставы — если хватило на перезарядку
             if (IsGentle)
             {
@@ -263,7 +266,16 @@ namespace SurvivalLife.Camp
         }
 
         public void ReportTrap(int power) => State.draft.traps += power;
-        public void ReportDamage(float amount) => damageDone += amount;
+
+        public void ReportDamage(float amount)
+        {
+            damageDone += amount;
+            State.draft.damage = Mathf.RoundToInt(damageDone);
+            State.draft.broken = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - brokenAtStart);
+        }
+
+        /// <summary>Отчёт идущего боя: сюда складываются убитые, опыт и добыча, и он сохраняется вместе с игрой.</summary>
+        public NightAttackReport Draft => State.draft;
 
         private float damageDone;
 
@@ -357,6 +369,7 @@ namespace SurvivalLife.Camp
             report.damage = Mathf.RoundToInt(damageDone);
             report.broken = Mathf.Max(0, defense.FindAll(camp.IsBroken).Count - brokenAtStart);
             report.breach = !report.gentle && harm > BreachHarm;
+            report.loot.Clear(); // по ходу боя тут лежало собранное, теперь — сколько влезло на склад
             foreach (ItemStack stack in result.Loot)
             {
                 int put = stack != null && !stack.IsEmpty ? Session.AddToStash(stack.item, stack.count) : 0;
@@ -366,6 +379,7 @@ namespace SurvivalLife.Camp
                 }
             }
             Consequences(report, harm);
+            State.battleSilent.Clear();
 
             State.attacks++;
             Session.AddStat(GameSession.StatAttacks, 1, false);

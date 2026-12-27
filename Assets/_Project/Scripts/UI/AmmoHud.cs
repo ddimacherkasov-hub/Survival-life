@@ -1,4 +1,5 @@
 using SurvivalLife.Combat;
+using SurvivalLife.Items;
 using SurvivalLife.Localization;
 using UnityEngine;
 using UnityEngine.UI;
@@ -77,10 +78,16 @@ namespace SurvivalLife.UI
                     ? weaponName + "  (" + (shooter.CurrentWeaponIndex + 1) + "/" + count + ")"
                     : weaponName;
 
-                // Особые патроны — дописываем тип
-                if (weapon != null && shooter.CurrentAmmoItem != null && shooter.CurrentAmmoItem != weapon.ammoItem)
+                // Чем стреляет сейчас: особые патроны в магазине. Выбрал другие, но ещё не дозарядил — что пойдёт следом
+                ItemData next = shooter.CurrentAmmoItem;
+                ItemData loaded = shooter.AmmoInMagazine > 0 ? shooter.LoadedAmmoItem : next;
+                if (weapon != null && loaded != null && loaded != weapon.ammoItem)
                 {
-                    text += "\n" + Loc.Get(shooter.CurrentAmmoItem.nameKey);
+                    text += "\n" + Loc.Get(loaded.nameKey);
+                }
+                if (weapon != null && next != null && loaded != next)
+                {
+                    text += "\n" + Loc.Format("ui.ammo.next", Loc.Get(next.nameKey));
                 }
                 weaponText.text = text;
             }

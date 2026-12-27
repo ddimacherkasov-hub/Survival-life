@@ -8,6 +8,7 @@ ui.loadout.title	Raid loadout
 ui.loadout.cancel	Cancel
 ui.loadout.empty	No weapons, armor, ammo or medicine on you or in storage. You'll only take the pistol and emergency ammo.
 ui.loadout.row	<b>{0}</b>\nin storage {1}
+ui.loadout.row_safe	<b>{0}</b>\nstorage {1} · safe {2}
 ui.loadout.row_wear	<b>{0}</b>\nin storage {1} · armor {2}%
 ui.loadout.wear	Will wear (no slots): {0}
 ui.loadout.slots	Backpack: {0}/{1} slots · Grenades: {2}/{3}
@@ -78,6 +79,7 @@ ui.defense.broken	destroyed, gives no protection
 ui.defense.fire	Firepower {0}
 ui.defense.fire_ammo	Firepower {0} · per attack {1}: {2}
 ui.defense.silent	not firing (destroyed or out of ammo)
+ui.defense.silent_broken	not firing: destroyed
 ui.defense.total	Camp defense: firepower {0} (guards + turrets), durability {1}
 ui.defense.effect	durability {0}
 ui.defense.effect_fire	durability {0}, firepower {1}
@@ -199,9 +201,10 @@ tutorial.raid_move.hint.touch	Keep your finger on the circle and drag it towards
 tutorial.raid_move.hint.pc	Hold {key:move_up}, {key:move_left}, {key:move_down} or {key:move_right}. Willy looks where the mouse is.
 tutorial.raid_shoot.task	Shoot the zombie
 tutorial.raid_shoot.hint.touch	Press the big red button: the aim locks onto the nearest one.
-tutorial.raid_shoot.hint.pc	Put the crosshair on the zombie and press the left mouse button. Red crosshair means you will hit.
+tutorial.raid_shoot.hint.touch_manual	Turn to the zombie with the stick and press the big red button.
+tutorial.raid_shoot.hint.pc	Put the crosshair on the zombie and press the left mouse button. Red crosshair means it is in range. Let far and running ones come closer.
 tutorial.raid_reload.task	Reload your weapon
-tutorial.raid_reload.hint.touch	Press the yellow button on the right while nobody is close.
+tutorial.raid_reload.hint.touch	Press the yellow reload button while nobody is close.
 tutorial.raid_reload.hint.pc	Press {key:reload} while nobody is close.
 tutorial.raid_melee.task	Hit the zombie up close
 tutorial.raid_melee.hint.touch	Let it come right up to you and press the bat button until it falls.
@@ -210,18 +213,18 @@ tutorial.raid_heal.task	Bandage the wound
 tutorial.raid_heal.hint.touch	Press the green button: you have a bandage.
 tutorial.raid_heal.hint.pc	Press {key:heal}: you have a bandage.
 tutorial.raid_hold.task	Take the weapon out of the backpack
-tutorial.raid_hold.hint.touch	Open the backpack at the top right, choose "{0}" and press "Take".
+tutorial.raid_hold.hint.touch	Open the backpack, choose "{0}" and press "Take".
 tutorial.raid_hold.hint.pc	Open the backpack ({key:bag}), choose "{0}" and press "Take".
 tutorial.raid_weapon.task	Switch weapons
 tutorial.raid_weapon.hint.touch	Tap the picture of the other weapon at the bottom of the screen.
 tutorial.raid_weapon.hint.pc	Press {key:swap}, keys 1–3 or the weapon picture at the bottom.
 tutorial.raid_ammo.task	Switch ammo
-tutorial.raid_ammo.hint.touch	You have "{0}". Tap the bullet icon at the top right.
-tutorial.raid_ammo.hint.pc	You have "{0}". Press {key:ammo} or the bullet icon at the top right.
+tutorial.raid_ammo.hint.touch	You have "{0}". Tap the bullet icon next to the ammo count.
+tutorial.raid_ammo.hint.pc	You have "{0}". Press {key:ammo} or the bullet icon next to the ammo count.
 tutorial.raid_loot.task	Search the crate
 tutorial.raid_crates.task	Search more crates: {0} of {1}
 tutorial.raid_bag.task	Open the backpack
-tutorial.raid_bag.hint.touch	Tap the backpack at the top right.
+tutorial.raid_bag.hint.touch	Tap the backpack button.
 tutorial.raid_bag.hint.pc	Press {key:bag}.
 tutorial.raid_camera.task	Look around
 tutorial.raid_camera.hint.touch	Use two fingers on an empty spot: twist to look around a corner, pinch to move the camera closer or farther.
@@ -639,7 +642,7 @@ ui.attack.report_held	The horde attacked at night — we held
 ui.attack.report_breach	The horde attacked at night — breach!
 ui.attack.report_offline	While you were away, the horde came to the camp.
 ui.attack.report_battle	Horde strength {0} · camp firepower {1}
-ui.attack.report_ammo	Turrets used ammo: {0}
+ui.attack.report_ammo	The tower sniper used ammo: {0}
 ui.attack.report_damage	Defense durability lost: {0}
 ui.attack.report_broken	Defenses destroyed: {0} — repair them
 ui.attack.report_lost	Lost from storage: {0}
@@ -1119,7 +1122,7 @@ ui.defense.fire_raid	vs raiders {0}
 building.turret.flamethrower.name	Flamethrower
 building.turret.flamethrower.desc	Burns everyone who comes up to the fence. The strongest against the horde; raiders keep their distance — half as effective against them.
 building.turret.minigun.name	Minigun
-building.turret.minigun.desc	Constant fire at any range — the best against raiders. Average against the horde, burns through a lot of 9 mm ammo.
+building.turret.minigun.desc	Constant fire at any range — the best against raiders. Average against the horde.
 ui.camp.constructing	Building to lvl {0}: {1} left ({2}%)
 ui.camp.cost_item	{1} {0}
 ui.camp.cost_progress	{0} {1}/{2}
@@ -1394,9 +1397,12 @@ ui.pocket.how.heal.touch	Heal: the cross button.
 ui.pocket.where.workshop	Where to get: crates in raids, the Workshop at the base.
 ui.pocket.where.infirmary	Where to get: crates in raids, the Infirmary at the base.
 ui.pocket.where.loot	Where to get: crates in raids.
+ui.pocket.where.shells	Where to get: only craft them, level 4 Workshop at the base.
 ui.pocket.full	{0}: you can carry {1} at most
 ui.pocket.throw_full	You already have {0} grenades, the most you can carry
 ui.pocket.no_other_ammo	No other ammo for this weapon. Look in crates or make some in the Workshop
+ui.ammo.next	Next: {0}
+ui.weapon.shells	{0}. Not found in crates: craft them, level 4 Workshop
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	A radio tower part!
 ui.raid.part_dropped	A radio tower part dropped!
@@ -1467,6 +1473,10 @@ ui.menu.new_game	New Game
 ui.slots.title	Playthroughs
 ui.slots.default_title	Playthrough {0}
 ui.slots.empty	Empty
+ui.slots.damaged	Save is damaged
+ui.slots.damaged_note	The camp cannot be read, not even the backup copy.\nWilly is fine: level {0}, skills are in place.
+ui.slots.restart	Start over
+ui.slots.restart_confirm	Start a new camp in this slot?\nWilly keeps level {0} and skills. The damaged file is not deleted, only set aside in case it can be repaired.
 ui.slots.hero	Willy: level {0}
 ui.slots.camp	Survivors: {0} · raids: {1}
 ui.slots.goal	Goal: {0}
@@ -1544,6 +1554,7 @@ ui.keys.see_through	See-through circle
 ui.keys.cam_left	Camera left
 ui.keys.cam_right	Camera right
 ui.layout.hint	Drag the buttons where you like
+ui.layout.overlap	Red buttons overlap. Move them apart or make the buttons smaller
 ui.layout.done	Done
 ui.layout.reset	Reset
 ui.layout.cancel	Cancel
@@ -1683,12 +1694,16 @@ ui.pause.settings	Settings
 ui.pause.exit	Main menu
 ui.pause.exit_raid	Leave raid
 ui.pause.exit_confirm	Exit to the main menu?\nThe game will be saved. Construction and seasons keep going without you.
-ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: the loot in the backpack and raid XP will be lost. Armor, weapons, half the ammo and everything in the safe slots stay.
+ui.pause.exit_raid_confirm	Leave the raid and return to camp?\nIt's like dying: raid XP is lost, and you keep only some of your things.
+ui.pause.exit_kept	You keep: {0}
+ui.pause.exit_lost	You lose: {0}
+ui.pause.exit_more	{0} and {1} more
+ui.pause.exit_nothing	nothing
 ui.pause.exit_yes	Exit
 ui.pause.save	Save game
 ui.pause.saved	Saved
 ui.pause.save_failed	Could not save
-ui.pause.exit_raid_menu_confirm	Exit to the main menu?\nYou can't save during a raid, so leaving is like dying: the loot in the backpack and raid XP will be lost. Armor, weapons, half the ammo and everything in the safe slots stay.
+ui.pause.exit_raid_menu_confirm	Exit to the main menu?\nYou can't save during a raid, so leaving is like dying: raid XP is lost, and you keep only some of your things.
 ui.pause.exit_unsaved_confirm	Could not save the game: the device may be out of space.\nExit anyway?
 ui.raid.rescue.call	Someone is calling for help!
 ui.raid.rescue.freeing	Untying… {0}%
@@ -1785,7 +1800,7 @@ building.radio_tower.desc	Calls survivors and picks up signals
 building.wall.name	Palisade
 building.wall.desc	Keeps the horde out at night
 building.turret.name	Turret
-building.turret.desc	Fires by itself at night, uses ammo
+building.turret.desc	Fires by itself at night, needs no ammo
 # 18.12: куда девать ресурсы
 building.range.name	Shooting range
 building.range.desc	Teaches survivors to shoot straight
@@ -2049,13 +2064,13 @@ guide.tent.do	The beds are already inside, nothing to place.\nNow you can call p
 guide.wall.why	The palisade holds the horde at night. Where there is no fence, the dead walk straight into the camp.
 guide.wall.do	Build palisades on the other spots by the fence too, nearest first.\nAfter the night, walk along the fence and press "Repair" where it's broken.\nYou can put a trap in front of it: it weakens the horde for one night.
 guide.turret.why	The turret shoots the horde and raiders by itself at night.
-guide.turret.do	Keep ammo in the storage: the turret takes it from there. Without ammo it stays silent.\nBroken? Come up and press "Repair".\nAt the last level choose a flamethrower (against the horde) or a minigun (against raiders).
+guide.turret.do	It needs no ammo and shoots by itself.\nBroken? Come up and press "Repair".\nAt the last level choose a flamethrower (against the horde) or a minigun (against raiders).
 guide.range.why	People learn to shoot straight at the range. A good shot guards the base better.
 guide.range.do	Open the range and press the name of the person you want to train.\nThey need rest after a lesson, then you can train them again.\nGive a good shot a weapon and put them on guard: the "Survivors" window.
 guide.truck.why	With the truck people travel for loot faster and bring back more.
 guide.truck.do	Open "Expeditions" and send someone: they take the truck by themselves.\nWatch the fuel in the storage, trips use it up.
 guide.watchtower.why	You can see far from the tower: you learn about attacks earlier, and a sniper helps the guards.
-guide.watchtower.do	Nothing to do, the tower works by itself.\nSee a horde warning? Repair the fence and check the ammo in the storage.
+guide.watchtower.do	Keep rifle ammo in the storage: the sniper uses it. The tower does the rest by itself.\nSee a horde warning? Repair the fence and check the ammo in the storage.
 guide.minefield.why	Mines weaken the horde before it reaches the fence.
 guide.minefield.do	Mines go off every night, and new ones are laid automatically from materials in the storage.\nMake sure those materials are in the storage.
 guide.trading_post.why	With the trading post the trader comes more often and brings more.

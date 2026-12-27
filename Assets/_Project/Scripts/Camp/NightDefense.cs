@@ -189,8 +189,7 @@ namespace SurvivalLife.Camp
             body = kit.Body;
             pack = kit.Pack;
             GameSession.Instance.ArmDefense(pack, body);
-            result = new NightBattleResult();
-            xp = 0f;
+            Resume();
             heroDown = false;
             body.Died += OnHeroDied;
             view.Slain += OnSlain;
@@ -200,6 +199,40 @@ namespace SurvivalLife.Camp
             NightTutorial.Create(kit.transform, this, hud);
             ReplaceHeroHelpers();
             nextSync = nextSave = nextRefill = 0f;
+        }
+
+        /// <summary>Счёт этого боя. Игру закрыли посреди него — продолжаем с убитыми, опытом и добычей, что уже были.</summary>
+        private void Resume()
+        {
+            NightAttackReport draft = attacks.Draft;
+            result = new NightBattleResult { HeroKills = draft.heroKills, CampKills = draft.campKills };
+            xp = draft.xp;
+            insideBefore = draft.inside;
+            foreach (ItemCount saved in draft.loot)
+            {
+                ItemData item = GameSession.Instance.Items.GetById(saved.id);
+                if (item != null && saved.count > 0)
+                {
+                    result.Loot.Add(new ItemStack(item, saved.count));
+                }
+            }
+        }
+
+        private int insideBefore;
+
+        /// <summary>Записать счёт в отчёт, который сохраняется вместе с игрой.</summary>
+        private void KeepProgress()
+        {
+            NightAttackReport draft = attacks.Draft;
+            draft.heroKills = result.HeroKills;
+            draft.campKills = result.CampKills;
+            draft.xp = Mathf.RoundToInt(xp);
+            draft.inside = insideBefore + view.EverInside;
+            draft.loot.Clear();
+            foreach (ItemStack stack in result.Loot)
+            {
+                draft.loot.Add(new ItemCount { id = stack.item.id, count = stack.count });
+            }
         }
 
         private void Update()
@@ -296,6 +329,7 @@ namespace SurvivalLife.Camp
                     }
                 }
             }
+            KeepProgress();
         }
 
         private void OnHeroDied()
@@ -308,7 +342,7 @@ namespace SurvivalLife.Camp
         private void Leave()
         {
             result.HeroFell = heroDown;
-            result.Inside = view.EverInside;
+            result.Inside = insideBefore + view.EverInside;
             if (heroDown)
             {
                 xp *= attacks.Numbers.fallXpShare;

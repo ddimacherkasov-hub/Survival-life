@@ -57,6 +57,29 @@ namespace SurvivalLife.Save
 
         public static bool Exists(int slot) => SaveFile.Exists(CampPath(slot));
 
+        /// <summary>
+        /// <see cref="Read"/> вернул null: слот пустой или лагерь в нём не читается? Повреждённый нельзя показывать пустым:
+        /// новая игра в нём стёрла бы героя, а его файл обычно цел.
+        /// </summary>
+        public static bool IsDamaged(int slot) => SaveFile.IsDamaged(CampPath(slot));
+
+        /// <summary>
+        /// Освободить слот для новой игры. Повреждённый лагерь откладывается, а Вилли с уровнем и навыками остаётся.
+        /// </summary>
+        public static void PrepareNew(int slot)
+        {
+            if (!IsDamaged(slot))
+            {
+                Delete(slot); // остатки: подпись без игры, если её закрыли на комиксе
+                return;
+            }
+            if (slot == Current)
+            {
+                CloseSession();
+            }
+            SaveFile.PutAside(CampPath(slot));
+        }
+
         /// <summary>Открыть слот: следующая сцена загрузит его с диска, от прошлого прохождения в памяти ничего не останется.</summary>
         public static void Select(int slot)
         {

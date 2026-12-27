@@ -8,6 +8,7 @@ ui.loadout.title	Збори в рейд
 ui.loadout.cancel	Скасувати
 ui.loadout.empty	Ні при собі, ні на складі немає зброї, броні, набоїв і медицини. Візьмеш лише пістолет і аварійні набої.
 ui.loadout.row	<b>{0}</b>\nна складі {1}
+ui.loadout.row_safe	<b>{0}</b>\nсклад {1} · сейв {2}
 ui.loadout.row_wear	<b>{0}</b>\nна складі {1} · броня {2}%
 ui.loadout.wear	Вдягне (без комірок): {0}
 ui.loadout.slots	Рюкзак: {0}/{1} комірок · Гранати: {2}/{3}
@@ -78,6 +79,7 @@ ui.defense.broken	зруйновано, не захищає
 ui.defense.fire	Вогонь {0}
 ui.defense.fire_ammo	Вогонь {0} · за напад {1} шт.: {2}
 ui.defense.silent	не стріляє (зруйнована або немає набоїв)
+ui.defense.silent_broken	не стріляє: зруйнована
 ui.defense.total	Оборона табору: вогонь {0} (охорона + турелі), міцність {1}
 ui.defense.effect	міцність {0}
 ui.defense.effect_fire	міцність {0}, вогонь {1}
@@ -199,9 +201,10 @@ tutorial.raid_move.hint.touch	Тримай палець на колі й вед�
 tutorial.raid_move.hint.pc	Тримай {key:move_up}, {key:move_left}, {key:move_down} або {key:move_right}. Віллі дивиться туди, де миша.
 tutorial.raid_shoot.task	Застрель мерця
 tutorial.raid_shoot.hint.touch	Тисни велику червону кнопку: приціл сам наведеться на найближчого.
-tutorial.raid_shoot.hint.pc	Наведи приціл на мерця й тисни ліву кнопку миші. Приціл почервонів — влучиш.
+tutorial.raid_shoot.hint.touch_manual	Повернися до мерця стіком і тисни велику червону кнопку.
+tutorial.raid_shoot.hint.pc	Наведи приціл на мерця й тисни ліву кнопку миші. Приціл почервонів — дістанеш. Далекого й того, що біжить, підпусти ближче.
 tutorial.raid_reload.task	Перезаряди зброю
-tutorial.raid_reload.hint.touch	Тисни жовту кнопку праворуч, поки ніхто не лізе.
+tutorial.raid_reload.hint.touch	Тисни жовту кнопку перезарядки, поки ніхто не лізе.
 tutorial.raid_reload.hint.pc	Тисни {key:reload}, поки ніхто не лізе.
 tutorial.raid_melee.task	Вдар мерця зблизька
 tutorial.raid_melee.hint.touch	Підпусти його впритул і тисни кнопку з битою, поки не впаде.
@@ -210,18 +213,18 @@ tutorial.raid_heal.task	Перев'яжи рану
 tutorial.raid_heal.hint.touch	Тисни зелену кнопку: бинт у тебе є.
 tutorial.raid_heal.hint.pc	Тисни {key:heal}: бинт у тебе є.
 tutorial.raid_hold.task	Дістань зброю з рюкзака
-tutorial.raid_hold.hint.touch	Відкрий рюкзак праворуч угорі, вибери «{0}» і натисни «У руки».
+tutorial.raid_hold.hint.touch	Відкрий рюкзак, вибери «{0}» і натисни «У руки».
 tutorial.raid_hold.hint.pc	Відкрий рюкзак ({key:bag}), вибери «{0}» і натисни «У руки».
 tutorial.raid_weapon.task	Зміни зброю
 tutorial.raid_weapon.hint.touch	Натисни на картинку іншої зброї внизу екрана.
 tutorial.raid_weapon.hint.pc	Тисни {key:swap}, цифри 1–3 або картинку зброї внизу.
 tutorial.raid_ammo.task	Зміни набої
-tutorial.raid_ammo.hint.touch	У тебе є «{0}». Натисни на значок із кулею праворуч угорі.
-tutorial.raid_ammo.hint.pc	У тебе є «{0}». Тисни {key:ammo} або значок із кулею праворуч угорі.
+tutorial.raid_ammo.hint.touch	У тебе є «{0}». Натисни на значок із кулею біля лічильника набоїв.
+tutorial.raid_ammo.hint.pc	У тебе є «{0}». Тисни {key:ammo} або значок із кулею біля лічильника набоїв.
 tutorial.raid_loot.task	Обшукай ящик
 tutorial.raid_crates.task	Обшукай ще ящики: {0} з {1}
 tutorial.raid_bag.task	Відкрий рюкзак
-tutorial.raid_bag.hint.touch	Натисни на рюкзак праворуч угорі.
+tutorial.raid_bag.hint.touch	Натисни на кнопку з рюкзаком.
 tutorial.raid_bag.hint.pc	Тисни {key:bag}.
 tutorial.raid_camera.task	Озирнися
 tutorial.raid_camera.hint.touch	Двома пальцями по вільному місцю: крути, щоб зазирнути за ріг, зводь і розводь — далі та ближче.
@@ -235,7 +238,7 @@ tutorial.raid_loot.more	Підійди ще ближче, поки не побі
 tutorial.raid_bag.why	побачиш, що знайшов і скільки ще влізе.
 tutorial.raid_bag_close.task	Це твоя здобич. Подивився? Закрий рюкзак
 tutorial.raid_bag_close.hint	Натисни на червоний хрестик.
-tutorial.raid_shoot.why	підійде впритул, і вдарить.
+tutorial.raid_shoot.why	підійде впритул і вдарить.
 tutorial.raid_shoot.why_lesson	підпустиш впритул — він вдарить. Не бійся: поки вчишся, загинути не можна.
 tutorial.raid_shoot.more	Стрілка показує, звідки він іде. Зупинись, підпусти його ближче й стріляй: стоячи влучиш краще.
 tutorial.raid_reload.why	з порожньою зброєю не відіб'єшся. Набої шукай у ящиках.
@@ -639,7 +642,7 @@ ui.attack.report_held	Уночі напала орда — відбилися
 ui.attack.report_breach	Уночі напала орда — прорив!
 ui.attack.report_offline	Поки тебе не було, до табору приходила орда.
 ui.attack.report_battle	Сила орди {0} · вогонь табору {1}
-ui.attack.report_ammo	Турелі витратили набоїв: {0}
+ui.attack.report_ammo	Снайпер на вежі витратив набоїв: {0}
 ui.attack.report_damage	Оборона втратила міцності: {0}
 ui.attack.report_broken	Зруйновано споруд оборони: {0} — полагодь їх
 ui.attack.report_lost	Зі складу зникло: {0}
@@ -1119,7 +1122,7 @@ ui.defense.fire_raid	по рейдерах {0}
 building.turret.flamethrower.name	Вогнемет
 building.turret.flamethrower.desc	Палить усіх, хто підійшов до огорожі. По орді — найсильніший; рейдери тримають дистанцію — по них удвічі слабший.
 building.turret.minigun.name	Мініган
-building.turret.minigun.desc	Суцільний вогонь на будь-яку дистанцію — найкращий проти рейдерів. По орді середньо, набоїв 9 мм іде багато.
+building.turret.minigun.desc	Суцільний вогонь на будь-яку дистанцію — найкращий проти рейдерів. По орді — середньо.
 ui.camp.constructing	Будівництво до рів. {0}: залишилося {1} ({2}%)
 ui.camp.cost_item	{1} {0}
 ui.camp.cost_progress	{0} {1}/{2}
@@ -1394,9 +1397,12 @@ ui.pocket.how.heal.touch	Вилікуватися — кнопка з хрест
 ui.pocket.where.workshop	Де взяти: ящики в рейді, Майстерня на базі.
 ui.pocket.where.infirmary	Де взяти: ящики в рейді, Лазарет на базі.
 ui.pocket.where.loot	Де взяти: ящики в рейді.
+ui.pocket.where.shells	Де взяти: тільки зробити самому, Майстерня 4 рівня на базі.
 ui.pocket.full	{0}: більше {1} не понести
 ui.pocket.throw_full	Гранат уже {0}, більше не понести
 ui.pocket.no_other_ammo	Інших набоїв до цієї зброї немає. Шукай у ящиках або зроби в Майстерні
+ui.ammo.next	Далі: {0}
+ui.weapon.shells	{0}. У ящиках їх немає: роби сам, Майстерня 4 рівня
 ui.raid.pickup	+{0} {1}
 ui.raid.pickup_radio	Деталь для радіовежі!
 ui.raid.part_dropped	Випала деталь для радіовежі!
@@ -1467,6 +1473,10 @@ ui.menu.new_game	Нова гра
 ui.slots.title	Проходження
 ui.slots.default_title	Проходження {0}
 ui.slots.empty	Порожньо
+ui.slots.damaged	Збереження пошкоджене
+ui.slots.damaged_note	Табір не читається, навіть запасна копія.\nВіллі цілий: рівень {0}, навички на місці.
+ui.slots.restart	Почати заново
+ui.slots.restart_confirm	Почати в цьому слоті новий табір?\nВіллі залишиться з рівнем {0} і навичками. Зіпсований файл не видалимо, відкладемо поруч: раптом його вийде полагодити.
 ui.slots.hero	Віллі: рівень {0}
 ui.slots.camp	Вцілілих: {0} · рейдів: {1}
 ui.slots.goal	Мета: {0}
@@ -1544,6 +1554,7 @@ ui.keys.see_through	Просвіт навколо героя
 ui.keys.cam_left	Камера ліворуч
 ui.keys.cam_right	Камера праворуч
 ui.layout.hint	Тягни кнопки, куди зручно
+ui.layout.overlap	Червоні кнопки налазять одна на одну. Розведи їх або зроби кнопки меншими
 ui.layout.done	Готово
 ui.layout.reset	Скинути
 ui.layout.cancel	Скасувати
@@ -1683,12 +1694,16 @@ ui.pause.settings	Налаштування
 ui.pause.exit	У головне меню
 ui.pause.exit_raid	Покинути рейд
 ui.pause.exit_confirm	Вийти в головне меню?\nГра збережеться. Будівництво й сезони йдуть і без тебе.
-ui.pause.exit_raid_confirm	Покинути рейд і повернутися в табір?\nЦе як загибель: здобич із рюкзака пропаде, досвід за рейд згорить. Залишаться броня, зброя, половина патронів і все із сейв-слотів.
+ui.pause.exit_raid_confirm	Покинути рейд і повернутися в табір?\nЦе як загибель: досвід за рейд згорить, а речі залишаться не всі.
+ui.pause.exit_kept	Залишиться: {0}
+ui.pause.exit_lost	Пропаде: {0}
+ui.pause.exit_more	{0} і ще {1}
+ui.pause.exit_nothing	нічого
 ui.pause.exit_yes	Вийти
 ui.pause.save	Зберегти
 ui.pause.saved	Збережено
 ui.pause.save_failed	Не вдалося зберегти
-ui.pause.exit_raid_menu_confirm	Вийти в головне меню?\nУ рейді зберегтися не можна, вихід — як загибель: здобич із рюкзака пропаде, досвід за рейд згорить. Залишаться броня, зброя, половина набоїв і все із сейв-слотів.
+ui.pause.exit_raid_menu_confirm	Вийти в головне меню?\nУ рейді зберегтися не можна, вихід — як загибель: досвід за рейд згорить, а речі залишаться не всі.
 ui.pause.exit_unsaved_confirm	Не вдалося зберегти гру: можливо, на пристрої закінчилося місце.\nУсе одно вийти?
 ui.raid.rescue.call	Хтось кличе на допомогу!
 ui.raid.rescue.freeing	Розв'язую… {0}%
@@ -1785,7 +1800,7 @@ building.radio_tower.desc	Кличе вцілілих і ловить сигна
 building.wall.name	Частокіл
 building.wall.desc	Уночі не пускає орду в табір
 building.turret.name	Турель
-building.turret.desc	Сама стріляє вночі, витрачає набої
+building.turret.desc	Сама стріляє вночі, набої не потрібні
 # 18.12: куда девать ресурсы
 building.range.name	Тир
 building.range.desc	Вчить вцілілих влучно стріляти
@@ -2049,13 +2064,13 @@ guide.tent.do	Ліжка вже всередині, ставити нічого 
 guide.wall.why	Частокіл уночі тримає орду. Де огорожі немає, мерці йдуть просто в табір.
 guide.wall.do	Постав частокіл і на інших місцях біля огорожі, почни з ближніх.\nПісля ночі обійди огорожу й натисни «Полагодити», де поламали.\nПеред частоколом можна поставити пастку: вона послабить орду на одну ніч.
 guide.turret.why	Турель уночі сама стріляє по орді та рейдерах.
-guide.turret.do	Тримай на складі набої: турель бере їх звідти сама. Без набоїв вона мовчить.\nПоламали? Підійди й натисни «Полагодити».\nНа останньому рівні обери: вогнемет (проти орди) або мініган (проти рейдерів).
+guide.turret.do	Набої їй не потрібні, стріляє сама.\nПоламали? Підійди й натисни «Полагодити».\nНа останньому рівні обери: вогнемет (проти орди) або мініган (проти рейдерів).
 guide.range.why	У тирі люди вчаться влучно стріляти. Влучна людина краще охороняє базу.
 guide.range.do	Відкрий тир і натисни на ім'я того, кого хочеш навчити.\nПісля уроку йому потрібен відпочинок, потім можна вчити знову.\nДай влучній людині зброю й постав її в охорону: вікно «Вцілілі».
 guide.truck.why	На вантажівці люди швидше їздять по здобич і привозять більше.
 guide.truck.do	Відкрий «Вилазки» й відправ когось: на вантажівці поїдуть самі.\nСтеж за паливом на складі, поїздки його витрачають.
 guide.watchtower.why	З вежі видно далеко: про напад дізнаєшся раніше, а снайпер допомагає охороні.
-guide.watchtower.do	Робити нічого не треба, вежа працює сама.\nПобачив попередження про орду? Полагодь огорожу й перевір набої на складі.
+guide.watchtower.do	Тримай на складі гвинтівкові набої: їх витрачає снайпер. Решту вежа робить сама.\nПобачив попередження про орду? Полагодь огорожу й перевір набої на складі.
 guide.minefield.why	Міни послаблюють орду ще до огорожі.
 guide.minefield.do	Міни вибухають щоночі, нові ставляться самі з матеріалів на складі.\nСтеж, щоб ці матеріали були на складі.
 guide.trading_post.why	З торговим постом торговець приїздить частіше й привозить більше.

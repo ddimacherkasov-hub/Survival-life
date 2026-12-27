@@ -15,8 +15,25 @@ namespace SurvivalLife.Save
         private const string Temp = ".tmp";
         private const string Backup = ".bak";
         private const string Broken = ".broken";
+        private const string Lost = ".lost";
 
         public static bool Exists(string path) => File.Exists(path) || File.Exists(path + Temp) || File.Exists(path + Backup);
+
+        /// <summary>Запись есть или была, но отложена как испорченная. Спрашивать, когда <see cref="Read{T}"/> вернул null.</summary>
+        public static bool IsDamaged(string path) => Exists(path) || File.Exists(path + Broken);
+
+        /// <summary>Освободить место для новой игры, а нечитаемые файлы сохранить рядом как <c>.lost</c>: вдруг их удастся починить.</summary>
+        public static void PutAside(string path)
+        {
+            foreach (string file in new[] { path, path + Temp, path + Backup, path + Broken })
+            {
+                if (File.Exists(file))
+                {
+                    File.Delete(file + Lost);
+                    File.Move(file, file + Lost);
+                }
+            }
+        }
 
         /// <summary>Записать во временный файл, прошлую запись сделать запасной, подменить. Ошибки диска — исключением.</summary>
         public static void Write(string path, string json)
@@ -70,10 +87,13 @@ namespace SurvivalLife.Save
             return null;
         }
 
-        /// <summary>Новая игра: удалить и запасную копию, иначе старый лагерь вернулся бы из неё.</summary>
+        /// <summary>
+        /// Новая игра: удалить и запасную копию, иначе старый лагерь вернулся бы из неё. И отложенную испорченную, иначе
+        /// пустой слот считался бы повреждённым.
+        /// </summary>
         public static void Delete(string path)
         {
-            foreach (string file in new[] { path, path + Temp, path + Backup })
+            foreach (string file in new[] { path, path + Temp, path + Backup, path + Broken })
             {
                 if (File.Exists(file))
                 {

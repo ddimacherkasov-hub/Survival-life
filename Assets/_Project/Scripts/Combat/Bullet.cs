@@ -40,6 +40,7 @@ namespace SurvivalLife.Combat
         private Health lastHit;
         private readonly Collider[] touching = new Collider[8];
         private Action<Bullet> release;
+        private Action<Health> hitEnemy;
         [Tooltip("Видимая пуля: шарик и след")]
         [SerializeField] private Transform view;
         private TrailRenderer trail;
@@ -60,8 +61,9 @@ namespace SurvivalLife.Combat
         /// <param name="ammo">Чем заряжено (обычные/бронебойные/зажигательные). Может быть null.</param>
         /// <param name="shooter">Ось стрелка на высоте пули: по пути от неё до точки вылета тоже можно попасть (враг или стена вплотную).</param>
         public void Launch(Vector3 position, Vector3 dir, WeaponData weapon, in WeaponStats stats, ItemData ammo, Action<Bullet> onRelease,
-            float critChance = 0f, Vector3? shooter = null)
+            float critChance = 0f, Vector3? shooter = null, Action<Health> onHitEnemy = null)
         {
+            hitEnemy = onHitEnemy;
             this.critChance = critChance;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(dir, Vector3.up));
             direction = dir.normalized;
@@ -183,7 +185,7 @@ namespace SurvivalLife.Combat
                 return;
             }
 
-            float moved = speed * Time.deltaTime;
+            float moved = Mathf.Min(speed * Time.deltaTime, maxDistance - traveled); // последний шаг — не дальше дальности ствола
             if (Sweep(transform.position, direction, moved))
             {
                 return;
@@ -262,6 +264,10 @@ namespace SurvivalLife.Combat
             Vector3 shown = ShownHit(point, health); // до урона: у убитого коллайдер уже выключен
             HitKind hitKind = ApplyHit(health, hitbox);
             lastHit = health;
+            if (health.Team == Team.Enemy)
+            {
+                hitEnemy?.Invoke(health);
+            }
             if (health.TryGetComponent(out HitEffect effect))
             {
                 effect.Play(shown, direction, hitKind); // кровь и т. п. — по ходу пули

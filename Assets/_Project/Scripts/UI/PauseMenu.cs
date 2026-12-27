@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Collections.Generic;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
@@ -355,6 +357,11 @@ namespace SurvivalLife.UI
         {
             string message = Loc.Get(!isRaid ? "ui.pause.exit_confirm"
                 : toMenu ? "ui.pause.exit_raid_menu_confirm" : "ui.pause.exit_raid_confirm");
+            string losses = isRaid ? Losses() : null;
+            if (losses != null)
+            {
+                message += "\n\n" + losses;
+            }
             Ask(message, () =>
             {
                 if (isRaid)
@@ -373,7 +380,37 @@ namespace SurvivalLife.UI
         private void Ask(string message, System.Action onYes, bool danger)
         {
             confirm = MenuUi.Confirm(canvas.transform, message, Loc.Get("ui.pause.exit_yes"), Loc.Get("ui.settings.cancel"),
-                () => { confirm = null; onYes(); }, () => confirm = null, danger);
+                () => { confirm = null; onYes(); }, () => confirm = null, danger, isRaid ? 180f : 0f);
+        }
+
+        /// <summary>Две строки: какие вещи останутся у Вилли и какие пропадут, если уйти прямо сейчас.</summary>
+        private static string Losses()
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player == null || !player.TryGetComponent(out Inventory pack))
+            {
+                return null;
+            }
+            GameSession.Instance.PreviewLoss(pack, out List<ItemStack> kept, out List<ItemStack> lost);
+            return "<color=#8FD18A>" + Loc.Format("ui.pause.exit_kept", Names(kept)) + "</color>\n<color=#FF8C73>"
+                   + Loc.Format("ui.pause.exit_lost", Names(lost)) + "</color>";
+        }
+
+        private const int NamesShown = 7;
+
+        /// <summary>Сначала то, чего жальче: оружие, броня, потом остальное.</summary>
+        private static string Names(List<ItemStack> items)
+        {
+            if (items.Count == 0)
+            {
+                return Loc.Get("ui.pause.exit_nothing");
+            }
+            List<string> names = items
+                .OrderBy(s => s.item.category == ItemCategory.Weapon ? 0 : s.item.category == ItemCategory.Equipment ? 1 : 2)
+                .ThenByDescending(s => s.item.rarity).Take(NamesShown)
+                .Select(s => Loc.Get(s.item.nameKey) + (s.count > 1 ? "\u00A0×" + s.count : string.Empty)).ToList();
+            string text = string.Join(", ", names);
+            return items.Count > NamesShown ? Loc.Format("ui.pause.exit_more", text, items.Count - NamesShown) : text;
         }
 
         /// <summary>Как гибель: рюкзак рейда и неразгруженное пропадают, опыт за рейд сгорает.</summary>

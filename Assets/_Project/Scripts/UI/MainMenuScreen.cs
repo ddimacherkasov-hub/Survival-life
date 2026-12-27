@@ -244,7 +244,7 @@ namespace SurvivalLife.UI
         /// <summary>Новая игра в пустом слоте: комикс-вступление (если есть Resources/Comics/intro), потом — база.</summary>
         private void StartNewGame(int slot, string title)
         {
-            SaveSlots.Delete(slot); // остатки: подпись без игры, если её закрыли на комиксе
+            SaveSlots.PrepareNew(slot);
             SaveSlots.Select(slot);
             SaveSlots.SetTitle(slot, title);
             var intro = Resources.Load<ComicData>(ComicData.Folder + ComicData.Intro);

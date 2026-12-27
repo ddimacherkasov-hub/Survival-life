@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using SurvivalLife.Camp;
 using SurvivalLife.Localization;
+using SurvivalLife.Player;
 using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.UI;
@@ -95,6 +96,11 @@ namespace SurvivalLife.UI
             back.raycastTarget = false;
             UiSkin.Set(back, UiPlate.Kind.Row, 5f, false);
             Transform root = card.transform;
+            if (info == null && SaveSlots.IsDamaged(slot))
+            {
+                BuildDamaged(root, slot);
+                return card;
+            }
             if (info == null)
             {
                 MenuUi.Heading(root, "Name", DefaultTitle(slot), 38, TextAnchor.MiddleCenter, new Vector2(0f, 298f),
@@ -122,6 +128,29 @@ namespace SurvivalLife.UI
             MenuUi.Button(root, "Delete", Loc.Get("ui.slots.delete"), new Vector2(117f, -294f), new Vector2(222f, 74f),
                 () => AskDelete(slot, info), MenuUi.DangerColor, 32);
             return card;
+        }
+
+        /// <summary>Лагерь не читается, ни сам файл, ни копия: сказать об этом, а не показывать пустой слот.</summary>
+        private void BuildDamaged(Transform root, int slot)
+        {
+            int level = HeroProgress.ReadLevel(slot);
+            MenuUi.Heading(root, "Name", DefaultTitle(slot), 38, TextAnchor.MiddleCenter, new Vector2(0f, 298f),
+                new Vector2(CardWidth - 40f, 56f), MenuUi.TitleColor);
+            MenuUi.Label(root, "Damaged", Loc.Get("ui.slots.damaged"), 34, TextAnchor.MiddleCenter, new Vector2(0f, 190f),
+                new Vector2(CardWidth - 60f, 100f), new Color(1f, 0.55f, 0.4f));
+            MenuUi.Label(root, "DamagedNote", Loc.Format("ui.slots.damaged_note", level), 27, TextAnchor.UpperCenter, new Vector2(0f, 0f),
+                new Vector2(CardWidth - 60f, 260f));
+            MenuUi.Button(root, "NewGame", Loc.Get("ui.slots.restart"), new Vector2(0f, -200f), new Vector2(456f, 96f),
+                () => dialog = MenuUi.Confirm(transform, Loc.Format("ui.slots.restart_confirm", level), Loc.Get("ui.slots.restart"),
+                    Loc.Get("ui.settings.cancel"), () => AskTitle(slot, null), () => dialog = null), MenuUi.AccentColor);
+            MenuUi.Button(root, "Delete", Loc.Get("ui.slots.delete"), new Vector2(0f, -294f), new Vector2(222f, 74f),
+                () => dialog = MenuUi.Confirm(transform, Loc.Format("ui.slots.delete_confirm", DefaultTitle(slot)), Loc.Get("ui.slots.delete"),
+                    Loc.Get("ui.settings.cancel"), () =>
+                    {
+                        dialog = null;
+                        SaveSlots.Delete(slot);
+                        Refresh();
+                    }, () => dialog = null), MenuUi.DangerColor, 32);
         }
 
         /// <summary>На каком этапе прохождение: дата на базе, герой, лагерь, цель, боссы и локации.</summary>

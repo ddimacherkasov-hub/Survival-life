@@ -253,7 +253,7 @@ namespace SurvivalLife.UI
 
         /// <summary>Окно «Точно?»: текст, «Да» (опасное) и «Отмена». Закрывается само.</summary>
         public static GameObject Confirm(Transform parent, string message, string yes, string no, Action onYes,
-            Action onNo = null, bool danger = true)
+            Action onNo = null, bool danger = true, float extraHeight = 0f)
         {
             var root = new GameObject("Confirm", typeof(RectTransform));
             root.transform.SetParent(parent, false);
@@ -263,14 +263,18 @@ namespace SurvivalLife.UI
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
             Dim(root.transform, 0.7f);
-            GameObject panel = Panel(root.transform, "Panel", new Vector2(1040f, 470f));
-            Label(panel.transform, "Message", message, 36, TextAnchor.MiddleCenter, new Vector2(0f, 72f), new Vector2(920f, 270f));
-            Button(panel.transform, "Yes", yes, new Vector2(-230f, -150f), new Vector2(400f, 100f), () =>
+            // Длинному тексту — окно выше и чуть шире, буквы мельче
+            bool tall = extraHeight > 0f;
+            float half = extraHeight * 0.5f;
+            GameObject panel = Panel(root.transform, "Panel", new Vector2(tall ? 1240f : 1040f, 470f + extraHeight));
+            Label(panel.transform, "Message", message, tall ? 31 : 36, TextAnchor.MiddleCenter, new Vector2(0f, 72f),
+                new Vector2(tall ? 1130f : 920f, 270f + extraHeight));
+            Button(panel.transform, "Yes", yes, new Vector2(-230f, -150f - half), new Vector2(400f, 100f), () =>
             {
                 UnityEngine.Object.Destroy(root);
                 onYes?.Invoke();
             }, danger ? DangerColor : AccentColor);
-            Button(panel.transform, "No", no, new Vector2(230f, -150f), new Vector2(400f, 100f), () =>
+            Button(panel.transform, "No", no, new Vector2(230f, -150f - half), new Vector2(400f, 100f), () =>
             {
                 UnityEngine.Object.Destroy(root);
                 onNo?.Invoke();

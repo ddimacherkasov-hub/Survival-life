@@ -770,7 +770,7 @@ namespace SurvivalLife.Camp
             float roll = UnityEngine.Random.Range(1f - settings.raidStrengthSpread, 1f + settings.raidStrengthSpread);
             report.strength = Mathf.Max(1, Mathf.RoundToInt(ExpectedStrength * roll));
             report.fire = RaidFirePower;
-            report.ammoSpent = camp.SpendTurretAmmo();
+            report.ammoSpent = camp.SpendDefenseAmmo();
 
             // Урон по обороне: царапины + непогашенное; частокол принимает его хуже (wallEffectiveness)
             int overflow = Mathf.Max(0, report.strength - report.fire);
