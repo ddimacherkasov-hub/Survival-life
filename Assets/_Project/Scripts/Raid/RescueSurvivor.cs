@@ -56,8 +56,14 @@ namespace SurvivalLife.Raid
         public float FreeProgress => freeTime > 0f ? Mathf.Clamp01(elapsed / freeTime) : 1f;
         public Health Health => health;
 
+        /// <summary>Пока молчит (урок на ферме: до него ещё не дошло дело).</summary>
+        public bool Quiet { get; set; }
+
+        /// <summary>Доля здоровья, ниже которой не опускается (урок на ферме: погибнуть нельзя).</summary>
+        public float LowestHealth { set => health.Lowest = health.Max * value; }
+
         /// <summary>Герой рядом с пленником (для подсказки «Кто-то зовёт на помощь»).</summary>
-        public bool PlayerInCallRange => player != null && FlatDistanceToPlayer() <= CallRadius;
+        public bool PlayerInCallRange => !Quiet && player != null && FlatDistanceToPlayer() <= CallRadius;
 
         public bool PlayerFreeing => state == State.Captive && elapsed > 0f;
 

@@ -104,6 +104,9 @@ namespace SurvivalLife.UI
 
         public bool IsOpen => root != null && root.activeSelf;
 
+        /// <summary>Крестик окна — его подсвечивает обучение.</summary>
+        public RectTransform CloseButton { get; private set; }
+
         private class Cell
         {
             public Image Background;
@@ -795,6 +798,7 @@ namespace SurvivalLife.UI
             closeHint.color = new Color(1f, 1f, 1f, 0.5f);
             Place(closeHint.rectTransform, 900f, -26f, 520f, 44f);
             Button close = CreateButton("Close", t, "X", new Color(0.45f, 0.15f, 0.12f), Close);
+            CloseButton = (RectTransform)close.transform;
             Place((RectTransform)close.transform, 1470f, -16f, 70f, 60f);
 
             // Герой

@@ -26,7 +26,7 @@ namespace SurvivalLife.Items
 
         private void OnDied()
         {
-            if (lootTable == null || pickupPrefab == null || Random.value > dropChance)
+            if (lootTable == null || pickupPrefab == null || Random.value > dropChance * SurvivalLife.Raid.RaidLocation.DropShare())
             {
                 return;
             }

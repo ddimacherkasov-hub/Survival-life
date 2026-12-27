@@ -24,6 +24,11 @@ namespace SurvivalLife.Items
 
         public bool IsSearched { get; private set; }
 
+        private bool filled;
+
+        /// <summary>Ящик вот-вот откроют: последний момент положить в него своё (<see cref="Fill"/>).</summary>
+        public event System.Action<LootContainer> Opening;
+
         /// <summary>Ящик открыт (обыскан).</summary>
         public event System.Action<LootContainer> Opened;
 
@@ -37,6 +42,17 @@ namespace SurvivalLife.Items
                 extraItems.Add(new ItemStack(item, count));
             }
         }
+
+        /// <summary>Ровно эти вещи вместо случайной добычи (первый рейд на ферму).</summary>
+        public void Fill(System.Collections.Generic.IEnumerable<ItemStack> items)
+        {
+            filled = true;
+            foreach (ItemStack stack in items)
+            {
+                AddExtra(stack.item, stack.count);
+            }
+        }
+
         public float SearchTime => searchTime;
 
         /// <summary>Коллайдер самого ящика или его модели, если она стоит отдельно.</summary>
@@ -51,8 +67,9 @@ namespace SurvivalLife.Items
                 return;
             }
             IsSearched = true;
+            Opening?.Invoke(this);
 
-            if (lootTable != null)
+            if (lootTable != null && !filled)
             {
                 var rolled = new System.Collections.Generic.List<ItemStack>(lootTable.Roll());
 

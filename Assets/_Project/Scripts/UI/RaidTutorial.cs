@@ -14,8 +14,10 @@ namespace SurvivalLife.UI
     /// Обучение в рейде: тот же вид, что на базе, — задача сверху, стрелка к ящику или выходу, рамка вокруг кнопки
     /// (<see cref="TutorialBanner"/>, <see cref="TutorialFlow"/>). На ПК вместо кнопки — клавиша на жёлтой плашке.
     /// Сначала срочное (рана, зомби, пустой магазин), остальное — по порядку: пройтись, обыскать, рюкзак, ещё ящики, домой.
+    /// Первый рейд на ферму — урок (<see cref="FarmLesson"/>): шаги строго по одному, <see cref="BuildLesson"/>.
     /// Состояние общее с базой — <c>CampState.tutorial</c>. id шагов (в сохранении — не менять): raid_move, raid_shoot,
-    /// raid_reload, raid_melee, raid_heal, raid_hold, raid_weapon, raid_ammo, raid_loot, raid_bag, raid_crates, raid_extract, raid_camera.
+    /// raid_reload, raid_melee, raid_heal, raid_hold, raid_weapon, raid_ammo, raid_loot, raid_bag, raid_bag_close, raid_crates,
+    /// raid_rescue, raid_extract, raid_camera.
     /// </summary>
     public class RaidTutorial : MonoBehaviour
     {
@@ -24,6 +26,8 @@ namespace SurvivalLife.UI
         private const float EnemyNoticeRadius = 14f;
         private const float MeleeNoticeRadius = 4f;
         private const float ExtractAfterSeconds = 240f;
+        private const float ShotKillSeconds = 2f; // убит так скоро после выстрела — значит, выстрелом
+        private const float LeaveProgress = 0.9f; // из круга выхода уже не уйдёт
         private const int CratesToSearch = 3;
         private const float BannerTop = 12f;
         private const float LeftEdge = 500f;  // здоровье героя
@@ -49,11 +53,15 @@ namespace SurvivalLife.UI
         private RaidCameraControl cameraControl;
         private GameObject touchControls;
         private LootContainer[] crates = new LootContainer[0];
+        private FarmLesson lesson;
 
         private Vector3 startPosition;
         private int killsAtStart;
         private int cratesOpened;
         private int lastMagazine = -1;
+        private int lastKills;
+        private float lastShotAt = float.NegativeInfinity;
+        private bool shotKill;
         private WeaponData lastWeapon;
         private ItemData lastAmmo;
         private bool reloaded;
@@ -71,6 +79,9 @@ namespace SurvivalLife.UI
 
         /// <summary>id показанного шага (null — ничего). Для тестов.</summary>
         public string CurrentStep => banner != null && banner.Visible ? flow.Current?.Id : null;
+
+        /// <summary>Низ таблички обучения от верха экрана (0 — её нет): надписи рейда встают под неё.</summary>
+        public float PlateBottom => banner != null && banner.Visible ? banner.Bottom : 0f;
 
         private void Start()
         {
@@ -94,7 +105,8 @@ namespace SurvivalLife.UI
             bossBar = FindAnyObjectByType<BossHealthBar>();
             touchControls = GameObject.Find("TouchControls");
             crates = FindObjectsByType<LootContainer>();
-            killsAtStart = Session.GetStat(RaidStats.Kills);
+            killsAtStart = lastKills = Session.GetStat(RaidStats.Kills);
+            lesson = FindAnyObjectByType<FarmLesson>();
 
             if (searcher != null)
             {
@@ -109,8 +121,16 @@ namespace SurvivalLife.UI
                 melee.Landed += OnMelee;
             }
             banner = TutorialBanner.Create(transform, 55, LeftEdge, RightEdge, BannerTop, player);
+            banner.Grow = true;
             flow = new TutorialFlow(banner, Blocked);
-            BuildSteps();
+            if (Lesson)
+            {
+                BuildLesson();
+            }
+            else
+            {
+                BuildSteps();
+            }
         }
 
         private void OnDestroy()
@@ -135,14 +155,78 @@ namespace SurvivalLife.UI
 
         private void OnHealed(float amount) => healed = true;
 
+        // ---------- Урок на ферме ----------
+
+        private bool Lesson => lesson != null && lesson.On;
+
+        /// <summary>Первый рейд: одно дело за раз, следующее — когда вышло это.</summary>
+        private void BuildLesson()
+        {
+            // Первая же рана — когда рядом уже никого
+            Add("raid_heal", () => TutorialFlow.IsDone("raid_shoot") && Calm && HealItem() != null
+                                   && playerHealth.Current < playerHealth.Max * lesson.Settings.healLessonBelow,
+                () => healed, HealTarget, () => KeyBindings.Label("heal")).Sticky = false;
+
+            // Ходить и лутать
+            TutorialStep move = Add("raid_move", Always, () => cratesOpened > 0 || Flat(player.position - startPosition) >= MoveDistance,
+                () => OnStick ? Button("MoveStick_Background") : CrateTarget(), () => Loc.Get("ui.tutorial.move_keys"));
+            move.Task = () => Loc.Get(OnStick ? "tutorial.raid_move.task_stick" : "tutorial.raid_move.task");
+            move.Hint = () => Loc.Get(OnStick ? "tutorial.raid_move.hint_stick" : HintKey("raid_move"));
+            Add("raid_loot", Always, () => cratesOpened > 0, CrateTarget, null);
+            Add("raid_bag", Always, () => openedBag, () => Button("BagButton"), () => KeyBindings.Label("bag"));
+            Add("raid_bag_close", Always, () => openedBag && !(bag != null && bag.IsOpen),
+                () => TutorialTarget.Button(bag != null && bag.IsOpen ? bag.CloseButton : null), () => KeyBindings.Label("bag"));
+
+            // Драться
+            Add("raid_shoot", Always, () => shotKill, () => ZombieTarget("FireButton", EnemyNoticeRadius), () => Loc.Get("ui.tutorial.mouse_left"))
+                .Why = () => Loc.Get("tutorial.raid_shoot.why_lesson");
+            Add("raid_reload", Always, () => reloaded || shooter == null || !shooter.CanReload,
+                () => Button("ReloadButton"), () => KeyBindings.Label("reload"));
+            Add("raid_melee", Always, () => melee == null || meleeUsed && lesson.Zombie == null,
+                () => ZombieTarget("MeleeButton", MeleeNoticeRadius), () => KeyBindings.Label("melee"));
+
+            // Собрать лут, спасти человека, уйти
+            Add("raid_crates", Always, () => cratesOpened >= lesson.Settings.cratesToSearch || NearestCrate() == null, CrateTarget, null)
+                .Task = () => Loc.Format("tutorial.raid_crates.task", cratesOpened, lesson.Settings.cratesToSearch);
+            Add("raid_rescue", Always, () => lesson.Survivor == null || !lesson.Survivor.IsCaptive,
+                () => lesson.Survivor != null ? TutorialTarget.Place(lesson.Survivor.transform.position + Vector3.up * 1.6f) : default, null);
+            AddExtract(Always);
+        }
+
+        private static bool Always() => true;
+
+        /// <summary>На телефоне сначала показываем сам круг, а стрелку к ящику — когда герой тронулся с места.</summary>
+        private bool OnStick => Touch && Flat(player.position - startPosition) < 0.3f;
+
+        /// <summary>Мертвец далеко — стрелка на него, подошёл — кнопка, которую жать (на ПК кнопок нет — всегда он сам).</summary>
+        private TutorialTarget ZombieTarget(string button, float near)
+        {
+            Enemies.ZombieAI zombie = lesson.Zombie;
+            if (zombie == null)
+            {
+                return default;
+            }
+            return Touch && Flat(zombie.transform.position - player.position) < near
+                ? Button(button) : TutorialTarget.Place(zombie.transform.position + Vector3.up * 1.2f);
+        }
+
+        private void TickLesson()
+        {
+            string step = flow.Current?.Id;
+            if (step == "raid_shoot")
+            {
+                lesson.SpareAmmo(shooter, inventory);
+            }
+            lesson.Tick(step == "raid_shoot" || step == "raid_melee", step == "raid_crates", step == "raid_rescue", TutorialFlow.IsDone("raid_rescue"));
+        }
+
         // ---------- Шаги ----------
 
         private void BuildSteps()
         {
             // Срочное: показывается, только пока нужно
             Urgent("raid_heal", () => playerHealth != null && playerHealth.Current <= playerHealth.Max * 0.5f && HealItem() != null,
-                () => healed, "HealButton", "heal")
-                .Target = () => Touch ? Button("HealButton") : TutorialTarget.Button(ItemBar != null ? ItemBar.CellOf(HealItem()) : null);
+                () => healed, "HealButton", "heal").Target = HealTarget;
             Urgent("raid_shoot", () => EnemyWithin(EnemyNoticeRadius), () => Session.GetStat(RaidStats.Kills) > killsAtStart,
                 "FireButton", null).Key = () => Touch ? null : Loc.Get("ui.tutorial.mouse_left");
             Urgent("raid_reload", () => shooter != null && shooter.Weapon != null && shooter.StatsOf(shooter.Weapon).Magazine > 4
@@ -171,13 +255,32 @@ namespace SurvivalLife.UI
                 () => Button("BagButton"), () => KeyBindings.Label("bag"));
             Add("raid_camera", () => TutorialFlow.IsDone("raid_bag") && Calm, () => CameraUsed, null,
                 () => KeyBindings.Label(KeyBindings.CameraLeft) + "  " + KeyBindings.Label(KeyBindings.CameraRight)).Sticky = false;
-            Add("raid_extract", () => TutorialFlow.IsDone("raid_bag") && (TutorialFlow.IsDone("raid_crates") || BagFull || NearestCrate() == null)
-                                      || Time.time - startTime >= ExtractAfterSeconds,
-                PlayerInExit, ExitTarget, null);
+            AddExtract(() => TutorialFlow.IsDone("raid_bag") && (TutorialFlow.IsDone("raid_crates") || BagFull || NearestCrate() == null)
+                             || Time.time - startTime >= ExtractAfterSeconds);
             Add("raid_crates", () => TutorialFlow.IsDone("raid_bag") && !TutorialFlow.IsDone("raid_extract") && NearestCrate() != null,
                 () => cratesOpened >= CratesToSearch, CrateTarget, null)
                 .Task = () => Loc.Format("tutorial.raid_crates.task", cratesOpened, CratesToSearch);
         }
+
+        /// <summary>«Домой»: с человеком, которого спасли, — вместе с ним; уже в круге — не выходить.</summary>
+        private void AddExtract(Func<bool> start)
+        {
+            TutorialStep step = Add("raid_extract", start, Leaving, () => Lagging ? TutorialTarget.Place(lesson.Survivor.transform.position + Vector3.up * 2f) : ExitTarget(), null);
+            step.Task = () => Loc.Format("tutorial." + ExtractText + ".task", CompanionName);
+            step.Hint = () => Loc.Format("tutorial." + ExtractText + ".hint", CompanionName);
+        }
+
+        private string ExtractText => PlayerInExit() ? "raid_extract_zone" : Lagging ? "raid_extract_wait"
+            : Companion != null ? "raid_extract_with" : "raid_extract";
+
+        private RescueSurvivor Companion => Lesson && lesson.Survivor != null && lesson.Survivor.IsFollowing ? lesson.Survivor : null;
+
+        private string CompanionName => Companion != null ? Companion.Person.DisplayName : string.Empty;
+
+        private bool Lagging => Companion != null && Companion.IsWaiting;
+
+        private TutorialTarget HealTarget() => Touch ? Button("HealButton")
+            : TutorialTarget.Button(ItemBar != null ? ItemBar.CellOf(HealItem()) : null);
 
         private TutorialStep Add(string id, Func<bool> start, Func<bool> done, Func<TutorialTarget> target, Func<string> key)
         {
@@ -186,6 +289,7 @@ namespace SurvivalLife.UI
                 Id = id, Start = start, Done = done, Target = target,
                 Key = () => Touch ? null : key?.Invoke(),
                 Hint = () => Loc.Get(HintKey(id)),
+                More = () => TutorialFlow.TextOf(id, Touch ? "more.touch" : "more.pc") ?? TutorialFlow.TextOf(id, "more"),
             };
             flow.Add(step);
             return step;
@@ -198,7 +302,12 @@ namespace SurvivalLife.UI
             return step;
         }
 
-        private string HintKey(string id) => "tutorial." + id + (Touch ? ".hint.touch" : ".hint.pc");
+        /// <summary>На телефоне и ПК по-разному — два текста, одинаково — один.</summary>
+        private string HintKey(string id)
+        {
+            string part = Touch ? "hint.touch" : "hint.pc";
+            return "tutorial." + id + "." + (TutorialFlow.TextOf(id, part) != null ? part : "hint");
+        }
 
         private bool CameraUsed
         {
@@ -256,6 +365,10 @@ namespace SurvivalLife.UI
                 banner.Spotlight = inBag;
                 banner.Low = inBag;
                 flow.Evaluate();
+                if (Lesson)
+                {
+                    TickLesson();
+                }
             }
         }
 
@@ -270,6 +383,10 @@ namespace SurvivalLife.UI
                 if (lastWeapon == weapon)
                 {
                     reloaded |= lastMagazine >= 0 && magazine > lastMagazine;
+                    if (magazine < lastMagazine)
+                    {
+                        lastShotAt = Time.time;
+                    }
                     // Прежние кончились — оружие само берёт другие, это не заслуга игрока
                     ammoChanged |= lastAmmo != null && ammo != lastAmmo && inventory != null && inventory.Count(lastAmmo) > 0;
                 }
@@ -281,6 +398,9 @@ namespace SurvivalLife.UI
                 lastMagazine = magazine;
                 lastAmmo = ammo;
             }
+            int kills = Session.GetStat(RaidStats.Kills);
+            shotKill |= kills > lastKills && Time.time - lastShotAt < ShotKillSeconds;
+            lastKills = kills;
             openedBag |= bag != null && bag.IsOpen;
         }
 
@@ -298,7 +418,7 @@ namespace SurvivalLife.UI
             {
                 return true;
             }
-            return bag != null && bag.IsOpen && step.Id != "raid_hold";
+            return bag != null && bag.IsOpen && step.Id != "raid_hold" && step.Id != "raid_bag_close";
         }
 
         // ---------- Цели ----------
@@ -367,7 +487,7 @@ namespace SurvivalLife.UI
             }
             foreach (ItemStack stack in inventory.AllStacks)
             {
-                if (stack != null && !stack.IsEmpty && stack.item.healAmount > 0f)
+                if (stack != null && !stack.IsEmpty && stack.item.category == ItemCategory.Medical && stack.item.healAmount > 0f)
                 {
                     return stack.item;
                 }
@@ -395,6 +515,19 @@ namespace SurvivalLife.UI
             foreach (ExtractionZone exit in exits)
             {
                 if (exit != null && exit.PlayerInside)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Стоит в круге, и до ухода осталось чуть-чуть: шаг пройден. Зашёл и вышел — ещё нет.</summary>
+        private bool Leaving()
+        {
+            foreach (ExtractionZone exit in exits)
+            {
+                if (exit != null && exit.PlayerInside && exit.Progress >= LeaveProgress)
                 {
                     return true;
                 }

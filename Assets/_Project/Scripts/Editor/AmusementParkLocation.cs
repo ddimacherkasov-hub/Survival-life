@@ -45,7 +45,7 @@ namespace SurvivalLife.EditorTools
                     ("bandage", 1, 2, 0.4f), ("medkit", 1, 1, 0.1f), ("grenade", 1, 1, 0.1f), ("molotov", 1, 1, 0.1f),
                     ("ammo_pistol", 6, 12, 0.35f), ("ammo_shotgun", 3, 8, 0.35f), ("ammo_rifle", 12, 20, 0.9f),
                     ("ammo_pistol_ap", 6, 12, 0.15f), ("ammo_rifle_ap", 8, 14, 0.25f), ("ammo_rifle_inc", 4, 10, 0.12f),
-                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f), ("armor_plate", 1, 1, 0.08f)), // веса — как в ассете (он главный)
+                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.5f), ("armor_plate", 1, 1, 0.08f)), // веса — как в ассете (он главный)
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]

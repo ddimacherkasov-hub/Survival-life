@@ -39,6 +39,8 @@ namespace SurvivalLife.UI
         public Func<string> Hint;
         /// <summary>Подробнее, когда долго не получается. Обычно — <c>tutorial.&lt;id&gt;.more</c>, если такой текст есть.</summary>
         public Func<string> More;
+        /// <summary>«Зачем». Обычно — <c>tutorial.&lt;id&gt;.why</c>, если такой текст есть.</summary>
+        public Func<string> Why;
         /// <summary>Клавиша на жёлтой плашке (ПК).</summary>
         public Func<string> Key;
         /// <summary>Урок ночного боя: показывается один раз и тем, у кого обычное обучение позади (старые игры).</summary>
@@ -120,7 +122,7 @@ namespace SurvivalLife.UI
                     if (step == Current && banner.Visible && !step.Silent)
                     {
                         Current = null;
-                        banner.Celebrate();
+                        banner.Celebrate(step.Task?.Invoke()); // счёт в задаче — уже полный
                         return;
                     }
                     continue; // сделано раньше, чем подсказали, — молча
@@ -150,7 +152,7 @@ namespace SurvivalLife.UI
             }
             string more = Time.unscaledTime - placeSince > StuckSeconds ? next.More != null ? next.More() : TextOf(next.Id, "more") : null;
             string hint = !string.IsNullOrEmpty(more) ? more : next.Hint != null ? next.Hint() : Loc.Get("tutorial." + next.Id + ".hint");
-            string why = TextOf(next.Id, "why");
+            string why = next.Why != null ? next.Why() : TextOf(next.Id, "why");
             banner.Show(next.Task != null ? next.Task() : Loc.Get("tutorial." + next.Id + ".task"),
                 why != null ? hint + "\n<color=#e8c56a>" + Loc.Format("ui.tutorial.why", why) + "</color>" : hint, next.Key?.Invoke());
             banner.Point(Target.Ui, Target.World, Target.Side);

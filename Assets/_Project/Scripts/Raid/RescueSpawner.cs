@@ -18,6 +18,8 @@ namespace SurvivalLife.Raid
         public const string DebugForcePref = "debug_force_rescue_survivor";
 
         [Range(0f, 1f)] [SerializeField] private float chance = 0.35f;
+        [Tooltip("Учебная локация (ферма): человек есть точно, пока никого ещё не спасли, а потом — никогда")]
+        [SerializeField] private bool firstOnly;
         [SerializeField] private Vector3[] points = new Vector3[0];
         [SerializeField] private float minDistanceFromPlayer = 30f;
         [SerializeField] private float health = 80f;
@@ -48,14 +50,14 @@ namespace SurvivalLife.Raid
 
         private void Start()
         {
-            float roll = chance;
+            float roll = firstOnly ? (GameSession.Instance.GetStat(GameSession.StatRescued) == 0 ? 1f : 0f) : chance;
 #if UNITY_EDITOR
             if (PlayerPrefs.GetInt(DebugForcePref, 0) == 1)
             {
                 roll = 1f;
             }
 #endif
-            if (points.Length == 0 || UnityEngine.Random.value >= roll)
+            if (points.Length == 0 || roll <= 0f || UnityEngine.Random.value >= roll && roll < 1f)
             {
                 return;
             }

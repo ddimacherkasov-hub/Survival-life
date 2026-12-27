@@ -127,6 +127,16 @@ namespace SurvivalLife.Enemies
         /// <summary>Вызывать сразу после создания, до Start.</summary>
         public void LeadByHand() => led = true;
 
+        /// <summary>Слабый и медленный — для урока на ферме (доли от обычного). Вызывать сразу после создания.</summary>
+        public void Weaken(float healthShare, float speedShare, float damageShare)
+        {
+            health.Configure(health.Max * healthShare, health.AimPriority);
+            wanderSpeed *= speedShare;
+            investigateSpeed *= speedShare;
+            chaseSpeed *= speedShare;
+            attackDamage *= damageShare;
+        }
+
         /// <summary>Пролез во двор: дальше думает и ходит сам. false — рядом нет сетки.</summary>
         public bool LetGo()
         {

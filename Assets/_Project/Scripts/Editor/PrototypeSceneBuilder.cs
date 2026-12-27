@@ -111,7 +111,7 @@ namespace SurvivalLife.EditorTools
             /// <summary>id локации (Data/Locations) — для счётчиков заданий (kills_at:…).</summary>
             public string LocationId;
             /// <summary>Шанс найти связанного выжившего (0–1). Точки — у ящиков вдали от старта и босса.</summary>
-            public float RescueChance = 0.35f;
+            public float RescueChance = 0.45f;
             /// <summary>Создать босса на сцене; null = без босса.</summary>
             public System.Func<BossContext, BossBase> BuildBoss;
             /// <summary>
@@ -147,7 +147,7 @@ namespace SurvivalLife.EditorTools
                     new Vector3(25f, 0f, 0f), new Vector3(24f, 0f, -24f),
                     new Vector3(-24f, 0f, -24f), new Vector3(-25f, 0f, 0f),
                 },
-                MaxAlive = 5,
+                MaxAlive = 3,
                 // Самая первая вылазка: только ходоки и изредка бегун
                 ZombieIds = new[] { "walker", "runner" },
                 ZombieWeights = new[] { 5f, 1f },
@@ -218,8 +218,8 @@ namespace SurvivalLife.EditorTools
                 (grenadeItem, grenadePrefab), (molotovItem, molotovPrefab), (acidItem, acidPrefab),
             };
             ItemPickup pickupPrefab = CreatePickupPrefab(pickupMat);
-            LootTable crateLoot = SaveLootTable("LT_Crate", 2, 3, items,
-                ("ammo_pistol", 8, 16, 0.9f), ("wood", 2, 5, 0.9f), ("metal", 1, 3, 0.6f),
+            LootTable crateLoot = SaveLootTable("LT_Crate", 1, 2, items, // только ферма: она для обучения, добыча скромная
+                ("ammo_pistol", 8, 16, 0.9f), ("wood", 2, 4, 0.4f), ("metal", 1, 3, 0.6f),
                 ("cloth", 1, 3, 0.6f), ("bandage", 1, 2, 0.45f), ("medkit", 1, 1, 0.12f),
                 ("food_can", 1, 2, 0.5f), ("water", 1, 2, 0.5f), ("fuel", 1, 1, 0.2f), ("parts", 1, 2, 0.3f),
                 ("grenade", 1, 1, 0.12f), ("ammo_shotgun", 3, 8, 0.3f),
@@ -298,6 +298,10 @@ namespace SurvivalLife.EditorTools
             BuildTouchControls();
             AddPauseMenu(true); // «Покинуть рейд» = провал рейда (с предупреждением), назад на базу
             AddRaidTutorial(exits);
+            if (layout.TestContent)
+            {
+                SetupFarmLesson(); // первый рейд — урок (FarmLessonBuilder.cs)
+            }
             if (layout.PrebakeNavMesh)
             {
                 PrebakeNavMesh(layout.ScenePath);
@@ -380,8 +384,7 @@ namespace SurvivalLife.EditorTools
             var crates = new[]
             {
                 new Vector3(4f, 0.5f, 4f), new Vector3(-5f, 0.5f, 6f), new Vector3(-8f, 0.5f, -12f),
-                new Vector3(12f, 0.5f, -10f), new Vector3(20f, 0.5f, 18f), new Vector3(-18f, 0.5f, 15f),
-                new Vector3(6f, 0.5f, -18f), new Vector3(-20f, 0.5f, -20f),
+                new Vector3(12f, 0.5f, -10f), new Vector3(-18f, 0.5f, 15f),
             };
             for (int i = 0; i < crates.Length; i++)
             {
@@ -1320,16 +1323,9 @@ namespace SurvivalLife.EditorTools
             var root = new GameObject("Pickups").transform;
             var spawns = new (string id, int amount, Vector3 position)[]
             {
-                ("ammo_pistol", 12, new Vector3(-3f, 0.35f, -3f)),
-                ("wood", 4, new Vector3(6f, 0.35f, 11f)),
-                ("metal", 2, new Vector3(-14f, 0.35f, 8f)),
                 ("bandage", 1, new Vector3(17f, 0.35f, -4f)),
                 ("water", 1, new Vector3(-10f, 0.35f, -19f)),
-                ("food_can", 1, new Vector3(22f, 0.35f, -16f)),
-                ("cloth", 3, new Vector3(-22f, 0.35f, 4f)),
-                ("medkit", 1, new Vector3(12f, 0.35f, 22f)),
-                ("ammo_pistol", 12, new Vector3(-16f, 0.35f, -9f)),
-                ("parts", 2, new Vector3(2f, 0.35f, -24f)),
+                ("ammo_pistol", 12, new Vector3(12f, 0.35f, 22f)),
             };
 
             foreach (var spawn in spawns)

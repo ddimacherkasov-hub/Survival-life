@@ -225,6 +225,16 @@ namespace SurvivalLife.Save
             Save();
         }
 
+        /// <summary>Урок пройден: в сборах сразу стоит следующая локация, на пустой ферме новичку больше делать нечего.</summary>
+        private void SelectNextAfter(LocationData location)
+        {
+            int next = locationDatabase.IndexOf(location) + 1;
+            if (SelectedLocation == location && next < locationDatabase.Locations.Count && CanStartRaid(locationDatabase.Locations[next]))
+            {
+                selectedLocationId = locationDatabase.Locations[next].id;
+            }
+        }
+
         /// <summary>
         /// Открыта ли локация: пройдена предыдущая (<see cref="IsLocationPassed"/>), а Луна-парку нужны ещё и все детали
         /// радио в вышке. Где герой уже побывал и вернулся (или победил босса) — остаётся открытой.
@@ -634,6 +644,7 @@ namespace SurvivalLife.Save
                     if (location != null && !location.HasBoss && RaidsSurvivedAt(location.id) == 1)
                     {
                         result.FirstPassed = location.id;
+                        SelectNextAfter(location);
                     }
                 }
             }

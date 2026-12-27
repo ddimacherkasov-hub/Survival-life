@@ -191,7 +191,7 @@ namespace SurvivalLife.UI
         {
             foreach (ItemStack stack in pack.AllStacks)
             {
-                if (stack != null && !stack.IsEmpty && stack.item.healAmount > 0f)
+                if (stack != null && !stack.IsEmpty && stack.item.category == ItemCategory.Medical && stack.item.healAmount > 0f)
                 {
                     return stack.item;
                 }

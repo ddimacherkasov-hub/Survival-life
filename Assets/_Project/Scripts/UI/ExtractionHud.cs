@@ -12,10 +12,17 @@ namespace SurvivalLife.UI
     {
         [SerializeField] private Text text;
 
+        private const float Top = 140f;
+
         private ExtractionZone[] zones;
+        private RaidTutorial tutorial;
+
+        /// <summary>Низ надписи от верха экрана (0 — её нет).</summary>
+        public float Bottom => text != null && text.enabled ? text.rectTransform.rect.height - text.rectTransform.anchoredPosition.y : 0f;
 
         private void Start()
         {
+            tutorial = FindAnyObjectByType<RaidTutorial>();
             zones = FindObjectsByType<ExtractionZone>();
         }
 
@@ -41,6 +48,8 @@ namespace SurvivalLife.UI
             }
             if (visible)
             {
+                float plate = tutorial != null ? tutorial.PlateBottom : 0f; // под табличкой обучения, а не за ней
+                text.rectTransform.anchoredPosition = new Vector2(0f, -Mathf.Max(Top, plate));
                 text.text = Loc.Format("ui.raid.extracting", zone.TimeLeft.ToString("0.0"));
             }
         }

@@ -39,6 +39,7 @@ namespace SurvivalLife.EditorTools
                 ScenePath = JunkyardScenePath,
                 Title = "Raid_Junkyard",
                 LocationId = "junkyard",
+                RescueChance = 0.5f, // на ферме теперь только один человек, остальные — дальше
                 BuildEnvironment = BuildJunkyardEnvironment,
                 CrateLoot = items => SaveLootTable("LT_Junkyard", 2, 3, items,
                     ("metal", 2, 5, 0.9f), ("parts", 1, 3, 0.7f), ("fuel", 1, 1, 0.3f),
@@ -46,7 +47,7 @@ namespace SurvivalLife.EditorTools
                     ("bandage", 1, 1, 0.35f), ("cloth", 1, 2, 0.3f), ("medkit", 1, 1, 0.06f),
                     ("grenade", 1, 1, 0.08f), ("molotov", 1, 1, 0.08f),
                     ("ammo_pistol_ap", 6, 12, 0.12f), ("ammo_rifle_ap", 4, 10, 0.1f),
-                    ("rifle_fragment", 1, 1, 0.06f), ("wood", 2, 4, 0.12f)),
+                    ("rifle_fragment", 1, 1, 0.06f), ("wood", 2, 4, 0.5f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-88f, 0f, -214f),
                 ExtraExits = new[]

@@ -77,6 +77,18 @@ namespace SurvivalLife.Raid
             }
         }
 
+        /// <summary>Выход пока закрыт: его не видно, и он не работает (урок на ферме).</summary>
+        public void SetClosed(bool closed)
+        {
+            foreach (Transform part in transform)
+            {
+                part.gameObject.SetActive(!closed);
+            }
+            PlayerInside = false;
+            elapsed = 0f;
+            enabled = !closed;
+        }
+
         /// <summary>Домой: рейд успешен, всё из рюкзака остаётся у героя.</summary>
         public void GoHome()
         {

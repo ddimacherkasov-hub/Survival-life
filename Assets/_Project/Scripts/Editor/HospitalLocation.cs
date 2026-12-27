@@ -47,7 +47,7 @@ namespace SurvivalLife.EditorTools
                 ScenePath = HospitalScenePath,
                 Title = "Raid_Hospital",
                 LocationId = "hospital",
-                RescueChance = 0.45f, // в палатах прячутся живые
+                RescueChance = 0.5f, // в палатах прячутся живые
                 BuildEnvironment = ctx => BuildHospitalEnvironment(ctx, fleePoints),
                 CrateLoot = items => SaveLootTable("LT_Hospital", 2, 3, items,
                     ("bandage", 1, 2, 0.9f), ("medkit", 1, 1, 0.35f), ("cloth", 1, 2, 0.4f), ("water", 1, 2, 0.3f),
@@ -56,7 +56,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_pistol", 6, 12, 0.1f), ("ammo_rifle", 4, 10, 0.08f), ("ammo_shotgun", 3, 8, 0.06f),
                     ("ammo_pistol_ap", 6, 12, 0.03f), ("ammo_rifle_ap", 4, 10, 0.03f),
                     ("grenade", 1, 1, 0.06f), ("acid_grenade", 1, 1, 0.05f),
-                    ("rifle_fragment", 1, 1, 0.025f), ("assault_rifle_fragment", 1, 1, 0.025f), ("wood", 2, 4, 0.07f)),
+                    ("rifle_fragment", 1, 1, 0.025f), ("assault_rifle_fragment", 1, 1, 0.025f), ("wood", 2, 4, 0.2f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]

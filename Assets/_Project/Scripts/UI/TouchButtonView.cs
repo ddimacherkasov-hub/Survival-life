@@ -275,7 +275,7 @@ namespace SurvivalLife.UI
             int count = 0;
             foreach (ItemStack stack in inventory.AllStacks)
             {
-                if (!stack.IsEmpty && stack.item.healAmount > 0f)
+                if (!stack.IsEmpty && stack.item.category == ItemCategory.Medical && stack.item.healAmount > 0f)
                 {
                     count += stack.count;
                 }

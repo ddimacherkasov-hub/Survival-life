@@ -15,7 +15,10 @@ namespace SurvivalLife.UI
 
         [SerializeField] private RescueSpawner spawner;
 
+        private const float Top = 240f;
+
         private Text text;
+        private ExtractionHud leaving;
         private float deadUntil;
         private RescueSurvivor watched;
 
@@ -27,7 +30,7 @@ namespace SurvivalLife.UI
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -240f);
+            rect.anchoredPosition = new Vector2(0f, -Top);
             rect.sizeDelta = new Vector2(1100f, 60f);
             text = go.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -64,6 +67,14 @@ namespace SurvivalLife.UI
                 }
             }
             text.text = CurrentLine(s);
+            if (text.text.Length > 0)
+            {
+                if (leaving == null)
+                {
+                    leaving = FindAnyObjectByType<ExtractionHud>();
+                }
+                text.rectTransform.anchoredPosition = new Vector2(0f, -Mathf.Max(Top, leaving != null ? leaving.Bottom : 0f));
+            }
         }
 
         private void OnSurvivorDied() => deadUntil = Time.time + DeadMessageTime;

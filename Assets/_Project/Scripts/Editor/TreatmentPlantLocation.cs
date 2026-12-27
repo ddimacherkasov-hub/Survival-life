@@ -48,7 +48,7 @@ namespace SurvivalLife.EditorTools
                     ("ammo_pistol", 6, 12, 0.25f), ("ammo_rifle", 14, 22, 0.7f),
                     ("water", 1, 2, 0.5f), ("parts", 1, 3, 0.5f), ("metal", 1, 3, 0.4f),
                     ("bandage", 1, 1, 0.3f), ("medkit", 1, 1, 0.08f),
-                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.25f), ("armor_plate", 1, 1, 0.09f)),
+                    ("assault_rifle_fragment", 1, 1, 0.1f), ("wood", 2, 4, 0.5f), ("armor_plate", 1, 1, 0.09f)),
                 PlayerStart = new Vector3(0f, 0f, -214f),
                 ExtractionPosition = new Vector3(-90f, 0f, -214f),
                 ExtraExits = new[]

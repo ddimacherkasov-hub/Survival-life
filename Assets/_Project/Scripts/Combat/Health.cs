@@ -48,6 +48,9 @@ namespace SurvivalLife.Combat
         /// </summary>
         public Health DecoyOf { get; set; }
 
+        /// <summary>Ниже этого урон здоровье не опускает (урок на ферме: погибнуть нельзя). 0 — как обычно.</summary>
+        public float Lowest { get; set; }
+
         /// <summary>Получен урон (величина урона).</summary>
         public event Action<float> Damaged;
 
@@ -89,7 +92,7 @@ namespace SurvivalLife.Combat
                 }
             }
 
-            Current = Mathf.Max(0f, Current - amount);
+            Current = Mathf.Max(Mathf.Min(Lowest, Current), Current - amount);
             Damaged?.Invoke(amount);
             DamagedDetailed?.Invoke(amount, kind);
 

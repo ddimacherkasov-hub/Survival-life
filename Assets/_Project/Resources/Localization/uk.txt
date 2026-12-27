@@ -144,7 +144,7 @@ tutorial.enter_house.hint.pc	Ходити — {key:move_up} {key:move_left} {key
 tutorial.quest_reward.task	Забери нагороду за завдання
 tutorial.quest_reward.hint	Відкрий «Завдання» і натисни «Забрати нагороду».
 tutorial.first_raid.task	Вирушай у рейд
-tutorial.first_raid.hint	Удома порожньо. Тисни «У РЕЙД»: на фермі поруч є ящики з їжею та дошками. Пістолет уже в тебе.
+tutorial.first_raid.hint	Тисни «У РЕЙД». Ферма поруч, там Віллі крок за кроком навчиться стріляти й шукати лут. Пістолет уже в тебе.
 tutorial.unload.task	Віднеси здобич на склад
 tutorial.unload.hint	Іди до складу під стрілкою і тисни «Скласти здобич».
 tutorial.pack_weapon.task	Візьми зброю в рейд
@@ -192,20 +192,22 @@ tutorial.horde_alone.task	Знайди собі підмогу
 tutorial.horde_alone.hint	Постав вцілілого на охорону й збудуй турель біля паркану: наступної ночі вони стрілятимуть самі.
 tutorial.horde_storage.task	Закінчуються набої? До Складу!
 tutorial.horde_storage.hint	Підбіжи до нього впритул: Віллі сам добере набої, бинти й гранати.
-tutorial.raid_move.task	Пройди трохи вперед
-tutorial.raid_move.hint.touch	Ходити — стіком ліворуч.
-tutorial.raid_move.hint.pc	Герой дивиться туди, де миша.
+tutorial.raid_move.task	Підійди до ящика під стрілкою
+tutorial.raid_move.task_stick	Ходи цим колом
+tutorial.raid_move.hint_stick	Поклади на нього палець і, не відпускаючи, веди вгору.
+tutorial.raid_move.hint.touch	Тримай палець на колі й веди туди, де стрілка.
+tutorial.raid_move.hint.pc	Тримай {key:move_up}, {key:move_left}, {key:move_down} або {key:move_right}. Віллі дивиться туди, де миша.
 tutorial.raid_shoot.task	Застрель мерця
-tutorial.raid_shoot.hint.touch	Тисни велику червону кнопку: приціл сам наведеться на найближчого. Стоячи стріляєш влучніше, ніж на бігу.
-tutorial.raid_shoot.hint.pc	Наведи приціл на мерця: почервонів — влучиш. Стоячи стріляєш влучніше, ніж на бігу.
+tutorial.raid_shoot.hint.touch	Тисни велику червону кнопку: приціл сам наведеться на найближчого.
+tutorial.raid_shoot.hint.pc	Наведи приціл на мерця й тисни ліву кнопку миші. Приціл почервонів — влучиш.
 tutorial.raid_reload.task	Перезаряди зброю
-tutorial.raid_reload.hint.touch	Жовта кнопка праворуч, поки ніхто не лізе.
+tutorial.raid_reload.hint.touch	Тисни жовту кнопку праворуч, поки ніхто не лізе.
 tutorial.raid_reload.hint.pc	Тисни {key:reload}, поки ніхто не лізе.
 tutorial.raid_melee.task	Вдар мерця зблизька
-tutorial.raid_melee.hint.touch	Кнопка з битою. Набої цілі, і майже без шуму.
-tutorial.raid_melee.hint.pc	Тисни {key:melee}. Набої цілі, і майже без шуму.
+tutorial.raid_melee.hint.touch	Підпусти його впритул і тисни кнопку з битою, поки не впаде.
+tutorial.raid_melee.hint.pc	Підпусти його впритул і тисни {key:melee}, поки не впаде.
 tutorial.raid_heal.task	Перев'яжи рану
-tutorial.raid_heal.hint.touch	Зелена кнопка: бинт у тебе є.
+tutorial.raid_heal.hint.touch	Тисни зелену кнопку: бинт у тебе є.
 tutorial.raid_heal.hint.pc	Тисни {key:heal}: бинт у тебе є.
 tutorial.raid_hold.task	Дістань зброю з рюкзака
 tutorial.raid_hold.hint.touch	Відкрий рюкзак праворуч угорі, вибери «{0}» і натисни «У руки».
@@ -217,20 +219,44 @@ tutorial.raid_ammo.task	Зміни набої
 tutorial.raid_ammo.hint.touch	У тебе є «{0}». Натисни на значок із кулею праворуч угорі.
 tutorial.raid_ammo.hint.pc	У тебе є «{0}». Тисни {key:ammo} або значок із кулею праворуч угорі.
 tutorial.raid_loot.task	Обшукай ящик
-tutorial.raid_loot.hint.touch	Підійди до ящика під стрілкою і постій поруч. Шум почують мерці.
-tutorial.raid_loot.hint.pc	Підійди до ящика під стрілкою і постій поруч. Шум почують мерці.
 tutorial.raid_crates.task	Обшукай ще ящики: {0} з {1}
-tutorial.raid_crates.hint.touch	Йди за стрілкою. Що більше знайдеш, то більше збудуєш.
-tutorial.raid_crates.hint.pc	Йди за стрілкою. Що більше знайдеш, то більше збудуєш.
 tutorial.raid_bag.task	Відкрий рюкзак
-tutorial.raid_bag.hint.touch	Кнопка праворуч угорі. Там здобич і броня. Цінне прибери в сейв-слоти: у разі загибелі не пропаде.
-tutorial.raid_bag.hint.pc	Тисни {key:bag}. Там здобич і броня. Цінне прибери в сейв-слоти: у разі загибелі не пропаде.
+tutorial.raid_bag.hint.touch	Натисни на рюкзак праворуч угорі.
+tutorial.raid_bag.hint.pc	Тисни {key:bag}.
 tutorial.raid_camera.task	Озирнися
 tutorial.raid_camera.hint.touch	Двома пальцями по вільному місцю: крути, щоб зазирнути за ріг, зводь і розводь — далі та ближче.
 tutorial.raid_camera.hint.pc	Тримай {key:cam_left} або {key:cam_right}, щоб зазирнути за ріг. Коліщатко миші — ближче й далі. Змінити зброю — {key:swap}.
 tutorial.raid_extract.task	Повертайся додому
-tutorial.raid_extract.hint.touch	Йди за стрілкою до зеленого кола і постій у ньому. Загинеш — здобич пропаде.
-tutorial.raid_extract.hint.pc	Йди за стрілкою до зеленого кола і постій у ньому. Загинеш — здобич пропаде.
+tutorial.raid_move.why	у ящиках лежить лут: з нього будують базу.
+tutorial.raid_move.more	Жовта стрілка показує, куди йти. Цифра біля неї: скільки метрів лишилося.
+tutorial.raid_loot.hint	Стань впритул і не рухайся кілька секунд. Натискати нічого не треба, Віллі відчинить сам.
+tutorial.raid_loot.why	дошки, їжа та набої самі ляжуть у рюкзак.
+tutorial.raid_loot.more	Підійди ще ближче, поки не побіжить смужка. Відійдеш завчасно, і вона почнеться спочатку.
+tutorial.raid_bag.why	побачиш, що знайшов і скільки ще влізе.
+tutorial.raid_bag_close.task	Це твоя здобич. Подивився? Закрий рюкзак
+tutorial.raid_bag_close.hint	Натисни на червоний хрестик.
+tutorial.raid_shoot.why	підійде впритул, і вдарить.
+tutorial.raid_shoot.why_lesson	підпустиш впритул — він вдарить. Не бійся: поки вчишся, загинути не можна.
+tutorial.raid_shoot.more	Стрілка показує, звідки він іде. Зупинись, підпусти його ближче й стріляй: стоячи влучиш краще.
+tutorial.raid_reload.why	з порожньою зброєю не відіб'єшся. Набої шукай у ящиках.
+tutorial.raid_melee.why	набої цілі, і тихо. На постріли збігаються інші мерці.
+tutorial.raid_melee.more	Не тікай: повернись до нього обличчям, дочекайся, поки він буде за крок, і бий.
+tutorial.raid_heal.why	смужка здоров'я ліворуч угорі. Спорожніє, і Віллі впаде. Бинти шукай у ящиках.
+tutorial.raid_crates.hint	Йди за стрілкою до наступного ящика. Зустрінеш мерця — стріляй або бий.
+tutorial.raid_crates.why	що більше знайдеш, то більше збудуєш.
+tutorial.raid_rescue.task	Врятуй людину
+tutorial.raid_rescue.hint	Хтось кличе на допомогу! Йди за стрілкою й постій поруч, поки Віллі його не розв'яже.
+tutorial.raid_rescue.why	він оселиться в тебе на базі: працюватиме й охоронятиме її.
+tutorial.raid_rescue.more	Людина сидить зв'язана під жовтим знаком «!». Стань впритул і не відходь три секунди.
+tutorial.raid_extract.hint	Йди за стрілкою до зеленого кола й постій у ньому.
+tutorial.raid_extract.why	так лут потрапить на базу. Загинеш у рейді, і він пропаде, крім сейв-слотів рюкзака.
+tutorial.raid_extract.more	Зелене коло позначене прапорцем і зеленим димом. Стань усередину й зачекай п'ять секунд.
+tutorial.raid_extract_with.task	Повертайтеся додому вдвох
+tutorial.raid_extract_with.hint	Йди за стрілкою до зеленого кола. {0} йде за тобою, натискати нічого не треба.
+tutorial.raid_extract_wait.task	Повернись: {0} не встигає
+tutorial.raid_extract_wait.hint	Підійди за стрілкою, і далі підете разом. Сам підеш — людина лишиться тут.
+tutorial.raid_extract_zone.task	Стій у зеленому колі
+tutorial.raid_extract_zone.hint	Не виходь, поки йде відлік. Потім сам опинишся на базі.
 ui.quests.toast_new_personal	Віллі: «{0}»
 ui.quests.diary	Щоденник
 ui.quests.record_page	{0} з {1}

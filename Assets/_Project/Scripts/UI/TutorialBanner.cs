@@ -183,8 +183,12 @@ namespace SurvivalLife.UI
         public void Remind() => spotAt = Time.unscaledTime;
 
         /// <summary>Шаг сделан: табличка на секунду зеленеет.</summary>
-        public void Celebrate()
+        public void Celebrate(string task = null)
         {
+            if (!string.IsNullOrEmpty(task))
+            {
+                Set(taskText, task);
+            }
             if (!shown || !Visible)
             {
                 return;

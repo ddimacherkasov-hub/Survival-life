@@ -144,7 +144,7 @@ tutorial.enter_house.hint.pc	Move with {key:move_up} {key:move_left} {key:move_d
 tutorial.quest_reward.task	Claim your quest reward
 tutorial.quest_reward.hint	Open "Quests" and press "Claim reward".
 tutorial.first_raid.task	Set out on a raid
-tutorial.first_raid.hint	The house is empty. Press "RAID": the farm nearby has crates with food and boards. You already have a pistol.
+tutorial.first_raid.hint	Press "RAID". The farm is close, there Willy learns step by step to shoot and find loot. You already have a pistol.
 tutorial.unload.task	Take the loot to the storage
 tutorial.unload.hint	Go to the storage under the arrow and press "Store loot".
 tutorial.pack_weapon.task	Take a weapon on the raid
@@ -192,20 +192,22 @@ tutorial.horde_alone.task	Get some help
 tutorial.horde_alone.hint	Put a survivor on guard and build a turret by the fence: next night they will shoot on their own.
 tutorial.horde_storage.task	Low on ammo? To the Storage!
 tutorial.horde_storage.hint	Run right up to it: Willy takes ammo, bandages and grenades by himself.
-tutorial.raid_move.task	Walk forward a little
-tutorial.raid_move.hint.touch	Move with the stick on the left.
-tutorial.raid_move.hint.pc	The hero looks where the mouse is.
+tutorial.raid_move.task	Walk to the crate under the arrow
+tutorial.raid_move.task_stick	Walk with this circle
+tutorial.raid_move.hint_stick	Put your finger on it and, without letting go, drag it up.
+tutorial.raid_move.hint.touch	Keep your finger on the circle and drag it towards the arrow.
+tutorial.raid_move.hint.pc	Hold {key:move_up}, {key:move_left}, {key:move_down} or {key:move_right}. Willy looks where the mouse is.
 tutorial.raid_shoot.task	Shoot the zombie
-tutorial.raid_shoot.hint.touch	Press the big red button: the aim locks onto the nearest one. You shoot straighter standing than running.
-tutorial.raid_shoot.hint.pc	Put the crosshair on the zombie: red means you will hit. You shoot straighter standing than running.
+tutorial.raid_shoot.hint.touch	Press the big red button: the aim locks onto the nearest one.
+tutorial.raid_shoot.hint.pc	Put the crosshair on the zombie and press the left mouse button. Red crosshair means you will hit.
 tutorial.raid_reload.task	Reload your weapon
-tutorial.raid_reload.hint.touch	The yellow button on the right, while nobody is close.
+tutorial.raid_reload.hint.touch	Press the yellow button on the right while nobody is close.
 tutorial.raid_reload.hint.pc	Press {key:reload} while nobody is close.
 tutorial.raid_melee.task	Hit the zombie up close
-tutorial.raid_melee.hint.touch	The bat button. It saves ammo and makes almost no noise.
-tutorial.raid_melee.hint.pc	Press {key:melee}. It saves ammo and makes almost no noise.
+tutorial.raid_melee.hint.touch	Let it come right up to you and press the bat button until it falls.
+tutorial.raid_melee.hint.pc	Let it come right up to you and press {key:melee} until it falls.
 tutorial.raid_heal.task	Bandage the wound
-tutorial.raid_heal.hint.touch	The green button: you have a bandage.
+tutorial.raid_heal.hint.touch	Press the green button: you have a bandage.
 tutorial.raid_heal.hint.pc	Press {key:heal}: you have a bandage.
 tutorial.raid_hold.task	Take the weapon out of the backpack
 tutorial.raid_hold.hint.touch	Open the backpack at the top right, choose "{0}" and press "Take".
@@ -216,21 +218,45 @@ tutorial.raid_weapon.hint.pc	Press {key:swap}, keys 1–3 or the weapon picture 
 tutorial.raid_ammo.task	Switch ammo
 tutorial.raid_ammo.hint.touch	You have "{0}". Tap the bullet icon at the top right.
 tutorial.raid_ammo.hint.pc	You have "{0}". Press {key:ammo} or the bullet icon at the top right.
-tutorial.raid_loot.task	Search a crate
-tutorial.raid_loot.hint.touch	Walk to the crate under the arrow and stand next to it. The dead will hear the noise.
-tutorial.raid_loot.hint.pc	Walk to the crate under the arrow and stand next to it. The dead will hear the noise.
+tutorial.raid_loot.task	Search the crate
 tutorial.raid_crates.task	Search more crates: {0} of {1}
-tutorial.raid_crates.hint.touch	Follow the arrow. The more you find, the more you can build.
-tutorial.raid_crates.hint.pc	Follow the arrow. The more you find, the more you can build.
 tutorial.raid_bag.task	Open the backpack
-tutorial.raid_bag.hint.touch	The button at the top right. Loot and armor are there. Put valuables in the safe slots: you keep them if you die.
-tutorial.raid_bag.hint.pc	Press {key:bag}. Loot and armor are there. Put valuables in the safe slots: you keep them if you die.
+tutorial.raid_bag.hint.touch	Tap the backpack at the top right.
+tutorial.raid_bag.hint.pc	Press {key:bag}.
 tutorial.raid_camera.task	Look around
 tutorial.raid_camera.hint.touch	Use two fingers on an empty spot: twist to look around a corner, pinch to move the camera closer or farther.
 tutorial.raid_camera.hint.pc	Hold {key:cam_left} or {key:cam_right} to look around a corner. Mouse wheel: closer and farther. Switch weapons: {key:swap}.
 tutorial.raid_extract.task	Head back home
-tutorial.raid_extract.hint.touch	Follow the arrow to the green circle and stand in it. If you die, the loot is lost.
-tutorial.raid_extract.hint.pc	Follow the arrow to the green circle and stand in it. If you die, the loot is lost.
+tutorial.raid_move.why	crates hold loot, and the base is built from it.
+tutorial.raid_move.more	The yellow arrow shows where to go. The number next to it is how many meters are left.
+tutorial.raid_loot.hint	Stand right next to it and stay still for a couple of seconds. No button needed, Willy opens it himself.
+tutorial.raid_loot.why	planks, food and ammo go into the backpack by themselves.
+tutorial.raid_loot.more	Step even closer until a bar starts filling. If you walk away too early, it starts over.
+tutorial.raid_bag.why	you will see what you found and how much still fits.
+tutorial.raid_bag_close.task	This is your loot. Seen it? Close the backpack
+tutorial.raid_bag_close.hint	Press the red cross.
+tutorial.raid_shoot.why	up close it will hit you.
+tutorial.raid_shoot.why_lesson	let it come close and it will hit you. Do not worry: you cannot die while you learn.
+tutorial.raid_shoot.more	The arrow shows where it comes from. Stop, let it come closer and shoot: you aim better standing still.
+tutorial.raid_reload.why	an empty gun will not save you. Look for ammo in crates.
+tutorial.raid_melee.why	it saves ammo and it is quiet. Gunshots draw other zombies.
+tutorial.raid_melee.more	Do not run: face it, wait until it is one step away and hit it.
+tutorial.raid_heal.why	the health bar is at the top left. If it runs out, Willy falls. Look for bandages in crates.
+tutorial.raid_crates.hint	Follow the arrow to the next crate. If you meet a zombie, shoot it or hit it.
+tutorial.raid_crates.why	the more you find, the more you can build.
+tutorial.raid_rescue.task	Save the survivor
+tutorial.raid_rescue.hint	Someone is calling for help! Follow the arrow and stand close while Willy unties them.
+tutorial.raid_rescue.why	they will live at your base, work there and guard it.
+tutorial.raid_rescue.more	The survivor sits tied up under a yellow "!" sign. Stand right next to them for three seconds.
+tutorial.raid_extract.hint	Follow the arrow to the green circle and stand in it.
+tutorial.raid_extract.why	that is how loot gets to the base. If you die in a raid it is lost, except the safe slots of the backpack.
+tutorial.raid_extract.more	The green circle has a flag and green smoke. Step inside and wait five seconds.
+tutorial.raid_extract_with.task	Go home together
+tutorial.raid_extract_with.hint	Follow the arrow to the green circle. {0} follows you, no button needed.
+tutorial.raid_extract_wait.task	Go back: {0} fell behind
+tutorial.raid_extract_wait.hint	Follow the arrow and you will walk on together. If you leave alone, the survivor stays here.
+tutorial.raid_extract_zone.task	Stay in the green circle
+tutorial.raid_extract_zone.hint	Do not step out while it counts down. Then you will be back at the base.
 ui.quests.toast_new_personal	Willy: "{0}"
 ui.quests.diary	Diary
 ui.quests.record_page	{0} of {1}

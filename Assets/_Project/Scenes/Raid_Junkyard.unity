@@ -141744,7 +141744,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76948b44188048f083298ee7ce37fc1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.RescueSpawner
-  chance: 0.35
+  chance: 0.5
+  firstOnly: 0
   points:
   - {x: 37, y: 0, z: -201}
   - {x: 48, y: 0, z: -200.5}

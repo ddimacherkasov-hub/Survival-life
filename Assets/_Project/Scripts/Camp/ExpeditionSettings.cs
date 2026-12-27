@@ -115,6 +115,10 @@ namespace SurvivalLife.Camp
             if (isOpen != null && found.Exists(f => isOpen(f.location)))
             {
                 found.RemoveAll(f => !isOpen(f.location));
+                if (found.Exists(f => f.location.HasBoss))
+                {
+                    found.RemoveAll(f => !f.location.HasBoss); // учебная ферма небогатая: зовём туда, только пока больше некуда
+                }
             }
             var result = new List<LocationData>();
             for (int i = 0; i < found.Count && result.Count < max; i++)
