@@ -4,6 +4,14 @@ using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
+    /// <summary>Сколько прочности потеряла секция забора. key — сторона × 100 + место вдоль неё (FenceSection.Key).</summary>
+    [Serializable]
+    public class FenceDamage
+    {
+        public int key;
+        public float damage;
+    }
+
     /// <summary>
     /// Состояние одного участка: что стоит, какого уровня, идёт ли стройка.
     /// Только id и числа — готово к JSON-сохранению (шаг 6).
@@ -13,7 +21,7 @@ namespace SurvivalLife.Camp
     {
         public string lotId;
         public string buildingId;
-        [Tooltip("Сколько прочности потеряно (частокол, турели); 0 — целая")]
+        [Tooltip("Сколько прочности потеряно (турели); 0 — целая")]
         public float damage;
         [Tooltip("Достроенный уровень. 0 — постройка ещё возводится впервые")]
         public int level;
@@ -304,6 +312,8 @@ namespace SurvivalLife.Camp
         public bool breach;
         public int damage;
         public int broken;
+        [Tooltip("Сколько секций забора проломили (с версии 45)")]
+        public int fenceBroken;
         public int ammoSpent;
         public bool offline;
         public List<ItemCount> stolen = new List<ItemCount>();
@@ -386,6 +396,8 @@ namespace SurvivalLife.Camp
     {
         [Tooltip("Когда придёт орда (тики UTC часов базы); 0 — ещё не назначено")]
         public long nextAttackUtcTicks;
+        [Tooltip("С какой стороны пойдёт главный удар: 1 север, 2 восток, 3 юг, 4 запад; 0 — ещё не решено (с версии 45)")]
+        public int comingFrom;
         public int attacks;
         public int breaches;
         [Tooltip("Есть непоказанный отчёт")]
@@ -419,6 +431,8 @@ namespace SurvivalLife.Camp
         public bool breach;
         public int damage;
         public int broken;
+        [Tooltip("Сколько секций забора проломили (с версии 45)")]
+        public int fenceBroken;
         public int ammoSpent;
         public bool offline;
         [Tooltip("Сколько силы добавило радиовещание")]
@@ -427,6 +441,8 @@ namespace SurvivalLife.Camp
         public int traps;
         [Tooltip("Сколько силы сняло минное поле заставы (версия 28)")]
         public int mines;
+        [Tooltip("Сколько мин за забором взорвалось (с версии 45)")]
+        public int fenceMines;
         [Tooltip("Мягкий старт: приходили разведчики, прорыва не может быть (версия 31)")]
         public bool gentle;
         [Tooltip("Отбивались вместе с Вилли (версия 42). false — отчёт старой, посчитанной ночи")]
@@ -511,6 +527,10 @@ namespace SurvivalLife.Camp
         public int waterCapacity;
         public int ammoCapacity;
         public List<LotState> lots = new List<LotState>();
+        [Tooltip("Повреждённые секции забора (с версии сохранения 45). Уровень забора — на участке lot_fence")]
+        public List<FenceDamage> fence = new List<FenceDamage>();
+        [Tooltip("Мины за забором по сторонам (север, восток, юг, запад): бит — целая мина (с версии 45)")]
+        public List<int> mines = new List<int>();
         [Tooltip("id деталей радио, установленных в радиовышку (все вместе открывают Луна-парк). С версии сохранения 5")]
         public List<string> radioParts = new List<string>();
 

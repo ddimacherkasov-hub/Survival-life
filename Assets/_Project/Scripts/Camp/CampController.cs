@@ -161,6 +161,7 @@ namespace SurvivalLife.Camp
 
         private void Start()
         {
+            EnsureFence(); // до стартовых построек: по ним видно, новая ли игра
             InitializeNewGame();
             WarnUnknownLots();
             CompleteFinishedConstructions(); // то, что достроилось, пока были в рейде / игра была закрыта
@@ -201,6 +202,10 @@ namespace SurvivalLife.Camp
             {
                 return 0f;
             }
+            if (IsFence(lot))
+            {
+                return DistanceToFence();
+            }
             Vector3 offset = hero.position - lot.Center;
             float dx = Mathf.Max(0f, Mathf.Abs(offset.x) - lot.Footprint.x * 0.5f);
             float dz = Mathf.Max(0f, Mathf.Abs(offset.z) - lot.Footprint.y * 0.5f);
@@ -213,7 +218,7 @@ namespace SurvivalLife.Camp
         /// <summary>Герой достаточно близко, чтобы работать с участком (героя нет — всегда да).</summary>
         public bool IsHeroNear(BuildingLot lot)
         {
-            return hero == null || (lot != null && (lot == HeroRoom || DistanceToHero(lot) <= interactDistance));
+            return hero == null || (lot != null && (lot == HeroRoom || DistanceToHero(lot) <= (IsFence(lot) ? fenceReach : interactDistance)));
         }
 
         public LotState GetState(BuildingLot lot) => lot != null ? State.Get(lot.Id) : null;
@@ -573,7 +578,7 @@ namespace SurvivalLife.Camp
             }
             foreach (BuildingData data in buildingDatabase.Buildings)
             {
-                if (data != null && lot.CanHost(data) && data.MaxLevel > 0)
+                if (data != null && lot.CanHost(data) && !data.retired && data.MaxLevel > 0)
                 {
                     result.Add(data);
                 }
@@ -583,7 +588,7 @@ namespace SurvivalLife.Camp
 
         public BuildCheckResult CanBuild(BuildingLot lot, BuildingData data)
         {
-            if (lot == null || data == null || !lot.CanHost(data) || data.MaxLevel == 0)
+            if (lot == null || data == null || data.retired || !lot.CanHost(data) || data.MaxLevel == 0)
             {
                 return new BuildCheckResult(BuildCheck.WrongLot);
             }
@@ -601,7 +606,7 @@ namespace SurvivalLife.Camp
         /// <summary>Можно ли поставить постройку хоть куда-нибудь (для меню построек).</summary>
         public BuildCheckResult CanBuildAnywhere(BuildingData data)
         {
-            if (data == null || data.MaxLevel == 0)
+            if (data == null || data.retired || data.MaxLevel == 0)
             {
                 return new BuildCheckResult(BuildCheck.WrongLot);
             }
@@ -958,7 +963,7 @@ namespace SurvivalLife.Camp
                          state.level == forkLevel;
             if (state.level == 0)
             {
-                State.lots.Remove(state); // первая стройка — участок снова пуст
+                Vacate(state); // первая стройка — участок снова пуст
             }
             else
             {
@@ -1156,13 +1161,14 @@ namespace SurvivalLife.Camp
             }
             // Пока выбирают место для постройки, подходящие участки важнее: малый участок не перебивает место у ограды
             // Строго «меньше»: при равенстве (герой в проходе между двумя участками) берём первый по списку
+            UpdateFenceAnchor();
             BuildingLot nearest = null;
             bool nearestFits = false;
             float best = interactDistance + 0.001f;
             foreach (BuildingLot lot in lots)
             {
                 float distance = DistanceToHero(lot);
-                if (distance > interactDistance)
+                if (distance > interactDistance || IsFence(lot))
                 {
                     continue;
                 }
@@ -1173,6 +1179,10 @@ namespace SurvivalLife.Camp
                     nearest = lot;
                     nearestFits = fits;
                 }
+            }
+            if (nearest == null && Placing == null && FenceLot != null && IsHeroNear(FenceLot))
+            {
+                nearest = FenceLot; // забор — когда рядом больше ничего нет
             }
             if (nearest == NearbyLot)
             {
@@ -1250,6 +1260,10 @@ namespace SurvivalLife.Camp
                 }
                 state.productionUtcTicks = finishedAt;
                 state.damage = 0f; // новый уровень — целая
+                if (state.buildingId == FenceId)
+                {
+                    MendFence();
+                }
                 anyCompleted = true;
 
                 BuildingLot lot = GetLot(state.lotId);
@@ -1555,6 +1569,8 @@ namespace SurvivalLife.Camp
             UpdateReadyMarker(lot, state);
         }
 
+        private const float FenceTapHeight = 2f; // невидимая стена выше забора
+
         private void OnTapped(Vector2 screenPosition)
         {
             Camera cam = cameraController.Camera;
@@ -1568,6 +1584,10 @@ namespace SurvivalLife.Camp
             if (Physics.Raycast(ray, out RaycastHit hit, tapMaxDistance, tapMask, QueryTriggerInteraction.Ignore))
             {
                 lot = hit.collider.GetComponentInParent<BuildingLot>();
+                if (lot == null && FenceLot != null && hit.point.y < FenceTapHeight && hit.collider.name.StartsWith("Fence"))
+                {
+                    lot = FenceLot; // нажали на сам забор (столкновения — у невидимых стен)
+                }
             }
 
             if (Placing != null)

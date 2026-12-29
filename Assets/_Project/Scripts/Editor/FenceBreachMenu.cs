@@ -10,7 +10,7 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Проломанный забор базы: из BaseBreach_LOD0..2.fbx (Art/Models/Props/Base) собирает обломанный пролёт и лежащие
-    /// доски (префабы fence_breach_* рядом с целым забором) и пишет Resources/FenceBreakLook.asset с позами досок
+    /// доски (префабы fence_breach_* рядом с целым забором), побитые секции fence_hurt_*, забор и ворота 4–5 уровня и пишет Resources/FenceBreakLook.asset с позами досок
     /// для полёта (BaseBreach_pieces.txt: уровень, номер, откуда и куда — место и поворот).
     /// Меню: Survival Life → Models → Build Fence Breach. Сцену пересоздавать не нужно.
     /// </summary>
@@ -18,7 +18,9 @@ namespace SurvivalLife.EditorTools
     {
         private const string Folder = "Assets/_Project/Art/Models/Props/Base/";
         private const string AssetPath = "Assets/_Project/Resources/" + FenceBreakLook.ResourcePath + ".asset";
-        private const int Levels = 3;
+        private const int Levels = 5;
+        /// <summary>Уровни 4–5 и побитые секции всех уровней: BaseFenceUp_LOD0..2.fbx и BaseFenceUp_pieces.txt.</summary>
+        private static readonly string[] Sources = { "BaseBreach", "BaseFenceUp" };
         /// <summary>Как у целого забора: доля высоты экрана, на которой модель меняется на более простую.</summary>
         private static readonly float[] LodHeights = { 0.07f, 0.03f, 0.003f };
 
@@ -29,8 +31,20 @@ namespace SurvivalLife.EditorTools
             var lods = new Dictionary<string, MeshFilter>[LodHeights.Length];
             for (int i = 0; i < lods.Length; i++)
             {
-                lods[i] = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "BaseBreach_LOD" + i + ".fbx")
-                    .GetComponentsInChildren<MeshFilter>().ToDictionary(f => f.sharedMesh.name);
+                int lod = i;
+                lods[i] = Sources.Append("BaseMine").SelectMany(s => AssetDatabase.LoadAssetAtPath<GameObject>(Folder + s + "_LOD" + lod + ".fbx")
+                    .GetComponentsInChildren<MeshFilter>()).ToDictionary(f => f.sharedMesh.name);
+            }
+            for (int level = 4; level <= Levels; level++)
+            {
+                for (int variant = 1; variant <= ProceduralBuildings.FenceVariants; variant++)
+                {
+                    SavePrefab($"fence_{level}_{variant}", lods, material);
+                }
+                foreach (string part in new[] { "fence_post_", "gate_leaf_", "gate_frame_" })
+                {
+                    SavePrefab(part + level, lods, material);
+                }
             }
             var look = AssetDatabase.LoadAssetAtPath<FenceBreakLook>(AssetPath);
             if (look == null)
@@ -38,16 +52,18 @@ namespace SurvivalLife.EditorTools
                 look = ScriptableObject.CreateInstance<FenceBreakLook>();
                 AssetDatabase.CreateAsset(look, AssetPath);
             }
-            string[][] rows = File.ReadAllLines(Folder + "BaseBreach_pieces.txt").Select(l => l.Split(' ')).Where(r => r.Length == 16).ToArray();
+            string[][] rows = Sources.SelectMany(s => File.ReadAllLines(Folder + s + "_pieces.txt")).Select(l => l.Split(' ')).Where(r => r.Length == 16).ToArray();
             look.material = material;
+            look.mine = SavePrefab("fence_mine", lods, material);
             look.levels = new FenceBreakLook.Level[Levels];
             for (int level = 1; level <= Levels; level++)
             {
                 string name = "breach_" + level;
                 look.levels[level - 1] = new FenceBreakLook.Level
                 {
-                    remains = SavePrefab(name, lods, material),
-                    debris = SavePrefab(name + "_debris", lods, material),
+                    hurt = SavePrefab("hurt_" + level, lods, material, "fence_"),
+                    remains = SavePrefab(name, lods, material, "fence_"),
+                    debris = SavePrefab(name + "_debris", lods, material, "fence_"),
                     pieces = rows.Where(r => r[0] == level.ToString()).Select(r => ReadPiece(r, lods[0])).ToArray(),
                 };
             }
@@ -72,9 +88,9 @@ namespace SurvivalLife.EditorTools
             };
         }
 
-        private static GameObject SavePrefab(string name, Dictionary<string, MeshFilter>[] sources, Material material)
+        private static GameObject SavePrefab(string name, Dictionary<string, MeshFilter>[] sources, Material material, string prefix = "")
         {
-            var root = new GameObject("fence_" + name);
+            var root = new GameObject(prefix + name);
             var lods = new LOD[sources.Length];
             for (int i = 0; i < sources.Length; i++)
             {
@@ -91,7 +107,7 @@ namespace SurvivalLife.EditorTools
             var group = root.AddComponent<LODGroup>();
             group.SetLODs(lods);
             group.RecalculateBounds();
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, BuildingModelsMenu.Folder + "/fence_" + name + ".prefab");
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, BuildingModelsMenu.Folder + "/" + prefix + name + ".prefab");
             Object.DestroyImmediate(root);
             return prefab;
         }

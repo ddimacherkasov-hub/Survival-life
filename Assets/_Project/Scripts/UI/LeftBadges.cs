@@ -189,7 +189,9 @@ namespace SurvivalLife.UI
                 bool defenseLow = BuildLevel == Level.Now;
                 if (defenseLow && !wasDefenseLow)
                 {
-                    toast?.Show(Loc.Format("ui.badges.toast_defense", weakest, percent), null);
+                    toast?.Show(camp.BrokenSections > 0
+                        ? Loc.Format("ui.badges.toast_holes", camp.BrokenSections)
+                        : Loc.Format("ui.badges.toast_defense", weakest, percent), null);
                 }
             }
             wasNoFood = noFood;
@@ -265,6 +267,11 @@ namespace SurvivalLife.UI
             weakest = string.Empty;
             percent = 100;
             float worst = 1f;
+            if (camp.FenceDamageFraction > 0f)
+            {
+                worst = camp.BrokenSections > 0 ? 0f : 1f - camp.FenceDamageFraction; // дыра в заборе — важнее всего
+                weakest = Loc.Get("building.fence.name");
+            }
             foreach (BuildingLot lot in camp.Lots)
             {
                 if (lot == null || !camp.HasDurability(lot))

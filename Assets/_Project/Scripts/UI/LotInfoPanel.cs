@@ -81,6 +81,8 @@ namespace SurvivalLife.UI
             {
                 camp.SelectionChanged += Show;
                 camp.LotChanged += OnLotChanged;
+                camp.FenceChanged += OnFenceChanged;
+                camp.MinesChanged += OnMinesChanged;
                 camp.LotsOpened += OnLotsOpened;
             }
             session = GameSession.Instance;
@@ -104,6 +106,8 @@ namespace SurvivalLife.UI
             {
                 camp.SelectionChanged -= Show;
                 camp.LotChanged -= OnLotChanged;
+                camp.FenceChanged -= OnFenceChanged;
+                camp.MinesChanged -= OnMinesChanged;
                 camp.LotsOpened -= OnLotsOpened;
             }
             if (session != null)
@@ -170,6 +174,16 @@ namespace SurvivalLife.UI
             Refresh();
         }
 
+        private void OnFenceChanged()
+        {
+            if (shown != null && (CampController.IsFence(shown) || shown.Size == LotSize.Perimeter))
+            {
+                Refresh();
+            }
+        }
+
+        private void OnMinesChanged(int side) => OnFenceChanged();
+
         private void OnLotsOpened(int homeLevel, int count)
         {
             if (toast == null)
@@ -182,6 +196,7 @@ namespace SurvivalLife.UI
         private void Show(BuildingLot lot)
         {
             shown = lot;
+            minesOpen = false;
             Refresh();
         }
 
@@ -195,7 +210,15 @@ namespace SurvivalLife.UI
             shownNear = shown != null && camp != null && camp.IsHeroNear(shown);
             if (shown != null && camp != null)
             {
-                used = shown.IsEmpty ? FillEmptyLot(shown) : FillBuiltLot(shown);
+                used = minesOpen ? FillMines() : shown.IsEmpty ? FillEmptyLot(shown) : FillBuiltLot(shown);
+            }
+            if (mines == null)
+            {
+                mines = FindAnyObjectByType<FenceMines>();
+            }
+            if (mines != null)
+            {
+                mines.Choosing = minesOpen && shown != null && root != null && root.activeSelf;
             }
             // Полоса: стройка, а если её нет — идущий крафт
             bool constructing = shown != null && shown.IsConstructing && camp != null;
@@ -218,6 +241,63 @@ namespace SurvivalLife.UI
             {
                 buttons[i].button.gameObject.SetActive(false);
             }
+        }
+
+        // ---------- Мины за забором ----------
+
+        private bool minesOpen; // в окне забора открыт выбор стороны
+        private FenceMines mines;
+
+        /// <summary>Кнопка в окне забора: к выбору стороны. До Мастерской нужного уровня — видно, чего не хватает.</summary>
+        private int AddMines(int index)
+        {
+            int laid = 0;
+            for (int side = 0; side < 4; side++)
+            {
+                laid += camp.MinesLeft(side);
+            }
+            string label = Loc.Get("ui.mines.open") + "\n" + (camp.MinesUnlocked
+                ? Loc.Format("ui.mines.count", laid, CampController.MinesPerSide * 4)
+                : Loc.Format("ui.camp.reason_requires", Loc.Get("building.workshop.name"), camp.MineWorkshopLevel));
+            SetButton(index++, label, camp.MinesUnlocked, () => OpenMines(true), "mines");
+            return index;
+        }
+
+        private void OpenMines(bool open)
+        {
+            minesOpen = open;
+            Refresh();
+        }
+
+        private int FillMines()
+        {
+            SetText(titleText, Loc.Get("ui.mines.title"));
+            NightAttackController attacks = camp.GetComponent<NightAttackController>();
+            string details = Loc.Get("ui.mines.about");
+            int coming = attacks != null && attacks.RadioWarns ? attacks.ComingSide : -1;
+            details += "\n" + (coming >= 0
+                ? UiFormat.Warning(Loc.Format("ui.attack.warning_side", Loc.Get("ui.mines.from" + coming)))
+                : Loc.Get(attacks != null && attacks.HasRadio ? "ui.mines.radio_later" : "ui.mines.radio_none"));
+            if (!shownNear)
+            {
+                details += "\n" + UiFormat.Warning(Loc.Get("ui.camp.come_closer"));
+            }
+            SetText(detailsText, details);
+            int index = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                int side = i;
+                MineCheck check = camp.CanLayMines(side);
+                int left = camp.MinesLeft(side);
+                string name = Loc.Get("ui.mines.side" + side);
+                string label = check == MineCheck.Full
+                    ? Loc.Format("ui.mines.full", name, left)
+                    : Loc.Format(left > 0 ? "ui.mines.refill" : "ui.mines.lay", name, UiFormat.Cost(camp.MinesCost(side), session), left,
+                        CampController.MinesPerSide);
+                SetButton(index++, side == coming ? UiFormat.Warning(label) : label, check == MineCheck.Ok, () => camp.TryLayMines(side), "mines:" + side);
+            }
+            SetButton(index++, Loc.Get("ui.mines.back"), true, () => OpenMines(false), "mines_back");
+            return index;
         }
 
         // ---------- Пустой участок: варианты построек ----------
@@ -243,9 +323,14 @@ namespace SurvivalLife.UI
             {
                 details += "\n" + UiFormat.Warning(Loc.Get("ui.camp.come_closer"));
             }
+            TrapData trap = camp.TrapOf(lot);
+            if (trap != null)
+            {
+                details += "\n" + Loc.Format("ui.trap.placed", Loc.Get(trap.nameKey), trap.power);
+            }
             SetText(detailsText, details);
 
-            int index = 0;
+            int index = AddFence(lot, 0);
             foreach (BuildingData data in options)
             {
                 BuildCheckResult check = camp.CanBuild(lot, data);
@@ -271,6 +356,36 @@ namespace SurvivalLife.UI
                 BuildingData captured = data;
                 SetButton(index++, label, check.Ok && shownNear, () => camp.TryBuild(lot, captured), "build:" + data.id);
                 GuideMark.On((RectTransform)buttons[index - 1].button.transform, data, OptionMarkCorner, label: buttons[index - 1].label);
+            }
+            return AddTraps(lot, index);
+        }
+
+        /// <summary>С места у ограды — к забору: он весь прокачивается и чинится в своём окне.</summary>
+        private int AddFence(BuildingLot lot, int index)
+        {
+            if (lot.Size == LotSize.Perimeter && camp.FenceLot != null)
+            {
+                string label = Loc.Format("ui.fence.open", camp.FenceLevel, FencePercent());
+                SetButton(index++, camp.FenceDamageFraction > 0f ? UiFormat.Warning(label) : label, true, () => camp.Select(camp.FenceLot), "fence");
+            }
+            return index;
+        }
+
+        private int FencePercent() => Mathf.FloorToInt((1f - camp.FenceDamageFraction) * 100f);
+
+        /// <summary>Ловушки за забором: по кнопке на вид (одна на место, сгорает за ночь).</summary>
+        private int AddTraps(BuildingLot lot, int index)
+        {
+            if (!camp.CanHaveTrap(lot) || camp.TrapOf(lot) != null || lot.IsConstructing)
+            {
+                return index;
+            }
+            foreach (TrapData trap in camp.Traps)
+            {
+                RepairCheck check = camp.CanPlaceTrap(lot, trap);
+                TrapData captured = trap;
+                SetButton(index++, Loc.Format("ui.trap.place", Loc.Get(trap.nameKey), trap.power, UiFormat.Cost(trap.cost, session)),
+                    check == RepairCheck.Ok, () => camp.TryPlaceTrap(lot, captured), "trap:" + trap.id);
             }
             return index;
         }
@@ -527,13 +642,17 @@ namespace SurvivalLife.UI
                     ? "ui.camp.craft_open_medicine" : "ui.camp.craft_open"), true, () => craftWindow.Open(lot), "craft");
             }
             // Оборона: починка (подойдя), отладочное «Повредить»
-            if (camp.HasDurability(lot))
+            if (camp.HasDurability(lot) || CampController.IsFence(lot))
             {
                 RepairCheck repair = camp.CanRepair(lot);
                 if (repair != RepairCheck.NotDamaged)
                 {
                     SetButton(index++, Loc.Format("ui.defense.repair", UiFormat.Cost(camp.RepairCost(lot), session)),
                         repair == RepairCheck.Ok, () => camp.TryRepair(lot), "repair");
+                }
+                if (CampController.IsFence(lot))
+                {
+                    index = AddMines(index);
                 }
                 if (Debug.isDebugBuild && !camp.IsBroken(lot))
                 {
@@ -546,17 +665,8 @@ namespace SurvivalLife.UI
                     SetButton(index++, Loc.Get("ui.attack.debug_battle"), !attacks.IsBattle, () => attacks.DebugBattleNow());
                 }
             }
-            // Ловушки перед оградой: по кнопке на вид (одна на участок, сгорает за ночь)
-            if (camp.CanHaveTrap(lot) && camp.TrapOf(lot) == null && !lot.IsConstructing)
-            {
-                foreach (TrapData trap in camp.Traps)
-                {
-                    RepairCheck check = camp.CanPlaceTrap(lot, trap);
-                    TrapData captured = trap;
-                    SetButton(index++, Loc.Format("ui.trap.place", Loc.Get(trap.nameKey), trap.power, UiFormat.Cost(trap.cost, session)),
-                        check == RepairCheck.Ok, () => camp.TryPlaceTrap(lot, captured), "trap:" + trap.id);
-                }
-            }
+            index = AddTraps(lot, index);
+            index = AddFence(lot, index);
             // Тир: тренировать (охрана — первой), до трёх кнопок
             if (camp.IsRange(lot) && !lot.IsConstructing)
             {
@@ -719,9 +829,24 @@ namespace SurvivalLife.UI
             return settings.fuelPerBroadcast + " " + Loc.Get(settings.fuel.nameKey);
         }
 
+        /// <summary>Забор: сколько держит секция, весь ли цел и есть ли дыры.</summary>
+        private void AppendFence()
+        {
+            builder.Append('\n').Append(Loc.Format("ui.fence.section", Mathf.CeilToInt(camp.FenceHealth), camp.FenceSections.Count));
+            int broken = camp.BrokenSections;
+            string state = broken > 0 ? Loc.Format("ui.fence.holes", broken)
+                : camp.FenceDamageFraction > 0f ? Loc.Format("ui.fence.damaged", FencePercent()) : Loc.Get("ui.fence.whole");
+            builder.Append('\n').Append(camp.FenceDamageFraction > 0f ? UiFormat.Warning(state) : state);
+        }
+
         /// <summary>Оборона: прочность (разрушена — предупреждение), огонь турели и патроны на нападение.</summary>
         private void AppendDefense(BuildingLot lot)
         {
+            if (CampController.IsFence(lot))
+            {
+                AppendFence();
+                return;
+            }
             if (!camp.HasDurability(lot))
             {
                 return;
@@ -750,7 +875,7 @@ namespace SurvivalLife.UI
             {
                 builder.Append('\n').Append(Loc.Format("ui.trap.placed", Loc.Get(trap.nameKey), trap.power));
             }
-            builder.Append('\n').Append(Loc.Format("ui.defense.total", camp.NightFirePower, Mathf.CeilToInt(camp.TotalDurability)));
+            builder.Append('\n').Append(Loc.Format("ui.defense.total", camp.NightFirePower, camp.FenceLevel));
             int traps = camp.TrapsPower;
             if (traps > 0)
             {
@@ -924,6 +1049,10 @@ namespace SurvivalLife.UI
                 parts.Add(level.defensePower > 0
                     ? Loc.Format("ui.defense.effect_fire", Mathf.CeilToInt(level.defenseHealth), level.defensePower)
                     : Loc.Format("ui.defense.effect", Mathf.CeilToInt(level.defenseHealth)));
+            }
+            if (level.fenceHealth > 0f)
+            {
+                parts.Add(Loc.Format("ui.fence.gain", Mathf.CeilToInt(level.fenceHealth)));
             }
             if (level.storageCapacity > 0)
             {

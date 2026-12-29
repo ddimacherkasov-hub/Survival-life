@@ -20,12 +20,14 @@ namespace SurvivalLife.Camp
     {
         Small,
         Large,
-        /// <summary>Место у ограды — для частокола и турелей.</summary>
+        /// <summary>Место у ограды — для турелей.</summary>
         Perimeter,
         /// <summary>Гараж у ворот (открывает Дом 3) — для грузовика деда.</summary>
         Garage,
         /// <summary>Застава у дороги за воротами — открывается после финала истории деда.</summary>
         Outpost,
+        /// <summary>Весь забор: один участок вокруг двора, прочность — по секциям (CampController.Fence).</summary>
+        Fence,
     }
 
     /// <summary>Куда развёрнута модель постройки на участке.</summary>
@@ -91,6 +93,8 @@ namespace SurvivalLife.Camp
         [Header("Оборона (этап 6, ночные атаки)")]
         [Tooltip("Прочность (частокол, турели): принимает удар орды; 0 — не повреждается")]
         [Min(0)] public float defenseHealth;
+        [Tooltip("Забор: прочность одной секции")]
+        [Min(0)] public float fenceHealth;
         [Tooltip("Огневая мощь в ночном бою (турели)")]
         [Min(0)] public int defensePower;
         [Tooltip("Чем стреляет: за одно нападение тратит ammoPerAttack со склада; нет патронов — не стреляет. Пусто — патроны не нужны (так у всех: у турелей, вышки и людей с оружием)")]
@@ -238,12 +242,14 @@ namespace SurvivalLife.Camp
         public BuildingCategory category = BuildingCategory.Utility;
         [Tooltip("На каком участке можно ставить")]
         public LotSize lotSize = LotSize.Small;
-        [Tooltip("Сколько таких построек можно иметь")]
-        [Min(1)] public int maxCount = 1;
-        [Tooltip("На сколько это число больше с каждым уровнем Дома после 1-го (турели: 4, 6, 8)")]
+        [Tooltip("Сколько таких построек можно иметь; 0 — сколько угодно")]
+        [Min(0)] public int maxCount = 1;
+        [Tooltip("На сколько это число больше с каждым уровнем Дома после 1-го")]
         [Min(0)] public int extraPerHomeLevel;
         [Tooltip("Есть на ферме с самого начала (уровень 1 без постройки)")]
         public bool builtAtStart;
+        [Tooltip("Больше не строится и в меню не показывается. Данные остаются ради старых сохранений (частокол)")]
+        public bool retired;
 
         [Header("Требования для первой постройки")]
         public List<BuildingRequirement> requirements = new List<BuildingRequirement>();
@@ -262,8 +268,11 @@ namespace SurvivalLife.Camp
         [Tooltip("Какую мебель можно ставить внутрь (если у уровня есть сетка)")]
         public List<FurnitureData> interiorFurniture = new List<FurnitureData>();
 
+        /// <summary>Сколько угодно, лишь бы хватило мест и ресурсов (maxCount = 0): турели.</summary>
+        public bool IsUnlimited => maxCount <= 0;
+
         /// <summary>Сколько таких построек можно иметь при Доме этого уровня.</summary>
-        public int MaxCountAt(int homeLevel) => maxCount + extraPerHomeLevel * Mathf.Max(0, homeLevel - 1);
+        public int MaxCountAt(int homeLevel) => IsUnlimited ? int.MaxValue : maxCount + extraPerHomeLevel * Mathf.Max(0, homeLevel - 1);
 
         public FurnitureData GetFurniture(string furnitureId) => interiorFurniture.Find(f => f != null && f.id == furnitureId);
 

@@ -60,7 +60,7 @@ namespace SurvivalLife.Save
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
         // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
         // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
-        private const int SaveVersion = 44;
+        private const int SaveVersion = 45;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -790,6 +790,16 @@ namespace SurvivalLife.Save
             return added;
         }
 
+        /// <summary>Вернуть на склад то, что игрок уже оплатил, даже если места нет (разобранные частоколы).</summary>
+        public void ReturnToStash(ItemData item, int count)
+        {
+            if (item != null && count > 0)
+            {
+                Merge(stash, item, count);
+                StashChanged?.Invoke();
+            }
+        }
+
         /// <summary>Вызывает база, когда меняются постройки со вместимостью: общий склад и ящики еды, воды, патронов.</summary>
         public void SetStashCapacity(int capacity, int food, int water, int ammo)
         {
@@ -1063,6 +1073,10 @@ namespace SurvivalLife.Save
                 Camp.attack ??= new NightAttackState();
                 Camp.legacy ??= new LegacyState(); // до версии 44 (союзники)
                 Camp.legacy.allies ??= new List<AllyState>();
+                // Версия 45: частоколов нет, прокачивается весь забор. Их разбирает и возвращает потраченное база
+                // (CampController.EnsureFence): цены построек есть только у неё.
+                Camp.fence ??= new List<FenceDamage>();
+                Camp.mines ??= new List<int>();
                 // Версия 43: кому не хватило патронов в идущем бою (NightAttackState.battleSilent); до неё — стреляют все.
                 Camp.attack.battleSilent ??= new List<string>();
                 Camp.attack.draft ??= new NightAttackReport();

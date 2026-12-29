@@ -110,6 +110,10 @@ namespace SurvivalLife.UI
                 {
                     text += " " + Loc.Format("ui.attack.warning_traps", traps);
                 }
+                if (attacks.RadioWarns)
+                {
+                    text += ". " + Loc.Format("ui.attack.warning_side", Loc.Get("ui.mines.from" + attacks.ComingSide));
+                }
                 fire += traps; // ловушки тоже сдерживают орду
                 if (attacks.RadioBonus > 0)
                 {
@@ -143,6 +147,10 @@ namespace SurvivalLife.UI
                 {
                     label.text = UiFormat.Warning(Loc.Format("ui.attack.prep", UiFormat.Time(attacks.PrepLeft))) + "\n" +
                                  Loc.Format(attacks.IsGentle ? "ui.attack.prep_gentle" : "ui.attack.prep_hint", strength, fire);
+                    if (attacks.RadioWarns)
+                    {
+                        label.text += "\n" + UiFormat.Warning(Loc.Format("ui.attack.warning_side", Loc.Get("ui.mines.from" + attacks.ComingSide)));
+                    }
                 }
             }
             // Отчёт — утром

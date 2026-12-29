@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: FenceBreakLook
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.FenceBreakLook
   levels:
-  - remains: {fileID: 483467947218170206, guid: 363dad6f2dd0e6349a5cdf58f833afc0, type: 3}
+  - hurt: {fileID: 2458974247638120240, guid: ef74a1a87f1909345a63b227f8aa5c26, type: 3}
+    remains: {fileID: 483467947218170206, guid: 363dad6f2dd0e6349a5cdf58f833afc0, type: 3}
     debris: {fileID: 2554788515879919516, guid: 6046422c741a0ac45ab63aa01dce841b, type: 3}
     pieces:
     - mesh: {fileID: 7901053829785187504, guid: 3e942e74e8b947fb94435bd91aceaa46, type: 3}
@@ -71,7 +72,8 @@ MonoBehaviour:
       fromRotation: {x: 0.70711, y: 0.70711, z: 0.000000030908758, w: -0.000000030908758}
       to: {x: -0.35, y: 0.075, z: -1.72}
       toRotation: {x: 0.61334, y: 0.59229, z: 0.37585002, w: 0.36295998}
-  - remains: {fileID: 9131324044360148805, guid: 67828f211a3929040bf3cf6e080a8ae7, type: 3}
+  - hurt: {fileID: 5019962693422538470, guid: 11ebc00f541ddbd4cb0c112ade14eb6e, type: 3}
+    remains: {fileID: 9131324044360148805, guid: 67828f211a3929040bf3cf6e080a8ae7, type: 3}
     debris: {fileID: 6657963331868813270, guid: 05d06b522f0f69e439a1d682f9c56e9a, type: 3}
     pieces:
     - mesh: {fileID: 8224619773785921131, guid: 3e942e74e8b947fb94435bd91aceaa46, type: 3}
@@ -134,7 +136,8 @@ MonoBehaviour:
       fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       to: {x: -0.25, y: 0.11, z: -1.05}
       toRotation: {x: 0.15206003, y: 0.71537, z: -0.6671, w: 0.14179997}
-  - remains: {fileID: 6073781501482500124, guid: 2a9ecdcfde8925b4da6fe3f1bf58ce86, type: 3}
+  - hurt: {fileID: 3544935403550069976, guid: 6708841f15b6c9f4d92f115f73691e51, type: 3}
+    remains: {fileID: 6073781501482500124, guid: 2a9ecdcfde8925b4da6fe3f1bf58ce86, type: 3}
     debris: {fileID: 7462780524147131037, guid: 780e5f343e7e6f24ca39099b73f780fb, type: 3}
     pieces:
     - mesh: {fileID: 4027961497486046351, guid: 3e942e74e8b947fb94435bd91aceaa46, type: 3}
@@ -202,10 +205,124 @@ MonoBehaviour:
       fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       to: {x: 0.95, y: 0.1, z: -0.55}
       toRotation: {x: -0.19528997, y: 0.61939, z: -0.72521, w: -0.22866003}
+  - hurt: {fileID: 5584941828440974004, guid: 8ee83ff6bb17f90479b8849fc1020e67, type: 3}
+    remains: {fileID: 7121587895769979183, guid: efb858e268f38164fb9a8d699e8f38e2, type: 3}
+    debris: {fileID: 2796279642239192210, guid: 448b3fd3e4bd7934b9a7b4107b47883f, type: 3}
+    pieces:
+    - mesh: {fileID: -5973107875520446539, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0.52, y: 1.25505, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.28029, y: 0.11, z: -0.4907}
+      toRotation: {x: 0.18345997, y: 0.68289, z: 0.68289, w: -0.18346003}
+    - mesh: {fileID: 5670328953498853056, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0.31167, y: 1.24772, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.47913, y: 0.11, z: -0.82059}
+      toRotation: {x: 0.27534997, y: 0.65129, z: 0.65129, w: -0.27535003}
+    - mesh: {fileID: -7978110875304833122, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0.10333, y: 1.22036, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.1456, y: 0.11, z: -1.11236}
+      toRotation: {x: -0.32975003, y: 0.62551, z: 0.62551, w: 0.32974997}
+    - mesh: {fileID: -2103772889128366200, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.105, y: 1.19942, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.42113, y: 0.11, z: -1.20935}
+      toRotation: {x: -0.24731003, y: 0.66245, z: 0.66245, w: 0.24730997}
+    - mesh: {fileID: -1221888430238017073, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.31333, y: 1.17695, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.54407, y: 0.11, z: -1.49538}
+      toRotation: {x: -0.0073900307, y: 0.70707, z: 0.70707, w: 0.007389969}
+    - mesh: {fileID: -1267645037209618634, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.52167, y: 1.24472, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.74754, y: 0.11, z: -1.74309}
+      toRotation: {x: 0.22580998, y: 0.67008, z: 0.67008, w: -0.22581004}
+    - mesh: {fileID: -5032269752141447071, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0, y: 0.45, z: -0.16}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.5, y: 0.2, z: -1.5}
+      toRotation: {x: -0.12279003, y: 0.69636, z: 0.69636, w: 0.12278997}
+    - mesh: {fileID: 2456424707538737625, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0, y: 1.42, z: -0.16}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.45, y: 0.2, z: -0.8}
+      toRotation: {x: 0.21262997, y: 0.67438, z: 0.67438, w: -0.21263003}
+    - mesh: {fileID: -4482116642334680497, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0.1, y: 0.5, z: 0.14}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.35, y: 0.27, z: -1.25}
+      toRotation: {x: -0.15305004, y: 0.69035, z: 0.69035, w: 0.15304998}
+    - mesh: {fileID: -6906132562090010078, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.2, y: 1.15, z: 0.14}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.6, y: 0.06, z: -1.95}
+      toRotation: {x: 0.09229997, y: 0.70106, z: 0.70106, w: -0.09230003}
+  - hurt: {fileID: 18230125756362073, guid: 2ccd454b6e0a3d848ae871fa8697b547, type: 3}
+    remains: {fileID: 1564062015608018992, guid: 919f5257811c12145b19a0b238d9eca3, type: 3}
+    debris: {fileID: 6547944940807972008, guid: fc19e5b9907dd084f8de73e7d0e1c4f5, type: 3}
+    pieces:
+    - mesh: {fileID: -8639845340302876702, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0, y: 1, z: 0.02}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.25, y: 0.1, z: -0.75}
+      toRotation: {x: -0.11062003, y: 0.6984, z: 0.6984, w: 0.11061997}
+    - mesh: {fileID: -8902690352105927155, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.02, y: 1.68, z: 0.02}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.55, y: 0.07, z: -1.3}
+      toRotation: {x: 0.17105997, y: 0.6861, z: 0.6861, w: -0.17106003}
+    - mesh: {fileID: -1666998893946891780, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0.52, y: 1.2, z: 0.02}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.8, y: 0.05, z: -1.45}
+      toRotation: {x: -0.29884002, y: 0.64086, z: 0.64086, w: 0.29883996}
+    - mesh: {fileID: -1969939533978967115, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.55, y: 1.5, z: 0.02}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.15, y: 0.05, z: -1.95}
+      toRotation: {x: 0.35354996, y: 0.61237, z: 0.61237, w: -0.35355002}
+    - mesh: {fileID: -8104209506554015891, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0, y: 0.62, z: 0.02}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.4, y: 0.2, z: -0.95}
+      toRotation: {x: 0.29883996, y: 0.64086, z: 0.64086, w: -0.29884002}
+    - mesh: {fileID: 8019108720186265598, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0, y: 1.98, z: 0.02}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.45, y: 0.14, z: -1.75}
+      toRotation: {x: -0.07391003, y: 0.70323, z: 0.70323, w: 0.07390997}
+    - mesh: {fileID: 8006036062984299085, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0.5, y: 0.3, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.7, y: 0.12074, z: -0.57262}
+      toRotation: {x: -0.43546003, y: 0.55712, z: 0.55712, w: 0.43545997}
+    - mesh: {fileID: 3546310351129243379, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0.25, y: 0.3, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.37, y: 0.12219, z: -0.71724}
+      toRotation: {x: -0.29667002, y: 0.64186, z: 0.64186, w: 0.29666996}
+    - mesh: {fileID: -7159995776979863123, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: 0, y: 0.3, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: 0.04, y: 0.11695, z: -0.7837}
+      toRotation: {x: -0.45924002, y: 0.53767, z: 0.53767, w: 0.45923996}
+    - mesh: {fileID: -2985356298718606348, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.25, y: 0.3, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.29, y: 0.1036, z: -0.73655}
+      toRotation: {x: -0.14559004, y: 0.69196, z: 0.69196, w: 0.14558998}
+    - mesh: {fileID: 583723530204469091, guid: 556ce72e22dd44aba4c7a3937ec9dbc0, type: 3}
+      from: {x: -0.5, y: 0.3, z: 0}
+      fromRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      to: {x: -0.62, y: 0.13278, z: -0.77403}
+      toRotation: {x: -0.025400031, y: 0.70665, z: 0.70665, w: 0.025399968}
   material: {fileID: 2100000, guid: 3b8faeabf069370458a22bf2b82962d6, type: 2}
+  mine: {fileID: 5149641675750858257, guid: e04e8de9143002f498474af017e8bec2, type: 3}
   flight: {x: 0.45, y: 0.85}
   arc: {x: 0.25, y: 0.9}
   clearance: 0.6
-  lotReach: 6
+  hurtFrom: 0.4
   attackerReach: 18
   blows: 3

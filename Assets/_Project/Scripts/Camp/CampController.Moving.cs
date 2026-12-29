@@ -144,6 +144,7 @@ namespace SurvivalLife.Camp
             }
             LotState moved = GetState(from);
             LotState other = GetState(to);
+            string fromTrap = moved.trapId, toTrap = other?.trapId; // ловушки остаются на своих местах
             // Накопленное — по прежним работникам, пока адреса старые
             long now = DateTime.UtcNow.Ticks;
             AccrueProduction(moved, now);
@@ -177,7 +178,13 @@ namespace SurvivalLife.Camp
             if (other != null)
             {
                 other.lotId = from.Id;
+                other.trapId = fromTrap;
             }
+            else if (!string.IsNullOrEmpty(fromTrap))
+            {
+                State.GetOrCreate(from.Id).trapId = fromTrap;
+            }
+            moved.trapId = toTrap;
             Debug.Log($"[Camp] Перестановка: {moved.buildingId} {from.Id} → {to.Id}" +
                       (other != null ? $", {other.buildingId} — обратно" : string.Empty));
 

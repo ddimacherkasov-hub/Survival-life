@@ -26,6 +26,8 @@ namespace SurvivalLife.Camp
         [Serializable]
         public class Level
         {
+            [Tooltip("Побитый пролёт: ещё держит, но доски перекосило")]
+            public GameObject hurt;
             [Tooltip("Обломанный пролёт — встаёт на место целого")]
             public GameObject remains;
             [Tooltip("Доски, которые уже лежат")]
@@ -33,9 +35,11 @@ namespace SurvivalLife.Camp
             public Piece[] pieces;
         }
 
-        [Tooltip("По уровню Дома: [0] — Дом 1, [1] — Дом 2, [2] — Дом 3 и выше")]
+        [Tooltip("По уровню забора: [0] — первый")]
         public Level[] levels = new Level[0];
         public Material material;
+        [Tooltip("Мина за забором (Base/BaseMine)")]
+        public GameObject mine;
 
         [Header("Поведение")]
         [Tooltip("Сколько летит доска (с): от и до")]
@@ -44,8 +48,8 @@ namespace SurvivalLife.Camp
         public Vector2 arc = new Vector2(0.25f, 0.9f);
         [Tooltip("Проём ближе этого к постройке у ограды не делаем (м)")]
         public float clearance = 0.6f;
-        [Tooltip("Дальше этого от сломанной обороны пролом не ищем (м)")]
-        public float lotReach = 6f;
+        [Tooltip("Секция потеряла такую долю прочности — выглядит побитой")]
+        [Range(0f, 1f)] public float hurtFrom = 0.4f;
         [Tooltip("Нападающим дальше этого до готового пролома — проломят свой (м)")]
         public float attackerReach = 18f;
         [Tooltip("Сколько ударов по доскам выдержит пролёт, когда орда уже прорвалась")]

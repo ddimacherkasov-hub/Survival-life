@@ -28,13 +28,16 @@ namespace SurvivalLife.Camp
         [Min(0f)] public float baseStrength = 2f;
         [Tooltip("+ к силе за каждого выжившего в лагере")]
         [Min(0f)] public float strengthPerSurvivor = 2f;
-        [Tooltip("+ к силе за каждый уровень построек (кроме обороны: частокол и турели не считаются)")]
+        [Tooltip("+ к силе за каждый уровень построек (кроме обороны: забор и турели не считаются)")]
         [Min(0f)] public float strengthPerBuildingLevel = 1f;
         [Tooltip("+ к силе за каждое прошлое нападение (0 — не растёт от числа ночей)")]
         [Min(0f)] public float strengthPerAttack = 0f;
-        // Баланс 17.12 (2): частокол 3–4 ур. и турели 2–3 ур. сделали оборону в разы сильнее — орда идёт на шум обороны.
-        [Tooltip("+ к силе за каждый уровень частокола выше 1-го (крепкая ограда — заметный лагерь)")]
+        // Баланс 17.12 (2): крепкая ограда и турели 2–3 ур. сделали оборону в разы сильнее — орда идёт на шум обороны.
+        [Tooltip("+ к силе за каждый уровень прочей обороны без огня выше 1-го")]
         [Min(0f)] public float strengthPerWallUpgrade = 1f;
+        // 29.12: забор вместо двенадцати частоколов. Уровень забора 3 — это прежние частоколы 2 ур., и так далее
+        [Tooltip("+ к силе за каждый уровень забора выше 2-го (крепкая ограда — заметный лагерь)")]
+        [Min(0f)] public float strengthPerFenceLevel = 8f;
         [Tooltip("+ к силе за каждый уровень турели выше 1-го (спаренные, огнемёты и миниганы шумят на всю округу)")]
         [Min(0f)] public float strengthPerTurretUpgrade = 3f;
         // 25.12: турелей до 8 — каждая сверх четырёх усиливает орду, но меньше, чем стреляет сама (даже осенью с эфиром)
@@ -98,8 +101,11 @@ namespace SurvivalLife.Camp
         public List<HordeMember> horde = new List<HordeMember>();
         [Tooltip("Единица силы орды у ограды снимает столько прочности в секунду")]
         [Min(0f)] public float clawPerSecond = 0.6f;
-        [Tooltip("Прочность пролёта забора, рядом с которым нет частокола и турели")]
-        [Min(1f)] public float bareFenceHealth = 60f;
+        [Tooltip("Чем дольше зомби рвёт забор, тем злее: через столько секунд бьёт вдвое сильнее, потом втрое — до rageMax")]
+        [Min(1f)] public float rageSeconds = 45f;
+        [Min(1f)] public float rageMax = 4f;
+        [Tooltip("Урон на цифрах (Вилли упал, налёт рейдеров): столько секций забора ломают, потом принимаются за турели")]
+        [Min(1)] public int fallSections = 6;
         [Tooltip("Ловушка бьёт зомби у своего участка: урона в секунду каждому")]
         [Min(0f)] public float trapDamagePerSecond = 25f;
         [Tooltip("Ловушка замедляет: доля скорости")]
@@ -147,11 +153,25 @@ namespace SurvivalLife.Camp
         [Tooltip("Полная починка разрушенной постройки стоит эту долю цены её уровня (поломка наполовину — половину от этого)")]
         [Range(0f, 2f)] public float repairCostFactor = 0.3f; // 18.12: было 0,5 — ремонт съедал дерево
 
+        [Tooltip("Починка забора: на столько секций рассчитана цена его уровня (одна сломанная секция — repairCostFactor / столько)")]
+        [Min(1)] public int repairSections = 24;
+
         [Header("Ловушки перед оградой (одноразовые, на одно нападение)")]
-        [Tooltip("Колья, колючая проволока... Ставятся на участки обороны, ослабляют орду и сгорают за ночь. id — в сохранение")]
+        [Tooltip("Колья, колючая проволока... Ставятся на места у забора, ослабляют орду и сгорают за ночь. id — в сохранение")]
         public List<TrapData> traps = new List<TrapData>();
 
         public TrapData GetTrap(string id) => string.IsNullOrEmpty(id) ? null : traps.Find(t => t != null && t.id == id);
+
+        [Header("Мины за забором")]
+        [Tooltip("С какого уровня Мастерской их можно ставить")]
+        [Min(1)] public int mineWorkshopLevel = 2;
+        [Tooltip("Цена целой стороны (12 мин). Дозарядка — доля по числу взорванных")]
+        public List<SurvivalLife.Items.ItemStack> mineSideCost = new List<SurvivalLife.Items.ItemStack>();
+        [Tooltip("Урон каждому зомби в радиусе взрыва (обычный зомби — около 60 здоровья)")]
+        [Min(1f)] public float mineDamage = 110f;
+        [Min(0.5f)] public float mineBlast = 2.4f;
+        [Tooltip("Рвётся, когда зомби подошёл на столько метров")]
+        [Min(0.2f)] public float mineTrigger = 1f;
 
         [Header("Отладка")]
         [Tooltip("Кнопка «Повредить (отладка)» снимает эту долю прочности")]

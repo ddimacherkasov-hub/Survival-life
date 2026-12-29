@@ -18,8 +18,8 @@ MonoBehaviour:
   descriptionKey: building.turret.desc
   category: 4
   lotSize: 2
-  maxCount: 4
-  extraPerHomeLevel: 2
+  maxCount: 0
+  extraPerHomeLevel: 0
   builtAtStart: 0
   requirements:
   - building: {fileID: 11400000, guid: af60594a3da78f94fabc329b631c6c44, type: 2}
@@ -27,11 +27,9 @@ MonoBehaviour:
   levels:
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
-      count: 15
+      count: 20
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 6
-    - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-      count: 30
     buildTimeSeconds: 300
     requiredHomeLevel: 0
     model: {fileID: 1033517811885323704, guid: 322bbf3beda8e7846ae84ff723b8e6bd, type: 3}
@@ -72,11 +70,9 @@ MonoBehaviour:
     heroHealCost: []
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
-      count: 15
+      count: 20
     - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
       count: 8
-    - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-      count: 30
     buildTimeSeconds: 600
     requiredHomeLevel: 0
     model: {fileID: 7646184078183376024, guid: b4e0a473655a3e946a64cf1fdb59109b, type: 3}
@@ -173,11 +169,9 @@ MonoBehaviour:
     levels:
     - cost:
       - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
-        count: 25
+        count: 35
       - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
         count: 12
-      - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
-        count: 60
       buildTimeSeconds: 1200
       requiredHomeLevel: 0
       model: {fileID: 5700482512070399227, guid: f205ca4b0da07424ea29f3a85a9e5c33, type: 3}

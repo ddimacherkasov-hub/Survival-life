@@ -772,7 +772,7 @@ namespace SurvivalLife.Camp
             report.fire = RaidFirePower;
             report.ammoSpent = camp.SpendDefenseAmmo();
 
-            // Урон по обороне: царапины + непогашенное; частокол принимает его хуже (wallEffectiveness)
+            // Урон по обороне: царапины + непогашенное; забор принимает его хуже (wallEffectiveness)
             int overflow = Mathf.Max(0, report.strength - report.fire);
             float overflowDamage = overflow * night.damagePerStrength;
             float scratch = report.strength * night.damagePerStrength * night.scratchFactor;
@@ -780,9 +780,11 @@ namespace SurvivalLife.Camp
             float raw = scratch + overflowDamage / effectiveness;
             List<BuildingLot> defense = camp.DefenseLots();
             int brokenBefore = defense.FindAll(camp.IsBroken).Count;
-            float leftRaw = DistributeDamage(defense, raw);
+            int fenceBefore = camp.BrokenSections;
+            float leftRaw = DistributeDamage(defense, camp.DamageFence(raw)); // сначала забор, потом турели
             report.damage = Mathf.RoundToInt(raw - leftRaw);
             report.broken = defense.FindAll(camp.IsBroken).Count - brokenBefore;
+            report.fenceBroken = camp.BrokenSections - fenceBefore;
             float left = Mathf.Min(overflowDamage, leftRaw * effectiveness);
             report.breach = overflow > 0 && left > 0.5f;
 
@@ -933,6 +935,10 @@ namespace SurvivalLife.Camp
             if (report.damage > 0)
             {
                 lines.Add(Loc.Format("ui.attack.report_damage", report.damage));
+            }
+            if (report.fenceBroken > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_fence", report.fenceBroken));
             }
             if (report.broken > 0)
             {

@@ -5,8 +5,9 @@ using UnityEngine;
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Ограда базы растёт с Домом: показывает вариант забора по уровню Дома (1 — ветхий, 2 — подлатанный,
-    /// 3 — с колючей проволокой) и ворот (створки, рама). Только вид: столкновения — у невидимых стен ограды.
+    /// Показывает забор нужного уровня (1 — ветхий, 2 — подлатанный, 3 — с колючей проволокой, 4 — из брёвен и листов,
+    /// 5 — стальной) и такие же ворота. Уровень — <see cref="CampController.FenceLevel"/>. Только вид: столкновения —
+    /// у невидимых стен ограды.
     /// </summary>
     public class BaseFence : MonoBehaviour
     {
@@ -18,7 +19,7 @@ namespace SurvivalLife.Camp
         }
 
         [SerializeField] private CampController camp;
-        [Tooltip("Варианты по уровню Дома: [0] — Дом 1, [1] — Дом 2, [2] — Дом 3 и выше")]
+        [Tooltip("Варианты по уровню забора: [0] — первый")]
         [SerializeField] private Level[] levels;
 
         /// <summary>Какой вариант забора показан; −1 — ещё не выбран.</summary>
@@ -39,7 +40,7 @@ namespace SurvivalLife.Camp
         private void Start()
         {
             Refresh();
-            FenceBreach.Attach(this, camp); // проломы рядом со сломанной обороной
+            FenceBreach.Attach(this, camp); // побитые и сломанные секции
         }
 
         private void Update()
@@ -48,7 +49,7 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            nextCheck = Time.unscaledTime + 1f;
+            nextCheck = Time.unscaledTime + 0.3f;
             Refresh();
         }
 
@@ -58,7 +59,7 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            int index = Mathf.Clamp(camp.HomeLevel, 1, levels.Length) - 1;
+            int index = Mathf.Clamp(camp.FenceLevel, 1, levels.Length) - 1;
             if (index == shown)
             {
                 return;

@@ -311,6 +311,10 @@ namespace SurvivalLife.EditorTools
             ScaffoldKit scaffolds = BaseScaffoldKit();
             foreach (BuildingLot lot in camp.GetComponentsInChildren<BuildingLot>(true))
             {
+                if (lot.Size == LotSize.Fence)
+                {
+                    continue; // весь забор: площадки нет
+                }
                 var plate = JunkChild(lot.transform, "Plate").GetComponent<MeshRenderer>();
                 plate.sharedMaterial = material;
                 plate.shadowCastingMode = ShadowCastingMode.Off;
@@ -319,7 +323,7 @@ namespace SurvivalLife.EditorTools
         }
 
         private static bool OnLot(BuildingLot[] lots, float x, float z, float margin) =>
-            lots.Any(l => Mathf.Abs(x - l.transform.position.x) < l.Footprint.x * 0.5f + margin && Mathf.Abs(z - l.transform.position.z) < l.Footprint.y * 0.5f + margin);
+            lots.Any(l => l.Size != LotSize.Fence && Mathf.Abs(x - l.transform.position.x) < l.Footprint.x * 0.5f + margin && Mathf.Abs(z - l.transform.position.z) < l.Footprint.y * 0.5f + margin);
 
         // Трава и кусты там, где на карте земли нет тропинок и пашни
         private static PlantField[] PlantBase(Transform root, CampController camp)

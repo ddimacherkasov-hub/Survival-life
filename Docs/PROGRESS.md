@@ -14,6 +14,13 @@ _Обновлено: 29.12.2026. Коротко, что нового, — [`CHAN
 ## Что дальше (план с 25.12.2026)
 По порядку, по одному шагу. Взялся за шаг или закончил — отметь здесь.
 
+- [ ] **Забор и турели** (29.12, решение ddimacherkasov-hub). Порядок: забор вместо частокола → турели в каждой клетке у забора → мины на целую сторону.
+  - [x] Забор: одна постройка `fence` на участке `lot_fence`, 5 уровней, прочность по секциям (`CampState.fence`), починка целиком. Частоколы старых игр разобраны с возвратом ресурсов. Логика — `Camp/CampController.Fence.cs`, вид — `BaseFence.cs`, `FenceBreach.cs`, `FenceBars.cs`. Числа и бои — `Balance.md`, «29.12». Ещё не на GitHub.
+  - [x] Турели в каждой клетке у забора, без предела: 51 место по сетке 3 м (`LotLayout` в `BaseSceneBuilder.cs`), все открыты с начала, `maxCount: 0` у `B_Turret`. Патронов нет и в цене. id 1–26 прежние, боковые места сдвинуты вдоль забора до 1,5 м. На ПК кадр 7,1 мс и с 3 турелями, и с 51.
+  - [x] Мины за забором на выбранную сторону: 12 на сторону, с Мастерской 2, 20 металла и 8 топлива, дозарядка по числу взорванных. Логика — `Camp/CampController.Mines.cs`, вид — `Camp/FenceMines.cs`, взрыв — `NightBattleView.Live.cs`, числа — `NightAttackSettings.asset` (`mine…`). Главную сторону орды решает `NightAttackController.ComingSide`, радиовышка её называет. Против рейдеров мины не работают. Минное поле заставы прежнее.
+  - [ ] Свободная расстановка остальных построек — отдельная задача, до «Последнего рубежа».
+  - Файлы зоны базы (LoGGerty): `CampController*.cs`, `CampState.cs`, `BuildingData.cs`, `BuildingLot.cs`, `BaseFence.cs`, `FenceBreach.cs`, `FenceBreakLook.cs`, `NightAttackController.cs`, `NightAttackSettings.cs`, `NightBattleView.Live.cs`, `RaiderController.cs`, `BaseSceneBuilder.cs`, `BuildingsMenu.cs`, `QuestsMenu.cs`, `LotInfoPanel.cs`, `BuildMenu.cs`, `LeftBadges.cs`, `NightAttackHud.cs`. Сцена базы пересоздана генератором.
+  - Сохранение — версия 45. На телефоне и в готовой сборке не проверено.
 - [x] **«Наследие выживших»** (29.12, на GitHub). Первая линия после финала: задания `legacy_hq` → `legacy_allies` → `legacy_outposts` → `legacy_supply` → `legacy_manager`, открываются при любой судьбе деда (`QuestData.afterFinale`), в старых играх тоже. Числа — `Resources/Legacy.asset` (**Survival Life → Legacy → Build**).
   - Окно Штаба — `UI/HqWindow.cs`, кнопка «Открыть штаб» в панели постройки. Гонцы и посылки — `Camp/LegacyController.cs`, управляющий — `Camp/CampController.Manager.cs`, отряд на помощь — `Camp/OutpostController.cs`.
   - Управляющий: польза 10% + 2% за очко сильной стороны. Открывается последним заданием. Раненый не помогает.

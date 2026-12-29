@@ -181,11 +181,13 @@ namespace SurvivalLife.UI
             AddPeopleSteps();
 
             // Первая ночь
-            AddBuild("night_prepare", "wall", () => attacks != null && attacks.Attacks == 0 && Has("garden"),
-                () => attacks == null || attacks.Attacks > 0 || Has("wall"),
-                lot => lot.IsEmpty && lot.Size == LotSize.Perimeter && camp.IsLotOpen(lot));
+            // Окно забора открывает и кнопка в окне места у ограды: герой у забора почти всегда стоит на таком месте
+            bool FenceGrows() => camp.FenceLevel >= 2 || camp.FenceLot == null || camp.FenceLot.IsConstructing;
+            TutorialStep night = AddBuild("night_prepare", CampController.FenceId, () => attacks != null && attacks.Attacks == 0 && Has("garden"),
+                () => attacks == null || attacks.Attacks > 0 || FenceGrows(), CampController.IsFence, 2);
+            night.Target = () => Lack(CampController.FenceId, 2).Length > 0 ? ToRaid() : ToFence("upgrade");
             Add("night_report", () => attacks != null && attacks.Attacks > 0 && !attacks.HasReport && FindLot(CanFix) != null,
-                () => FindLot(IsBroken) == null, () => GoTo(IsBroken, "repair")).Sticky = false;
+                () => FindLot(IsBroken) == null, () => FindLot(IsBroken) == camp.FenceLot ? ToFence("repair") : GoTo(IsBroken, "repair")).Sticky = false;
 
             // Радио и первый сигнал
             Add("radio_tower", () => Built("radio_tower") && radio != null && radio.CanTurnOn, // без топлива не включить
@@ -196,7 +198,7 @@ namespace SurvivalLife.UI
                 () => GoTo(lot => IsBuilding(lot, "radio_tower"), "radio_events"));
 
             // Дальше — лагерь по порядку, одна постройка за раз. Стоит в конце списка: всё срочное выше важнее
-            bool AfterWall() => Raids > 0 && Has("garden") && (Has("wall") || attacks != null && attacks.Attacks > 0);
+            bool AfterWall() => Raids > 0 && Has("garden") && (FenceGrows() || attacks != null && attacks.Attacks > 0);
             AddBuild("build_well", "well", AfterWall, () => Has("well"), FreeSmall);
             AddBuild("upgrade_house", "house", () => AfterWall() && Has("well"), () => camp.HomeLevel >= 2 || HouseGrows,
                 lot => IsBuilding(lot, "house"), 2);
@@ -618,8 +620,26 @@ namespace SurvivalLife.UI
             return lot != null ? At(lot) : default;
         }
 
+        /// <summary>К забору: подойти, открыть окно (или кнопку «Забор» в окне места у ограды) и нажать нужное.</summary>
+        private TutorialTarget ToFence(string option)
+        {
+            BuildingLot fence = camp.FenceLot;
+            RectTransform open = lotPanel != null ? lotPanel.Option("fence") : null;
+            if (open != null && camp.Selected != null && camp.IsHeroNear(fence))
+            {
+                return Ui(open);
+            }
+            if (camp.Selected != fence && camp.NearbyLot != null && camp.Selected != camp.NearbyLot && camp.IsHeroNear(fence) &&
+                (camp.NearbyLot == fence || camp.NearbyLot.Size == LotSize.Perimeter) &&
+                interactButton != null && interactButton.gameObject.activeInHierarchy)
+            {
+                return Ui(interactButton);
+            }
+            return GoTo(CampController.IsFence, option);
+        }
+
         private static TutorialTarget At(BuildingLot lot) =>
-            TutorialTarget.Place(lot.transform.position + Vector3.up * (lot.IsEmpty ? 0.6f : 3.4f));
+            TutorialTarget.Place(lot.Center + Vector3.up * (lot.IsEmpty ? 0.6f : 3.4f));
 
         /// <summary>Над кнопками сборов — сила орды, стрелка не должна её закрывать.</summary>
         private static TutorialTarget PrepButton(RectTransform rect) => new TutorialTarget { Ui = rect, Side = Vector2.right };

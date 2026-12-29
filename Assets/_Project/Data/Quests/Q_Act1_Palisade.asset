@@ -20,16 +20,35 @@ MonoBehaviour:
   order: 30
   requires:
   - {fileID: 11400000, guid: fc92a4a78bee30e4099ff835f057e585, type: 2}
+  afterFinale: 0
   goals:
   - type: 0
-    building: {fileID: 11400000, guid: 46b16830e2375f04b884e6bae12b7c7e, type: 2}
-    level: 1
+    building: {fileID: 11400000, guid: 471353540ea4252469609f9ac674c3be, type: 2}
+    level: 2
     item: {fileID: 0}
     consume: 0
     stat: 
     locationId: 
     count: 1
+    easyCount: 0
     textKey: 
   rewards:
   - item: {fileID: 11400000, guid: 8a14735e313dfb14e8fa89109bc17584, type: 2}
     count: 20
+  hiddenUntilDone: 0
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 8
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 0
+  contractLocationId: 
+  requiresBossDefeated: 0
+  daily: 0
+  dailySlot: 0
+  dailyNeed: 0
+  dailyWeight: 1
+  rewardMood: 0
+  failMood: 0

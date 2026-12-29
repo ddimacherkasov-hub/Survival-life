@@ -5,10 +5,9 @@ using UnityEngine;
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Проломы в дедовом заборе. Своей прочности у забора нет — он держится, пока держится оборона: рядом с каждой
-    /// сломанной постройкой у ограды (<see cref="CampController.IsBroken"/>) проломлен один пролёт, починили
-    /// постройку — пролёт снова цел. Поэтому в сохранении ничего нового, и цена починки прежняя.
-    /// При прорыве орда и рейдеры лезут в лагерь через эти дыры (<see cref="NightBattleView"/>).
+    /// Вид забора по прочности его секций (<see cref="CampController.IsSectionBroken"/>): секция побита наполовину —
+    /// доски перекосило, сломана — пролом, починили — снова цела. Сколько секция ещё выдержит, показывает
+    /// <see cref="FenceBars"/>. При прорыве орда и рейдеры лезут в лагерь через дыры (<see cref="NightBattleView"/>).
     /// Только вид: невидимые стены ограды остаются. Ставит себя сам (<see cref="BaseFence"/>).
     /// </summary>
     public class FenceBreach : MonoBehaviour
@@ -28,15 +27,14 @@ namespace SurvivalLife.Camp
             public Vector3 Lane;
             public float Clearance;
             public Hole Hole;
+            /// <summary>Побитая секция вместо целой.</summary>
+            public GameObject Hurt;
         }
 
-        /// <summary>Пролом. Есть, пока сломана хоть одна его постройка.</summary>
+        /// <summary>Пролом. Есть, пока секция сломана.</summary>
         public class Hole
         {
             internal int SpanIndex;
-            internal readonly List<BuildingLot> Lots = new List<BuildingLot>();
-            /// <summary>Проломили там, где обороны рядом нет: держится, пока не починят ближайшую (или до выхода из лагеря).</summary>
-            internal bool Extra;
             internal GameObject Remains;
             internal GameObject Debris;
             internal readonly List<Flying> Pieces = new List<Flying>();
@@ -66,10 +64,10 @@ namespace SurvivalLife.Camp
         private CampController camp;
         private FenceBreakLook look;
         private readonly List<Span> spans = new List<Span>();
-        private readonly Dictionary<BuildingLot, int> spanOfLot = new Dictionary<BuildingLot, int>();
         private readonly List<Hole> holes = new List<Hole>();
         private bool synced;
         private bool dirty;
+        private bool lanesDirty = true;
         private bool held;
         private int shownLevel = -1;
 
@@ -95,8 +93,10 @@ namespace SurvivalLife.Camp
                 Destroy(breach);
                 return;
             }
-            breach.FindLanes();
+            camp.FenceChanged += breach.OnFenceChanged;
             camp.LotChanged += breach.OnLotChanged;
+            fence.gameObject.AddComponent<FenceBars>().Setup(camp);
+            fence.gameObject.AddComponent<FenceMines>().Setup(camp, look.mine);
             breach.dirty = true;
         }
 
@@ -104,70 +104,83 @@ namespace SurvivalLife.Camp
         {
             if (camp != null)
             {
+                camp.FenceChanged -= OnFenceChanged;
                 camp.LotChanged -= OnLotChanged;
             }
         }
 
-        private void OnLotChanged(BuildingLot lot) => dirty = true;
+        private void OnFenceChanged() => dirty = true;
+
+        private void OnLotChanged(BuildingLot lot) => lanesDirty |= lot != null && lot.Size == LotSize.Perimeter;
 
         // ---------- Где можно проломить ----------
 
+        /// <summary>Пролёты забора по порядку (уровень 0 — первый): по ним же считает секции <see cref="CampController"/>.</summary>
+        public static List<Transform> SpansOf(BaseFence fence, int level = 0)
+        {
+            var found = new List<Transform>();
+            foreach (GameObject root in fence.LevelCount > level ? fence.Parts(level) : new GameObject[0])
+            {
+                if (root == null)
+                {
+                    continue;
+                }
+                foreach (Transform part in root.transform)
+                {
+                    if (part.name.StartsWith("fence_") && !part.name.StartsWith("fence_post"))
+                    {
+                        found.Add(part);
+                    }
+                }
+            }
+            return found;
+        }
+
         private void FindSpans()
         {
+            foreach (Transform part in SpansOf(fence))
+            {
+                spans.Add(new Span
+                {
+                    Center = Flat(part.position),
+                    Outward = Flat(part.forward).normalized,
+                    Rotation = part.rotation,
+                    Scale = part.lossyScale,
+                    Parts = new GameObject[fence.LevelCount],
+                });
+            }
             for (int level = 0; level < fence.LevelCount; level++)
             {
-                int index = 0;
-                foreach (GameObject root in fence.Parts(level))
+                List<Transform> own = SpansOf(fence, level);
+                for (int i = 0; i < own.Count && i < spans.Count; i++)
                 {
-                    if (root == null)
-                    {
-                        continue;
-                    }
-                    foreach (Transform part in root.transform)
-                    {
-                        if (!part.name.StartsWith("fence_") || part.name.StartsWith("fence_post"))
-                        {
-                            continue;
-                        }
-                        if (level == 0)
-                        {
-                            spans.Add(new Span
-                            {
-                                Center = Flat(part.position),
-                                Outward = Flat(part.forward).normalized,
-                                Rotation = part.rotation,
-                                Scale = part.lossyScale,
-                                Parts = new GameObject[fence.LevelCount],
-                            });
-                        }
-                        if (index < spans.Count)
-                        {
-                            spans[index].Parts[level] = part.gameObject;
-                        }
-                        index++;
-                    }
+                    spans[i].Parts[level] = own[i].gameObject;
                 }
             }
         }
 
         /// <summary>
-        /// У каждого пролёта — место, где пройти между постройками у ограды; у каждой такой постройки — её пролёт:
-        /// самый просторный из ближних, общий с соседкой, если можно.
+        /// У каждого пролёта — место, где пройти между постройками у ограды.
         /// </summary>
         private void FindLanes()
         {
             var perimeter = new List<BuildingLot>();
             foreach (BuildingLot lot in camp.Lots)
             {
-                if (lot != null && lot.Size == LotSize.Perimeter)
+                if (lot != null && lot.Size == LotSize.Perimeter && !lot.IsEmpty && !camp.IsBroken(lot))
                 {
                     perimeter.Add(lot);
                 }
             }
             foreach (Span span in spans)
             {
+                if (span.Hole != null)
+                {
+                    continue; // дыра уже есть — в неё уже лезут
+                }
                 Vector3 along = Along(span);
                 span.Lane = span.Center;
+                span.Clearance = 0f;
                 for (int i = 0; i <= 10; i++)
                 {
                     float shift = (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * LaneShift / 5f; // от середины к краям
@@ -189,29 +202,6 @@ namespace SurvivalLife.Camp
                     }
                 }
             }
-            foreach (BuildingLot lot in perimeter)
-            {
-                int best = -1;
-                float bestScore = float.MinValue;
-                for (int i = 0; i < spans.Count; i++)
-                {
-                    float distance = (spans[i].Center - Flat(lot.Center)).magnitude;
-                    if (distance > look.lotReach || spans[i].Clearance < look.clearance)
-                    {
-                        continue;
-                    }
-                    float score = spans[i].Clearance * 10f + (spanOfLot.ContainsValue(i) ? 1.5f : 0f) - distance;
-                    if (score > bestScore)
-                    {
-                        bestScore = score;
-                        best = i;
-                    }
-                }
-                if (best >= 0)
-                {
-                    spanOfLot[lot] = best;
-                }
-            }
         }
 
         // ---------- Проломы по состоянию обороны ----------
@@ -221,6 +211,11 @@ namespace SurvivalLife.Camp
             if (fence.Shown >= 0 && shownLevel != fence.Shown)
             {
                 ShowLevel(fence.Shown);
+            }
+            if (lanesDirty)
+            {
+                lanesDirty = false;
+                FindLanes(); // у ограды что-то построили или убрали
             }
             if (dirty && (!held || !synced) && shownLevel >= 0)
             {
@@ -238,42 +233,53 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Сверить дыры с тем, что сломано. <paramref name="animate"/> — на глазах у игрока, а не при входе в лагерь.</summary>
+        /// <summary>Сверить вид с прочностью секций. <paramref name="animate"/> — на глазах у игрока, а не при входе в лагерь.</summary>
         private void Sync(bool animate)
         {
-            for (int i = holes.Count - 1; i >= 0; i--)
+            for (int i = 0; i < spans.Count; i++)
             {
-                Hole hole = holes[i];
-                bool alone = hole.Extra && hole.Lots.Count == 0;
-                if (!alone && !hole.Lots.Exists(camp.IsBroken))
+                bool broken = camp.IsSectionBroken(i);
+                if (!broken && spans[i].Hole != null)
                 {
-                    Close(hole, animate);
+                    Close(spans[i].Hole, animate);
                 }
-            }
-            foreach (KeyValuePair<BuildingLot, int> pair in spanOfLot)
-            {
-                if (!camp.IsBroken(pair.Key))
+                ShowHurt(spans[i], !broken && camp.SectionDamage(i) >= look.hurtFrom);
+                if (!broken)
                 {
                     continue;
                 }
-                Hole hole = Ensure(pair.Value);
-                if (!hole.Lots.Contains(pair.Key))
-                {
-                    hole.Lots.Add(pair.Key);
-                }
+                Hole hole = Ensure(i);
                 if (hole.IsOpen || hole.CollapseAt >= 0f)
                 {
                     continue;
                 }
                 if (animate)
                 {
-                    hole.CollapseAt = Time.time + Random.Range(0.2f, 1.2f);
+                    hole.CollapseAt = Time.time + Random.Range(0.1f, 0.4f);
                 }
                 else
                 {
                     Open(hole);
                 }
             }
+        }
+
+        /// <summary>Секция побита: вместо целой стоит перекошенная.</summary>
+        private void ShowHurt(Span span, bool hurt)
+        {
+            if (hurt == (span.Hurt != null) || hurt && Look.hurt == null)
+            {
+                return;
+            }
+            if (hurt)
+            {
+                span.Hurt = Place(Look.hurt, span);
+                ShowSpan(span, false);
+                return;
+            }
+            Destroy(span.Hurt);
+            span.Hurt = null;
+            ShowSpan(span, span.Hole == null || !span.Hole.IsOpen);
         }
 
         private Hole Ensure(int index)
@@ -289,7 +295,7 @@ namespace SurvivalLife.Camp
 
         // ---------- Бой ----------
 
-        /// <summary>Идёт бой: оборона ломается в расчёте сразу вся — забор рухнет, когда до него дойдут.</summary>
+        /// <summary>Идёт налёт: урон считается сразу весь — забор рухнет, когда до него дойдут.</summary>
         public void Hold() => held = true;
 
         /// <summary>
@@ -340,16 +346,32 @@ namespace SurvivalLife.Camp
             return best;
         }
 
-        /// <summary>Доски поддались: проломить ближайший пролёт сейчас. null — ломать нечего.</summary>
-        public Hole BreakAt(Vector3 from)
+        /// <summary>
+        /// Какую секцию рвать: из ближних на этой стороне — ту, что уже трещит, иначе ближайшую. За ней должно быть куда
+        /// пролезть. −1 — забора здесь нет.
+        /// </summary>
+        public int Weakest(Vector3 from, float reach)
         {
-            Hole hole = OpenNear(from, look.attackerReach) ?? BreakNear(from);
-            if (hole != null && !hole.IsOpen)
+            int best = -1;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < spans.Count; i++)
             {
-                Collapse(hole);
+                float distance = (spans[i].Center - from).magnitude;
+                if (distance > reach || !Outside(spans[i].Center, spans[i].Outward, from) || camp.IsSectionBroken(i))
+                {
+                    continue;
+                }
+                float score = camp.SectionDamage(i) * reach * 2f - distance - (spans[i].Clearance < look.clearance ? reach * 4f : 0f);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = i;
+                }
             }
-            return hole;
+            return best;
         }
+
+        public Vector3 LaneOf(int section) => spans[section].Lane;
 
         /// <summary>По доскам ударили. Возвращает true, если пролёт рухнул от этого удара.</summary>
         public bool Strike(Hole hole)
@@ -386,15 +408,22 @@ namespace SurvivalLife.Camp
             return best;
         }
 
-        /// <summary>Рядом нет сломанной обороны — ломают забор там, где стоят.</summary>
+        /// <summary>Рядом нет дыры — ломают забор там, где стоят.</summary>
         private Hole BreakNear(Vector3 from)
         {
             int best = -1;
+            float bestDistance = float.MaxValue;
             for (int i = 0; i < spans.Count; i++)
             {
-                if (spans[i].Clearance >= look.clearance && Outside(spans[i].Center, spans[i].Outward, from) &&
-                    (best < 0 || (spans[i].Lane - from).sqrMagnitude < (spans[best].Lane - from).sqrMagnitude))
+                if (!Outside(spans[i].Center, spans[i].Outward, from))
                 {
+                    continue;
+                }
+                // За секцией турель — только если свободных нет: у забора может стоять сплошной ряд
+                float distance = (spans[i].Lane - from).sqrMagnitude + (spans[i].Clearance < look.clearance ? 10000f : 0f);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
                     best = i;
                 }
             }
@@ -402,24 +431,8 @@ namespace SurvivalLife.Camp
             {
                 return null;
             }
+            camp.DamageSection(best, float.MaxValue);
             Hole hole = Ensure(best);
-            if (hole.Lots.Count == 0)
-            {
-                hole.Extra = true;
-                BuildingLot nearest = null;
-                foreach (BuildingLot lot in camp.DefenseLots())
-                {
-                    if (camp.IsBroken(lot) && (nearest == null ||
-                        (lot.Center - hole.Lane).sqrMagnitude < (nearest.Center - hole.Lane).sqrMagnitude))
-                    {
-                        nearest = lot;
-                    }
-                }
-                if (nearest != null)
-                {
-                    hole.Lots.Add(nearest);
-                }
-            }
             return hole;
         }
 
@@ -437,9 +450,17 @@ namespace SurvivalLife.Camp
                 if (hole.IsOpen)
                 {
                     Clear(hole);
-                    Open(hole); // Дом улучшили — забор другой, дыра та же
+                    Open(hole); // забор другой, дыра та же
                 }
             }
+            foreach (Span span in spans)
+            {
+                if (span.Hurt != null)
+                {
+                    ShowHurt(span, false); // и побитая секция — нового вида
+                }
+            }
+            dirty = true;
         }
 
         private FenceBreakLook.Level Look => look.levels[Mathf.Clamp(shownLevel, 0, look.levels.Length - 1)];

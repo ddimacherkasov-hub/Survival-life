@@ -15,7 +15,7 @@ namespace SurvivalLife.Camp
     }
 
     /// <summary>
-    /// Оборона (этап 6, шаг 6.1): прочность частокола и турелей, починка, огневая мощь турелей (с патронами со склада).
+    /// Оборона (этап 6, шаг 6.1): прочность турелей, починка, огневая мощь турелей (с патронами со склада).
     /// Ночной бой (6.2) берёт отсюда огонь (охрана + турели) и прочность.
     /// </summary>
     public partial class CampController
@@ -27,7 +27,7 @@ namespace SurvivalLife.Camp
 
         // ---------- Прочность ----------
 
-        /// <summary>Есть ли у постройки прочность (частокол, турели — достроенный уровень).</summary>
+        /// <summary>Есть ли у постройки прочность (турели — достроенный уровень). Забор — отдельно, по секциям (CampController.Fence).</summary>
         public bool HasDurability(BuildingLot lot) => MaxDurability(lot) > 0f;
 
         public float MaxDurability(BuildingLot lot)
@@ -45,6 +45,10 @@ namespace SurvivalLife.Camp
         /// <summary>Доля поломки 0..1 (для вида и подписей).</summary>
         public float DamageFraction(BuildingLot lot)
         {
+            if (IsFence(lot))
+            {
+                return FenceDamageFraction;
+            }
             float max = MaxDurability(lot);
             return max > 0f ? Mathf.Clamp01(GetState(lot).damage / max) : 0f;
         }
@@ -86,7 +90,7 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>
-        /// Сколько уровней обороны сверх 1-го: турели (стреляют — огонь у 1-го уровня) или частокол и прочее без огня.
+        /// Сколько уровней обороны сверх 1-го: турели (стреляют — огонь у 1-го уровня) или прочее без огня (забор — отдельно: FenceLevel).
         /// Орда и рейдеры растут от прокачки обороны (баланс 17.12).
         /// </summary>
         /// <summary>Есть достроенная турель (оборона, которая стреляет).</summary>
@@ -115,7 +119,7 @@ namespace SurvivalLife.Camp
             {
                 BuildingData data = state != null && state.level > 1 && buildingDatabase != null
                     ? buildingDatabase.GetById(state.buildingId) : null;
-                if (data == null || data.category != BuildingCategory.Defense || data.levels.Count == 0)
+                if (data == null || data.category != BuildingCategory.Defense || data.levels.Count == 0 || data.id == FenceId)
                 {
                     continue;
                 }
@@ -191,8 +195,8 @@ namespace SurvivalLife.Camp
             return state != null && attackSettings != null ? attackSettings.GetTrap(state.trapId) : null;
         }
 
-        /// <summary>Ловушку ставят перед достроенной обороной (частокол, турель), одну на участок.</summary>
-        public bool CanHaveTrap(BuildingLot lot) => lot != null && !lot.IsEmpty && lot.Level > 0 && HasDurability(lot);
+        /// <summary>Ловушку ставят за забором, одну на место у ограды. Турель на этом месте не обязательна.</summary>
+        public bool CanHaveTrap(BuildingLot lot) => lot != null && lot.Size == LotSize.Perimeter && IsLotOpen(lot);
 
         public RepairCheck CanPlaceTrap(BuildingLot lot, TrapData trap)
         {
@@ -214,13 +218,16 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
-            GetState(lot).trapId = trap.id;
+            State.GetOrCreate(lot.Id).trapId = trap.id;
             Debug.Log($"[Camp] Ловушка {trap.id} у {lot.Id}");
             ShowLot(lot);
             LotChanged?.Invoke(lot);
             Session.Save();
             return true;
         }
+
+        /// <summary>Места, за которыми стоит ловушка.</summary>
+        public List<BuildingLot> TrapLots() => lots.FindAll(lot => TrapOf(lot) != null);
 
         /// <summary>Сколько силы орды снимут все стоящие ловушки.</summary>
         public int TrapsPower
@@ -274,6 +281,10 @@ namespace SurvivalLife.Camp
         /// Боезапас турели (патроны, топливо огнемёта) в починку не входит.</summary>
         public List<ItemStack> RepairCost(BuildingLot lot)
         {
+            if (IsFence(lot))
+            {
+                return FenceRepairCost();
+            }
             var cost = new List<ItemStack>();
             BuildingLevel level = LevelData(GetState(lot));
             float fraction = DamageFraction(lot);
@@ -320,6 +331,10 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
+            if (IsFence(lot))
+            {
+                MendFence();
+            }
             GetState(lot).damage = 0f;
             Debug.Log($"[Camp] Починено: {lot.Building.id} на {lot.Id}");
             ShowLot(lot);
@@ -331,6 +346,11 @@ namespace SurvivalLife.Camp
         public void DebugDamage(BuildingLot lot)
         {
             float fraction = attackSettings != null ? attackSettings.debugDamageFraction : 0.4f;
+            if (IsFence(lot))
+            {
+                DamageSection(NearestSection(hero != null ? hero.position : Vector3.zero), FenceHealth * fraction);
+                LotChanged?.Invoke(lot);
+            }
             DamageLot(lot, MaxDurability(lot) * fraction);
             Session.Save();
         }

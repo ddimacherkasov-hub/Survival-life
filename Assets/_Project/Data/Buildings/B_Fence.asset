@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd393b41eee437780d653f4ea28e6d9, type: 3}
+  m_Name: B_Fence
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BuildingData
+  id: fence
+  devName: "\u0417\u0430\u0431\u043E\u0440"
+  nameKey: building.fence.name
+  descriptionKey: building.fence.desc
+  category: 4
+  lotSize: 5
+  maxCount: 1
+  extraPerHomeLevel: 0
+  builtAtStart: 1
+  retired: 0
+  requirements: []
+  levels:
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 6
+    buildTimeSeconds: 0
+    requiredHomeLevel: 0
+    model: {fileID: 0}
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    interiorBeds: 0
+    defenseHealth: 0
+    fenceHealth: 40
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 6
+    buildTimeSeconds: 20
+    requiredHomeLevel: 0
+    model: {fileID: 0}
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    interiorBeds: 0
+    defenseHealth: 0
+    fenceHealth: 60
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 25
+    buildTimeSeconds: 300
+    requiredHomeLevel: 0
+    model: {fileID: 0}
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    interiorBeds: 0
+    defenseHealth: 0
+    fenceHealth: 110
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 70
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 80
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 15
+    buildTimeSeconds: 900
+    requiredHomeLevel: 2
+    model: {fileID: 0}
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    interiorBeds: 0
+    defenseHealth: 0
+    fenceHealth: 190
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 100
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 150
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 45
+    buildTimeSeconds: 2400
+    requiredHomeLevel: 3
+    model: {fileID: 0}
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    interiorBeds: 0
+    defenseHealth: 0
+    fenceHealth: 320
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
+  branches: []
+  recipes: []
+  interiorFurniture: []
+  workStat: 0
+  prototypeColor: {r: 0.45, g: 0.33, b: 0.22, a: 1}
+  prototypeHeight: 1.8
+  modelFacing: 0
+  modelYaw: 0
+  modelFill: 0.9

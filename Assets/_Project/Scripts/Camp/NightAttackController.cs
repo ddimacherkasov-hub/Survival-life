@@ -61,6 +61,7 @@ namespace SurvivalLife.Camp
         private float prepLeft;
         private bool firstCheck = true;
         private int brokenAtStart;
+        private int fenceBrokenAtStart;
         private RaiderController raiders;
 
         public NightPhase Phase { get; private set; }
@@ -222,6 +223,7 @@ namespace SurvivalLife.Camp
             Phase = NightPhase.Battle;
             // Игру закрывали посреди боя — урон и разрушенное до этого тоже в отчёт
             brokenAtStart = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - State.draft.broken);
+            fenceBrokenAtStart = Mathf.Max(0, camp.BrokenSections - State.draft.fenceBroken);
             damageDone = State.draft.damage;
             Session.Save();
             Debug.Log($"[Camp] Бой: орда {State.battleStrength:0.#} (перебито {State.battleSlain:0.#}), огонь {State.draft.fire}, " +
@@ -274,11 +276,14 @@ namespace SurvivalLife.Camp
 
         public void ReportTrap(int power) => State.draft.traps += power;
 
+        public void ReportFenceMine() => State.draft.fenceMines++;
+
         public void ReportDamage(float amount)
         {
             damageDone += amount;
             State.draft.damage = Mathf.RoundToInt(damageDone);
             State.draft.broken = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - brokenAtStart);
+            State.draft.fenceBroken = Mathf.Max(0, camp.BrokenSections - fenceBrokenAtStart);
         }
 
         /// <summary>Отчёт идущего боя: сюда складываются убитые, опыт и добыча, и он сохраняется вместе с игрой.</summary>
@@ -288,8 +293,55 @@ namespace SurvivalLife.Camp
 
         // ---------- Расписание и предупреждение ----------
 
+        /// <summary>
+        /// С какой стороны пойдёт главный удар (см. <see cref="NightBattleView.SideIndex"/>): решается заранее, чтобы
+        /// радио могло сказать. Чаще туда, где больше турелей: орда идёт на шум.
+        /// </summary>
+        public int ComingSide
+        {
+            get
+            {
+                if (State.comingFrom <= 0)
+                {
+                    var weights = new float[] { 1f, 1f, 1f, 1f };
+                    foreach (BuildingLot lot in camp.DefenseLots())
+                    {
+                        weights[NightBattleView.SideIndex(lot.transform.position)] += 0.5f;
+                    }
+                    float roll = UnityEngine.Random.value * (weights[0] + weights[1] + weights[2] + weights[3]);
+                    int side = 0;
+                    while (side < 3 && (roll -= weights[side]) > 0f)
+                    {
+                        side++;
+                    }
+                    State.comingFrom = side + 1;
+                }
+                return State.comingFrom - 1;
+            }
+        }
+
+        /// <summary>Радиовышка построена, а орда уже близко: можно сказать, откуда она идёт.</summary>
+        public bool RadioWarns => (Phase == NightPhase.Prep || WarningActive) && HasRadio;
+
+        /// <summary>Радиовышка стоит — перед нападением скажет сторону.</summary>
+        public bool HasRadio
+        {
+            get
+            {
+                foreach (BuildingLot lot in camp.Lots)
+                {
+                    if (lot != null && !lot.IsEmpty && lot.Level > 0 && camp.IsRadioTower(lot))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
         private void Schedule(long notBefore)
         {
+            State.comingFrom = 0;
             float hour = Settings != null ? Settings.attackHour : 2f;
             State.nextAttackUtcTicks = dayCycle != null ? dayCycle.NextHourTicks(hour, notBefore) : notBefore;
         }
@@ -338,6 +390,7 @@ namespace SurvivalLife.Camp
             : Settings.baseStrength + DayStrength + Settings.strengthPerSurvivor * Session.Camp.survivors.Count +
                Settings.strengthPerBuildingLevel * camp.CampLevel + Settings.strengthPerAttack * State.attacks +
                Settings.strengthPerWallUpgrade * camp.DefenseUpgrades(turrets: false) +
+               Settings.strengthPerFenceLevel * Mathf.Max(0, camp.FenceLevel - 2) +
                Settings.strengthPerTurretUpgrade * camp.DefenseUpgrades(turrets: true) +
                Settings.extraTurretShare * camp.ExtraTurretsFire(Settings.freeTurrets) +
               Settings.strengthPerHeroLevel * (HeroLevel - 1);
@@ -380,7 +433,7 @@ namespace SurvivalLife.Camp
                 float overflow = Mathf.Max(0f, rest - restFire - camp.TrapsPower);
                 report.traps += camp.SpendTraps();
                 float damage = overflow * s.damagePerStrength;
-                float left = DistributeDamage(defense, damage);
+                float left = DistributeDamage(defense, camp.DamageFence(damage)); // сначала забор, потом турели
                 damageDone += damage - left;
                 if (left > 0.5f)
                 {
@@ -389,6 +442,7 @@ namespace SurvivalLife.Camp
             }
             report.damage = Mathf.RoundToInt(damageDone);
             report.broken = Mathf.Max(0, defense.FindAll(camp.IsBroken).Count - brokenAtStart);
+            report.fenceBroken = Mathf.Max(0, camp.BrokenSections - fenceBrokenAtStart);
             report.breach = !report.gentle && harm > BreachHarm;
             report.loot.Clear(); // по ходу боя тут лежало собранное, теперь — сколько влезло на склад
             foreach (ItemStack stack in result.Loot)
@@ -552,6 +606,10 @@ namespace SurvivalLife.Camp
             {
                 lines.Add(Loc.Format("ui.attack.report_traps", report.traps));
             }
+            if (report.fenceMines > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_fence_mines", report.fenceMines));
+            }
             if (report.mines > 0)
             {
                 lines.Add(Loc.Format("ui.attack.report_mines", report.mines));
@@ -567,6 +625,10 @@ namespace SurvivalLife.Camp
             if (report.damage > 0)
             {
                 lines.Add(Loc.Format("ui.attack.report_damage", report.damage));
+            }
+            if (report.fenceBroken > 0)
+            {
+                lines.Add(Loc.Format("ui.attack.report_fence", report.fenceBroken));
             }
             if (report.broken > 0)
             {

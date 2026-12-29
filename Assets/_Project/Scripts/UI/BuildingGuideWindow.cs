@@ -167,7 +167,14 @@ namespace SurvivalLife.UI
             {
                 MarkSeen(data);
             }
-            Build(data, data.id, Loc.Get(data.nameKey), justBuilt);
+            // Старая игра: частоколы разобраны, забор теперь один на всех — рассказать и показать, что вернулось
+            bool returned = data.id == CampController.FenceId && camp.PalisadeRefund.Count > 0;
+            Build(data, data.id, Loc.Get(data.nameKey), justBuilt && data.id != CampController.FenceId,
+                returned ? Loc.Format("ui.fence.refund", UiFormat.Cost(camp.PalisadeRefund, null)) : null);
+            if (returned)
+            {
+                camp.PalisadeRefund.Clear();
+            }
         }
 
         /// <summary>Рассказать о теме без постройки: <see cref="People"/> и другие.</summary>
@@ -190,7 +197,7 @@ namespace SurvivalLife.UI
 
         // ---------- Вид ----------
 
-        private void Build(BuildingData data, string id, string title, bool justBuilt)
+        private void Build(BuildingData data, string id, string title, bool justBuilt, string news = null)
         {
             canvas = MenuUi.CreateCanvas(transform, "BuildingGuideWindow", Order);
             MenuUi.Dim(canvas.transform, 0.7f);
@@ -202,6 +209,10 @@ namespace SurvivalLife.UI
             if (justBuilt)
             {
                 y = Line(root, "Built", Loc.Get("ui.guide.built"), 28, y, new Color(0.62f, 0.88f, 0.54f), TextAnchor.UpperCenter) + 6f;
+            }
+            if (news != null)
+            {
+                y = Line(root, "News", news, 28, y, new Color(0.62f, 0.88f, 0.54f)) + 14f;
             }
             y = Section(root, "ui.guide.why", y);
             y = Line(root, "Why", Loc.Get("guide." + id + ".why"), 29, y) + 18f;

@@ -29,6 +29,8 @@ namespace SurvivalLife.EditorTools
             public int Food;
             public int Water;
             public int AmmoBox;
+            /// <summary>Забор: сколько урона держит одна секция.</summary>
+            public int Section;
             /// <summary>Улучшение только с Домом этого уровня (0 — не важно).</summary>
             public int HomeLevel;
             /// <summary>Дом: сколько строек одновременно (строители).</summary>
@@ -84,6 +86,8 @@ namespace SurvivalLife.EditorTools
             public string Id;
             public string DevName;
             public BuildingCategory Category;
+            /// <summary>Больше не строится: осталась только ради старых сохранений.</summary>
+            public bool Retired;
             public LotSize Lot = LotSize.Small;
             public int MaxCount = 1;
             /// <summary>На сколько построек больше с каждым уровнем Дома после 1-го.</summary>
@@ -388,7 +392,24 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
-                    // 18.12: ограда шире — до 12 секций частокола
+                    // Весь забор вокруг двора — одна постройка: уровень общий, прочность у каждой секции своя.
+                    // Цена первого уровня нужна только для починки: ветхий забор стоит с самого начала
+                    Id = "fence", DevName = "Забор", Category = BuildingCategory.Defense, Lot = LotSize.Fence, MaxCount = 1,
+                    BuiltAtStart = true, Color = new Color(0.45f, 0.33f, 0.22f), Height = 1.8f,
+                    Levels = new[]
+                    {
+                        new LevelSpec { Cost = C(("wood", 6)), Section = 40 },
+                        new LevelSpec { Cost = C(("wood", 6)), Time = 20f, Section = 60 },
+                        new LevelSpec { Cost = C(("wood", 40), ("metal", 25)), Time = 300f, Section = 110 },
+                        new LevelSpec { Cost = C(("wood", 70), ("metal", 80), ("parts", 15)), Time = 900f, Section = 190, HomeLevel = 2 },
+                        new LevelSpec { Cost = C(("wood", 100), ("metal", 150), ("parts", 45)), Time = 2400f, Section = 320, HomeLevel = 3 },
+                    },
+                },
+                new Spec
+                {
+                    // Частоколов больше нет (29.12): вместо них прокачивается весь забор. Данные остались, чтобы вернуть
+                    // потраченное в старых сохранениях (CampController.EnsureFence)
+                    Retired = true,
                     Id = "wall", DevName = "Частокол", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter, MaxCount = 12,
                     Color = new Color(0.45f, 0.33f, 0.22f), Height = 1.8f,
                     Levels = new[]
@@ -402,16 +423,16 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
-                    Id = "turret", DevName = "Турель", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter, MaxCount = 4,
-                    ExtraPerHome = 2, // Дом 1 — 4, Дом 2 — 6, Дом 3 — 8
+                    Id = "turret", DevName = "Турель", Category = BuildingCategory.Defense, Lot = LotSize.Perimeter,
+                    MaxCount = 0, // сколько угодно: место в каждой клетке у забора (29.12)
                     Color = new Color(0.30f, 0.32f, 0.35f), Height = 1.6f,
                     Requires = new[] { ("workshop", 1) },
                     Levels = new[]
                     {
-                        new LevelSpec { Cost = C(("metal", 15), ("parts", 6), ("ammo_pistol", 30)), Time = 300f, Defense = 150f,
+                        new LevelSpec { Cost = C(("metal", 20), ("parts", 6)), Time = 300f, Defense = 150f,
                             Fire = 8 },
                         // 2: спаренный ствол — два пулемёта в одной турели
-                        new LevelSpec { Cost = C(("metal", 15), ("parts", 8), ("ammo_pistol", 30)), Time = 600f, Defense = 250f,
+                        new LevelSpec { Cost = C(("metal", 20), ("parts", 8)), Time = 600f, Defense = 250f,
                             Fire = 14, Style = TurretStyle.Twin },
                     },
                     // 3: на выбор. Огнемёт — по орде сильнее всех, по рейдерам (держат дистанцию) вдвое слабее. Патронов турели не тратят.
@@ -432,7 +453,7 @@ namespace SurvivalLife.EditorTools
                             Id = "minigun", Color = new Color(0.22f, 0.24f, 0.28f),
                             Levels = new[]
                             {
-                                new LevelSpec { Cost = C(("metal", 25), ("parts", 12), ("ammo_pistol", 60)), Time = 1200f, Defense = 350f,
+                                new LevelSpec { Cost = C(("metal", 35), ("parts", 12)), Time = 1200f, Defense = 350f,
                                     Fire = 20, RaidFactor = 1.5f, Style = TurretStyle.Minigun },
                             },
                         },
@@ -578,6 +599,12 @@ namespace SurvivalLife.EditorTools
                 settings.traps.Add(trap);
                 changed = true;
             }
+            if (settings.mineSideCost.Count == 0) // мины за забором: цена целой стороны
+            {
+                settings.mineSideCost.Add(new ItemStack(items.GetById("metal"), 20));
+                settings.mineSideCost.Add(new ItemStack(items.GetById("fuel"), 8));
+                changed = true;
+            }
             if (changed)
             {
                 EditorUtility.SetDirty(settings);
@@ -623,12 +650,24 @@ namespace SurvivalLife.EditorTools
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: добавлены ветки ({data.branches.Count})");
                     }
+                    if (data.retired != spec.Retired)
+                    {
+                        data.retired = spec.Retired;
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: больше не строится");
+                    }
                     if (SyncDefense(data, spec, items))
                     {
                         EditorUtility.SetDirty(data);
                         Debug.Log($"[Survival Life] {spec.Id}: обновлены огонь и патроны обороны");
                     }
-                    if (spec.MaxCount > data.maxCount)
+                    if (spec.MaxCount == 0 && !data.IsUnlimited)
+                    {
+                        data.maxCount = data.extraPerHomeLevel = 0;
+                        EditorUtility.SetDirty(data);
+                        Debug.Log($"[Survival Life] {spec.Id}: предела больше нет");
+                    }
+                    if (!data.IsUnlimited && spec.MaxCount > data.maxCount)
                     {
                         data.maxCount = spec.MaxCount; // частокол 8 → 12 (ограда шире)
                         EditorUtility.SetDirty(data);
@@ -699,6 +738,7 @@ namespace SurvivalLife.EditorTools
             data.maxCount = spec.MaxCount;
             data.extraPerHomeLevel = spec.ExtraPerHome;
             data.builtAtStart = spec.BuiltAtStart;
+            data.retired = spec.Retired;
             data.prototypeColor = spec.Color;
             data.prototypeHeight = spec.Height;
             BuildingModelsMenu.DefaultModelPlacement(data);
@@ -755,6 +795,7 @@ namespace SurvivalLife.EditorTools
                     interiorHeight = l.InteriorH,
                     interiorBeds = l.InteriorBeds,
                     defenseHealth = l.Defense,
+                    fenceHealth = l.Section,
                     defensePower = l.Fire,
                     ammoItem = string.IsNullOrEmpty(l.Ammo) ? null : items.GetById(l.Ammo),
                     ammoPerAttack = l.AmmoPerAttack,

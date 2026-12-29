@@ -118,7 +118,12 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Центр участка на земле — сюда наводится камера.</summary>
-        public Vector3 Center => transform.position;
+        public Vector3 Center => anchor ?? transform.position;
+
+        private Vector3? anchor;
+
+        /// <summary>Забор стоит вокруг всего двора: его «центр» — ближайшая к герою секция.</summary>
+        public void SetAnchor(Vector3 point) => anchor = point;
 
         private void Start()
         {
@@ -341,7 +346,7 @@ namespace SurvivalLife.Camp
                 risingBox = null;
             }
             shownProgress = -1f;
-            if (Building == null)
+            if (Building == null || size == LotSize.Fence) // вид забора — BaseFence и FenceBreach
             {
                 return;
             }
@@ -735,7 +740,7 @@ namespace SurvivalLife.Camp
         /// <summary>Ловушка перед оградой снаружи участка (сгорает за ночь): модель по id или ряд кольев. Пусто — убрать.</summary>
         public void SetTrap(string trapId)
         {
-            string wanted = Building != null && !string.IsNullOrEmpty(trapId) ? trapId : null;
+            string wanted = !string.IsNullOrEmpty(trapId) ? trapId : null;
             if (wanted == shownTrap)
             {
                 return;

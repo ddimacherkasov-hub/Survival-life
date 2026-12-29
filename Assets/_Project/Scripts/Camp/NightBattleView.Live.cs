@@ -10,9 +10,9 @@ namespace SurvivalLife.Camp
 {
     /// <summary>
     /// Ночная орда, которую Вилли отбивает сам (26.12). Зомби — рейдовые префабы: здоровье, броня, удары и смерть обычные.
-    /// Снаружи сетки для ходьбы нет, поэтому до пролома их ведёт этот класс: идут к обороне волнами, рвут частокол или
-    /// голый забор, достают Вилли через доски. Сломали — лезут в дыру (<see cref="FenceBreach"/>), и во дворе
-    /// <see cref="ZombieAI"/> охотится сам. Охрана и турели стреляют, как раньше, но теперь по-настоящему.
+    /// Снаружи сетки для ходьбы нет, поэтому до пролома их ведёт этот класс: идут волнами, рвут секции забора, достают
+    /// Вилли через доски. Сломали секцию — лезут в дыру (<see cref="FenceBreach"/>). Во дворе кто-то ломает турель у
+    /// пролома, остальные бегут к Вилли: дальше <see cref="ZombieAI"/> охотится сам. Охрана и турели стреляют, как раньше, но теперь по-настоящему.
     /// Начинает и заканчивает бой <see cref="NightDefense"/>.
     /// </summary>
     public partial class NightBattleView
@@ -28,10 +28,15 @@ namespace SurvivalLife.Camp
             public float Walked;
             public bool Inside;
             public float Height;
-            public BuildingLot Goal;
+            /// <summary>Какую секцию забора рвёт; −1 — ещё не выбрал.</summary>
+            public int Section = -1;
+            /// <summary>Пролез и ломает эту турель; null — охотится на Вилли.</summary>
+            public BuildingLot Prey;
+            public float PreyHealth;
             public float NextSwing;
+            /// <summary>С какого времени стоит у забора: чем дольше, тем злее (<see cref="NightAttackSettings.rageSeconds"/>).</summary>
+            public float AtFenceSince;
             public float NextLook;
-            public float BrokeAt;
             public float NextHunt;
             public float TrapTick;
             public Action Died;
@@ -56,7 +61,10 @@ namespace SurvivalLife.Camp
         }
 
         private const float ApproachFrom = 13f;   // из темноты выходят в стольких метрах от ограды
-        private const float LotReach = 5f;        // обороной считается то, что не дальше от места удара
+        private const float SectionReach = 5f;    // секцию забора выбирает не дальше этого от себя
+        private const float PreyReach = 4.5f;     // турель у пролома, до которой дотянутся
+        private const float PreyChance = 0.7f;    // столько пролезших бросаются на турель, остальные — к Вилли
+        private const float HeroNear = 4f;        // Вилли ближе — турель подождёт
         private const float HoleReach = 16f;      // свернёт к готовой дыре, если она не дальше
         private const float FenceBite = 2.3f;     // достаёт Вилли через доски
         private const float Quiet = 45f;          // столько секунд ничего не происходит — отставшие уходят
@@ -86,7 +94,8 @@ namespace SurvivalLife.Camp
         private float nextFlush;
         private readonly Dictionary<BuildingLot, float> clawed = new Dictionary<BuildingLot, float>();
         private readonly Dictionary<BuildingLot, float> trapLeft = new Dictionary<BuildingLot, float>();
-        private readonly Dictionary<Vector2Int, float> bare = new Dictionary<Vector2Int, float>();
+        private readonly Dictionary<int, float> torn = new Dictionary<int, float>();
+        private List<BuildingLot> trapLots = new List<BuildingLot>();
         private readonly Threat[] threats = new Threat[4];
 
         /// <summary>Идёт настоящий бой с ордой.</summary>
@@ -167,13 +176,14 @@ namespace SurvivalLife.Camp
             }
             clawed.Clear();
             trapLeft.Clear();
-            bare.Clear();
+            torn.Clear();
+            trapLots = camp.TrapLots();
             announced.Clear();
             if (fence != null)
             {
                 foreach (FenceBreach.Hole hole in fence.Holes)
                 {
-                    announced.Add(hole); // эти дыры были и до боя: оборону не починили
+                    announced.Add(hole); // эти дыры были и до боя: забор не починили
                 }
             }
             insideSeconds = 0f;
@@ -233,12 +243,11 @@ namespace SurvivalLife.Camp
             WaveCount = Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(s.waves.x, s.waves.y, size)));
             WaveNumber = 0;
             float parts = WaveCount * (WaveCount + 3) / 2f; // волны растут: 2, 3, 4...
-            int lastSide = -1;
             float budget = 0f;
             for (int i = 0; i < WaveCount; i++)
             {
-                int side = PickSide(lastSide);
-                lastSide = side;
+                int main = attacks.ComingSide; // первая, третья, пятая волна — оттуда, откуда обещало радио
+                int side = i % 2 == 0 ? main : PickSide(main);
                 var wave = new Wave { Side = SideOf(side) };
                 budget += left * (i + 2) / parts;
                 while (budget > 0.05f)
@@ -255,7 +264,7 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Идут на свет и шум: чаще туда, где стоит оборона, и не два раза подряд с одной стороны.</summary>
+        /// <summary>Отвлекающая волна: чаще туда, где стоит оборона, но не с главной стороны.</summary>
         private int PickSide(int not)
         {
             var weights = new float[4];
@@ -480,6 +489,10 @@ namespace SurvivalLife.Camp
                 CampHit(z, 100000f);
                 return;
             }
+            if (StepOnMine(at))
+            {
+                return;
+            }
             if (Bite(z, at))
             {
                 return;
@@ -502,6 +515,8 @@ namespace SurvivalLife.Camp
                     if (StepTo(z, z.Target, Mathf.Lerp(own.Ai.LedSpeed, own.Ai.LedRunSpeed, 0.4f), dt))
                     {
                         z.State = ZState.AtFence;
+                        own.AtFenceSince = Time.time;
+                        PickSection(z);
                         own.NextSwing = Time.time + Random.Range(0.1f, 0.6f);
                     }
                     Trap(z, at, dt);
@@ -520,11 +535,20 @@ namespace SurvivalLife.Camp
                     Trap(z, at, dt);
                     break;
                 case ZState.Breaking:
+                    if (own.Prey != null)
+                    {
+                        Gnaw(z, dt); // прямо за дырой турель: пока цела, дальше не пройти
+                        return;
+                    }
                     if (StepTo(z, z.Target, own.Ai.LedRunSpeed, dt))
                     {
                         if (z.Route.Count > 0)
                         {
                             z.Target = z.Route.Dequeue();
+                            if (z.Route.Count == 0)
+                            {
+                                own.Prey = InTheWay(z.Hole);
+                            }
                         }
                         else
                         {
@@ -533,6 +557,38 @@ namespace SurvivalLife.Camp
                     }
                     break;
             }
+        }
+
+        /// <summary>Мина за забором: рвётся под первым, кто подошёл, и задевает соседних. Своих и забор не трогает.</summary>
+        private bool StepOnMine(Vector3 at)
+        {
+            int side = SideIndex(at);
+            NightAttackSettings s = attacks.Numbers;
+            for (int i = 0; i < CampController.MinesPerSide; i++)
+            {
+                if (!camp.HasMine(side, i))
+                {
+                    continue;
+                }
+                Vector3 mine = CampController.MinePoint(side, i, fenceHalf);
+                if ((mine - at).sqrMagnitude > s.mineTrigger * s.mineTrigger)
+                {
+                    continue;
+                }
+                camp.SpendMine(side, i);
+                attacks.ReportFenceMine();
+                EffectPool.Explosion(mine + Vector3.up * 0.3f, s.mineBlast);
+                foreach (Zombie near in zombies.ToArray()) // убитые уходят из списка по ходу
+                {
+                    if (near.Go != null && !near.Live.Inside &&
+                        (Flat(near.Go.transform.position) - mine).sqrMagnitude <= s.mineBlast * s.mineBlast)
+                    {
+                        CampHit(near, s.mineDamage);
+                    }
+                }
+                return true;
+            }
+            return false;
         }
 
         private void Note(Zombie z, Vector3 at)
@@ -572,11 +628,6 @@ namespace SurvivalLife.Camp
             }
             own.NextLook = Time.time + 0.4f;
             FenceBreach.Hole hole = fence.OpenNear(at, HoleReach);
-            if (hole == null && own.BrokeAt > 0f && Time.time - own.BrokeAt > 1.6f)
-            {
-                hole = fence.BreakAt(at); // оборону снесли, а доски рядом ещё держатся
-                Announce(hole);
-            }
             if (hole == null)
             {
                 return false;
@@ -629,7 +680,7 @@ namespace SurvivalLife.Camp
         private void Claw(Zombie z)
         {
             LiveZombie own = z.Live;
-            if (Time.time < own.NextSwing || own.BrokeAt > 0f)
+            if (Time.time < own.NextSwing)
             {
                 return;
             }
@@ -639,51 +690,36 @@ namespace SurvivalLife.Camp
             Vector3 outward = Facing(z.Target);
             threats[SideIndex(outward)].HitAt = Time.time;
             eventAt = Time.time;
-            float damage = Mathf.Max(0.3f, own.Weight) * attacks.Numbers.clawPerSecond * pause *
-                           (attacks.IsGentleBattle ? 0.4f : 1f);
-            BuildingLot lot = LotAt(z.Target);
-            EffectPool.Impact(z.Target - outward * 0.7f + Vector3.up * Random.Range(0.5f, 1.2f), outward,
-                lot != null ? lot.GetComponentInChildren<Collider>() : null);
-            if (lot != null)
+            float damage = ClawDamage(own);
+            if (own.Section < 0)
             {
-                own.Goal = lot;
-                clawed.TryGetValue(lot, out float sum);
-                clawed[lot] = sum + damage;
-                lot.FlashHit();
-                WallHits++;
+                PickSection(z);
                 return;
             }
-            if (own.Goal != null && camp.IsBroken(own.Goal))
+            if (camp.IsSectionBroken(own.Section))
             {
-                own.BrokeAt = Time.time; // частокол снесён: ждём, пока рухнут доски (FenceBreach), и лезем
+                own.Section = -1; // доски рушатся: дальше — в дыру (LookForHole)
                 return;
             }
-            // Обороны рядом нет: держит только сам забор
-            Vector3 along = Vector3.Cross(Vector3.up, outward);
-            var cell = new Vector2Int(SideIndex(outward), Mathf.RoundToInt(Vector3.Dot(z.Target, along) / 4f));
-            bare.TryGetValue(cell, out float done);
-            bare[cell] = done + damage;
-            if (bare[cell] >= attacks.Numbers.bareFenceHealth && fence != null)
-            {
-                Announce(fence.BreakAt(Flat(z.Go.transform.position)));
-            }
+            torn.TryGetValue(own.Section, out float sum);
+            torn[own.Section] = sum + damage;
+            EffectPool.Impact(z.Target - outward * 0.7f + Vector3.up * Random.Range(0.5f, 1.2f), outward, null);
+            WallHits++;
         }
 
-        /// <summary>Какую оборону тут рвут: ближайшая целая не дальше пяти метров.</summary>
-        private BuildingLot LotAt(Vector3 point)
+        /// <summary>Подошёл к забору: рвёт секцию, которая уже трещит, — туда и встаёт.</summary>
+        private void PickSection(Zombie z)
         {
-            BuildingLot nearest = null;
-            float best = LotReach * LotReach;
-            foreach (BuildingLot lot in camp.DefenseLots())
+            LiveZombie own = z.Live;
+            own.Section = fence != null ? fence.Weakest(Flat(z.Go.transform.position), SectionReach) : -1;
+            if (own.Section < 0)
             {
-                float d = (Flat(lot.transform.position) - point).sqrMagnitude;
-                if (d < best && !camp.IsBroken(lot))
-                {
-                    best = d;
-                    nearest = lot;
-                }
+                return;
             }
-            return nearest;
+            Vector3 outward = Facing(z.Target);
+            Vector3 along = Vector3.Cross(Vector3.up, outward);
+            Vector3 lane = fence.LaneOf(own.Section);
+            z.Target = outward * (fenceHalf + 0.9f) + along * (Vector3.Dot(lane, along) + Random.Range(-1f, 1f));
         }
 
         /// <summary>Урон ограде — раз в секунду: каждая поломка перерисовывает постройку.</summary>
@@ -694,6 +730,12 @@ namespace SurvivalLife.Camp
                 attacks.ReportDamage(camp.DamageLot(hit.Key, hit.Value));
             }
             clawed.Clear();
+            foreach (KeyValuePair<int, float> hit in torn)
+            {
+                attacks.ReportDamage(camp.DamageSection(hit.Key, hit.Value));
+            }
+            torn.Clear();
+            trapLots = camp.TrapLots();
         }
 
         // ---------- Ловушки ----------
@@ -707,7 +749,7 @@ namespace SurvivalLife.Camp
                 return;
             }
             own.TrapTick = 0f;
-            foreach (BuildingLot lot in camp.DefenseLots())
+            foreach (BuildingLot lot in trapLots)
             {
                 TrapData trap = camp.TrapOf(lot);
                 if (trap == null || (Flat(lot.transform.position) + Facing(lot.transform.position) * 2f - at).sqrMagnitude > 9f)
@@ -751,15 +793,127 @@ namespace SurvivalLife.Camp
             InsideCount++;
             EverInside++;
             eventAt = Time.time;
-            if (!own.Ai.LetGo())
+            own.Prey = !HeroClose(z) && Random.value < PreyChance ? TurretNear(Flat(z.Go.transform.position)) : null;
+            own.PreyHealth = own.Body.Current;
+            if (own.Prey == null)
+            {
+                Release(z);
+            }
+        }
+
+        private static void Release(Zombie z)
+        {
+            z.Live.Prey = null;
+            if (!z.Live.Ai.LetGo())
             {
                 Debug.LogWarning("[Camp] Зомби пролез, а сетки рядом нет: " + z.Go.transform.position);
             }
         }
 
+        private bool HeroClose(Zombie z) =>
+            hero.IsAlive && Flat(hero.transform.position - z.Go.transform.position).sqrMagnitude < HeroNear * HeroNear;
+
+        /// <summary>Целая турель прямо за дырой. null — пройти можно (пусто, рядом есть щель или одну уже сломали).</summary>
+        private BuildingLot InTheWay(FenceBreach.Hole hole)
+        {
+            BuildingLot nearest = null;
+            float best = float.MaxValue;
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                Vector3 to = Flat(lot.transform.position) - Flat(hole.Lane);
+                float aside = Mathf.Abs(Vector3.Dot(to, Vector3.Cross(Vector3.up, hole.Outward)));
+                if (Mathf.Abs(Vector3.Dot(to, hole.Outward)) > 3f || aside > Mathf.Max(lot.Footprint.x, lot.Footprint.y) / 2f + 0.3f)
+                {
+                    continue;
+                }
+                if (camp.IsBroken(lot))
+                {
+                    return null;
+                }
+                if (aside < best)
+                {
+                    best = aside;
+                    nearest = lot;
+                }
+            }
+            return nearest;
+        }
+
+        private BuildingLot TurretNear(Vector3 at)
+        {
+            BuildingLot nearest = null;
+            float best = PreyReach * PreyReach;
+            foreach (BuildingLot lot in camp.DefenseLots())
+            {
+                float d = (Flat(lot.transform.position) - at).sqrMagnitude;
+                if (d < best && !camp.IsBroken(lot))
+                {
+                    best = d;
+                    nearest = lot;
+                }
+            }
+            return nearest;
+        }
+
+        /// <summary>Ломает турель у пролома. Сломал, получил пулю или Вилли рядом — дальше охотится на него.</summary>
+        private void Gnaw(Zombie z, float dt)
+        {
+            LiveZombie own = z.Live;
+            bool down = camp.IsBroken(own.Prey) || !camp.HasDurability(own.Prey);
+            if (!own.Inside)
+            {
+                if (down)
+                {
+                    own.Prey = null; // путь свободен — лезет дальше
+                    return;
+                }
+            }
+            else if (down || HeroClose(z) || own.Body.Current < own.PreyHealth * 0.7f)
+            {
+                Release(z);
+                return;
+            }
+            Vector3 at = Flat(z.Go.transform.position);
+            Vector3 center = Flat(own.Prey.transform.position);
+            Vector2 half = own.Prey.Footprint * 0.4f;
+            var edge = new Vector3(Mathf.Clamp(at.x, center.x - half.x, center.x + half.x), 0f, Mathf.Clamp(at.z, center.z - half.y, center.z + half.y));
+            if ((edge - at).magnitude > 0.8f)
+            {
+                StepTo(z, edge, own.Ai.LedRunSpeed, dt);
+                return;
+            }
+            Transform t = z.Go.transform;
+            Vector3 to = center - at;
+            if (to.sqrMagnitude > 0.01f)
+            {
+                t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(to), 360f * dt);
+            }
+            if (Time.time < own.NextSwing)
+            {
+                return;
+            }
+            own.NextSwing = Time.time + own.Ai.AttackCooldown;
+            own.Ai.Swing();
+            eventAt = Time.time;
+            clawed.TryGetValue(own.Prey, out float sum);
+            clawed[own.Prey] = sum + ClawDamage(own);
+            own.Prey.FlashHit();
+            EffectPool.Impact(edge + Vector3.up * Random.Range(0.5f, 1.1f), -to.normalized, own.Prey.GetComponentInChildren<Collider>());
+            WallHits++;
+        }
+
+        private float ClawDamage(LiveZombie own) => Mathf.Max(0.3f, own.Weight) * attacks.Numbers.clawPerSecond *
+                                                    own.Ai.AttackCooldown * (attacks.IsGentleBattle ? 0.4f : 1f) *
+                                                    Mathf.Min(attacks.Numbers.rageMax, 1f + (Time.time - own.AtFenceSince) / attacks.Numbers.rageSeconds);
+
         private void Rampage(Zombie z, float dt)
         {
             LiveZombie own = z.Live;
+            if (own.Prey != null)
+            {
+                Gnaw(z, dt);
+                return;
+            }
             if (Time.time >= own.NextHunt)
             {
                 own.NextHunt = Time.time + 4f;
@@ -780,7 +934,7 @@ namespace SurvivalLife.Camp
                 for (int j = i + 1; j < zombies.Count; j++)
                 {
                     Zombie a = zombies[i], b = zombies[j];
-                    if (a.Live.Inside || b.Live.Inside)
+                    if (a.Live.Inside && a.Live.Prey == null || b.Live.Inside && b.Live.Prey == null)
                     {
                         continue;
                     }
@@ -804,7 +958,7 @@ namespace SurvivalLife.Camp
             Vector3 at = z.Go.transform.position + push;
             Vector3 outward = Facing(at);
             float depth = Vector3.Dot(at, outward) - (fenceHalf + 0.6f);
-            if (z.State != ZState.Breaking && depth < 0f)
+            if (z.State != ZState.Breaking && !z.Live.Inside && depth < 0f)
             {
                 at -= outward * depth;
             }

@@ -92,6 +92,8 @@ namespace SurvivalLife.EditorTools
 
         // Ограда базы: квадрат ±FenceHalf, ворота на юге. 18.12: 16 → 22 (вдвое больше площадь, участки — по уровню Дома)
         private const float FenceHalf = 22f;
+        /// <summary>Сколько видов у забора и ворот (по уровню постройки «Забор»).</summary>
+        private const int FenceLevels = 5;
         // Земля шире базы (±GroundHalf), чтобы камера у заставы не видела края. Поля и деревья вокруг — BaseLookBuilder
         private const float GroundHalf = 160f;
         // Застава у дороги (после финала истории деда): за площадкой у ворот, ±OutpostHalfX, глубина OutpostDepth
@@ -289,7 +291,7 @@ namespace SurvivalLife.EditorTools
         /// новые участки добавлять с новыми id.
         /// Под стартовый набор построек: 4 больших (дом, склад, мастерская + запас),
         /// 8 малых (огород ×2, колодец, лазарет, генератор, радиовышка + запас),
-        /// 12 у ограды (частокол ×8, турель ×4).
+        /// 51 место у забора (турели, тир).
         /// </summary>
         private static List<LotSpec> LotLayout()
         {
@@ -332,7 +334,8 @@ namespace SurvivalLife.EditorTools
                 new LotSpec("lot_outpost_4", LotSize.Outpost, 7.5f, YardMinZ - 11.5f, 8f, 5f, finale: true),
             };
 
-            // У ограды 3×1.5 (вдоль забора). id 1–12 — как раньше (сохранения), 13–20 — новые (18.12)
+            // У забора 3×1.5 (вдоль забора), вплотную: место в каждой клетке со всех сторон, все открыты сразу (29.12).
+            // id 1–26 — прежние (сохранения), боковые из них сдвинуты до 1.5 м на общую сетку в 3 м; 27–51 — новые
             int n = 1;
             foreach (float x in new[] { -9f, -3f, 3f, 9f })
             {
@@ -342,40 +345,43 @@ namespace SurvivalLife.EditorTools
             {
                 lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, -p, 3f, 1.5f));
             }
-            // Боковые — с Домом 2 (сначала держим север и юг)
-            foreach (float z in new[] { -5f, 5f })
+            foreach (float z in new[] { -6f, 6f })
             {
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f, homeLevel: 2));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f));
             }
-            foreach (float z in new[] { -5f, 5f })
+            foreach (float z in new[] { -6f, 6f })
             {
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: 2));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f));
             }
-            // Углы севера и юга — с Домом 2, края боковых — с Домом 3
             foreach (float x in new[] { -15f, 15f })
             {
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, p, 3f, 1.5f, homeLevel: 2));
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, -p, 3f, 1.5f, homeLevel: 2));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, p, 3f, 1.5f));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, -p, 3f, 1.5f));
             }
-            foreach (float z in new[] { -13f, 13f })
+            foreach (float z in new[] { -12f, 12f, 0f, -18f, 18f })
             {
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f, homeLevel: 3));
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: 3));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f));
             }
-            // 21–26 (25.12), запад и восток, под турели: середина — с Домом 2, у углов — с Домом 3.
-            // Не на 0 и ±9: рядом с каждым местом нужен проход пошире, иначе там не проломят забор (FenceBreach)
-            foreach (float z in new[] { 1.5f, -17.5f, 17.5f })
+            foreach (float x in new[] { -18f, -12f, -6f, 0f, 6f, 12f, 18f })
             {
-                int home = z == 1.5f ? 2 : 3;
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f, homeLevel: home));
-                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f, homeLevel: home));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, p, 3f, 1.5f));
+                if (x != 0f) // на юге посередине ворота
+                {
+                    lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, x, -p, 3f, 1.5f));
+                }
+            }
+            foreach (float z in new[] { -15f, -9f, -3f, 3f, 9f, 15f })
+            {
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, -p, z, 1.5f, 3f));
+                lots.Add(new LotSpec("lot_perimeter_" + n++, LotSize.Perimeter, p, z, 1.5f, 3f));
             }
             return lots;
         }
 
         /// <summary>
         /// Видимый забор по периметру из пролётов fence_&lt;уровень&gt;_&lt;вариант&gt; и столбов fence_post_&lt;уровень&gt;
-        /// (ProceduralBuildings): три варианта по уровню Дома, показывает BaseFence. Ворота на юге — проём ±GateHalf.
+        /// (1–3 и 4–5: Survival Life → Models → Build Fence Breach): вид по уровню забора, показывает BaseFence. Ворота на юге — проём ±GateHalf.
         /// </summary>
         private static void BuildFence(CampController camp)
         {
@@ -391,8 +397,8 @@ namespace SurvivalLife.EditorTools
                 (new Vector3(-GateHalf, 0f, -FenceHalf), new Vector3(-FenceHalf, 0f, -FenceHalf), Vector3.back),
                 (new Vector3(FenceHalf, 0f, -FenceHalf), new Vector3(GateHalf, 0f, -FenceHalf), Vector3.back),
             };
-            var levelRoots = new GameObject[3];
-            for (int level = 1; level <= 3; level++)
+            var levelRoots = new GameObject[FenceLevels];
+            for (int level = 1; level <= FenceLevels; level++)
             {
                 var levelRoot = new GameObject("Fence_Level" + level);
                 levelRoot.transform.SetParent(root.transform, false);
@@ -498,6 +504,12 @@ namespace SurvivalLife.EditorTools
                 lot.SetupInEditor(spec.Id, spec.Size, spec.Footprint, plate.GetComponent<Renderer>(), buildingMat, start,
                     spec.HomeLevel, spec.Finale);
             }
+
+            // Весь забор — один участок без площадки: улучшается и чинится целиком (CampController.Fence)
+            var fenceGo = new GameObject("lot_fence");
+            fenceGo.transform.SetParent(campGo.transform, false);
+            fenceGo.AddComponent<BuildingLot>().SetupInEditor("lot_fence", LotSize.Fence, Vector2.one * FenceHalf * 2f, null, buildingMat,
+                buildings != null ? buildings.GetById(CampController.FenceId) : null);
 
             return camp;
         }
@@ -778,15 +790,15 @@ namespace SurvivalLife.EditorTools
         {
             var root = new GameObject("BaseGate");
             root.transform.position = new Vector3(0f, 0f, -FenceHalf);
-            // Створки и рама — процедурные модели в стиле забора (gate_leaf_/gate_frame_<уровень>), вид — по уровню Дома
+            // Створки и рама — процедурные модели в стиле забора (gate_leaf_/gate_frame_<уровень>), вид — по уровню забора
             Transform left = new GameObject("Leaf_Left").transform;
             left.SetParent(root.transform, false);
             left.localPosition = new Vector3(-GateHalf, 0f, 0f);
             Transform right = new GameObject("Leaf_Right").transform;
             right.SetParent(root.transform, false);
             right.localPosition = new Vector3(GateHalf, 0f, 0f);
-            var levels = new BaseFence.Level[3];
-            for (int level = 1; level <= 3; level++)
+            var levels = new BaseFence.Level[FenceLevels];
+            for (int level = 1; level <= FenceLevels; level++)
             {
                 GameObject leafModel = LoadFenceModel("gate_leaf_" + level);
                 GameObject frameModel = LoadFenceModel("gate_frame_" + level);
@@ -1167,14 +1179,14 @@ namespace SurvivalLife.EditorTools
             gun.SetActive(false);
             figure.SetActive(false);
 
-            // Посты охраны у ограды (в промежутках между участками), смотрят наружу; ночью горит фонарь
+            // Посты охраны — за рядом мест у забора (сами места могут быть заняты турелями), у ворот — на дороге; ночью горит фонарь
             var postsRoot = new GameObject("GuardPosts").transform;
             var postSpecs = new (Vector3 pos, float yaw)[]
             {
-                (new Vector3(0f, 0f, FenceHalf - 1.4f), 0f),
-                (new Vector3(FenceHalf - 1.4f, 0f, -0.8f), 90f),
+                (new Vector3(-5f, 0f, FenceHalf - 3.8f), 0f),
+                (new Vector3(FenceHalf - 3.8f, 0f, -0.8f), 90f),
                 (new Vector3(0f, 0f, -FenceHalf + 1.4f), 180f),
-                (new Vector3(-FenceHalf + 1.4f, 0f, 0f), 270f),
+                (new Vector3(-FenceHalf + 3.8f, 0f, -0.75f), 270f),
             };
             var posts = new Transform[postSpecs.Length];
             Material postMat = PrototypeSceneBuilder.GetOrCreateMaterial("GuardPost", new Color(0.42f, 0.32f, 0.2f));

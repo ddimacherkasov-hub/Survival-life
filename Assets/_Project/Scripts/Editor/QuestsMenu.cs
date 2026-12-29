@@ -339,7 +339,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "act1_palisade", DevName = "Стены", File = "Q_Act1_Palisade", Order = 30,
                     Requires = new[] { "act1_garden" },
-                    Goals = new[] { new QuestGoal { type = QuestGoalType.Build, building = Building("wall") } },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Build, building = Building("fence"), level = 2 } },
                     Rewards = new[] { ("ammo_pistol", 20) },
                 },
                 new Spec

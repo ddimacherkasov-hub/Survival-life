@@ -182,8 +182,13 @@ namespace SurvivalLife.UI
             int later = 0;
             foreach (BuildingData data in camp.Buildings.Buildings)
             {
-                if (data == null || data.MaxLevel == 0)
+                if (data == null || data.retired || data.MaxLevel == 0)
                 {
+                    continue;
+                }
+                if (data.id == CampController.FenceId)
+                {
+                    FenceCard(data, index++);
                     continue;
                 }
                 BuildCheckResult check = camp.CanBuildAnywhere(data);
@@ -200,7 +205,8 @@ namespace SurvivalLife.UI
                         UiFormat.Time(camp.BuildSeconds(first)));
                 string label = Loc.Format("ui.build.card",
                     Loc.Get(data.nameKey),
-                    Loc.Format("ui.build.count", camp.CountBuildings(data), camp.MaxCountOf(data)),
+                    data.IsUnlimited ? camp.CountBuildings(data).ToString()
+                        : Loc.Format("ui.build.count", camp.CountBuildings(data), camp.MaxCountOf(data)),
                     costLine,
                     StatusText(data, check),
                     UiFormat.Purpose(data));
@@ -224,6 +230,26 @@ namespace SurvivalLife.UI
                 extra += " · " + Loc.Format("ui.build.more_later", later);
             }
             SetText(menuTitle, Loc.Get("ui.build.title") + "  <size=24>" + extra + "</size>");
+        }
+
+        /// <summary>Забор уже стоит: карточка ведёт в его окно — улучшить или починить.</summary>
+        private void FenceCard(BuildingData data, int index)
+        {
+            BuildingLevel next = data.GetLevel(camp.FenceLevel + 1);
+            string label = Loc.Format("ui.build.card",
+                Loc.Get(data.nameKey),
+                Loc.Format("ui.fence.level", camp.FenceLevel, data.MaxLevel),
+                next != null
+                    ? Loc.Format("ui.build.cost_line", UiFormat.Cost(next.cost, session), UiFormat.Time(camp.BuildSeconds(next)))
+                    : Loc.Get("ui.camp.max_level"),
+                camp.BrokenSections > 0 ? UiFormat.Warning(Loc.Format("ui.fence.holes", camp.BrokenSections)) : Loc.Get("ui.fence.look"),
+                UiFormat.Purpose(data));
+            SetCard(index, label, camp.FenceLot != null, () =>
+            {
+                Close();
+                camp.SelectAndFocus(camp.FenceLot);
+            });
+            GuideMark.On((RectTransform)cards[index].button.transform, data, new Vector2(-6f, -6f), label: cards[index].label);
         }
 
         /// <summary>

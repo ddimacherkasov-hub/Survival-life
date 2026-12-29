@@ -19,7 +19,9 @@ MonoBehaviour:
   category: 4
   lotSize: 2
   maxCount: 12
+  extraPerHomeLevel: 0
   builtAtStart: 0
+  retired: 1
   requirements: []
   levels:
   - cost:
@@ -39,7 +41,9 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 100
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -59,6 +63,9 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 6
@@ -78,7 +85,9 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 250
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -98,6 +107,9 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 10
@@ -119,7 +131,9 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 450
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -139,6 +153,9 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 10
@@ -160,7 +177,9 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 800
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -180,6 +199,9 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   branches: []
   recipes: []
   interiorFurniture: []

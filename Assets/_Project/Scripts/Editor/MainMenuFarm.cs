@@ -60,13 +60,16 @@ namespace SurvivalLife.EditorTools
             ground.isStatic = true;
         }
 
-        /// <summary>Ограда и ворота последнего уровня — с колючей проволокой.</summary>
+        /// <summary>Какой забор стоит в меню: доски с жестью и колючей проволокой.</summary>
+        private const int MenuFenceLevel = 3;
+
+        /// <summary>Ограда и ворота в меню.</summary>
         private static void BuildMenuFence(Scene source, Transform root)
         {
             foreach (BaseFence fence in source.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BaseFence>(true)))
             {
                 SerializedProperty levels = new SerializedObject(fence).FindProperty("levels");
-                SerializedProperty parts = levels.GetArrayElementAtIndex(levels.arraySize - 1).FindPropertyRelative("parts");
+                SerializedProperty parts = levels.GetArrayElementAtIndex(MenuFenceLevel - 1).FindPropertyRelative("parts");
                 for (int i = 0; i < parts.arraySize; i++)
                 {
                     if (!(parts.GetArrayElementAtIndex(i).objectReferenceValue is GameObject part))
@@ -103,8 +106,7 @@ namespace SurvivalLife.EditorTools
             ("lot_large_4", "house", 3), ("lot_large_1", "storage", 4), ("lot_large_2", "workshop", 4), ("lot_small_1", "radio_tower", 2),
             ("lot_small_2", "generator", 1), ("lot_small_3", "infirmary", 2), ("lot_large_3", "garden", 3), ("lot_small_5", "well", 2),
             ("lot_small_7", "woodpile", 2), ("lot_garage", "truck", 2), ("lot_small_4", "tent", 1), ("lot_small_8", "tent", 1),
-            ("lot_perimeter_5", "turret", 2), ("lot_perimeter_8", "turret", 2), ("lot_perimeter_9", "turret", 1), ("lot_perimeter_6", "wall", 4),
-            ("lot_perimeter_7", "wall", 4), ("lot_perimeter_17", "wall", 3), ("lot_perimeter_14", "wall", 4),
+            ("lot_perimeter_5", "turret", 2), ("lot_perimeter_8", "turret", 2), ("lot_perimeter_9", "turret", 1),
         };
 
         private static void BuildMenuBuildings(CampController camp, Transform root)
