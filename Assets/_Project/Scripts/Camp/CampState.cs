@@ -220,6 +220,25 @@ namespace SurvivalLife.Camp
     {
         public List<AllyState> allies = new List<AllyState>();
         public LastStandState stand = new LastStandState();
+        public CivilizationState civ = new CivilizationState();
+    }
+
+    /// <summary>«Новая цивилизация» (с версии 48): поселение основано, его имя и курс.</summary>
+    [Serializable]
+    public class CivilizationState
+    {
+        [Tooltip("Окно с условиями уже открывалось само")]
+        public bool announced;
+        [Tooltip("Уже сказали, что всё готово и поселение можно основать")]
+        public bool readyTold;
+        [Tooltip("Статус поселения: получен один раз и навсегда, даже если аванпост потом пал")]
+        public bool founded;
+        [Tooltip("Имя, которое дал игрок. Пусто — имя по умолчанию")]
+        public string name = string.Empty;
+        [Tooltip("Курс поселения (id из CivilizationSettings). Пусто — ещё не выбран")]
+        public string course = string.Empty;
+        [Tooltip("Когда курс выбран (UTC)")]
+        public long courseUtcTicks;
     }
 
     /// <summary>«Последний рубеж» (с версии 47): большой бой за ферму, который игрок начинает сам.</summary>

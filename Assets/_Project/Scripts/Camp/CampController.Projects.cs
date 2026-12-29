@@ -133,7 +133,7 @@ namespace SurvivalLife.Camp
                 {
                     sum += level.guardFireBonus;
                 }
-                return sum + ManagerBonus(SurvivorStat.Aim); // меткий управляющий учит охрану
+                return sum + ManagerBonus(SurvivorStat.Aim) + CourseBonus(SettlementCourse.Guard); // меткий управляющий учит охрану
             }
         }
 
@@ -210,6 +210,20 @@ namespace SurvivalLife.Camp
                 foreach (BuildingLevel level in BuiltLevels())
                 {
                     best = Mathf.Max(best, level.outpostSlots);
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Штаб 4 уровня: выше этого натиск на аванпосты не растёт. 0 — предела нет.</summary>
+        public int OutpostThreatCap
+        {
+            get
+            {
+                int best = 0;
+                foreach (BuildingLevel level in BuiltLevels())
+                {
+                    best = Mathf.Max(best, level.outpostThreatCap);
                 }
                 return best;
             }

@@ -67,6 +67,8 @@ namespace SurvivalLife.EditorTools
             public int TraderBarters;
             /// <summary>Штаб: сколько аванпостов.</summary>
             public int OutpostSlots;
+            /// <summary>Штаб: предел натиска на аванпосты.</summary>
+            public int OutpostThreatCap;
             /// <summary>Лазарет: доля обычного времени, сколько лежат раненые.</summary>
             public float InjuryTime;
             /// <summary>Лазарет: цена лечения Вилли до полного здоровья. Пусто — не лечит.</summary>
@@ -546,6 +548,8 @@ namespace SurvivalLife.EditorTools
                         new LevelSpec { Cost = C(("wood", 50), ("metal", 30), ("parts", 10)), Time = 900f, OutpostSlots = 1 },
                         new LevelSpec { Cost = C(("wood", 60), ("metal", 60), ("parts", 20)), Time = 1800f, OutpostSlots = 2 },
                         new LevelSpec { Cost = C(("metal", 90), ("parts", 40), ("fuel", 20)), Time = 2700f, OutpostSlots = 3 },
+                        // «Новая цивилизация»: пять точек держать можно, только если натиск не растёт без конца
+                        new LevelSpec { Cost = C(("wood", 60), ("metal", 110), ("parts", 45), ("fuel", 25)), Time = 3600f, OutpostSlots = 5, OutpostThreatCap = 20 },
                     },
                 },
             };
@@ -813,6 +817,7 @@ namespace SurvivalLife.EditorTools
                     traderIntervalFactor = l.TraderInterval,
                     traderExtraBarters = l.TraderBarters,
                     outpostSlots = l.OutpostSlots,
+                    outpostThreatCap = l.OutpostThreatCap,
                     injuryTimeFactor = l.InjuryTime,
                     healsHero = l.HeroHealCost.Length > 0,
                 };

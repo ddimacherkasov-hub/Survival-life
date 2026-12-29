@@ -2197,7 +2197,7 @@ guide.minefield.do	Mines go off when the horde comes, and new ones are laid auto
 guide.trading_post.why	With the trading post the trader comes more often and brings more.
 guide.trading_post.do	Wait for the trader: when he comes, the "Trader" button appears.\nTrade what you don't need for what you lack.
 guide.hq.why	The Headquarters keeps in touch with everyone outside the gate. From here you run outposts, reach Grandpa's old friends and appoint the farm manager.
-guide.hq.do	Press "Open headquarters".\nFriends: send a messenger with a gift. Once they return, the friend sends supplies once a day.\nOutposts: open "Expeditions" and set up an outpost where the boss is already beaten. It sends loot to the stash by itself.\nHelp: if the attack beats the defense, send people. They fight it off and come back, and the attack weakens.\nManager: appoint one after you set up supply. They help the whole farm with their strong side.
+guide.hq.do	Press "Open headquarters".\nFriends: send a messenger with a gift. Once they return, the friend sends supplies once a day.\nOutposts: open "Expeditions" and set up an outpost where the boss is already beaten. It sends loot to the stash by itself. The more fortifications, the stronger the outpost: the "Fortify" button.\nHelp: if the attack beats the defense, send people. They fight it off and come back, and the attack weakens.\nManager: appoint one after you set up supply. They help the whole farm with their strong side.
 guide.hq.title	Headquarters
 ui.tutorial.why	Why: {0}
 tutorial.base_move.task	Take a walk around the yard
@@ -2376,6 +2376,78 @@ ui.stand.busy_raiders	Raiders are about to attack. Deal with them first.
 ui.stand.debug_open	The Last Stand (debug)
 ui.stand.toast	The big horde is closer. Are we ready?
 ui.stand.toast_resume	The Last Stand is not over. Continue?
+ui.outpost.threat_cap	attacks on outposts never exceed {0}
+ui.outposts.summary_cap	Outposts: {0} of {1} — loot every {2} h, attacks every {3} h, growing up to {4}
+ui.hq.outpost_fort	Fortify: {0}
+ui.slots.settlement	Settlement: {0}
+ui.quests.goal.civilization	Meet the settlement conditions: {0}/{1}
+quest.stat.civilization	Found the settlement: {0}/{1}
+quest.legacy_civilization.title	New Civilization
+quest.legacy_civilization.desc	The farm has held. Now it can become a real settlement. Open the Headquarters and press "Conditions": there are five lines, and each one says what to do. When all of them turn green, give the settlement a name.
+quest.legacy_civilization.record	<i>The first page of a new notebook.</i>\n\n"Grandpa's old notebook is full. I left the last line in it to him.\n\nToday we raised a flag at the gate. Our five outposts answered on the radio one by one, and each of them called us by name. Not "the farm", not "Willy". By name.\n\nGrandpa kept looking for who was still alive. Now I write down who lives where."
+civ.default_name	Daybreak
+civ.course.build.name	Builders
+civ.course.build.effect	Building and crafting are {0}% faster.
+civ.course.harvest.name	Harvest
+civ.course.harvest.effect	The garden, well and woodshed give {0}% more.
+civ.course.guard.name	Shield
+civ.course.guard.effect	Guards shoot {0}% harder, every outpost gets +{1} defense.
+civ.course.roads.name	Roads
+civ.course.roads.effect	Outposts and old friends send {0}% more.
+ui.civ.intro	Five conditions, and Grandpa's farm becomes a settlement with its own name. No rush: what you have done stays, as long as you hold the outposts and keep your people.
+ui.civ.total	Conditions met: {0} of {1}
+ui.civ.row.done	Done
+ui.civ.row.hq	Headquarters
+ui.civ.row.hq.have	level {0} of {1}
+ui.civ.row.hq.tip	Build and upgrade it at the roadside post. Level 4 holds five outposts, and attacks stop growing.
+ui.civ.row.outposts	Outposts
+ui.civ.row.outposts.have	{0} of {1} set up, {2} fortified
+ui.civ.row.outposts.tip	Headquarters, "Expeditions": station a person where the boss is beaten. A weapon and armor help them hold.
+ui.civ.row.outposts.tip_hq	All slots are taken. Upgrade the Headquarters to open more.
+ui.civ.row.outposts.tip_fort	Open the Headquarters and press "Fortify" on every outpost: you need fortification level {0}.
+ui.civ.row.manager	Manager
+ui.civ.row.manager.tip	Open the Headquarters and appoint someone to look after the farm while you are on a raid.
+ui.civ.row.defense	Farm defense
+ui.civ.row.defense.have	fence {0}/{1}, turrets {2}/{3}, guards {4}/{5}
+ui.civ.row.defense.tip_fence	Go to the fence and upgrade it.
+ui.civ.row.defense.tip_turrets	Put turrets in the cells by the fence. Broken ones do not count, repair them.
+ui.civ.row.defense.tip_guards	"Survivors", "Gear": give a person a weapon and press "Guard duty". Injured people do not count.
+ui.civ.row.stand	The Last Stand
+ui.civ.row.stand.won	the big horde is beaten
+ui.civ.row.stand.waits	the fight is ahead
+ui.civ.row.stand.tip	Headquarters, "To the stand": beat the big horde.
+ui.civ.gain	What you get: a sign with the name and a flag at the gate, settlement status forever, and a "course", your choice of what the whole settlement helps with most.
+ui.civ.ready	Everything is ready. All that is left is to name the settlement and raise the flag.
+ui.civ.found	Found the settlement
+ui.civ.found_yes	Raise the flag
+ui.civ.name_title	Settlement name
+ui.civ.name_hint	It goes on the sign at the gate. Leave it empty for "{0}". You can change it any time.
+ui.civ.rename	Rename
+ui.civ.people	Residents: {0}
+ui.civ.status	Settlement status is permanent: it stays even if an outpost falls.
+ui.civ.course_head	Settlement course
+ui.civ.course_hint	Choose what everyone focuses on. One course at a time, you can change it every {0} h.
+ui.civ.course_set	Choose
+ui.civ.course_now	Active
+ui.civ.course_none	No course yet: choose the first one right now.
+ui.civ.course_wait	You can change the course in {0}
+ui.civ.course_free	You can change the course.
+ui.civ.course_confirm	Set the course to "{0}"?\nYou can choose the next one in {1} h.
+ui.civ.toast_ready	All conditions are met: name your settlement!
+ui.civ.toast_founded	{0} is founded! Choose a course.
+ui.civ.journal	The flag went up at the gate. This is now the settlement of {0}.
+ui.civ.sign_caption	SETTLEMENT
+ui.civ.sign_people	Residents: {0}
+ui.civ.hq_head	Settlement: {0}
+ui.civ.hq_info	Five conditions, and the farm becomes a settlement. See what is left to do.
+ui.civ.hq_button	Conditions
+ui.civ.hq_open	Settlement
+ui.civ.hq_course	Course: {0}
+ui.civ.hq_no_course	No course chosen yet
+ui.civ.debug_open	New Civilization (debug)
+guide.civilization.title	New Civilization
+guide.civilization.why	The farm becomes a settlement with its own name, a sign at the gate and a flag. The status is permanent.
+guide.civilization.do	Look at the five conditions: each one says what you have and what to do. Green means done.\nOutposts keep falling? Give the people there weapons and armor and press "Fortify" in the Headquarters. With a level 4 Headquarters, attacks on outposts never go above 20.\nAll green? Press "Found the settlement" and pick a name.\nThen choose a course: Builders, Harvest, Shield or Roads. One at a time, you can change it every 12 hours.\nOpen the settlement window from the Headquarters or by tapping the sign at the gate.
 ui.stand.hq_head	The Last Stand
 ui.stand.hq_info	The big horde is heading for the farm. Check that everything is ready and start the fight when you decide.
 ui.stand.hq_button	To the stand

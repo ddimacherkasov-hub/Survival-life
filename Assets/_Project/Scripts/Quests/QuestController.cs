@@ -664,6 +664,9 @@ namespace SurvivalLife.Quests
                     target = 1;
                     current = camp.survivors.Exists(s => s != null && s.IsManager) ? 1 : 0;
                     break;
+                case QuestGoalType.Civilization:
+                    current = camp.legacy.civ.founded ? target : CivilizationGoals.CountDone();
+                    break;
             }
             current = Mathf.Clamp(current, 0, target);
         }
@@ -822,6 +825,8 @@ namespace SurvivalLife.Quests
                     return Loc.Format("ui.quests.goal.outposts", current, target);
                 case QuestGoalType.Manager:
                     return Loc.Format("ui.quests.goal.manager", current, target);
+                case QuestGoalType.Civilization:
+                    return Loc.Format("ui.quests.goal.civilization", current, target);
             }
             return string.Empty;
         }

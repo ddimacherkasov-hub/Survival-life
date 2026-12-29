@@ -52,7 +52,7 @@ namespace SurvivalLife.Camp
             item != null && item.category == ItemCategory.Food ? ManagerBonus(SurvivorStat.Endurance) : 0f;
 
         /// <summary>Сколько строить уровень, если начать сейчас.</summary>
-        public float BuildSeconds(BuildingLevel level) => level.buildTimeSeconds / (1f + ManagerBonus(SurvivorStat.Strength));
+        public float BuildSeconds(BuildingLevel level) => level.buildTimeSeconds / ((1f + ManagerBonus(SurvivorStat.Strength)) * (1f + CourseBonus(SettlementCourse.Build)));
 
         /// <summary>Назначить того, кого выбрал игрок. Прежний управляющий освобождается, новый уходит со своего места.</summary>
         public bool TryAppointManager(SurvivorState survivor)

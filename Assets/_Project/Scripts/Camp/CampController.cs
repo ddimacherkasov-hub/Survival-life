@@ -248,7 +248,7 @@ namespace SurvivalLife.Camp
             {
                 Item = level.producedItem,
                 SeasonFactor = season,
-                PerHour = level.producedPerHour * (1f + WorkBonus(lot)) * (1f + ManagerFoodBonus(level.producedItem)) * season,
+                PerHour = level.producedPerHour * (1f + WorkBonus(lot)) * (1f + ManagerFoodBonus(level.producedItem)) * (1f + CourseBonus(SettlementCourse.Harvest)) * season,
                 Capacity = level.productionCapacity,
                 Stored = Mathf.FloorToInt(state.stored),
             };
@@ -1431,7 +1431,7 @@ namespace SurvivalLife.Camp
         public float CraftTime(BuildingLot lot, CraftRecipe recipe)
         {
             // Работники, верстак в Доме и толковый управляющий
-            return recipe == null ? 0f : recipe.craftTimeSeconds / ((1f + WorkBonus(lot) + FurnitureCraftBonus) * (1f + ManagerBonus(SurvivorStat.Wits)));
+            return recipe == null ? 0f : recipe.craftTimeSeconds / ((1f + WorkBonus(lot) + FurnitureCraftBonus) * (1f + ManagerBonus(SurvivorStat.Wits)) * (1f + CourseBonus(SettlementCourse.Build)));
         }
 
         /// <summary>Кого посоветовать на эту работу: свободный с лучшим подходящим статом. null — некого.</summary>

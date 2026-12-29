@@ -300,8 +300,8 @@ namespace SurvivalLife.UI
             // Аванпосты: сколько держим из скольких (штаб на заставе)
             if (outposts != null && outposts.HasHq)
             {
-                builder.Append('\n').Append(Loc.Format("ui.outposts.summary", outposts.All.Count, outposts.Slots,
-                    outposts.Settings.outpostIncomeHours.ToString("0.#"), outposts.Settings.outpostAttackHours.ToString("0.#")));
+                builder.Append('\n').Append(Loc.Format(outposts.ThreatCap > 0 ? "ui.outposts.summary_cap" : "ui.outposts.summary", outposts.All.Count, outposts.Slots,
+                    outposts.Settings.outpostIncomeHours.ToString("0.#"), outposts.Settings.outpostAttackHours.ToString("0.#"), outposts.ThreatCap));
             }
             foreach (string notice in notices)
             {

@@ -228,8 +228,9 @@ namespace SurvivalLife.Camp
                 {
                     continue;
                 }
-                int added = Session.AddToStash(stack.item, stack.count * times);
-                lost += stack.count * times - added;
+                int count = Mathf.RoundToInt(stack.count * times * (1f + camp.CourseBonus(SettlementCourse.Roads)));
+                int added = Session.AddToStash(stack.item, count);
+                lost += count - added;
                 if (added > 0)
                 {
                     parts.Add(Loc.Get(stack.item.nameKey) + " +" + added);

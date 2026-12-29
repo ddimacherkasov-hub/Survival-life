@@ -14,6 +14,13 @@ _Обновлено: 29.12.2026. Коротко, что нового, — [`CHAN
 ## Что дальше (план с 25.12.2026)
 По порядку, по одному шагу. Взялся за шаг или закончил — отметь здесь.
 
+- [x] **«Новая цивилизация»** (29.12, ddimacherkasov-hub; готово, ещё не на GitHub). Последнее задание базы после «Последнего рубежа»: `legacy_civilization`, числа и курсы — `Resources/Civilization.asset` (**Survival Life → Civilization → Build**).
+  - Пять условий (`Camp/CivilizationGoals.cs`): Штаб 4, пять аванпостов с укреплениями 3, управляющий, оборона фермы (забор 4, 8 турелей, 3 охранника), отбитый рубеж. Потом игрок сам даёт имя.
+  - Штаб 4: `outpostThreatCap` 20, выше натиск на точки не растёт. Обычный человек с укреплениями 3 держит точку сколько угодно; без предела любая точка падала примерно за неделю.
+  - Курс поселения: один из четырёх, менять раз в 12 ч. Прибавки — только через `CampController.CourseBonus`.
+  - Новых регионов нет, и в текстах про них ни слова. Для них готов признак `legacy.civ.founded`.
+  - Файлы зоны базы (LoGGerty): `CampController.cs`, `CampController.Manager.cs`, `CampController.Projects.cs`, `CampState.cs`, `BuildingData.cs`, `LegacyController.cs`, `OutpostController.cs`, `QuestController.cs`, `QuestData.cs`, `BuildingsMenu.cs`, `QuestsMenu.cs`, `LotInfoPanel.cs`, `ExpeditionsWindow.cs`, `B_Hq.asset`. Сцены не менялись: знак у ворот и окно ставят себя сами.
+  - Сохранение — версия 48 (`legacy.civ`). На телефоне и в готовой сборке не проверено.
 - [x] **«Последний рубеж»** (29.12, ddimacherkasov-hub; на GitHub). Сюжетный бой после «Наследия выживших»: задание `legacy_last_stand`, числа — `Resources/LastStand.asset` (**Survival Life → Last Stand → Build**). Правила — `02_Design/Night_Attacks.md`, «Последний рубеж».
   - Резервного отряда нет (решение ddimacherkasov-hub): дерутся Вилли, охрана и турели. Отступления вглубь базы и разрушения построек тоже нет, это для «Красной зоны».
   - Звуки: места готовы, файлов пока нет, играют запасные. Список — там же, в `Night_Attacks.md`.

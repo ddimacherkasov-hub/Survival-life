@@ -19,6 +19,8 @@ namespace SurvivalLife.Save
         public int HeroLevel;
         public int Survivors;
         public int Raids;
+        /// <summary>Имя поселения («Новая цивилизация»); null — ещё не основано.</summary>
+        public string Settlement;
         /// <summary>Номер суток с начала календаря, 0 — первые.</summary>
         public int DayIndex;
         /// <summary>Пройденные локации по порядку.</summary>
@@ -172,6 +174,8 @@ namespace SurvivalLife.Save
                 Survivors = camp.survivors?.Count ?? 0,
                 Raids = GameSession.StatOf(camp, GameSession.StatRaids),
                 Played = PlayedAt(path),
+                Settlement = camp.legacy?.civ is { founded: true } civ
+                    ? string.IsNullOrEmpty(civ.name) ? Localization.Loc.Get("civ.default_name") : civ.name : null,
             };
             if (camp.calendarStartUtcTicks > 0)
             {

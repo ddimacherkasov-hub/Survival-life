@@ -61,7 +61,8 @@ namespace SurvivalLife.Save
         // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
         // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
         // 47 — + «Последний рубеж» (legacy.stand: предупреждали ли, начатый бой, победа) и его отчёт (NightAttackReport.stand); в старых — не начат
-        private const int SaveVersion = 47;
+        // 48 — + «Новая цивилизация» (legacy.civ: основано ли поселение, имя, курс); в старых — ещё не основано
+        private const int SaveVersion = 48;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -472,6 +473,8 @@ namespace SurvivalLife.Save
         public const string StatDeliveries = "deliveries";
         /// <summary>«Последний рубеж» отбит.</summary>
         public const string StatLastStand = "last_stand";
+        /// <summary>«Новая цивилизация»: поселение основано.</summary>
+        public const string StatCivilization = "civilization";
         /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
         public const string StatRaidsSurvivedAtPrefix = StatRaidsSurvived + ":";
 
@@ -1077,6 +1080,7 @@ namespace SurvivalLife.Save
                 Camp.legacy ??= new LegacyState(); // до версии 44 (союзники)
                 Camp.legacy.allies ??= new List<AllyState>();
                 Camp.legacy.stand ??= new LastStandState(); // до версии 47
+                Camp.legacy.civ ??= new CivilizationState(); // до версии 48
                 Camp.legacy.stand.battle ??= new NightAttackState();
                 Camp.legacy.stand.battle.battleSilent ??= new List<string>();
                 Camp.legacy.stand.battle.draft ??= new NightAttackReport();

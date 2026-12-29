@@ -162,6 +162,10 @@ namespace SurvivalLife.UI
             text.AppendLine(Loc.Format("ui.clock.season", Loc.Get(season.nameKey), info.DayIndex % days + 1, days, info.DayIndex / (days * 4) + 1));
             text.AppendLine(Loc.Format("ui.slots.hero", info.HeroLevel));
             text.AppendLine(Loc.Format("ui.slots.camp", info.Survivors, info.Raids));
+            if (info.Settlement != null)
+            {
+                text.AppendLine(Loc.Format("ui.slots.settlement", info.Settlement));
+            }
             if (info.Goal != null)
             {
                 text.AppendLine(Loc.Format("ui.slots.goal", Loc.Get(info.Goal.titleKey)));

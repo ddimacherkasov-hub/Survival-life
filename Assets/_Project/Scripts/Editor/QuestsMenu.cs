@@ -319,6 +319,17 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatLastStand } },
                     Rewards = new[] { ("parts", 30), ("metal", 40), ("serum", 2), ("medkit", 5), ("ammo_rifle_ap", 60) },
                 },
+                new Spec
+                {
+                    Id = CivilizationSettings.QuestId, DevName = "Новая цивилизация", File = "Q_Legacy_7_Civilization", Order = 206,
+                    Record = true, Requires = new[] { LastStandSettings.QuestId }, RewardMood = 40f,
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.Civilization, count = CivilizationGoals.Count },
+                        new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatCivilization },
+                    },
+                    Rewards = new[] { ("wood", 60), ("metal", 60), ("parts", 40), ("medkit", 5), ("serum", 3) },
+                },
 
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
                 new Spec

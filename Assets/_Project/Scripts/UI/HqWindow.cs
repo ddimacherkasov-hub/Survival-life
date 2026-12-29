@@ -22,7 +22,7 @@ namespace SurvivalLife.UI
         private const float Inner = Width - 90f;
         private const float RowHeight = 124f, RowGap = 10f, HeadHeight = 50f;
         private const float Top = 78f, Bottom = 116f, MaxView = 740f;
-        private const float ButtonWidth = 244f;
+        private const float ButtonWidth = 244f, ButtonWidthSmall = 192f;
 
         /// <summary>Строка окна: заголовок раздела (Info = null) или дело с кнопками.</summary>
         private class Line
@@ -123,6 +123,7 @@ namespace SurvivalLife.UI
         private List<Line> Lines()
         {
             var lines = new List<Line>();
+            AddSettlement(lines);
             var stand = FindAnyObjectByType<LastStandWindow>();
             if (stand != null && stand.IsWaiting)
             {
@@ -147,6 +148,28 @@ namespace SurvivalLife.UI
             more.Buttons.Add((Loc.Get("ui.hq.to_trips"), OpenTrips, true));
             lines.Add(more);
             return lines;
+        }
+
+        /// <summary>«Новая цивилизация»: пока основываем — сколько условий готово, потом — поселение и его курс.</summary>
+        private void AddSettlement(List<Line> lines)
+        {
+            var window = FindAnyObjectByType<CivilizationWindow>();
+            if (window == null || !window.IsAvailable)
+            {
+                return;
+            }
+            bool founded = camp.IsSettlement;
+            lines.Add(new Line { Head = founded ? Loc.Format("ui.civ.hq_head", camp.SettlementName) : Loc.Get("quest.legacy_civilization.title") });
+            var line = new Line
+            {
+                Lit = true,
+                Info = () => founded
+                    ? Big(camp.Course != null ? Loc.Format("ui.civ.hq_course", Loc.Get("civ.course." + camp.Course.id + ".name")) : Loc.Get("ui.civ.hq_no_course")) +
+                      "\n" + Loc.Format("ui.civ.people", camp.Population)
+                    : Big(Loc.Format("ui.civ.total", CivilizationGoals.CountDone(), CivilizationGoals.Count)) + "\n" + Loc.Get("ui.civ.hq_info"),
+            };
+            line.Buttons.Add((Loc.Get(founded ? "ui.civ.hq_open" : "ui.civ.hq_button"), window.Open, true));
+            lines.Add(line);
         }
 
         private Line ManagerLine()
@@ -222,9 +245,17 @@ namespace SurvivalLife.UI
                     {
                         who += " · " + Loc.Format("ui.hq.outpost_help", string.Join(", ", helpers.ConvertAll(h => h.DisplayName)));
                     }
+                    if (outpost.fort < outposts.MaxFort)
+                    {
+                        who += "\n" + Loc.Format("ui.hq.outpost_fort", UiFormat.Cost(outposts.FortCost(outpost), session, true));
+                    }
                     return Big(outposts.LocationName(outpost)) + "\n" + (defense >= threat ? fight : UiFormat.Warning(fight + ". " + Loc.Get("ui.hq.outpost_weak"))) + "\n" + who;
                 },
             };
+            if (outpost.fort < outposts.MaxFort)
+            {
+                line.Buttons.Add((Loc.Get("ui.outposts.fortify"), () => outposts.TryFortify(outpost), outposts.CheckFortify(outpost) == null));
+            }
             if (helpers.Count < outposts.MaxHelpers)
             {
                 line.Buttons.Add((Loc.Get("ui.hq.help"), () => Picker.OpenHelp(outpost), outposts.CheckHelp(outpost) == null));
@@ -370,10 +401,11 @@ namespace SurvivalLife.UI
                 UiSkin.Set(plate, UiPlate.Kind.Row, 5f, false);
                 Place((RectTransform)go.transform, y, new Vector2(Inner, RowHeight));
                 y += RowHeight + RowGap;
+                float buttonWidth = line.Buttons.Count > 2 ? ButtonWidthSmall : ButtonWidth;
                 for (int i = 0; i < line.Buttons.Count; i++)
                 {
                     var (text, act, on) = line.Buttons[i];
-                    Button button = MenuUi.Button(go.transform, "Button" + i, text, Vector2.zero, new Vector2(ButtonWidth, 80f), () =>
+                    Button button = MenuUi.Button(go.transform, "Button" + i, text, Vector2.zero, new Vector2(buttonWidth, 80f), () =>
                     {
                         act();
                         if (IsOpen)
@@ -383,14 +415,14 @@ namespace SurvivalLife.UI
                     }, null, 26);
                     button.interactable = on;
                     MenuUi.Rect(button.gameObject, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                        new Vector2(-14f - (line.Buttons.Count - 1 - i) * (ButtonWidth + 10f), 0f), new Vector2(ButtonWidth, 80f));
+                        new Vector2(-14f - (line.Buttons.Count - 1 - i) * (buttonWidth + 10f), 0f), new Vector2(buttonWidth, 80f));
                 }
                 Text info = MenuUi.Label(go.transform, "Info", string.Empty, 23, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one);
                 info.supportRichText = true;
                 info.resizeTextForBestFit = true; // длинные переводы — мельче, но целиком
                 info.resizeTextMinSize = 16;
                 info.resizeTextMaxSize = 23;
-                float width = Inner - 40f - line.Buttons.Count * (ButtonWidth + 12f);
+                float width = Inner - 40f - line.Buttons.Count * (buttonWidth + 12f);
                 MenuUi.Rect(info.gameObject, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(width, RowHeight - 8f));
                 live.Add((info, line.Info));
             }

@@ -19,7 +19,9 @@ MonoBehaviour:
   category: 5
   lotSize: 4
   maxCount: 1
+  extraPerHomeLevel: 0
   builtAtStart: 0
+  retired: 0
   requirements: []
   levels:
   - cost:
@@ -43,7 +45,9 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 0
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -63,6 +67,10 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 1
+    outpostThreatCap: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   - cost:
     - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
       count: 60
@@ -84,7 +92,9 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 0
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -104,6 +114,10 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 2
+    outpostThreatCap: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   - cost:
     - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
       count: 90
@@ -125,7 +139,9 @@ MonoBehaviour:
     survivorSlots: 0
     interiorWidth: 0
     interiorHeight: 0
+    interiorBeds: 0
     defenseHealth: 0
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -145,6 +161,59 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 3
+    outpostThreatCap: 0
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
+  - cost:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 60
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 110
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 45
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 25
+    buildTimeSeconds: 3600
+    requiredHomeLevel: 0
+    model: {fileID: 5446802454543512345, guid: 6471e22edc6c41445a080338baa9ff47, type: 3}
+    storageCapacity: 0
+    foodCapacity: 0
+    waterCapacity: 0
+    ammoCapacity: 0
+    buildSlots: 0
+    producedItem: {fileID: 0}
+    producedPerHour: 0
+    productionCapacity: 0
+    survivorSlots: 0
+    interiorWidth: 0
+    interiorHeight: 0
+    interiorBeds: 0
+    defenseHealth: 0
+    fenceHealth: 0
+    defensePower: 0
+    ammoItem: {fileID: 0}
+    ammoPerAttack: 0
+    raidFireFactor: 0
+    turretStyle: 0
+    trainMaxAim: 0
+    trainCost: []
+    trainCooldownHours: 0
+    tripSpeedBonus: 0
+    tripLootBonus: 0
+    tripInjuryReduction: 0
+    tripFuel: 0
+    guardFireBonus: 0
+    warnBonusHours: 0
+    hordeReduction: 0
+    upkeepPerAttack: []
+    traderIntervalFactor: 0
+    traderExtraBarters: 0
+    outpostSlots: 5
+    outpostThreatCap: 20
+    injuryTimeFactor: 0
+    healsHero: 0
+    heroHealCost: []
   branches: []
   recipes: []
   interiorFurniture: []

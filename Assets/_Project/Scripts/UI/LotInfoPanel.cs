@@ -984,6 +984,10 @@ namespace SurvivalLife.UI
             {
                 parts.Add(Loc.Format("ui.outpost.slots", level.outpostSlots));
             }
+            if (level.outpostThreatCap > 0)
+            {
+                parts.Add(Loc.Format("ui.outpost.threat_cap", level.outpostThreatCap));
+            }
             return string.Join(", ", parts);
         }
 

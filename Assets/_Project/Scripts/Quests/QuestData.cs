@@ -67,6 +67,8 @@ namespace SurvivalLife.Quests
         Outposts,
         /// <summary>Назначен управляющий фермой.</summary>
         Manager,
+        /// <summary>«Новая цивилизация»: выполнено count условий поселения (CivilizationGoals).</summary>
+        Civilization,
     }
 
     [Serializable]

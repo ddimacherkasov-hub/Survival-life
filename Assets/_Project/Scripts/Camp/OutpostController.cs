@@ -181,16 +181,26 @@ namespace SurvivalLife.Camp
         // ---------- Оборона ----------
 
         /// <summary>Сила следующего нападения.</summary>
-        public int Threat(OutpostState outpost) =>
-            Settings != null ? Settings.outpostBaseThreat + Settings.outpostThreatPerAttack * outpost.attacks : 0;
+        public int Threat(OutpostState outpost)
+        {
+            int threat = Settings != null ? Settings.outpostBaseThreat + Settings.outpostThreatPerAttack * outpost.attacks : 0;
+            int cap = camp.OutpostThreatCap;
+            return cap > 0 ? Mathf.Min(threat, cap) : threat;
+        }
+
+        /// <summary>Аванпост оборудован: укрепления не ниже нужных для «Новой цивилизации».</summary>
+        public int CountEquipped(int fort) => Outposts.FindAll(o => o != null && o.fort >= fort).Count;
 
         /// <summary>Оборона: гарнизон (как охрана, с вещами), отряд на помощь и укрепления.</summary>
         public int Defense(OutpostState outpost)
         {
             int power = camp.GuardPower(Garrison(outpost)) + (Settings != null ? Settings.outpostFortPower * outpost.fort : 0);
             Helpers(outpost).ForEach(s => power += camp.GuardPower(s));
-            return power;
+            return power + camp.CourseOutpostPower;
         }
+
+        /// <summary>Выше этого натиск не растёт (Штаб 4). 0 — предела нет.</summary>
+        public int ThreatCap => camp != null ? camp.OutpostThreatCap : 0;
 
         public int MaxFort => Settings != null ? Settings.outpostMaxFort : 0;
 
@@ -341,7 +351,7 @@ namespace SurvivalLife.Camp
             {
                 return 0;
             }
-            float factor = Settings.outpostLootFactor *
+            float factor = Settings.outpostLootFactor * (1f + camp.CourseBonus(SettlementCourse.Roads)) *
                            (1f + Settings.lootPerEndurance * camp.StatWithGear(garrison, SurvivorStat.Endurance));
             int lost = 0;
             foreach (ItemStack stack in route.loot.Roll())

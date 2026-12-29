@@ -138,6 +138,8 @@ namespace SurvivalLife.Camp
         [Min(0)] public int traderExtraBarters;
         [Tooltip("Штаб: сколько аванпостов на локациях можно держать")]
         [Min(0)] public int outpostSlots;
+        [Tooltip("Штаб: выше этого натиск на аванпосты не растёт (рации на точках). 0 — растёт без предела")]
+        [Min(0)] public int outpostThreatCap;
         [Tooltip("Лазарет: какую долю обычного времени лежат раненые (0.5 — вдвое быстрее). 0 — не влияет")]
         [Range(0f, 1f)] public float injuryTimeFactor;
         [Tooltip("Лазарет: лечит Вилли, за один раз до полного здоровья")]
