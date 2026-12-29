@@ -1,5 +1,6 @@
 // Кислота: густая едкая жижа со струями, пеной, живыми пузырями, бликом солнца и отражением неба; вокруг — разъеденная земля и капли.
-// _Shape: 0 — бассейн (uv — метры от середины, uv2 — половина размера; отрицательная ширина — круглый бассейн), 1 — лужа с рваным краем (диск HazardZone).
+// _Shape: 0 — бассейн (uv — метры от середины, uv2 — половина размера; отрицательная ширина — круглый бассейн), 1 — лужа с рваным краем (диск HazardZone),
+// 2 — готовое пятно любой формы (ToxicPuddle): uv — куда глубже, uv2.x — сколько метров до края.
 // Радиус лужи берётся из размера диска, поэтому растекание и высыхание видны сами собой. Своё слабое свечение — чтобы кислоту было видно в тени.
 // Пять выборок маленьких текстур, пузыри считаются без текстур — годится для слабых телефонов.
 Shader "SurvivalLife/AcidSurface"
@@ -15,7 +16,7 @@ Shader "SurvivalLife/AcidSurface"
         _Froth ("Froth", Color) = (0.800, 0.860, 0.420, 1)
         _Glow ("Own light", Range(0, 1)) = 0.34
         _Foam ("Amount of froth", Range(0, 1)) = 0.5
-        _Shape ("0 basin, 1 puddle", Float) = 1
+        _Shape ("0 basin, 1 puddle, 2 baked shape", Float) = 1
     }
     SubShader
     {
@@ -56,7 +57,7 @@ Shader "SurvivalLife/AcidSurface"
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 float3 centre = TransformObjectToWorld(float3(0, 0, 0));
                 float size = length(TransformObjectToWorldDir(float3(1, 0, 0), false)) * 0.5;
-                o.place = _Shape < 0.5 ? float4(input.uv, input.uv2) : float4(o.positionWS.xz - centre.xz, size, 0);
+                o.place = _Shape < 0.5 || _Shape > 1.5 ? float4(input.uv, input.uv2) : float4(o.positionWS.xz - centre.xz, size, 0);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -90,6 +91,11 @@ Shader "SurvivalLife/AcidSurface"
                     if (i.place.z < 0) { float r = max(length(i.place.xy), 0.001); rim = -i.place.z - r; uphill = -i.place.xy / r; }
                     else { float2 far = i.place.zw - abs(i.place.xy); rim = min(far.x, far.y); uphill = far.x < far.y ? float2(-sign(i.place.x), 0) : float2(0, -sign(i.place.y)); }
                     rim += 0.04 + (b.a - 0.5) * 0.10;
+                }
+                else if (_Shape > 1.5)
+                {
+                    rim = i.place.z + (outline.r - 0.5) * 0.70 + (a.a - 0.5) * 0.10;
+                    uphill = i.place.xy + (outline.gb - 0.5) * 2.0;
                 }
                 else
                 {
@@ -149,7 +155,7 @@ Shader "SurvivalLife/AcidSurface"
                 half body = smoothstep(0.0, 0.03, rim);
                 half soak = smoothstep(-soakWidth, 0.0, rim); // разъеденная земля вокруг: тёмная кайма, дальше желтоватый налёт
                 half3 eaten = GroundLight(lerp(half3(0.16, 0.17, 0.055), half3(0.030, 0.038, 0.012), smoothstep(0.35, 0.9, soak)), i.positionWS, i.positionCS, i.fog);
-                half fade = _Shape < 0.5 ? 1 : saturate(i.place.z * 1.5);
+                half fade = _Shape < 0.5 || _Shape > 1.5 ? 1 : saturate(i.place.z * 1.5);
                 return half4(lerp(eaten, lit, body), lerp(soak * (0.45 + 0.35 * froth), 0.985, body) * fade);
             }
             ENDHLSL

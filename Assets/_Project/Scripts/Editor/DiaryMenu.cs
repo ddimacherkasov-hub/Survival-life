@@ -21,10 +21,10 @@ namespace SurvivalLife.EditorTools
         // Порядок на странице: от обычных к редким, в конце — люди
         private static readonly string[] Zombies =
         {
-            "Z_Walker", "Z_Runner", "Z_Brute", "Z_Police", "Z_Armored", "Z_Spitter", "Z_Charred", "Z_Larva", "Z_Animator", "Z_Roadman", "Z_Ram",
+            "Z_Walker", "Z_Runner", "Z_Brute", "Z_Police", "Z_Armored", "Z_Spitter", "Z_Charred", "Z_Larva", "Z_Animator", "Z_Worker", "Z_Roadman", "Z_Ram",
         };
 
-        private static readonly string[] Raiders = { "R_shooter", "R_brawler", "R_sniper" };
+        private static readonly string[] Raiders = { "R_shooter", "R_brawler", "R_sniper", "R_CompanyShooter", "R_CompanyBrawler", "R_CompanySniper" };
 
         private static readonly (string asset, string location)[] Bosses =
         {

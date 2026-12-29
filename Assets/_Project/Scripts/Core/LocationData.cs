@@ -38,6 +38,9 @@ namespace SurvivalLife.Core
         [Tooltip("Только один раз: вернулся живым — локация закрыта насовсем (учебная ферма)")]
         public bool oneTime;
 
+        [Tooltip("Пока не открыта — её нет в списке совсем (места после финала: не выдавать их раньше времени)")]
+        public bool hiddenUntilOpen;
+
         public bool HasBoss => !string.IsNullOrEmpty(bossNameKey);
 
         /// <summary>Сцена есть и добавлена в Build Settings — можно загрузить.</summary>

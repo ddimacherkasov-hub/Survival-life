@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a95e3e907aa74498bad1a5473c75cc5c, type: 3}
+  m_Name: R_CompanySniper
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.RaiderData
+  id: company_sniper
+  devName: "\u0421\u043D\u0430\u0439\u043F\u0435\u0440 \u0440\u043E\u0442\u044B"
+  nameKey: enemy.company_sniper.name
+  role: 2
+  ownArmy: 1
+  maxHealth: 85
+  aimPriority: 1.2
+  armor: 0.1
+  retreatHealthFraction: 0.35
+  walkSpeed: 2
+  runSpeed: 3.6
+  sightDistance: 34
+  sightAngle: 140
+  hearingMultiplier: 1.2
+  damage: 42
+  pellets: 1
+  fireRate: 0.42
+  burstSize: 1
+  magazineSize: 5
+  reloadTime: 2.4
+  spreadAngle: 0.7
+  range: 43
+  preferredMinRange: 16
+  preferredMaxRange: 34
+  bulletSpeed: 45
+  aimTime: 1.3
+  shotNoiseRadius: 18
+  grenadeChance: 0
+  grenadeCooldown: 12
+  lootTable: {fileID: 11400000, guid: 8b04d6518a3aaee42894390d0745b9d1, type: 2}
+  dropChance: 0.85
+  xpReward: 34
+  bodyColor: {r: 0.24, g: 0.24, b: 0.2, a: 1}
+  accentColor: {r: 0.62, g: 0.42, b: 0.12, a: 1}
+  scale: 0.95
+  skin: {fileID: 11400000, guid: e2bbfeaa1dc52b64a93110b18377957d, type: 2}
+  heldWeapon: {fileID: 0}
+  muzzleFlash: {fileID: 1663217614791942143, guid: 2dc35a48cd481c04b93845db33cd57fd, type: 3}
+  shellEject: {fileID: 4768173282930985455, guid: 133bd5efb13ffec43909526f73d9f6b2, type: 3}

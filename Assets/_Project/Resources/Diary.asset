@@ -52,6 +52,10 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 1ba679d6d2e0510468869730d4c62b49, type: 3}
     bossLocationId: 
+  - zombie: {fileID: 11400000, guid: ae9325169b9513c4bb521773dcf81c0c, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: a69a7c3ed9602e04798fa3f016b8d85a, type: 3}
+    bossLocationId: 
   - zombie: {fileID: 11400000, guid: cf0c27694ee32514d933c16d2454b68a, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: e9359d4cea82feb4b8bd510c268c03a5, type: 3}
@@ -71,6 +75,18 @@ MonoBehaviour:
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: 90e7ba0903bd3504db7a12fddad8decd, type: 2}
     picture: {fileID: 2800000, guid: 4099e80d3c285a64c93ba33301a33e3f, type: 3}
+    bossLocationId: 
+  - zombie: {fileID: 0}
+    raider: {fileID: 11400000, guid: 417b8b05f3356d242be7f5312789982b, type: 2}
+    picture: {fileID: 2800000, guid: e8aa6c168f4c9fa44a00dc4ad98fb604, type: 3}
+    bossLocationId: 
+  - zombie: {fileID: 0}
+    raider: {fileID: 11400000, guid: d9ba227348ca52a4b9e4848f11e3f56e, type: 2}
+    picture: {fileID: 2800000, guid: fc9bfd8a69c435b44856d22e6e5e7485, type: 3}
+    bossLocationId: 
+  - zombie: {fileID: 0}
+    raider: {fileID: 11400000, guid: cda7db8a5593737459a7222b4ed963b4, type: 2}
+    picture: {fileID: 2800000, guid: 6590cdfc4773fab41a7b37ff7c23f57a, type: 3}
     bossLocationId: 
   bosses:
   - zombie: {fileID: 11400000, guid: 580c8f988380045439fcc8b3f3c9d432, type: 2}

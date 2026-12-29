@@ -131,6 +131,9 @@ namespace SurvivalLife.Audio
                     idleCue = "roadman_idle";
                     pitch = 0.9f;
                     break;
+                case "worker":
+                    pitch = 0.88f; // голос глухой, из-под респиратора
+                    break;
                 case "ram":
                     idleCue = "roadman_idle";
                     hitCue = "hit_metal";

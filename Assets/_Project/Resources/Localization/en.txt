@@ -747,6 +747,10 @@ diary.roadman.text	Roams the whole map on his own. He saw me, roared, called eve
 diary.raider_shooter.text	Alive, which is worse. Fires a burst from cover and ducks to reload. That's when I flank. Sit still too long and a grenade comes over. They hate the dead too, so let them fight.
 diary.raider_brawler.text	Shotgun, and he comes straight at me. Up close it's brutal, from afar the pellets do little. I don't let him near.
 diary.raider_sniper.text	See a red line, get behind a wall: he's already aiming. Once he fires there is time to run closer.
+diary.worker.text	He never left his shift. The hard hat and overalls stop bullets better than skin does. Poison means nothing to him, he is soaked in it. But he burns like the rest.
+diary.company_shooter.text	Not a road bandit but a soldier: gas mask, helmet, a badge with hammers. Shoots straight and holds cover. They expect no guests at the factory, every hall has a post.
+diary.company_brawler.text	A welding mask, iron on the shoulders and a shotgun. He charges straight in, do not stand close. I keep my distance and use armor-piercing rounds.
+diary.company_sniper.text	Sits far away and waits. A hood, a radio, a red beam. See the beam, get behind a machine or a wall. The radio is there for a reason: they are not on their own here.
 diary.boss_brute.text	Hurls scrap at where I stand and at where I'm running: watch the red circles. Get close and he stomps and throws you back. Shots to the legs also make him limp.
 diary.boss_butcher.text	A red strip means he's about to charge along it. Stand in front of a pillar and jump aside. He crashes, gets dizzy, and his armor won't help until he recovers. The hook drags you in.
 diary.boss_screamer.text	Hardly fights on her own: she runs and screams, and the whole hospital comes running. While she shrieks she stands still, so shoot then. There's a gap between the red strips.
@@ -1111,6 +1115,8 @@ location.amusement_park.boss	The Ringmaster
 location.raider_camp.name	Old Quarry
 location.raider_camp.desc	Rascal's gang camp: ledges, machinery, trailers
 location.raider_camp.boss	Rascal
+location.industrial_zone.name	Industrial District
+location.industrial_zone.desc	An abandoned factory: poison puddles, zombie workers and Iron Company marauders
 ui.base.to_raid	RAID
 ui.base.debug_fold	Debug
 ui.base.reset_save	Reset save
@@ -1790,6 +1796,10 @@ enemy.boss_sorvanets.name	Rascal
 enemy.raider_shooter.name	Raider Gunner
 enemy.raider_brawler.name	Raider Brawler
 enemy.raider_sniper.name	Raider Sniper
+enemy.worker.name	Factory Worker
+enemy.company_shooter.name	Company Gunner
+enemy.company_brawler.name	Company Breacher
+enemy.company_sniper.name	Company Sniper
 item.ammo_pistol.name	9 mm Ammo
 item.medkit.name	Medkit
 item.serum.name	Serum
@@ -2255,6 +2265,9 @@ tutorial.tip_boss_butcher.task	The Butcher wears armor
 tutorial.tip_boss_butcher.hint	Normal bullets barely hurt him. Stand in front of a pillar and jump aside when a red strip lights up. He crashes, and for a couple of seconds his armor does not hold: shoot!\nArmor-piercing ammo and grenades work well too. The Workshop makes them.
 tutorial.tip_boss_butcher.remind	Lure the Butcher into a pillar: while he is dizzy, armor won't save him
 tutorial.tip_boss_butcher.stunned	Stunned! His armor is down, shoot!
+tutorial.tip_toxic_puddle.task	Poison puddle ahead
+tutorial.tip_toxic_puddle.hint	In a green puddle you lose health and walk slower. Go around the edge or take the walkway. It hurts enemies too, except the factory workers.
+tutorial.tip_toxic_puddle.remind	Poison puddle: it drains your health. Go around!
 tutorial.survivor_work.more	Follow the arrow to the garden. When you get there, a big button appears below: press it, then "+ Worker", and choose a person.
 tutorial.people_gear.task	Give someone a weapon or armor
 tutorial.people_gear.task.window	Press "Equip"

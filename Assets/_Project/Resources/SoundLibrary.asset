@@ -2544,6 +2544,16 @@ MonoBehaviour:
     - far_crow
     - far_metal
     farPause: {x: 9, y: 22}
+  - locationId: industrial_zone
+    ambience: amb_oil_depot
+    steps: step_concrete
+    far:
+    - far_metal
+    - far_chain
+    - far_creak
+    - far_drip
+    - far_moan
+    farPause: {x: 9, y: 22}
   baseCamp:
     locationId: 
     ambience: amb_base_day

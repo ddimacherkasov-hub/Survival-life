@@ -94,7 +94,10 @@ namespace SurvivalLife.Raid
             }
         }
 
-        private static bool IsCleared => GameSession.Instance.IsLocationPassed(GameSession.Instance.CurrentLocation);
+        private static bool IsCleared => GameSession.Instance.IsLocationPassed(GameSession.Instance.CurrentLocation) || NoBoss;
+
+        /// <summary>Босса, который держит выходы, тут нет — открыты сразу все (кроме учебной фермы).</summary>
+        private static bool NoBoss => GameSession.Instance.CurrentLocation is { HasBoss: false, oneTime: false };
 
         private void Arrange()
         {

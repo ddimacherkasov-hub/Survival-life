@@ -473,7 +473,10 @@ namespace SurvivalLife.UI
 
             RectTransform row = legendRow = Row("Icons", plate, 30f);
             LegendItem(row, exitSprite, "ui.map.legend.exit");
-            LegendItem(row, bossSprite, "ui.map.legend.boss");
+            if (FindAnyObjectByType<BossBase>() != null) // без босса и обещать его не надо
+            {
+                LegendItem(row, bossSprite, "ui.map.legend.boss");
+            }
             LegendItem(row, stashSprite, "ui.map.legend.stash");
             LegendItem(row, crateSprite, "ui.map.legend.crate");
             LegendItem(row, emptySprite, "ui.map.legend.searched");

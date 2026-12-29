@@ -356,6 +356,13 @@ namespace SurvivalLife.EditorTools
                     }
                 }
             }
+            // Места после финала добавились позже: дописать, если их ещё нет
+            if (locations != null && locations.GetById("industrial_zone") is { } industrial && !settings.lootSources.Exists(s => s.location == industrial)
+                && AssetDatabase.LoadAssetAtPath<LootTable>("Assets/_Project/Data/LootTables/LT_Industrial.asset") is { } industrialLoot)
+            {
+                settings.lootSources.Add(new LootSource { location = industrial, loot = industrialLoot });
+                changed = true;
+            }
             // Аванпосты (штаб заставы, 18.12): цены — если ещё не заданы
             if (items != null && settings.outpostCost.Count == 0)
             {

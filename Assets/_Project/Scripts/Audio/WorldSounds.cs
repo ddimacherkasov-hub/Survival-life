@@ -40,6 +40,7 @@ namespace SurvivalLife.Audio
         private readonly List<Noisy> noisy = new List<Noisy>();
         private readonly List<Loop> loops = new List<Loop>();
         private AcidPool[] acidPools = new AcidPool[0];
+        private ToxicPuddle[] puddles = new ToxicPuddle[0];
         private PowerGenerator[] generators = new PowerGenerator[0];
         private ConveyorBelt[] conveyors = new ConveyorBelt[0];
         private AlarmCar[] cars = new AlarmCar[0];
@@ -81,6 +82,7 @@ namespace SurvivalLife.Audio
             noisy.Clear();
             bool raid = scene == SceneKind.Raid;
             acidPools = raid ? FindObjectsByType<AcidPool>() : new AcidPool[0];
+            puddles = raid ? FindObjectsByType<ToxicPuddle>() : new ToxicPuddle[0];
             generators = raid ? FindObjectsByType<PowerGenerator>() : new PowerGenerator[0];
             conveyors = raid ? FindObjectsByType<ConveyorBelt>() : new ConveyorBelt[0];
             cars = raid ? FindObjectsByType<AlarmCar>() : new AlarmCar[0];
@@ -217,6 +219,10 @@ namespace SurvivalLife.Audio
             foreach (AcidPool pool in acidPools)
             {
                 Offer("loop_acid", pool != null ? pool.transform : null);
+            }
+            foreach (ToxicPuddle puddle in puddles)
+            {
+                Offer("loop_acid", puddle != null ? puddle.transform : null);
             }
             foreach (PowerGenerator generator in generators)
             {

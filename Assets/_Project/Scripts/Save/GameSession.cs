@@ -305,7 +305,8 @@ namespace SurvivalLife.Save
 
         /// <summary>Не показывать в выборе рейда: лагерь рейдеров, пока его не нашли.</summary>
         public bool IsLocationHidden(LocationData location) =>
-            location != null && location.id == RaiderCampId && !IsRaiderCampFound;
+            location != null &&
+            (location.id == RaiderCampId && !IsRaiderCampFound || location.hiddenUntilOpen && !IsLocationUnlocked(location));
 
         /// <summary>Одноразовая и уже пройдена (ферма после обучения): больше туда не ходят ни с базы, ни с другой локации.</summary>
         public bool IsLocationFinished(LocationData location) => location != null && location.oneTime && IsLocationPassed(location);

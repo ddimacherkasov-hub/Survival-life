@@ -963,8 +963,11 @@ namespace SurvivalLife.Enemies
                 SurvivalLife.Player.RaidXp.ReportXp(data.xpReward);
                 RaidStats.RecordRaiderKill(data.id);
             }
-            // Угроза банды падает (база учтёт по возвращении)
-            SurvivalLife.Save.GameSession.Instance?.RegisterRaiderKill();
+            // Угроза банды падает (база учтёт по возвращении). Чужая группировка банде не указ
+            if (data == null || !data.ownArmy)
+            {
+                SurvivalLife.Save.GameSession.Instance?.RegisterRaiderKill();
+            }
 
             bool falls = visual != null && visual.PlayDeath();
             if (body != null)

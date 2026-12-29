@@ -30,6 +30,8 @@ namespace SurvivalLife.EditorTools
             public bool Boss;
             /// <summary>Вернулся живым — закрыта насовсем.</summary>
             public bool Once;
+            /// <summary>Пока не открыта — в списке её нет.</summary>
+            public bool Hidden;
         }
 
         // Порядок = сложность. Следующая открывается, когда предыдущая пройдена: побеждён её босс (на ферме босса нет — вернуться живым)
@@ -46,6 +48,8 @@ namespace SurvivalLife.EditorTools
                 new Spec { Id = "amusement_park", DevName = "Луна-парк", Boss = true, After = "treatment_plant", AllRadioParts = true },
                 // Не в цепочке: открывается, когда выжившие выследят лагерь (GameSession.IsRaiderCampFound, 9.5)
                 new Spec { Id = "raider_camp", DevName = "Старый карьер (лагерь рейдеров)", Scene = "Raid_RaiderCamp", Boss = true },
+                // После финала: появляется в списке, когда Луна-парк пройден
+                new Spec { Id = "industrial_zone", DevName = "Промышленный район", Scene = "Raid_Industrial", After = "amusement_park", Hidden = true },
             };
         }
 
@@ -78,6 +82,7 @@ namespace SurvivalLife.EditorTools
                 data.requiredLocationId = spec.After ?? string.Empty;
                 data.requiresAllRadioParts = spec.AllRadioParts;
                 data.oneTime = spec.Once;
+                data.hiddenUntilOpen = spec.Hidden;
                 data.radioPartReward = Item(items, spec.Reward, spec.Id);
                 AssetDatabase.CreateAsset(data, path);
                 created++;

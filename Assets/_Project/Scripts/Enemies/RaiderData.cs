@@ -26,6 +26,8 @@ namespace SurvivalLife.Enemies
         public string devName = "Рейдер";
         public string nameKey = "enemy.raider_shooter.name";
         public RaiderRole role = RaiderRole.Shooter;
+        [Tooltip("Из большой группировки, а не из банды с карьера: угрозу банды лагерю его смерть не снижает")]
+        public bool ownArmy;
 
         [Header("Живучесть")]
         [Min(1f)] public float maxHealth = 70f;

@@ -53,7 +53,40 @@ namespace SurvivalLife.EditorTools
                     Walk = 2f, Run = 3.6f, Sight = 34f, GrenadeChance = 0f, Xp = 20, Scale = 0.95f,
                     Body = new Color(0.30f, 0.36f, 0.24f), Accent = new Color(0.20f, 0.26f, 0.16f),
                 },
+                // «Железная рота» — группировка Промышленного района: крепче и метче обычной банды
+                new RaiderSpec
+                {
+                    Id = "company_shooter", DevName = "Стрелок роты", Role = RaiderRole.Shooter,
+                    Hp = 110f, Armor = 0.25f, Damage = 11f, Pellets = 1, FireRate = 3.4f, Burst = 3, Magazine = 15,
+                    Reload = 1.8f, Spread = 6f, Range = 23f, MinRange = 7f, MaxRange = 17f, AimTime = 0f,
+                    Walk = 2.2f, Run = 4.2f, Sight = 21f, GrenadeChance = 0.4f, Xp = 26, Scale = 1f,
+                    Body = new Color(0.20f, 0.21f, 0.22f), Accent = new Color(0.78f, 0.52f, 0.12f),
+                },
+                new RaiderSpec
+                {
+                    Id = "company_brawler", DevName = "Штурмовик роты", Role = RaiderRole.Brawler,
+                    Hp = 170f, Armor = 0.35f, Damage = 7f, Pellets = 6, FireRate = 0.95f, Burst = 1, Magazine = 5,
+                    Reload = 2.5f, Spread = 17f, Range = 10.5f, MinRange = 0f, MaxRange = 6f, AimTime = 0f,
+                    Walk = 2.4f, Run = 4.8f, Sight = 18f, GrenadeChance = 0.2f, Xp = 32, Scale = 1.12f,
+                    Body = new Color(0.22f, 0.22f, 0.21f), Accent = new Color(0.80f, 0.50f, 0.10f),
+                },
+                new RaiderSpec
+                {
+                    Id = "company_sniper", DevName = "Снайпер роты", Role = RaiderRole.Sniper,
+                    Hp = 85f, Armor = 0.1f, Damage = 42f, Pellets = 1, FireRate = 0.42f, Burst = 1, Magazine = 5,
+                    Reload = 2.4f, Spread = 0.7f, Range = 43f, MinRange = 16f, MaxRange = 34f, AimTime = 1.3f,
+                    Walk = 2f, Run = 3.6f, Sight = 34f, GrenadeChance = 0f, Xp = 34, Scale = 0.95f,
+                    Body = new Color(0.24f, 0.24f, 0.20f), Accent = new Color(0.62f, 0.42f, 0.12f),
+                },
             };
+        }
+
+        /// <summary>raider_shooter → Shooter, company_shooter → CompanyShooter: имена файлов данных и префабов.</summary>
+        private static string RaiderFile(string id)
+        {
+            string role = id.Substring(id.IndexOf('_') + 1);
+            role = char.ToUpperInvariant(role[0]) + role.Substring(1);
+            return id.StartsWith("raider_") ? role : "Company" + role;
         }
 
         /// <summary>Префабы рейдеров (для засад и лагеря). Ключ — id из RaiderSpecs.</summary>
@@ -66,13 +99,18 @@ namespace SurvivalLife.EditorTools
                 ("medkit", 1, 1, 0.15f), ("grenade", 1, 1, 0.15f),
                 ("rifle_fragment", 1, 1, 0.08f), ("assault_rifle_fragment", 1, 1, 0.08f));
 
+            LootTable companyLoot = SaveLootTable("LT_Company", 1, 2, items,
+                ("ammo_rifle", 8, 16, 1f), ("ammo_rifle_ap", 6, 12, 0.35f), ("ammo_shotgun", 4, 10, 0.5f), ("ammo_pistol_ap", 6, 12, 0.3f),
+                ("bandage", 1, 2, 0.35f), ("medkit", 1, 1, 0.18f), ("grenade", 1, 1, 0.18f), ("parts", 1, 3, 0.4f), ("armor_plate", 1, 1, 0.08f),
+                ("assault_rifle_fragment", 1, 1, 0.1f));
+
             Material bulletMat = GetOrCreateUnlitMaterial("RaiderBullet", new Color(1f, 0.85f, 0.35f));
             Material laserMat = GetOrCreateUnlitMaterial("SniperLaser", new Color(1f, 0.1f, 0.1f));
             MakeLine(laserMat);
             var result = new Dictionary<string, RaiderAI>();
             foreach (RaiderSpec spec in RaiderSpecs())
             {
-                RaiderData data = GetOrCreateRaiderData(spec, loot);
+                RaiderData data = GetOrCreateRaiderData(spec, spec.Id.StartsWith("company_") ? companyLoot : loot);
                 result[spec.Id] = CreateRaiderPrefab(data, pickupPrefab, grenadePrefab, bulletMat, laserMat);
             }
             return result;
@@ -80,7 +118,7 @@ namespace SurvivalLife.EditorTools
 
         private static RaiderData GetOrCreateRaiderData(RaiderSpec spec, LootTable loot)
         {
-            string path = ZombieDataFolder + "/R_" + spec.Id.Substring("raider_".Length) + ".asset";
+            string path = ZombieDataFolder + "/R_" + (spec.Id.StartsWith("raider_") ? spec.Id.Substring("raider_".Length) : RaiderFile(spec.Id)) + ".asset";
             var data = AssetDatabase.LoadAssetAtPath<RaiderData>(path);
             if (data != null)
             {
@@ -114,6 +152,7 @@ namespace SurvivalLife.EditorTools
             data.bodyColor = spec.Body;
             data.accentColor = spec.Accent;
             data.scale = spec.Scale;
+            data.ownArmy = spec.Id.StartsWith("company_");
             AssetDatabase.CreateAsset(data, path);
             AssetDatabase.SaveAssets();
             return data;
@@ -136,7 +175,7 @@ namespace SurvivalLife.EditorTools
             Material bulletMat, Material laserMat)
         {
             float s = data.scale;
-            string name = "P_Raider_" + char.ToUpperInvariant(data.id[7]) + data.id.Substring(8);
+            string name = "P_Raider_" + RaiderFile(data.id);
             Material bodyMat = GetOrCreateMaterial("Raider_" + data.id, data.bodyColor);
             Material accentMat = GetOrCreateMaterial("Raider_" + data.id + "_Accent", data.accentColor);
             Material skinMat = GetOrCreateMaterial("Raider_Skin", new Color(0.80f, 0.62f, 0.50f));

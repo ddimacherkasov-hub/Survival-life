@@ -127,6 +127,7 @@ namespace SurvivalLife.UI
             banner.Grow = true;
             flow = new TutorialFlow(banner, Blocked);
             BossTip.Attach(transform, player);
+            ToxicTip.Attach(transform, player);
             if (Lesson)
             {
                 BuildLesson();

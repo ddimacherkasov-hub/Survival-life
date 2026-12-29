@@ -80,3 +80,5 @@ MonoBehaviour:
     loot: {fileID: 11400000, guid: e508ae573f49f974a9747894454c0f36, type: 2}
   - location: {fileID: 11400000, guid: a9d9dc172c9942540aa9ebfb760b6889, type: 2}
     loot: {fileID: 11400000, guid: 2a938e11333c9bc45a82996db2938533, type: 2}
+  - location: {fileID: 11400000, guid: 3f0b2b6a14ab086489cff0a7116456d8, type: 2}
+    loot: {fileID: 11400000, guid: 0c8582fad8b92b54692d2d601e1e206d, type: 2}

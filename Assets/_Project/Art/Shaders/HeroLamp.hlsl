@@ -10,11 +10,37 @@ float4 _SLLampDir;   // xy — куда светит по земле (X, Z), z �
 half4 _SLLampColor;  // rgb — цвет и сила, a — сила света вокруг героя (доля)
 float _SLLampReach[HERO_LAMP_RAYS]; // докуда достаёт луч: от левого края к правому, м
 
+// Фонари на карте ночью (Raid/NightLamps.cs): ближайшие к герою. Днём и там, где их нет, счётчик — ноль
+#define NIGHT_LAMPS 12
+float _SLNightCount;
+float4 _SLNightPlace[NIGHT_LAMPS];  // xyz — лампа, w — радиус пятна
+float4 _SLNightTint[NIGHT_LAMPS];   // rgb — цвет и сила
+float4 _SLNightAim[NIGHT_LAMPS];    // xy — куда светит прожектор (X, Z), z — косинус половины луча; −2 — светит вокруг
+float4 _SLNightBounds[NIGHT_LAMPS]; // докуда доходит: X и Z от, X и Z до
+
+half3 NightLamps(float3 positionWS, float3 normalWS)
+{
+    half3 light = 0;
+    for (int i = 0; i < (int)_SLNightCount; i++)
+    {
+        float3 way = _SLNightPlace[i].xyz - positionWS;
+        float away = max(length(way.xz), 0.01);
+        float2 inside = step(_SLNightBounds[i].xy, positionWS.xz) * step(positionWS.xz, _SLNightBounds[i].zw);
+        half fade = saturate(1 - away / _SLNightPlace[i].w);
+        fade *= 2 - fade;
+        half beam = smoothstep(_SLNightAim[i].z, _SLNightAim[i].z + 0.05, dot(-way.xz / away, _SLNightAim[i].xy));
+        half facing = 0.12 + 0.88 * saturate(dot(normalWS, normalize(way)) * 1.6);
+        light += _SLNightTint[i].rgb * (fade * beam * facing * inside.x * inside.y);
+    }
+    return light;
+}
+
 half3 HeroLamp(float3 positionWS, float3 normalWS)
 {
+    half3 lamps = _SLNightCount > 0.5 ? NightLamps(positionWS, normalWS) : 0;
     if (_SLLampPos.w <= 0.0)
     {
-        return 0;
+        return lamps;
     }
     float3 way = _SLLampPos.xyz - positionWS;
     float away = max(length(way.xz), 0.01);
@@ -29,6 +55,6 @@ half3 HeroLamp(float3 positionWS, float3 normalWS)
     beam *= fade * (2 - fade);
     half halo = (1 - smoothstep(0.35, 1.0, away / _SLLampDir.w)) * _SLLampColor.a;
     half facing = smoothstep(0.0, 0.15, dot(normalWS, normalize(way)));
-    return _SLLampColor.rgb * (max(beam, halo) * facing);
+    return lamps + _SLLampColor.rgb * (max(beam, halo) * facing);
 }
 #endif

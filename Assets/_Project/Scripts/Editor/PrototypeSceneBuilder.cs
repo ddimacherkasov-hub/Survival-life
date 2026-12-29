@@ -613,6 +613,7 @@ namespace SurvivalLife.EditorTools
                 case "charred": return 15;
                 case "larva": return 2;
                 case "animator": return 12;
+                case "worker": return 14;
                 default: return 5;
             }
         }
@@ -683,6 +684,16 @@ namespace SurvivalLife.EditorTools
                     DropChance = 0.6f, Weight = 1.2f, Scale = 1.15f,
                     Body = new Color(0.90f, 0.45f, 0.65f), Arms = new Color(0.95f, 0.85f, 0.30f),
                     Armor = 0.18f, ArmorColor = new Color(0.95f, 0.85f, 0.30f),
+                },
+                new ZombieSpec
+                {
+                    // Зомби-рабочий с завода: каска и комбинезон держат часть урона, яд ему нипочём. Медленный, но бьёт тяжело
+                    Id = "worker", DevName = "Рабочий", Hp = 110f, AimPriority = 1.1f,
+                    Wander = 1f, Investigate = 2f, Chase = 3.3f, Sight = 12f, SightAngle = 115f, Hearing = 0.8f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.7f, Damage = 20f, Cooldown = 1.3f,
+                    DropChance = 0.65f, Weight = 1.5f, Scale = 1.08f,
+                    Body = new Color(0.55f, 0.42f, 0.20f), Arms = new Color(0.34f, 0.30f, 0.24f),
+                    Armor = 0.22f, AcidMult = 0f, ArmorColor = new Color(0.80f, 0.55f, 0.12f),
                 },
                 new ZombieSpec
                 {

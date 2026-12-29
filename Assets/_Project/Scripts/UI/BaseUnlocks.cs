@@ -118,10 +118,47 @@ namespace SurvivalLife.UI
                 Announce(trade && !wasTrader, "ui.unlock.trader");
                 Announce(hero && !wasHero, "ui.unlock.hero");
             }
+            AnnounceLocations();
             first = false;
             wasSurvivors = people;
             wasTrader = trade;
             wasHero = hero;
+        }
+
+        private const string SeenPrefix = "location_seen:";
+
+        /// <summary>Место после финала открылось: сказать один раз. В старых играх финал уже позади, итога рейда о нём не будет.</summary>
+        private void AnnounceLocations()
+        {
+            if (toast == null || Session.Locations == null)
+            {
+                return;
+            }
+            foreach (Core.LocationData location in Session.Locations.Locations)
+            {
+                if (location != null && location.hiddenUntilOpen && Session.GetStat(SeenPrefix + location.id) == 0 && Session.CanStartRaid(location))
+                {
+                    MarkSeen(location);
+                    toast.Show(Loc.Format("ui.base.location_opened", Loc.Get(location.nameKey)), () =>
+                    {
+                        Session.SelectLocation(location);
+                        var loadout = FindAnyObjectByType<LoadoutWindow>();
+                        if (loadout != null)
+                        {
+                            loadout.Open();
+                        }
+                    });
+                }
+            }
+        }
+
+        /// <summary>О новой локации игрок уже знает (сказал итог рейда или плашка).</summary>
+        public static void MarkSeen(Core.LocationData location)
+        {
+            if (location != null && location.hiddenUntilOpen && GameSession.Instance.GetStat(SeenPrefix + location.id) == 0)
+            {
+                GameSession.Instance.AddStat(SeenPrefix + location.id);
+            }
         }
 
         /// <summary>«Выжившие» открыты: в лагере (кроме деда), у ворот или в гостях кто-то есть или уже был.</summary>

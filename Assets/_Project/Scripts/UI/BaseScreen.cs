@@ -283,6 +283,7 @@ namespace SurvivalLife.UI
                 if (location != null && location.requiredLocationId == passedId && current.IsLocationUnlocked(location))
                 {
                     loot.AddRow("<color=#FFD54F>" + Loc.Format("ui.base.location_opened", Loc.Get(location.nameKey)) + "</color>");
+                    BaseUnlocks.MarkSeen(location);
                 }
             }
         }
