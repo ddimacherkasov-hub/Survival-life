@@ -9,7 +9,7 @@ namespace SurvivalLife.Camp
     public enum MoveCheck
     {
         Ok,
-        /// <summary>Не двигается совсем: Дом, гараж (второго такого места нет) или участок пуст.</summary>
+        /// <summary>Не двигается совсем: второго такого места нет или участок пуст.</summary>
         Fixed,
         /// <summary>Идёт стройка или улучшение.</summary>
         Constructing,
@@ -24,7 +24,8 @@ namespace SurvivalLife.Camp
     }
 
     /// <summary>
-    /// Перестановка построек: бесплатно и сразу, на свободный участок того же типа или местами с другой постройкой.
+    /// Перестановка построек: бесплатно и сразу. Во дворе — куда угодно (<see cref="TryMoveAt"/>), у забора и на заставе —
+    /// на свободный участок того же типа или местами с другой постройкой.
     /// Переезжает всё состояние участка (<see cref="LotState"/>: уровень, поломка, запасы, ловушка, мебель), меняется только
     /// его адрес; работники идут следом. Выбор места — тот же режим, что у новой постройки (<see cref="Placing"/>).
     /// </summary>
@@ -56,9 +57,9 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Двигается ли такая постройка вообще: не Дом, и участков её типа больше одного.</summary>
+        /// <summary>Двигается ли такая постройка вообще: во дворе — любая, у забора и на заставе — если мест её типа больше одного.</summary>
         public bool IsMovable(BuildingLot lot) =>
-            lot != null && !lot.IsEmpty && lot.Building.id != HouseId && lots.Exists(l => l != lot && l.Size == lot.Size);
+            lot != null && !lot.IsEmpty && (IsYardLot(lot) || lots.Exists(l => l != lot && l.Size == lot.Size));
 
         /// <summary>Можно ли снять постройку с места прямо сейчас (без расстояния и без поиска нового места).</summary>
         private MoveCheck CanLift(BuildingLot lot)
@@ -67,6 +68,10 @@ namespace SurvivalLife.Camp
             if (state == null || !IsMovable(lot))
             {
                 return MoveCheck.Fixed;
+            }
+            if (IsYardLot(lot))
+            {
+                return IsUnderAttack ? MoveCheck.Battle : MoveCheck.Ok; // адрес прежний: стройке и крафту переезд не мешает
             }
             if (state.IsConstructing)
             {
@@ -86,11 +91,11 @@ namespace SurvivalLife.Camp
             {
                 return lift;
             }
-            if (!lots.Exists(to => CanMoveTo(lot, to)))
+            if (!IsYardLot(lot) && !lots.Exists(to => CanMoveTo(lot, to)))
             {
                 return MoveCheck.NoPlace;
             }
-            return IsHeroNear(lot) ? MoveCheck.Ok : MoveCheck.TooFar;
+            return IsYardLot(lot) || IsHeroNear(lot) ? MoveCheck.Ok : MoveCheck.TooFar; // во дворе и ставят, и двигают издалека
         }
 
         /// <summary>Подходит ли место: открытый свободный участок того же типа или постройка, с которой можно поменяться.</summary>
@@ -120,6 +125,11 @@ namespace SurvivalLife.Camp
             }
             CancelPlacement();
             Moving = lot;
+            if (IsYardLot(lot))
+            {
+                StartYardPlacing(lot.Building);
+                return true;
+            }
             StartChoosing(lot.Building, lot.Center);
             return true;
         }
@@ -127,6 +137,11 @@ namespace SurvivalLife.Camp
         /// <summary>Пока выбирали место, начался бой — выбор отменяется, окно постройки скажет почему.</summary>
         private void StopMovingIfBlocked()
         {
+            if (Moving == null && IsYardPlacing && IsUnderAttack)
+            {
+                CancelPlacement();
+                return;
+            }
             if (Moving != null && CanLift(Moving) != MoveCheck.Ok)
             {
                 BuildingLot lot = Moving;

@@ -80,6 +80,16 @@ namespace SurvivalLife.Core
         /// <summary>Короткое касание/клик по миру (координаты экрана).</summary>
         public event Action<Vector2> Tapped;
 
+        /// <summary>Нажали на то, что тащат по земле (призрак постройки)? Да — палец ведёт его (<see cref="Grabbed"/>), а не камеру.</summary>
+        public Func<Vector2, bool> GrabAt { get; set; }
+
+        /// <summary>Палец с «грузом» сейчас здесь (координаты экрана).</summary>
+        public event Action<Vector2> Grabbed;
+
+        private bool grabbing;
+        private const float EdgeShare = 0.09f; // у края экрана камера сама едет за «грузом»
+        private const float EdgeSpeed = 0.9f;
+
         public Camera Camera => cam;
         public Vector3 Focus => focus;
 
@@ -281,11 +291,12 @@ namespace SurvivalLife.Core
 
             if (count == 0)
             {
-                if (prevPointerCount > 0 && !dragging && !wasMultiTouch && !pressStartedOverUi)
+                if (prevPointerCount > 0 && !dragging && !grabbing && !wasMultiTouch && !pressStartedOverUi)
                 {
                     Tapped?.Invoke(lastPosition);
                 }
                 dragging = false;
+                grabbing = false;
                 wasMultiTouch = false;
                 pressStartedOverUi = false;
                 prevPointerCount = 0;
@@ -301,11 +312,17 @@ namespace SurvivalLife.Core
                     pressPosition = position;
                     pressStartedOverUi = IsOverUi(position);
                     dragging = false;
+                    grabbing = !pressStartedOverUi && GrabAt != null && GrabAt(position);
                 }
                 else if (prevPointerCount > 1)
                 {
                     // Отпустили один палец из двух — продолжаем от оставшегося без скачка
                     pressPosition = position;
+                }
+                else if (grabbing)
+                {
+                    PushAtEdge(position);
+                    Grabbed?.Invoke(position);
                 }
                 else if (!pressStartedOverUi)
                 {
@@ -328,6 +345,7 @@ namespace SurvivalLife.Core
                 Vector2 middle = (a + b) * 0.5f;
                 float pinch = Vector2.Distance(a, b);
 
+                grabbing = false;
                 if (prevPointerCount < 2)
                 {
                     wasMultiTouch = true;
@@ -419,6 +437,21 @@ namespace SurvivalLife.Core
         }
 
         // ---------- Движение камеры ----------
+
+        /// <summary>«Груз» дотащили до края экрана — камера едет в ту сторону.</summary>
+        private void PushAtEdge(Vector2 position)
+        {
+            float Push(float at, float size) => at < size * EdgeShare ? -1f : at > size * (1f - EdgeShare) ? 1f : 0f;
+            var push = new Vector2(Push(position.x, Screen.width), Push(position.y, Screen.height));
+            if (push == Vector2.zero)
+            {
+                return;
+            }
+            movingToTarget = false;
+            BeginFreeLook();
+            focus += Quaternion.Euler(0f, angles.y, 0f) * new Vector3(push.x, 0f, push.y) * (zoom * EdgeSpeed * Time.unscaledDeltaTime);
+            Apply();
+        }
 
         /// <summary>Сдвиг «хватом»: точка земли под пальцем остаётся под пальцем.</summary>
         private void PanByScreen(Vector2 from, Vector2 to)

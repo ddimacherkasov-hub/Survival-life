@@ -41,6 +41,7 @@ namespace SurvivalLife.Camp
                 return null;
             }
             if (last != null && last.LotId == lot.Id && last.Pose == place.pose && last.Spot < place.spots.Count &&
+                StillThere(lot, last) &&
                 !SpotTaken(lot.Id, last.Spot, figure, assigned))
             {
                 return last;
@@ -61,6 +62,14 @@ namespace SurvivalLife.Camp
                 return new WorkRoute { LotId = lot.Id, Spot = i, Way = way, Yaw = spot.yaw, Pose = place.pose };
             }
             return null;
+        }
+
+        /// <summary>Постройка стоит там же, где стояла, когда прокладывали дорогу (её могли переставить).</summary>
+        private bool StillThere(BuildingLot lot, WorkRoute route)
+        {
+            SurvivorLooks.WorkPlace place = looks != null && !lot.IsEmpty ? looks.PlaceFor(lot.Building.id) : null;
+            return place != null && route.Spot < place.spots.Count &&
+                   (route.Way[0] - lot.Center - place.spots[route.Spot].way[0]).sqrMagnitude < 0.01f;
         }
 
         /// <summary>Место занято. Назначенный игроком важнее: свободный ему уступает.</summary>

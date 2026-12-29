@@ -124,6 +124,7 @@ namespace SurvivalLife.Camp
             if (camp != null)
             {
                 camp.LotChanged += OnLotChanged;
+                camp.YardChanged += OnYardChanged;
             }
             if (rooms != null)
             {
@@ -140,6 +141,7 @@ namespace SurvivalLife.Camp
             if (camp != null)
             {
                 camp.LotChanged -= OnLotChanged;
+                camp.YardChanged -= OnYardChanged;
             }
             if (rooms != null)
             {
@@ -213,6 +215,66 @@ namespace SurvivalLife.Camp
             // Стройка поменяла препятствия — пересобрать сетку чуть позже (несколько изменений подряд — один раз)
             navDirty = true;
             navRebuildAt = Time.unscaledTime + 0.5f;
+        }
+
+        /// <summary>Постройку поставили или передвинули: кто работал внутри — выходит, кто стоял на этом месте — отходит в сторону.</summary>
+        private void OnYardChanged()
+        {
+            if (!navInstance.valid)
+            {
+                return; // база ещё загружается, жители не расставлены
+            }
+            Physics.SyncTransforms();
+            BuildNavMesh();
+            foreach (Figure figure in figures)
+            {
+                if (figure.Activity == Activity.Away || figure.Activity == Activity.Asleep)
+                {
+                    continue;
+                }
+                Vector3 at = figure.Go.transform.position;
+                WorkRoute route = figure.Inside;
+                BuildingLot work = route != null ? camp.GetLot(route.LotId) : null;
+                if (route != null && (work == null || !StillThere(work, route)))
+                {
+                    figure.Route = null;
+                    Free(figure, work != null ? CampController.RectOf(work) : default, at);
+                    continue;
+                }
+                foreach (BuildingLot lot in camp.Lots)
+                {
+                    if (route == null && CampController.IsYardLot(lot) && CampController.RectOf(lot).Contains(new Vector2(at.x, at.z)))
+                    {
+                        Free(figure, CampController.RectOf(lot), at);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Поставить жителя на свободную землю у ближайшего края прямоугольника.</summary>
+        private void Free(Figure figure, Rect rect, Vector3 at)
+        {
+            const float gap = 0.5f;
+            Vector3 best = at;
+            float nearest = float.MaxValue;
+            foreach (Vector3 side in new[]
+                     {
+                         new Vector3(rect.xMin - gap, 0f, at.z), new Vector3(rect.xMax + gap, 0f, at.z),
+                         new Vector3(at.x, 0f, rect.yMin - gap), new Vector3(at.x, 0f, rect.yMax + gap),
+                     })
+            {
+                float distance = (new Vector2(side.x, side.z) - new Vector2(at.x, at.z)).sqrMagnitude;
+                if (rect.width > 0f && rect.Contains(new Vector2(at.x, at.z)) && distance < nearest)
+                {
+                    nearest = distance;
+                    best = side;
+                }
+            }
+            best.y = 0f;
+            StandUp(figure, best);
+            figure.Target = Vector3.zero;
+            figure.Activity = Activity.Walking;
         }
 
         private void OnRoomsChanged()

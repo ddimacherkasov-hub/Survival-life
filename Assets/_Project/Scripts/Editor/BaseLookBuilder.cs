@@ -309,7 +309,7 @@ namespace SurvivalLife.EditorTools
             var sign = AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + "LockSign.prefab");
             GameObject[] traps = new[] { "stakes", "wire" }.Select(id => AssetDatabase.LoadAssetAtPath<GameObject>(BaseFolder + $"Trap_{id}.prefab")).ToArray();
             ScaffoldKit scaffolds = BaseScaffoldKit();
-            foreach (BuildingLot lot in camp.GetComponentsInChildren<BuildingLot>(true))
+            foreach (BuildingLot lot in camp.GetComponentsInChildren<BuildingLot>(true).Append(camp.YardLotTemplate))
             {
                 if (lot.Size == LotSize.Fence)
                 {
@@ -322,15 +322,26 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        private static bool OnLot(BuildingLot[] lots, float x, float z, float margin) =>
-            lots.Any(l => l.Size != LotSize.Fence && Mathf.Abs(x - l.transform.position.x) < l.Footprint.x * 0.5f + margin && Mathf.Abs(z - l.transform.position.z) < l.Footprint.y * 0.5f + margin);
+        /// <summary>Места, где трава не растёт. Во дворе её убирает сама игра (BaseLook), в главном меню постройки стоят всегда — <paramref name="yard"/>.</summary>
+        private static List<Rect> LotRects(CampController camp, bool yard = false)
+        {
+            List<Rect> lots = camp.GetComponentsInChildren<BuildingLot>(true).Where(l => l.Size != LotSize.Fence)
+                .Select(l => new Rect(new Vector2(l.transform.position.x, l.transform.position.z) - l.Footprint * 0.5f, l.Footprint)).ToList();
+            if (yard)
+            {
+                lots.AddRange(BaseSceneBuilder.LotLayout().Where(spec => YardPlan.IsYard(spec.Size)).Select(spec => spec.Rect));
+            }
+            return lots;
+        }
+
+        private static bool OnLot(List<Rect> lots, float x, float z, float margin) => lots.Any(l => YardPlan.Grow(l, margin).Contains(new Vector2(x, z)));
 
         // Трава и кусты там, где на карте земли нет тропинок и пашни
-        private static PlantField[] PlantBase(Transform root, CampController camp)
+        private static PlantField[] PlantBase(Transform root, CampController camp, bool menu = false)
         {
             var map = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
             map.LoadImage(File.ReadAllBytes(BaseFolder + "BaseSplat.png"));
-            BuildingLot[] lots = camp.GetComponentsInChildren<BuildingLot>(true);
+            List<Rect> lots = LotRects(camp, menu);
             var rng = new System.Random(77);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             var plants = new List<Vector4>();
@@ -396,7 +407,7 @@ namespace SurvivalLife.EditorTools
         // Ячейки FarmDecals.png: 0–1 солома, 2–3 листья, 4–5 трава, 6–7 цветы
         private static List<GroundDecal> PlaceBaseDecals(CampController camp)
         {
-            BuildingLot[] lots = camp.GetComponentsInChildren<BuildingLot>(true);
+            List<Rect> lots = LotRects(camp);
             var rng = new System.Random(919);
             var list = new List<GroundDecal>();
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);

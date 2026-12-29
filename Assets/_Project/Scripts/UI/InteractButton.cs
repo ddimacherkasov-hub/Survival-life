@@ -100,7 +100,7 @@ namespace SurvivalLife.UI
 
         private void Refresh()
         {
-            BuildingLot lot = camp != null ? camp.NearbyLot : null;
+            BuildingLot lot = camp != null && !camp.IsYardPlacing ? camp.NearbyLot : null; // место во дворе подтверждает PlacementBar
             if (root != null)
             {
                 root.SetActive(lot != null);

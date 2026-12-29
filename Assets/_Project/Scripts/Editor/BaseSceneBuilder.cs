@@ -259,7 +259,7 @@ namespace SurvivalLife.EditorTools
             return (ruins.gameObject, walls.gameObject);
         }
 
-        private struct LotSpec
+        internal struct LotSpec
         {
             public string Id;
             public LotSize Size;
@@ -287,13 +287,11 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>
-        /// Раскладка участков. id идут в сохранение — существующие не переименовывать,
-        /// новые участки добавлять с новыми id.
-        /// Под стартовый набор построек: 4 больших (дом, склад, мастерская + запас),
-        /// 8 малых (огород ×2, колодец, лазарет, генератор, радиовышка + запас),
-        /// 51 место у забора (турели, тир).
+        /// Раскладка мест. id идут в сохранение — существующие не переименовывать, новые места добавлять с новыми id.
+        /// Двор свободный: его участков (большие, малые, гараж) на сцене нет, они записаны в YardPlan — по ним старые сохранения
+        /// знают, где стоят постройки, а новая игра — где Дом и Склад. На сцену встают 51 место у забора (турели, тир) и застава.
         /// </summary>
-        private static List<LotSpec> LotLayout()
+        internal static List<LotSpec> LotLayout()
         {
             const float p = FenceHalf - 1.2f; // линия участков у ограды
             var lots = new List<LotSpec>
@@ -474,8 +472,15 @@ namespace SurvivalLife.EditorTools
             var camp = campGo.AddComponent<CampController>();
             camp.SetupInEditor(cameraController, buildings);
 
+            YardPlan plan = WriteYardPlan(layout, buildings);
+            camp.SetYardInEditor(plan, BuildYardTemplate(plan, lotMat, buildingMat));
+
             foreach (LotSpec spec in layout)
             {
+                if (YardPlan.IsYard(spec.Size))
+                {
+                    continue;
+                }
                 var lotGo = new GameObject(spec.Id);
                 lotGo.transform.SetParent(campGo.transform, false);
                 lotGo.transform.localPosition = new Vector3(spec.Position.x, 0f, spec.Position.y);
@@ -512,6 +517,62 @@ namespace SurvivalLife.EditorTools
                 buildings != null ? buildings.GetById(CampController.FenceId) : null);
 
             return camp;
+        }
+
+        private const string YardPlanPath = "Assets/_Project/Resources/YardPlan.asset";
+
+        /// <summary>Двор: где можно строить и где нельзя, прежние участки. Шаг, проход и предел построек, если ассет уже есть, не трогает.</summary>
+        private static YardPlan WriteYardPlan(List<LotSpec> layout, BuildingDatabase buildings)
+        {
+            var plan = AssetDatabase.LoadAssetAtPath<YardPlan>(YardPlanPath);
+            if (plan == null)
+            {
+                plan = ScriptableObject.CreateInstance<YardPlan>();
+                AssetDatabase.CreateAsset(plan, YardPlanPath);
+            }
+            const float half = FenceHalf - 3f; // дальше ряд мест у забора и проход вдоль него
+            plan.area = new Rect(-half, -half, half * 2f, half * 2f);
+            YardPlan.Block Around(float x, float z, float sizeX, float sizeZ, string reason) =>
+                new YardPlan.Block { rect = new Rect(x - sizeX * 0.5f, z - sizeZ * 0.5f, sizeX, sizeZ), reasonKey = reason };
+            plan.blocks = new List<YardPlan.Block>
+            {
+                Around(0f, -FenceHalf + 4f, GateHalf * 2f, 8f, "ui.place.gate"),
+                Around(-5f, FenceHalf - 3.8f, 2.4f, 2.4f, "ui.place.post"), // посты охраны (BuildCampLife)
+                Around(FenceHalf - 3.8f, -0.8f, 2.4f, 2.4f, "ui.place.post"),
+                Around(-FenceHalf + 3.8f, -0.75f, 2.4f, 2.4f, "ui.place.post"),
+                Around(-18f, -18f, 2.4f, 2.4f, "ui.place.old_tower"),
+                Around(-3.6f, 17.4f, 1.6f, 2.8f, "ui.place.grave"), // GrandpaController: здесь будет могила
+            };
+            plan.places = layout.FindAll(spec => YardPlan.IsYard(spec.Size)).ConvertAll(spec => new YardPlan.Place
+            {
+                id = spec.Id, position = spec.Position,
+                start = string.IsNullOrEmpty(spec.StartBuilding) || buildings == null ? null : buildings.GetById(spec.StartBuilding),
+            });
+            const string path = "Assets/_Project/Art/Models/Props/Base/M_YardGrid.mat";
+            var overlay = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (overlay == null)
+            {
+                overlay = new Material(Shader.Find("SurvivalLife/ContactShade"));
+                AssetDatabase.CreateAsset(overlay, path);
+            }
+            overlay.renderQueue = 2004; // поверх площадок участков (LotPlate — 2003)
+            EditorUtility.SetDirty(overlay);
+            plan.overlay = overlay;
+            EditorUtility.SetDirty(plan);
+            return plan;
+        }
+
+        /// <summary>Образец места под постройку двора: выключен и лежит вне лагеря, CampController ставит его копии.</summary>
+        private static BuildingLot BuildYardTemplate(YardPlan plan, Material lotMat, Material buildingMat)
+        {
+            var go = new GameObject("YardLotTemplate");
+            GameObject plate = PrototypeSceneBuilder.CreateBox("Plate", new Vector3(0f, 0.03f, 0f), new Vector3(plan.small.x, 0.06f, plan.small.y),
+                lotMat, go.transform);
+            plate.isStatic = false;
+            var lot = go.AddComponent<BuildingLot>();
+            lot.SetupInEditor("yard_template", LotSize.Small, plan.small, plate.GetComponent<Renderer>(), buildingMat, null);
+            go.SetActive(false);
+            return lot;
         }
 
         private static void ValidateLayout(List<LotSpec> layout)

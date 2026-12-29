@@ -37,6 +37,18 @@ namespace SurvivalLife.Camp
         public string targetBranch;
         [Tooltip("Ловушка перед оградой (NightAttackSettings.traps): сгорает в ближайшее нападение. Пусто — нет (версия 27)")]
         public string trapId;
+        [Tooltip("Где стоит постройка двора (середина, X и Z). С версии сохранения 46; у забора и на заставе место задаёт участок")]
+        public float x;
+        public float z;
+        [Tooltip("Место уже записано (нет — игра до версии 46: место берётся по id прежнего участка)")]
+        public bool placed;
+
+        public void PutAt(Vector2 point)
+        {
+            x = point.x;
+            z = point.y;
+            placed = true;
+        }
 
         [Header("Производство")]
         [Tooltip("Сколько продукции накоплено в постройке (дробное — копится понемногу)")]

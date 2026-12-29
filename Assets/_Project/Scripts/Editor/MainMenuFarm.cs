@@ -35,7 +35,7 @@ namespace SurvivalLife.EditorTools
 
             BuildMenuGround(root);
             BuildBaseSurroundings(root);
-            PlantBase(root, camp);
+            PlantBase(root, camp, true);
             BuildMenuFence(source, root);
             BuildMenuBuildings(camp, root);
             EditorSceneManager.CloseScene(source, true);
@@ -113,10 +113,10 @@ namespace SurvivalLife.EditorTools
         {
             var data = AssetDatabase.FindAssets("t:BuildingData", new[] { "Assets/_Project/Data/Buildings" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<BuildingData>(AssetDatabase.GUIDToAssetPath(g))).ToDictionary(b => b.id);
-            var lots = camp.GetComponentsInChildren<BuildingLot>(true).ToDictionary(l => l.name);
+            var lots = BaseSceneBuilder.LotLayout().ToDictionary(l => l.Id);
             foreach (var (lotName, id, level) in MenuBuildings)
             {
-                BuildingLot lot = lots[lotName];
+                BaseSceneBuilder.LotSpec lot = lots[lotName];
                 BuildingData building = data[id];
                 GameObject prefab = building.ModelFor(level, null);
                 if (prefab == null)
@@ -124,7 +124,7 @@ namespace SurvivalLife.EditorTools
                     Debug.LogWarning("[Survival Life] Главное меню: нет модели " + id + " " + level);
                     continue;
                 }
-                PlaceMenuBuilding(root, prefab, building, lot.transform.position, lot.Footprint);
+                PlaceMenuBuilding(root, prefab, building, new Vector3(lot.Position.x, 0f, lot.Position.y), lot.Footprint);
             }
         }
 

@@ -37,13 +37,23 @@ namespace SurvivalLife.Camp
 
             GameSession session = GameSession.Instance;
             CameFromRaid = session != null && session.LastRaid != null;
-            Place(CameFromRaid ? gatePoint : homePoint, CameFromRaid ? gateFacing : homeFacing);
+            Place(CameFromRaid ? gatePoint : HomePoint(session), CameFromRaid ? gateFacing : homeFacing);
 
             if (cameraController != null)
             {
                 cameraController.SetFollowTarget(hero);
             }
         }
+
+        /// <summary>Перед Домом, где бы он ни стоял: на стольких же метрах от его середины, что и на прежнем месте.</summary>
+        private Vector3 HomePoint(GameSession session)
+        {
+            LotState house = session?.Camp.lots.Find(l => l.buildingId == CampController.HouseId);
+            return house != null && house.placed ? new Vector3(house.x, 0f, house.z - houseStep) : homePoint;
+        }
+
+        [Tooltip("Насколько перед серединой Дома (к камере) появляется герой, м")]
+        [SerializeField] private float houseStep = 4f;
 
         private void Place(Vector3 groundPoint, float facing)
         {

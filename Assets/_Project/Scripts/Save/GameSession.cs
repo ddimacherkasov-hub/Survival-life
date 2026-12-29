@@ -60,7 +60,7 @@ namespace SurvivalLife.Save
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
         // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
         // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
-        private const int SaveVersion = 45;
+        private const int SaveVersion = 46;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -1073,6 +1073,8 @@ namespace SurvivalLife.Save
                 Camp.attack ??= new NightAttackState();
                 Camp.legacy ??= new LegacyState(); // до версии 44 (союзники)
                 Camp.legacy.allies ??= new List<AllyState>();
+                // Версия 46: постройки двора стоят где угодно (LotState.x, z). Места построек старых игр пишет база по id участка
+                // (CampController.CreateYardLots).
                 // Версия 45: частоколов нет, прокачивается весь забор. Их разбирает и возвращает потраченное база
                 // (CampController.EnsureFence): цены построек есть только у неё.
                 Camp.fence ??= new List<FenceDamage>();

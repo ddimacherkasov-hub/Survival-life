@@ -157,7 +157,7 @@ tutorial.pack_weapon.hint	«{0}» лежить на складі. Відкрий
 tutorial.pack_ammo.task	Візьми набої
 tutorial.pack_ammo.hint	До зброї «{0}» потрібні «{1}». Натисни «+» поруч із ними у вікні зборів.
 tutorial.build_garden.task	Збудуй город
-tutorial.build_garden.hint	Дід писав: «Насамперед їжа». Підійди до малої ділянки під стрілкою і вибери «Город».
+tutorial.build_garden.hint	Дід писав: «Насамперед їжа». Натисни «БУДІВНИЦТВО» і вибери «Город».
 tutorial.collect.task	Збери врожай
 tutorial.collect.hint	Підійди до будівлі під стрілкою і тисни «Зібрати». Більше, ніж вміщується, не виросте.
 tutorial.survivor_work.task	Дай уцілілому роботу
@@ -167,7 +167,7 @@ tutorial.night_prepare.hint	Дід писав: «Вони приходять у�
 tutorial.night_report.task	Полагодь огорожу
 tutorial.night_report.hint	Уночі її поламали. Підійди до огорожі й натисни «Полагодити».
 tutorial.build_workshop.task	Збудуй майстерню
-tutorial.build_workshop.hint	Іди до великої ділянки під стрілкою й обери «Майстерня».
+tutorial.build_workshop.hint	Натисни «БУДІВНИЦТВО» й обери «Майстерня».
 tutorial.radio_tower.task	Увімкни мовлення
 tutorial.radio_tower.hint	Відкрий радіовежу. На сигнал прийдуть люди, але почують його й мерці, і рейдери.
 tutorial.radio_signal.task	Відповідай на сигнал
@@ -377,7 +377,7 @@ ui.grandpa.toast_missed	Дід пропустив дозу ({0}/{1}) — йом�
 ui.grandpa.toast_lost	Діда не врятували…
 ui.grandpa.toast_cured	Дід здоровий і залишається в таборі!
 quest.act1_garden.title	Своя їжа
-quest.act1_garden.desc	Консерви з рейдів колись закінчаться. Постав город на малій ділянці — він годує табір сам.
+quest.act1_garden.desc	Консерви з рейдів колись закінчаться. Постав у дворі город — він годує табір сам.
 quest.act1_supplies.title	Запас на чорний день
 quest.act1_supplies.desc	Збери на складі десяток консерв — з городу або з рейдів.
 quest.act1_palisade.title	Стіни
@@ -385,7 +385,7 @@ quest.act1_palisade.desc	Уночі до ферми тягнуться мерц�
 quest.act1_first_night.title	Перша ніч
 quest.act1_first_night.desc	Орда прийде вночі. Відбийся й не дай їй прорватися в табір.
 quest.act1_woodpile.title	Дрова
-quest.act1_woodpile.desc	Дерево йде на все: будівництво, ремонт огорожі, піч узимку. Постав дровітню на великій ділянці — дрова будуть самі.
+quest.act1_woodpile.desc	Дерево йде на все: будівництво, ремонт огорожі, піч узимку. Постав у дворі дровітню — дрова будуть самі.
 quest.act1_well.title	Вода
 quest.act1_well.desc	Без води не протягнути й тижня. Викопай колодязь — він сам наповнює склад.
 quest.act1_first_survivor.title	Не сам
@@ -1138,19 +1138,39 @@ ui.build.reason_no_lot	Немає вільного місця ({0})
 ui.build.reason_resources	Не вистачає ресурсів
 ui.build.choose_lot	Куди поставити «{0}»? Підійди до ділянки, що блимає, і натисни «Збудувати тут» ({key:interact})
 ui.build.cancel	Скасувати
-ui.camp.lot_small	Мала ділянка
-ui.camp.lot_large	Велика ділянка
+ui.camp.lot_yard	У дворі
 ui.camp.lot_perimeter	Місце біля огорожі
 ui.camp.lot_empty	Вільно. Що збудувати?
 ui.build.reason_locked	Немає місця ({0}) — нові відкриє Дім {1} рів.
+ui.build.reason_yard_full	У дворі бракує місця — посунь будівлі
+ui.build.reason_yard_limit	Двір повний: {0} з {0}. Потрібен Дім {1} рів.
+ui.build.status_yard	Став у дворі, де хочеш
+ui.build.status_yard_limit	Будівель у дворі: {0} з {1}
+ui.place.title_build	Куди поставити «{0}»?
+ui.place.title_move	Куди переставити «{0}»?
+ui.place.how.touch	Тягни пальцем або натисни на місце
+ui.place.how.pc	Тягни мишкою або клацни на місце
+ui.place.ok	Місце підходить
+ui.place.swap	Поміняється місцями: {0}
+ui.place.busy	Місце зайняте: {0}
+ui.place.close	Надто близько: {0}. Потрібен невеликий прохід
+ui.place.edge	Надто близько до паркану: там місце турелей
+ui.place.gate	Це в'їзд у ворота, не загороджуй
+ui.place.post	Тут пост охорони
+ui.place.old_tower	Тут стара дідова радіощогла
+ui.place.grave	Дід просив нічого тут не будувати
+ui.place.confirm	Поставити
+ui.place.confirm_swap	Поміняти місцями
 ui.camp.lot_locked	Ділянка закрита. Відкриється, коли Дім буде {0} рів. (зараз {1}).
 ui.camp.reason_builders	Усі будівельники зайняті ({0}/{1})
 ui.camp.builders_busy	Будівельники зайняті: {0}/{1}. Дочекайся кінця будівництва або скасуй його.
 ui.camp.builders	Будівельники: {0}/{1}
 ui.camp.cancel_build	Скасувати будівництво\nповернеться: {0}
-ui.camp.gain_lots	ділянок +{0}
+ui.camp.gain_yard	будівель у дворі до {0}
+ui.camp.gain_yard_any	двір без обмежень
 ui.camp.gain_builders	будівельників {0}
-ui.camp.toast_lots_opened	Дім {0} рів.: відкрито нових ділянок — {1}
+ui.camp.toast_yard	Дім {0} рів.: у дворі вміщується будівель — {1}
+ui.camp.toast_yard_any	Дім {0} рів.: тепер у дворі можна ставити скільки завгодно будівель
 ui.camp.no_options	Сюди поки нічого поставити
 ui.camp.lot_built	Рівень {0} з {1} · {2}
 ui.camp.build_option	{0}\n{3}\n{1} · {2}
@@ -1829,7 +1849,7 @@ item.armor_plate.name	Бронепластина
 item.assault_rifle_fragment.name	Фрагмент автомата
 item.rifle_fragment.name	Фрагмент гвинтівки
 building.house.name	Дім діда
-building.house.desc	Кожен рівень — нові ділянки й будівельники
+building.house.desc	Відкриває будівлі й будівельників
 building.storage.name	Склад
 building.storage.desc	Зберігає здобич, їжу, воду й набої
 building.garden.name	Город
@@ -1855,7 +1875,6 @@ building.range.name	Тир
 building.range.desc	Вчить вцілілих влучно стріляти
 building.truck.name	Вантажівка діда
 building.truck.desc	Вилазки швидші, здобичі більше
-ui.camp.lot_garage	Гараж біля воріт
 ui.camp.upgrade_locked	Рів. {0} — {1}
 ui.craft.tab_recycle	Переробка
 trap.stakes.name	Кілки
@@ -2145,7 +2164,7 @@ ui.guide.enough	вистачає
 ui.guide.where	шукай у рейді: {0}
 ui.guide.where_own	дає своя будівля: {0}
 ui.guide.where_raid	шукай у рейдах, у ящиках і шафах
-guide.house.why	Тут живе Віллі та його люди. Кожен новий рівень Дому відкриває місця для будівель і самі будівлі.
+guide.house.why	Тут живе Віллі та його люди. Кожен новий рівень Дому відкриває нові будівлі, а з 2 рівня у дворі їх можна ставити скільки завгодно.
 guide.house.do	Тисни «Покращити», коли вистачить матеріалів. Це головне, що рухає табір уперед.\nТисни «Меблі», щоб поставити ліжка, піч і полиці або пересунути те, що стоїть.\nТреба більше людей? Спочатку постав для них ліжка.
 guide.storage.why	Тут лежить усе, що ти приніс. Для їжі, води та набоїв є свої ящики.
 guide.storage.do	Повернувся з рейду? Підійди сюди й склади здобич.\nПеред рейдом візьми звідси зброю, набої та бинти: кнопка «У РЕЙД».\nНе вистачає місця? Покращ склад.
@@ -2160,7 +2179,7 @@ guide.workshop.do	Відкрий майстерню й натисни «Краф
 guide.infirmary.why	Тут Віллі лікує рани після рейдів, а поранені люди одужують швидше. Ще тут роблять бинти й аптечки.
 guide.infirmary.do	Віллі поранений? Підійди й натисни «Вилікувати Віллі повністю».\nНатисни «Крафт», щоб зробити бинти й аптечки для рейду.\nПомічник («+ Працівник») пришвидшить роботу.
 guide.generator.why	Генератор дає струм. Без нього не збудувати радіовежу, а вона приводить у табір людей.
-guide.generator.do	Вмикати його не треба, він працює сам.\nТепер збудуй радіовежу на малій ділянці.
+guide.generator.do	Вмикати його не треба, він працює сам.\nТепер збудуй радіовежу.
 guide.radio_tower.why	Вежа кличе в табір людей і ловить сигнали. Люди працюють, охороняють базу й ходять по здобич.
 guide.radio_tower.do	Відкрий вежу й натисни «Увімкнути мовлення». На це йде паливо.\nКоли біля воріт з'являться гості, поговори з ними й прийми. Кожному потрібне вільне ліжко.\nСпіймала сигнал? Натисни «Ефір» і виріши, що робити.\nЕфір чують і мерці, орда вночі буде сильніша. Перевір огорожу.
 guide.tent.why	Намет дає ліжка. Скільки в таборі ліжок, стільки людей ти можеш прийняти.
@@ -2196,14 +2215,17 @@ tutorial.survivor_work.why	без діла людина тільки їсть, �
 tutorial.night_prepare.why	уночі прийде орда. Гнилу огорожу вона зламає швидко.
 tutorial.need.task_for	{0}: спочатку рейд
 tutorial.need.more	Тисни «У РЕЙД», обери це місце й обшукай там ящики та шафи. Потрібне лежить у них.
-tutorial.build.more	Іди за жовтою стрілкою до порожнього місця. Підійдеш, і внизу з'явиться велика кнопка: натисни її й обери «{0}».
+tutorial.build.more	Натисни «БУДІВНИЦТВО», обери «{0}» і тягни її двором, куди хочеш. Зелена — місце підходить, червона — ні, внизу написано, що заважає. Між будівлями лишається невеликий прохід. Передумаєш — потім переставиш.
+tutorial.place.hint.card	Ось вона — «{0}». Натисни на картку.
+tutorial.place.hint.touch	Тягни будівлю пальцем, куди хочеш. Зелена — місце підходить, тисни «Поставити».
+tutorial.place.hint.pc	Тягни будівлю мишкою, куди хочеш. Зелена — місце підходить, тисни «Поставити».
 tutorial.upgrade.more	Іди за жовтою стрілкою: це {0}. Натисни велику кнопку внизу, потім «Покращити».
 tutorial.build_well.task	Збудуй колодязь
-tutorial.build_well.hint	Підійди до малої ділянки під стрілкою й обери «Колодязь».
+tutorial.build_well.hint	Натисни «БУДІВНИЦТВО» й обери «Колодязь».
 tutorial.build_well.why	людям потрібна вода щодня.
 tutorial.upgrade_house.task	Покращ Дім
 tutorial.upgrade_house.hint	Підійди до дідового дому й натисни «Покращити до рів. 2».
-tutorial.upgrade_house.why	відкриються нові місця, майстерня й лазарет.
+tutorial.upgrade_house.why	у дворі поміститься скільки завгодно будівель, відкриються майстерня й лазарет.
 tutorial.furniture.task	Постав у домі ліжко
 tutorial.furniture.hint	Відкрий Дім і натисни «Меблі». Там же меблі пересувають і прибирають.
 tutorial.furniture.why	без вільного ліжка нова людина в табір не прийде.
@@ -2216,13 +2238,13 @@ tutorial.craft_first.why	своїх набоїв вистачить на буд�
 tutorial.craft_take.task	Забери готове
 tutorial.craft_take.hint	Віллі закінчив. Відкрий будівлю під стрілкою й натисни «Забрати».
 tutorial.build_infirmary.task	Збудуй лазарет
-tutorial.build_infirmary.hint	Підійди до малої ділянки під стрілкою й обери «Лазарет».
+tutorial.build_infirmary.hint	Натисни «БУДІВНИЦТВО» й обери «Лазарет».
 tutorial.build_infirmary.why	рани після рейду гояться довго, а тут Віллі вилікується одразу.
 tutorial.build_generator.task	Збудуй генератор
-tutorial.build_generator.hint	Підійди до малої ділянки під стрілкою й обери «Генератор».
+tutorial.build_generator.hint	Натисни «БУДІВНИЦТВО» й обери «Генератор».
 tutorial.build_generator.why	він дасть струм для радіовежі.
 tutorial.build_radio_tower.task	Збудуй радіовежу
-tutorial.build_radio_tower.hint	Підійди до малої ділянки під стрілкою й обери «Радіовежа».
+tutorial.build_radio_tower.hint	Натисни «БУДІВНИЦТВО» й обери «Радіовежа».
 tutorial.build_radio_tower.why	вона покличе в табір нових людей.
 tutorial.raid_exit_closed.task	Вихід поки зачинено
 tutorial.raid_exit_closed.hint	Спочатку врятуй людину: вона зв'язана й чекає тут, на фермі. Йди за стрілкою, вона приведе до неї.

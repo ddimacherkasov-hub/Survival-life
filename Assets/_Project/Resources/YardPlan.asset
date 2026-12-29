@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0341e84843f14ba08c7c6dd8f055d9a8, type: 3}
+  m_Name: YardPlan
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.YardPlan
+  step: 0.5
+  passage: 1
+  buildingsAtHome: 07000000i
+  small: {x: 4, y: 4}
+  large: {x: 8, y: 6}
+  garage: {x: 7, y: 3.6}
+  area:
+    serializedVersion: 2
+    x: -19
+    y: -19
+    width: 38
+    height: 38
+  blocks:
+  - rect:
+      serializedVersion: 2
+      x: -1.5
+      y: -22
+      width: 3
+      height: 8
+    reasonKey: ui.place.gate
+  - rect:
+      serializedVersion: 2
+      x: -6.2
+      y: 17
+      width: 2.4
+      height: 2.4
+    reasonKey: ui.place.post
+  - rect:
+      serializedVersion: 2
+      x: 17
+      y: -2
+      width: 2.4
+      height: 2.4
+    reasonKey: ui.place.post
+  - rect:
+      serializedVersion: 2
+      x: -19.400002
+      y: -1.95
+      width: 2.4
+      height: 2.4
+    reasonKey: ui.place.post
+  - rect:
+      serializedVersion: 2
+      x: -19.2
+      y: -19.2
+      width: 2.4
+      height: 2.4
+    reasonKey: ui.place.old_tower
+  - rect:
+      serializedVersion: 2
+      x: -4.4
+      y: 16
+      width: 1.6
+      height: 2.8
+    reasonKey: ui.place.grave
+  places:
+  - id: lot_large_1
+    position: {x: -8, y: 9}
+    start: {fileID: 11400000, guid: 9d606dc4663cc084385b8ba3a6aabb78, type: 2}
+  - id: lot_large_2
+    position: {x: 4, y: 9}
+    start: {fileID: 11400000, guid: 8dbd9787a58c95440a43f752c54987b9, type: 2}
+  - id: lot_large_3
+    position: {x: -8, y: 1}
+    start: {fileID: 0}
+  - id: lot_large_4
+    position: {x: 4, y: 1}
+    start: {fileID: 0}
+  - id: lot_small_1
+    position: {x: 12, y: 9}
+    start: {fileID: 0}
+  - id: lot_small_2
+    position: {x: 12, y: 2.5}
+    start: {fileID: 0}
+  - id: lot_small_3
+    position: {x: 12, y: -4}
+    start: {fileID: 0}
+  - id: lot_small_4
+    position: {x: 12, y: -10}
+    start: {fileID: 0}
+  - id: lot_small_5
+    position: {x: -11, y: -9}
+    start: {fileID: 0}
+  - id: lot_small_6
+    position: {x: -5, y: -9}
+    start: {fileID: 0}
+  - id: lot_small_7
+    position: {x: 1, y: -9}
+    start: {fileID: 0}
+  - id: lot_small_8
+    position: {x: 7, y: -9}
+    start: {fileID: 0}
+  - id: lot_garage
+    position: {x: -8, y: -4.5}
+    start: {fileID: 0}
+  - id: lot_small_9
+    position: {x: 0, y: 16.5}
+    start: {fileID: 0}
+  - id: lot_small_10
+    position: {x: 6, y: 16.5}
+    start: {fileID: 0}
+  - id: lot_small_11
+    position: {x: -17, y: 9}
+    start: {fileID: 0}
+  - id: lot_small_12
+    position: {x: -17, y: 2.5}
+    start: {fileID: 0}
+  - id: lot_small_13
+    position: {x: -17, y: -4}
+    start: {fileID: 0}
+  - id: lot_small_14
+    position: {x: 17, y: 9}
+    start: {fileID: 0}
+  - id: lot_large_5
+    position: {x: -12, y: 16.5}
+    start: {fileID: 0}
+  - id: lot_large_6
+    position: {x: 12, y: -16}
+    start: {fileID: 0}
+  overlay: {fileID: 2100000, guid: 2e0002504a2bcca47b77da2aeadca3f0, type: 2}

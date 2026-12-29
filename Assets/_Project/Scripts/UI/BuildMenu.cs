@@ -9,9 +9,9 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Меню построек: карточки всех построек (сколько есть, цена, время, почему нельзя).
-    /// Нажал на карточку — меню закрывается, подходящие участки мигают, тап по участку — стройка
-    /// (<see cref="CampController.BeginPlacement"/>). Пока выбираешь участок — подсказка с кнопкой «Отмена».
-    /// Esc закрывает меню / отменяет выбор участка.
+    /// Нажал на карточку — меню закрывается и выбирают место (<see cref="CampController.BeginPlacement"/>): во дворе — где угодно
+    /// (<see cref="YardPlacer"/>, <see cref="PlacementBar"/>), у забора и на заставе мигают подходящие места, сверху подсказка с «Отменой».
+    /// Esc закрывает меню / отменяет выбор места.
     /// </summary>
     public class BuildMenu : MonoBehaviour, IEscapeWindow
     {
@@ -38,6 +38,12 @@ namespace SurvivalLife.UI
 
         private readonly List<(Button button, Text label)> cards = new List<(Button, Text)>();
         private GameSession session;
+        private readonly Dictionary<string, RectTransform> cardOf = new Dictionary<string, RectTransform>();
+
+        /// <summary>Кнопка «ПОСТРОЙКИ» и карточки меню — для стрелки обучения.</summary>
+        public RectTransform OpenButtonRect => openButton != null ? (RectTransform)openButton.transform : null;
+        public RectTransform CardRect(string buildingId) => IsOpen && cardOf.TryGetValue(buildingId, out RectTransform card) ? card : null;
+        public PlacementBar Bar { get; private set; }
 
         public bool IsOpen => menuRoot != null && menuRoot.activeSelf;
 
@@ -50,6 +56,11 @@ namespace SurvivalLife.UI
             if (cardTemplate != null)
             {
                 cardTemplate.gameObject.SetActive(false);
+            }
+            if (camp != null)
+            {
+                Bar = gameObject.AddComponent<PlacementBar>();
+                Bar.Setup(camp);
             }
         }
 
@@ -180,6 +191,7 @@ namespace SurvivalLife.UI
             }
             int index = 0;
             int later = 0;
+            cardOf.Clear();
             foreach (BuildingData data in camp.Buildings.Buildings)
             {
                 if (data == null || data.retired || data.MaxLevel == 0)
@@ -217,7 +229,8 @@ namespace SurvivalLife.UI
                     Close();
                     camp.BeginPlacement(captured);
                 });
-                GuideMark.On((RectTransform)cards[index - 1].button.transform, data, new Vector2(-6f, -6f), label: cards[index - 1].label);
+                cardOf[data.id] = (RectTransform)cards[index - 1].button.transform;
+                GuideMark.On(cardOf[data.id], data, new Vector2(-6f, -6f), label: cards[index - 1].label);
             }
             for (int i = index; i < cards.Count; i++)
             {
@@ -300,6 +313,7 @@ namespace SurvivalLife.UI
         private string StatusText(BuildingData data, BuildCheckResult check)
         {
             string lotName = Loc.Get(UiFormat.LotNameKey(data.lotSize));
+            bool yard = YardPlan.IsYard(data.lotSize);
             switch (check.Code)
             {
                 case BuildCheck.MaxCount:
@@ -308,8 +322,12 @@ namespace SurvivalLife.UI
                     return UiFormat.Warning(Loc.Format("ui.camp.reason_requires",
                         Loc.Get(check.MissingRequirement.building.nameKey), check.MissingRequirement.level));
                 case BuildCheck.NoFreeLot:
-                    return UiFormat.Warning(Loc.Format("ui.build.reason_no_lot", lotName));
+                    return UiFormat.Warning(yard ? Loc.Get("ui.build.reason_yard_full") : Loc.Format("ui.build.reason_no_lot", lotName));
                 case BuildCheck.LotLocked:
+                    if (yard)
+                    {
+                        return UiFormat.Warning(Loc.Format("ui.build.reason_yard_limit", camp.YardLimit, camp.LockedLotHomeLevel(data)));
+                    }
                     return UiFormat.Warning(Loc.Format("ui.build.reason_locked", lotName, camp.LockedLotHomeLevel(data)));
                 case BuildCheck.FinaleLocked:
                     return UiFormat.Warning(Loc.Get("ui.camp.lot_locked_finale"));
@@ -325,6 +343,11 @@ namespace SurvivalLife.UI
                     return UiFormat.Warning(string.IsNullOrEmpty(missing) ? Loc.Get("ui.build.reason_resources") : missing);
                 }
                 default:
+                    if (yard)
+                    {
+                        return camp.YardLimit == int.MaxValue ? Loc.Get("ui.build.status_yard")
+                            : Loc.Format("ui.build.status_yard_limit", camp.YardCount, camp.YardLimit);
+                    }
                     return Loc.Format("ui.build.status_ok", lotName, camp.CountFreeLots(data));
             }
         }
@@ -359,6 +382,10 @@ namespace SurvivalLife.UI
 
         private void OnPlacementChanged(BuildingData data)
         {
+            if (camp != null && camp.IsYardPlacing)
+            {
+                data = null; // во дворе подсказывает PlacementBar
+            }
             if (hintRoot != null)
             {
                 hintRoot.SetActive(data != null);

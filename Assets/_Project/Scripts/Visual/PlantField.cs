@@ -62,6 +62,16 @@ namespace SurvivalLife.Visual
             }
         }
 
+        /// <summary>Где траву убрали (под постройками): прямоугольники X, Z.</summary>
+        public void SetCleared(List<Rect> places)
+        {
+            cleared = places;
+            Clear();
+            Build();
+        }
+
+        private List<Rect> cleared;
+
         private void Clear()
         {
             foreach (GameObject go in built)
@@ -89,7 +99,10 @@ namespace SurvivalLife.Visual
                 list.Add(p);
             }
             foreach (Vector4 p in plants)
-                Add(p);
+            {
+                if (cleared == null || !cleared.Exists(r => r.Contains(new Vector2(p.x, p.z))))
+                    Add(p);
+            }
             foreach (Vector4 field in corn)
                 PlaceCorn(field, Add);
             foreach (KeyValuePair<Vector3Int, List<Vector4>> cell in cells)

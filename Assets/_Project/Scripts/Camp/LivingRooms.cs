@@ -308,8 +308,9 @@ namespace SurvivalLife.Camp
             Vector3 center = lot.Center;
             Vector3 toYard = new Vector3(-center.x, 0f, -center.z);
             Vector2 half = lot.Footprint * 0.5f;
-            // Выходим по той оси, где двор ближе всего к центру базы
-            Vector3 dir = Mathf.Abs(toYard.x) / Mathf.Max(0.01f, half.x) > Mathf.Abs(toYard.z) / Mathf.Max(0.01f, half.y)
+            // Дверь — там, куда смотрит модель; у коробок-заглушек — в сторону центра базы
+            Vector3 dir = !lot.IsEmpty && lot.Building.modelFacing == ModelFacing.Camera ? Vector3.back
+                : Mathf.Abs(toYard.x) / Mathf.Max(0.01f, half.x) > Mathf.Abs(toYard.z) / Mathf.Max(0.01f, half.y)
                 ? new Vector3(Mathf.Sign(toYard.x), 0f, 0f)
                 : new Vector3(0f, 0f, Mathf.Sign(toYard.z));
             float offset = (dir.x != 0f ? half.x : half.y) + 0.8f;

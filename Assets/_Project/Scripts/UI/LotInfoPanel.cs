@@ -83,7 +83,7 @@ namespace SurvivalLife.UI
                 camp.LotChanged += OnLotChanged;
                 camp.FenceChanged += OnFenceChanged;
                 camp.MinesChanged += OnMinesChanged;
-                camp.LotsOpened += OnLotsOpened;
+                camp.YardGrew += OnYardGrew;
             }
             session = GameSession.Instance;
             session.StashChanged += Refresh;
@@ -108,7 +108,7 @@ namespace SurvivalLife.UI
                 camp.LotChanged -= OnLotChanged;
                 camp.FenceChanged -= OnFenceChanged;
                 camp.MinesChanged -= OnMinesChanged;
-                camp.LotsOpened -= OnLotsOpened;
+                camp.YardGrew -= OnYardGrew;
             }
             if (session != null)
             {
@@ -184,13 +184,13 @@ namespace SurvivalLife.UI
 
         private void OnMinesChanged(int side) => OnFenceChanged();
 
-        private void OnLotsOpened(int homeLevel, int count)
+        private void OnYardGrew(int homeLevel, int limit)
         {
             if (toast == null)
             {
                 toast = GetComponent<QuestToast>();
             }
-            toast?.Show(Loc.Format("ui.camp.toast_lots_opened", homeLevel, count), null);
+            toast?.Show(Loc.Format(limit == int.MaxValue ? "ui.camp.toast_yard_any" : "ui.camp.toast_yard", homeLevel, limit), null);
         }
 
         private void Show(BuildingLot lot)
@@ -553,7 +553,7 @@ namespace SurvivalLife.UI
             {
                 // Отмена: всё, что заплатили, — обратно на склад
                 SetButton(index++, Loc.Format("ui.camp.cancel_build", UiFormat.Cost(camp.CancelRefund(lot), null)),
-                    shownNear, () => camp.TryCancelConstruction(lot), "cancel");
+                    shownNear || CampController.IsYardLot(lot), () => camp.TryCancelConstruction(lot), "cancel");
                 if (Debug.isDebugBuild)
                 {
                     SetButton(index++, Loc.Get("ui.camp.debug_finish"), true, () => camp.DebugFinishNow(lot));
@@ -601,8 +601,7 @@ namespace SurvivalLife.UI
             {
                 BuildCheckResult check = camp.CanUpgrade(lot);
                 string gain = NextLevelGain(next, lot.Building.id == CampController.HouseId
-                    ? camp.LotsOpenedAt(lot.Level + 1)
-                    : 0);
+                    && camp.YardLimitAt(lot.Level + 1) > camp.YardLimitAt(lot.Level) ? camp.YardLimitAt(lot.Level + 1) : 0);
                 string label = string.IsNullOrEmpty(gain)
                     ? Loc.Format("ui.camp.upgrade", lot.Level + 1, UiFormat.Cost(next.cost, session),
                         UiFormat.Time(camp.BuildSeconds(next)))
@@ -1033,12 +1032,12 @@ namespace SurvivalLife.UI
                 : Loc.Format("ui.defense.effect", Mathf.CeilToInt(level.defenseHealth));
 
         /// <summary>Что даст следующий уровень — коротко, для кнопки «Улучшить» (прочность и огонь, склад, производство).</summary>
-        private static string NextLevelGain(BuildingLevel level, int opensLots = 0)
+        private static string NextLevelGain(BuildingLevel level, int yardLimit = 0)
         {
             var parts = new List<string>();
-            if (opensLots > 0)
+            if (yardLimit > 0)
             {
-                parts.Add(Loc.Format("ui.camp.gain_lots", opensLots)); // Дом: новые участки
+                parts.Add(yardLimit == int.MaxValue ? Loc.Get("ui.camp.gain_yard_any") : Loc.Format("ui.camp.gain_yard", yardLimit)); // Дом
             }
             if (level.buildSlots > 0)
             {

@@ -1,5 +1,6 @@
 using SurvivalLife.Camp;
 using SurvivalLife.Core;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SurvivalLife.Visual
@@ -62,8 +63,40 @@ namespace SurvivalLife.Visual
             }
         }
 
+        private void OnEnable()
+        {
+            camp = FindAnyObjectByType<CampController>();
+            if (camp != null)
+            {
+                camp.YardChanged += ClearUnderBuildings;
+            }
+        }
+
+        private CampController camp;
+
+        /// <summary>Постройки двора стоят где угодно: трава под ними и у самых стен пропадает, на старом месте возвращается.</summary>
+        private void ClearUnderBuildings()
+        {
+            var places = new List<Rect>();
+            foreach (BuildingLot lot in camp.Lots)
+            {
+                if (CampController.IsYardLot(lot))
+                {
+                    places.Add(YardPlan.Grow(CampController.RectOf(lot), 0.25f));
+                }
+            }
+            if (plants.Length > 0)
+            {
+                plants[0].SetCleared(places); // [1] — кукуруза за забором
+            }
+        }
+
         private void OnDisable()
         {
+            if (camp != null)
+            {
+                camp.YardChanged -= ClearUnderBuildings;
+            }
             Shader.SetGlobalVector("_SLFill", Vector4.zero);
             Shader.SetGlobalVector("_SLSeason", Vector4.zero);
             GameSettings.SetSceneShadowDistance(0f);

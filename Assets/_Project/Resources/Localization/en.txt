@@ -157,7 +157,7 @@ tutorial.pack_weapon.hint	"{0}" is in the storage. Open "RAID" and press "+" nex
 tutorial.pack_ammo.task	Take ammo
 tutorial.pack_ammo.hint	"{0}" needs "{1}". Press "+" next to it in the loadout window.
 tutorial.build_garden.task	Build a garden
-tutorial.build_garden.hint	Grandpa wrote: "Food first". Walk up to the small plot under the arrow and choose "Garden".
+tutorial.build_garden.hint	Grandpa wrote: "Food first". Press "BUILD" and choose "Garden".
 tutorial.collect.task	Collect the harvest
 tutorial.collect.hint	Walk up to the building under the arrow and press "Collect". It won't grow more than it can hold.
 tutorial.survivor_work.task	Give a survivor a job
@@ -167,7 +167,7 @@ tutorial.night_prepare.hint	Grandpa wrote: "They come at night". Walk up to the 
 tutorial.night_report.task	Repair the fence
 tutorial.night_report.hint	It was damaged at night. Walk up to the fence and press "Repair".
 tutorial.build_workshop.task	Build the workshop
-tutorial.build_workshop.hint	Go to the large lot under the arrow and pick "Workshop".
+tutorial.build_workshop.hint	Press "BUILD" and pick "Workshop".
 tutorial.radio_tower.task	Turn on the broadcast
 tutorial.radio_tower.hint	Open the radio tower. People will come to the signal, but the dead and the raiders will hear it too.
 tutorial.radio_signal.task	Answer the signal
@@ -377,7 +377,7 @@ ui.grandpa.toast_missed	Grandpa missed a dose ({0}/{1}) — he's getting worse
 ui.grandpa.toast_lost	Grandpa couldn't be saved…
 ui.grandpa.toast_cured	Grandpa is healthy and stays in the camp!
 quest.act1_garden.title	Our Own Food
-quest.act1_garden.desc	Canned food from raids will run out someday. Put a garden on a small plot — it feeds the camp by itself.
+quest.act1_garden.desc	Canned food from raids will run out someday. Put a garden in the yard — it feeds the camp by itself.
 quest.act1_supplies.title	Supplies for a Rainy Day
 quest.act1_supplies.desc	Collect a dozen cans in storage — from the garden or from raids.
 quest.act1_palisade.title	Walls
@@ -385,7 +385,7 @@ quest.act1_palisade.desc	At night the dead drag themselves to the farm. Upgrade 
 quest.act1_first_night.title	The First Night
 quest.act1_first_night.desc	The horde will come at night. Fight it off and don't let it break into the camp.
 quest.act1_woodpile.title	Firewood
-quest.act1_woodpile.desc	Wood goes into everything: building, fence repairs, the stove in winter. Put a woodpile on a large plot — the wood will come by itself.
+quest.act1_woodpile.desc	Wood goes into everything: building, fence repairs, the stove in winter. Put a woodpile in the yard — the wood will come by itself.
 quest.act1_well.title	Water
 quest.act1_well.desc	Without water you won't last a week. Dig a well — it fills the storage by itself.
 quest.act1_first_survivor.title	Not Alone
@@ -1138,19 +1138,39 @@ ui.build.reason_no_lot	No free spot ({0})
 ui.build.reason_resources	Not enough resources
 ui.build.choose_lot	Where to place "{0}"? Walk up to a blinking plot and press "Build here" ({key:interact})
 ui.build.cancel	Cancel
-ui.camp.lot_small	Small plot
-ui.camp.lot_large	Large plot
+ui.camp.lot_yard	In the yard
 ui.camp.lot_perimeter	Spot by the fence
 ui.camp.lot_empty	Free. What to build?
 ui.build.reason_locked	No spot ({0}) — House lvl {1} opens more
+ui.build.reason_yard_full	No room in the yard — move some buildings
+ui.build.reason_yard_limit	Yard is full: {0} of {0}. Needs House lvl {1}
+ui.build.status_yard	Place it anywhere in the yard
+ui.build.status_yard_limit	Buildings in the yard: {0} of {1}
+ui.place.title_build	Where to put "{0}"?
+ui.place.title_move	Where to move "{0}"?
+ui.place.how.touch	Drag it or tap a spot
+ui.place.how.pc	Drag it or click a spot
+ui.place.ok	It fits here
+ui.place.swap	Swaps places with: {0}
+ui.place.busy	Taken by: {0}
+ui.place.close	Too close to: {0}. Leave a small passage
+ui.place.edge	Too close to the fence: turrets go there
+ui.place.gate	This is the way to the gate, keep it clear
+ui.place.post	A guard post stands here
+ui.place.old_tower	Grandpa's old radio mast stands here
+ui.place.grave	Grandpa asked not to build here
+ui.place.confirm	Place
+ui.place.confirm_swap	Swap
 ui.camp.lot_locked	Lot is closed. Opens with House lvl {0} (now {1}).
 ui.camp.reason_builders	All builders busy ({0}/{1})
 ui.camp.builders_busy	Builders busy: {0}/{1}. Wait for a build to finish or cancel it.
 ui.camp.builders	Builders: {0}/{1}
 ui.camp.cancel_build	Cancel construction\nrefund: {0}
-ui.camp.gain_lots	lots +{0}
+ui.camp.gain_yard	up to {0} buildings in the yard
+ui.camp.gain_yard_any	no yard limit
 ui.camp.gain_builders	builders {0}
-ui.camp.toast_lots_opened	House lvl {0}: {1} new lots opened
+ui.camp.toast_yard	House lvl {0}: the yard now holds {1} buildings
+ui.camp.toast_yard_any	House lvl {0}: you can now put any number of buildings in the yard
 ui.camp.no_options	Nothing to build here yet
 ui.camp.lot_built	Level {0} of {1} · {2}
 ui.camp.build_option	{0}\n{3}\n{1} · {2}
@@ -1829,7 +1849,7 @@ item.armor_plate.name	Armor Plate
 item.assault_rifle_fragment.name	Assault Rifle Fragment
 item.rifle_fragment.name	Rifle Fragment
 building.house.name	Grandpa's House
-building.house.desc	Each level opens new lots and builders
+building.house.desc	Opens buildings and builders
 building.storage.name	Storage
 building.storage.desc	Holds loot, food, water and ammo
 building.garden.name	Garden
@@ -1855,7 +1875,6 @@ building.range.name	Shooting range
 building.range.desc	Teaches survivors to shoot straight
 building.truck.name	Grandpa's truck
 building.truck.desc	Faster trips, more loot
-ui.camp.lot_garage	Garage by the gate
 ui.camp.upgrade_locked	Lv. {0} — {1}
 ui.craft.tab_recycle	Recycling
 trap.stakes.name	Stakes
@@ -2145,7 +2164,7 @@ ui.guide.enough	enough
 ui.guide.where	look on raids: {0}
 ui.guide.where_own	your own building gives it: {0}
 ui.guide.where_raid	look on raids, in crates and cabinets
-guide.house.why	Willy and his people live here. Every new House level opens places for buildings and the buildings themselves.
+guide.house.why	Willy and his people live here. Every new House level opens new buildings, and from level 2 the yard holds as many as you like.
 guide.house.do	Press "Upgrade" when you have the materials. This is what moves the camp forward.\nPress "Furniture" to place beds, a stove and shelves, or to move what is there.\nNeed more people? Put beds for them first.
 guide.storage.why	Everything you bring home is kept here. Food, water and ammo have their own boxes.
 guide.storage.do	Back from a raid? Come here and unload your loot.\nBefore a raid, take weapons, ammo and bandages from here: the "RAID" button.\nOut of space? Upgrade the storage.
@@ -2160,7 +2179,7 @@ guide.workshop.do	Open the workshop and press "Craft".\nPick an item and press "
 guide.infirmary.why	Willy heals his wounds here after raids, and injured people recover faster. Bandages and medkits are made here too.
 guide.infirmary.do	Is Willy hurt? Come up and press "Heal Willy fully".\nPress "Craft" to make bandages and medkits for raids.\nA helper ("+ Worker") speeds it up.
 guide.generator.why	The generator gives power. You can't build the radio tower without it, and the tower brings people to the camp.
-guide.generator.do	No need to switch it on, it runs by itself.\nNow build the radio tower on a small lot.
+guide.generator.do	No need to switch it on, it runs by itself.\nNow build the radio tower.
 guide.radio_tower.why	The tower calls people to the camp and picks up signals. People work, guard the base and go out for loot.
 guide.radio_tower.do	Open the tower and press "Turn on broadcast". It uses fuel.\nWhen guests come to the gate, talk to them and take them in. Each one needs a free bed.\nCaught a signal? Press "On Air" and decide what to do.\nThe dead hear the radio too, so the night horde gets stronger. Check the fence.
 guide.tent.why	The tent gives beds. You can take in as many people as you have beds.
@@ -2196,14 +2215,17 @@ tutorial.survivor_work.why	an idle person only eats, a working one helps the cam
 tutorial.night_prepare.why	the horde comes at night. It breaks a rotten fence quickly.
 tutorial.need.task_for	{0}: raid first
 tutorial.need.more	Press "RAID", pick that place and search the crates and cabinets there. What you need is inside.
-tutorial.build.more	Follow the yellow arrow to the empty spot. When you are close, a big button appears at the bottom: press it and pick "{0}".
+tutorial.build.more	Press "BUILD", pick "{0}" and drag it anywhere in the yard. Green means it fits, red means it does not, and the reason is shown below. A small passage stays between buildings. Changed your mind? You can move it later.
+tutorial.place.hint.card	Here it is: "{0}". Press the card.
+tutorial.place.hint.touch	Drag the building anywhere you like. Green means it fits: press "Place".
+tutorial.place.hint.pc	Drag the building with the mouse anywhere you like. Green means it fits: press "Place".
 tutorial.upgrade.more	Follow the yellow arrow, it's the {0}. Press the big button at the bottom, then "Upgrade".
 tutorial.build_well.task	Build a well
-tutorial.build_well.hint	Go to the small lot under the arrow and pick "Well".
+tutorial.build_well.hint	Press "BUILD" and pick "Well".
 tutorial.build_well.why	people need water every day.
 tutorial.upgrade_house.task	Upgrade the House
 tutorial.upgrade_house.hint	Go to Grandpa's house and press "Upgrade to lvl 2".
-tutorial.upgrade_house.why	it opens new lots, the workshop and the infirmary.
+tutorial.upgrade_house.why	the yard will hold any number of buildings, and the workshop and the infirmary will open.
 tutorial.furniture.task	Put a bed in the house
 tutorial.furniture.hint	Open the House and press "Furniture". You move and remove it there too.
 tutorial.furniture.why	a new person won't join the camp without a free bed.
@@ -2216,13 +2238,13 @@ tutorial.craft_first.why	your own ammo keeps you ready for any raid.
 tutorial.craft_take.task	Take what's ready
 tutorial.craft_take.hint	Willy is done. Open the building under the arrow and press "Collect".
 tutorial.build_infirmary.task	Build the infirmary
-tutorial.build_infirmary.hint	Go to the small lot under the arrow and pick "Infirmary".
+tutorial.build_infirmary.hint	Press "BUILD" and pick "Infirmary".
 tutorial.build_infirmary.why	wounds take long to heal, and here Willy gets well at once.
 tutorial.build_generator.task	Build the generator
-tutorial.build_generator.hint	Go to the small lot under the arrow and pick "Generator".
+tutorial.build_generator.hint	Press "BUILD" and pick "Generator".
 tutorial.build_generator.why	it powers the radio tower.
 tutorial.build_radio_tower.task	Build the radio tower
-tutorial.build_radio_tower.hint	Go to the small lot under the arrow and pick "Radio tower".
+tutorial.build_radio_tower.hint	Press "BUILD" and pick "Radio tower".
 tutorial.build_radio_tower.why	it calls new people to the camp.
 tutorial.raid_exit_closed.task	The exit is closed for now
 tutorial.raid_exit_closed.hint	First save the survivor: they are tied up here on the farm. Follow the arrow, it leads to them.

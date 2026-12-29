@@ -5,7 +5,8 @@ namespace SurvivalLife.Camp
 {
     /// <summary>
     /// Участок на базе: место под одну постройку. Плита-подложка + (если построено) коробка-заглушка.
-    /// Участки расставляет генератор сцены базы (BaseSceneBuilder), id участка идёт в сохранение — не менять.
+    /// Места у забора и на заставе расставляет генератор сцены базы (BaseSceneBuilder), место постройки двора появляется
+    /// вместе с ней (<see cref="CampController.Yard"/>). id участка идёт в сохранение — не менять.
     /// Постройка ставится только на участок своего типа (<see cref="BuildingData.lotSize"/>).
     /// Только вид: что показывать, решает <see cref="CampController"/> по состоянию лагеря.
     /// </summary>
@@ -128,6 +129,56 @@ namespace SurvivalLife.Camp
         private void Start()
         {
             RefreshPlate();
+        }
+
+        /// <summary>Место под постройку двора: появляется вместе с ней (образец — на сцене базы).</summary>
+        public void SetupYard(string lotId, LotSize lotSize, Vector2 lotFootprint)
+        {
+            id = lotId;
+            name = lotId;
+            size = lotSize;
+            footprint = lotFootprint;
+            if (plate != null)
+            {
+                plate.transform.localScale = new Vector3(footprint.x, plate.transform.localScale.y, footprint.y);
+            }
+        }
+
+        private bool ghost;
+        private bool ghostFits;
+
+        /// <summary>Призрак постройки, пока выбирают место: зелёный — встанет, красный — нет. Столкновений у него нет.</summary>
+        public void ShowGhost(BuildingData data, int level, string branch, bool fits)
+        {
+            ghost = true;
+            ghostFits = fits;
+            Show(data, level, false, branch);
+            foreach (Collider solid in GetComponentsInChildren<Collider>(true))
+            {
+                solid.enabled = false;
+            }
+            Tint(fits ? new Color(0.45f, 0.95f, 0.5f) : new Color(0.95f, 0.3f, 0.25f), fits ? new Color(0.95f, 1.5f, 0.95f) : new Color(1.8f, 0.6f, 0.5f));
+            RefreshPlate();
+        }
+
+        /// <summary>Постройку «подняли», её несёт призрак: на старом месте остаётся только земля.</summary>
+        public void SetLifted(bool lifted)
+        {
+            foreach (Transform child in transform)
+            {
+                if (plate == null || child != plate.transform)
+                {
+                    child.gameObject.SetActive(!lifted);
+                }
+            }
+            if (!lifted && readyMarker != null)
+            {
+                readyMarker.gameObject.SetActive(ready);
+            }
+            if (!lifted && placeMarker != null)
+            {
+                placeMarker.gameObject.SetActive(false);
+            }
         }
 
         public bool CanHost(BuildingData data)
@@ -824,7 +875,8 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            Color color = selected ? selectedColor
+            Color color = ghost ? (ghostFits ? placementColor : new Color(0.95f, 0.2f, 0.15f))
+                : selected ? selectedColor
                 : placementHighlight ? Color.Lerp(freeColor, IsEmpty ? placementColor : swapColor, 0.85f + 0.15f * Mathf.Sin(Time.time * 6f)) // не гаснет совсем: иначе место теряется
                 : IsConstructing ? constructionColor
                 : locked ? lockedColor

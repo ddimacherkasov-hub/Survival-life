@@ -130,9 +130,6 @@ namespace SurvivalLife.Camp
         /// <summary>Герой подошёл к другому участку (null — отошёл от всех).</summary>
         public event Action<BuildingLot> NearbyLotChanged;
 
-        /// <summary>Дом улучшен и открылись новые участки: (уровень Дома, сколько участков открылось).</summary>
-        public event Action<int, int> LotsOpened;
-
         private void Awake()
         {
             GetComponentsInChildren(true, lots);
@@ -163,6 +160,7 @@ namespace SurvivalLife.Camp
         {
             EnsureFence(); // до стартовых построек: по ним видно, новая ли игра
             InitializeNewGame();
+            CreateYardLots();
             WarnUnknownLots();
             CompleteFinishedConstructions(); // то, что достроилось, пока были в рейде / игра была закрыта
             UpdateProduction();               // и что наросло за это время
@@ -615,6 +613,14 @@ namespace SurvivalLife.Camp
             {
                 return rules;
             }
+            if (YardPlan.IsYard(data.lotSize))
+            {
+                if (YardFull(data))
+                {
+                    return new BuildCheckResult(LockedLotHomeLevel(data) > 0 ? BuildCheck.LotLocked : BuildCheck.NoFreeLot);
+                }
+                return FindPlace(data.lotSize, Vector2.zero, out _) ? rules : new BuildCheckResult(BuildCheck.NoFreeLot);
+            }
             if (CountFreeLots(data) == 0)
             {
                 // Свободные есть, но закрыты — подскажем, какой Дом нужен (застава — после финала истории деда)
@@ -690,6 +696,18 @@ namespace SurvivalLife.Camp
         /// <summary>Какой уровень Дома откроет ближайший закрытый свободный участок под постройку (0 — таких нет).</summary>
         public int LockedLotHomeLevel(BuildingData data)
         {
+            if (data != null && YardPlan.IsYard(data.lotSize))
+            {
+                BuildingData house = buildingDatabase != null ? buildingDatabase.GetById(HouseId) : null;
+                for (int level = HomeLevel + 1; house != null && level <= house.MaxLevel; level++)
+                {
+                    if (YardLimitAt(level) > YardLimit)
+                    {
+                        return level;
+                    }
+                }
+                return 0;
+            }
             int best = 0;
             foreach (BuildingLot lot in lots)
             {
@@ -700,24 +718,6 @@ namespace SurvivalLife.Camp
                 }
             }
             return best;
-        }
-
-        /// <summary>Сколько участков откроет Дом этого уровня (для подписи кнопки улучшения Дома).</summary>
-        public int LotsOpenedAt(int homeLevel)
-        {
-            if (State.allLotsOpen)
-            {
-                return 0;
-            }
-            int count = 0;
-            foreach (BuildingLot lot in lots)
-            {
-                if (lot.HomeLevel == homeLevel)
-                {
-                    count++;
-                }
-            }
-            return count;
         }
 
         /// <summary>Сколько строек может идти одновременно: столько строителей даёт уровень Дома (не меньше 1).</summary>
@@ -747,14 +747,9 @@ namespace SurvivalLife.Camp
             int home = HomeLevel;
             if (home > lastHomeLevel && lastHomeLevel > 0)
             {
-                int opened = 0;
-                for (int level = lastHomeLevel + 1; level <= home; level++)
+                if (YardLimitAt(home) > YardLimitAt(lastHomeLevel))
                 {
-                    opened += LotsOpenedAt(level);
-                }
-                if (opened > 0)
-                {
-                    LotsOpened?.Invoke(home, opened);
+                    YardGrew?.Invoke(home, YardLimitAt(home));
                 }
             }
             lastHomeLevel = home;
@@ -953,7 +948,7 @@ namespace SurvivalLife.Camp
         public bool TryCancelConstruction(BuildingLot lot)
         {
             LotState state = GetState(lot);
-            if (state == null || !state.IsConstructing || !IsHeroNear(lot))
+            if (state == null || !state.IsConstructing || !IsYardLot(lot) && !IsHeroNear(lot))
             {
                 return false;
             }
@@ -986,6 +981,12 @@ namespace SurvivalLife.Camp
             }
             Debug.Log($"[Camp] Стройка отменена: {lot.Building.id} на {lot.Id}");
             ShowLot(lot);
+            if (lot.IsEmpty && IsYardLot(lot))
+            {
+                RemoveYardLot(lot);
+                Session.Save();
+                return true;
+            }
             RefreshLocks();
             LotChanged?.Invoke(lot);
             Session.Save();
@@ -1018,8 +1019,26 @@ namespace SurvivalLife.Camp
                 return false;
             }
             Moving = null;
+            if (YardPlan.IsYard(data.lotSize))
+            {
+                StartYardPlacing(data);
+                return true;
+            }
             StartChoosing(data, cameraController != null ? cameraController.Focus : Vector3.zero);
             return true;
+        }
+
+        /// <summary>Выбор места во дворе: дальше ведёт <see cref="YardPlacer"/>.</summary>
+        private void StartYardPlacing(BuildingData data)
+        {
+            ClearSelection();
+            Placing = data;
+            if (!TryGetComponent(out YardPlacer placer))
+            {
+                placer = gameObject.AddComponent<YardPlacer>();
+            }
+            placer.Begin(this, cameraController);
+            PlacementChanged?.Invoke(data);
         }
 
         /// <summary>Режим выбора участка: подходящие мигают, камера — к ближайшему от focus.</summary>
@@ -1126,6 +1145,10 @@ namespace SurvivalLife.Camp
         /// </summary>
         public void Interact()
         {
+            if (IsYardPlacing)
+            {
+                return; // место во дворе подтверждает своя кнопка (PlacementBar)
+            }
             BuildingLot lot = NearbyLot;
             if (lot == null)
             {
@@ -1206,6 +1229,16 @@ namespace SurvivalLife.Camp
             if (State.initialized)
             {
                 return;
+            }
+            foreach (YardPlan.Place place in yardPlan.places)
+            {
+                if (place.start != null && State.Get(place.id) == null)
+                {
+                    LotState yard = State.GetOrCreate(place.id);
+                    yard.buildingId = place.start.id;
+                    yard.level = yard.targetLevel = 1;
+                    yard.PutAt(place.position);
+                }
             }
             foreach (BuildingLot lot in lots)
             {
@@ -1574,7 +1607,7 @@ namespace SurvivalLife.Camp
         private void OnTapped(Vector2 screenPosition)
         {
             Camera cam = cameraController.Camera;
-            if (cam == null)
+            if (cam == null || IsYardPlacing)
             {
                 return;
             }
