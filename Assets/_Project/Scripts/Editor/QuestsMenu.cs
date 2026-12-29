@@ -48,6 +48,8 @@ namespace SurvivalLife.EditorTools
             public bool BossAgain;
             // Исход выбора: скрыто, пока не выполнено
             public bool Hidden;
+            // Только после финала (судьба деда решена)
+            public bool AfterFinale;
             // Квест на день
             public bool Daily;
             public DailySlot Slot;
@@ -264,6 +266,51 @@ namespace SurvivalLife.EditorTools
                     Kind = QuestKind.Personal, Order = 72, Record = true, Hidden = true, Requires = new[] { "personal_finale" },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatGrandpaLost } },
                     Rewards = new[] { ("grandpa_headphones", 1) },
+                },
+
+                // «Наследие выживших» (после финала): штаб → старые союзники → аванпосты → снабжение → управляющий
+                new Spec
+                {
+                    Id = "legacy_hq", DevName = "Наследие: командный пункт", File = "Q_Legacy_1_Hq", Order = 200, AfterFinale = true,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Build, building = Building("hq") } },
+                    Rewards = new[] { ("food_can", 10), ("cloth", 10), ("metal", 15) },
+                },
+                new Spec
+                {
+                    Id = "legacy_allies", DevName = "Наследие: старые друзья", File = "Q_Legacy_2_Allies", Order = 201,
+                    Requires = new[] { "legacy_hq" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Allies, count = 2 } },
+                    Rewards = new[] { ("medkit", 2), ("parts", 10) },
+                },
+                new Spec
+                {
+                    Id = "legacy_outposts", DevName = "Наследие: свои люди на местах", File = "Q_Legacy_3_Outposts", Order = 202,
+                    Requires = new[] { "legacy_allies" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.Build, building = Building("hq"), level = 2 },
+                        new QuestGoal { type = QuestGoalType.Outposts, count = 2 },
+                    },
+                    Rewards = new[] { ("ammo_rifle", 40), ("grenade", 2), ("wood", 30) },
+                },
+                new Spec
+                {
+                    Id = "legacy_supply", DevName = "Наследие: снабжение", File = "Q_Legacy_4_Supply", Order = 203,
+                    Requires = new[] { "legacy_outposts" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatDeliveries, count = 4 },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("food_can"), count = 30 },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("water"), count = 30 },
+                    },
+                    Rewards = new[] { ("metal", 20), ("fuel", 10) },
+                },
+                new Spec
+                {
+                    Id = CampController.ManagerQuestId, DevName = "Наследие: управляющий", File = "Q_Legacy_5_Manager", Order = 204,
+                    Record = true, Requires = new[] { "legacy_supply" }, RewardMood = 20f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Manager } },
+                    Rewards = new[] { ("parts", 15), ("medkit", 3) },
                 },
 
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
@@ -670,6 +717,7 @@ namespace SurvivalLife.EditorTools
                     quest.contractLocationId = spec.ContractLocation;
                     quest.requiresBossDefeated = spec.BossAgain;
                     quest.hiddenUntilDone = spec.Hidden;
+                    quest.afterFinale = spec.AfterFinale;
                     quest.daily = spec.Daily;
                     quest.dailySlot = spec.Slot;
                     quest.dailyNeed = spec.Need;

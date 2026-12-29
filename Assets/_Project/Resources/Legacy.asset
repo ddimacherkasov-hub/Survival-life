@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf40efceb0d342eb9dd53e1b0a02934a, type: 3}
+  m_Name: Legacy
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.LegacySettings
+  managerBonusBase: 0.1
+  managerBonusPerStat: 0.02
+  helpersMax: 2
+  calmPerHelper: 3
+  allies:
+  - id: forester
+    gift:
+    - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 5
+    hours: 2
+    injuryChance: 0.3
+    supply:
+    - item: {fileID: 11400000, guid: a442bd543e7507744808806e249f2c19, type: 2}
+      count: 15
+    - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+      count: 5
+    supplyHours: 24
+  - id: nurse
+    gift:
+    - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
+      count: 10
+    hours: 3
+    injuryChance: 0.35
+    supply:
+    - item: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+      count: 1
+    supplyHours: 24
+  - id: mechanic
+    gift:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 5
+    hours: 4
+    injuryChance: 0.4
+    supply:
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 5
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 3
+    supplyHours: 24

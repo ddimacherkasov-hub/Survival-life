@@ -264,7 +264,7 @@ namespace SurvivalLife.UI
                     default:
                         // Строители заняты — цена всё равно видна, кнопка неактивна (причина — в тексте выше)
                         label = Loc.Format("ui.camp.build_option", name, UiFormat.Cost(first.cost, session),
-                            UiFormat.Time(first.buildTimeSeconds), UiFormat.Purpose(data));
+                            UiFormat.Time(camp.BuildSeconds(first)), UiFormat.Purpose(data));
                         break;
                 }
 
@@ -383,6 +383,11 @@ namespace SurvivalLife.UI
             }
             SetText(detailsText, builder.ToString());
 
+            // Штаб: управляющий, старые союзники, аванпосты — смотреть и посылать людей можно издалека
+            if (!lot.IsEmpty && lot.Level > 0 && lot.Building.id == CampController.HqId)
+            {
+                SetButton(index++, Loc.Get("ui.hq.open"), true, () => HqWindow.Show(), "hq");
+            }
             // Кнопки. Радиовышка: «Установить» для каждой детали, что есть на складе или в рюкзаке
             foreach ((ItemData part, LocationData _) in radio)
             {
@@ -452,7 +457,7 @@ namespace SurvivalLife.UI
                     BuildCheckResult check = camp.CanUpgrade(lot, option.id);
                     string label = Loc.Format("ui.camp.upgrade_branch_with", lot.Level + 1, Loc.Get(option.nameKey),
                         BranchStats(first), BranchUpkeep(first), UiFormat.Cost(first.cost, session),
-                        UiFormat.Time(first.buildTimeSeconds));
+                        UiFormat.Time(camp.BuildSeconds(first)));
                     string id = option.id;
                     SetButton(index++, label, check.Ok && shownNear, () => camp.TryUpgrade(lot, id), "branch:" + id);
                 }
@@ -471,7 +476,7 @@ namespace SurvivalLife.UI
                         }
                         BuildingLevel first = option.levels[0];
                         string label = Loc.Format("ui.camp.refit_with", Loc.Get(option.nameKey), BranchStats(first),
-                            UiFormat.Cost(first.cost, session), UiFormat.Time(first.buildTimeSeconds));
+                            UiFormat.Cost(first.cost, session), UiFormat.Time(camp.BuildSeconds(first)));
                         string id = option.id;
                         SetButton(index++, label, camp.CanRefit(lot, id).Ok && shownNear, () => camp.TryRefit(lot, id), "refit:" + id);
                     }
@@ -485,9 +490,9 @@ namespace SurvivalLife.UI
                     : 0);
                 string label = string.IsNullOrEmpty(gain)
                     ? Loc.Format("ui.camp.upgrade", lot.Level + 1, UiFormat.Cost(next.cost, session),
-                        UiFormat.Time(next.buildTimeSeconds))
+                        UiFormat.Time(camp.BuildSeconds(next)))
                     : Loc.Format("ui.camp.upgrade_with", lot.Level + 1, gain, UiFormat.Cost(next.cost, session),
-                        UiFormat.Time(next.buildTimeSeconds));
+                        UiFormat.Time(camp.BuildSeconds(next)));
                 if (check.Code == BuildCheck.Requirement && check.MissingRequirement?.building != null)
                 {
                     // Улучшение закрыто уровнем Дома: «Ур. 4 — нужно: Дом ур. 3»

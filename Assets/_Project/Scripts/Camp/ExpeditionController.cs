@@ -45,7 +45,7 @@ namespace SurvivalLife.Camp
 
         public int MaxExpeditions => settings != null ? settings.maxExpeditions : 0;
         /// <summary>На вылазках (без ушедших по сигналу вышки — у них своё окно).</summary>
-        public List<SurvivorState> Away => Survivors.FindAll(s => s.IsAway && !s.IsRadioTrip && !s.IsOutpost);
+        public List<SurvivorState> Away => Survivors.FindAll(s => s.IsTrip);
 
         /// <summary>Маршруты по порядку локаций.</summary>
         public IReadOnlyList<ExpeditionRoute> Routes => settings != null ? settings.routes : new List<ExpeditionRoute>();
@@ -158,6 +158,16 @@ namespace SurvivalLife.Camp
             {
                 return 0f; // держит точку, пока не снимут
             }
+            if (survivor.IsHelper)
+            {
+                OutpostController outposts = GetComponent<OutpostController>();
+                return outposts?.At(survivor.HelpLocationId) is { } helped ? outposts.SecondsTo(helped.nextAttackUtcTicks) : 0f;
+            }
+            if (survivor.IsMessenger)
+            {
+                LegacyController legacy = GetComponent<LegacyController>();
+                return legacy != null ? legacy.SecondsToReturn(survivor) : 0f;
+            }
             ExpeditionRoute route = settings != null ? settings.RouteTo(survivor.ExpeditionLocationId) : null;
             if (route == null)
             {
@@ -169,6 +179,14 @@ namespace SurvivalLife.Camp
 
         public string LocationName(string locationId)
         {
+            if (locationId != null && locationId.StartsWith("ally:"))
+            {
+                return Loc.Get("ally." + locationId.Substring("ally:".Length) + ".name");
+            }
+            if (locationId != null && locationId.StartsWith("help:"))
+            {
+                locationId = locationId.Substring("help:".Length);
+            }
             if (locationId != null && locationId.StartsWith("outpost:"))
             {
                 locationId = locationId.Substring("outpost:".Length);
@@ -201,8 +219,8 @@ namespace SurvivalLife.Camp
                     Debug.Log($"[Camp] {survivor.name} поправился(ась)");
                     changed = true;
                 }
-                // по сигналу вышки — возвращает RadioEventController, с аванпоста — OutpostController
-                if (!survivor.IsAway || survivor.IsRadioTrip || survivor.IsOutpost)
+                // по сигналу вышки — возвращает RadioEventController, с аванпоста и отряд — OutpostController, гонца — LegacyController
+                if (!survivor.IsTrip)
                 {
                     continue;
                 }

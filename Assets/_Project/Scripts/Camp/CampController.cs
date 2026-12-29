@@ -245,7 +245,7 @@ namespace SurvivalLife.Camp
             {
                 Item = level.producedItem,
                 SeasonFactor = season,
-                PerHour = level.producedPerHour * (1f + WorkBonus(lot)) * season,
+                PerHour = level.producedPerHour * (1f + WorkBonus(lot)) * (1f + ManagerFoodBonus(level.producedItem)) * season,
                 Capacity = level.productionCapacity,
                 Stored = Mathf.FloorToInt(state.stored),
             };
@@ -843,7 +843,7 @@ namespace SurvivalLife.Camp
             LotState state = State.GetOrCreate(lot.Id);
             state.buildingId = data.id;
             state.level = 0;
-            state.StartConstruction(1, level.buildTimeSeconds, DateTime.UtcNow);
+            state.StartConstruction(1, BuildSeconds(level), DateTime.UtcNow);
             AfterChange(lot, state);
             return true;
         }
@@ -864,7 +864,7 @@ namespace SurvivalLife.Camp
 
             LotState state = State.GetOrCreate(lot.Id);
             state.targetBranch = fork ? branchId : null;
-            state.StartConstruction(lot.Level + 1, next.buildTimeSeconds, DateTime.UtcNow);
+            state.StartConstruction(lot.Level + 1, BuildSeconds(next), DateTime.UtcNow);
             AfterChange(lot, state);
             return true;
         }
@@ -918,7 +918,7 @@ namespace SurvivalLife.Camp
             int forkLevel = lot.Building.levels.Count;
             state.level = forkLevel; // на время переделки — последний основной уровень
             state.targetBranch = branchId;
-            state.StartConstruction(forkLevel + 1, first.buildTimeSeconds, DateTime.UtcNow);
+            state.StartConstruction(forkLevel + 1, BuildSeconds(first), DateTime.UtcNow);
             Debug.Log($"[Camp] Переоборудование {state.buildingId} на {lot.Id}: {state.branch} → {branchId}");
             AfterChange(lot, state);
             return true;
@@ -1296,7 +1296,7 @@ namespace SurvivalLife.Camp
                 state.productionUtcTicks = untilTicks;
                 return;
             }
-            float perHour = level.producedPerHour * (1f + WorkBonus(state.lotId));
+            float perHour = level.producedPerHour * (1f + WorkBonus(state.lotId)) * (1f + ManagerFoodBonus(level.producedItem));
             if (dayCycle == null || dayCycle.Seasons == null || state.productionUtcTicks <= 0)
             {
                 state.AccrueProduction(untilTicks, perHour, level.productionCapacity);
@@ -1383,8 +1383,8 @@ namespace SurvivalLife.Camp
         /// <summary>Время крафта с учётом работников.</summary>
         public float CraftTime(BuildingLot lot, CraftRecipe recipe)
         {
-            // Работники и верстак в Доме
-            return recipe == null ? 0f : recipe.craftTimeSeconds / (1f + WorkBonus(lot) + FurnitureCraftBonus);
+            // Работники, верстак в Доме и толковый управляющий
+            return recipe == null ? 0f : recipe.craftTimeSeconds / ((1f + WorkBonus(lot) + FurnitureCraftBonus) * (1f + ManagerBonus(SurvivorStat.Wits)));
         }
 
         /// <summary>Кого посоветовать на эту работу: свободный с лучшим подходящим статом. null — некого.</summary>
@@ -1431,6 +1431,10 @@ namespace SurvivalLife.Camp
             {
                 if (survivor != null)
                 {
+                    if (survivor.IsManager)
+                    {
+                        AccrueAll(); // производство досчитывается с его прибавкой
+                    }
                     survivor.job = string.Empty;
                 }
                 return;

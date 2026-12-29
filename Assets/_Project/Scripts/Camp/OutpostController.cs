@@ -11,6 +11,8 @@ namespace SurvivalLife.Camp
     /// Аванпосты (штаб на заставе, 18.12): выживший держит зачищенную локацию. Раз в outpostIncomeHours приносит долю
     /// добычи вылазки на склад, раз в outpostAttackHours на точку нападают — каждый раз сильнее. Оборона = сила гарнизона
     /// (как у охраны) + укрепления. Не отбились — укрепления −1, а без укреплений точка падает, гарнизон возвращается раненым.
+    /// На помощь можно послать отряд (28.12, «Наследие выживших»): до helpersMax человек, их сила идёт в оборону до ближайшего
+    /// нападения, потом они возвращаются. Отбились с отрядом — натиск слабеет.
     /// Снять гарнизон можно в любой момент — угроза сбрасывается, точку можно основать заново. Время — реальное (UTC).
     /// </summary>
     [DefaultExecutionOrder(26)]
@@ -124,15 +126,71 @@ namespace SurvivalLife.Camp
             return true;
         }
 
+        // ---------- Отряд на помощь ----------
+
+        public int MaxHelpers => camp != null && camp.Legacy != null ? camp.Legacy.helpersMax : 0;
+
+        /// <summary>Кто сейчас помогает точке: до ближайшего нападения.</summary>
+        public List<SurvivorState> Helpers(OutpostState outpost) =>
+            Session.Camp.survivors.FindAll(s => s != null && s.IsHelper && s.HelpLocationId == outpost.locationId);
+
+        /// <summary>Почему нельзя послать помощь (ключ Loc) или null.</summary>
+        public string CheckHelp(OutpostState outpost)
+        {
+            if (outpost == null || !Outposts.Contains(outpost))
+            {
+                return "ui.expeditions.no_route";
+            }
+            if (Helpers(outpost).Count >= MaxHelpers)
+            {
+                return "ui.outposts.help_full";
+            }
+            return BestGarrison() == null ? "ui.expeditions.nobody" : null;
+        }
+
+        /// <summary>Послать на помощь того, кого выбрал игрок.</summary>
+        public bool TrySendHelp(OutpostState outpost, SurvivorState survivor)
+        {
+            if (CheckHelp(outpost) != null || !SurvivorPick.CanLeave(survivor) || !Session.Camp.survivors.Contains(survivor))
+            {
+                return false;
+            }
+            camp.ClearJob(survivor);
+            survivor.job = SurvivorState.HelpJobPrefix + outpost.locationId;
+            Debug.Log($"[Camp] На помощь аванпосту {outpost.locationId}: {survivor.name}");
+            Commit();
+            return true;
+        }
+
+        /// <summary>Вернуть отряд, не дожидаясь нападения.</summary>
+        public void RecallHelp(OutpostState outpost)
+        {
+            if (outpost != null && FreeHelpers(outpost) > 0)
+            {
+                Commit();
+            }
+        }
+
+        private int FreeHelpers(OutpostState outpost)
+        {
+            List<SurvivorState> helpers = Helpers(outpost);
+            helpers.ForEach(s => s.job = string.Empty);
+            return helpers.Count;
+        }
+
         // ---------- Оборона ----------
 
         /// <summary>Сила следующего нападения.</summary>
         public int Threat(OutpostState outpost) =>
             Settings != null ? Settings.outpostBaseThreat + Settings.outpostThreatPerAttack * outpost.attacks : 0;
 
-        /// <summary>Оборона: гарнизон (как охрана, с вещами) + укрепления.</summary>
-        public int Defense(OutpostState outpost) =>
-            camp.GuardPower(Garrison(outpost)) + (Settings != null ? Settings.outpostFortPower * outpost.fort : 0);
+        /// <summary>Оборона: гарнизон (как охрана, с вещами), отряд на помощь и укрепления.</summary>
+        public int Defense(OutpostState outpost)
+        {
+            int power = camp.GuardPower(Garrison(outpost)) + (Settings != null ? Settings.outpostFortPower * outpost.fort : 0);
+            Helpers(outpost).ForEach(s => power += camp.GuardPower(s));
+            return power;
+        }
 
         public int MaxFort => Settings != null ? Settings.outpostMaxFort : 0;
 
@@ -191,6 +249,7 @@ namespace SurvivalLife.Camp
             {
                 survivor.job = string.Empty;
             }
+            FreeHelpers(outpost);
             Outposts.Remove(outpost);
             Reported?.Invoke(Loc.Format("ui.outposts.recalled", survivor != null ? survivor.DisplayName : "?", LocationName(outpost)), false);
             Commit();
@@ -209,11 +268,20 @@ namespace SurvivalLife.Camp
             }
             long now = DateTime.UtcNow.Ticks;
             bool changed = false;
+            foreach (SurvivorState helper in Session.Camp.survivors)
+            {
+                if (helper != null && helper.IsHelper && At(helper.HelpLocationId) == null)
+                {
+                    helper.job = string.Empty; // точки уже нет
+                    changed = true;
+                }
+            }
             foreach (OutpostState outpost in Outposts.ToArray())
             {
                 SurvivorState garrison = Garrison(outpost);
                 if (garrison == null || garrison.OutpostLocationId != outpost.locationId)
                 {
+                    FreeHelpers(outpost);
                     Outposts.Remove(outpost); // гарнизона нет (ушёл из лагеря) — точка пустая
                     changed = true;
                     continue;
@@ -229,6 +297,7 @@ namespace SurvivalLife.Camp
                     if (outpost.nextIncomeUtcTicks <= outpost.nextAttackUtcTicks)
                     {
                         lost += Income(outpost, garrison, income);
+                        Session.AddStat(GameSession.StatDeliveries, 1, false);
                         outpost.nextIncomeUtcTicks += Hours(Settings.outpostIncomeHours);
                     }
                     else
@@ -296,14 +365,21 @@ namespace SurvivalLife.Camp
             int defense = Defense(outpost);
             string place = LocationName(outpost);
             outpost.attacks++;
+            int helpers = FreeHelpers(outpost); // отряд помог (или прикрыл отход) и вернулся
+            string help = helpers > 0 ? " " + Loc.Get("ui.outposts.help_back") : string.Empty;
             if (defense >= threat)
             {
-                return (Loc.Format("ui.outposts.attack_held", place, threat, defense), false); // отбились — без плашки
+                if (helpers > 0)
+                {
+                    outpost.attacks = Mathf.Max(0, outpost.attacks - camp.Legacy.calmPerHelper * helpers);
+                    help = " " + Loc.Format("ui.outposts.help_won", Threat(outpost));
+                }
+                return (Loc.Format("ui.outposts.attack_held", place, threat, defense) + help, false); // отбились — без плашки
             }
             if (outpost.fort > 0)
             {
                 outpost.fort--;
-                return (Loc.Format("ui.outposts.attack_breach", place, threat, defense), true);
+                return (Loc.Format("ui.outposts.attack_breach", place, threat, defense) + help, true);
             }
             // Точка пала: гарнизон возвращается раненым
             Outposts.Remove(outpost);
@@ -314,7 +390,7 @@ namespace SurvivalLife.Camp
             {
                 garrison.injuredUntilUtcTicks = 0;
             }
-            return (Loc.Format("ui.outposts.fallen", place, threat, defense, garrison.DisplayName), true);
+            return (Loc.Format("ui.outposts.fallen", place, threat, defense, garrison.DisplayName) + help, true);
         }
 
         private void Commit()

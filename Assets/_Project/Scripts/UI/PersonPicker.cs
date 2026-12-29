@@ -192,6 +192,50 @@ namespace SurvivalLife.UI
                 });
         }
 
+        /// <summary>Кого послать на помощь аванпосту.</summary>
+        public void OpenHelp(OutpostState outpost)
+        {
+            Open(Loc.Format("ui.pick.title_help", outposts.LocationName(outpost)), Loc.Get("ui.pick.hint_help"),
+                () => outposts.CheckHelp(outpost) == null, () =>
+                {
+                    SurvivorState best = outposts.BestGarrison();
+                    return Entries(true, s => Loc.Format("ui.gear.guard_power", camp.GuardPower(s)), s => camp.GuardPower(s), best,
+                        Loc.Get(IsTop(best, s => camp.GuardPower(s), true) ? "ui.pick.why_guard" : "ui.pick.why_free"), "ui.expeditions.send",
+                        s => outposts.TrySendHelp(outpost, s));
+                });
+        }
+
+        /// <summary>Кого послать гонцом к старому союзнику.</summary>
+        public void OpenAlly(LegacyController legacy, AllyData ally)
+        {
+            Open(Loc.Format("ui.pick.title_ally", legacy.AllyName(ally.id)), Loc.Get("ui.pick.hint_ally"),
+                () => legacy.CheckSend(ally) == null,
+                () => TripEntries(legacy.BestMessenger(ally), s => legacy.InjuryChance(s, ally), null, s => legacy.TrySend(ally, s)));
+        }
+
+        /// <summary>Кто будет управляющим: у каждого своя польза, по сильной стороне.</summary>
+        public void OpenManager()
+        {
+            Open(Loc.Get("ui.pick.title_manager"), Loc.Get("ui.pick.hint_manager"), () => camp.ManagerOpen, () =>
+            {
+                SurvivorState best = camp.Manager == null ? SurvivorPick.Best(session.Camp.survivors, s => camp.ManagerBonusOf(s), false) : null;
+                List<Entry> entries = Entries(false, s => UiFormat.ManagerGain(camp, s), s => camp.ManagerBonusOf(s), best,
+                    Loc.Get(IsTop(best, s => camp.ManagerBonusOf(s), false) ? "ui.pick.why_manager" : "ui.pick.why_free"),
+                    camp.Manager != null ? "ui.pick.replace" : "ui.pick.assign", s => camp.TryAppointManager(s));
+                Entry now = entries.Find(e => e.Who.IsManager);
+                if (now != null)
+                {
+                    now.Status = Colored(Loc.Get("ui.pick.manager_now"), Good);
+                    now.Button = Loc.Get("ui.pick.remove");
+                    now.Remove = true;
+                    now.Act = () => camp.DismissManager();
+                    entries.Remove(now);
+                    entries.Insert(0, now);
+                }
+                return entries;
+            });
+        }
+
         private List<Entry> WorkEntries(BuildingLot lot, SurvivorStat stat)
         {
             int places = camp.WorkplacesOf(lot);

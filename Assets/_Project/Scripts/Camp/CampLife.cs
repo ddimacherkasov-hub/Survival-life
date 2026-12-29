@@ -383,7 +383,8 @@ namespace SurvivalLife.Camp
                     Face = post.position + post.forward * 5f, // смотрит за ограду
                 };
             }
-            string lotId = figure.Survivor.WorkLotId;
+            // Управляющий днём у дома деда
+            string lotId = figure.Survivor.IsManager ? ManagerLotId : figure.Survivor.WorkLotId;
             BuildingLot lot = lotId != null ? camp.GetLot(lotId) : null;
             if (lot != null && !lot.IsEmpty)
             {
@@ -401,6 +402,21 @@ namespace SurvivalLife.Camp
             }
             return new Plan { Point = figure.Activity == Activity.Asleep || figure.Target == Vector3.zero
                 ? RandomYardPoint() : figure.Target };
+        }
+
+        private string ManagerLotId
+        {
+            get
+            {
+                foreach (BuildingLot lot in camp.Lots)
+                {
+                    if (lot != null && !lot.IsEmpty && lot.Building.id == CampController.HouseId)
+                    {
+                        return lot.Id;
+                    }
+                }
+                return null;
+            }
         }
 
         private BedSlot BedOf(Figure figure)

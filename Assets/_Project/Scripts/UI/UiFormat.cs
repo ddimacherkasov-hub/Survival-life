@@ -182,6 +182,14 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Название предмета; необычные и реже — цветом редкости.</summary>
+        /// <summary>Что даст человек в управляющих: «смекалка 9 · крафт быстрее на 28%, починка дешевле».</summary>
+        public static string ManagerGain(SurvivalLife.Camp.CampController camp, SurvivalLife.Camp.SurvivorState survivor)
+        {
+            SurvivalLife.Camp.SurvivorStat side = SurvivalLife.Camp.CampController.ManagerSide(survivor);
+            return Loc.Get(StatKey(side)) + " " + camp.StatWithGear(survivor, side) + " · " +
+                   Loc.Format("ui.hq.gain_" + side.ToString().ToLowerInvariant(), Mathf.RoundToInt(camp.ManagerBonusOf(survivor) * 100f));
+        }
+
         /// <summary>Ключ названия стата выжившего.</summary>
         public static string StatKey(SurvivalLife.Camp.SurvivorStat stat)
         {

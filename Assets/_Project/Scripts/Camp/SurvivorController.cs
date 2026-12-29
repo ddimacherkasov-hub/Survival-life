@@ -320,6 +320,17 @@ namespace SurvivalLife.Camp
                 return Localization.Loc.Format("ui.survivors.at_outpost", outposts != null
                     ? outposts.LocationName(survivor.OutpostLocationId) : survivor.OutpostLocationId);
             }
+            if (survivor.IsManager)
+            {
+                return Localization.Loc.Get("ui.survivors.manager_job") + (survivor.IsInjuredNow ? " · " + InjuredText(survivor) : string.Empty);
+            }
+            if (survivor.IsHelper || survivor.IsMessenger)
+            {
+                var trips = camp != null ? camp.GetComponent<ExpeditionController>() : null;
+                return Localization.Loc.Format(survivor.IsHelper ? "ui.survivors.helping" : "ui.survivors.messenger",
+                    trips != null ? trips.LocationName(survivor.ExpeditionLocationId) : survivor.ExpeditionLocationId,
+                    UI.UiFormat.Time(trips != null ? trips.SecondsToReturn(survivor) : 0f));
+            }
             if (survivor.IsAway)
             {
                 var expeditions = camp != null ? camp.GetComponent<ExpeditionController>() : null;
@@ -329,11 +340,13 @@ namespace SurvivalLife.Camp
             }
             if (survivor.IsInjuredNow)
             {
-                return UI.UiFormat.Warning(Localization.Loc.Format("ui.survivors.injured",
-                    UI.UiFormat.Time((float)TimeSpan.FromTicks(survivor.injuredUntilUtcTicks - DateTime.UtcNow.Ticks).TotalSeconds)));
+                return InjuredText(survivor);
             }
             return Localization.Loc.Get(survivor.HasJob ? "ui.survivors.has_job" : "ui.survivors.no_job");
         }
+
+        private static string InjuredText(SurvivorState survivor) => UI.UiFormat.Warning(Localization.Loc.Format("ui.survivors.injured",
+            UI.UiFormat.Time((float)TimeSpan.FromTicks(survivor.injuredUntilUtcTicks - DateTime.UtcNow.Ticks).TotalSeconds)));
 
         public bool IsUnhappy(SurvivorState survivor) => settings != null && survivor.mood < settings.leaveMoodThreshold;
 

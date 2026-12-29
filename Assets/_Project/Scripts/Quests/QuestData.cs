@@ -61,6 +61,12 @@ namespace SurvivalLife.Quests
         BossDefeated,
         /// <summary>Прожить count суток базы с начала задания.</summary>
         SurviveDays,
+        /// <summary>Есть связь с count старыми союзниками (LegacyController).</summary>
+        Allies,
+        /// <summary>Люди держат count аванпостов сразу.</summary>
+        Outposts,
+        /// <summary>Назначен управляющий фермой.</summary>
+        Manager,
     }
 
     [Serializable]
@@ -104,6 +110,8 @@ namespace SurvivalLife.Quests
         public int order;
         [Tooltip("Откроется, когда за все эти задания получена награда. Пусто — сразу")]
         public List<QuestData> requires = new List<QuestData>();
+        [Tooltip("Откроется только после финала, когда судьба деда решена (вылечен, отпустили, не спасли)")]
+        public bool afterFinale;
         public List<QuestGoal> goals = new List<QuestGoal>();
         [Tooltip("Награда — на склад")]
         public List<ItemStack> rewards = new List<ItemStack>();

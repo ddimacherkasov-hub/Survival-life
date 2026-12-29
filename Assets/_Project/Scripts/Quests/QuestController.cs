@@ -230,6 +230,10 @@ namespace SurvivalLife.Quests
 
         private bool RequirementsMet(QuestData quest)
         {
+            if (quest.afterFinale && Session.Camp.grandpa.stage < GrandpaState.Cured)
+            {
+                return false;
+            }
             foreach (QuestData required in quest.requires)
             {
                 if (required != null && !IsClaimed(required))
@@ -650,6 +654,16 @@ namespace SurvivalLife.Quests
                 case QuestGoalType.SurviveDays:
                     current = state != null ? DayIndex - state.startDay : 0;
                     break;
+                case QuestGoalType.Allies:
+                    current = camp.legacy.allies.Count;
+                    break;
+                case QuestGoalType.Outposts:
+                    current = camp.outposts.Count;
+                    break;
+                case QuestGoalType.Manager:
+                    target = 1;
+                    current = camp.survivors.Exists(s => s != null && s.IsManager) ? 1 : 0;
+                    break;
             }
             current = Mathf.Clamp(current, 0, target);
         }
@@ -802,6 +816,12 @@ namespace SurvivalLife.Quests
                     return Loc.Format("ui.quests.goal.boss", boss, place);
                 case QuestGoalType.SurviveDays:
                     return Loc.Format("ui.quests.goal.days", current, target);
+                case QuestGoalType.Allies:
+                    return Loc.Format("ui.quests.goal.allies", current, target);
+                case QuestGoalType.Outposts:
+                    return Loc.Format("ui.quests.goal.outposts", current, target);
+                case QuestGoalType.Manager:
+                    return Loc.Format("ui.quests.goal.manager", current, target);
             }
             return string.Empty;
         }

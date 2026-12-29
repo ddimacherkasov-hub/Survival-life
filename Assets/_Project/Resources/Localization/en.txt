@@ -121,6 +121,9 @@ ui.quests.goal.survivors	Survivors in camp: {0}/{1}
 ui.quests.goal.radio_parts	Radio parts in the tower: {0}/{1}
 ui.quests.goal.boss	Defeat: {0} ({1})
 ui.quests.goal.days	Survive days: {0}/{1}
+ui.quests.goal.allies	Old friends in touch: {0}/{1}
+ui.quests.goal.outposts	Hold outposts: {0}/{1}
+ui.quests.goal.manager	Appoint a manager: {0}/{1}
 quest.stat.raids	Go on a raid: {0}/{1}
 quest.stat.raids_survived	Return from a raid alive: {0}/{1}
 quest.stat.rescued	Rescue survivors on raids: {0}/{1}
@@ -295,6 +298,18 @@ quest.personal_fate_farewell.record	<i>The last evening at the farm.</i>\n\nGran
 quest.personal_fate_lost.title	Too Late
 quest.personal_fate_lost.desc	The treatment came too late.
 quest.personal_fate_lost.record	<i>A night in the Infirmary.</i>\n\nThe dose came too late. Grandpa breathes heavily and keeps looking at the door.\n"Don't blame yourself, Willy. I stole a few extra days from them as it is — and spent them all with you."\nBefore dawn he asks for the headphones, listens to the static on 14.2 and smiles.\n\nYou bury him behind the house, by the far fence. You keep the headphones.
+quest.legacy_hq.title	Legacy of the survivors
+quest.legacy_hq.desc	The Ringmaster is gone and the road by the gate is free. Time to bring people together. Build the Headquarters at the roadside post, outside the base gate.
+quest.legacy_allies.title	Old friends
+quest.legacy_allies.desc	Grandpa had friends on the air. The Ringmaster's voice made them go silent. They no longer trust the radio, only a living person. Go to the Headquarters, press "Open headquarters" and send messengers with a gift. Those back in touch send supplies once a day.
+quest.legacy_outposts.title	Our people out there
+quest.legacy_outposts.desc	Upgrade the Headquarters to lvl 2 and set up two outposts where you have beaten the boss: "Expeditions", the "Outpost" button. They send loot to the stash, but they get attacked, harder each time. Fortify them, and if the attack beats the defense, send help from the Headquarters.
+quest.legacy_supply.title	Roads of life
+quest.legacy_supply.desc	Your raids should not be the only thing feeding the base. Wait for four deliveries from outposts and friends, and stock up on food and water. Deliveries come on their own, even when you are not playing.
+quest.stat.deliveries	Receive deliveries: {0}/{1}
+quest.legacy_manager.title	Someone in charge
+quest.legacy_manager.desc	Willy cannot be everywhere. Open the Headquarters and appoint a manager. They help the whole farm with what they are best at: wits speed up crafting and make repairs cheaper, aim makes guards stronger, endurance gives more food and water, strength speeds up building.
+quest.legacy_manager.record	<i>The first page Willy writes in Grandpa's diary himself.</i>\n\n"There used to be just a house, a fence and me. Now there is a Headquarters on the road, our people are marked on the map, and old friends answer on 14.2.\n\nToday I left on a raid and did not look back at the gate for the first time: there is someone to keep the farm in order.\n\nGrandpa started with one voice on the air. There are more of us now. That is his legacy."
 quest.stat.grandpa_cured	Cure Grandpa: {0}/{1}
 quest.stat.grandpa_farewell	Say goodbye to Grandpa: {0}/{1}
 quest.stat.grandpa_lost	Grandpa wasn't saved: {0}/{1}
@@ -940,6 +955,14 @@ ui.camp.worker_remove	Remove worker
 ui.pick.title_work	Who works: {0}
 ui.pick.title_trip	Who goes: {0}
 ui.pick.title_outpost	Who holds the outpost: {0}
+ui.pick.title_help	Help the outpost: {0}
+ui.pick.title_ally	Messenger: {0}
+ui.pick.title_manager	Who runs the farm
+ui.pick.hint_help	Aim, strength and a weapon matter. The person stays there until the next attack, then comes back on their own.
+ui.pick.hint_ally	Aim and strength protect from wounds. The messenger takes the gift along.
+ui.pick.hint_manager	The manager helps the whole farm with what they are best at. They do no other work.
+ui.pick.why_manager	the biggest benefit
+ui.pick.manager_now	running it now
 ui.pick.hint_work	What matters most is {0}: the higher it is, the faster the work goes. Gear counts too.
 ui.pick.hint_any	Anyone will do here: everybody works equally fast.
 ui.pick.hint_trip	Aim and strength protect from wounds, endurance brings more loot. Gear counts too.
@@ -1887,6 +1910,9 @@ building.hq.name	Headquarters
 building.hq.desc	People hold outposts on locations
 ui.outpost.slots	outposts on locations: {0}
 ui.survivors.at_outpost	holding the outpost ({0})
+ui.survivors.manager_job	runs the farm
+ui.survivors.helping	helping the outpost ({0}), back in {1}
+ui.survivors.messenger	messenger: {0}, back in {1}
 ui.outposts.no_hq	Needs headquarters at the outpost
 ui.outposts.already	Outpost already set up
 ui.outposts.full	All outposts taken — upgrade the headquarters
@@ -1903,6 +1929,44 @@ ui.outposts.found_who	Outpost: {0} is suggested
 ui.outposts.fortify	Fortify
 ui.outposts.found	Outpost
 ui.outposts.recall	Recall
+ui.outposts.help_full	No more people can go there
+ui.outposts.help_back	The squad is back in camp.
+ui.outposts.help_won	The squad helped and came back, the attack weakened to {0}.
+ui.hq.open	Open headquarters
+ui.hq.manager	Farm manager
+ui.hq.manager_none	Nobody yet
+ui.hq.manager_locked	You can appoint one after you set up supply (the "Roads of life" quest).
+ui.hq.manager_hint	Pick a person: they help the whole farm with what they are best at.
+ui.hq.manager_injured	Injured: no help to the farm until they recover.
+ui.hq.gain_wits	crafting {0}% faster, repairs cheaper
+ui.hq.gain_aim	guards {0}% stronger
+ui.hq.gain_endurance	{0}% more food and water
+ui.hq.gain_strength	building {0}% faster
+ui.hq.allies	Old friends
+ui.hq.ally_gift	Bring: {0}. There and back {1} h
+ui.hq.ally_sends	Every {0} h sends: {1}
+ui.hq.ally_next	In touch. Next delivery in {0}
+ui.hq.ally_way	Messenger on the way: {0}, back in {1}
+ui.hq.ally_send	Send messenger
+ui.hq.ally_busy	A messenger is on the way or you are in touch
+ui.hq.ally_contacted	{0} is back: {1} is in touch again and will send supplies.
+ui.hq.ally_sent	Delivery ({0}): {1}
+ui.hq.outposts	Outposts: {0} of {1}
+ui.hq.outpost_fight	Defense {0} against attack {1}, next one in {2}
+ui.hq.outpost_weak	Won't hold!
+ui.hq.outpost_who	Held by {0}, fortifications {1}/{2}
+ui.hq.outpost_help	helping: {0}
+ui.hq.help	Send help
+ui.hq.help_return	Recall squad
+ui.hq.outposts_none	No outposts yet. Set up the first one where you have already beaten the boss.
+ui.hq.outposts_more	Set up, fortify or recall an outpost in "Expeditions".
+ui.hq.to_trips	Expeditions
+ally.forester.name	Moses the Forester
+ally.forester.about	a hunting lodge beyond the woods
+ally.nurse.name	Nurse Abigail
+ally.nurse.about	an aid post in the old school
+ally.mechanic.name	Vernon the Mechanic
+ally.mechanic.about	a garage by the highway
 # 18.12: правки по плейтесту
 ui.gear.starter_gift	Oh, something was lying around in storage! {0} gets a pistol. Your people need no ammo; the {1} 9 mm rounds in storage are for Willy.
 ui.attack.report_hard	The horde attacked at night — driven off, barely
@@ -2115,8 +2179,9 @@ guide.minefield.why	Mines weaken the horde before it reaches the fence.
 guide.minefield.do	Mines go off when the horde comes, and new ones are laid automatically from materials in the storage.\nMake sure those materials are in the storage.
 guide.trading_post.why	With the trading post the trader comes more often and brings more.
 guide.trading_post.do	Wait for the trader: when he comes, the "Trader" button appears.\nTrade what you don't need for what you lack.
-guide.hq.why	From the HQ your people hold outposts on locations. An outpost sends loot to the camp by itself.
-guide.hq.do	Open "Expeditions" and find a place where the boss is already beaten.\nSet up an outpost there and send people.
+guide.hq.why	The Headquarters keeps in touch with everyone outside the gate. From here you run outposts, reach Grandpa's old friends and appoint the farm manager.
+guide.hq.do	Press "Open headquarters".\nFriends: send a messenger with a gift. Once they return, the friend sends supplies once a day.\nOutposts: open "Expeditions" and set up an outpost where the boss is already beaten. It sends loot to the stash by itself.\nHelp: if the attack beats the defense, send people. They fight it off and come back, and the attack weakens.\nManager: appoint one after you set up supply. They help the whole farm with their strong side.
+guide.hq.title	Headquarters
 ui.tutorial.why	Why: {0}
 tutorial.base_move.task	Take a walk around the yard
 tutorial.base_move.hint.touch	Put a finger on the circle at the bottom left and slide it where you want to go.

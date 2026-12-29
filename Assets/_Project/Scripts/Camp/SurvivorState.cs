@@ -59,6 +59,9 @@ namespace SurvivalLife.Camp
         /// <summary>Работа «охрана периметра».</summary>
         public const string GuardJob = "guard";
 
+        /// <summary>Работа «управляющий фермой» (CampController.Manager): один на лагерь.</summary>
+        public const string ManagerJob = "manager";
+
         /// <summary>id деда (вылечили в финале): не уходит из лагеря, на вылазки и по сигналам не ходит.</summary>
         public const string GrandpaId = "grandpa";
 
@@ -70,6 +73,8 @@ namespace SurvivalLife.Camp
         public bool HasJob => !string.IsNullOrEmpty(job);
 
         public bool IsGuard => job == GuardJob;
+
+        public bool IsManager => job == ManagerJob;
 
         /// <summary>Префикс вылазки: job = "expedition:" + id локации.</summary>
         public const string ExpeditionJobPrefix = "expedition:";
@@ -88,6 +93,25 @@ namespace SurvivalLife.Camp
 
         /// <summary>id локации аванпоста или null.</summary>
         public string OutpostLocationId => IsOutpost ? job.Substring(OutpostJobPrefix.Length) : null;
+
+        /// <summary>В отряде на помощь аванпосту: job = "expedition:help:" + id локации. Тоже IsAway, вернётся после нападения.</summary>
+        public const string HelpJobPrefix = ExpeditionJobPrefix + "help:";
+
+        public bool IsHelper => job != null && job.StartsWith(HelpJobPrefix);
+
+        /// <summary>id локации аванпоста, которому помогает, или null.</summary>
+        public string HelpLocationId => IsHelper ? job.Substring(HelpJobPrefix.Length) : null;
+
+        /// <summary>Гонец к старому союзнику: job = "expedition:ally:" + id союзника. Тоже IsAway.</summary>
+        public const string AllyJobPrefix = ExpeditionJobPrefix + "ally:";
+
+        public bool IsMessenger => job != null && job.StartsWith(AllyJobPrefix);
+
+        /// <summary>id союзника, к которому идёт, или null.</summary>
+        public string AllyId => IsMessenger ? job.Substring(AllyJobPrefix.Length) : null;
+
+        /// <summary>Обычная вылазка за лутом: не сигнал вышки, не аванпост, не отряд и не гонец.</summary>
+        public bool IsTrip => IsAway && !IsRadioTrip && !IsOutpost && !IsHelper && !IsMessenger;
 
         /// <summary>id события вышки или null.</summary>
         public string RadioEventId => IsRadioTrip ? job.Substring(RadioJobPrefix.Length) : null;

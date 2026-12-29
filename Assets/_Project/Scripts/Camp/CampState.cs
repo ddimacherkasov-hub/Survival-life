@@ -184,6 +184,23 @@ namespace SurvivalLife.Camp
         public int attacks;
     }
 
+    /// <summary>Старый союзник, с которым уже есть связь (LegacyController). Нет в списке — связи нет.</summary>
+    [Serializable]
+    public class AllyState
+    {
+        [Tooltip("id союзника (LegacySettings)")]
+        public string id;
+        [Tooltip("Когда придёт следующая посылка (UTC)")]
+        public long nextSupplyUtcTicks;
+    }
+
+    /// <summary>«Наследие выживших» (с версии сохранения 44). Управляющий, гонцы и отряды — в работе выживших (SurvivorState.job).</summary>
+    [Serializable]
+    public class LegacyState
+    {
+        public List<AllyState> allies = new List<AllyState>();
+    }
+
     /// <summary>Запись журнала лагеря (CampJournal): когда, что, важно ли (красным).</summary>
     [Serializable]
     public class JournalEntry
@@ -570,6 +587,9 @@ namespace SurvivalLife.Camp
 
         [Header("Аванпосты на локациях (штаб заставы, с версии сохранения 29)")]
         public List<OutpostState> outposts = new List<OutpostState>();
+
+        [Header("Наследие выживших (с версии сохранения 44)")]
+        public LegacyState legacy = new LegacyState();
 
         /// <summary>Сколько выживших спит на кроватях: дед живёт в своём доме, кровать ему не нужна.</summary>
         public int SurvivorsInBeds

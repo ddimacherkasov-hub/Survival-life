@@ -197,7 +197,7 @@ namespace SurvivalLife.UI
                 string costLine = data.builtAtStart
                     ? Loc.Get("ui.build.built_at_start")
                     : Loc.Format("ui.build.cost_line", UiFormat.Cost(first.cost, session),
-                        UiFormat.Time(first.buildTimeSeconds));
+                        UiFormat.Time(camp.BuildSeconds(first)));
                 string label = Loc.Format("ui.build.card",
                     Loc.Get(data.nameKey),
                     Loc.Format("ui.build.count", camp.CountBuildings(data), camp.MaxCountOf(data)),

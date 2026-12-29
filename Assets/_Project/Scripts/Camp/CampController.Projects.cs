@@ -133,7 +133,7 @@ namespace SurvivalLife.Camp
                 {
                     sum += level.guardFireBonus;
                 }
-                return sum;
+                return sum + ManagerBonus(SurvivorStat.Aim); // меткий управляющий учит охрану
             }
         }
 
