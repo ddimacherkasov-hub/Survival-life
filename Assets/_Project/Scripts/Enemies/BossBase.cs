@@ -59,6 +59,8 @@ namespace SurvivalLife.Enemies
         public bool IsAwake { get; private set; }
         public bool IsEnraged { get; private set; }
         public bool IsFrenzied { get; private set; }
+        /// <summary>Оглушён: врезался в колонну (Мясник, Вахтёр).</summary>
+        public virtual bool IsStunned => false;
         public bool IsDead => health != null && !health.IsAlive;
 
         /// <summary>Бой окончен без смерти (главарь рейдеров ранен и сбежал).</summary>
@@ -567,6 +569,51 @@ namespace SurvivalLife.Enemies
                 }
             }
             return length;
+        }
+
+        private readonly RaycastHit[] castHits = new RaycastHit[16];
+
+        /// <summary>
+        /// Расстояние до препятствия по направлению (сфера размером с босса). Зомби, свои коллайдеры
+        /// и герой (слой Ignore Raycast) не считаются.
+        /// </summary>
+        protected float DistanceToObstacle(Vector3 direction, float maxDistance, out Collider hitCollider)
+        {
+            hitCollider = null;
+            float radius = 0.55f * BodyScale;
+            Vector3 origin = new Vector3(transform.position.x, radius + 0.45f, transform.position.z);
+            int count = Physics.SphereCastNonAlloc(origin, radius, direction, castHits, maxDistance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = maxDistance;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = castHits[i];
+                if (hit.collider.transform.IsChildOf(transform))
+                {
+                    continue;
+                }
+                Health h = hit.collider.GetComponentInParent<Health>();
+                if (h != null)
+                {
+                    continue; // зомби/манекены не мешают
+                }
+                if (hit.distance <= 0f)
+                {
+                    continue; // уже внутри (стартовое пересечение) — не считаем
+                }
+                if (hit.distance < best)
+                {
+                    best = hit.distance;
+                    hitCollider = hit.collider;
+                }
+            }
+            return best;
+        }
+
+        protected static Vector3 Flat(Vector3 v)
+        {
+            v.y = 0f;
+            return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward;
         }
 
         /// <summary>

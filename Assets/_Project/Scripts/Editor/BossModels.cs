@@ -18,7 +18,8 @@ namespace SurvivalLife.EditorTools
     /// (<see cref="CharacterVisual.Action"/>: пик клипа на 1 с совпадает с концом предупреждения в игре).
     /// Удержания (<see cref="Boss.Holds"/>): клип по кругу, пока поднят флаг с тем же именем (рывок, оглушение).
     /// Верх тела (<see cref="Boss.Upper"/>): действие только для рук и корпуса, ноги идут дальше (рёв).
-    /// Сейчас: boss_butcher — Мясник; boss_brute — Бугай; boss_pyro — Пироман; NPC базы (только покой и ходьба, <see cref="IsNpc"/>): trader — Торговец у фургона,
+    /// Чужие клипы (<see cref="Boss.Borrowed"/>): роли, которых в файле нет, берутся у других боссов — скелеты все Humanoid (Вахтёр).
+    /// Сейчас: boss_butcher — Мясник; boss_brute — Бугай; boss_pyro — Пироман; boss_watchman — Вахтёр; NPC базы (только покой и ходьба, <see cref="IsNpc"/>): trader — Торговец у фургона,
     /// raider_envoy — гонец рейдеров у ворот
     /// (Docs/02_Design/Models_Plan.md).
     /// </summary>
@@ -28,6 +29,7 @@ namespace SurvivalLife.EditorTools
         public const string ButcherId = "boss_butcher";
         public const string BruteId = "boss_brute";
         public const string PyroId = "boss_pyro";
+        public const string WatchmanId = "boss_watchman";
         public const string TraderId = "trader";
         public const string EnvoyId = "raider_envoy";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
@@ -38,6 +40,8 @@ namespace SurvivalLife.EditorTools
             public float Height;        // рост при размере 1
             public float RunSpeed;      // скорость (при размере 1), на которой идёт клип бега (Speed 1)
             public float WalkAt;        // Speed, на котором клип ходьбы без примеси бега (0 — обычные 0.5)
+            public float WalkRate, RunRate; // во сколько раз крутить клипы шага и бега (0 — как есть)
+            public (string role, string model, string clip)[] Borrowed; // клипы других боссов вместо своих
             public string Controller;   // имя аниматора в Data/Skins
             public string[] Actions;
             public string[] Holds;
@@ -72,6 +76,21 @@ namespace SurvivalLife.EditorTools
             {
                 Height = 2.2f, RunSpeed = 1.4625f, WalkAt = 0.741f, Controller = "AC_BossPyro",
                 Actions = new[] { "Wave", "Throw", "Slam" },
+            },
+            // Вахтёр, размер 1.65: 3.3 м — в полтора раза выше зомби. Свои у него шаг и бег (Meshy), остальное — клипы других боссов.
+            // Шаг чаще родного: 3.3 м/с, бег в ярости — тяжёлая трусца 4.5 м/с.
+            [WatchmanId] = new Boss
+            {
+                Height = 2f, RunSpeed = 2.95f, WalkAt = 0.68f, WalkRate = 1.4f, RunRate = 0.6f, Controller = "AC_BossWatchman",
+                Actions = new[] { "Punch", "Throw", "Roar", "ChargeWindup" },
+                Holds = new[] { "Charge", "Stunned" },
+                KeepParts = new[] { "Star_1", "Star_2", "Star_3" },
+                Borrowed = new[]
+                {
+                    ("idle", BruteId, "Brute_Idle"), ("death", BruteId, "Brute_Death"), ("hit", ButcherId, "Butcher_Hit"),
+                    ("punch", BruteId, "Brute_Punch"), ("throw", PyroId, "Pyro_Throw"), ("roar", ButcherId, "Butcher_Roar"),
+                    ("chargewindup", ButcherId, "Butcher_ChargeWindup"), ("charge", ButcherId, "Butcher_Charge"), ("stunned", ButcherId, "Butcher_Stunned"),
+                },
             },
             // Торговец: рост 2.3 м — чуть ниже героя на базе (2.4); идёт 1.6 м/с (Speed 0.5 = клип ходьбы), бега нет.
             // Стоит и ждёт — покой без поворотов головы (ArrivingFigure не крутит его по сторонам).
@@ -219,6 +238,16 @@ namespace SurvivalLife.EditorTools
                     clips[Role(clip.name)] = clip;
                 }
             }
+            foreach (var (role, model, clipName) in b.Borrowed ?? new (string, string, string)[0])
+            {
+                foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(ModelImportRules.CharactersFolder + "/" + model + ".fbx"))
+                {
+                    if (asset is AnimationClip clip && clip.name == clipName)
+                    {
+                        clips[role] = clip;
+                    }
+                }
+            }
             foreach (string role in b.Required ?? new[] { "idle", "walk", "run", "death" })
             {
                 if (!clips.ContainsKey(role))
@@ -269,6 +298,13 @@ namespace SurvivalLife.EditorTools
             if (clips.TryGetValue("run", out AnimationClip run))
             {
                 tree.AddChild(run, 1f); // нет бега (NPC) — быстрее ходьбы клип не ускоряется
+            }
+            if (b.WalkRate > 0f)
+            {
+                ChildMotion[] steps = tree.children;
+                steps[1].timeScale = b.WalkRate;
+                steps[steps.Length - 1].timeScale = b.RunRate;
+                tree.children = steps;
             }
             body.defaultState = locomotion;
 

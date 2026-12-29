@@ -65,7 +65,6 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float minionCallInterval = 25f;
         [SerializeField] private int maxMinionsAlive = 6;
 
-        private readonly RaycastHit[] castHits = new RaycastHit[16];
         private readonly List<ZombieAI> minions = new List<ZombieAI>();
 
         private ButcherAction current = ButcherAction.None;
@@ -82,14 +81,14 @@ namespace SurvivalLife.Enemies
         private float nextCleaver;
         private float nextMinionCall;
 
-        public bool IsStunned => current == ButcherAction.Stunned;
+        public override bool IsStunned => current == ButcherAction.Stunned;
 
         protected override void Start()
         {
             base.Start();
             nextCharge = Time.time + 2f;
             nextHook = Time.time + 4f;
-            DressStars();
+            StunStars.Attach(stunIndicator, chainParts);
             if (stunIndicator != null)
             {
                 stunIndicator.SetActive(false);
@@ -373,45 +372,6 @@ namespace SurvivalLife.Enemies
             }
         }
 
-        // ---------- Звёзды над оглушённым ----------
-
-        /// <summary>Шарики над головой становятся звёздами.</summary>
-        private void DressStars()
-        {
-            MeshFilter star = HookChain.FindPart(chainParts, "Star");
-            if (star == null || stunIndicator == null)
-            {
-                return;
-            }
-            foreach (MeshFilter ball in stunIndicator.GetComponentsInChildren<MeshFilter>(true))
-            {
-                ball.sharedMesh = star.sharedMesh;
-                starTurnInFile = star.transform.localRotation;
-                ball.transform.localScale *= StarScale;
-            }
-        }
-
-        private Quaternion starTurnInFile = Quaternion.identity; // модель в файле повёрнута
-        private const float StarScale = 1.7f;
-        private const float StarTurn = 200f; // градусов в секунду
-
-        private void LateUpdate()
-        {
-            if (stunIndicator != null && stunIndicator.activeSelf)
-            {
-                Transform circle = stunIndicator.transform;
-                circle.Rotate(0f, StarTurn * Time.deltaTime, 0f, Space.World);
-                foreach (Transform star in circle)
-                {
-                    // Звезда кружит, но лицом всегда к камере и покачивается
-                    star.rotation = Quaternion.LookRotation(IsometricForward()) *
-                                    Quaternion.Euler(0f, 0f, 14f * Mathf.Sin(Time.time * 7f + star.GetSiblingIndex() * 2f)) * starTurnInFile;
-                }
-            }
-        }
-
-        private static Vector3 IsometricForward() => Camera.main != null ? Camera.main.transform.forward : Vector3.forward;
-
         // ---------- Тесак ----------
 
         private void StartCleaver()
@@ -508,49 +468,6 @@ namespace SurvivalLife.Enemies
             Vector3 direction = Flat(point - transform.position);
             float distance = Mathf.Min(FlatDistance(point), chargeMaxLength);
             return DistanceToObstacle(direction, distance, out _) >= Mathf.Min(distance, minFree) - 0.01f;
-        }
-
-        /// <summary>
-        /// Расстояние до препятствия по направлению (сфера размером с Мясника). Зомби, свои коллайдеры
-        /// и герой (слой Ignore Raycast) не считаются.
-        /// </summary>
-        private float DistanceToObstacle(Vector3 direction, float maxDistance, out Collider hitCollider)
-        {
-            hitCollider = null;
-            float radius = 0.55f * BodyScale;
-            Vector3 origin = new Vector3(transform.position.x, radius + 0.45f, transform.position.z);
-            int count = Physics.SphereCastNonAlloc(origin, radius, direction, castHits, maxDistance,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            float best = maxDistance;
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit hit = castHits[i];
-                if (hit.collider.transform.IsChildOf(transform))
-                {
-                    continue;
-                }
-                Health h = hit.collider.GetComponentInParent<Health>();
-                if (h != null)
-                {
-                    continue; // зомби/манекены не мешают
-                }
-                if (hit.distance <= 0f)
-                {
-                    continue; // уже внутри (стартовое пересечение) — не считаем
-                }
-                if (hit.distance < best)
-                {
-                    best = hit.distance;
-                    hitCollider = hit.collider;
-                }
-            }
-            return best;
-        }
-
-        private static Vector3 Flat(Vector3 v)
-        {
-            v.y = 0f;
-            return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward;
         }
     }
 }

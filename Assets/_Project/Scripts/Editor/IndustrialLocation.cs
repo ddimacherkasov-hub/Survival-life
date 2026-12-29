@@ -12,7 +12,7 @@ namespace SurvivalLife.EditorTools
     /// Локация 8 — Промышленный район (открывается после финала, Docs/05_Roadmap/After_Finale_Plan.md). Самая большая карта: 300 × 500 м.
     /// С юга на север: проходная, контора и гараж (старт) → механический цех, по бокам двор металлолома и подстанция → котельная и
     /// трубы, градирни, баки → химический цех с ядовитыми лужами, двор бочек и отстойник → железная дорога со складами →
-    /// лагерь «Железной роты» → литейный цех, двор сырья и отвалы шлака. Середина литейного оставлена свободной: там будет арена босса.
+    /// лагерь «Железной роты» → литейный цех, двор сырья и отвалы шлака. Середина литейного — арена босса, Вахтёра (IndustrialBoss.cs).
     /// Здесь модель и её коллайдер ставятся вместе (WorksModels.cs), кубиков-заготовок, как у старых локаций, нет.
     /// Меню: Survival Life → Create Industrial Scene (завод).
     /// </summary>
@@ -21,6 +21,7 @@ namespace SurvivalLife.EditorTools
         private const string IndustrialScenePath = "Assets/_Project/Scenes/Raid_Industrial.unity";
         private const string IndustrialId = "industrial_zone";
         private const float IndHalfWidth = 150f, IndHalfLength = 250f;
+        private static readonly Vector3 FoundryLadle = new Vector3(0f, 0f, 205f);
         private static readonly float[] IndTracks = { 56f, 68f, 80f };
         // Проёмы в заборах между поясами (x, ширина): дороги идут через них же
         private static readonly (float z, (float x, float width)[] gaps)[] IndDividers =
@@ -88,10 +89,10 @@ namespace SurvivalLife.EditorTools
                 ZombieWeights = new[] { 6f, 1.2f, 2f, 1f },
                 NavMeshSize = new Vector3(IndHalfWidth * 2f + 4f, 10f, IndHalfLength * 2f + 4f),
                 TestContent = false,
-                BuildBoss = ctx => // босса пока нет: здесь расставляется только охрана группировки
+                BuildBoss = ctx =>
                 {
                     PlaceCompany(ctx.Raiders);
-                    return null;
+                    return BuildBossWatchman(ctx);
                 },
             });
         }
@@ -805,7 +806,9 @@ namespace SurvivalLife.EditorTools
                 s.All(Wk + "Slag", 180f, (side * 27f, 194f), (side * 60f, 176.4f));
             }
             // Середина — просторная площадка: посередине литейный ковш с формами, по углам укрытия роты
-            s.Put(Wk + "Ladle", 0f, 205f);
+            s.Put(Wk + "Ladle", FoundryLadle.x, FoundryLadle.z);
+            foreach (var (x, z) in WatchmanColumns)
+                s.Put(Wk + "Column", x, z);
             s.All(Wk + "Molds", 180f, (-5.4f, 206.6f), (5.4f, 206.6f));
             s.All(Wk + "Molds", 90f, (-6f, 201f), (6f, 201f));
             s.Air("FX_WorksEmbers", 0f, 2.1f, 205f);

@@ -432,6 +432,10 @@ namespace SurvivalLife.EditorTools
                     hours = 8f; injury = 0.5f; minRolls = 4; maxRolls = 5;
                     loot = new[] { ("wood", 2, 4, 2f), ("cloth", 2, 3, 2f), ("parts", 1, 2, 2f), ("ammo_pistol", 6, 12, 1f) };
                     break;
+                case "industrial_zone":
+                    hours = 9f; injury = 0.5f; minRolls = 4; maxRolls = 5;
+                    loot = new[] { ("metal", 3, 5, 3f), ("parts", 2, 3, 2f), ("fuel", 1, 2, 1f), ("ammo_rifle", 8, 14, 1f) };
+                    break;
                 default:
                     hours = 6f; injury = 0.4f;
                     loot = new[] { ("metal", 1, 3, 2f), ("wood", 1, 3, 2f), ("cloth", 1, 2, 1f) };

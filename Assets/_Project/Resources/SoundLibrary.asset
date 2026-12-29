@@ -726,6 +726,73 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 10
+  - id: boss_watchman_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e84ec1f917bb72a41ba7635f71a1b6c3, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_watchman_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 109580e6e3596154cb631a61e94692b6, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_watchman_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: cee59ab6d57f199488d35581c7b288cb, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_watchman_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 2e3930b0da36f0b468befd1b9adfc1d8, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_watchman_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 00c4b0d51c2fed64b8407ce042a807f2, type: 3}
+    - {fileID: 8300000, guid: 2d73de73d724c224e818463daea4a074, type: 3}
+    - {fileID: 8300000, guid: 0893935126e1d2c4aa922249a9255847, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
   - id: brute_idle
     channel: 2
     clips:

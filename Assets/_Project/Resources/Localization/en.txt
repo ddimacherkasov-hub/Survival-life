@@ -758,6 +758,7 @@ diary.boss_pyro.text	He leaves fire behind him and rings of flame around him: ge
 diary.boss_matriarch.text	Barely moves, but spits in a fan and floods everything with acid. Burn the clutches first or the larvae never end. Don't get close: she'll douse you and throw you back.
 diary.boss_sorvanets.text	Fights smart: keeps his distance, fires bursts, throws grenades, calls his men. Couldn't finish him, he dropped a smoke bomb and ran. He'll rest up and be back.
 diary.boss_ringmaster.text	He jumps from stage to stage. The doubles pop from a single bullet, the real one has a shadow. Shoot the loudspeakers and no more spectators come from there. Beware of the coaster cars: their path lights up.
+diary.boss_watchman.text	He guarded the factory, and he still does. His right arm is swollen: he tears boils off it and throws them, and they leave poison puddles. He charges along the red strip, so put a pillar or the ladle in his way. He fears fire; poison is home to him.
 ui.trophies.title	Trophies and records
 ui.trophies.tab	Trophies
 ui.trophies.records	Records
@@ -783,6 +784,8 @@ trophy.raider_camp.name	Rascal's sawed-off
 trophy.raider_camp.story	He ran so fast he left the gun and the bandana. He will be back for them.
 trophy.amusement_park.name	Ringmaster's top hat
 trophy.amusement_park.story	The show is over. It sits above the fireplace for everyone to see.
+trophy.industrial_zone.name	Watchman's gas mask
+trophy.industrial_zone.story	Willy taped over the red lens from the inside. At night it seemed to be watching.
 ui.records.best	Personal best
 ui.records.total	All time
 ui.records.raid_kills	Kills in one raid
@@ -1117,6 +1120,8 @@ location.raider_camp.desc	Rascal's gang camp: ledges, machinery, trailers
 location.raider_camp.boss	Rascal
 location.industrial_zone.name	Industrial District
 location.industrial_zone.desc	An abandoned factory: poison puddles, zombie workers and Iron Company marauders
+location.industrial_zone.boss	The Watchman
+location.industrial_zone.boss_whom	the Watchman
 ui.base.to_raid	RAID
 ui.base.debug_fold	Debug
 ui.base.reset_save	Reset save
@@ -1792,6 +1797,7 @@ enemy.boss_screamer.name	The Screamer
 enemy.boss_pyro.name	The Pyro
 enemy.boss_matriarch.name	The Matriarch
 enemy.boss_ringmaster.name	The Ringmaster
+enemy.boss_watchman.name	The Watchman
 enemy.boss_sorvanets.name	Rascal
 enemy.raider_shooter.name	Raider Gunner
 enemy.raider_brawler.name	Raider Brawler
@@ -2265,6 +2271,10 @@ tutorial.tip_boss_butcher.task	The Butcher wears armor
 tutorial.tip_boss_butcher.hint	Normal bullets barely hurt him. Stand in front of a pillar and jump aside when a red strip lights up. He crashes, and for a couple of seconds his armor does not hold: shoot!\nArmor-piercing ammo and grenades work well too. The Workshop makes them.
 tutorial.tip_boss_butcher.remind	Lure the Butcher into a pillar: while he is dizzy, armor won't save him
 tutorial.tip_boss_butcher.stunned	Stunned! His armor is down, shoot!
+tutorial.tip_boss_watchman.task	The Watchman stands guard
+tutorial.tip_boss_watchman.hint	A red strip on the floor means he is about to charge. Stand in front of a pillar or the ladle and jump aside. He crashes, and for a couple of seconds his armor does not hold: shoot!\nThe boils from his arm leave poison puddles, so keep moving. Fire and armor-piercing ammo work well.
+tutorial.tip_boss_watchman.remind	Lure the Watchman into a pillar or the ladle and stay out of the puddles
+tutorial.tip_boss_watchman.stunned	Stunned! His armor is down, shoot!
 tutorial.tip_toxic_puddle.task	Poison puddle ahead
 tutorial.tip_toxic_puddle.hint	In a green puddle you lose health and walk slower. Go around the edge or take the walkway. It hurts enemies too, except the factory workers.
 tutorial.tip_toxic_puddle.remind	Poison puddle: it drains your health. Go around!

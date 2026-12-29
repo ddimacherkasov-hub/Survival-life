@@ -758,6 +758,7 @@ diary.boss_pyro.text	За ним лишається вогонь, довкола
 diary.boss_matriarch.text	Майже не ходить, зате плюється віялом і заливає все кислотою. Спершу спали кладки, інакше личинки не скінчаться. Впритул не підходь: обіллє й відкине.
 diary.boss_sorvanets.text	Б'ється з розумом: тримає дистанцію, б'є чергами, кидає гранати, кличе своїх. Убити не вийшло, кинув димову шашку і втік. Відлежиться й повернеться.
 diary.boss_ringmaster.text	Стрибає зі сцени на сцену. Двійники лускають від однієї кулі, справжнього видає тінь. Прострель гучномовці, і глядачі звідти більше не прийдуть. Стережися вагонеток: їхній шлях підсвічено.
+diary.boss_watchman.text	Стеріг завод, от і стереже. Права рука роздулася, рве з неї гнійники й кидає, а після них калюжі отрути. Біжить по червоній смузі: підстав йому колону або ківш. Вогню боїться, отрута йому рідна.
 ui.trophies.title	Трофеї та рекорди
 ui.trophies.tab	Трофеї
 ui.trophies.records	Рекорди
@@ -783,6 +784,8 @@ trophy.raider_camp.name	Обріз Шибеника
 trophy.raider_camp.story	Утік так швидко, що кинув і обріз, і хустку. Повернеться по них.
 trophy.amusement_park.name	Циліндр Конферансьє
 trophy.amusement_park.story	Виставу закінчено. Його місце над каміном, у всіх на видноті.
+trophy.industrial_zone.name	Протигаз Вахтера
+trophy.industrial_zone.story	Червоне скло Віллі заклеїв ізсередини. Вночі здавалося, що воно дивиться.
 ui.records.best	Найкраще
 ui.records.total	За всю гру
 ui.records.raid_kills	Вбито за один рейд
@@ -1117,6 +1120,8 @@ location.raider_camp.desc	Табір банди Шибеника: уступи, 
 location.raider_camp.boss	Шибеник
 location.industrial_zone.name	Промисловий район
 location.industrial_zone.desc	Покинутий завод: отруйні калюжі, зомбі-робітники й мародери Залізної роти
+location.industrial_zone.boss	Вахтер
+location.industrial_zone.boss_whom	Вахтера
 ui.base.to_raid	У РЕЙД
 ui.base.debug_fold	Налагодження
 ui.base.reset_save	Скинути збереження
@@ -1792,6 +1797,7 @@ enemy.boss_screamer.name	Крикун
 enemy.boss_pyro.name	Піроман
 enemy.boss_matriarch.name	Матка
 enemy.boss_ringmaster.name	Конферансьє
+enemy.boss_watchman.name	Вахтер
 enemy.boss_sorvanets.name	Шибеник
 enemy.raider_shooter.name	Рейдер-стрілець
 enemy.raider_brawler.name	Рейдер-штурмовик
@@ -2265,6 +2271,10 @@ tutorial.tip_boss_butcher.task	На М'яснику броня
 tutorial.tip_boss_butcher.hint	Звичайні кулі беруть його слабо. Стань перед колоною, а засвітиться червона смуга — відскоч. Він вріжеться, і кілька секунд броня не тримає: стріляй!\nЩе його добре беруть бронебійні набої та гранати. Їх роблять у Майстерні.
 tutorial.tip_boss_butcher.remind	Замани М'ясника в колону: приголомшеного броня не врятує
 tutorial.tip_boss_butcher.stunned	Приголомшений! Броня не тримає, стріляй!
+tutorial.tip_boss_watchman.task	Вахтер не пускає
+tutorial.tip_boss_watchman.hint	Червона смуга на підлозі: зараз побіжить. Стань перед колоною або ковшем і відскоч. Він вріжеться, і кілька секунд броня не тримає: стріляй!\nГнійники з його руки лишають отруйні калюжі, не стій на місці. Добре беруть вогонь і бронебійні.
+tutorial.tip_boss_watchman.remind	Замани Вахтера в колону або ківш і не стій у калюжах
+tutorial.tip_boss_watchman.stunned	Оглушений! Броня не тримає, стріляй!
 tutorial.tip_toxic_puddle.task	Попереду отруйна калюжа
 tutorial.tip_toxic_puddle.hint	У зеленій калюжі ти втрачаєш здоров'я і йдеш повільніше. Обходь її по краю або доріжкою. Ворогам у ній теж боляче, крім робітників заводу.
 tutorial.tip_toxic_puddle.remind	Отруйна калюжа: у ній втрачаєш здоров'я. Обійди!

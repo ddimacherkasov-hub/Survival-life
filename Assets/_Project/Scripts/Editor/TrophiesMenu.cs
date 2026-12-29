@@ -21,7 +21,7 @@ namespace SurvivalLife.EditorTools
         // Порядок в окне и на стене: слева направо, сверху вниз, цилиндр Конферансье — над камином
         private static readonly string[] Locations =
         {
-            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park",
+            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park", "industrial_zone",
         };
 
         [MenuItem("Survival Life/Trophies/Build")]

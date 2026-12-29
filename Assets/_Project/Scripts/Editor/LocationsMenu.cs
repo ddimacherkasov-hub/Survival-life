@@ -49,7 +49,7 @@ namespace SurvivalLife.EditorTools
                 // Не в цепочке: открывается, когда выжившие выследят лагерь (GameSession.IsRaiderCampFound, 9.5)
                 new Spec { Id = "raider_camp", DevName = "Старый карьер (лагерь рейдеров)", Scene = "Raid_RaiderCamp", Boss = true },
                 // После финала: появляется в списке, когда Луна-парк пройден
-                new Spec { Id = "industrial_zone", DevName = "Промышленный район", Scene = "Raid_Industrial", After = "amusement_park", Hidden = true },
+                new Spec { Id = "industrial_zone", DevName = "Промышленный район", Scene = "Raid_Industrial", Boss = true, After = "amusement_park", Hidden = true },
             };
         }
 

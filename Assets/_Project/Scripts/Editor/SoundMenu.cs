@@ -134,7 +134,7 @@ namespace SurvivalLife.EditorTools
                 used.Add(l.steps);
                 used.UnionWith(l.far);
             }
-            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets" })
+            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets", "watchman" })
             {
                 used.UnionWith(new[] { "awake", "rage", "voice", "death" }.Select(s => "boss_" + boss + "_" + s));
             }

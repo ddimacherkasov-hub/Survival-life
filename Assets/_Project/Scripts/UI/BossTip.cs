@@ -25,7 +25,6 @@ namespace SurvivalLife.UI
         private const float RemindSeconds = 5f, StunSeconds = 2f;
 
         private BossBase boss;
-        private BossButcher butcher;
         private Transform hero;
         private Health body;
         private string id;
@@ -62,7 +61,6 @@ namespace SurvivalLife.UI
         private void Begin(BossBase target, Transform player)
         {
             boss = target;
-            butcher = target as BossButcher;
             hero = player;
             body = player.GetComponent<Health>();
             id = DiaryEntry.TipPrefix + target.Data.id;
@@ -188,7 +186,7 @@ namespace SurvivalLife.UI
         /// <summary>Врезался в колонну: самое время стрелять.</summary>
         private void TellStun()
         {
-            bool stunned = butcher != null && butcher.IsStunned;
+            bool stunned = boss != null && boss.IsStunned;
             if (stunned && !wasStunned && !TutorialFlow.IsDone(TutorialFlow.HordeOff))
             {
                 RaidNotice.Show(TutorialFlow.TextOf(id, "stunned"), StunSeconds);

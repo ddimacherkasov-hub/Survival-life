@@ -30,6 +30,7 @@ namespace SurvivalLife.EditorTools
         {
             ("Z_BossBrute", "junkyard"), ("Z_BossButcher", "meat_plant"), ("Z_BossScreamer", "hospital"), ("Z_BossPyro", "oil_depot"),
             ("Z_BossMatriarch", "treatment_plant"), ("Z_BossSorvanets", "raider_camp"), ("Z_BossRingmaster", "amusement_park"),
+            ("Z_BossWatchman", "industrial_zone"),
         };
 
         [MenuItem("Survival Life/Diary/Build")]
