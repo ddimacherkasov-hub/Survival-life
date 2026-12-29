@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9cb0823c2e4464eaa3c26571323250f, type: 3}
+  m_Name: LastStand
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.LastStandSettings
+  waves:
+  - strength: 30
+    heavy: 0.1
+    sides: 00000000i
+    boss: 0
+  - strength: 44
+    heavy: 0.35
+    sides: 0100000000000000i
+    boss: 0
+  - strength: 54
+    heavy: 0.5
+    sides: 02000000i
+    boss: 0
+  - strength: 62
+    heavy: 0.65
+    sides: 0300000001000000i
+    boss: 0
+  - strength: 55
+    heavy: 0.8
+    sides: 00000000010000000200000003000000i
+    boss: 1
+  boss: {fileID: 6371213032221578114, guid: 377409b9293839343a996c1b2cc50e3d, type: 3}
+  firstWaveDelay: 6
+  breatherSeconds: 45
+  maxAlive: 22
+  supportSeconds: 200
+  lossHarm: 0.35
+  goalFence: 4
+  goalTurretFire: 130
+  goalGuards: 4
+  goalMines: 48
+  goalMagazines: 30
+  goalHeals: 8
+  goalWood: 40
+  goalMetal: 20
+  fairReadiness: 0.5
+  goodReadiness: 0.85

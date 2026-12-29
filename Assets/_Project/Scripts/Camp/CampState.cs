@@ -219,6 +219,21 @@ namespace SurvivalLife.Camp
     public class LegacyState
     {
         public List<AllyState> allies = new List<AllyState>();
+        public LastStandState stand = new LastStandState();
+    }
+
+    /// <summary>«Последний рубеж» (с версии 47): большой бой за ферму, который игрок начинает сам.</summary>
+    [Serializable]
+    public class LastStandState
+    {
+        [Tooltip("Радио уже предупредило: окно открывалось само")]
+        public bool announced;
+        public bool won;
+        public int tries;
+        [Tooltip("Сколько волн отбито в начатом бою: закрыл игру — продолжит с этой")]
+        public int wave;
+        [Tooltip("Начатый бой: fighting, ущерб, счёт. Отдельно от обычной орды, поэтому сама она его не продолжит")]
+        public NightAttackState battle = new NightAttackState();
     }
 
     /// <summary>Запись журнала лагеря (CampJournal): когда, что, важно ли (красным).</summary>
@@ -457,6 +472,8 @@ namespace SurvivalLife.Camp
         public int fenceMines;
         [Tooltip("Мягкий старт: приходили разведчики, прорыва не может быть (версия 31)")]
         public bool gentle;
+        [Tooltip("Это «Последний рубеж», а не обычная ночь (версия 47)")]
+        public bool stand;
         [Tooltip("Отбивались вместе с Вилли (версия 42). false — отчёт старой, посчитанной ночи")]
         public bool live;
         [Tooltip("Сколько зомби уложил Вилли и сколько — охрана, турели и ловушки (версия 42)")]

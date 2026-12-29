@@ -2318,3 +2318,83 @@ ui.mines.from2	the south, by the gate
 ui.mines.from3	the west
 ui.attack.warning_side	Radio: the main attack comes from {0}
 ui.attack.report_fence_mines	Mines outside the fence blown up: {0}. Restock them
+quest.stat.last_stand	Hold the Last Stand: {0}/{1}
+quest.legacy_last_stand.title	The Last Stand
+quest.legacy_last_stand.desc	Old friends warned you by radio: the biggest horde they have ever seen is heading for the farm. Get ready: fence, turrets, mines, guards, ammo. You start the fight yourself when you are ready: Headquarters, the "To the stand" button.
+quest.legacy_last_stand.record	<i>The morning after the Last Stand.</i>\n\n"They came five times. With the fifth wave came the Ram, and the fence cracked louder than the gunfire.\n\nWe held. Not me alone: the crew on the posts kept shooting until dawn.\n\nGrandpa wrote: the farm stands as long as someone stands at the fence. Today everyone stood there."
+enemy.ram.name	Ram
+diary.ram.text	He came with the last wave. Rusty sheets and chains all over him, a stump of pipe on his arm: he knocks out the fence in a couple of blows. While he roars he stands still, the best time to shoot. After the roar the whole crowd around him runs. Armor-piercing rounds and grenades work best.
+guide.last_stand.title	The Last Stand
+guide.last_stand.why	This is the big fight for the farm. It will not start on its own: take as long as you need, even a week. The better you prepare, the less you lose.
+guide.last_stand.do	Check the list: every row says what you have and what to do. Green means ready.\nPress "To battle!" and five waves of zombies will come. Willy, the guards and the turrets fight.\nAfter each wave there is a breather: reload, heal, grab ammo at the Storage and press "Repair" to patch up the fence and turrets.\nDone early? Press "Next wave".\nThe Ram comes with the last wave. He breaks the fence fast, so shoot him first.\nLost? You lose a few supplies from storage and someone may get hurt. Repair the fence and try again, as many times as you like.\nClosed the game mid-fight? You continue from the same wave.
+ui.stand.radio	"Farm, come in! We can see it from the hills: a horde is heading your way, bigger than any before. You have a day or two. Fix the fence, set up turrets, arm your people. Good luck, Willy. Over..."
+ui.stand.total	Farm readiness: {0}%. {1}
+ui.stand.total_good	We are ready
+ui.stand.total_fair	We can hold, but with losses
+ui.stand.total_weak	Too early, they will crush us
+ui.stand.row.done	Ready
+ui.stand.row.fence	Fence
+ui.stand.row.fence.have	lvl {0}, {1}% intact
+ui.stand.row.fence.tip	Go to the fence and upgrade it: a strong one holds the horde longer.
+ui.stand.row.fence.tip_repair	The fence is damaged. Go to it and press "Repair".
+ui.stand.row.turrets	Turrets
+ui.stand.row.turrets.have	{0}, firepower {1} of {2}
+ui.stand.row.turrets.tip	Put turrets in the cells by the fence and upgrade them. They need no ammo.
+ui.stand.row.guards	Guards
+ui.stand.row.guards.have	{0} of {1}, power {2}
+ui.stand.row.guards.tip	"Survivors", "Gear": give a person a weapon and press "Guard duty".
+ui.stand.row.guards.tip_injured	A guard is injured. Let them rest or assign someone else.
+ui.stand.row.mines	Mines
+ui.stand.row.mines.have	{0} of {1}
+ui.stand.row.mines.tip	Go to the fence and lay mines on every side: the horde comes from all four.
+ui.stand.row.mines.tip_locked	Mines unlock with a level {0} Workshop: upgrade it.
+ui.stand.row.ammo	Willy's ammo
+ui.stand.row.ammo.none	no gun in the backpack
+ui.stand.row.ammo.have	magazines: {0} of {1}
+ui.stand.row.ammo.tip	Craft ammo in the Workshop. Keep spares in the Storage: you can grab them mid-fight.
+ui.stand.row.heal	Healing
+ui.stand.row.heal.have	{0} of {1}
+ui.stand.row.heal.tip	Craft bandages and medkits in the Infirmary.
+ui.stand.row.hero	Willy's health
+ui.stand.row.hero.have	{0}%
+ui.stand.row.hero.tip	Heal up in the Infirmary or wait: Willy recovers on his own at the base.
+ui.stand.row.supplies	Repair supplies
+ui.stand.row.supplies.have	wood {0} of {1}, metal {2} of {3}
+ui.stand.row.supplies.tip	You repair the fence between waves: wood and metal come from storage.
+ui.stand.note	Nobody attacks without you. Start the fight when you are ready.
+ui.stand.note_retry	It did not work last time. Repair the fence, fix the weak spot on the list and try again.
+ui.stand.note_resume	The fight is not over: {0} of {1} waves beaten. You continue with the next one.
+ui.stand.fight	To battle!
+ui.stand.resume	Continue the fight
+ui.stand.later	Later
+ui.stand.confirm_fair	Not everything is ready. You can hold, but the fence and storage will suffer. Start the fight?
+ui.stand.confirm_weak	The farm is barely ready: we will most likely lose along with some supplies. Start anyway?
+ui.stand.confirm_yes	To battle!
+ui.stand.confirm_no	Keep preparing
+ui.stand.busy_horde	The regular horde is already at the gate. Fight it off first.
+ui.stand.busy_raiders	Raiders are about to attack. Deal with them first.
+ui.stand.debug_open	The Last Stand (debug)
+ui.stand.toast	The big horde is closer. Are we ready?
+ui.stand.toast_resume	The Last Stand is not over. Continue?
+ui.stand.hq_head	The Last Stand
+ui.stand.hq_info	The big horde is heading for the farm. Check that everything is ready and start the fight when you decide.
+ui.stand.hq_button	To the stand
+ui.stand.first_in	First wave in {0} s, coming {1}
+ui.stand.breather	Breather: {0} s. Next they come {1}
+ui.stand.breather_hint	Reload and heal up. Low on ammo? Go to the Storage
+ui.stand.next	Next wave
+ui.stand.repair	Repair fence and turrets: {0}
+ui.stand.repair_part	Repair what we can: {0}
+ui.stand.repair_empty	Nothing to repair with: {0}
+ui.stand.repair_none	All intact, nothing to repair
+ui.stand.repaired	Repaired
+ui.stand.side_all	from all sides
+ui.stand.and	and
+ui.stand.boss_came	The Ram! He will smash the fence: shoot him first
+ui.stand.boss_dead	The Ram is down!
+ui.stand.fell	Willy is down. The line is broken
+ui.stand.won	The line held! The farm is ours
+ui.stand.report_won_title	The Last Stand: we held!
+ui.stand.report_lost_title	The Last Stand: we could not hold
+ui.stand.report_win	The biggest horde is beaten. Your reward is waiting in the quests.
+ui.stand.report_fell	Willy was dragged to safety and the horde moved on. Repair the fence, prepare better and try again: Headquarters, "To the stand".

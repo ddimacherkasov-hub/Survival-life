@@ -27,6 +27,7 @@ namespace SurvivalLife.Camp
         private const float FadeSeconds = 0.45f;
         private const float FallSeconds = 2.8f;     // полежал — экран темнеет
         private const float VictorySeconds = 2.2f;
+        private const float StandVictorySeconds = 4f;
         private const float RefillEvery = 3f;
         private const float RefillReach = 3f;       // так близко к стенам Склада — патроны под рукой
         private const string StorageId = "storage";
@@ -113,8 +114,18 @@ namespace SurvivalLife.Camp
             }
             if (heroDown)
             {
-                RaidNotice.Show(Loc.Get("ui.defense.fell"), FallSeconds);
+                if (attacks.IsLastStand)
+                {
+                    SoundPlayer.PlayFirst("stand_defeat", "boss_brute_rage");
+                }
+                RaidNotice.Show(Loc.Get(attacks.IsLastStand ? "ui.stand.fell" : "ui.defense.fell"), FallSeconds);
                 yield return new WaitForSeconds(FallSeconds);
+            }
+            else if (attacks.IsLastStand)
+            {
+                SoundPlayer.PlayFirst("stand_victory", "quest_done");
+                RaidNotice.Show(Loc.Get("ui.stand.won"), StandVictorySeconds);
+                yield return new WaitForSeconds(StandVictorySeconds);
             }
             else
             {
@@ -193,10 +204,18 @@ namespace SurvivalLife.Camp
             heroDown = false;
             body.Died += OnHeroDied;
             view.Slain += OnSlain;
+            view.WaveCleared += OnWaveCleared;
             view.LayMines(attacks.BattleSlain > 0f ? 0f : attacks.MinesNow);
             view.BeginLive(body);
             hud = NightBattleHud.Create(kit.transform, attacks, view, kit.Hero.transform);
-            NightTutorial.Create(kit.transform, this, hud);
+            if (attacks.IsLastStand)
+            {
+                LastStandHud.Create(kit.transform, attacks, view, camp, hud);
+            }
+            else
+            {
+                NightTutorial.Create(kit.transform, this, hud);
+            }
             ReplaceHeroHelpers();
             nextSync = nextSave = nextRefill = 0f;
         }
@@ -329,7 +348,17 @@ namespace SurvivalLife.Camp
                     }
                 }
             }
+            if (!attacks.IsLastStand)
+            {
+                KeepProgress();
+            }
+        }
+
+        /// <summary>«Последний рубеж» помнит счёт по целым волнам: закрыл игру посреди волны — начнёт её заново.</summary>
+        private void OnWaveCleared(int wave)
+        {
             KeepProgress();
+            attacks.ReportWaveCleared(wave);
         }
 
         private void OnHeroDied()
@@ -350,6 +379,7 @@ namespace SurvivalLife.Camp
             }
             result.Xp = Mathf.RoundToInt(xp);
             view.Slain -= OnSlain;
+            view.WaveCleared -= OnWaveCleared;
             view.EndLive();
             body.Died -= OnHeroDied;
             GameSession.Instance.EndDefense(pack, body);

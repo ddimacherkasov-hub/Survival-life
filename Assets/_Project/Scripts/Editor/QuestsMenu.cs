@@ -312,6 +312,13 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Manager } },
                     Rewards = new[] { ("parts", 15), ("medkit", 3) },
                 },
+                new Spec
+                {
+                    Id = LastStandSettings.QuestId, DevName = "Последний рубеж", File = "Q_Legacy_6_LastStand", Order = 205,
+                    Record = true, Requires = new[] { CampController.ManagerQuestId }, RewardMood = 30f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatLastStand } },
+                    Rewards = new[] { ("parts", 30), ("metal", 40), ("serum", 2), ("medkit", 5), ("ammo_rifle_ap", 60) },
+                },
 
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
                 new Spec

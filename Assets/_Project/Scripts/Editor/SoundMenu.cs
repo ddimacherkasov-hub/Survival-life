@@ -12,7 +12,7 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Собирает Resources/SoundLibrary.asset из файлов <c>Assets/_Project/Audio/&lt;Папка&gt;/&lt;звук&gt;_&lt;номер&gt;.ogg</c>.
+    /// Собирает Resources/SoundLibrary.asset из файлов <c>Assets/_Project/Audio/&lt;Папка&gt;/&lt;звук&gt;_&lt;номер&gt;.ogg</c> (подойдут и .mp3, .wav).
     /// Положил новый файл (например shot_pistol_3.ogg) — запусти меню ещё раз, он добавится к звуку.
     /// Громкость, дистанции и паузы, поправленные в ассете руками, меню не трогает: пишет их только новым звукам.
     /// </summary>
@@ -274,6 +274,11 @@ namespace SurvivalLife.EditorTools
                 case "exit_done": case "quest_done": case "quest_new": case "dawn": case "build_done": cue.pitch = Vector2.one; break;
                 case "siren": case "march": cue.volume = 0.9f; cue.minDistance = 14f; cue.maxDistance = 70f; cue.pitch = Vector2.one;
                     cue.cooldown = 2f; cue.maxVoices = 1; cue.priority = 20; break;
+                // «Последний рубеж»: своих файлов может не быть, тогда играют запасные (SoundPlayer.PlayFirst)
+                case "stand_radio_voice": case "stand_radio_voice_ru": case "stand_radio_voice_uk": case "stand_radio_voice_en":
+                case "stand_siren": case "stand_wave": case "stand_breather": case "stand_victory": case "stand_defeat":
+                    cue.spatial = false; cue.pitch = Vector2.one; cue.volume = 0.9f; cue.cooldown = 1f; cue.maxVoices = 1; cue.priority = 8; break;
+                case "stand_boss_roar": Set(cue, 1f, 14f, 70f, 1f, 1, 6); cue.pitch = new Vector2(0.97f, 1.03f); break;
                 case "car_alarm": cue.volume = 0.6f; cue.minDistance = 8f; cue.maxDistance = 45f; cue.priority = 30; break;
                 case "loop_generator": case "loop_conveyor": cue.volume = 0.45f; cue.minDistance = 4f; cue.maxDistance = 22f; break;
                 case "ui_level_up": cue.volume = 0.8f; break;

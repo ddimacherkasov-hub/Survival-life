@@ -131,6 +131,30 @@ namespace SurvivalLife.Audio
             }
         }
 
+        /// <summary>Есть ли у звука файлы: места под будущие звуки остаются пустыми, пока их не положили.</summary>
+        public static bool Has(string id)
+        {
+            SoundCue cue = Library != null ? Library.Find(id) : null;
+            return cue != null && cue.clips != null && cue.clips.Length > 0;
+        }
+
+        /// <summary>Первый из звуков, у которого есть файлы: сначала свой, потом запасной.</summary>
+        public static string First(params string[] ids)
+        {
+            foreach (string id in ids)
+            {
+                if (Has(id))
+                {
+                    return id;
+                }
+            }
+            return ids[ids.Length - 1];
+        }
+
+        public static void PlayFirst(params string[] ids) => Play(First(ids));
+
+        public static void PlayFirstAt(Vector3 position, params string[] ids) => PlayAt(First(ids), position);
+
         /// <summary>Не играть этот звук ближайшие секунды: вместо него сейчас прозвучит другой.</summary>
         public static void Hush(string id, float seconds)
         {

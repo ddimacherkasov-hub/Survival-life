@@ -36,7 +36,7 @@ namespace SurvivalLife.Camp
     /// последствия и отчёт. Вилли упал — остаток орды досчитывается на цифрах, как раньше считалась вся ночь.
     /// </summary>
     [DefaultExecutionOrder(26)]
-    public class NightAttackController : MonoBehaviour
+    public partial class NightAttackController : MonoBehaviour
     {
         [SerializeField] private CampController camp;
         [SerializeField] private DayCycle dayCycle;
@@ -79,14 +79,14 @@ namespace SurvivalLife.Camp
         public float PrepLeft => Phase == NightPhase.Prep ? Mathf.Max(0f, prepLeft) : 0f;
 
         /// <summary>Сила орды, которая сейчас на базе (с разбросом), и сколько из неё перебито.</summary>
-        public float BattleStrength => State.battleStrength;
-        public float BattleSlain => State.battleSlain;
+        public float BattleStrength => Fight.battleStrength;
+        public float BattleSlain => Fight.battleSlain;
         /// <summary>Ущерб от прорвавшихся за этот бой, 0..1.</summary>
-        public float BattleHarm => State.battleHarm;
+        public float BattleHarm => Fight.battleHarm;
         /// <summary>Идёт бой с разведчиками: прорыв ничем не грозит.</summary>
-        public bool IsGentleBattle => State.draft.gentle;
+        public bool IsGentleBattle => Fight.draft.gentle;
         /// <summary>Сколько силы этой орды снимет минное поле.</summary>
-        public int MinesNow => State.draft.mines;
+        public int MinesNow => Fight.draft.mines;
         public NightAttackSettings Numbers => Settings;
 
         public int Attacks => State.attacks;
@@ -220,14 +220,19 @@ namespace SurvivalLife.Camp
             {
                 RollBattle();
             }
+            BeginFight();
+        }
+
+        private void BeginFight()
+        {
             Phase = NightPhase.Battle;
             // Игру закрывали посреди боя — урон и разрушенное до этого тоже в отчёт
-            brokenAtStart = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - State.draft.broken);
-            fenceBrokenAtStart = Mathf.Max(0, camp.BrokenSections - State.draft.fenceBroken);
-            damageDone = State.draft.damage;
+            brokenAtStart = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - Fight.draft.broken);
+            fenceBrokenAtStart = Mathf.Max(0, camp.BrokenSections - Fight.draft.fenceBroken);
+            damageDone = Fight.draft.damage;
             Session.Save();
-            Debug.Log($"[Camp] Бой: орда {State.battleStrength:0.#} (перебито {State.battleSlain:0.#}), огонь {State.draft.fire}, " +
-                      $"мины {State.draft.mines}, разведчики {State.draft.gentle}");
+            Debug.Log($"[Camp] Бой: орда {Fight.battleStrength:0.#} (перебито {Fight.battleSlain:0.#}), огонь {Fight.draft.fire}, " +
+                      $"мины {Fight.draft.mines}, разведчики {Fight.draft.gentle}");
             BattleStarted?.Invoke();
         }
 
@@ -264,30 +269,30 @@ namespace SurvivalLife.Camp
         /// <summary>Зомби убит: столько силы орды больше нет.</summary>
         public void ReportSlain(float strength)
         {
-            State.battleSlain = Mathf.Min(State.battleStrength, State.battleSlain + strength);
+            Fight.battleSlain = Mathf.Min(Fight.battleStrength, Fight.battleSlain + strength);
         }
 
         /// <summary>Прорвавшиеся хозяйничают во дворе: strengthSeconds — сила × секунды.</summary>
         public void ReportHarm(float strengthSeconds)
         {
-            float full = Settings.breachSeconds + Settings.breachSecondsPerStrength * State.battleStrength;
-            State.battleHarm = Mathf.Clamp01(State.battleHarm + strengthSeconds / Mathf.Max(1f, full));
+            float full = Settings.breachSeconds + Settings.breachSecondsPerStrength * Fight.battleStrength;
+            Fight.battleHarm = Mathf.Clamp01(Fight.battleHarm + strengthSeconds / Mathf.Max(1f, full));
         }
 
-        public void ReportTrap(int power) => State.draft.traps += power;
+        public void ReportTrap(int power) => Fight.draft.traps += power;
 
-        public void ReportFenceMine() => State.draft.fenceMines++;
+        public void ReportFenceMine() => Fight.draft.fenceMines++;
 
         public void ReportDamage(float amount)
         {
             damageDone += amount;
-            State.draft.damage = Mathf.RoundToInt(damageDone);
-            State.draft.broken = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - brokenAtStart);
-            State.draft.fenceBroken = Mathf.Max(0, camp.BrokenSections - fenceBrokenAtStart);
+            Fight.draft.damage = Mathf.RoundToInt(damageDone);
+            Fight.draft.broken = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - brokenAtStart);
+            Fight.draft.fenceBroken = Mathf.Max(0, camp.BrokenSections - fenceBrokenAtStart);
         }
 
         /// <summary>Отчёт идущего боя: сюда складываются убитые, опыт и добыча, и он сохраняется вместе с игрой.</summary>
-        public NightAttackReport Draft => State.draft;
+        public NightAttackReport Draft => Fight.draft;
 
         private float damageDone;
 
@@ -417,17 +422,17 @@ namespace SurvivalLife.Camp
         /// </summary>
         public NightAttackReport FinishBattle(NightBattleResult result)
         {
+            if (IsLastStand)
+            {
+                return FinishStand(result);
+            }
             NightAttackSettings s = Settings;
             NightAttackReport report = State.draft;
-            report.heroFell = result.HeroFell;
-            report.heroKills = result.HeroKills;
-            report.campKills = result.CampKills;
-            report.inside = result.Inside;
-            report.xp = result.Xp;
             float harm = State.battleHarm;
             List<BuildingLot> defense = camp.DefenseLots();
             if (result.HeroFell && !report.gentle)
             {
+                // Вилли упал: остаток — на цифрах
                 float rest = Mathf.Max(0f, State.battleStrength - State.battleSlain);
                 float restFire = report.fire * rest / Mathf.Max(1f, State.battleStrength); // доля огня на оставшихся
                 float overflow = Mathf.Max(0f, rest - restFire - camp.TrapsPower);
@@ -440,8 +445,35 @@ namespace SurvivalLife.Camp
                     harm = Mathf.Max(harm, Mathf.Clamp01(left / Mathf.Max(1f, State.battleStrength * s.damagePerStrength)));
                 }
             }
+            Tally(report, result, harm);
+            Consequences(report, harm);
+            State.battleSilent.Clear();
+
+            State.attacks++;
+            Session.AddStat(GameSession.StatAttacks, 1, false);
+            if (!report.breach)
+            {
+                Session.AddStat(GameSession.StatAttacksRepelled, 1, false);
+            }
+            State.draft = new NightAttackReport();
+            State.fighting = false;
+            State.battleStrength = State.battleSlain = State.battleHarm = 0f;
+            Debug.Log($"[Camp] Нападение: орда {report.strength}, огонь {report.fire}, Вилли {report.heroKills}, лагерь {report.campKills}, " +
+                      $"урон {report.damage}, разрушено {report.broken}, пролезло {report.inside}, ущерб {harm:0.00}, упал {report.heroFell}");
+            Close(report);
+            return report;
+        }
+
+        /// <summary>Итог боя: кто сколько уложил, что сломано и что собрали.</summary>
+        private void Tally(NightAttackReport report, NightBattleResult result, float harm)
+        {
+            report.heroFell = result.HeroFell;
+            report.heroKills = result.HeroKills;
+            report.campKills = result.CampKills;
+            report.inside = result.Inside;
+            report.xp = result.Xp;
             report.damage = Mathf.RoundToInt(damageDone);
-            report.broken = Mathf.Max(0, defense.FindAll(camp.IsBroken).Count - brokenAtStart);
+            report.broken = Mathf.Max(0, camp.DefenseLots().FindAll(camp.IsBroken).Count - brokenAtStart);
             report.fenceBroken = Mathf.Max(0, camp.BrokenSections - fenceBrokenAtStart);
             report.breach = !report.gentle && harm > BreachHarm;
             report.loot.Clear(); // по ходу боя тут лежало собранное, теперь — сколько влезло на склад
@@ -453,28 +485,18 @@ namespace SurvivalLife.Camp
                     report.loot.Add(new ItemCount { id = stack.item.id, count = put });
                 }
             }
-            Consequences(report, harm);
-            State.battleSilent.Clear();
+        }
 
-            State.attacks++;
-            Session.AddStat(GameSession.StatAttacks, 1, false);
-            if (!report.breach)
-            {
-                Session.AddStat(GameSession.StatAttacksRepelled, 1, false);
-            }
+        /// <summary>Показать отчёт, назначить следующую ночь, сохранить.</summary>
+        private void Close(NightAttackReport report)
+        {
             State.report = report;
             State.hasReport = true;
-            State.draft = new NightAttackReport();
-            State.fighting = false;
-            State.battleStrength = State.battleSlain = State.battleHarm = 0f;
             damageDone = 0f;
             Phase = NightPhase.Quiet;
-            Schedule(Now + HoursToTicks(s.hoursBetweenAttacks));
-            Debug.Log($"[Camp] Нападение: орда {report.strength}, огонь {report.fire}, Вилли {report.heroKills}, лагерь {report.campKills}, " +
-                      $"урон {report.damage}, разрушено {report.broken}, пролезло {report.inside}, ущерб {harm:0.00}, упал {report.heroFell}");
+            Schedule(Now + HoursToTicks(Settings.hoursBetweenAttacks));
             Resolved?.Invoke(report);
             Session.Save();
-            return report;
         }
 
         /// <summary>Прорыв: склад, ранения и настроение — тем сильнее, чем дольше орда хозяйничала во дворе (harm 0..1).</summary>
@@ -500,7 +522,8 @@ namespace SurvivalLife.Camp
                     survivor.injuredUntilUtcTicks = injuredUntil;
                     report.injured.Add(survivor.name);
                 }
-                survivor.mood = Mathf.Clamp(survivor.mood - s.breachMood * Mathf.Lerp(0.3f, 1f, harm), 0f, 100f);
+                bool proud = report.stand && !report.heroFell; // рубеж отстояли — рады, хоть и пролезли
+                survivor.mood = Mathf.Clamp(survivor.mood + (proud ? s.victoryMood : -s.breachMood * Mathf.Lerp(0.3f, 1f, harm)), 0f, 100f);
             }
             State.breaches++;
         }
@@ -566,14 +589,14 @@ namespace SurvivalLife.Camp
         }
 
         public string ReportTitle(NightAttackReport report) =>
-            Loc.Get(IsHardHold(report) ? "ui.attack.report_hard" : report.breach ? "ui.attack.report_breach" : "ui.attack.report_held");
+            Loc.Get(report.stand ? report.heroFell ? "ui.stand.report_lost_title" : "ui.stand.report_won_title" : IsHardHold(report) ? "ui.attack.report_hard" : report.breach ? "ui.attack.report_breach" : "ui.attack.report_held");
 
         /// <summary>
         /// «Отогнали с трудом», а не «прорыв!»: Вилли перебил орду, хоть она и побывала во дворе, или прорыв прошёл без
         /// последствий (со склада ничего, никто не ранен).
         /// </summary>
         public static bool IsHardHold(NightAttackReport report) =>
-            report != null && report.breach &&
+            report != null && report.breach && !(report.stand && report.heroFell) &&
             (report.live && !report.heroFell || report.lost.Count == 0 && report.injured.Count == 0);
 
         /// <summary>Орда успела похозяйничать во дворе этого боя: будут потери, и чистой победой его не назвать.</summary>
@@ -586,10 +609,14 @@ namespace SurvivalLife.Camp
             {
                 lines.Add(Loc.Get("ui.attack.report_offline"));
             }
+            if (report.stand)
+            {
+                lines.Add(StandText(report));
+            }
             if (report.live)
             {
                 lines.Add(Loc.Format("ui.attack.report_live", report.strength, report.heroKills, report.campKills));
-                if (report.heroFell)
+                if (report.heroFell && !report.stand)
                 {
                     lines.Add(Loc.Get("ui.attack.report_fell"));
                 }

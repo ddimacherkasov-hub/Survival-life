@@ -47,6 +47,8 @@ namespace SurvivalLife.Camp
         private class Wave
         {
             public Vector3 Side;
+            /// <summary>«Последний рубеж»: идут сразу отсюда; null — обычная волна.</summary>
+            public Vector3[] Sides;
             public readonly List<(GameObject prefab, float weight)> Members = new List<(GameObject, float)>();
         }
 
@@ -70,6 +72,7 @@ namespace SurvivalLife.Camp
         private const float Quiet = 45f;          // столько секунд ничего не происходит — отставшие уходят
         private const float RoadHalf = 3f;        // дорога к воротам
         private const float OutpostEnd = 14.5f;   // по сторонам от неё — участки заставы
+        private const float MaxHarmWeight = 6f;   // Таран весит за десятерых, но склад один грабит не быстрее толстяка
         private const float SideShare = 0.75f;    // доля волны, что идёт с главной стороны
 
         private static Vector3 SideOf(int index) => index switch
@@ -188,12 +191,20 @@ namespace SurvivalLife.Camp
             }
             insideSeconds = 0f;
             InsideCount = EverInside = 0;
-            float size = SizeOf(attacks.BattleStrength);
-            estimate = Mathf.Lerp(s.battleSeconds.x, s.battleSeconds.y, size);
-            maxAlive = Mathf.RoundToInt(Mathf.Lerp(s.maxAlive.x, s.maxAlive.y, size));
-            PlanWaves(size);
             current = null;
             nextWave = Time.time + 2f;
+            boss = null;
+            if (attacks.IsLastStand)
+            {
+                PlanStand(attacks.Stand);
+            }
+            else
+            {
+                float size = SizeOf(attacks.BattleStrength);
+                estimate = Mathf.Lerp(s.battleSeconds.x, s.battleSeconds.y, size);
+                maxAlive = Mathf.RoundToInt(Mathf.Lerp(s.maxAlive.x, s.maxAlive.y, size));
+                PlanWaves(size);
+            }
             eventAt = Time.time;
             nextLine = Time.time + 3f;
             for (int i = 0; i < threats.Length; i++)
@@ -350,6 +361,11 @@ namespace SurvivalLife.Camp
                 nextSpawn = Time.time;
                 WaveStarted?.Invoke(WaveNumber, SideIndex(current.Side));
             }
+            if (current.Members.Count == 0 && attacks.IsLastStand)
+            {
+                EndStandWave();
+                return;
+            }
             if (current.Members.Count == 0)
             {
                 // Следующая — когда эту почти перебили или когда с ней возятся слишком долго
@@ -368,7 +384,9 @@ namespace SurvivalLife.Camp
             nextSpawn = Time.time + Random.Range(0.35f, 0.9f);
             (GameObject prefab, float weight) member = current.Members[current.Members.Count - 1];
             current.Members.RemoveAt(current.Members.Count - 1);
-            SpawnLive(member.prefab, member.weight, Random.value < SideShare ? current.Side : SideOf(Random.Range(0, 4)));
+            Vector3 from = current.Sides != null ? current.Sides[Random.Range(0, current.Sides.Length)]
+                : Random.value < SideShare ? current.Side : SideOf(Random.Range(0, 4));
+            SpawnLive(member.prefab, member.weight, from);
         }
 
         private void SpawnLive(GameObject prefab, float weight, Vector3 outward)
@@ -410,12 +428,18 @@ namespace SurvivalLife.Camp
                 go.transform.position = outward * (fenceHalf + ApproachFrom + Random.Range(0f, 2.5f)) + along * lane + Vector3.up * height;
                 zombie.Live.Via = outward * (fenceHalf + 1.1f) + along * lane;
             }
-            zombie.Live.Mined = minesLeft > 0f;
+            bool isBoss = go.TryGetComponent(out StandBoss strong);
+            zombie.Live.Mined = minesLeft > 0f && !isBoss;
             minesLeft -= zombie.Live.Mined ? weight : 0f;
             zombie.Live.Died = () => OnLiveDied(zombie);
             zombie.Live.Body.Died += zombie.Live.Died;
             zombies.Add(zombie);
             eventAt = Time.time;
+            if (isBoss)
+            {
+                boss = strong;
+                BossCame?.Invoke(strong);
+            }
         }
 
         private float minesLeft;
@@ -492,6 +516,10 @@ namespace SurvivalLife.Camp
             if (StepOnMine(at))
             {
                 return;
+            }
+            if (own.Ai.Rooted)
+            {
+                return; // ревёт стоя
             }
             if (Bite(z, at))
             {
@@ -919,10 +947,10 @@ namespace SurvivalLife.Camp
                 own.NextHunt = Time.time + 4f;
                 own.Ai.HuntPlayer(8f);
             }
-            insideSeconds += own.Weight * dt;
+            insideSeconds += Mathf.Min(own.Weight, MaxHarmWeight) * dt;
             if (insideSeconds > attacks.Numbers.breachGrace && !attacks.IsGentleBattle)
             {
-                attacks.ReportHarm(own.Weight * dt);
+                attacks.ReportHarm(Mathf.Min(own.Weight, MaxHarmWeight) * dt);
             }
         }
 

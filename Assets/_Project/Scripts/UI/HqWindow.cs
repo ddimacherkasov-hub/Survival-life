@@ -122,7 +122,17 @@ namespace SurvivalLife.UI
 
         private List<Line> Lines()
         {
-            var lines = new List<Line> { new Line { Head = Loc.Get("ui.hq.manager") }, ManagerLine() };
+            var lines = new List<Line>();
+            var stand = FindAnyObjectByType<LastStandWindow>();
+            if (stand != null && stand.IsWaiting)
+            {
+                var fight = new Line { Lit = true, Info = () => Loc.Get("ui.stand.hq_info") };
+                fight.Buttons.Add((Loc.Get("ui.stand.hq_button"), stand.Open, true));
+                lines.Add(new Line { Head = Loc.Get("ui.stand.hq_head") });
+                lines.Add(fight);
+            }
+            lines.Add(new Line { Head = Loc.Get("ui.hq.manager") });
+            lines.Add(ManagerLine());
             lines.Add(new Line { Head = Loc.Get("ui.hq.allies") });
             foreach (AllyData ally in legacy.Allies)
             {

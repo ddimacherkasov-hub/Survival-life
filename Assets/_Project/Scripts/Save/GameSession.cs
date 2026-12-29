@@ -60,7 +60,8 @@ namespace SurvivalLife.Save
         // 37 — + сейв-слоты рюкзака (safe: что из рюкзака лежит в них); в старых — пусто, вещи просто в рюкзаке
         // 39 — + введённые подарочные коды (CampState.usedCodes); в старых — ни одного
         // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
-        private const int SaveVersion = 46;
+        // 47 — + «Последний рубеж» (legacy.stand: предупреждали ли, начатый бой, победа) и его отчёт (NightAttackReport.stand); в старых — не начат
+        private const int SaveVersion = 47;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -469,6 +470,8 @@ namespace SurvivalLife.Save
         public const string StatExpeditionsSent = "expeditions_sent";
         /// <summary>Пришла добыча с аванпоста или посылка союзника («Наследие выживших»).</summary>
         public const string StatDeliveries = "deliveries";
+        /// <summary>«Последний рубеж» отбит.</summary>
+        public const string StatLastStand = "last_stand";
         /// <summary>Префикс счётчика «вернулся живым с локации»: raids_survived:junkyard.</summary>
         public const string StatRaidsSurvivedAtPrefix = StatRaidsSurvived + ":";
 
@@ -1073,6 +1076,11 @@ namespace SurvivalLife.Save
                 Camp.attack ??= new NightAttackState();
                 Camp.legacy ??= new LegacyState(); // до версии 44 (союзники)
                 Camp.legacy.allies ??= new List<AllyState>();
+                Camp.legacy.stand ??= new LastStandState(); // до версии 47
+                Camp.legacy.stand.battle ??= new NightAttackState();
+                Camp.legacy.stand.battle.battleSilent ??= new List<string>();
+                Camp.legacy.stand.battle.draft ??= new NightAttackReport();
+                Camp.legacy.stand.battle.draft.loot ??= new List<ItemCount>();
                 // Версия 46: постройки двора стоят где угодно (LotState.x, z). Места построек старых игр пишет база по id участка
                 // (CampController.CreateYardLots).
                 // Версия 45: частоколов нет, прокачивается весь забор. Их разбирает и возвращает потраченное база

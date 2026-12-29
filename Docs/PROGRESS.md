@@ -14,6 +14,11 @@ _Обновлено: 29.12.2026. Коротко, что нового, — [`CHAN
 ## Что дальше (план с 25.12.2026)
 По порядку, по одному шагу. Взялся за шаг или закончил — отметь здесь.
 
+- [x] **«Последний рубеж»** (29.12, ddimacherkasov-hub; на GitHub). Сюжетный бой после «Наследия выживших»: задание `legacy_last_stand`, числа — `Resources/LastStand.asset` (**Survival Life → Last Stand → Build**). Правила — `02_Design/Night_Attacks.md`, «Последний рубеж».
+  - Резервного отряда нет (решение ddimacherkasov-hub): дерутся Вилли, охрана и турели. Отступления вглубь базы и разрушения построек тоже нет, это для «Красной зоны».
+  - Звуки: места готовы, файлов пока нет, играют запасные. Список — там же, в `Night_Attacks.md`.
+  - Файлы зоны базы (LoGGerty): `CampState.cs`, `CampController.Stand.cs` (новый), `NightAttackController.cs`, `NightAttackController.Stand.cs` (новый), `NightBattleView.Live.cs`, `NightBattleView.Stand.cs` (новый), `NightDefense.cs`, `LastStandSettings.cs`, `LastStandReadiness.cs`, `StandBoss.cs` (новые), `HqWindow.cs`, `QuestsMenu.cs`. Сцены не менялись.
+  - Сохранение — версия 47 (`legacy.stand`). На телефоне не проверено.
 - [x] **Забор, турели, мины и свободная расстановка** (29.12, решение ddimacherkasov-hub; отправлено на GitHub 29.12). Порядок: забор вместо частокола → турели в каждой клетке у забора → мины на целую сторону.
   - [x] Забор: одна постройка `fence` на участке `lot_fence`, 5 уровней, прочность по секциям (`CampState.fence`), починка целиком. Частоколы старых игр разобраны с возвратом ресурсов. Логика — `Camp/CampController.Fence.cs`, вид — `BaseFence.cs`, `FenceBreach.cs`, `FenceBars.cs`. Числа и бои — `Balance.md`, «29.12».
   - [x] Турели в каждой клетке у забора, без предела: 51 место по сетке 3 м (`LotLayout` в `BaseSceneBuilder.cs`), все открыты с начала, `maxCount: 0` у `B_Turret`. Патронов нет и в цене. id 1–26 прежние, боковые места сдвинуты вдоль забора до 1,5 м. На ПК кадр 7,1 мс и с 3 турелями, и с 51.

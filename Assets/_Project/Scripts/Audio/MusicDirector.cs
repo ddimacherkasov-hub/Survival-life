@@ -107,7 +107,7 @@ namespace SurvivalLife.Audio
                     if (battle != null && battle.IsActive)
                     {
                         calm = false;
-                        return "music_battle";
+                        return battle.Boss != null ? "music_boss" : "music_battle"; // Таран «Последнего рубежа»
                     }
                     return day != null && day.IsNight ? "music_base_night" : "music_base_day";
                 case SceneKind.Raid:

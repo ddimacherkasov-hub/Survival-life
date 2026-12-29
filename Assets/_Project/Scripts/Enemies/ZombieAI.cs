@@ -122,7 +122,20 @@ namespace SurvivalLife.Enemies
         public float AttackDamage => attackDamage;
         public float AttackCooldown => attackCooldown / LedSlow;
 
-        private float LedSlow => Time.time < slowUntil ? slowMultiplier : 1f;
+        private float LedSlow => (Time.time < slowUntil ? slowMultiplier : 1f) * (Time.time < hasteUntil ? hasteMultiplier : 1f);
+
+        /// <summary>Стоит и не бьёт (ревёт): держит <see cref="SurvivalLife.Camp.StandBoss"/>.</summary>
+        public bool Rooted { get; private set; }
+
+        public void Root(bool still)
+        {
+            Rooted = still;
+            if (agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = still || CurrentState == State.Attack;
+            }
+            nextAttackTime = Mathf.Max(nextAttackTime, Time.time + 0.4f);
+        }
 
         /// <summary>Вызывать сразу после создания, до Start.</summary>
         public void LeadByHand() => led = true;
@@ -403,6 +416,19 @@ namespace SurvivalLife.Enemies
                 }
             }
 
+            if (strikeAt > 0f && Time.time >= strikeAt)
+            {
+                strikeAt = -1f;
+                if (target != null && target.IsAlive && FlatDistanceTo(target.transform.position) <= attackRange * 1.15f)
+                {
+                    Strike(); // не успел отойти
+                }
+            }
+            if (Rooted)
+            {
+                return;
+            }
+
             switch (CurrentState)
             {
                 case State.Wander:
@@ -490,17 +516,28 @@ namespace SurvivalLife.Enemies
                             {
                                 Spit();
                             }
+                            else if (data != null && data.attackWindup > 0f)
+                            {
+                                strikeAt = Time.time + data.attackWindup;
+                            }
                             else
                             {
-                                target.TakeDamage(attackDamage);
-                                if (data != null && data.burnOnHitDps > 0f)
-                                {
-                                    BurnEffect.Apply(target, data.burnOnHitDps, data.burnOnHitDuration);
-                                }
+                                Strike();
                             }
                         }
                     }
                     break;
+            }
+        }
+
+        private float strikeAt = -1f;
+
+        private void Strike()
+        {
+            target.TakeDamage(attackDamage);
+            if (data != null && data.burnOnHitDps > 0f)
+            {
+                BurnEffect.Apply(target, data.burnOnHitDps, data.burnOnHitDuration);
             }
         }
 

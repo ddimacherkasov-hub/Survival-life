@@ -29,6 +29,43 @@ namespace SurvivalLife.UI
             SetOpen(false);
         }
 
+        /// <summary>Ещё одна кнопка под последней в столбце (копия, чтобы не пересобирать сцену).</summary>
+        public void Add(string text, UnityEngine.Events.UnityAction action)
+        {
+            if (!Debug.isDebugBuild || tray == null)
+            {
+                return;
+            }
+            Button last = null;
+            float low = float.MaxValue, step = 0f;
+            foreach (Button button in tray.GetComponentsInChildren<Button>(true))
+            {
+                float y = ((RectTransform)button.transform).anchoredPosition.y;
+                if (button.transform.parent == tray.transform && y < low)
+                {
+                    step = last != null ? low - y : step;
+                    low = y;
+                    last = button;
+                }
+            }
+            if (last == null)
+            {
+                return;
+            }
+            Button added = Instantiate(last, last.transform.parent);
+            added.name = "DebugAdded";
+            added.gameObject.SetActive(true);
+            var rect = (RectTransform)added.transform;
+            rect.anchoredPosition += Vector2.down * (step > 0f ? step : rect.rect.height + 8f);
+            added.onClick = new Button.ButtonClickedEvent();
+            added.onClick.AddListener(action);
+            Text caption = added.GetComponentInChildren<Text>(true);
+            if (caption != null)
+            {
+                caption.text = text;
+            }
+        }
+
         private void SetOpen(bool open)
         {
             if (tray != null)

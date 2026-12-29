@@ -65,6 +65,8 @@ namespace SurvivalLife.Enemies
         public float attackDamage = 15f;
         [Tooltip("Секунд между атаками")]
         public float attackCooldown = 1.2f;
+        [Tooltip("Замах: столько секунд от начала удара до урона. Успел отойти — промах. 0 — бьёт сразу")]
+        [Min(0f)] public float attackWindup;
         [Tooltip("Только для дальней атаки: скорость снаряда")]
         public float projectileSpeed = 12f;
         [Tooltip("Удар поджигает героя: урон огнём в секунду (0 — нет)")]

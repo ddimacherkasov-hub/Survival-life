@@ -131,6 +131,11 @@ namespace SurvivalLife.Audio
                     idleCue = "roadman_idle";
                     pitch = 0.9f;
                     break;
+                case "ram":
+                    idleCue = "roadman_idle";
+                    hitCue = "hit_metal";
+                    pitch = 0.8f;
+                    break;
                 case "spitter":
                     attackCue = "spit";
                     break;

@@ -249,7 +249,7 @@ namespace SurvivalLife.Audio
             bool active = battle.IsActive;
             if (active && !wasBattle)
             {
-                SoundPlayer.Play("night_alarm");
+                SoundPlayer.PlayFirst(battle.IsStand ? "stand_siren" : "night_alarm", "night_alarm");
                 nextGroan = Time.time + 1f;
                 CountShots();
             }
