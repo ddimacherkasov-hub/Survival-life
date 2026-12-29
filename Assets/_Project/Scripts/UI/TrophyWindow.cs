@@ -190,10 +190,9 @@ namespace SurvivalLife.UI
                     first = i; // сразу показать новый трофей, а нет новых — первый добытый
                 }
             }
-            // Восьмое место в сетке 4×2 — счёт
-            Vector2 at = CellPosition(list.Count);
-            MenuUi.Heading(page.transform, "Count", room.Set.WonCount + " / " + list.Count, 84, TextAnchor.MiddleCenter, at + new Vector2(0f, 30f), new Vector2(262f, 110f), MenuUi.TitleColor);
-            MenuUi.Label(page.transform, "CountLabel", Loc.Get("ui.trophies.count"), 30, TextAnchor.MiddleCenter, at + new Vector2(0f, -48f), new Vector2(262f, 60f), MenuUi.DimTextColor);
+            // Сетка 4×2 занята трофеями, счёт — внизу, между вкладками и «Закрыть»
+            MenuUi.Heading(page.transform, "Count", room.Set.WonCount + " / " + list.Count, 60, TextAnchor.MiddleRight, new Vector2(20f, -414f), new Vector2(220f, 90f), MenuUi.TitleColor);
+            MenuUi.Label(page.transform, "CountLabel", Loc.Get("ui.trophies.count"), 30, TextAnchor.MiddleLeft, new Vector2(310f, -414f), new Vector2(320f, 60f), MenuUi.DimTextColor);
             Choose(first);
         }
 

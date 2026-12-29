@@ -86,6 +86,7 @@ namespace SurvivalLife.Enemies
 
         private readonly List<ZombieAI> minions = new List<ZombieAI>();
         private readonly List<GameObject> puddles = new List<GameObject>();
+        private readonly Collider[] around = new Collider[16];
         private WatchmanAction current = WatchmanAction.None;
         private float actionEndTime;
         private Vector3 actionDirection;
@@ -342,11 +343,20 @@ namespace SurvivalLife.Enemies
             BarrageDebris(ThrowHand, point, blobMaterial, Resources.Load<GameObject>(EffectPool.AcidGlobPath), BlobSize,
                 landed => SpawnPuddle(landed, puddleRadius * 0.65f, 3f));
 
+        private static float FlatBetween(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+
         private void SpawnPuddle(Vector3 position, float radius, float duration)
         {
             if (IsDead)
             {
                 return; // последний гнойник упал уже после боя
+            }
+            // Упал туда же — лужа обновилась: две на одном месте вдвое сильнее не жгут
+            GameObject same = puddles.Find(p => p != null && FlatBetween(p.transform.position, position) < radius * 0.7f);
+            if (same != null)
+            {
+                Destroy(same);
+                puddles.Remove(same);
             }
             puddles.RemoveAll(p => p == null);
             if (puddles.Count >= maxPuddles)
@@ -366,7 +376,24 @@ namespace SurvivalLife.Enemies
         private bool ClearRun(Vector3 point)
         {
             float distance = Mathf.Min(FlatDistance(point), chargeMaxLength);
-            return DistanceToObstacle(Flat(point - transform.position), distance, out _) >= distance - 1.5f;
+            Vector3 way = Flat(point - transform.position);
+            return !Leaning(way) && DistanceToObstacle(way, distance, out _) >= distance - 1.5f;
+        }
+
+        /// <summary>Уже упёрся во что-то с этой стороны (стоит вплотную к конвейеру): разбежаться не выйдет.</summary>
+        private bool Leaning(Vector3 way)
+        {
+            float radius = 0.5f * BodyScale;
+            Vector3 front = new Vector3(transform.position.x, radius + 0.5f, transform.position.z) + way * (radius * 0.9f);
+            int count = Physics.OverlapSphereNonAlloc(front, radius, around, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (around[i].GetComponentInParent<Health>() == null)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void StartCharge(Vector3 hero)

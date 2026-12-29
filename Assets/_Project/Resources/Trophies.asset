@@ -42,3 +42,7 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: 670e629122c730449b6fa3efb57ee513, type: 3}
     nameKey: trophy.amusement_park.name
     storyKey: trophy.amusement_park.story
+  - locationId: industrial_zone
+    picture: {fileID: 2800000, guid: 3479b5f0edc16874fbb7e1f3245f562d, type: 3}
+    nameKey: trophy.industrial_zone.name
+    storyKey: trophy.industrial_zone.story

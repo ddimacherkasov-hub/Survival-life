@@ -61,7 +61,7 @@ namespace SurvivalLife.EditorTools
             }
             var hard = ScriptableObject.CreateInstance<BossDifficulty>();
             hard.health = 1.2f;
-            hard.damage = 1f;
+            hard.damage = 1.15f;
             hard.speed = 1.15f;
             hard.cooldown = 0.9f;
             hard.enrageAt = 0.6f;
@@ -81,7 +81,7 @@ namespace SurvivalLife.EditorTools
             data.id = "boss_watchman";
             data.devName = "Вахтёр (босс)";
             data.nameKey = "enemy.boss_watchman.name";
-            data.maxHealth = 3800f;
+            data.maxHealth = 3600f;
             data.aimPriority = 1.5f;
             data.armor = 0.3f;            // форма и нарост на руке: бронебойные берут лучше
             data.fireMultiplier = 1.6f;   // гнойники горят

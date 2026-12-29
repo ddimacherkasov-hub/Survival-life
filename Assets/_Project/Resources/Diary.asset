@@ -117,3 +117,7 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: b20418ba90cab7d408435e2dc919ad4b, type: 3}
     bossLocationId: amusement_park
+  - zombie: {fileID: 11400000, guid: ebe81d1686ab04d49a3a4529cbc7dddf, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: fca5f6dc7b528b94384af61cccd92299, type: 3}
+    bossLocationId: industrial_zone

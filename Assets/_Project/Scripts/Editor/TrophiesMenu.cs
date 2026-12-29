@@ -14,7 +14,7 @@ namespace SurvivalLife.EditorTools
     public static class TrophiesMenu
     {
         private const string Folder = "Assets/_Project/Art/Models/Props/Trophies/";
-        private const string Model = Folder + "home_trophies";
+        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
         private const string PartPrefix = "trophy_";
         private const string SetPath = "Assets/_Project/Resources/" + TrophySet.ResourcePath + ".asset";
 
@@ -49,22 +49,36 @@ namespace SurvivalLife.EditorTools
 
         private static GameObject BuildWall()
         {
-            var importer = (ModelImporter)AssetImporter.GetAtPath(Model + ".fbx");
+            var root = new GameObject("home_trophies");
+            AddParts(root.transform, Model, "M_home_trophies", 1024);
+            AddParts(root.transform, Mask, "M_home_mask", 512);
+            // Стена висит высоко: её коллайдер только ловит касания, пройти к столу он не мешает
+            Solid(root.transform, "Wall", new Vector3(-0.88f, 1.83f, 5.5f), new Vector3(1.72f, 1.45f, 0.16f));
+            Solid(root.transform, "Chalkboard", new Vector3(-1.45f, 0.6f, 4.24f), new Vector3(0.66f, 1.2f, 0.44f));
+            Score(root.transform);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, Model + ".prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static void AddParts(Transform root, string model, string materialName, int phone)
+        {
+            var importer = (ModelImporter)AssetImporter.GetAtPath(model + ".fbx");
             if (importer.materialImportMode != ModelImporterMaterialImportMode.None)
             {
                 importer.materialImportMode = ModelImporterMaterialImportMode.None;
                 importer.SaveAndReimport();
             }
-            Texture(Model + ".png", 1024, false);
+            Texture(model + ".png", phone, false);
 
-            string materialPath = Folder + "M_home_trophies.mat";
+            string materialPath = Folder + materialName + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (material == null)
             {
                 material = new Material(Shader.Find("SurvivalLife/Props/ChainFence"));
                 AssetDatabase.CreateAsset(material, materialPath);
             }
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Model + ".png"));
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(model + ".png"));
             material.SetFloat("_Cull", 2f); // как у комнаты Дома (BaseRooms)
             material.SetFloat("_Wrap", 0.4f);
             material.SetFloat("_Rim", 0.04f);
@@ -73,24 +87,16 @@ namespace SurvivalLife.EditorTools
             material.renderQueue = 2501;
             EditorUtility.SetDirty(material);
 
-            var root = new GameObject("home_trophies");
-            foreach (MeshFilter part in AssetDatabase.LoadAssetAtPath<GameObject>(Model + ".fbx").GetComponentsInChildren<MeshFilter>())
+            foreach (MeshFilter part in AssetDatabase.LoadAssetAtPath<GameObject>(model + ".fbx").GetComponentsInChildren<MeshFilter>())
             {
                 var view = new GameObject(part.name.Substring(PartPrefix.Length), typeof(MeshFilter), typeof(MeshRenderer));
-                view.transform.SetParent(root.transform, false);
+                view.transform.SetParent(root, false);
                 view.transform.localPosition = part.transform.position;
                 view.transform.localRotation = part.transform.rotation;
                 view.transform.localScale = part.transform.lossyScale;
                 view.GetComponent<MeshFilter>().sharedMesh = part.sharedMesh;
                 view.GetComponent<MeshRenderer>().sharedMaterial = material;
             }
-            // Стена висит высоко: её коллайдер только ловит касания, пройти к столу он не мешает
-            Solid(root.transform, "Wall", new Vector3(-0.88f, 1.83f, 5.5f), new Vector3(1.72f, 1.45f, 0.16f));
-            Solid(root.transform, "Chalkboard", new Vector3(-1.45f, 0.6f, 4.24f), new Vector3(0.66f, 1.2f, 0.44f));
-            Score(root.transform);
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, Model + ".prefab");
-            Object.DestroyImmediate(root);
-            return prefab;
         }
 
         private static void Solid(Transform root, string name, Vector3 center, Vector3 size)
