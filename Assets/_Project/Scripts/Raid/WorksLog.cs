@@ -79,7 +79,7 @@ namespace SurvivalLife.Raid
                     continue;
                 }
                 Vector3 at = NavMesh.SamplePosition(spots[i], out NavMeshHit hit, 6f, NavMesh.AllAreas) ? hit.position : spots[i];
-                pages[i] = Instantiate(page, at, Quaternion.Euler(0f, 40f + i * 70f, 0f), transform).transform;
+                pages[i] = Instantiate(page, at, Quaternion.Euler(0f, 40f, 0f), transform).transform;
                 pages[i].gameObject.SetActive(true);
                 if (map != null)
                 {

@@ -48,7 +48,7 @@ MonoBehaviour:
   spots:
   - {x: -105, y: 0, z: -228}
   - {x: -20, y: 0, z: 4}
-  - {x: -32, y: 0, z: -80}
+  - {x: -29.5, y: 0, z: -82.5}
   page: {fileID: 7994514713899844846}
   reach: 1.7
   mapIcon: page

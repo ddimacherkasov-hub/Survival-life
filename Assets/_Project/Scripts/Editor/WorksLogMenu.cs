@@ -11,7 +11,7 @@ namespace SurvivalLife.EditorTools
         private const string Prefab = "Assets/_Project/Resources/WorksLog.prefab";
 
         // Проходная, химический цех, котельная: три разных конца завода
-        private static readonly Vector3[] Spots = { new Vector3(-105f, 0f, -228f), new Vector3(-20f, 0f, 4f), new Vector3(-32f, 0f, -80f) };
+        private static readonly Vector3[] Spots = { new Vector3(-105f, 0f, -228f), new Vector3(-20f, 0f, 4f), new Vector3(-29.5f, 0f, -82.5f) };
 
         [MenuItem("Survival Life/Raid/Build Works Log")]
         public static void Build()

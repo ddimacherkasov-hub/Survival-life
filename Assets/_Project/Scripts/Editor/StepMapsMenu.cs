@@ -5,6 +5,7 @@ using System.Linq;
 using SurvivalLife.Audio;
 using SurvivalLife.Core;
 using SurvivalLife.Raid;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -16,7 +17,8 @@ namespace SurvivalLife.EditorTools
     /// Смотрит на то же, что видит игрок: пол или земля, где на карте смешивания асфальт, а где грунт, лужи и решётки из наклеек.
     /// Сами сцены не меняет.
     /// </summary>
-    public static class StepMapsMenu
+    [NoAutoStaticsCleanup]
+    public static partial class StepMapsMenu
     {
         private const string Folder = "Assets/_Project/Resources/" + StepGround.Folder;
         private const int Margin = 6; // метров за краем площадки
