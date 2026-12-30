@@ -9,7 +9,7 @@ namespace SurvivalLife.Raid
     /// <summary>
     /// Фонари на карте: горят только ночью. Как и фонарь героя, свет считают шейдеры (Art/Shaders/HeroLamp.hlsl), поэтому
     /// источники света не тратятся и на телефоне земля освещена целиком. Светят ближайшие к герою, остальные за кадром.
-    /// Расставляет генератор сцены; днём компонент убирает себя.
+    /// Расставляет генератор сцены; днём компонент убирает себя, если нет ламп со своей сетью (<see cref="Power"/>).
     /// </summary>
     public class NightLamps : MonoBehaviour
     {
@@ -29,6 +29,10 @@ namespace SurvivalLife.Raid
             public bool flickers;
             [Tooltip("Костёр: свет дрожит, сияния у лампы нет — вместо него сам огонь")]
             public bool fire;
+            [Tooltip("Чья сеть: 0 — обычный фонарь, горит только ночью; остальные ждут тока (подземелье) и горят и днём")]
+            public int group;
+            /// <summary>Только пятно света, без сияния у лампы (луч прожектора рисует себя сам).</summary>
+            [NonSerialized] public bool plain;
         }
 
         private const int Most = 12; // как NIGHT_LAMPS в шейдере
@@ -58,6 +62,9 @@ namespace SurvivalLife.Raid
         private NightShade shade;
         private int most;
         private float nextCheck;
+        private bool dark;
+        private readonly HashSet<int> powered = new HashSet<int>();
+        private readonly Stack<int> spare = new Stack<int>();
 
         /// <summary>Сколько фонарей светит сейчас. Для проверок.</summary>
         public int Burning => near.Count;
@@ -66,14 +73,14 @@ namespace SurvivalLife.Raid
         private void Start()
         {
             GameObject player = GameObject.FindWithTag("Player");
-            if (!RaidConditions.Current.Night || player == null || Camera.main == null)
+            dark = RaidConditions.Current.Night;
+            if ((!dark && !lamps.Exists(l => l.group != 0)) || player == null || Camera.main == null)
             {
                 Destroy(this);
                 return;
             }
             hero = player.transform;
             view = Camera.main.transform;
-            shade = FindAnyObjectByType<NightShade>();
             most = Application.isMobilePlatform || GameSettings.Quality == 0 ? MostOnPhone : Most;
             BuildGlows();
         }
@@ -88,6 +95,10 @@ namespace SurvivalLife.Raid
             {
                 nextCheck = Time.time + CheckInterval;
                 Choose();
+                if (shade == null)
+                {
+                    shade = FindAnyObjectByType<NightShade>();
+                }
             }
             for (int i = 0; i < near.Count; i++)
             {
@@ -136,7 +147,7 @@ namespace SurvivalLife.Raid
             float reach = Reach * Mathf.Max(1f, GameSettings.CameraHeight) - 8f;
             for (int i = 0; i < lamps.Count; i++)
             {
-                if (Away(i) < reach)
+                if (lamps[i].range > 0f && (lamps[i].group == 0 ? dark : powered.Contains(lamps[i].group)) && Away(i) < reach)
                 {
                     near.Add(i);
                 }
@@ -174,7 +185,7 @@ namespace SurvivalLife.Raid
         private void Glow(int index, Lamp lamp, float level)
         {
             MeshRenderer glow = glows[index];
-            glow.enabled = level > 0.1f && !lamp.fire;
+            glow.enabled = level > 0.1f && !lamp.fire && !lamp.plain;
             if (!glow.enabled)
             {
                 return;
@@ -185,6 +196,37 @@ namespace SurvivalLife.Raid
             block.SetColor(GlowColorId, lamp.color * level);
             block.SetVector(GlowShapeId, new Vector4(GlowWidth, height, down, lamp.angle > 0f ? 0f : 1f));
             glow.SetPropertyBlock(block);
+        }
+
+        /// <summary>Дать ток этой сети ламп (или снять).</summary>
+        public void Power(int group, bool on)
+        {
+            if (on ? powered.Add(group) : powered.Remove(group))
+            {
+                nextCheck = 0f;
+            }
+        }
+
+        /// <summary>Лампа, которая ходит по карте: номер вернётся, дальше — <see cref="Set"/>.</summary>
+        public int Add(Lamp lamp)
+        {
+            if (spare.Count > 0)
+            {
+                int free = spare.Pop();
+                lamps[free] = lamp;
+                return free;
+            }
+            lamps.Add(lamp);
+            return lamps.Count - 1;
+        }
+
+        public void Set(int index, Lamp lamp) => lamps[index] = lamp;
+
+        public void Remove(int index)
+        {
+            lamps[index] = default;
+            spare.Push(index);
+            nextCheck = 0f;
         }
 
 #if UNITY_EDITOR

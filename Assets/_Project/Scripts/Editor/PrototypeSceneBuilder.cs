@@ -98,6 +98,10 @@ namespace SurvivalLife.EditorTools
             public int MaxAlive = 5;
             /// <summary>Размер области NavMesh (должен накрывать всю карту).</summary>
             public Vector3 NavMeshSize = new Vector3(64f, 10f, 64f);
+            /// <summary>Середина этой области (ноль — середина карты).</summary>
+            public Vector3 NavMeshCenter;
+            /// <summary>Что видно на карте рейда, если область больше карты (подземелье в стороне). Пусто — вся область.</summary>
+            public Bounds MapArea;
             /// <summary>Какие зомби водятся (id из ZombieSpecs); null = все.</summary>
             public string[] ZombieIds;
             /// <summary>Веса к ZombieIds по порядку; null = обычные из ZombieData.</summary>
@@ -272,6 +276,10 @@ namespace SurvivalLife.EditorTools
             }
             BuildNavMeshAndZombies(zombies, layout.SpawnPoints, layout.MaxAlive, layout.NavMeshSize,
                 layout.Zones, layout.ZoneActiveRadius);
+            if (layout.MapArea.size.x > 0f)
+            {
+                Object.FindAnyObjectByType<RuntimeNavMeshBaker>().SetAreaInEditor(new Bounds(layout.NavMeshCenter, layout.NavMeshSize), layout.MapArea);
+            }
             Dictionary<string, RaiderAI> raiders = CreateRaiderPrefabs(items, pickupPrefab, grenadePrefab);
             if (layout.RaiderAmbush)
             {
@@ -595,6 +603,7 @@ namespace SurvivalLife.EditorTools
             public float Range, Damage, Cooldown, ProjectileSpeed, DropChance, Weight, Scale;
             public Color Body, Arms;
             public float Armor, BurnOnHitDps, BurnOnHitDuration;
+            public float Helmet;
             public float? FireMult, AcidMult, ExplosiveMult; // null = 1
             public Color? ArmorColor;
         }
@@ -614,6 +623,7 @@ namespace SurvivalLife.EditorTools
                 case "larva": return 2;
                 case "animator": return 12;
                 case "worker": return 14;
+                case "soldier": return 18;
                 default: return 5;
             }
         }
@@ -697,6 +707,16 @@ namespace SurvivalLife.EditorTools
                 },
                 new ZombieSpec
                 {
+                    // Зомби-солдат с военной базы: бронежилет, а каска держит выстрелы в голову, пока не слетит
+                    Id = "soldier", DevName = "Солдат", Hp = 130f, AimPriority = 1.15f,
+                    Wander = 1.1f, Investigate = 2.3f, Chase = 3.7f, Sight = 13f, SightAngle = 120f, Hearing = 1f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.7f, Damage = 20f, Cooldown = 1.2f,
+                    DropChance = 0.7f, Weight = 2f, Scale = 1.05f, Helmet = 60f,
+                    Body = new Color(0.32f, 0.34f, 0.20f), Arms = new Color(0.26f, 0.26f, 0.18f),
+                    Armor = 0.28f, ArmorColor = new Color(0.30f, 0.32f, 0.18f),
+                },
+                new ZombieSpec
+                {
                     // Личинка: выводится из кладок Матки (вес 0 — спавнер не выпускает). Мелкая, быстрая, хилая
                     Id = "larva", DevName = "Личинка", Hp = 15f, AimPriority = 1.4f,
                     Wander = 2f, Investigate = 4f, Chase = 5.5f, Sight = 14f, SightAngle = 160f, Hearing = 1.4f,
@@ -777,6 +797,7 @@ namespace SurvivalLife.EditorTools
             data.bloodColor = ZombieData.BloodColorFor(spec.Id);
             data.armColor = spec.Arms;
             data.armor = spec.Armor;
+            data.helmet = spec.Helmet;
             data.fireMultiplier = spec.FireMult ?? 1f;
             data.acidMultiplier = spec.AcidMult ?? 1f;
             data.explosiveMultiplier = spec.ExplosiveMult ?? 1f;

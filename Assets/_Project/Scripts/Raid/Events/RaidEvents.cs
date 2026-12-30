@@ -36,6 +36,7 @@ namespace SurvivalLife.Raid
         private NavMeshPath path;
         private BossBase boss;
         private ExtractionZone[] exits;
+        private LowerLevel lower;
         private RaidMap map;
 
         public Transform Hero { get; private set; }
@@ -85,6 +86,7 @@ namespace SurvivalLife.Raid
             path = new NavMeshPath();
             boss = FindAnyObjectByType<BossBase>();
             exits = FindObjectsByType<ExtractionZone>();
+            lower = FindAnyObjectByType<LowerLevel>();
             foreach (Renderer part in FindObjectsByType<MeshRenderer>())
             {
                 if (part.name.StartsWith(FloorPrefix, StringComparison.Ordinal))
@@ -164,7 +166,7 @@ namespace SurvivalLife.Raid
         /// <summary>Не под руку: герой погиб или уже выходит, идёт бой с боссом.</summary>
         private bool IsBusy()
         {
-            if (Hero == null || !Hero.TryGetComponent(out Health health) || !health.IsAlive || (BossAlive && boss.IsAwake))
+            if (Hero == null || !Hero.TryGetComponent(out Health health) || !health.IsAlive || (BossAlive && boss.IsAwake) || (lower != null && lower.IsBelow))
             {
                 return true;
             }

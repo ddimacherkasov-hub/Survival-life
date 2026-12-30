@@ -105,7 +105,7 @@ namespace SurvivalLife.EditorTools
             return asset;
         }
 
-        private static void EventIcon(string path)
+        internal static void EventIcon(string path)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer.textureType == TextureImporterType.Sprite && importer.maxTextureSize == 256)

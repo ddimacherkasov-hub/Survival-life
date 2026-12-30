@@ -18,11 +18,13 @@ namespace SurvivalLife.Raid
         [SerializeField] private int agentTypeId = 0;
         [Tooltip("Запечён генератором сцены (пусто — строить при старте)")]
         [SerializeField] private NavMeshData prebaked;
+        [Tooltip("Что показывать на карте рейда. Пусто — всю область; у локации с подземельем — только верх")]
+        [SerializeField] private Bounds surface;
 
         private NavMeshDataInstance instance;
 
         /// <summary>Область карты (для карты рейда).</summary>
-        public Bounds Area => new Bounds(transform.position, size);
+        public Bounds Area => surface.size.x > 0f ? surface : new Bounds(transform.position, size);
 
         private void Awake()
         {
@@ -195,6 +197,14 @@ namespace SurvivalLife.Raid
         }
 
 #if UNITY_EDITOR
+        /// <summary>Область больше карты: подземелье лежит в стороне и на обычную карту не попадает.</summary>
+        public void SetAreaInEditor(Bounds whole, Bounds map)
+        {
+            transform.position = whole.center;
+            size = whole.size;
+            surface = map;
+        }
+
         public void SetPrebakedInEditor(NavMeshData data) => prebaked = data;
 #endif
 

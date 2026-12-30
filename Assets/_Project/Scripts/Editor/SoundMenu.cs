@@ -63,6 +63,7 @@ namespace SurvivalLife.EditorTools
             AddWeapon(library, "W_BattleRifle", "shot_scar", "reload_assault");
             AddWeapon(library, "W_CombatShotgun", "shot_combat", "reload_shotgun");
             AddWeapon(library, "W_ArcShotgun", "shot_arc", "reload_shotgun");
+            AddWeapon(library, "W_NailRifle", "shot_rail", "reload_rifle");
             AddWeapon(library, "W_GrenadeLauncher", "shot_launcher", "reload_launcher");
 
             AddFigure(library, "Skin_fighter_1", "shot_assault");
@@ -80,6 +81,7 @@ namespace SurvivalLife.EditorTools
             AddLocation(library, "amusement_park", "amb_amusement_park", "step_dirt", "far_laugh", "far_creak", "far_whisper", "far_moan");
             AddLocation(library, "raider_camp", "amb_raider_camp", "step_dirt", "far_dog", "far_crow", "far_metal");
             AddLocation(library, "industrial_zone", "amb_oil_depot", "step_concrete", "far_metal", "far_chain", "far_creak", "far_drip", "far_moan");
+            AddLocation(library, "military_sector", "amb_raider_camp", "step_concrete", "far_metal", "far_dog", "far_crow", "far_creak", "far_moan");
             if (string.IsNullOrEmpty(library.baseCamp.ambience))
             {
                 library.baseCamp = new LocationSound
@@ -136,7 +138,7 @@ namespace SurvivalLife.EditorTools
                 used.Add(l.steps);
                 used.UnionWith(l.far);
             }
-            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets", "watchman" })
+            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets", "watchman", "seven" })
             {
                 used.UnionWith(new[] { "awake", "rage", "voice", "death" }.Select(s => "boss_" + boss + "_" + s));
             }
@@ -244,7 +246,8 @@ namespace SurvivalLife.EditorTools
                 case "shot_assault": cue.volume = 0.65f; break;
                 case "shot_wasp": cue.volume = 0.55f; cue.cooldown = 0.04f; break;
                 case "shot_scar": cue.volume = 0.75f; break;
-                case "shot_combat": case "shot_arc": case "shot_launcher": cue.volume = 0.85f; cue.priority = 30; break;
+                case "shot_combat": case "shot_arc": case "shot_rail": case "shot_launcher": cue.volume = 0.85f; cue.priority = 30; break;
+                case "rail_charge": cue.volume = 0.5f; cue.pitch = Vector2.one; break;
                 case "shot_shotgun": case "shot_rifle": case "shot_sks": cue.volume = 0.85f; cue.priority = 30; break;
                 case "arc_jump": case "arc_full": cue.volume = 0.7f; cue.priority = 40; break;
                 case "shot_turret": cue.volume = 0.45f; cue.cooldown = 0.06f; cue.maxVoices = 4; break;

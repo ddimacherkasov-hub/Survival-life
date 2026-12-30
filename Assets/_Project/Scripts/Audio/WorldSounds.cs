@@ -42,6 +42,7 @@ namespace SurvivalLife.Audio
         private AcidPool[] acidPools = new AcidPool[0];
         private ToxicPuddle[] puddles = new ToxicPuddle[0];
         private PowerGenerator[] generators = new PowerGenerator[0];
+        private LowerPower[] powers = new LowerPower[0];
         private ConveyorBelt[] conveyors = new ConveyorBelt[0];
         private AlarmCar[] cars = new AlarmCar[0];
         private StashGate[] gates = new StashGate[0];
@@ -84,6 +85,7 @@ namespace SurvivalLife.Audio
             acidPools = raid ? FindObjectsByType<AcidPool>() : new AcidPool[0];
             puddles = raid ? FindObjectsByType<ToxicPuddle>() : new ToxicPuddle[0];
             generators = raid ? FindObjectsByType<PowerGenerator>() : new PowerGenerator[0];
+            powers = raid ? FindObjectsByType<LowerPower>() : new LowerPower[0];
             conveyors = raid ? FindObjectsByType<ConveyorBelt>() : new ConveyorBelt[0];
             cars = raid ? FindObjectsByType<AlarmCar>() : new AlarmCar[0];
             gates = raid ? FindObjectsByType<StashGate>() : new StashGate[0];
@@ -98,6 +100,7 @@ namespace SurvivalLife.Audio
                 Listen(FindObjectsByType<SluiceDrain>(), "valve");
                 Listen(FindObjectsByType<FuelValve>(), "valve");
                 Listen(FindObjectsByType<CampSiren>(), "siren");
+                Listen(FindObjectsByType<Searchlight>(), "siren");
                 Listen(FindObjectsByType<Loudspeaker>(), "march");
                 Listen(FindObjectsByType<AmmoniaTank>(), "steam");
                 Listen(FindObjectsByType<AcidTank>(), "acid_geyser");
@@ -227,6 +230,10 @@ namespace SurvivalLife.Audio
             foreach (PowerGenerator generator in generators)
             {
                 Offer("loop_generator", generator != null && generator.IsOn ? generator.transform : null);
+            }
+            foreach (LowerPower power in powers)
+            {
+                Offer("loop_generator", power != null && power.IsLoud ? power.transform : null);
             }
             foreach (ConveyorBelt belt in conveyors)
             {

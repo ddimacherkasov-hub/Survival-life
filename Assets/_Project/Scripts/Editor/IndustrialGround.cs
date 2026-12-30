@@ -27,23 +27,28 @@ namespace SurvivalLife.EditorTools
         };
 
         /// <summary>Материал пола; street — земля с асфальтом под открытым небом, иначе цех.</summary>
-        private static Material IndFloor(string file, string first, string second, bool street)
+        private static Material IndFloor(string file, string first, string second, bool street) =>
+            SplatFloor(IndSplatPath, IndSplatArea, file, first, second, street);
+
+        /// <summary>Материал земли с картой смешивания splat (лежит в папке локации, рисует её <see cref="PaintSplat"/>).</summary>
+        private static Material SplatFloor(string splat, Rect area, string file, string first, string second, bool street)
         {
-            if (!AssetDatabase.IsValidFolder(IndFolder.TrimEnd('/')))
-                AssetDatabase.CreateFolder(PropsFolder.TrimEnd('/'), "Industrial");
-            if (!File.Exists(IndSplatPath))
+            string folder = splat.Substring(0, splat.LastIndexOf('/') + 1);
+            if (!AssetDatabase.IsValidFolder(folder.TrimEnd('/')))
+                AssetDatabase.CreateFolder(PropsFolder.TrimEnd('/'), folder.Substring(PropsFolder.Length).TrimEnd('/'));
+            if (!File.Exists(splat))
             {
                 var empty = new Texture2D(4, 4, TextureFormat.RGBA32, false, true);
-                File.WriteAllBytes(IndSplatPath, empty.EncodeToPNG());
+                File.WriteAllBytes(splat, empty.EncodeToPNG());
                 Object.DestroyImmediate(empty);
-                AssetDatabase.ImportAsset(IndSplatPath);
+                AssetDatabase.ImportAsset(splat);
             }
             string At(string texture) => texture.Contains("/") ? PropsFolder + texture : texture;
-            Material material = GroundMaterialAsset(IndFolder + file, "Ground.shader");
+            Material material = GroundMaterialAsset(folder + file, "Ground.shader");
             material.SetTexture("_Earth", GroundTexture(At(first), true, TextureWrapMode.Repeat, 1024));
             material.SetTexture("_Asphalt", GroundTexture(At(second), true, TextureWrapMode.Repeat, 1024));
-            material.SetTexture("_Splat", GroundTexture(IndSplatPath, false, TextureWrapMode.Clamp, 2048));
-            material.SetVector("_Area", new Vector4(IndSplatArea.xMin, IndSplatArea.yMin, IndSplatArea.width, IndSplatArea.height));
+            material.SetTexture("_Splat", GroundTexture(splat, false, TextureWrapMode.Clamp, 2048));
+            material.SetVector("_Area", new Vector4(area.xMin, area.yMin, area.width, area.height));
             material.SetVector("_Tile", street ? new Vector4(10f, 11f, 0f, 0f) : new Vector4(11f, 9f, 0f, 0f));
             material.SetColor("_Tint", street ? new Color(0.92f, 0.89f, 0.86f) : new Color(0.84f, 0.82f, 0.79f));
             material.SetColor("_Mud", street ? new Color(0.62f, 0.57f, 0.51f) : new Color(0.62f, 0.58f, 0.52f));
@@ -84,9 +89,10 @@ namespace SurvivalLife.EditorTools
             DressIndustrialOutskirts(environment);
         }
 
-        private static VolumeProfile IndLookProfile()
+        private static VolumeProfile IndLookProfile() => RegionLookProfile(IndFolder + "IndustrialLook.asset");
+
+        private static VolumeProfile RegionLookProfile(string path)
         {
-            string path = IndFolder + "IndustrialLook.asset";
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if (profile)
                 return profile; // подбирается руками в инспекторе
@@ -114,13 +120,31 @@ namespace SurvivalLife.EditorTools
 
         private static void PaintIndustrialSplat(WorksSite s)
         {
-            const int width = 1024, height = 2048;
-            Rect area = IndSplatArea;
             List<Rect> roads = IndRoads();
             foreach (float x in new[] { -140f, 140f }) // объезды вдоль боковых оград
                 roads.Add(Rect.MinMaxRect(x - 3.4f, -205f, x + 3.4f, -40f));
             foreach (float x in new[] { -126f, 126f })
                 roads.Add(Rect.MinMaxRect(x - 3.4f, 36f, x + 3.4f, 172f));
+            Color Rails(float x, float z, float rough, Color c)
+            {
+                float rail = IndTracks.Min(t => Mathf.Abs(z - t)); // под шпалами щебень в мазуте
+                if (rail < 2.4f)
+                {
+                    c.g *= Mathf.InverseLerp(1.5f, 2.4f, rail);
+                    c.b = Mathf.Max(c.b, 0.42f + rough * 0.5f);
+                }
+                return c;
+            }
+            PaintSplat(s, IndSplatPath, IndSplatArea, 1024, 2048, IndRooms, roads, IndSlabs, Rails);
+        }
+
+        /// <summary>
+        /// Рисует карту смешивания по расстановке: r — грязь, g — второе покрытие, b — мазут, a — яркость. outdoors — правка точки под
+        /// открытым небом (x, z, шум, цвет), пусто — не нужна.
+        /// </summary>
+        private static void PaintSplat(WorksSite s, string path, Rect area, int width, int height, Rect[] rooms, List<Rect> roads, Rect[] slabs,
+            System.Func<float, float, float, Color, Color> outdoors)
+        {
             var pixels = new Color[width * height];
             float Noise(float x, float z, float scale, float shift) => Mathf.PerlinNoise(x * scale + shift, z * scale + shift * 1.7f);
             float Inside(Rect r, float x, float z) => Mathf.Min(Mathf.Min(x - r.xMin, r.xMax - x), Mathf.Min(z - r.yMin, r.yMax - z));
@@ -130,27 +154,23 @@ namespace SurvivalLife.EditorTools
                     float x = area.xMin + (i + 0.5f) / width * area.width, z = area.yMin + (j + 0.5f) / height * area.height;
                     float rough = Noise(x, z, 0.45f, 300f) - 0.5f, wide = Noise(x, z, 0.07f, 510f), fine = Noise(x, z, 1.1f, 700f) - 0.5f;
                     var c = new Color(Mathf.Clamp01(Noise(x, z, 0.11f, 820f) * 1.5f - 0.55f), 0f, 0f, Mathf.Clamp01(0.47f + (Noise(x, z, 0.045f, 130f) - 0.5f) * 1.1f + (wide - 0.5f) * 0.5f));
-                    int room = System.Array.FindIndex(IndRooms, r => Inside(r, x, z) > -0.3f);
+                    int room = System.Array.FindIndex(rooms, r => Inside(r, x, z) > -0.3f);
                     if (room >= 0) // цех: плитка или плиты лежат кусками, вдоль стен грязь
                     {
-                        float edge = Inside(IndRooms[room], x, z);
+                        float edge = Inside(rooms[room], x, z);
                         c.g = Mathf.Clamp01(0.5f + (wide - 0.42f) * 3f + rough * 0.8f);
                         c.r = Mathf.Clamp01(Mathf.Clamp01(1f - edge / 3f) * 0.7f + Mathf.Max(0f, Noise(x, z, 0.16f, 60f) - 0.62f) * 2.6f + fine * 0.3f);
                         c.b = Mathf.Clamp01((Noise(x, z, 0.21f, 40f) - 0.70f) * 3f);
                     }
                     else
                     {
-                        float road = roads.Max(r => Inside(r, x, z)) + rough * 2.2f, slab = IndSlabs.Max(r => Inside(r, x, z)) + rough * 1.8f;
+                        float road = roads.Max(r => Inside(r, x, z)) + rough * 2.2f, slab = (slabs.Length > 0 ? slabs.Max(r => Inside(r, x, z)) : -99f) + rough * 1.8f;
                         float worn = Mathf.Clamp01((Noise(x, z, 0.13f, 910f) - 0.70f) * 4.5f); // дыры в старом асфальте
                         c.g = Mathf.Clamp01(Mathf.Max(Mathf.InverseLerp(-0.6f, 0.6f, road), Mathf.InverseLerp(-0.8f, 0.8f, slab)) - worn);
                         c.r = Mathf.Max(c.r * (1f - c.g * 0.75f), Mathf.InverseLerp(2.4f, 0.3f, Mathf.Abs(road)) * 0.65f);
                         c.b = Mathf.Clamp01((Noise(x, z, 0.19f, 440f) - 0.76f) * 3f);
-                        float rail = IndTracks.Min(t => Mathf.Abs(z - t)); // под шпалами щебень в мазуте
-                        if (rail < 2.4f)
-                        {
-                            c.g *= Mathf.InverseLerp(1.5f, 2.4f, rail);
-                            c.b = Mathf.Max(c.b, 0.42f + rough * 0.5f);
-                        }
+                        if (outdoors != null)
+                            c = outdoors(x, z, rough, c);
                     }
                     pixels[j * width + i] = c;
                 }
@@ -182,14 +202,14 @@ namespace SurvivalLife.EditorTools
             }
             var splat = new Texture2D(width, height, TextureFormat.RGBA32, false, true);
             splat.SetPixels(pixels);
-            File.WriteAllBytes(IndSplatPath, splat.EncodeToPNG());
+            File.WriteAllBytes(path, splat.EncodeToPNG());
             Object.DestroyImmediate(splat);
-            AssetDatabase.ImportAsset(IndSplatPath, ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         }
 
         // ---------- Ядовитые лужи ----------
 
-        private static void DressToxicPuddles(WorksSite s)
+        private static void DressToxicPuddles(WorksSite s, string meshes = IndFolder + "IndPuddles.asset")
         {
             Material toxic = AcidSurface(IndFolder + "M_ToxicPuddle.mat", 2f, 0.34f); // жёлто-зелёная, гуще и темнее кислоты
             toxic.SetColor("_Deep", new Color(0.075f, 0.105f, 0.016f));
@@ -199,7 +219,7 @@ namespace SurvivalLife.EditorTools
             toxic.SetFloat("_Glow", 0.30f);
             EditorUtility.SetDirty(toxic);
 
-            string path = IndFolder + "IndPuddles.asset";
+            string path = meshes;
             var saved = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().ToDictionary(m => m.name);
             foreach (ToxicPuddle puddle in s.Puddles)
             {
@@ -433,19 +453,23 @@ namespace SurvivalLife.EditorTools
 
         // ---------- Трава, окрестности ----------
 
-        private static Vector4[] PlaceIndustrialPlants(WorksSite s)
+        private static Vector4[] PlaceIndustrialPlants(WorksSite s) => PlaceRegionPlants(s, 8264, IndHalfWidth, IndHalfLength, IndRooms, IndRoads(), IndSlabs,
+            (x, z, dice) => IndTracks.Any(t => Mathf.Abs(z - t) < 1.4f) && dice() < 0.6);
+
+        /// <summary>Сухая трава у стен и вещей и кочками на пустырях. bare(x, z, кубик) — где не растёт ещё.</summary>
+        private static Vector4[] PlaceRegionPlants(WorksSite s, int seed, float halfWidth, float halfLength, Rect[] closed, List<Rect> roads, Rect[] slabs,
+            System.Func<float, float, System.Func<double>, bool> bare)
         {
-            var rng = new System.Random(8264);
+            var rng = new System.Random(seed);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             var plants = new List<Vector4>();
             Physics.SyncTransforms();
-            List<Rect> closed = IndRooms.ToList(), roads = IndRoads();
             void Plant(float x, float z, float size, int kind)
             {
                 var at = new Vector2(x, z);
-                if (Mathf.Abs(x) > IndHalfWidth - 0.4f || Mathf.Abs(z) > IndHalfLength - 0.4f || closed.Any(r => r.Contains(at))) return;
-                if (roads.Any(r => r.Contains(at)) && rng.NextDouble() < 0.85 || IndSlabs.Any(r => r.Contains(at)) && rng.NextDouble() < 0.5) return;
-                if (IndTracks.Any(t => Mathf.Abs(z - t) < 1.4f) && rng.NextDouble() < 0.6 || s.Puddles.Any(p => p.Depth(new Vector3(x, 0f, z)) > -0.5f)) return;
+                if (Mathf.Abs(x) > halfWidth - 0.4f || Mathf.Abs(z) > halfLength - 0.4f || closed.Any(r => r.Contains(at))) return;
+                if (roads.Any(r => r.Contains(at)) && rng.NextDouble() < 0.85 || slabs.Any(r => r.Contains(at)) && rng.NextDouble() < 0.5) return;
+                if (bare(x, z, rng.NextDouble) || s.Puddles.Any(p => p.Depth(new Vector3(x, 0f, z)) > -0.5f)) return;
                 float radius = kind == 2 ? 0.35f : 0.08f;
                 if (!Physics.CheckBox(new Vector3(x, 0.6f, z), new Vector3(radius, 0.45f, radius), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
                     plants.Add(new Vector4(x, size, z, kind));
@@ -467,8 +491,8 @@ namespace SurvivalLife.EditorTools
                     else Tuft(centre.x + side * (half.x + off), centre.z + R(-half.z, half.z), rng.Next(1, 4), 0.3f);
                 }
             }
-            for (float x = -IndHalfWidth + 3f; x < IndHalfWidth; x += 7f)
-                for (float z = -IndHalfLength + 3f; z < IndHalfLength; z += 7f)
+            for (float x = -halfWidth + 3f; x < halfWidth; x += 7f)
+                for (float z = -halfLength + 3f; z < halfLength; z += 7f)
                 {
                     double kind = rng.NextDouble();
                     if (kind > 0.42) continue;

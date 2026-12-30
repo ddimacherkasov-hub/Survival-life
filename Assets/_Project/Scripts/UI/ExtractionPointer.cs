@@ -35,6 +35,9 @@ namespace SurvivalLife.UI
 
         private ExtractionZone[] zones;
         private ExtractionZone zone;
+        private LowerLevel lower;
+        private Transform wayUp;
+        private Vector3 Goal => wayUp != null ? wayUp.position : zone.transform.position;
 
         private RectTransform canvasRect;
         private Camera cam;
@@ -53,6 +56,7 @@ namespace SurvivalLife.UI
             canvasRect = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
             touch = FindAnyObjectByType<TouchControlsVisibility>(); // на ПК экранных кнопок нет — null
             bossBar = FindAnyObjectByType<BossHealthBar>();
+            lower = FindAnyObjectByType<LowerLevel>();
             zones = FindObjectsByType<ExtractionZone>();
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
@@ -73,18 +77,19 @@ namespace SurvivalLife.UI
                 cam = Camera.main;
             }
             PickNearest();
+            wayUp = lower != null ? lower.WayUp() : null; // в подземелье сначала к лифту
             if (zone == null || arrow == null || cam == null)
             {
                 SetVisible(false);
                 return;
             }
 
-            Vector3 screen = cam.WorldToScreenPoint(zone.transform.position);
+            Vector3 screen = cam.WorldToScreenPoint(Goal);
             bool onScreen = screen.z > 0f &&
                             screen.x > edgeMargin && screen.x < Screen.width - edgeMargin &&
                             screen.y > edgeMargin && screen.y < Screen.height - edgeMargin;
 
-            if (onScreen || zone.PlayerInside)
+            if (onScreen || (zone.PlayerInside && wayUp == null))
             {
                 SetVisible(false);
                 return;
@@ -98,7 +103,7 @@ namespace SurvivalLife.UI
             Vector2 dir;
             if (player != null)
             {
-                Vector3 flat = zone.transform.position - player.position;
+                Vector3 flat = Goal - player.position;
                 flat.y = 0f;
                 Vector3 a = cam.WorldToScreenPoint(player.position);
                 Vector3 b = cam.WorldToScreenPoint(player.position + flat.normalized * 2f);
@@ -143,7 +148,7 @@ namespace SurvivalLife.UI
                 label.rectTransform.anchoredPosition = Quaternion.Inverse(arrow.localRotation) * labelShift;
                 float meters = player != null
                     ? Vector3.Distance(new Vector3(player.position.x, 0f, player.position.z),
-                        new Vector3(zone.transform.position.x, 0f, zone.transform.position.z))
+                        new Vector3(Goal.x, 0f, Goal.z))
                     : 0f;
                 label.text = Loc.Format("ui.raid.exit_distance", Mathf.RoundToInt(meters));
             }

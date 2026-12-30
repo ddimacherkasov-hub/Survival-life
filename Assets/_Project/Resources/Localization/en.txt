@@ -2535,3 +2535,136 @@ ui.stand.report_won_title	The Last Stand: we held!
 ui.stand.report_lost_title	The Last Stand: we could not hold
 ui.stand.report_win	The biggest horde is beaten. Your reward is waiting in the quests.
 ui.stand.report_fell	Willy was dragged to safety and the horde moved on. Repair the fence, prepare better and try again: Headquarters, "To the stand".
+ui.map.legend.card	Red card
+ui.map.legend.lift	Way down / up
+ui.map.zone.mil_checkpoint	Checkpoint
+ui.map.zone.mil_camp	Refugee camp
+ui.map.zone.mil_mines_south	Mines
+ui.map.zone.mil_mines_north	Mines
+ui.map.zone.mil_barracks_west	Barracks
+ui.map.zone.mil_barracks_east	Barracks
+ui.map.zone.mil_power	Power room
+ui.map.zone.mil_parade	Parade ground
+ui.map.zone.mil_hq	Headquarters
+ui.map.zone.mil_motor	Motor pool
+ui.map.zone.mil_repair	Repair shop
+ui.map.zone.mil_fuel	Fuel depot
+ui.map.zone.mil_store_west	Warehouse
+ui.map.zone.mil_store_red	Locked warehouse
+ui.map.zone.mil_store_east	Warehouse
+ui.map.zone.mil_airfield	Airfield
+ui.map.zone.mil_tower	Control tower
+ui.map.zone.mil_vent	Ventilation
+ui.map.zone.low_lift	Lift
+ui.map.zone.low_gen_south	Generator
+ui.map.zone.low_gen_east	Generator
+ui.map.zone.low_vent	Generator, ladder
+ui.map.zone.low_tanks	Tanks
+ui.map.zone.low_lab	Laboratory
+ui.map.zone.low_cells	Cells
+ui.map.zone.low_seal	Isolation hall
+ui.map.zone.low_radio	Radio room
+ui.raid.searchlight_near	Searchlights! Stay out of the light circle or the alarm goes off. Go around, shoot the tower, or cut them in the power room west of the parade ground
+ui.raid.searchlight_alarm	You are lit up! Alarm, the company is coming. Leave the light and get behind cover
+ui.raid.searchlight_shot	Searchlight broken. Left: {0}
+ui.raid.searchlight_last	All searchlights are out. The parade ground is clear
+ui.raid.searchlight_power	Switch down! The parade ground is dark, no more alarms
+ui.raid.board_start	Searchlight switchboard. Stand close and Willy will pull the switch
+ui.raid.mines_near	Minefield! Look for red lights and walk around. Blow a mine with a grenade or lure zombies right onto it
+ui.raid.mine_click	Click! Run!
+ui.raid.card_dropped	The officer dropped a red card! Pick it up: it opens the locked warehouse and the lift down
+ui.raid.card_found	You have the red card. The locked warehouse is in the middle of the base, with the lift to the lower level
+ui.raid.card_locked	Locked, needs a red card. The company officer in the headquarters has it. Without it, go down through the ventilation at the airfield
+ui.raid.card_opened	The warehouse is open. The best crates and the lift are at the back
+ui.raid.lift_down	Lift to the lower level. Stand still and it will go
+ui.raid.lift_up	Lift to the surface. Stand still and it will go
+ui.raid.vent_down	Ventilation shaft. Stand still and Willy will climb down
+ui.raid.vent_up	Ladder up. Stand still and Willy will climb
+ui.raid.lower_first	The lower level. No light but your lamp. Each section has a generator: start it and the lights come on. Careful, it is loud
+ui.raid.lower_again	The lower level
+ui.raid.lower_start	Generator. Stay close until it starts. The zombies will hear it
+ui.raid.lower_lost	It did not start. Come back and stay close
+ui.raid.lower_power	Lights on! But the noise is drawing them. Back to the wall and get ready
+ui.raid.seal	“Isolation. Subject 7. Do not open.” The door is welded shut, and something is hitting it from inside
+ui.raid.nora_1	The radio hisses. A woman’s voice: “Who is in the warehouse? You are not company, they do not walk like that”
+ui.raid.nora_2	“I am Nora Kane, an engineer. They keep me below, on the lower level. I fix things for them that should not be fixed”
+ui.raid.nora_3	“Bring me parts and metal. I will build a thing that goes through any armour”
+ui.raid.nora_4	“And be quiet by the welded door. He hears everything”
+location.military_sector.name	Military Sector
+location.military_sector.desc	The Iron Company base: searchlights, mines and a dark lower level
+enemy.soldier.name	Soldier
+enemy.company_sapper.name	Company sapper
+enemy.company_shield.name	Company shield-bearer
+enemy.company_officer.name	Company officer
+ui.raid.helmet	The helmet stops head shots. A few more hits and it will fly off. A grenade or a bat knocks it off too
+ui.raid.shield	The shield stops bullets from the front! Go around him, he turns slowly. A grenade, fire or a close hit helps too
+ui.raid.sapper	The sapper is planting a mine! Do not run straight after him: watch for the red light on the ground
+ui.raid.officer	An officer is near, so the company shoots better. Take him down first
+ui.raid.officer_dead	The officer is dead. Without him the company shoots worse
+quest.stat.kills:company_shield	Kill company shield-bearers: {0}/{1}
+quest.stat.kills:company_sapper	Kill company sappers: {0}/{1}
+quest.stat.kills:company_officer	Kill the company officer: {0}/{1}
+quest.stat.kills:soldier	Kill zombie soldiers: {0}/{1}
+diary.soldier.text	They held the perimeter to the end, and still do. The vest I can live with, but the helmet drives me mad: I hit the head and it just rings. Once the helmet is off, he is just another walker.
+diary.company_sapper.text	A bag of mines on his back and itchy hands. When I get close he crouches, plants a mine and runs. Never follow him in a straight line. And shoot while he is down.
+diary.company_shield.text	He comes on like a wall. Shooting him head-on is a waste: the shield rings and he does not care. But he turns like a wardrobe on a staircase. I run around him or throw a grenade behind him.
+diary.company_officer.text	Red beret. He shoots little himself, but around him the others miss less. The red card for the locked warehouse hangs on his belt. He goes first.
+enemy.boss_seven.name	Number Seven
+location.military_sector.boss	Number Seven
+location.military_sector.boss_whom	Number Seven
+ui.raid.seal_need	Only power can open this door. Start all three generators on this level
+ui.raid.seal_power	All three generators are running! You can open the isolation door now. Bring ammo and medkits
+ui.raid.seal_open	The door is sinking into the floor. He heard you...
+ui.raid.seven_dark	He killed the lights! Follow the sparks to the breakers and lure him into the water
+tutorial.tip_boss_seven.task	Number Seven is loose
+tutorial.tip_boss_seven.hint	There are four breakers in the corners, each with a puddle. Stand by a breaker and wait: when Seven steps into the water, the bar fills and he gets shocked. He freezes for three seconds and his armor is down: shoot!\nRed ring: back away or stand right next to him. Red strip: he throws a chain, step aside.
+tutorial.tip_boss_seven.remind	Stand by a breaker with a white light and lure Seven into the puddle
+tutorial.tip_boss_seven.stunned	The current has him! His armor is down, shoot!
+diary.boss_seven.text	They kept him down here under a number, I never found a name. He swings his chains so hard there is a wind in the hall: stay far or stay close. He throws doors, but a door is good cover. Water by the breakers and the switch, that is what gets him. When the lights go out, I follow the sparks.
+trophy.military_sector.name	Seven's shackle
+trophy.military_sector.story	The tag has only a number. Willy looked long for a name on the back and found none.
+item.nail_rifle.name	Rail Rifle "Nail"
+item.nail_rifle.desc	A prototype from the lower level. Builds up a charge and pierces everyone in line.
+ui.weapon.rail	Charge
+ui.weapon.rail_about	Hold the trigger for a second: it fires by itself when fully charged. Pierces everyone in line, any armor and shields, knocks helmets off. Let go early and the round is kept
+ui.raid.rail	Hold fire: the Nail charges for a second and shoots by itself
+quest.stat.searchlights_out	Put out the searchlights on the parade ground: {0}/{1}
+quest.stat.red_cards	Take the red card: {0}/{1}
+quest.stat.nora_radio	Find Nora's radio in the depot: {0}/{1}
+quest.mil_waybill.title	The waybill
+quest.mil_waybill.desc	A waybill lay in the truck cab: "Cargo 7: engineer Kane, alive. To: Military Sector, lower level." So they took Nora to the base. Go there, look around and come back alive. Lights sweep the parade ground: step into a beam and the whole company comes running.
+quest.mil_lights.title	Lights out
+quest.mil_lights.desc	While the searchlights burn, the company sees every step. Put out three. Shoot them one by one, or reach the switch room by the barracks and cut them all at once, quietly.
+quest.mil_card.title	The red card
+quest.mil_card.desc	The depot and the lift down open with a red card, and the company officer carries it. He wears a beret, and soldiers near him shoot straighter: start with him. The card drops where he falls.
+quest.mil_voice.title	A voice from below
+quest.mil_voice.desc	Someone is calling on an old radio behind the locked depot. Reach it with the red card and listen. Nora needs parts and metal: gather them in the camp storage and hand them in.
+quest.mil_voice.record	<i>A note lowered to us on a wire through the vent. Nora's handwriting.</i>\n\n"The parts got here. I build in the evenings while the guards play cards. Rails, six cans and one nail: that is all it needs.\n\nThe company thinks I am fixing the isolation ward doors for them. I am. They just open the other way now.\n\nThe one behind the door is number seven. He is not evil, he has only forgotten everything except the chain. He fears water: on a wet floor the breakers shock him."
+quest.mil_seven.title	Number Seven
+quest.mil_seven.desc	Nora is behind the isolation ward, and the only way to her is through it. Start the three generators below and the door will open. There are breakers by the walls and puddles beside them: lure him into the water and the current strips his armor.
+quest.mil_seven.record	<i>Willy, after the lower level.</i>\n\n"The tag has only a number. I asked Nora what his name was. She said the papers are blank, she had looked.\n\nThe other six never woke up. He did, and he waited for someone to come for him. I came.\n\nNora built the rifle right under the company's nose. She named it the Nail: to put an end to this story."
+quest.mil_home.title	Nora comes home
+quest.mil_home.desc	Nora is free, but she will not leave the Client's papers, and the company will be back for them. Set up an outpost at the base: Expeditions, Military Sector, the Outpost button. With our people on guard she will take everything and come to live on the farm.
+quest.mil_home.record	<i>Sample shipping log. Nora carried it out under her jacket.</i>\n\n"Seven: success. Samples one through twelve shipped. To: Science Complex, main building. Recipient: the Client, in person."\n\n<i>In Nora's hand:</i> "There is no name anywhere. But now we know the address."
+comic.military_sector.1_1	THE LOWER LEVEL. FIRST WEEK OF THE OUTBREAK.
+comic.military_sector.1_2	Don't write a name. Write: Seven.
+comic.military_sector.2_1	THE OTHER SIX NEVER WOKE UP.
+comic.military_sector.3_1	Weld it shut. There's nothing down there, clear?
+comic.military_sector.3_2	HE KNOCKED FOR NINE DAYS.
+comic.military_sector.4_1	NOW. THE ISOLATION WARD.
+comic.military_sector.4_2	Rest now. Nobody will lock you up again.
+comic.military_sector.5_1	Willy? You sounded taller on the radio.
+comic.military_sector.5_2	Everybody says that. Let's get out of here.
+comic.military_sector.6_1	BUT THE SAMPLES HAD ALREADY LEFT. FOR THE SCIENCE COMPLEX.
+comic.military_sector.6_2	Seven is lost. Prepare Eight.
+nora.name	Nora Kane
+ui.nora.arrived	Nora has come to the farm! Repairs are now {0}% cheaper, and the Workshop can upgrade the Jolt and the Nail
+ui.pick.nora	Nora is needed on the farm
+ui.craft.engineer	Only Nora can do this. Bring her from the Military Sector: the quest "Nora comes home"
+ui.craft.engineer_short	Needs Nora
+item.arc_shotgun_2.name	Jolt Shotgun, lvl 2
+item.arc_shotgun_2.desc	Nora rewound the coils. The lightning reaches four, and every third shot is a full discharge.
+item.nail_rifle_2.name	Rail Rifle "Nail", lvl 2
+item.nail_rifle_2.desc	Nora swapped the capacitors. It charges faster and holds one more round.
+quest.stat.raids_survived:military_sector	Come back alive from the military base: {0}/{1}
+ui.nora.toast	Nora Kane now lives on the farm

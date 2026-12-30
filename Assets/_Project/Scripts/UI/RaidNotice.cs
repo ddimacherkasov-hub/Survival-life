@@ -15,6 +15,7 @@ namespace SurvivalLife.UI
 
         private Text label;
         private float hideAt;
+        private readonly System.Collections.Generic.HashSet<string> told = new System.Collections.Generic.HashSet<string>(); // что уже объяснили в этом рейде
 
         /// <summary>Показать надпись (уже переведённый текст: Loc.Get).</summary>
         public static void Show(string message, float seconds = ShowSeconds)
@@ -31,6 +32,26 @@ namespace SurvivalLife.UI
             notice.label.text = message;
             notice.hideAt = Time.unscaledTime + seconds;
             notice.gameObject.SetActive(true);
+        }
+
+        /// <summary>
+        /// Объяснить новое новичку: раз за рейд и только в первых двух рейдах, где это встретилось (счётчик <c>raid_tip:id</c>, ключ не менять).
+        /// </summary>
+        public static void ShowOnce(string id, string message, float seconds)
+        {
+            var session = Save.GameSession.Instance;
+            string stat = "raid_tip:" + id;
+            RaidNotice notice = FindAnyObjectByType<RaidNotice>(FindObjectsInactive.Include);
+            if (session == null || session.GetStat(stat) >= 2 || (notice != null && !notice.told.Add(id)))
+            {
+                return;
+            }
+            Show(message, seconds);
+            if (notice == null)
+            {
+                FindAnyObjectByType<RaidNotice>(FindObjectsInactive.Include).told.Add(id);
+            }
+            session.AddStat(stat);
         }
 
         /// <summary>Уступить место табличке обучения: не выше этого отступа от верха (0 — обычное место).</summary>

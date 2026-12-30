@@ -168,7 +168,10 @@ namespace SurvivalLife.UI
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
             viewCamera = Camera.main;
-            area = FindAnyObjectByType<RuntimeNavMeshBaker>().Area;
+            if (floorReady == null)
+            {
+                area = FindAnyObjectByType<RuntimeNavMeshBaker>().Area;
+            }
             circle = MakeCircleSprite();
             arrow = MakeArrowSprite();
             crateSprite = Resources.Load<Sprite>(IconsFolder + "crate");
@@ -178,7 +181,7 @@ namespace SurvivalLife.UI
             stashSprite = Resources.Load<Sprite>(IconsFolder + "stash");
             pause = FindAnyObjectByType<PauseMenu>();
 
-            picture = Resources.Load<Texture2D>(PicturesFolder + "/" + gameObject.scene.name);
+            picture = Resources.Load<Texture2D>(PicturesFolder + "/" + gameObject.scene.name + floorSuffix);
             if (picture != null)
             {
                 mapTexture = picture;
@@ -196,7 +199,58 @@ namespace SurvivalLife.UI
             KeyBindings.Track(toggleAction);
             toggleAction.performed += _ => Toggle();
             toggleAction.Enable();
+            floorReady?.Invoke();
         }
+
+        private GameObject miniRoot;
+
+        /// <summary>Нарисована: можно ставить метки.</summary>
+        public bool IsReady => miniMap != null;
+
+        // Пока герой на другом ярусе, показывают другую карту, а эта ждёт
+        private void OnEnable() => ShowMini(true);
+
+        private void OnDisable()
+        {
+            if (IsOpen)
+            {
+                Toggle();
+            }
+            ShowMini(false);
+        }
+
+        private void ShowMini(bool on)
+        {
+            if (miniRoot != null)
+            {
+                miniRoot.SetActive(on);
+            }
+            if (on)
+            {
+                toggleAction?.Enable();
+            }
+            else
+            {
+                toggleAction?.Disable();
+            }
+        }
+
+        private string floorSuffix = string.Empty;
+        private System.Action floorReady;
+
+        /// <summary>Карта другого яруса (подземелье): своя область и свой снимок. Показывает её тот, кто попросил.</summary>
+        public RaidMap Another(Bounds floor, string pictureSuffix, System.Action ready)
+        {
+            var other = new GameObject("RaidMap" + pictureSuffix).AddComponent<RaidMap>();
+            other.area = floor;
+            other.floorSuffix = pictureSuffix;
+            other.floorReady = ready;
+            return other;
+        }
+
+        /// <summary>На этом ли ярусе: чужих ящиков, выходов и названий на карте нет.</summary>
+        private bool IsHere(Vector3 place) =>
+            place.x >= area.min.x && place.x <= area.max.x && place.z >= area.min.z && place.z <= area.max.z;
 
         /// <summary>
         /// С экранным стиком подсказок клавиш нет — карта выше, чтобы стик её не закрывал; у левши слева кнопки
@@ -369,6 +423,7 @@ namespace SurvivalLife.UI
         private void BuildUi()
         {
             GameObject canvasGo = MakeCanvas("RaidMapCanvas", 9);
+            miniRoot = canvasGo;
 
             // Мини-карта: круг слева сверху, под здоровьем и опытом (справа — патроны, пауза и кнопки)
             var mini = NewRect("MiniMap", canvasGo.transform);
@@ -550,6 +605,10 @@ namespace SurvivalLife.UI
             // Ящики — под остальными значками
             foreach (LootContainer crate in FindObjectsByType<LootContainer>())
             {
+                if (!IsHere(crate.transform.position))
+                {
+                    continue;
+                }
                 RectTransform icon = Icon("Crate", map, crateSprite, Color.white, 40f);
                 icon.anchoredPosition = ToPixel(crate.transform.position, ppm);
                 RectTransform count = Label("Count", icon, string.Empty, 22, Color.white);
@@ -575,7 +634,7 @@ namespace SurvivalLife.UI
                     {
                         string key = "ui.map.zone." + district.name.ToLowerInvariant();
                         string text = Loc.Get(key);
-                        if (text == key || !TryDistrictCenter(district, out Vector3 center))
+                        if (text == key || !TryDistrictCenter(district, out Vector3 center) || !IsHere(center))
                         {
                             continue;
                         }
@@ -597,14 +656,18 @@ namespace SurvivalLife.UI
             // Выходы, босс, тайник
             foreach (ExtractionZone exit in FindObjectsByType<ExtractionZone>())
             {
+                if (!IsHere(exit.transform.position))
+                {
+                    continue;
+                }
                 AddMarker(map, ppm, exit.transform, exitSprite, full ? 48f : 40f, full, true);
             }
             boss = FindAnyObjectByType<BossBase>();
-            if (boss != null)
+            if (boss != null && IsHere(boss.transform.position))
             {
                 AddMarker(map, ppm, boss.transform, bossSprite, full ? 50f : 40f, full, false);
             }
-            StashGate stash = FindAnyObjectByType<StashGate>();
+            StashGate stash = System.Array.Find(FindObjectsByType<StashGate>(), gate => IsHere(gate.transform.position));
             if (stash != null)
             {
                 AddMarker(map, ppm, stash.transform, stashSprite, full ? 46f : 38f, full, false);
@@ -845,6 +908,11 @@ namespace SurvivalLife.UI
             if (gate != null)
             {
                 center = gate.transform.position; // ключ от тайника лежит далеко и сдвинул бы середину
+                return true;
+            }
+            if (district.childCount == 0)
+            {
+                center = district.position; // метка с названием: район без своих вещей
                 return true;
             }
             bool any = false;

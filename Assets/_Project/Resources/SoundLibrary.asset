@@ -702,6 +702,73 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 10
+  - id: boss_seven_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6f479d84002b6cb42a5542f8a8ff7eba, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_seven_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 8ba23738a3cc2ae4b82fa1cba1013625, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_seven_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0dbeb99936baaa246904f7040859206e, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_seven_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e47d56eee8c2e3741aa7148d97e9d319, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_seven_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f13d1c5722ab3c94f8031154e359fb34, type: 3}
+    - {fileID: 8300000, guid: 9604a3d910a0aa94b8a7681e786fd658, type: 3}
+    - {fileID: 8300000, guid: d6e3f3899a365c04896142bf68bb9862, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
   - id: boss_sorvanets_awake
     channel: 2
     clips:
@@ -1673,6 +1740,19 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 60
+  - id: rail_charge
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c9b802a417a34b441add386853cded9e, type: 3}
+    volume: 0.5
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
   - id: reload_assault
     channel: 2
     clips:
@@ -1898,6 +1978,21 @@ MonoBehaviour:
     maxVoices: 5
     replaceOldest: 1
     priority: 40
+  - id: shot_rail
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3b5ca1ad8d26f024aaac2249425443bd, type: 3}
+    - {fileID: 8300000, guid: 6c92a916c1884fa4cb2719ddfe4bc982, type: 3}
+    - {fileID: 8300000, guid: 4251f1e9d8524e44d846add02b7a5973, type: 3}
+    volume: 0.85
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 30
   - id: shot_rifle
     channel: 2
     clips:
@@ -2728,6 +2823,9 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: c9e5f9fafb299eb4ba603c26db39d81d, type: 2}
     shot: shot_arc
     reload: reload_shotgun
+  - weapon: {fileID: 11400000, guid: 7d690b67922e89b4b8cebdd0e8da7a01, type: 2}
+    shot: shot_rail
+    reload: reload_rifle
   figures:
   - skin: {fileID: 11400000, guid: 11b112f47e6253942bfd56da0d302277, type: 2}
     shot: shot_assault
@@ -2819,6 +2917,16 @@ MonoBehaviour:
     - far_chain
     - far_creak
     - far_drip
+    - far_moan
+    farPause: {x: 9, y: 22}
+  - locationId: military_sector
+    ambience: amb_raider_camp
+    steps: step_concrete
+    far:
+    - far_metal
+    - far_dog
+    - far_crow
+    - far_creak
     - far_moan
     farPause: {x: 9, y: 22}
   baseCamp:

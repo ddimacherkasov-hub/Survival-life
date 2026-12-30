@@ -30,6 +30,12 @@ namespace SurvivalLife.Raid
         [SerializeField] private bool electric;
         [Tooltip("Подсказка у закрытого тайника без ключа (пусто — обычная). Нефтебаза: огонь — перекрой задвижку")]
         [SerializeField] private string lockedNoticeKey = "";
+        [Tooltip("Что сказать, когда ключ найден и когда открылось (пусто — обычное)")]
+        [SerializeField] private string foundNoticeKey = "", openedNoticeKey = "";
+        [Tooltip("Насколько отъезжает створка, м (0 — на свою ширину)")]
+        [SerializeField] private float slide;
+        [Tooltip("Изнутри открывается без ключа (в эту сторону от ворот, по осям сцены). Ноль — нет")]
+        [SerializeField] private Vector3 inside;
 
         private Transform player;
         private bool hasKey;
@@ -74,7 +80,7 @@ namespace SurvivalLife.Raid
                 return;
             }
             hasKey = true;
-            RaidNotice.Show(Loc.Get("ui.raid.key_found"));
+            RaidNotice.Show(Loc.Get(string.IsNullOrEmpty(foundNoticeKey) ? "ui.raid.key_found" : foundNoticeKey));
         }
 
         private void Update()
@@ -88,10 +94,10 @@ namespace SurvivalLife.Raid
             float distance = d.magnitude;
             if (distance <= openDistance)
             {
-                if (hasKey)
+                if (hasKey || Vector3.Dot(d, inside) > 0.5f)
                 {
                     Open();
-                    RaidNotice.Show(Loc.Get("ui.raid.stash_opened"));
+                    RaidNotice.Show(Loc.Get(string.IsNullOrEmpty(openedNoticeKey) ? "ui.raid.stash_opened" : openedNoticeKey));
                 }
                 else if (!warned)
                 {
@@ -153,7 +159,7 @@ namespace SurvivalLife.Raid
         {
             // Створка уезжает вбок за забор
             Vector3 from = door.localPosition;
-            Vector3 to = from + door.right * (door.lossyScale.x + 0.3f);
+            Vector3 to = from + door.right * (slide != 0f ? slide : door.lossyScale.x + 0.3f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f)
             {
                 door.localPosition = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t));
@@ -176,6 +182,19 @@ namespace SurvivalLife.Raid
         {
             SetElectricInEditor(doorTransform);
             lockedNoticeKey = noticeKey;
+        }
+
+        /// <summary>Замок на карту (<see cref="PassCard"/>): ключ приходит с офицера, взрыв не берёт.</summary>
+        public void SetCardInEditor(Transform doorTransform, float slideBy, Vector3 from, float near, string locked, string found, string open)
+        {
+            door = doorTransform;
+            keyChance = 0f;
+            slide = slideBy;
+            inside = from;
+            openDistance = near;
+            lockedNoticeKey = locked;
+            foundNoticeKey = found;
+            openedNoticeKey = open;
         }
 
         public void SetElectricInEditor(Transform doorTransform)

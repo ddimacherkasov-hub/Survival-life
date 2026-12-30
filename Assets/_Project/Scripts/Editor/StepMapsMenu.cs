@@ -176,7 +176,7 @@ namespace SurvivalLife.EditorTools
             return count / 2;
         }
 
-        /// <summary>Кислота, вода в прудах, яд и нефть: всё, где вязнут ноги.</summary>
+        /// <summary>Кислота, вода в прудах и у щитков Седьмого, яд и нефть: всё, где вязнут ноги.</summary>
         private static int Flood(byte[] cells, Rect map)
         {
             int count = 0;
@@ -199,6 +199,12 @@ namespace SurvivalLife.EditorTools
             {
                 float radius = new SerializedObject(puddle).FindProperty("radius").floatValue;
                 var at = new Vector2(puddle.transform.position.x, puddle.transform.position.z);
+                Wet(new Rect(at - Vector2.one * radius, Vector2.one * radius * 2f), (x, z) => (new Vector2(x, z) - at).sqrMagnitude < radius * radius);
+            }
+            foreach (ShockBreaker breaker in UnityEngine.Object.FindObjectsByType<ShockBreaker>(FindObjectsInactive.Exclude))
+            {
+                float radius = breaker.Radius;
+                var at = new Vector2(breaker.WaterCenter.x, breaker.WaterCenter.z);
                 Wet(new Rect(at - Vector2.one * radius, Vector2.one * radius * 2f), (x, z) => (new Vector2(x, z) - at).sqrMagnitude < radius * radius);
             }
             return count;

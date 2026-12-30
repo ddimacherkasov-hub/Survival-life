@@ -55,12 +55,22 @@ namespace SurvivalLife.EditorTools
                 return;
             }
             string scenePath = scene.path;
-            string file = $"{Folder}/{scene.name}.jpg";
+            string sceneName = scene.name;
+            Render(scenePath, $"{Folder}/{sceneName}.jpg", Object.FindAnyObjectByType<RuntimeNavMeshBaker>().Area);
+            LowerLevel lower = Object.FindAnyObjectByType<LowerLevel>();
+            if (lower != null)
+            {
+                Render(scenePath, $"{Folder}/{sceneName}{LowerLevel.PictureSuffix}.jpg", lower.Area); // у подземелья свой снимок
+            }
+        }
+
+        private static void Render(string scenePath, string file, Bounds area)
+        {
             try
             {
-                byte[] jpg = Shoot(out int width, out int height);
+                byte[] jpg = Shoot(area, out int width, out int height);
                 Directory.CreateDirectory(Folder);
-                AssetDatabase.DeleteAsset($"{Folder}/{scene.name}.png"); // прежний формат
+                AssetDatabase.DeleteAsset(Path.ChangeExtension(file, ".png")); // прежний формат
                 File.WriteAllBytes(file, jpg);
                 AssetDatabase.ImportAsset(file);
                 SetImport(file);
@@ -72,9 +82,8 @@ namespace SurvivalLife.EditorTools
             }
         }
 
-        private static byte[] Shoot(out int width, out int height)
+        private static byte[] Shoot(Bounds area, out int width, out int height)
         {
-            Bounds area = Object.FindAnyObjectByType<RuntimeNavMeshBaker>().Area;
             float ppm = Mathf.Min(LongSide / Mathf.Max(area.size.x, area.size.z), MaxPixelsPerMeter);
             // Стороны — степени двойки: иначе Unity оставляет картинку для телефона несжатой (40 МБ вместо 5). Карта всё равно
             // растягивается ровно по области, поэтому пиксель может быть чуть не квадратным
