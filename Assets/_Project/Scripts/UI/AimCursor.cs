@@ -23,6 +23,11 @@ namespace SurvivalLife.UI
         private Texture2D texture;
         private Sprite sprite;
         private float spread = 1f;
+        private Image ring;
+        private Texture2D ringTexture;
+        private Sprite ringSprite;
+        private static readonly Color RailFilling = new Color(0.25f, 0.62f, 1f, 0.9f);
+        private static readonly Color RailFull = new Color(0.55f, 0.95f, 1f);
         private static readonly Color OnEnemy = new Color(1f, 0.2f, 0.14f);
 
         /// <summary>Перекрестие сейчас на экране.</summary>
@@ -52,6 +57,19 @@ namespace SurvivalLife.UI
             image.sprite = sprite;
             image.raycastTarget = false;
             image.enabled = false;
+
+            // Заряд «Гвоздя» бежит кольцом вокруг перекрестия
+            var ringObject = new GameObject("Charge", typeof(RectTransform), typeof(Image));
+            ringObject.transform.SetParent(image.transform, false);
+            ring = ringObject.GetComponent<Image>();
+            ringTexture = DrawRing();
+            ringSprite = Sprite.Create(ringTexture, new Rect(0f, 0f, Pixels, Pixels), new Vector2(0.5f, 0.5f));
+            ring.sprite = ringSprite;
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.raycastTarget = false;
+            ring.enabled = false;
         }
 
         private void LateUpdate()
@@ -63,6 +81,8 @@ namespace SurvivalLife.UI
             bool overUi = mouseAim && PlayerShooter.IsPointerOverUI();
             image.enabled = mouseAim && !overUi;
             Cursor.visible = !playing || overUi;
+            float charge = image.enabled ? shooter.RailProgress : 0f;
+            ring.enabled = charge > 0f;
             if (image.enabled)
             {
                 transform.localScale = Vector3.one;
@@ -71,6 +91,13 @@ namespace SurvivalLife.UI
                 // На бегу перекрестие шире, стоя — собирается обратно
                 spread = Mathf.Lerp(spread, Mathf.Clamp(shooter.SpreadFactor, 0.85f, 1.4f), 1f - Mathf.Exp(-14f * Time.deltaTime));
                 image.rectTransform.sizeDelta = Vector2.one * (Size * spread * Screen.height / 1080f);
+                if (charge > 0f)
+                {
+                    float beat = shooter.RailReady ? 0.5f + 0.5f * Mathf.Sin(Time.time * 14f) : 0f;
+                    ring.fillAmount = charge;
+                    ring.color = shooter.RailReady ? Color.Lerp(RailFull, Color.white, beat) : RailFilling;
+                    ring.rectTransform.sizeDelta = Vector2.one * (Size * (1.45f + 0.12f * beat) * Screen.height / 1080f);
+                }
             }
         }
 
@@ -83,6 +110,8 @@ namespace SurvivalLife.UI
         {
             Destroy(sprite);
             Destroy(texture);
+            Destroy(ringSprite);
+            Destroy(ringTexture);
         }
 
         /// <summary>Кольцо, четыре штриха и точка с тёмной обводкой: видно и на снегу, и ночью.</summary>
@@ -105,6 +134,26 @@ namespace SurvivalLife.UI
                     float ink = Mathf.Clamp01(0.5f - (shape - 3f));
                     Color color = Color.Lerp(dark, light, fill);
                     color.a = Mathf.Max(fill, ink * 0.8f);
+                    result.SetPixel(x, y, color);
+                }
+            }
+            result.Apply();
+            return result;
+        }
+
+        private static Texture2D DrawRing()
+        {
+            var result = new Texture2D(Pixels, Pixels, TextureFormat.RGBA32, false) { name = "AimCharge" };
+            float middle = (Pixels - 1) * 0.5f;
+            for (int y = 0; y < Pixels; y++)
+            {
+                for (int x = 0; x < Pixels; x++)
+                {
+                    float r = Mathf.Sqrt((x - middle) * (x - middle) + (y - middle) * (y - middle));
+                    float shape = Mathf.Abs(r - (middle - 8f)) - 3.5f;
+                    float fill = Mathf.Clamp01(0.5f - shape);
+                    Color color = Color.Lerp(new Color(0.04f, 0.05f, 0.08f), Color.white, fill);
+                    color.a = Mathf.Max(fill, Mathf.Clamp01(0.5f - (shape - 2.5f)) * 0.7f);
                     result.SetPixel(x, y, color);
                 }
             }

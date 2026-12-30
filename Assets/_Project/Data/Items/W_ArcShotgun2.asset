@@ -20,7 +20,7 @@ MonoBehaviour:
   fireRate: 1.6
   automatic: 1
   pelletsPerShot: 8
-  ammoItem: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
+  ammoItem: {fileID: 11400000, guid: 1fc78175d6fe4b67b4bf06d061751f21, type: 2}
   altAmmoItems: []
   magazineSize: 6
   extendedMagazine: 0

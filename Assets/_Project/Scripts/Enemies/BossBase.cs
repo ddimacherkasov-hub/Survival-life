@@ -406,11 +406,11 @@ namespace SurvivalLife.Enemies
             }
 
             // Горсть — к одному стволу, в следующий раз к другому. К пистолету — если ничего лучше нет. К гранатомёту — никогда:
-            // снаряды только делают в Мастерской, иначе он слишком силён
+            // снаряды только делают в Мастерской, иначе он слишком силён. Энергоячейки — тоже: их делает одна Нора
             var guns = new System.Collections.Generic.List<WeaponData>();
             foreach (WeaponData gun in shooter.Weapons)
             {
-                if (gun != null && gun.ammoItem != null && gun.projectile == null && gun != shooter.StarterWeapon)
+                if (gun != null && gun.ammoItem != null && gun.projectile == null && !gun.UsesCells && gun != shooter.StarterWeapon)
                 {
                     guns.Add(gun);
                 }

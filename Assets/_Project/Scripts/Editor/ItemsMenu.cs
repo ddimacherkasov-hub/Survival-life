@@ -69,6 +69,8 @@ namespace SurvivalLife.EditorTools
                 new ItemSpec("acid_grenade", "Кислотная граната", ItemCategory.Throwable, 3, 0.10f, 0f, new Color(0.55f, 0.95f, 0.20f)),
                 new ItemSpec("ammo_pistol_ap", "Бронебойные 9 мм", ItemCategory.Ammo, 60, 0.2f, 0f, new Color(0.55f, 0.60f, 0.75f)),
                 new ItemSpec("ammo_grenade", "Снаряды 40 мм", ItemCategory.Ammo, 6, 0.02f, 0f, new Color(0.35f, 0.40f, 0.22f)),
+                // Энергоячейки «Разряда» и «Гвоздя»: делает только Нора, в добыче, у торговцев и в подарках их нет
+                new ItemSpec("ammo_cell", "Энергоячейки", ItemCategory.Ammo, 24, 0.01f, 0f, new Color(0.25f, 0.65f, 0.95f)),
                 new ItemSpec("ammo_rifle_ap", "Бронебойные 7.62", ItemCategory.Ammo, 30, 0.15f, 0f, new Color(0.45f, 0.50f, 0.70f)),
                 new ItemSpec("ammo_rifle_inc", "Зажигательные 7.62", ItemCategory.Ammo, 30, 0.15f, 0f, new Color(0.95f, 0.35f, 0.15f)),
                 new ItemSpec("ammo_shotgun_inc", "Зажигательные 12 кал.", ItemCategory.Ammo, 24, 0.15f, 0f, new Color(1.00f, 0.55f, 0.10f)),
@@ -212,6 +214,9 @@ namespace SurvivalLife.EditorTools
         {
             switch (item.id)
             {
+                case "ammo_cell":
+                    item.craftOnly = true;
+                    break;
                 case "ammo_pistol_ap":
                 case "ammo_rifle_ap":
                     item.ammoType = AmmoType.ArmorPiercing;

@@ -19,6 +19,9 @@ namespace SurvivalLife.UI
         [SerializeField] private Image reloadBar;
         [SerializeField] private Color normalColor = Color.white;
         [SerializeField] private Color emptyColor = new Color(1f, 0.35f, 0.3f);
+        private static readonly Color RailFilling = new Color(0.25f, 0.62f, 1f);
+        private static readonly Color RailFull = new Color(0.55f, 0.95f, 1f);
+        private Color barColor = Color.white;
 
         private void OnEnable()
         {
@@ -27,6 +30,14 @@ namespace SurvivalLife.UI
                 shooter.AmmoChanged += Refresh;
             }
             Refresh();
+        }
+
+        private void Awake()
+        {
+            if (reloadBar != null)
+            {
+                barColor = reloadBar.color;
+            }
         }
 
         private void Start()
@@ -55,9 +66,17 @@ namespace SurvivalLife.UI
                 return;
             }
 
-            // Та же полоска показывает и заряд «Гвоздя»
+            // Та же полоска показывает и заряд «Гвоздя»: полный — голубая и мигает, пора отпускать
             reloadBar.enabled = shooter.IsReloading || shooter.RailProgress > 0f;
             reloadBar.fillAmount = shooter.IsReloading ? shooter.ReloadProgress : shooter.RailProgress;
+            if (!shooter.IsReloading && shooter.RailProgress > 0f)
+            {
+                reloadBar.color = shooter.RailReady ? Color.Lerp(RailFull, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.time * 14f)) : RailFilling;
+            }
+            else
+            {
+                reloadBar.color = barColor;
+            }
         }
 
         private void Refresh()

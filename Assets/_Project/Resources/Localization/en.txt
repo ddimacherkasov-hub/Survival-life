@@ -2080,7 +2080,7 @@ item.battle_rifle.name	Scar Rifle
 item.battle_rifle_2.name	Scar Rifle, lvl 2
 item.battle_rifle_3.name	Scar Rifle, lvl 3
 item.arc_shotgun.name	Jolt Shotgun
-item.arc_shotgun.desc	Built at the factory, one of a kind. Its lightning jumps from enemy to enemy.
+item.arc_shotgun.desc	Built at the factory, one of a kind. Its lightning jumps from enemy to enemy. Runs on energy cells.
 ui.weapon.arc	Lightning
 ui.weapon.arc_about	Jumps from the first enemy hit to {0} more: each takes {1}% damage and can barely walk. Every shot number {2} is stronger: up to {3} enemies freeze in place
 item.combat_shotgun.name	Poker Shotgun
@@ -2624,10 +2624,10 @@ diary.boss_seven.text	They kept him down here under a number, I never found a na
 trophy.military_sector.name	Seven's shackle
 trophy.military_sector.story	The tag has only a number. Willy looked long for a name on the back and found none.
 item.nail_rifle.name	Rail Rifle "Nail"
-item.nail_rifle.desc	A prototype from the lower level. Builds up a charge and pierces everyone in line.
+item.nail_rifle.desc	A prototype from the lower level. Builds up a charge and pierces everyone in line. Runs on energy cells.
 ui.weapon.rail	Charge
-ui.weapon.rail_about	Hold the trigger for a second: it fires by itself when fully charged. Pierces everyone in line, any armor and shields, knocks helmets off. Let go early and the round is kept
-ui.raid.rail	Hold fire: the Nail charges for a second and shoots by itself
+ui.weapon.rail_about	Hold fire to charge for about a second. A full charge keeps, let go to shoot. Pierces everyone in line, any armor and shields, knocks helmets off. Let go early and the round is kept
+ui.raid.rail	Hold fire: the Nail builds a charge. When it is full, let go to shoot
 quest.stat.searchlights_out	Put out the searchlights on the parade ground: {0}/{1}
 quest.stat.red_cards	Take the red card: {0}/{1}
 quest.stat.nora_radio	Find Nora's radio in the depot: {0}/{1}
@@ -2644,7 +2644,7 @@ quest.mil_seven.title	Number Seven
 quest.mil_seven.desc	Nora is behind the isolation ward, and the only way to her is through it. Start the three generators below and the door will open. There are breakers by the walls and puddles beside them: lure him into the water and the current strips his armor.
 quest.mil_seven.record	<i>Willy, after the lower level.</i>\n\n"The tag has only a number. I asked Nora what his name was. She said the papers are blank, she had looked.\n\nThe other six never woke up. He did, and he waited for someone to come for him. I came.\n\nNora built the rifle right under the company's nose. She named it the Nail: to put an end to this story."
 quest.mil_home.title	Nora comes home
-quest.mil_home.desc	Nora is free, but she will not leave the Client's papers, and the company will be back for them. Set up an outpost at the base: Expeditions, Military Sector, the Outpost button. With our people on guard she will take everything and come to live on the farm.
+quest.mil_home.desc	Nora is free, but she will not leave the Client's papers, and the company will be back for them. Set up an outpost at the base: Expeditions, Military Sector, the Outpost button. With our people on guard she will take everything and come to live on the farm. Only she can make energy cells for the Jolt and the Nail.
 quest.mil_home.record	<i>Sample shipping log. Nora carried it out under her jacket.</i>\n\n"Seven: success. Samples one through twelve shipped. To: Science Complex, main building. Recipient: the Client, in person."\n\n<i>In Nora's hand:</i> "There is no name anywhere. But now we know the address."
 comic.military_sector.1_1	THE LOWER LEVEL. FIRST WEEK OF THE OUTBREAK.
 comic.military_sector.1_2	Don't write a name. Write: Seven.
@@ -2658,7 +2658,7 @@ comic.military_sector.5_2	Everybody says that. Let's get out of here.
 comic.military_sector.6_1	BUT THE SAMPLES HAD ALREADY LEFT. FOR THE SCIENCE COMPLEX.
 comic.military_sector.6_2	Seven is lost. Prepare Eight.
 nora.name	Nora Kane
-ui.nora.arrived	Nora has come to the farm! Repairs are now {0}% cheaper, and the Workshop can upgrade the Jolt and the Nail
+ui.nora.arrived	Nora has come to the farm! Repairs are now {0}% cheaper. In the Workshop she makes energy cells for the Jolt and the Nail and can upgrade the guns themselves
 ui.pick.nora	Nora is needed on the farm
 ui.craft.engineer	Only Nora can do this. Bring her from the Military Sector: the quest "Nora comes home"
 ui.craft.engineer_short	Needs Nora
@@ -2668,3 +2668,10 @@ item.nail_rifle_2.name	Rail Rifle "Nail", lvl 2
 item.nail_rifle_2.desc	Nora swapped the capacitors. It charges faster and holds one more round.
 quest.stat.raids_survived:military_sector	Come back alive from the military base: {0}/{1}
 ui.nora.toast	Nora Kane now lives on the farm
+item.ammo_cell.name	Energy cells
+item.ammo_cell.desc	Charges for the Jolt and the Nail: one cell, one shot. Only Nora makes them in the Workshop, you will not find them in raids.
+ui.pocket.where.cells	Where to get: only the Workshop at the base, Nora makes them.
+ui.weapon.cells	{0}. Loaded: {1} of {2}
+ui.weapon.cells_about	Only Nora makes energy cells, in the Workshop
+ui.raid.cells	Out of energy cells. Only Nora can make them: she is held in the Military Sector
+ui.raid.cells_nora	Out of energy cells. Nora will make more: the Workshop at the base, the ammo tab

@@ -152,6 +152,12 @@ namespace SurvivalLife.EditorTools
             return recipe;
         }
 
+        private static RecipeSpec ByEngineer(RecipeSpec recipe)
+        {
+            recipe.Engineer = true;
+            return recipe;
+        }
+
         /// <summary>Разборка ствола на металл и детали.</summary>
         private static RecipeSpec Dismantle(string weapon, int metal, int parts, float time)
         {
@@ -262,6 +268,7 @@ namespace SurvivalLife.EditorTools
                         R(CraftCategory.Ammo, "craft_ammo_shotgun_inc", "ammo_shotgun_inc", 10, 90f, 2, ("fuel", 2), ("metal", 2)),
                         R(CraftCategory.Ammo, "craft_grenade", "grenade", 1, 90f, 2, ("metal", 3), ("fuel", 1), ("parts", 1)),
                         R(CraftCategory.Ammo, "craft_ammo_grenade", "ammo_grenade", 4, 180f, 4, ("metal", 9), ("fuel", 3), ("parts", 4)),
+                        ByEngineer(R(CraftCategory.Ammo, "craft_ammo_cell", "ammo_cell", 8, 120f, 3, ("metal", 6), ("parts", 4), ("fuel", 2))),
                         R(CraftCategory.Ammo, "craft_ammo_rifle_ap", "ammo_rifle_ap", 15, 120f, 3, ("metal", 5), ("parts", 3)),
                         R(CraftCategory.Ammo, "craft_ammo_rifle_inc", "ammo_rifle_inc", 15, 120f, 3, ("fuel", 3), ("metal", 3)),
                         // Оружие (позже — варианты по редкости)

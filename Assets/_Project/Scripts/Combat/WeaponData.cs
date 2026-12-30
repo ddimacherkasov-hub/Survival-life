@@ -63,6 +63,8 @@ namespace SurvivalLife.Combat
         [Header("Магазин")]
         [Tooltip("Какие патроны берутся из рюкзака. Пусто — бесконечный запас (для тестов)")]
         public ItemData ammoItem;
+        /// <summary>Ствол на энергоячейках: бесплатного магазина на каждый рейд у него нет.</summary>
+        public bool UsesCells => ammoItem != null && ammoItem.craftOnly;
         [Tooltip("Особые патроны того же калибра (бронебойные, зажигательные). Переключение — B / долгое нажатие перезарядки")]
         public System.Collections.Generic.List<ItemData> altAmmoItems = new System.Collections.Generic.List<ItemData>();
         public int magazineSize = 12;

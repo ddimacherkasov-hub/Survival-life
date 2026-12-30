@@ -37,6 +37,9 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 97a6e479f3ef7fa439a3929800d15794, type: 2}
     limit: 18
     whereKey: ui.pocket.where.shells
+  - item: {fileID: 11400000, guid: 1fc78175d6fe4b67b4bf06d061751f21, type: 2}
+    limit: 24
+    whereKey: ui.pocket.where.cells
   - item: {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
     limit: 3
     whereKey: ui.pocket.where.workshop

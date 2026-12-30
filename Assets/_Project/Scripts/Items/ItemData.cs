@@ -122,6 +122,8 @@ namespace SurvivalLife.Items
         [Range(0.01f, 1f)] public float lootWeight = 0.5f;
         [Tooltip("id локации, с которой предмет начинает попадаться (добыча, торговец, чёрный рынок). Пусто — сразу")]
         public string foundFromLocation;
+        [Tooltip("Патроны, которые только делают сами: в добыче и подарках их нет, боссы не роняют, а магазин помнит остаток между рейдами")]
+        public bool craftOnly;
         [Tooltip("Редкость: цвет названия в интерфейсе; позже — разные статы у вариантов одного предмета")]
         public ItemRarity rarity = ItemRarity.Common;
 

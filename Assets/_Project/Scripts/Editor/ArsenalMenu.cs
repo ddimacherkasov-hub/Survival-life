@@ -48,6 +48,7 @@ namespace SurvivalLife.EditorTools
             { "nail_rifle", ("NailRifle", 1.1f) },
             { "grenade_launcher", ("GrenadeLauncher", 1.25f) },
             { "ammo_grenade", ("GrenadeRound", 3.6f) },
+            { "ammo_cell", ("EnergyCell", 2.6f) },
             { "bat_nails", ("BatNails", 1.2f) },
             { "fire_axe", ("FireAxe", 1.2f) },
             { "chainsaw", ("Chainsaw", 1.2f) },
@@ -132,13 +133,13 @@ namespace SurvivalLife.EditorTools
 
         // Стволы со своим файлом и текстурой: корпуса из Meshy, облегчены в Blender, магазины сделаны под них
         private static string OwnSet(string model) =>
-            model == "BattleRifle" ? "ArsenalScar" : model == "CompactSmg" ? "ArsenalOsa" : model == "GrenadeLauncher" ? "ArsenalThunder" : model == "ArcShotgun" ? "ArsenalArc" : model == "NailRifle" ? "ArsenalNail" : null;
+            model == "BattleRifle" ? "ArsenalScar" : model == "CompactSmg" ? "ArsenalOsa" : model == "GrenadeLauncher" ? "ArsenalThunder" : model == "ArcShotgun" ? "ArsenalArc" : model == "NailRifle" ? "ArsenalNail" : model == "EnergyCell" ? "ArsenalCell" : null;
 
         [MenuItem("Survival Life/Weapons/Build Weapon Models")]
         public static void BuildModels()
         {
             var built = new HashSet<string>();
-            foreach (string set in new[] { "ArsenalGuns", "ArsenalScar", "ArsenalOsa", "ArsenalThunder", "ArsenalArc", "ArsenalNail", "ArsenalTools", "ArsenalKatana" })
+            foreach (string set in new[] { "ArsenalGuns", "ArsenalScar", "ArsenalOsa", "ArsenalThunder", "ArsenalArc", "ArsenalNail", "ArsenalCell", "ArsenalTools", "ArsenalKatana" })
             {
                 Import(set);
                 Material material = MaterialOf(set);
@@ -170,6 +171,10 @@ namespace SurvivalLife.EditorTools
                     {
                         AddGlow(root, set, "NailGlow", true);
                         AddMagazine(root, set, "NailMag", material);
+                    }
+                    if (mesh.name == "EnergyCell")
+                    {
+                        AddGlow(root, set, "CellGlow", false);
                     }
                     if (mesh.name == "AttLaser")
                     {

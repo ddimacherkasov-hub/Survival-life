@@ -172,6 +172,8 @@ namespace SurvivalLife.UI
 
         private string Note() => item.melee != null
             ? Loc.Get(item.descriptionKey)
+            : item.weapon.UsesCells
+                ? Loc.Format("ui.weapon.cells", Loc.Get(item.weapon.ammoItem.nameKey), Mathf.Min(WeaponStats.Of(item.weapon).Magazine, GameSession.Instance.RoundsIn(item.weapon, WeaponStats.Of(item.weapon).Magazine)), WeaponStats.Of(item.weapon).Magazine)
             : item.weapon.projectile != null && item.weapon.ammoItem != null
                 ? Loc.Format("ui.weapon.shells", Loc.Get(item.weapon.ammoItem.nameKey))
             : item.weapon.ammoItem != null ? Loc.Get(item.weapon.ammoItem.nameKey) : string.Empty;
@@ -268,6 +270,10 @@ namespace SurvivalLife.UI
                 attachHint.gameObject.SetActive(true);
                 attachTitle.text = Loc.Get("ui.weapon.rail");
                 attachHint.text = Loc.Get("ui.weapon.rail_about");
+            }
+            if (gun != null && gun.UsesCells)
+            {
+                attachHint.text += "\n" + Loc.Get("ui.weapon.cells_about");
             }
             int place = 0; // места без дыр: у пистолета нет рукоятки, у дробовика магазина
             for (int i = 0; i < slots.Length; i++)

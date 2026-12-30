@@ -371,7 +371,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "works_watchman", DevName = "Завод: последняя смена", File = "Q_Works_5_Watchman", Order = 214, Record = true, Requires = new[] { "works_blueprint" }, RewardMood = 15f,
                     Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = "industrial_zone" } },
-                    Rewards = new[] { ("arc_shotgun", 1), ("ammo_shotgun", 40) },
+                    Rewards = new[] { ("arc_shotgun", 1), ("parts", 20) },
                 },
                 new Spec
                 {
@@ -419,7 +419,7 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "mil_seven", DevName = "База: Седьмой", File = "Q_Mil_5_Seven", Order = 224, Record = true, Requires = new[] { "mil_voice" }, RewardMood = 15f,
                     Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = "military_sector" } },
-                    Rewards = new[] { ("nail_rifle", 1), ("ammo_rifle", 60) },
+                    Rewards = new[] { ("nail_rifle", 1), ("parts", 30) },
                 },
                 new Spec
                 {

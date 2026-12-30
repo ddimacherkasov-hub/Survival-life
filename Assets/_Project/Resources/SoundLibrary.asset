@@ -1753,6 +1753,32 @@ MonoBehaviour:
     maxVoices: 5
     replaceOldest: 0
     priority: 40
+  - id: rail_hold
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 1d2911f7ae2130046a88b7a1fb32c70b, type: 3}
+    volume: 0.32
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: rail_ready
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 60aa3c1253cd953488c1f685e2dd21f1, type: 3}
+    volume: 0.6
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 30
   - id: reload_assault
     channel: 2
     clips:

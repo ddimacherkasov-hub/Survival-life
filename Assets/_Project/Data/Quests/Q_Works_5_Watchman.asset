@@ -35,8 +35,8 @@ MonoBehaviour:
   rewards:
   - item: {fileID: 11400000, guid: f9d9764c2df09ce4eb336b80922010ba, type: 2}
     count: 1
-  - item: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
-    count: 40
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    count: 20
   hiddenUntilDone: 0
   recordKey: quest.works_watchman.record
   seasonal: 0

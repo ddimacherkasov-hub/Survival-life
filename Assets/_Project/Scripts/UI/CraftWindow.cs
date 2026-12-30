@@ -397,7 +397,7 @@ namespace SurvivalLife.UI
             foreach (CraftRecipe recipe in camp.RecipesOf(lot))
             {
                 if (recipe != null && recipe.output != null && recipe.category == tab &&
-                    (recipe.upgradeFrom == null || session.CountOwned(recipe.upgradeFrom) > 0) &&
+                    (recipe.upgradeFrom == null || session.CountOwned(recipe.upgradeFrom) > 0) && !IsRiddle(recipe) &&
                     (recipe.Dismantles == null || session.CountOwned(recipe.Dismantles) > 0))
                 {
                     shown.Add(recipe);
@@ -423,6 +423,23 @@ namespace SurvivalLife.UI
                 emptyText.gameObject.SetActive(shown.Count == 0);
                 SetText(emptyText, Loc.Get(tab == CraftCategory.Upgrade ? "ui.craft.empty_upgrade" : "ui.craft.empty"));
             }
+        }
+
+        /// <summary>Патроны, которые умеет только Нора, не показываем, пока игрок не знает ни её, ни ствола под них.</summary>
+        private bool IsRiddle(CraftRecipe recipe)
+        {
+            if (!recipe.needsEngineer || recipe.category != CraftCategory.Ammo || NoraAtHome.IsHere)
+            {
+                return false;
+            }
+            foreach (ItemData gun in session.Items.Items)
+            {
+                if (gun != null && gun.weapon != null && gun.weapon.ammoItem == recipe.output && session.CountOwned(gun) > 0)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private void FillRow(Row row, CraftRecipe recipe)

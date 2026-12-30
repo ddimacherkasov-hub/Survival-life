@@ -1,3 +1,4 @@
+using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Raid;
 
@@ -48,6 +49,17 @@ namespace SurvivalLife.Save
             RaiseRecord(BestRaidRow, row);
             SetStat(RaidRow, row);
         }
+
+        /// <summary>Ключ: сколько энергоячеек осталось в стволе, плюс один. Нет записи — ствол ещё не стрелял, магазин полный. Не менять.</summary>
+        private const string RoundsPrefix = "gun_rounds:";
+
+        public int RoundsIn(WeaponData gun, int full)
+        {
+            int kept = GetStat(RoundsPrefix + gun.family);
+            return kept > 0 ? kept - 1 : full;
+        }
+
+        public void KeepRounds(WeaponData gun, int rounds) => SetStat(RoundsPrefix + gun.family, System.Math.Max(0, rounds) + 1);
 
         private void SetStat(string key, int value) => AddStat(key, value - GetStat(key), false);
 

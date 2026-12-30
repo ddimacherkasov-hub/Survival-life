@@ -35,8 +35,8 @@ MonoBehaviour:
   rewards:
   - item: {fileID: 11400000, guid: b4e6e35ff3794b746a2e152d02159341, type: 2}
     count: 1
-  - item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
-    count: 60
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    count: 30
   hiddenUntilDone: 0
   recordKey: quest.mil_seven.record
   seasonal: 0

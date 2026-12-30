@@ -72,7 +72,7 @@ namespace SurvivalLife.EditorTools
             new Gun
             {
                 // Награда за задания завода: обвесов нет, в Мастерской не делают, улучшает один раз Нора
-                Id = "arc_shotgun", DevName = "Дробовик «Разряд»", Rarity = ItemRarity.Legendary, Levels = 2, EffectsOf = "Shotgun", Ammo = "ammo_shotgun",
+                Id = "arc_shotgun", DevName = "Дробовик «Разряд»", Rarity = ItemRarity.Legendary, Levels = 2, EffectsOf = "Shotgun", Ammo = "ammo_cell",
                 Slots = new AttachmentSlot[0],
                 Setup = w =>
                 {
@@ -86,7 +86,7 @@ namespace SurvivalLife.EditorTools
             new Gun
             {
                 // Награда за Седьмого: обвесов нет, в Мастерской не делают, улучшает один раз Нора
-                Id = "nail_rifle", DevName = "Рельсовая винтовка «Гвоздь»", Rarity = ItemRarity.Legendary, Levels = 2, EffectsOf = "Rifle", Ammo = "ammo_rifle",
+                Id = "nail_rifle", DevName = "Рельсовая винтовка «Гвоздь»", Rarity = ItemRarity.Legendary, Levels = 2, EffectsOf = "Rifle", Ammo = "ammo_cell",
                 Slots = new AttachmentSlot[0],
                 Setup = w =>
                 {

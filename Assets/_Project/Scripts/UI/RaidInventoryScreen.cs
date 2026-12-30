@@ -850,14 +850,20 @@ namespace SurvivalLife.UI
             ammoLabel = Label("AmmoLabel", gridX, -534f, 780f);
             throwLabel = Label("ThrowLabel", gridX, -694f, 290f);
             healLabel = Label("HealLabel", gridX + 3.2f * smallStep, -694f, 200f);
-            int ammo = 0, throwables = 0, heals = 0;
+            int ammo = 0, throwables = 0, heals = 0, ammoKinds = 0;
+            foreach (PocketLimits.Entry entry in pocketLimits.Items)
+            {
+                ammoKinds += entry.item.category == ItemCategory.Ammo ? 1 : 0;
+            }
+            float squeeze = Mathf.Min(1f, 8f / Mathf.Max(1, ammoKinds)); // ряд патронов — ровно по ширине рюкзака
             for (int i = 0; i < pocketLimits.Items.Count; i++)
             {
                 int index = i;
                 ItemCategory category = PocketItem(i).category;
                 float column = category == ItemCategory.Ammo ? ammo++ : category == ItemCategory.Throwable ? throwables++ : 3.2f + heals++;
-                pocketCells.Add(CreateCell("Pocket_" + i, t, gridX + column * smallStep, category == ItemCategory.Ammo ? -572f : -732f,
-                    smallCell, smallHeight, () => Select(Source.Pocket, index), wide: false));
+                float fit = category == ItemCategory.Ammo ? squeeze : 1f;
+                pocketCells.Add(CreateCell("Pocket_" + i, t, gridX + column * smallStep * fit, category == ItemCategory.Ammo ? -572f : -732f,
+                    smallCell * fit, smallHeight, () => Select(Source.Pocket, index), wide: false));
             }
             pocketNote = CreateText("PocketNote", t, Loc.Get("ui.pocket.note"), 20, TextAnchor.UpperLeft);
             pocketNote.color = new Color(1f, 1f, 1f, 0.6f);

@@ -248,6 +248,8 @@ namespace SurvivalLife.EditorTools
                 case "shot_scar": cue.volume = 0.75f; break;
                 case "shot_combat": case "shot_arc": case "shot_rail": case "shot_launcher": cue.volume = 0.85f; cue.priority = 30; break;
                 case "rail_charge": cue.volume = 0.5f; cue.pitch = Vector2.one; break;
+                case "rail_hold": cue.volume = 0.32f; cue.pitch = Vector2.one; break;
+                case "rail_ready": cue.volume = 0.6f; cue.pitch = Vector2.one; cue.priority = 30; break;
                 case "shot_shotgun": case "shot_rifle": case "shot_sks": cue.volume = 0.85f; cue.priority = 30; break;
                 case "arc_jump": case "arc_full": cue.volume = 0.7f; cue.priority = 40; break;
                 case "shot_turret": cue.volume = 0.45f; cue.cooldown = 0.06f; cue.maxVoices = 4; break;

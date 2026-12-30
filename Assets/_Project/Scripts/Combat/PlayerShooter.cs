@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SurvivalLife.Save;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
+using SurvivalLife.Localization;
 using SurvivalLife.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -226,6 +227,8 @@ namespace SurvivalLife.Combat
             isReloading ? Mathf.InverseLerp(reloadStartTime, reloadEndTime, Time.time) : 0f;
 
         /// <summary>Заряд «Гвоздя», 0..1. Растёт, пока держат спуск; у остальных стволов всегда 0.</summary>
+        /// <summary>«Гвоздь» заряжен полностью и ждёт, пока отпустят спуск.</summary>
+        public bool RailReady => rail != null && Weapon != null && Weapon.HasRail && rail.Full && rail.Held;
         public float RailProgress => rail != null && Weapon != null && Weapon.HasRail ? rail.Charge : 0f;
 
         /// <summary>Изменились патроны, оружие или состояние перезарядки.</summary>
@@ -443,7 +446,7 @@ namespace SurvivalLife.Combat
             {
                 if (!magazines.ContainsKey(w))
                 {
-                    magazines[w] = StatsOf(w).Magazine;
+                    magazines[w] = StartRounds(w);
                     loadedAmmo[w] = w.ammoItem;
                 }
 
@@ -484,7 +487,15 @@ namespace SurvivalLife.Combat
             bool mouseFire = MouseFireHeld(out bool mouseFireDown);
             bool fireHeld = fireAction.IsPressed() || mouseFire;
             bool fireDown = fireAction.WasPressedThisFrame() || mouseFireDown;
-            bool wantsToFire = current.automatic ? fireHeld : fireDown;
+            bool railShot = false;
+            if (current.HasRail && !fireHeld && rail != null && rail.Held)
+            {
+                // Мышь заехала на кнопку экрана, но её не отпускали — заряд держим
+                fireHeld = MouseDown && UsingMouseAim;
+                railShot = !fireHeld && rail.Full && Time.timeScale > 0f && !(UsingMouseAim && IsPointerOverUI());
+            }
+            bool wantsToFire = railShot || (current.automatic ? fireHeld : fireDown);
+            fireHeld |= railShot; // в кадр выстрела прицел ещё наводится
 
             UpdateSteadiness();
             Vector3 aimDirection = Vector3.zero;
@@ -521,7 +532,7 @@ namespace SurvivalLife.Combat
 
             if (wantsToFire)
             {
-                TryFire(aimDirection);
+                TryFire(aimDirection, railShot);
             }
         }
 
@@ -626,7 +637,7 @@ namespace SurvivalLife.Combat
         {
             foreach (KeyValuePair<WeaponData, int> gun in saved.Magazines)
             {
-                magazines[gun.Key] = gun.Value;
+                SetRounds(gun.Key, gun.Value);
             }
             foreach (KeyValuePair<WeaponData, ItemData> gun in saved.Loaded)
             {
@@ -785,7 +796,23 @@ namespace SurvivalLife.Combat
 
         // ---------- Стрельба и перезарядка ----------
 
-        private void TryFire(Vector3 aimDirection)
+        /// <summary>Сколько в магазине, когда ствол взяли в руки: обычный — полный, на энергоячейках — сколько осталось с прошлого раза.</summary>
+        private int StartRounds(WeaponData gun)
+        {
+            int full = StatsOf(gun).Magazine;
+            return gun.UsesCells && Save.GameSession.Instance != null ? Mathf.Min(full, Save.GameSession.Instance.RoundsIn(gun, full)) : full;
+        }
+
+        private void SetRounds(WeaponData gun, int rounds)
+        {
+            magazines[gun] = rounds;
+            if (gun.UsesCells && Save.GameSession.Instance != null)
+            {
+                Save.GameSession.Instance.KeepRounds(gun, rounds);
+            }
+        }
+
+        private void TryFire(Vector3 aimDirection, bool railShot)
         {
             WeaponData current = Weapon;
             if (isReloading || Time.time < nextFireTime)
@@ -798,6 +825,11 @@ namespace SurvivalLife.Combat
                 StartReload();
                 if (!isReloading)
                 {
+                    if (current.UsesCells)
+                    {
+                        bool nora = Camp.NoraAtHome.IsHere;
+                        UI.RaidNotice.ShowOnce(nora ? "cells_nora" : "cells", Loc.Get(nora ? "ui.raid.cells_nora" : "ui.raid.cells"), 7f);
+                    }
                     Swing(UsingMouseAim ? aimDirection : Vector3.zero); // стрелять больше нечем
                 }
                 return;
@@ -811,10 +843,12 @@ namespace SurvivalLife.Combat
                 {
                     rail = gameObject.AddComponent<RailCharge>();
                 }
-                if (!rail.Hold(current, MuzzleOrigin, direction, StatsOf(current).Range))
+                if (!railShot)
                 {
-                    return; // ещё копит
+                    rail.Hold(current, MuzzleOrigin, direction, StatsOf(current).Range);
+                    return; // выстрел — когда отпустят
                 }
+                rail.Release();
             }
             pendingLeftShot = current.dualWield && dualLeftNext;
 
@@ -879,7 +913,7 @@ namespace SurvivalLife.Combat
             // Отдача камеры — сильнее у мощных выстрелов (дробовик, винтовка)
             IsometricCameraFollow.ShakeMain(Mathf.Clamp(stats.ShotDamage / 600f, 0.015f, 0.2f), 0.08f);
 
-            magazines[current] = AmmoInMagazine - 1;
+            SetRounds(current, AmmoInMagazine - 1);
             AmmoChanged?.Invoke();
             NoiseEvents.Emit(transform.position, stats.Noise);
 
@@ -961,7 +995,7 @@ namespace SurvivalLife.Combat
                 {
                     // Сначала магазин, потом карман: он сообщит об изменении, и числа уже должны быть верными
                     loadedAmmo[current] = ammo;
-                    magazines[current] = kept + taken;
+                    SetRounds(current, kept + taken);
                     inventory.Remove(ammo, taken);
                     inventory.PutBack(old, oldRounds);
                 }
@@ -970,7 +1004,7 @@ namespace SurvivalLife.Combat
             {
                 int taken = Mathf.Min(MagazineSize - AmmoInMagazine, reserveAmmo);
                 reserveAmmo -= taken;
-                magazines[current] = AmmoInMagazine + taken;
+                SetRounds(current, AmmoInMagazine + taken);
             }
             AmmoChanged?.Invoke();
         }
@@ -1044,6 +1078,8 @@ namespace SurvivalLife.Combat
             float settle = feel != null ? feel.settleTime : 0f;
             unsteady = movement.IsMoving ? 1f : settle > 0f ? Mathf.MoveTowards(unsteady, 0f, Time.deltaTime / settle) : 0f;
         }
+
+        private static bool MouseDown => Mouse.current != null && !Application.isMobilePlatform && Mouse.current.leftButton.isPressed;
 
         private bool MouseFireHeld(out bool pressedThisFrame)
         {

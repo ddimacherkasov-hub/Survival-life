@@ -8,8 +8,8 @@ using UnityEngine;
 namespace SurvivalLife.Combat
 {
     /// <summary>
-    /// Рельсовая винтовка «Гвоздь»: держишь спуск — заряд растёт, по линии выстрела разгорается тонкий луч; набрался — выстрел сам.
-    /// Отпустил раньше — заряд быстро уходит, патрон цел. Сам выстрел считает <see cref="Bullet"/> (весь путь за один кадр),
+    /// Рельсовая винтовка «Гвоздь»: держишь спуск — заряд растёт, по линии выстрела разгорается тонкий луч;
+    /// полный держится, пока держишь, отпустил — выстрел. Отпустил раньше — заряд быстро уходит, патрон цел. Сам выстрел считает <see cref="Bullet"/> (весь путь за один кадр),
     /// здесь заряд, прицельная линия, след гвоздя и звук. Ставит себя <see cref="PlayerShooter"/>.
     /// </summary>
     [RequireComponent(typeof(PlayerShooter))]
@@ -29,15 +29,22 @@ namespace SurvivalLife.Combat
         private ArcBolts bolts;
         private LineRenderer aim, core, glow, spiral;
         private AudioSource hum;
-        private SoundCue humCue;
+        private SoundCue humCue, fullCue, playing;
         private int heldFrame = -10;
         private Vector3 lineFrom, lineEnd, way;
         private Vector3 beamFrom, beamEnd;
         private float beamLeft;
         private bool shooting;
+        private float fullAt = float.NegativeInfinity;
 
         /// <summary>Заряд, 0–1. По нему светятся рельсы и банки на стволе.</summary>
         public float Charge { get; private set; }
+        /// <summary>Заряд полный: отпусти спуск — выстрелит.</summary>
+        public bool Full => Charge >= 1f;
+        /// <summary>Спуск держали в прошлом кадре или в этом.</summary>
+        public bool Held => Time.frameCount - heldFrame <= 1 && Charge > 0f;
+        /// <summary>0–1: только что набрался. По этой вспышке видно, что пора отпускать.</summary>
+        public float JustFull => Mathf.Clamp01(1f - (Time.time - fullAt) / 0.3f);
         public float LastShot { get; private set; } = float.NegativeInfinity;
         /// <summary>Скольких прошил последний выстрел. Для проверок.</summary>
         public int LastPierced { get; private set; }
@@ -56,10 +63,10 @@ namespace SurvivalLife.Combat
             core = Line(material, 2);
             spiral = Line(material, CoilPoints);
             humCue = SoundPlayer.Library != null ? SoundPlayer.Library.Find("rail_charge") : null;
+            fullCue = SoundPlayer.Library != null ? SoundPlayer.Library.Find("rail_hold") : null;
             hum = gameObject.AddComponent<AudioSource>();
             hum.playOnAwake = false;
             hum.spatialBlend = 0f; // винтовка всегда в руках у героя
-            hum.clip = humCue != null && humCue.clips.Length > 0 ? humCue.clips[0] : null;
         }
 
         private void OnDestroy()
@@ -86,27 +93,46 @@ namespace SurvivalLife.Combat
 
         private void OnWeaponChanged(WeaponData weapon) => Charge = 0f;
 
-        /// <summary>Спуск нажат. true — заряд полный, стреляй.</summary>
-        public bool Hold(WeaponData weapon, Vector3 origin, Vector3 direction, float range)
+        /// <summary>Спуск нажат: копим, полный заряд ждёт.</summary>
+        public void Hold(WeaponData weapon, Vector3 origin, Vector3 direction, float range)
         {
-            if (Charge <= 0f && hum.clip != null)
+            if (Charge <= 0f)
             {
-                hum.time = 0f;
-                hum.Play();
+                Play(humCue, false);
                 RaidNotice.ShowOnce("rail", Loc.Get("ui.raid.rail"), 6f);
             }
             heldFrame = Time.frameCount;
+            bool was = Full;
             Charge = Mathf.Min(1f, Charge + Time.deltaTime / weapon.rail.chargeTime);
-            if (Charge < 1f)
+            way = direction;
+            lineFrom = origin;
+            lineEnd = WallAhead(origin, direction, range);
+            if (Full && !was)
             {
-                way = direction;
-                lineFrom = origin;
-                lineEnd = WallAhead(origin, direction, range);
-                return false;
+                fullAt = Time.time;
+                SoundPlayer.Play("rail_ready");
+                Play(fullCue, true);
             }
+        }
+
+        /// <summary>Спуск отпустили с полным зарядом: сейчас вылетит гвоздь, запоминаем, кого прошьёт.</summary>
+        public void Release()
+        {
             shooting = true;
             pierced.Clear();
-            return true;
+        }
+
+        private void Play(SoundCue cue, bool loop)
+        {
+            if (cue == null || cue.clips.Length == 0 || cue.clips[0] == null)
+            {
+                return;
+            }
+            playing = cue;
+            hum.clip = cue.clips[0];
+            hum.loop = loop;
+            hum.time = 0f;
+            hum.Play();
         }
 
         /// <summary>Линия упирается в первую стену, живые её не держат.</summary>
@@ -174,7 +200,7 @@ namespace SurvivalLife.Combat
 
         private void LateUpdate()
         {
-            bool held = Time.frameCount - heldFrame <= 1 && Charge > 0f;
+            bool held = Held;
             if (!held && Charge > 0f)
             {
                 Charge = Mathf.Max(0f, Charge - LeakPerSecond * Time.deltaTime);
@@ -187,12 +213,13 @@ namespace SurvivalLife.Combat
                 Vector3 from = Muzzle.sqrMagnitude > 0.001f && Vector3.Dot(Muzzle - lineFrom, way) > 0f ? Muzzle : lineFrom + way * 0.8f;
                 aim.SetPosition(0, from);
                 aim.SetPosition(1, lineEnd);
-                float tremble = 1f + 0.25f * Charge * Mathf.Sin(Time.time * 70f);
+                // Набрался — линия вспыхивает и дальше ровно «дышит»: пора отпускать
+                float tremble = Full ? 1.15f + 0.3f * Mathf.Sin((Time.time - fullAt) * 14f) + 1.8f * JustFull : 1f + 0.25f * Charge * Mathf.Sin(Time.time * 70f);
                 aim.widthMultiplier = Mathf.Lerp(0.02f, 0.075f, Charge * Charge) * tremble;
                 Color color = Color.Lerp(Cold, Hot, Charge * Charge);
                 color.a = Mathf.Lerp(0.35f, 1f, Charge);
                 aim.startColor = color;
-                color.a *= 0.35f;
+                color.a *= Full ? 0.8f : 0.35f;
                 aim.endColor = color;
             }
             Beam();
@@ -233,11 +260,11 @@ namespace SurvivalLife.Combat
 
         private void Hum(bool held)
         {
-            if (hum.clip == null || !hum.isPlaying)
+            if (playing == null || !hum.isPlaying)
             {
                 return;
             }
-            float goal = held ? humCue.volume * GameSettings.Volume(humCue.channel) : 0f;
+            float goal = held ? playing.volume * GameSettings.Volume(playing.channel) : 0f;
             hum.volume = held ? goal : Mathf.MoveTowards(hum.volume, 0f, Time.deltaTime * 6f);
             if (!held && hum.volume <= 0f)
             {
