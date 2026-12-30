@@ -67,13 +67,21 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>Искры с вилки на дуле.</summary>
-        public void ShowMuzzle(Vector3 muzzle, Vector3 direction)
+        public void ShowMuzzle(Transform muzzle, Vector3 origin, Vector3 direction)
         {
-            bolts.Flash(muzzle, full ? 2.2f : 1.2f);
+            bolts.Flash(origin, full ? 2.2f : 1.2f);
             for (int i = 0; i < (full ? 5 : 3); i++)
             {
                 Vector3 way = Quaternion.Euler(Random.Range(-18f, 18f), Random.Range(-26f, 26f), 0f) * direction;
-                bolts.Strike(muzzle, muzzle + way * Random.Range(0.7f, full ? 2.6f : 1.6f), full ? 0.9f : 0.6f);
+                way *= Random.Range(0.8f, full ? 2.6f : 1.6f);
+                if (muzzle != null)
+                {
+                    bolts.StrikeFrom(bolts.Tip(muzzle), way, full ? 0.9f : 0.6f);
+                }
+                else
+                {
+                    bolts.Strike(origin, origin + way, full ? 0.9f : 0.6f);
+                }
             }
         }
 
@@ -125,6 +133,10 @@ namespace SurvivalLife.Combat
 
         private void Shock(Health health, WeaponData.ArcSettings arc)
         {
+            if (health.TryGetComponent(out IArcSensitive wired))
+            {
+                wired.OnArc(full);
+            }
             if (!health.IsAlive || !health.TryGetComponent(out ISlowable slowable))
             {
                 return;

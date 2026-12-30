@@ -50,6 +50,7 @@ namespace SurvivalLife.Visual
         }
         private Transform model;
         private Transform held;
+        private MagazineSwap magazine; // съёмный магазин «Гвоздя»
         private DrumSpin drum; // барабан гранатомёта, у остальных стволов нет
         private Transform heldLeft;
         private Health health;
@@ -217,6 +218,7 @@ namespace SurvivalLife.Visual
         {
             Trigger(reloadId);
             if (drum) drum.Reload(seconds);
+            if (magazine) magazine.Reload(seconds);
         }
 
         public void Throw() => Trigger(throwId);
@@ -315,6 +317,7 @@ namespace SurvivalLife.Visual
             Sidearm?.ReleaseGrip();
             Sidearm = null;
             drum = null;
+            magazine = null;
             if (held != null)
             {
                 held.gameObject.SetActive(false);
@@ -340,6 +343,7 @@ namespace SurvivalLife.Visual
                     new Vector3(r.x, -r.y, -r.z), weapon.modelScale);
             }
             drum = held ? held.GetComponentInChildren<DrumSpin>() : null;
+            magazine = held ? held.GetComponentInChildren<MagazineSwap>() : null;
             Equip(held, weapon, attachments);
             Equip(heldLeft, weapon, attachments);
             if (held && held.Find("Muzzle") is Transform muzzle)

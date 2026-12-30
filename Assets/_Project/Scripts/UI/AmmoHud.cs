@@ -55,8 +55,9 @@ namespace SurvivalLife.UI
                 return;
             }
 
-            reloadBar.enabled = shooter.IsReloading;
-            reloadBar.fillAmount = shooter.ReloadProgress;
+            // Та же полоска показывает и заряд «Гвоздя»
+            reloadBar.enabled = shooter.IsReloading || shooter.RailProgress > 0f;
+            reloadBar.fillAmount = shooter.IsReloading ? shooter.ReloadProgress : shooter.RailProgress;
         }
 
         private void Refresh()

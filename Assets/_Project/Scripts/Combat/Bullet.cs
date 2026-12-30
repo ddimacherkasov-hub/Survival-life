@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SurvivalLife.Items;
 using SurvivalLife.Raid;
 using UnityEngine;
@@ -38,6 +39,8 @@ namespace SurvivalLife.Combat
         private float burnDps;
         private float burnDuration;
         private Health lastHit;
+        private bool rail; // «Гвоздь»: весь путь за один кадр, сквозь всех, луч рисует RailCharge
+        private readonly HashSet<Health> nailed = new HashSet<Health>();
         private readonly Collider[] touching = new Collider[8];
         private Action<Bullet> release;
         private Action<Health> hitEnemy;
@@ -73,7 +76,9 @@ namespace SurvivalLife.Combat
             headshotMultiplier = weapon.headshotMultiplier;
             legshotChance = weapon.legshotChance;
             maxDistance = stats.Range;
-            armorPiercing = ammo != null && ammo.IsArmorPiercing;
+            rail = weapon.HasRail;
+            nailed.Clear();
+            armorPiercing = rail || ammo != null && ammo.IsArmorPiercing;
             piercesLeft = ammo != null ? ammo.ammoPierce : 0;
             burnDps = ammo != null ? ammo.ammoBurnDps : 0f;
             burnDuration = ammo != null ? ammo.ammoBurnDuration : 0f;
@@ -92,7 +97,22 @@ namespace SurvivalLife.Combat
             {
                 HitPointBlank(shooter.Value, position);
             }
+            if (rail)
+            {
+                ball.enabled = false;
+                trail.emitting = false;
+                if (flying && !Sweep(position, direction, maxDistance))
+                {
+                    Despawn(position + direction * maxDistance);
+                }
+            }
         }
+
+        /// <summary>Где пуля остановилась. Для «Гвоздя» известно сразу после выстрела.</summary>
+        public Vector3 End => view.position;
+
+        /// <summary>В этого пуля уже попала: рука, потом тело — один и тот же враг.</summary>
+        private bool Already(Health health) => health == lastHit || rail && nailed.Contains(health);
 
         /// <summary>
         /// Выстрел в упор: точка вылета уже внутри врага или за тонкой стеной, а луч не видит коллайдер, в котором начался.
@@ -104,7 +124,7 @@ namespace SurvivalLife.Combat
             for (int i = 0; i < count && flying; i++)
             {
                 Health health = HealthOf(touching[i], out Hitbox hitbox);
-                if (health != null && health != lastHit && Vector3.Dot(health.transform.position - from, direction) > 0f)
+                if (health != null && !Already(health) && Vector3.Dot(health.transform.position - from, direction) > 0f)
                 {
                     HitTarget(touching[i], health, hitbox, from, -direction);
                 }
@@ -121,6 +141,10 @@ namespace SurvivalLife.Combat
         /// </summary>
         public void ShowFrom(Vector3 muzzle)
         {
+            if (rail)
+            {
+                return;
+            }
             Vector3 start = transform.position - direction * traveled;
             if (flying)
             {
@@ -206,7 +230,7 @@ namespace SurvivalLife.Combat
         private bool Sweep(Vector3 origin, Vector3 along, float remaining, bool checkStart = true)
         {
             // Несколько проверок за раз — бронебойная пуля может пробить цель и лететь дальше
-            for (int guard = 0; guard < 6 && remaining > 0.0001f; guard++)
+            for (int guard = 0; guard < (rail ? 60 : 6) && remaining > 0.0001f; guard++)
             {
                 // Враг сам набежал на пулю между кадрами: она уже внутри него, а луч не видит коллайдер, в котором начался
                 if ((checkStart || guard > 0) && HitInside(origin, along))
@@ -223,7 +247,7 @@ namespace SurvivalLife.Combat
 
                 Health health = HealthOf(hit.collider, out Hitbox hitbox);
                 // Та же цель (например, рука, потом тело) — пролетаем дальше
-                if ((health == null || health != lastHit) && HitTarget(hit.collider, health, hitbox, hit.point, hit.normal))
+                if ((health == null || !Already(health)) && HitTarget(hit.collider, health, hitbox, hit.point, hit.normal))
                 {
                     return true;
                 }
@@ -241,7 +265,7 @@ namespace SurvivalLife.Combat
             for (int i = 0; i < count; i++)
             {
                 Health health = HealthOf(touching[i], out Hitbox hitbox);
-                if (health != null && health.Team == Team.Enemy && health.IsAlive && health != lastHit &&
+                if (health != null && health.Team == Team.Enemy && health.IsAlive && !Already(health) &&
                     HitTarget(touching[i], health, hitbox, at, -along))
                 {
                     return true;
@@ -262,8 +286,13 @@ namespace SurvivalLife.Combat
             }
 
             Vector3 shown = ShownHit(point, health); // до урона: у убитого коллайдер уже выключен
-            HitKind hitKind = ApplyHit(health, hitbox);
+            if (!ApplyHit(health, hitbox, shown, out HitKind hitKind))
+            {
+                Despawn(shown); // щит
+                return true;
+            }
             lastHit = health;
+            nailed.Add(health);
             if (health.Team == Team.Enemy)
             {
                 hitEnemy?.Invoke(health);
@@ -277,6 +306,10 @@ namespace SurvivalLife.Combat
                 EffectPool.Impact(point, normal, target); // бочка, кладка, громкоговоритель — искры
             }
 
+            if (rail && health.Team != Team.Player)
+            {
+                return false;
+            }
             if (piercesLeft > 0 && health.Team == Team.Enemy)
             {
                 piercesLeft--;
@@ -292,12 +325,13 @@ namespace SurvivalLife.Combat
             return hitbox != null ? hitbox.Owner : target.GetComponentInParent<Health>();
         }
 
-        private HitKind ApplyHit(Health health, Hitbox hitbox)
+        /// <summary>false — пулю остановил щит, до тела не дошло.</summary>
+        private bool ApplyHit(Health health, Hitbox hitbox, Vector3 shown, out HitKind kind)
         {
             float amount = damage * (hitbox != null ? hitbox.DamageMultiplier : 1f);
             HitboxZone zone = hitbox != null ? hitbox.Zone : HitboxZone.Body;
 
-            HitKind kind = HitKind.Normal;
+            kind = HitKind.Normal;
             if (health.Team == Team.Enemy)
             {
                 if (zone == HitboxZone.Head || (zone == HitboxZone.Body && UnityEngine.Random.value < headshotChance))
@@ -325,11 +359,23 @@ namespace SurvivalLife.Combat
                     break;
                 case HitKind.Legshot:
                     amount *= legDamageMultiplier;
-                    if (health.TryGetComponent(out ISlowable slowable))
-                    {
-                        slowable.ApplySlow(legSlowMultiplier, legSlowDuration);
-                    }
                     break;
+            }
+            // Каска или щит встречают пулю раньше тела
+            if (health.TryGetComponent(out IHitGuard guard))
+            {
+                if (rail)
+                {
+                    guard.Smash(direction);
+                }
+                else if (guard.Guard(ref kind, ref amount, direction, armorPiercing, shown))
+                {
+                    return false;
+                }
+            }
+            if (kind == HitKind.Legshot && health.TryGetComponent(out ISlowable slowable))
+            {
+                slowable.ApplySlow(legSlowMultiplier, legSlowDuration);
             }
 
             int killsBefore = RaidStats.KillCount;
@@ -343,7 +389,7 @@ namespace SurvivalLife.Combat
             {
                 BurnEffect.Apply(health, burnDps, burnDuration);
             }
-            return kind;
+            return true;
         }
 
         /// <summary>Пуля своё отлетела: шарик пропадает сразу, след дотягивается до точки попадания и гаснет.</summary>

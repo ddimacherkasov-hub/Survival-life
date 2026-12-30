@@ -225,6 +225,9 @@ namespace SurvivalLife.Combat
         public float ReloadProgress =>
             isReloading ? Mathf.InverseLerp(reloadStartTime, reloadEndTime, Time.time) : 0f;
 
+        /// <summary>Заряд «Гвоздя», 0..1. Растёт, пока держат спуск; у остальных стволов всегда 0.</summary>
+        public float RailProgress => rail != null && Weapon != null && Weapon.HasRail ? rail.Charge : 0f;
+
         /// <summary>Изменились патроны, оружие или состояние перезарядки.</summary>
         public event Action AmmoChanged;
 
@@ -232,6 +235,7 @@ namespace SurvivalLife.Combat
         public event Action<Health> EnemyHit;
 
         private ArcDischarge arc; // молния «Разряда»; с другими стволами пусто
+        private RailCharge rail;
 
         /// <summary>Сменилось оружие в руках.</summary>
         public event Action<WeaponData> WeaponChanged;
@@ -570,13 +574,15 @@ namespace SurvivalLife.Combat
             var direction = flash ? shotDirection : movement.LookDirectionOverride;
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
             held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot);
+            if (rail != null) rail.Muzzle = held.Muzzle.position;
             if (flash)
             {
                 Transform muzzle = held.ShotMuzzle(pendingLeftShot);
                 foreach (Bullet bullet in pendingBullets) bullet.ShowFrom(muzzle.position);
                 pendingBullets.Clear();
                 PlayFlash(flash, muzzle.position, shotDirection);
-                if (flash.HasArc) arc.ShowMuzzle(muzzle.position, shotDirection);
+                if (flash.HasArc) arc.ShowMuzzle(muzzle, muzzle.position, shotDirection);
+                if (flash.HasRail) rail.ShowBeam(muzzle.position, muzzle);
                 PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot);
             }
         }
@@ -799,6 +805,17 @@ namespace SurvivalLife.Combat
 
             Vector3 direction = aimDirection.sqrMagnitude > 0.001f ? aimDirection.normalized : Flat(transform.forward);
             Vector3 spawn = MuzzleOrigin + direction * muzzleForward;
+            if (current.HasRail)
+            {
+                if (rail == null && !TryGetComponent(out rail))
+                {
+                    rail = gameObject.AddComponent<RailCharge>();
+                }
+                if (!rail.Hold(current, MuzzleOrigin, direction, StatsOf(current).Range))
+                {
+                    return; // ещё копит
+                }
+            }
             pendingLeftShot = current.dualWield && dualLeftNext;
 
             if (current.dualWield)
@@ -810,7 +827,7 @@ namespace SurvivalLife.Combat
             }
 
             WeaponStats stats = StatsOf(current);
-            nextFireTime = Time.time + 1f / stats.FireRate;
+            nextFireTime = Time.time + 1f / stats.FireRate - (current.HasRail ? current.rail.chargeTime : 0f);
 
             int pellets = current.projectile != null ? 0 : stats.Pellets;
             if (current.projectile != null)
@@ -834,6 +851,10 @@ namespace SurvivalLife.Combat
                 bullet.Launch(spawn, shotDirection, current, stats, loadedAmmo.TryGetValue(current, out ItemData ammoInGun) ? ammoInGun : null,
                     bulletPool.Release, crit, MuzzleOrigin, EnemyHit);
                 pendingBullets.Add(bullet);
+                if (current.HasRail)
+                {
+                    rail.Shot(spawn, bullet.End);
+                }
             }
 
             if (visual != null)
@@ -850,7 +871,8 @@ namespace SurvivalLife.Combat
             {
                 pendingBullets.Clear();
                 PlayFlash(current, spawn, direction);
-                if (current.HasArc) arc.ShowMuzzle(spawn, direction);
+                if (current.HasArc) arc.ShowMuzzle(null, spawn, direction);
+                if (current.HasRail) rail.ShowBeam(spawn);
                 PlayShell(current, spawn - direction * .25f, direction, pendingLeftShot);
             }
 

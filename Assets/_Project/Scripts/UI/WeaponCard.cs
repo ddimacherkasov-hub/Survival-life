@@ -262,6 +262,13 @@ namespace SurvivalLife.UI
                 attachTitle.text = Loc.Get("ui.weapon.arc");
                 attachHint.text = Loc.Format("ui.weapon.arc_about", gun.arc.targets, Mathf.RoundToInt(gun.arc.share * 100f), gun.arc.chargeShots, gun.arc.fullTargets);
             }
+            if (gun != null && gun.HasRail)
+            {
+                attachTitle.gameObject.SetActive(true);
+                attachHint.gameObject.SetActive(true);
+                attachTitle.text = Loc.Get("ui.weapon.rail");
+                attachHint.text = Loc.Get("ui.weapon.rail_about");
+            }
             int place = 0; // места без дыр: у пистолета нет рукоятки, у дробовика магазина
             for (int i = 0; i < slots.Length; i++)
             {

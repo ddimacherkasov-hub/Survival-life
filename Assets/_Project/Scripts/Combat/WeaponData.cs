@@ -30,6 +30,14 @@ namespace SurvivalLife.Combat
             public float fullStun = 1.4f;
         }
 
+        /// <summary>Рельсовая винтовка: держишь спуск — копится заряд, полный — выстрел сквозь всех на линии и любую броню.</summary>
+        [System.Serializable]
+        public class RailSettings
+        {
+            [Tooltip("Сколько секунд держать спуск. 0 — обычный ствол")]
+            public float chargeTime;
+        }
+
         [Tooltip("Ключ строки в таблице локализации, например item.pistol.name")]
         public string nameKey = "item.pistol.name";
 
@@ -89,6 +97,10 @@ namespace SurvivalLife.Combat
         [Header("Молния (электрический дробовик)")]
         public ArcSettings arc = new ArcSettings();
         public bool HasArc => arc != null && arc.targets > 0;
+
+        [Header("Рельсовая винтовка («Гвоздь»)")]
+        public RailSettings rail = new RailSettings();
+        public bool HasRail => rail != null && rail.chargeTime > 0f;
 
         [Header("Два ствола (по одному в каждой руке)")]
         [Tooltip("Пули вылетают поочерёдно из левой и правой руки")]

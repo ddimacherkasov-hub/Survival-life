@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 486e1e0118d84a02b1dc695688f7354f, type: 3}
+  m_Name: W_NailRifle2
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
+  nameKey: item.nail_rifle_2.name
+  family: nail_rifle
+  level: 2
+  attachmentSlots: 
+  damage: 302.4
+  fireRate: 0.75
+  automatic: 1
+  pelletsPerShot: 1
+  ammoItem: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+  altAmmoItems: []
+  magazineSize: 5
+  extendedMagazine: 0
+  quickMagazine: 0
+  reloadTime: 2.79
+  headshotChance: 0.12
+  headshotMultiplier: 1.5
+  legshotChance: 0
+  spreadAngle: 0
+  range: 32
+  bulletSpeed: 60
+  projectile: {fileID: 0}
+  blastRadius: 3.5
+  arc:
+    targets: 0
+    radius: 4.5
+    share: 0.4
+    slow: 0.4
+    slowTime: 1
+    chargeShots: 4
+    fullTargets: 7
+    fullStun: 1.4
+  rail:
+    chargeTime: 0.7
+  dualWield: 0
+  dualOffset: 0.32
+  noiseRadius: 34
+  muzzleEffect: {fileID: 1663217614791942143, guid: 2dc35a48cd481c04b93845db33cd57fd, type: 3}
+  shellEffect: {fileID: 0}
+  model: {fileID: 3637458480850956337, guid: 064aa839d9127fe459be154310fa9e60, type: 3}
+  gripPosition: {x: 0, y: 0, z: 0}
+  gripRotation: {x: 0, y: 0, z: 0}
+  modelScale: 1

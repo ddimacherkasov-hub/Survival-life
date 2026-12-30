@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 486e1e0118d84a02b1dc695688f7354f, type: 3}
+  m_Name: W_ArcShotgun2
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.WeaponData
+  nameKey: item.arc_shotgun_2.name
+  family: arc_shotgun
+  level: 2
+  attachmentSlots: 
+  damage: 15.12
+  fireRate: 1.6
+  automatic: 1
+  pelletsPerShot: 8
+  ammoItem: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
+  altAmmoItems: []
+  magazineSize: 6
+  extendedMagazine: 0
+  quickMagazine: 0
+  reloadTime: 2.6
+  headshotChance: 0.04
+  headshotMultiplier: 2
+  legshotChance: 0.08
+  spreadAngle: 15.64
+  range: 12
+  bulletSpeed: 38
+  projectile: {fileID: 0}
+  blastRadius: 3.5
+  arc:
+    targets: 4
+    radius: 4.5
+    share: 0.35
+    slow: 0.4
+    slowTime: 1
+    chargeShots: 3
+    fullTargets: 8
+    fullStun: 1.4
+  rail:
+    chargeTime: 0
+  dualWield: 0
+  dualOffset: 0.32
+  noiseRadius: 26
+  muzzleEffect: {fileID: 6919223953290607163, guid: de705061d94ec424381bcd647371ba36, type: 3}
+  shellEffect: {fileID: 2047336097265918957, guid: cef2a728285cc1049bd33dcfbe92dc6d, type: 3}
+  model: {fileID: 884176746540323629, guid: 9339b4d5e7866e14ab41b4fb477945a6, type: 3}
+  gripPosition: {x: 0, y: 0, z: 0}
+  gripRotation: {x: 0, y: 0, z: 0}
+  modelScale: 1

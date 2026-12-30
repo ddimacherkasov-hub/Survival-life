@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using SurvivalLife.Combat;
 using SurvivalLife.Visual;
@@ -44,6 +45,7 @@ namespace SurvivalLife.EditorTools
             { "compact_smg", ("CompactSmg", 1.5f) },
             { "combat_shotgun", ("CombatShotgun", 1.15f) },
             { "arc_shotgun", ("ArcShotgun", 1.15f) },
+            { "nail_rifle", ("NailRifle", 1.1f) },
             { "grenade_launcher", ("GrenadeLauncher", 1.25f) },
             { "ammo_grenade", ("GrenadeRound", 3.6f) },
             { "bat_nails", ("BatNails", 1.2f) },
@@ -69,7 +71,19 @@ namespace SurvivalLife.EditorTools
                     return scar;
                 case "CompactSmg": return Gun(0.072f, 0.299f, -0.075f, -0.045f, 0.125f, 0.020f, -0.385f);
                 case "CombatShotgun": return Gun(0.138f, 0.976f, -0.080f, -0.006f, 0.470f, 0.010f);
-                case "ArcShotgun": return Gun(0.118f, 0.885f, -0.080f, -0.030f, 0.462f, 0.026f, -0.35f);
+                case "ArcShotgun":
+                    // «Prong» — кончики медных усиков: с них бьёт молния (ArcBolts)
+                    return Gun(0.113f, 0.712f, -0.080f, -0.030f, 0.350f, 0.010f, -0.35f).Concat(new[]
+                    {
+                        new Point("Prong", 0.043f, 0.112f, 0.712f), new Point("Prong", -0.043f, 0.112f, 0.712f),
+                        new Point("Prong", 0f, 0.076f, 0.712f), new Point("Prong", 0f, 0.149f, 0.712f),
+                    }).ToArray();
+                case "NailRifle":
+                    // Гвоздь вылетает между рельсами, искры — из жерла каждого
+                    return Gun(0.110f, 0.905f, -0.080f, -0.010f, 0.310f, 0.060f, -0.375f).Concat(new[]
+                    {
+                        new Point("Prong", 0f, 0.1405f, 0.905f), new Point("Prong", 0f, 0.080f, 0.905f),
+                    }).ToArray();
                 case "GrenadeLauncher": return Gun(0.125f, 0.663f, -0.080f, 0.002f, 0.450f, 0.000f);
                 case "Chainsaw":
                     // Середины рукоятей, +Y — к большому пальцу: задняя стоит с наклоном вперёд, передняя дуга лежит поперёк
@@ -118,13 +132,13 @@ namespace SurvivalLife.EditorTools
 
         // Стволы со своим файлом и текстурой: корпуса из Meshy, облегчены в Blender, магазины сделаны под них
         private static string OwnSet(string model) =>
-            model == "BattleRifle" ? "ArsenalScar" : model == "CompactSmg" ? "ArsenalOsa" : model == "GrenadeLauncher" ? "ArsenalThunder" : model == "ArcShotgun" ? "ArsenalArc" : null;
+            model == "BattleRifle" ? "ArsenalScar" : model == "CompactSmg" ? "ArsenalOsa" : model == "GrenadeLauncher" ? "ArsenalThunder" : model == "ArcShotgun" ? "ArsenalArc" : model == "NailRifle" ? "ArsenalNail" : null;
 
         [MenuItem("Survival Life/Weapons/Build Weapon Models")]
         public static void BuildModels()
         {
             var built = new HashSet<string>();
-            foreach (string set in new[] { "ArsenalGuns", "ArsenalScar", "ArsenalOsa", "ArsenalThunder", "ArsenalArc", "ArsenalTools", "ArsenalKatana" })
+            foreach (string set in new[] { "ArsenalGuns", "ArsenalScar", "ArsenalOsa", "ArsenalThunder", "ArsenalArc", "ArsenalNail", "ArsenalTools", "ArsenalKatana" })
             {
                 Import(set);
                 Material material = MaterialOf(set);
@@ -150,7 +164,12 @@ namespace SurvivalLife.EditorTools
                     }
                     if (mesh.name == "ArcShotgun")
                     {
-                        AddGlow(root, set);
+                        AddGlow(root, set, "ArcGlow", false);
+                    }
+                    if (mesh.name == "NailRifle")
+                    {
+                        AddGlow(root, set, "NailGlow", true);
+                        AddMagazine(root, set, "NailMag", material);
                     }
                     if (mesh.name == "AttLaser")
                     {
@@ -180,22 +199,65 @@ namespace SurvivalLife.EditorTools
             drum.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
+        /// <summary>Магазин отдельной моделью, ноль в своей середине: выходит при перезарядке.</summary>
+        private static void AddMagazine(GameObject root, string set, string part, Material material)
+        {
+            var magazine = new GameObject("Magazine", typeof(MeshFilter), typeof(MeshRenderer), typeof(MagazineSwap));
+            magazine.transform.SetParent(root.transform, false);
+            magazine.transform.localPosition = new Vector3(0f, 0f, 0.1225f); // середина магазина: вокруг неё крутится, когда падает
+            magazine.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>().First(m => m.name == part);
+            magazine.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
         /// <summary>«Разряд»: колба и концы вилки — отдельная модель со светящимся материалом. Здесь же материал самой молнии.</summary>
-        private static void AddGlow(GameObject root, string set)
+        private static void AddGlow(GameObject root, string set, string part, bool rail)
         {
             var glow = new GameObject("Glow", typeof(MeshFilter), typeof(MeshRenderer), typeof(ArcGlow));
             glow.transform.SetParent(root.transform, false);
-            glow.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>().First(m => m.name == "ArcGlow");
+            glow.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>().First(m => m.name == part);
             glow.GetComponent<MeshRenderer>().sharedMaterial = Plain(Folder + "ArcGlow.mat", "Universal Render Pipeline/Unlit", new Color(0.2f, 0.6f, 0.9f));
+            glow.GetComponent<MeshRenderer>().sharedMaterial.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "ArcGlow.png")); // молнии в лампе
+            var charge = new SerializedObject(glow.GetComponent<ArcGlow>());
+            charge.FindProperty("rail").boolValue = rail;
+            charge.ApplyModifiedPropertiesWithoutUndo();
             const string bolt = "Assets/_Project/Resources/" + ArcBolts.MaterialPath + ".mat";
             if (AssetDatabase.LoadAssetAtPath<Material>(bolt) == null)
             {
                 AssetDatabase.CopyAsset("Assets/_Project/Art/Effects/M_FX_Spark.mat", bolt); // умеет цвет вершин и складывается со светом
             }
             var line = AssetDatabase.LoadAssetAtPath<Material>(bolt);
-            line.SetTexture("_BaseMap", null);
+            line.SetTexture("_BaseMap", SoftLine()); // края линии тают, иначе вблизи видна плоская лента
             line.SetColor("_BaseColor", Color.white); // цвет самих линий задаёт ArcBolts
             EditorUtility.SetDirty(line);
+        }
+
+        /// <summary>Поперёк линии: светлая середина и плавно в ничто к краям.</summary>
+        private static Texture2D SoftLine()
+        {
+            const string path = "Assets/_Project/Resources/Effects/ArcBoltSoft.png";
+            if (!File.Exists(path))
+            {
+                var picture = new Texture2D(4, 64, TextureFormat.RGBA32, false);
+                for (int y = 0; y < 64; y++)
+                {
+                    float d = Mathf.Abs((y + 0.5f) / 32f - 1f);
+                    float a = Mathf.Clamp01(Mathf.Exp(-d * d * 5f) - 0.0067f) * Mathf.Clamp01((1f - d) * 6f);
+                    for (int x = 0; x < 4; x++)
+                    {
+                        picture.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                    }
+                }
+                File.WriteAllBytes(path, picture.EncodeToPNG());
+                Object.DestroyImmediate(picture);
+                AssetDatabase.ImportAsset(path);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static Material Plain(string path, string shader, Color color)

@@ -40,6 +40,8 @@ namespace SurvivalLife.EditorTools
             public string EffectsOf;
             public string Ammo;
             public string[] AltAmmo = new string[0];
+            /// <summary>Чем ещё лучше второй уровень, кроме общих прибавок (LevelDamage и остальных).</summary>
+            public Action<WeaponData> Better;
         }
 
         [NoAutoStaticsCleanup] internal static readonly Gun[] Guns =
@@ -69,8 +71,8 @@ namespace SurvivalLife.EditorTools
             },
             new Gun
             {
-                // Награда за задания завода: один уровень, обвесов нет, в Мастерской не делают
-                Id = "arc_shotgun", DevName = "Дробовик «Разряд»", Rarity = ItemRarity.Legendary, Levels = 1, EffectsOf = "Shotgun", Ammo = "ammo_shotgun",
+                // Награда за задания завода: обвесов нет, в Мастерской не делают, улучшает один раз Нора
+                Id = "arc_shotgun", DevName = "Дробовик «Разряд»", Rarity = ItemRarity.Legendary, Levels = 2, EffectsOf = "Shotgun", Ammo = "ammo_shotgun",
                 Slots = new AttachmentSlot[0],
                 Setup = w =>
                 {
@@ -79,6 +81,23 @@ namespace SurvivalLife.EditorTools
                     w.legshotChance = 0.08f;
                     w.arc = new WeaponData.ArcSettings { targets = 3, share = 0.35f, fullTargets = 6 };
                 },
+                Better = w => { w.arc.targets = 4; w.arc.chargeShots = 3; w.arc.fullTargets = 8; },
+            },
+            new Gun
+            {
+                // Награда за Седьмого: обвесов нет, в Мастерской не делают, улучшает один раз Нора
+                Id = "nail_rifle", DevName = "Рельсовая винтовка «Гвоздь»", Rarity = ItemRarity.Legendary, Levels = 2, EffectsOf = "Rifle", Ammo = "ammo_rifle",
+                Slots = new AttachmentSlot[0],
+                Setup = w =>
+                {
+                    Numbers(w, 280f, 0.75f, 4, 3f, 0f, 32f, 60f, 34f, 0.12f);
+                    w.automatic = true; // спуск держат: копится заряд
+                    w.headshotMultiplier = 1.5f;
+                    w.legshotChance = 0f;
+                    w.rail = new WeaponData.RailSettings { chargeTime = 0.95f };
+                    w.shellEffect = null;
+                },
+                Better = w => { w.rail.chargeTime = 0.7f; w.magazineSize = 5; },
             },
             new Gun
             {
@@ -140,8 +159,8 @@ namespace SurvivalLife.EditorTools
                 for (int level = 1; level <= gun.Levels; level++)
                 {
                     ItemData item = items[LevelId(gun.Id, level)];
-                    item.weapon = level == 1 ? first : BuildLevel(first, item, level);
-                    item.rarity = gun.Rarity + level - 1;
+                    item.weapon = level == 1 ? first : BuildLevel(first, item, level, gun.Better);
+                    item.rarity = (ItemRarity)Mathf.Min((int)gun.Rarity + level - 1, (int)ItemRarity.Legendary);
                     EditorUtility.SetDirty(item);
                 }
             }
@@ -167,7 +186,7 @@ namespace SurvivalLife.EditorTools
             return data;
         }
 
-        private static WeaponData BuildLevel(WeaponData first, ItemData item, int level)
+        private static WeaponData BuildLevel(WeaponData first, ItemData item, int level, Action<WeaponData> better)
         {
             string path = Folder + "W_" + ItemsMenu.ToPascal(item.id) + ".asset";
             var data = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
@@ -184,6 +203,7 @@ namespace SurvivalLife.EditorTools
             data.damage = Round(first.damage * LevelDamage[level - 1]);
             data.reloadTime = Round(first.reloadTime * LevelReload[level - 1]);
             data.spreadAngle = Round(first.spreadAngle * LevelSpread[level - 1]);
+            better?.Invoke(data);
             EditorUtility.SetDirty(data);
             return data;
         }
