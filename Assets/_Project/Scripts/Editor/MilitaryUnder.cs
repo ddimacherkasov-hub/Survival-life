@@ -39,7 +39,7 @@ namespace SurvivalLife.EditorTools
         private static ZombieZoneSpawner.Zone[] MilUnderZones() => new (string name, int count)[]
         {
             ("GenSouth", 4), ("Pumps", 5), ("GenEast", 4), ("HallSouth", 6), ("Tanks", 7), ("Lab", 7), ("Cells", 10), ("HallNorth", 6), ("Vent", 5), ("Radio", 5),
-        }.Select(z => IndZone("Under" + z.name, UnderRoom(z.name), z.count)).ToArray();
+        }.Select(z => IndZone("Under" + z.name, z.name == "Radio" ? Under(Rect.MinMaxRect(49.5f, 68f, 70f, 112f)) : UnderRoom(z.name), z.count)).ToArray(); // в запертой рубке зомби нет
 
         private static Material MilBlack()
         {
@@ -98,7 +98,9 @@ namespace SurvivalLife.EditorTools
             Column(-4f, 26f, 60f, 43f);
             Column(4f, 26f, 60f, 43f);
             Column(-36f, 68f, 112f);
-            Column(36f, 68f, 112f);
+            Column(36f, 68f, 112f, 103f); // дверь в рубку, где держат Нору
+            Row(96f, 36f, 48f);
+            Column(48f, 96f, 112f);
             for (float x = 14f; x < 69f; x += 8f)
                 if (Mathf.Abs(x - 38f) > 1f)
                     Column(x, 48f, 60f);
@@ -256,12 +258,13 @@ namespace SurvivalLife.EditorTools
             All(Tp + "Blower", (-44f, 100f));
             All(Tp + "BigPipe", (-62f, 80f));
             s.Air("FX_WorksVent", -47f, 1f, u + 96f);
-            // Рубка связи: здесь держали Нору
+            // Рубка связи, в углу за дверью в зал держат Нору
+            MilNoraCell(s, power, lampRoot);
             All(Ml + "Console", (44f, 109.6f), (50f, 109.6f), (62f, 109.6f));
             All(Ml + "Server", (56f, 110f), (66.6f, 104f), (66.6f, 98f));
-            All("OilDepot/Desk", (48f, 100f), (60f, 94f));
-            All(Tp + "Cabinet", (39f, 104f), (39f, 98f));
-            All(Ml + "Bunk", (41f, 78f));
+            All("OilDepot/Desk", (54f, 100f), (60f, 94f));
+            All(Tp + "Cabinet", (45.8f, 98.4f), (52f, 90f));
+            All(Ml + "Bunk", (41f, 78f), (45.4f, 108.6f));
             MilSevenHall(s, power, lampRoot);
 
             foreach (var (x, z) in new[]

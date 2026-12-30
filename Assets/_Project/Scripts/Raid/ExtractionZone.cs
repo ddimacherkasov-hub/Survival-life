@@ -138,6 +138,7 @@ namespace SurvivalLife.Raid
             {
                 rescue.TryRescue(player.position); // раньше опыта: награда за спасение входит в рейд
             }
+            FindAnyObjectByType<NoraRescue>()?.Leave();
         }
 
         private void AnimateRing()

@@ -142,6 +142,65 @@ namespace SurvivalLife.EditorTools
             root.gameObject.AddComponent<SevenHall>().SetupInEditor(seal, sealSpot, sign, breakers.ToArray(), SevenLamps, bulbs.ToArray(), MilLampOn, MilLampOff);
         }
 
+        /// <summary>
+        /// Рубка у зала изолятора: за сдвижной дверью стоит Нора (<see cref="NoraRescue"/>). Рубильник — на стене зала рядом с дверью,
+        /// включается, когда Седьмой упал.
+        /// </summary>
+        private static void MilNoraCell(WorksSite s, Transform power, Transform lampRoot)
+        {
+            const float u = MilUnderZ, doorZ = 103f;
+            const int lamp = 5;
+            var root = new GameObject("NoraRescue").transform;
+            root.SetParent(power, false);
+            root.position = new Vector3(36f, 0f, u + doorZ);
+            var door = new GameObject("Door").transform;
+            door.SetParent(root, false);
+            MilLoose(door, Ml + "BkSeal", root.position, 270f);
+            var plate = door.gameObject.AddComponent<BoxCollider>();
+            plate.center = new Vector3(0f, 1.6f, 0f);
+            plate.size = new Vector3(0.8f, 3.2f, 4f);
+            var hole = door.gameObject.AddComponent<NavMeshObstacle>();
+            hole.center = plate.center;
+            hole.size = plate.size;
+            hole.carving = true;
+
+            var at = new Vector3(35.2f, 0f, u + 98.6f);
+            var lever = new GameObject("NoraLever");
+            lever.transform.SetParent(root, false);
+            lever.transform.position = at;
+            MilLoose(lever.transform, Ml + "PowerBoard", at, 270f);
+            var solid = lever.AddComponent<BoxCollider>();
+            solid.center = new Vector3(0f, 1.1f, 0f);
+            solid.size = new Vector3(0.6f, 2.2f, 1.6f);
+            HoldSpot hold = lever.AddComponent<HoldSpot>().SetupInEditor(2.2f, 2.3f, 3.3f, 0f, false, 3.1f, "", "", new Vector3(-0.9f, 0f, 0f));
+            var bulbs = new[]
+            {
+                MilBulb(root, new Vector3(35.5f, 2.95f, u + 100.4f), new Vector3(0.2f, 0.26f, 0.5f), MilLampRed),
+                MilBulb(root, new Vector3(35.5f, 2.95f, u + 105.6f), new Vector3(0.2f, 0.26f, 0.5f), MilLampRed),
+            };
+            s.Lit(new Vector3(35.1f, 3.05f, u + 100.4f), 10f, new Color(1f, 0.74f, 0.30f), lamp, false);
+
+            var sign = new GameObject("Sign").transform;
+            sign.SetParent(root, false);
+            sign.position = at + new Vector3(-0.9f, 3.0f, 0f);
+            GameObject ropes = AssetDatabase.LoadAssetAtPath<GameObject>(ModelImportRules.PropsFolder + "/rescue_ropes.fbx");
+            GameObject bang = Object.Instantiate(ropes.transform.Find("Bang").gameObject, sign);
+            bang.transform.localPosition = Vector3.zero;
+            bang.transform.localScale *= 1.7f;
+            bang.GetComponent<Renderer>().sharedMaterial = GetOrCreateUnlitMaterial("RescueMarker", new Color(1f, 0.85f, 0.1f));
+
+            var stand = new GameObject("Stand").transform;
+            stand.SetParent(root, false);
+            stand.SetPositionAndRotation(new Vector3(40.4f, 0f, u + doorZ), Quaternion.Euler(0f, 270f, 0f));
+            s.Free.Add(Under(Rect.MinMaxRect(36f, 96f, 48f, 112f)));
+            root.gameObject.AddComponent<NoraRescue>().SetupInEditor(hold, door, bulbs, MilLampRed, GetOrCreateUnlitMaterial("MilLampAmber", new Color(1f, 0.74f, 0.20f)),
+                GetOrCreateUnlitMaterial("MilLampGreen", new Color(0.35f, 1f, 0.45f)), lamp, stand,
+                AssetDatabase.LoadAssetAtPath<Camp.SurvivorSettings>("Assets/_Project/Data/Survivors/SurvivorSettings.asset"), SurvivorsMenu.GetOrCreateLooks(),
+                AssetDatabase.LoadAssetAtPath<ItemData>("Assets/_Project/Data/Items/I_NailRifle.asset"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Arsenal/NailRifle.prefab"),
+                AssetDatabase.LoadAssetAtPath<ItemPickup>("Assets/_Project/Prefabs/P_ItemPickup.prefab"), sign);
+        }
+
         [MenuItem("Survival Life/Models/Setup Seven Data")]
         public static void SetupSevenData()
         {

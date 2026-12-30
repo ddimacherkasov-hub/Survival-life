@@ -2641,10 +2641,10 @@ quest.mil_voice.title	A voice from below
 quest.mil_voice.desc	Someone is calling on an old radio behind the locked depot. Reach it with the red card and listen. Nora needs parts and metal: gather them in the camp storage and hand them in.
 quest.mil_voice.record	<i>A note lowered to us on a wire through the vent. Nora's handwriting.</i>\n\n"The parts got here. I build in the evenings while the guards play cards. Rails, six cans and one nail: that is all it needs.\n\nThe company thinks I am fixing the isolation ward doors for them. I am. They just open the other way now.\n\nThe one behind the door is number seven. He is not evil, he has only forgotten everything except the chain. He fears water: on a wet floor the breakers shock him."
 quest.mil_seven.title	Number Seven
-quest.mil_seven.desc	Nora is behind the isolation ward, and the only way to her is through it. Start the three generators below and the door will open. There are breakers by the walls and puddles beside them: lure him into the water and the current strips his armor.
+quest.mil_seven.desc	Nora is locked up behind the isolation ward, and the only way to her is through it. Start the three generators below and the door will open. There are breakers by the walls and puddles beside them: lure him into the water and the current will knock his armor off.
 quest.mil_seven.record	<i>Willy, after the lower level.</i>\n\n"The tag has only a number. I asked Nora what his name was. She said the papers are blank, she had looked.\n\nThe other six never woke up. He did, and he waited for someone to come for him. I came.\n\nNora built the rifle right under the company's nose. She named it the Nail: to put an end to this story."
 quest.mil_home.title	Nora comes home
-quest.mil_home.desc	Nora is free, but she will not leave the Client's papers, and the company will be back for them. Set up an outpost at the base: Expeditions, Military Sector, the Outpost button. With our people on guard she will take everything and come to live on the farm. Only she can make energy cells for the Jolt and the Nail.
+quest.mil_home.desc	Nora is locked in the control room by the isolation hall. When Number Seven falls, a switch lights up at the east wall: it opens her door. Then lead her to any exit. She follows you and enemies will not touch her, just make it out alive yourself. If you die on the way, you will have to come for her again.
 quest.mil_home.record	<i>Sample shipping log. Nora carried it out under her jacket.</i>\n\n"Seven: success. Samples one through twelve shipped. To: Science Complex, main building. Recipient: the Client, in person."\n\n<i>In Nora's hand:</i> "There is no name anywhere. But now we know the address."
 comic.military_sector.1_1	THE LOWER LEVEL. FIRST WEEK OF THE OUTBREAK.
 comic.military_sector.1_2	Don't write a name. Write: Seven.
@@ -2658,7 +2658,7 @@ comic.military_sector.5_2	Everybody says that. Let's get out of here.
 comic.military_sector.6_1	BUT THE SAMPLES HAD ALREADY LEFT. FOR THE SCIENCE COMPLEX.
 comic.military_sector.6_2	Seven is lost. Prepare Eight.
 nora.name	Nora Kane
-ui.nora.arrived	Nora has come to the farm! Repairs are now {0}% cheaper. In the Workshop she makes energy cells for the Jolt and the Nail and can upgrade the guns themselves
+ui.nora.arrived	Nora now lives on the farm! Repairs are now {0}% cheaper. In the Workshop she makes energy cells for the Jolt and the Nail and can upgrade the guns themselves
 ui.pick.nora	Nora is needed on the farm
 ui.craft.engineer	Only Nora can do this. Bring her from the Military Sector: the quest "Nora comes home"
 ui.craft.engineer_short	Needs Nora
@@ -2675,3 +2675,15 @@ ui.weapon.cells	{0}. Loaded: {1} of {2}
 ui.weapon.cells_about	Only Nora makes energy cells, in the Workshop
 ui.raid.cells	Out of energy cells. Only Nora can make them: she is held in the Military Sector
 ui.raid.cells_nora	Out of energy cells. Nora will make more: the Workshop at the base, the ammo tab
+quest.stat.nora_home	Bring Nora out alive: {0}/{1}
+ui.map.legend.lever	Switch
+ui.raid.nora_lever	Someone is knocking on the door at the east wall. It is Nora! A switch lit up beside it: go there and hold it
+ui.raid.nora_lever_empty	A switch lit up at the east wall: it opens the room where Nora was held
+ui.raid.nora_free_1	Nora: "You stopped him? Alone? I heard it all through the wall"
+ui.raid.nora_free_2	Nora: "Thank you. I had stopped believing anyone would open that door"
+ui.raid.nora_free_gun	Nora: "Here, this is the Nail. Built it right under their noses. Hold, let it charge, then release"
+ui.raid.nora_free_has	Nora: "You already have the Nail? Good. Look after it, there is no other like it"
+ui.raid.nora_free_full	Your backpack is full: the Nail is at your feet
+ui.raid.nora_free_3	Nora: "Lead the way home. I am right behind you"
+ui.raid.nora_follow	Nora is following you. Enemies will not touch her, lead her to any exit
+ui.raid.nora_distance	NORA {0} m

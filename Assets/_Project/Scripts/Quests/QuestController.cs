@@ -258,7 +258,7 @@ namespace SurvivalLife.Quests
             };
             foreach (QuestGoal goal in quest.goals)
             {
-                state.baseline.Add(goal.type == QuestGoalType.Stat && !quest.hiddenUntilDone ? Session.GetStat(goal.stat) : 0);
+                state.baseline.Add(goal.type == QuestGoalType.Stat && !quest.hiddenUntilDone && !goal.ever ? Session.GetStat(goal.stat) : 0);
             }
             States.Add(state);
             Debug.Log("[Quests] Новое задание: " + quest.id);

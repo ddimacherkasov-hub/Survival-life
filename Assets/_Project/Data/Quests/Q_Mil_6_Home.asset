@@ -22,13 +22,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e0113c3cefa1406488e5cb51c6c71521, type: 2}
   afterFinale: 0
   goals:
-  - type: 11
+  - type: 2
     building: {fileID: 0}
     level: 1
     item: {fileID: 0}
     consume: 0
-    stat: 
-    locationId: military_sector
+    stat: nora_home
+    ever: 1
+    locationId: 
     count: 1
     easyCount: 0
     textKey: 

@@ -36,8 +36,9 @@ namespace SurvivalLife.UI
         private ExtractionZone[] zones;
         private ExtractionZone zone;
         private LowerLevel lower;
-        private Transform wayUp;
-        private Vector3 Goal => wayUp != null ? wayUp.position : zone.transform.position;
+        private Transform wayUp, nora;
+        private NoraRescue rescue;
+        private Vector3 Goal => nora != null ? nora.position : wayUp != null ? wayUp.position : zone.transform.position;
 
         private RectTransform canvasRect;
         private Camera cam;
@@ -57,6 +58,7 @@ namespace SurvivalLife.UI
             touch = FindAnyObjectByType<TouchControlsVisibility>(); // на ПК экранных кнопок нет — null
             bossBar = FindAnyObjectByType<BossHealthBar>();
             lower = FindAnyObjectByType<LowerLevel>();
+            rescue = FindAnyObjectByType<NoraRescue>();
             zones = FindObjectsByType<ExtractionZone>();
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
@@ -78,6 +80,7 @@ namespace SurvivalLife.UI
             }
             PickNearest();
             wayUp = lower != null ? lower.WayUp() : null; // в подземелье сначала к лифту
+            nora = rescue != null && wayUp != null ? rescue.Calling : null; // заперта и ждёт
             if (zone == null || arrow == null || cam == null)
             {
                 SetVisible(false);
@@ -150,7 +153,7 @@ namespace SurvivalLife.UI
                     ? Vector3.Distance(new Vector3(player.position.x, 0f, player.position.z),
                         new Vector3(Goal.x, 0f, Goal.z))
                     : 0f;
-                label.text = Loc.Format("ui.raid.exit_distance", Mathf.RoundToInt(meters));
+                label.text = Loc.Format(nora != null ? "ui.raid.nora_distance" : "ui.raid.exit_distance", Mathf.RoundToInt(meters));
             }
         }
 

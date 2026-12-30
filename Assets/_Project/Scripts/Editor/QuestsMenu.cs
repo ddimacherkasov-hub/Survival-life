@@ -419,12 +419,12 @@ namespace SurvivalLife.EditorTools
                 {
                     Id = "mil_seven", DevName = "База: Седьмой", File = "Q_Mil_5_Seven", Order = 224, Record = true, Requires = new[] { "mil_voice" }, RewardMood = 15f,
                     Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = "military_sector" } },
-                    Rewards = new[] { ("nail_rifle", 1), ("parts", 30) },
+                    Rewards = new[] { ("parts", 30) }, // «Гвоздь» отдаёт сама Нора (Raid/NoraRescue)
                 },
                 new Spec
                 {
                     Id = NoraAtHome.QuestId, DevName = "База: Нора дома", File = "Q_Mil_6_Home", Order = 225, Record = true, Requires = new[] { "mil_seven" }, RewardMood = 20f,
-                    Goals = new[] { new QuestGoal { type = QuestGoalType.OutpostAt, locationId = "military_sector" } },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = NoraAtHome.StatSaved, ever = true } },
                     Rewards = new[] { ("metal", 80), ("parts", 40), ("serum", 2) },
                 },
 

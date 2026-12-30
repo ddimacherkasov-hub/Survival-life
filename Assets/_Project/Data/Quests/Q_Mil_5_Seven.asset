@@ -33,8 +33,6 @@ MonoBehaviour:
     easyCount: 0
     textKey: 
   rewards:
-  - item: {fileID: 11400000, guid: b4e6e35ff3794b746a2e152d02159341, type: 2}
-    count: 1
   - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
     count: 30
   hiddenUntilDone: 0

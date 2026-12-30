@@ -45,7 +45,7 @@ namespace SurvivalLife.EditorTools
             ("survivor_1", "workshop", new[] { "Walter", "Greg", "Hank", "Roy", "Earl", "Dale", "Clyde" }),                 // механик
             ("survivor_2", "garden", new[] { "Annie", "Daisy", "Carol", "Molly", "Tina", "Rose", "June", "Sally" }),                 // фермерша
             ("survivor_3", "", new[] { "Eddie", "Leo", "Nick", "Pete", "Sam", "Ted", "Matt" }),                   // парень в худи
-            ("survivor_4", "infirmary", new[] { "Helen", "Jane", "Zoe", "Holly", "Ruth", "Christie", "Donna", "Nora", SurvivorState.NoraLook }),         // медсестра; Нора Кейн в своём наряде
+            ("survivor_4", "infirmary", new[] { "Helen", "Jane", "Zoe", "Holly", "Ruth", "Christie", "Donna", "Nora" }),         // медсестра
         };
 
         /// <summary>Бойцы: у каждого своя модель и своё имя (SurvivorSettings.fighters).</summary>
@@ -93,6 +93,18 @@ namespace SurvivalLife.EditorTools
                 {
                     looks.looks[i].trade = defaults[i].trade; // ассет старше рабочих мест
                 }
+            }
+            // Нора Кейн: своя модель, больше никто так не выглядит
+            SurvivorLooks.Look nora = looks.looks.Find(l => l.personal && l.names.Contains(SurvivorState.NoraLook));
+            if (nora == null)
+            {
+                looks.looks.ForEach(l => l.names.Remove(SurvivorState.NoraLook)); // раньше ходила в виде медсестры
+                nora = new SurvivorLooks.Look { names = new List<string> { SurvivorState.NoraLook }, trade = "workshop", personal = true };
+                looks.looks.Add(nora);
+            }
+            if (nora.skin == null)
+            {
+                nora.skin = LoadSkin(SurvivorState.NoraId);
             }
             foreach ((string skin, string name) in FighterLooks())
             {

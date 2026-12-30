@@ -87,6 +87,8 @@ namespace SurvivalLife.Quests
         public bool consume;
         [Tooltip("Stat: ключ счётчика (raids_survived, attacks, attacks_repelled, rescued, crafted, recruited, bosses...)")]
         public string stat;
+        [Tooltip("Stat: засчитать и то, что случилось до задания (событие бывает один раз)")]
+        public bool ever;
         [Tooltip("BossDefeated, OutpostAt: id локации (junkyard...)")]
         public string locationId;
         [Tooltip("Сколько нужно (штук, раз, суток, выживших)")]

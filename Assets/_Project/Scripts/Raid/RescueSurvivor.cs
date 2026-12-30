@@ -28,6 +28,7 @@ namespace SurvivalLife.Raid
         private const float WaitDistance = 28f;   // герой убежал далеко — ждёт на месте
         private const float CallRadius = 22f;     // ближе — «Помогите!»
         private const float FreeNoise = 12f;
+        private const float LostDistance = 24f, LostSeconds = 1.5f, BackDistance = 17f; // Нора: догоняет, если отстала
 
         private float freeTime = 3f;
         private float maxHealth = 80f;
@@ -41,6 +42,7 @@ namespace SurvivalLife.Raid
         private ResidentFigure figure;
         private float risenAt;
         private bool resting;
+        private float lostFor;
         private Transform marker;
         private float markerBaseY;
 
@@ -56,6 +58,12 @@ namespace SurvivalLife.Raid
         public float FreeProgress => freeTime > 0f ? Mathf.Clamp01(elapsed / freeTime) : 1f;
         public Health Health => health;
 
+        /// <summary>Нора: враги её не трогают, погибнуть и потеряться она не может.</summary>
+        public bool Safe { get; set; }
+
+        /// <summary>Заперта: сама не освободится, сколько рядом ни стой. Поворачивается к герою.</summary>
+        public bool Locked { get; set; }
+
         /// <summary>Пока молчит (урок на ферме: до него ещё не дошло дело).</summary>
         public bool Quiet { get; set; }
 
@@ -68,7 +76,7 @@ namespace SurvivalLife.Raid
         public bool PlayerFreeing => state == State.Captive && elapsed > 0f;
 
         /// <summary>Отстал: герой ушёл дальше, чем он идёт следом.</summary>
-        public bool IsWaiting => state == State.Following && FlatDistanceToPlayer() > WaitDistance;
+        public bool IsWaiting => state == State.Following && !Safe && FlatDistanceToPlayer() > WaitDistance;
 
         public void Init(Transform playerTransform, SurvivorState person, ResidentFigure look, Transform markerRoot,
             float hp, float freeSeconds, float moveSpeed)
@@ -129,6 +137,14 @@ namespace SurvivalLife.Raid
 
         private void TickCaptive()
         {
+            if (Locked)
+            {
+                if (player != null && FlatDistanceToPlayer() <= CallRadius)
+                {
+                    TurnTo(player.position);
+                }
+                return;
+            }
             bool heroAlive = playerHealth == null || playerHealth.IsAlive;
             if (player != null && heroAlive && FlatDistanceToPlayer() <= FreeRadius)
             {
@@ -144,13 +160,20 @@ namespace SurvivalLife.Raid
             }
         }
 
+        /// <summary>Дверь открыта: идёт за героем. Верёвок на ней нет, вставать не нужно.</summary>
+        public void Follow()
+        {
+            Locked = false;
+            Free();
+        }
+
         private void Free()
         {
             state = State.Following;
             elapsed = freeTime;
-            health.enabled = true;
-            risenAt = Time.time + RiseTime;
-            if (figure != null)
+            health.enabled = !Safe;
+            risenAt = Safe ? 0f : Time.time + RiseTime;
+            if (figure != null && !Safe)
             {
                 figure.Untie();
             }
@@ -167,7 +190,10 @@ namespace SurvivalLife.Raid
             {
                 Debug.LogWarning("[Rescue] Нет NavMesh рядом с выжившим — пойдёт без него", this);
             }
-            NoiseEvents.Emit(transform.position, FreeNoise);
+            if (!Safe)
+            {
+                NoiseEvents.Emit(transform.position, FreeNoise);
+            }
             Freed?.Invoke();
         }
 
@@ -179,7 +205,11 @@ namespace SurvivalLife.Raid
             }
             float distance = FlatDistanceToPlayer();
             Vector3 heroPos = player.position;
-            resting = distance > WaitDistance || distance <= (resting ? CatchUpDistance : FollowDistance);
+            if (Safe && CatchUp(distance))
+            {
+                return;
+            }
+            resting = distance > WaitDistance && !Safe || distance <= (resting ? CatchUpDistance : FollowDistance);
             float pace = Mathf.Lerp(Mathf.Min(SlowSpeed, speed), speed, Mathf.InverseLerp(FollowDistance, RunDistance, distance));
 
             if (agent.enabled && agent.isOnNavMesh)
@@ -203,12 +233,34 @@ namespace SurvivalLife.Raid
                 transform.position += dir.normalized * pace * Time.deltaTime;
             }
 
-            Vector3 look = heroPos - transform.position;
+            if (resting && distance <= WaitDistance)
+            {
+                TurnTo(heroPos);
+            }
+        }
+
+        private void TurnTo(Vector3 target)
+        {
+            Vector3 look = target - transform.position;
             look.y = 0f;
-            if (look.sqrMagnitude > 0.01f && resting && distance <= WaitDistance)
+            if (look.sqrMagnitude > 0.01f)
             {
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), 540f * Time.deltaTime);
             }
+        }
+
+        /// <summary>Отстала так, что её не видно (дверь, толпа): догоняет сразу, выходит из-за края экрана.</summary>
+        private bool CatchUp(float distance)
+        {
+            lostFor = distance > LostDistance ? lostFor + Time.deltaTime : 0f;
+            if (lostFor < LostSeconds || !agent.enabled)
+            {
+                return false;
+            }
+            lostFor = 0f;
+            Vector3 back = (transform.position - player.position).normalized * BackDistance;
+            back.y = 0f;
+            return NavMesh.SamplePosition(player.position + back - Vector3.up, out NavMeshHit hit, 6f, NavMesh.AllAreas) && agent.Warp(hit.position);
         }
 
         private void OnDied()

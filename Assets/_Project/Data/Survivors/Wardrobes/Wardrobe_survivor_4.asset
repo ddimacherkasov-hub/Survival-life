@@ -214,27 +214,3 @@ MonoBehaviour:
       color: {r: 0.5137255, g: 0.28235295, b: 0.2509804, a: 1}
       pattern: 0
       second: {r: 1, g: 1, b: 1, a: 1}
-  - name: NoraKane
-    parts:
-    - dyed: 1
-      color: {r: 0.658824, g: 0.372549, b: 0.168627, a: 1}
-      pattern: 0
-      second: {r: 1, g: 1, b: 1, a: 1}
-    - dyed: 1
-      color: {r: 0.2, g: 0.25098, b: 0.309804, a: 1}
-      pattern: 0
-      second: {r: 1, g: 1, b: 1, a: 1}
-    - dyed: 1
-      color: {r: 0.454902, g: 0.219608, b: 0.164706, a: 1}
-      pattern: 0
-      second: {r: 1, g: 1, b: 1, a: 1}
-    - dyed: 1
-      color: {r: 0.2, g: 0.25098, b: 0.309804, a: 1}
-      pattern: 0
-      second: {r: 1, g: 1, b: 1, a: 1}
-    thing: 
-    thingCloth:
-      dyed: 1
-      color: {r: 0.247059, g: 0.227451, b: 0.2, a: 1}
-      pattern: 0
-      second: {r: 1, g: 1, b: 1, a: 1}

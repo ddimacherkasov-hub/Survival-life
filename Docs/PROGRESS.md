@@ -17,13 +17,23 @@ _Обновлено: 30.12.2026. Коротко, что нового, — [`CHAN
 - [x] **Шаги по поверхностям** (30.12, ddimacherkasov-hub; одобрено, на GitHub). Описание и таблица «где какие шаги» — `02_Design/Sound.md`, «Шаги по поверхностям».
   - Работает и на базе (LoGGerty): земля и трава во дворе, доски в Доме. Сцена базы не менялась.
   - Проверено замером, на слух ещё нет. Не проверено на телефоне и в готовой сборке.
-- [ ] **Военский сектор** (30.12, ddimacherkasov-hub; **ещё не на GitHub, ждёт одобрения**). Описание — `02_Design/Locations_and_Bosses.md`, «8», история и задания — `03_Story/Story_and_Quests.md`, числа — `Balance.md`. Тексты комикса — `03_Story/Comic_Seven.md`, рисунки делает ddimacherkasov-hub.
+- [x] **Военский сектор** (30.12, ddimacherkasov-hub; одобрено, на GitHub, но ниже есть список непроверенного). Описание — `02_Design/Locations_and_Bosses.md`, «8», история и задания — `03_Story/Story_and_Quests.md`, числа — `Balance.md`. Тексты комикса — `03_Story/Comic_Seven.md`, рисунки делает ddimacherkasov-hub.
   - Модели Седьмого, грузовика, бронемашины, «Разряда» и «Гвоздя» из Meshy дал ddimacherkasov-hub, облегчены для игры. Остальное собрано кодом, звуки из прежних CC0-записей (`Audio/SOURCES.md`).
   - id `military_sector`, врагов, заданий `mil_…` и счётчики — в `CLAUDE.md`, не менять. Версия сохранения прежняя (48), старые открываются.
   - Общее для всех рейдов: дождь падает на предметы, а не сквозь стены; лучи и молнии с мягкими краями; магазин выходит при перезарядке у стволов, где он отдельный.
+  - Нора: своя модель (`nora_kane`, из Meshy от ddimacherkasov-hub) и спасение после Седьмого (`Raid/NoraRescue.cs`); описание — `Story_and_Quests.md`, «Спасение Норы».
   - Энергоячейки (`ammo_cell`): заряды «Разряда» и «Гвоздя», делает только Нора. «Разряд» уже на GitHub стреляет дробью, после пуша у всех перейдёт на ячейки. Описание — `Balance.md`, «Энергоячейки».
-  - **Сказать LoGGerty**, файлы зоны базы: `NoraAtHome.cs` (новый), `SurvivorState.cs`, `SurvivorController.cs`, `SurvivorPick.cs`, `SurvivorLooks.cs`, `SurvivorSettings.cs`, `CampState.cs`, `CampController.cs`, `CampController.Defense.cs`, `CampController.Fence.cs`, `BuildingData.cs`, `DailyQuests.cs`, `CraftWindow.cs`, `PersonPicker.cs`, `TrophyWindow.cs`, `TutorialGuide.cs`, `BuildingsMenu.cs`, `SurvivorsMenu.cs`, `WardrobeMenu.cs`, `QuestsMenu.cs`, `B_Workshop.asset`, `ExpeditionSettings.asset`. Сцена базы не менялась.
-  - Не проверено на телефоне и в готовой сборке, звуки не слушали ушами.
+  - **Сказать LoGGerty**, файлы зоны базы: `NoraAtHome.cs` (новый), `SurvivorState.cs`, `SurvivorController.cs`, `SurvivorPick.cs`, `SurvivorLooks.cs`, `SurvivorSettings.cs`, `CampState.cs`, `CampController.cs`, `CampController.Defense.cs`, `CampController.Fence.cs`, `BuildingData.cs`, `QuestData.cs`, `QuestController.cs` (цель `ever`: считать и то, что было до задания), `DailyQuests.cs`, `CraftWindow.cs`, `PersonPicker.cs`, `TrophyWindow.cs`, `TutorialGuide.cs`, `BuildingsMenu.cs`, `SurvivorsMenu.cs`, `WardrobeMenu.cs`, `QuestsMenu.cs`, `B_Workshop.asset`, `ExpeditionSettings.asset`. Сцена базы не менялась.
+  - **Что проверить** (отправили раньше проверок: у ddimacherkasov-hub отключили свет):
+    - [ ] дорога с Норой от зала Седьмого до лифта и выхода, лифт забирает её с собой;
+    - [ ] вышли живыми: Нора сразу живёт на ферме, задание «Нора дома» выполняется, она работает в Мастерской;
+    - [ ] герой погиб по дороге: в следующем рейде Нора снова заперта, второй «Гвоздь» не даёт, если он уже есть;
+    - [ ] старые сохранения открываются, в них нет второй Норы;
+    - [ ] телефон и готовая сборка;
+    - [ ] звуки на слух;
+    - [ ] инструменты на поясе Норы: сейчас похожи на мятую бумагу, замена начата;
+    - [ ] на карте подземелья и в карте шагов может не быть новой рубки Норы: **Maps → Render Open Raid Scene**, **Sound → Build Step Maps**.
+  - Проверено в игре: рубильник молчит, пока Седьмой жив, после победы открывает дверь, Нора благодарит, отдаёт один заряженный «Гвоздь» и идёт следом до коридора.
 - [x] **История и задания завода** (30.12, ddimacherkasov-hub; одобрено, на GitHub). Описание — `03_Story/Story_and_Quests.md`, «Завод». Тексты комикса — `03_Story/Comic_Last_Shift.md`, рисунки делает ddimacherkasov-hub.
   - id заданий `works_…` и счётчики `works_pages`, `works_page:0..2` не менять. Версия сохранения прежняя (48).
   - Файлы зоны базы (LoGGerty): `QuestController.cs`, `QuestData.cs`, `QuestsMenu.cs` — новая цель `OutpostAt` (держать аванпост на локации).

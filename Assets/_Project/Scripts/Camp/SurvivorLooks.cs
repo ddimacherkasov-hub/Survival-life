@@ -35,6 +35,8 @@ namespace SurvivalLife.Camp
             public string trade;
             [Tooltip("Боец: так выглядят только те, чьё имя в списке. Человек с незнакомым именем его лица не получит")]
             public bool fighter;
+            [Tooltip("Только для тех, чьё имя в списке: человеку с незнакомым именем не достанется (Нора)")]
+            public bool personal;
             [Tooltip("Наряды этой модели, у каждого имени свой; пусто — все одеты одинаково")]
             public Wardrobe wardrobe;
         }
@@ -101,7 +103,7 @@ namespace SurvivalLife.Camp
                 }
             }
             int sum = Hash(survivor);
-            List<Look> common = looks.FindAll(l => !l.fighter);
+            List<Look> common = looks.FindAll(l => !l.fighter && !l.personal);
             return common.Count > 0 ? common[sum % common.Count] : null;
         }
 

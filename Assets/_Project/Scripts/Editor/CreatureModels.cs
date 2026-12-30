@@ -84,6 +84,7 @@ namespace SurvivalLife.EditorTools
             ["survivor_3"] = new Creature { Height = 2.25f, RunSpeed = 2.2f, Controller = "AC_Survivor3", Resident = true, SilhouetteBias = 2.2f },
             ["survivor_4"] = new Creature { Height = 2.15f, RunSpeed = 2.2f, Controller = "AC_Survivor4", Resident = true, SilhouetteBias = 2.2f },
             // Бойцы: военный, военная, полицейский, полицейская. Ещё целятся и стреляют в ночном бою (Aim, Fire)
+            ["nora_kane"] = new Creature { Height = 2.15f, RunSpeed = 2.2f, Controller = "AC_NoraKane", Resident = true, SilhouetteBias = 2.2f }, // Нора Кейн, Camp/NoraAtHome
             ["fighter_1"] = new Creature { Height = 2.35f, RunSpeed = 2.2f, Controller = "AC_Fighter1", Resident = true, SilhouetteBias = 2.2f },
             ["fighter_2"] = new Creature { Height = 2.2f, RunSpeed = 2.2f, Controller = "AC_Fighter2", Resident = true, SilhouetteBias = 2.2f },
             ["fighter_3"] = new Creature { Height = 2.32f, RunSpeed = 2.2f, Controller = "AC_Fighter3", Resident = true, SilhouetteBias = 2.2f },
