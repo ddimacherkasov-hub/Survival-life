@@ -118,8 +118,9 @@ namespace SurvivalLife.EditorTools
                 }
             }
             used.ExceptWith(new[] { "brute", "larva", "zombie", "raider" }); // это id зомби и вид врага, не звуки
-            foreach (string ground in new[] { "dirt", "grass", "concrete" })
+            foreach (string ground in StepGround.Names)
             {
+                used.Add("step_" + ground);
                 used.Add("step_zombie_" + ground);
                 used.Add("step_raider_" + ground);
             }
@@ -257,9 +258,9 @@ namespace SurvivalLife.EditorTools
                 case "loop_chainsaw_cut": cue.volume = 0.4f; break;
                 case "stomp": cue.volume = 0.9f; cue.minDistance = 9f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "acid_geyser": cue.minDistance = 7f; break;
-                case "step_zombie_dirt": case "step_zombie_grass": case "step_zombie_concrete":
+                case { } when id.StartsWith("step_zombie_"):
                     Set(cue, 0.75f, 2.5f, 22f, 0f, 6, 190); cue.pitch = new Vector2(0.92f, 1.08f); break;
-                case "step_raider_dirt": case "step_raider_grass": case "step_raider_concrete":
+                case { } when id.StartsWith("step_raider_"):
                     Set(cue, 0.75f, 2.5f, 26f, 0f, 6, 185); cue.pitch = new Vector2(0.95f, 1.06f); break;
                 case "step_larva": Set(cue, 0.6f, 2f, 16f, 0f, 6, 190); cue.pitch = new Vector2(0.9f, 1.12f); break;
                 case "step_boss": cue.volume = 0.6f; cue.minDistance = 7f; cue.maxDistance = 32f; cue.priority = 50; break;

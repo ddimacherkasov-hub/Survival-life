@@ -31,6 +31,8 @@ namespace SurvivalLife.Audio
         private Vector3 lastPosition;
         private float walked;
         private string steps = "step_dirt";
+        private StepGround ground; // что под ногами в каждой точке сцены
+        private Camp.LivingRooms rooms;
         private Camp.DayCycle day;
 
         private WeaponData lastWeapon;
@@ -102,6 +104,8 @@ namespace SurvivalLife.Audio
             LocationSound place = library == null ? null
                 : scene == SceneKind.Raid ? library.ForLocation(SoundScene.LocationId) : library.baseCamp;
             steps = place != null ? place.steps : "step_dirt";
+            ground = movement != null ? StepGround.Load(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name) : null;
+            rooms = scene == SceneKind.Base ? FindAnyObjectByType<Camp.LivingRooms>() : null;
             if (movement == null)
             {
                 return;
@@ -176,8 +180,31 @@ namespace SurvivalLife.Audio
             if (walked >= length)
             {
                 walked -= length;
-                bool snow = day != null && day.WeatherAmount(Camp.SeasonWeather.Snow) > 0.5f;
-                SoundPlayer.PlayAt(snow ? "step_snow" : steps, position);
+                Step(position);
+            }
+        }
+
+        private void Step(Vector3 position)
+        {
+            if (rooms != null && rooms.HeroInside)
+            {
+                SoundPlayer.PlayAt("step_wood", position); // пол Дома — доски, в палатке — настил
+                return;
+            }
+            if (day != null && day.WeatherAmount(Camp.SeasonWeather.Snow) > 0.5f)
+            {
+                SoundPlayer.PlayAt("step_snow", position);
+                return;
+            }
+            if (ground == null || !ground.TryGet(position, out StepSurface surface, out bool roof))
+            {
+                SoundPlayer.PlayAt(steps, position);
+                return;
+            }
+            SoundPlayer.PlayAt("step_" + StepGround.Names[(int)surface], position);
+            if (day == null && RaidConditions.Current.Weather == RaidWeather.Rain && !roof && surface != StepSurface.Water)
+            {
+                SoundPlayer.PlayAt("step_water", position, 0.4f); // мокро: поверх обычного шага тихий всплеск
             }
         }
 

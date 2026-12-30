@@ -35,8 +35,11 @@ namespace SurvivalLife.Audio
         private Camera cam;
         private NightBattleView battle;
         private SceneKind scene;
-        private string zombieCue;
-        private string raiderCue;
+        // По одному звуку на поверхность; первый — на случай, если карты сцены нет
+        private readonly SoundCue[] zombieCues = new SoundCue[StepGround.Names.Length];
+        private readonly SoundCue[] raiderCues = new SoundCue[StepGround.Names.Length];
+        private SoundCue zombieCue, raiderCue, larvaCue;
+        private StepGround ground;
         private float nextChoose;
 
         private void Awake()
@@ -62,21 +65,36 @@ namespace SurvivalLife.Audio
             LocationSound place = library == null ? null
                 : scene == SceneKind.Raid ? library.ForLocation(SoundScene.LocationId)
                 : scene == SceneKind.Base ? library.baseCamp : null;
-            string ground = place != null ? place.steps : "step_dirt";
-            zombieCue = CueFor(library, ground, "zombie");
-            raiderCue = CueFor(library, ground, "raider");
+            string usual = place != null ? place.steps : "step_dirt";
+            usual = usual.Substring(usual.LastIndexOf('_') + 1);
+            zombieCue = CueFor(library, usual, "zombie");
+            raiderCue = CueFor(library, usual, "raider");
+            larvaCue = library != null ? library.Find("step_larva") : null;
+            for (int i = 0; i < StepGround.Names.Length; i++)
+            {
+                zombieCues[i] = CueFor(library, StepGround.Names[i], "zombie");
+                raiderCues[i] = CueFor(library, StepGround.Names[i], "raider");
+            }
+            ground = place != null ? StepGround.Load(SceneManager.GetActiveScene().name) : null;
         }
 
-        /// <summary>step_grass героя → step_zombie_grass врага; такой земли нет — шаги по грунту.</summary>
-        private static string CueFor(SoundLibrary library, string ground, string who)
+        /// <summary>Металл → step_zombie_metal; такого звука нет — шаги по грунту.</summary>
+        private static SoundCue CueFor(SoundLibrary library, string surface, string who) =>
+            library == null ? null : library.Find("step_" + who + "_" + surface) ?? library.Find("step_" + who + "_dirt");
+
+        private SoundCue CueOf(EnemyFeet feet)
         {
-            string prefix = "step_" + who + "_";
-            string cue = prefix + ground.Substring(ground.LastIndexOf('_') + 1);
-            return library != null && library.Find(cue) != null ? cue : prefix + "dirt";
+            if (feet.Kind == StepKind.Larva)
+            {
+                return larvaCue;
+            }
+            bool raider = feet.Kind == StepKind.Raider;
+            if (ground == null || !ground.TryGet(feet.Position, out StepSurface surface, out _))
+            {
+                return raider ? raiderCue : zombieCue;
+            }
+            return (raider ? raiderCues : zombieCues)[(int)surface];
         }
-
-        private SoundCue CueOf(SoundLibrary library, EnemyFeet feet) => library.Find(
-            feet.Kind == StepKind.Raider ? raiderCue : feet.Kind == StepKind.Larva ? "step_larva" : zombieCue);
 
         /// <summary>На базе «уши» — центр экрана, а не герой, и ограда от них далеко: шаги слышны с большего расстояния.</summary>
         private float Reach(SoundLibrary library) => battle != null ? library.stepBaseReach : 1f;
@@ -161,7 +179,7 @@ namespace SurvivalLife.Audio
 
         private void Consider(SoundLibrary library, EnemyFeet feet)
         {
-            SoundCue cue = CueOf(library, feet);
+            SoundCue cue = CueOf(feet);
             if (cue == null)
             {
                 return;
@@ -211,7 +229,7 @@ namespace SurvivalLife.Audio
 
         private void Play(SoundLibrary library, EnemyFeet feet, int rank)
         {
-            SoundCue cue = CueOf(library, feet);
+            SoundCue cue = CueOf(feet);
             if (cue == null)
             {
                 return;
