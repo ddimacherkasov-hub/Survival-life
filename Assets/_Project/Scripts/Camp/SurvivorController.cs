@@ -200,7 +200,7 @@ namespace SurvivalLife.Camp
             for (int i = State.survivors.Count - 1; i >= 0; i--)
             {
                 SurvivorState survivor = State.survivors[i];
-                if (survivor.mood >= settings.leaveMoodThreshold || survivor.IsGrandpa) // дед никуда не уйдёт
+                if (survivor.mood >= settings.leaveMoodThreshold || survivor.StaysHome) // дед и Нора никуда не уйдут
                 {
                     if (survivor.lowMoodSinceUtcTicks != 0)
                     {

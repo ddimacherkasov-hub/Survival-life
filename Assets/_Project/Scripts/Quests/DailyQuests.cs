@@ -242,7 +242,7 @@ namespace SurvivalLife.Quests
                     return false;
                 case DailyNeed.Expedition:
                     if (expeditions == null || expeditions.MaxExpeditions <= 0 ||
-                        !Session.Camp.survivors.Exists(s => s != null && !s.IsGrandpa && !s.IsOutpost))
+                        !Session.Camp.survivors.Exists(s => s != null && !s.StaysHome && !s.IsOutpost))
                     {
                         return false;
                     }

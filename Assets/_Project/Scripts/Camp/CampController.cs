@@ -31,6 +31,8 @@ namespace SurvivalLife.Camp
         BuildersBusy,
         /// <summary>Застава: откроется после финала истории деда.</summary>
         FinaleLocked,
+        /// <summary>Рецепт умеет только инженер, а Норы в лагере ещё нет.</summary>
+        EngineerNeeded,
     }
 
     public struct BuildCheckResult
@@ -424,6 +426,10 @@ namespace SurvivalLife.Camp
             {
                 return new BuildCheckResult(BuildCheck.Requirement,
                     new BuildingRequirement { building = lot.Building, level = recipe.minLevel });
+            }
+            if (recipe.needsEngineer && !NoraAtHome.IsHere)
+            {
+                return new BuildCheckResult(BuildCheck.EngineerNeeded);
             }
             LotState state = GetState(lot);
             if (lot.IsConstructing || (state != null && state.HasCraft))

@@ -429,7 +429,8 @@ namespace SurvivalLife.UI
         {
             row.Root.SetActive(true);
             BuildCheckResult check = camp.CanCraft(lot, recipe);
-            bool locked = check.Code == BuildCheck.Requirement;
+            bool noEngineer = check.Code == BuildCheck.EngineerNeeded;
+            bool locked = noEngineer || check.Code == BuildCheck.Requirement;
             ItemData gun = recipe.Dismantles;
             ItemData item = gun != null ? gun : recipe.output; // разборка: в строке — сам ствол, ниже — что из него выйдет
             ItemIcon.Beside(row.Name, item, 48f);
@@ -456,7 +457,8 @@ namespace SurvivalLife.UI
             }
             if (locked)
             {
-                builder.Append(UiFormat.Warning(Loc.Format("ui.craft.locked", Loc.Get(lot.Building.nameKey), recipe.minLevel)));
+                builder.Append(UiFormat.Warning(noEngineer ? Loc.Get("ui.craft.engineer")
+                    : Loc.Format("ui.craft.locked", Loc.Get(lot.Building.nameKey), recipe.minLevel)));
             }
             else if (gun != null)
             {
@@ -474,7 +476,7 @@ namespace SurvivalLife.UI
             row.Make.interactable = check.Ok && shownNear;
             // Недоступная кнопка — серая (стандартное затемнение почти не видно на зелёном)
             row.Make.image.color = row.Make.interactable ? makeColor : makeDisabledColor;
-            SetText(row.MakeLabel, locked
+            SetText(row.MakeLabel, noEngineer ? Loc.Get("ui.craft.engineer_short") : locked
                 ? Loc.Format("ui.craft.level_short", recipe.minLevel)
                 : Loc.Get(check.Code == BuildCheck.LotBusy ? "ui.craft.busy" : gun != null ? "ui.craft.dismantle"
                     : recipe.upgradeFrom != null ? "ui.craft.upgrade" : "ui.craft.make"));

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_Mil_1_Waybill
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: mil_waybill
+  devName: "\u0411\u0430\u0437\u0430: \u043D\u0430\u043A\u043B\u0430\u0434\u043D\u0430\u044F"
+  titleKey: quest.mil_waybill.title
+  descriptionKey: quest.mil_waybill.desc
+  kind: 0
+  order: 220
+  requires:
+  - {fileID: 11400000, guid: 5dde9b16d248e534e94bbb305e101743, type: 2}
+  afterFinale: 0
+  goals:
+  - type: 2
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: raids_survived:military_sector
+    locationId: 
+    count: 1
+    easyCount: 0
+    textKey: 
+  rewards:
+  - item: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
+    count: 40
+  - item: {fileID: 11400000, guid: 80a0f6a01affa8a48b7f84299c183872, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
+    count: 2
+  hiddenUntilDone: 0
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 8
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 0
+  contractLocationId: 
+  requiresBossDefeated: 0
+  daily: 0
+  dailySlot: 0
+  dailyNeed: 0
+  dailyWeight: 1
+  rewardMood: 0
+  failMood: 0

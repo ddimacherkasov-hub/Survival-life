@@ -277,6 +277,20 @@ namespace SurvivalLife.Camp
 
         // ---------- Починка ----------
 
+        /// <summary>Во сколько раз дешевле починка: смекалка управляющего и Нора в лагере.</summary>
+        private float RepairDiscount
+        {
+            get
+            {
+                float price = 1f - ManagerBonus(SurvivorStat.Wits);
+                if (NoraAtHome.IsHere && survivorSettings != null)
+                {
+                    price *= 1f - survivorSettings.noraRepairDiscount;
+                }
+                return price;
+            }
+        }
+
         /// <summary>Цена починки: доля цены уровня, пропорционально поломке (каждый ресурс — с округлением вверх).
         /// Боезапас турели (патроны, топливо огнемёта) в починку не входит.</summary>
         public List<ItemStack> RepairCost(BuildingLot lot)
@@ -292,7 +306,7 @@ namespace SurvivalLife.Camp
             {
                 return cost;
             }
-            float factor = (attackSettings != null ? attackSettings.repairCostFactor : 0.3f) * fraction * (1f - ManagerBonus(SurvivorStat.Wits));
+            float factor = (attackSettings != null ? attackSettings.repairCostFactor : 0.3f) * fraction * RepairDiscount;
             foreach (ItemStack stack in level.cost)
             {
                 int count = Mathf.CeilToInt(stack.count * factor - 0.001f);

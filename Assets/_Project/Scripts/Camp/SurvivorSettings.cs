@@ -115,6 +115,12 @@ namespace SurvivalLife.Camp
         public int grandpaAim = 6;
         public int grandpaWits = 9;
         public int grandpaEndurance = 4;
+        [Header("Нора Кейн, инженер (после «Военского сектора»): статы и скидка на починку")]
+        public int noraStrength = 3;
+        public int noraAim = 4;
+        public int noraWits = 10;
+        public int noraEndurance = 5;
+        [Range(0f, 0.9f)] public float noraRepairDiscount = 0.25f;
         [Tooltip("Дед в лагере: интервал сигналов вышки ×")]
         [Range(0.1f, 1f)] public float grandpaRadioFactor = 0.7f;
         [Tooltip("Дедовы наушники на складе (деда отпустили / не спасли): интервал сигналов ×")]

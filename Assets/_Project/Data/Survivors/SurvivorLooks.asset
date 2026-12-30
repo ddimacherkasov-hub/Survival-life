@@ -60,6 +60,7 @@ MonoBehaviour:
     - Christie
     - Donna
     - Nora
+    - NoraKane
     trade: infirmary
     fighter: 0
     wardrobe: {fileID: 11400000, guid: 4d1b6ecf8eb353548b96109a0a8ed780, type: 2}

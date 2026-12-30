@@ -164,6 +164,7 @@ namespace SurvivalLife.EditorTools
                 Of("Christie", Dye(0x914943, ClothPattern.Plaid, 0xCCBFAA), Dye(0xC5BFB4), Dye(0x44332C), Dye(0x445067)).With("Bag", 0x5A6049),
                 Of("Donna", Dye(0xC5BFB4, ClothPattern.Stripes, 0x496D70), Dye(0x496D70), Dye(0x302F32), Dye(0x555458)),
                 Of("Nora", Dye(0x725B79), Dye(0xA5B4AD), Dye(0x8A6D4F), Dye(0xA5B4AD)).With("Bag", 0x834840),
+                Of("NoraKane", Dye(0xA85F2B), Dye(0x33404F), Dye(0x74382A), Dye(0x33404F)), // Нора Кейн: заводская роба
             },
         };
     }

@@ -67,8 +67,17 @@ namespace SurvivalLife.Camp
 
         public bool IsGrandpa => id == GrandpaId;
 
+        /// <summary>id Норы Кейн (NoraAtHome) и имя её наряда в SurvivorLooks.</summary>
+        public const string NoraId = "nora_kane";
+        public const string NoraLook = "NoraKane";
+
+        public bool IsNora => id == NoraId;
+
+        /// <summary>Дед и Нора: живут на ферме насовсем, кровать не занимают, за ворота не ходят.</summary>
+        public bool StaysHome => IsGrandpa || IsNora;
+
         /// <summary>Имя на языке игры.</summary>
-        public string DisplayName => IsGrandpa ? Localization.Loc.Get("grandpa.name") : SurvivorNames.Show(name);
+        public string DisplayName => IsGrandpa ? Localization.Loc.Get("grandpa.name") : IsNora ? Localization.Loc.Get("nora.name") : SurvivorNames.Show(name);
 
         public bool HasJob => !string.IsNullOrEmpty(job);
 

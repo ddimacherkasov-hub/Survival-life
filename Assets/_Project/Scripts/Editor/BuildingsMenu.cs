@@ -118,6 +118,8 @@ namespace SurvivalLife.EditorTools
             public string From;
             /// <summary>Вторая вещь на выходе (разборка оружия).</summary>
             public (string id, int count) Extra;
+            /// <summary>Только с Норой в лагере.</summary>
+            public bool Engineer;
         }
 
         private static (string, int)[] C(params (string, int)[] cost) => cost;
@@ -139,6 +141,14 @@ namespace SurvivalLife.EditorTools
         {
             RecipeSpec recipe = R(CraftCategory.Upgrade, "upgrade_" + item + "_" + level, item + "_" + level, 1, time, minLevel, cost);
             recipe.From = level == 2 ? item : item + "_" + (level - 1);
+            return recipe;
+        }
+
+        /// <summary>То же, но работу делает Нора: без неё рецепт закрыт.</summary>
+        private static RecipeSpec UpByEngineer(string item, int level, float time, int minLevel, params (string, int)[] cost)
+        {
+            RecipeSpec recipe = Up(item, level, time, minLevel, cost);
+            recipe.Engineer = true;
             return recipe;
         }
 
@@ -318,6 +328,9 @@ namespace SurvivalLife.EditorTools
                         Up("battle_rifle", 2, 360f, 4, ("assault_rifle_fragment", 3), ("metal", 24), ("parts", 14)),
                         Up("battle_rifle", 3, 540f, 4, ("assault_rifle_fragment", 4), ("metal", 34), ("parts", 20)),
                         Up("grenade_launcher", 2, 540f, 4, ("assault_rifle_fragment", 3), ("rifle_fragment", 3), ("metal", 40), ("parts", 25)),
+                        // Опытные стволы: по одному улучшению, делает Нора
+                        UpByEngineer("arc_shotgun", 2, 480f, 4, ("metal", 40), ("parts", 30), ("fuel", 10)),
+                        UpByEngineer("nail_rifle", 2, 600f, 4, ("rifle_fragment", 4), ("metal", 50), ("parts", 35)),
                         // Переработка (18.12): лишнее → дефицит, курс заведомо невыгодный
                         R(CraftCategory.Recycle, "recycle_charcoal", "fuel", 2, 60f, 1, ("wood", 6)),
                         R(CraftCategory.Recycle, "recycle_bandage", "bandage", 2, 45f, 1, ("cloth", 4)),
@@ -1063,6 +1076,7 @@ namespace SurvivalLife.EditorTools
                     outputCount = r.Count,
                     craftTimeSeconds = r.Time,
                     minLevel = r.MinLevel,
+                    needsEngineer = r.Engineer,
                     upgradeFrom = string.IsNullOrEmpty(r.From) ? null : items.GetById(r.From),
                     extraOutput = new ItemStack(string.IsNullOrEmpty(r.Extra.id) ? null : items.GetById(r.Extra.id), r.Extra.count),
                 };

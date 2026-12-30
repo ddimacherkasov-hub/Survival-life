@@ -311,7 +311,7 @@ namespace SurvivalLife.UI
             get
             {
                 // Снимать людей с работы ради урока не просим: ждём свободного
-                if (expeditions == null || !Session.Camp.survivors.Exists(s => s != null && s.IsFree && !s.IsGrandpa))
+                if (expeditions == null || !Session.Camp.survivors.Exists(s => s != null && s.IsFree && !s.StaysHome))
                 {
                     return false;
                 }

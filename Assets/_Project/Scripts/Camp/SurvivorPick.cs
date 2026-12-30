@@ -9,8 +9,8 @@ namespace SurvivalLife.Camp
     /// </summary>
     public static class SurvivorPick
     {
-        /// <summary>Можно отправить из лагеря: здесь, здоров и не дед.</summary>
-        public static bool CanLeave(SurvivorState survivor) => survivor != null && survivor.IsAvailable && !survivor.IsGrandpa;
+        /// <summary>Можно отправить из лагеря: здесь, здоров, не дед и не Нора.</summary>
+        public static bool CanLeave(SurvivorState survivor) => survivor != null && survivor.IsAvailable && !survivor.StaysHome;
 
         /// <summary>Кто подходит лучше всех: у кого больше score. leaving — дело за воротами. null — некого.</summary>
         public static SurvivorState Best(List<SurvivorState> people, Func<SurvivorState, float> score, bool leaving)
@@ -18,7 +18,7 @@ namespace SurvivalLife.Camp
             SurvivorState best = null;
             foreach (SurvivorState survivor in people)
             {
-                if (survivor == null || !survivor.IsAvailable || leaving && survivor.IsGrandpa)
+                if (survivor == null || !survivor.IsAvailable || leaving && survivor.StaysHome)
                 {
                     continue;
                 }

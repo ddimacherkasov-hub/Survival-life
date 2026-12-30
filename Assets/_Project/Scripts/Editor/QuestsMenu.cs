@@ -380,6 +380,54 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("metal", 60), ("parts", 30), ("serum", 2) },
                 },
 
+                // Военный сектор (после завода): накладная → прожекторы → красная карта → рация Норы → Седьмой → аванпост, и Нора на ферме.
+                // Награда за Седьмого — винтовка «Гвоздь». Счётчики ставят SearchlightYard, PassCard и рация на складе (MilitarySetup)
+                new Spec
+                {
+                    Id = "mil_waybill", DevName = "База: накладная", File = "Q_Mil_1_Waybill", Order = 220, Requires = new[] { "works_watchman" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatRaidsSurvivedAtPrefix + "military_sector" } },
+                    Rewards = new[] { ("ammo_rifle", 40), ("medkit", 2), ("grenade", 2) },
+                },
+                new Spec
+                {
+                    Id = "mil_lights", DevName = "База: без света", File = "Q_Mil_2_Lights", Order = 221, Requires = new[] { "mil_waybill" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SearchlightYard.StatOut, count = 3 } },
+                    Rewards = new[] { ("ammo_rifle_ap", 30), ("parts", 15) },
+                },
+                new Spec
+                {
+                    Id = "mil_card", DevName = "База: красная карта", File = "Q_Mil_3_Card", Order = 222, Requires = new[] { "mil_lights" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.Stat, stat = "kills:company_officer" },
+                        new QuestGoal { type = QuestGoalType.Stat, stat = PassCard.StatCards },
+                    },
+                    Rewards = new[] { ("medkit", 3), ("grenade", 4), ("fuel", 5) },
+                },
+                new Spec
+                {
+                    Id = "mil_voice", DevName = "База: голос снизу", File = "Q_Mil_4_Voice", Order = 223, Record = true, Requires = new[] { "mil_card" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.Stat, stat = "nora_radio" },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("parts"), count = 40, consume = true },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("metal"), count = 50, consume = true },
+                    },
+                    Rewards = new[] { ("ammo_rifle_ap", 40), ("armor_plate", 1), ("serum", 1) },
+                },
+                new Spec
+                {
+                    Id = "mil_seven", DevName = "База: Седьмой", File = "Q_Mil_5_Seven", Order = 224, Record = true, Requires = new[] { "mil_voice" }, RewardMood = 15f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = "military_sector" } },
+                    Rewards = new[] { ("nail_rifle", 1), ("ammo_rifle", 60) },
+                },
+                new Spec
+                {
+                    Id = NoraAtHome.QuestId, DevName = "База: Нора дома", File = "Q_Mil_6_Home", Order = 225, Record = true, Requires = new[] { "mil_seven" }, RewardMood = 20f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.OutpostAt, locationId = "military_sector" } },
+                    Rewards = new[] { ("metal", 80), ("parts", 40), ("serum", 2) },
+                },
+
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
                 new Spec
                 {

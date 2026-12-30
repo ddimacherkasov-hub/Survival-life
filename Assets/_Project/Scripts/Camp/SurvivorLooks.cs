@@ -69,7 +69,7 @@ namespace SurvivalLife.Camp
         public WorkPlace PlaceFor(string buildingId) => workPlaces.Find(p => p.buildingId == buildingId);
 
         /// <summary>id постройки по ремеслу выжившего или null.</summary>
-        public string TradeOf(SurvivorState survivor) => LookFor(survivor)?.trade;
+        public string TradeOf(SurvivorState survivor) => survivor != null && survivor.IsNora ? "workshop" : LookFor(survivor)?.trade;
 
         /// <summary>Модель выжившего; null — моделей нет, остаётся капсула. Имени нет в списках — любая, но всегда одна и та же.</summary>
         public CharacterSkin SkinFor(SurvivorState survivor) => LookFor(survivor)?.skin;

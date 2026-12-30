@@ -214,6 +214,8 @@ namespace SurvivalLife.Camp
         [Min(0)] public float craftTimeSeconds = 60f;
         [Tooltip("С какого уровня постройки доступен")]
         [Min(1)] public int minLevel = 1;
+        [Tooltip("Умеет только инженер: рецепт откроется, когда в лагере живёт Нора (NoraAtHome)")]
+        public bool needsEngineer;
 
         public bool HasExtra => extraOutput != null && !extraOutput.IsEmpty;
 

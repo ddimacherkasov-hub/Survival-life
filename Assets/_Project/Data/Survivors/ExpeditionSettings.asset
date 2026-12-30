@@ -42,6 +42,10 @@ MonoBehaviour:
     hours: 9
     loot: {fileID: 11400000, guid: 9695ba55fea04f547ac1fcf0a95f917f, type: 2}
     injuryChance: 0.5
+  - location: {fileID: 11400000, guid: a5cf07f3525458f4a8925e516d3bdae4, type: 2}
+    hours: 10
+    loot: {fileID: 11400000, guid: 345ae308d077044419e407e22b706dfa, type: 2}
+    injuryChance: 0.55
   pickStatA: 2
   pickStatB: 4
   lootPerEndurance: 0.05
@@ -86,3 +90,5 @@ MonoBehaviour:
     loot: {fileID: 11400000, guid: 2a938e11333c9bc45a82996db2938533, type: 2}
   - location: {fileID: 11400000, guid: 3f0b2b6a14ab086489cff0a7116456d8, type: 2}
     loot: {fileID: 11400000, guid: 0c8582fad8b92b54692d2d601e1e206d, type: 2}
+  - location: {fileID: 11400000, guid: a5cf07f3525458f4a8925e516d3bdae4, type: 2}
+    loot: {fileID: 11400000, guid: 57118ad04a0d4934ca7b0af16b612051, type: 2}

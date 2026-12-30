@@ -212,7 +212,7 @@ namespace SurvivalLife.Camp
                 return cost;
             }
             float factor = (attackSettings != null ? attackSettings.repairCostFactor / attackSettings.repairSections : 0.025f) *
-                           broken * (1f - ManagerBonus(SurvivorStat.Wits));
+                           broken * RepairDiscount;
             foreach (ItemStack stack in level.cost)
             {
                 int count = Mathf.CeilToInt(stack.count * factor - 0.001f);

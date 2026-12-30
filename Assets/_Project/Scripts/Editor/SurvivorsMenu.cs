@@ -45,7 +45,7 @@ namespace SurvivalLife.EditorTools
             ("survivor_1", "workshop", new[] { "Walter", "Greg", "Hank", "Roy", "Earl", "Dale", "Clyde" }),                 // механик
             ("survivor_2", "garden", new[] { "Annie", "Daisy", "Carol", "Molly", "Tina", "Rose", "June", "Sally" }),                 // фермерша
             ("survivor_3", "", new[] { "Eddie", "Leo", "Nick", "Pete", "Sam", "Ted", "Matt" }),                   // парень в худи
-            ("survivor_4", "infirmary", new[] { "Helen", "Jane", "Zoe", "Holly", "Ruth", "Christie", "Donna", "Nora" }),         // медсестра
+            ("survivor_4", "infirmary", new[] { "Helen", "Jane", "Zoe", "Holly", "Ruth", "Christie", "Donna", "Nora", SurvivorState.NoraLook }),         // медсестра; Нора Кейн в своём наряде
         };
 
         /// <summary>Бойцы: у каждого своя модель и своё имя (SurvivorSettings.fighters).</summary>
@@ -357,11 +357,14 @@ namespace SurvivalLife.EditorTools
                 }
             }
             // Места после финала добавились позже: дописать, если их ещё нет
-            if (locations != null && locations.GetById("industrial_zone") is { } industrial && !settings.lootSources.Exists(s => s.location == industrial)
-                && AssetDatabase.LoadAssetAtPath<LootTable>("Assets/_Project/Data/LootTables/LT_Industrial.asset") is { } industrialLoot)
+            foreach (var (id, file) in new[] { ("industrial_zone", "LT_Industrial"), ("military_sector", "LT_Military") })
             {
-                settings.lootSources.Add(new LootSource { location = industrial, loot = industrialLoot });
-                changed = true;
+                if (locations != null && locations.GetById(id) is { } late && !settings.lootSources.Exists(s => s.location == late)
+                    && AssetDatabase.LoadAssetAtPath<LootTable>("Assets/_Project/Data/LootTables/" + file + ".asset") is { } lateLoot)
+                {
+                    settings.lootSources.Add(new LootSource { location = late, loot = lateLoot });
+                    changed = true;
+                }
             }
             // Аванпосты (штаб заставы, 18.12): цены — если ещё не заданы
             if (items != null && settings.outpostCost.Count == 0)
@@ -435,6 +438,10 @@ namespace SurvivalLife.EditorTools
                 case "industrial_zone":
                     hours = 9f; injury = 0.5f; minRolls = 4; maxRolls = 5;
                     loot = new[] { ("metal", 3, 5, 3f), ("parts", 2, 3, 2f), ("fuel", 1, 2, 1f), ("ammo_rifle", 8, 14, 1f) };
+                    break;
+                case "military_sector":
+                    hours = 10f; injury = 0.55f; minRolls = 4; maxRolls = 5;
+                    loot = new[] { ("ammo_rifle", 12, 22, 3f), ("parts", 2, 4, 2f), ("metal", 2, 4, 2f), ("fuel", 1, 2, 1f), ("medkit", 1, 1, 0.6f) };
                     break;
                 default:
                     hours = 6f; injury = 0.4f;

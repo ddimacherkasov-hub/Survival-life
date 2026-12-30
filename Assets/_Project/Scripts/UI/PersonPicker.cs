@@ -299,7 +299,7 @@ namespace SurvivalLife.UI
 
         /// <summary>Лучше best нет никого, кого можно выбрать, даже среди занятых. Иначе хвалить его за это нельзя: советуем за то, что свободен.</summary>
         private bool IsTop(SurvivorState best, Func<SurvivorState, float> score, bool leaving) => best == null ||
-            !session.Camp.survivors.Exists(s => s != null && s.IsAvailable && !(leaving && s.IsGrandpa) && score(s) > score(best));
+            !session.Camp.survivors.Exists(s => s != null && s.IsAvailable && !(leaving && s.StaysHome) && score(s) > score(best));
 
         private bool HasBusy() => session.Camp.survivors.Exists(s => SurvivorPick.CanLeave(s) && !s.IsFree);
 
@@ -317,9 +317,9 @@ namespace SurvivalLife.UI
                 }
                 SurvivorState who = survivor;
                 var entry = new Entry { Who = who, Value = value(who), Status = survivors != null ? survivors.JobText(who) : string.Empty };
-                if (leaving && who.IsGrandpa)
+                if (leaving && who.StaysHome)
                 {
-                    entry.Status = UiFormat.Warning(Loc.Get("ui.pick.grandpa"));
+                    entry.Status = UiFormat.Warning(Loc.Get(who.IsNora ? "ui.pick.nora" : "ui.pick.grandpa"));
                 }
                 else if (who.IsAvailable)
                 {

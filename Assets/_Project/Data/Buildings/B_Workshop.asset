@@ -21,6 +21,7 @@ MonoBehaviour:
   maxCount: 1
   extraPerHomeLevel: 0
   builtAtStart: 0
+  retired: 0
   requirements:
   - building: {fileID: 11400000, guid: 9d606dc4663cc084385b8ba3a6aabb78, type: 2}
     level: 2
@@ -46,6 +47,7 @@ MonoBehaviour:
     interiorHeight: 0
     interiorBeds: 0
     defenseHealth: 0
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -65,6 +67,7 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    outpostThreatCap: 0
     injuryTimeFactor: 0
     healsHero: 0
     heroHealCost: []
@@ -89,6 +92,7 @@ MonoBehaviour:
     interiorHeight: 0
     interiorBeds: 0
     defenseHealth: 0
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -108,6 +112,7 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    outpostThreatCap: 0
     injuryTimeFactor: 0
     healsHero: 0
     heroHealCost: []
@@ -134,6 +139,7 @@ MonoBehaviour:
     interiorHeight: 0
     interiorBeds: 0
     defenseHealth: 0
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -153,6 +159,7 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    outpostThreatCap: 0
     injuryTimeFactor: 0
     healsHero: 0
     heroHealCost: []
@@ -179,6 +186,7 @@ MonoBehaviour:
     interiorHeight: 0
     interiorBeds: 0
     defenseHealth: 0
+    fenceHealth: 0
     defensePower: 0
     ammoItem: {fileID: 0}
     ammoPerAttack: 0
@@ -198,6 +206,7 @@ MonoBehaviour:
     traderIntervalFactor: 0
     traderExtraBarters: 0
     outpostSlots: 0
+    outpostThreatCap: 0
     injuryTimeFactor: 0
     healsHero: 0
     heroHealCost: []
@@ -218,6 +227,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 45
     minLevel: 1
+    needsEngineer: 0
   - id: craft_ammo_shotgun
     category: 0
     output: {fileID: 11400000, guid: be86917f1ee41b343bcaa823406d77ac, type: 2}
@@ -233,6 +243,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 60
     minLevel: 1
+    needsEngineer: 0
   - id: craft_molotov
     category: 0
     output: {fileID: 11400000, guid: 0c704b7ba149715469fe5262eb964698, type: 2}
@@ -248,6 +259,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 45
     minLevel: 1
+    needsEngineer: 0
   - id: craft_ammo_rifle
     category: 0
     output: {fileID: 11400000, guid: e6fda80114edc664cba765d4f99c2c06, type: 2}
@@ -263,6 +275,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 60
     minLevel: 2
+    needsEngineer: 0
   - id: craft_ammo_pistol_ap
     category: 0
     output: {fileID: 11400000, guid: 12e6c988dfb892440a9fc82e010607d3, type: 2}
@@ -278,6 +291,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 60
     minLevel: 2
+    needsEngineer: 0
   - id: craft_ammo_shotgun_inc
     category: 0
     output: {fileID: 11400000, guid: 694d15bf83ee789419730d37c75ae4e2, type: 2}
@@ -293,6 +307,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 90
     minLevel: 2
+    needsEngineer: 0
   - id: craft_grenade
     category: 0
     output: {fileID: 11400000, guid: 04c789e8cf467584e80a400f84c75cd5, type: 2}
@@ -310,6 +325,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 90
     minLevel: 2
+    needsEngineer: 0
   - id: craft_ammo_rifle_ap
     category: 0
     output: {fileID: 11400000, guid: 3c7b58ae90372464d81fd55973a1feff, type: 2}
@@ -325,6 +341,7 @@ MonoBehaviour:
       count: 3
     craftTimeSeconds: 120
     minLevel: 3
+    needsEngineer: 0
   - id: craft_ammo_rifle_inc
     category: 0
     output: {fileID: 11400000, guid: 0220aaa7338e59748915249bda3d3a52, type: 2}
@@ -340,6 +357,7 @@ MonoBehaviour:
       count: 3
     craftTimeSeconds: 120
     minLevel: 3
+    needsEngineer: 0
   - id: craft_pistol
     category: 1
     output: {fileID: 11400000, guid: f23d8af2e53c88243971328b1c20bee5, type: 2}
@@ -355,6 +373,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 180
     minLevel: 1
+    needsEngineer: 0
   - id: craft_shotgun
     category: 1
     output: {fileID: 11400000, guid: 1d2bc5217387be74c95001137ad0ddae, type: 2}
@@ -372,6 +391,7 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 300
     minLevel: 2
+    needsEngineer: 0
   - id: craft_uzi_dual
     category: 1
     output: {fileID: 11400000, guid: da72ddf5623bc40479eed8041cd488a4, type: 2}
@@ -387,6 +407,7 @@ MonoBehaviour:
       count: 12
     craftTimeSeconds: 420
     minLevel: 2
+    needsEngineer: 0
   - id: craft_helmet_scavenger
     category: 2
     output: {fileID: 11400000, guid: b3fd074e85865cc4d98b65a31fd37630, type: 2}
@@ -402,6 +423,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: craft_boots_scavenger
     category: 2
     output: {fileID: 11400000, guid: f52e7c497271ce847bbb3d32b64f98fd, type: 2}
@@ -417,6 +439,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 90
     minLevel: 1
+    needsEngineer: 0
   - id: craft_pants_scavenger
     category: 2
     output: {fileID: 11400000, guid: bb3af8fd3a0e0ee46b949e197093ebb8, type: 2}
@@ -432,6 +455,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 120
     minLevel: 2
+    needsEngineer: 0
   - id: craft_armor_scavenger
     category: 2
     output: {fileID: 11400000, guid: 11a43e7c86f0b8a4bbc8317b097b1ac3, type: 2}
@@ -449,6 +473,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 240
     minLevel: 2
+    needsEngineer: 0
   - id: craft_assault_rifle
     category: 1
     output: {fileID: 11400000, guid: fed1674709e589f42a92033f3a0a5aa6, type: 2}
@@ -462,6 +487,7 @@ MonoBehaviour:
       count: 6
     craftTimeSeconds: 600
     minLevel: 4
+    needsEngineer: 0
   - id: craft_rifle
     category: 1
     output: {fileID: 11400000, guid: 32fac46a44680bb43abf6087d737739c, type: 2}
@@ -475,6 +501,7 @@ MonoBehaviour:
       count: 6
     craftTimeSeconds: 600
     minLevel: 4
+    needsEngineer: 0
   - id: recycle_charcoal
     category: 3
     output: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
@@ -488,6 +515,7 @@ MonoBehaviour:
       count: 6
     craftTimeSeconds: 60
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_bandage
     category: 3
     output: {fileID: 11400000, guid: f313d6f1c37a2fc4cbd4b12034fde8c8, type: 2}
@@ -501,6 +529,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 45
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_ammo_metal
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -514,6 +543,7 @@ MonoBehaviour:
       count: 30
     craftTimeSeconds: 30
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_parts
     category: 3
     output: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
@@ -527,6 +557,7 @@ MonoBehaviour:
       count: 10
     craftTimeSeconds: 120
     minLevel: 2
+    needsEngineer: 0
   - id: recycle_pistol
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -540,6 +571,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 45
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_shotgun
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -553,6 +585,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 60
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_uzi_dual
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -566,6 +599,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 90
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_rifle
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -579,6 +613,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_assault_rifle
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -592,6 +627,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: craft_helmet_assault
     category: 2
     output: {fileID: 11400000, guid: e0a9923999af85d4882f7589ff24e0b3, type: 2}
@@ -611,6 +647,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 300
     minLevel: 3
+    needsEngineer: 0
   - id: craft_boots_assault
     category: 2
     output: {fileID: 11400000, guid: c588b12c71e9eb5488f4b04ecef8fa0c, type: 2}
@@ -630,6 +667,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 240
     minLevel: 3
+    needsEngineer: 0
   - id: craft_pants_assault
     category: 2
     output: {fileID: 11400000, guid: b534984d7c6a1b7488a0271799c0d6c5, type: 2}
@@ -649,6 +687,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 360
     minLevel: 4
+    needsEngineer: 0
   - id: craft_armor_assault
     category: 2
     output: {fileID: 11400000, guid: 3b6ee59630069a0458f38312bb851583, type: 2}
@@ -668,6 +707,7 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 600
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_helmet_scavenger_2
     category: 4
     output: {fileID: 11400000, guid: fcd5b2719f55a324fb9f74db52bd78cc, type: 2}
@@ -685,6 +725,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 120
     minLevel: 2
+    needsEngineer: 0
   - id: upgrade_boots_scavenger_2
     category: 4
     output: {fileID: 11400000, guid: 965766265780f6244a89e56e82febde4, type: 2}
@@ -702,6 +743,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 120
     minLevel: 2
+    needsEngineer: 0
   - id: upgrade_pants_scavenger_2
     category: 4
     output: {fileID: 11400000, guid: 0e8f69987984979448a3eec2f1445bdf, type: 2}
@@ -719,6 +761,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 120
     minLevel: 2
+    needsEngineer: 0
   - id: upgrade_armor_scavenger_2
     category: 4
     output: {fileID: 11400000, guid: c615da8ea13a13645acc782a16d89471, type: 2}
@@ -736,6 +779,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 180
     minLevel: 2
+    needsEngineer: 0
   - id: upgrade_helmet_scavenger_3
     category: 4
     output: {fileID: 11400000, guid: 80eb350302f051a49befbcf325028c77, type: 2}
@@ -753,6 +797,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 180
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_boots_scavenger_3
     category: 4
     output: {fileID: 11400000, guid: 509706c77e1d4514eadb1ddc3c56920c, type: 2}
@@ -770,6 +815,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 180
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_pants_scavenger_3
     category: 4
     output: {fileID: 11400000, guid: 34ee17186c47490459a24f0f40bf9c44, type: 2}
@@ -787,6 +833,7 @@ MonoBehaviour:
       count: 3
     craftTimeSeconds: 180
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_armor_scavenger_3
     category: 4
     output: {fileID: 11400000, guid: 5507fec7422882042b55f3b630111650, type: 2}
@@ -804,6 +851,7 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 300
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_helmet_assault_2
     category: 4
     output: {fileID: 11400000, guid: 5d6da6981aed0624d98d2a630b02859e, type: 2}
@@ -823,6 +871,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 240
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_boots_assault_2
     category: 4
     output: {fileID: 11400000, guid: 31c848b2236b9814b8e9963c68cb97ce, type: 2}
@@ -842,6 +891,7 @@ MonoBehaviour:
       count: 3
     craftTimeSeconds: 240
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_pants_assault_2
     category: 4
     output: {fileID: 11400000, guid: 5d3b9f613c5d73f4299f047bd655c84f, type: 2}
@@ -861,6 +911,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 240
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_armor_assault_2
     category: 4
     output: {fileID: 11400000, guid: b6881e732512efa4f9e98b5f657e0d92, type: 2}
@@ -880,6 +931,7 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 300
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_helmet_assault_3
     category: 4
     output: {fileID: 11400000, guid: 1577d397ed45a0a4b80e3440aa1c1e2b, type: 2}
@@ -899,6 +951,7 @@ MonoBehaviour:
       count: 6
     craftTimeSeconds: 300
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_boots_assault_3
     category: 4
     output: {fileID: 11400000, guid: 602bbdf62bb490d46bf5080a655f54d8, type: 2}
@@ -918,6 +971,7 @@ MonoBehaviour:
       count: 5
     craftTimeSeconds: 300
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_pants_assault_3
     category: 4
     output: {fileID: 11400000, guid: 23ca2b3af4c39d44c9b8d187eba18cd9, type: 2}
@@ -937,6 +991,7 @@ MonoBehaviour:
       count: 6
     craftTimeSeconds: 300
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_armor_assault_3
     category: 4
     output: {fileID: 11400000, guid: b87ec8872bf27a34a83375f02bd689a2, type: 2}
@@ -956,6 +1011,7 @@ MonoBehaviour:
       count: 12
     craftTimeSeconds: 480
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_shotgun_2
     category: 4
     output: {fileID: 11400000, guid: ccc0a1d8ecf9fd1479689a45f3ed96a3, type: 2}
@@ -971,6 +1027,7 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 180
     minLevel: 2
+    needsEngineer: 0
   - id: upgrade_shotgun_3
     category: 4
     output: {fileID: 11400000, guid: 1088ec503aba99143a553d30db46b39a, type: 2}
@@ -986,6 +1043,7 @@ MonoBehaviour:
       count: 14
     craftTimeSeconds: 300
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_uzi_dual_2
     category: 4
     output: {fileID: 11400000, guid: 1919f27a43508124690c23ba32a3161f, type: 2}
@@ -1001,6 +1059,7 @@ MonoBehaviour:
       count: 12
     craftTimeSeconds: 240
     minLevel: 3
+    needsEngineer: 0
   - id: upgrade_uzi_dual_3
     category: 4
     output: {fileID: 11400000, guid: bfc0324bf0e0a344b8013f3c644c801e, type: 2}
@@ -1016,6 +1075,7 @@ MonoBehaviour:
       count: 18
     craftTimeSeconds: 360
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_rifle_2
     category: 4
     output: {fileID: 11400000, guid: e838ab211a1503849874d0646ea54437, type: 2}
@@ -1033,6 +1093,7 @@ MonoBehaviour:
       count: 10
     craftTimeSeconds: 300
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_rifle_3
     category: 4
     output: {fileID: 11400000, guid: fe21e41349028d641843f9bca9d63a49, type: 2}
@@ -1050,6 +1111,7 @@ MonoBehaviour:
       count: 16
     craftTimeSeconds: 480
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_assault_rifle_2
     category: 4
     output: {fileID: 11400000, guid: 1a870d55d0fefdf419a53041a4ab21d0, type: 2}
@@ -1067,6 +1129,7 @@ MonoBehaviour:
       count: 12
     craftTimeSeconds: 300
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_assault_rifle_3
     category: 4
     output: {fileID: 11400000, guid: f7a96726237d0a244ae5be814ff3db38, type: 2}
@@ -1084,6 +1147,7 @@ MonoBehaviour:
       count: 18
     craftTimeSeconds: 480
     minLevel: 4
+    needsEngineer: 0
   - id: recycle_shotgun_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1097,6 +1161,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 90
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_shotgun_3
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1110,6 +1175,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_uzi_dual_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1123,6 +1189,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_uzi_dual_3
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1136,6 +1203,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_rifle_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1149,6 +1217,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_rifle_3
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1162,6 +1231,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 180
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_assault_rifle_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1175,6 +1245,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_assault_rifle_3
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1188,6 +1259,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 180
     minLevel: 1
+    needsEngineer: 0
   - id: craft_ammo_grenade
     category: 0
     output: {fileID: 11400000, guid: 97a6e479f3ef7fa439a3929800d15794, type: 2}
@@ -1205,6 +1277,7 @@ MonoBehaviour:
       count: 4
     craftTimeSeconds: 180
     minLevel: 4
+    needsEngineer: 0
   - id: craft_compact_smg
     category: 1
     output: {fileID: 11400000, guid: 7fa0c28b61c081b46b855f11e0518e29, type: 2}
@@ -1220,6 +1293,7 @@ MonoBehaviour:
       count: 18
     craftTimeSeconds: 480
     minLevel: 3
+    needsEngineer: 0
   - id: craft_combat_shotgun
     category: 1
     output: {fileID: 11400000, guid: fe070f1d89d89ff41bdee257c21e4b3c, type: 2}
@@ -1237,6 +1311,7 @@ MonoBehaviour:
       count: 22
     craftTimeSeconds: 600
     minLevel: 4
+    needsEngineer: 0
   - id: craft_battle_rifle
     category: 1
     output: {fileID: 11400000, guid: a558f42098836f140b95157fbe541d0c, type: 2}
@@ -1256,6 +1331,7 @@ MonoBehaviour:
       count: 12
     craftTimeSeconds: 720
     minLevel: 4
+    needsEngineer: 0
   - id: craft_grenade_launcher
     category: 1
     output: {fileID: 11400000, guid: 71d43238ff7e2ef4e9df5a6cdcef9729, type: 2}
@@ -1275,6 +1351,7 @@ MonoBehaviour:
       count: 28
     craftTimeSeconds: 900
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_compact_smg_2
     category: 4
     output: {fileID: 11400000, guid: ce98255c889f0ee4986398b68cc79676, type: 2}
@@ -1290,6 +1367,7 @@ MonoBehaviour:
       count: 15
     craftTimeSeconds: 300
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_compact_smg_3
     category: 4
     output: {fileID: 11400000, guid: a6476f464ba4ad140b50a99b7a66e374, type: 2}
@@ -1305,6 +1383,7 @@ MonoBehaviour:
       count: 22
     craftTimeSeconds: 420
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_combat_shotgun_2
     category: 4
     output: {fileID: 11400000, guid: 02aa7f23236e9bd438d359335a116323, type: 2}
@@ -1320,6 +1399,7 @@ MonoBehaviour:
       count: 18
     craftTimeSeconds: 360
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_combat_shotgun_3
     category: 4
     output: {fileID: 11400000, guid: add9ace23c34e774582aafa70e8802b0, type: 2}
@@ -1335,6 +1415,7 @@ MonoBehaviour:
       count: 26
     craftTimeSeconds: 540
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_battle_rifle_2
     category: 4
     output: {fileID: 11400000, guid: 4ac8ca6398c8b6a45abbe37edcae491a, type: 2}
@@ -1352,6 +1433,7 @@ MonoBehaviour:
       count: 14
     craftTimeSeconds: 360
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_battle_rifle_3
     category: 4
     output: {fileID: 11400000, guid: 91d4e3a006187f34196e62682908bfd4, type: 2}
@@ -1369,6 +1451,7 @@ MonoBehaviour:
       count: 20
     craftTimeSeconds: 540
     minLevel: 4
+    needsEngineer: 0
   - id: upgrade_grenade_launcher_2
     category: 4
     output: {fileID: 11400000, guid: b4a085c9f78900e4bbd24ef41f6674b9, type: 2}
@@ -1388,6 +1471,7 @@ MonoBehaviour:
       count: 25
     craftTimeSeconds: 540
     minLevel: 4
+    needsEngineer: 0
   - id: recycle_compact_smg
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1401,6 +1485,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_combat_shotgun
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1414,6 +1499,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_battle_rifle
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1427,6 +1513,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_grenade_launcher
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1440,6 +1527,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 180
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_compact_smg_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1453,6 +1541,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_compact_smg_3
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1466,6 +1555,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 180
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_combat_shotgun_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1479,6 +1569,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 180
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_combat_shotgun_3
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1492,6 +1583,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 210
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_battle_rifle_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1505,6 +1597,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 180
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_battle_rifle_3
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1518,6 +1611,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 210
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_grenade_launcher_2
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1531,6 +1625,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 210
     minLevel: 1
+    needsEngineer: 0
   - id: craft_fire_axe
     category: 1
     output: {fileID: 11400000, guid: 62b7378de23d9c7409a9ac6650e820f1, type: 2}
@@ -1548,6 +1643,7 @@ MonoBehaviour:
       count: 6
     craftTimeSeconds: 360
     minLevel: 3
+    needsEngineer: 0
   - id: craft_chainsaw
     category: 1
     output: {fileID: 11400000, guid: 81d42b6e689b3bc448b8627ab8fda8f6, type: 2}
@@ -1565,6 +1661,7 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 720
     minLevel: 4
+    needsEngineer: 0
   - id: craft_bat_nails
     category: 4
     output: {fileID: 11400000, guid: 70a634ef1f6ab6c46a71f48bb073b3eb, type: 2}
@@ -1582,6 +1679,7 @@ MonoBehaviour:
       count: 2
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_bat_nails
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1595,6 +1693,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 60
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_fire_axe
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1608,6 +1707,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 90
     minLevel: 1
+    needsEngineer: 0
   - id: recycle_chainsaw
     category: 3
     output: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
@@ -1621,6 +1721,7 @@ MonoBehaviour:
       count: 1
     craftTimeSeconds: 150
     minLevel: 1
+    needsEngineer: 0
   - id: craft_att_grip
     category: 4
     output: {fileID: 11400000, guid: 94f4705e7521d8143b5ea22b18a4ae3e, type: 2}
@@ -1636,6 +1737,7 @@ MonoBehaviour:
       count: 8
     craftTimeSeconds: 120
     minLevel: 1
+    needsEngineer: 0
   - id: craft_att_silencer
     category: 4
     output: {fileID: 11400000, guid: ff9687baf69f3334fa9bcff3be5f1701, type: 2}
@@ -1653,6 +1755,7 @@ MonoBehaviour:
       count: 3
     craftTimeSeconds: 180
     minLevel: 2
+    needsEngineer: 0
   - id: craft_att_laser
     category: 4
     output: {fileID: 11400000, guid: 1c89305af12fc574caceb6f3f700b430, type: 2}
@@ -1668,6 +1771,7 @@ MonoBehaviour:
       count: 14
     craftTimeSeconds: 240
     minLevel: 2
+    needsEngineer: 0
   - id: craft_att_magazine
     category: 4
     output: {fileID: 11400000, guid: 0c25e561ff85e904faaf7cc438ce1309, type: 2}
@@ -1683,6 +1787,7 @@ MonoBehaviour:
       count: 9
     craftTimeSeconds: 240
     minLevel: 3
+    needsEngineer: 0
   - id: craft_att_magazine_quick
     category: 4
     output: {fileID: 11400000, guid: d24eb70eb34bdaa42831d4116bc6e935, type: 2}
@@ -1698,6 +1803,43 @@ MonoBehaviour:
       count: 18
     craftTimeSeconds: 360
     minLevel: 4
+    needsEngineer: 0
+  - id: upgrade_arc_shotgun_2
+    category: 4
+    output: {fileID: 11400000, guid: 4e96749d2787ad14bacea4c59c6cfa07, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: f9d9764c2df09ce4eb336b80922010ba, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 40
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 30
+    - item: {fileID: 11400000, guid: eacfc6dac1f98d14cb65082abcb9b026, type: 2}
+      count: 10
+    craftTimeSeconds: 480
+    minLevel: 4
+    needsEngineer: 1
+  - id: upgrade_nail_rifle_2
+    category: 4
+    output: {fileID: 11400000, guid: c866e8c6aae444a4ab2ffb3ab3baa9f8, type: 2}
+    outputCount: 1
+    extraOutput:
+      item: {fileID: 0}
+      count: 0
+    upgradeFrom: {fileID: 11400000, guid: b4e6e35ff3794b746a2e152d02159341, type: 2}
+    cost:
+    - item: {fileID: 11400000, guid: 30cc5c99bdb42af47b79ab8fc65eb29a, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: da0ed19d75dee5343920e2a72d13eff1, type: 2}
+      count: 50
+    - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+      count: 35
+    craftTimeSeconds: 600
+    minLevel: 4
+    needsEngineer: 1
   interiorFurniture: []
   workStat: 3
   prototypeColor: {r: 0.5, g: 0.42, b: 0.35, a: 1}

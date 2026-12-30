@@ -659,7 +659,7 @@ namespace SurvivalLife.Camp
         [Header("Наследие выживших (с версии сохранения 44)")]
         public LegacyState legacy = new LegacyState();
 
-        /// <summary>Сколько выживших спит на кроватях: дед живёт в своём доме, кровать ему не нужна.</summary>
+        /// <summary>Сколько выживших спит на кроватях: дед живёт в своём доме, Нора спит в мастерской, кровати им не нужны.</summary>
         public int SurvivorsInBeds
         {
             get
@@ -667,7 +667,7 @@ namespace SurvivalLife.Camp
                 int count = 0;
                 foreach (SurvivorState survivor in survivors)
                 {
-                    if (survivor != null && !survivor.IsGrandpa)
+                    if (survivor != null && !survivor.StaysHome)
                     {
                         count++;
                     }
