@@ -19,9 +19,12 @@ namespace SurvivalLife.EditorTools
         private const string Wk = "Works/", WorksFolder = PropsFolder + Wk;
 
         [MenuItem("Survival Life/Models/Build Works Props")]
-        public static void BuildWorksProps()
+        public static void BuildWorksProps() => BuildPropKit("Works");
+
+        /// <summary>Префабы набора: Props/&lt;имя&gt;/&lt;имя&gt;_LOD0/1.fbx с общей раскраской &lt;имя&gt;.png.</summary>
+        private static void BuildPropKit(string kit)
         {
-            const string sheet = WorksFolder + "Works.png", materialPath = WorksFolder + "M_Works.mat";
+            string folder = PropsFolder + kit + "/", sheet = folder + kit + ".png", materialPath = folder + "M_" + kit + ".mat";
             var texture = (TextureImporter)AssetImporter.GetAtPath(sheet);
             if (texture.maxTextureSize != 2048 || texture.wrapMode != TextureWrapMode.Clamp)
             {
@@ -42,7 +45,7 @@ namespace SurvivalLife.EditorTools
             var parts = new Dictionary<string, MeshFilter>[2];
             for (int i = 0; i < 2; i++)
             {
-                string path = WorksFolder + "Works_LOD" + i + ".fbx";
+                string path = folder + kit + "_LOD" + i + ".fbx";
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path);
                 if (importer.materialImportMode != ModelImporterMaterialImportMode.None)
                 {
@@ -71,12 +74,12 @@ namespace SurvivalLife.EditorTools
                 group.SetLODs(lods);
                 group.RecalculateBounds();
                 MarkStatic(root);
-                PrefabUtility.SaveAsPrefabAsset(root, WorksFolder + id + ".prefab");
+                PrefabUtility.SaveAsPrefabAsset(root, folder + id + ".prefab");
                 Object.DestroyImmediate(root);
                 built++;
             }
             AssetDatabase.SaveAssets();
-            Debug.Log("[Survival Life] Завод: моделей " + built + ".");
+            Debug.Log("[Survival Life] " + kit + ": моделей " + built + ".");
         }
 
         /// <summary>
@@ -132,6 +135,12 @@ namespace SurvivalLife.EditorTools
                 case "SalvageCars/StackSea":
                 case "SalvageCars/StackGold": return null;
             }
+            if (id.StartsWith(Ml))
+                return MilitarySolid(id.Substring(Ml.Length));
+            if (id == MilTruck)
+                return new[] { (0f, 0f, 2.75f, 7.2f, 3.2f) };
+            if (id == MilApc)
+                return new[] { (0f, 0f, 3.2f, 7.4f, 2.5f) };
             if (id.StartsWith("Quarry/Gravel"))
                 return new[] { (0f, 0f, 5.6f, 3.6f, 1.5f), (0f, 0f, 3.6f, 5.4f, 1.5f) };
             return id.StartsWith("Quarry/") ? QuarrySolid(id.Substring(7)) : null;
@@ -150,6 +159,9 @@ namespace SurvivalLife.EditorTools
             public readonly List<ToxicPuddle> Puddles = new List<ToxicPuddle>();
             public PlaceEffects Effects;
             public Material Grey;
+            public string Title = "Завод";
+            public float HalfWidth = IndHalfWidth;
+            public Rect[] Closed = IndRooms;                             // здания: свет ламп не проходит сквозь их стены
             public int Clashes;
             public bool Indoors;                                         // россыпь ставится внутри цеха
             private readonly Dictionary<string, Bounds> sizes = new Dictionary<string, Bounds>();
@@ -255,7 +267,7 @@ namespace SurvivalLife.EditorTools
                     if (w > 0.3f && d > 0.3f && other != id && area.height > 0.6f)
                     {
                         Clashes++;
-                        Debug.LogWarning($"[Завод] {id} ({area.center.x:0.0}; {area.center.y:0.0}) налезает на {other} ({rect.center.x:0.0}; {rect.center.y:0.0}) на {w:0.0} x {d:0.0} м");
+                        Debug.LogWarning($"[{Title}] {id} ({area.center.x:0.0}; {area.center.y:0.0}) налезает на {other} ({rect.center.x:0.0}; {rect.center.y:0.0}) на {w:0.0} x {d:0.0} м");
                     }
                 }
                 Taken.Add((id, area));
@@ -342,7 +354,7 @@ namespace SurvivalLife.EditorTools
                     foreach (float s in new[] { -half, half })
                     {
                         var at = new Vector3(box.position.x + (alongX ? s : 0f), 0f, box.position.z + (alongX ? 0f : s));
-                        if (post == null || Mathf.Abs(at.x) > IndHalfWidth - 1.2f || posts.Any(p => Mathf.Abs(p.x - at.x) < 1f && Mathf.Abs(p.z - at.z) < 1f))
+                        if (post == null || Mathf.Abs(at.x) > HalfWidth - 1.2f || posts.Any(p => Mathf.Abs(p.x - at.x) < 1f && Mathf.Abs(p.z - at.z) < 1f))
                             continue;
                         posts.Add(at);
                         Oil(Root, post, at, Vector3.back, new Vector3(1f, height / modelHeight, 1f));
@@ -351,22 +363,22 @@ namespace SurvivalLife.EditorTools
             }
 
             /// <summary>Здание без крыши: юг и запад видны снаружи, север и восток — изнутри. Пол «Floor_…»: внутри не идёт дождь.</summary>
-            public void Hall(string name, Rect r, (float, float)[] south, (float, float)[] north, (float, float)[] west, (float, float)[] east, Material floor)
+            public void Hall(string name, Rect r, (float, float)[] south, (float, float)[] north, (float, float)[] west, (float, float)[] east, Material floor) =>
+                Building(name, r, south, north, west, east, floor, new[] { Wk + "WkE_A", Wk + "WkE_B", Wk + "WkE_A", Wk + "WkE_C", Wk + "WkE_D", Wk + "WkE_A" },
+                    new[] { Wk + "WkI_A", Wk + "WkI_B", Wk + "WkI_C", Wk + "WkI_D" }, 4.6f, 0.7f, Wk + "WkPost", width => Wk + (width > 4.5f ? "WkGate" : "WkGateS"));
+
+            /// <summary>То же из любых стен: outside и inside — секции по 4 м, gate — модель проёма по его ширине.</summary>
+            public void Building(string name, Rect r, (float, float)[] south, (float, float)[] north, (float, float)[] west, (float, float)[] east, Material floor,
+                string[] outside, string[] inside, float height, float thickness, string post, System.Func<float, string> gate)
             {
-                string[] outside = { Wk + "WkE_A", Wk + "WkE_B", Wk + "WkE_A", Wk + "WkE_C", Wk + "WkE_D", Wk + "WkE_A" }, inside = { Wk + "WkI_A", Wk + "WkI_B", Wk + "WkI_C", Wk + "WkI_D" };
-                Wall(name + "S", true, r.yMin, r.xMin, r.xMax, south, outside, 4f, 4.6f, 0.7f, Wk + "WkPost");
-                Wall(name + "W", false, r.xMin, r.yMin, r.yMax, west, outside, 4f, 4.6f, 0.7f, Wk + "WkPost");
-                Wall(name + "N", true, r.yMax, r.xMin, r.xMax, north, inside, 4f, 4.6f, 0.7f, Wk + "WkPost");
-                Wall(name + "E", false, r.xMax, r.yMin, r.yMax, east, inside, 4f, 4.6f, 0.7f, Wk + "WkPost");
+                Wall(name + "S", true, r.yMin, r.xMin, r.xMax, south, outside, 4f, height, thickness, post);
+                Wall(name + "W", false, r.xMin, r.yMin, r.yMax, west, outside, 4f, height, thickness, post);
+                Wall(name + "N", true, r.yMax, r.xMin, r.xMax, north, inside, 4f, height, thickness, post);
+                Wall(name + "E", false, r.xMax, r.yMin, r.yMax, east, inside, 4f, height, thickness, post);
                 void Gates((float at, float width)[] gaps, System.Func<float, Vector3> place, Vector3 facing)
                 {
                     foreach (var (at, width) in gaps)
-                    {
-                        Vector3 p = place(at);
-                        Oil(Root, Wk + (width > 4.5f ? "WkGate" : "WkGateS"), p, facing);
-                        Free.Add(new Rect(p.x - width * 0.5f - 0.6f, p.z - width * 0.5f - 0.6f, width + 1.2f, width + 1.2f));
-                        Free.Add(facing == Vector3.back ? new Rect(p.x - width * 0.5f, p.z - 5f, width, 10f) : new Rect(p.x - 5f, p.z - width * 0.5f, 10f, width));
-                    }
+                        Door(gate(width), place(at), width, facing);
                 }
                 Gates(south, x => new Vector3(x, 0f, r.yMin), Vector3.back);
                 Gates(north, x => new Vector3(x, 0f, r.yMax), Vector3.back);
@@ -374,6 +386,14 @@ namespace SurvivalLife.EditorTools
                 Gates(east, z => new Vector3(r.xMax, 0f, z), Vector3.left);
                 Rooms.Add(r);
                 MeatFloor(Root, "Floor_" + name, r, 0.01f, floor);
+            }
+
+            /// <summary>Проём в стене: рама и свободный проход по обе стороны.</summary>
+            public void Door(string model, Vector3 p, float width, Vector3 facing)
+            {
+                Oil(Root, model, p, facing);
+                Free.Add(new Rect(p.x - width * 0.5f - 0.6f, p.z - width * 0.5f - 0.6f, width + 1.2f, width + 1.2f));
+                Free.Add(facing == Vector3.back ? new Rect(p.x - width * 0.5f, p.z - 5f, width, 10f) : new Rect(p.x - 5f, p.z - width * 0.5f, 10f, width));
             }
 
             /// <summary>Эффект на карте. extra — украшение, которого нет на телефоне.</summary>
@@ -413,12 +433,16 @@ namespace SurvivalLife.EditorTools
             public void Light(Vector3 at, float range, Color color, bool flickers = false, bool fire = false) =>
                 Night.AddInEditor(new NightLamps.Lamp { at = at, range = range, color = color, bounds = Bounds(at, range), flickers = flickers, fire = fire });
 
+            /// <summary>Лампа со своей сетью (подземелье): ждёт тока, горит и днём.</summary>
+            public void Lit(Vector3 at, float range, Color color, int group, bool flickers) =>
+                Night.AddInEditor(new NightLamps.Lamp { at = at, range = range, color = color, bounds = Bounds(at, range), flickers = flickers, group = group });
+
             /// <summary>Свет в цехе не выходит за его стены, а с улицы не попадает внутрь.</summary>
-            private static Vector4 Bounds(Vector3 at, float range)
+            private Vector4 Bounds(Vector3 at, float range)
             {
                 const float wall = 0.36f; // половина толщины стены: сама стена с этой стороны освещена
                 var b = new Vector4(at.x - range, at.z - range, at.x + range, at.z + range);
-                foreach (Rect r in IndRooms)
+                foreach (Rect r in Closed)
                 {
                     if (r.Contains(new Vector2(at.x, at.z)))
                         return new Vector4(r.xMin - wall, r.yMin - wall, r.xMax + wall, r.yMax + wall);

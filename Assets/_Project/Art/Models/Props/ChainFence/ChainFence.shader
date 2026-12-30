@@ -4,6 +4,7 @@ Shader "SurvivalLife/Props/ChainFence"
     // vertex colour for the large rust and dirt patches and optional alpha clip for the chain-link mesh.
     Properties
     {
+        [HideInInspector] _HeroMask("1: hero silhouette is not drawn over it", Float) = 0
         [MainTexture] _BaseMap("Painted color", 2D) = "white" {}
         [MainColor] _BaseColor("Tint", Color) = (1,1,1,1)
         _Cutoff("Alpha clip", Range(0,1)) = 0.5
@@ -47,7 +48,7 @@ Shader "SurvivalLife/Props/ChainFence"
             Tags { "LightMode"="UniversalForwardOnly" }
             ZWrite On
             // Модель заслонила героя: снять метку «герой виден» (бит 0, ставит Studio), иначе RaidSilhouette его здесь не рисует.
-            Stencil { Ref 0 WriteMask 1 Comp Always Pass Replace }
+            Stencil { Ref [_HeroMask] WriteMask 1 Comp Always Pass Replace }
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
