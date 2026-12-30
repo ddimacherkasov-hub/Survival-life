@@ -55,6 +55,7 @@ namespace SurvivalLife.Raid
         private Mesh quad;
         private Transform hero;
         private Transform view;
+        private NightShade shade;
         private int most;
         private float nextCheck;
 
@@ -72,6 +73,7 @@ namespace SurvivalLife.Raid
             }
             hero = player.transform;
             view = Camera.main.transform;
+            shade = FindAnyObjectByType<NightShade>();
             most = Application.isMobilePlatform || GameSettings.Quality == 0 ? MostOnPhone : Most;
             BuildGlows();
         }
@@ -93,7 +95,8 @@ namespace SurvivalLife.Raid
                 float level = lamp.fire ? 0.82f + 0.3f * Mathf.PerlinNoise(Time.time * 2.6f, lamp.at.x) : lamp.flickers ? FlickerLight.LampLevel(Time.time, lamp.at) : 1f;
                 place[i] = new Vector4(lamp.at.x, lamp.at.y, lamp.at.z, lamp.range);
                 tint[i] = (Vector4)(lamp.color * level);
-                aim[i] = new Vector4(lamp.aim.x, lamp.aim.y, lamp.angle > 0f ? Mathf.Cos(lamp.angle * Mathf.Deg2Rad) : -2f, 0f);
+                aim[i] = new Vector4(lamp.aim.x, lamp.aim.y, lamp.angle > 0f ? Mathf.Cos(lamp.angle * Mathf.Deg2Rad) : -2f,
+                    shade != null && shade.AnyoneNear(lamp.at, lamp.range) ? 1f : 0f);
                 bounds[i] = lamp.bounds;
                 Glow(i, lamp, level);
             }

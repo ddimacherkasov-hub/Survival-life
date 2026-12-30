@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using SurvivalLife.Combat;
 using SurvivalLife.Enemies;
+using SurvivalLife.Raid;
+using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.AI;
 using Random = UnityEngine.Random;
@@ -85,6 +87,7 @@ namespace SurvivalLife.Camp
 
         private bool live;
         private Health hero;
+        private NightShade shade; // пятна под ногами у всех, кто во дворе
         private readonly Queue<Wave> waves = new Queue<Wave>();
         private Wave current;
         private float nextSpawn;
@@ -168,6 +171,8 @@ namespace SurvivalLife.Camp
             live = active = true;
             ending = raidMode = breaking = false;
             hero = player;
+            shade = gameObject.AddComponent<NightShade>();
+            shade.Setup(player.transform, GameSession.Instance.ConditionSettings, true, false);
             if (fence == null)
             {
                 fence = FindAnyObjectByType<FenceBreach>();
@@ -224,6 +229,7 @@ namespace SurvivalLife.Camp
                 return;
             }
             FlushDamage();
+            Destroy(shade);
             foreach (KeyValuePair<BuildingLot, float> trap in new List<KeyValuePair<BuildingLot, float>>(trapLeft))
             {
                 SpendTrap(trap.Key); // хоть раз сработала — к утру от неё ничего не осталось

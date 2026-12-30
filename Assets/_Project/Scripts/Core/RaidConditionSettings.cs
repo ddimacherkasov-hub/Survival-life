@@ -131,6 +131,16 @@ namespace SurvivalLife.Core
         [Tooltip("Свет вокруг героя: радиус в метрах и сила (доля луча)")]
         public Vector2 lampHalo = new Vector2(4.5f, 0.32f);
 
+        [Header("Тени живых ночью и в непогоду")]
+        [Tooltip("Насколько тень от фонарика и столбов закрывает их свет. Выключаются вместе с тенями в настройках графики")]
+        [Range(0f, 1f)] public float lampShade = 0.88f;
+        [Tooltip("Пятно под ногами ночью: насколько темнее земля")]
+        [Range(0f, 1f)] public float feetShade = 0.55f;
+        [Tooltip("Пятно под ногами днём в дождь и туман")]
+        [Range(0f, 1f)] public float feetShadeDay = 0.35f;
+        [Tooltip("Насколько темнее ночью место, закрытое от луны")]
+        [Range(0f, 1f)] public float moonShade = 0.5f;
+
         [Header("Туман и дождь")]
         [Tooltip("Альфа — самая большая густота")]
         public Color fogColor = new Color(0.62f, 0.66f, 0.68f, 0.84f);

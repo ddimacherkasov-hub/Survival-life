@@ -89,6 +89,7 @@ namespace SurvivalLife.Raid
             view = Camera.main;
             groundHeight = hero.TryGetComponent(out CharacterController body) ? body.bounds.min.y : 0f;
 
+            gameObject.AddComponent<NightShade>().Setup(hero, settings, condition.Night, condition.Night);
             if (condition.Night)
             {
                 Relight(settings.night);

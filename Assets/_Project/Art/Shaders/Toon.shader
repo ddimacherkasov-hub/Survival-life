@@ -169,10 +169,11 @@ Shader "SurvivalLife/Toon"
                 Light mainLight = GetMainLight(shadowCoord, input.positionWS, shadowMask);
                 half ndl = dot(normalWS, mainLight.direction);
                 half lit = smoothstep(_ShadowThreshold - _ShadowSoftness, _ShadowThreshold + _ShadowSoftness, ndl);
-                lit *= smoothstep(0.35, 0.65, mainLight.shadowAttenuation);
+                half open = smoothstep(0.35, 0.65, mainLight.shadowAttenuation);
+                lit *= open;
                 half3 ambient = SampleSH(normalWS) * _Ambient;
                 half3 shadowLight = _ShadowColor.rgb * (mainLight.color * 0.35 + ambient);
-                half3 color = albedo * lerp(shadowLight, mainLight.color + ambient, lit);
+                half3 color = albedo * MoonShade(open) * lerp(shadowLight, mainLight.color + ambient, lit);
 
                 // Контровой свет по краю силуэта (только на освещённой стороне)
                 half rim = smoothstep(0.55, 0.7, 1.0 - saturate(dot(normalWS, viewWS)));
@@ -189,6 +190,7 @@ Shader "SurvivalLife/Toon"
                 LIGHT_LOOP_END
             #endif
                 color += albedo * HeroLamp(input.positionWS, normalWS);
+                color *= normalWS.y > 0.6 ? FeetShade(input.positionWS) : 1; // пол цеха или дома
 
             #if defined(_EMISSION)
                 color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
