@@ -60,7 +60,7 @@ ui.survivors.no_job	без роботи
 ui.survivors.works_at	працює: {0}
 ui.interior.open	Меблі:\nпоставити, пересунути
 ui.interior.title	{0}: меблі
-ui.interior.status	Кімната згори · ліжок у таборі: {0}, людей: {1}
+ui.interior.status	Кімната згори · ліжок зайнято: {0} з {1}
 ui.interior.rotate	Повернути
 ui.interior.remove	Прибрати
 ui.interior.close	Готово

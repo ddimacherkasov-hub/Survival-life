@@ -404,6 +404,9 @@ namespace SurvivalLife.Camp
         /// <summary>Префикс «места работы» охранника: post:номер.</summary>
         private const string PostPrefix = "post:";
 
+        /// <summary>Здесь ночует Нора.</summary>
+        private const string WorkshopId = "workshop";
+
         private bool IsNight => dayCycle != null && dayCycle.IsNight;
 
         /// <summary>Где выжившему надо быть сейчас.</summary>
@@ -418,22 +421,22 @@ namespace SurvivalLife.Camp
 
         private Plan PlanFor(Figure figure, WorkRoute last)
         {
-            BedSlot bed = BedOf(figure);
+            BuildingLot home = HomeOf(figure);
             if (figure.Survivor.IsAway)
             {
                 return new Plan { Away = true, Point = gatePoint };
             }
             // Раненый лежит в кровати и днём, и ночью
-            if (figure.Survivor.IsInjuredNow && bed.Lot != null)
+            if (figure.Survivor.IsInjuredNow && home != null)
             {
-                return new Plan { Sleep = true, Point = rooms.DoorOutside(bed.Lot), LotId = bed.Lot.Id };
+                return new Plan { Sleep = true, Point = rooms.DoorOutside(home), LotId = home.Id };
             }
             bool guard = figure.Survivor.IsGuard;
             // Охрана наоборот: спит днём, ночью на посту; днём бой (налёт рейдеров, 9.2) — тоже на пост
             bool sleepTime = guard ? !IsNight && !BattleMode : IsNight;
-            if (sleepTime && bed.Lot != null)
+            if (sleepTime && home != null)
             {
-                return new Plan { Sleep = true, Point = rooms.DoorOutside(bed.Lot), LotId = bed.Lot.Id };
+                return new Plan { Sleep = true, Point = rooms.DoorOutside(home), LotId = home.Id };
             }
             if (guard && guardPosts != null && guardPosts.Length > 0)
             {
@@ -470,22 +473,55 @@ namespace SurvivalLife.Camp
         {
             get
             {
-                foreach (BuildingLot lot in camp.Lots)
-                {
-                    if (lot != null && !lot.IsEmpty && lot.Building.id == CampController.HouseId)
-                    {
-                        return lot.Id;
-                    }
-                }
-                return null;
+                BuildingLot house = LotWith(CampController.HouseId);
+                return house != null ? house.Id : null;
             }
         }
 
+        private BuildingLot LotWith(string buildingId)
+        {
+            foreach (BuildingLot lot in camp.Lots)
+            {
+                if (lot != null && !lot.IsEmpty && lot.Building.id == buildingId)
+                {
+                    return lot;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Кровать жильца. Дед и Нора кроватей не занимают (как в <see cref="CampState.SurvivorsInBeds"/>): у них — пусто.</summary>
         private BedSlot BedOf(Figure figure)
         {
-            int index = session.Camp.survivors.IndexOf(figure.Survivor);
-            IReadOnlyList<BedSlot> beds = rooms != null ? rooms.BedSlots : null;
-            return beds != null && index >= 0 && index < beds.Count ? beds[index] : default;
+            if (figure.Survivor.StaysHome)
+            {
+                return default;
+            }
+            int index = 0;
+            foreach (SurvivorState other in session.Camp.survivors)
+            {
+                if (other == figure.Survivor)
+                {
+                    IReadOnlyList<BedSlot> beds = rooms != null ? rooms.BedSlots : null;
+                    return beds != null && index < beds.Count ? beds[index] : default;
+                }
+                if (other != null && !other.StaysHome)
+                {
+                    index++;
+                }
+            }
+            return default;
+        }
+
+        /// <summary>Где он ночует: жильё с его кроватью; Нора — в Мастерской, дед — в своём доме. null — негде.</summary>
+        private BuildingLot HomeOf(Figure figure)
+        {
+            if (!figure.Survivor.StaysHome || rooms == null)
+            {
+                return BedOf(figure).Lot;
+            }
+            BuildingLot workshop = figure.Survivor.IsNora ? LotWith(WorkshopId) : null;
+            return workshop != null ? workshop : LotWith(CampController.HouseId);
         }
 
         private void Think(Figure figure)
@@ -545,8 +581,9 @@ namespace SurvivalLife.Camp
             if (figure.Activity == Activity.Asleep)
             {
                 // Утро: выходит из жилья
-                BedSlot bed = BedOf(figure);
-                StandUp(figure, bed.Lot != null ? rooms.DoorOutside(bed.Lot) : RandomYardPoint());
+                BuildingLot home = HomeOf(figure);
+                Show(figure);
+                StandUp(figure, home != null ? rooms.DoorOutside(home) : RandomYardPoint());
                 figure.Activity = Activity.Walking;
             }
             if (plan.Working)
@@ -720,9 +757,15 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Лечь на свою кровать в комнате жилья.</summary>
+        /// <summary>Лечь на свою кровать в комнате жилья. Нора и дед просто заходят к себе: до утра их не видно.</summary>
         private void LieDown(Figure figure)
         {
+            if (figure.Survivor.StaysHome)
+            {
+                Hide(figure);
+                figure.Activity = Activity.Asleep;
+                return;
+            }
             BedSlot bed = BedOf(figure);
             if (bed.Lot == null)
             {

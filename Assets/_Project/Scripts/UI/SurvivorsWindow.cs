@@ -291,7 +291,7 @@ namespace SurvivalLife.UI
 
             // Кнопка на базе: «Выжившие 2/4», оранжевая — если кто-то недоволен, ушёл или ждёт у ворот
             // (что именно — бейдж на кнопке, LeftBadges; «(!)» в тексте больше не нужен)
-            SetText(openLabel, Loc.Format("ui.survivors.button", list.Count, survivors.Beds));
+            SetText(openLabel, Loc.Format("ui.survivors.button", session.Camp.SurvivorsInBeds, survivors.Beds));
             if (openButton != null)
             {
                 openButton.image.color = alert ? alertColor : openColor;
@@ -323,7 +323,7 @@ namespace SurvivalLife.UI
         {
             SurvivorSettings settings = survivors.Settings;
             builder.Clear();
-            builder.Append(Loc.Format("ui.survivors.beds", list.Count, survivors.Beds));
+            builder.Append(Loc.Format("ui.survivors.beds", session.Camp.SurvivorsInBeds, survivors.Beds));
             if (survivors.Pending > 0)
             {
                 builder.Append(" · ").Append(UiFormat.Warning(Loc.Format("ui.survivors.pending", survivors.Pending, survivors.MaxPending)));

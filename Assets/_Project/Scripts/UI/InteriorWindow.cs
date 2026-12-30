@@ -742,7 +742,7 @@ namespace SurvivalLife.UI
                 return;
             }
             wasNear = camp.IsHeroNear(lot);
-            roomText.text = Loc.Format("ui.interior.status", camp.BedCapacity, session.SurvivorCount);
+            roomText.text = Loc.Format("ui.interior.status", session.Camp.SurvivorsInBeds, camp.BedCapacity);
             RefreshPieces();
             PaintCells();
             foreach (Card card in cards)

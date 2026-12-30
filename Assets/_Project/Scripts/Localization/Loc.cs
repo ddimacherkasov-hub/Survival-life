@@ -77,7 +77,7 @@ namespace SurvivalLife.Localization
             { "ui.survivors.works_at", "работает: {0}" },
             { "ui.interior.open", "Мебель:\nпоставить, подвинуть" },
             { "ui.interior.title", "{0}: мебель" },
-            { "ui.interior.status", "Комната сверху · кроватей в лагере: {0}, людей: {1}" },
+            { "ui.interior.status", "Комната сверху · кроватей занято: {0} из {1}" },
             { "ui.interior.rotate", "Повернуть" },
             { "ui.interior.remove", "Убрать" },
             { "ui.interior.close", "Готово" },

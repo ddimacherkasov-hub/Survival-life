@@ -60,7 +60,7 @@ ui.survivors.no_job	no job
 ui.survivors.works_at	works at: {0}
 ui.interior.open	Furniture:\nplace, move
 ui.interior.title	{0}: furniture
-ui.interior.status	The room from above · beds in camp: {0}, people: {1}
+ui.interior.status	The room from above · beds taken: {0} of {1}
 ui.interior.rotate	Turn
 ui.interior.remove	Remove
 ui.interior.close	Done

@@ -150,9 +150,14 @@ namespace SurvivalLife.Camp
             figure.TargetLotId = route.LotId;
             figure.Target = route.Way[0];
             figure.Activity = Activity.Walking;
+            Transform t = figure.Go.transform;
+            if (t.position.y < FigureHeight * 0.5f)
+            {
+                // Только что вышел из дверей прямо к рабочему месту: сетка ещё не подняла его на рост, стоял бы по пояс в земле
+                t.position = new Vector3(t.position.x, FigureHeight, t.position.z);
+            }
             if (atOnce)
             {
-                Transform t = figure.Go.transform;
                 Vector3 place = route.Way[route.Way.Length - 1];
                 t.SetPositionAndRotation(new Vector3(place.x, FigureHeight, place.z), Quaternion.Euler(0f, route.Yaw, 0f));
                 figure.Step = route.Way.Length;
