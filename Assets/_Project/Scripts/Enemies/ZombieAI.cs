@@ -86,6 +86,8 @@ namespace SurvivalLife.Enemies
         private readonly RaycastHit[] sightHits = new RaycastHit[8];
         private float stateSpeed;
         private float wade = 1f; // доля скорости в воде Затопленного города
+        private float wetUntil;
+        private float turnSpeed = 540f;
         private float slowMultiplier = 1f;
         private float slowUntil;
         private float hasteMultiplier = 1f;
@@ -219,6 +221,11 @@ namespace SurvivalLife.Enemies
             if (visual != null)
             {
                 ZombieHelmet.Attach(this, data, visual.Model);
+            }
+            DiverSuit.Attach(this, data);
+            if (data.turnSpeed > 0f)
+            {
+                turnSpeed = agent.angularSpeed = data.turnSpeed;
             }
 
             health.Configure(data.maxHealth * RaidDanger.EnemyHealth, data.aimPriority);
@@ -388,7 +395,7 @@ namespace SurvivalLife.Enemies
                 shove -= step;
                 agent.Move(step);
             }
-            float ground = Raid.FloodWater.SpeedAt(transform.position);
+            float ground = WaterFactor();
             if (Mathf.Abs(ground - wade) > 0.02f)
             {
                 wade = ground;
@@ -589,7 +596,27 @@ namespace SurvivalLife.Enemies
         /// <summary>Броня и сопротивления из ZombieData.</summary>
         public float ModifyDamage(float amount, DamageType type, bool armorPiercing, HitKind kind)
         {
+            if (type == DamageType.Fire && data != null && data.wetFire < 1f &&
+                (Time.time < wetUntil || Raid.FloodWater.IsWet(transform.position)))
+            {
+                amount *= data.wetFire;
+            }
             return ApplyResistances(data, amount, type, armorPiercing, kind);
+        }
+
+        /// <summary>Вода тормозит всех, а утопленника разгоняет (<see cref="ZombieData.waterSpeed"/>).</summary>
+        private float WaterFactor()
+        {
+            if (data == null || data.waterSpeed <= 0f)
+            {
+                return Raid.FloodWater.SpeedAt(transform.position);
+            }
+            float wet = Raid.FloodWater.WetnessAt(transform.position);
+            if (wet > 0f)
+            {
+                wetUntil = Time.time + data.dryTime;
+            }
+            return Mathf.Lerp(1f, data.waterSpeed, wet);
         }
 
         /// <summary>Общая формула брони/сопротивлений по ZombieData (используют и боссы).</summary>
@@ -922,7 +949,7 @@ namespace SurvivalLife.Enemies
             if (d.sqrMagnitude > 0.0001f)
             {
                 transform.rotation = Quaternion.RotateTowards(
-                    transform.rotation, Quaternion.LookRotation(d), 540f * Time.deltaTime);
+                    transform.rotation, Quaternion.LookRotation(d), turnSpeed * Time.deltaTime);
             }
         }
 

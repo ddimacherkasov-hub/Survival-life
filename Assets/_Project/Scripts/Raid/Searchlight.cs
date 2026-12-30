@@ -25,6 +25,10 @@ namespace SurvivalLife.Raid
         [SerializeField] private GameObject broken;
         [Tooltip("По каким точкам на земле ходит пятно (по кругу)")]
         [SerializeField] private Vector3[] path = new Vector3[0];
+        [Tooltip("Катер, который везёт прожектор: точки пути считаются от него. Пусто — стоит на вышке")]
+        [SerializeField] private Transform carrier;
+        [Tooltip("Дальше этого от прожектора луч за героем не идёт (0 — без предела)")]
+        [SerializeField] private float reach;
         [SerializeField] private float radius = 4.4f;
         [SerializeField] private float speed = 4.6f;
         [Tooltip("Скорость, пока ведёт героя: убежать можно")]
@@ -45,6 +49,7 @@ namespace SurvivalLife.Raid
         private Vector3 at;
         private int next = 1;
         private float seen, huntUntil;
+        private Vector3 carried;
 
         /// <summary>Погас: разбит или без тока.</summary>
         public bool IsOut { get; private set; }
@@ -52,6 +57,8 @@ namespace SurvivalLife.Raid
         public bool Sees { get; private set; }
         public bool Hunting => Time.time < huntUntil;
         public Vector3 Spot => at;
+        /// <summary>На катере: по какому борту светить (1 — правый, −1 — левый).</summary>
+        public float Side { get; set; } = 1f;
         public float Radius => radius;
         public Vector3 Head => head != null ? head.position : transform.position + Vector3.up * 7f;
 
@@ -63,7 +70,27 @@ namespace SurvivalLife.Raid
         private void Awake()
         {
             health = GetComponent<Health>();
-            at = path.Length > 0 ? path[0] : transform.position;
+            at = path.Length > 0 ? Point(0) : transform.position;
+        }
+
+        private Vector3 Point(int index)
+        {
+            if (carrier == null)
+            {
+                return path[index];
+            }
+            Vector3 point = path[index];
+            point.x *= Side;
+            point = carrier.TransformPoint(point);
+            point.y = 0f;
+            return point;
+        }
+
+        private bool TooFar()
+        {
+            Vector3 d = hero.position - Head;
+            d.y = 0f;
+            return reach > 0f && d.sqrMagnitude > reach * reach;
         }
 
         private void OnEnable() => health.Died += OnBroken;
@@ -74,6 +101,7 @@ namespace SurvivalLife.Raid
             GameObject player = GameObject.FindWithTag("Player");
             hero = player != null ? player.transform : null;
             night = FindAnyObjectByType<NightLamps>();
+            carried = carrier != null ? carrier.position : Vector3.zero;
             material = new Material(Resources.Load<Shader>("Shaders/SearchBeam"));
             spotMesh = Disc();
             coneMesh = Cone();
@@ -98,13 +126,23 @@ namespace SurvivalLife.Raid
             {
                 return;
             }
-            Vector3 target = Hunting ? new Vector3(hero.position.x, 0f, hero.position.z) : path[next];
-            at = Vector3.MoveTowards(at, target, (Hunting ? huntSpeed : speed) * Time.deltaTime);
-            if (!Hunting && (at - path[next]).sqrMagnitude < 0.05f)
+            if (Hunting && TooFar())
+            {
+                huntUntil = 0f;
+            }
+            if (carrier != null)
+            {
+                at += carrier.position - carried; // пятно едет вместе с катером
+                carried = carrier.position;
+            }
+            bool follow = Hunting || carrier != null && Sees; // на катере светит человек: задел героя — ведёт за ним
+            Vector3 target = follow ? new Vector3(hero.position.x, 0f, hero.position.z) : Point(next);
+            at = Vector3.MoveTowards(at, target, (follow ? huntSpeed : speed) * Time.deltaTime);
+            if (!follow && (at - target).sqrMagnitude < 0.05f)
             {
                 next = (next + 1) % path.Length;
             }
-            Sees = InSpot() && CanSee();
+            Sees = InSpot() && !TooFar() && CanSee();
             seen = Mathf.Clamp01(seen + Time.deltaTime / (Sees ? noticeTime : -1.2f));
             if (Sees && seen >= 1f)
             {
@@ -286,6 +324,17 @@ namespace SurvivalLife.Raid
             head = lightHead;
             broken = brokenHead;
             path = points;
+        }
+
+        /// <summary>Прожектор на катере: точки — от катера, луч достаёт не дальше <paramref name="far"/>.</summary>
+        public void SetupOnBoatInEditor(Transform boat, Vector3[] points, float far, float spot, float sweep, float chase)
+        {
+            path = points;
+            speed = sweep;
+            carrier = boat;
+            reach = far;
+            radius = spot;
+            huntSpeed = chase;
         }
 #endif
     }

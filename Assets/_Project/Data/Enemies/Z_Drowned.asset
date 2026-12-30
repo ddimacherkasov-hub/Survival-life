@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f39b28808f4e478f3623ce376385cb, type: 3}
+  m_Name: Z_Drowned
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.ZombieData
+  id: drowned
+  devName: "\u0423\u0442\u043E\u043F\u043B\u0435\u043D\u043D\u0438\u043A"
+  nameKey: enemy.drowned.name
+  maxHealth: 80
+  aimPriority: 1.1
+  armor: 0
+  fireMultiplier: 1
+  acidMultiplier: 1
+  explosiveMultiplier: 1
+  headshotBonus: 1
+  legshotBonus: 1
+  helmet: 0
+  waterSpeed: 1.75
+  wetFire: 0.3
+  dryTime: 6
+  turnSpeed: 0
+  suitFront: 0
+  tank: 0
+  bossDifficulty: {fileID: 0}
+  wanderSpeed: 1
+  investigateSpeed: 1.8
+  chaseSpeed: 2.6
+  sightDistance: 12
+  sightAngle: 130
+  hearingMultiplier: 1.1
+  attackKind: 0
+  attackRange: 1.6
+  attackDamage: 16
+  attackCooldown: 1.2
+  attackWindup: 0
+  projectileSpeed: 12
+  burnOnHitDps: 0
+  burnOnHitDuration: 0
+  lootTable: {fileID: 11400000, guid: 05799935505b6974c96268ab40cf4498, type: 2}
+  dropChance: 0.5
+  xpReward: 9
+  spawnWeight: 2
+  bodyColor: {r: 0.4, g: 0.52, b: 0.56, a: 1}
+  armColor: {r: 0.55, g: 0.68, b: 0.74, a: 1}
+  scale: 1
+  skin: {fileID: 11400000, guid: 8f679e74fa66b814ab03afe3d7595173, type: 2}
+  skinVariants: []
+  locationSkins: []
+  bloodColor: {r: 0.58, g: 0.04, b: 0.04, a: 1}

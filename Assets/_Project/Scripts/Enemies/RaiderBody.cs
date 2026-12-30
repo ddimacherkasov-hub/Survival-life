@@ -66,6 +66,9 @@ namespace SurvivalLife.Enemies
         private bool hiding;
         private bool hurt;
 
+        /// <summary>Стоит на палубе: ход катера за шаги не считает.</summary>
+        public bool Riding { get; set; }
+
         /// <summary>Дуло модели: отсюда видно вспышку, пулю и линию прицела.</summary>
         public Vector3 Muzzle => muzzle.position;
 
@@ -237,7 +240,7 @@ namespace SurvivalLife.Enemies
             }
             Vector3 step = Flat(transform.position - lastPosition);
             lastPosition = transform.position;
-            float now = step.magnitude / dt;
+            float now = Riding ? 0f : step.magnitude / dt;
             speed = now > 20f ? 0f : Mathf.Lerp(speed, now, 1f - Mathf.Exp(-14f * dt)); // рывок на 20 м/с — телепорт
             UpdateLegs(dt);
             UpdateHands(dt);

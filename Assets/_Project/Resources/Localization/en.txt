@@ -1413,6 +1413,18 @@ ui.raid.sluice_open	Pumps running — the basin is being drained. It's loud!
 ui.raid.pit_drained	The basin is drained — the grate is up, go down the ramp
 ui.raid.flood_drain	Sluice open: the water is going down. It's loud, they'll come!
 ui.raid.flood_drained	The water is down: you can wade where it was deep
+ui.raid.drowned	Bubbles and ripples: a drowned one lies on the bottom. He is faster than you in water. Go around, or get to dry ground, where he barely crawls
+ui.raid.diver	The suit stops almost every bullet from the front. The diver turns slowly: get behind him and shoot the red tank
+ui.raid.diver_tank	The tank is punctured and about to blow! Run
+ui.raid.boat	A Company boat with a searchlight. Stay out of the beam and hide behind walls. You can take out the gunner on deck or smash the light on the mast
+ui.raid.boat_seen	The boat has spotted you! Get behind a wall or a container
+ui.raid.boat_quiet	The gunner is dead: the boat cuts its engine
+enemy.drowned.name	Drowned
+enemy.diver.name	Diver
+quest.stat.kills:drowned	Kill the drowned: {0}/{1}
+quest.stat.kills:diver	Kill divers: {0}/{1}
+diary.drowned.text	Lies on the bottom and waits. Bubbles give him away. Quick as a fish in water, stumbles on land. Fire won't take him until he dries off. I lure them onto dry ground.
+diary.diver.text	He was fixing the sluices when it all began and never got out of the suit. Shooting him head-on is useless, it just rings. But he is clumsy, and there is a tank on his back. The trick is getting clear in time.
 ui.raid.pit_flooded	The basin is full of acid. Drain it with the sluice in the pump house (north-west)
 ui.raid.valve_trough	Fuel is running down the trough — ignite it: grenade, Molotov or a barrel
 ui.raid.valve_closed	Valve closed — the fire at the bunker dies down in 10 seconds

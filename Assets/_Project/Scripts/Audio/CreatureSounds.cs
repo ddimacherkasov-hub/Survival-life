@@ -134,6 +134,13 @@ namespace SurvivalLife.Audio
                 case "worker":
                     pitch = 0.88f; // голос глухой, из-под респиратора
                     break;
+                case "drowned":
+                    pitch = 0.82f; // булькает низко
+                    break;
+                case "diver":
+                    pitch = 0.62f; // голос гудит в медном шлеме
+                    hitCue = "hit_metal";
+                    break;
                 case "ram":
                     idleCue = "roadman_idle";
                     hitCue = "hit_metal";

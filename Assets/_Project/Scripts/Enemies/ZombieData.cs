@@ -44,6 +44,20 @@ namespace SurvivalLife.Enemies
         [Tooltip("Каска: сколько урона по голове держит, пока не слетит (0 — без каски). Нужна часть Helmet на модели")]
         [Min(0f)] public float helmet;
 
+        [Header("Вода и скафандр (Затопленный город)")]
+        [Tooltip("Во сколько раз быстрее в воде, чем на суше (утопленник — 1.9). 0 — вода его тормозит, как всех")]
+        [Min(0f)] public float waterSpeed;
+        [Tooltip("Доля урона огнём, пока мокрый (1 — горит как обычно)")]
+        [Range(0f, 1f)] public float wetFire = 1f;
+        [Tooltip("Сколько секунд сохнет, когда вышел из воды")]
+        [Min(0f)] public float dryTime = 6f;
+        [Tooltip("Поворачивается не быстрее, градусов в секунду (0 — как все): водолаза можно обежать")]
+        [Min(0f)] public float turnSpeed;
+        [Tooltip("Скафандр: какая доля пули проходит спереди (0 — скафандра нет)")]
+        [Range(0f, 1f)] public float suitFront;
+        [Tooltip("Прочность баллона на спине: пробили — взрыв (0 — баллона нет)")]
+        [Min(0f)] public float tank;
+
         [Header("Босс")]
         [Tooltip("Только у боссов: во сколько раз он жёстче и какие у него новые удары (Data/Bosses). Пусто — без изменений")]
         public BossDifficulty bossDifficulty;

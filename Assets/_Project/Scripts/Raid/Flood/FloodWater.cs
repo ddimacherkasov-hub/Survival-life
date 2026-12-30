@@ -75,6 +75,9 @@ namespace SurvivalLife.Raid
 
         public static bool IsWet(Vector3 world) => all.Count > 0 && DepthAt(world) > Wet;
 
+        /// <summary>0 — сухо, 1 — стоит в воде как следует. У берега нарастает плавно.</summary>
+        public static float WetnessAt(Vector3 world) => all.Count > 0 ? Mathf.InverseLerp(Wet, 0.35f, DepthAt(world)) : 0f;
+
         /// <summary>Доля скорости в этой точке: 1 на суше, меньше в воде. У берега замедляет плавно.</summary>
         public static float SpeedAt(Vector3 world)
         {

@@ -11,7 +11,7 @@ namespace SurvivalLife.EditorTools
     /// Локация 10 — Затопленный город (Docs/05_Roadmap/Flooded_City_Plan.md), 300 × 400 м. С юга на север: эстакада → жилой квартал и
     /// рынок (шлюз 1) → «Причал» на крышах и речной порт (шлюз 2) → плотина (шлюз 3) → паромная пристань. Где вода и где суша — таблица
     /// <see cref="CityBed"/> (FloodCityBed.cs), что где стоит — FloodCityPlaces.cs, земля, свет и берега — FloodCityGround.cs.
-    /// Пока это шаг 2 плана: карта без врагов, в список сцен игры она не попадает (<c>OutOfGame</c>).
+    /// Враги — FloodCityEnemies.cs. Босса и заданий пока нет, поэтому в список сцен игры карта не попадает (<c>OutOfGame</c>).
     /// Меню: Survival Life → Create Flooded City Scene (затопленный город).
     /// </summary>
     public static partial class PrototypeSceneBuilder
@@ -61,16 +61,17 @@ namespace SurvivalLife.EditorTools
                 ScenePath = CityScenePath,
                 Title = "Raid_FloodedCity",
                 LocationId = CityId,
-                OutOfGame = true, // до врагов и босса в игре её нет
+                OutOfGame = true, // до босса в игре её нет
                 BuildEnvironment = BuildFloodedCity,
                 PlayerStart = CityStart,
                 ExtractionPosition = CityExit,
                 ExtraExits = CityExits,
                 RaiderAmbush = false,
                 RescueChance = 0f,
-                Zones = new[] { IndZone("Streets", Rect.MinMaxRect(-60f, -100f, 0f, -80f), 0) }, // враги — шаг 3 плана
-                ZombieIds = new[] { "walker" },
-                ZombieWeights = new[] { 1f },
+                Zones = CityZones(),
+                ZombieIds = new[] { "walker", "runner", "drowned", "spitter", "brute", "diver" },
+                ZombieWeights = new[] { 3f, 1.2f, 3f, 0.8f, 0.5f, 0.3f },
+                BuildBoss = context => { CityEnemies(context); return null; },
                 NavMeshSize = new Vector3(CityHalfWidth * 2f + 4f, 10f, CityHalfLength * 2f + 4f),
             });
         }
@@ -158,8 +159,13 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Бортик в метр высотой: через него видно и стреляют, перелезть нельзя.</summary>
-        private static void CityRim(WorksSite s, string name, bool alongX, float line, float from, float to, params (float, float)[] gaps) =>
+        private static void CityRim(WorksSite s, string name, bool alongX, float line, float from, float to, params (float, float)[] gaps)
+        {
             s.Wall(name, alongX, line, from, to, gaps, alongX ? PlantRimIn : PlantRimOut, 4f, 1f, RimInner * 2f, null);
+            // Выше «шага» зомби, но ниже дула: ходить не даёт, а пули и взгляд идут поверх (иначе катер и герой у края не достают друг друга)
+            foreach (Transform box in MeatBoxes(s.Environment.Find("Walls"), name + "_"))
+                box.gameObject.layer = IgnoreRaycastLayer;
+        }
 
         // ---------- Дома ----------
 

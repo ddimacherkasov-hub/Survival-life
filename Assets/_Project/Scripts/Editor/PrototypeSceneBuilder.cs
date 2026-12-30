@@ -569,6 +569,12 @@ namespace SurvivalLife.EditorTools
                     z.FindPropertyRelative("size").vector2Value = zones[i].size;
                     z.FindPropertyRelative("population").intValue = zones[i].population;
                     z.FindPropertyRelative("groupSize").vector2IntValue = zones[i].groupSize;
+                    SerializedProperty only = z.FindPropertyRelative("only");
+                    only.arraySize = zones[i].only != null ? zones[i].only.Length : 0;
+                    for (int k = 0; k < only.arraySize; k++)
+                    {
+                        only.GetArrayElementAtIndex(k).stringValue = zones[i].only[k];
+                    }
                 }
                 zso.ApplyModifiedPropertiesWithoutUndo();
                 return;
@@ -609,6 +615,8 @@ namespace SurvivalLife.EditorTools
             public Color Body, Arms;
             public float Armor, BurnOnHitDps, BurnOnHitDuration;
             public float Helmet;
+            public float Water, Tank, SuitFront, Turn;
+            public float? WetFire;
             public float? FireMult, AcidMult, ExplosiveMult; // null = 1
             public Color? ArmorColor;
         }
@@ -629,6 +637,8 @@ namespace SurvivalLife.EditorTools
                 case "animator": return 12;
                 case "worker": return 14;
                 case "soldier": return 18;
+                case "drowned": return 9;
+                case "diver": return 40;
                 default: return 5;
             }
         }
@@ -722,6 +732,26 @@ namespace SurvivalLife.EditorTools
                 },
                 new ZombieSpec
                 {
+                    // Утопленник: в воде быстрее героя, на берегу еле ходит. Мокрый почти не горит
+                    Id = "drowned", DevName = "Утопленник", Hp = 80f, AimPriority = 1.1f,
+                    Wander = 1f, Investigate = 1.8f, Chase = 2.6f, Sight = 12f, SightAngle = 130f, Hearing = 1.1f,
+                    Attack = ZombieAttackKind.Melee, Range = 1.6f, Damage = 16f, Cooldown = 1.2f,
+                    DropChance = 0.5f, Weight = 2f, Scale = 1f, Water = 1.75f, WetFire = 0.3f,
+                    Body = new Color(0.40f, 0.52f, 0.56f), Arms = new Color(0.55f, 0.68f, 0.74f),
+                },
+                new ZombieSpec
+                {
+                    // Водолаз: спереди медь держит пули, на спине баллон. Медленно поворачивается — его обходят
+                    Id = "diver", DevName = "Водолаз", Hp = 260f, AimPriority = 1.2f,
+                    Wander = 0.8f, Investigate = 1.6f, Chase = 2.7f, Sight = 12f, SightAngle = 95f, Hearing = 0.7f,
+                    Attack = ZombieAttackKind.Melee, Range = 2f, Damage = 30f, Cooldown = 1.7f,
+                    DropChance = 1f, Weight = 0f, Scale = 1.15f, Water = 1f, WetFire = 0.3f, AcidMult = 0.6f,
+                    Tank = 34f, SuitFront = 0.12f, Turn = 62f,
+                    Body = new Color(0.72f, 0.55f, 0.25f), Arms = new Color(0.55f, 0.56f, 0.55f),
+                    Armor = 0.2f, ArmorColor = new Color(0.72f, 0.52f, 0.20f),
+                },
+                new ZombieSpec
+                {
                     // Личинка: выводится из кладок Матки (вес 0 — спавнер не выпускает). Мелкая, быстрая, хилая
                     Id = "larva", DevName = "Личинка", Hp = 15f, AimPriority = 1.4f,
                     Wander = 2f, Investigate = 4f, Chase = 5.5f, Sight = 14f, SightAngle = 160f, Hearing = 1.4f,
@@ -803,6 +833,11 @@ namespace SurvivalLife.EditorTools
             data.armColor = spec.Arms;
             data.armor = spec.Armor;
             data.helmet = spec.Helmet;
+            data.waterSpeed = spec.Water;
+            data.wetFire = spec.WetFire ?? 1f;
+            data.tank = spec.Tank;
+            data.suitFront = spec.SuitFront;
+            data.turnSpeed = spec.Turn;
             data.fireMultiplier = spec.FireMult ?? 1f;
             data.acidMultiplier = spec.AcidMult ?? 1f;
             data.explosiveMultiplier = spec.ExplosiveMult ?? 1f;
