@@ -772,6 +772,7 @@ namespace SurvivalLife.UI
         {
             public Transform target;
             public GameObject legend;
+            public string legendKey;
             public float since;
         }
 
@@ -788,11 +789,13 @@ namespace SurvivalLife.UI
             Sprite sprite = Resources.Load<Sprite>(IconsFolder + icon);
             AddMarker(miniMap, miniMap.sizeDelta.x / area.size.x, target, sprite, 46f, false, true);
             AddMarker(fullMap, fullScale, target, sprite, 54f, true, true);
-            LegendItem(legendRow, sprite, legendKey);
-            eventMarks.Add(new EventMark
+            GameObject legend = eventMarks.Find(m => m.legendKey == legendKey)?.legend; // три страницы — одна подпись внизу
+            if (legend == null)
             {
-                target = target, since = Time.time, legend = legendRow.GetChild(legendRow.childCount - 1).gameObject,
-            });
+                LegendItem(legendRow, sprite, legendKey);
+                legend = legendRow.GetChild(legendRow.childCount - 1).gameObject;
+            }
+            eventMarks.Add(new EventMark { target = target, since = Time.time, legend = legend, legendKey = legendKey });
         }
 
         public void RemoveMark(Transform target)
@@ -802,8 +805,12 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            Destroy(eventMarks[index].legend);
+            EventMark gone = eventMarks[index];
             eventMarks.RemoveAt(index);
+            if (!eventMarks.Exists(m => m.legend == gone.legend))
+            {
+                Destroy(gone.legend);
+            }
             foreach (var marker in markers.FindAll(m => m.target == target))
             {
                 Destroy(marker.mini.gameObject);

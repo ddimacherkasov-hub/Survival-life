@@ -2409,6 +2409,44 @@ ui.hq.outpost_fort	Fortify: {0}
 ui.slots.settlement	Settlement: {0}
 ui.quests.goal.civilization	Meet the settlement conditions: {0}/{1}
 quest.stat.civilization	Found the settlement: {0}/{1}
+ui.quests.goal.outpost_at	Hold an outpost: {0}
+quest.stat.raids_survived:industrial_zone	Come back alive from the factory: {0}/{1}
+quest.stat.kills:company_shooter	Kill Company riflemen: {0}/{1}
+quest.stat.kills:company_brawler	Kill Company assaulters: {0}/{1}
+quest.stat.kills:company_sniper	Kill Company snipers: {0}/{1}
+quest.stat.works_pages	Find the log pages at the factory: {0}/{1}
+ui.map.legend.page	Page
+ui.raid.works_page	Log page: {0} of {1}
+ui.raid.works_page_1	"Trucks with no plates came at night. The barrels are marked Quarry-4"
+ui.raid.works_page_2	"The barrels are leaking. Two men from the foundry cough black"
+ui.raid.works_page_3	"They ordered me to shut the gates. I shut them"
+quest.works_signal.title	Signal from the Factory
+quest.works_signal.desc	The radio caught a recording on a loop: "This is Nora Kane, factory engineer. They locked us in from outside. If you can hear this, come." Go to the Industrial District, look around and come back alive.
+quest.works_company.title	The Iron Company
+quest.works_company.desc	The factory is held not by drifters but by soldiers in gas masks with hammers on their sleeves. They are not saving anyone: they load barrels and drive off. Thin them out before everything is gone.
+quest.works_log.title	The Shift Log
+quest.works_log.desc	A dead soldier had a note: "Find the shift log and burn it." So it matters. Collect the three pages before the Company does: in the gate office, the boiler house and the chemical shop. They are marked with a sheet on the factory map.
+quest.works_log.record	<i>The shift log. The handwriting of Tom Hudson, security guard.</i>\n\n"Night one. Three trucks with no plates, barrels marked Quarry-4. Told to take them in and ask nothing.\n\nNight five. The barrels are leaking. Two men from the foundry cough black. Nora asked for doctors, the director asked for silence.\n\nNight nine. They ordered me to shut the gates. I shut them. They knocked until morning. They do not knock now, they scratch.\n\nThe keys are with me. While I am on duty, nobody leaves this place."
+quest.works_blueprint.title	Nora's Blueprint
+quest.works_blueprint.desc	On the back of the last page is a blueprint: a shotgun that strikes with electricity. Nora wanted to fight her way to the gates with it, but she ran out of parts. Gather everything in the storage and hand it in, Willy will finish the job.
+quest.works_blueprint.record	<i>In the margin of the blueprint, in Nora's hand.</i>\n\n"The coils hold, the tube holds. One thing is missing: it can only be charged from the big furnace in the foundry. And Tom walks there.\n\nHe used to let me in without a pass and ask about my daughter. Now he knows nobody."\n\n<i>And below, in Willy's fresh pencil:</i> "The gun is ready. The furnace is left. And Tom."
+quest.works_watchman.title	The Last Shift
+quest.works_watchman.desc	The shotgun is built, but with no charge it is just a pipe. It can be charged from the furnace in the foundry, in the north of the factory. Tom Hudson is still on duty there. Relieve him.
+quest.works_watchman.record	<i>Willy, after the factory.</i>\n\n"For twenty-two years he opened those gates. That night he shut them and stayed inside, with them. He could have left, he had the keys.\n\nI hung the keys on a nail in the gate office. I have taken over the watch.\n\nThe tube glows. We gave it a simple name: Jolt."
+quest.works_outpost.title	The Factory Is Ours
+quest.works_outpost.desc	The Company will come back for the barrels if the factory stands empty. Set up an outpost there: "Expeditions", Industrial District, the "Outpost" button.
+quest.works_outpost.record	<i>An Iron Company waybill, found by our people in a truck cab.</i>\n\n"Cargo 1–6: barrels, Quarry-4. Cargo 7: engineer Kane, alive, do not damage. To: Military Sector, lower level. For: the Client."\n\n<i>In Willy's hand:</i> "Nora is alive. And someone is paying for all this."
+comic.industrial_zone.1_1	THE FACTORY.\nNINTH NIGHT\nAFTER THE OUTBREAK.
+comic.industrial_zone.1_2	Tom, open up!\nIt's us!
+comic.industrial_zone.2_1	Orders are orders:\nshut the gates,\nlet nobody out.
+comic.industrial_zone.2_2	HE COULD HAVE LEFT.\nHE HAD THE KEYS.
+comic.industrial_zone.3_1	HE STAYED\nAT HIS POST.
+comic.industrial_zone.3_2	My watch...\nis not... over...
+comic.industrial_zone.4_1	NOW.\nTHE FOUNDRY.
+comic.industrial_zone.4_2	That's it, Tom.\nYour shift is over.
+comic.industrial_zone.5_1	He didn't hold the door\nagainst us.\nHe held it\nfor us.
+comic.industrial_zone.6_1	AND THE BARREL TRUCKS\nWERE ALREADY HEADING NORTH...
+comic.industrial_zone.6_2	The cargo is here.\nThe Client will be\npleased.
 quest.legacy_civilization.title	New Civilization
 quest.legacy_civilization.desc	The farm has held. Now it can become a real settlement. Open the Headquarters and press "Conditions": there are five lines, and each one says what to do. When all of them turn green, give the settlement a name.
 quest.legacy_civilization.record	<i>The first page of a new notebook.</i>\n\n"Grandpa's old notebook is full. I left the last line in it to him.\n\nToday we raised a flag at the gate. Our five outposts answered on the radio one by one, and each of them called us by name. Not "the farm", not "Willy". By name.\n\nGrandpa kept looking for who was still alive. Now I write down who lives where."

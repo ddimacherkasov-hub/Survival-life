@@ -331,6 +331,55 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("wood", 60), ("metal", 60), ("parts", 40), ("medkit", 5), ("serum", 3) },
                 },
 
+                // Промышленный район (после финала): сигнал → рота → журнал смены → чертёж → Вахтёр → свой аванпост.
+                // Награда за Вахтёра — дробовик «Разряд». Страницы журнала ставит Raid/WorksLog
+                new Spec
+                {
+                    Id = "works_signal", DevName = "Завод: сигнал", File = "Q_Works_1_Signal", Order = 210, AfterFinale = true,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatRaidsSurvivedAtPrefix + "industrial_zone" } },
+                    Rewards = new[] { ("ammo_rifle", 40), ("medkit", 2), ("bandage", 5) },
+                },
+                new Spec
+                {
+                    Id = "works_company", DevName = "Завод: Железная рота", File = "Q_Works_2_Company", Order = 211, Requires = new[] { "works_signal" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.Stat, stat = "kills:company_shooter", count = 6 },
+                        new QuestGoal { type = QuestGoalType.Stat, stat = "kills:company_brawler", count = 4 },
+                        new QuestGoal { type = QuestGoalType.Stat, stat = "kills:company_sniper", count = 2 },
+                    },
+                    Rewards = new[] { ("ammo_shotgun", 40), ("grenade", 3), ("metal", 25) },
+                },
+                new Spec
+                {
+                    Id = WorksLog.QuestId, DevName = "Завод: журнал смены", File = "Q_Works_3_Log", Order = 212, Record = true, Requires = new[] { "works_company" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = WorksLog.StatPages, count = 3 } },
+                    Rewards = new[] { ("parts", 15), ("fuel", 5) },
+                },
+                new Spec
+                {
+                    Id = "works_blueprint", DevName = "Завод: чертёж Норы", File = "Q_Works_4_Blueprint", Order = 213, Record = true, Requires = new[] { WorksLog.QuestId },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("metal"), count = 40, consume = true },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("parts"), count = 25, consume = true },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("cloth"), count = 10, consume = true },
+                    },
+                    Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 40), ("armor_plate", 1) },
+                },
+                new Spec
+                {
+                    Id = "works_watchman", DevName = "Завод: последняя смена", File = "Q_Works_5_Watchman", Order = 214, Record = true, Requires = new[] { "works_blueprint" }, RewardMood = 15f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = "industrial_zone" } },
+                    Rewards = new[] { ("arc_shotgun", 1), ("ammo_shotgun", 40) },
+                },
+                new Spec
+                {
+                    Id = "works_outpost", DevName = "Завод: теперь наш", File = "Q_Works_6_Outpost", Order = 215, Record = true, Requires = new[] { "works_watchman" }, RewardMood = 20f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.OutpostAt, locationId = "industrial_zone" } },
+                    Rewards = new[] { ("metal", 60), ("parts", 30), ("serum", 2) },
+                },
+
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
                 new Spec
                 {

@@ -660,6 +660,10 @@ namespace SurvivalLife.Quests
                 case QuestGoalType.Outposts:
                     current = camp.outposts.Count;
                     break;
+                case QuestGoalType.OutpostAt:
+                    target = 1;
+                    current = camp.outposts.Exists(o => o != null && o.locationId == goal.locationId) ? 1 : 0;
+                    break;
                 case QuestGoalType.Manager:
                     target = 1;
                     current = camp.survivors.Exists(s => s != null && s.IsManager) ? 1 : 0;
@@ -823,6 +827,9 @@ namespace SurvivalLife.Quests
                     return Loc.Format("ui.quests.goal.allies", current, target);
                 case QuestGoalType.Outposts:
                     return Loc.Format("ui.quests.goal.outposts", current, target);
+                case QuestGoalType.OutpostAt:
+                    LocationData held = Session.Locations != null ? Session.Locations.GetById(goal.locationId) : null;
+                    return Loc.Format("ui.quests.goal.outpost_at", held != null ? Loc.Get(held.nameKey) : goal.locationId);
                 case QuestGoalType.Manager:
                     return Loc.Format("ui.quests.goal.manager", current, target);
                 case QuestGoalType.Civilization:

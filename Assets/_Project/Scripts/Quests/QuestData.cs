@@ -69,6 +69,8 @@ namespace SurvivalLife.Quests
         Manager,
         /// <summary>«Новая цивилизация»: выполнено count условий поселения (CivilizationGoals).</summary>
         Civilization,
+        /// <summary>Люди держат аванпост на локации locationId.</summary>
+        OutpostAt,
     }
 
     [Serializable]
@@ -85,7 +87,7 @@ namespace SurvivalLife.Quests
         public bool consume;
         [Tooltip("Stat: ключ счётчика (raids_survived, attacks, attacks_repelled, rescued, crafted, recruited, bosses...)")]
         public string stat;
-        [Tooltip("BossDefeated: id локации (junkyard...)")]
+        [Tooltip("BossDefeated, OutpostAt: id локации (junkyard...)")]
         public string locationId;
         [Tooltip("Сколько нужно (штук, раз, суток, выживших)")]
         [Min(1)] public int count = 1;
