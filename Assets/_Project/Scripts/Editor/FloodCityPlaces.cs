@@ -325,8 +325,11 @@ namespace SurvivalLife.EditorTools
             s.Put("SalvageCars/Moss", 82f, 44f, 160f);
             foreach (var (x, z, yaw, state) in new[] { (80f, -58f, 90f, 0), (96f, -7f, 270f, 0), (58.6f, 20f, 90f, 1), (79f, 28f, 270f, 0), (22f, 14f, 90f, 0), (146f, 0f, 270f, 1) })
                 s.Street(x, z, yaw, state);
-            // Въезд в тоннель: сам тоннель — шаг 4 плана, пока за воротами темно
-            s.Put(Ml + "BkSeal", 31f, 44.6f);
+            // Ворота тоннеля (FloodCityTunnel.cs): стоят на дне спуска, до шлюза порта к ним не подойти
+            s.Put(Ml + "BkSeal", CityTunnelGate.x, CityTunnelGate.z);
+            s.Wall("TunnelPortal", true, CityTunnelGate.z + 0.75f, 21f, 41f, none, new[] { Ml + "BkW_A", Ml + "BkW_B", Ml + "BkW_A" }, 4f, 3.6f, 0.7f, Ml + "BkPost");
+            s.Free.Add(Rect.MinMaxRect(27f, 36f, 35f, 44f));
+            s.Light(new Vector3(31f, 3.4f, 43.4f), 7f, new Color(1f, 0.45f, 0.35f) * 0.8f);
             foreach (float x in new[] { 26.4f, 35.6f })
                 s.Put(Tp + "BigPipe", x, 41f, 90f);
             s.Put(Tp + "WarnBoard", 22f, 24f);

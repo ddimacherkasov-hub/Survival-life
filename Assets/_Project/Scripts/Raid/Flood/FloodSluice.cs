@@ -17,6 +17,10 @@ namespace SurvivalLife.Raid
         [SerializeField] private float drainSeconds = 20f;
         [SerializeField] private float noise = 30f;
         [SerializeField] private float noiseEvery = 1.5f;
+        [SerializeField] private float doneSeconds = 4f;
+
+        [Tooltip("Что сказать, когда вода ушла")]
+        [SerializeField] private string doneKey = "ui.raid.flood_drained";
 
         private HoldSpot spot;
         private float until, nextNoise;
@@ -55,15 +59,20 @@ namespace SurvivalLife.Raid
             if (Time.time >= until)
             {
                 until = 0f;
-                RaidNotice.Show(Loc.Get("ui.raid.flood_drained"));
+                RaidNotice.Show(Loc.Get(doneKey), doneSeconds);
             }
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(FloodWater target, Transform turning)
+        public void SetupInEditor(FloodWater target, Transform turning, string done)
         {
             water = target;
             wheel = turning;
+            if (done.Length > 0) // особые слова длиннее: дать время прочитать
+            {
+                doneKey = done;
+                doneSeconds = 8f;
+            }
         }
 #endif
     }

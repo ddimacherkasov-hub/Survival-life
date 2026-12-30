@@ -1413,6 +1413,12 @@ ui.raid.sluice_open	Pumps running — the basin is being drained. It's loud!
 ui.raid.pit_drained	The basin is drained — the grate is up, go down the ramp
 ui.raid.flood_drain	Sluice open: the water is going down. It's loud, they'll come!
 ui.raid.flood_drained	The water is down: you can wade where it was deep
+ui.raid.flood_port	The port is shallow now. The tunnel gate by the dam is showing: dark and dangerous, but it has the best loot in the city
+ui.raid.tunnel_in	Tunnel gate. Stand still and Willy will open it
+ui.raid.tunnel_out	Gate to the surface. Stand still and Willy will get out
+ui.raid.tunnel_first	The tunnel under the river. No light but your lamp. Crates here are richer than in the city. There's a generator in the rooms between the tubes: start it for light. Careful, it's loud
+ui.raid.tunnel_again	The tunnel under the river
+ui.raid.tunnel_water	The road goes on underwater. Company trucks were hauling Quarry-4 barrels this way. The main gate at the ferry pier is holding the water
 ui.raid.drowned	Bubbles and ripples: a drowned one lies on the bottom. He is faster than you in water. Go around, or get to dry ground, where he barely crawls
 ui.raid.diver	The suit stops almost every bullet from the front. The diver turns slowly: get behind him and shoot the red tank
 ui.raid.diver_tank	The tank is punctured and about to blow! Run

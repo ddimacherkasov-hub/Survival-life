@@ -32,7 +32,7 @@ namespace SurvivalLife.EditorTools
                 CityZone("Market", 36f, -147f, 146f, -126f, 8, 2, 3, town), CityZone("Port", 16f, -58f, 146f, -16f, 10, 2, 3, quay),
                 CityZone("PortNorth", 90f, 3f, 146f, 24f, 4, 2, 2, quay), CityZone("PortDivers", 62f, -58f, 146f, -16f, 2, 1, 1, "diver"),
                 CityZone("BargeDiver", 36f, -5f, 66f, 4f, 1, 1, 1, "diver"), CityZone("Pier", -60f, 124f, 60f, 176f, 8, 2, 3, quay), CityZone("PierDiver", -60f, 126f, 60f, 174f, 1, 1, 1, "diver"),
-            };
+            }.Concat(TunnelZones()).ToArray();
         }
 
         /// <summary>Где лежат утопленники. Второй ряд — под глубокой водой: их видно, только когда шлюз её спустит.</summary>
@@ -81,7 +81,7 @@ namespace SurvivalLife.EditorTools
                 // Занято или не та глубина — ищем рядом
                 for (int i = 0; i < 60; i++)
                 {
-                    float a = i * 2.4f, r = Mathf.Sqrt(i) * 0.75f, px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r, depth = CityDepth(px, pz);
+                    float a = i * 2.4f, r = Mathf.Sqrt(i) * 0.75f, px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r, depth = pz > TunnelZ - 10f ? TunnelDepth(px, pz) : CityDepth(px, pz);
                     if (depth < least || depth > most || Physics.CheckBox(new Vector3(px, 1f, pz), new Vector3(1.2f, 0.8f, 1.2f), Quaternion.identity, 1, QueryTriggerInteraction.Ignore))
                         continue;
                     var spot = new GameObject("Drowned_" + (++placed));
@@ -94,6 +94,8 @@ namespace SurvivalLife.EditorTools
             }
             foreach (var (x, z) in CityShallow)
                 Lay(x, z, 0.32f, 0.8f, 0.7f);
+            foreach (var (x, z) in TunnelDead)
+                Lay(x, TunnelZ + z, 0.32f, 0.8f, 0.7f);
             foreach (var (x, z) in CityUnder)
                 Lay(x, z, 1f, 1.8f, 0.75f);
             Debug.Log("[Survival Life] Город: мест утопленников " + placed + ".");

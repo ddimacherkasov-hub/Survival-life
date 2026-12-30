@@ -46,6 +46,10 @@ namespace SurvivalLife.Raid
         [SerializeField] private Vector3 darkFill = new Vector3(-0.86f, -0.82f, -0.72f);
         [Tooltip("Лампы, которые горят и без тока (аварийные)")]
         [SerializeField] private int alwaysGroup = 9;
+        [Tooltip("Что сказать при первом спуске и при следующих")]
+        [SerializeField] private string firstKey = "ui.raid.lower_first", againKey = "ui.raid.lower_again";
+        [Tooltip("Счётчик спусков в сохранениях, не менять")]
+        [SerializeField] private string stat = StatDown;
 
         private Transform hero;
         private NightLamps lamps;
@@ -147,8 +151,8 @@ namespace SurvivalLife.Raid
             busy = false;
             if (down)
             {
-                GameSession.Instance.AddStat(StatDown);
-                RaidNotice.Show(Loc.Get(told ? "ui.raid.lower_again" : "ui.raid.lower_first"), told ? 3f : 8f);
+                GameSession.Instance.AddStat(stat);
+                RaidNotice.Show(Loc.Get(told ? againKey : firstKey), told ? 3f : 8f);
                 told = true;
             }
         }
@@ -412,11 +416,19 @@ namespace SurvivalLife.Raid
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(GameObject solid, Way[] all, Bounds whole)
+        public LowerLevel SetupInEditor(GameObject solid, Way[] all, Bounds whole)
         {
             beyond = solid;
             ways = all;
             area = whole;
+            return this;
+        }
+
+        public void SetWordsInEditor(string first, string again, string counter)
+        {
+            firstKey = first;
+            againKey = again;
+            stat = counter;
         }
 #endif
     }

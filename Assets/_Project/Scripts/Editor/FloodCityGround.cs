@@ -98,7 +98,7 @@ namespace SurvivalLife.EditorTools
                     else if (kind < 0.54) b.Add(b.Over, px, pz, b.R(1.3f, 2.3f), 6);
                     else if (kind < 0.60) b.Add(b.Over, px, pz, b.R(1.2f, 1.7f), 4);
                 }
-            return b.Done().Where(d => CityDepth(d.Position.x, d.Position.y) < 1.55f && Mathf.Abs(d.Position.x) < CityHalfWidth - d.Size.x * 0.5f && Mathf.Abs(d.Position.y) < CityHalfLength - d.Size.y * 0.5f).ToList();
+            return b.Done().Where(d => CityDepth(d.Position.x, d.Position.y) < 1.55f && Mathf.Abs(d.Position.x) < CityHalfWidth - d.Size.x * 0.5f && Mathf.Abs(d.Position.y) < CityHalfLength - d.Size.y * 0.5f).Concat(TunnelDecals()).ToList();
         }
 
         /// <summary>Камыш у берегов. Только вид, без преград.</summary>

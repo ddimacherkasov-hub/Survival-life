@@ -19,7 +19,7 @@ namespace SurvivalLife.EditorTools
         private const string CityScenePath = "Assets/_Project/Scenes/Raid_FloodedCity.unity", CityId = "flooded_city";
         private const string CityFolder = PropsFolder + "FloodedCity/";
 
-        private static readonly Vector3 CityStart = new Vector3(0f, 0f, -191f), CityExit = new Vector3(-143f, 0f, -190f);
+        private static readonly Vector3 CityStart = new Vector3(0f, 0f, -191f), CityExit = new Vector3(-143f, 0f, -190f), CityTunnelGate = new Vector3(31f, 0f, 44.6f);
         private static readonly Vector3[] CityExits =
         {
             new Vector3(-143f, 0f, -90f), new Vector3(143f, 0f, -115f), new Vector3(143f, 0f, 13f), new Vector3(-143f, 0f, 76f), new Vector3(143f, 0f, 76f), new Vector3(56f, 0f, 172f),
@@ -72,7 +72,9 @@ namespace SurvivalLife.EditorTools
                 ZombieIds = new[] { "walker", "runner", "drowned", "spitter", "brute", "diver" },
                 ZombieWeights = new[] { 3f, 1.2f, 3f, 0.8f, 0.5f, 0.3f },
                 BuildBoss = context => { CityEnemies(context); return null; },
-                NavMeshSize = new Vector3(CityHalfWidth * 2f + 4f, 10f, CityHalfLength * 2f + 4f),
+                NavMeshSize = new Vector3(CityHalfWidth * 2f + 4f, 10f, TunnelArea.yMax + CityHalfLength + 4f),
+                NavMeshCenter = new Vector3(0f, 0f, (TunnelArea.yMax - CityHalfLength) * 0.5f),
+                MapArea = new Bounds(Vector3.zero, new Vector3(CityHalfWidth * 2f + 4f, 10f, CityHalfLength * 2f + 4f)),
             });
         }
 
@@ -83,7 +85,7 @@ namespace SurvivalLife.EditorTools
                 JunkDistrict(environment, group);
             var s = new WorksSite
             {
-                Title = "Город", HalfWidth = CityHalfWidth, Closed = CityRooms,
+                Title = "Город", HalfWidth = CityHalfWidth, Closed = CityRooms.Concat(TunnelRooms).ToArray(),
                 Environment = environment, Root = environment.Find("CityModels"), Solids = environment.Find("CitySolids"), Ctx = ctx,
                 Effects = environment.Find("CityAir").gameObject.AddComponent<PlaceEffects>(), Night = environment.Find("CityAir").gameObject.AddComponent<NightLamps>(),
                 Grey = GetOrCreateMaterial("Plant_Concrete", new Color(0.58f, 0.58f, 0.55f)),
@@ -111,9 +113,10 @@ namespace SurvivalLife.EditorTools
             foreach (var (name, area, sluice) in CityWaters)
                 water[name] = BuildFloodWater(environment, name, area, CityDepth, sluice ? CityDrop : 0f, CityFolder + name + ".asset", land);
             BuildSluice(s, 89f, -117.5f, water["WaterMarket"]);
-            BuildSluice(s, 80f, -33f, water["WaterPort"]);
+            BuildSluice(s, 80f, -33f, water["WaterPort"], "ui.raid.flood_port");
             BuildSluice(s, 88f, 90f, water["WaterPier"]);
 
+            CityTunnel(s); // под рекой, отдельно от города (FloodCityTunnel.cs)
             CityPlaceNames(s);
             DressCityGround(s); // земля, наклейки, свет, камыш, окрестности (FloodCityGround.cs)
             Debug.Log("[Survival Life] Город: моделей " + s.Root.childCount + ", ящиков " + s.Crates.Value + ", эффектов " + s.Effects.transform.childCount + ", накладок " + s.Clashes + ".");

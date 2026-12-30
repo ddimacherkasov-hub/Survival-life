@@ -53,6 +53,33 @@ namespace SurvivalLife.EditorTools
             return made;
         }
 
+        /// <summary>Чёрная толща вокруг подземелья: видна только внизу (<see cref="LowerLevel"/>).</summary>
+        private static GameObject UnderBeyond(Transform parent, Rect r)
+        {
+            var solid = new GameObject("Beyond");
+            solid.transform.SetParent(parent, false);
+            const float gap = 0.4f, wide = 120f, far = 90f;
+            UnderBlack(solid.transform, Rect.MinMaxRect(r.xMin - wide, r.yMin - far, r.xMax + wide, r.yMin - gap), 0.7f);
+            UnderBlack(solid.transform, Rect.MinMaxRect(r.xMin - wide, r.yMax + gap, r.xMax + wide, r.yMax + far), 0.7f);
+            UnderBlack(solid.transform, Rect.MinMaxRect(r.xMin - wide, r.yMin - gap, r.xMin - gap, r.yMax + gap), 0.7f);
+            UnderBlack(solid.transform, Rect.MinMaxRect(r.xMax + gap, r.yMin - gap, r.xMax + wide, r.yMax + gap), 0.7f);
+            solid.SetActive(false);
+            return solid;
+        }
+
+        private static void UnderBlack(Transform parent, Rect r, float y)
+        {
+            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.name = "Solid";
+            quad.transform.SetParent(parent, false);
+            quad.transform.SetPositionAndRotation(new Vector3(r.center.x, y, r.center.y), Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.localScale = new Vector3(r.width, r.height, 1f);
+            var skin = quad.GetComponent<MeshRenderer>();
+            skin.sharedMaterial = MilBlack();
+            skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
         private static void MilUnderground(WorksSite s)
         {
             const float u = MilUnderZ;
@@ -184,23 +211,8 @@ namespace SurvivalLife.EditorTools
                     topStand = MilVent + Vector3.back * 3.4f, bottomStand = new Vector3(-52f, 0f, u + 106.4f),
                 },
             };
-            var solid = new GameObject("Beyond").transform;
-            solid.SetParent(power, false);
-            var black = MilBlack();
-            foreach (Rect r in new[] { Rect.MinMaxRect(-190f, u - 90f, 190f, u - 0.4f), Rect.MinMaxRect(-190f, u + MilUnderDeep + 0.4f, 190f, u + MilUnderDeep + 90f), Rect.MinMaxRect(-190f, u - 0.4f, -MilUnderHalf - 0.4f, u + MilUnderDeep + 0.4f), Rect.MinMaxRect(MilUnderHalf + 0.4f, u - 0.4f, 190f, u + MilUnderDeep + 0.4f) })
-            {
-                GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                Object.DestroyImmediate(quad.GetComponent<Collider>());
-                quad.name = "Solid";
-                quad.transform.SetParent(solid, false);
-                quad.transform.SetPositionAndRotation(new Vector3(r.center.x, 0.7f, r.center.y), Quaternion.Euler(90f, 0f, 0f));
-                quad.transform.localScale = new Vector3(r.width, r.height, 1f);
-                var skin = quad.GetComponent<MeshRenderer>();
-                skin.sharedMaterial = black;
-                skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            solid.gameObject.SetActive(false);
-            power.gameObject.AddComponent<LowerLevel>().SetupInEditor(solid.gameObject, ways, new Bounds(new Vector3(0f, 0f, u + MilUnderDeep * 0.5f), new Vector3(MilUnderHalf * 2f + 6f, 10f, MilUnderDeep + 6f)));
+            GameObject solid = UnderBeyond(power, Rect.MinMaxRect(-MilUnderHalf, u, MilUnderHalf, u + MilUnderDeep));
+            power.gameObject.AddComponent<LowerLevel>().SetupInEditor(solid, ways, new Bounds(new Vector3(0f, 0f, u + MilUnderDeep * 0.5f), new Vector3(MilUnderHalf * 2f + 6f, 10f, MilUnderDeep + 6f)));
 
             // ---------- Обстановка ----------
             void All(string id, params (float x, float z)[] places)
