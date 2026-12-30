@@ -150,7 +150,7 @@ namespace SurvivalLife.Core
         public Color rainColor = new Color(0.88f, 0.94f, 1f, 0.5f);
         public Color rainNightColor = new Color(0.66f, 0.76f, 0.90f, 0.42f);
         [Tooltip("Капель разом на низком / среднем / высоком качестве")]
-        public Vector3Int rainDrops = new Vector3Int(250, 500, 800);
+        public Vector3Int rainDrops = new Vector3Int(320, 650, 1000);
 
         [Tooltip("Полы сцены («Floor_…»), над которыми крыши нет: там дождь идёт. Остальные полы — помещения, в них сухо")]
         public string[] openFloors =

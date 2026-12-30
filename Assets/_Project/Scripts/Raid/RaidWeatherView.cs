@@ -39,6 +39,7 @@ namespace SurvivalLife.Raid
         private Material rain;
         private Mesh fogMesh;
         private Mesh rainMesh;
+        private RainTop rainTop;
         private Texture2D noise;
         private readonly List<Rect> rooms = new List<Rect>();
         private readonly Vector4[] dry = new Vector4[DryMax];
@@ -118,6 +119,7 @@ namespace SurvivalLife.Raid
         {
             Shader.SetGlobalVector(GroundId, Vector4.zero);
             Shader.SetGlobalVector(DarkId, Vector4.zero);
+            rainTop?.Release();
             foreach (Object made in new Object[] { fog, rain, fogMesh, rainMesh, noise })
             {
                 if (made != null)
@@ -225,6 +227,7 @@ namespace SurvivalLife.Raid
             {
                 return;
             }
+            rainTop = new RainTop();
             rain.SetColor("_RainColor", (condition.Night ? settings.rainNightColor : settings.rainColor).linear);
             var place = FindAnyObjectByType<RaidLocation>();
             foreach (RaidRoom room in settings.rooms)
@@ -245,18 +248,20 @@ namespace SurvivalLife.Raid
             }
         }
 
+        /// <summary>Карта высот для дождя (для проверок).</summary>
+        public RainTop Top => rainTop;
+
         /// <summary>Внутри ли точка помещения (для проверок).</summary>
         public bool IsDry(Vector3 point) => rooms.Exists(room => room.Contains(new Vector2(point.x, point.z)));
 
-        /// <summary>На каждую каплю — полоска и кружок всплеска; куда и когда падать, решает шейдер по случайным числам.</summary>
+        /// <summary>На каждую каплю — полоска, брызги и круг на земле; куда и когда падать, решает шейдер по случайным числам.</summary>
         private static Mesh RainMesh(int drops)
         {
-            var seeds = new List<Vector3>(drops * 8);
-            var corners = new List<Vector4>(drops * 8);
-            var triangles = new List<int>(drops * 12);
-            for (int i = 0; i < drops * 2; i++)
+            var seeds = new List<Vector3>(drops * 12);
+            var corners = new List<Vector4>(drops * 12);
+            var triangles = new List<int>(drops * 18);
+            for (int i = 0; i < drops * 3; i++)
             {
-                bool splash = i >= drops;
                 Random.State before = Random.state;
                 Random.InitState(i % drops);
                 var seed = new Vector3(Random.value, Random.value, Random.value);
@@ -266,7 +271,7 @@ namespace SurvivalLife.Raid
                 for (int k = 0; k < 4; k++)
                 {
                     seeds.Add(seed);
-                    corners.Add(new Vector4(k == 1 || k == 2 ? 1f : -1f, k >= 2 ? 1f : -1f, splash ? 1f : 0f, extra));
+                    corners.Add(new Vector4(k == 1 || k == 2 ? 1f : -1f, k >= 2 ? 1f : -1f, i / drops, extra));
                 }
                 triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
             }
@@ -335,6 +340,7 @@ namespace SurvivalLife.Raid
             if (rain != null)
             {
                 rain.SetVector("_RainArea", new Vector4(hero.position.x, hero.position.z, RainHalfArea, groundHeight));
+                rainTop.Follow(hero.position, rain);
                 UpdateRooms();
             }
         }

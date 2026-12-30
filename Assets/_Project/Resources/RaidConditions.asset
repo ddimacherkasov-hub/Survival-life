@@ -68,7 +68,7 @@ MonoBehaviour:
   fogRange: {x: 5, y: 14}
   rainColor: {r: 0.88, g: 0.94, b: 1, a: 0.5}
   rainNightColor: {r: 0.66, g: 0.76, b: 0.9, a: 0.42}
-  rainDrops: {x: 250, y: 500, z: 800}
+  rainDrops: {x: 320, y: 650, z: 1000}
   openFloors:
   - Floor_Yard
   - Floor_Helipad
