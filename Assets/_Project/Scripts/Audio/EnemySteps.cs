@@ -89,6 +89,10 @@ namespace SurvivalLife.Audio
                 return larvaCue;
             }
             bool raider = feet.Kind == StepKind.Raider;
+            if (Raid.FloodWater.IsWet(feet.Position))
+            {
+                return (raider ? raiderCues : zombieCues)[(int)StepSurface.Water];
+            }
             if (ground == null || !ground.TryGet(feet.Position, out StepSurface surface, out _))
             {
                 return raider ? raiderCue : zombieCue;

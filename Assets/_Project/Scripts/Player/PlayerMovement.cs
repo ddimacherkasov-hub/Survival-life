@@ -138,7 +138,7 @@ namespace SurvivalLife.Player
             // Толчок (отбрасывание боссом) — быстро затухает
             impulse = Vector3.MoveTowards(impulse, Vector3.zero, 25f * Time.deltaTime);
 
-            Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier * WorkSpeed) + impulse + Vector3.up * verticalVelocity;
+            Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier * WorkSpeed * Raid.FloodWater.SpeedAt(transform.position)) + impulse + Vector3.up * verticalVelocity;
             if (IsHeld)
             {
                 Vector3 pull = holdPoint - transform.position;

@@ -891,7 +891,7 @@ namespace SurvivalLife.Enemies
 
         private void SetSpeed(float speed)
         {
-            agent.speed = speed * slowFactor;
+            agent.speed = speed * slowFactor * Raid.FloodWater.SpeedAt(transform.position);
         }
 
         private void Face(Vector3 point)

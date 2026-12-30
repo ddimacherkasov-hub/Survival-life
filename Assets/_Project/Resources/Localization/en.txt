@@ -1411,6 +1411,8 @@ ui.raid.gallery_lost	Not enough: {0} of {1}. Step away and come back to the coun
 ui.raid.gallery_locked	The prize booth is locked. Win at the shooting gallery next to it
 ui.raid.sluice_open	Pumps running — the basin is being drained. It's loud!
 ui.raid.pit_drained	The basin is drained — the grate is up, go down the ramp
+ui.raid.flood_drain	Sluice open: the water is going down. It's loud, they'll come!
+ui.raid.flood_drained	The water is down: you can wade where it was deep
 ui.raid.pit_flooded	The basin is full of acid. Drain it with the sluice in the pump house (north-west)
 ui.raid.valve_trough	Fuel is running down the trough — ignite it: grenade, Molotov or a barrel
 ui.raid.valve_closed	Valve closed — the fire at the bunker dies down in 10 seconds
@@ -2564,6 +2566,14 @@ ui.map.zone.low_lab	Laboratory
 ui.map.zone.low_cells	Cells
 ui.map.zone.low_seal	Isolation hall
 ui.map.zone.low_radio	Radio room
+ui.map.zone.city_overpass	Overpass
+ui.map.zone.city_quarter	Residential blocks
+ui.map.zone.city_market	Market
+ui.map.zone.city_haven	The Mooring
+ui.map.zone.city_port	River port
+ui.map.zone.city_tunnel	Tunnel
+ui.map.zone.city_dam	Dam
+ui.map.zone.city_pier	Ferry pier
 ui.raid.searchlight_near	Searchlights! Stay out of the light circle or the alarm goes off. Go around, shoot the tower, or cut them in the power room west of the parade ground
 ui.raid.searchlight_alarm	You are lit up! Alarm, the company is coming. Leave the light and get behind cover
 ui.raid.searchlight_shot	Searchlight broken. Left: {0}

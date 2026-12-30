@@ -127,6 +127,8 @@ namespace SurvivalLife.EditorTools
             public float ZoneActiveRadius = 55f;
             /// <summary>Запечь NavMesh при генерации (быстрая загрузка), а не при старте рейда.</summary>
             public bool PrebakeNavMesh = true;
+            /// <summary>Проба, а не локация: в список сцен игры не добавлять.</summary>
+            public bool OutOfGame;
         }
 
         [MenuItem("Survival Life/Create Raid Prototype Scene")]
@@ -316,7 +318,10 @@ namespace SurvivalLife.EditorTools
             }
 
             EditorSceneManager.SaveScene(scene, layout.ScenePath);
-            AddSceneToBuildSettings(layout.ScenePath);
+            if (!layout.OutOfGame)
+            {
+                AddSceneToBuildSettings(layout.ScenePath);
+            }
 
             Selection.activeGameObject = player;
             Debug.Log("[Survival Life] Сцена " + layout.Title + " создана: " + layout.ScenePath + ". Нажми Play.");

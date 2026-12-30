@@ -85,6 +85,7 @@ namespace SurvivalLife.Enemies
         private CharacterVisual visual;
         private readonly RaycastHit[] sightHits = new RaycastHit[8];
         private float stateSpeed;
+        private float wade = 1f; // доля скорости в воде Затопленного города
         private float slowMultiplier = 1f;
         private float slowUntil;
         private float hasteMultiplier = 1f;
@@ -387,6 +388,12 @@ namespace SurvivalLife.Enemies
                 shove -= step;
                 agent.Move(step);
             }
+            float ground = Raid.FloodWater.SpeedAt(transform.position);
+            if (Mathf.Abs(ground - wade) > 0.02f)
+            {
+                wade = ground;
+                agent.speed = stateSpeed * SpeedFactor;
+            }
             if (slowMultiplier < 1f && Time.time >= slowUntil)
             {
                 slowMultiplier = 1f;
@@ -623,7 +630,7 @@ namespace SurvivalLife.Enemies
             agent.speed = speed * SpeedFactor;
         }
 
-        private float SpeedFactor => slowMultiplier * hasteMultiplier;
+        private float SpeedFactor => slowMultiplier * hasteMultiplier * wade;
 
         /// <summary>Ускорение (крик Крикуна): multiplier > 1 — во сколько раз быстрее, duration — секунд.</summary>
         public void ApplyHaste(float multiplier, float duration)

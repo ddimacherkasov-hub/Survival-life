@@ -196,6 +196,11 @@ namespace SurvivalLife.Audio
                 SoundPlayer.PlayAt("step_snow", position);
                 return;
             }
+            if (FloodWater.IsWet(position))
+            {
+                SoundPlayer.PlayAt("step_water", position); // мелкая вода Затопленного города
+                return;
+            }
             if (ground == null || !ground.TryGet(position, out StepSurface surface, out bool roof))
             {
                 SoundPlayer.PlayAt(steps, position);

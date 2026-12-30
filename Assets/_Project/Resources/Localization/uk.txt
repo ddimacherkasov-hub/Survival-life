@@ -1411,6 +1411,8 @@ ui.raid.gallery_lost	Не вистачило: {0} з {1}. Відійди й пі
 ui.raid.gallery_locked	Вітрина головних призів зачинена. Виграй у тирі поруч
 ui.raid.sluice_open	Насоси качають — кислоту зливають з басейну. Гучно!
 ui.raid.pit_drained	Басейн злито — решітку піднято, спускайся пандусом
+ui.raid.flood_drain	Шлюз відкрито: вода йде. Гучно, на звук збіжаться!
+ui.raid.flood_drained	Вода пішла: де було глибоко, тепер можна пройти вбрід
 ui.raid.pit_flooded	Басейн повний кислоти. Злий її шлюзом у насосній (північний захід)
 ui.raid.valve_trough	Пальне пішло лотком — підпали: граната, Молотов або бочка
 ui.raid.valve_closed	Засувку перекрито — вогонь біля бункера згасне за 10 секунд
@@ -2564,6 +2566,14 @@ ui.map.zone.low_lab	Лабораторія
 ui.map.zone.low_cells	Камери
 ui.map.zone.low_seal	Ізолятор
 ui.map.zone.low_radio	Рубка зв’язку
+ui.map.zone.city_overpass	Естакада
+ui.map.zone.city_quarter	Житловий квартал
+ui.map.zone.city_market	Ринок
+ui.map.zone.city_haven	«Причал»
+ui.map.zone.city_port	Річковий порт
+ui.map.zone.city_tunnel	Тунель
+ui.map.zone.city_dam	Гребля
+ui.map.zone.city_pier	Поромна пристань
 ui.raid.searchlight_near	Прожектори! Не потрапляй у коло світла: здіймуть тривогу. Обійди, прострели вишку або погаси їх у щитовій, на захід від плацу
 ui.raid.searchlight_alarm	Тебе освітили! Тривога, рота біжить сюди. Вийди зі світла і сховайся за укриття
 ui.raid.searchlight_shot	Прожектор розбито. Залишилось: {0}
