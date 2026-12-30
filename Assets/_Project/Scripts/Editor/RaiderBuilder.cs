@@ -19,6 +19,7 @@ namespace SurvivalLife.EditorTools
         {
             public string Id, DevName;
             public RaiderRole Role;
+            public RaiderTrick Trick;
             public float Hp, Armor, Damage, FireRate, Spread, Range, MinRange, MaxRange, Reload, AimTime, Walk, Run,
                 Sight, GrenadeChance, Scale;
             public int Pellets, Burst, Magazine, Xp;
@@ -78,6 +79,31 @@ namespace SurvivalLife.EditorTools
                     Walk = 2f, Run = 3.6f, Sight = 34f, GrenadeChance = 0f, Xp = 34, Scale = 0.95f,
                     Body = new Color(0.24f, 0.24f, 0.20f), Accent = new Color(0.62f, 0.42f, 0.12f),
                 },
+                // Та же рота на военной базе: умения — RaiderAI.Company.cs
+                new RaiderSpec
+                {
+                    Id = "company_sapper", DevName = "Сапёр роты", Role = RaiderRole.Shooter, Trick = RaiderTrick.Sapper,
+                    Hp = 120f, Armor = 0.25f, Damage = 5.5f, Pellets = 5, FireRate = 0.95f, Burst = 1, Magazine = 5,
+                    Reload = 2.4f, Spread = 14f, Range = 13f, MinRange = 5f, MaxRange = 11f, AimTime = 0f,
+                    Walk = 2.3f, Run = 4.9f, Sight = 20f, GrenadeChance = 0.75f, Xp = 34, Scale = 1.04f,
+                    Body = new Color(0.45f, 0.40f, 0.20f), Accent = new Color(0.85f, 0.65f, 0.10f),
+                },
+                new RaiderSpec
+                {
+                    Id = "company_shield", DevName = "Щитоносец роты", Role = RaiderRole.Brawler, Trick = RaiderTrick.Shield,
+                    Hp = 150f, Armor = 0.3f, Damage = 6f, Pellets = 5, FireRate = 0.75f, Burst = 1, Magazine = 5,
+                    Reload = 2.8f, Spread = 16f, Range = 10.5f, MinRange = 0f, MaxRange = 6f, AimTime = 0f,
+                    Walk = 2.3f, Run = 3.7f, Sight = 18f, GrenadeChance = 0f, Xp = 38, Scale = 1.12f,
+                    Body = new Color(0.20f, 0.22f, 0.24f), Accent = new Color(0.78f, 0.52f, 0.12f),
+                },
+                new RaiderSpec
+                {
+                    Id = "company_officer", DevName = "Офицер роты", Role = RaiderRole.Shooter, Trick = RaiderTrick.Officer,
+                    Hp = 160f, Armor = 0.3f, Damage = 12f, Pellets = 1, FireRate = 2.4f, Burst = 2, Magazine = 10,
+                    Reload = 2f, Spread = 5f, Range = 25f, MinRange = 10f, MaxRange = 20f, AimTime = 0f,
+                    Walk = 2.1f, Run = 4.3f, Sight = 24f, GrenadeChance = 0f, Xp = 50, Scale = 1.02f,
+                    Body = new Color(0.22f, 0.22f, 0.20f), Accent = new Color(0.65f, 0.08f, 0.06f),
+                },
             };
         }
 
@@ -129,6 +155,7 @@ namespace SurvivalLife.EditorTools
             data.devName = spec.DevName;
             data.nameKey = "enemy." + spec.Id + ".name";
             data.role = spec.Role;
+            data.trick = spec.Trick;
             data.maxHealth = spec.Hp;
             data.aimPriority = 1.2f;
             data.armor = spec.Armor;
@@ -267,6 +294,7 @@ namespace SurvivalLife.EditorTools
             aiSo.FindProperty("bulletMaterial").objectReferenceValue = bulletMat;
             aiSo.FindProperty("aimLine").objectReferenceValue = aimLine;
             aiSo.FindProperty("muzzle").objectReferenceValue = muzzle;
+            aiSo.FindProperty("minePrefab").objectReferenceValue = data.trick == RaiderTrick.Sapper ? MilMinePrefab() : null;
             aiSo.ApplyModifiedPropertiesWithoutUndo();
 
             var drop = raider.AddComponent<LootDropOnDeath>();

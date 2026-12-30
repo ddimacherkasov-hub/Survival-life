@@ -310,9 +310,9 @@ namespace SurvivalLife.UI
 
         private void ShowEntries(List<DiaryEntry> list)
         {
-            // Врагов много — сетка 4×4 или 5×4, боссов мало — 3×3 крупнее. Свободное место в конце — счёт
+            // Врагов много — сетка 4×4, 5×4 или 5×5, боссов мало — 3×3 крупнее. Свободное место в конце — счёт
             int columns = list.Count > 15 ? 5 : list.Count > 9 ? 4 : 3;
-            Vector2 step = new Vector2(PageWidth / columns, columns > 3 ? 214f : 285f);
+            Vector2 step = new Vector2(PageWidth / columns, list.Count > 19 ? 171f : columns > 3 ? 214f : 285f);
             Vector2 At(int i) => new Vector2((i % columns - (columns - 1) * 0.5f) * step.x, 430f - (i / columns + 0.5f) * step.y);
             int first = -1, open = 0;
             for (int i = 0; i < list.Count; i++)

@@ -30,6 +30,7 @@ namespace SurvivalLife.EditorTools
         public const string BruteId = "boss_brute";
         public const string PyroId = "boss_pyro";
         public const string WatchmanId = "boss_watchman";
+        public const string SevenId = "boss_seven";
         public const string TraderId = "trader";
         public const string EnvoyId = "raider_envoy";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
@@ -42,6 +43,8 @@ namespace SurvivalLife.EditorTools
             public float WalkAt;        // Speed, на котором клип ходьбы без примеси бега (0 — обычные 0.5)
             public float WalkRate, RunRate; // во сколько раз крутить клипы шага и бега (0 — как есть)
             public (string role, string model, string clip)[] Borrowed; // клипы других боссов вместо своих
+            public (string role, string clip, float peak)[] Recorded; // удары из SwingClipsMenu: клип и на какой секунде сам удар
+            public bool FixTPose;       // в файле руки согнуты: выпрямить в описании скелета, иначе чужие клипы ломают локти
             public string Controller;   // имя аниматора в Data/Skins
             public string[] Actions;
             public string[] Holds;
@@ -91,6 +94,21 @@ namespace SurvivalLife.EditorTools
                     ("punch", BruteId, "Brute_Punch"), ("throw", PyroId, "Pyro_Throw"), ("roar", ButcherId, "Butcher_Roar"),
                     ("chargewindup", ButcherId, "Butcher_ChargeWindup"), ("charge", ButcherId, "Butcher_Charge"), ("stunned", ButcherId, "Butcher_Stunned"),
                 },
+            },
+            // Седьмой, размер 1.9: 3.8 м вместе с горбом. Свои шаг, бег и раскрутка (замах и круг), остальное — клипы других боссов.
+            [SevenId] = new Boss
+            {
+                Height = 2f, RunSpeed = 2.95f, WalkAt = 0.68f, WalkRate = 1.3f, RunRate = 0.65f, Controller = "AC_BossSeven",
+                Actions = new[] { "Punch", "Throw", "Roar", "Hook", "SpinWindup" },
+                Holds = new[] { "Spin", "Stunned" },
+                Borrowed = new[]
+                {
+                    ("idle", BruteId, "Brute_Idle"), ("death", BruteId, "Brute_Death"), ("hit", ButcherId, "Butcher_Hit"),
+                    ("punch", BruteId, "Brute_Punch"), ("throw", BruteId, "Brute_Throw"), ("roar", "boss_screamer", "Scream"),
+                    ("hook", ButcherId, "Butcher_Hook"), ("stunned", ButcherId, "Butcher_Stunned"),
+                },
+                Recorded = new[] { ("punch", "Seven_Slam", 0.5f), ("hook", "Seven_Lash", 0.7f) },
+                FixTPose = true,
             },
             // Торговец: рост 2.3 м — чуть ниже героя на базе (2.4); идёт 1.6 м/с (Speed 0.5 = клип ходьбы), бега нет.
             // Стоит и ждёт — покой без поворотов головы (ArrivingFigure не крутит его по сторонам).
@@ -198,6 +216,10 @@ namespace SurvivalLife.EditorTools
                 importer.clipAnimations = ConfigureClips(id, importer.defaultClipAnimations);
                 importer.SaveAndReimport();
             }
+            if (Defaults[id.ToLowerInvariant()].FixTPose && TPose.Enforce(importer))
+            {
+                importer.SaveAndReimport();
+            }
         }
 
         /// <summary>
@@ -246,6 +268,16 @@ namespace SurvivalLife.EditorTools
                     {
                         clips[role] = clip;
                     }
+                }
+            }
+            var peaks = new Dictionary<string, float>(); // у обычных клипов удар на первой секунде
+            foreach (var (role, clipName, peak) in b.Recorded ?? new (string, string, float)[0])
+            {
+                AnimationClip clip = SwingClipsMenu.BossClip(clipName);
+                if (clip != null)
+                {
+                    clips[role] = clip;
+                    peaks[role] = peak;
                 }
             }
             foreach (string role in b.Required ?? new[] { "idle", "walk", "run", "death" })
@@ -320,6 +352,7 @@ namespace SurvivalLife.EditorTools
                     { name = action + "Rate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
                 AnimatorState state = body.AddState(action);
                 state.motion = clip;
+                state.speed = peaks.TryGetValue(action.ToLowerInvariant(), out float peak) ? peak : 1f;
                 state.speedParameter = action + "Rate";
                 state.speedParameterActive = true;
                 AnimatorStateTransition enter = body.AddAnyStateTransition(state);

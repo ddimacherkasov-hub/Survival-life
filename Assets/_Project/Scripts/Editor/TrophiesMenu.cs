@@ -14,14 +14,14 @@ namespace SurvivalLife.EditorTools
     public static class TrophiesMenu
     {
         private const string Folder = "Assets/_Project/Art/Models/Props/Trophies/";
-        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
+        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone", Shackle = Folder + "trophy_military_sector"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
         private const string PartPrefix = "trophy_";
         private const string SetPath = "Assets/_Project/Resources/" + TrophySet.ResourcePath + ".asset";
 
         // Порядок в окне и на стене: слева направо, сверху вниз, цилиндр Конферансье — над камином
         private static readonly string[] Locations =
         {
-            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park", "industrial_zone",
+            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park", "industrial_zone", "military_sector",
         };
 
         [MenuItem("Survival Life/Trophies/Build")]
@@ -52,6 +52,7 @@ namespace SurvivalLife.EditorTools
             var root = new GameObject("home_trophies");
             AddParts(root.transform, Model, "M_home_trophies", 1024);
             AddParts(root.transform, Mask, "M_home_mask", 512);
+            AddParts(root.transform, Shackle, "M_home_seven", 512); // кандал Седьмого, тоже на трубе
             // Стена висит высоко: её коллайдер только ловит касания, пройти к столу он не мешает
             Solid(root.transform, "Wall", new Vector3(-0.88f, 1.83f, 5.5f), new Vector3(1.72f, 1.45f, 0.16f));
             Solid(root.transform, "Chalkboard", new Vector3(-1.45f, 0.6f, 4.24f), new Vector3(0.66f, 1.2f, 0.44f));

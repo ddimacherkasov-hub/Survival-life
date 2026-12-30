@@ -83,6 +83,37 @@ namespace SurvivalLife.EditorTools
             Debug.Log("[Weapons] Клипы ударов: " + string.Join("; ", report));
         }
 
+        private struct Cut
+        {
+            public string File, Name;
+            public int First, Last;
+            public bool Mirror; // замах левой вместо правой
+        }
+
+        /// <summary>
+        /// Удары боссов из записей живых движений. Седьмой: обеими руками сверху («Great Sword Slash») и бросок цепи левой
+        /// («Standing Melee Attack Downward» в зеркале).
+        /// </summary>
+        private static readonly Cut[] BossCuts =
+        {
+            new Cut { File = "katana_1", Name = "Seven_Slam", First = 6, Last = 72 },
+            new Cut { File = "fire_axe_1", Name = "Seven_Lash", First = 8, Last = 112, Mirror = true },
+        };
+
+        /// <summary>Клип босса по имени; null — файлов с записями нет, босс берёт запасной клип.</summary>
+        internal static AnimationClip BossClip(string name)
+        {
+            string file = BossCuts.First(b => b.Name == name).File;
+            string path = new[] { LocalFolder, SharedFolder }.Select(f => f + "/" + file + ".fbx").FirstOrDefault(File.Exists);
+            if (path == null)
+            {
+                return null;
+            }
+            AnimationClip Find() => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => c.name == name);
+            Import(file, new List<string>());
+            return Find();
+        }
+
         private static AnimationClip Import(string file, List<string> report)
         {
             string path = new[] { LocalFolder, SharedFolder }.Select(f => f + "/" + file + ".fbx").FirstOrDefault(File.Exists);
@@ -106,7 +137,14 @@ namespace SurvivalLife.EditorTools
                 c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = true;
                 c.keepOriginalOrientation = c.keepOriginalPositionY = c.keepOriginalPositionXZ = true;
             }
-            importer.clipAnimations = clips;
+            // Куски тех же записей для боссов: своё имя, свои кадры, смотрят вперёд
+            string take = clips[0].takeName;
+            importer.clipAnimations = clips.Concat(BossCuts.Where(b => b.File == file).Select(b => new ModelImporterClipAnimation
+            {
+                name = b.Name, takeName = take, firstFrame = b.First, lastFrame = b.Last, mirror = b.Mirror, loopTime = false, rotationOffset = 180f,
+                lockRootRotation = true, lockRootHeightY = true, lockRootPositionXZ = true,
+                keepOriginalOrientation = true, keepOriginalPositionY = true, keepOriginalPositionXZ = true,
+            })).ToArray();
             importer.SaveAndReimport();
             AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
                 .Where(c => !c.name.StartsWith("__preview__")).OrderByDescending(c => c.length).FirstOrDefault();

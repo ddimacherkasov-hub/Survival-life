@@ -46,3 +46,7 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: 3479b5f0edc16874fbb7e1f3245f562d, type: 3}
     nameKey: trophy.industrial_zone.name
     storyKey: trophy.industrial_zone.story
+  - locationId: military_sector
+    picture: {fileID: 2800000, guid: 5d0575710f7c55d47af670198801c5b3, type: 3}
+    nameKey: trophy.military_sector.name
+    storyKey: trophy.military_sector.story

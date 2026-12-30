@@ -10,9 +10,10 @@ Shader "SurvivalLife/AttackZone"
         [NoScaleOffset] _ZoneMap ("R трещины, G шум", 2D) = "black" {}
         // x, y — половина ширины и длины в метрах, z — заполнение 0..1, w — видимость
         _Zone ("Zone", Vector) = (1, 1, 1, 1)
-        // 0 — круг, 1 — полоса, 2 — метка цели, 3 — только трещины
+        // 0 — круг, 1 — полоса, 2 — метка цели, 3 — только трещины, 4 — кольцо (середина до _Inner метров безопасна)
         _Kind ("Kind", Float) = 0
         _Cracks ("Cracks", Float) = 0
+        _Inner ("Safe middle", Float) = 0
     }
 
     SubShader
@@ -37,6 +38,7 @@ Shader "SurvivalLife/AttackZone"
                 float4 _Zone;
                 float _Kind;
                 float _Cracks;
+                float _Inner;
             CBUFFER_END
             TEXTURE2D(_ZoneMap); SAMPLER(sampler_ZoneMap);
 
@@ -93,13 +95,15 @@ Shader "SurvivalLife/AttackZone"
 
                 bool isLine = _Kind > 0.5 && _Kind < 1.5;
                 // Метры до края внутрь
-                float edge = isLine ? min(_Zone.x - abs(m.x), _Zone.y - abs(m.y)) : (1 - r) * _Zone.x;
+                float rim = isLine ? min(_Zone.x - abs(m.x), _Zone.y - abs(m.y)) : (1 - r) * _Zone.x;
+                bool isRing = _Kind > 3.5;
+                float edge = isRing ? min(rim, r * _Zone.x - _Inner) : rim;
                 clip(edge);
                 half2 tex = SAMPLE_TEXTURE2D(_ZoneMap, sampler_ZoneMap, isLine ? m * 0.2 : i.p * 0.5 + 0.5).rg;
                 half noise = isLine ? tex.g : SAMPLE_TEXTURE2D(_ZoneMap, sampler_ZoneMap, m * 0.2).g;
                 half cracks = isLine ? 0 : tex.r;
 
-                if (_Kind > 2.5)
+                if (_Kind > 2.5 && !isRing)
                 {
                     // После удара: тёмные трещины и примятая земля, тают
                     half dust = (1 - smoothstep(0.1, 0.95, r + (noise - 0.5) * 0.5)) * 0.3;
@@ -109,8 +113,8 @@ Shader "SurvivalLife/AttackZone"
                 }
 
                 // Дошла ли заливка до этой точки; фронт чуть рваный, к моменту удара — ровно край
-                float along = isLine ? (m.y + _Zone.y) / (2 * _Zone.y) : r;
-                float metres = isLine ? 2 * _Zone.y : _Zone.x;
+                float along = isLine ? (m.y + _Zone.y) / (2 * _Zone.y) : isRing ? (r * _Zone.x - _Inner) / (_Zone.x - _Inner) : r;
+                float metres = isLine ? 2 * _Zone.y : isRing ? _Zone.x - _Inner : _Zone.x;
                 float behind = (progress - along) * metres + (noise - 0.5) * 0.45 * (1 - progress);
                 half filled = smoothstep(0, max(aa, 0.03), behind);
                 half hot = smoothstep(0.8, 1, progress);   // перед самым ударом зона разгорается
@@ -126,10 +130,10 @@ Shader "SurvivalLife/AttackZone"
                 if (!isLine)
                 {
                     float reach = min(0.62 * _Zone.x, 2.4);
-                    float ray = Rays(i.p, r, edge, reach);
+                    float ray = Rays(i.p, r, rim, reach);
                     c = Over(c, ink, 0.8 * smoothstep(0, aa, ray));
                     c = Over(c, lerp(half3(0.85, 0.045, 0.010), half3(1.000, 0.360, 0.050), max(hot, 0.55 * filled)),
-                        smoothstep(0.045, 0.045 + aa, ray) * saturate(1 - edge / reach * 0.75));
+                        smoothstep(0.045, 0.045 + aa, ray) * saturate(1 - rim / reach * 0.75));
                 }
 
                 // Светящийся фронт заливки

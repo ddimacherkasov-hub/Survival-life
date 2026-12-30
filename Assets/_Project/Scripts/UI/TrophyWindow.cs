@@ -196,17 +196,22 @@ namespace SurvivalLife.UI
             Choose(first);
         }
 
-        private static Vector2 CellPosition(int index) => new Vector2(-715f + index % 4 * 276f, 213f - index / 4 * 374f);
+        // До восьми трофеев — четыре в ряд, больше — пять: место под список одно и то же
+        private int Columns => room.Set.trophies.Count > 8 ? 5 : 4;
+        private float CellWidth => (1104f - 14f * Columns) / Columns;
+
+        private Vector2 CellPosition(int index) =>
+            new Vector2(-846f + CellWidth * 0.5f + index % Columns * (CellWidth + 14f), 213f - index / Columns * 374f);
 
         private void Cell(Trophy trophy, int index)
         {
             bool won = TrophySet.IsWon(trophy.locationId);
-            Image plate = Plate(page.transform, "Trophy_" + trophy.locationId, CellPosition(index), new Vector2(262f, 360f), CellColor);
+            Image plate = Plate(page.transform, "Trophy_" + trophy.locationId, CellPosition(index), new Vector2(CellWidth, 360f), CellColor);
             var button = plate.gameObject.AddComponent<Button>();
             button.onClick.AddListener(() => Choose(index));
-            Picture(plate.transform, trophy, won, new Vector2(0f, 34f), 226f);
+            Picture(plate.transform, trophy, won, new Vector2(0f, 34f), CellWidth - 24f);
             Text name = MenuUi.Label(plate.transform, "Name", won ? Loc.Get(trophy.nameKey) : BossName(trophy), 28, TextAnchor.MiddleCenter,
-                new Vector2(0f, -126f), new Vector2(240f, 84f), won ? MenuUi.TextColor : MenuUi.DimTextColor);
+                new Vector2(0f, -126f), new Vector2(CellWidth - 18f, 84f), won ? MenuUi.TextColor : MenuUi.DimTextColor);
             name.resizeTextForBestFit = true;
             name.resizeTextMinSize = 20;
             name.resizeTextMaxSize = name.fontSize;

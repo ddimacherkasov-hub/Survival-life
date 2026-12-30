@@ -56,6 +56,10 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: a69a7c3ed9602e04798fa3f016b8d85a, type: 3}
     bossLocationId: 
+  - zombie: {fileID: 11400000, guid: 4a0809fd8e69346439aa06bb17401661, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: ca21a7cda2ed5894ca7c3ae2bef952eb, type: 3}
+    bossLocationId: 
   - zombie: {fileID: 11400000, guid: cf0c27694ee32514d933c16d2454b68a, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: e9359d4cea82feb4b8bd510c268c03a5, type: 3}
@@ -87,6 +91,18 @@ MonoBehaviour:
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: cda7db8a5593737459a7222b4ed963b4, type: 2}
     picture: {fileID: 2800000, guid: 6590cdfc4773fab41a7b37ff7c23f57a, type: 3}
+    bossLocationId: 
+  - zombie: {fileID: 0}
+    raider: {fileID: 11400000, guid: a8b41464833f82a4bb0b6c6612fa369f, type: 2}
+    picture: {fileID: 2800000, guid: 4996de722b0e04349ac7e3ca7b90e4ea, type: 3}
+    bossLocationId: 
+  - zombie: {fileID: 0}
+    raider: {fileID: 11400000, guid: d50c0ac0926e16e4db047fdc28879650, type: 2}
+    picture: {fileID: 2800000, guid: bb777143a681b294b8836ea96a012fba, type: 3}
+    bossLocationId: 
+  - zombie: {fileID: 0}
+    raider: {fileID: 11400000, guid: 958e6069e07933842815e186ca7db66a, type: 2}
+    picture: {fileID: 2800000, guid: ea0b6be198829354ab05051821a2c4c0, type: 3}
     bossLocationId: 
   bosses:
   - zombie: {fileID: 11400000, guid: 580c8f988380045439fcc8b3f3c9d432, type: 2}
@@ -121,3 +137,7 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: fca5f6dc7b528b94384af61cccd92299, type: 3}
     bossLocationId: industrial_zone
+  - zombie: {fileID: 11400000, guid: e08607e32024f3849a46332ecffc0d23, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: b639e25fc5752f74999693d527c8195d, type: 3}
+    bossLocationId: military_sector

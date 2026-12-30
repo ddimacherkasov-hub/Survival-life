@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b77d65316746e6a93e6439e6da13cd, type: 3}
+  m_Name: Skin_company_sapper
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
+  model: {fileID: 919132149155446097, guid: ad255cb8e7f14b2489dc8dd1b6b209e5, type: 3}
+  pistolPrefab: {fileID: 0}
+  pistolGripMesh: {fileID: 0}
+  kind: 0
+  height: 2.35
+  fitStandingMesh: 1
+  yawOffset: 0
+  controller: {fileID: 9100000, guid: bbdf00b8c7b13384eb1f761ffc64a9f8, type: 2}
+  runSpeed: 4.55
+  attachments: []
+  materials:
+  - source: {fileID: 3507887339870475956, guid: ad255cb8e7f14b2489dc8dd1b6b209e5, type: 3}
+    material: {fileID: 2100000, guid: 1c96b990137a949448d079a7451c6082, type: 2}
+  - source: {fileID: -5221605339559902371, guid: ad255cb8e7f14b2489dc8dd1b6b209e5, type: 3}
+    material: {fileID: 2100000, guid: a5132e91a073e954f841bf766a079440, type: 2}
+  - source: {fileID: 1566257870563584551, guid: ad255cb8e7f14b2489dc8dd1b6b209e5, type: 3}
+    material: {fileID: 2100000, guid: 8f2306ed168dc4841b6fbefece054077, type: 2}
+  keepParts: []
+  silhouetteBias: 2.2

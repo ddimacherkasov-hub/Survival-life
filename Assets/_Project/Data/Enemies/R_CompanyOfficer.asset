@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a95e3e907aa74498bad1a5473c75cc5c, type: 3}
+  m_Name: R_CompanyOfficer
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.RaiderData
+  id: company_officer
+  devName: "\u041E\u0444\u0438\u0446\u0435\u0440 \u0440\u043E\u0442\u044B"
+  nameKey: enemy.company_officer.name
+  role: 0
+  ownArmy: 1
+  maxHealth: 160
+  aimPriority: 1.2
+  armor: 0.3
+  retreatHealthFraction: 0.35
+  walkSpeed: 2.1
+  runSpeed: 4.3
+  sightDistance: 24
+  sightAngle: 140
+  hearingMultiplier: 1.2
+  damage: 12
+  pellets: 1
+  fireRate: 2.4
+  burstSize: 2
+  magazineSize: 10
+  reloadTime: 2
+  spreadAngle: 5
+  range: 25
+  preferredMinRange: 10
+  preferredMaxRange: 20
+  bulletSpeed: 45
+  aimTime: 0
+  shotNoiseRadius: 18
+  grenadeChance: 0
+  grenadeCooldown: 12
+  trick: 3
+  shieldHealth: 260
+  shieldTurn: 95
+  lootTable: {fileID: 11400000, guid: 8b04d6518a3aaee42894390d0745b9d1, type: 2}
+  dropChance: 0.85
+  xpReward: 50
+  bodyColor: {r: 0.22, g: 0.22, b: 0.2, a: 1}
+  accentColor: {r: 0.65, g: 0.08, b: 0.06, a: 1}
+  scale: 1.02
+  skin: {fileID: 11400000, guid: beb0b929c824d674f9aaeb404d8ae6eb, type: 2}
+  heldWeapon: {fileID: 0}
+  muzzleFlash: {fileID: 1551641860299686760, guid: 645835b043672cf4db2b09c34b3906ec, type: 3}
+  shellEject: {fileID: 4768173282930985455, guid: 133bd5efb13ffec43909526f73d9f6b2, type: 3}

@@ -215,6 +215,10 @@ namespace SurvivalLife.Enemies
                 ? SurvivalLife.Raid.RaidStats.CurrentLocationId()
                 : null;
             visual = CharacterVisual.Attach(gameObject, data.PickSkin(locationId), bodyScale);
+            if (visual != null)
+            {
+                ZombieHelmet.Attach(this, data, visual.Model);
+            }
 
             health.Configure(data.maxHealth * RaidDanger.EnemyHealth, data.aimPriority);
         }

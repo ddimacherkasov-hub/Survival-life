@@ -20,7 +20,7 @@ namespace SurvivalLife.Enemies
     /// </summary>
     [RequireComponent(typeof(Health))]
     [RequireComponent(typeof(NavMeshAgent))]
-    public class RaiderAI : MonoBehaviour, IDamageModifier, ISlowable, IShovable
+    public partial class RaiderAI : MonoBehaviour, IDamageModifier, ISlowable, IShovable
     {
         private enum State
         {
@@ -103,6 +103,7 @@ namespace SurvivalLife.Enemies
                 {
                     visual.SetWeapon(data.heldWeapon);
                 }
+                SetupTrick();
             }
             if (aimLine != null)
             {
@@ -170,6 +171,7 @@ namespace SurvivalLife.Enemies
                 PickTarget();
             }
 
+            TickOrders();
             bool sees = target != null && target.IsAlive && CanSee(target);
             if (sees)
             {
@@ -437,6 +439,12 @@ namespace SurvivalLife.Enemies
 
             TryThrowGrenade(sees);
 
+            if (TickTrick(sees))
+            {
+                return;
+            }
+            agent.updateRotation = true;
+
             if (data.role == RaiderRole.Brawler)
             {
                 TickBrawler(sees);
@@ -639,7 +647,7 @@ namespace SurvivalLife.Enemies
             {
                 dir = transform.forward;
             }
-            float half = data.spreadAngle * 0.5f;
+            float half = data.spreadAngle * 0.5f * SpreadFactor;
             for (int i = 0; i < Mathf.Max(1, data.pellets); i++)
             {
                 Vector3 shot = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * dir;
@@ -655,12 +663,13 @@ namespace SurvivalLife.Enemies
 
         private void TryThrowGrenade(bool sees)
         {
-            if (grenadePrefab == null || sees || Time.time < nextGrenade || target != player)
+            bool inSight = SapperThrows(sees);
+            if (grenadePrefab == null || (sees && !inSight) || Time.time < nextGrenade || target != player)
             {
                 return;
             }
             float hiddenFor = Time.time - lastSeenTime;
-            if (hiddenFor < 2.5f || hiddenFor > 8f || FlatDistance(lastSeenPosition) > 16f || FlatDistance(lastSeenPosition) < 5f)
+            if (!inSight && (hiddenFor < 2.5f || hiddenFor > 8f || FlatDistance(lastSeenPosition) > 16f || FlatDistance(lastSeenPosition) < 5f))
             {
                 return;
             }
@@ -874,6 +883,10 @@ namespace SurvivalLife.Enemies
         {
             shove = direction * distance;
             nextShot = Mathf.Max(nextShot, Time.time + 0.45f);
+            if (shield != null)
+            {
+                shield.Open(1.4f);
+            }
         }
 
         private void SetSpeed(float speed)
@@ -887,7 +900,7 @@ namespace SurvivalLife.Enemies
             d.y = 0f;
             if (d.sqrMagnitude > 0.01f)
             {
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 540f * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), TurnSpeed * Time.deltaTime);
             }
         }
 
@@ -943,6 +956,7 @@ namespace SurvivalLife.Enemies
 
         private void OnDied()
         {
+            DropTrick();
             state = State.Dead;
             StopAim();
             if (agent.enabled)

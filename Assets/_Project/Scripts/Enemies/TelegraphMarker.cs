@@ -14,6 +14,7 @@ namespace SurvivalLife.Enemies
 
         private static readonly int ZoneId = Shader.PropertyToID("_Zone");
         private static readonly int KindId = Shader.PropertyToID("_Kind");
+        private static readonly int InnerId = Shader.PropertyToID("_Inner");
         private static readonly int CracksId = Shader.PropertyToID("_Cracks");
 
         private enum Kind
@@ -21,6 +22,7 @@ namespace SurvivalLife.Enemies
             Circle = 0,
             Line = 1,
             Cracks = 3, // 2 — метка цели, UI/AimTargetMarker
+            Ring = 4,   // круг с безопасной серединой
         }
 
         private Kind kind;
@@ -39,6 +41,15 @@ namespace SurvivalLife.Enemies
             TelegraphMarker marker = Create("Telegraph", position, Kind.Circle, new Vector2(radius, radius), duration,
                 material, cracks);
             marker.follow = followTarget;
+            return marker;
+        }
+
+        /// <summary>Кольцо: опасно между inner и outer, вплотную к боссу и дальше круга — нет.</summary>
+        public static TelegraphMarker SpawnRing(Vector3 position, float inner, float outer, float duration, Material material)
+        {
+            TelegraphMarker marker = Create("TelegraphRing", position, Kind.Ring, new Vector2(outer, outer), duration, material, false);
+            marker.block.SetFloat(InnerId, inner);
+            marker.Show(0f);
             return marker;
         }
 

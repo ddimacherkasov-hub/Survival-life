@@ -14,6 +14,18 @@ namespace SurvivalLife.Enemies
         Sniper,
     }
 
+    /// <summary>Умение бойца роты с военной базы (RaiderAI.Company.cs).</summary>
+    public enum RaiderTrick
+    {
+        None,
+        /// <summary>Сапёр: ставит мины и бросает гранаты.</summary>
+        Sapper,
+        /// <summary>Щитоносец: щит держит пули спереди.</summary>
+        Shield,
+        /// <summary>Офицер: рядом с ним рота стреляет метче.</summary>
+        Officer,
+    }
+
     /// <summary>
     /// Тип рейдера: живучесть, оружие, поведение. Ассеты Data/Enemies/R_*.asset (создаёт генератор рейда).
     /// id идёт в счётчики заданий (kills:raider_shooter…) — не менять.
@@ -67,6 +79,13 @@ namespace SurvivalLife.Enemies
         [Tooltip("Шанс бросить гранату, если герой спрятался")]
         [Range(0f, 1f)] public float grenadeChance = 0.35f;
         [Min(0f)] public float grenadeCooldown = 12f;
+
+        [Header("Умение")]
+        public RaiderTrick trick = RaiderTrick.None;
+        [Tooltip("Щитоносец: сколько урона держит щит, пока не сломается")]
+        [Min(0f)] public float shieldHealth = 260f;
+        [Tooltip("Щитоносец: как быстро поворачивается, градусов в секунду")]
+        [Min(10f)] public float shieldTurn = 95f;
 
         [Header("Лут и опыт")]
         public LootTable lootTable;

@@ -41,6 +41,8 @@ namespace SurvivalLife.Enemies
         [Min(0f)] public float headshotBonus = 1f;
         [Tooltip("Доп. множитель урона при попадании по ногам (Бугай — слабые ноги)")]
         [Min(0f)] public float legshotBonus = 1f;
+        [Tooltip("Каска: сколько урона по голове держит, пока не слетит (0 — без каски). Нужна часть Helmet на модели")]
+        [Min(0f)] public float helmet;
 
         [Header("Босс")]
         [Tooltip("Только у боссов: во сколько раз он жёстче и какие у него новые удары (Data/Bosses). Пусто — без изменений")]

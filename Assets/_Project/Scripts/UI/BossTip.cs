@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SurvivalLife.Combat;
 using SurvivalLife.Enemies;
 using SurvivalLife.Localization;
@@ -33,7 +34,7 @@ namespace SurvivalLife.UI
         private PauseMenu pause;
         private RaidInventoryScreen bag;
         private RaidMap map;
-        private StunPillar[] pillars;
+        private readonly List<Component> places = new List<Component>(); // куда ведёт стрелка: колонны, щитки
         private float showAt = -1f;
         private float nextCheck;
         private bool read;
@@ -95,7 +96,15 @@ namespace SurvivalLife.UI
             pause = FindAnyObjectByType<PauseMenu>();
             bag = FindAnyObjectByType<RaidInventoryScreen>();
             map = FindAnyObjectByType<RaidMap>();
-            pillars = FindObjectsByType<StunPillar>();
+            places.Clear();
+            foreach (StunPillar pillar in FindObjectsByType<StunPillar>())
+            {
+                places.Add(pillar);
+            }
+            foreach (ShockBreaker breaker in FindObjectsByType<ShockBreaker>())
+            {
+                places.Add(breaker);
+            }
             banner = TutorialBanner.Create(transform, 55, LeftEdge, RightEdge, BannerTop, hero);
             banner.Grow = true;
             banner.ReadDone += () =>
@@ -114,7 +123,7 @@ namespace SurvivalLife.UI
         {
             Vector3? best = null;
             float bestDistance = float.MaxValue;
-            foreach (StunPillar pillar in pillars)
+            foreach (Component pillar in places)
             {
                 if (pillar == null)
                 {

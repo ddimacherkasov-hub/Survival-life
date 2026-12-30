@@ -1,0 +1,216 @@
+using SurvivalLife.Combat;
+using SurvivalLife.Localization;
+using SurvivalLife.Raid;
+using SurvivalLife.UI;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace SurvivalLife.Enemies
+{
+    /// <summary>
+    /// Умения бойцов «Железной роты» с военной базы (<see cref="RaiderData.trick"/>): щитоносец идёт на героя за щитом,
+    /// сапёр ставит мины у себя за спиной и бросает гранаты, даже когда видит героя, при офицере рядом все стреляют метче.
+    /// </summary>
+    public partial class RaiderAI
+    {
+        private const float OrdersReach = 17f;
+        private const float OrderedSpread = 0.5f;
+        private const float PlantTime = 0.95f;
+        private const int MinesAtOnce = 3;
+
+        [Tooltip("Мина сапёра")]
+        [SerializeField] private GameObject minePrefab;
+
+        private RiotShield shield;
+        private bool ordered;          // рядом живой офицер
+        private float nextOrders;
+        private float plantEnd = -1f;
+        private float nextMine;
+        private readonly GameObject[] mines = new GameObject[MinesAtOnce];
+
+        public RiotShield Shield => shield;
+        public bool UnderOrders => ordered;
+
+        private void SetupTrick()
+        {
+            if (data.trick == RaiderTrick.Shield)
+            {
+                shield = RiotShield.Attach(gameObject, visual != null ? visual.Model : null, data.shieldHealth, Scale);
+            }
+            nextMine = Time.time + 2f;
+        }
+
+        private float TurnSpeed => shield != null && !shield.Broken ? data.shieldTurn : 540f;
+        private float SpreadFactor => ordered ? OrderedSpread : 1f;
+
+        private void TickOrders()
+        {
+            if (Time.time < nextOrders)
+            {
+                return;
+            }
+            nextOrders = Time.time + 0.8f;
+            ordered = false;
+            if (!data.ownArmy || data.trick == RaiderTrick.Officer)
+            {
+                return;
+            }
+            var all = Health.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Health h = all[i];
+                if (h != null && h.IsAlive && h != health && h.TryGetComponent(out RaiderAI other) && other.data != null &&
+                    other.data.trick == RaiderTrick.Officer && FlatDistance(h.transform.position) <= OrdersReach)
+                {
+                    ordered = true;
+                    if (InCombat && target == player)
+                    {
+                        RaidNotice.ShowOnce("officer", Loc.Get("ui.raid.officer"), 7f);
+                    }
+                    return;
+                }
+            }
+        }
+
+        /// <summary>true — занят своим делом, обычный бой в этом кадре не нужен.</summary>
+        private bool TickTrick(bool sees)
+        {
+            switch (data.trick)
+            {
+                case RaiderTrick.Shield when shield != null && !shield.Broken:
+                    TickShieldman(sees);
+                    return true;
+                case RaiderTrick.Sapper:
+                    return TickSapper(sees);
+            }
+            return false;
+        }
+
+        /// <summary>Идёт прямо на героя, лицом к нему, и стреляет из-за щита. Прятаться ему незачем; поворачивается медленно.</summary>
+        private void TickShieldman(bool sees)
+        {
+            Vector3 at = sees ? target.transform.position : lastSeenPosition;
+            float distance = FlatDistance(at);
+            phase = CombatPhase.Fire;
+            if (!sees || distance > 3.6f)
+            {
+                MoveTo(at, distance > 14f ? data.runSpeed : data.walkSpeed);
+            }
+            else
+            {
+                agent.isStopped = true;
+            }
+            agent.updateRotation = !sees;
+            if (!sees)
+            {
+                return;
+            }
+            Face(at);
+            bool onTarget = Vector3.Angle(transform.forward, Flat(at - transform.position)) < 14f;
+            if (onTarget && !reloading && distance <= data.range * 0.85f && Time.time >= nextShot && ammo > 0)
+            {
+                Shoot();
+                nextShot = Time.time + 1f / data.fireRate;
+            }
+        }
+
+        private bool TickSapper(bool sees)
+        {
+            if (plantEnd > 0f)
+            {
+                agent.isStopped = true;
+                phase = CombatPhase.Hide; // присел
+                if (Time.time < plantEnd)
+                {
+                    return true;
+                }
+                plantEnd = -1f;
+                PlantMine();
+                if (TryFindCover(target.transform.position, true, out Vector3 away))
+                {
+                    MoveTo(away, data.runSpeed);
+                    phaseEndTime = Time.time + 2.2f;
+                }
+                return true;
+            }
+            if (minePrefab != null && sees && target == player && Time.time >= nextMine && FlatDistance(target.transform.position) < 10f && FreeMine() >= 0)
+            {
+                nextMine = Time.time + 13f;
+                StopAim();
+                plantEnd = Time.time + PlantTime;
+                RaidNotice.ShowOnce("sapper", Loc.Get("ui.raid.sapper"), 7f);
+                return true;
+            }
+            return false;
+        }
+
+        private int FreeMine()
+        {
+            for (int i = 0; i < mines.Length; i++)
+            {
+                if (mines[i] == null)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        private void PlantMine()
+        {
+            int slot = FreeMine();
+            Vector3 at = transform.position + transform.forward * 0.55f;
+            if (slot < 0 || !NavMesh.SamplePosition(at, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+            {
+                return;
+            }
+            mines[slot] = Instantiate(minePrefab, new Vector3(hit.position.x, 0f, hit.position.z), Quaternion.Euler(0f, Random.value * 360f, 0f));
+            if (mines[slot].TryGetComponent(out LandMine mine))
+            {
+                mine.Plant();
+            }
+        }
+
+        /// <summary>Сапёр кидает гранату и на виду, но не в упор.</summary>
+        private bool SapperThrows(bool sees)
+        {
+            if (data.trick != RaiderTrick.Sapper || !sees || plantEnd > 0f || target != player)
+            {
+                return false;
+            }
+            float distance = FlatDistance(target.transform.position);
+            return distance > 6.5f && distance < 16f;
+        }
+
+        private void DropTrick()
+        {
+            if (shield != null && !shield.Broken)
+            {
+                shield.Break(transform.forward);
+            }
+            if (data != null && data.trick == RaiderTrick.Officer && InCombatNear())
+            {
+                RaidNotice.ShowOnce("officer_dead", Loc.Get("ui.raid.officer_dead"), 5f);
+            }
+        }
+
+        private bool InCombatNear()
+        {
+            var all = Health.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i] != null && all[i].IsAlive && all[i].TryGetComponent(out RaiderAI other) && other != this && other.ordered)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static Vector3 Flat(Vector3 v)
+        {
+            v.y = 0f;
+            return v;
+        }
+    }
+}

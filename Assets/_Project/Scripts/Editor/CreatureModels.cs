@@ -72,6 +72,9 @@ namespace SurvivalLife.EditorTools
             // «Железная рота»: скелет, движения и оружие рейдеров (аниматор общий, клипов в файле нет), своя одежда и снаряжение
             ["company_shooter"] = new Creature { Height = 2.35f, RunSpeed = 4.2f, Controller = "AC_RaiderShooter", Raider = true, SilhouetteBias = 2.2f },
             ["company_brawler"] = new Creature { Height = 2.48f, RunSpeed = 4.55f, Controller = "AC_RaiderBrawler", Raider = true, SilhouetteBias = 2.2f },
+            ["company_sapper"] = new Creature { Height = 2.35f, RunSpeed = 4.55f, Controller = "AC_RaiderBrawler", Raider = true, SilhouetteBias = 2.2f },
+            ["company_shield"] = new Creature { Height = 2.48f, RunSpeed = 4.55f, Controller = "AC_RaiderBrawler", Raider = true, SilhouetteBias = 2.2f },
+            ["company_officer"] = new Creature { Height = 2.38f, RunSpeed = 4.2f, Controller = "AC_RaiderShooter", Raider = true, SilhouetteBias = 2.2f },
             ["company_sniper"] = new Creature { Height = 2.35f, RunSpeed = 3.79f, Controller = "AC_RaiderSniper", Raider = true, SilhouetteBias = 2.2f },
             // Рост вместе со шляпой, как у Торговца. Клип ходьбы — ровно шаг жителей лагеря (CampLife.walkSpeed)
             [GrandpaId] = new Creature { Height = 2.3f, RunSpeed = 2.2f, Controller = "AC_Grandpa", Resident = true, SilhouetteBias = 2.2f },
