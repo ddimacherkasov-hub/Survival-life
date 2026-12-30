@@ -197,6 +197,35 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 160
+  - id: arc_full
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f4a253b684e205a4cb71d50770c1d016, type: 3}
+    - {fileID: 8300000, guid: 7cd5bca357854ea439752fc4d3e9f566, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
+  - id: arc_jump
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: a34148ece74c0ff4599f76457e9c6602, type: 3}
+    - {fileID: 8300000, guid: 96200cba6594ac344833e601c748c712, type: 3}
+    - {fileID: 8300000, guid: 25b7076b7ac6c2c46bd7dd004d928da8, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 0
+    priority: 40
   - id: axe_hit
     channel: 2
     clips:
@@ -1794,6 +1823,21 @@ MonoBehaviour:
     maxVoices: 4
     replaceOldest: 0
     priority: 45
+  - id: shot_arc
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 03ef2c52cd6550644b1957b47ebc9c25, type: 3}
+    - {fileID: 8300000, guid: 08c7cccc6d9970d42b00a97c7d7bd1a9, type: 3}
+    - {fileID: 8300000, guid: 9564f0550c9db4142b818e4656070652, type: 3}
+    volume: 0.85
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 40
+    cooldown: 0.03
+    maxVoices: 5
+    replaceOldest: 1
+    priority: 30
   - id: shot_assault
     channel: 2
     clips:
@@ -2116,6 +2160,23 @@ MonoBehaviour:
     maxVoices: 6
     replaceOldest: 0
     priority: 190
+  - id: step_metal
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: bf260ec232852e24888c65124e61eb13, type: 3}
+    - {fileID: 8300000, guid: 72da2c7edf62d8d4995be8adc98f0f79, type: 3}
+    - {fileID: 8300000, guid: a0e33d27bac6fac42881a16c9961cb6b, type: 3}
+    - {fileID: 8300000, guid: b88ef25cf09b6524d8b1abbcd5a4cac3, type: 3}
+    - {fileID: 8300000, guid: be300bf8b5def804e8a2f834cccc5540, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 170
   - id: step_raider_concrete
     channel: 2
     clips:
@@ -2167,6 +2228,57 @@ MonoBehaviour:
     maxVoices: 6
     replaceOldest: 0
     priority: 185
+  - id: step_raider_metal
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f6aa6cbc12376c84da88c7319c695047, type: 3}
+    - {fileID: 8300000, guid: d6e1713a6b07fa440a3ca19ad2611500, type: 3}
+    - {fileID: 8300000, guid: 89a278dbd2b2a8d4190e13fa73ede309, type: 3}
+    - {fileID: 8300000, guid: 5b1184a38c12f914193c5d51d660f5bb, type: 3}
+    - {fileID: 8300000, guid: e5a9e60d8a2c7a14683f3d4f172320e0, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.06}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 26
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 185
+  - id: step_raider_water
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 29c88fd709bfbe241b5d1275881f16f3, type: 3}
+    - {fileID: 8300000, guid: bbe8cb6cd7d326d49ac5133a7436293b, type: 3}
+    - {fileID: 8300000, guid: 83912ff43ff56b34ead98e5ae52e606a, type: 3}
+    - {fileID: 8300000, guid: 65b4ca6004465af438d5a0234138ea9e, type: 3}
+    - {fileID: 8300000, guid: bb0d0fc5c95ff6c4abdbe7faab82619c, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.06}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 26
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 185
+  - id: step_raider_wood
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: aca4257996472114f8e4200663e192b8, type: 3}
+    - {fileID: 8300000, guid: 8694cd8d15bf44849973c18c64dd1b56, type: 3}
+    - {fileID: 8300000, guid: 82b4ced14d38ce84aa48561642d88e4d, type: 3}
+    - {fileID: 8300000, guid: 86db43eaa91ea3d408254a11eddd0f81, type: 3}
+    - {fileID: 8300000, guid: 727a9c1deea025047971f094eac8a2e6, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.06}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 26
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 185
   - id: step_snow
     channel: 2
     clips:
@@ -2175,6 +2287,40 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 2a3ae20576c3d9f41ba638745d6247c7, type: 3}
     - {fileID: 8300000, guid: a8da7f38adbf6f2478b6f57cc42dddd2, type: 3}
     - {fileID: 8300000, guid: d70e75fdfe032e24ea87e9e079826eab, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 170
+  - id: step_water
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 4f2a15fd964da1a4aad84c12eedcc67b, type: 3}
+    - {fileID: 8300000, guid: 82e0e65186db1c542badf21ee173ef4a, type: 3}
+    - {fileID: 8300000, guid: e0aa7e8534a319345a0bbcbfc22fa343, type: 3}
+    - {fileID: 8300000, guid: 12164695d3e41974f84d7581a52e46d9, type: 3}
+    - {fileID: 8300000, guid: 320324291d455a34ca8ef32844c8650b, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 0.12
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 170
+  - id: step_wood
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f06169300f6a8e54f9cc4c0608e5f374, type: 3}
+    - {fileID: 8300000, guid: 1ce1bbcac9d888a4fae09e0a65b8845c, type: 3}
+    - {fileID: 8300000, guid: 0d7d0d3fbee475347aa134383fa6a603, type: 3}
+    - {fileID: 8300000, guid: 01a15149e15650443915055d240f1533, type: 3}
+    - {fileID: 8300000, guid: dee9eb1d32c13c94286d6497f44c19bc, type: 3}
     volume: 0.75
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -2226,6 +2372,57 @@ MonoBehaviour:
     - {fileID: 8300000, guid: f14b8043a4dcf7149aa80d992ef0d223, type: 3}
     - {fileID: 8300000, guid: fa87a5bde9fe4d54f8bbe16fa2a95e92, type: 3}
     - {fileID: 8300000, guid: 2114fd31fd2c9634d9adb63bff5e4755, type: 3}
+    volume: 0.75
+    pitch: {x: 0.92, y: 1.08}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 190
+  - id: step_zombie_metal
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 18d01c67524522e4caa7ee1dc195a1a8, type: 3}
+    - {fileID: 8300000, guid: f03cdf2541a1c454584ccf79fa5a1766, type: 3}
+    - {fileID: 8300000, guid: 04127fc6f2486c04fbb3363ac27da4e3, type: 3}
+    - {fileID: 8300000, guid: 96ec7ea53f6fffe46bad7c5b544f8e30, type: 3}
+    - {fileID: 8300000, guid: 1a5cd1119f348564c8860a2629538a52, type: 3}
+    volume: 0.75
+    pitch: {x: 0.92, y: 1.08}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 190
+  - id: step_zombie_water
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 521a0edb575d54044b58a67af00de48f, type: 3}
+    - {fileID: 8300000, guid: 1c339d0dfb9d6fc45b83bcc39fb80842, type: 3}
+    - {fileID: 8300000, guid: 168a446a719b0424d90032640b521130, type: 3}
+    - {fileID: 8300000, guid: 3827aa1d5ff428247b42e37dd77895d3, type: 3}
+    - {fileID: 8300000, guid: 8e6c4422e07420f4091568aeb3458170, type: 3}
+    volume: 0.75
+    pitch: {x: 0.92, y: 1.08}
+    spatial: 1
+    minDistance: 2.5
+    maxDistance: 22
+    cooldown: 0
+    maxVoices: 6
+    replaceOldest: 0
+    priority: 190
+  - id: step_zombie_wood
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 99d18d1982d6c1b48bdccdaa899200db, type: 3}
+    - {fileID: 8300000, guid: ca9ccaa1aa8ae7347b86a87ad22fbc9e, type: 3}
+    - {fileID: 8300000, guid: 019bc41e2f4fb4e4294ed4ada929ed0c, type: 3}
+    - {fileID: 8300000, guid: ebc98f04e74eb124faf3808b90388828, type: 3}
+    - {fileID: 8300000, guid: 8a4be0eb82238f9448114348822a610a, type: 3}
     volume: 0.75
     pitch: {x: 0.92, y: 1.08}
     spatial: 1
@@ -2528,6 +2725,9 @@ MonoBehaviour:
   - weapon: {fileID: 11400000, guid: 08488cdee8a18df4998a773435dcbc24, type: 2}
     shot: shot_launcher
     reload: reload_launcher
+  - weapon: {fileID: 11400000, guid: c9e5f9fafb299eb4ba603c26db39d81d, type: 2}
+    shot: shot_arc
+    reload: reload_shotgun
   figures:
   - skin: {fileID: 11400000, guid: 11b112f47e6253942bfd56da0d302277, type: 2}
     shot: shot_assault

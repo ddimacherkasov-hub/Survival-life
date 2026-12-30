@@ -2079,6 +2079,10 @@ item.compact_smg_3.name	ПП «Оса», рів. 3
 item.battle_rifle.name	Гвинтівка «Шрам»
 item.battle_rifle_2.name	Гвинтівка «Шрам», рів. 2
 item.battle_rifle_3.name	Гвинтівка «Шрам», рів. 3
+item.arc_shotgun.name	Дробовик «Розряд»
+item.arc_shotgun.desc	Зібраний на заводі в одному екземплярі. Блискавка стрибає з ворога на ворога.
+ui.weapon.arc	Блискавка
+ui.weapon.arc_about	З першого, в кого влучив, перескакує ще на {0} ворогів: кожному {1}% шкоди, і він ледве йде. Кожен {2}-й постріл сильніший: до {3} ворогів завмирають на місці
 item.combat_shotgun.name	Дробовик «Кочерга»
 item.combat_shotgun_2.name	Дробовик «Кочерга», рів. 2
 item.combat_shotgun_3.name	Дробовик «Кочерга», рів. 3

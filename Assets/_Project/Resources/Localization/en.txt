@@ -2079,6 +2079,10 @@ item.compact_smg_3.name	Wasp SMG, lvl 3
 item.battle_rifle.name	Scar Rifle
 item.battle_rifle_2.name	Scar Rifle, lvl 2
 item.battle_rifle_3.name	Scar Rifle, lvl 3
+item.arc_shotgun.name	Jolt Shotgun
+item.arc_shotgun.desc	Built at the factory, one of a kind. Its lightning jumps from enemy to enemy.
+ui.weapon.arc	Lightning
+ui.weapon.arc_about	Jumps from the first enemy hit to {0} more: each takes {1}% damage and can barely walk. Every shot number {2} is stronger: up to {3} enemies freeze in place
 item.combat_shotgun.name	Poker Shotgun
 item.combat_shotgun_2.name	Poker Shotgun, lvl 2
 item.combat_shotgun_3.name	Poker Shotgun, lvl 3

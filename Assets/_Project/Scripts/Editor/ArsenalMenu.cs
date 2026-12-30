@@ -43,6 +43,7 @@ namespace SurvivalLife.EditorTools
             { "battle_rifle", ("BattleRifle", 1.2f) },
             { "compact_smg", ("CompactSmg", 1.5f) },
             { "combat_shotgun", ("CombatShotgun", 1.15f) },
+            { "arc_shotgun", ("ArcShotgun", 1.15f) },
             { "grenade_launcher", ("GrenadeLauncher", 1.25f) },
             { "ammo_grenade", ("GrenadeRound", 3.6f) },
             { "bat_nails", ("BatNails", 1.2f) },
@@ -68,6 +69,7 @@ namespace SurvivalLife.EditorTools
                     return scar;
                 case "CompactSmg": return Gun(0.072f, 0.299f, -0.075f, -0.045f, 0.125f, 0.020f, -0.385f);
                 case "CombatShotgun": return Gun(0.138f, 0.976f, -0.080f, -0.006f, 0.470f, 0.010f);
+                case "ArcShotgun": return Gun(0.118f, 0.885f, -0.080f, -0.030f, 0.462f, 0.026f, -0.35f);
                 case "GrenadeLauncher": return Gun(0.125f, 0.663f, -0.080f, 0.002f, 0.450f, 0.000f);
                 case "Chainsaw":
                     // Середины рукоятей, +Y — к большому пальцу: задняя стоит с наклоном вперёд, передняя дуга лежит поперёк
@@ -116,13 +118,13 @@ namespace SurvivalLife.EditorTools
 
         // Стволы со своим файлом и текстурой: корпуса из Meshy, облегчены в Blender, магазины сделаны под них
         private static string OwnSet(string model) =>
-            model == "BattleRifle" ? "ArsenalScar" : model == "CompactSmg" ? "ArsenalOsa" : model == "GrenadeLauncher" ? "ArsenalThunder" : null;
+            model == "BattleRifle" ? "ArsenalScar" : model == "CompactSmg" ? "ArsenalOsa" : model == "GrenadeLauncher" ? "ArsenalThunder" : model == "ArcShotgun" ? "ArsenalArc" : null;
 
         [MenuItem("Survival Life/Weapons/Build Weapon Models")]
         public static void BuildModels()
         {
             var built = new HashSet<string>();
-            foreach (string set in new[] { "ArsenalGuns", "ArsenalScar", "ArsenalOsa", "ArsenalThunder", "ArsenalTools", "ArsenalKatana" })
+            foreach (string set in new[] { "ArsenalGuns", "ArsenalScar", "ArsenalOsa", "ArsenalThunder", "ArsenalArc", "ArsenalTools", "ArsenalKatana" })
             {
                 Import(set);
                 Material material = MaterialOf(set);
@@ -145,6 +147,10 @@ namespace SurvivalLife.EditorTools
                     if (mesh.name == "GrenadeLauncher")
                     {
                         AddDrum(root, set, material);
+                    }
+                    if (mesh.name == "ArcShotgun")
+                    {
+                        AddGlow(root, set);
                     }
                     if (mesh.name == "AttLaser")
                     {
@@ -172,6 +178,37 @@ namespace SurvivalLife.EditorTools
             drum.transform.localPosition = new Vector3(0f, 0.0693f, 0f);
             drum.GetComponent<MeshFilter>().sharedMesh = mesh;
             drum.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        /// <summary>«Разряд»: колба и концы вилки — отдельная модель со светящимся материалом. Здесь же материал самой молнии.</summary>
+        private static void AddGlow(GameObject root, string set)
+        {
+            var glow = new GameObject("Glow", typeof(MeshFilter), typeof(MeshRenderer), typeof(ArcGlow));
+            glow.transform.SetParent(root.transform, false);
+            glow.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAllAssetsAtPath(Folder + set + ".fbx").OfType<Mesh>().First(m => m.name == "ArcGlow");
+            glow.GetComponent<MeshRenderer>().sharedMaterial = Plain(Folder + "ArcGlow.mat", "Universal Render Pipeline/Unlit", new Color(0.2f, 0.6f, 0.9f));
+            const string bolt = "Assets/_Project/Resources/" + ArcBolts.MaterialPath + ".mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(bolt) == null)
+            {
+                AssetDatabase.CopyAsset("Assets/_Project/Art/Effects/M_FX_Spark.mat", bolt); // умеет цвет вершин и складывается со светом
+            }
+            var line = AssetDatabase.LoadAssetAtPath<Material>(bolt);
+            line.SetTexture("_BaseMap", null);
+            line.SetColor("_BaseColor", Color.white); // цвет самих линий задаёт ArcBolts
+            EditorUtility.SetDirty(line);
+        }
+
+        private static Material Plain(string path, string shader, Color color)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find(shader));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         /// <summary>

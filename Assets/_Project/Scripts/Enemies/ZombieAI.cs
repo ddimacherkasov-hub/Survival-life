@@ -507,7 +507,7 @@ namespace SurvivalLife.Enemies
                         if (Time.time >= nextAttackTime)
                         {
                             // Замедленный зомби и бьёт медленнее
-                            nextAttackTime = Time.time + attackCooldown / slowMultiplier;
+                            nextAttackTime = Time.time + attackCooldown / Mathf.Max(slowMultiplier, 0.3f); // встал от тока на секунду — не на полминуты
                             if (visual != null)
                             {
                                 visual.Attack();

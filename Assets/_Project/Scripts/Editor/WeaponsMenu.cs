@@ -69,6 +69,19 @@ namespace SurvivalLife.EditorTools
             },
             new Gun
             {
+                // Награда за задания завода: один уровень, обвесов нет, в Мастерской не делают
+                Id = "arc_shotgun", DevName = "Дробовик «Разряд»", Rarity = ItemRarity.Legendary, Levels = 1, EffectsOf = "Shotgun", Ammo = "ammo_shotgun",
+                Slots = new AttachmentSlot[0],
+                Setup = w =>
+                {
+                    Numbers(w, 14f, 1.6f, 6, 2.8f, 17f, 12f, 38f, 26f, 0.04f);
+                    w.pelletsPerShot = 8;
+                    w.legshotChance = 0.08f;
+                    w.arc = new WeaponData.ArcSettings { targets = 3, share = 0.35f, fullTargets = 6 };
+                },
+            },
+            new Gun
+            {
                 Id = "grenade_launcher", DevName = "Гранатомёт", Rarity = ItemRarity.Epic, Levels = 2, EffectsOf = "Shotgun", Ammo = "ammo_grenade",
                 Slots = new[] { AttachmentSlot.Laser, AttachmentSlot.Grip }, // в барабан больше четырёх снарядов не лезет
                 Setup = w =>

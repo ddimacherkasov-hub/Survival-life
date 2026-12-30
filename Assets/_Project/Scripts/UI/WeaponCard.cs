@@ -252,7 +252,16 @@ namespace SurvivalLife.UI
             bool any = gun != null && gun.attachmentSlots.Length > 0 && session.Items.Items.Any(i => i != null && i.category == ItemCategory.Attachment);
             attachTitle.gameObject.SetActive(any);
             attachHint.gameObject.SetActive(any);
+            attachTitle.text = Loc.Get("ui.weapon.attachments");
             attachHint.text = Loc.Get(canEdit ? "ui.weapon.attach_hint" : "ui.weapon.attach_base");
+            if (gun != null && gun.HasArc)
+            {
+                // Обвесов у «Разряда» нет, на их месте — чем он особенный
+                attachTitle.gameObject.SetActive(true);
+                attachHint.gameObject.SetActive(true);
+                attachTitle.text = Loc.Get("ui.weapon.arc");
+                attachHint.text = Loc.Format("ui.weapon.arc_about", gun.arc.targets, Mathf.RoundToInt(gun.arc.share * 100f), gun.arc.chargeShots, gun.arc.fullTargets);
+            }
             int place = 0; // места без дыр: у пистолета нет рукоятки, у дробовика магазина
             for (int i = 0; i < slots.Length; i++)
             {

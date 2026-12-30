@@ -231,6 +231,8 @@ namespace SurvivalLife.Combat
         /// <summary>Пуля героя попала во врага (урон уже нанесён: жив он или нет, видно по <see cref="Health.IsAlive"/>).</summary>
         public event Action<Health> EnemyHit;
 
+        private ArcDischarge arc; // молния «Разряда»; с другими стволами пусто
+
         /// <summary>Сменилось оружие в руках.</summary>
         public event Action<WeaponData> WeaponChanged;
 
@@ -574,6 +576,7 @@ namespace SurvivalLife.Combat
                 foreach (Bullet bullet in pendingBullets) bullet.ShowFrom(muzzle.position);
                 pendingBullets.Clear();
                 PlayFlash(flash, muzzle.position, shotDirection);
+                if (flash.HasArc) arc.ShowMuzzle(muzzle.position, shotDirection);
                 PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot);
             }
         }
@@ -814,6 +817,14 @@ namespace SurvivalLife.Combat
             {
                 LaunchShell(current, stats, spawn, direction, aimDirection.magnitude);
             }
+            if (current.HasArc)
+            {
+                if (arc == null && !TryGetComponent(out arc))
+                {
+                    arc = gameObject.AddComponent<ArcDischarge>();
+                }
+                arc.BeginShot(current, stats.ShotDamage);
+            }
             float halfSpread = stats.Spread * SpreadFactor * 0.5f;
             float crit = skills != null ? skills.CritChance : 0f;
             for (int i = 0; i < pellets; i++)
@@ -839,6 +850,7 @@ namespace SurvivalLife.Combat
             {
                 pendingBullets.Clear();
                 PlayFlash(current, spawn, direction);
+                if (current.HasArc) arc.ShowMuzzle(spawn, direction);
                 PlayShell(current, spawn - direction * .25f, direction, pendingLeftShot);
             }
 

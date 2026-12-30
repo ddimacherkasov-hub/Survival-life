@@ -9,6 +9,27 @@ namespace SurvivalLife.Combat
     [CreateAssetMenu(fileName = "W_NewWeapon", menuName = "Survival Life/Weapon")]
     public class WeaponData : ScriptableObject
     {
+        /// <summary>Молния электрического дробовика: от первого, в кого попал выстрел, перескакивает на соседей.</summary>
+        [System.Serializable]
+        public class ArcSettings
+        {
+            [Tooltip("На скольких соседей перескакивает. 0 — обычный ствол")]
+            public int targets;
+            [Tooltip("Как далеко прыгает от одного к другому, метры")]
+            public float radius = 4.5f;
+            [Tooltip("Доля урона всего выстрела, которую получает сосед")]
+            [Range(0f, 1f)] public float share = 0.4f;
+            [Tooltip("Скорость цели после удара током (0.4 = 40%)")]
+            [Range(0.05f, 1f)] public float slow = 0.4f;
+            public float slowTime = 1f;
+            [Tooltip("Каждый какой выстрел — полный разряд")]
+            [Min(1)] public int chargeShots = 4;
+            [Tooltip("Полный разряд: на скольких перескакивает")]
+            public int fullTargets = 7;
+            [Tooltip("Полный разряд: столько секунд цели почти стоят. Боссов он только замедляет")]
+            public float fullStun = 1.4f;
+        }
+
         [Tooltip("Ключ строки в таблице локализации, например item.pistol.name")]
         public string nameKey = "item.pistol.name";
 
@@ -64,6 +85,10 @@ namespace SurvivalLife.Combat
         public ThrownProjectile projectile;
         [Tooltip("Радиус взрыва, метров. Героя рядом тоже ранит")]
         public float blastRadius = 3.5f;
+
+        [Header("Молния (электрический дробовик)")]
+        public ArcSettings arc = new ArcSettings();
+        public bool HasArc => arc != null && arc.targets > 0;
 
         [Header("Два ствола (по одному в каждой руке)")]
         [Tooltip("Пули вылетают поочерёдно из левой и правой руки")]
