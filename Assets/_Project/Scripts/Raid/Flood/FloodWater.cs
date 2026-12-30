@@ -52,13 +52,16 @@ namespace SurvivalLife.Raid
         private readonly List<(Transform body, Vector3 last)> walkers = new List<(Transform, Vector3)>();
         private Material material;
         private PlayerMovement hero;
-        private float drop, drainFrom, drainTime, nextSplash, nextMen;
+        private float drop, sluice, drainFrom, drainTime, nextSplash, nextMen;
+        private float ebb, ebbFrom, ebbDown, ebbHold, ebbUp;
         private bool draining;
 
         /// <summary>Воду уже спустили (или как раз спускают).</summary>
         public bool Open { get; private set; }
         /// <summary>0 — полный разлив, 1 — спущено.</summary>
-        public float Drained => drainDrop > 0f ? drop / drainDrop : 1f;
+        public float Drained => drainDrop > 0f ? sluice / drainDrop : 1f;
+        /// <summary>Воду ненадолго увели вентилем (<see cref="Ebb"/>), и она ещё не вернулась.</summary>
+        public bool Ebbing => ebb > 0f;
 
         /// <summary>Глубина в точке карты сейчас, м. Ноль и меньше — сухо. Где воды нет вовсе — сразу ноль.</summary>
         public static float DepthAt(Vector3 world)
@@ -146,12 +149,41 @@ namespace SurvivalLife.Raid
             drainTime = Mathf.Max(0.01f, seconds);
         }
 
+        /// <summary>
+        /// Отлив у пристани: вода падает ещё на <paramref name="metres"/>, держится и возвращается сама. Преграды глубины при этом стоят:
+        /// ходить по дну нельзя, это только для Паромщика.
+        /// </summary>
+        public void Ebb(float metres, float down, float hold, float up)
+        {
+            ebb = metres;
+            ebbFrom = Time.time;
+            ebbDown = Mathf.Max(0.01f, down);
+            ebbHold = hold;
+            ebbUp = Mathf.Max(0.01f, up);
+        }
+
         private void Update()
         {
+            if (ebb > 0f)
+            {
+                float t = Time.time - ebbFrom, back = t - ebbDown - ebbHold;
+                float low = back < 0f ? Mathf.SmoothStep(0f, 1f, t / ebbDown) : 1f - Mathf.SmoothStep(0f, 1f, back / ebbUp);
+                drop = sluice + ebb * low;
+                if (back >= ebbUp)
+                {
+                    ebb = 0f;
+                    drop = sluice;
+                }
+                Show();
+            }
             if (draining)
             {
                 float share = Mathf.Clamp01((Time.time - drainFrom) / drainTime);
-                drop = drainDrop * Mathf.SmoothStep(0f, 1f, share);
+                sluice = drainDrop * Mathf.SmoothStep(0f, 1f, share);
+                if (ebb <= 0f)
+                {
+                    drop = sluice;
+                }
                 Show();
                 if (share >= 1f)
                 {

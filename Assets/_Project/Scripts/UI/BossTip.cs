@@ -66,6 +66,7 @@ namespace SurvivalLife.UI
             body = player.GetComponent<Health>();
             id = DiaryEntry.TipPrefix + target.Data.id;
             boss.Awakened += OnAwakened;
+            boss.Joined += OnJoined;
         }
 
         private void OnDestroy()
@@ -73,8 +74,23 @@ namespace SurvivalLife.UI
             if (boss != null)
             {
                 boss.Awakened -= OnAwakened;
+                boss.Joined -= OnJoined;
             }
             Unfreeze();
+        }
+
+        /// <summary>Вышел второй босс: у него свой совет.</summary>
+        private void OnJoined(BossBase second)
+        {
+            if (second.Data == null || TutorialFlow.TextOf(DiaryEntry.TipPrefix + second.Data.id, "task") == null)
+            {
+                return;
+            }
+            var go = new GameObject("BossTip_" + second.Data.id);
+            go.transform.SetParent(transform.parent, false);
+            var tip = go.AddComponent<BossTip>();
+            tip.Begin(second, hero);
+            tip.OnAwakened(); // он уже проснулся
         }
 
         private void OnAwakened()
@@ -97,6 +113,10 @@ namespace SurvivalLife.UI
             bag = FindAnyObjectByType<RaidInventoryScreen>();
             map = FindAnyObjectByType<RaidMap>();
             places.Clear();
+            if (boss is BossCaptain) // ему страшны только проломы в настиле
+            {
+                places.AddRange(FindObjectsByType<FerryHole>());
+            }
             foreach (StunPillar pillar in FindObjectsByType<StunPillar>())
             {
                 places.Add(pillar);
@@ -104,6 +124,10 @@ namespace SurvivalLife.UI
             foreach (ShockBreaker breaker in FindObjectsByType<ShockBreaker>())
             {
                 places.Add(breaker);
+            }
+            if (boss is BossFerryman)
+            {
+                places.AddRange(FindObjectsByType<FerryValve>());
             }
             banner = TutorialBanner.Create(transform, 55, LeftEdge, RightEdge, BannerTop, hero);
             banner.Grow = true;

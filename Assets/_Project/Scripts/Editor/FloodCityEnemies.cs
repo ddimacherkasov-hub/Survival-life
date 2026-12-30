@@ -31,7 +31,7 @@ namespace SurvivalLife.EditorTools
                 CityZone("QuarterSouth", -142f, -147f, 24f, -123f, 8, 2, 3, town), CityZone("QuarterNorth", -142f, -104f, 14f, -78f, 10, 2, 3, town),
                 CityZone("Market", 36f, -147f, 146f, -126f, 8, 2, 3, town), CityZone("Port", 16f, -58f, 146f, -16f, 10, 2, 3, quay),
                 CityZone("PortNorth", 90f, 3f, 146f, 24f, 4, 2, 2, quay), CityZone("PortDivers", 62f, -58f, 146f, -16f, 2, 1, 1, "diver"),
-                CityZone("BargeDiver", 36f, -5f, 66f, 4f, 1, 1, 1, "diver"), CityZone("Pier", -60f, 124f, 60f, 176f, 8, 2, 3, quay), CityZone("PierDiver", -60f, 126f, 60f, 174f, 1, 1, 1, "diver"),
+                CityZone("BargeDiver", 36f, -5f, 66f, 4f, 1, 1, 1, "diver"), CityZone("PierWest", -60f, 124f, -46f, 176f, 2, 1, 2, quay), CityZone("PierEast", 46f, 124f, 60f, 176f, 2, 1, 2, quay), // середину держит Паромщик
             }.Concat(TunnelZones()).ToArray();
         }
 

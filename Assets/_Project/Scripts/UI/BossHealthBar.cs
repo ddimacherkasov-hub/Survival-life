@@ -8,6 +8,7 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Большая полоска здоровья босса сверху по центру. Появляется, когда босс проснулся,
     /// в ярости краснеет и подписывается «ЯРОСТЬ», в третьей фазе мигает — «БЕШЕНСТВО», после смерти — «ПОВЕРЖЕН» и прячется.
+    /// Боссов двое (<see cref="BossBase.Partner"/>) — рядом встаёт вторая такая же, обе вдвое короче.
     /// </summary>
     public class BossHealthBar : MonoBehaviour
     {
@@ -26,6 +27,11 @@ namespace SurvivalLife.UI
         private RectTransform bar;
         private RectTransform namePlate;
         private Image namePaint;
+        private int side;        // −1 и 1 — левая и правая из двух, 0 — одна
+        private bool copied;     // вторая полоска: уже разложена, показать сразу
+        private bool fallen;
+
+        private const float PairGap = 24f;
 
         /// <summary>Идёт бой с боссом.</summary>
         public bool Shown => root != null && root.activeSelf;
@@ -42,7 +48,11 @@ namespace SurvivalLife.UI
             {
                 return;
             }
-            Arrange();
+            if (!copied)
+            {
+                Arrange();
+            }
+            boss.Joined += OnJoined;
             boss.Awakened += Show;
             boss.Enraged += OnEnraged;
             boss.Frenzied += OnFrenzied;
@@ -51,13 +61,50 @@ namespace SurvivalLife.UI
             {
                 fill.color = normalColor;
             }
-            SetTitle(null);
+            SetTitle(boss.IsEnraged ? "ui.boss.enraged" : null);
+            if (copied)
+            {
+                if (boss.IsEnraged)
+                {
+                    OnEnraged();
+                }
+                Show();
+            }
+        }
+
+        /// <summary>Вышел второй босс: копия полоски встаёт справа.</summary>
+        private void OnJoined(BossBase second)
+        {
+            if (bar == null || side != 0)
+            {
+                return;
+            }
+            side = -1;
+            GameObject twin = Instantiate(root, bar.parent);
+            var other = gameObject.AddComponent<BossHealthBar>();
+            other.boss = second;
+            other.root = twin;
+            other.bar = (RectTransform)twin.transform;
+            other.fill = twin.transform.Find("Background/Fill").GetComponent<Image>();
+            other.namePlate = (RectTransform)twin.transform.Find("NamePlate");
+            other.namePaint = other.namePlate.GetComponent<Image>();
+            other.namePaint.color = new Color(0.27f, 0.2f, 0.13f);
+            other.nameText = other.namePlate.GetComponentInChildren<Text>();
+            other.side = 1;
+            other.copied = true;
+            foreach (Text text in new[] { nameText, other.nameText })
+            {
+                text.resizeTextForBestFit = true; // «Паромщик — БЕШЕНСТВО» должно влезть в половину
+                text.resizeTextMinSize = 16;
+                text.resizeTextMaxSize = 26;
+            }
         }
 
         private void OnDestroy()
         {
             if (boss != null)
             {
+                boss.Joined -= OnJoined;
                 boss.Awakened -= Show;
                 boss.Enraged -= OnEnraged;
                 boss.Frenzied -= OnFrenzied;
@@ -105,11 +152,20 @@ namespace SurvivalLife.UI
                 return;
             }
             float width = Mathf.Clamp(((RectTransform)bar.parent).rect.width - 1280f, 560f, 900f);
+            if (side != 0)
+            {
+                width = (width - PairGap) * 0.5f;
+                bar.anchoredPosition = new Vector2(side * (width + PairGap) * 0.5f, bar.anchoredPosition.y);
+            }
             if (!Mathf.Approximately(bar.sizeDelta.x, width))
             {
                 bar.sizeDelta = new Vector2(width, bar.sizeDelta.y);
             }
             float plate = Mathf.Max(200f, nameText.preferredWidth + 76f);
+            if (side != 0)
+            {
+                plate = Mathf.Min(plate, width + PairGap * 0.5f);
+            }
             if (!Mathf.Approximately(namePlate.sizeDelta.x, plate))
             {
                 namePlate.sizeDelta = new Vector2(plate, 50f);
@@ -141,6 +197,13 @@ namespace SurvivalLife.UI
 
         private void OnDefeated()
         {
+            Fallen();
+            hideAt = Time.time + 3f;
+        }
+
+        private void Fallen()
+        {
+            fallen = true;
             shown = 0f;
             if (fill != null)
             {
@@ -150,7 +213,6 @@ namespace SurvivalLife.UI
             {
                 nameText.text = BossName() + " — " + Loc.Get(boss.DefeatedTextKey);
             }
-            hideAt = Time.time + 3f;
         }
 
         /// <summary>Имя, а на уровне опасности выше первого — ещё и он: «Бугай · II».</summary>
@@ -181,6 +243,10 @@ namespace SurvivalLife.UI
 
             if (boss == null || boss.Health == null || fill == null || boss.IsDead)
             {
+                if (boss != null && boss.IsDead && !fallen)
+                {
+                    Fallen(); // напарник ещё дерётся: полоска остаётся до конца боя
+                }
                 return;
             }
 

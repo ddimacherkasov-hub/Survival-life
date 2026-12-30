@@ -92,12 +92,14 @@ namespace SurvivalLife.EditorTools
 
         /// <summary>
         /// Удары боссов из записей живых движений. Седьмой: обеими руками сверху («Great Sword Slash») и бросок цепи левой
-        /// («Standing Melee Attack Downward» в зеркале).
+        /// («Standing Melee Attack Downward» в зеркале). Паромщик: веслом сбоку и сверху, обеими руками (OarHold).
         /// </summary>
         private static readonly Cut[] BossCuts =
         {
             new Cut { File = "katana_1", Name = "Seven_Slam", First = 6, Last = 72 },
             new Cut { File = "fire_axe_1", Name = "Seven_Lash", First = 8, Last = 112, Mirror = true },
+            new Cut { File = "fire_axe_2", Name = "Ferry_Sweep", First = 20, Last = 78 },
+            new Cut { File = "katana_1", Name = "Ferry_Slam", First = 6, Last = 72 },
         };
 
         /// <summary>Клип босса по имени; null — файлов с записями нет, босс берёт запасной клип.</summary>

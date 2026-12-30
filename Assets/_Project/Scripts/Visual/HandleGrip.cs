@@ -19,6 +19,7 @@ namespace SurvivalLife.Visual
         public readonly SidearmPose.Arm right;
         public readonly SidearmPose.Arm left;
         private readonly SkinnedMeshRenderer body;
+        private readonly Vector3 rightCentre = RightCentre, leftCentre = LeftCentre, rightAlong = Along, leftAlong = Along;
         private Mesh mesh;
         private int rightFist = -1, leftFist = -1, rightGrip = -1, leftGrip = -1;
         private bool closed;
@@ -29,6 +30,18 @@ namespace SurvivalLife.Visual
             left = new SidearmPose.Arm(animator, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
             body = animator.GetComponentInChildren<SkinnedMeshRenderer>();
         }
+
+        /// <summary>Чужая кисть, не героя: где в правом кулаке рукоять и куда смотрит. Левая — зеркало.</summary>
+        public HandleGrip(Animator animator, Vector3 centre, Vector3 along) : this(animator)
+        {
+            rightCentre = centre;
+            rightAlong = along.normalized;
+            leftCentre = new Vector3(-centre.x, centre.y, centre.z);
+            leftAlong = new Vector3(-rightAlong.x, rightAlong.y, rightAlong.z);
+        }
+
+        /// <summary>Сдвинуть рукоять туда, куда достанет правая рука.</summary>
+        public Vector3 RightReach(Vector3 grip) => Near(grip, right);
 
         /// <summary>Сдвинуть рукоять так, чтобы до неё достали обе руки.</summary>
         public Vector3 WithinReach(Vector3 grip, Vector3 toLeft)
@@ -49,7 +62,8 @@ namespace SurvivalLife.Visual
         {
             SidearmPose.Arm arm = rightHand ? right : left;
             Vector3 centre = Centre(rightHand, arm);
-            Quaternion fist = Quaternion.Inverse(Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, Along), Along));
+            Vector3 own = rightHand ? rightAlong : leftAlong;
+            Quaternion fist = Quaternion.Inverse(Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, own), own));
             Quaternion hand = arm.hand.rotation;
             Vector3 forearm = grip - (arm.upper.position + pole.normalized * (arm.Length * 0.4f));
             for (int i = 0; i < 5; i++)
@@ -85,8 +99,8 @@ namespace SurvivalLife.Visual
             arm.hand.localRotation = Quaternion.Inverse(half) * local;
         }
 
-        private static Vector3 Centre(bool rightHand, SidearmPose.Arm arm) =>
-            (rightHand ? RightCentre : LeftCentre) * arm.hand.lossyScale.x;
+        private Vector3 Centre(bool rightHand, SidearmPose.Arm arm) =>
+            (rightHand ? rightCentre : leftCentre) * arm.hand.lossyScale.x;
 
         /// <summary>Середина рукояти в правом кулаке, как он сейчас стоит.</summary>
         public Vector3 RightHandle => Handle(true);
@@ -98,10 +112,12 @@ namespace SurvivalLife.Visual
         }
 
         /// <summary>Куда смотрит рукоять в кулаке: в сторону большого пальца.</summary>
-        public Vector3 HandleAxis(bool rightHand) => (rightHand ? right : left).hand.rotation * Along;
+        public Vector3 HandleAxis(bool rightHand) => (rightHand ? right : left).hand.rotation * (rightHand ? rightAlong : leftAlong);
 
         /// <summary>Сжать кулаки: 0 — руки как для ствола, 1 — на рукояти.</summary>
-        public void Close(float weight)
+        public void Close(float weight) => Close(weight, weight);
+
+        public void Close(float weight, float leftWeight)
         {
             if (body == null || (weight <= 0f && !closed))
             {
@@ -121,9 +137,13 @@ namespace SurvivalLife.Visual
                 return;
             }
             body.SetBlendShapeWeight(rightFist, 100f * weight);
-            body.SetBlendShapeWeight(leftFist, 100f * weight);
+            body.SetBlendShapeWeight(leftFist, 100f * leftWeight);
+            if (rightGrip < 0 || leftGrip < 0)
+            {
+                return; // хвата для ствола у этой модели нет
+            }
             body.SetBlendShapeWeight(rightGrip, 100f * (1f - weight));
-            body.SetBlendShapeWeight(leftGrip, 100f * (1f - weight));
+            body.SetBlendShapeWeight(leftGrip, 100f * (1f - leftWeight));
         }
     }
 

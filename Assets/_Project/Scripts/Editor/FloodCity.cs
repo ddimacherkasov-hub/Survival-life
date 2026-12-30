@@ -61,7 +61,7 @@ namespace SurvivalLife.EditorTools
                 ScenePath = CityScenePath,
                 Title = "Raid_FloodedCity",
                 LocationId = CityId,
-                OutOfGame = true, // до босса в игре её нет
+                OutOfGame = true, // до заданий и выбора в игре её нет
                 BuildEnvironment = BuildFloodedCity,
                 PlayerStart = CityStart,
                 ExtractionPosition = CityExit,
@@ -71,7 +71,7 @@ namespace SurvivalLife.EditorTools
                 Zones = CityZones(),
                 ZombieIds = new[] { "walker", "runner", "drowned", "spitter", "brute", "diver" },
                 ZombieWeights = new[] { 3f, 1.2f, 3f, 0.8f, 0.5f, 0.3f },
-                BuildBoss = context => { CityEnemies(context); return null; },
+                BuildBoss = context => { CityEnemies(context); return BuildBossFerryman(context); },
                 NavMeshSize = new Vector3(CityHalfWidth * 2f + 4f, 10f, TunnelArea.yMax + CityHalfLength + 4f),
                 NavMeshCenter = new Vector3(0f, 0f, (TunnelArea.yMax - CityHalfLength) * 0.5f),
                 MapArea = new Bounds(Vector3.zero, new Vector3(CityHalfWidth * 2f + 4f, 10f, CityHalfLength * 2f + 4f)),
@@ -115,6 +115,7 @@ namespace SurvivalLife.EditorTools
             BuildSluice(s, 89f, -117.5f, water["WaterMarket"]);
             BuildSluice(s, 80f, -33f, water["WaterPort"], "ui.raid.flood_port");
             BuildSluice(s, 88f, 90f, water["WaterPier"]);
+            CityFerryValves(s, water["WaterPier"]);
 
             CityTunnel(s); // под рекой, отдельно от города (FloodCityTunnel.cs)
             CityPlaceNames(s);

@@ -1425,6 +1425,24 @@ ui.raid.diver_tank	The tank is punctured and about to blow! Run
 ui.raid.boat	A Company boat with a searchlight. Stay out of the beam and hide behind walls. You can take out the gunner on deck or smash the light on the mast
 ui.raid.boat_seen	The boat has spotted you! Get behind a wall or a container
 ui.raid.boat_quiet	The gunner is dead: the boat cuts its engine
+enemy.boss_ferryman.name	The Ferryman
+location.flooded_city.boss	The Ferryman
+location.flooded_city.boss_whom	the Ferryman
+ui.raid.ferry_dive	He is under the planks! The green light shows where. Run to a valve with a green lamp
+ui.raid.ferry_early	The water is gone, but he is up here. Turn the valve when he dives
+ui.raid.ferry_ring	The ring has you! Stand still for two seconds to tear it off
+ui.raid.ferry_call	He is calling the drowned! They are slow on the planks
+enemy.boss_captain.name	The Captain
+ui.raid.ferry_alone	The Captain is down. The Ferryman is enraged!
+ui.raid.captain_alone	The Ferryman is down. The Captain is enraged and smashes the planks himself: lead him to a hole
+tutorial.tip_boss_captain.task	The Captain, the Ferryman's mate, climbs out
+tutorial.tip_boss_captain.hint	His armor is thick, but he is heavy. Keep a hole in the planks between you: the Captain walks at you, falls in up to his waist and his armor is no help. Shoot!\nCaught by a life ring: stand still for two seconds and it comes off.\nYou win and get the loot when both are down.
+tutorial.tip_boss_captain.remind	The Captain: lure him to a hole in the planks
+tutorial.tip_boss_captain.stunned	The Captain is stuck! His armor is down, shoot!
+tutorial.tip_boss_ferryman.task	The Ferryman is on the pier
+tutorial.tip_boss_ferryman.hint	He dives and strikes from under the planks. While he is underwater, run to a valve with a green lamp and stand by it: the water drains and he is stuck on the bottom. His armor is down there: shoot!\nRed circle: get out. Red strip: a wave is coming, step aside or hide behind a crate.
+tutorial.tip_boss_ferryman.remind	When the Ferryman dives, run to a valve with a green lamp
+tutorial.tip_boss_ferryman.stunned	He is stuck on the bottom! His armor is down, shoot!
 enemy.drowned.name	Drowned
 enemy.diver.name	Diver
 quest.stat.kills:drowned	Kill the drowned: {0}/{1}

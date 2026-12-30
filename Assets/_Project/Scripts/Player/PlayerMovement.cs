@@ -37,6 +37,9 @@ namespace SurvivalLife.Player
         /// <summary>Доля скорости, пока руки заняты тяжёлым: режет бензопилой.</summary>
         public float WorkSpeed { get; set; } = 1f;
 
+        /// <summary>Что-то мешает бежать (спасательный круг Паромщика): доля скорости, 1 — ничего.</summary>
+        public float Snare { get; set; } = 1f;
+
         /// <summary>Направление движения в мире (длина 0..1).</summary>
         public Vector3 MoveDirection { get; private set; }
 
@@ -138,7 +141,7 @@ namespace SurvivalLife.Player
             // Толчок (отбрасывание боссом) — быстро затухает
             impulse = Vector3.MoveTowards(impulse, Vector3.zero, 25f * Time.deltaTime);
 
-            Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier * WorkSpeed * Raid.FloodWater.SpeedAt(transform.position)) + impulse + Vector3.up * verticalVelocity;
+            Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier * WorkSpeed * Snare * Raid.FloodWater.SpeedAt(transform.position)) + impulse + Vector3.up * verticalVelocity;
             if (IsHeld)
             {
                 Vector3 pull = holdPoint - transform.position;

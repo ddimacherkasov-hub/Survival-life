@@ -42,11 +42,21 @@ namespace SurvivalLife.Raid
         private float speed, angryUntil, nextLook, nextCall;
         private Quaternion hullRest;
         private Vector3 hullPlace, middle;
-        private bool sees;
+        private bool sees, away;
 
         public bool Quiet => gunner.Dead;
         public bool Fighting { get; private set; }
         public BoatGunner Gunner => gunner;
+
+        /// <summary>На пристани дерутся с Паромщиком: гасит прожектор и держится в стороне. Сам обстреляет, только если тронуть.</summary>
+        public void StandDown()
+        {
+            away = true;
+            if (beam != null)
+            {
+                beam.CutPower();
+            }
+        }
         public Searchlight Beam => beam;
 
         private void Start()
@@ -128,10 +138,10 @@ namespace SurvivalLife.Raid
                     nextLook = Time.time + 0.15f;
                     sees = hero.IsAlive && distance <= gunner.Range + 4f && Clear();
                 }
-                bool found = beam != null && beam.Hunting || Time.time < angryUntil || distance < closeSight;
+                bool found = beam != null && beam.Hunting || Time.time < angryUntil || !away && distance < closeSight;
                 Fighting = found && sees;
                 gunner.Fight(Fighting ? hero : null);
-                if (distance < 42f)
+                if (!away && distance < 42f)
                 {
                     RaidNotice.ShowOnce("boat", Loc.Get("ui.raid.boat"), 9f);
                 }

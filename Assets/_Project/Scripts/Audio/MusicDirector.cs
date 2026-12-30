@@ -113,7 +113,7 @@ namespace SurvivalLife.Audio
                 case SceneKind.Raid:
                     foreach (BossBase boss in bosses)
                     {
-                        if (boss != null && boss.IsAwake && !boss.IsDead && !boss.IsFinished)
+                        if (boss != null && boss.IsAwake && !boss.FightOver)
                         {
                             calm = false;
                             return "music_boss";

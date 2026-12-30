@@ -43,6 +43,10 @@ namespace SurvivalLife.Enemies
         [Tooltip("Деталь для радио (сюжет). Шансы — Resources/RaidDanger.asset")]
         [SerializeField] private ItemData radioPart;
 
+        [Header("Вдвоём")]
+        [Tooltip("Второй босс той же схватки: победа и добыча одни на двоих. Кто выходит позже, в сцене выключен")]
+        [SerializeField] private BossBase partner;
+
         [Header("Предупреждения")]
         [SerializeField] protected Material telegraphMaterial;
 
@@ -77,6 +81,13 @@ namespace SurvivalLife.Enemies
         /// <summary>Третья фаза: здоровья почти не осталось, бьёт ещё чаще.</summary>
         public event Action Frenzied;
         public event Action Defeated;
+        /// <summary>В бой вышел второй босс (<see cref="Partner"/>).</summary>
+        public event Action<BossBase> Joined;
+
+        public BossBase Partner => partner;
+        /// <summary>Схватка окончена: босс повержен, а если их двое — то оба.</summary>
+        public bool FightOver => IsFinished || IsDead && !PartnerFights;
+        private bool PartnerFights => partner != null && !partner.IsDead; // ещё не вышел — тоже считается
 
         /// <summary>Жёсткость босса из Data/Bosses; null — дерётся как задано в сцене.</summary>
         protected BossDifficulty Hard { get; private set; }
@@ -165,17 +176,12 @@ namespace SurvivalLife.Enemies
 
             if (!IsEnraged && health.Current <= health.Max * EnrageThreshold)
             {
-                IsEnraged = true;
-                OnEnraged();
-                Enraged?.Invoke();
+                Enrage();
             }
 
             if (!IsFrenzied && Hard != null && health.Current <= health.Max * Hard.frenzyAt)
             {
-                IsFrenzied = true;
-                nextBarrage = Mathf.Min(nextBarrage, Time.time + 1f); // начинается сразу с серии
-                IsometricCameraFollow.ShakeMain(0.35f, 0.6f);
-                Frenzied?.Invoke();
+                Frenzy();
             }
             TickAmmoDrops();
             TickBarrage();
@@ -186,6 +192,59 @@ namespace SurvivalLife.Enemies
             }
 
             TickAwake();
+        }
+
+        private void Enrage()
+        {
+            IsEnraged = true;
+            OnEnraged();
+            Enraged?.Invoke();
+        }
+
+        private void Frenzy()
+        {
+            IsFrenzied = true;
+            nextBarrage = Mathf.Min(nextBarrage, Time.time + 1f); // начинается сразу с серии
+            IsometricCameraFollow.ShakeMain(0.35f, 0.6f);
+            Frenzied?.Invoke();
+        }
+
+        // ---------- Двое ----------
+
+        /// <summary>Вывести второго босса в бой: включает его в этой точке и будит.</summary>
+        public void CallPartner(Vector3 at)
+        {
+            if (partner == null || partner.gameObject.activeSelf)
+            {
+                return;
+            }
+            partner.transform.position = at + Vector3.up * partner.BodyScale;
+            partner.gameObject.SetActive(true);
+            partner.Wake();
+            Joined?.Invoke(partner);
+            if (IsDead)
+            {
+                partner.LoseMate();
+            }
+        }
+
+        /// <summary>Напарник пал: ярость сразу, а кто уже в ярости — бешенство.</summary>
+        private void LoseMate()
+        {
+            OnPartnerDied();
+            if (!IsEnraged)
+            {
+                Enrage();
+            }
+            else if (!IsFrenzied && Hard != null)
+            {
+                Frenzy();
+            }
+        }
+
+        /// <summary>Напарник пал, бой продолжается в одиночку.</summary>
+        protected virtual void OnPartnerDied()
+        {
         }
 
         /// <summary>Логика боя каждый кадр (после пробуждения).</summary>
@@ -269,10 +328,14 @@ namespace SurvivalLife.Enemies
                 c.enabled = false;
             }
 
-            DropLoot();
+            bool mateFights = PartnerFights; // победа и добыча — когда пали оба
+            if (!mateFights)
+            {
+                DropLoot();
+            }
             SurvivalLife.Player.RaidXp.ReportKill(data);
-            SurvivalLife.Raid.RaidStats.RecordKill(data, true, locationId);
-            if (!string.IsNullOrEmpty(locationId) && MarksLocationDefeated)
+            SurvivalLife.Raid.RaidStats.RecordKill(data, !mateFights, locationId);
+            if (!mateFights && !string.IsNullOrEmpty(locationId) && MarksLocationDefeated)
             {
                 GameSession.Instance.MarkBossDefeated(locationId);
             }
@@ -285,8 +348,21 @@ namespace SurvivalLife.Enemies
             }
             EffectPool.Death(transform.position, BodyScale * 1.3f, data != null ? data.BloodTint : null);
             OnBossDied();
+            if (mateFights)
+            {
+                if (partner.gameObject.activeSelf)
+                {
+                    partner.LoseMate();
+                }
+                return; // тело лежит до конца боя
+            }
             Defeated?.Invoke();
             Destroy(gameObject, 8f);
+            if (partner != null)
+            {
+                partner.Defeated?.Invoke();
+                Destroy(partner.gameObject, 8f);
+            }
         }
 
         protected virtual void OnBossDied()
@@ -374,10 +450,14 @@ namespace SurvivalLife.Enemies
         private void SpawnPickup(ItemData item, int count, float spread)
         {
             Vector2 offset = Random.insideUnitCircle * spread;
-            var position = new Vector3(transform.position.x + offset.x, 0.35f, transform.position.z + offset.y);
+            Vector3 position = LootPlace(new Vector3(transform.position.x + offset.x, 0f, transform.position.z + offset.y));
+            position.y = 0.35f;
             ItemPickup pickup = Instantiate(pickupPrefab, position, Quaternion.identity);
             pickup.Setup(item, count);
         }
+
+        /// <summary>Куда упадёт вещь. Паромщик и Капитан гибнут и в воде: оттуда добычу не достать, она ложится на настил.</summary>
+        protected virtual Vector3 LootPlace(Vector3 at) => at;
 
         // ---------- Патроны в бою ----------
 

@@ -75,6 +75,14 @@ namespace SurvivalLife.EditorTools
             }
         }
 
+        private void OnPostprocessModel(GameObject root)
+        {
+            if (assetPath.EndsWith(FerryFists.Model))
+            {
+                FerryFists.Add(root);
+            }
+        }
+
         /// <summary>Материалы моделей — сразу в комикс-стиль (Toon), с той же текстурой и нормалями.</summary>
         private void OnPostprocessMaterial(Material material)
         {

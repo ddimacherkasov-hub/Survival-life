@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27212045693349468d5ee847e1342808, type: 3}
+  m_Name: BD_Captain
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
+  enabled: 1
+  health: 1.2
+  damage: 1.1
+  speed: 1
+  cooldown: 1
+  enrageAt: 0.4
+  lead: 0.8
+  extraShots: 0
+  extraMinions: 0
+  comboRepeats: 0
+  comboWindup: 0.9
+  comboRadius: 0
+  lineCooldown: 0
+  lineWindup: 1
+  lineLength: 18
+  lineWidth: 2.6
+  lineDamage: 15
+  barrageCooldown: 0
+  barrageShots: 0
+  barrageInterval: 0.4
+  barrageFlight: 1.1
+  barrageRadius: 2.2
+  barrageDamage: 0
+  frenzyAt: 0.15
+  frenzyCooldown: 0.85
+  comboFromStart: 0
+  ammoLow: 250
+  ammoShare: 0.1
+  ammoPause: 10
+  alertRadius: 0
+  guardedReinforcements: 0

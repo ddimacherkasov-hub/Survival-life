@@ -31,6 +31,8 @@ namespace SurvivalLife.EditorTools
         public const string PyroId = "boss_pyro";
         public const string WatchmanId = "boss_watchman";
         public const string SevenId = "boss_seven";
+        public const string FerrymanId = "boss_ferryman";
+        public const string CaptainId = "boss_captain";
         public const string TraderId = "trader";
         public const string EnvoyId = "raider_envoy";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
@@ -108,6 +110,38 @@ namespace SurvivalLife.EditorTools
                     ("hook", ButcherId, "Butcher_Hook"), ("stunned", ButcherId, "Butcher_Stunned"),
                 },
                 Recorded = new[] { ("punch", "Seven_Slam", 0.5f), ("hook", "Seven_Lash", 0.7f) },
+                FixTPose = true,
+            },
+            // Паромщик, размер 2.05: 4.1 м по капюшон. Своих клипов нет: шаг Вахтёра, удары веслом — записи Mixamo, остальное других боссов.
+            // Весло в правой руке — FerrymanBoss.cs.
+            [FerrymanId] = new Boss
+            {
+                Height = 2f, RunSpeed = 2.95f, WalkAt = 0.68f, WalkRate = 1.3f, RunRate = 0.6f, Controller = "AC_BossFerryman",
+                Actions = new[] { "Sweep", "Slam", "Roar" },
+                Holds = new[] { "Stunned" },
+                Borrowed = new[]
+                {
+                    ("idle", BruteId, "Brute_Idle"), ("walk", WatchmanId, "Watchman_Walk"), ("run", WatchmanId, "Watchman_Run"),
+                    ("death", BruteId, "Brute_Death"), ("hit", ButcherId, "Butcher_Hit"), ("sweep", ButcherId, "Butcher_Cleaver"),
+                    ("slam", BruteId, "Brute_Punch"), ("roar", "boss_screamer", "Scream"),
+                    ("stunned", ButcherId, "Butcher_Stunned"),
+                },
+                Recorded = new[] { ("sweep", "Ferry_Sweep", 0.68f), ("slam", "Ferry_Slam", 0.6f) },
+                FixTPose = true,
+            },
+            // Капитан, размер 2.15: 4.3 м по кепку. Своих клипов нет: тяжёлый шаг Бугая, удар большой левой — та же запись, что у Седьмого.
+            [CaptainId] = new Boss
+            {
+                Height = 2f, RunSpeed = 1.289f, WalkAt = 0.741f, Controller = "AC_BossCaptain",
+                Actions = new[] { "Punch", "Throw", "Roar" },
+                Holds = new[] { "Stunned" },
+                Borrowed = new[]
+                {
+                    ("idle", BruteId, "Brute_Idle"), ("walk", BruteId, "Brute_Walk"), ("run", BruteId, "Brute_Run"),
+                    ("death", BruteId, "Brute_Death"), ("hit", ButcherId, "Butcher_Hit"), ("punch", BruteId, "Brute_Punch"),
+                    ("throw", PyroId, "Pyro_Throw"), ("roar", ButcherId, "Butcher_Roar"), ("stunned", ButcherId, "Butcher_Stunned"),
+                },
+                Recorded = new[] { ("punch", "Seven_Lash", 0.7f) },
                 FixTPose = true,
             },
             // Торговец: рост 2.3 м — чуть ниже героя на базе (2.4); идёт 1.6 м/с (Speed 0.5 = клип ходьбы), бега нет.

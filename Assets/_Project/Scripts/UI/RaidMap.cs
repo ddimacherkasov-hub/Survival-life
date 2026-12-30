@@ -666,6 +666,10 @@ namespace SurvivalLife.UI
             if (boss != null && IsHere(boss.transform.position))
             {
                 AddMarker(map, ppm, boss.transform, bossSprite, full ? 50f : 40f, full, false);
+                if (boss.Partner != null) // пока не вышел, выключен: значок появится вместе с ним
+                {
+                    AddMarker(map, ppm, boss.Partner.transform, bossSprite, full ? 50f : 40f, full, false);
+                }
             }
             StashGate stash = System.Array.Find(FindObjectsByType<StashGate>(), gate => IsHere(gate.transform.position));
             if (stash != null)

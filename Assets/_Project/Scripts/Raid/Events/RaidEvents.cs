@@ -180,7 +180,7 @@ namespace SurvivalLife.Raid
             return false;
         }
 
-        private bool BossAlive => boss != null && !boss.IsDead && !boss.IsFinished;
+        private bool BossAlive => boss != null && !boss.FightOver;
 
         // ---------- Помощь событиям ----------
 
