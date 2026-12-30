@@ -126,7 +126,9 @@ namespace SurvivalLife.UI
         /// <summary>Ничего важного на экране: ни боя, ни чужого окна (панель участка не в счёт — она рядом с постройкой).</summary>
         private bool Quiet()
         {
-            if (Time.timeScale <= 0f || attacks != null && (attacks.IsBattle || attacks.Phase == NightPhase.Prep))
+            // Отчёт о бое всплывает на полсекунды позже: рассказ не должен занять его место
+            if (Time.timeScale <= 0f || attacks != null && (attacks.IsBattle || attacks.Phase == NightPhase.Prep ||
+                attacks.HasReport && attacks.Report.live))
             {
                 return false;
             }

@@ -62,7 +62,12 @@ namespace SurvivalLife.UI
             okButton?.onClick.AddListener(Close);
             journalButton?.onClick.AddListener(OpenJournal);
             if (okLabel != null) okLabel.text = Loc.Get("ui.journal.ok");
-            if (journalLabel != null) journalLabel.text = Loc.Get("ui.journal.open");
+            if (journalLabel != null)
+            {
+                journalLabel.text = Loc.Get("ui.journal.open");
+                // В строке времени, а не между строк: строка сезона с «скоро зима» занимает всю ширину
+                journalLabel.rectTransform.anchoredPosition = new Vector2(journalLabel.rectTransform.anchoredPosition.x, 17f);
+            }
             if (root != null) root.SetActive(false);
         }
 

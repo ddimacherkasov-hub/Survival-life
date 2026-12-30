@@ -45,6 +45,11 @@ namespace SurvivalLife.UI
         private const float RowGap = 6f, CellGap = 34f; // между кнопками помещается бейдж
         private TouchControlsVisibility touch;
         private RectTransform buildButton, raidButton, interactButton, exitButton;
+
+        // Плашки слева сверху: красная «Орда у ворот» и строка цели. Столбец уступает им место
+        private const float PanelGap = 14f, BuildLowest = 60f;
+        private RectTransform attackWarning, goalLine;
+        private float buildY;
         private Canvas canvas;
         private readonly List<RectTransform> shown = new List<RectTransform>();
         private readonly Vector3[] corners = new Vector3[4];
@@ -57,6 +62,9 @@ namespace SurvivalLife.UI
             canvas = GetComponentInParent<Canvas>();
             touch = FindAnyObjectByType<TouchControlsVisibility>();
             buildButton = transform.Find("BuildMenuButton") as RectTransform;
+            buildY = buildButton != null ? buildButton.anchoredPosition.y : 0f;
+            attackWarning = transform.Find("AttackWarning") as RectTransform;
+            goalLine = transform.Find("GoalLine") as RectTransform;
             raidButton = transform.Find("RaidButton") as RectTransform;
             interactButton = transform.Find("InteractButton") as RectTransform;
             exitButton = transform.Find("ExitRoomButton") as RectTransform;
@@ -85,7 +93,12 @@ namespace SurvivalLife.UI
             }
             else
             {
-                Stack(leftColumn, leftFirstY, leftStep);
+                float down = RoomForPanels();
+                Stack(leftColumn, leftFirstY - down, leftStep);
+                if (buildButton != null && !Mathf.Approximately(buildButton.anchoredPosition.y, buildY - down))
+                {
+                    buildButton.anchoredPosition = new Vector2(buildButton.anchoredPosition.x, buildY - down);
+                }
             }
             int rows = Stack(rightColumn, rightFirstY, rightStep);
             // Плашка «Рюкзак» — под столбцом: кнопки рейдеров и деда ложились на неё
@@ -258,6 +271,26 @@ namespace SurvivalLife.UI
             float x = edge + button.sizeDelta.x * 0.5f;
             button.anchoredPosition = new Vector2(right ? -x : x, y);
         }
+
+        /// <summary>На сколько опустить левый столбец с «Постройками», чтобы плашка орды и строка цели не легли на кнопки.</summary>
+        private float RoomForPanels()
+        {
+            int rows = 0;
+            foreach (RectTransform button in leftColumn)
+            {
+                if (button != null && button.gameObject.activeSelf)
+                {
+                    rows++;
+                }
+            }
+            float top = rows > 0 ? leftFirstY + (rows - 1) * leftStep + RowHeight * 0.5f : buildY + BuildHeight * 0.5f;
+            float free = ((RectTransform)transform).rect.height - Mathf.Max(BottomOf(attackWarning), BottomOf(goalLine)) - PanelGap;
+            return Mathf.Clamp(top - free, 0f, Mathf.Max(0f, buildY - BuildHeight * 0.5f - BuildLowest));
+        }
+
+        /// <summary>Нижний край плашки, закреплённой сверху: сколько от верха экрана. Скрытая — 0.</summary>
+        private static float BottomOf(RectTransform panel) =>
+            panel != null && panel.gameObject.activeSelf ? panel.rect.height - panel.anchoredPosition.y : 0f;
 
         /// <summary>Видимые кнопки — подряд, без дыр от скрытых.</summary>
         private static int Stack(List<RectTransform> column, float firstY, float step)

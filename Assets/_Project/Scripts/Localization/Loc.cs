@@ -2256,7 +2256,7 @@ namespace SurvivalLife.Localization
             { "skill.toughness.name", "Закалка" },
             { "skill.toughness.desc", "Снижение урона поверх брони" },
             { "skill.stacks.name", "Плотная укладка" },
-            { "skill.stacks.desc", "Унесёшь больше патронов, гранат и аптечек, а ресурсов в ячейку войдёт больше" },
+            { "skill.stacks.desc", "Больше патронов, гранат, аптечек и ресурсов" },
             { "ui.raid.bag.full_health", "Здоровье и так полное" },
             { "ui.boss.defeated", "ПОВЕРЖЕН" },
             { "ui.boss.escaped", "РАНЕН И СБЕЖАЛ" },

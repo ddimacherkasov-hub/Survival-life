@@ -1541,7 +1541,7 @@ skill.throwing.desc	Кидки далі й сильніше
 skill.toughness.name	Загартування
 skill.toughness.desc	Зниження шкоди поверх броні
 skill.stacks.name	Щільне пакування
-skill.stacks.desc	Візьмеш більше набоїв, гранат і аптечок, а ресурсів у комірку влізе більше
+skill.stacks.desc	Більше набоїв, гранат, аптечок і ресурсів
 ui.raid.bag.full_health	Здоров'я й так повне
 ui.boss.defeated	ПЕРЕМОЖЕНО
 ui.boss.escaped	ПОРАНЕНИЙ І ВТІК
