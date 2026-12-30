@@ -1,6 +1,6 @@
 # Прогресс и решения
 
-_Обновлено: 29.12.2026. Коротко, что нового, — [`CHANGELOG.md`](CHANGELOG.md)_
+_Обновлено: 30.12.2026. Коротко, что нового, — [`CHANGELOG.md`](CHANGELOG.md)_
 
 ## Кто что делает (с 16.12.2026)
 | | Чьё | Файлы |
@@ -17,7 +17,12 @@ _Обновлено: 29.12.2026. Коротко, что нового, — [`CHAN
 - [x] **Шаги по поверхностям** (30.12, ddimacherkasov-hub; одобрено, на GitHub). Описание и таблица «где какие шаги» — `02_Design/Sound.md`, «Шаги по поверхностям».
   - Работает и на базе (LoGGerty): земля и трава во дворе, доски в Доме. Сцена базы не менялась.
   - Проверено замером, на слух ещё нет. Не проверено на телефоне и в готовой сборке.
-- [ ] **План «Военного сектора»** (30.12, только текст): `05_Roadmap/Military_Sector_Plan.md`. Ждёт решений ddimacherkasov-hub, к работе не приступали.
+- [ ] **Военский сектор** (30.12, ddimacherkasov-hub; **ещё не на GitHub, ждёт одобрения**). Описание — `02_Design/Locations_and_Bosses.md`, «8», история и задания — `03_Story/Story_and_Quests.md`, числа — `Balance.md`. Тексты комикса — `03_Story/Comic_Seven.md`, рисунки делает ddimacherkasov-hub.
+  - Модели Седьмого, грузовика, бронемашины, «Разряда» и «Гвоздя» из Meshy дал ddimacherkasov-hub, облегчены для игры. Остальное собрано кодом, звуки из прежних CC0-записей (`Audio/SOURCES.md`).
+  - id `military_sector`, врагов, заданий `mil_…` и счётчики — в `CLAUDE.md`, не менять. Версия сохранения прежняя (48), старые открываются.
+  - Общее для всех рейдов: дождь падает на предметы, а не сквозь стены; лучи и молнии с мягкими краями; магазин выходит при перезарядке у стволов, где он отдельный.
+  - **Сказать LoGGerty**, файлы зоны базы: `NoraAtHome.cs` (новый), `SurvivorState.cs`, `SurvivorController.cs`, `SurvivorPick.cs`, `SurvivorLooks.cs`, `SurvivorSettings.cs`, `CampState.cs`, `CampController.cs`, `CampController.Defense.cs`, `CampController.Fence.cs`, `BuildingData.cs`, `DailyQuests.cs`, `CraftWindow.cs`, `PersonPicker.cs`, `TrophyWindow.cs`, `TutorialGuide.cs`, `BuildingsMenu.cs`, `SurvivorsMenu.cs`, `WardrobeMenu.cs`, `QuestsMenu.cs`, `B_Workshop.asset`, `ExpeditionSettings.asset`. Сцена базы не менялась.
+  - Не проверено на телефоне и в готовой сборке, звуки не слушали ушами.
 - [x] **История и задания завода** (30.12, ddimacherkasov-hub; одобрено, на GitHub). Описание — `03_Story/Story_and_Quests.md`, «Завод». Тексты комикса — `03_Story/Comic_Last_Shift.md`, рисунки делает ddimacherkasov-hub.
   - id заданий `works_…` и счётчики `works_pages`, `works_page:0..2` не менять. Версия сохранения прежняя (48).
   - Файлы зоны базы (LoGGerty): `QuestController.cs`, `QuestData.cs`, `QuestsMenu.cs` — новая цель `OutpostAt` (держать аванпост на локации).
