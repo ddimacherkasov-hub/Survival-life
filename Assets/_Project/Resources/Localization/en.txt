@@ -2154,6 +2154,13 @@ item.att_magazine_quick.desc	The biggest magazine, and it swaps faster than the 
 ui.craft.attachment	A spare. Right on the gun it is instant
 item.katana.name	Katana
 item.katana.desc	Fast and quiet. A wounded enemy keeps bleeding, armour or not.
+item.harpoon.name	Harpoon
+item.harpoon.desc	Stabs far and straight through, armour holds half as well. But the strike is narrow.
+item.harpoon_2.name	Harpoon, lvl 2
+item.harpoon_2.desc	Nora wired the tip: a stab stops the enemy. Needs no cells.
+ui.weapon.stun	Stops for
+ui.weapon.stun_value	{0} s
+ui.raid.bag.stat.stun	Shock stops for {0} s
 ui.weapon.bleed	Bleeding
 ui.weapon.bleed_value	{0} in {1} s
 ui.raid.bag.stat.bleed	Bleeding: {0} in {1} s

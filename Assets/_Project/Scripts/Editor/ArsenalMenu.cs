@@ -53,6 +53,8 @@ namespace SurvivalLife.EditorTools
             { "fire_axe", ("FireAxe", 1.2f) },
             { "chainsaw", ("Chainsaw", 1.2f) },
             { "katana", ("Katana", 1.2f) },
+            { "harpoon", ("Harpoon", 0.75f) }, // HarpoonMenu
+            { "harpoon_2", ("Harpoon2", 0.75f) },
             { "katana_sheath", ("KatanaSheath", 1.2f) }, // не предмет: ножны на спине героя
             { "att_laser", ("AttLaser", 3.5f) },
             { "att_silencer", ("AttSilencer", 2.4f) },
@@ -185,6 +187,7 @@ namespace SurvivalLife.EditorTools
                     built.Add(mesh.name);
                 }
             }
+            HarpoonMenu.BuildModels(built);
             BuildKits();
             BuildShell();
             AttachmentsMenu.AddPoints();

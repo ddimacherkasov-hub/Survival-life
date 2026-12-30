@@ -338,6 +338,7 @@ namespace SurvivalLife.EditorTools
                         // Опытные стволы: по одному улучшению, делает Нора
                         UpByEngineer("arc_shotgun", 2, 480f, 4, ("metal", 40), ("parts", 30), ("fuel", 10)),
                         UpByEngineer("nail_rifle", 2, 600f, 4, ("rifle_fragment", 4), ("metal", 50), ("parts", 35)),
+                        UpByEngineer("harpoon", 2, 480f, 4, ("metal", 35), ("parts", 25), ("cloth", 6)),
                         // Переработка (18.12): лишнее → дефицит, курс заведомо невыгодный
                         R(CraftCategory.Recycle, "recycle_charcoal", "fuel", 2, 60f, 1, ("wood", 6)),
                         R(CraftCategory.Recycle, "recycle_bandage", "bandage", 2, 45f, 1, ("cloth", 4)),

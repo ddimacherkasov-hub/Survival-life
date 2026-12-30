@@ -2154,6 +2154,13 @@ item.att_magazine_quick.desc	Найбільший запас набоїв, і м
 ui.craft.attachment	Про запас. Просто на зброї робиться одразу
 item.katana.name	Катана
 item.katana.desc	Швидка й тиха. Поранений ворог стікає кров’ю, броня його не врятує.
+item.harpoon.name	Острога
+item.harpoon.desc	Коле далеко й наскрізь, броня тримає її вдвічі гірше. Але б’є вузько.
+item.harpoon_2.name	Острога, рів. 2
+item.harpoon_2.desc	Нора пустила струм на наконечник: укол зупиняє ворога. Комірок не просить.
+ui.weapon.stun	Зупиняє на
+ui.weapon.stun_value	{0} с
+ui.raid.bag.stat.stun	Струмом зупиняє на {0} с
 ui.weapon.bleed	Кровотеча
 ui.weapon.bleed_value	{0} за {1} с
 ui.raid.bag.stat.bleed	Кровотеча: {0} за {1} с

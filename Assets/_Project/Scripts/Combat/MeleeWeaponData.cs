@@ -36,12 +36,13 @@ namespace SurvivalLife.Combat
         public float HitTime(int hit) => (clipHits[hit] - clipStart) / speed;
     }
 
-    /// <summary>Как идёт взмах: сбоку, сверху вниз или наискось. Только вид, кого заденет — решают reach и arc.</summary>
+    /// <summary>Как идёт удар: сбоку, сверху вниз, наискось или укол. Только вид, кого заденет — решают reach, arc и lineWidth.</summary>
     public enum MeleeSwing
     {
         Side,
         Chop,
         Slash,
+        Thrust,
     }
 
     /// <summary>
@@ -65,6 +66,13 @@ namespace SurvivalLife.Combat
         public float push = 0.9f;
         [Tooltip("Слышимость удара (пистолет — 15)")]
         public float noiseRadius = 3f;
+
+        [Tooltip("Укол: ширина полосы перед героем, метров, пробивает всех на ней по очереди. 0 — взмах, работает дуга arc")]
+        public float lineWidth;
+        [Tooltip("Доля урона, которую броня не держит")]
+        [Range(0f, 1f)] public float pierce;
+        [Tooltip("Удар с током: на сколько секунд останавливает врага. Боссов не останавливает. 0 — тока нет")]
+        public float stunTime;
 
         [Header("Кровотечение: рана после удара, броня не держит")]
         [Tooltip("Урон в секунду. 0 — не режет. Удары не складываются, время начинается заново")]

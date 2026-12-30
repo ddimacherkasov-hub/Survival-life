@@ -9,7 +9,7 @@ using UnityEngine;
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Ближний бой в слот экипировки: бита с гвоздями, топор, бензопила, катана. Собирается вместе со стволами
+    /// Ближний бой в слот экипировки: бита с гвоздями, топор, бензопила, острога, катана. Собирается вместе со стволами
     /// (Survival Life → Weapons → Build Weapons). Числа есть и в таблице Docs/02_Design/Balance.md, раздел «Оружие».
     /// </summary>
     public static partial class MeleeMenu
@@ -73,6 +73,17 @@ namespace SurvivalLife.EditorTools
                     m.backRotation = Quaternion.LookRotation(new Vector3(-0.42f, 0.9f, 0f), new Vector3(0.9f, 0.42f, 0f)).eulerAngles;
                 },
             },
+            // Награда за боссов Затопленного города: рецепта и лута нет, второй уровень делает Нора
+            new Tool
+            {
+                Id = "harpoon", DevName = "Острога", Rarity = ItemRarity.Epic,
+                Setup = m => Harpoon(m, 75f, 0f),
+            },
+            new Tool
+            {
+                Id = "harpoon_2", DevName = "Острога, ур. 2", Rarity = ItemRarity.Legendary,
+                Setup = m => Harpoon(m, 85f, 0.5f),
+            },
             // Подарок по коду (Survival Life → Promo Codes): рецепта, лута и торговца для неё нет нарочно
             new Tool
             {
@@ -97,6 +108,23 @@ namespace SurvivalLife.EditorTools
                 },
             },
         };
+
+        private static void Harpoon(MeleeWeaponData m, float damage, float stun)
+        {
+            Hit(m, damage, 3.2f, 40f, 4, 0.6f, 4f);
+            Time(m, 0.27f, 0.68f, 1f);
+            m.swing = MeleeSwing.Thrust;
+            m.lineWidth = 0.7f;
+            m.pierce = 0.5f;
+            m.stunTime = stun;
+            m.bossDamage = 0.8f; // достаёт издалека, иначе босс не успевает ответить
+            m.swingSound = "slash_swing";
+            m.swingPeak = 0.075f;
+            m.hitSound = "slash_hit";
+            // Наискось за спиной, остриём над правым плечом
+            m.backPosition = new Vector3(-0.3f, -0.56f, -0.2f);
+            m.backRotation = Quaternion.LookRotation(new Vector3(0.92f, -0.39f, 0f), new Vector3(0.39f, 0.92f, 0f)).eulerAngles;
+        }
 
         private static void Hit(MeleeWeaponData m, float damage, float reach, float arc, int targets, float push, float noise)
         {

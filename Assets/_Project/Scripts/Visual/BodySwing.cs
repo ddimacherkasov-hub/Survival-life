@@ -222,7 +222,7 @@ namespace SurvivalLife.Visual
         }
 
         /// <summary>Нога стоит на земле, пока таз и корпус двигаются над ней.</summary>
-        private sealed class Leg
+        internal sealed class Leg
         {
             public readonly SidearmPose.Arm bones;
             private readonly Transform toe;

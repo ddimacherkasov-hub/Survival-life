@@ -555,6 +555,10 @@ namespace SurvivalLife.UI
                 {
                     lines.Add(Loc.Format("ui.raid.bag.stat.bleed", Mathf.RoundToInt(item.melee.bleedDps * item.melee.bleedTime), item.melee.bleedTime));
                 }
+                if (item.melee.stunTime > 0f)
+                {
+                    lines.Add(Loc.Format("ui.raid.bag.stat.stun", item.melee.stunTime));
+                }
             }
             else if (item.category == ItemCategory.Equipment)
             {

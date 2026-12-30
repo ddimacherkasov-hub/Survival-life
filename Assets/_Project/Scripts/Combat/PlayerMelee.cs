@@ -67,6 +67,7 @@ namespace SurvivalLife.Combat
         private float startTime = float.NegativeInfinity;
         private int landed = int.MaxValue;         // сколько попаданий этого взмаха уже прошло
         private MeleeAttack attack;                // удар клипом; null — взмах из кода
+        private ArcBolts bolts;                    // искры наконечника под током
         private float chainUntil;                  // до этого времени следующий удар — продолжение
 
         /// <summary>Чем герой вооружён для ближнего боя (пила — и без топлива).</summary>
@@ -134,6 +135,10 @@ namespace SurvivalLife.Combat
         private void OnDestroy()
         {
             hitAction.Dispose();
+            if (bolts != null)
+            {
+                Destroy(bolts.gameObject);
+            }
             (pose as System.IDisposable)?.Dispose();
             if (inventory != null)
             {
@@ -408,8 +413,25 @@ namespace SurvivalLife.Combat
                 Vector3 away = enemy.transform.position - transform.position;
                 away.y = 0f;
                 float boss = data.bossDamage < 1f && enemy.TryGetComponent(out BossBase _) ? data.bossDamage : 1f;
-                DamageCalc.Apply(enemy, data.damage * (attack != null ? attack.damage : 1f) * boss * (critical ? 2f : 1f), DamageType.Physical,
-                    critical ? HitKind.Critical : HitKind.Normal);
+                HitKind kind = critical ? HitKind.Critical : HitKind.Normal;
+                float amount = data.damage * (attack != null ? attack.damage : 1f) * boss * (critical ? 2f : 1f);
+                if (data.stunTime > 0f)
+                {
+                    Shock(enemy); // до урона: мокрого и боссов ток открывает для этого же удара
+                }
+                if (data.pierce > 0f)
+                {
+                    amount = Mathf.Lerp(DamageCalc.Resolve(enemy, amount, DamageType.Physical, false, kind),
+                        DamageCalc.Resolve(enemy, amount, DamageType.Physical, true, kind), data.pierce);
+                    if (amount > 0f)
+                    {
+                        enemy.TakeDamage(amount, kind);
+                    }
+                }
+                else
+                {
+                    DamageCalc.Apply(enemy, amount, DamageType.Physical, kind);
+                }
                 if (data.bleedDps > 0f && enemy != null && enemy.TryGetComponent(out HitEffect flesh)) // есть кровь — есть чем истекать
                 {
                     flesh.Play(enemy.transform.position + Vector3.up * 0.2f, away, critical ? HitKind.Critical : HitKind.Normal);
@@ -437,6 +459,28 @@ namespace SurvivalLife.Combat
             return count;
         }
 
+        /// <summary>Наконечник под током: обычный враг встаёт на месте, боссу, которого берёт ток, — как от «Разряда».</summary>
+        private void Shock(Health enemy)
+        {
+            if (enemy.TryGetComponent(out IArcSensitive wired))
+            {
+                wired.OnArc(false);
+            }
+            if (!enemy.TryGetComponent(out BossBase _) && enemy.TryGetComponent(out ISlowable slowable))
+            {
+                slowable.ApplySlow(0.05f, data.stunTime);
+            }
+            if (bolts == null)
+            {
+                bolts = new GameObject("MeleeBolts").AddComponent<ArcBolts>();
+            }
+            Vector3 at = enemy.transform.position;
+            Vector3 aside = Vector3.Cross(Vector3.up, Direction) * 0.45f;
+            bolts.Strike(at + aside - Vector3.up * 0.2f, at - aside + Vector3.up * 0.5f, 0.6f);
+            bolts.Flash(at, 0.8f);
+            SoundPlayer.PlayAt("arc_jump", at);
+        }
+
         /// <summary>Живые враги, до которых достанет бита, — ближние первыми.</summary>
         private void Collect(Vector3 direction, float arc, float reach)
         {
@@ -458,7 +502,10 @@ namespace SurvivalLife.Combat
                 Vector3 edge = (body != null ? body.bounds.ClosestPoint(origin) : candidate.transform.position) - origin;
                 offset.y = 0f;
                 edge.y = 0f;
-                if (edge.magnitude > reach || edge.magnitude > 0.3f && Vector3.Angle(direction, offset) > arc * 0.5f ||
+                bool aside = data.lineWidth > 0f && arc < 360f
+                    ? !OnLine(direction, offset, body)
+                    : edge.magnitude > 0.3f && Vector3.Angle(direction, offset) > arc * 0.5f;
+                if (edge.magnitude > reach || aside ||
                     BehindWall(candidate, offset))
                 {
                     continue;
@@ -466,6 +513,14 @@ namespace SurvivalLife.Combat
                 targets.Add((candidate, edge.magnitude));
             }
             targets.Sort((a, b) => a.distance.CompareTo(b.distance));
+        }
+
+        /// <summary>Укол: тело врага задевает полосу перед героем.</summary>
+        private bool OnLine(Vector3 direction, Vector3 offset, Collider body)
+        {
+            float radius = body != null ? Mathf.Min(body.bounds.extents.x, body.bounds.extents.z) : 0.3f;
+            float ahead = Vector3.Dot(direction, offset);
+            return ahead > -0.1f && (offset - direction * ahead).magnitude <= data.lineWidth * 0.5f + radius;
         }
 
         /// <summary>Между героем и врагом стена, ящик или машина. Другие враги биту не останавливают.</summary>
@@ -506,6 +561,7 @@ namespace SurvivalLife.Combat
                 grip = new HandleGrip(visual.Animator);
                 pose = data.kind != MeleeKind.Swing ? null
                     : Attack(MeleeAttackUse.First) != null ? new ClipSwing(visual.Animator, model, data, grip)
+                    : data.swing == MeleeSwing.Thrust ? new ThrustSwing(visual.Animator, model, grip)
                     : data.swing == MeleeSwing.Chop ? new BodySwing(visual.Animator, model, data, grip) : new BatPose(visual.Animator, model, data, grip);
                 sawPose = data.kind == MeleeKind.Saw ? new SawPose(visual.Animator, model, grip) : null;
             }

@@ -211,13 +211,17 @@ namespace SurvivalLife.UI
                 new Stat { Key = "ui.weapon.damage", Value = m.damage, Max = 100f, Text = Mathf.RoundToInt(m.damage).ToString() },
                 new Stat { Key = "ui.weapon.hits", Value = m.Rate, Max = 6f, Text = Number(m.Rate) },
                 new Stat { Key = "ui.weapon.targets", Value = m.maxTargets, Max = 6f, Text = m.maxTargets.ToString() },
-                new Stat { Key = "ui.weapon.reach", Value = m.reach, Max = 3f, Text = Number(m.reach) + metres },
+                new Stat { Key = "ui.weapon.reach", Value = m.reach, Max = 3.5f, Text = Number(m.reach) + metres },
                 new Stat { Key = "ui.weapon.noise", Value = m.noiseRadius, Max = 34f, Text = Mathf.RoundToInt(m.noiseRadius) + metres, LessIsBetter = true },
             };
             if (m.bleedDps > 0f)
             {
                 float wound = m.bleedDps * m.bleedTime;
                 stats.Insert(1, new Stat { Key = "ui.weapon.bleed", Value = wound, Max = 100f, Text = Loc.Format("ui.weapon.bleed_value", Mathf.RoundToInt(wound), Number(m.bleedTime)) });
+            }
+            if (m.stunTime > 0f)
+            {
+                stats.Insert(1, new Stat { Key = "ui.weapon.stun", Value = m.stunTime, Max = 1f, Text = Loc.Format("ui.weapon.stun_value", Number(m.stunTime)) });
             }
             return stats;
         }
