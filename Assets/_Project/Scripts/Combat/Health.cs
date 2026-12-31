@@ -51,6 +51,9 @@ namespace SurvivalLife.Combat
         /// <summary>Ниже этого урон здоровье не опускает (урок на ферме: погибнуть нельзя). 0 — как обычно.</summary>
         public float Lowest { get; set; }
 
+        /// <summary>Не ранить совсем: герой стоит и смотрит показ (гермодверь).</summary>
+        public bool Untouchable { get; set; }
+
         /// <summary>Получен урон (величина урона).</summary>
         public event Action<float> Damaged;
 
@@ -78,7 +81,7 @@ namespace SurvivalLife.Combat
 
         public void TakeDamage(float amount, HitKind kind)
         {
-            if (!IsAlive || amount <= 0f)
+            if (!IsAlive || Untouchable || amount <= 0f)
             {
                 return;
             }

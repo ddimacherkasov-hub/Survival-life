@@ -2818,3 +2818,31 @@ comic.flooded_city.4_2	Рейс закінчено, Еліасе.\nУсі на �
 comic.flooded_city.5_1	Ліхтар згас.\nУперше\nза весь час.
 comic.flooded_city.6_1	ЗА ЗАТВОРОМ ДОРОГА\nДО НАУКОВОГО КОМПЛЕКСУ.
 comic.flooded_city.6_2	КУДИ ПІДЕ ВОДА,\nВИРІШУВАТИ ТЕПЕР НАМ.
+ui.raid.lab_welcome	«Кар'єр-4». Вхід униз у центрі, за червоними гермодверима
+ui.raid.lab_gate_dark	Живлення немає. Від дверей тягнуться кабелі: йди за ними й знайди генератор
+ui.raid.lab_gate_locked	Знято замків: {0} з {1}. Рубильники там, де над дверима блимає жовта лампа
+ui.raid.lab_gate_open	Гермодвері відчинено! Тепер вони лишаться відчиненими і в наступних рейдах
+ui.raid.lab_power_found	Генератор ще цілий. Стань поруч і тримайся 8 секунд: він загуркоче на весь кар'єр
+ui.raid.lab_power_start	Генератор розкручується… Не відходь!
+ui.raid.lab_power_lost	Заглух. Підійди й заведи знову
+ui.raid.lab_power_on	Є струм! Тепер знайди 3 рубильники: над потрібними дверима блимає жовта лампа
+ui.raid.lab_switch_start	Опускаю рубильник…
+ui.raid.lab_switch_dark	Щиток знеструмлений. Спершу потрібен генератор
+ui.raid.lab_switch_dead	Цей щиток згорів. Шукай будинок, де над дверима блимає жовта лампа
+ui.raid.lab_locks	Удар замка чути на весь кар'єр. Знято замків: {0} з {1}
+ui.raid.lab_locks_all	Усі три замки знято! Повертайся до гермодверей
+ui.raid.lab_torn_digger	Кабель перебито ковшем. Генератор не тут, спробуй інший кабель
+ui.raid.lab_torn_pole	Стовп упав просто на кабель. Тут глухий кут, але хтось покинув ящик
+ui.raid.lab_torn_pit	Кабель зірвався в котлован. Униз не спуститися, шукай інший
+ui.raid.lab_lift	Вантажний ліфт. Шахта йде глибоко вниз, але кабіна не відповідає
+ui.map.legend.lab_power	Генератор
+ui.map.legend.lab_switch	Рубильник
+ui.map.zone.lab_gate	Гермодвері
+ui.map.zone.lab_guard	КПП
+ui.map.zone.lab_barracks	Казарма охорони
+ui.map.zone.lab_garage	Гараж
+ui.map.zone.lab_samples	Склад проб
+ui.map.zone.lab_pump	Насосна
+ui.map.zone.lab_control	Диспетчерська
+ui.map.zone.lab_trafo	Підстанція
+ui.map.zone.lab_pit	Котлован

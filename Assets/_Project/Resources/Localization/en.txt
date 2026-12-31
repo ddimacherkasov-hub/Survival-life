@@ -2818,3 +2818,31 @@ comic.flooded_city.4_2	The last trip is over,\nElias. They're all ashore.
 comic.flooded_city.5_1	The lantern\nwent out.\nFirst time ever.
 comic.flooded_city.6_1	PAST THE GATE LIES THE ROAD\nTO THE SCIENCE COMPLEX.
 comic.flooded_city.6_2	WHERE THE WATER GOES\nIS UP TO US NOW.
+ui.raid.lab_welcome	Quarry-4. The way down is in the centre, behind the red blast door
+ui.raid.lab_gate_dark	No power. Cables run from the door: follow them and find the generator
+ui.raid.lab_gate_locked	Locks released: {0} of {1}. Look for switches where a yellow lamp blinks above the door
+ui.raid.lab_gate_open	The blast door is open! It will stay open on your next raids too
+ui.raid.lab_power_found	The generator still works. Stand by it for 8 seconds: it will roar across the whole quarry
+ui.raid.lab_power_start	The generator is spinning up… Stay close!
+ui.raid.lab_power_lost	It stalled. Go back and start it again
+ui.raid.lab_power_on	Power is on! Now find 3 switches: a yellow lamp blinks above the right doors
+ui.raid.lab_switch_start	Pulling the switch…
+ui.raid.lab_switch_dark	The panel is dead. You need the generator first
+ui.raid.lab_switch_dead	This panel is burnt out. Find a building with a yellow lamp blinking above the door
+ui.raid.lab_locks	A lock slams open across the quarry. Locks released: {0} of {1}
+ui.raid.lab_locks_all	All three locks are open! Go back to the blast door
+ui.raid.lab_torn_digger	The digger bucket cut this cable. The generator is not here, try another cable
+ui.raid.lab_torn_pole	A pole fell on this cable. Dead end, but someone left a crate
+ui.raid.lab_torn_pit	This cable fell into the pit. No way down, look for another
+ui.raid.lab_lift	A freight lift. The shaft goes deep, but the cabin does not respond
+ui.map.legend.lab_power	Generator
+ui.map.legend.lab_switch	Switch
+ui.map.zone.lab_gate	Blast door
+ui.map.zone.lab_guard	Checkpoint
+ui.map.zone.lab_barracks	Guard barracks
+ui.map.zone.lab_garage	Garage
+ui.map.zone.lab_samples	Sample store
+ui.map.zone.lab_pump	Pump house
+ui.map.zone.lab_control	Control room
+ui.map.zone.lab_trafo	Substation
+ui.map.zone.lab_pit	The pit
