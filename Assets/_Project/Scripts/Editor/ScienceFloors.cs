@@ -121,7 +121,6 @@ namespace SurvivalLife.EditorTools
                 ScenePath = "Assets/_Project/Scenes/" + f.Scene + ".unity",
                 Title = f.Scene,
                 LocationId = LabId,
-                OutOfGame = true, // до шага 7, вместе с периметром
                 BuildEnvironment = ctx => BuildStorey(f, ctx),
                 CrateLoot = f.Loot,
                 PlayerStart = f.Lift + new Vector3(0f, 0f, -4.4f),

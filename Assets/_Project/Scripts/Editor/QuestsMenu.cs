@@ -31,6 +31,10 @@ namespace SurvivalLife.EditorTools
             public string[] Requires = new string[0];
             /// <summary>Открывается, только если счётчик равен числу (ветка выбора).</summary>
             public (string stat, int value) Branch;
+            /// <summary>Открывается, только когда открыта эта локация.</summary>
+            public string Location;
+            /// <summary>Награда не вещью: текст — quest.&lt;id&gt;.gift, действие — в коде по id.</summary>
+            public bool Gift;
             public QuestGoal[] Goals;
             public (string item, int count)[] Rewards = new (string, int)[0];
             /// <summary>Есть запись (quest.&lt;id&gt;.record) — страница дневника и т.п.</summary>
@@ -490,6 +494,42 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("ammo_rifle_ap", 40), ("medkit", 3) },
                 },
 
+                // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
+                // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
+                new Spec
+                {
+                    Id = "lab_fence", DevName = "Комплекс: дыра в заборе", File = "Q_Lab_1_Fence", Order = 240, Requires = new[] { "city_choice" }, Location = LabFloors.LocationId,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatRaidsSurvivedAtPrefix + LabFloors.LocationId, ever = true } },
+                    Rewards = new[] { ("ammo_rifle", 40), ("medkit", 3) },
+                },
+                new Spec
+                {
+                    Id = "lab_power", DevName = "Комплекс: куда ведут провода", File = "Q_Lab_2_Power", Order = 241, Requires = new[] { "lab_fence" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = LabStory.StatPower, ever = true } },
+                    Rewards = new[] { ("parts", 20), ("fuel", 10) },
+                },
+                new Spec
+                {
+                    Id = "lab_gate", DevName = "Комплекс: три замка", File = "Q_Lab_3_Gate", Order = 242, Requires = new[] { "lab_power" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = LabSite.StatGate, ever = true } },
+                    Rewards = new[] { ("metal", 60), ("armor_plate", 1) },
+                },
+                new Spec
+                {
+                    Id = "lab_log", DevName = "Комплекс: журнал Хейла", File = "Q_Lab_4_Log", Order = 243, Record = true, Requires = new[] { "lab_gate" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.Stat, stat = LiftCard.StatCard, ever = true },
+                        new QuestGoal { type = QuestGoalType.Stat, stat = LabStory.StatPages, count = LabStory.Pages, ever = true },
+                    },
+                    Rewards = new[] { ("serum", 2), ("ammo_rifle_ap", 40) },
+                },
+                new Spec
+                {
+                    Id = LabStory.SerumQuest, DevName = "Комплекс: откройте дверь", File = "Q_Lab_5_Eight", Order = 244, Record = true, Requires = new[] { "lab_log" }, RewardMood = 20f, Gift = true,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = LabFloors.LocationId } },
+                },
+
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
                 new Spec
                 {
@@ -882,6 +922,8 @@ namespace SurvivalLife.EditorTools
                     quest.order = spec.Order;
                     quest.needStat = spec.Branch.stat;
                     quest.needValue = spec.Branch.value;
+                    quest.needLocationId = spec.Location;
+                    quest.rewardKey = spec.Gift ? "quest." + spec.Id + ".gift" : null;
                     quest.goals = new List<QuestGoal>(spec.Goals);
                     quest.recordKey = spec.Record ? "quest." + spec.Id + ".record" : null;
                     quest.seasonal = spec.Seasonal;

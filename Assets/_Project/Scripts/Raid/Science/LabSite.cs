@@ -75,6 +75,10 @@ namespace SurvivalLife.Raid
         private void OnPower()
         {
             gate.SetPower(true);
+            if (GameSession.Instance.GetStat(LabStory.StatPower) == 0)
+            {
+                GameSession.Instance.AddStat(LabStory.StatPower);
+            }
             foreach (GameObject spark in sparks)
             {
                 spark.SetActive(true);

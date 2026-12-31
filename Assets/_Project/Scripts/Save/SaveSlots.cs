@@ -188,7 +188,8 @@ namespace SurvivalLife.Save
                 {
                     info.Passed.Add(location);
                 }
-                bool known = location.hiddenUntilOpen ? GameSession.IsLocationPassed(camp, locations.GetById(location.requiredLocationId))
+                bool known = location.hiddenUntilOpen ? GameSession.IsLocationPassed(camp, locations.GetById(location.requiredLocationId)) &&
+                        (location.id != Raid.LabFloors.LocationId || Raid.CityStory.IsRoadOpen(camp))
                     : location.id != GameSession.RaiderCampId || camp.raiders is { campFound: true };
                 if (passed || known)
                 {

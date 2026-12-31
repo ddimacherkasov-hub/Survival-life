@@ -44,5 +44,23 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Raid_FloodedCity.unity
     guid: 3a0c68ca54b05284db97bfdf1c5bc19c
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_ScienceComplex.unity
+    guid: 18de251691671a8458a4f9311d23bb68
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_ScienceFloor1.unity
+    guid: 5af43c24926da1f499a4b94550fc4058
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_ScienceFloor2.unity
+    guid: 6e01a886340c7d745974d06b60fc9d94
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_ScienceFloor3.unity
+    guid: b0cc1fd0510b08345afb442b5123a35c
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_ScienceFloor4.unity
+    guid: 9e8a900148dd22b42abcc3684b73166b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_ScienceFloor5.unity
+    guid: 27db459e5b6d8f340995db4e0ae3298f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

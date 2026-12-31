@@ -31,9 +31,19 @@ namespace SurvivalLife.Raid
         public static bool IsKept => Water == Kept;
 
         /// <summary>Ада починила лодку: отдали ей доски, детали и топливо.</summary>
-        public static bool BoatReady => Session != null && Session.Camp.quests.Exists(q => q.id == BoatQuest && q.status == QuestState.Claimed);
+        public static bool BoatReady => Session != null && IsBoatReady(Session.Camp);
 
         /// <summary>Дорога к Научному комплексу открыта: тоннелем посуху или лодкой Ады.</summary>
-        public static bool RoadOpen => IsDry || IsKept && BoatReady;
+        public static bool RoadOpen => Session != null && IsRoadOpen(Session.Camp);
+
+        /// <summary>То же по лагерю из файла — для карточек прохождений в главном меню.</summary>
+        public static bool IsRoadOpen(CampState camp)
+        {
+            int water = GameSession.StatOf(camp, StatWater);
+            return water == Drained || water == Kept && IsBoatReady(camp);
+        }
+
+        private static bool IsBoatReady(CampState camp) =>
+            camp.quests != null && camp.quests.Exists(q => q.id == BoatQuest && q.status == QuestState.Claimed);
     }
 }

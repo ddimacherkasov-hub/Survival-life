@@ -74,6 +74,12 @@ namespace SurvivalLife.Player
         [Min(1f)] public float baseHealth = 100f;
         [Tooltip("Регенерация включается, если героя не били столько секунд")]
         [Min(0f)] public float regenDelay = 5f;
+        [Tooltip("Очищенная R-7 (награда за Восьмого): до какой доли здоровья раны затягиваются сами")]
+        [Range(0f, 1f)] public float serumLimit = 0.5f;
+        [Tooltip("Очищенная R-7: сколько здоровья в секунду")]
+        [Min(0f)] public float serumPerSecond = 1.5f;
+        [Tooltip("Очищенная R-7 действует, если героя не били столько секунд")]
+        [Min(0f)] public float serumDelay = 8f;
         [Tooltip("Потолок снижения урона: броня + закалка")]
         [Range(0f, 0.95f)] public float maxDamageReduction = 0.75f;
 

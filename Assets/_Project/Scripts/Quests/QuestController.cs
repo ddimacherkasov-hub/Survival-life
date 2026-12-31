@@ -238,6 +238,10 @@ namespace SurvivalLife.Quests
             {
                 return false;
             }
+            if (!string.IsNullOrEmpty(quest.needLocationId) && !Session.IsLocationUnlocked(Session.Locations?.GetById(quest.needLocationId)))
+            {
+                return false;
+            }
             foreach (QuestData required in quest.requires)
             {
                 if (required != null && !IsClaimed(required))
@@ -874,6 +878,10 @@ namespace SurvivalLife.Quests
             {
                 parts.Add(Loc.Format("ui.quests.reward_stat", Loc.Get("ui.survivor_stat." + quest.rewardStat.ToString().ToLowerInvariant()),
                     quest.rewardStatAmount));
+            }
+            if (!string.IsNullOrEmpty(quest.rewardKey))
+            {
+                parts.Add(Loc.Get(quest.rewardKey));
             }
             return parts.Count > 0 ? Loc.Format("ui.quests.reward", string.Join(", ", parts)) : string.Empty;
         }

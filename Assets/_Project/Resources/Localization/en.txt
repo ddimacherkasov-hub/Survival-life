@@ -2953,3 +2953,33 @@ tutorial.tip_boss_eight.task	Eight: three heads, each with its own attack
 tutorial.tip_boss_eight.hint	The front head grabs you and drags you to its maw, the left one spits, the right one calls for help. A glowing head is about to strike: shoot it down and the attack fails, and the head hangs limp for a while.\nSix flasks of red serum stand along the walls. When wounded, it crawls to them to heal. Break a flask first: no healing, and the puddle burns it. It burns you too, so stay out.\nA red stripe means a lunge: step aside. If it hits a column, its armor is down for three seconds.
 tutorial.tip_boss_eight.remind	Eight: shoot the glowing head and break the flasks before it drinks
 tutorial.tip_boss_eight.stunned	It hit a column! Its armor is down, shoot!
+location.science_complex.name	Science Complex
+location.science_complex.desc	Quarry-4, where it all began. A red blast door, and five floors beneath it
+location.science_complex.boss	Eight
+location.science_complex.boss_whom	Eight
+quest.stat.raids_survived:science_complex	Return alive from the Science Complex: {0}/{1}
+quest.stat.lab_power_on	Start the generator in the complex yard: {0}/{1}
+quest.stat.lab_gate	Open the red blast door: {0}/{1}
+quest.stat.lab_card	Take the lift card from the Security Chief: {0}/{1}
+quest.stat.lab_pages	Find the log pages on floors −1 to −4: {0}/{1}
+quest.lab_fence.title	Hole in the Fence
+quest.lab_fence.desc	The road is open. Quarry-4 is on every waybill: the barrels, the company, Seven, it all came from here. The main gate is blocked, but there is a hole in the fence, and it was made from the inside. Look around the yard and come back alive.
+quest.lab_power.title	Where the Wires Lead
+quest.lab_power.desc	The blast door has no power. Four thick cables run from it: three are torn, one leads to the generator. Follow a cable and see where it ends. The generator roars across the whole quarry, so be ready: the noise will draw them in.
+quest.lab_gate.title	Three Locks
+quest.lab_gate.desc	There is power, but three locks still hold the door. Their switches are in three buildings, different ones every time: look for the house with a yellow lamp blinking over its door. Open the door once and it stays open for good. But someone behind it is still on duty.
+quest.lab_log.title	Hale’s Log
+quest.lab_log.desc	Behind the blast door is a freight lift, and the Security Chief has its card. There are five floors below, each with its own guard: beat it and the lift goes deeper. The first four floors hold one log page each, marked with a sheet on the map. They will tell you who the Client is.
+quest.lab_log.record	<i>Log of the head of the complex, Dr. Victor Hale.</i>\n\n“The company wants a name for the waybills. Write: the Client.\n\nR-7 heals any wound and takes the mind. Seven could not bear it alone. Eleven people are left behind the glass of Sector 4. I was the one who pressed the button. They knocked for two days.\n\nI gave the last sample to all of them at once. Now only one of them knocks.\n\nThe ninth sample is clean: it heals and takes nothing in return. I found it too late. The ampoule is with me. I am going in to them.”\n\n<i>In Willy’s hand:</i> “So now we’ve met.”
+quest.lab_eight.title	Open the Door
+quest.lab_eight.desc	On floor −5 there is a round hall, and Eight is in it: eleven people from behind the glass and Hale himself, grown into one. It has three heads, each with its own attack, and it heals with serum from the flasks. You can break the flasks first. The ninth sample, the clean one, should be on it.
+quest.lab_eight.gift	purified R-7: out of combat Willy’s health rises to half on its own, for good
+quest.lab_eight.record	<i>Willy, at dawn, by the open blast door.</i>\n\n“The grey head kept talking to the end. It asked me to open the door. I did.\n\nHe paid the company, he had the city flooded, he was waiting for Seven. And he went in to his own people once he saw he had locked them up for nothing. I don’t know how to weigh that.\n\nThe ampoule marked nine was on a chain around his neck. The cut on my arm closed while I was riding up. My head is clear. Grandpa would say: at least you brought something useful out.”
+ui.raid.hale_page	Log page: {0} of {1}
+ui.raid.hale_page_1	“The company brought samples: junkyard, meat plant, hospital, waterworks.\nThe strongest. I will grow them again”
+ui.raid.hale_page_2	“I told the families it’s a drill, three days. The children draw Number One. He waves at them”
+ui.raid.hale_page_3	“I gave Seven to the military. No one could bear R-7 alone. What if they are together?”
+ui.raid.hale_page_4	“I pressed the button. They knocked for two days.\nNow only one knocks. The ninth sample is clean. I’m going in”
+ui.raid.serum_heals	Purified R-7 at work: while nobody hits you, wounds close on their own up to half health
+ui.skills.serum	Purified R-7
+ui.skills.serum_about	Not hit for {1} s: wounds close on their own up to {0}% health. For good

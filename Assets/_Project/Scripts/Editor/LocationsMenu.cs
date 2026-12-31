@@ -52,6 +52,8 @@ namespace SurvivalLife.EditorTools
                 new Spec { Id = "industrial_zone", DevName = "Промышленный район", Scene = "Raid_Industrial", Boss = true, After = "amusement_park", Hidden = true },
                 new Spec { Id = "military_sector", DevName = "Военный сектор", Scene = "Raid_Military", Boss = true, After = "industrial_zone", Hidden = true },
                 new Spec { Id = "flooded_city", DevName = "Затопленный город", Scene = "Raid_FloodedCity", Boss = true, After = "military_sector", Hidden = true },
+                // Ещё нужна дорога: город сухой или лодка Ады починена (CityStory.RoadOpen)
+                new Spec { Id = "science_complex", DevName = "Научный комплекс", Scene = "Raid_ScienceComplex", Boss = true, After = "flooded_city", Hidden = true },
             };
         }
 

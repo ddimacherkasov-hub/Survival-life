@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Camp;
 using SurvivalLife.Localization;
 using SurvivalLife.Player;
+using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -32,6 +33,7 @@ namespace SurvivalLife.UI
         private Image xpFill;
         private RectTransform list;
         private readonly List<Row> rows = new List<Row>();
+        private GameObject serumCard;
         private Button resetButton;
         private Text resetNote;
         private GameObject confirm;
@@ -118,6 +120,11 @@ namespace SurvivalLife.UI
             root.SetActive(true);
             root.transform.SetAsLastSibling();
             RebuildRows();
+            if (serumCard == null && LabStory.HasSerum && progress.Settings != null)
+            {
+                serumCard = CreateSerumCard(progress.Settings.skills.Count);
+                UiSkin.Apply(list);
+            }
             Refresh();
         }
 
@@ -147,6 +154,24 @@ namespace SurvivalLife.UI
                 rows.Add(CreateRow(s.skills[i], i));
             }
             UiSkin.Apply(list);
+        }
+
+        /// <summary>Очищенная R-7 — награда за Восьмого: очков не просит, поэтому карточка без «+», в свободной клетке под навыками.</summary>
+        private GameObject CreateSerumCard(int index)
+        {
+            int perColumn = (index + 1) / 2;
+            Image bg = CreateImage("Row_serum", list, new Color(0.30f, 0.13f, 0.12f, 0.95f));
+            UiSkin.Set(bg, UiPlate.Kind.Row, 5f, false);
+            Place(bg.rectTransform, index % 2 == 1 ? 626f : 0f, -(index % 2 == 1 ? perColumn - 1 : perColumn) * 84f, 614f, 78f);
+            Text title = CreateText("Name", bg.transform, Loc.Get("ui.skills.serum"), 28, TextAnchor.MiddleLeft);
+            title.fontStyle = FontStyle.Bold;
+            title.color = new Color(1f, 0.62f, 0.55f);
+            Place(title.rectTransform, 18f, -4f, 578f, 34f);
+            Text about = CreateText("Desc", bg.transform, Loc.Format("ui.skills.serum_about", Mathf.RoundToInt(progress.Settings.serumLimit * 100f),
+                Mathf.RoundToInt(progress.Settings.serumDelay)), 20, TextAnchor.MiddleLeft);
+            about.color = new Color(1f, 1f, 1f, 0.72f);
+            Place(about.rectTransform, 18f, -38f, 578f, 30f);
+            return bg.gameObject;
         }
 
         private void Refresh()

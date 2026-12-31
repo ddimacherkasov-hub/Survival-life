@@ -11,7 +11,7 @@ namespace SurvivalLife.EditorTools
     /// Последняя локация — «Научный комплекс „Карьер-4“» (Docs/05_Roadmap/Science_Complex_Plan.md). Здесь периметр, 170 × 170 м:
     /// дно карьера, бункер с гермодверью по центру, восемь построек вокруг, котлован на юге, четыре кабеля от двери.
     /// Бункер, дверь, кабели, генератор и щитки — ScienceGate.cs, земля и окрестности — ScienceGround.cs.
-    /// Пока локация не готова, в списке сцен игры её нет. Меню: Survival Life → Science → Create Perimeter Scene (научный комплекс).
+    /// Меню: Survival Life → Science → Create Perimeter Scene (научный комплекс).
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
@@ -38,7 +38,6 @@ namespace SurvivalLife.EditorTools
                 ScenePath = LabScenePath,
                 Title = "Raid_ScienceComplex",
                 LocationId = LabId,
-                OutOfGame = true, // до шага 7: этажей ещё нет
                 BuildEnvironment = BuildScienceEnvironment,
                 CrateLoot = items => SaveLootTable("LT_Science", 2, 3, items, // периметр: чуть лучше Затопленного города
                     ("ammo_rifle", 18, 30, 0.8f), ("ammo_rifle_ap", 12, 20, 0.5f), ("ammo_shotgun", 8, 14, 0.4f), ("ammo_pistol_ap", 10, 18, 0.25f),

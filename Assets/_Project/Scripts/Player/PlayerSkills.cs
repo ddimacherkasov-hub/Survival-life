@@ -1,5 +1,9 @@
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
+using SurvivalLife.Localization;
+using SurvivalLife.Raid;
+using SurvivalLife.Save;
+using SurvivalLife.UI;
 using UnityEngine;
 
 namespace SurvivalLife.Player
@@ -21,6 +25,7 @@ namespace SurvivalLife.Player
         private HeroProgress progress;
         private float lastDamageTime = -999f;
         private float regenBuffer;
+        private bool serum;
 
         public HeroProgressionSettings Settings => settings;
 
@@ -64,6 +69,7 @@ namespace SurvivalLife.Player
                 movement = GetComponent<PlayerMovement>();
             }
 
+            serum = LabStory.HasSerum;
             progress = HeroProgress.Instance;
             progress.SetSettings(settings);
             Apply();
@@ -118,10 +124,19 @@ namespace SurvivalLife.Player
 
         private void Update()
         {
-            float regen = RegenPerSecond;
-            float delay = settings != null ? settings.regenDelay : 5f;
-            if (regen <= 0f || health == null || !health.IsAlive || health.Current >= health.Max
-                || Time.time - lastDamageTime < delay)
+            if (health == null || !health.IsAlive || health.Current >= health.Max)
+            {
+                return;
+            }
+            float calm = Time.time - lastDamageTime;
+            float regen = calm >= (settings != null ? settings.regenDelay : 5f) ? RegenPerSecond : 0f;
+            // Очищенная R-7: вне боя раны затягиваются сами, но только до половины здоровья
+            bool healing = serum && settings != null && calm >= settings.serumDelay && health.Current < health.Max * settings.serumLimit;
+            if (healing)
+            {
+                regen += settings.serumPerSecond;
+            }
+            if (regen <= 0f)
             {
                 return;
             }
@@ -133,6 +148,21 @@ namespace SurvivalLife.Player
                 float heal = Mathf.Floor(regenBuffer);
                 regenBuffer -= heal;
                 health.Heal(heal);
+                if (healing)
+                {
+                    TellSerum();
+                }
+            }
+        }
+
+        /// <summary>Первый раз в игре — сказать, откуда лечение.</summary>
+        private static void TellSerum()
+        {
+            GameSession session = GameSession.Instance;
+            if (session.GetStat(LabStory.StatSerumTold) == 0)
+            {
+                session.AddStat(LabStory.StatSerumTold);
+                RaidNotice.Show(Loc.Get("ui.raid.serum_heals"), 7f);
             }
         }
     }

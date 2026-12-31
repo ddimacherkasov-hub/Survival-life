@@ -258,6 +258,10 @@ namespace SurvivalLife.Save
             {
                 return true;
             }
+            if (location.id == Raid.LabFloors.LocationId && !Raid.CityStory.RoadOpen)
+            {
+                return false; // Научный комплекс: мало победить Паромщика, нужна ещё дорога — посуху или лодкой Ады
+            }
             LocationData previous = PreviousLocation(location);
             return (previous == null || IsLocationPassed(previous)) && (!location.requiresAllRadioParts || AllRadioPartsInstalled);
         }

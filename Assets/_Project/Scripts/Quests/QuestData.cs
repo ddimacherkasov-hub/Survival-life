@@ -121,9 +121,13 @@ namespace SurvivalLife.Quests
         [Tooltip("Откроется, только если счётчик needStat равен needValue (ветка выбора). Пусто — всегда")]
         public string needStat;
         public int needValue;
+        [Tooltip("Откроется, только когда открыта эта локация (id). Пусто — всегда")]
+        public string needLocationId;
         public List<QuestGoal> goals = new List<QuestGoal>();
         [Tooltip("Награда — на склад")]
         public List<ItemStack> rewards = new List<ItemStack>();
+        [Tooltip("Награда, которую нельзя положить на склад (умение, лечение): ключ текста для строки «Награда». Само действие — в коде по id задания")]
+        public string rewardKey;
         [Tooltip("Скрыто, пока не выполнено: появляется сразу выполненным (исходы выбора — судьба деда)")]
         public bool hiddenUntilDone;
         [Tooltip("Запись (страница дневника, перехват эфира…), открывается при получении награды и остаётся " +
