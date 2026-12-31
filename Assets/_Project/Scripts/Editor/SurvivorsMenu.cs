@@ -369,7 +369,7 @@ namespace SurvivalLife.EditorTools
                 }
             }
             // Места после финала добавились позже: дописать, если их ещё нет
-            foreach (var (id, file) in new[] { ("industrial_zone", "LT_Industrial"), ("military_sector", "LT_Military"), ("flooded_city", "LT_FloodedCity") })
+            foreach (var (id, file) in new[] { ("industrial_zone", "LT_Industrial"), ("military_sector", "LT_Military"), ("flooded_city", "LT_FloodedCity"), ("science_complex", "LT_Science") })
             {
                 if (locations != null && locations.GetById(id) is { } late && !settings.lootSources.Exists(s => s.location == late)
                     && AssetDatabase.LoadAssetAtPath<LootTable>("Assets/_Project/Data/LootTables/" + file + ".asset") is { } lateLoot)
@@ -458,6 +458,10 @@ namespace SurvivalLife.EditorTools
                 case "flooded_city":
                     hours = 11f; injury = 0.55f; minRolls = 4; maxRolls = 5;
                     loot = new[] { ("food_can", 3, 5, 2f), ("water", 3, 5, 2f), ("parts", 2, 4, 2f), ("metal", 2, 4, 2f), ("ammo_rifle", 10, 18, 1f), ("medkit", 1, 1, 0.6f) };
+                    break;
+                case "science_complex": // последнее место: лекарства из лазарета и патроны охраны; сыворотки тут нет нарочно
+                    hours = 12f; injury = 0.6f; minRolls = 4; maxRolls = 5;
+                    loot = new[] { ("ammo_rifle_ap", 8, 14, 2f), ("ammo_rifle", 12, 20, 2f), ("bandage", 2, 3, 2f), ("medkit", 1, 1, 1.2f), ("parts", 3, 5, 2f), ("metal", 2, 4, 1f) };
                     break;
                 default:
                     hours = 6f; injury = 0.4f;

@@ -40,6 +40,11 @@ namespace SurvivalLife.UI
         private float nextRefresh;
         private bool hidReplaced;
         private PersonPicker picker;
+        private ScrollRect scroll;
+        private LayoutElement scrollHeight;
+
+        /// <summary>Строк в окне без прокрутки: больше — окно сжималось бы, и на телефоне текст не прочитать.</summary>
+        private const int MaxRows = 6;
 
         public bool IsOpen => root != null && root.activeSelf;
 
@@ -80,6 +85,7 @@ namespace SurvivalLife.UI
             if (rowTemplate != null)
             {
                 rowTemplate.SetActive(false);
+                MakeScrollable((RectTransform)rowTemplate.transform.parent);
             }
             cancelAction = new InputAction("CloseExpeditions", InputActionType.Button, "<Gamepad>/buttonEast");
         }
@@ -195,6 +201,11 @@ namespace SurvivalLife.UI
                 replaces.SetActive(false);
                 hidReplaced = true;
             }
+            if (scroll != null)
+            {
+                scroll.StopMovement();
+                scroll.content.anchoredPosition = Vector2.zero;
+            }
             Refresh();
         }
 
@@ -210,6 +221,38 @@ namespace SurvivalLife.UI
             }
             hidReplaced = false;
             notices.Clear();
+        }
+
+        private void MakeScrollable(RectTransform list)
+        {
+            var view = new GameObject("RoutesView", typeof(RectTransform), typeof(Image), typeof(RectMask2D), typeof(ScrollRect), typeof(LayoutElement));
+            view.transform.SetParent(list.parent, false);
+            view.transform.SetSiblingIndex(list.GetSiblingIndex());
+            view.GetComponent<Image>().color = Color.clear; // принимает прокрутку и свайпы
+            list.SetParent(view.transform, false);
+            list.anchorMin = new Vector2(0f, 1f);
+            list.anchorMax = Vector2.one;
+            list.pivot = new Vector2(0.5f, 1f);
+            list.sizeDelta = list.anchoredPosition = Vector2.zero;
+            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll = view.GetComponent<ScrollRect>();
+            scroll.content = list;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 42f;
+            scrollHeight = view.GetComponent<LayoutElement>();
+        }
+
+        /// <summary>Высота списка — по числу строк, но не больше шести; половина следующей подсказывает, что есть ещё.</summary>
+        private void FitScroll(int shown)
+        {
+            if (scroll == null)
+            {
+                return;
+            }
+            float gap = scroll.content.GetComponent<VerticalLayoutGroup>().spacing;
+            float step = rowTemplate.GetComponent<LayoutElement>().preferredHeight + gap;
+            scrollHeight.preferredHeight = scrollHeight.minHeight = shown > MaxRows ? (MaxRows - 0.5f) * step : Mathf.Max(0f, shown * step - gap);
         }
 
         private void OnReturned(ExpeditionReport report)
@@ -314,10 +357,18 @@ namespace SurvivalLife.UI
 
             IReadOnlyList<ExpeditionRoute> routes = expeditions.Routes;
             SurvivorState candidate = expeditions.BestCandidate();
+            int shown = 0;
             for (int i = 0; i < routes.Count; i++)
             {
                 var row = GetRow(i);
                 ExpeditionRoute route = routes[i];
+                bool hidden = session.IsLocationHidden(route.location); // места после финала до срока не выдаём и здесь
+                row.info.transform.parent.gameObject.SetActive(!hidden);
+                if (hidden)
+                {
+                    continue;
+                }
+                shown++;
                 bool cleared = route.location != null && session.IsBossDefeated(route.location.id);
                 string problem = expeditions.Check(route);
                 builder.Clear();
@@ -344,6 +395,7 @@ namespace SurvivalLife.UI
             {
                 rows[i].info.transform.parent.gameObject.SetActive(false);
             }
+            FitScroll(shown);
         }
 
         /// <summary>Аванпост в строке маршрута: состояние или цена основать; кнопки «Аванпост»/«Укрепить» и «Снять».</summary>
