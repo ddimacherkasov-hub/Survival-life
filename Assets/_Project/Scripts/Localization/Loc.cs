@@ -679,6 +679,7 @@ namespace SurvivalLife.Localization
             { "diary.company_shield.text", "Прёт стеной. В лоб патроны жалко: щит звенит, а ему хоть бы что. Зато крутится, как шкаф на лестнице. Забегаю сбоку или кидаю гранату за спину." },
             { "diary.company_officer.text", "Красный берет, сам стреляет мало, зато при нём остальные мажут реже. На поясе красная карта от закрытого склада. Первым делом его." },
             { "enemy.boss_seven.name", "Седьмой" },
+            { "enemy.boss_eight.name", "Восьмой" },
             { "location.military_sector.boss", "Седьмой" },
             { "location.military_sector.boss_whom", "Седьмого" },
             { "ui.raid.seal_need", "Дверь откроет только ток. Заведи все три генератора на этом ярусе" },

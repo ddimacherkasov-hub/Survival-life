@@ -2663,6 +2663,7 @@ diary.company_sapper.text	Мішок мін за спиною і руки све
 diary.company_shield.text	Суне стіною. У лоб набоїв шкода: щит дзвенить, а йому байдуже. Зате крутиться, як шафа на сходах. Забігаю збоку або кидаю гранату за спину.
 diary.company_officer.text	Червоний берет, сам стріляє мало, зате при ньому решта рідше мажуть. На поясі червона картка від закритого складу. Насамперед його.
 enemy.boss_seven.name	Сьомий
+enemy.boss_eight.name	Восьмий
 location.military_sector.boss	Сьомий
 location.military_sector.boss_whom	Сьомого
 ui.raid.seal_need	Двері відчинить лише струм. Заведи всі три генератори на цьому ярусі

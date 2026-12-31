@@ -2663,6 +2663,7 @@ diary.company_sapper.text	A bag of mines on his back and itchy hands. When I get
 diary.company_shield.text	He comes on like a wall. Shooting him head-on is a waste: the shield rings and he does not care. But he turns like a wardrobe on a staircase. I run around him or throw a grenade behind him.
 diary.company_officer.text	Red beret. He shoots little himself, but around him the others miss less. The red card for the locked warehouse hangs on his belt. He goes first.
 enemy.boss_seven.name	Number Seven
+enemy.boss_eight.name	Eight
 location.military_sector.boss	Number Seven
 location.military_sector.boss_whom	Number Seven
 ui.raid.seal_need	Only power can open this door. Start all three generators on this level
