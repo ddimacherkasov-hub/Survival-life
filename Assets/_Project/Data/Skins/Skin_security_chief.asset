@@ -24,11 +24,11 @@ MonoBehaviour:
   attachments:
   - prefab: {fileID: 4478474048586803847, guid: fa464a3c856bacb4fb5226f2a6b2f204, type: 3}
     bone: 18
-    position: {x: 0.032333344, y: 0.123997, z: -0.021892782}
-    rotation: {x: 287.47974, y: 124.101776, z: 80.662865}
-    scale: 1.15
+    position: {x: -0.0476, y: 0.2128, z: 0}
+    rotation: {x: 270, y: 0, z: 0}
+    scale: 1.4
   materials:
   - source: {fileID: 4611759551533685079, guid: 78346be7aa8121c42ba07d1cd932f294, type: 3}
     material: {fileID: 2100000, guid: df0af8860e2523244b39ef930ac9127b, type: 2}
   keepParts: []
-  silhouetteBias: 0
+  silhouetteBias: 2.4

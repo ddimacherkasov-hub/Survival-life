@@ -81,6 +81,10 @@ namespace SurvivalLife.EditorTools
             {
                 FerryFists.Add(root);
             }
+            if (assetPath.EndsWith(ChiefFists.Model))
+            {
+                ChiefFists.Close(root);
+            }
         }
 
         /// <summary>Материалы моделей — сразу в комикс-стиль (Toon), с той же текстурой и нормалями.</summary>

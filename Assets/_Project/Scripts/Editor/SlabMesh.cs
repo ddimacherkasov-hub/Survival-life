@@ -116,6 +116,24 @@ namespace SurvivalLife.EditorTools
             }
         }
 
+        /// <summary>Торец трубки: круг, лицом по <paramref name="outward"/>.</summary>
+        public void Disc(Vector3 centre, Vector3 outward, float radius, int sides)
+        {
+            outward = outward.normalized;
+            Vector3 side = Vector3.Cross(Mathf.Abs(outward.y) > 0.9f ? Vector3.forward : Vector3.up, outward).normalized, up = Vector3.Cross(outward, side);
+            int first = points.Count;
+            for (int k = 0; k <= sides; k++)
+            {
+                float a = k * Mathf.PI * 2f / sides;
+                points.Add(k == 0 ? centre : centre + (side * Mathf.Cos(a) + up * Mathf.Sin(a)) * radius);
+                normals.Add(outward);
+                uvs.Add(Vector2.zero);
+                colors.Add(Tint.linear);
+            }
+            for (int k = 1; k <= sides; k++)
+                triangles.AddRange(new[] { first, first + k, first + (k == sides ? 1 : k + 1) });
+        }
+
         public Mesh Save(string path)
         {
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);

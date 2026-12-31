@@ -24,6 +24,9 @@ namespace SurvivalLife.Enemies
         private float shake;
         private float swing; // 0 — перед собой, 1 — отведён
         private float scale;
+        private Transform head;
+        private Transform chest;   // щит ведёт корпус, а не кисть (Начальник охраны: его левую руку к щиту ставит ShieldArms)
+        private Vector3? chestRest; // как корпус стоит в покое
 
         public bool Up => strength > 0f && Time.time >= openUntil;
         public bool Broken => strength <= 0f;
@@ -94,6 +97,15 @@ namespace SurvivalLife.Enemies
         /// <summary>Щит отвели: удар битой, взрыв рядом.</summary>
         public void Open(float seconds) => openUntil = Mathf.Max(openUntil, Time.time + seconds);
 
+        /// <summary>Щит ходит вместе с корпусом, а не за левой кистью.</summary>
+        public void Follow(Transform bone, Transform headBone)
+        {
+            head = headBone;
+            hand = null;
+            chest = bone;
+            chestRest = null;
+        }
+
         /// <summary>Щит снова перед собой (таран).</summary>
         public void Raise() => openUntil = 0f;
 
@@ -141,6 +153,18 @@ namespace SurvivalLife.Enemies
                 Vector3 local = transform.InverseTransformPoint(hand.position);
                 goal.y += Mathf.Clamp(local.y - 0.25f * scale, -0.18f, 0.12f) * 0.5f;
                 goal.z = Mathf.Max(goal.z, Mathf.Min(local.z + 0.12f, 0.78f * scale) - shake * 0.09f);
+            }
+            if (chest != null)
+            {
+                goal += new Vector3(-0.05f, 0.07f, -0.05f) * scale; // ближе к плечу: руки короткие
+                Vector3 now = transform.InverseTransformPoint(chest.position);
+                chestRest ??= now;
+                goal += Vector3.ClampMagnitude(now - chestRest.Value, 0.3f) * 0.7f;
+                if (head != null)
+                {
+                    // При наклоне голова уходит вперёд дальше груди: щит держится перед ней, а не проходит сквозь визор
+                    goal.z = Mathf.Max(goal.z, transform.InverseTransformPoint(head.position).z + 0.64f * (1f - swing));
+                }
             }
             look.localPosition = Vector3.Lerp(look.localPosition, goal, Mathf.Clamp01(follow));
             look.localRotation = Quaternion.Euler(-6f + shake * 7f, -swing * 65f, swing * -14f);

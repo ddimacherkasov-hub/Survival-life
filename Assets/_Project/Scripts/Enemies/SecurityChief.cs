@@ -58,7 +58,12 @@ namespace SurvivalLife.Enemies
         private NavMeshAgent agent;
         private CharacterVisual visual;
         private RiotShield shield;
+        private ShieldArms arms;
         private Health hero;
+        private const float BangEvery = 0.42f;
+        private static readonly Vector3 ShieldHandle = new Vector3(0.135f, 0.01f, -0.1f); // ручка на модели RiotShield
+        private static readonly Vector3 FistCentre = new Vector3(-0.034f, 0.152f, 0f); // рукоять в кулаке, как в ChiefFists
+
         private Act act = Act.Post;
         private float until, nextCharge, noticeAt = -1f, nextBang;
         private float way, travelled;
@@ -105,6 +110,11 @@ namespace SurvivalLife.Enemies
                 visual.ActionRate("Attack", Mathf.Max(0.2f, zombie.Data.attackWindup));
             }
             shield = RiotShield.Attach(gameObject, visual != null ? visual.Model : null, shieldStrength * RaidDanger.EnemyHealth, shieldScale);
+            if (shield != null && visual != null && visual.Animator != null)
+            {
+                shield.Follow(visual.Animator.GetBoneTransform(HumanBodyBones.Chest), visual.Animator.GetBoneTransform(HumanBodyBones.Head));
+                arms = ShieldArms.Take(gameObject, visual.Animator, shield.Look, ShieldHandle, FistCentre, Vector3.back);
+            }
             GameObject player = GameObject.FindWithTag("Player");
             hero = player != null ? player.GetComponent<Health>() : null;
         }
@@ -130,6 +140,11 @@ namespace SurvivalLife.Enemies
             if (!health.IsAlive || hero == null)
             {
                 return;
+            }
+            if (arms != null && shield.Broken)
+            {
+                arms.LetGo(); // щит разбили пулями
+                arms = null;
             }
             if (noticeAt > 0f && Time.time >= noticeAt)
             {
@@ -266,9 +281,9 @@ namespace SurvivalLife.Enemies
             alarmed = true;
             act = Act.Alarm;
             until = Time.time + alarmSeconds;
-            nextBang = Time.time + 0.35f;
+            nextBang = Time.time + 0.4f;
             zombie.Root(true);
-            visual?.Action("Roar", 0.9f);
+            arms?.Raise(0.4f);
             SoundPlayer.PlayFirstAt(transform.position, "roadman_roar", "zombie_alert");
             RaidNotice.Show(Loc.Get("ui.raid.chief_alarm"), 5f);
         }
@@ -278,7 +293,8 @@ namespace SurvivalLife.Enemies
             Face(to, 160f);
             if (Time.time >= nextBang)
             {
-                nextBang = Time.time + 0.32f;
+                nextBang = Time.time + BangEvery;
+                arms?.Bang(BangEvery);
                 SoundPlayer.PlayAt("hit_metal", transform.position, 1f, 0.7f);
                 shield?.Knock();
             }
@@ -340,6 +356,7 @@ namespace SurvivalLife.Enemies
         {
             visual?.SetFlag("Charge", false);
             visual?.SetFlag("Stunned", false);
+            arms?.LetGo();
             if (shield != null && !shield.Broken)
             {
                 shield.Break(transform.forward);

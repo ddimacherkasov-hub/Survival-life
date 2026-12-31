@@ -31,10 +31,11 @@ namespace SurvivalLife.EditorTools
         public static void BuildSecurityChief()
         {
             var pickup = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_ItemPickup.prefab").GetComponent<ItemPickup>();
-            BuildChief(pickup);
+            BuildChief(pickup, true);
         }
 
-        private static SecurityChief BuildChief(ItemPickup pickup)
+        /// <param name="keep">Готовый префаб не пересоздавать: у нового другой номер компонента, и площадка в сцене теряет начальника.</param>
+        private static SecurityChief BuildChief(ItemPickup pickup, bool keep = false)
         {
             var data = AssetDatabase.LoadAssetAtPath<ZombieData>(ChiefData);
             if (data == null)
@@ -75,6 +76,12 @@ namespace SurvivalLife.EditorTools
             {
                 Debug.LogWarning("[Survival Life] У Начальника охраны ещё нет модели: Survival Life → Models → Setup Skins, потом ещё раз Build Security Chief.");
             }
+            var ready = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Zombie_Security_chief.prefab");
+            if (keep && ready != null && ready.TryGetComponent(out SecurityChief same))
+            {
+                AssetDatabase.SaveAssets();
+                return same;
+            }
             string path = AssetDatabase.GetAssetPath(CreateZombiePrefab(data, pickup, null));
             GameObject prefab = PrefabUtility.LoadPrefabContents(path);
             prefab.AddComponent<SecurityChief>();
@@ -84,36 +91,39 @@ namespace SurvivalLife.EditorTools
             return AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<SecurityChief>();
         }
 
-        /// <summary>Дубинка в правой кисти: резиновая палка с красным кольцом и поперечной ручкой.</summary>
+        /// <summary>Дубинка в правом кулаке: рукоять с кольцом-упором и палка. Мерки — в осях кисти, кулак под них сжимает <see cref="ChiefFists"/>.</summary>
         private static void GiveBaton(CharacterSkin skin)
         {
             const string path = LabFolder + "Baton.prefab";
-            var b = new SlabMesh { Grounded = false, Tint = new Color(0.13f, 0.13f, 0.14f) };
-            b.Tube(new[] { new Vector3(0f, -0.16f, 0f), new Vector3(0f, -0.14f, 0f), new Vector3(0f, 0.74f, 0f), new Vector3(0f, 0.77f, 0f) }, 0.04f, 8, 0f, Color.white);
+            const float hand = 1.4f; // во столько раз кисть в игре больше, чем в файле (рост 2.3 × 1.22)
+            const int sides = 10;
+            var b = new SlabMesh { Grounded = false, Tint = new Color(0.17f, 0.17f, 0.18f) };
+            void Stick(float from, float to, float radius)
+            {
+                b.Tube(new[] { Vector3.up * from, Vector3.up * to }, radius, sides, 0f, Color.white);
+                b.Disc(Vector3.up * from, Vector3.down, radius, sides);
+                b.Disc(Vector3.up * to, Vector3.up, radius, sides);
+            }
+            Stick(-0.12f, 0.125f, ChiefFists.Handle);
+            Stick(0.15f, 0.66f, 0.031f);
+            b.Tint = new Color(0.10f, 0.10f, 0.11f);
+            Stick(-0.15f, -0.12f, 0.045f);
+            Stick(0.62f, 0.68f, 0.037f);
             b.Tint = new Color(0.60f, 0.10f, 0.08f);
-            b.Tube(new[] { new Vector3(0f, 0.12f, 0f), new Vector3(0f, 0.125f, 0f), new Vector3(0f, 0.175f, 0f), new Vector3(0f, 0.18f, 0f) }, 0.055f, 8, 0f, Color.white);
+            Stick(0.125f, 0.15f, 0.052f);
             var root = new GameObject("Baton");
             LabModel(root.transform, "Stick", b.Save(LabFolder + "Baton.asset"), LabMaterial("M_LabPaint.mat", null), false);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
-
-            // Кость кисти у каждой модели повёрнута по-своему: палка лежит поперёк ладони, концом вперёд и вверх
-            var pose = (GameObject)Object.Instantiate(skin.model);
-            pose.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            Animator animator = pose.GetComponentInChildren<Animator>();
-            Transform hand = animator.GetBoneTransform(HumanBodyBones.RightHand), finger = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
-            Vector3 along = (hand.position - finger.position).normalized; // вдоль руки к пальцам
-            Vector3 front = Vector3.ProjectOnPlane(Vector3.forward, along).normalized;
-            Quaternion turn = Quaternion.LookRotation(along, front); // палка (ось Y) — вперёд от ладони
             skin.attachments = new[]
             {
                 new CharacterSkin.Attachment
                 {
-                    prefab = prefab, bone = HumanBodyBones.RightHand, scale = 1.15f,
-                    position = Quaternion.Inverse(hand.rotation) * (along * 0.13f), rotation = (Quaternion.Inverse(hand.rotation) * turn).eulerAngles,
+                    prefab = prefab, bone = HumanBodyBones.RightHand, scale = hand, position = ChiefFists.Centre * hand,
+                    rotation = Quaternion.LookRotation(Vector3.up, ChiefFists.Along).eulerAngles, // палка (ось Y) — в сторону большого пальца
                 },
             };
-            Object.DestroyImmediate(pose);
+            skin.silhouetteBias = 2.4f; // щит и дубинка далеко от тела: без запаса силуэт «за стеной» красит собственный щит красным
             EditorUtility.SetDirty(skin);
         }
 
