@@ -2803,3 +2803,17 @@ ui.city_water.keep	Keep the water
 ui.city_water.keep_about	• The Pier stays on the roofs, protected by the water\n• Ada trades with you: the trader brings her goods, and they are a better deal\n• They keep patching you up in the city\n• Ada takes you to the complex by boat, but you help fix it first\n• The city stays as it was
 ui.city_water.later	Decide later
 ui.trader.pier	from the Pier
+diary.boss_ferryman.text	Elias, thirty years ferrying folks across the river. He dives and strikes up through the planks, so I watch my feet. While he is under I run for the valve with the green lamp: the water drains, he is stuck on the bottom, and I shoot. Hate doing it, but it has to be done.
+diary.boss_captain.text	Steered the ferry while Elias pulled people aboard. Climbs out to back him up. Bullets bounce off, but he is heavy: I stand behind a hole in the planks, he comes straight at me and drops in up to his waist. If he lassoes me with a life ring I stand still and it slips off.
+trophy.flooded_city.name	The Ferryman's Lantern
+trophy.flooded_city.story	A green light still glows under the glass. Willy hung the Captain's cap on top: the two of them always sailed together.
+comic.flooded_city.1_1	THE NIGHT THE WATER CAME.\nTHE FERRY RAN UNTIL DAWN.
+comic.flooded_city.1_2	One more\ntrip!
+comic.flooded_city.2_1	AT DAWN A COMPANY TRUCK\nWENT OFF THE BRIDGE.
+comic.flooded_city.3_1	HE DIVED IN\nFOR THE DRIVER.
+comic.flooded_city.3_2	WHAT CAME UP\nWAS NOT HIM.
+comic.flooded_city.4_1	NOW.\nTHE FERRY.
+comic.flooded_city.4_2	The last trip is over,\nElias. They're all ashore.
+comic.flooded_city.5_1	The lantern\nwent out.\nFirst time ever.
+comic.flooded_city.6_1	PAST THE GATE LIES THE ROAD\nTO THE SCIENCE COMPLEX.
+comic.flooded_city.6_2	WHERE THE WATER GOES\nIS UP TO US NOW.

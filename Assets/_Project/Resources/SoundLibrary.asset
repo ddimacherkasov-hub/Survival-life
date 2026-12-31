@@ -93,6 +93,19 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 160
+  - id: amb_flooded_city
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: c05efbb89963d11469d617709cc206f7, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
   - id: amb_hospital
     channel: 3
     clips:
@@ -427,6 +440,140 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b3ae17659820ffa438187c51789c6cdb, type: 3}
     - {fileID: 8300000, guid: a44ca25822f1666438218593bf3ea2ff, type: 3}
     volume: 0.92
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_captain_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 009c4b10b13d845469d0eb298e8eeee6, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_captain_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 02d9473727779f34a8119e1370d266dd, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_captain_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e59e52a722ba0774a814bafa6ff4cba8, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_captain_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f1a5fecba4652bf4781663ea23da4515, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_captain_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: b9354f3fd5f7d0445a4d1932a74d08f0, type: 3}
+    - {fileID: 8300000, guid: 8f105cb4afb59f248a31b8e7720f32c4, type: 3}
+    - {fileID: 8300000, guid: 336d34ba8db6cda4892cd250c33f1e8d, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ferryman_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 36fca455b226e4c459c19e90432b5fc6, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ferryman_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 3d48d04025c4f90418eb4e8df712e56c, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ferryman_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0012d763f5e944f45a9ca60938450b62, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ferryman_special
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 01b76b9c02b8739418eabed224521add, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_ferryman_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 75d16144ebf21b342bf0028faf68738d, type: 3}
+    - {fileID: 8300000, guid: eccb6786cbb60194ab78811efacc5f9d, type: 3}
+    - {fileID: 8300000, guid: 2d99bdbd8ee2d054eb7b28eae4d87dd1, type: 3}
+    volume: 0.9
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 9
@@ -2956,7 +3103,7 @@ MonoBehaviour:
     - far_moan
     farPause: {x: 9, y: 22}
   - locationId: flooded_city
-    ambience: amb_treatment_plant
+    ambience: amb_flooded_city
     steps: step_concrete
     far:
     - far_drip

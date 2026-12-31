@@ -52,7 +52,14 @@ namespace SurvivalLife.UI
         {
             GameSession session = GameSession.Instance;
             return !string.IsNullOrEmpty(locationId) && session.GetStat(ShownPrefix + locationId) == 0 &&
-                   (locationId == GameSession.RaiderCampId || !session.IsBossDefeated(FinaleLocation));
+                   (locationId == GameSession.RaiderCampId || IsAfterFinale(session, locationId) || !session.IsBossDefeated(FinaleLocation));
+        }
+
+        /// <summary>Завод, военная база, город: туда попадают уже после деда, их комиксы опоздать не могут.</summary>
+        private static bool IsAfterFinale(GameSession session, string locationId)
+        {
+            LocationData location = session.Locations != null ? session.Locations.GetById(locationId) : null;
+            return location != null && location.hiddenUntilOpen;
         }
 
         private void OnDestroy()

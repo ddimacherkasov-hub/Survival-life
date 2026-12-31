@@ -14,14 +14,15 @@ namespace SurvivalLife.EditorTools
     public static class TrophiesMenu
     {
         private const string Folder = "Assets/_Project/Art/Models/Props/Trophies/";
-        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone", Shackle = Folder + "trophy_military_sector"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
+        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone", Shackle = Folder + "trophy_military_sector", Lantern = Folder + "trophy_flooded_city"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
+        private static readonly Vector3 LanternAt = new Vector3(-1.9f, 1.36f, 5.0f); // полка камина
         private const string PartPrefix = "trophy_";
         private const string SetPath = "Assets/_Project/Resources/" + TrophySet.ResourcePath + ".asset";
 
         // Порядок в окне и на стене: слева направо, сверху вниз, цилиндр Конферансье — над камином
         private static readonly string[] Locations =
         {
-            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park", "industrial_zone", "military_sector",
+            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park", "industrial_zone", "military_sector", "flooded_city",
         };
 
         [MenuItem("Survival Life/Trophies/Build")]
@@ -53,6 +54,7 @@ namespace SurvivalLife.EditorTools
             AddParts(root.transform, Model, "M_home_trophies", 1024);
             AddParts(root.transform, Mask, "M_home_mask", 512);
             AddParts(root.transform, Shackle, "M_home_seven", 512); // кандал Седьмого, тоже на трубе
+            AddProp(root.transform, "flooded_city", Lantern, "M_home_ferryman", LanternAt, 0.42f, 335f); // фонарь Паромщика (Meshy)
             // Стена висит высоко: её коллайдер только ловит касания, пройти к столу он не мешает
             Solid(root.transform, "Wall", new Vector3(-0.88f, 1.83f, 5.5f), new Vector3(1.72f, 1.45f, 0.16f));
             Solid(root.transform, "Chalkboard", new Vector3(-1.45f, 0.6f, 4.24f), new Vector3(0.66f, 1.2f, 0.44f));
@@ -63,6 +65,40 @@ namespace SurvivalLife.EditorTools
         }
 
         private static void AddParts(Transform root, string model, string materialName, int phone)
+        {
+            Material material = Prepare(model, materialName, phone);
+            foreach (MeshFilter part in AssetDatabase.LoadAssetAtPath<GameObject>(model + ".fbx").GetComponentsInChildren<MeshFilter>())
+            {
+                View(root, part.name.Substring(PartPrefix.Length), part, material);
+            }
+        }
+
+        /// <summary>Отдельная вещь, чьё место не записано в модели: ставим дном в точку at, высотой height метров.</summary>
+        private static void AddProp(Transform root, string id, string model, string materialName, Vector3 at, float height, float turn)
+        {
+            Material material = Prepare(model, materialName, 512);
+            MeshFilter part = AssetDatabase.LoadAssetAtPath<GameObject>(model + ".fbx").GetComponentInChildren<MeshFilter>();
+            Transform view = View(root, id, part, material);
+            view.localRotation = Quaternion.Euler(0f, turn, 0f) * part.transform.rotation;
+            Bounds size = view.GetComponent<Renderer>().bounds;
+            view.localScale *= height / size.size.y;
+            size = view.GetComponent<Renderer>().bounds;
+            view.localPosition += at - new Vector3(size.center.x, size.min.y, size.center.z);
+        }
+
+        private static Transform View(Transform root, string id, MeshFilter part, Material material)
+        {
+            var view = new GameObject(id, typeof(MeshFilter), typeof(MeshRenderer));
+            view.transform.SetParent(root, false);
+            view.transform.localPosition = part.transform.position;
+            view.transform.localRotation = part.transform.rotation;
+            view.transform.localScale = part.transform.lossyScale;
+            view.GetComponent<MeshFilter>().sharedMesh = part.sharedMesh;
+            view.GetComponent<MeshRenderer>().sharedMaterial = material;
+            return view.transform;
+        }
+
+        private static Material Prepare(string model, string materialName, int phone)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(model + ".fbx");
             if (importer.materialImportMode != ModelImporterMaterialImportMode.None)
@@ -87,17 +123,7 @@ namespace SurvivalLife.EditorTools
             material.SetFloat("_Snow", 0f);
             material.renderQueue = 2501;
             EditorUtility.SetDirty(material);
-
-            foreach (MeshFilter part in AssetDatabase.LoadAssetAtPath<GameObject>(model + ".fbx").GetComponentsInChildren<MeshFilter>())
-            {
-                var view = new GameObject(part.name.Substring(PartPrefix.Length), typeof(MeshFilter), typeof(MeshRenderer));
-                view.transform.SetParent(root, false);
-                view.transform.localPosition = part.transform.position;
-                view.transform.localRotation = part.transform.rotation;
-                view.transform.localScale = part.transform.lossyScale;
-                view.GetComponent<MeshFilter>().sharedMesh = part.sharedMesh;
-                view.GetComponent<MeshRenderer>().sharedMaterial = material;
-            }
+            return material;
         }
 
         private static void Solid(Transform root, string name, Vector3 center, Vector3 size)

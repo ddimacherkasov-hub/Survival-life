@@ -82,7 +82,7 @@ namespace SurvivalLife.EditorTools
             AddLocation(library, "raider_camp", "amb_raider_camp", "step_dirt", "far_dog", "far_crow", "far_metal");
             AddLocation(library, "industrial_zone", "amb_oil_depot", "step_concrete", "far_metal", "far_chain", "far_creak", "far_drip", "far_moan");
             AddLocation(library, "military_sector", "amb_raider_camp", "step_concrete", "far_metal", "far_dog", "far_crow", "far_creak", "far_moan");
-            AddLocation(library, "flooded_city", "amb_treatment_plant", "step_concrete", "far_drip", "far_crow", "far_creak", "far_metal", "far_moan");
+            AddLocation(library, "flooded_city", "amb_flooded_city", "step_concrete", "far_drip", "far_crow", "far_creak", "far_metal", "far_moan");
             if (string.IsNullOrEmpty(library.baseCamp.ambience))
             {
                 library.baseCamp = new LocationSound
@@ -139,7 +139,7 @@ namespace SurvivalLife.EditorTools
                 used.Add(l.steps);
                 used.UnionWith(l.far);
             }
-            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets", "watchman", "seven" })
+            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets", "watchman", "seven", "ferryman", "captain" })
             {
                 used.UnionWith(new[] { "awake", "rage", "voice", "death" }.Select(s => "boss_" + boss + "_" + s));
             }

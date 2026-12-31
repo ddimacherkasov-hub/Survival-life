@@ -163,7 +163,7 @@ namespace SurvivalLife.Audio
             idleCue = bossPrefix + "_voice";
             deathCue = bossPrefix + "_death";
             alertCue = attackCue = hurtCue = null;
-            bossAwake = boss.IsAwake;
+            bossAwake = boss.IsAwake && boss.Partner == null; // напарник входит в бой уже проснувшимся, рёв за ним
         }
 
         private void OnEnable()

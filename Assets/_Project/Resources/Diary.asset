@@ -60,6 +60,14 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: ca21a7cda2ed5894ca7c3ae2bef952eb, type: 3}
     bossLocationId: 
+  - zombie: {fileID: 11400000, guid: a8a5c1c03051bf24c844b932a05c0987, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: d652dc15572d32c4ca5deeb31c288ff8, type: 3}
+    bossLocationId: 
+  - zombie: {fileID: 11400000, guid: eb205caca2a0c8346a17844634b06ab6, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: 48c5bf3bd4cf72d44bdbdf5efac8f540, type: 3}
+    bossLocationId: 
   - zombie: {fileID: 11400000, guid: cf0c27694ee32514d933c16d2454b68a, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: e9359d4cea82feb4b8bd510c268c03a5, type: 3}
@@ -141,3 +149,11 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: b639e25fc5752f74999693d527c8195d, type: 3}
     bossLocationId: military_sector
+  - zombie: {fileID: 11400000, guid: 502b0dea059ba9e478885024104c2b95, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: 855493b2b622fb24b8ea65849698224e, type: 3}
+    bossLocationId: flooded_city
+  - zombie: {fileID: 11400000, guid: ed1592f2006327a438b5908d42046567, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: a111b9d8b9362604095955610d4e4e6b, type: 3}
+    bossLocationId: flooded_city
