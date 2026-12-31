@@ -22,13 +22,13 @@ namespace SurvivalLife.EditorTools
             },
             Walls = new[] { "Hospital/WardI_A", "Hospital/WardI_B", "Hospital/WardI_A", "Hospital/WardI_C" },
             Section = 2.6f, Height = 3.5f, Thick = 0.6f,
-            Air = new Color(0.38f, 0.38f, 0.38f), Tint = new Color(0.88f, 0.87f, 0.82f), Lamp = new Color(1f, 0.88f, 0.68f) * 0.95f,
+            Air = new Color(0.50f, 0.50f, 0.50f), Ceiling = new Color(0.52f, 0.49f, 0.44f), Tint = new Color(0.88f, 0.87f, 0.82f), Lamp = new Color(1f, 0.88f, 0.68f) * 0.95f,
             Lamps = new[]
             {
                 (20f, 56f), (33f, 56f), (19.5f, 40f), (32.6f, 40f), (20f, 20f), (32.4f, 20f), (13f, 56f), (1f, 18f), (7.6f, 18f), (-12f, 18f), (-4.4f, 18f),
                 (-32f, 18f), (-18.6f, 18f), (-32f, 56f), (-20f, 56f), (-7f, 56f), (5f, 56f), (-26f, 37.5f), (0f, 37.5f), (-13f, 47.5f), (-13f, 27.5f),
             },
-            SideLamps = new[] { (16f, 36f), (16f, 20f), (16f, 3f), (36f, 30f), (36f, 8f), (10f, 32f) },
+            SideLamps = new[] { (16f, 36f), (16f, 20f), (16f, 3f), (36f, 30f), (36f, 8f), (10f, 32f), (10f, 22f), (10f, 4f), (-2f, 4f), (-14f, 4f) },
             Furnish = FurnishFloor2,
             Boss = ctx => GuardFloor(MakeBossButcher(ctx, LabBossData(GetOrCreateBossButcherData(), "LabButcher", "Мясник «Карьера-4»"), LabBossLoot("LabButcher", ctx), Raid.LabFloors.BossId(2), new Vector3(-15f, 0f, 45f), null), 18f, 135f),
             Zones = new[]

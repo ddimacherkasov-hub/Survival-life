@@ -146,7 +146,7 @@ namespace SurvivalLife.EditorTools
             wave.transform.SetParent(root, false);
             wave.SetupInEditor(power.GetComponent<HoldSpot>(), walker, runner, new[] { Spot("WaveWest", 27f, 65f, 90f), Spot("WaveSouth", 57f, 30f, 10f) });
 
-            SecurityChief prefab = BuildChief(ctx.PickupPrefab);
+            SecurityChief prefab = BuildChief(ctx.PickupPrefab, true);
             var chief = (SecurityChief)PrefabUtility.InstantiatePrefab(prefab);
             chief.transform.SetParent(root, false);
             chief.transform.SetPositionAndRotation(new Vector3(0f, prefab.GetComponent<ZombieAI>().Data.scale, -4.6f), Quaternion.Euler(0f, 180f, 0f));

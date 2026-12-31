@@ -52,6 +52,8 @@ namespace SurvivalLife.Raid
         [SerializeField] private string stat = StatDown;
         [Tooltip("Под землёй вся сцена (этажи «Карьера-4»): наверх здесь не выйти, карта одна, дождя и ночи нет")]
         [SerializeField] private bool whole;
+        [Tooltip("Ровный свет с потолка вместо солнца, без теней: без него пол там, куда не достают лампы, чёрный. Чёрный — света нет")]
+        [SerializeField] private Color ceiling = Color.black;
 
         private Transform hero;
         private NightLamps lamps;
@@ -204,6 +206,16 @@ namespace SurvivalLife.Raid
                     suns.Add((sun, sun.color));
                     sun.color = Color.black;
                 }
+            }
+            if (whole && suns.Count > 0)
+            {
+                Light main = suns[0].sun;
+                foreach (var (sun, _) in suns)
+                {
+                    main = sun.intensity > main.intensity ? sun : main;
+                }
+                main.color = ceiling;
+                main.shadows = LightShadows.None;
             }
             weather.Clear();
             var sky = FindAnyObjectByType<RaidWeatherView>();
@@ -437,9 +449,10 @@ namespace SurvivalLife.Raid
             return this;
         }
 
-        /// <summary>Под землёй вся сцена; air — рассеянный свет, доля дневного.</summary>
-        public void SetWholeInEditor(GameObject solid, Bounds all, Color air)
+        /// <summary>Под землёй вся сцена; air — рассеянный свет, доля дневного, fromAbove — ровный свет с потолка.</summary>
+        public void SetWholeInEditor(GameObject solid, Bounds all, Color air, Color fromAbove)
         {
+            ceiling = fromAbove;
             beyond = solid;
             area = all;
             dark = air;

@@ -21,13 +21,13 @@ namespace SurvivalLife.EditorTools
                 ("F1_Store", Rect.MinMaxRect(-10f, 22f, 36f, 56f)),
             },
             Walls = new[] { Ml + "BkW_A", Ml + "BkW_B", Ml + "BkW_A", Ml + "BkW_C", Ml + "BkW_A", Ml + "BkW_D", Ml + "BkW_E" },
-            Air = new Color(0.36f, 0.39f, 0.43f), Tint = new Color(0.80f, 0.84f, 0.84f), Lamp = new Color(0.82f, 0.94f, 1f) * 0.9f,
+            Air = new Color(0.48f, 0.52f, 0.56f), Ceiling = new Color(0.46f, 0.50f, 0.56f), Tint = new Color(0.80f, 0.84f, 0.84f), Lamp = new Color(0.82f, 0.94f, 1f) * 0.9f,
             Lamps = new[]
             {
                 (-33f, 56f), (-19f, 56f), (-33f, 40f), (-19.5f, 40f), (-32f, 14f), (-20f, 14f), (-13f, 56f), (-6f, 22f), (7f, 22f), (17f, 22f), (33f, 22f),
-                (-5f, 56f), (6f, 56f), (17f, 56f), (29f, 56f), (4f, 41.95f), (24f, 41.95f),
+                (-5f, 56f), (6f, 56f), (17f, 56f), (29f, 56f), (4f, 41.95f), (24f, 41.95f), (-3f, 30.95f), (17f, 29.95f), (28.6f, 30.95f),
             },
-            SideLamps = new[] { (-10f, 34f), (-10f, 16f), (-10f, 3f), (36f, 45f), (36f, 30f) },
+            SideLamps = new[] { (-10f, 34f), (-10f, 16f), (-10f, 3f), (36f, 45f), (36f, 26f), (36f, 8f), (12f, 4f), (-16f, 20f), (-16f, 3f), (-16f, 45f) },
             Furnish = FurnishFloor1,
             Boss = ctx =>
             {
@@ -183,7 +183,7 @@ namespace SurvivalLife.EditorTools
             s.Put("MeatPlant/Pallets_A", 0.4f, 35.6f);
             s.Put(Ml + "AmmoCrates_B", 15.6f, 50.4f);
             s.Put("MeatPlant/Forklift", 22f, 29.6f, 200f);
-            s.All(Wk + "Column", 180f, (4f, 42f), (24f, 42f));
+            s.All(Wk + "Column", 180f, (4f, 42f), (24f, 42f), (-3f, 31f), (17f, 30f), (28.6f, 31f));
             s.Put("MeatPlant/Forklift", 12.4f, 36.4f, 120f);
             s.Crate(-8.4f, 24f);
             s.Crate(34.4f, 24.2f);

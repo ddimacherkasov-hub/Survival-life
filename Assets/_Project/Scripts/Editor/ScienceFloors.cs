@@ -30,7 +30,7 @@ namespace SurvivalLife.EditorTools
             public (string name, Rect area)[] Rooms;
             public string[] Walls;
             public float Section = 4f, Height = 3.6f, Thick = 0.7f;
-            public Color Air, Tint;
+            public Color Air, Ceiling, Tint;                      // рассеянный свет, ровный свет с потолка, оттенок пола
             public Color Lamp;
             public (float x, float wall)[] Lamps;                 // над чем висит: x и z северной стены комнаты
             public (float wall, float z)[] SideLamps;             // то же на восточных стенах: коридор
@@ -194,7 +194,7 @@ namespace SurvivalLife.EditorTools
 
             Transform deep = JunkDistrict(environment, "Deep");
             GameObject solid = UnderBeyond(deep, FloorArea);
-            deep.gameObject.AddComponent<LowerLevel>().SetWholeInEditor(solid, new Bounds(new Vector3(0f, 0f, FloorDeep * 0.5f), new Vector3(FloorWide.width, 10f, FloorWide.height)), f.Air);
+            deep.gameObject.AddComponent<LowerLevel>().SetWholeInEditor(solid, new Bounds(new Vector3(0f, 0f, FloorDeep * 0.5f), new Vector3(FloorWide.width, 10f, FloorWide.height)), f.Air, f.Ceiling);
             Debug.Log("[Survival Life] Карьер-4, этаж −" + f.Number + ": моделей " + s.Root.childCount + ", ящиков " + s.Crates.Value + ", накладок " + s.Clashes + ".");
         }
 
