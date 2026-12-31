@@ -18,6 +18,8 @@ namespace SurvivalLife.UI
     public class TraderWindow : MonoBehaviour, IEscapeWindow
     {
         private const string Missing = "#ff8a80";
+        private const float WideWindow = 1240f, RowGap = 10f; // товары в две колонки: с «Причалом» и торговым постом их девять
+        private const float TextPart = 0.71f; // слева товар и цена, справа — кнопка и сколько осталось
 
         [SerializeField] private TraderController trader;
         [SerializeField] private RewardedAds ads;
@@ -94,6 +96,39 @@ namespace SurvivalLife.UI
                 ads = FindAnyObjectByType<RewardedAds>();
             }
             cancelAction = new InputAction("CloseTrader", InputActionType.Button, "<Gamepad>/buttonEast");
+            PutInColumns("Barters", barterTexts, barterLabels);
+            PutInColumns("Specials", specialTexts, specialLabels);
+        }
+
+        /// <summary>Строки окна — в две колонки: в одну они не помещаются на экран телефона и «Закрыть» уходит за край.</summary>
+        private void PutInColumns(string title, Text[] texts, Text[] labels)
+        {
+            if (root == null || texts.Length == 0 || texts[0] == null)
+            {
+                return;
+            }
+            var window = (RectTransform)root.transform;
+            window.sizeDelta = new Vector2(WideWindow, window.sizeDelta.y);
+            var frame = root.GetComponent<LayoutGroup>();
+            float inner = WideWindow - (frame != null ? frame.padding.horizontal : 0);
+
+            Transform first = texts[0].transform.parent;
+            var grid = new GameObject(title, typeof(RectTransform)).AddComponent<GridLayoutGroup>();
+            grid.transform.SetParent(first.parent, false);
+            grid.transform.SetSiblingIndex(first.GetSiblingIndex());
+            grid.cellSize = new Vector2((inner - RowGap) * 0.5f, ((RectTransform)first).sizeDelta.y);
+            grid.spacing = Vector2.one * RowGap;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            for (int i = 0; i < texts.Length; i++)
+            {
+                texts[i].transform.parent.SetParent(grid.transform, false);
+                RectTransform text = texts[i].rectTransform;
+                text.anchorMax = new Vector2(TextPart, text.anchorMax.y);
+                text.offsetMax = new Vector2(0f, text.offsetMax.y);
+                RectTransform label = labels[i].rectTransform;
+                label.anchorMin = new Vector2(TextPart, 0f);
+            }
         }
 
         private void OnEnable()
@@ -249,13 +284,14 @@ namespace SurvivalLife.UI
                 rowBarterIds.Add(barter.id);
                 TradeCheck check = trader.CanBarter(barter.id);
                 ItemIcon.Beside(barterTexts[i], barter.get.item, 48f);
-                SetText(barterTexts[i], BarterText(barter, barters[i].left, trader.Settings.IsPier(barter)));
+                SetText(barterTexts[i], BarterText(barter, trader.Settings.IsPier(barter)));
+                string left = "\n<size=18>" + Loc.Format("ui.trader.left", barters[i].left) + "</size>";
                 SetButton(barterButtons, barterLabels, i, check == TradeCheck.Ok, check switch
                 {
                     TradeCheck.SoldOut => Loc.Get("ui.trader.sold_out"),
-                    TradeCheck.NotEnough => Loc.Get("ui.trader.not_enough"),
+                    TradeCheck.NotEnough => Loc.Get("ui.trader.not_enough") + left,
                     TradeCheck.StashFull => UiFormat.NoPlace(barter.get.item),
-                    _ => Loc.Get("ui.trader.trade"),
+                    _ => Loc.Get("ui.trader.trade") + left,
                 });
             }
 
@@ -280,10 +316,15 @@ namespace SurvivalLife.UI
             }
         }
 
-        private string BarterText(TraderBarter barter, int left, bool pier)
+        private string BarterText(TraderBarter barter, bool pier)
         {
             builder.Clear();
-            builder.Append("<b>").Append(barter.get.count).Append(' ').Append(Loc.Get(barter.get.item.nameKey)).Append("</b> ← ");
+            builder.Append("<b>").Append(barter.get.count).Append(' ').Append(Loc.Get(barter.get.item.nameKey)).Append("</b>");
+            if (pier)
+            {
+                builder.Append(" <size=20><color=#7fd0dd>").Append(Loc.Get("ui.trader.pier")).Append("</color></size>");
+            }
+            builder.Append("\n← ");
             bool first = true;
             foreach (ItemStack stack in barter.give)
             {
@@ -307,12 +348,6 @@ namespace SurvivalLife.UI
                     builder.Append("</color>");
                 }
             }
-            builder.Append("\n<size=20>").Append(Loc.Format("ui.trader.left", left));
-            if (pier)
-            {
-                builder.Append(" · <color=#7fd0dd>").Append(Loc.Get("ui.trader.pier")).Append("</color>");
-            }
-            builder.Append("</size>");
             return builder.ToString();
         }
 
