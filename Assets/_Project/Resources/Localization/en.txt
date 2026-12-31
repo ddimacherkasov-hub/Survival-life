@@ -2748,6 +2748,9 @@ location.flooded_city.name	Flooded City
 location.flooded_city.desc	The Company opened the floodgates and the city went under. Someone lives on the rooftops
 quest.stat.raids_survived:flooded_city	Return alive from the Flooded City: {0}/{1}
 quest.stat.city_ada	Talk to Ada on the rooftops: {0}/{1}
+quest.stat.city_list_page	Find the log in the ferry booth: {0}/{1}
+quest.stat.city_saved_marta	Rescue Martha: {0}/{1}
+quest.stat.city_saved_lucas	Collect the nets and rescue Lucas: {0}/{1}
 quest.stat.city_market_sluice	Open the market sluice: {0}/{1}
 quest.stat.city_order_page	Find the order in the dam switch house: {0}/{1}
 quest.stat.city_water	Decide at the main gate what happens to the water: {0}/{1}
@@ -2771,6 +2774,65 @@ quest.city_choice.record	<i>Willy, after the ferry.</i>\n\n"I stood at that whee
 quest.city_boat.title	A Boat to the Complex
 quest.city_boat.desc	You kept the water, and Ada keeps her word: she will take you to the Science Complex by river. But her boat leaks and the engine drinks like mad. Gather planks, parts and fuel in the stash.
 ui.map.legend.ada	Ada Marsh
+quest.city_list.title	Elias's List
+quest.city_list.desc	On the night of the flood Elias the ferryman crossed out everyone he took off the roofs. Ada is sure he missed someone. The logbook is still in the ferry booth in the housing block, marked with a page on the map. Find it.
+quest.city_list.gift	Ada's map: shows every crate in the city
+quest.city_list.record	Ferry log, the last night.\n\n"Trip 1. The school, eleven souls. Crossed out.\nTrip 4. Bakery roof, six. Crossed out.\nTrip 9. Water is at the windows. My hands won't hold, the Captain rows for two.\n\nNot picked up:\nMartha, nurse. Housing block.\nLucas, fisherman. Market.\nGordon, crane operator. Port.\nIrene, engineer. Dam.\nBenno, train driver. Tunnel.\n\nFive of them. I'll bandage my hands and go back."
+quest.city_marta.title	Martha from the List
+quest.city_marta.desc	Martha the nurse is hiding in a house in the housing block, marked with a speech icon. Drowned ones sleep in the water around it: keep to dry ground and don't shoot nearby. Take her over the walkways to Ada's roofs, or to any exit if the roofs are empty. If she gets hurt, stand next to her and she'll get up.
+quest.city_marta.gift	Martha's bag: bandages and medkits heal half as much again
+quest.city_lucas.title	Knocking at the Market
+quest.city_lucas.desc	Lucas the fisherman is somewhere in the market, behind the water: open the market sluice first. He isn't on the map. He knocks on a pipe, so follow the sound: a message tells you the direction and how far. He won't leave without his three nets and will mark them on your map.
+quest.city_lucas.gift	waders: shallow water doesn't slow you, puddles burn half as much
+gift.city_map.name	Ada's Map
+gift.city_map.about	Every crate in the Flooded City is on the map from the start
+gift.marta_bag.name	Martha's Bag
+gift.marta_bag.about	Bandages and medkits heal {0}% more
+gift.waders.name	Lucas's Waders
+gift.waders.about	Shallow water doesn't slow you. Splashes and puddle burns are {0}% weaker
+ui.skills.gifts	Lasting gifts: {0}
+ui.skills.gifts_about	You get them for big quests
+ui.skills.gifts_open	Show
+ui.skills.gifts_back	Back to skills
+ui.map.legend.city_list	Elias's log
+ui.map.legend.marta	Martha
+ui.map.legend.lucas	Lucas
+ui.map.legend.net	Lucas's net
+ui.raid.ada_list	Ada: "That night Elias kept a log of who he took. He missed someone. It's in the booth in the housing block. Find it."
+ui.raid.ada_list_go	Ada: "They're still out there, on his list. Bring them home."
+ui.raid.list_1	Elias's log: almost every name is crossed out
+ui.raid.list_2	Five are left. A note at the bottom: "I'll go back for them"
+ui.raid.list_3	Willy: "He's still looking for them. Then I'll find them."
+ui.raid.marta_1	Martha: "Quiet! They're under the water, right by the house. Every splash wakes them."
+ui.raid.marta_1_dry	Martha: "Quiet! The water left, but they didn't. They wander right by the house."
+ui.raid.marta_2	Willy: "Elias wanted you picked up. Stay behind me."
+ui.raid.marta_go	Take Martha to the Pier roofs: the walkway is north of the house
+ui.raid.marta_go_dry	The roofs are empty. Take Martha to any exit
+ui.raid.marta_down	Martha is hurt and can't walk. Stand next to her to help her up
+ui.raid.marta_up	Martha: "I can walk. Keep up."
+ui.raid.marta_home_1	Martha: "A roof, a fire, people... Thank you. You need my bag more than I do."
+ui.raid.marta_home_2	Martha is safe. The reward is waiting in your quests at base
+ui.raid.knock_far	Knock-knock-knock. Far away, {0}
+ui.raid.knock_mid	Knock-knock-knock. Closer now, {0}
+ui.raid.knock_near	Knock-knock-knock. Very close
+ui.raid.side_n	to the north
+ui.raid.side_ne	to the northeast
+ui.raid.side_e	to the east
+ui.raid.side_se	to the southeast
+ui.raid.side_s	to the south
+ui.raid.side_sw	to the southwest
+ui.raid.side_w	to the west
+ui.raid.side_nw	to the northwest
+ui.raid.lucas_1	Lucas: "A live one! I thought the pipe would give out first."
+ui.raid.lucas_2	Willy: "You're on Elias's list. Time to get to the roofs."
+ui.raid.lucas_3	Lucas: "Not without my nets, how would I feed people? There are three, I'll mark them. You won't get them out quietly."
+ui.raid.lucas_wait	Lucas: "The nets, lad. All three."
+ui.raid.net_start	The net is snagged. Pull, but the noise may draw them
+ui.raid.net	Got a net: {0} of {1}
+ui.raid.net_all	All the nets are here. Go back to Lucas
+ui.raid.lucas_free_1	Lucas: "All three, in one piece! Take my waders, I've got another pair."
+ui.raid.lucas_free_2	Lucas heads for the roofs, he knows the way. The reward is waiting in your quests at base
+ui.raid.lucas_free_dry	Lucas heads back to his people, he knows the way. The reward is waiting in your quests at base
 ui.map.legend.city_order	The order
 ui.map.legend.city_gate	Main gate
 ui.raid.ada_1	Ada: "Stop right there and lower the gun. I say it every evening: there is nobody here"

@@ -30,6 +30,8 @@ namespace SurvivalLife.Raid
         private const float FreeNoise = 12f;
         private const float LostDistance = 24f, LostSeconds = 1.5f, BackDistance = 17f; // Нора: догоняет, если отстала
 
+        private const float DownShare = 0.15f, RiseShare = 0.6f; // раненый садится и с чем встаёт
+
         private float freeTime = 3f;
         private float maxHealth = 80f;
         private float speed = 5.2f;
@@ -45,11 +47,14 @@ namespace SurvivalLife.Raid
         private float lostFor;
         private Transform marker;
         private float markerBaseY;
+        private bool down;
 
         /// <summary>Кто это: имя, статы, внешность. Он же придёт на базу.</summary>
         public SurvivorState Person { get; private set; }
 
         public event Action Freed;
+        /// <summary>Ранили так, что сел (<see cref="Hardy"/>): ждёт, пока герой поднимет.</summary>
+        public event Action Fell;
         public event Action Died;
 
         public bool IsCaptive => state == State.Captive;
@@ -60,6 +65,12 @@ namespace SurvivalLife.Raid
 
         /// <summary>Нора: враги её не трогают, погибнуть и потеряться она не может.</summary>
         public bool Safe { get; set; }
+
+        /// <summary>Погибнуть не может: тяжело ранен — садится, и враги его не трогают; герой постоял рядом — встал (Марта).</summary>
+        public bool Hardy { get; set; }
+
+        /// <summary>Сидит раненый и ждёт героя.</summary>
+        public bool IsDown => state == State.Captive && down;
 
         /// <summary>Заперта: сама не освободится, сколько рядом ни стой. Поворачивается к герою.</summary>
         public bool Locked { get; set; }
@@ -95,6 +106,7 @@ namespace SurvivalLife.Raid
             health.SetTeam(Team.Player);
             health.Configure(maxHealth, 0.1f);
             health.Died += OnDied;
+            health.Damaged += OnDamaged;
             health.enabled = false; // пока связан — зомби его не трогают
 
             agent = gameObject.AddComponent<NavMeshAgent>();
@@ -114,6 +126,7 @@ namespace SurvivalLife.Raid
             if (health != null)
             {
                 health.Died -= OnDied;
+                health.Damaged -= OnDamaged;
             }
         }
 
@@ -160,6 +173,28 @@ namespace SurvivalLife.Raid
             }
         }
 
+        private void OnDamaged(float amount)
+        {
+            if (!Hardy || state != State.Following || health.Current > health.Max * DownShare)
+            {
+                return;
+            }
+            state = State.Captive;
+            down = true;
+            elapsed = 0f;
+            health.enabled = false;
+            agent.enabled = false;
+            if (figure != null)
+            {
+                figure.Sit();
+            }
+            if (marker != null)
+            {
+                marker.gameObject.SetActive(true);
+            }
+            Fell?.Invoke();
+        }
+
         /// <summary>Дверь открыта: идёт за героем. Верёвок на ней нет, вставать не нужно.</summary>
         public void Follow()
         {
@@ -172,8 +207,14 @@ namespace SurvivalLife.Raid
             state = State.Following;
             elapsed = freeTime;
             health.enabled = !Safe;
-            risenAt = Safe ? 0f : Time.time + RiseTime;
-            if (figure != null && !Safe)
+            if (down)
+            {
+                health.Heal(health.Max * RiseShare);
+            }
+            bool sat = !Safe && (down || !Hardy); // Марту встречают на ногах
+            down = false;
+            risenAt = sat ? Time.time + RiseTime : 0f;
+            if (figure != null && sat)
             {
                 figure.Untie();
             }
@@ -190,7 +231,7 @@ namespace SurvivalLife.Raid
             {
                 Debug.LogWarning("[Rescue] Нет NavMesh рядом с выжившим — пойдёт без него", this);
             }
-            if (!Safe)
+            if (!Safe && !Hardy)
             {
                 NoiseEvents.Emit(transform.position, FreeNoise);
             }

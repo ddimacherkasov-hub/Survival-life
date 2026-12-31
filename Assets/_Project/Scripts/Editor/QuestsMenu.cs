@@ -494,6 +494,26 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("ammo_rifle_ap", 40), ("medkit", 3) },
                 },
 
+                // «Список Элиаса» — большое побочное задание города (Raid/Flood/CityList): журнал в кассе → люди из списка, в любом порядке.
+                // Награды — подарки навсегда (LastingGifts), поэтому id не менять
+                new Spec
+                {
+                    Id = "city_list", DevName = "Список: журнал Элиаса", File = "Q_CityList_1_Log", Kind = QuestKind.Side, Order = 250, Record = true, Gift = true, Requires = new[] { "city_roofs" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatList, ever = true } },
+                },
+                new Spec
+                {
+                    Id = "city_marta", DevName = "Список: Марта", File = "Q_CityList_2_Marta", Kind = QuestKind.Side, Order = 251, Gift = true, Requires = new[] { "city_list" }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatMarta, ever = true } },
+                    Rewards = new[] { ("medkit", 3) },
+                },
+                new Spec
+                {
+                    Id = "city_lucas", DevName = "Список: Лукас", File = "Q_CityList_3_Lucas", Kind = QuestKind.Side, Order = 252, Gift = true, Requires = new[] { "city_list" }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatLucas, ever = true } },
+                    Rewards = new[] { ("food_can", 10) },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec

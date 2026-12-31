@@ -98,7 +98,7 @@ namespace SurvivalLife.Save
                 {
                     return null;
                 }
-                float missing = HeroMaxHealth - HeroHealth;
+                float missing = (HeroMaxHealth - HeroHealth) / Quests.LastingGifts.Heal(1f);
                 ItemData enough = null;
                 ItemData strongest = null;
                 foreach (ItemData item in database.Items)
@@ -138,7 +138,7 @@ namespace SurvivalLife.Save
                 }
                 CarriedChanged?.Invoke();
             }
-            return HealHero(item.healAmount);
+            return HealHero(Quests.LastingGifts.Heal(item.healAmount));
         }
 
         // ---------- Рейд ----------

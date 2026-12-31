@@ -43,6 +43,13 @@ namespace SurvivalLife.Camp
             body.Play(TiedState, 0, Random.value);
         }
 
+        /// <summary>Сесть на землю раненым, без верёвок. Встаёт — <see cref="Untie"/>.</summary>
+        public void Sit()
+        {
+            visual.SetFlag(TiedState, true);
+            visual.Animator.CrossFadeInFixedTime(TiedState, 0.25f, 0);
+        }
+
         /// <summary>Развязали: верёвка падает, человек встаёт (клип Rise, потом сам переходит в покой).</summary>
         public void Untie()
         {

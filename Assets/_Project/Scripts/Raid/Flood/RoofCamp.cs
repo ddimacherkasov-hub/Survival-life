@@ -158,7 +158,24 @@ namespace SurvivalLife.Raid
             root.SetActive(false);
         }
 
-        private bool OnRoofs(Vector3 at)
+        /// <summary>Ещё один человек на крышах: спасённый из «Списка Элиаса» (<see cref="CityList"/>). Приходит из <paramref name="from"/> сам, null — уже на месте.</summary>
+        public void Join(Person person, Vector3? from = null)
+        {
+            if (CityStory.IsDry || hero == null)
+            {
+                return; // крыши пустые
+            }
+            Seat(person);
+            Figure one = figures[figures.Count - 1];
+            if (from != null)
+            {
+                one.root.transform.position = from.Value;
+                one.there = true; // сначала к своему месту, потом гулять
+            }
+            nextLook = 0f;
+        }
+
+        public bool OnRoofs(Vector3 at)
         {
             foreach (Rect roof in roofs)
             {
@@ -386,6 +403,14 @@ namespace SurvivalLife.Raid
             else
             {
                 yield return Say(Word());
+                if (!IsAngry)
+                {
+                    string list = CityList.AdaWord();
+                    if (list != null)
+                    {
+                        yield return Say(list);
+                    }
+                }
             }
             // Пока не отойдёт, второй раз не заговорит
             while (Flat(chief.root.transform.position - hero.position).magnitude < TalkDistance + 2f)

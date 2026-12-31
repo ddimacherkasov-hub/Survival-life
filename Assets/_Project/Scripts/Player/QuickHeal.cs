@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Core;
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
+using SurvivalLife.Quests;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -67,7 +68,7 @@ namespace SurvivalLife.Player
                 return false;
             }
 
-            health.Heal(best.healAmount);
+            health.Heal(LastingGifts.Heal(best.healAmount));
             nextUseTime = Time.time + cooldown;
             return true;
         }
@@ -83,7 +84,7 @@ namespace SurvivalLife.Player
             {
                 return false;
             }
-            health.Heal(item.healAmount);
+            health.Heal(LastingGifts.Heal(item.healAmount));
             return true;
         }
 
@@ -99,6 +100,7 @@ namespace SurvivalLife.Player
 
         private static ItemData PickHealingItem(IReadOnlyList<ItemStack> slots, float missing)
         {
+            missing /= LastingGifts.Heal(1f); // с сумкой Марты хватит и меньшего
             ItemData smallestEnough = null;
             ItemData strongest = null;
 

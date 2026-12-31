@@ -150,6 +150,7 @@ namespace SurvivalLife.Raid
                 rescue.TryRescue(player.position); // раньше опыта: награда за спасение входит в рейд
             }
             FindAnyObjectByType<NoraRescue>()?.Leave();
+            FindAnyObjectByType<CityList>()?.Leave(player.position);
         }
 
         private void AnimateRing()

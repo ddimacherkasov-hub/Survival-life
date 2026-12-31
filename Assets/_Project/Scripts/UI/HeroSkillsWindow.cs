@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Camp;
 using SurvivalLife.Localization;
 using SurvivalLife.Player;
+using SurvivalLife.Quests;
 using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using UnityEngine;
@@ -34,6 +35,9 @@ namespace SurvivalLife.UI
         private RectTransform list;
         private readonly List<Row> rows = new List<Row>();
         private GameObject serumCard;
+        private RectTransform giftList;   // подарки навсегда: вместо навыков, по кнопке
+        private Button giftButton;
+        private int giftCount;
         private Button resetButton;
         private Text resetNote;
         private GameObject confirm;
@@ -53,6 +57,10 @@ namespace SurvivalLife.UI
             {
                 Destroy(confirm);
                 confirm = null;
+            }
+            else if (giftList != null && giftList.gameObject.activeSelf)
+            {
+                ShowGifts(false);
             }
             else
             {
@@ -120,16 +128,16 @@ namespace SurvivalLife.UI
             root.SetActive(true);
             root.transform.SetAsLastSibling();
             RebuildRows();
-            if (serumCard == null && LabStory.HasSerum && progress.Settings != null)
-            {
-                serumCard = CreateSerumCard(progress.Settings.skills.Count);
-                UiSkin.Apply(list);
-            }
+            BuildGifts();
             Refresh();
         }
 
         public void Close()
         {
+            if (giftList != null)
+            {
+                ShowGifts(false);
+            }
             if (confirm != null)
             {
                 Destroy(confirm);
@@ -156,21 +164,90 @@ namespace SurvivalLife.UI
             UiSkin.Apply(list);
         }
 
-        /// <summary>Очищенная R-7 — награда за Восьмого: очков не просит, поэтому карточка без «+», в свободной клетке под навыками.</summary>
-        private GameObject CreateSerumCard(int index)
+        /// <summary>
+        /// Подарки навсегда: очков не просят, поэтому карточки без «+». Одна очищенная R-7 лежит прямо в свободной клетке под навыками,
+        /// а как только появился подарок от людей (<see cref="LastingGifts"/>) — в той клетке кнопка, и карточки открываются вместо навыков.
+        /// </summary>
+        private void BuildGifts()
         {
-            int perColumn = (index + 1) / 2;
-            Image bg = CreateImage("Row_serum", list, new Color(0.30f, 0.13f, 0.12f, 0.95f));
+            HeroProgressionSettings s = progress.Settings;
+            LastingGifts all = LastingGifts.Load();
+            List<LastingGifts.Gift> owned = all != null ? all.Owned() : new List<LastingGifts.Gift>();
+            int count = owned.Count + (LabStory.HasSerum ? 1 : 0);
+            if (s == null || count == giftCount)
+            {
+                return;
+            }
+            giftCount = count;
+            foreach (Component old in new Component[] { serumCard != null ? serumCard.transform : null, giftList, giftButton })
+            {
+                if (old != null)
+                {
+                    Destroy(old.gameObject); // на базе забрали ещё одну награду
+                }
+            }
+            giftList = null;
+            giftButton = null;
+            int free = s.skills.Count;
+            string serumAbout = Loc.Format("ui.skills.serum_about", Mathf.RoundToInt(s.serumLimit * 100f), Mathf.RoundToInt(s.serumDelay));
+            if (owned.Count == 0)
+            {
+                serumCard = CreateGiftCard(list, free, free, "Row_serum", Loc.Get("ui.skills.serum"), serumAbout);
+                UiSkin.Apply(list);
+                return;
+            }
+            serumCard = CreateGiftCard(list, free, free, "Row_gifts", Loc.Format("ui.skills.gifts", count), Loc.Get("ui.skills.gifts_about"), 200f);
+            Button open = CreateButton("GiftsOpen", serumCard.transform, Loc.Get("ui.skills.gifts_open"), new Color(0.45f, 0.33f, 0.16f), () => ShowGifts(true));
+            open.GetComponentInChildren<Text>().fontSize = 24;
+            Place((RectTransform)open.transform, 414f, -7f, 186f, 64f);
+            UiSkin.Apply(list);
+
+            giftList = new GameObject("GiftList", typeof(RectTransform)).GetComponent<RectTransform>();
+            giftList.SetParent(list.parent, false);
+            Place(giftList, 30f, -138f, 1240f, 672f);
+            int index = 0;
+            foreach (LastingGifts.Gift gift in owned)
+            {
+                CreateGiftCard(giftList, index++, count, "Gift_" + gift.id, Loc.Get("gift." + gift.id + ".name"),
+                    Loc.Format("gift." + gift.id + ".about", Mathf.RoundToInt(gift.value * 100f)));
+            }
+            if (LabStory.HasSerum)
+            {
+                CreateGiftCard(giftList, index, count, "Gift_serum", Loc.Get("ui.skills.serum"), serumAbout);
+            }
+            giftButton = CreateButton("GiftsBack", list.parent, Loc.Get("ui.skills.gifts_back"), new Color(0.45f, 0.33f, 0.16f), () => ShowGifts(false));
+            Place((RectTransform)giftButton.transform, 30f, -820f, 350f, 56f);
+            UiSkin.Apply(giftList);
+            UiSkin.Apply(giftButton.transform);
+            ShowGifts(false);
+        }
+
+        private void ShowGifts(bool on)
+        {
+            giftList.gameObject.SetActive(on);
+            giftButton.gameObject.SetActive(on);
+            list.gameObject.SetActive(!on);
+            Refresh();
+        }
+
+        /// <summary>Карточка подарка; порядок — слева направо, как в списке из <paramref name="count"/> штук (для R-7 — свободная клетка под навыками).</summary>
+        private GameObject CreateGiftCard(RectTransform parent, int index, int count, string cardName, string name, string text, float button = 0f)
+        {
+            bool under = parent == list; // клетка сразу за последним навыком: они идут столбцами
+            int row = under ? (index % 2 == 1 ? (count + 1) / 2 - 1 : count / 2) : index / 2;
+            Image bg = CreateImage(cardName, parent, new Color(0.30f, 0.13f, 0.12f, 0.95f));
             UiSkin.Set(bg, UiPlate.Kind.Row, 5f, false);
-            Place(bg.rectTransform, index % 2 == 1 ? 626f : 0f, -(index % 2 == 1 ? perColumn - 1 : perColumn) * 84f, 614f, 78f);
-            Text title = CreateText("Name", bg.transform, Loc.Get("ui.skills.serum"), 28, TextAnchor.MiddleLeft);
+            Place(bg.rectTransform, index % 2 == 1 ? 626f : 0f, -row * 84f, 614f, 78f);
+            Text title = CreateText("Name", bg.transform, name, 28, TextAnchor.MiddleLeft);
             title.fontStyle = FontStyle.Bold;
             title.color = new Color(1f, 0.62f, 0.55f);
-            Place(title.rectTransform, 18f, -4f, 578f, 34f);
-            Text about = CreateText("Desc", bg.transform, Loc.Format("ui.skills.serum_about", Mathf.RoundToInt(progress.Settings.serumLimit * 100f),
-                Mathf.RoundToInt(progress.Settings.serumDelay)), 20, TextAnchor.MiddleLeft);
+            Place(title.rectTransform, 18f, -4f, 578f - button, 34f);
+            Text about = CreateText("Desc", bg.transform, text, 20, TextAnchor.MiddleLeft);
             about.color = new Color(1f, 1f, 1f, 0.72f);
-            Place(about.rectTransform, 18f, -38f, 578f, 30f);
+            Place(about.rectTransform, 18f, -38f, 578f - button, 30f);
+            about.resizeTextForBestFit = true;
+            about.resizeTextMinSize = 15;
+            about.resizeTextMaxSize = 20;
             return bg.gameObject;
         }
 
@@ -199,7 +276,9 @@ namespace SurvivalLife.UI
             }
 
             bool allowed = atHome || !progress.Settings.resetOnlyAtHome;
-            resetButton.gameObject.SetActive(allowed);
+            bool gifts = giftList != null && giftList.gameObject.activeSelf;
+            resetButton.gameObject.SetActive(allowed && !gifts);
+            resetNote.gameObject.SetActive(!gifts);
             resetButton.interactable = progress.SpentPoints > 0;
             resetNote.text = Loc.Get(allowed ? "ui.skills.reset_note" : "ui.skills.reset_home");
             resetNote.alignment = allowed ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;

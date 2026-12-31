@@ -17,12 +17,18 @@ namespace SurvivalLife.Raid
         public const string StatOrder = "city_order_page";
         /// <summary>Решение у главного затвора: 0 — ещё нет, <see cref="Drained"/> или <see cref="Kept"/>.</summary>
         public const string StatWater = "city_water";
+        /// <summary>«Список Элиаса»: нашёл журнал в кассе; кто из пятерых спасён; говорил с Лукасом; сети (какие именно — city_net:1…3).</summary>
+        public const string StatList = "city_list_page", StatMarta = "city_saved_marta", StatLucas = "city_saved_lucas",
+            StatLucasMet = "city_lucas_met", StatNet = "city_net:";
+        /// <summary>Сколько сетей просит Лукас.</summary>
+        public const int Nets = 3;
         /// <summary>Задание Ады про лодку: есть только у тех, кто оставил воду.</summary>
         public const string BoatQuest = "city_boat";
         public const int Drained = 1, Kept = 2;
 
         private static GameSession Session => GameSession.Instance;
 
+        public static bool Is(string stat) => Session != null && Session.GetStat(stat) > 0;
         public static bool MetAda => Session != null && Session.GetStat(StatAda) > 0;
         public static int Water => Session != null ? Session.GetStat(StatWater) : 0;
         /// <summary>Воду спустили: город сухой, «Причал» ушёл с крыш.</summary>

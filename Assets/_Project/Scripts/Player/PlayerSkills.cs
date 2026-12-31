@@ -1,6 +1,7 @@
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
+using SurvivalLife.Quests;
 using SurvivalLife.Raid;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
@@ -70,6 +71,11 @@ namespace SurvivalLife.Player
             }
 
             serum = LabStory.HasSerum;
+            if (movement != null)
+            {
+                movement.Waders = LastingGifts.Has(LastingGifts.Waders);
+                movement.PuddleShare = 1f - LastingGifts.Value(LastingGifts.Waders);
+            }
             progress = HeroProgress.Instance;
             progress.SetSettings(settings);
             Apply();

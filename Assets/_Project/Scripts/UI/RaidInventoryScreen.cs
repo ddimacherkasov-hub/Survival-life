@@ -566,7 +566,7 @@ namespace SurvivalLife.UI
             }
             if (item.healAmount > 0f)
             {
-                lines.Add(Loc.Format("ui.raid.bag.stat.heal", Mathf.RoundToInt(item.healAmount)));
+                lines.Add(Loc.Format("ui.raid.bag.stat.heal", Mathf.RoundToInt(Quests.LastingGifts.Heal(item.healAmount))));
             }
             bool pocket = selectedSource == Source.Pocket;
             if (pocket)

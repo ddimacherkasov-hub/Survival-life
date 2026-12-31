@@ -74,6 +74,9 @@ namespace SurvivalLife.Raid
             nextTick = Time.time + Random.value * TickInterval; // лужи считают по очереди, а не все в один кадр
         }
 
+        /// <summary>Герой в болотниках: жжёт слабее.</summary>
+        internal static float Share(Health who) => who.TryGetComponent(out Player.PlayerMovement hero) ? hero.PuddleShare : 1f;
+
         private void Update()
         {
             if (Time.time < nextTick)
@@ -91,7 +94,7 @@ namespace SurvivalLife.Raid
                 {
                     continue;
                 }
-                DamageCalc.Apply(health, dps * TickInterval, DamageType.Acid);
+                DamageCalc.Apply(health, dps * TickInterval * Share(health), DamageType.Acid);
                 if (slow < 1f && health.TryGetComponent(out ISlowable slowable))
                 {
                     slowable.ApplySlow(slow, TickInterval * 2.5f);

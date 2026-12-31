@@ -4,6 +4,7 @@ using SurvivalLife.Core;
 using SurvivalLife.Enemies;
 using SurvivalLife.Items;
 using SurvivalLife.Localization;
+using SurvivalLife.Quests;
 using SurvivalLife.Raid;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -70,6 +71,7 @@ namespace SurvivalLife.UI
         private readonly HashSet<LootContainer> found = new HashSet<LootContainer>();
         private readonly RaycastHit[] sightHits = new RaycastHit[16];
         private BossBase boss;
+        private bool cityMapUsed;
 
         private RectTransform miniPivot;
         private RectTransform miniMap;
@@ -686,6 +688,14 @@ namespace SurvivalLife.UI
         /// </summary>
         private void FindCrates()
         {
+            if (!cityMapUsed)
+            {
+                cityMapUsed = true; // «Карта Ады»: в Затопленном городе видно все ящики сразу
+                if (LastingGifts.Has(LastingGifts.CityMap) && FindAnyObjectByType<FloodCity>() != null)
+                {
+                    fullCrates.ForEach(mark => found.Add(mark.crate));
+                }
+            }
             foreach (CrateIcon mark in fullCrates)
             {
                 LootContainer crate = mark.crate;

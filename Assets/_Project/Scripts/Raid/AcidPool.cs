@@ -53,7 +53,7 @@ namespace SurvivalLife.Raid
                 }
                 if (dps > 0f)
                 {
-                    DamageCalc.Apply(health, dps * TickInterval, DamageType.Acid); // вода в пруду — без урона
+                    DamageCalc.Apply(health, dps * TickInterval * ToxicPuddle.Share(health), DamageType.Acid); // вода в пруду — без урона
                 }
                 if (slow < 1f && health.TryGetComponent(out ISlowable slowable))
                 {

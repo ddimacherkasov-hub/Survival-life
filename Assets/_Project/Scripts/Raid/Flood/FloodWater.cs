@@ -208,7 +208,7 @@ namespace SurvivalLife.Raid
             if (hero.IsMoving && Time.time >= nextSplash && IsWet(hero.transform.position))
             {
                 nextSplash = Time.time + SplashEvery;
-                NoiseEvents.Emit(hero.transform.position, splashNoise);
+                NoiseEvents.Emit(hero.transform.position, splashNoise * hero.PuddleShare);
             }
             if (Time.time >= nextMen)
             {
