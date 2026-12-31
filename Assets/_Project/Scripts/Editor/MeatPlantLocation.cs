@@ -809,7 +809,12 @@ namespace SurvivalLife.EditorTools
                 ("ammo_pistol_ap", 15, 30, 0.8f), ("ammo_shotgun_inc", 8, 16, 0.5f), ("medkit", 1, 2, 0.6f),
                 ("grenade", 1, 2, 0.5f), ("rifle_fragment", 1, 2, 0.5f),
                 ("ammo_pistol", 20, 30, 0.6f), ("ammo_shotgun", 10, 16, 0.6f));
+            return MakeBossButcher(ctx, data, loot, "meat_plant", new Vector3(0f, 0f, MeatBossZ), ctx.Items.GetById("radio_copper_coil")); // = Data/Locations/L_MeatPlant.asset
+        }
 
+        /// <summary>Мясник с любыми числами и местом: на Мясокомбинате он хозяин, в «Карьере-4» — страж этажа.</summary>
+        private static BossBase MakeBossButcher(BossContext ctx, ZombieData data, LootTable loot, string locationId, Vector3 at, ItemData radioPart)
+        {
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Butcher", data.bodyColor);
             Material armMat = GetOrCreateMaterial("Boss_Butcher_Arms", data.armColor);
@@ -820,7 +825,7 @@ namespace SurvivalLife.EditorTools
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
             var boss = new GameObject("Boss_Butcher");
-            boss.transform.position = new Vector3(0f, s, MeatBossZ);
+            boss.transform.position = new Vector3(at.x, s, at.z);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // смотрит на ворота
             var capsule = boss.AddComponent<CapsuleCollider>();
             capsule.radius = 0.6f * s;
@@ -889,11 +894,11 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(butcher);
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("nameKey").stringValue = data.nameKey;
-            so.FindProperty("locationId").stringValue = "meat_plant"; // = Data/Locations/L_MeatPlant.asset
+            so.FindProperty("locationId").stringValue = locationId;
             so.FindProperty("wakeRadius").floatValue = 20f;
             so.FindProperty("lootTable").objectReferenceValue = loot;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
-            so.FindProperty("radioPart").objectReferenceValue = ctx.Items.GetById("radio_copper_coil");
+            so.FindProperty("radioPart").objectReferenceValue = radioPart;
             so.FindProperty("telegraphMaterial").objectReferenceValue = telegraphMat;
             so.FindProperty("stunIndicator").objectReferenceValue = stun.gameObject;
             so.FindProperty("chainMaterial").objectReferenceValue = steelMat;

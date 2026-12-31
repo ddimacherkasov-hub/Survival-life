@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f39b28808f4e478f3623ce376385cb, type: 3}
+  m_Name: Z_LabBrute
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.ZombieData
+  id: lab_brute
+  devName: "\u0411\u0443\u0433\u0430\u0439 \xAB\u041A\u0430\u0440\u044C\u0435\u0440\u0430-4\xBB"
+  nameKey: enemy.boss_brute.name
+  maxHealth: 750
+  aimPriority: 1.5
+  armor: 0.07
+  fireMultiplier: 1
+  acidMultiplier: 1
+  explosiveMultiplier: 0.5
+  headshotBonus: 1
+  legshotBonus: 1.8
+  helmet: 0
+  waterSpeed: 0
+  wetFire: 1
+  dryTime: 6
+  turnSpeed: 0
+  suitFront: 0
+  tank: 0
+  bossDifficulty: {fileID: 11400000, guid: b4065402c92d89441a7dc04f6c970e2b, type: 2}
+  wanderSpeed: 1.2
+  investigateSpeed: 1.8
+  chaseSpeed: 2.1
+  sightDistance: 12
+  sightAngle: 120
+  hearingMultiplier: 1
+  attackKind: 0
+  attackRange: 2.8
+  attackDamage: 25
+  attackCooldown: 1.6
+  attackWindup: 0
+  projectileSpeed: 12
+  burnOnHitDps: 0
+  burnOnHitDuration: 0
+  lootTable: {fileID: 0}
+  dropChance: 1
+  xpReward: 150
+  spawnWeight: 0
+  bodyColor: {r: 0.4, g: 0.46, b: 0.34, a: 1}
+  armColor: {r: 0.28, g: 0.32, b: 0.24, a: 1}
+  scale: 1.7600001
+  skin: {fileID: 11400000, guid: 11b68d5e155f68349bbe9b15af6173c3, type: 2}
+  skinVariants: []
+  locationSkins: []
+  bloodColor: {r: 0.58, g: 0.04, b: 0.04, a: 1}

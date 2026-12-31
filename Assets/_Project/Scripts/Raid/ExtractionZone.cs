@@ -15,6 +15,11 @@ namespace SurvivalLife.Raid
         [SerializeField] private float radius = 3f;
         [SerializeField] private float extractTime = 5f;
 
+        [Tooltip("Что писать, пока герой ждёт")]
+        [SerializeField] private string waitKey = "ui.raid.extracting";
+        [Tooltip("Без флажка и дымовой шашки: выход под крышей (кабина лифта)")]
+        [SerializeField] private bool indoors;
+
         [Tooltip("Выживший этого рейда: идёт за героем и рядом — выходит вместе с ним (база получает его)")]
         [SerializeField] private RescueSpawner rescue;
 
@@ -36,6 +41,8 @@ namespace SurvivalLife.Raid
         public bool PlayerInside { get; private set; }
         public float TimeLeft => Mathf.Max(0f, extractTime - elapsed);
         public float Progress => extractTime > 0f ? Mathf.Clamp01(elapsed / extractTime) : 1f;
+
+        public string WaitKey => waitKey;
 
         /// <summary>Радиус круга на земле.</summary>
         public float Radius => radius;
@@ -59,6 +66,10 @@ namespace SurvivalLife.Raid
                 dressed = true;
                 ringBaseScale = ring.localScale;
                 look = ExitLook.Attach(transform, ring, radius);
+                if (indoors && look != null)
+                {
+                    look.gameObject.SetActive(false); // остаётся метка на полу
+                }
             }
         }
 
@@ -155,6 +166,17 @@ namespace SurvivalLife.Raid
             float k = 1f + Mathf.Sin(Time.time * pulseSpeed * (PlayerInside ? 3f : 1f)) * pulseAmount;
             ring.localScale = new Vector3(ringBaseScale.x * k, ringBaseScale.y, ringBaseScale.z * k);
         }
+
+#if UNITY_EDITOR
+        /// <summary>Кабина лифта вместо выхода наружу.</summary>
+        public void SetupLiftInEditor(float size, float seconds, string text)
+        {
+            radius = size;
+            extractTime = seconds;
+            waitKey = text;
+            indoors = true;
+        }
+#endif
 
         private void OnDrawGizmos()
         {

@@ -2834,7 +2834,48 @@ ui.raid.lab_locks_all	All three locks are open! Go back to the blast door
 ui.raid.lab_torn_digger	The digger bucket cut this cable. The generator is not here, try another cable
 ui.raid.lab_torn_pole	A pole fell on this cable. Dead end, but someone left a crate
 ui.raid.lab_torn_pit	This cable fell into the pit. No way down, look for another
-ui.raid.lab_lift	A freight lift. The shaft goes deep, but the cabin does not respond
+ui.raid.lab_floor_1	Floor −1. Sector 1: Intake
+ui.raid.lab_floor_2	Floor −2. Sector 2: Living Quarters
+ui.raid.lab_floor_3	Floor −3. Sector 3: Infirmary
+ui.raid.lab_floor_4	Floor −4. Sector 4: Treatment
+ui.raid.lab_floor_5	Floor −5. Sector 5: R-7
+ui.raid.lab_floor_hint	A guardian holds this floor. While it lives, the lift goes no lower
+ui.raid.lab_floor_quiet	The guardian is beaten. Search the rooms or ride on down
+ui.raid.lab_floor_clear	The floor is clear! Go back to the lift: it can go lower now, and it will remember that for later raids
+ui.raid.lab_floor_clear_home	The floor is clear! The lift will take you home
+ui.raid.lift_title	FREIGHT LIFT
+ui.raid.lift_note	The old lift only goes down, or straight up and home. Your backpack, ammo and health stay as they are.
+ui.raid.lift_note_top	Every floor has a guardian. Beat it to open the next floor down. On the way back the lift goes straight home.
+ui.raid.lift_home	Up and home to the farm
+ui.raid.lift_here	You are here
+ui.raid.lift_passed	Going up, the lift goes straight home
+ui.raid.lift_boss	Beat the guardian of floor −{0} first
+ui.raid.lift_closed	The shaft is blocked
+ui.raid.lift_no_card	The freight lift is locked. The Head of Security has the card
+ui.raid.lift_wait	Lift… {0}
+ui.raid.lab_cases	Suitcases queue all the way to the lift. People were told their things would follow
+ui.raid.lab_drawings	Children's drawings. A house, a family holding hands. And a green man behind bars
+ui.raid.lab_tables	The tables are laid for lunch. No one ever sat down
+ui.map.legend.lab_lift	Freight lift
+ui.map.zone.f1_lift	Lift
+ui.map.zone.f1_check	Inspection
+ui.map.zone.f1_wash	Decontamination
+ui.map.zone.f1_drums	Drum storage
+ui.map.zone.f1_lifters	Forklifts
+ui.map.zone.f1_store	Main warehouse
+ui.map.zone.f2_lift	Lift
+ui.map.zone.f2_lounge	Lounge
+ui.map.zone.f2_gym	Gym
+ui.map.zone.f2_beds	Bedrooms
+ui.map.zone.f2_kitchen	Kitchen
+ui.map.zone.f2_canteen	Canteen
+tutorial.tip_lab_brute.task	Floor guardian: the Brute
+tutorial.tip_lab_brute.hint	He is smaller and weaker than the one at the junkyard, but just as fast. Shoot his legs: it hurts more and makes him limp.\nA red circle on the floor means a crate is coming, so run. If he lifts a foot near you, jump well clear.
+tutorial.tip_lab_brute.remind	Brute: shoot his legs and leave the red circles
+tutorial.tip_lab_butcher.task	Floor guardian: the Butcher
+tutorial.tip_lab_butcher.hint	He is smaller than the one at the meat plant and his armor is half as thick, but he runs just as fast. Stand in front of a pillar and jump aside when a red strip lights up. He crashes, and for a couple of seconds his armor does not hold: shoot!
+tutorial.tip_lab_butcher.remind	Lure the Butcher into a pillar: while he is dizzy, armor won't save him
+tutorial.tip_lab_butcher.stunned	Stunned! His armor is down, shoot!
 ui.map.legend.lab_power	Generator
 ui.map.legend.lab_switch	Switch
 ui.map.zone.lab_gate	Blast door

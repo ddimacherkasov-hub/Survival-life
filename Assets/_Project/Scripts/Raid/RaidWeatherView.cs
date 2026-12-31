@@ -73,7 +73,7 @@ namespace SurvivalLife.Raid
             }
             GameSession session = GameSession.Instance;
             RaidCondition condition = session.CurrentCondition;
-            if (condition.IsPlain)
+            if (condition.IsPlain || FindAnyObjectByType<LowerLevel>() is { Whole: true }) // под землёй ни дождя, ни ночи
             {
                 RaidNotice.Show(DangerNotice(), NoticeSeconds); // уровень I — пусто, надписи не будет
                 return;

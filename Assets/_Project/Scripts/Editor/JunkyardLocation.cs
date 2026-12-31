@@ -850,7 +850,13 @@ namespace SurvivalLife.EditorTools
                 ("ammo_shotgun", 8, 16, 0.7f), ("ammo_rifle_ap", 8, 15, 0.6f), ("ammo_pistol_ap", 12, 24, 0.6f),
                 ("medkit", 1, 1, 0.5f), ("grenade", 1, 2, 0.4f),
                 ("rifle_fragment", 1, 2, 0.4f), ("shotgun", 1, 1, 0.35f));
+            return MakeBossBrute(ctx, data, loot, "junkyard", new Vector3(0f, 0f, BruteSpawnZ), ctx.Items.GetById("radio_power_unit"), // = Data/Locations/L_Junkyard.asset
+                AssetDatabase.LoadAssetAtPath<GameObject>(JunkMachFolder + "BruteScrap.prefab"));
+        }
 
+        /// <summary>Бугай с любыми числами и местом: на Свалке он хозяин, в «Карьере-4» — страж этажа. debris — что он швыряет.</summary>
+        private static BossBase MakeBossBrute(BossContext ctx, ZombieData data, LootTable loot, string locationId, Vector3 at, ItemData radioPart, GameObject debris)
+        {
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Brute", data.bodyColor);
             Material armMat = GetOrCreateMaterial("Boss_Brute_Arms", data.armColor);
@@ -859,7 +865,7 @@ namespace SurvivalLife.EditorTools
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
             var boss = new GameObject("Boss_Brute");
-            boss.transform.position = new Vector3(0f, s, BruteSpawnZ);
+            boss.transform.position = new Vector3(at.x, s, at.z);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // смотрит на вход
             var capsule = boss.AddComponent<CapsuleCollider>();
             capsule.radius = 0.55f * s;
@@ -904,14 +910,13 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(brute);
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("nameKey").stringValue = data.nameKey;
-            so.FindProperty("locationId").stringValue = "junkyard"; // = Data/Locations/L_Junkyard.asset
+            so.FindProperty("locationId").stringValue = locationId;
             so.FindProperty("lootTable").objectReferenceValue = loot;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
-            so.FindProperty("radioPart").objectReferenceValue = ctx.Items.GetById("radio_power_unit");
+            so.FindProperty("radioPart").objectReferenceValue = radioPart;
             so.FindProperty("telegraphMaterial").objectReferenceValue = telegraphMat;
             so.FindProperty("debrisMaterial").objectReferenceValue = debrisMat;
-            so.FindProperty("debrisModel").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<GameObject>(JunkMachFolder + "BruteScrap.prefab");
+            so.FindProperty("debrisModel").objectReferenceValue = debris;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return brute;

@@ -68,7 +68,8 @@ namespace SurvivalLife.Raid
         {
             GameObject player = GameObject.FindWithTag("Player");
             var loaded = Resources.Load<RaidEventSettings>(RaidEventSettings.ResourcePath);
-            if (player == null || loaded == null || !scene.name.StartsWith(RaidScenePrefix, StringComparison.Ordinal))
+            if (player == null || loaded == null || !scene.name.StartsWith(RaidScenePrefix, StringComparison.Ordinal)
+                || FindAnyObjectByType<LabFloor>() != null) // под землю ни ящик с неба, ни Дорожник не попадут
             {
                 return;
             }

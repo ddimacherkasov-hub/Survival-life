@@ -58,7 +58,7 @@ namespace SurvivalLife.EditorTools
             string sceneName = scene.name;
             Render(scenePath, $"{Folder}/{sceneName}.jpg", Object.FindAnyObjectByType<RuntimeNavMeshBaker>().Area);
             LowerLevel lower = Object.FindAnyObjectByType<LowerLevel>();
-            if (lower != null)
+            if (lower != null && !lower.Whole)
             {
                 Render(scenePath, $"{Folder}/{sceneName}{LowerLevel.PictureSuffix}.jpg", lower.Area); // у подземелья свой снимок
             }

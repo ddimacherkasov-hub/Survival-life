@@ -50,6 +50,8 @@ namespace SurvivalLife.Raid
         [SerializeField] private string firstKey = "ui.raid.lower_first", againKey = "ui.raid.lower_again";
         [Tooltip("Счётчик спусков в сохранениях, не менять")]
         [SerializeField] private string stat = StatDown;
+        [Tooltip("Под землёй вся сцена (этажи «Карьера-4»): наверх здесь не выйти, карта одна, дождя и ночи нет")]
+        [SerializeField] private bool whole;
 
         private Transform hero;
         private NightLamps lamps;
@@ -74,6 +76,8 @@ namespace SurvivalLife.Raid
         public bool IsBelow { get; private set; }
         public Bounds Area => area;
         public Way[] Ways => ways;
+        /// <summary>Вся сцена под землёй: погоды и времени суток здесь нет.</summary>
+        public bool Whole => whole;
 
         private void Start()
         {
@@ -82,6 +86,11 @@ namespace SurvivalLife.Raid
             view = Camera.main;
             lamps = FindAnyObjectByType<NightLamps>();
             powers = FindObjectsByType<LowerPower>();
+            if (whole)
+            {
+                ShowBottom();
+                return;
+            }
             foreach (Way way in ways)
             {
                 Way chosen = way;
@@ -369,6 +378,10 @@ namespace SurvivalLife.Raid
 
         private void SwapMap(bool below)
         {
+            if (whole)
+            {
+                return; // карта у сцены одна
+            }
             if (map == null)
             {
                 map = FindAnyObjectByType<RaidMap>();
@@ -422,6 +435,15 @@ namespace SurvivalLife.Raid
             ways = all;
             area = whole;
             return this;
+        }
+
+        /// <summary>Под землёй вся сцена; air — рассеянный свет, доля дневного.</summary>
+        public void SetWholeInEditor(GameObject solid, Bounds all, Color air)
+        {
+            beyond = solid;
+            area = all;
+            dark = air;
+            whole = true;
         }
 
         public void SetWordsInEditor(string first, string again, string counter)

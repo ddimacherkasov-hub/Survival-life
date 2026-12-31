@@ -50,7 +50,7 @@ namespace SurvivalLife.UI
             {
                 float plate = tutorial != null ? tutorial.PlateBottom : 0f; // под табличкой обучения, а не за ней
                 text.rectTransform.anchoredPosition = new Vector2(0f, -Mathf.Max(Top, plate));
-                text.text = Loc.Format("ui.raid.extracting", zone.TimeLeft.ToString("0.0"));
+                text.text = Loc.Format(zone.WaitKey, zone.TimeLeft.ToString("0.0"));
             }
         }
     }

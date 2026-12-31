@@ -65,6 +65,7 @@ namespace SurvivalLife.Raid
         private void Awake()
         {
             choice = gameObject.AddComponent<ExitChoiceWindow>();
+            dangerShown = FindAnyObjectByType<LabFloor>() != null; // на этажах «Карьера-4» выход один — лифт, и говорит о нём сам этаж
         }
 
         private void Update()
@@ -193,6 +194,12 @@ namespace SurvivalLife.Raid
         /// <summary>Герой дождался выхода. Есть куда ещё пойти — спросить; нет — сразу домой.</summary>
         public static void Leave(ExtractionZone zone)
         {
+            LabFloor floor = FindAnyObjectByType<LabFloor>();
+            if (floor != null)
+            {
+                floor.AskLift(zone); // под землёй выход — это лифт: домой или ниже
+                return;
+            }
             RaidExits exits = FindAnyObjectByType<RaidExits>();
             List<LocationData> targets = GameSession.Instance.TravelTargets();
             if (exits == null || targets.Count == 0)

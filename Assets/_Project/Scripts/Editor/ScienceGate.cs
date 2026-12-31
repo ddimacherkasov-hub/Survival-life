@@ -182,7 +182,11 @@ namespace SurvivalLife.EditorTools
             s.Crate(6.6f, -11.6f);
             s.Crate(6.6f, -3f);
             s.Free.Add(LabAirlock);
-            LabNotice(s, "LabLift", V(0f, 0f, -2.4f), 2.6f, "ui.raid.lab_lift");
+            var lift = new GameObject("LabLift");
+            lift.transform.SetParent(s.Environment, false);
+            lift.transform.position = V(0f, 0f, 0.4f);
+            lift.AddComponent<HoldSpot>().SetupInEditor(1.6f, 1.9f, 2.6f, 0f, true, 3.4f);
+            lift.AddComponent<LabLift>();
         }
 
         /// <summary>Гермодверь: створки, засовы, лампы, маяки, крыша шлюза, пар и ведущий.</summary>

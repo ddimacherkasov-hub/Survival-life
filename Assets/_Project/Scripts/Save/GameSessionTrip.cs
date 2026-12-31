@@ -61,7 +61,26 @@ namespace SurvivalLife.Save
                 return false;
             }
             AddStat(StatRaidsSurvivedAtPrefix + currentLocationId, 1, false); // отсюда герой ушёл живым
+            KeepTrip(trip);
+            currentLocationId = location.id;
+            currentDanger = TravelDanger(location);
+            Save();
+            SceneManager.LoadScene(location.sceneName);
+            return true;
+        }
 
+        /// <summary>
+        /// Лифт «Карьера-4»: другой этаж — другая сцена той же локации. Рейд, погода и уровень опасности остаются прежними.
+        /// </summary>
+        public void RideLift(string scene, RaidTrip trip)
+        {
+            KeepTrip(trip);
+            Save();
+            LoadRaidScene(scene);
+        }
+
+        private void KeepTrip(RaidTrip trip)
+        {
             // Закроют игру посреди похода — останется то же, что при гибели, но уже из нынешнего рюкзака
             var left = new List<ItemStack>();
             foreach (ItemStack stack in trip.Items)
@@ -74,12 +93,35 @@ namespace SurvivalLife.Save
             KeepForDeath(left, trip.Safe);
 
             pendingTrip = trip;
-            currentLocationId = location.id;
-            currentDanger = TravelDanger(location);
-            Save();
-            SceneManager.LoadScene(location.sceneName);
-            return true;
         }
+
+        /// <summary>Есть ли такая сцена рейда. В редакторе годится и та, которой ещё нет в списке сцен игры.</summary>
+        public static bool HasRaidScene(string scene)
+        {
+#if UNITY_EDITOR
+            if (System.IO.File.Exists(ScenePath(scene)))
+            {
+                return true;
+            }
+#endif
+            return Application.CanStreamedLevelBeLoaded(scene);
+        }
+
+        private static void LoadRaidScene(string scene)
+        {
+#if UNITY_EDITOR
+            if (!Application.CanStreamedLevelBeLoaded(scene))
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(ScenePath(scene), new LoadSceneParameters(LoadSceneMode.Single));
+                return;
+            }
+#endif
+            SceneManager.LoadScene(scene);
+        }
+
+#if UNITY_EDITOR
+        private static string ScenePath(string scene) => "Assets/_Project/Scenes/" + scene + ".unity";
+#endif
 
         /// <summary>Забрать принесённое с прошлой локации — один раз, при загрузке новой. null — рейд начат с базы.</summary>
         public RaidTrip TakeTrip()

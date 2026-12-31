@@ -27,6 +27,8 @@ namespace SurvivalLife.Enemies
         [SerializeField] private string nameKey = "enemy.boss.name";
         [Tooltip("id локации (LocationData.id) — после убийства босс отмечается побеждённым (вылазки выживших)")]
         [SerializeField] private string locationId;
+        [Tooltip("Босс этажа, а не хозяин локации: победа идёт только в его счётчик (boss_kills:<id>), локация пройденной не становится")]
+        [SerializeField] private bool guardsFloor;
 
         [Header("Пробуждение")]
         [SerializeField] private float wakeRadius = 16f;
@@ -74,7 +76,7 @@ namespace SurvivalLife.Enemies
         public virtual string DefeatedTextKey => "ui.boss.defeated";
 
         /// <summary>Отмечать ли локацию «босс побеждён» (MarkBossDefeated). Главаря рейдеров — нет: он возвращается.</summary>
-        protected virtual bool MarksLocationDefeated => true;
+        protected virtual bool MarksLocationDefeated => !guardsFloor;
 
         public event Action Awakened;
         public event Action Enraged;
