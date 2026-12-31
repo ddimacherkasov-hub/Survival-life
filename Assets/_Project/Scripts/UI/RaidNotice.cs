@@ -12,9 +12,11 @@ namespace SurvivalLife.UI
         private const float ShowSeconds = 3.5f;
         private const float FadeSeconds = 0.5f;
         private const float HomeTop = 150f;
+        private const float OpeningSeconds = 4.5f;
 
         private Text label;
         private float hideAt;
+        private float openingUntil;
         private readonly System.Collections.Generic.HashSet<string> told = new System.Collections.Generic.HashSet<string>(); // что уже объяснили в этом рейде
 
         /// <summary>Показать надпись (уже переведённый текст: Loc.Get).</summary>
@@ -32,6 +34,27 @@ namespace SurvivalLife.UI
             notice.label.text = message;
             notice.hideAt = Time.unscaledTime + seconds;
             notice.gameObject.SetActive(true);
+        }
+
+        /// <summary>Первая надпись рейда: погода и уровень опасности. Подсказки у входа ждут, пока её прочтут (<see cref="IsOpening"/>).</summary>
+        public static void ShowOpening(string message, float seconds)
+        {
+            Show(message, seconds);
+            RaidNotice notice = string.IsNullOrEmpty(message) ? null : FindAnyObjectByType<RaidNotice>(FindObjectsInactive.Include);
+            if (notice != null)
+            {
+                notice.openingUntil = Time.unscaledTime + Mathf.Min(seconds, OpeningSeconds);
+            }
+        }
+
+        /// <summary>Ещё читают первую надпись рейда.</summary>
+        public static bool IsOpening
+        {
+            get
+            {
+                RaidNotice notice = FindAnyObjectByType<RaidNotice>();
+                return notice != null && Time.unscaledTime < notice.openingUntil;
+            }
         }
 
         /// <summary>

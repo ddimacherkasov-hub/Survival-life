@@ -23,6 +23,7 @@ namespace SurvivalLife.Raid
         private Transform hero;
         private int next;
         private float nextAt;
+        private bool noticed;
 
         private void Start()
         {
@@ -40,7 +41,8 @@ namespace SurvivalLife.Raid
             {
                 Vector3 away = hero.position - transform.position;
                 away.y = 0f;
-                if (away.sqrMagnitude > reach * reach)
+                noticed |= away.sqrMagnitude <= reach * reach;
+                if (!noticed || RaidNotice.IsOpening) // у самого входа — после надписи о погоде и уровне опасности
                 {
                     return;
                 }

@@ -59,6 +59,7 @@ namespace SurvivalLife.Enemies
 
         private List<ZombieAI>[] zoneAlive;
         private float[] nextRefill;
+        private int[] crowd; // сколько зомби положено каждой зоне в этом рейде
         private readonly Dictionary<ZombieAI, float> awakeUntil = new Dictionary<ZombieAI, float>();
         private Transform player;
         private float nextCheck;
@@ -100,10 +101,11 @@ namespace SurvivalLife.Enemies
             zoneAlive = new List<ZombieAI>[zones.Length + 1]; // последний — гости события, у них зоны нет
             zoneAlive[zones.Length] = new List<ZombieAI>();
             nextRefill = new float[zones.Length];
+            crowd = Share(zones, populationMultiplier * RaidConditions.Zombies * RaidDanger.Zombies);
             for (int i = 0; i < zones.Length; i++)
             {
                 zoneAlive[i] = new List<ZombieAI>();
-                int target = Population(zones[i]);
+                int target = crowd[i];
                 int guard = 0;
                 while (zoneAlive[i].Count < target && guard++ < 50)
                 {
@@ -125,7 +127,7 @@ namespace SurvivalLife.Enemies
             for (int i = 0; i < zones.Length; i++)
             {
                 zoneAlive[i].RemoveAll(z => z == null || z.IsDead);
-                int missing = Population(zones[i]) - zoneAlive[i].Count;
+                int missing = crowd[i] - zoneAlive[i].Count;
                 if (missing <= 0)
                 {
                     nextRefill[i] = Time.time + refillDelay;
@@ -161,7 +163,23 @@ namespace SurvivalLife.Enemies
         /// <summary>Здесь сегодня людно: во столько раз больше обычного. Звать до начала рейда (Awake или ранний Start).</summary>
         public void Crowd(float times) => populationMultiplier *= times;
 
-        private int Population(Zone zone) => Mathf.RoundToInt(zone.population * populationMultiplier * RaidConditions.Zombies * RaidDanger.Zombies);
+        /// <summary>
+        /// Сколько зомби в каждой зоне. Дробный остаток переходит в следующую: иначе прибавка ночи и уровня опасности
+        /// в зонах по 1–3 зомби терялась бы при округлении (Научный комплекс на уровне II был так же пуст, как на I).
+        /// </summary>
+        public static int[] Share(Zone[] zones, float times)
+        {
+            var shares = new int[zones.Length];
+            float want = 0f;
+            int given = 0;
+            for (int i = 0; i < zones.Length; i++)
+            {
+                want += zones[i].population * times;
+                shares[i] = Mathf.Max(0, Mathf.FloorToInt(want + 0.5001f) - given);
+                given += shares[i];
+            }
+            return shares;
+        }
 
         private bool PlayerFarFrom(Zone zone)
         {

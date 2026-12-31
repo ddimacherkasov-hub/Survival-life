@@ -2843,6 +2843,7 @@ ui.raid.lab_floor_3	Floor −3. Sector 3: Infirmary
 ui.raid.lab_floor_4	Floor −4. Sector 4: Treatment
 ui.raid.lab_floor_5	Floor −5. Sector 5: R-7
 ui.raid.lab_floor_hint	A guardian holds this floor. While it lives, the lift goes no lower
+ui.raid.lab_floor_back	The floor guardian is back, but the lift already goes lower without a fight. Beating it gives loot and XP
 ui.raid.lab_floor_quiet	The guardian is beaten. Search the rooms or ride on down
 ui.raid.lab_floor_clear	The floor is clear! Go back to the lift: it can go lower now, and it will remember that for later raids
 ui.raid.lab_floor_clear_home	The floor is clear! The lift will take you home

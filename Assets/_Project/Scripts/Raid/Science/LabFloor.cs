@@ -1,4 +1,5 @@
 using System.Collections;
+using SurvivalLife.Core;
 using SurvivalLife.Enemies;
 using SurvivalLife.Localization;
 using SurvivalLife.UI;
@@ -60,9 +61,10 @@ namespace SurvivalLife.Raid
             yield return new WaitForSeconds(DarkSeconds);
             yield return fade.To(0f, LightSeconds);
             Destroy(fade.gameObject);
-            string text = Loc.Get(LabFloors.NameKey(number));
+            string text = Loc.Get(LabFloors.NameKey(number)) + (RaidDanger.Level > 1 ? " · " + RaidDangerText.Number(RaidDanger.Level) : string.Empty);
             bool quiet = boss == null || !boss.gameObject.activeSelf;
-            RaidNotice.Show(text + "\n<size=28>" + Loc.Get(quiet ? "ui.raid.lab_floor_quiet" : number == LabFloors.Count ? "ui.raid.lab_floor_5_hint" : "ui.raid.lab_floor_hint") + "</size>", 7f);
+            RaidNotice.Show(text + "\n<size=28>" + Loc.Get(quiet ? "ui.raid.lab_floor_quiet" : number == LabFloors.Count ? "ui.raid.lab_floor_5_hint" :
+                LabFloors.Beaten(number) ? "ui.raid.lab_floor_back" : "ui.raid.lab_floor_hint") + "</size>", 7f);
         }
 
         private void OnDefeated() => StartCoroutine(TellClear());
