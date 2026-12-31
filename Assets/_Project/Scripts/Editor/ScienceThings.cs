@@ -73,6 +73,11 @@ namespace SurvivalLife.EditorTools
                     case "Armchair": return V(1.15f, 0.85f, 1.05f);
                     case "Tv": return V(1.9f, 1.5f, 0.55f);
                     case "PingPong": return V(2.75f, 0.85f, 1.55f);
+                    case "MonitorWall": return V(6.2f, 3.1f, 0.8f);
+                    case "OfficeChair": return V(0.7f, 1f, 0.7f);
+                    case "WarpDoor": return V(4.8f, 3.4f, 0.7f);
+                    case "GlassWall": return V(4f, 3f, 0.4f);
+                    case "ButtonPost": return V(0.6f, 1.2f, 0.5f);
                     default: return Vector3.zero; // коврики, рисунки, рамки
                 }
             }
@@ -236,6 +241,90 @@ namespace SurvivalLife.EditorTools
                         for (int i = 0; i < 6; i++)
                             Flat(C(0.10f, 0.10f, 0.12f), -0.36f + i * 0.14f, 0.03f, -0.335f + i * 0.14f, 0.58f, 0.010f);
                         break;
+                    case "MonitorWall": // пост наблюдения: сами экраны светятся, их ставит FurnishFloor3
+                        B(dark, -3.1f, 0f, -0.1f, 3.1f, 3.1f, 0.4f);
+                        B(steel, -3.15f, 0.72f, -0.55f, 3.15f, 0.82f, 0.1f);
+                        B(C(0.30f, 0.33f, 0.35f), -3.1f, 0f, -0.4f, 3.1f, 0.72f, -0.1f);
+                        for (int i = 0; i < 12; i++) // ручки и лампочки на пульте
+                            B(i % 4 == 1 ? C(0.86f, 0.16f, 0.10f) : i % 3 == 0 ? brass : white, -2.9f + i * 0.5f, 0.82f, -0.42f, -2.78f + i * 0.5f, 0.88f, -0.3f);
+                        for (int i = 0; i < 4; i++)
+                            for (int k = 0; k < 2; k++)
+                                B(black, -3.02f + i * 1.53f, 0.98f + k * 1.04f, -0.2f, -1.57f + i * 1.53f, 1.94f + k * 1.04f, -0.1f);
+                        break;
+                    case "OfficeChair":
+                        T(dark, 0.05f, 8, V(0f, 0.1f, 0f), V(0f, 0.48f, 0f));
+                        for (int i = 0; i < 5; i++)
+                        {
+                            float a = i * Mathf.PI * 0.4f;
+                            T(dark, 0.035f, 6, V(0f, 0.11f, 0f), V(Mathf.Sin(a) * 0.32f, 0.05f, Mathf.Cos(a) * 0.32f));
+                        }
+                        B(C(0.24f, 0.29f, 0.33f), -0.28f, 0.48f, -0.28f, 0.28f, 0.58f, 0.26f);
+                        B(C(0.24f, 0.29f, 0.33f), -0.25f, 0.66f, 0.2f, 0.25f, 1.16f, 0.28f);
+                        B(dark, -0.05f, 0.5f, 0.26f, 0.05f, 0.8f, 0.31f);
+                        break;
+                    case "WarpDoor": // выгнутая дверь: из щели тянутся руки
+                        B(C(0.40f, 0.41f, 0.40f), -2.4f, 0f, -0.3f, -1.8f, 3.4f, 0.35f);
+                        B(C(0.40f, 0.41f, 0.40f), 1.8f, 0f, -0.3f, 2.4f, 3.4f, 0.35f);
+                        B(C(0.40f, 0.41f, 0.40f), -2.4f, 2.9f, -0.3f, 2.4f, 3.4f, 0.35f);
+                        for (int i = 0; i < 8; i++)
+                            B(i % 2 == 0 ? C(0.90f, 0.68f, 0.14f) : black, -1.8f + i * 0.45f, 2.95f, -0.33f, -1.35f + i * 0.45f, 3.2f, -0.29f);
+                        B(black, -1.8f, 0f, 0.1f, 1.8f, 2.9f, 0.3f);
+                        foreach (float side in new[] { -1f, 1f }) // створки выдавило наружу: у щели дальше всего
+                        {
+                            Color leaf = C(0.44f, 0.20f, 0.16f), edge = C(0.30f, 0.14f, 0.12f);
+                            float[] far = { 0.02f, -0.12f, -0.30f, -0.44f }, at = { 1.8f, 1.25f, 0.7f, 0.24f };
+                            for (int i = 0; i < 3; i++)
+                                for (int k = 0; k < 3; k++)
+                                {
+                                    float y0 = k * 0.96f, y1 = y0 + 0.96f, b0 = Mathf.Sin((k + 0.02f) / 3f * Mathf.PI), b1 = Mathf.Sin((k + 0.98f) / 3f * Mathf.PI);
+                                    float In(int c, float b) => 0.02f + (far[c] - 0.02f) * (0.35f + 0.65f * b);
+                                    Vector3 p0 = V(side * at[i], y0, In(i, b0)), p1 = V(side * at[i], y1, In(i, b1)), p2 = V(side * (at[i + 1] - b1 * 0.05f), y1, In(i + 1, b1)), p3 = V(side * (at[i + 1] - b0 * 0.05f), y0, In(i + 1, b0));
+                                    m.Tint = (i + k) % 2 == 0 ? leaf : leaf * 0.9f;
+                                    m.Quad(p0, p1, p2, p3, Vector3.back);
+                                    if (i == 2)
+                                    {
+                                        m.Tint = edge;
+                                        m.Quad(p3, p2, p2 + V(0f, 0f, 0.3f), p3 + V(0f, 0f, 0.3f), V(-side, 0f, 0f));
+                                    }
+                                }
+                        }
+                        foreach (float y in new[] { 0.62f, 2.34f }) // заварили снаружи
+                            T(C(0.48f, 0.30f, 0.18f), 0.06f, 6, V(-1.95f, y - 0.1f, -0.34f), V(-0.4f, y, -0.6f), V(0.4f, y + 0.06f, -0.6f), V(1.95f, y + 0.14f, -0.34f));
+                        Arm(1.86f, -0.08f, -0.46f, 1.62f, 1.05f);
+                        Arm(1.62f, 0.10f, 0.42f, 1.30f, 1.18f);
+                        Arm(1.36f, -0.06f, -0.22f, 0.92f, 1.28f);
+                        Arm(1.10f, 0.08f, 0.52f, 0.72f, 0.98f);
+                        Arm(2.10f, 0.02f, 0.18f, 2.16f, 1.02f);
+                        break;
+                    case "GlassWall": // рама: само стекло прозрачное, его ставит LabGlass
+                        B(C(0.36f, 0.40f, 0.42f), -2f, 0f, -0.2f, 2f, 0.85f, 0.2f);
+                        B(steel, -2f, 0.85f, -0.24f, 2f, 0.95f, 0.24f);
+                        B(C(0.36f, 0.40f, 0.42f), -2f, 2.75f, -0.2f, 2f, 3.05f, 0.2f);
+                        foreach (float x in new[] { -2f, -0.05f, 1.9f })
+                            B(steel, x, 0.95f, -0.12f, x + 0.1f, 2.75f, 0.12f);
+                        for (int i = 0; i < 8; i++)
+                            B(i % 2 == 0 ? C(0.90f, 0.68f, 0.14f) : black, -2f + i * 0.5f, 0.55f, -0.215f, -1.5f + i * 0.5f, 0.74f, -0.2f);
+                        break;
+                    case "Hand": // отпечаток на стекле: ладонь и смазанный след вниз
+                        Flat(C(0.42f, 0.05f, 0.04f), -0.07f, 0f, 0.07f, 0.14f);
+                        for (int i = 0; i < 4; i++)
+                            Flat(C(0.42f, 0.05f, 0.04f), -0.072f + i * 0.038f, 0.14f, -0.044f + i * 0.038f, 0.23f + (i == 1 || i == 2 ? 0.03f : 0f));
+                        Flat(C(0.42f, 0.05f, 0.04f), 0.07f, 0.05f, 0.13f, 0.08f);
+                        Flat(C(0.34f, 0.05f, 0.04f), -0.05f, -0.34f, 0.03f, 0f, 0.002f);
+                        break;
+                    case "ButtonPost": // та самая красная кнопка
+                        B(C(0.30f, 0.33f, 0.35f), -0.28f, 0f, -0.2f, 0.28f, 1.0f, 0.22f);
+                        B(C(0.90f, 0.68f, 0.14f), -0.3f, 1.0f, -0.24f, 0.3f, 1.08f, 0.24f);
+                        T(C(0.92f, 0.12f, 0.08f), 0.17f, 14, V(0f, 1.08f, 0f), V(0f, 1.2f, 0f));
+                        B(C(0.70f, 0.82f, 0.84f), -0.26f, 1.08f, 0.2f, 0.26f, 1.5f, 0.24f); // колпак откинут
+                        break;
+                    case "Grate": // решётчатый пол, под ним темно
+                        B(C(0.05f, 0.06f, 0.06f), -2f, 0f, -1f, 2f, 0.012f, 1f);
+                        for (int i = 0; i <= 16; i++)
+                            B(C(0.44f, 0.46f, 0.46f), -2f + i * 0.245f, 0.012f, -1f, -1.93f + i * 0.245f, 0.05f, 1f);
+                        foreach (float z in new[] { -1f, -0.04f, 0.92f })
+                            B(C(0.36f, 0.38f, 0.38f), -2f, 0.02f, z, 2f, 0.055f, z + 0.08f);
+                        break;
                     case "CrateChunk": // груз, который швыряет Бугай: середина в нуле
                         m.Tint = C(0.58f, 0.42f, 0.25f);
                         m.Box(V(-0.46f, -0.46f, -0.46f), V(0.46f, 0.46f, 0.46f), true);
@@ -252,6 +341,21 @@ namespace SurvivalLife.EditorTools
                 }
                 return m;
 
+                // Рука из щели: плечо внутри, локоть, кисть с растопыренными пальцами
+                void Arm(float y, float x, float toX, float toY, float reach)
+                {
+                    Color skin = C(0.52f, 0.58f, 0.46f), sleeve = C(0.70f, 0.70f, 0.66f);
+                    Vector3 from = V(x, y, 0.1f), hand = V(toX, toY, -0.3f - reach * 0.75f), elbow = Vector3.Lerp(from, hand, 0.5f) + V(0f, -0.10f, 0f), way = (hand - elbow).normalized;
+                    T(sleeve, 0.075f, 7, from, elbow);
+                    T(skin, 0.05f, 7, elbow - way * 0.03f, hand);
+                    T(skin, 0.065f, 7, hand - way * 0.02f, hand + way * 0.10f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        Vector3 root = hand + way * 0.09f + V((i - 1.5f) * 0.032f, 0f, 0f), mid = root + way * 0.08f + V((i - 1.5f) * 0.02f, 0.03f, 0f);
+                        T(skin, 0.016f, 5, root, mid, mid + way * 0.05f + V(0f, -0.05f, 0f));
+                    }
+                    T(skin, 0.018f, 5, hand + V(0.05f, 0f, 0f), hand + way * 0.05f + V(0.12f, 0.02f, 0f));
+                }
                 void Case(Color skin, Color strap, float half, float h)
                 {
                     B(skin, -half, 0f, -0.13f, half, h, 0.13f);
@@ -290,6 +394,73 @@ namespace SurvivalLife.EditorTools
                     m.Quad(V(x0, y0, -0.004f), V(x - 0.02f, y1, -0.004f), V(x + 0.02f, y1, -0.004f), V(x1, y0, -0.004f), Vector3.back);
                 }
             }
+        }
+
+        /// <summary>Прозрачное стекло в раме GlassWall, лицом на юг.</summary>
+        private static void LabGlass(LabRig r, float x, float z)
+        {
+            r.Things.Put("GlassWall", x, z);
+            string path = LabFloorsFolder + "M_LabGlass.mat";
+            var glass = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!glass)
+            {
+                glass = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent };
+                glass.SetFloat("_Surface", 1f);
+                glass.SetFloat("_ZWrite", 0f);
+                glass.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                glass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                glass.SetOverrideTag("RenderType", "Transparent");
+                glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                AssetDatabase.CreateAsset(glass, path);
+            }
+            glass.SetColor("_BaseColor", new Color(0.52f, 0.72f, 0.74f, 0.20f));
+            GameObject pane = CreateBox("Glass", new Vector3(x, 1.85f, z), new Vector3(3.8f, 1.8f, 0.04f), glass, r.Site.Root);
+            Object.DestroyImmediate(pane.GetComponent<Collider>());
+            pane.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>Отстойник: бетонный борт и кислота внутри. Зайти нельзя, стрелять поверх можно.</summary>
+        private static void LabBasin(LabRig r, float x, float z, float width, float depth)
+        {
+            WorksSite s = r.Site;
+            string name = "Basin_" + width.ToString("0") + "x" + depth.ToString("0");
+            float w = width * 0.5f, d = depth * 0.5f;
+            const float rim = 0.45f, high = 0.7f;
+            var m = new SlabMesh { Grounded = false, Tint = new Color(0.50f, 0.52f, 0.49f) };
+            m.Box(new Vector3(-w, 0f, -d), new Vector3(w, high, -d + rim));
+            m.Box(new Vector3(-w, 0f, d - rim), new Vector3(w, high, d));
+            m.Box(new Vector3(-w, 0f, -d + rim), new Vector3(-w + rim, high, d - rim));
+            m.Box(new Vector3(w - rim, 0f, -d + rim), new Vector3(w, high, d - rim));
+            for (int i = 0; i * 1f + 0.5f < width; i++) // жёлтая кромка пунктиром
+            {
+                m.Tint = i % 2 == 0 ? new Color(0.90f, 0.68f, 0.14f) : new Color(0.12f, 0.12f, 0.12f);
+                m.Box(new Vector3(-w + i, high - 0.18f, -d - 0.015f), new Vector3(Mathf.Min(w, -w + i + 1f), high + 0.01f, -d + 0.06f));
+            }
+            GameObject body = LabModel(s.Root, name, m.Save(LabFloorsFolder + name + ".asset"), LabMaterial("M_LabPaint.mat", null));
+            body.transform.position = new Vector3(x, 0f, z);
+
+            string path = LabFloorsFolder + name + "_Acid.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (!mesh)
+                AssetDatabase.CreateAsset(mesh = new Mesh(), path);
+            mesh.Clear();
+            mesh.name = name + "_Acid";
+            var half = new Vector2(w - rim, d - rim);
+            Vector2[] corners = { new Vector2(-half.x, -half.y), new Vector2(-half.x, half.y), new Vector2(half.x, half.y), new Vector2(half.x, -half.y) };
+            mesh.SetVertices(System.Array.ConvertAll(corners, c => new Vector3(c.x, 0f, c.y)));
+            mesh.SetUVs(0, corners);
+            mesh.SetUVs(1, new[] { half, half, half, half });
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            GameObject sheet = LabModel(s.Root, name + "_Acid", mesh, AssetDatabase.LoadAssetAtPath<Material>(PlantFolder + "M_PlantAcid.mat"));
+            sheet.transform.position = new Vector3(x, 0.46f, z);
+            sheet.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            HospSupport(s.Solids, new Vector3(x, high * 0.5f, z), new Vector3(width, high, depth));
+            s.Take("Отстойник", new Rect(x - w, z - d, width, depth));
+            s.Lit(new Vector3(x, 0.9f, z), 6.5f, new Color(0.45f, 1f, 0.35f) * 0.55f, 9, false);
+            s.Air("FX_WorksHaze", x, 0.5f, z, true);
         }
 
         /// <summary>Ящик, который швыряет Бугай «Карьера-4»: префаб без коллайдера.</summary>

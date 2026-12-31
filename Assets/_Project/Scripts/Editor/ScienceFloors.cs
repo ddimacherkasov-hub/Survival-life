@@ -34,6 +34,8 @@ namespace SurvivalLife.EditorTools
             public Color Lamp;
             public (float x, float wall)[] Lamps;                 // над чем висит: x и z северной стены комнаты
             public (float wall, float z)[] SideLamps;             // то же на восточных стенах: коридор
+            public (float x, float wall)[] RedLamps = new (float, float)[0]; // аварийные: красные, моргают
+            public string[] Zombies = { "walker", "runner" };
             public System.Action<LabRig> Furnish;
             public System.Func<BossContext, BossBase> Boss;
             public ZombieZoneSpawner.Zone[] Zones;
@@ -127,7 +129,7 @@ namespace SurvivalLife.EditorTools
                 RaiderAmbush = false,
                 RescueChance = 0f,
                 SpawnPoints = new Vector3[0],
-                ZombieIds = new[] { "walker", "runner" },
+                ZombieIds = f.Zombies,
                 Zones = f.Zones,
                 BuildBoss = ctx => FinishStorey(f, ctx),
                 NavMeshCenter = new Vector3(0f, 0f, FloorDeep * 0.5f),
@@ -183,7 +185,15 @@ namespace SurvivalLife.EditorTools
                 s.Lit(new Vector3(wall - 0.75f, 2.85f, z), 13f, f.Lamp, 9, false);
             }
 
+            foreach (var (x, wall) in f.RedLamps)
+            {
+                MilBulb(lamps, new Vector3(x, 2.95f, wall - 0.5f), new Vector3(0.6f, 0.3f, 0.2f), MilLampRed);
+                s.Lit(new Vector3(x, 2.9f, wall - 0.75f), 9f, new Color(1f, 0.24f, 0.14f) * 0.95f, 9, ++n % 2 == 0);
+            }
+
             f.Furnish(rig);
+            if (s.Puddles.Count > 0)
+                DressToxicPuddles(s, LabFloorsFolder + "Floor" + f.Number + "Puddles.asset");
             rig.PaintFloors();
             StoreyLitter(rig);
             BuildDecalMeshes(environment, rig.Paint.Done().Where(d => FloorArea.Contains(d.Position)).ToList(), LabFloorsFolder + "Floor" + f.Number + "Decals.asset", GroundMaterialAsset(PlantFolder + "M_PlantDecals.mat", "GroundDecal.shader"));
@@ -250,7 +260,7 @@ namespace SurvivalLife.EditorTools
             hard.lineDamage = Mathf.Round(hard.lineDamage * 0.5f);
             AssetDatabase.CreateAsset(hard, hardPath);
             data = Object.Instantiate(source);
-            data.id = id.Replace("LabB", "lab_b"); // LabBrute → lab_brute
+            data.id = "lab_" + id.Substring(3).ToLowerInvariant(); // LabBrute → lab_brute
             data.devName = devName;
             data.maxHealth *= 0.5f; // урон ударов режет hard.damage, attackDamage трогать нельзя: вышла бы четверть
             data.armor = Mathf.Floor(data.armor * 50f + 0.01f) / 100f;

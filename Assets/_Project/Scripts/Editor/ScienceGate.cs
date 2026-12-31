@@ -390,7 +390,7 @@ namespace SurvivalLife.EditorTools
 
         private static void LabNotice(WorksSite s, string name, Vector3 at, float near, params string[] lines)
         {
-            var spot = new GameObject(name);
+            var spot = new GameObject("Notice_" + name); // приставка обязательна: карта подписывает район по имени объекта (RaidMap)
             spot.transform.SetParent(s.Environment, false);
             spot.transform.position = at;
             spot.AddComponent<NoticeSpot>().SetupInEditor(near, 5f, "", "", lines);

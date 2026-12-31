@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f39b28808f4e478f3623ce376385cb, type: 3}
+  m_Name: Z_LabMatriarch
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.ZombieData
+  id: lab_matriarch
+  devName: "\u041C\u0430\u0442\u043A\u0430 \xAB\u041A\u0430\u0440\u044C\u0435\u0440\u0430-4\xBB"
+  nameKey: enemy.boss_matriarch.name
+  maxHealth: 1650
+  aimPriority: 1.5
+  armor: 0.05
+  fireMultiplier: 2
+  acidMultiplier: 0
+  explosiveMultiplier: 1
+  headshotBonus: 1
+  legshotBonus: 1
+  helmet: 0
+  waterSpeed: 0
+  wetFire: 1
+  dryTime: 6
+  turnSpeed: 0
+  suitFront: 0
+  tank: 0
+  bossDifficulty: {fileID: 11400000, guid: 660cbe5b69e3cb34db5d2f8ef55d88d1, type: 2}
+  wanderSpeed: 1
+  investigateSpeed: 1.2
+  chaseSpeed: 1.4
+  sightDistance: 12
+  sightAngle: 120
+  hearingMultiplier: 1
+  attackKind: 1
+  attackRange: 4
+  attackDamage: 20
+  attackCooldown: 2
+  attackWindup: 0
+  projectileSpeed: 12
+  burnOnHitDps: 0
+  burnOnHitDuration: 0
+  lootTable: {fileID: 0}
+  dropChance: 1
+  xpReward: 150
+  spawnWeight: 0
+  bodyColor: {r: 0.62, g: 0.68, b: 0.4, a: 1}
+  armColor: {r: 0.45, g: 0.52, b: 0.25, a: 1}
+  scale: 2.24
+  skin: {fileID: 11400000, guid: 5fef480bf67b0364eaf3f337dc5b2227, type: 2}
+  skinVariants: []
+  locationSkins: []
+  bloodColor: {r: 0.35, g: 0.62, b: 0.08, a: 1}

@@ -2876,6 +2876,34 @@ tutorial.tip_lab_butcher.task	Floor guardian: the Butcher
 tutorial.tip_lab_butcher.hint	He is smaller than the one at the meat plant and his armor is half as thick, but he runs just as fast. Stand in front of a pillar and jump aside when a red strip lights up. He crashes, and for a couple of seconds his armor does not hold: shoot!
 tutorial.tip_lab_butcher.remind	Lure the Butcher into a pillar: while he is dizzy, armor won't save him
 tutorial.tip_lab_butcher.stunned	Stunned! His armor is down, shoot!
+ui.raid.lab_screens	Half the screens still work. They all show the same empty corridor. The one behind you
+ui.raid.lab_warp_door	The door was welded shut from the outside. Something bent it from within, and hands reach through the gap
+ui.raid.lab_beds	The beds have numbers instead of names. The last one is eight, and that bed is empty
+ui.raid.lab_bags	The bags lie in neat rows. Two places are empty. Those bags were opened from the inside
+ui.raid.lab_pipe	This is where it began: the pipe burst and R-7 got into the vents
+ui.raid.lab_glass	The red QUARANTINE button was pressed from this side. They are still knocking behind the glass
+ui.raid.lab_quarantine	Quarantine. The cages are locked, but one is torn open. Careful: egg clutches ahead
+ui.map.zone.f3_lift	Lift
+ui.map.zone.f3_post	Watch room
+ui.map.zone.f3_archive	Archive
+ui.map.zone.f3_op	Operating room
+ui.map.zone.f3_pharm	Pharmacy
+ui.map.zone.f3_ward_a	Ward A
+ui.map.zone.f3_ward_b	Intensive care
+ui.map.zone.f3_ward_c	Isolation
+ui.map.zone.f4_lift	Lift
+ui.map.zone.f4_pump	Pump room
+ui.map.zone.f4_chem	Chemicals
+ui.map.zone.f4_pipe	Burst pipe
+ui.map.zone.f4_glass	Behind the glass
+ui.map.zone.f4_quar	Quarantine
+ui.map.zone.f4_tank	Settling tanks
+tutorial.tip_lab_screamer.task	Floor guardian: the Screamer
+tutorial.tip_lab_screamer.hint	He is weaker than the one at the hospital, but he runs from ward to ward just as fast. Aim for the head: it hurts one and a half times more.\nHis scream calls zombies and hurts your ears up close. A red strip on the floor means a shriek is coming, so step aside.
+tutorial.tip_lab_screamer.remind	Screamer: shoot his head and step off the red strips
+tutorial.tip_lab_matriarch.task	Floor guardian: the Matriarch
+tutorial.tip_lab_matriarch.hint	She is smaller than the one at the treatment plant and hardly moves. Fire burns her twice as hard, acid does nothing.\nBurn the egg clutches first: larvae crawl out of them. The red barrels next to them explode. Hide from her spit behind concrete and leave the red circles.
+tutorial.tip_lab_matriarch.remind	Matriarch: burn the clutches and her, leave the red circles
 ui.map.legend.lab_power	Generator
 ui.map.legend.lab_switch	Switch
 ui.map.zone.lab_gate	Blast door

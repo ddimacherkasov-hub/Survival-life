@@ -717,7 +717,18 @@ namespace SurvivalLife.EditorTools
                 ("molotov", 2, 3, 0.8f), ("ammo_rifle_inc", 15, 25, 0.7f), ("ammo_shotgun_inc", 10, 20, 0.7f),
                 ("ammo_rifle_ap", 15, 25, 0.7f), ("acid_grenade", 2, 3, 0.6f), ("medkit", 1, 2, 0.6f),
                 ("assault_rifle_fragment", 1, 2, 0.5f), ("armor_plate", 2, 3, 2f));
+            var clutches = new Vector3[4]; // кладки вокруг Матки
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = (45f + 90f * i) * Mathf.Deg2Rad;
+                clutches[i] = ReservoirCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 15f;
+            }
+            return MakeBossMatriarch(ctx, data, loot, "treatment_plant", ReservoirCenter + new Vector3(0f, 0f, 2f), ctx.Items.GetById("radio_decoder"), clutches); // = Data/Locations/L_TreatmentPlant.asset
+        }
 
+        /// <summary>Матка с любыми числами и местом: на Очистных она хозяйка, в «Карьере-4» — страж этажа. clutches — где её кладки.</summary>
+        private static BossBase MakeBossMatriarch(BossContext ctx, ZombieData data, LootTable loot, string locationId, Vector3 at, ItemData radioPart, Vector3[] clutches)
+        {
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Matriarch", data.bodyColor);
             Material sacMat = GetOrCreateMaterial("Boss_Matriarch_Sac", new Color(0.78f, 0.82f, 0.45f));
@@ -728,7 +739,7 @@ namespace SurvivalLife.EditorTools
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
             var boss = new GameObject("Boss_Matriarch");
-            boss.transform.position = ReservoirCenter + new Vector3(0f, s * 0.6f, 2f);
+            boss.transform.position = at + new Vector3(0f, s * 0.6f, 0f);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             var capsule = boss.AddComponent<CapsuleCollider>();
             capsule.direction = 2; // лежит вдоль Z
@@ -775,11 +786,11 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(matriarch);
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("nameKey").stringValue = data.nameKey;
-            so.FindProperty("locationId").stringValue = "treatment_plant"; // = Data/Locations/L_TreatmentPlant.asset
+            so.FindProperty("locationId").stringValue = locationId;
             so.FindProperty("wakeRadius").floatValue = 20f;
             so.FindProperty("lootTable").objectReferenceValue = loot;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
-            so.FindProperty("radioPart").objectReferenceValue = ctx.Items.GetById("radio_decoder");
+            so.FindProperty("radioPart").objectReferenceValue = radioPart;
             so.FindProperty("telegraphMaterial").objectReferenceValue = telegraphMat;
             so.FindProperty("spitPrefab").objectReferenceValue = ctx.SpitPrefab;
             so.FindProperty("blobMaterial").objectReferenceValue = blobMat;
@@ -790,11 +801,9 @@ namespace SurvivalLife.EditorTools
             // Кладки вокруг Матки — сжечь огнём, иначе выводят личинок
             ZombieAI larva = ctx.FindZombie("larva");
             var eggsRoot = new GameObject("EggClutches").transform;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < clutches.Length; i++)
             {
-                float angle = (45f + 90f * i) * Mathf.Deg2Rad;
-                Vector3 position = ReservoirCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 15f;
-                CreateEggClutch(eggsRoot, "EggClutch_" + (i + 1), position, matriarch, larva, eggMat);
+                CreateEggClutch(eggsRoot, "EggClutch_" + (i + 1), clutches[i], matriarch, larva, eggMat);
             }
 
             return matriarch;

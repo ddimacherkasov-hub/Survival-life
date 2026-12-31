@@ -1137,7 +1137,12 @@ namespace SurvivalLife.EditorTools
                 ("medkit", 2, 3, 1f), ("bandage", 3, 5, 1f), ("ammo_rifle", 15, 30, 0.8f),
                 ("ammo_rifle_ap", 10, 20, 0.7f), ("ammo_rifle_inc", 10, 20, 0.5f), ("grenade", 1, 2, 0.4f),
                 ("rifle_fragment", 1, 2, 0.4f), ("assault_rifle_fragment", 1, 2, 0.4f), ("serum", 1, 1, 0.6f));
+            return MakeBossScreamer(ctx, data, loot, "hospital", new Vector3(0f, 0f, BossStartZ), ctx.Items.GetById("radio_amplifier"), fleePoints); // = Data/Locations/L_Hospital.asset
+        }
 
+        /// <summary>Крикун с любыми числами и местом: в Больнице он хозяин, в «Карьере-4» — страж этажа. fleePoints — куда убегает и откуда бежит подмога.</summary>
+        private static BossBase MakeBossScreamer(BossContext ctx, ZombieData data, LootTable loot, string locationId, Vector3 at, ItemData radioPart, List<Vector3> fleePoints)
+        {
             float s = data.scale;
             Material bodyMat = GetOrCreateMaterial("Boss_Screamer", data.bodyColor);
             Material armMat = GetOrCreateMaterial("Boss_Screamer_Arms", data.armColor);
@@ -1146,7 +1151,7 @@ namespace SurvivalLife.EditorTools
             Material telegraphMat = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
 
             var boss = new GameObject("Boss_Screamer");
-            boss.transform.position = new Vector3(0f, s, BossStartZ);
+            boss.transform.position = new Vector3(at.x, s, at.z);
             boss.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             var capsule = boss.AddComponent<CapsuleCollider>();
             capsule.radius = 0.6f * s; // шире тела: полы халата и раскинутые руки тоже ловят пули
@@ -1195,13 +1200,13 @@ namespace SurvivalLife.EditorTools
             var so = new SerializedObject(screamer);
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("nameKey").stringValue = data.nameKey;
-            so.FindProperty("locationId").stringValue = "hospital"; // = Data/Locations/L_Hospital.asset
+            so.FindProperty("locationId").stringValue = locationId;
             so.FindProperty("wakeRadius").floatValue = 18f;
             // Большая карта: крик зовёт зомби корпуса, а не всех 450 м (шум × 1.6 у зон = ~70 м)
             so.FindProperty("screamNoiseRadius").floatValue = 45f;
             so.FindProperty("lootTable").objectReferenceValue = loot;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
-            so.FindProperty("radioPart").objectReferenceValue = ctx.Items.GetById("radio_amplifier");
+            so.FindProperty("radioPart").objectReferenceValue = radioPart;
             so.FindProperty("telegraphMaterial").objectReferenceValue = telegraphMat;
 
             SerializedProperty points = so.FindProperty("fleePoints");
