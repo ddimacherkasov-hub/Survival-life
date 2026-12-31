@@ -132,6 +132,45 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 160
+  - id: amb_lab_deep
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 6fd447a5e8545874dab8db5e409386c3, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_lab_hall
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: b93008ad355396e44b614a2c5cab53a2, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_lab_wet
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: dbd4c1a16e00d0d41a025ef368474597, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
   - id: amb_meat_plant
     channel: 3
     clips:
@@ -175,6 +214,19 @@ MonoBehaviour:
     channel: 3
     clips:
     - {fileID: 8300000, guid: ee56ce6462e46504f84353635bc83a64, type: 3}
+    volume: 0.55
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: amb_science_complex
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: 53a1a493c7328324cad66ae937d94159, type: 3}
     volume: 0.55
     pitch: {x: 1, y: 1}
     spatial: 0
@@ -508,6 +560,212 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 336d34ba8db6cda4892cd250c33f1e8d, type: 3}
     volume: 0.9
     pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_awake
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: ac43da6bbfa522a4b94c67451a86bfc1, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_bite
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 04feb31363b347d4392142f19a1a3ef0, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_chorus
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 40fe875d840dad945b210d81a01f013f, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_crawl
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e2ae8661ff69b9d4d8edd6faf0625d17, type: 3}
+    - {fileID: 8300000, guid: 586f45da2eb6eda4b9e951d7ebfb990d, type: 3}
+    - {fileID: 8300000, guid: 4d5ec31c5c383584ebec6f5a97ac7be1, type: 3}
+    - {fileID: 8300000, guid: 846e6cc39efba554b8d730718453c699, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 7
+    maxDistance: 32
+    cooldown: 0.3
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 50
+  - id: boss_eight_death
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 038441e72f6f4f94988a661b5c12c93e, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_drink
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e57237124dc8cfa4c840ab62e2d1e546, type: 3}
+    volume: 0.9
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_grab
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: bd0cdce544f95f546b7f7d2ab32da085, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_hale
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e4c55cfc428eeca4da1b406748ad1457, type: 3}
+    - {fileID: 8300000, guid: 36d5d2bd9a3ea604abc368a69262e517, type: 3}
+    - {fileID: 8300000, guid: 3e6e49e65e315d14caa22b3c459c50a3, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_head
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e29d4f4153e1739458a7593f2d284678, type: 3}
+    - {fileID: 8300000, guid: ea6b14273bbca08418968eb490d15082, type: 3}
+    - {fileID: 8300000, guid: 263390f48a9780b42b5627d87fc37b14, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_lunge
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 547e607ba0d4ad1458de0860b4ae53c1, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_rage
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: d5ccf2bc2877142469e1c31951513ee0, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_spit
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 5a87f145649bb7f47ab127f384fb37e6, type: 3}
+    - {fileID: 8300000, guid: f1620a0881613ea4d905373f261ae3c9, type: 3}
+    volume: 0.9
+    pitch: {x: 0.98, y: 1.02}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_stun
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 7f7f59bc5b6cf744cbaafb183a47f294, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 2
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_voice
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 40ccd0727651b07488267bfcb9d2f132, type: 3}
+    - {fileID: 8300000, guid: d7f4342edcbbf5148acb6b9dbf9a7b58, type: 3}
+    - {fileID: 8300000, guid: 330c79be118e2e74ca9fc46a7eb1ee10, type: 3}
+    volume: 0.9
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 10
+  - id: boss_eight_whip
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f507ab6d5dd029244bbb74f436fc317b, type: 3}
+    - {fileID: 8300000, guid: 03edf38a329a6ea439617474c31a8716, type: 3}
+    volume: 0.9
+    pitch: {x: 0.98, y: 1.02}
     spatial: 1
     minDistance: 9
     maxDistance: 45
@@ -1279,6 +1537,21 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 865637cb726be6e4aa399eb695c7429b, type: 3}
     - {fileID: 8300000, guid: d5fd4f9d2d0ec36429c86488ce7b576b, type: 3}
     - {fileID: 8300000, guid: aeff45b405bc0db46ae4026ebf072980, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 26
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 160
+  - id: far_knock
+    channel: 3
+    clips:
+    - {fileID: 8300000, guid: f1be4396e2cccc9458e9c34efd0f301e, type: 3}
+    - {fileID: 8300000, guid: afcdde9fefc41ac40933d1f54a3f430f, type: 3}
+    - {fileID: 8300000, guid: 34030dbd5a71ced41ba0482d28241373, type: 3}
     volume: 0.55
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -3035,6 +3308,7 @@ MonoBehaviour:
     - far_moan
     - far_twig
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: junkyard
     ambience: amb_junkyard
     steps: step_dirt
@@ -3045,6 +3319,7 @@ MonoBehaviour:
     - far_dog
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: meat_plant
     ambience: amb_meat_plant
     steps: step_concrete
@@ -3054,6 +3329,7 @@ MonoBehaviour:
     - far_drip
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: hospital
     ambience: amb_hospital
     steps: step_concrete
@@ -3063,6 +3339,7 @@ MonoBehaviour:
     - far_whisper
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: oil_depot
     ambience: amb_oil_depot
     steps: step_concrete
@@ -3072,6 +3349,7 @@ MonoBehaviour:
     - far_crow
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: treatment_plant
     ambience: amb_treatment_plant
     steps: step_concrete
@@ -3080,6 +3358,7 @@ MonoBehaviour:
     - far_metal
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: amusement_park
     ambience: amb_amusement_park
     steps: step_dirt
@@ -3089,6 +3368,7 @@ MonoBehaviour:
     - far_whisper
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: raider_camp
     ambience: amb_raider_camp
     steps: step_dirt
@@ -3097,6 +3377,7 @@ MonoBehaviour:
     - far_crow
     - far_metal
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: industrial_zone
     ambience: amb_oil_depot
     steps: step_concrete
@@ -3107,6 +3388,7 @@ MonoBehaviour:
     - far_drip
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: military_sector
     ambience: amb_raider_camp
     steps: step_concrete
@@ -3117,6 +3399,7 @@ MonoBehaviour:
     - far_creak
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
   - locationId: flooded_city
     ambience: amb_flooded_city
     steps: step_concrete
@@ -3127,6 +3410,63 @@ MonoBehaviour:
     - far_metal
     - far_moan
     farPause: {x: 9, y: 22}
+    indoors: 0
+  - locationId: science_complex
+    ambience: amb_science_complex
+    steps: step_concrete
+    far:
+    - far_metal
+    - far_creak
+    - far_crow
+    - far_moan
+    farPause: {x: 9, y: 22}
+    indoors: 0
+  - locationId: science_floor_1
+    ambience: amb_lab_deep
+    steps: step_concrete
+    far:
+    - far_metal
+    - far_chain
+    - far_creak
+    farPause: {x: 9, y: 22}
+    indoors: 1
+  - locationId: science_floor_2
+    ambience: amb_lab_deep
+    steps: step_concrete
+    far:
+    - far_whisper
+    - far_creak
+    - far_moan
+    farPause: {x: 9, y: 22}
+    indoors: 1
+  - locationId: science_floor_3
+    ambience: amb_lab_deep
+    steps: step_concrete
+    far:
+    - far_whisper
+    - far_knock
+    - far_moan
+    - far_drip
+    farPause: {x: 9, y: 22}
+    indoors: 1
+  - locationId: science_floor_4
+    ambience: amb_lab_wet
+    steps: step_concrete
+    far:
+    - far_knock
+    - far_drip
+    - far_metal
+    - far_moan
+    farPause: {x: 9, y: 22}
+    indoors: 1
+  - locationId: science_floor_5
+    ambience: amb_lab_hall
+    steps: step_concrete
+    far:
+    - far_knock
+    - far_whisper
+    farPause: {x: 9, y: 22}
+    indoors: 1
   baseCamp:
     locationId: 
     ambience: amb_base_day
@@ -3137,6 +3477,7 @@ MonoBehaviour:
     - far_dog
     - far_twig
     farPause: {x: 12, y: 30}
+    indoors: 0
   musicFade: 2.5
   calmRepeats: 2
   calmPause: 35

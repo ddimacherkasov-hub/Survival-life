@@ -160,6 +160,9 @@ namespace SurvivalLife.Enemies
         {
             LetGo();
             ClearHeads();
+            Shut("chorus");
+            Shut("drink");
+            Shut("voice");
             foreach (GameObject puddle in puddles)
             {
                 if (puddle != null)
@@ -257,6 +260,9 @@ namespace SurvivalLife.Enemies
             {
                 nextChorus = Time.time + chorusCooldown * CooldownMultiplier;
                 Begin(EightAction.ChorusWindup, chorusWindup, CrawlBody.Move.Chorus);
+                Shut("voice");
+                SoundPlayer.Hush(Voice + "voice", chorusWindup + 1f); // остальные головы молчат, пока правая зовёт
+                Say("chorus", EightHead.Right);
                 NoiseEvents.Emit(transform.position, 30f);
                 RaidNotice.ShowOnce("eight_chorus", Loc.Get("ui.raid.eight_chorus"), 4f);
             }
@@ -271,6 +277,7 @@ namespace SurvivalLife.Enemies
             {
                 nextSpit = Time.time + spitCooldown * CooldownMultiplier;
                 Begin(EightAction.SpitWindup, spitWindup, CrawlBody.Move.Spit);
+                Say("spit", EightHead.Left, spitWindup - SpitBurst);
             }
             else
             {
@@ -305,6 +312,7 @@ namespace SurvivalLife.Enemies
                     travelled = 0f;
                     hitHero = false;
                     Begin(EightAction.Lunging, lungeLength / lungeSpeed + 0.5f, CrawlBody.Move.Slide);
+                    Say("lunge", EightHead.Front);
                     NoiseEvents.Emit(transform.position, 18f);
                     return;
                 case EightAction.GrabWindup:
@@ -341,6 +349,7 @@ namespace SurvivalLife.Enemies
             float windup = whipWindup * (IsEnraged ? 0.85f : 1f);
             TelegraphMarker.Spawn(aimPoint, whipRadius, windup, telegraphMaterial);
             Begin(EightAction.WhipWindup, windup, CrawlBody.Move.Whip, whipFrom);
+            SoundPlayer.PlayAt(Voice + "whip", aimPoint, 1f, 1f, windup - WhipSwish);
         }
 
         private void DoWhip()
@@ -382,6 +391,7 @@ namespace SurvivalLife.Enemies
         private void DoGrab()
         {
             Vector3 to = target != null ? target.transform.position : aimPoint;
+            Say("grab", EightHead.Front);
             NoiseEvents.Emit(transform.position, 14f);
             if (target == null || !target.IsAlive || !InLine(to, transform.position, direction, grabLength, grabWidth + HeroBody) ||
                 !target.TryGetComponent(out PlayerMovement movement))
@@ -429,6 +439,7 @@ namespace SurvivalLife.Enemies
             if (FlatDistance(target.transform.position) <= biteReach)
             {
                 target.TakeDamage(Damage(biteDamage));
+                Say("bite", EightHead.Front);
                 IsometricCameraFollow.ShakeMain(0.4f, 0.3f);
                 nextWhip = Time.time + 1.5f;
                 EndGrab(0.6f);
@@ -529,6 +540,16 @@ namespace SurvivalLife.Enemies
             }
         }
 
+        // ---------- Звук ----------
+
+        private const string Voice = "boss_eight_";
+        /// <summary>В записи столько секунд до удара: хлыст свистит, плевок клокочет. Удар должен попасть в кадр.</summary>
+        private const float WhipSwish = 0.2f, SpitBurst = 0.76f;
+
+        private void Say(string what, EightHead head, float delay = 0f) => SoundPlayer.PlayAt(Voice + what, HeadPoint(head), 1f, 1f, Mathf.Max(0f, delay));
+
+        private static void Shut(string what) => SoundPlayer.Cut(Voice + what);
+
         // ---------- Голос Хейла ----------
 
         /// <summary>Третья часть: седая голова говорит.</summary>
@@ -539,6 +560,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
             nextSpeech = Time.time + SpeechEvery;
+            Say("hale", EightHead.Front);
             RaidNotice.Show(Loc.Get("ui.raid.eight_hale_" + (speech++ % 3 + 1)), 4.5f);
         }
 
@@ -559,6 +581,8 @@ namespace SurvivalLife.Enemies
             }
             TelegraphMarker.SpawnLine(transform.position, direction, length + 1.5f, (lungeReach - HeroBody) * 2f, windup, telegraphMaterial);
             Begin(EightAction.LungeWindup, windup, CrawlBody.Move.Tuck);
+            Shut("voice"); // по этой тишине и узнают рывок
+            SoundPlayer.Hush(Voice + "voice", windup + 0.5f);
             return true;
         }
 
@@ -589,6 +613,8 @@ namespace SurvivalLife.Enemies
                 nextLunge = Time.time + lungeCooldown * CooldownMultiplier;
                 lungeAgain = false;
                 Begin(EightAction.Stunned, stunSeconds, CrawlBody.Move.Stunned);
+                Shut("lunge");
+                Say("stun", EightHead.Front);
             }
             else if (wall != null || travelled >= lungeLength || Time.time >= actionEnd)
             {

@@ -30,6 +30,7 @@ namespace SurvivalLife.Audio
         private string deathCue = "zombie_death";
         private string hitCue = "hit_flesh";
         private string bossPrefix;
+        private string bossStep = "step_boss";
         private float pitch = 1f;
         private float attackPause = 1.2f;
 
@@ -168,6 +169,7 @@ namespace SurvivalLife.Audio
             idleCue = bossPrefix + "_voice";
             deathCue = bossPrefix + "_death";
             alertCue = attackCue = hurtCue = null;
+            bossStep = boss is BossEight ? bossPrefix + "_crawl" : bossStep; // ног нет: туша волочится
             bossAwake = boss.IsAwake && boss.Partner == null; // напарник входит в бой уже проснувшимся, рёв за ним
         }
 
@@ -253,7 +255,7 @@ namespace SurvivalLife.Audio
             if (Flat(transform.position - lastStep).sqrMagnitude >= step * step)
             {
                 lastStep = transform.position;
-                SoundPlayer.PlayAt("step_boss", transform.position);
+                SoundPlayer.PlayAt(bossStep, transform.position);
             }
         }
 

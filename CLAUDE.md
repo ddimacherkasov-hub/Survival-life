@@ -40,6 +40,7 @@
 - Дождь ложится на предметы по карте высот `Raid/RainTop.cs` (снимается вокруг героя сама). Модель босса из Meshy: если руки гнутся криво, скелет лежит не в Т-позе, в `BossModels.cs` включи `FixTPose`. Удары босса из записей Mixamo — `BossCuts` в `SwingClipsMenu.cs`.
 - «Острога» (`harpoon`, `harpoon_2`): модели собирает `Editor/HarpoonMenu.cs` (зовёт Build Weapons), укол — `Visual/ThrustSwing.cs`. Новому копью хватит полей в `MeleeWeaponData`: `swing = Thrust`, `lineWidth`, `pierce`, `stunTime`. В добычу её не класть: это награда задания. id и рецепт `upgrade_harpoon_2` не менять.
 - Точки на стволе ставит `ArsenalMenu.cs`: `Prong` — откуда бьёт молния (`Combat/ArcBolts.cs`), деталь `Magazine` — магазин выходит при перезарядке (`Visual/MagazineSwap.cs`).
+- Звук Научного комплекса: свой фон у площадки и у каждого этажа (`science_floor_N` в `SoundLibrary.asset`, `indoors` — под землёй), удары Восьмого — `boss_eight_*`, зовёт `BossEight.Say`. Оборвать звук — `SoundPlayer.Cut`. Подробно — `Docs/02_Design/Sound.md`.
 - Шаги зависят от поверхности: карты `Resources/StepMaps/<сцена>.bytes` снимает **Survival Life → Sound → Build Step Maps**, запускай после пересоздания сцены рейда или базы. Новая текстура земли, лужа или мостки — строка в `StepMapsMenu.cs`; порядок `StepSurface` не менять. Подробно — `Docs/02_Design/Sound.md`.
 - Скрипты редактора — в `Scripts/Editor/` (отдельная editor-сборка).
 

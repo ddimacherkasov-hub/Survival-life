@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Audio;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Localization;
@@ -194,6 +195,15 @@ namespace SurvivalLife.Enemies
             heads[(int)head].Health = 0f;
             heads[(int)head].BackAt = Time.time + headRest;
             body?.Knock((int)head, true);
+            Say("head", head);
+            if (head == EightHead.Right)
+            {
+                Shut("chorus");
+            }
+            else if (head == EightHead.Left)
+            {
+                Shut("spit");
+            }
             EffectPool.Death(HeadPoint(head), 1.1f, data != null ? data.BloodTint : null);
             IsometricCameraFollow.ShakeMain(0.2f, 0.25f);
             RaidNotice.ShowOnce("eight_head_" + head.ToString().ToLowerInvariant(), Loc.Get("ui.raid.eight_out_" + head.ToString().ToLowerInvariant()), 3.5f);

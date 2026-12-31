@@ -83,6 +83,12 @@ namespace SurvivalLife.EditorTools
             AddLocation(library, "industrial_zone", "amb_oil_depot", "step_concrete", "far_metal", "far_chain", "far_creak", "far_drip", "far_moan");
             AddLocation(library, "military_sector", "amb_raider_camp", "step_concrete", "far_metal", "far_dog", "far_crow", "far_creak", "far_moan");
             AddLocation(library, "flooded_city", "amb_flooded_city", "step_concrete", "far_drip", "far_crow", "far_creak", "far_metal", "far_moan");
+            AddLocation(library, "science_complex", "amb_science_complex", "step_concrete", "far_metal", "far_creak", "far_crow", "far_moan");
+            AddFloor(library, 1, "amb_lab_deep", "far_metal", "far_chain", "far_creak");
+            AddFloor(library, 2, "amb_lab_deep", "far_whisper", "far_creak", "far_moan");
+            AddFloor(library, 3, "amb_lab_deep", "far_whisper", "far_knock", "far_moan", "far_drip");
+            AddFloor(library, 4, "amb_lab_wet", "far_knock", "far_drip", "far_metal", "far_moan");
+            AddFloor(library, 5, "amb_lab_hall", "far_knock", "far_whisper");
             if (string.IsNullOrEmpty(library.baseCamp.ambience))
             {
                 library.baseCamp = new LocationSound
@@ -139,10 +145,11 @@ namespace SurvivalLife.EditorTools
                 used.Add(l.steps);
                 used.UnionWith(l.far);
             }
-            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets", "watchman", "seven", "ferryman", "captain" })
+            foreach (string boss in new[] { "brute", "butcher", "screamer", "pyro", "matriarch", "ringmaster", "sorvanets", "watchman", "seven", "ferryman", "captain", "eight" })
             {
                 used.UnionWith(new[] { "awake", "rage", "voice", "death" }.Select(s => "boss_" + boss + "_" + s));
             }
+            used.UnionWith(new[] { "whip", "grab", "bite", "spit", "chorus", "lunge", "stun", "drink", "head", "hale", "crawl" }.Select(s => "boss_eight_" + s));
             string[] missing = used.Where(id => library.Find(id) == null).ToArray();
             if (missing.Length > 0)
             {
@@ -214,6 +221,17 @@ namespace SurvivalLife.EditorTools
             }
         }
 
+        /// <summary>Этаж под «Карьером-4»: свой фон, дождя и ночи наверху не слышно.</summary>
+        private static void AddFloor(SoundLibrary library, int number, string ambience, params string[] far)
+        {
+            string id = SoundScene.FloorPrefix + number;
+            if (library.ForLocation(id) == null)
+            {
+                AddLocation(library, id, ambience, "step_concrete", far);
+                library.ForLocation(id).indoors = true;
+            }
+        }
+
         // ---------- Значения для новых звуков ----------
 
         private static SoundCue NewCue(string id, string folder)
@@ -269,6 +287,10 @@ namespace SurvivalLife.EditorTools
                 case { } when id.StartsWith("step_raider_"):
                     Set(cue, 0.75f, 2.5f, 26f, 0f, 6, 185); cue.pitch = new Vector2(0.95f, 1.06f); break;
                 case "step_larva": Set(cue, 0.6f, 2f, 16f, 0f, 6, 190); cue.pitch = new Vector2(0.9f, 1.12f); break;
+                case "boss_eight_crawl": Set(cue, 0.6f, 7f, 32f, 0.3f, 2, 50); break;
+                case "boss_eight_voice": cue.maxVoices = 1; break;
+                case "boss_eight_chorus": case "boss_eight_drink": cue.pitch = Vector2.one; cue.maxVoices = 1; break; // длина совпадает с замахом
+                case "boss_eight_whip": case "boss_eight_spit": cue.pitch = new Vector2(0.98f, 1.02f); break;
                 case "step_boss": cue.volume = 0.6f; cue.minDistance = 7f; cue.maxDistance = 32f; cue.priority = 50; break;
                 case "zombie_idle": case "brute_idle": case "larva_idle": cue.volume = 0.7f; cue.cooldown = 0.5f; cue.priority = 180; break;
                 case "roadman_idle": cue.volume = 0.9f; cue.minDistance = 7f; cue.maxDistance = 34f; cue.cooldown = 1f; cue.priority = 60; break;

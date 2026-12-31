@@ -63,6 +63,8 @@ namespace SurvivalLife.Audio
         public string[] far = new string[0];
         [Tooltip("Пауза между далёкими звуками, секунд (от и до)")]
         public Vector2 farPause = new Vector2(9f, 22f);
+        [Tooltip("Под землёй: ни дождя, ни ночных звуков, всегда свой фон")]
+        public bool indoors;
     }
 
     /// <summary>

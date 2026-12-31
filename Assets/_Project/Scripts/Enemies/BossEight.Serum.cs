@@ -77,6 +77,8 @@ namespace SurvivalLife.Enemies
             return true;
         }
 
+        private float nextGulp;
+
         private void TickDrink()
         {
             StopMoving();
@@ -101,11 +103,18 @@ namespace SurvivalLife.Enemies
             {
                 return; // ещё тянется
             }
+            if (Time.time >= nextGulp)
+            {
+                nextGulp = Time.time + drinkSeconds;
+                Say("drink", EightHead.Front);
+            }
             health.Heal(health.Max * drinkHeal * flask.Drink(Time.deltaTime / drinkSeconds));
         }
 
         private void LoseFlask()
         {
+            Shut("drink");
+            nextGulp = 0f;
             body?.Hold(null);
             bool spilled = flask != null && flask.Burning && FlatDistance(flask.transform.position) < 6f;
             flask = null;

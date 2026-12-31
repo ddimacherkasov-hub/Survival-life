@@ -94,6 +94,10 @@ namespace SurvivalLife.Audio
         {
             if (scene != SceneKind.Base)
             {
+                if (place != null && place.indoors)
+                {
+                    return place.ambience;
+                }
                 RaidCondition now = RaidConditions.Current; // вне рейда — ясный день
                 return now.Weather == RaidWeather.Rain ? "amb_rain" : now.Night ? "amb_base_night" : place?.ambience;
             }

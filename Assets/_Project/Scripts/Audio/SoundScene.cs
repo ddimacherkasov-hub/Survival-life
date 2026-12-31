@@ -29,11 +29,19 @@ namespace SurvivalLife.Audio
             }
         }
 
+        /// <summary>Звуки этажа −N лежат в библиотеке под именем science_floor_N.</summary>
+        public const string FloorPrefix = "science_floor_";
+
         /// <summary>id локации рейда; на сцене не подписана — ферма.</summary>
         public static string LocationId
         {
             get
             {
+                var floor = Object.FindAnyObjectByType<LabFloor>();
+                if (floor != null)
+                {
+                    return FloorPrefix + floor.Number; // этажи «Карьера-4»: локация одна, а звучит каждый по-своему
+                }
                 var location = Object.FindAnyObjectByType<RaidLocation>();
                 return location != null && !string.IsNullOrEmpty(location.LocationId) ? location.LocationId : FirstLocation;
             }

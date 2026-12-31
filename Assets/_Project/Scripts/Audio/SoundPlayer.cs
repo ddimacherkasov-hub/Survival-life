@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using SurvivalLife.Core;
 using Unity.Scripting.LifecycleManagement;
@@ -162,6 +163,39 @@ namespace SurvivalLife.Audio
             {
                 instance.hushed[id] = Time.unscaledTime + seconds;
             }
+        }
+
+        /// <summary>Оборвать звук на полуслове: того, кто кричал, заставили замолчать.</summary>
+        public static void Cut(string id, float fade = 0.12f)
+        {
+            if (instance == null)
+            {
+                return;
+            }
+            foreach (Voice voice in instance.voices)
+            {
+                if (voice.Cue != null && voice.Cue.id == id && AudioSettings.dspTime < voice.BusyUntil)
+                {
+                    instance.StartCoroutine(FadeOut(voice, fade));
+                }
+            }
+        }
+
+        private static IEnumerator FadeOut(Voice voice, float seconds)
+        {
+            double mine = voice.BusyUntil;
+            float from = voice.Source.volume;
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                yield return null;
+                if (voice.BusyUntil != mine)
+                {
+                    yield break; // голос уже отдали другому звуку
+                }
+                voice.Source.volume = from * (1f - Mathf.Clamp01(t / seconds));
+            }
+            voice.Source.Stop();
+            voice.BusyUntil = 0.0;
         }
 
         /// <summary>Звук интерфейса: слышно и на паузе.</summary>
