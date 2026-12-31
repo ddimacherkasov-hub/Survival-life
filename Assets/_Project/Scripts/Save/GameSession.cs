@@ -1130,7 +1130,7 @@ namespace SurvivalLife.Save
                 foreach (SavedStack saved in data.safe ?? new List<SavedStack>())
                 {
                     ItemData item = database.GetById(saved.id);
-                    if (item != null && saved.count > 0 && safe.Count < Inventory.SafeSlotCount)
+                    if (item != null && saved.count > 0 && safe.Count < Inventory.SafeSlotMax)
                     {
                         safe.Add(new ItemStack(item, saved.count)); // по ячейкам: одинаковые не складываем
                     }

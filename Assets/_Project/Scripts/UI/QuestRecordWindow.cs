@@ -134,7 +134,7 @@ namespace SurvivalLife.UI
             index = Mathf.Clamp(at, 0, records.Count - 1);
             QuestData quest = records[index];
             SetText(titleText, quests.Title(quest));
-            SetText(bodyText, Loc.Get(quest.recordKey));
+            SetText(bodyText, Loc.Get(quest.RecordText));
             SetText(pageText, Loc.Format("ui.quests.record_page", index + 1, records.Count));
             if (prevButton != null)
             {

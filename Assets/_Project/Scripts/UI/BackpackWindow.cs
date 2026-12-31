@@ -28,7 +28,6 @@ namespace SurvivalLife.UI
         private static Color GearColor => new Color(0.24f, 0.25f, 0.22f, 0.95f);
         private static Color LootColor => new Color(0.42f, 0.28f, 0.10f, 0.95f);
         private static Color SafeColor => new Color(0.12f, 0.34f, 0.27f, 0.95f);
-        private const float SafeWidth = (ColumnWidth - 16f) / Inventory.SafeSlotCount;
         private const float SafeHeight = 128f; // подпись и ряд сейв-слотов под списком рюкзака
 
         private class Row
@@ -53,7 +52,9 @@ namespace SurvivalLife.UI
         private GameObject root;
         private Column pack;
         private Column stash;
-        private readonly Row[] safeRows = new Row[Inventory.SafeSlotCount];
+        private int safeShown;
+        private float safeWidth;
+        private readonly Row[] safeRows = new Row[Inventory.SafeSlotMax];
         private bool toSafe; // игрок нажал пустой сейв-слот: следующая вещь пойдёт туда
         private Text hint;
         private Button refillButton;
@@ -219,10 +220,36 @@ namespace SurvivalLife.UI
 
         private static string ArmorNote(ItemData item) => Loc.Format("ui.craft.armor", Mathf.RoundToInt(item.armor * 100f));
 
-        /// <summary>Три сейв-слота. Перекладывать между ними и рюкзаком можно где угодно, не только у склада.</summary>
+        /// <summary>Сейв-слоты в ряд: три, с жетоном Бенно четыре. Тогда они уже, и название стоит над числом.</summary>
+        private void LayoutSafe(int count)
+        {
+            if (count == safeShown)
+            {
+                return;
+            }
+            safeShown = count;
+            float width = (ColumnWidth - 8f * (count - 1)) / count;
+            for (int i = 0; i < safeRows.Length; i++)
+            {
+                var rect = (RectTransform)safeRows[i].Button.transform;
+                rect.gameObject.SetActive(i < count);
+                rect.sizeDelta = new Vector2(width, CellHeight);
+                rect.anchoredPosition = new Vector2(-ColumnX - ColumnWidth * 0.5f + width * 0.5f + i * (width + 8f), ListBottom + CellHeight * 0.5f);
+                safeRows[i].Icon.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + 40f, 0f);
+                safeRows[i].Count.rectTransform.sizeDelta = new Vector2(width - 28f, CellHeight - 10f);
+                safeRows[i].Count.alignment = Tight ? TextAnchor.LowerRight : TextAnchor.MiddleRight;
+                safeRows[i].Name.resizeTextMinSize = Tight ? 11 : 15;
+            }
+            safeWidth = width;
+        }
+
+        private bool Tight => safeShown > Inventory.SafeSlotCount;
+
+        /// <summary>Сейв-слоты. Перекладывать между ними и рюкзаком можно где угодно, не только у склада.</summary>
         private void FillSafe()
         {
-            for (int i = 0; i < safeRows.Length; i++)
+            LayoutSafe(session.SafeSlots);
+            for (int i = 0; i < safeShown; i++)
             {
                 int index = i;
                 Row row = safeRows[i];
@@ -234,8 +261,9 @@ namespace SurvivalLife.UI
                 row.Name.text = Loc.Get(stack != null ? stack.item.nameKey : "ui.pack.safe_empty");
                 // Пустой слот без значка: подпись — во всю ширину
                 row.Name.alignment = stack != null ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
-                row.Name.rectTransform.anchoredPosition = new Vector2(stack != null ? 4f : 0f, 0f);
-                row.Name.rectTransform.sizeDelta = new Vector2(SafeWidth - (stack != null ? 156f : 28f), CellHeight - 6f);
+                bool above = Tight && stack != null;
+                row.Name.rectTransform.anchoredPosition = above ? new Vector2(34f, 13f) : new Vector2(stack != null ? 4f : 0f, 0f);
+                row.Name.rectTransform.sizeDelta = above ? new Vector2(safeWidth - 80f, CellHeight - 32f) : new Vector2(safeWidth - (stack != null ? 156f : 28f), CellHeight - 6f);
                 row.Count.text = stack != null ? stack.count.ToString() : string.Empty;
             }
         }
@@ -348,9 +376,7 @@ namespace SurvivalLife.UI
                 new Vector2(-ColumnX, ListBottom + 101f), new Vector2(ColumnWidth, 36f), new Color(0.55f, 0.95f, 0.75f));
             for (int i = 0; i < safeRows.Length; i++)
             {
-                safeRows[i] = CreateRow(panel, "Safe_" + i, SafeWidth);
-                ((RectTransform)safeRows[i].Button.transform).anchoredPosition =
-                    new Vector2(-ColumnX + (i - 1) * (SafeWidth + 8f), ListBottom + CellHeight * 0.5f);
+                safeRows[i] = CreateRow(panel, "Safe_" + i, 200f); // ширину даст LayoutSafe
             }
 
             hint = MenuUi.Label(panel, "Hint", string.Empty, 26, TextAnchor.MiddleCenter, new Vector2(0f, -248f), new Vector2(1440f, 44f));

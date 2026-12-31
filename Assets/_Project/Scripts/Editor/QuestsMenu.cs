@@ -39,6 +39,7 @@ namespace SurvivalLife.EditorTools
             public (string item, int count)[] Rewards = new (string, int)[0];
             /// <summary>Есть запись (quest.&lt;id&gt;.record) — страница дневника и т.п.</summary>
             public bool Record;
+            public string RecordStat;
             // 8.4: сезонное / просьба выжившего
             public bool Seasonal;
             public Season Season;
@@ -514,6 +515,25 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("food_can", 10) },
                 },
 
+                new Spec
+                {
+                    Id = "city_gordon", DevName = "Список: Гордон", File = "Q_CityList_4_Gordon", Kind = QuestKind.Side, Order = 253, Gift = true, Requires = new[] { "city_list" }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatGordon, ever = true } },
+                    Rewards = new[] { ("metal", 20) },
+                },
+                new Spec
+                {
+                    Id = "city_irene", DevName = "Список: Ирэн", File = "Q_CityList_5_Irene", Kind = QuestKind.Side, Order = 254, Gift = true, Requires = new[] { "city_list" }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatIrene, ever = true } },
+                    Rewards = new[] { ("parts", 12) },
+                },
+                new Spec
+                {
+                    Id = "city_benno", DevName = "Список: Бенно", File = "Q_CityList_6_Benno", Kind = QuestKind.Side, Order = 255, Record = true, RecordStat = CityStory.StatLetter, Gift = true, Requires = new[] { "city_list" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatBenno, ever = true } },
+                    Rewards = new[] { ("fuel", 6) },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec
@@ -946,6 +966,7 @@ namespace SurvivalLife.EditorTools
                     quest.rewardKey = spec.Gift ? "quest." + spec.Id + ".gift" : null;
                     quest.goals = new List<QuestGoal>(spec.Goals);
                     quest.recordKey = spec.Record ? "quest." + spec.Id + ".record" : null;
+                    quest.recordStat = spec.RecordStat;
                     quest.seasonal = spec.Seasonal;
                     quest.season = spec.Season;
                     quest.survivorRequest = spec.Request;

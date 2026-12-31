@@ -43,6 +43,7 @@ namespace SurvivalLife.Audio
         private ToxicPuddle[] puddles = new ToxicPuddle[0];
         private PowerGenerator[] generators = new PowerGenerator[0];
         private LowerPower[] powers = new LowerPower[0];
+        private CityList cityList; // генератор крана в Затопленном городе
         private ConveyorBelt[] conveyors = new ConveyorBelt[0];
         private AlarmCar[] cars = new AlarmCar[0];
         private StashGate[] gates = new StashGate[0];
@@ -75,6 +76,9 @@ namespace SurvivalLife.Audio
         }
 
         private void OnSceneLoaded(Scene loaded, LoadSceneMode mode) => Adopt();
+
+        /// <summary>Генератор крана: «Список Элиаса» ставит себя сам, позже нас.</summary>
+        public void Hear(CityList list) => cityList = list;
 
         private void Adopt()
         {
@@ -235,6 +239,7 @@ namespace SurvivalLife.Audio
             {
                 Offer("loop_generator", power != null && power.IsLoud ? power.transform : null);
             }
+            Offer("loop_generator", cityList != null ? cityList.Loud : null);
             foreach (ConveyorBelt belt in conveyors)
             {
                 Offer("loop_conveyor", belt != null && belt.IsRunning ? belt.transform : null);

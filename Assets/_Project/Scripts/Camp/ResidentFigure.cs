@@ -49,6 +49,8 @@ namespace SurvivalLife.Camp
 
         /// <summary>Конец ствола — отсюда вспышка и пуля. Только у моделей, которые умеют стрелять (<see cref="Aim"/>).</summary>
         public Vector3 Barrel => muzzle.position;
+        /// <summary>Стоит не на земле, а на столько выше: люлька крана.</summary>
+        public float Raised { get; set; }
 
         /// <summary>Ночной бой: держит цель на мушке. false — ещё поднимает оружие; у модели без прицеливания (Shoots = false) не звать.</summary>
         public bool Aim()
@@ -195,7 +197,7 @@ namespace SurvivalLife.Camp
         private void Stand(bool onPost)
         {
             Vector3 position = transform.position;
-            position.y = onPost ? PostStep : Ground;
+            position.y = (onPost ? PostStep : Ground) + Raised;
             look.SetPositionAndRotation(position, transform.rotation);
             lies = false;
         }

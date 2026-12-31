@@ -19,12 +19,19 @@ namespace SurvivalLife.Raid
         public const string StatWater = "city_water";
         /// <summary>«Список Элиаса»: нашёл журнал в кассе; кто из пятерых спасён; говорил с Лукасом; сети (какие именно — city_net:1…3).</summary>
         public const string StatList = "city_list_page", StatMarta = "city_saved_marta", StatLucas = "city_saved_lucas",
-            StatLucasMet = "city_lucas_met", StatNet = "city_net:";
+            StatLucasMet = "city_lucas_met", StatNet = "city_net:", StatGordon = "city_saved_gordon", StatIrene = "city_saved_irene",
+            StatBenno = "city_benno_token";
+        /// <summary>Письмо Бенно: <see cref="LetterGiven"/> — отдал Марте, <see cref="LetterHidden"/> — сказал, что ничего не нашёл.</summary>
+        public const string StatLetter = "city_letter";
+        public const int LetterGiven = 1, LetterHidden = 2;
         /// <summary>Сколько сетей просит Лукас.</summary>
         public const int Nets = 3;
         /// <summary>Задание Ады про лодку: есть только у тех, кто оставил воду.</summary>
         public const string BoatQuest = "city_boat";
         public const int Drained = 1, Kept = 2;
+
+        /// <summary>Все пятеро из списка: четверо спасены, жетон Бенно найден.</summary>
+        public static bool ListDone => Is(StatMarta) && Is(StatLucas) && Is(StatGordon) && Is(StatIrene) && Is(StatBenno);
 
         private static GameSession Session => GameSession.Instance;
 

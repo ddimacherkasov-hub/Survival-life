@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
+using SurvivalLife.Quests;
 using SurvivalLife.Save;
 using UnityEngine;
 
@@ -250,7 +251,7 @@ namespace SurvivalLife.Camp
             {
                 Item = level.producedItem,
                 SeasonFactor = season,
-                PerHour = level.producedPerHour * (1f + WorkBonus(lot)) * (1f + ManagerFoodBonus(level.producedItem)) * (1f + CourseBonus(SettlementCourse.Harvest)) * season,
+                PerHour = HarvestRate(level, WorkBonus(lot)) * season,
                 Capacity = level.productionCapacity,
                 Stored = Mathf.FloorToInt(state.stored),
             };
@@ -1341,6 +1342,12 @@ namespace SurvivalLife.Camp
             }
         }
 
+        /// <summary>Сколько даёт за час без сезона. Одна формула для окна и для самого производства, чтобы не разошлись.</summary>
+        private float HarvestRate(BuildingLevel level, float work) => level.producedPerHour * (1f + work) * (1f + ManagerFoodBonus(level.producedItem)) *
+            (1f + CourseBonus(SettlementCourse.Harvest)) * (level.producedItem != null && level.producedItem.id == WaterId ? 1f + LastingGifts.Value(LastingGifts.RiverPump) : 1f);
+
+        private const string WaterId = "water"; // «Речной насос» Ирэн качает только воду
+
         private void AccrueProduction(LotState state, long untilTicks)
         {
             BuildingLevel level = LevelData(state);
@@ -1349,7 +1356,7 @@ namespace SurvivalLife.Camp
                 state.productionUtcTicks = untilTicks;
                 return;
             }
-            float perHour = level.producedPerHour * (1f + WorkBonus(state.lotId)) * (1f + ManagerFoodBonus(level.producedItem));
+            float perHour = HarvestRate(level, WorkBonus(state.lotId));
             if (dayCycle == null || dayCycle.Seasons == null || state.productionUtcTicks <= 0)
             {
                 state.AccrueProduction(untilTicks, perHour, level.productionCapacity);

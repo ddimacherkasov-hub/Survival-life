@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using SurvivalLife.Core;
 using SurvivalLife.Items;
+using SurvivalLife.Quests;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
 using UnityEngine;
@@ -672,6 +673,10 @@ namespace SurvivalLife.UI
             if (session.CarryBonusSlots > 0)
             {
                 builder.Append('\n').Append(Loc.Format("ui.loadout.carry_bonus", session.CarryBonusSlots));
+            }
+            if (LastingGifts.PackSlots > 0)
+            {
+                builder.Append('\n').Append(Loc.Format("ui.loadout.gift_bonus", LastingGifts.PackSlots));
             }
             builder.Append('\n').Append(Loc.Format("ui.loadout.weapons", use.Weapons, Inventory.WeaponSlotCount));
             var wornNames = new List<string>();

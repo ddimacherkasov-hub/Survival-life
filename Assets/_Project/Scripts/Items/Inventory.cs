@@ -68,8 +68,8 @@ namespace SurvivalLife.Items
 
         // Своё оружие без пустот между слотами; бесплатный пистолет сюда не входит — см. HasStarterWeapon
         private readonly List<ItemStack> weapons = new List<ItemStack>();
-        /// <summary>Сколько сейв-слотов в рюкзаке.</summary>
-        public const int SafeSlotCount = 3;
+        /// <summary>Сколько сейв-слотов в рюкзаке с самого начала и сколько бывает (жетон Бенно). Сколько сейчас — GameSession.SafeSlots.</summary>
+        public const int SafeSlotCount = 3, SafeSlotMax = 4;
 
         private readonly List<ItemStack> safe = new List<ItemStack> { new ItemStack(), new ItemStack(), new ItemStack() };
         // Сюжетные вещи: ячеек не занимают, полный рюкзак им не помеха

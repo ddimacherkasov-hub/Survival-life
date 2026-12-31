@@ -473,7 +473,7 @@ namespace SurvivalLife.UI
             }
             Page(ref right, "Right", 445f);
             Ink(right, "Title", Loc.Get(notes[index].titleKey), 46, TextAnchor.MiddleLeft, new Vector2(0f, 392f), new Vector2(PageWidth - 20f, 64f), RedInkColor, true);
-            Ink(right, "Text", Loc.Get(notes[index].recordKey), 32, TextAnchor.UpperLeft, new Vector2(0f, -34f), new Vector2(PageWidth - 20f, 770f), InkColor).lineSpacing = 1.08f;
+            Ink(right, "Text", Loc.Get(notes[index].RecordText), 32, TextAnchor.UpperLeft, new Vector2(0f, -34f), new Vector2(PageWidth - 20f, 770f), InkColor).lineSpacing = 1.08f;
         }
     }
 }

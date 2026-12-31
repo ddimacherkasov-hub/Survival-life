@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using SurvivalLife.Items;
+using SurvivalLife.Quests;
 using SurvivalLife.Player;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -49,7 +50,10 @@ namespace SurvivalLife.Save
         /// Ячеек рейдового рюкзака с навыком героя «Грузоподъёмность» (+1 за каждые 5 очков, до +4) — как считает
         /// PlayerSkills в рейде. Значение навыка — после HeroProgress.SetSettings (на базе его вызывает кнопка «Герой»).
         /// </summary>
-        public int RaidBackpackCapacity => RaidBackpackSlots + CarryBonusSlots;
+        public int RaidBackpackCapacity => RaidBackpackSlots + CarryBonusSlots + LastingGifts.PackSlots;
+
+        /// <summary>Сколько сейв-слотов у героя: с жетоном Бенно на один больше.</summary>
+        public int SafeSlots => Inventory.SafeSlotCount + LastingGifts.SafeSlots;
 
         /// <summary>Сколько ячеек рюкзака добавляет «Грузоподъёмность».</summary>
         public int CarryBonusSlots => Mathf.FloorToInt(HeroProgress.Instance.Value(HeroSkills.Carry) + 0.001f);
@@ -283,7 +287,7 @@ namespace SurvivalLife.Save
         // не в сейве, а когда при герое осталось меньше, чем записано здесь, лишнее отсюда убирает SafeStacks.
         private readonly List<ItemStack> safe = new List<ItemStack>();
 
-        /// <summary>Сейв-слоты героя на базе (занятые, до <see cref="Inventory.SafeSlotCount"/>): при гибели в рейде не пропадут.</summary>
+        /// <summary>Сейв-слоты героя на базе (занятые, до <see cref="SafeSlots"/>): при гибели в рейде не пропадут.</summary>
         public IReadOnlyList<ItemStack> Safe => SafeStacks();
 
         /// <summary>Сколько этого предмета в сейв-слотах.</summary>
@@ -339,7 +343,7 @@ namespace SurvivalLife.Save
                 return 0;
             }
             int size = Inventory.StackSize(item);
-            int room = (Inventory.SafeSlotCount - SafeStacks().Count) * size;
+            int room = (SafeSlots - SafeStacks().Count) * size;
             foreach (ItemStack stack in safe)
             {
                 room += stack.item == item ? Mathf.Max(0, size - stack.count) : 0;
@@ -754,7 +758,7 @@ namespace SurvivalLife.Save
         public List<ItemStack> TakePendingSafe()
         {
             var cells = new List<ItemStack>();
-            for (int i = 0; i < Inventory.SafeSlotCount; i++)
+            for (int i = 0; i < SafeSlots; i++)
             {
                 cells.Add(i < raidSafe.Count ? new ItemStack(raidSafe[i].item, raidSafe[i].count) : new ItemStack());
             }

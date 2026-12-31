@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_CityList_5_Irene
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: city_irene
+  devName: "\u0421\u043F\u0438\u0441\u043E\u043A: \u0418\u0440\u044D\u043D"
+  titleKey: quest.city_irene.title
+  descriptionKey: quest.city_irene.desc
+  kind: 1
+  order: 254
+  requires:
+  - {fileID: 11400000, guid: d8a26955da1500042ba20c1cfbb757c2, type: 2}
+  afterFinale: 0
+  needStat: 
+  needValue: 0
+  needLocationId: 
+  goals:
+  - type: 2
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: city_saved_irene
+    ever: 1
+    locationId: 
+    count: 1
+    easyCount: 0
+    textKey: 
+  rewards:
+  - item: {fileID: 11400000, guid: 62cd4d20ea0247641a31fe876faa84b3, type: 2}
+    count: 12
+  rewardKey: quest.city_irene.gift
+  hiddenUntilDone: 0
+  recordKey: 
+  recordStat: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 8
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 0
+  contractLocationId: 
+  requiresBossDefeated: 0
+  daily: 0
+  dailySlot: 0
+  dailyNeed: 0
+  dailyWeight: 1
+  rewardMood: 5
+  failMood: 0

@@ -46,7 +46,7 @@ namespace SurvivalLife.Player
         /// <summary>Шанс на лишний предмет из ящика / с зомби.</summary>
         public float LuckChance => Value(HeroSkills.Luck);
         public float BossDamageMultiplier => 1f + Value(HeroSkills.BossHunter);
-        public int BonusSlots => Mathf.FloorToInt(Value(HeroSkills.Carry) + 0.001f);
+        public int BonusSlots => Mathf.FloorToInt(Value(HeroSkills.Carry) + 0.001f) + LastingGifts.PackSlots;
         /// <summary>Множитель дальности зрения/слуха зомби (0.7 = на 30% хуже).</summary>
         public float StealthMultiplier => Mathf.Max(0.1f, 1f - Value(HeroSkills.Stealth));
         public float ThrowMultiplier => 1f + Value(HeroSkills.Throwing);

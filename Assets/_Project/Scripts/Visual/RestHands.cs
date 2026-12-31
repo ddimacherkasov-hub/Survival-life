@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SurvivalLife.Visual
+{
+    /// <summary>
+    /// Куда человек положил руки поверх своего клипа: раненый сидит, зажимает бок, вторая рука на колене; или держится за поручень.
+    /// Плечи, локти и кисти ставит код после аниматора, остальное тело ведёт клип. Только для жителей (кости LeftArm, LeftForeArm…).
+    /// </summary>
+    public sealed class RestHands : MonoBehaviour
+    {
+        private const float Settle = 0.3f;   // за столько секунд руки ложатся на место
+        private const float RiseTime = 1.3f; // раненый встаёт и опирается на колено: отпускает не сразу
+        private const float Lean = 13f;      // над поручнем чуть наклоняется, иначе не достать
+        private const float Wrist = 0.09f;   // от запястья до середины ладони
+        private const float Palm = 0.035f;   // толщина ладони
+
+        private Hand left, right;
+        private Transform body, hips, spine, chest, knee;
+        private Transform rail;
+        private Vector3 railPoint, railOut;
+        private float weight;
+        private bool hurt, busy;
+
+        /// <summary>null — у модели нет таких костей.</summary>
+        public static RestHands Attach(CharacterVisual visual)
+        {
+            var bones = new Dictionary<string, Transform>();
+            foreach (Transform bone in visual.Model.GetComponentsInChildren<Transform>(true))
+            {
+                bones[bone.name] = bone;
+            }
+            var rest = new Dictionary<string, Quaternion>(); // поза покоя из файла: от неё считается кручение рукава
+            foreach (Transform bone in visual.Skin.model.GetComponentsInChildren<Transform>(true))
+            {
+                rest[bone.name] = bone.localRotation;
+            }
+            Hand l = Hand.Find(bones, rest, "Left"), r = Hand.Find(bones, rest, "Right");
+            if (l == null || r == null || !bones.ContainsKey("Hips") || !bones.ContainsKey("Spine") || !bones.ContainsKey("Spine2") || !bones.ContainsKey("LeftLeg"))
+            {
+                return null;
+            }
+            var hands = visual.gameObject.AddComponent<RestHands>();
+            hands.left = l;
+            hands.right = r;
+            hands.body = visual.Model;
+            hands.hips = bones["Hips"];
+            hands.spine = bones["Spine"];
+            hands.chest = bones["Spine2"];
+            hands.knee = bones["LeftLeg"];
+            return hands;
+        }
+
+        /// <summary>Сидит раненый: правая зажимает бок, левая на колене.</summary>
+        public void Hurt()
+        {
+            hurt = busy = true;
+            rail = null;
+        }
+
+        /// <summary>Стоит у поручня и держится обеими руками. Точка и сторона наружу — в осях того, к чему поручень приделан.</summary>
+        public void Hold(Transform owner, Vector3 point, Vector3 outward)
+        {
+            rail = owner;
+            railPoint = point;
+            railOut = outward;
+            hurt = false;
+            busy = true;
+        }
+
+        public void Release() => busy = false;
+
+        private void LateUpdate()
+        {
+            weight = Mathf.MoveTowards(weight, busy ? 1f : 0f, Time.deltaTime / (hurt && !busy ? RiseTime : Settle));
+            if (weight > 0f)
+            {
+                Pose(Mathf.SmoothStep(0f, 1f, weight));
+            }
+        }
+
+        /// <summary>Поставить руки поверх уже снятого кадра клипа.</summary>
+        public void Pose(float share)
+        {
+            Vector3 up = body.up, ahead = body.forward, side = body.right;
+            if (hurt)
+            {
+                Vector3 trunk = (chest.position - hips.position).normalized;
+                Vector3 front = Vector3.ProjectOnPlane(ahead, trunk).normalized;
+                Vector3 wound = Vector3.Lerp(hips.position, chest.position, 0.42f) + front * 0.17f - side * 0.07f;
+                right.Lay(wound, (-side * 0.9f + trunk * 0.25f + front * 0.1f).normalized, -front, side * 0.8f - trunk + front * 0.2f, share);
+                Vector3 thigh = (knee.position - hips.position).normalized;
+                Vector3 top = Vector3.ProjectOnPlane(up, thigh).normalized;
+                left.Lay(knee.position + top * 0.07f + thigh * 0.02f, (thigh * 0.75f - up * 0.6f + side * 0.15f).normalized, -top, -side - up * 0.6f, share);
+            }
+            else if (rail != null)
+            {
+                spine.rotation = Quaternion.AngleAxis(Lean * share, side) * spine.rotation;
+                Vector3 across = rail.TransformDirection(railOut).normalized, along = Vector3.Cross(up, across), at = rail.TransformPoint(railPoint);
+                foreach (Hand hand in new[] { left, right })
+                {
+                    float sign = hand == left ? -1f : 1f;
+                    float shift = Vector3.Dot(hand.upper.position - at, along) + sign * 0.1f;
+                    hand.Lay(at + along * shift, (across * 0.85f - up * 0.35f - along * sign * 0.2f).normalized, -up, along * sign * 0.7f - across - up * 0.3f, share);
+                }
+            }
+        }
+
+        private sealed class Hand
+        {
+            public Transform upper;
+            private Transform lower, hand, index, middle, pinky;
+            private Quaternion upperRest, lowerRest, handRest;
+            private float mirror;
+
+            public static Hand Find(Dictionary<string, Transform> bones, Dictionary<string, Quaternion> rest, string side)
+            {
+                foreach (string part in new[] { "Arm", "ForeArm", "Hand", "Middle1", "Thumb1" })
+                {
+                    if (!bones.ContainsKey(side + part) || !rest.ContainsKey(side + part))
+                    {
+                        return null;
+                    }
+                }
+                bool whole = bones.ContainsKey(side + "Index1") && bones.ContainsKey(side + "Pinky1"); // иначе рука-варежка: только большой и средний
+                return new Hand
+                {
+                    upper = bones[side + "Arm"], lower = bones[side + "ForeArm"], hand = bones[side + "Hand"],
+                    index = bones[side + (whole ? "Index1" : "Thumb1")], middle = bones[side + "Middle1"], pinky = bones[side + (whole ? "Pinky1" : "Middle1")],
+                    upperRest = rest[side + "Arm"], lowerRest = rest[side + "ForeArm"], handRest = rest[side + "Hand"],
+                    mirror = side == "Left" ? 1f : -1f,
+                };
+            }
+
+            /// <summary>Ладонью на точку: fingers — куда пальцы, palm — куда смотрит ладонь, elbow — в какую сторону локоть.</summary>
+            public void Lay(Vector3 at, Vector3 fingers, Vector3 palm, Vector3 elbow, float share)
+            {
+                Quaternion upperWas = upper.localRotation, lowerWas = lower.localRotation, handWas = hand.localRotation;
+                upper.localRotation = upperRest;
+                lower.localRotation = lowerRest;
+                hand.localRotation = handRest;
+                palm = Vector3.ProjectOnPlane(palm, fingers).normalized;
+                Solve(at - fingers * Wrist - palm * Palm, elbow);
+
+                Vector3 ownFingers = middle.position - hand.position;
+                Vector3 ownPalm = Vector3.Cross(index.position - hand.position, pinky.position - hand.position) * mirror;
+                hand.rotation = Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(ownFingers, ownPalm)) * hand.rotation;
+
+                // Половину поворота кисти берёт предплечье: рукав не перекручен у запястья
+                Vector3 axis = hand.localPosition.normalized;
+                Quaternion bent = Quaternion.Inverse(handRest) * hand.localRotation;
+                float twist = Mathf.DeltaAngle(0f, 2f * Mathf.Atan2(Vector3.Dot(new Vector3(bent.x, bent.y, bent.z), axis), bent.w) * Mathf.Rad2Deg);
+                Quaternion held = hand.rotation;
+                lower.localRotation *= Quaternion.AngleAxis(twist * 0.6f, axis);
+                hand.rotation = held;
+
+                upper.localRotation = Quaternion.Slerp(upperWas, upper.localRotation, share);
+                lower.localRotation = Quaternion.Slerp(lowerWas, lower.localRotation, share);
+                hand.localRotation = Quaternion.Slerp(handWas, hand.localRotation, share);
+            }
+
+            private void Solve(Vector3 target, Vector3 pole)
+            {
+                Vector3 origin = upper.position;
+                float a = Vector3.Distance(origin, lower.position), b = Vector3.Distance(lower.position, hand.position);
+                Vector3 axis = (target - origin).normalized;
+                float d = Mathf.Clamp(Vector3.Distance(origin, target), Mathf.Abs(a - b) + 0.001f, (a + b) * 0.985f);
+                float x = (a * a + d * d - b * b) / (2f * d);
+                Vector3 elbow = origin + axis * x + Vector3.ProjectOnPlane(pole, axis).normalized * Mathf.Sqrt(Mathf.Max(0f, a * a - x * x));
+                upper.rotation = Quaternion.FromToRotation(lower.position - origin, elbow - origin) * upper.rotation;
+                lower.rotation = Quaternion.FromToRotation(hand.position - lower.position, origin + axis * d - lower.position) * lower.rotation;
+            }
+        }
+    }
+}

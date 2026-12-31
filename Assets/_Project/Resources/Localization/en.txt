@@ -2777,7 +2777,7 @@ ui.map.legend.ada	Ada Marsh
 quest.city_list.title	Elias's List
 quest.city_list.desc	On the night of the flood Elias the ferryman crossed out everyone he took off the roofs. Ada is sure he missed someone. The logbook is still in the ferry booth in the housing block, marked with a page on the map. Find it.
 quest.city_list.gift	Ada's map: shows every crate in the city
-quest.city_list.record	Ferry log, the last night.\n\n"Trip 1. The school, eleven souls. Crossed out.\nTrip 4. Bakery roof, six. Crossed out.\nTrip 9. Water is at the windows. My hands won't hold, the Captain rows for two.\n\nNot picked up:\nMartha, nurse. Housing block.\nLucas, fisherman. Market.\nGordon, crane operator. Port.\nIrene, engineer. Dam.\nBenno, train driver. Tunnel.\n\nFive of them. I'll bandage my hands and go back."
+quest.city_list.record	Ferry log, the last night.\n\n"Trip 1. The school, eleven souls. Crossed out.\nTrip 4. Bakery roof, six. Crossed out.\nTrip 9. Water is at the windows. My hands won't hold, the Captain rows for two.\n\nNot picked up:\nMartha, nurse. Housing block.\nLucas, fisherman. Market.\nGordon, crane operator. Port.\nIrene, engineer. Dam.\nBenno, pump operator. Tunnel.\n\nFive of them. I'll bandage my hands and go back."
 quest.city_marta.title	Martha from the List
 quest.city_marta.desc	Martha the nurse is hiding in a house in the housing block, marked with a speech icon. Drowned ones sleep in the water around it: keep to dry ground and don't shoot nearby. Take her over the walkways to Ada's roofs, or to any exit if the roofs are empty. If she gets hurt, stand next to her and she'll get up.
 quest.city_marta.gift	Martha's bag: bandages and medkits heal half as much again
@@ -2790,6 +2790,26 @@ gift.marta_bag.name	Martha's Bag
 gift.marta_bag.about	Bandages and medkits heal {0}% more
 gift.waders.name	Lucas's Waders
 gift.waders.about	Shallow water doesn't slow you. Splashes and puddle burns are {0}% weaker
+quest.stat.city_saved_gordon	Get Gordon off the crane: {0}/{1}
+quest.stat.city_saved_irene	Free Irene: {0}/{1}
+quest.stat.city_benno_token	Find Benno in the tunnel: {0}/{1}
+quest.city_gordon.title	Between Sky and Water
+quest.city_gordon.desc	Gordon the crane operator is hanging in a cradle off the port crane: the power went out on the night of the flood. The port dries up after the second sluice, on the islet west of the quay. Start the generator by the crane and stay close while the cradle comes down. The noise will draw the drowned.
+quest.city_gordon.gift	load vest: 2 more backpack slots
+quest.city_irene.title	The Engineer in a Cage
+quest.city_irene.desc	Irene the engineer would not let the company open the gates, and now she sits in a cage on the west side of the dam. A company fighter has the key: it shines above his head and is marked on the map. Free her and take her to the roofs, or to any exit if the roofs are empty. A patrol boat lights up the road by the river; the south edge of the dam is calmer.
+quest.city_irene.gift	river pump: the well gives one and a half times more water
+quest.city_benno.title	He Held the Water
+quest.city_benno.desc	Benno, a pump operator and Martha's husband, stayed in the tunnel under the river on the night of the flood. The tunnel gate is in the north of the port, marked with a page on the map. Find the pump room between the tubes and learn what became of him.
+quest.city_benno.gift	Benno's token: a fourth safe slot
+quest.city_benno.record_1	<i>A letter from Benno, pump operator.</i>\n\n"Martha, as long as I keep the pumps going, the water stays out of the tunnel. Forty people have come through, I counted. You were not among them, so you must be up there already. Don't wait for me. Live. Yours, Benno."\n\n<i>In Willy's hand:</i> "Gave Martha the letter. She read it twice, folded it and put it in her pocket. Then she said, 'Forty people.' And smiled for the first time."
+quest.city_benno.record_2	<i>A letter from Benno, pump operator.</i>\n\n"Martha, as long as I keep the pumps going, the water stays out of the tunnel. Forty people have come through, I counted. You were not among them, so you must be up there already. Don't wait for me. Live. Yours, Benno."\n\n<i>In Willy's hand:</i> "Told Martha I found nothing. She nodded: 'Then he got out.' The letter is still with me. I don't know if I was right."
+gift.load_belt.name	Gordon's Load Vest
+gift.load_belt.about	{1} more backpack slots in raids
+gift.river_pump.name	Irene's River Pump
+gift.river_pump.about	The well at the base gives {0}% more water
+gift.benno_token.name	Benno's Token
+gift.benno_token.about	One more safe slot: an item in it is kept if you die
 ui.skills.gifts	Lasting gifts: {0}
 ui.skills.gifts_about	You get them for big quests
 ui.skills.gifts_open	Show
@@ -2833,6 +2853,44 @@ ui.raid.net_all	All the nets are here. Go back to Lucas
 ui.raid.lucas_free_1	Lucas: "All three, in one piece! Take my waders, I've got another pair."
 ui.raid.lucas_free_2	Lucas heads for the roofs, he knows the way. The reward is waiting in your quests at base
 ui.raid.lucas_free_dry	Lucas heads back to his people, he knows the way. The reward is waiting in your quests at base
+ui.loadout.gift_bonus	Backpack is {0} bigger: Gordon's load vest
+ui.map.legend.gordon	Gordon on the crane
+ui.map.legend.irene	Irene
+ui.map.legend.cage_key	Cage key
+ui.map.legend.benno	Benno's pump room
+ui.raid.gordon_1	Gordon: "Hey, down there! The power went out and I'm stuck. Get me down!"
+ui.raid.gordon_2	Gordon: "The generator by the crane still works. It's loud, though, the whole port will hear."
+ui.raid.gordon_engine	Crane generator: stay close until it starts
+ui.raid.gordon_start	The cradle is coming down. Stay by the generator: they're climbing out of the water!
+ui.raid.gordon_stuck	Gordon: "It stopped! Get back to the generator, it dies when no one's there!"
+ui.raid.gordon_half	Gordon: "A bit more! Hold them off, son!"
+ui.raid.gordon_free_1	Gordon: "Solid ground… Take my load vest, everything's at hand in it."
+ui.raid.gordon_free_2	Gordon heads for the roofs, he saw the way from above. The reward is waiting in quests at the base
+ui.raid.gordon_free_dry	Gordon goes to find his people, he saw the way from above. The reward is waiting in quests at the base
+ui.raid.irene_1	Irene: "You're not with the company! They told me to open the gates. I refused."
+ui.raid.irene_key	The cage is locked. A company fighter has the key, it's marked on the map
+ui.raid.irene_key_drop	The fighter dropped the cage key. Pick it up
+ui.raid.irene_key_have	You have the key. The cage is on the west side of the dam, marked with a talk icon
+ui.raid.irene_2	Willy: "Elias never crossed you off his list. Let's go."
+ui.raid.irene_3	Irene: "The boat lights up the road by the river. Let's take the south edge, behind the turbine hall."
+ui.raid.irene_go	Take Irene to the Pier roofs: through the port and over the walkway in the west
+ui.raid.irene_go_dry	The roofs are empty. Take Irene to any exit
+ui.raid.irene_down	Irene is hurt and can't walk. Stay close and help her up
+ui.raid.irene_up	Irene: "I'm all right. Let's keep going."
+ui.raid.irene_home_1	Irene: "I looked at these roofs every night. I'll give you my pump, it draws straight from the river."
+ui.raid.irene_home_2	Irene is safe. The reward is waiting in quests at the base
+ui.raid.benno_1	Willy: "I'll take her the letter. She should know."
+ui.raid.benno_2	Willy: "Let her have hope. Forgive me, Benno."
+ui.raid.benno_token	You have Benno's token. The reward is waiting in quests at the base
+ui.raid.marta_letter_1	Martha: "Forty people… That's my Benno. Thank you for telling me."
+ui.raid.marta_letter_2	Martha: "So he's not in the tunnel? He got out, the stubborn man. I'll wait."
+ui.city_letter.title	Benno's Letter
+ui.city_letter.note	"Martha, as long as I keep the pumps going, the water stays out of the tunnel. Forty people have come through, I counted. You were not among them, so you must be up there already. Don't wait for me. Live. Yours, Benno."\n\nBenno did not make it. His token lies beside him; it is yours whatever you choose.
+ui.city_letter.give	Give it to Martha
+ui.city_letter.give_about	Martha will learn that he kept the pumps going to the end. It will hurt, but she will stop waiting.\n\nThe letter stays in the diary.
+ui.city_letter.hide	Say you found nothing
+ui.city_letter.hide_about	Martha will think he got out, and wait for him. Only you will know the truth.\n\nThe letter stays in the diary.
+ui.city_letter.later	Decide later
 ui.map.legend.city_order	The order
 ui.map.legend.city_gate	Main gate
 ui.raid.ada_1	Ada: "Stop right there and lower the gun. I say it every evening: there is nobody here"

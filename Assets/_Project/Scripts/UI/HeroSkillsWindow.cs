@@ -209,7 +209,7 @@ namespace SurvivalLife.UI
             foreach (LastingGifts.Gift gift in owned)
             {
                 CreateGiftCard(giftList, index++, count, "Gift_" + gift.id, Loc.Get("gift." + gift.id + ".name"),
-                    Loc.Format("gift." + gift.id + ".about", Mathf.RoundToInt(gift.value * 100f)));
+                    Loc.Format("gift." + gift.id + ".about", Mathf.RoundToInt(gift.value * 100f), Mathf.RoundToInt(gift.value)));
             }
             if (LabStory.HasSerum)
             {

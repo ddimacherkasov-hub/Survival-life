@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using SurvivalLife.Audio;
 using SurvivalLife.Camp;
 using SurvivalLife.Localization;
@@ -17,10 +18,12 @@ namespace SurvivalLife.Raid
     /// Журнал лежит в кассе, пока его не нашли. Нашли — в городе ждут люди из списка:
     /// • Марта, медсестра, прячется в доме. Идёт за героем на крыши (сухой город — к выходу). Погибнуть не может: ранят — сядет, герой её поднимет.
     /// • Лукас, рыбак, на складе за рыночным шлюзом. На карте его нет: стучит по трубе, надпись говорит, где и как далеко. Просит три сети; собрал — уходит сам.
+    /// • Гордон, крановщик, висит на крюке крана в порту (CityList.Port.cs). • Ирэн, инженер, сидит в клетке роты на плотине (CityList.Dam.cs).
+    /// • Бенно, машинист насосов, не дожил: в тоннеле его жетон и письмо Марте (CityList.Tunnel.cs).
     /// Всё найденное сохраняется сразу, даже если герой не вернётся. Ставит себя сам, сцену пересоздавать не нужно.
     /// Префаб Resources/CityList собирает Survival Life → Flood → Build City List.
     /// </summary>
-    public class CityList : MonoBehaviour
+    public partial class CityList : MonoBehaviour
     {
         private const string ResourcePath = "CityList";
         private const float LineSeconds = 4.8f, TalkRadius = 3.2f, LeaveRadius = 14f;
@@ -34,7 +37,7 @@ namespace SurvivalLife.Raid
         [Header("Марта")]
         [SerializeField] private Transform marta;
         [SerializeField] private string martaLook = "Ruth";
-        [SerializeField] private float martaHealth = 90f, martaSpeed = 5.2f;
+        [SerializeField] private float escortHealth = 90f, escortSpeed = 5.2f;
         [Tooltip("Кто спит под водой вокруг неё")]
         [SerializeField] private GameObject martaDead;
         [SerializeField] private RoofCamp.Person martaHome;
@@ -47,22 +50,41 @@ namespace SurvivalLife.Raid
         [SerializeField] private RoofCamp.Person lucasHome;
         [Header("Вид")]
         [SerializeField] private SurvivorLooks looks;
-        [Tooltip("Знак «!» над раненой")]
+        [Tooltip("Знак «!» над раненым")]
         [SerializeField] private GameObject sign;
 
         private Transform hero;
         private RaidMap map;
         private RoofCamp roofs;
-        private RescueSurvivor martaBody;
+        private readonly List<Escort> escorts = new List<Escort>();
+        private readonly List<Walker> walkers = new List<Walker>();
         private ResidentFigure lucasBody;
-        private NavMeshAgent lucasWalk;
-        private bool listed, busy, warned, speaking;
+        private bool listed, busy, speaking;
         private float nextKnock, nextTell;
         private string told;
 
+        /// <summary>Кого герой ведёт сам. Ключи его слов начинаются с id.</summary>
+        private class Escort
+        {
+            public string id, stat;
+            public RescueSurvivor body;
+            public RoofCamp.Person home;
+            public bool warned;
+        }
+
+        /// <summary>Кто спасён и уходит своей дорогой.</summary>
+        private class Walker
+        {
+            public ResidentFigure body;
+            public NavMeshAgent agent;
+            public RoofCamp.Person home;
+        }
+
         /// <summary>Для проверок.</summary>
         public Transform Journal => journal;
-        public RescueSurvivor Marta => martaBody;
+        public RescueSurvivor Marta => Led("marta");
+        public RescueSurvivor Irene => Led("irene");
+        private RescueSurvivor Led(string id) => escorts.Find(e => e.id == id)?.body;
         public Transform Lucas => lucasBody != null ? lucasBody.transform : null;
         public HoldSpot[] Nets => nets;
 
@@ -104,7 +126,7 @@ namespace SurvivalLife.Raid
             {
                 return "ui.raid.ada_list";
             }
-            return CityStory.Is(CityStory.StatMarta) && CityStory.Is(CityStory.StatLucas) ? null : "ui.raid.ada_list_go";
+            return CityStory.ListDone ? null : "ui.raid.ada_list_go";
         }
 
         private IEnumerator Start()
@@ -113,6 +135,9 @@ namespace SurvivalLife.Raid
             hero = player != null ? player.transform : null;
             journal.gameObject.SetActive(false);
             martaDead.SetActive(false);
+            key.gameObject.SetActive(false);
+            benno.gameObject.SetActive(false);
+            MoveCradle(CityStory.Is(CityStory.StatGordon) ? 1f : 0f); // спасён — люлька стоит на земле
             foreach (HoldSpot net in nets)
             {
                 net.gameObject.SetActive(false);
@@ -129,13 +154,12 @@ namespace SurvivalLife.Raid
                 map = FindAnyObjectByType<RaidMap>();
                 yield return null;
             }
-            if (CityStory.Is(CityStory.StatMarta))
+            foreach (var (stat, home) in new[] { (CityStory.StatMarta, martaHome), (CityStory.StatLucas, lucasHome), (CityStory.StatGordon, gordonHome), (CityStory.StatIrene, ireneHome) })
             {
-                roofs.Join(martaHome);
-            }
-            if (CityStory.Is(CityStory.StatLucas))
-            {
-                roofs.Join(lucasHome);
+                if (CityStory.Is(stat))
+                {
+                    roofs.Join(home);
+                }
             }
             if (CityStory.Is(CityStory.StatList))
             {
@@ -162,6 +186,18 @@ namespace SurvivalLife.Raid
             {
                 SeatLucas();
             }
+            if (!CityStory.Is(CityStory.StatGordon))
+            {
+                SeatGordon();
+            }
+            if (!CityStory.Is(CityStory.StatIrene))
+            {
+                SeatIrene();
+            }
+            if (!CityStory.Is(CityStory.StatBenno))
+            {
+                ShowBenno();
+            }
         }
 
         private void Update()
@@ -181,6 +217,11 @@ namespace SurvivalLife.Raid
             }
             TickMarta();
             TickLucas();
+            TickGordon();
+            TickIrene();
+            TickBenno();
+            TickEscorts();
+            TickWalkers();
         }
 
         // ---------- Марта ----------
@@ -195,73 +236,83 @@ namespace SurvivalLife.Raid
                 }
             }
             martaDead.SetActive(true);
-            GameObject root = Body("Marta", marta, martaLook, out SurvivorState person, out ResidentFigure figure);
-            Transform mark = new GameObject("Marker").transform;
-            mark.SetParent(root.transform, false);
-            mark.localPosition = new Vector3(0f, 1.35f, 0f);
-            Instantiate(sign, mark).transform.localPosition = Vector3.zero;
-            martaBody = root.AddComponent<RescueSurvivor>();
-            martaBody.Hardy = martaBody.Locked = true;
-            martaBody.Init(hero, person, figure, mark, martaHealth, 3f, martaSpeed);
-            martaBody.LowestHealth = 0.05f;
-            martaBody.Fell += OnMartaFell;
-            martaBody.Freed += OnMartaFreed;
-            map.AddMark(root.transform, "talk", "ui.map.legend.marta");
-        }
-
-        private void OnMartaFell() => RaidNotice.Show(Loc.Get("ui.raid.marta_down"), 7f);
-
-        private void OnMartaFreed()
-        {
-            if (warned)
-            {
-                RaidNotice.Show(Loc.Get("ui.raid.marta_up"), 5f);
-            }
+            Seat("marta", martaLook, marta, CityStory.StatMarta, martaHome);
         }
 
         private void TickMarta()
         {
-            if (martaBody == null || busy)
+            Escort one = escorts.Find(e => e.id == "marta");
+            if (one != null && one.body.Locked && !busy && Near(one.body.transform, TalkRadius))
             {
-                return;
-            }
-            if (martaBody.Locked)
-            {
-                if (Near(martaBody.transform, TalkRadius))
-                {
-                    StartCoroutine(TakeMarta());
-                }
-                return;
-            }
-            if (!CityStory.IsDry && martaBody.IsFollowing && roofs.OnRoofs(martaBody.transform.position) && roofs.OnRoofs(hero.position))
-            {
-                Vector3 from = martaBody.transform.position;
-                Saved(CityStory.StatMarta);
-                map.RemoveMark(martaBody.transform);
-                Destroy(martaBody.gameObject);
-                martaBody = null;
-                roofs.Join(martaHome, from);
-                StartCoroutine(Lines("ui.raid.marta_home_1", "ui.raid.marta_home_2"));
+                StartCoroutine(Take(one, CityStory.IsDry ? "ui.raid.marta_1_dry" : "ui.raid.marta_1", "ui.raid.marta_2"));
             }
         }
 
-        private IEnumerator TakeMarta()
+        // ---------- Кого ведёт герой ----------
+
+        private void Seat(string id, string look, Transform place, string stat, RoofCamp.Person home)
+        {
+            GameObject root = Body(id, place, look, out SurvivorState person, out ResidentFigure figure);
+            Transform mark = new GameObject("Marker").transform;
+            mark.SetParent(root.transform, false);
+            mark.localPosition = new Vector3(0f, 1.35f, 0f);
+            Instantiate(sign, mark).transform.localPosition = Vector3.zero;
+            var body = root.AddComponent<RescueSurvivor>();
+            var one = new Escort { id = id, stat = stat, body = body, home = home };
+            body.Hardy = body.Locked = true;
+            body.Init(hero, person, figure, mark, escortHealth, 3f, escortSpeed);
+            body.LowestHealth = 0.05f;
+            body.Fell += () => RaidNotice.Show(Loc.Get("ui.raid." + id + "_down"), 7f);
+            body.Freed += () =>
+            {
+                if (one.warned)
+                {
+                    RaidNotice.Show(Loc.Get("ui.raid." + id + "_up"), 5f);
+                }
+            };
+            map.AddMark(root.transform, "talk", "ui.map.legend." + id);
+            escorts.Add(one);
+        }
+
+        private IEnumerator Take(Escort one, params string[] words)
         {
             busy = true;
-            yield return Lines(CityStory.IsDry ? "ui.raid.marta_1_dry" : "ui.raid.marta_1", "ui.raid.marta_2");
-            martaBody.Follow();
-            warned = true;
-            RaidNotice.Show(Loc.Get(CityStory.IsDry ? "ui.raid.marta_go_dry" : "ui.raid.marta_go"), 8f);
+            yield return Lines(words);
+            one.body.Follow();
+            one.warned = true;
+            RaidNotice.Show(Loc.Get("ui.raid." + one.id + (CityStory.IsDry ? "_go_dry" : "_go")), 8f);
             busy = false;
         }
 
-        /// <summary>Герой уходит из рейда живым: Марта рядом — спасена. Зовёт выход (<see cref="ExtractionZone"/>).</summary>
+        private void TickEscorts()
+        {
+            for (int i = escorts.Count - 1; i >= 0; i--)
+            {
+                Escort one = escorts[i];
+                if (CityStory.IsDry || !one.body.IsFollowing || !roofs.OnRoofs(one.body.transform.position) || !roofs.OnRoofs(hero.position))
+                {
+                    continue;
+                }
+                Vector3 from = one.body.transform.position;
+                Saved(one.stat);
+                map.RemoveMark(one.body.transform);
+                Destroy(one.body.gameObject);
+                escorts.RemoveAt(i);
+                roofs.Join(one.home, from);
+                StartCoroutine(Lines("ui.raid." + one.id + "_home_1", "ui.raid." + one.id + "_home_2"));
+            }
+        }
+
+        /// <summary>Герой уходит из рейда живым: кто рядом с ним — спасён. Зовёт выход (<see cref="ExtractionZone"/>).</summary>
         public void Leave(Vector3 heroPosition)
         {
-            if (martaBody != null && martaBody.CanLeaveWith(heroPosition, LeaveRadius))
+            foreach (Escort one in escorts)
             {
-                martaBody.MarkRescued();
-                Saved(CityStory.StatMarta);
+                if (one.body.CanLeaveWith(heroPosition, LeaveRadius))
+                {
+                    one.body.MarkRescued();
+                    Saved(one.stat);
+                }
             }
         }
 
@@ -332,16 +383,6 @@ namespace SurvivalLife.Raid
             lucasBody.Show(false, false, false, WorkPose.None);
             Transform body = lucasBody.transform;
             Vector3 way = Flat(hero.position - body.position);
-            if (lucasWalk != null)
-            {
-                if (way.magnitude > 30f || !lucasWalk.pathPending && lucasWalk.remainingDistance < 1f)
-                {
-                    Destroy(lucasBody.gameObject); // ушёл своей дорогой: дальше он на крышах
-                    lucasBody = null;
-                    roofs.Join(lucasHome);
-                }
-                return;
-            }
             if (way.sqrMagnitude > 0.1f && way.magnitude < 9f)
             {
                 body.rotation = Quaternion.RotateTowards(body.rotation, Quaternion.LookRotation(way), 260f * Time.deltaTime);
@@ -415,19 +456,45 @@ namespace SurvivalLife.Raid
             Saved(CityStory.StatLucas);
             map.RemoveMark(lucasBody.transform);
             yield return Lines("ui.raid.lucas_free_1", CityStory.IsDry ? "ui.raid.lucas_free_dry" : "ui.raid.lucas_free_2");
-            Transform body = lucasBody.transform;
-            if (NavMesh.SamplePosition(body.position - Vector3.up, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+            WalkAway(lucasBody, lucasWay, lucasHome);
+            lucasBody = null;
+            busy = false;
+        }
+
+        // ---------- Кто уходит сам ----------
+
+        private void WalkAway(ResidentFigure figure, Vector3 way, RoofCamp.Person home)
+        {
+            Transform body = figure.transform;
+            var one = new Walker { body = figure, home = home };
+            if (NavMesh.SamplePosition(body.position - Vector3.up, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
             {
                 body.position = hit.position + Vector3.up;
-                lucasWalk = body.gameObject.AddComponent<NavMeshAgent>();
-                lucasWalk.baseOffset = 1f;
-                lucasWalk.height = 2f;
-                lucasWalk.radius = 0.35f;
-                lucasWalk.speed = 2.6f;
-                lucasWalk.angularSpeed = 300f;
-                lucasWalk.SetDestination(lucasWay);
+                one.agent = body.gameObject.AddComponent<NavMeshAgent>();
+                one.agent.baseOffset = 1f;
+                one.agent.height = 2f;
+                one.agent.radius = 0.35f;
+                one.agent.speed = 2.6f;
+                one.agent.angularSpeed = 300f;
+                one.agent.SetDestination(way);
             }
-            busy = false;
+            walkers.Add(one);
+        }
+
+        private void TickWalkers()
+        {
+            for (int i = walkers.Count - 1; i >= 0; i--)
+            {
+                Walker one = walkers[i];
+                one.body.Show(false, false, false, WorkPose.None);
+                if (Near(one.body.transform, 30f) && (one.agent == null || one.agent.pathPending || one.agent.remainingDistance > 1f))
+                {
+                    continue;
+                }
+                Destroy(one.body.gameObject); // дальше он на крышах
+                walkers.RemoveAt(i);
+                roofs.Join(one.home);
+            }
         }
 
         // ---------- Общее ----------

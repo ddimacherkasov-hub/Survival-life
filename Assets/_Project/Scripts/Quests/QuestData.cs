@@ -133,6 +133,11 @@ namespace SurvivalLife.Quests
         [Tooltip("Запись (страница дневника, перехват эфира…), открывается при получении награды и остаётся " +
                  "в «Дневнике деда». Пусто — без записи")]
         public string recordKey;
+        [Tooltip("Запись зависит от выбора игрока: счётчик, его значение дописывается к ключу (record_1, record_2). Пусто — запись одна")]
+        public string recordStat;
+
+        /// <summary>Ключ текста записи с учётом выбора.</summary>
+        public string RecordText => string.IsNullOrEmpty(recordStat) ? recordKey : recordKey + "_" + Mathf.Max(1, Save.GameSession.Instance.GetStat(recordStat));
 
         /// <summary>Шаблон (просьба выжившего, заказ на рейд, квест на день): выдаётся кодом, может повторяться.</summary>
         public bool IsTemplate => survivorRequest || raidContract || daily;

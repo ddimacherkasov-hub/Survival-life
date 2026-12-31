@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SurvivalLife.Core;
 using SurvivalLife.Combat;
 using SurvivalLife.Items;
+using SurvivalLife.Quests;
 using SurvivalLife.Localization;
 using SurvivalLife.Player;
 using SurvivalLife.Save;
@@ -91,6 +92,7 @@ namespace SurvivalLife.UI
         private readonly List<Cell> pocketCells = new List<Cell>(); // по порядку PocketLimits.Items
         private readonly List<Cell> weaponCells = new List<Cell>();
         private readonly List<Cell> safeCells = new List<Cell>();
+        private Transform safePanel;
         private readonly List<Cell> storyCells = new List<Cell>(); // сюжетное места в рюкзаке не занимает
         private Text weaponsLabel;
         private int swapFrom = -1; // ячейка рюкзака со стволом, которому игрок выбирает слот
@@ -441,6 +443,7 @@ namespace SurvivalLife.UI
                 FillPocket(pocketCells[i], PocketItem(i), selectedSource == Source.Pocket && selectedIndex == i);
             }
 
+            LayoutSafe();
             safeLabel.text = Loc.Format("ui.raid.bag.safe", inventory.UsedSafeSlots, inventory.Safe.Count);
             for (int i = 0; i < safeCells.Count; i++)
             {
@@ -765,6 +768,27 @@ namespace SurvivalLife.UI
         private const float StoryRowX = 460f;
         private const float StoryRowWidth = 1070f;
 
+        /// <summary>Клетки сейв-слотов. Рюкзак узнаёт их число позже, чем строится окно, поэтому здесь, а не в BuildUi. Четвёртый слот — жетон Бенно.</summary>
+        private void LayoutSafe()
+        {
+            int count = inventory.Safe.Count;
+            if (safeCells.Count == count)
+            {
+                return;
+            }
+            foreach (Cell old in safeCells)
+            {
+                Destroy(old.Background.gameObject);
+            }
+            safeCells.Clear();
+            float narrow = count > Inventory.SafeSlotCount ? 0.8f : 1f;
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                safeCells.Add(CreateCell("Safe_" + i, safePanel, 30f + i * 130f * narrow, -746f, 120f * narrow, 120f, () => Select(Source.Safe, index), wide: false));
+            }
+        }
+
         private void BuildUi()
         {
             // Подсказка в углу (видна всегда)
@@ -839,15 +863,16 @@ namespace SurvivalLife.UI
                     () => Select(Source.Weapon, index), wide: true));
             }
 
-            // Рюкзак 8×2: 12 ячеек и до 4 от «Грузоподъёмности», лишние прячутся
+            // Рюкзак 8×2: 12 ячеек и до 4 от «Грузоподъёмности», лишние прячутся. С «Разгрузкой» Гордона — 9×2, ячейки чуть уже
             backpackLabel = CreateText("BackpackLabel", t, string.Empty, 28, TextAnchor.MiddleLeft);
             backpackLabel.fontStyle = FontStyle.Bold;
             Place(backpackLabel.rectTransform, gridX, -250f, 600f, 40f);
-            for (int i = 0; i < 16; i++)
+            int row = LastingGifts.PackSlots > 0 ? 9 : 8;
+            for (int i = 0; i < row * 2; i++)
             {
                 int index = i;
-                backpackCells.Add(CreateCell("Backpack_" + i, t, gridX + (i % 8) * smallStep, -292f - (i / 8) * (smallHeight + 7f),
-                    smallCell, smallHeight, () => Select(Source.Backpack, index), wide: false));
+                backpackCells.Add(CreateCell("Backpack_" + i, t, gridX + (i % row) * smallStep * 8f / row, -292f - (i / row) * (smallHeight + 7f),
+                    smallCell * 8f / row, smallHeight, () => Select(Source.Backpack, index), wide: false));
             }
 
             // Карманы: ряд патронов, под ним гранаты и лечение
@@ -889,11 +914,7 @@ namespace SurvivalLife.UI
             safeLabel.fontStyle = FontStyle.Bold;
             safeLabel.color = new Color(0.55f, 0.95f, 0.75f);
             Place(safeLabel.rectTransform, 30f, -698f, 400f, 40f);
-            for (int i = 0; i < Inventory.SafeSlotCount; i++)
-            {
-                int index = i;
-                safeCells.Add(CreateCell("Safe_" + i, t, 30f + i * step, -746f, cell, cell, () => Select(Source.Safe, index), wide: false));
-            }
+            safePanel = t;
             Text safeNote = CreateText("SafeNote", t, Loc.Get("ui.raid.bag.safe_hint"), 22, TextAnchor.UpperLeft);
             safeNote.color = new Color(1f, 1f, 1f, 0.6f);
             Place(safeNote.rectTransform, 30f, -876f, 400f, 90f);

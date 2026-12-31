@@ -14,6 +14,7 @@ namespace SurvivalLife.Camp
 
         private Transform rope;
         private Transform looseRope;
+        private RestHands hands;
 
         /// <summary>Посадить связанным. Звать один раз, сразу после <see cref="Attach"/>.</summary>
         public void Tie(GameObject ropes, Material material)
@@ -43,11 +44,12 @@ namespace SurvivalLife.Camp
             body.Play(TiedState, 0, Random.value);
         }
 
-        /// <summary>Сесть на землю раненым, без верёвок. Встаёт — <see cref="Untie"/>.</summary>
+        /// <summary>Сесть на землю раненым, без верёвок: зажимает бок, вторая рука на колене. Встаёт — <see cref="Untie"/>.</summary>
         public void Sit()
         {
             visual.SetFlag(TiedState, true);
             visual.Animator.CrossFadeInFixedTime(TiedState, 0.25f, 0);
+            Hands()?.Hurt();
         }
 
         /// <summary>Развязали: верёвка падает, человек встаёт (клип Rise, потом сам переходит в покой).</summary>
@@ -63,10 +65,28 @@ namespace SurvivalLife.Camp
                 looseRope.gameObject.SetActive(true);
             }
             visual.SetFlag(TiedState, false);
+            LetGo();
         }
 
+        /// <summary>Держится обеими руками за поручень (<see cref="RestHands.Hold"/>), пока не позвали <see cref="LetGo"/>.</summary>
+        public void HoldRail(Transform owner, Vector3 point, Vector3 outward) => Hands()?.Hold(owner, point, outward);
+
+        public void LetGo()
+        {
+            if (hands != null)
+            {
+                hands.Release();
+            }
+        }
+
+        private RestHands Hands() => hands != null ? hands : hands = RestHands.Attach(visual);
+
         /// <summary>Погиб: падает на спину. false — у модели нет такой анимации.</summary>
-        public bool Fall() => visual.PlayDeath();
+        public bool Fall()
+        {
+            LetGo();
+            return visual.PlayDeath();
+        }
 
         /// <summary>Одна деталь из файла верёвок на месте модели (файлы в одних осях и размерах).</summary>
         private Transform Take(GameObject ropes, string part, Material material)

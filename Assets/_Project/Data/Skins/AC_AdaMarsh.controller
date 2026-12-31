@@ -95,7 +95,7 @@ AnimatorState:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Locomotion
-  m_Speed: 1
+  m_Speed: 0.3
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: 1375797968092848550}
@@ -108,7 +108,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -8141202379119797288, guid: 4c6302c61036aeb4eb4b5326c06df726, type: 3}
+  m_Motion: {fileID: -5188204010069433408, guid: 7ceb931d456fc4046822ba9893f26c34, type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 

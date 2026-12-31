@@ -36,6 +36,7 @@ namespace SurvivalLife.EditorTools
             QuestsMenu.CreateDefaultQuests();
             BuildLastingGifts();
             EventIcon("Assets/_Project/Resources/UI/MapIcons/net.png");
+            EventIcon("Assets/_Project/Resources/UI/MapIcons/key.png");
             var root = new GameObject("CityList");
             var booth = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PropsFolder + BoothModel + ".prefab"), root.transform);
             booth.transform.SetPositionAndRotation(ListBooth, Quaternion.Euler(0f, BoothYaw, 0f) * booth.transform.rotation);
@@ -97,8 +98,12 @@ namespace SurvivalLife.EditorTools
             bang.transform.localPosition = Vector3.down * 20f; // образец: копия встаёт над Мартой
             bang.GetComponent<Renderer>().sharedMaterial = GetOrCreateUnlitMaterial("RescueMarker", new Color(1f, 0.85f, 0.1f));
 
-            root.AddComponent<CityList>().SetupInEditor(page.transform, marta, dead, Roofer("", -76.2f, -9.6f, 200f, WorkPose.Heal, walkTo: new Vector3(-73f, 0f, -16f)),
+            var list = root.AddComponent<CityList>();
+            list.SetupInEditor(page.transform, marta, dead, Roofer("", -76.2f, -9.6f, 200f, WorkPose.Heal, walkTo: new Vector3(-73f, 0f, -16f)),
                 lucas, LucasWay, nets.ToArray(), Roofer("", -60f, -50.6f, 180f, walkTo: new Vector3(-76f, 0f, -50f)), SurvivorsMenu.GetOrCreateLooks(), bang);
+            ListCrane(root.transform, list);
+            ListCage(root.transform, list);
+            ListPump(root.transform, list);
             PrefabUtility.SaveAsPrefabAsset(root, CityListPath);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
@@ -127,7 +132,8 @@ namespace SurvivalLife.EditorTools
                 AssetDatabase.CreateAsset(asset, path);
             }
             var all = new List<LastingGifts.Gift>(asset.Gifts);
-            foreach (var (id, quest, value) in new[] { (LastingGifts.CityMap, "city_list", 1f), (LastingGifts.MartaBag, "city_marta", 0.5f), (LastingGifts.Waders, "city_lucas", 0.5f) })
+            foreach (var (id, quest, value) in new[] { (LastingGifts.CityMap, "city_list", 1f), (LastingGifts.MartaBag, "city_marta", 0.5f), (LastingGifts.Waders, "city_lucas", 0.5f),
+                         (LastingGifts.LoadBelt, "city_gordon", 2f), (LastingGifts.RiverPump, "city_irene", 0.5f), (LastingGifts.BennoToken, "city_benno", 1f) })
                 if (!all.Exists(g => g.id == id))
                     all.Add(new LastingGifts.Gift { id = id, questId = quest, value = value });
             asset.SetupInEditor(all.ToArray());

@@ -9,14 +9,14 @@ namespace SurvivalLife.Quests
     /// <summary>
     /// Подарки навсегда: награды больших заданий, которых нет на складе. Подарок действует, когда за его задание получена награда,
     /// поэтому в сохранение ничего отдельно не пишется. Числа — Resources/LastingGifts.asset (собирает Survival Life → Flood → Build City List),
-    /// тексты — gift.&lt;id&gt;.name и gift.&lt;id&gt;.about ({0} — число в процентах), карточки — окно навыков.
+    /// тексты — gift.&lt;id&gt;.name и gift.&lt;id&gt;.about ({0} — число в процентах, {1} — в штуках), карточки — окно навыков.
     /// Урон подарки не поднимают. Новый подарок — строка в ассете и вызов <see cref="Value"/> там, где он работает.
     /// </summary>
     public class LastingGifts : ScriptableObject
     {
         public const string ResourcePath = "LastingGifts";
         /// <summary>id подарков, не менять.</summary>
-        public const string CityMap = "city_map", MartaBag = "marta_bag", Waders = "waders";
+        public const string CityMap = "city_map", MartaBag = "marta_bag", Waders = "waders", LoadBelt = "load_belt", RiverPump = "river_pump", BennoToken = "benno_token";
 
         [Serializable]
         public class Gift
@@ -24,7 +24,7 @@ namespace SurvivalLife.Quests
             public string id;
             [Tooltip("Задание, за которое дают")]
             public string questId;
-            [Tooltip("Сила подарка: 0.5 — на 50% больше или вдвое слабее, смотря что это")]
+            [Tooltip("Сила подарка: 0.5 — на 50% больше или вдвое слабее, смотря что это; 1 и больше — штуки (ячейки, слоты)")]
             public float value;
         }
 
@@ -43,6 +43,12 @@ namespace SurvivalLife.Quests
 
         /// <summary>Сколько вылечит бинт или аптечка с сумкой Марты.</summary>
         public static float Heal(float amount) => amount * (1f + Value(MartaBag));
+
+        /// <summary>Лишние ячейки рюкзака: «Разгрузка» Гордона.</summary>
+        public static int PackSlots => Mathf.RoundToInt(Value(LoadBelt));
+
+        /// <summary>Лишние сейв-слоты: жетон Бенно.</summary>
+        public static int SafeSlots => Mathf.Min(Mathf.RoundToInt(Value(BennoToken)), Items.Inventory.SafeSlotMax - Items.Inventory.SafeSlotCount);
 
         /// <summary>Что уже подарили, по порядку.</summary>
         public List<Gift> Owned() => gifts.FindAll(IsOwned);
