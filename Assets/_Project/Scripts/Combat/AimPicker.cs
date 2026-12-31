@@ -45,7 +45,12 @@ namespace SurvivalLife.Combat
                     near = health;
                 }
             }
-            return exact != null ? exact : near;
+            Health found = exact != null ? exact : near;
+            if (found != null && found.TryGetComponent(out IAimParts parts))
+            {
+                parts.Point(ray); // у Восьмого — в какую из голов
+            }
+            return found;
         }
 
         /// <summary>Выстрел отсюда долетит до врага: хватает дальности и первым на пути не стена и не ящик.</summary>
@@ -67,9 +72,13 @@ namespace SurvivalLife.Combat
             return first != null && first.IsAlive && first.Team == Team.Enemy && hit.distance <= range;
         }
 
-        /// <summary>Середина тела — сюда и стреляем.</summary>
+        /// <summary>Середина тела — сюда и стреляем. У кого есть отдельные части (<see cref="IAimParts"/>) — в нужную.</summary>
         public static Vector3 Center(Health target)
         {
+            if (target.TryGetComponent(out IAimParts parts))
+            {
+                return parts.AimPoint;
+            }
             var body = target.GetComponentInChildren<Collider>();
             return body != null ? body.bounds.center : target.transform.position;
         }

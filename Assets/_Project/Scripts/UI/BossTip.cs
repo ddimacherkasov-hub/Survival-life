@@ -129,6 +129,11 @@ namespace SurvivalLife.UI
             {
                 places.AddRange(FindObjectsByType<FerryValve>());
             }
+            if (boss is BossEight) // колбы разбить важнее, чем найти колонну
+            {
+                places.Clear();
+                places.AddRange(FindObjectsByType<SerumFlask>());
+            }
             banner = TutorialBanner.Create(transform, 55, LeftEdge, RightEdge, BannerTop, hero);
             banner.Grow = true;
             banner.ReadDone += () =>

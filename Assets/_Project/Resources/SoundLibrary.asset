@@ -1416,6 +1416,21 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 90
+  - id: glass
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 127f03d8f5f2aa94d95da9a0869f00f4, type: 3}
+    - {fileID: 8300000, guid: 4b1152b082cc02c4da1a4b822644f7a0, type: 3}
+    - {fileID: 8300000, guid: b18cd74850ffca74caa0bcd58785cd16, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 28
+    cooldown: 0.04
+    maxVoices: 4
+    replaceOldest: 0
+    priority: 150
   - id: heal
     channel: 2
     clips:

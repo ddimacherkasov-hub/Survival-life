@@ -62,7 +62,7 @@ namespace SurvivalLife.Raid
             Destroy(fade.gameObject);
             string text = Loc.Get(LabFloors.NameKey(number));
             bool quiet = boss == null || !boss.gameObject.activeSelf;
-            RaidNotice.Show(text + "\n<size=28>" + Loc.Get(quiet ? "ui.raid.lab_floor_quiet" : "ui.raid.lab_floor_hint") + "</size>", 7f);
+            RaidNotice.Show(text + "\n<size=28>" + Loc.Get(quiet ? "ui.raid.lab_floor_quiet" : number == LabFloors.Count ? "ui.raid.lab_floor_5_hint" : "ui.raid.lab_floor_hint") + "</size>", 7f);
         }
 
         private void OnDefeated() => StartCoroutine(TellClear());

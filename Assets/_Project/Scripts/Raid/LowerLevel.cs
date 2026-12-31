@@ -214,7 +214,8 @@ namespace SurvivalLife.Raid
                 {
                     main = sun.intensity > main.intensity ? sun : main;
                 }
-                main.color = ceiling;
+                above = main;
+                main.color = ceiling * GloomNow;
                 main.shadows = LightShadows.None;
             }
             weather.Clear();
@@ -295,6 +296,25 @@ namespace SurvivalLife.Raid
         }
 
         private Color ambientDay;
+        private Light above;
+
+        /// <summary>Сколько света осталось: 1 — как обычно.</summary>
+        public float GloomNow { get; private set; } = 1f;
+
+        /// <summary>Свет на этаже погас (зал Восьмого): рассеянный и потолочный — доля от обычных.</summary>
+        public void Gloom(float share)
+        {
+            GloomNow = share;
+            if (!IsBelow)
+            {
+                return;
+            }
+            if (above != null)
+            {
+                above.color = ceiling * share;
+            }
+            Paint();
+        }
 
         private void ShowTop()
         {
@@ -365,7 +385,7 @@ namespace SurvivalLife.Raid
 
         private void Paint()
         {
-            Color air = Color.Lerp(dark, lit, light);
+            Color air = Color.Lerp(dark, lit, light) * GloomNow;
             RenderSettings.ambientLight = ambientDay * air;
             RenderSettings.reflectionIntensity = air.grayscale * 0.6f;
             Shader.SetGlobalVector(FillId, new Vector4(darkFill.x, darkFill.y, darkFill.z, fill.w));

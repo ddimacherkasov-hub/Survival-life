@@ -29,11 +29,18 @@ namespace SurvivalLife.EditorTools
             private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
             private static Color C(float r, float g, float b) => new Color(r, g, b);
 
-            /// <summary>Поставить вещь: лицо модели смотрит в −z (на камеру), yaw 0 — так и стоит.</summary>
-            public GameObject Put(string id, float x, float z, float yaw = 0f, float y = 0f)
+            /// <summary>Одна сетка без коллайдера: колба и створка собираются из частей.</summary>
+            public Mesh Shape(string id)
             {
                 if (!ready.TryGetValue(id, out Mesh mesh))
                     ready[id] = mesh = Make(id).Save(LabFloorsFolder + id + ".asset");
+                return mesh;
+            }
+
+            /// <summary>Поставить вещь: лицо модели смотрит в −z (на камеру), yaw 0 — так и стоит.</summary>
+            public GameObject Put(string id, float x, float z, float yaw = 0f, float y = 0f)
+            {
+                Mesh mesh = Shape(id);
                 Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
                 GameObject go = LabModel(s.Root, id, mesh, paint);
                 go.transform.SetPositionAndRotation(V(x, y, z), turn);
@@ -78,6 +85,12 @@ namespace SurvivalLife.EditorTools
                     case "WarpDoor": return V(4.8f, 3.4f, 0.7f);
                     case "GlassWall": return V(4f, 3f, 0.4f);
                     case "ButtonPost": return V(0.6f, 1.2f, 0.5f);
+                    case "HallColumn": return V(1.6f, 4f, 1.6f);
+                    case "ControlDesk": return V(3.2f, 1.1f, 1.2f);
+                    case "FlaskDead": return V(1.9f, 2.9f, 1.9f);
+                    case "SmallFlasks": return V(2.4f, 1.6f, 0.9f);
+                    case "PipeStand": return V(2.4f, 2f, 0.8f);
+                    case "BigScreen": return V(5f, 3f, 0.5f);
                     default: return Vector3.zero; // коврики, рисунки, рамки
                 }
             }
@@ -98,6 +111,39 @@ namespace SurvivalLife.EditorTools
                     m.Disc(path[path.Length - 1], path[path.Length - 1] - path[path.Length - 2], r, sides);
                 }
                 Color steel = C(0.62f, 0.65f, 0.67f), dark = C(0.16f, 0.17f, 0.19f), white = C(0.86f, 0.87f, 0.85f), brass = C(0.78f, 0.62f, 0.28f), wood = C(0.52f, 0.36f, 0.22f), black = C(0.09f, 0.09f, 0.10f);
+                void FlaskFrame(bool pipe)
+                {
+                    Color body = C(0.36f, 0.42f, 0.44f), trim = C(0.22f, 0.26f, 0.28f);
+                    T(body, 0.95f, 18, V(0f, 0f, 0f), V(0f, 0.72f, 0f));
+                    T(trim, 1.0f, 18, V(0f, 0f, 0f), V(0f, 0.14f, 0f));
+                    T(steel, 0.88f, 18, V(0f, 0.72f, 0f), V(0f, 0.86f, 0f));
+                    B(C(0.50f, 0.55f, 0.55f), -0.55f, 0.12f, -1.12f, 0.55f, 0.66f, -0.7f); // пульт на тумбе
+                    B(C(0.24f, 0.52f, 0.48f), -0.45f, 0.38f, -1.14f, -0.02f, 0.60f, -1.12f);
+                    for (int i = 0; i < 6; i++)
+                        B(i == 1 ? C(0.88f, 0.14f, 0.10f) : i == 4 ? C(0.92f, 0.72f, 0.20f) : white, 0.08f + i % 3 * 0.14f, 0.28f + i / 3 * 0.15f, -1.14f, 0.17f + i % 3 * 0.14f, 0.37f + i / 3 * 0.15f, -1.12f);
+                    foreach (float turn in new[] { 45f, 135f, 225f, 315f }) // стойки
+                    {
+                        float x = Mathf.Sin(turn * Mathf.Deg2Rad) * 0.83f, z = Mathf.Cos(turn * Mathf.Deg2Rad) * 0.83f;
+                        T(steel, 0.055f, 8, V(x, 0.8f, z), V(x, 2.9f, z));
+                    }
+                    T(trim, 0.92f, 18, V(0f, 2.84f, 0f), V(0f, 3.0f, 0f));
+                    T(body, 0.80f, 18, V(0f, 3.0f, 0f), V(0f, 3.16f, 0f));
+                    T(body, 0.52f, 14, V(0f, 3.16f, 0f), V(0f, 3.32f, 0f));
+                    m.Tint = C(0.60f, 0.22f, 0.17f); // труба от крышки в стену
+                    m.Tube(pipe ? new[] { V(0f, 3.3f, 0f), V(0f, 3.62f, 0.05f), V(0f, 3.76f, 0.25f), V(0f, 3.78f, 0.6f), V(0f, 3.78f, 2.4f) }
+                        : new[] { V(0f, 3.3f, 0f), V(0f, 3.46f, 0.08f), V(0f, 3.52f, 0.3f), V(0f, 3.5f, 0.9f), V(0f, 3.36f, 1.2f), V(0f, 3f, 1.3f), V(0f, 0f, 1.3f) }, 0.15f, 10, 0f, Color.white);
+                }
+                void Teeth()
+                {
+                    for (int i = 0; i < 14; i++)
+                    {
+                        float a = i * Mathf.PI / 7f, w = Mathf.PI / 14f, high = 0.86f + 0.18f + 0.34f * Mathf.Abs(Mathf.Sin(i * 2.3f));
+                        Vector3 Edge(float turn, float y) => V(Mathf.Cos(turn) * 0.72f, y, Mathf.Sin(turn) * 0.72f);
+                        m.Tint = C(0.66f, 0.80f, 0.80f);
+                        foreach (float face in new[] { 1f, -1f })
+                            m.Quad(Edge(a - w, 0.84f), Edge(a - w * 0.2f, high), Edge(a + w * 0.1f, high - 0.05f), Edge(a + w, 0.84f), V(Mathf.Cos(a), 0f, Mathf.Sin(a)) * face);
+                    }
+                }
                 switch (id)
                 {
                     case "Case_A": Case(C(0.46f, 0.27f, 0.15f), C(0.28f, 0.16f, 0.09f), 0.40f, 0.56f); break;
@@ -325,6 +371,134 @@ namespace SurvivalLife.EditorTools
                         foreach (float z in new[] { -1f, -0.04f, 0.92f })
                             B(C(0.36f, 0.38f, 0.38f), -2f, 0.02f, z, 2f, 0.055f, z + 0.08f);
                         break;
+                    case "Numbers": // лист на стене Хейла: 1–7 зачёркнуты, восьмой обведён
+                        B(C(0.88f, 0.86f, 0.78f), -0.95f, 0f, -0.03f, 0.95f, 1.1f, 0.01f);
+                        for (int i = 0; i < 8; i++)
+                        {
+                            float x = -0.66f + i % 4 * 0.44f, y = 0.62f - i / 4 * 0.46f;
+                            B(C(0.16f, 0.16f, 0.18f), x - 0.09f, y, -0.04f, x + 0.09f, y + 0.30f, -0.03f);
+                            if (i < 7)
+                            {
+                                m.Tint = C(0.80f, 0.10f, 0.08f);
+                                m.Quad(V(x - 0.19f, y - 0.03f, -0.05f), V(x - 0.13f, y - 0.05f, -0.05f), V(x + 0.19f, y + 0.33f, -0.05f), V(x + 0.13f, y + 0.35f, -0.05f), V(0f, 0f, -1f));
+                            }
+                            else
+                                for (int k = 0; k < 4; k++)
+                                {
+                                    bool flat = k % 2 == 0;
+                                    float cx = x + (flat ? 0f : (k - 2) * 0.19f), cy = y + 0.15f + (flat ? (k - 1) * 0.23f : 0f);
+                                    B(C(0.80f, 0.10f, 0.08f), cx - (flat ? 0.20f : 0.02f), cy - (flat ? 0.02f : 0.24f), -0.05f, cx + (flat ? 0.20f : 0.02f), cy + (flat ? 0.02f : 0.24f), -0.04f);
+                                }
+                        }
+                        break;
+                    case "FlaskBody": // колба R-7 из комикса: тумба с пультом, стальные стойки, крышка с трубой
+                        FlaskFrame(true);
+                        break;
+                    case "FlaskBodyLow": // у низкой стены: труба ушла в пол
+                        FlaskFrame(false);
+                        break;
+                    case "FlaskFluid": // ось внизу: когда пьют, столб опускается
+                        T(white, 0.62f, 18, V(0f, 0f, 0f), V(0f, 1.75f, 0f));
+                        break;
+                    case "FlaskGlass":
+                        T(white, 0.72f, 18, V(0f, 0.84f, 0f), V(0f, 2.86f, 0f));
+                        break;
+                    case "FlaskBubble":
+                        m.Tint = white;
+                        m.Prism(-0.05f, 0.05f, new Vector2(-0.05f, 0f), new Vector2(0f, 0.05f), new Vector2(0.05f, 0f), new Vector2(0f, -0.05f));
+                        break;
+                    case "FlaskShards": // осталось от стекла: зубья по кругу
+                        Teeth();
+                        break;
+                    case "FlaskDead": // пустая, давно разбитая
+                        FlaskFrame(true);
+                        Teeth();
+                        B(C(0.30f, 0.03f, 0.04f), -0.42f, 0.84f, -0.42f, 0.42f, 0.90f, 0.42f);
+                        break;
+                    case "SmallFlasks": // пробы на стойке: шесть малых колб, две ещё красные
+                        B(C(0.34f, 0.38f, 0.40f), -1.2f, 0f, -0.4f, 1.2f, 0.82f, 0.4f);
+                        B(steel, -1.25f, 0.82f, -0.45f, 1.25f, 0.88f, 0.45f);
+                        for (int i = 0; i < 3; i++)
+                            B(C(0.44f, 0.49f, 0.50f), -1.12f + i * 0.76f, 0.1f, -0.43f, -0.42f + i * 0.76f, 0.74f, -0.40f);
+                        for (int i = 0; i < 6; i++)
+                        {
+                            float x = -1f + i * 0.4f;
+                            T(dark, 0.13f, 10, V(x, 0.88f, 0f), V(x, 0.96f, 0f));
+                            T(i % 3 == 1 ? C(0.78f, 0.08f, 0.08f) : C(0.62f, 0.74f, 0.75f), 0.10f, 10, V(x, 0.96f, 0f), V(x, 1.42f, 0f));
+                            T(steel, 0.13f, 10, V(x, 1.42f, 0f), V(x, 1.54f, 0f));
+                        }
+                        break;
+                    case "ControlDesk": // пульт: наклонная доска с кнопками и два экрана
+                        B(C(0.36f, 0.40f, 0.41f), -1.6f, 0f, -0.35f, 1.6f, 0.80f, 0.55f);
+                        B(C(0.24f, 0.27f, 0.29f), -1.52f, 0.12f, -0.38f, 1.52f, 0.30f, -0.35f);
+                        m.Tint = C(0.52f, 0.56f, 0.56f);
+                        m.Quad(V(-1.6f, 0.80f, -0.55f), V(-1.6f, 1.06f, 0.10f), V(1.6f, 1.06f, 0.10f), V(1.6f, 0.80f, -0.55f), V(0f, 1f, -0.4f));
+                        B(C(0.36f, 0.40f, 0.41f), -1.6f, 0.66f, -0.55f, 1.6f, 0.80f, -0.35f);
+                        for (int i = 0; i < 22; i++) // кнопки по доске
+                        {
+                            float x = -1.42f + i % 11 * 0.285f, up = i / 11 * 0.30f;
+                            Color key = i % 7 == 2 ? C(0.86f, 0.14f, 0.10f) : i % 5 == 0 ? C(0.92f, 0.72f, 0.20f) : i % 3 == 0 ? C(0.36f, 0.66f, 0.60f) : C(0.80f, 0.80f, 0.76f);
+                            B(key, x - 0.07f, 0.855f + up * 0.4f, -0.44f + up, x + 0.07f, 0.905f + up * 0.4f, -0.32f + up);
+                        }
+                        foreach (float x in new[] { -0.82f, 0.82f })
+                        {
+                            B(dark, x - 0.62f, 1.04f, 0.14f, x + 0.62f, 1.86f, 0.46f);
+                            B(steel, x - 0.12f, 0.8f, 0.2f, x + 0.12f, 1.04f, 0.4f);
+                        }
+                        break;
+                    case "BigScreen": // большой экран на стене: рамка, сам экран светится отдельно
+                        B(dark, -2.5f, 0.62f, -0.16f, 2.5f, 3.05f, 0.2f);
+                        B(steel, -2.6f, 3.05f, -0.2f, 2.6f, 3.17f, 0.22f);
+                        B(steel, -2.6f, 0.5f, -0.2f, 2.6f, 0.62f, 0.22f);
+                        break;
+                    case "PipeStand": // коллектор: три трубы с вентилями к колбам
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float x = -0.8f + i * 0.8f;
+                            T(i == 1 ? C(0.62f, 0.20f, 0.16f) : C(0.40f, 0.46f, 0.47f), 0.17f, 10, V(x, 0f, 0f), V(x, 1.9f, 0f));
+                            T(steel, 0.23f, 10, V(x, 0.85f, 0f), V(x, 1.05f, 0f));
+                            T(brass, 0.05f, 6, V(x, 0.95f, -0.2f), V(x, 0.95f, -0.42f));
+                            T(C(0.80f, 0.14f, 0.10f), 0.19f, 12, V(x, 0.95f, -0.40f), V(x, 0.95f, -0.45f));
+                        }
+                        T(C(0.40f, 0.46f, 0.47f), 0.2f, 10, V(-1.2f, 1.9f, 0f), V(1.2f, 1.9f, 0f));
+                        break;
+                    case "HallColumn": // круглая колонна зала: кольца, кабели, жёлто-чёрный пояс
+                        T(C(0.62f, 0.63f, 0.61f), 0.78f, 18, V(0f, 0f, 0f), V(0f, 4.2f, 0f));
+                        T(C(0.44f, 0.46f, 0.46f), 0.98f, 18, V(0f, 0f, 0f), V(0f, 0.34f, 0f));
+                        for (int i = 0; i < 12; i++)
+                        {
+                            float a = i * Mathf.PI / 6f, w = Mathf.PI / 12f;
+                            Vector3 Edge(float turn, float y) => V(Mathf.Cos(turn) * 0.82f, y, Mathf.Sin(turn) * 0.82f);
+                            m.Tint = i % 2 == 0 ? C(0.90f, 0.68f, 0.14f) : C(0.12f, 0.12f, 0.12f);
+                            m.Quad(Edge(a - w, 0.9f), Edge(a - w + 0.16f, 1.45f), Edge(a + w + 0.16f, 1.45f), Edge(a + w, 0.9f), V(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+                        }
+                        T(steel, 0.86f, 18, V(0f, 2.5f, 0f), V(0f, 2.66f, 0f));
+                        T(steel, 0.86f, 18, V(0f, 3.8f, 0f), V(0f, 4.0f, 0f));
+                        T(C(0.62f, 0.20f, 0.16f), 0.08f, 8, V(-0.84f, 0.3f, -0.2f), V(-0.84f, 4.1f, -0.2f));
+                        T(dark, 0.06f, 8, V(-0.2f, 0.3f, -0.84f), V(-0.2f, 4.1f, -0.84f));
+                        T(dark, 0.06f, 8, V(-0.03f, 0.3f, -0.86f), V(-0.03f, 4.1f, -0.86f));
+                        break;
+                    case "GateFrame": // проём хора в стене зала: косяки с полосами и табличка
+                        foreach (float x in new[] { -1.65f, 1.35f })
+                        {
+                            B(C(0.30f, 0.33f, 0.35f), x, 0f, -0.42f, x + 0.3f, 3f, 0.02f);
+                            for (int i = 0; i < 5; i++)
+                                B(i % 2 == 0 ? C(0.90f, 0.68f, 0.14f) : black, x - 0.01f, 0.1f + i * 0.3f, -0.45f, x + 0.31f, 0.4f + i * 0.3f, -0.42f);
+                        }
+                        B(C(0.30f, 0.33f, 0.35f), -1.65f, 2.75f, -0.42f, 1.65f, 3.1f, 0.02f);
+                        B(C(0.72f, 0.12f, 0.10f), -0.7f, 2.80f, -0.45f, 0.7f, 3.02f, -0.42f);
+                        break;
+                    case "GateHole":
+                        m.Tint = black;
+                        m.Quad(V(-1.4f, 0f, -0.1f), V(-1.4f, 2.8f, -0.1f), V(1.4f, 2.8f, -0.1f), V(1.4f, 0f, -0.1f), V(0f, 0f, -1f));
+                        break;
+                    case "GatePanel": // уходит в пол
+                        B(C(0.50f, 0.54f, 0.55f), -1.36f, 0f, -0.30f, 1.36f, 2.78f, -0.14f);
+                        for (int i = 0; i < 4; i++)
+                            B(C(0.38f, 0.42f, 0.43f), -1.2f, 0.2f + i * 0.64f, -0.34f, 1.2f, 0.68f + i * 0.64f, -0.30f);
+                        B(C(0.90f, 0.68f, 0.14f), -1.36f, 0f, -0.345f, 1.36f, 0.14f, -0.30f);
+                        B(black, -0.35f, 1.55f, -0.355f, 0.35f, 1.9f, -0.33f);
+                        break;
                     case "CrateChunk": // груз, который швыряет Бугай: середина в нуле
                         m.Tint = C(0.58f, 0.42f, 0.25f);
                         m.Box(V(-0.46f, -0.46f, -0.46f), V(0.46f, 0.46f, 0.46f), true);
@@ -400,7 +574,14 @@ namespace SurvivalLife.EditorTools
         private static void LabGlass(LabRig r, float x, float z)
         {
             r.Things.Put("GlassWall", x, z);
-            string path = LabFloorsFolder + "M_LabGlass.mat";
+            GameObject pane = CreateBox("Glass", new Vector3(x, 1.85f, z), new Vector3(3.8f, 1.8f, 0.04f), LabGlassMaterial(), r.Site.Root);
+            Object.DestroyImmediate(pane.GetComponent<Collider>());
+            pane.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        private static Material LabGlassMaterial(string file = "M_LabGlass.mat", float alpha = 0.20f)
+        {
+            string path = LabFloorsFolder + file;
             var glass = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!glass)
             {
@@ -413,10 +594,8 @@ namespace SurvivalLife.EditorTools
                 glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 AssetDatabase.CreateAsset(glass, path);
             }
-            glass.SetColor("_BaseColor", new Color(0.52f, 0.72f, 0.74f, 0.20f));
-            GameObject pane = CreateBox("Glass", new Vector3(x, 1.85f, z), new Vector3(3.8f, 1.8f, 0.04f), glass, r.Site.Root);
-            Object.DestroyImmediate(pane.GetComponent<Collider>());
-            pane.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            glass.SetColor("_BaseColor", new Color(0.52f, 0.72f, 0.74f, alpha));
+            return glass;
         }
 
         /// <summary>Отстойник: бетонный борт и кислота внутри. Зайти нельзя, стрелять поверх можно.</summary>

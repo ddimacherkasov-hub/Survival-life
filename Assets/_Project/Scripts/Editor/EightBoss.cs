@@ -164,6 +164,8 @@ namespace SurvivalLife.EditorTools
             so.FindProperty("wakeRadius").floatValue = 17f;
             so.FindProperty("pickupPrefab").objectReferenceValue = ctx.PickupPrefab;
             so.FindProperty("telegraphMaterial").objectReferenceValue = GetOrCreateUnlitMaterial("Telegraph", new Color(0.9f, 0.1f, 0.1f));
+            so.FindProperty("hazardMaterial").objectReferenceValue = GetOrCreateMaterial("Hazard", Color.white);
+            so.FindProperty("minionPrefab").objectReferenceValue = ctx.FindZombie("walker");
             so.ApplyModifiedPropertiesWithoutUndo();
             return boss.GetComponent<BossBase>();
         }

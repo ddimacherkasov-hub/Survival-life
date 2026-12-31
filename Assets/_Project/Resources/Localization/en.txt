@@ -2883,6 +2883,12 @@ ui.raid.lab_bags	The bags lie in neat rows. Two places are empty. Those bags wer
 ui.raid.lab_pipe	This is where it began: the pipe burst and R-7 got into the vents
 ui.raid.lab_glass	The red QUARANTINE button was pressed from this side. They are still knocking behind the glass
 ui.raid.lab_quarantine	Quarantine. The cages are locked, but one is torn open. Careful: egg clutches ahead
+ui.raid.lab_floor_5_hint	The last floor. It is quiet: nobody until the round hall. Look around and stock up on ammo
+ui.raid.lab_pulse	A heartbeat on the big screen. The label says “Eighth”. He is alive, right behind the wall
+ui.raid.lab_serum	A log entry: “R-7 heals the Eighth within a minute. Spilled, it burns every living thing, him too. Protect the flasks in the hall!”
+ui.raid.lab_hale	The plate on the door reads “V. Hale”. Eight numbers on the wall: seven crossed out, the last one circled
+ui.raid.lab_quiet	The trail leads into the round hall. Check your weapon: there is no way back while he breathes
+ui.raid.eight_dark	The lights are out! The flasks still glow. Now he lunges and calls for help
 ui.map.zone.f3_lift	Lift
 ui.map.zone.f3_post	Watch room
 ui.map.zone.f3_archive	Archive
@@ -2898,6 +2904,12 @@ ui.map.zone.f4_pipe	Burst pipe
 ui.map.zone.f4_glass	Behind the glass
 ui.map.zone.f4_quar	Quarantine
 ui.map.zone.f4_tank	Settling tanks
+ui.map.zone.f5_lift	Lift
+ui.map.zone.f5_desk	Control room
+ui.map.zone.f5_lab	R-7 laboratory
+ui.map.zone.f5_hale	Hale's office
+ui.map.zone.f5_quiet	Quiet corridor
+ui.map.zone.f5_hall	Round hall
 tutorial.tip_lab_screamer.task	Floor guardian: the Screamer
 tutorial.tip_lab_screamer.hint	He is weaker than the one at the hospital, but he runs from ward to ward just as fast. Aim for the head: it hurts one and a half times more.\nHis scream calls zombies and hurts your ears up close. A red strip on the floor means a shriek is coming, so step aside.
 tutorial.tip_lab_screamer.remind	Screamer: shoot his head and step off the red strips
@@ -2924,3 +2936,20 @@ ui.raid.chief_alarm	“Alarm!” Two guards are coming out of the airlock
 ui.raid.lift_card_dropped	The Chief dropped the lift card! Pick it up: there is no way down without it
 ui.raid.lift_card_taken	You have the freight lift card, now for good. The lift is at the back of the airlock
 ui.raid.lab_wave	The whole quarry hears the generator! They are coming from two sides: the west road and the south
+ui.raid.eight_grab	It is dragging you to its maw! Shoot the front head and it will let go
+ui.raid.eight_chorus	The right head is calling for help! Shoot it down in time and nobody comes out
+ui.raid.eight_thirst	It is crawling to a flask to heal! Break it first: the serum will burn it
+ui.raid.eight_out_front	The front head hangs limp: no grabbing until it wakes up
+ui.raid.eight_out_left	The left head hangs limp: no spitting until it wakes up
+ui.raid.eight_out_right	The right head hangs limp: no calling for help until it wakes up
+ui.raid.eight_hale_1	The grey head: “Open the door…”
+ui.raid.eight_hale_2	The grey head: “I am Hale. Doctor Hale. Open the door”
+ui.raid.eight_hale_3	The grey head: “I was the one who sealed it. Open up…”
+ui.boss.eight_front	Grab
+ui.boss.eight_left	Spit
+ui.boss.eight_right	Chorus
+ui.boss.eight_rest	{0}: {1} s
+tutorial.tip_boss_eight.task	Eight: three heads, each with its own attack
+tutorial.tip_boss_eight.hint	The front head grabs you and drags you to its maw, the left one spits, the right one calls for help. A glowing head is about to strike: shoot it down and the attack fails, and the head hangs limp for a while.\nSix flasks of red serum stand along the walls. When wounded, it crawls to them to heal. Break a flask first: no healing, and the puddle burns it. It burns you too, so stay out.\nA red stripe means a lunge: step aside. If it hits a column, its armor is down for three seconds.
+tutorial.tip_boss_eight.remind	Eight: shoot the glowing head and break the flasks before it drinks
+tutorial.tip_boss_eight.stunned	It hit a column! Its armor is down, shoot!

@@ -1,7 +1,12 @@
+using System;
+using System.Collections.Generic;
+using SurvivalLife.Audio;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
+using SurvivalLife.Localization;
 using SurvivalLife.Player;
 using SurvivalLife.Raid;
+using SurvivalLife.UI;
 using SurvivalLife.Visual;
 using UnityEngine;
 
@@ -9,14 +14,21 @@ namespace SurvivalLife.Enemies
 {
     /// <summary>
     /// Восьмой — последний босс, Научный комплекс (Docs/05_Roadmap/Science_Complex_Plan.md). Ползёт, туша поворачивается
-    /// медленно, движение — <see cref="CrawlBody"/>. Пока умеет два удара, головы и колбы — следующий шаг плана:
+    /// медленно, движение — <see cref="CrawlBody"/>. Головы, прицел по ним и питьё из колб — в BossEight.Heads.cs и BossEight.Serum.cs.
     /// - Хлыст: щупальца дугой перед мордой. Спасает шаг назад или за спину.
-    /// - Рывок: поджался и замолчал, потом бросок на животе по красной полосе. Врезался в колонну
-    ///   (<see cref="StunPillar"/>) — оглушён, броня не держит, урон в полтора раза.
+    /// - Хватка (передняя голова): щупальце летит по узкой полосе и тащит к пасти. Расстреляй переднюю голову — отпустит.
+    /// - Плевок (левая): едкие лужи под ноги и туда, куда бежишь.
+    /// - Хор (правая, со второй части): кричит, и из створок зала выходят лаборанты. Успел её заткнуть — никто не выйдет.
+    /// - Рывок (со второй части, в третьей — два подряд): поджался и замолчал, потом бросок по красной полосе. Врезался в колонну
+    ///   (<see cref="StunPillar"/>) — оглушён, броня не держит, урон в полтора раза. Влетел в колбу — она лопнула прямо на него.
     /// </summary>
-    public class BossEight : BossBase
+    public partial class BossEight : BossBase
     {
-        private enum EightAction { None, WhipWindup, WhipRest, LungeWindup, Lunging, LungeRest, RoarWindup, Stunned }
+        private enum EightAction
+        {
+            None, WhipWindup, WhipRest, LungeWindup, Lunging, LungeRest, RoarWindup, Stunned,
+            GrabWindup, Dragging, GrabRest, SpitWindup, SpitRest, ChorusWindup, ChorusRest, Drinking, Flinch,
+        }
 
         [Header("Туша")]
         [Tooltip("Градусов в секунду: зайти сбоку можно")]
@@ -43,6 +55,43 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float lungeKnockback = 15f;
         [Tooltip("Отдых после рывка без колонны")]
         [SerializeField] private float lungeRest = 0.7f;
+        [Tooltip("Замах второго рывка подряд — доля обычного")]
+        [SerializeField] private float secondLunge = 0.75f;
+
+        [Header("Хватка: передняя голова")]
+        [SerializeField] private float grabCooldown = 10f;
+        [SerializeField] private float grabMinRange = 4.5f;
+        [SerializeField] private float grabLength = 10f;
+        [SerializeField] private float grabWidth = 1.5f;
+        [SerializeField] private float grabWindup = 1f;
+        [Tooltip("Тащит, м/с")]
+        [SerializeField] private float dragSpeed = 2.6f;
+        [SerializeField] private float dragSeconds = 4f;
+        [SerializeField] private float biteReach = 2.7f;
+        [SerializeField] private float biteDamage = 34f;
+        [Tooltip("Столько урона по передней голове, доля её здоровья, — и отпустит")]
+        [Range(0.05f, 1f)] [SerializeField] private float letGoShare = 0.4f;
+
+        [Header("Плевок: левая голова")]
+        [SerializeField] private float spitCooldown = 6f;
+        [SerializeField] private float spitMinRange = 4f;
+        [SerializeField] private float spitMaxRange = 19f;
+        [SerializeField] private float spitWindup = 0.85f;
+        [SerializeField] private float spitFlight = 1.1f;
+        [SerializeField] private float spitDamage = 14f;
+        [SerializeField] private float puddleRadius = 2.2f;
+        [SerializeField] private float puddleSeconds = 7f;
+        [SerializeField] private float puddleDps = 8f;
+        [SerializeField] private int maxPuddles = 7;
+        [SerializeField] private Material hazardMaterial;
+
+        [Header("Хор: правая голова")]
+        [SerializeField] private float chorusCooldown = 20f;
+        [Tooltip("Столько времени есть, чтобы её заткнуть")]
+        [SerializeField] private float chorusWindup = 2.6f;
+        [SerializeField] private int choir = 3;
+        [SerializeField] private int maxChoirAlive = 4;
+        [SerializeField] private ZombieAI minionPrefab;
 
         [Header("Оглушение")]
         [SerializeField] private float stunSeconds = 3f;
@@ -54,13 +103,17 @@ namespace SurvivalLife.Enemies
         private const float HeroBody = 0.35f;
         /// <summary>Морда выступает вперёд настолько: у колонны тормозит она, а не середина туши.</summary>
         private const float Muzzle = 1.2f;
-        private const float LungeRoom = 3f;
+        private const float LungeRoom = 3f, FlaskSmash = 2.9f, SpeechEvery = 14f;
 
         private CrawlBody body;
         private EightAction current;
-        private float actionEnd, nextWhip, nextLunge, travelled, whipFrom = 1f;
+        private float actionEnd, nextWhip, nextLunge, nextGrab, nextSpit, nextChorus, nextSpeech, travelled, whipFrom = 1f, dragged;
         private Vector3 direction, aimPoint;
-        private bool hitHero, roarDue;
+        private bool hitHero, roarDue, lungeAgain;
+        private int speech;
+        private PlayerMovement held;
+        private readonly List<GameObject> puddles = new List<GameObject>();
+        private readonly List<ZombieAI> minions = new List<ZombieAI>();
 
         public override bool IsStunned => current == EightAction.Stunned;
         /// <summary>Для проверок: что делает сейчас.</summary>
@@ -77,20 +130,51 @@ namespace SurvivalLife.Enemies
         {
             base.Start();
             agent.updateRotation = false; // поворачиваем сами: туша не вертится на месте
-            nextLunge = Time.time + 4f;
-            Awakened += () => Begin(EightAction.RoarWindup, roarWindup, CrawlBody.Move.Roar);
+            SetupHeads();
+            SetupSerum();
+            Awakened += OnAwakened;
         }
 
-        public override float ModifyDamage(float amount, DamageType type, bool armorPiercing, HitKind kind) =>
-            base.ModifyDamage(amount, type, armorPiercing || IsStunned, kind) * (IsStunned ? stunnedMultiplier : 1f);
+        private void OnAwakened()
+        {
+            nextLunge = nextGrab = Time.time + 6f;
+            nextSpit = Time.time + 3.5f;
+            Begin(EightAction.RoarWindup, roarWindup, CrawlBody.Move.Roar);
+        }
+
+        public override float ModifyDamage(float amount, DamageType type, bool armorPiercing, HitKind kind)
+        {
+            lastType = type;
+            return base.ModifyDamage(amount, type, armorPiercing || IsStunned, kind) * (IsStunned ? stunnedMultiplier : 1f);
+        }
 
         protected override void OnEnraged()
         {
             base.OnEnraged();
             roarDue = true;
+            nextLunge = Time.time + 3f;
+            nextChorus = Time.time + 6f;
         }
 
-        protected override void OnBossDied() => body?.Act(CrawlBody.Move.Dead, 1f);
+        protected override void OnBossDied()
+        {
+            LetGo();
+            ClearHeads();
+            foreach (GameObject puddle in puddles)
+            {
+                if (puddle != null)
+                {
+                    Destroy(puddle); // бой окончен: за добычей идут по сухому
+                }
+            }
+            body?.Act(CrawlBody.Move.Dead, 1f);
+        }
+
+        protected override void OnDisable()
+        {
+            LetGo();
+            base.OnDisable();
+        }
 
         private void Begin(EightAction action, float seconds, CrawlBody.Move? move = null, float from = 1f)
         {
@@ -100,22 +184,35 @@ namespace SurvivalLife.Enemies
             {
                 body.Act(move.Value, seconds, from);
             }
+            ShowActing(HeadOf(action));
         }
 
         protected override void TickAwake()
         {
+            TickHeads();
             body?.LookAt(target != null && !IsStunned ? target.transform.position : (Vector3?)null);
-            if (current == EightAction.Lunging)
+            switch (current)
             {
-                TickLunge();
-                return;
+                case EightAction.Lunging:
+                    TickLunge();
+                    return;
+                case EightAction.Dragging:
+                    TickDrag();
+                    return;
+                case EightAction.Drinking:
+                    TickDrink();
+                    return;
             }
             if (current != EightAction.None)
             {
                 StopMoving();
-                if (current == EightAction.LungeWindup)
+                if (current == EightAction.LungeWindup || current == EightAction.GrabWindup)
                 {
                     FaceTowards(transform.position + direction, 260f);
+                }
+                else if (current == EightAction.SpitWindup && target != null)
+                {
+                    FaceTowards(target.transform.position, turnSpeed);
                 }
                 if (Time.time >= actionEnd)
                 {
@@ -133,6 +230,7 @@ namespace SurvivalLife.Enemies
             float distance = FlatDistance(hero);
             float off = Vector3.Angle(Flat(transform.forward), Flat(hero - transform.position));
             float turn = turnSpeed * (IsEnraged ? 1.25f : 1f);
+            Speak();
             if (roarDue)
             {
                 roarDue = false;
@@ -140,26 +238,58 @@ namespace SurvivalLife.Enemies
                 NoiseEvents.Emit(transform.position, 30f);
                 Begin(EightAction.RoarWindup, roarWindup, CrawlBody.Move.Roar);
             }
+            else if (lungeAgain)
+            {
+                lungeAgain = false; // второй бросок сразу, без передышки
+                if (!TryLunge(secondLunge))
+                {
+                    nextLunge = Time.time + lungeCooldown * CooldownMultiplier;
+                }
+            }
+            else if (GoDrink(turn))
+            {
+            }
             else if (distance <= whipRange && off < 50f && Time.time >= nextWhip)
             {
                 StartWhip(hero);
             }
-            else if (distance >= lungeMinRange && off < 25f && Time.time >= nextLunge && TryLunge())
+            else if (IsEnraged && CanUse(EightHead.Right) && Time.time >= nextChorus && ChoirRoom > 0)
             {
+                nextChorus = Time.time + chorusCooldown * CooldownMultiplier;
+                Begin(EightAction.ChorusWindup, chorusWindup, CrawlBody.Move.Chorus);
+                NoiseEvents.Emit(transform.position, 30f);
+                RaidNotice.ShowOnce("eight_chorus", Loc.Get("ui.raid.eight_chorus"), 4f);
+            }
+            else if (IsEnraged && distance >= lungeMinRange && off < 25f && Time.time >= nextLunge && TryLunge(1f))
+            {
+                lungeAgain = IsFrenzied;
+            }
+            else if (CanUse(EightHead.Front) && distance >= grabMinRange && off < 30f && Time.time >= nextGrab && TryGrab(hero, distance))
+            {
+            }
+            else if (CanUse(EightHead.Left) && distance >= spitMinRange && distance <= spitMaxRange && off < 75f && Time.time >= nextSpit)
+            {
+                nextSpit = Time.time + spitCooldown * CooldownMultiplier;
+                Begin(EightAction.SpitWindup, spitWindup, CrawlBody.Move.Spit);
             }
             else
             {
                 FaceTowards(hero, turn);
-                // Пока смотрит в сторону, почти не ползёт: сначала развернуть тушу
-                if (distance > whipRange * 0.7f && off < 70f)
-                {
-                    agent.speed *= Mathf.Lerp(1f, 0.35f, Mathf.InverseLerp(20f, 70f, off));
-                    MoveTo(hero);
-                }
-                else
-                {
-                    StopMoving();
-                }
+                Crawl(hero, distance, off, whipRange * 0.7f);
+            }
+        }
+
+        /// <summary>Ползти к точке. Пока смотрит в сторону, почти не ползёт: сначала развернуть тушу.</summary>
+        private void Crawl(Vector3 to, float distance, float off, float near)
+        {
+            if (distance > near && off < 70f)
+            {
+                agent.speed *= Mathf.Lerp(1f, 0.35f, Mathf.InverseLerp(20f, 70f, off));
+                MoveTo(to);
+            }
+            else
+            {
+                StopMoving();
             }
         }
 
@@ -177,12 +307,28 @@ namespace SurvivalLife.Enemies
                     Begin(EightAction.Lunging, lungeLength / lungeSpeed + 0.5f, CrawlBody.Move.Slide);
                     NoiseEvents.Emit(transform.position, 18f);
                     return;
+                case EightAction.GrabWindup:
+                    DoGrab();
+                    return;
+                case EightAction.SpitWindup:
+                    DoSpit();
+                    Begin(EightAction.SpitRest, 0.45f);
+                    return;
+                case EightAction.ChorusWindup:
+                    DoChorus();
+                    Begin(EightAction.ChorusRest, 0.8f);
+                    return;
                 case EightAction.Stunned:
                     nextWhip = Time.time + 0.8f;
                     body?.Act(CrawlBody.Move.Crawl, 1f);
                     break;
+                case EightAction.GrabRest:
+                case EightAction.Flinch:
+                    body?.Act(CrawlBody.Move.Crawl, 1f);
+                    break;
             }
             current = EightAction.None;
+            ShowActing(null);
         }
 
         // ---------- Хлыст ----------
@@ -211,21 +357,206 @@ namespace SurvivalLife.Enemies
             Push(Flat(target.transform.position - transform.position) - transform.right * (0.6f * whipFrom), whipKnockback);
         }
 
+        // ---------- Хватка ----------
+
+        private bool TryGrab(Vector3 hero, float distance)
+        {
+            if (distance > grabLength || !target.TryGetComponent(out PlayerMovement movement) || movement.IsHeld)
+            {
+                return false;
+            }
+            direction = Flat(LeadPoint(grabWindup * 0.4f) - transform.position);
+            float length = ClearWay(direction, grabLength);
+            if (length < distance)
+            {
+                nextGrab = Time.time + 1f; // герой за колонной
+                return false;
+            }
+            nextGrab = Time.time + grabCooldown * CooldownMultiplier;
+            aimPoint = transform.position + direction * length;
+            TelegraphMarker.SpawnLine(transform.position, direction, length, grabWidth, grabWindup, telegraphMaterial);
+            Begin(EightAction.GrabWindup, grabWindup, CrawlBody.Move.Grab);
+            return true;
+        }
+
+        private void DoGrab()
+        {
+            Vector3 to = target != null ? target.transform.position : aimPoint;
+            NoiseEvents.Emit(transform.position, 14f);
+            if (target == null || !target.IsAlive || !InLine(to, transform.position, direction, grabLength, grabWidth + HeroBody) ||
+                !target.TryGetComponent(out PlayerMovement movement))
+            {
+                body?.Hold(aimPoint); // хлестнул мимо и подбирает щупальце
+                Begin(EightAction.GrabRest, 0.55f);
+                Invoke(nameof(Unhold), 0.22f);
+                return;
+            }
+            held = movement;
+            dragged = FlatDistance(to);
+            grabbedAt = heads[(int)EightHead.Front].Health;
+            IsometricCameraFollow.ShakeMain(0.25f, 0.25f);
+            RaidNotice.ShowOnce("eight_grab", Loc.Get("ui.raid.eight_grab"), 4f);
+            Begin(EightAction.Dragging, dragSeconds, null);
+        }
+
+        private float grabbedAt;
+
+        private void Unhold() => body?.Hold(null);
+
+        private void TickDrag()
+        {
+            StopMoving();
+            if (held == null || target == null || !target.IsAlive)
+            {
+                EndGrab(0.4f);
+                return;
+            }
+            Head front = heads[(int)EightHead.Front];
+            if (front.IsOut || grabbedAt - front.Health >= front.Max * letGoShare)
+            {
+                nextWhip = Time.time + 1.2f; // отпустил и отдёрнулся: есть секунда отбежать
+                Vector3 away = Flat(target.transform.position - transform.position);
+                EndGrab(1f);
+                body?.Act(CrawlBody.Move.Roar, 0.35f);
+                Push(away, 7f);
+                return;
+            }
+            FaceTowards(target.transform.position, turnSpeed);
+            dragged = Mathf.MoveTowards(dragged, biteReach * 0.8f, dragSpeed * Time.deltaTime);
+            Vector3 way = Flat(target.transform.position - transform.position);
+            held.Hold(transform.position + way * dragged, 0.2f);
+            body?.Hold(target.transform.position + Vector3.up * 0.15f);
+            if (FlatDistance(target.transform.position) <= biteReach)
+            {
+                target.TakeDamage(Damage(biteDamage));
+                IsometricCameraFollow.ShakeMain(0.4f, 0.3f);
+                nextWhip = Time.time + 1.5f;
+                EndGrab(0.6f);
+                body?.Act(CrawlBody.Move.Roar, 0.2f);
+                Push(way, 14f);
+            }
+            else if (Time.time >= actionEnd)
+            {
+                EndGrab(0.5f);
+            }
+        }
+
+        private void EndGrab(float rest)
+        {
+            LetGo();
+            Begin(EightAction.GrabRest, rest);
+        }
+
+        private void LetGo()
+        {
+            if (held != null)
+            {
+                held.Release();
+                held = null;
+            }
+            body?.Hold(null);
+        }
+
+        // ---------- Плевок ----------
+
+        private void DoSpit()
+        {
+            if (target == null)
+            {
+                return;
+            }
+            Vector3 mouth = body != null ? body.LeftMouth : transform.position + Vector3.up;
+            EffectPool.AcidSplash(mouth, 0.6f);
+            Vector3 hero = target.transform.position, side = Vector3.Cross(Vector3.up, Flat(hero - transform.position));
+            Lob(mouth, hero);
+            Lob(mouth, LeadPoint(spitFlight));
+            if (IsEnraged)
+            {
+                Lob(mouth, hero + side * (UnityEngine.Random.value < 0.5f ? 3.4f : -3.4f));
+            }
+            if (IsFrenzied)
+            {
+                Lob(mouth, LeadPoint(spitFlight * 1.8f));
+            }
+        }
+
+        private void Lob(Vector3 from, Vector3 point)
+        {
+            TelegraphMarker.Spawn(point, puddleRadius, spitFlight, telegraphMaterial);
+            BossDebris.Launch(from, point, spitFlight, puddleRadius, Damage(spitDamage), null, 0.6f, Spill, Resources.Load<GameObject>(EffectPool.AcidGlobPath));
+        }
+
+        private void Spill(Vector3 at)
+        {
+            if (this == null || IsDead)
+            {
+                return;
+            }
+            puddles.RemoveAll(p => p == null);
+            // Упал туда же — лужа обновилась: две на одном месте вдвое сильнее не жгут
+            GameObject same = puddles.Find(p => Flatten(p.transform.position - at).magnitude < puddleRadius * 0.7f);
+            if (same != null || puddles.Count >= maxPuddles)
+            {
+                same = same != null ? same : puddles[0];
+                puddles.Remove(same);
+                Destroy(same);
+            }
+            var zone = new GameObject("EightPuddle");
+            zone.transform.position = new Vector3(at.x, 0f, at.z);
+            zone.AddComponent<HazardZone>().Setup(puddleRadius, puddleSeconds, Damage(puddleDps), 0.7f, hazardMaterial,
+                new Color(0.45f, 0.95f, 0.15f), new Color(0.75f, 1f, 0.35f), DamageType.Acid);
+            puddles.Add(zone);
+        }
+
+        // ---------- Хор ----------
+
+        private int ChoirRoom
+        {
+            get
+            {
+                minions.RemoveAll(m => m == null || m.IsDead);
+                return minionPrefab == null ? 0 : maxChoirAlive - minions.Count;
+            }
+        }
+
+        private void DoChorus()
+        {
+            int count = Mathf.Min(choir, ChoirRoom);
+            IsometricCameraFollow.ShakeMain(0.3f, 0.5f);
+            if (hall != null)
+            {
+                hall.CallChoir(minionPrefab, count, minions.Add);
+            }
+        }
+
+        // ---------- Голос Хейла ----------
+
+        /// <summary>Третья часть: седая голова говорит.</summary>
+        private void Speak()
+        {
+            if (!IsFrenzied || Time.time < nextSpeech)
+            {
+                return;
+            }
+            nextSpeech = Time.time + SpeechEvery;
+            RaidNotice.Show(Loc.Get("ui.raid.eight_hale_" + (speech++ % 3 + 1)), 4.5f);
+        }
+
         // ---------- Рывок ----------
 
         /// <summary>Сколько метров можно пролететь, пока морда не упрётся.</summary>
         private float FreeWay(float distance, out Collider wall) => Mathf.Max(0f, DistanceToObstacle(direction, distance + Muzzle, out wall) - Muzzle);
 
-        private bool TryLunge()
+        private bool TryLunge(float quick)
         {
-            direction = Flat(LeadPoint(lungeWindup * 0.6f) - transform.position);
+            float windup = lungeWindup * (IsEnraged ? 0.85f : 1f) * quick;
+            direction = Flat(LeadPoint(windup * 0.6f) - transform.position);
             float length = FreeWay(lungeLength, out _);
             if (length < LungeRoom)
             {
                 nextLunge = Time.time + 1f; // у самой стены не бросается
                 return false;
             }
-            float windup = lungeWindup * (IsEnraged ? 0.85f : 1f);
             TelegraphMarker.SpawnLine(transform.position, direction, length + 1.5f, (lungeReach - HeroBody) * 2f, windup, telegraphMaterial);
             Begin(EightAction.LungeWindup, windup, CrawlBody.Move.Tuck);
             return true;
@@ -250,17 +581,19 @@ namespace SurvivalLife.Enemies
                 aside *= Vector3.Dot(aside, target.transform.position - transform.position) >= 0f ? 1f : -1f;
                 Push(aside + direction, lungeKnockback);
             }
+            SmashFlasks(FlaskSmash);
             if (wall != null && wall.GetComponentInParent<StunPillar>() != null)
             {
                 IsometricCameraFollow.ShakeMain(0.5f, 0.4f);
                 NoiseEvents.Emit(transform.position, 25f);
                 nextLunge = Time.time + lungeCooldown * CooldownMultiplier;
+                lungeAgain = false;
                 Begin(EightAction.Stunned, stunSeconds, CrawlBody.Move.Stunned);
             }
             else if (wall != null || travelled >= lungeLength || Time.time >= actionEnd)
             {
                 nextLunge = Time.time + lungeCooldown * CooldownMultiplier;
-                Begin(EightAction.LungeRest, lungeRest, CrawlBody.Move.Crawl);
+                Begin(EightAction.LungeRest, lungeAgain ? 0.15f : lungeRest, CrawlBody.Move.Crawl);
             }
         }
 
@@ -274,7 +607,7 @@ namespace SurvivalLife.Enemies
 
         private void Push(Vector3 way, float power)
         {
-            if (target.TryGetComponent(out PlayerMovement movement))
+            if (target != null && target.TryGetComponent(out PlayerMovement movement))
             {
                 movement.AddImpulse(Flat(way) * power);
             }
