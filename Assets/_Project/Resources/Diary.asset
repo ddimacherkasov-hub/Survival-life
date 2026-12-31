@@ -161,3 +161,7 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: a111b9d8b9362604095955610d4e4e6b, type: 3}
     bossLocationId: flooded_city
+  - zombie: {fileID: 11400000, guid: 387ab62b79b5727438fba173e5d5d253, type: 2}
+    raider: {fileID: 0}
+    picture: {fileID: 2800000, guid: ebd470289ef727d41b456996d07b09d7, type: 3}
+    bossLocationId: science_complex

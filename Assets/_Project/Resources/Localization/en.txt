@@ -2664,6 +2664,9 @@ diary.company_shield.text	He comes on like a wall. Shooting him head-on is a was
 diary.company_officer.text	Red beret. He shoots little himself, but around him the others miss less. The red card for the locked warehouse hangs on his belt. He goes first.
 enemy.boss_seven.name	Number Seven
 enemy.boss_eight.name	Eight
+diary.boss_eight.text	Eleven people and Hale, grown into one. I watch which head glows and shoot it before it strikes. The front one grabs, the left one spits, the right one calls for help. Wounded, it crawls to the red flasks, so I break them first. When it lunges, I get behind a column.
+trophy.science_complex.name	The R-7 Flask
+trophy.science_complex.story	Willy poured the red stuff out. What is left at the bottom is sample nine, the clean one, and it glows at night. He patched the crack with a plaster.
 location.military_sector.boss	Number Seven
 location.military_sector.boss_whom	Number Seven
 ui.raid.seal_need	Only power can open this door. Start all three generators on this level

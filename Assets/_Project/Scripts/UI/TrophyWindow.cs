@@ -197,7 +197,7 @@ namespace SurvivalLife.UI
         }
 
         // До восьми трофеев — четыре в ряд, больше — пять: место под список одно и то же
-        private int Columns => room.Set.trophies.Count > 8 ? 5 : 4;
+        private int Columns => Mathf.Max(4, (room.Set.trophies.Count + 1) / 2); // рядов всегда два: под третий места нет
         private float CellWidth => (1104f - 14f * Columns) / Columns;
 
         private Vector2 CellPosition(int index) =>

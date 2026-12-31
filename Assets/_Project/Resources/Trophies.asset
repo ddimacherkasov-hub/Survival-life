@@ -54,3 +54,7 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: 2afa99cde04349344863e0037adc9614, type: 3}
     nameKey: trophy.flooded_city.name
     storyKey: trophy.flooded_city.story
+  - locationId: science_complex
+    picture: {fileID: 2800000, guid: 798d9f4f51e4b8e47afe14b4a854a9cf, type: 3}
+    nameKey: trophy.science_complex.name
+    storyKey: trophy.science_complex.story

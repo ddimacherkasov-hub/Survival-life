@@ -14,15 +14,16 @@ namespace SurvivalLife.EditorTools
     public static class TrophiesMenu
     {
         private const string Folder = "Assets/_Project/Art/Models/Props/Trophies/";
-        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone", Shackle = Folder + "trophy_military_sector", Lantern = Folder + "trophy_flooded_city"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
+        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone", Shackle = Folder + "trophy_military_sector", Lantern = Folder + "trophy_flooded_city", Flask = Folder + "trophy_science_complex"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
         private static readonly Vector3 LanternAt = new Vector3(-1.9f, 1.36f, 5.0f); // полка камина
+        private static readonly Vector3 FlaskAt = new Vector3(-2.76f, 1.36f, 5.0f); // там же, между часами и цилиндром
         private const string PartPrefix = "trophy_";
         private const string SetPath = "Assets/_Project/Resources/" + TrophySet.ResourcePath + ".asset";
 
         // Порядок в окне и на стене: слева направо, сверху вниз, цилиндр Конферансье — над камином
         private static readonly string[] Locations =
         {
-            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park", "industrial_zone", "military_sector", "flooded_city",
+            "junkyard", "meat_plant", "hospital", "oil_depot", "treatment_plant", "raider_camp", "amusement_park", "industrial_zone", "military_sector", "flooded_city", "science_complex",
         };
 
         [MenuItem("Survival Life/Trophies/Build")]
@@ -55,6 +56,7 @@ namespace SurvivalLife.EditorTools
             AddParts(root.transform, Mask, "M_home_mask", 512);
             AddParts(root.transform, Shackle, "M_home_seven", 512); // кандал Седьмого, тоже на трубе
             AddProp(root.transform, "flooded_city", Lantern, "M_home_ferryman", LanternAt, 0.42f, 335f); // фонарь Паромщика (Meshy)
+            SerumTrophy.Build(Flask, Prepare(Flask, "M_home_eight", 256), FlaskAt, 0.40f, 0f).transform.SetParent(root.transform, false); // колба R-7 Восьмого
             // Стена висит высоко: её коллайдер только ловит касания, пройти к столу он не мешает
             Solid(root.transform, "Wall", new Vector3(-0.88f, 1.83f, 5.5f), new Vector3(1.72f, 1.45f, 0.16f));
             Solid(root.transform, "Chalkboard", new Vector3(-1.45f, 0.6f, 4.24f), new Vector3(0.66f, 1.2f, 0.44f));
@@ -100,8 +102,8 @@ namespace SurvivalLife.EditorTools
 
         private static Material Prepare(string model, string materialName, int phone)
         {
-            var importer = (ModelImporter)AssetImporter.GetAtPath(model + ".fbx");
-            if (importer.materialImportMode != ModelImporterMaterialImportMode.None)
+            var importer = AssetImporter.GetAtPath(model + ".fbx") as ModelImporter; // у колбы R-7 модели-файла нет, её строит код
+            if (importer != null && importer.materialImportMode != ModelImporterMaterialImportMode.None)
             {
                 importer.materialImportMode = ModelImporterMaterialImportMode.None;
                 importer.SaveAndReimport();
