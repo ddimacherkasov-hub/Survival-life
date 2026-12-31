@@ -70,7 +70,7 @@ namespace SurvivalLife.EditorTools
             ("medkit", 1, 1, 0.35f), ("bandage", 1, 3, 0.3f), ("grenade", 1, 2, 0.35f), ("molotov", 1, 2, 0.15f), ("serum", 1, 1, 0.1f),
             ("assault_rifle_fragment", 1, 1, 0.25f), ("armor_plate", 1, 2, 0.35f));
 
-        private static void CityTunnel(WorksSite s)
+        private static FloodWater CityTunnel(WorksSite s, Transform wetOnly)
         {
             const float u = TunnelZ;
             GroundPiece(s.Environment, "TunnelGround", TunnelArea.xMin, TunnelArea.xMax, TunnelArea.yMin, TunnelArea.yMax, GetOrCreateMaterial("Plant_Ground", new Color(0.40f, 0.42f, 0.40f)));
@@ -105,6 +105,8 @@ namespace SurvivalLife.EditorTools
             Row(28f, TunnelWest, TunnelEast, -49f, 2f);
             Row(TunnelDeep, TunnelWest, TunnelEast);
             Column(TunnelWest, 0f, TunnelDeep);
+            Column(TunnelEast, 0f, 16f); // глухой конец: в сухом городе до него доходят
+            Column(TunnelEast, 28f, TunnelDeep);
             Column(-38f, 16f, 28f, 22f);
             Column(-14f, 16f, 28f);
             Column(TunnelRoomsEnd, 16f, 28f);
@@ -163,11 +165,11 @@ namespace SurvivalLife.EditorTools
             foreach (float z in new[] { 8f, 36f })
             {
                 var note = new GameObject("WaterNote");
-                note.transform.SetParent(power, false);
+                note.transform.SetParent(wetOnly, false);
                 note.transform.position = new Vector3(10f, 0f, u + z);
                 note.AddComponent<NoticeSpot>().SetupInEditor(9f, 8f, "", "", "ui.raid.tunnel_water");
             }
-            BuildFloodWater(s.Environment, "WaterTunnel", Below(Rect.MinMaxRect(TunnelWest, 0f, TunnelEast, TunnelDeep)), TunnelDepth, 0f, CityFolder + "WaterTunnel.asset");
+            FloodWater flood = BuildFloodWater(s.Environment, "WaterTunnel", Below(Rect.MinMaxRect(TunnelWest, 0f, TunnelEast, TunnelDeep)), TunnelDepth, TunnelDrop, CityFolder + "WaterTunnel.asset");
 
             // ---------- Обстановка ----------
             void All(string id, params (float x, float z, float yaw)[] places)
@@ -233,6 +235,7 @@ namespace SurvivalLife.EditorTools
                 s.Fill(Rect.MinMaxRect(-48f, u + z0, 4f, u + z1), 8.4f, 2.4f, seed, "OilDepot/Debris_A", "Quarry/Tyres", Ml + "Rubble", "MeatPlant/Pallets_B", "Quarry/Reel");
             s.Indoors = false;
             PaintSplat(s, TunnelSplat, TunnelArea, 512, 256, TunnelRooms, new List<Rect> { TunnelArea }, new Rect[0], null);
+            return flood;
         }
 
         /// <summary>Разметка дороги и следы колёс в трубах.</summary>

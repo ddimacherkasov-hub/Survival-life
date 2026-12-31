@@ -165,7 +165,7 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Шлюз со штурвалом: постоял рядом — вода района уходит.</summary>
-        private static void BuildSluice(WorksSite s, float x, float z, FloodWater water, string done = "")
+        private static void BuildSluice(WorksSite s, float x, float z, FloodWater water, string done = "", string stat = "")
         {
             var sluice = new GameObject("FloodSluice");
             sluice.transform.SetParent(s.Environment, false);
@@ -175,7 +175,7 @@ namespace SurvivalLife.EditorTools
             foreach (Transform part in wheel.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0); // крутится
             sluice.AddComponent<HoldSpot>().SetupInEditor(3f, 2.8f, 4f, 16f, false, 3f);
-            sluice.AddComponent<FloodSluice>().SetupInEditor(water, wheel.transform, done);
+            sluice.AddComponent<FloodSluice>().SetupInEditor(water, wheel.transform, done, stat);
         }
     }
 }

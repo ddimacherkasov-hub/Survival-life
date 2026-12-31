@@ -2955,6 +2955,16 @@ MonoBehaviour:
     - far_creak
     - far_moan
     farPause: {x: 9, y: 22}
+  - locationId: flooded_city
+    ambience: amb_treatment_plant
+    steps: step_concrete
+    far:
+    - far_drip
+    - far_crow
+    - far_creak
+    - far_metal
+    - far_moan
+    farPause: {x: 9, y: 22}
   baseCamp:
     locationId: 
     ambience: amb_base_day

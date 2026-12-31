@@ -134,27 +134,29 @@ namespace SurvivalLife.Camp
             State.barters.Clear();
             State.specials.Clear();
 
-            var pool = new List<TraderBarter>();
-            foreach (TraderBarter barter in settings.barters)
+            if (Raid.CityStory.IsKept)
             {
-                if (barter != null && !string.IsNullOrEmpty(barter.id) && barter.get != null && barter.get.item != null)
-                {
-                    pool.Add(barter);
-                }
+                Offer(settings.pierBarters, settings.pierSlots); // «Причал» остался на крышах и шлёт товар
             }
-            int slots = settings.barterSlots + (camp != null ? camp.TraderExtraBarters : 0);
-            for (int i = 0; i < slots && pool.Count > 0; i++)
-            {
-                int index = UnityEngine.Random.Range(0, pool.Count);
-                State.barters.Add(new ItemCount { id = pool[index].id, count = Mathf.Max(1, pool[index].stock) });
-                pool.RemoveAt(index);
-            }
+            Offer(settings.barters, settings.barterSlots + (camp != null ? camp.TraderExtraBarters : 0));
             AddSpecial(settings.specialSupplies.ConvertAll(s => s?.item));
             AddSpecial(settings.specialArmor);
 
             UpdateVan();
             Arrived?.Invoke();
             Changed?.Invoke();
+        }
+
+        /// <summary>Случайные обмены из списка.</summary>
+        private void Offer(List<TraderBarter> from, int slots)
+        {
+            List<TraderBarter> pool = from.FindAll(b => b != null && !string.IsNullOrEmpty(b.id) && b.get != null && b.get.item != null);
+            for (int i = 0; i < slots && pool.Count > 0; i++)
+            {
+                int index = UnityEngine.Random.Range(0, pool.Count);
+                State.barters.Add(new ItemCount { id = pool[index].id, count = Mathf.Max(1, pool[index].stock) });
+                pool.RemoveAt(index);
+            }
         }
 
         private void AddSpecial(List<ItemData> pool)

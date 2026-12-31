@@ -82,6 +82,7 @@ namespace SurvivalLife.EditorTools
             AddLocation(library, "raider_camp", "amb_raider_camp", "step_dirt", "far_dog", "far_crow", "far_metal");
             AddLocation(library, "industrial_zone", "amb_oil_depot", "step_concrete", "far_metal", "far_chain", "far_creak", "far_drip", "far_moan");
             AddLocation(library, "military_sector", "amb_raider_camp", "step_concrete", "far_metal", "far_dog", "far_crow", "far_creak", "far_moan");
+            AddLocation(library, "flooded_city", "amb_treatment_plant", "step_concrete", "far_drip", "far_crow", "far_creak", "far_metal", "far_moan");
             if (string.IsNullOrEmpty(library.baseCamp.ambience))
             {
                 library.baseCamp = new LocationSound

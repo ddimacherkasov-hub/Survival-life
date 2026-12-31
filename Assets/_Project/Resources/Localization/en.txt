@@ -2740,3 +2740,66 @@ ui.raid.nora_free_full	Your backpack is full: the Nail is at your feet
 ui.raid.nora_free_3	Nora: "Lead the way home. I am right behind you"
 ui.raid.nora_follow	Nora is following you. Enemies will not touch her, lead her to any exit
 ui.raid.nora_distance	NORA {0} m
+location.flooded_city.name	Flooded City
+location.flooded_city.desc	The Company opened the floodgates and the city went under. Someone lives on the rooftops
+quest.stat.raids_survived:flooded_city	Return alive from the Flooded City: {0}/{1}
+quest.stat.city_ada	Talk to Ada on the rooftops: {0}/{1}
+quest.stat.city_market_sluice	Open the market sluice: {0}/{1}
+quest.stat.city_order_page	Find the order in the dam switch house: {0}/{1}
+quest.stat.city_water	Decide at the main gate what happens to the water: {0}/{1}
+quest.city_signal.title	Nobody Here
+quest.city_signal.desc	The address in Nora's log leads through the city, and the city is under water. Every evening the tower picks up a woman's voice: "Don't sail here. There is nobody here." Go, look around and come back alive. Knee-deep is fine, deeper is not.
+quest.city_roofs.title	The Pier
+quest.city_roofs.desc	The voice comes from the rooftops in the west of the city. Walkways behind the housing blocks lead there; the map shows a speech mark. Find their leader and talk. No shooting on the roofs: people will get scared and go silent.
+quest.city_market.title	The Water Goes Down
+quest.city_market.desc	Ada says the sluices still work. Start with the market in the east: stand by the wheel and hold until it opens. It is loud, so expect company. The water will drop and uncover passages and crates.
+quest.city_supplies.title	A Debt for Medicine
+quest.city_supplies.desc	The Pier's medic patched you up with their last bandage. Pay it back: gather medkits and planks for the walkways in the stash, our people will deliver them.
+quest.city_order.title	Whose Order
+quest.city_order.desc	The Company flooded the city, and not on its own. The paper should be in the switch house at the western end of the dam. Find it: the map shows a page mark.
+quest.city_order.record	<i>An order from the dam switch house. Company stamp, no signature.</i>\n\n"Open every gate. Do not warn the residents: they will ask questions. Nobody is to reach the complex. The Client."\n\n<i>In pencil on the back, another hand:</i> "But there are people on the roofs."\n\n<i>In Willy's hand:</i> "So someone in the Company did ask."
+quest.city_ferryman.title	The Last Crossing
+quest.city_ferryman.desc	Elias ferried people across the river for thirty years. Now he drags them under and thinks he is saving them. Ada asks you to let him go. The ferry is in the north, past the dam. He is not alone: his old captain is with him.
+quest.city_ferryman.record	<i>The ferry's log, last page.</i>\n\n"Took forty-one off the roofs. The captain says enough. There is still a light on River Street. One more trip."\n\n<i>In Ada's hand:</i> "The light on River Street was mine. Take his harpoon, he used it to pull people to the side. Let it serve."
+quest.city_choice.title	Water or Road
+quest.city_choice.desc	The main gate on the ferry holds all the city's water. Drain it and the road to the Science Complex opens, but the Pier has to leave the roofs. Keep it and they stay, and Ada will take you to the complex by boat. Go to the wheel on the ferry and decide. If the ferry is occupied again, you will have to clear it first.
+quest.city_choice.record	<i>Willy, after the ferry.</i>\n\n"I stood at that wheel longer than at some doors under fire. Twenty people on the roofs and one road. I decided. Whoever this Client is, the water does not hide him any more."
+quest.city_boat.title	A Boat to the Complex
+quest.city_boat.desc	You kept the water, and Ada keeps her word: she will take you to the Science Complex by river. But her boat leaks and the engine drinks like mad. Gather planks, parts and fuel in the stash.
+ui.map.legend.ada	Ada Marsh
+ui.map.legend.city_order	The order
+ui.map.legend.city_gate	Main gate
+ui.raid.ada_1	Ada: "Stop right there and lower the gun. I say it every evening: there is nobody here"
+ui.raid.ada_2	Willy: "That nobody is who I came to see. Willy, from the farm past the woods"
+ui.raid.ada_3	Ada: "Ada Marsh, port dispatcher. There are twenty of us, and the water keeps us alive: the dead can't reach the roofs"
+ui.raid.ada_4	Ada: "The Company flooded the city. Whose order it was, I don't know. Their papers are in the switch house on the dam"
+ui.raid.ada_5	Ada: "I'll open the walkway to the port for you. One rule: no shooting on the roofs"
+ui.raid.ada_gate	The walkway to the port is open, for good. And see the medic by the cot in the west: free bandaging once per raid
+ui.raid.ada_boss	Ada: "Past the dam, on the ferry, is Elias. He took us off the roofs until he himself... Let him go, Willy"
+ui.raid.ada_order	Ada: "So, the Client. No name, but the city is his doing. Look for him in the complex, and the way there is past Elias's ferry"
+ui.raid.ada_choice	Ada: "Elias is at rest, thank you. The wheel on the ferry is yours now. Drain the water and we leave, keep it and we stay. I'll understand"
+ui.raid.ada_kept	Ada: "You left us the water. I'm sending goods to the farm with the trader, they're yours to pick. And I'll take you to the complex by boat once it's fixed"
+ui.raid.ada_boat	Ada: "The boat runs. When you're ready for the complex, I know the way"
+ui.raid.ada_angry	Ada: "I asked you not to shoot. Keep quiet for a minute, then we'll talk"
+ui.raid.roofs_shot	Ada: "Don't shoot! The whole city can hear it." One more shot and nobody will talk to you or treat you
+ui.raid.roofs_angry	The Pier's people are angry. Stay quiet for a minute and they will calm down
+ui.raid.roofs_medic	The Pier's medic is patching you up. Stay close
+ui.raid.roofs_healed	Wounds dressed. They have no more bandages for this raid
+ui.raid.roofs_empty_1	Ada's note: "The water is gone, and nothing keeps us safe here. We left before dark. Three went to your farm, the rest went down the river"
+ui.raid.roofs_empty_2	"I'm not angry with you. Get to that Client. Ada"
+ui.raid.order_1	An order with the Company stamp: "Open every gate. Do not warn the residents"
+ui.raid.order_2	"Nobody is to reach the complex. The Client"
+ui.raid.order_3	Willy: "Drown a city so nobody knocks on your door. Well, I'll knock"
+ui.raid.gate_ready	The main gate is free. Go to the wheel on the ferry, under the yellow mark: what happens to the water is up to you
+ui.raid.gate_ada	The main gate on the ferry holds the whole city's water. But people live on the roofs: talk to their leader, Ada, first
+ui.raid.gate_drained	The main gate is open, the water is leaving the city. Three from the roofs are heading to your farm
+ui.raid.gate_kept	The water stays. The Pier will send goods with the trader, and Ada will take you to the complex by boat
+ui.raid.tunnel_end	Gates towards the Science Complex, locked from inside. Nora asked not to touch anything until she works out the lock
+ui.city_water.title	Main Gate
+ui.city_water.note	One turn of the wheel decides what the city becomes. There is no going back. Both ways lead to the Science Complex
+ui.city_water.drain	Drain the water
+ui.city_water.drain_about	• The road to the complex opens at once, dry, through the tunnel\n• The Pier leaves the roofs: three come to your farm (check that you have beds), the rest go down the river\n• The city stays dry for good: more passages and crates\n• There will be more walkers in the streets
+ui.city_water.keep	Keep the water
+ui.city_water.keep_about	• The Pier stays on the roofs, protected by the water\n• Ada trades with you: the trader brings her goods, and they are a better deal\n• They keep patching you up in the city\n• Ada takes you to the complex by boat, but you help fix it first\n• The city stays as it was
+ui.city_water.later	Decide later
+ui.trader.pier	from the Pier

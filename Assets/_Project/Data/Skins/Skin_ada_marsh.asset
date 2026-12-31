@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b77d65316746e6a93e6439e6da13cd, type: 3}
+  m_Name: Skin_ada_marsh
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.CharacterSkin
+  model: {fileID: 919132149155446097, guid: acd0c8d649c8e7d4b84087c2f9030707, type: 3}
+  pistolPrefab: {fileID: 0}
+  pistolGripMesh: {fileID: 0}
+  kind: 1
+  height: 2.15
+  fitStandingMesh: 0
+  yawOffset: 180
+  controller: {fileID: 9100000, guid: a9dbd68d48875944197604a95aaa7fa3, type: 2}
+  runSpeed: 2.2
+  attachments: []
+  materials:
+  - source: {fileID: 4611759551533685079, guid: acd0c8d649c8e7d4b84087c2f9030707, type: 3}
+    material: {fileID: 2100000, guid: 1df0615fadb3b1c4ca55ab1c1cb6c065, type: 2}
+  keepParts: []
+  silhouetteBias: 2.2

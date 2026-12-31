@@ -13,7 +13,7 @@ namespace SurvivalLife.Raid
 {
     /// <summary>
     /// Утопленник на дне. Лежит под водой тёмным пятном, над ним пузыри: заметил — обойди или подними шумом издалека. Подошёл близко
-    /// или рядом выстрелил — встаёт. Ушла вода (шлюз) — половина встаёт сразу, остальные лежат на сухом дне, как мёртвые. Каждый рейд заняты не все места
+    /// или рядом выстрелил — встаёт. Ушла вода (шлюз) — половина встаёт, как только герой рядом, остальные лежат на сухом дне, как мёртвые. Каждый рейд заняты не все места
     /// (<see cref="chance"/>), пустое не видно вовсе. Ставит генератор (<c>FloodCityEnemies.cs</c>).
     /// </summary>
     public class DrownedSpot : MonoBehaviour
@@ -136,7 +136,7 @@ namespace SurvivalLife.Raid
             {
                 RaidNotice.ShowOnce("drowned", Loc.Get("ui.raid.drowned"), 8f);
             }
-            if ((distance <= riseDistance || restless && depth < leastDepth) && CanStand())
+            if ((distance <= riseDistance || restless && depth < leastDepth && distance < Shown) && CanStand())
             {
                 StartCoroutine(Rise());
             }

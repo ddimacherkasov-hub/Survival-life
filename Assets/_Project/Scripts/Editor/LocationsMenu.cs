@@ -51,6 +51,7 @@ namespace SurvivalLife.EditorTools
                 // После финала: появляется в списке, когда Луна-парк пройден
                 new Spec { Id = "industrial_zone", DevName = "Промышленный район", Scene = "Raid_Industrial", Boss = true, After = "amusement_park", Hidden = true },
                 new Spec { Id = "military_sector", DevName = "Военный сектор", Scene = "Raid_Military", Boss = true, After = "industrial_zone", Hidden = true },
+                new Spec { Id = "flooded_city", DevName = "Затопленный город", Scene = "Raid_FloodedCity", Boss = true, After = "military_sector", Hidden = true },
             };
         }
 

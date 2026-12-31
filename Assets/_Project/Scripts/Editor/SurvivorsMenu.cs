@@ -369,7 +369,7 @@ namespace SurvivalLife.EditorTools
                 }
             }
             // Места после финала добавились позже: дописать, если их ещё нет
-            foreach (var (id, file) in new[] { ("industrial_zone", "LT_Industrial"), ("military_sector", "LT_Military") })
+            foreach (var (id, file) in new[] { ("industrial_zone", "LT_Industrial"), ("military_sector", "LT_Military"), ("flooded_city", "LT_FloodedCity") })
             {
                 if (locations != null && locations.GetById(id) is { } late && !settings.lootSources.Exists(s => s.location == late)
                     && AssetDatabase.LoadAssetAtPath<LootTable>("Assets/_Project/Data/LootTables/" + file + ".asset") is { } lateLoot)
@@ -454,6 +454,10 @@ namespace SurvivalLife.EditorTools
                 case "military_sector":
                     hours = 10f; injury = 0.55f; minRolls = 4; maxRolls = 5;
                     loot = new[] { ("ammo_rifle", 12, 22, 3f), ("parts", 2, 4, 2f), ("metal", 2, 4, 2f), ("fuel", 1, 2, 1f), ("medkit", 1, 1, 0.6f) };
+                    break;
+                case "flooded_city":
+                    hours = 11f; injury = 0.55f; minRolls = 4; maxRolls = 5;
+                    loot = new[] { ("food_can", 3, 5, 2f), ("water", 3, 5, 2f), ("parts", 2, 4, 2f), ("metal", 2, 4, 2f), ("ammo_rifle", 10, 18, 1f), ("medkit", 1, 1, 0.6f) };
                     break;
                 default:
                     hours = 6f; injury = 0.4f;

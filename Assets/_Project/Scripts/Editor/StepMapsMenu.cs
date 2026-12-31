@@ -33,7 +33,7 @@ namespace SurvivalLife.EditorTools
             ["Paving"] = StepSurface.Concrete, ["PPave"] = StepSurface.Concrete, ["Tile"] = StepSurface.Concrete, ["PTile"] = StepSurface.Concrete,
             ["HTile"] = StepSurface.Concrete, ["Lino"] = StepSurface.Concrete, ["Check"] = StepSurface.Concrete,
             ["Steel"] = StepSurface.Metal,
-            ["Parquet"] = StepSurface.Wood,
+            ["Parquet"] = StepSurface.Wood, ["Planks"] = StepSurface.Wood,
             ["Mud"] = StepSurface.Water,
         };
 
@@ -50,6 +50,7 @@ namespace SurvivalLife.EditorTools
         {
             ["Raid_TreatmentPlant/Walkway"] = StepSurface.Metal, ["Raid_TreatmentPlant/Bridge"] = StepSurface.Metal,
             ["Raid_AmusementPark/Bridge"] = StepSurface.Wood, ["Raid_OilDepot/Weighbridge"] = StepSurface.Metal, ["Raid_MeatPlant/Weighbridge"] = StepSurface.Metal,
+            ["Raid_FloodedCity/BridgeDeck_L0"] = StepSurface.Wood,
         };
 
         [MenuItem("Survival Life/Sound/Build Step Maps")]

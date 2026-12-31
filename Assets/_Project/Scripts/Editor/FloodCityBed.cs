@@ -13,12 +13,12 @@ namespace SurvivalLife.EditorTools
         private const float CityHalfWidth = 150f, CityHalfLength = 200f, CityDrop = 1.3f, CityRiver = 2.4f;
         private const float CityOutside = 35f; // на столько вода уходит за край карты: река видна до дымки
 
-        /// <summary>Районы воды: прямоугольник и свой ли у него шлюз. Стыки прикрыты стенами или сушей.</summary>
-        private static readonly (string name, Rect area, bool sluice)[] CityWaters =
+        /// <summary>Районы воды. У рынка, порта и пристани свои шлюзы, улицы и реку у крыш опускает только главный затвор. Стыки прикрыты стенами или сушей.</summary>
+        private static readonly (string name, Rect area)[] CityWaters =
         {
-            ("WaterStreets", Rect.MinMaxRect(-185f, -152f, 30f, -66f), false), ("WaterRoofs", Rect.MinMaxRect(-185f, -66f, 12f, 48f), false),
-            ("WaterMarket", Rect.MinMaxRect(30f, -152f, 185f, -66f), true), ("WaterPort", Rect.MinMaxRect(12f, -66f, 185f, 48f), true),
-            ("WaterPier", Rect.MinMaxRect(-185f, 48f, 185f, 235f), true),
+            ("WaterStreets", Rect.MinMaxRect(-185f, -152f, 30f, -66f)), ("WaterRoofs", Rect.MinMaxRect(-185f, -66f, 12f, 48f)),
+            ("WaterMarket", Rect.MinMaxRect(30f, -152f, 185f, -66f)), ("WaterPort", Rect.MinMaxRect(12f, -66f, 185f, 48f)),
+            ("WaterPier", Rect.MinMaxRect(-185f, 48f, 185f, 235f)),
         };
 
         // x0, z0, x1, z1 — прямоугольник, depth — метров воды, edge — за сколько метров от края набирает глубину

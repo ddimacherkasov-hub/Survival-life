@@ -41,11 +41,18 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько обменов показывать за приезд (случайные из списка)")]
         [Min(1)] public int barterSlots = 4;
         public List<TraderBarter> barters = new List<TraderBarter>();
+        [Tooltip("Товар «Причала»: если в Затопленном городе оставили воду, часть обменов — от Ады")]
+        public List<TraderBarter> pierBarters = new List<TraderBarter>();
+        [Tooltip("Сколько обменов «Причала» за приезд, сверх обычных")]
+        [Min(0)] public int pierSlots = 2;
         [Tooltip("Спецпредложение 1 (за рекламу): одни случайные припасы отсюда — патроны или фрагмент. Готовое оружие только крафтят")]
         public List<ItemStack> specialSupplies = new List<ItemStack>();
         [Tooltip("Спецпредложение 2 (за рекламу): одна случайная броня отсюда")]
         public List<ItemData> specialArmor = new List<ItemData>();
 
-        public TraderBarter GetBarter(string id) => barters.Find(b => b != null && b.id == id);
+        public TraderBarter GetBarter(string id) => barters.Find(b => b != null && b.id == id) ?? pierBarters.Find(b => b != null && b.id == id);
+
+        /// <summary>Обмен прислал «Причал».</summary>
+        public bool IsPier(TraderBarter barter) => pierBarters.Contains(barter);
     }
 }

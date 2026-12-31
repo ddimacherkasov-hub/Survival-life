@@ -158,6 +158,9 @@ namespace SurvivalLife.Enemies
             return zombie;
         }
 
+        /// <summary>Здесь сегодня людно: во столько раз больше обычного. Звать до начала рейда (Awake или ранний Start).</summary>
+        public void Crowd(float times) => populationMultiplier *= times;
+
         private int Population(Zone zone) => Mathf.RoundToInt(zone.population * populationMultiplier * RaidConditions.Zombies * RaidDanger.Zombies);
 
         private bool PlayerFarFrom(Zone zone)

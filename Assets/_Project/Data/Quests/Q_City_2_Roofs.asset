@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9d3614adc03447396392da8739f94ad, type: 3}
+  m_Name: Q_City_2_Roofs
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.QuestData
+  id: city_roofs
+  devName: "\u0413\u043E\u0440\u043E\u0434: \xAB\u041F\u0440\u0438\u0447\u0430\u043B\xBB"
+  titleKey: quest.city_roofs.title
+  descriptionKey: quest.city_roofs.desc
+  kind: 0
+  order: 231
+  requires:
+  - {fileID: 11400000, guid: a033279b5fb2be74692665c588229085, type: 2}
+  afterFinale: 0
+  needStat: 
+  needValue: 0
+  goals:
+  - type: 2
+    building: {fileID: 0}
+    level: 1
+    item: {fileID: 0}
+    consume: 0
+    stat: city_ada
+    ever: 1
+    locationId: 
+    count: 1
+    easyCount: 0
+    textKey: 
+  rewards:
+  - item: {fileID: 11400000, guid: 284faf1eb31459a4f8bf2373fe8b8b25, type: 2}
+    count: 20
+  - item: {fileID: 11400000, guid: 87dd56f2c2c9b1c4c9d6a81fca05cf53, type: 2}
+    count: 5
+  - item: {fileID: 11400000, guid: e9d42867497b66047ad44e3507d4ef97, type: 2}
+    count: 5
+  hiddenUntilDone: 0
+  recordKey: 
+  seasonal: 0
+  season: 0
+  survivorRequest: 0
+  expireHours: 8
+  rewardStat: 0
+  rewardStatAmount: 0
+  raidContract: 0
+  contractLocationId: 
+  requiresBossDefeated: 0
+  daily: 0
+  dailySlot: 0
+  dailyNeed: 0
+  dailyWeight: 1
+  rewardMood: 0
+  failMood: 0

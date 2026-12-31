@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e92a9a6b8074fbabdefd44627b388d8, type: 3}
+  m_Name: L_FloodedCity
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.LocationData
+  id: flooded_city
+  devName: "\u0417\u0430\u0442\u043E\u043F\u043B\u0435\u043D\u043D\u044B\u0439 \u0433\u043E\u0440\u043E\u0434"
+  nameKey: location.flooded_city.name
+  descriptionKey: location.flooded_city.desc
+  bossNameKey: location.flooded_city.boss
+  order: 10
+  sceneName: Raid_FloodedCity
+  requiredLocationId: military_sector
+  requiresAllRadioParts: 0
+  radioPartReward: {fileID: 0}
+  oneTime: 0
+  hiddenUntilOpen: 1

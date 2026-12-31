@@ -1,5 +1,6 @@
 using SurvivalLife.Core;
 using SurvivalLife.Localization;
+using SurvivalLife.Save;
 using SurvivalLife.UI;
 using UnityEngine;
 
@@ -22,12 +23,16 @@ namespace SurvivalLife.Raid
         [Tooltip("Что сказать, когда вода ушла")]
         [SerializeField] private string doneKey = "ui.raid.flood_drained";
 
+        [Tooltip("Счётчик сохранения: шлюз открыт (пусто — не считать)")]
+        [SerializeField] private string stat = "";
+
         private HoldSpot spot;
         private float until, nextNoise;
 
         private void Awake()
         {
             spot = GetComponent<HoldSpot>();
+            spot.Allowed = () => !water.Open; // город уже сухой: крутить нечего
             spot.Done += OnDone;
         }
 
@@ -38,6 +43,10 @@ namespace SurvivalLife.Raid
             water.Drain(drainSeconds);
             until = Time.time + drainSeconds;
             RaidNotice.Show(Loc.Get("ui.raid.flood_drain"));
+            if (stat.Length > 0)
+            {
+                GameSession.Instance.AddStat(stat);
+            }
         }
 
         private void Update()
@@ -64,8 +73,9 @@ namespace SurvivalLife.Raid
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(FloodWater target, Transform turning, string done)
+        public void SetupInEditor(FloodWater target, Transform turning, string done, string counter)
         {
+            stat = counter;
             water = target;
             wheel = turning;
             if (done.Length > 0) // особые слова длиннее: дать время прочитать

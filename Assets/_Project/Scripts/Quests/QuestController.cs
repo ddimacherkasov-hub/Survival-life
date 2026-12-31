@@ -234,6 +234,10 @@ namespace SurvivalLife.Quests
             {
                 return false;
             }
+            if (!string.IsNullOrEmpty(quest.needStat) && Session.GetStat(quest.needStat) != quest.needValue)
+            {
+                return false;
+            }
             foreach (QuestData required in quest.requires)
             {
                 if (required != null && !IsClaimed(required))

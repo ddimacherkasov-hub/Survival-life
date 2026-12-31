@@ -232,6 +232,10 @@ namespace SurvivalLife.UI
 
             List<(TraderBarter barter, int left)> barters = trader.Barters;
             rowBarterIds.Clear();
+            while (barterTexts.Length > 0 && barterTexts.Length < barters.Count)
+            {
+                AddBarterRow(); // товаров больше, чем строк в сцене: торговый пост, «Причал»
+            }
             for (int i = 0; i < barterTexts.Length; i++)
             {
                 bool show = i < barters.Count;
@@ -245,7 +249,7 @@ namespace SurvivalLife.UI
                 rowBarterIds.Add(barter.id);
                 TradeCheck check = trader.CanBarter(barter.id);
                 ItemIcon.Beside(barterTexts[i], barter.get.item, 48f);
-                SetText(barterTexts[i], BarterText(barter, barters[i].left));
+                SetText(barterTexts[i], BarterText(barter, barters[i].left, trader.Settings.IsPier(barter)));
                 SetButton(barterButtons, barterLabels, i, check == TradeCheck.Ok, check switch
                 {
                     TradeCheck.SoldOut => Loc.Get("ui.trader.sold_out"),
@@ -276,7 +280,7 @@ namespace SurvivalLife.UI
             }
         }
 
-        private string BarterText(TraderBarter barter, int left)
+        private string BarterText(TraderBarter barter, int left, bool pier)
         {
             builder.Clear();
             builder.Append("<b>").Append(barter.get.count).Append(' ').Append(Loc.Get(barter.get.item.nameKey)).Append("</b> ← ");
@@ -303,7 +307,12 @@ namespace SurvivalLife.UI
                     builder.Append("</color>");
                 }
             }
-            builder.Append("\n<size=20>").Append(Loc.Format("ui.trader.left", left)).Append("</size>");
+            builder.Append("\n<size=20>").Append(Loc.Format("ui.trader.left", left));
+            if (pier)
+            {
+                builder.Append(" · <color=#7fd0dd>").Append(Loc.Get("ui.trader.pier")).Append("</color>");
+            }
+            builder.Append("</size>");
             return builder.ToString();
         }
 
@@ -315,6 +324,24 @@ namespace SurvivalLife.UI
                 return text + "\n<size=20>" + Loc.Get("ui.trader.special_supplies") + "</size>";
             }
             return text + "\n<size=20>" + Loc.Get("ui.trader.special_armor") + "</size>";
+        }
+
+        private void AddBarterRow()
+        {
+            int index = barterTexts.Length;
+            Text last = barterTexts[index - 1];
+            Transform row = last.transform.parent;
+            Transform copy = Instantiate(row.gameObject, row.parent).transform;
+            copy.name = "Barter" + index;
+            copy.SetSiblingIndex(row.GetSiblingIndex() + 1);
+            var button = copy.GetComponent<Button>();
+            button.onClick.AddListener(() => PressBarter(index)); // слушатели из кода с копией не переходят
+            System.Array.Resize(ref barterTexts, index + 1);
+            System.Array.Resize(ref barterButtons, index + 1);
+            System.Array.Resize(ref barterLabels, index + 1);
+            barterTexts[index] = copy.GetChild(last.transform.GetSiblingIndex()).GetComponent<Text>();
+            barterLabels[index] = copy.GetChild(barterLabels[index - 1].transform.GetSiblingIndex()).GetComponent<Text>();
+            barterButtons[index] = button;
         }
 
         /// <summary>Нажать «Обменять» в строке (для тестов тоже).</summary>

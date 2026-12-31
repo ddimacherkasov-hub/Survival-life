@@ -29,6 +29,8 @@ namespace SurvivalLife.EditorTools
             public QuestKind Kind = QuestKind.Story;
             public int Order;
             public string[] Requires = new string[0];
+            /// <summary>Открывается, только если счётчик равен числу (ветка выбора).</summary>
+            public (string stat, int value) Branch;
             public QuestGoal[] Goals;
             public (string item, int count)[] Rewards = new (string, int)[0];
             /// <summary>Есть запись (quest.&lt;id&gt;.record) — страница дневника и т.п.</summary>
@@ -428,6 +430,66 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("metal", 80), ("parts", 40), ("serum", 2) },
                 },
 
+                // Затопленный город (после Военского сектора): сигнал → «Причал» → шлюз рынка → долг → приказ → Паромщик → выбор про воду.
+                // Счётчики — Raid/Flood/CityStory. Лодка Ады — только у тех, кто оставил воду
+                new Spec
+                {
+                    Id = "city_signal", DevName = "Город: здесь никого нет", File = "Q_City_1_Signal", Order = 230, Requires = new[] { "mil_seven" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = GameSession.StatRaidsSurvivedAtPrefix + CityStory.LocationId } },
+                    Rewards = new[] { ("ammo_rifle", 40), ("medkit", 3) },
+                },
+                new Spec
+                {
+                    Id = "city_roofs", DevName = "Город: «Причал»", File = "Q_City_2_Roofs", Order = 231, Requires = new[] { "city_signal" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatAda, ever = true } },
+                    Rewards = new[] { ("cloth", 20), ("food_can", 5), ("water", 5) },
+                },
+                new Spec
+                {
+                    Id = "city_market", DevName = "Город: вода уходит", File = "Q_City_3_Market", Order = 232, Requires = new[] { "city_roofs" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatMarket, ever = true } },
+                    Rewards = new[] { ("ammo_rifle_ap", 40), ("parts", 20) },
+                },
+                new Spec
+                {
+                    Id = "city_supplies", DevName = "Город: долг за лекарства", File = "Q_City_4_Supplies", Order = 233, Requires = new[] { "city_market" },
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("medkit"), count = 5, consume = true },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("wood"), count = 40, consume = true },
+                    },
+                    Rewards = new[] { ("armor_plate", 1), ("serum", 1) },
+                },
+                new Spec
+                {
+                    Id = "city_order", DevName = "Город: чей приказ", File = "Q_City_5_Order", Order = 234, Record = true, Requires = new[] { "city_supplies" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatOrder, ever = true } },
+                    Rewards = new[] { ("metal", 60), ("parts", 30) },
+                },
+                new Spec
+                {
+                    Id = "city_ferryman", DevName = "Город: последний рейс", File = "Q_City_6_Ferryman", Order = 235, Record = true, Requires = new[] { "city_order" }, RewardMood = 15f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.BossDefeated, locationId = CityStory.LocationId } },
+                    Rewards = new[] { ("harpoon", 1), ("parts", 30) },
+                },
+                new Spec
+                {
+                    Id = "city_choice", DevName = "Город: вода или дорога", File = "Q_City_7_Choice", Order = 236, Record = true, Requires = new[] { "city_ferryman" }, RewardMood = 10f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatWater, ever = true } },
+                    Rewards = new[] { ("metal", 60), ("parts", 30), ("serum", 2) },
+                },
+                new Spec
+                {
+                    Id = CityStory.BoatQuest, DevName = "Город: лодка Ады", File = "Q_City_8_Boat", Order = 237, Requires = new[] { "city_choice" }, Branch = (CityStory.StatWater, CityStory.Kept),
+                    Goals = new[]
+                    {
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("wood"), count = 30, consume = true },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("parts"), count = 15, consume = true },
+                        new QuestGoal { type = QuestGoalType.HaveItems, item = Item("fuel"), count = 6, consume = true },
+                    },
+                    Rewards = new[] { ("ammo_rifle_ap", 40), ("medkit", 3) },
+                },
+
                 // Акт 1 «Выжить»: своя еда и вода → стены и первая ночь → первые выжившие → своя община
                 new Spec
                 {
@@ -818,6 +880,8 @@ namespace SurvivalLife.EditorTools
                     quest.descriptionKey = "quest." + spec.Id + ".desc";
                     quest.kind = spec.Kind;
                     quest.order = spec.Order;
+                    quest.needStat = spec.Branch.stat;
+                    quest.needValue = spec.Branch.value;
                     quest.goals = new List<QuestGoal>(spec.Goals);
                     quest.recordKey = spec.Record ? "quest." + spec.Id + ".record" : null;
                     quest.seasonal = spec.Seasonal;

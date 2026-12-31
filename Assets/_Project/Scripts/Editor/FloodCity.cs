@@ -11,7 +11,7 @@ namespace SurvivalLife.EditorTools
     /// Локация 10 — Затопленный город (Docs/05_Roadmap/Flooded_City_Plan.md), 300 × 400 м. С юга на север: эстакада → жилой квартал и
     /// рынок (шлюз 1) → «Причал» на крышах и речной порт (шлюз 2) → плотина (шлюз 3) → паромная пристань. Где вода и где суша — таблица
     /// <see cref="CityBed"/> (FloodCityBed.cs), что где стоит — FloodCityPlaces.cs, земля, свет и берега — FloodCityGround.cs.
-    /// Враги — FloodCityEnemies.cs. Босса и заданий пока нет, поэтому в список сцен игры карта не попадает (<c>OutOfGame</c>).
+    /// Враги — FloodCityEnemies.cs, люди «Причала», приказ и главный затвор — FloodCityHaven.cs.
     /// Меню: Survival Life → Create Flooded City Scene (затопленный город).
     /// </summary>
     public static partial class PrototypeSceneBuilder
@@ -61,8 +61,12 @@ namespace SurvivalLife.EditorTools
                 ScenePath = CityScenePath,
                 Title = "Raid_FloodedCity",
                 LocationId = CityId,
-                OutOfGame = true, // до заданий и выбора в игре её нет
                 BuildEnvironment = BuildFloodedCity,
+                CrateLoot = items => SaveLootTable("LT_FloodedCity", 2, 3, items, // после Военского сектора; тоннель богаче (LT_CityTunnel)
+                    ("ammo_rifle", 16, 28, 0.8f), ("ammo_rifle_ap", 10, 18, 0.45f), ("ammo_shotgun", 8, 14, 0.4f), ("ammo_pistol_ap", 10, 18, 0.25f),
+                    ("metal", 3, 6, 0.65f), ("parts", 2, 5, 0.75f), ("cloth", 2, 4, 0.4f), ("fuel", 1, 3, 0.4f), ("wood", 3, 6, 0.4f), ("food_can", 1, 3, 0.5f), ("water", 1, 3, 0.4f),
+                    ("bandage", 1, 2, 0.4f), ("medkit", 1, 1, 0.25f), ("grenade", 1, 2, 0.2f), ("molotov", 1, 1, 0.1f), ("serum", 1, 1, 0.05f),
+                    ("assault_rifle_fragment", 1, 1, 0.18f), ("armor_plate", 1, 1, 0.2f)),
                 PlayerStart = CityStart,
                 ExtractionPosition = CityExit,
                 ExtraExits = CityExits,
@@ -101,6 +105,7 @@ namespace SurvivalLife.EditorTools
             CityOverpass(s);
             CityQuarter(s);
             CityMarket(s);
+            CityHavenPeople(s); // люди раньше россыпи: их места свободны
             CityHaven(s);
             CityPort(s);
             CityDam(s);
@@ -110,14 +115,16 @@ namespace SurvivalLife.EditorTools
 
             var land = Rect.MinMaxRect(-CityHalfWidth - 1f, -CityHalfLength - 1f, CityHalfWidth + 1f, CityHalfLength + 1f);
             var water = new Dictionary<string, FloodWater>();
-            foreach (var (name, area, sluice) in CityWaters)
-                water[name] = BuildFloodWater(environment, name, area, CityDepth, sluice ? CityDrop : 0f, CityFolder + name + ".asset", land);
-            BuildSluice(s, 89f, -117.5f, water["WaterMarket"]);
+            foreach (var (name, area) in CityWaters)
+                water[name] = BuildFloodWater(environment, name, area, CityDepth, CityDrop, CityFolder + name + ".asset", land);
+            BuildSluice(s, 89f, -117.5f, water["WaterMarket"], "", CityStory.StatMarket);
             BuildSluice(s, 80f, -33f, water["WaterPort"], "ui.raid.flood_port");
             BuildSluice(s, 88f, 90f, water["WaterPier"]);
             CityFerryValves(s, water["WaterPier"]);
 
-            CityTunnel(s); // под рекой, отдельно от города (FloodCityTunnel.cs)
+            Transform wetOnly = JunkDistrict(environment, "WetOnly");
+            FloodWater tunnel = CityTunnel(s, wetOnly); // под рекой, отдельно от города (FloodCityTunnel.cs)
+            CityFate(s, water.Values.Append(tunnel).ToArray(), wetOnly); // приказ, главный затвор, сухой город (FloodCityHaven.cs)
             CityPlaceNames(s);
             DressCityGround(s); // земля, наклейки, свет, камыш, окрестности (FloodCityGround.cs)
             Debug.Log("[Survival Life] Город: моделей " + s.Root.childCount + ", ящиков " + s.Crates.Value + ", эффектов " + s.Effects.transform.childCount + ", накладок " + s.Clashes + ".");
@@ -144,18 +151,12 @@ namespace SurvivalLife.EditorTools
             // По краю карты стена стоит только там, где сухо или высохнет: остальное держит глубокая вода
             s.Wall("FenceS", true, -l, -w - 0.5f, w + 0.5f, none, slabs, 4f, 3f, 0.5f, null);
             s.Wall("FenceE", false, w, -l - 0.5f, 109f, none, slabs, 4f, 3f, 0.5f, null);
-            s.Wall("FenceW1", false, -w, -l - 0.5f, -147f, none, slabs, 4f, 3f, 0.5f, null);
-            s.Wall("FenceW2", false, -w, -101f, -79f, none, slabs, 4f, 3f, 0.5f, null);
+            s.Wall("FenceW1", false, -w, -l - 0.5f, -69f, none, slabs, 4f, 3f, 0.5f, null); // и поперёк канала: в сухом городе он по колено
             s.Wall("FenceW3", false, -w, 42f, 109f, none, slabs, 4f, 3f, 0.5f, null);
             // Насыпи с бетонным щитом: держат воду между районами
             s.Wall("DykeQuarter", false, 30f, -151f, -66f, new[] { (-135f, 9f) }, CityBarrier, 2f, 2.2f, 0.6f, null);
             s.Wall("DykeMarket", true, -66f, 12f, w - 0.5f, new[] { (88f, 10f) }, CityBarrier, 2f, 2.2f, 0.6f, null);
             s.Wall("DykeRoofs", false, 12f, -66f, 47f, new[] { (-10f, 4f) }, CityBarrier, 2f, 2.2f, 0.6f, null);
-            // Мостки к порту Ада пока держит закрытыми (откроются на шаге 7 плана)
-            var gate = new GameObject("AdaGate").transform;
-            gate.SetParent(s.Environment, false);
-            Oil(gate, Wk + "Barricade", new Vector3(12f, 0f, -10f), Vector3.left);
-            HospSupport(gate, new Vector3(12f, 1.2f, -10f), new Vector3(0.8f, 2.4f, 4.4f));
             // Эстакада и плотина: низкий бортик, вода за ним видна
             CityRim(s, "OverpassN", true, -149f, -w + 0.5f, w - 0.5f, (-112f, 7f), (-66f, 14f), (-22f, 6f), (52f, 6f), (88f, 14f), (126f, 7f));
             CityRim(s, "DamS", true, 47f, -w + 0.5f, w - 0.5f, (69f, 11f));

@@ -57,6 +57,7 @@ namespace SurvivalLife.EditorTools
             }
 
             AssetDatabase.CreateAsset(settings, SettingsPath);
+            SyncBarters(settings); // товар «Причала»
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Создан торговец " + SettingsPath);
             return settings;
@@ -85,6 +86,15 @@ namespace SurvivalLife.EditorTools
             Add(settings, items, "metal_scrap", "metal", 4, 2, ("parts", 3));
         }
 
+        /// <summary>Товар «Причала» (Затопленный город, воду оставили): чуть выгоднее обычного.</summary>
+        private static void AddPierBarters(TraderSettings settings, ItemDatabase items)
+        {
+            Add(settings, items, "pier_fish", "food_can", 5, 2, ("cloth", 6));
+            Add(settings, items, "pier_water", "water", 5, 2, ("wood", 6));
+            Add(settings, items, "pier_ap", "ammo_rifle_ap", 15, 2, ("metal", 6), ("parts", 2));
+            Add(settings, items, "pier_fuel", "fuel", 5, 2, ("wood", 10));
+        }
+
         /// <summary>Добавить в существующий ассет обмены, которых в нём ещё нет (по id); имеющиеся не трогает.</summary>
         private static void SyncBarters(TraderSettings settings)
         {
@@ -97,6 +107,16 @@ namespace SurvivalLife.EditorTools
                 if (settings.GetBarter(barter.id) == null)
                 {
                     settings.barters.Add(barter);
+                    added++;
+                }
+            }
+            defaults.barters.Clear();
+            AddPierBarters(defaults, items);
+            foreach (TraderBarter barter in defaults.barters)
+            {
+                if (settings.GetBarter(barter.id) == null)
+                {
+                    settings.pierBarters.Add(barter);
                     added++;
                 }
             }

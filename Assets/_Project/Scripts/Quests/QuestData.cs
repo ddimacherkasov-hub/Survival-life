@@ -118,6 +118,9 @@ namespace SurvivalLife.Quests
         public List<QuestData> requires = new List<QuestData>();
         [Tooltip("Откроется только после финала, когда судьба деда решена (вылечен, отпустили, не спасли)")]
         public bool afterFinale;
+        [Tooltip("Откроется, только если счётчик needStat равен needValue (ветка выбора). Пусто — всегда")]
+        public string needStat;
+        public int needValue;
         public List<QuestGoal> goals = new List<QuestGoal>();
         [Tooltip("Награда — на склад")]
         public List<ItemStack> rewards = new List<ItemStack>();

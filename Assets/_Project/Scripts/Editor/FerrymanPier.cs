@@ -251,6 +251,7 @@ namespace SurvivalLife.EditorTools
             var look = quad.GetComponent<MeshRenderer>();
             look.sharedMaterial = light;
             look.shadowCastingMode = ShadowCastingMode.Off;
+            glow.gameObject.SetActive(false); // зажигает бой; иначе попадёт на снимок карты
             return glow;
         }
 

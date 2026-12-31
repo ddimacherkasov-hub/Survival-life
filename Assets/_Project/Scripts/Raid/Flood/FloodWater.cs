@@ -149,6 +149,16 @@ namespace SurvivalLife.Raid
             drainTime = Mathf.Max(0.01f, seconds);
         }
 
+        /// <summary>Воды здесь больше нет: город спустили ещё в прошлый раз.</summary>
+        public void Dry()
+        {
+            Open = true;
+            draining = false;
+            drop = sluice = drainDrop;
+            Show();
+            Block();
+        }
+
         /// <summary>
         /// Отлив у пристани: вода падает ещё на <paramref name="metres"/>, держится и возвращается сама. Преграды глубины при этом стоят:
         /// ходить по дну нельзя, это только для Паромщика.
