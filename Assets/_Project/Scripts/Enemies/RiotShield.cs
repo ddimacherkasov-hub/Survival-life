@@ -94,6 +94,12 @@ namespace SurvivalLife.Enemies
         /// <summary>Щит отвели: удар битой, взрыв рядом.</summary>
         public void Open(float seconds) => openUntil = Mathf.Max(openUntil, Time.time + seconds);
 
+        /// <summary>Щит снова перед собой (таран).</summary>
+        public void Raise() => openUntil = 0f;
+
+        /// <summary>Стукнули по щиту дубинкой: вздрогнул.</summary>
+        public void Knock() => shake = 1f;
+
         /// <summary>Щит выпал из руки и лежит на земле.</summary>
         public void Break(Vector3 along)
         {

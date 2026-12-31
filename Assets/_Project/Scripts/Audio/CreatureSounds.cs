@@ -141,6 +141,11 @@ namespace SurvivalLife.Audio
                     pitch = 0.62f; // голос гудит в медном шлеме
                     hitCue = "hit_metal";
                     break;
+                case "security_chief":
+                    idleCue = "brute_idle"; // хрипит под шлемом
+                    hitCue = "hit_metal";
+                    pitch = 0.78f;
+                    break;
                 case "ram":
                     idleCue = "roadman_idle";
                     hitCue = "hit_metal";

@@ -1,3 +1,4 @@
+using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Localization;
 using SurvivalLife.Raid;
@@ -15,7 +16,7 @@ namespace SurvivalLife.UI
         private const float HideDistance = 32f;
         private const float Width = 520f;
 
-        private RoamingElite elite;
+        private Health elite;
         private Transform hero;
         private BossHealthBar bossBar;
         private RectTransform root;
@@ -25,7 +26,7 @@ namespace SurvivalLife.UI
         private float shown = 1f;
         private float hideAt = -1f;
 
-        public static void Show(RoamingElite enemy)
+        public static void Show(Health enemy, string nameKey)
         {
             var bar = FindAnyObjectByType<EliteHealthBar>(FindObjectsInactive.Include);
             if (bar == null)
@@ -34,8 +35,8 @@ namespace SurvivalLife.UI
             }
             bar.elite = enemy;
             bar.hideAt = -1f;
-            bar.shown = enemy.Health.Current / enemy.Health.Max;
-            bar.title.text = Loc.Get(enemy.NameKey) + (RaidDanger.Level > 1 ? " · " + RaidDangerText.Number(RaidDanger.Level) : string.Empty);
+            bar.shown = enemy.Current / enemy.Max;
+            bar.title.text = Loc.Get(nameKey) + (RaidDanger.Level > 1 ? " · " + RaidDangerText.Number(RaidDanger.Level) : string.Empty);
             bar.namePlate.sizeDelta = new Vector2(Mathf.Max(190f, bar.title.preferredWidth + 64f), 44f);
             bar.gameObject.SetActive(true);
             bar.Update();
@@ -102,16 +103,16 @@ namespace SurvivalLife.UI
         private void Update()
         {
             if (elite == null || (hideAt > 0f && Time.time >= hideAt) ||
-                (elite.Health.IsAlive && RaidEvents.Flat(elite.transform.position - hero.position) > HideDistance))
+                (elite.IsAlive && RaidEvents.Flat(elite.transform.position - hero.position) > HideDistance))
             {
                 gameObject.SetActive(false);
                 return;
             }
-            if (!elite.Health.IsAlive && hideAt < 0f)
+            if (!elite.IsAlive && hideAt < 0f)
             {
                 hideAt = Time.time + 2f;
             }
-            shown = Mathf.MoveTowards(shown, Mathf.Clamp01(elite.Health.Current / elite.Health.Max), 1.5f * Time.deltaTime);
+            shown = Mathf.MoveTowards(shown, Mathf.Clamp01(elite.Current / elite.Max), 1.5f * Time.deltaTime);
             fill.rectTransform.anchorMax = new Vector2(shown, 1f);
             fill.enabled = shown > 0.02f;
             Place(bossBar != null && bossBar.Shown);

@@ -19,7 +19,7 @@ namespace SurvivalLife.Raid
     public class HermeticGate : MonoBehaviour
     {
         private const float HintPause = 18f;
-        private const float AlarmAt = 0f, BoltsAt = 1.5f, BoltEvery = 1.05f, SteamAt = 4.7f, SlideAt = 5.3f, SlideTime = 3.6f, InsideAt = 6.6f, InsideEvery = 0.8f, EndAt = 9.9f;
+        private const float AlarmAt = 0f, BoltsAt = 1.5f, BoltEvery = 1.05f, SteamAt = 4.7f, SlideAt = 5.3f, SlideTime = 3.6f, InsideAt = 6.6f, InsideEvery = 0.8f, RevealAt = 4.4f, LookIn = 5.5f, EndAt = 9.9f;
 
         [SerializeField] private Transform leftLeaf, rightLeaf;
         [Tooltip("На сколько метров расходится каждая створка")]
@@ -57,6 +57,10 @@ namespace SurvivalLife.Raid
         private Health heldHealth;
         private IsometricCameraFollow view;
 
+        /// <summary>Створки вот-вот пойдут, крыша шлюза ещё цела: пора ставить того, кто внутри.</summary>
+        public event Action Revealing;
+        /// <summary>Внутри зажглась последняя лампа.</summary>
+        public event Action Lit;
         /// <summary>Дверь открылась (показ закончился).</summary>
         public event Action Opened;
         public bool IsOpening { get; private set; }
@@ -154,7 +158,8 @@ namespace SurvivalLife.Raid
             alarm = true;
             SoundPlayer.PlayAt("siren", look.position);
             int bolt = 0, lit = 0;
-            bool steaming = false, moving = false, stopped = false;
+            Vector3 lookHome = look.position;
+            bool revealed = false, steaming = false, moving = false, stopped = false;
             while (At() < EndAt)
             {
                 float t = At();
@@ -163,6 +168,11 @@ namespace SurvivalLife.Raid
                 {
                     StartCoroutine(PullBolt(bolt));
                     bolt++;
+                }
+                if (!revealed && t >= RevealAt)
+                {
+                    revealed = true;
+                    Revealing?.Invoke();
                 }
                 if (!steaming && t >= SteamAt)
                 {
@@ -189,14 +199,20 @@ namespace SurvivalLife.Raid
                         IsometricCameraFollow.ShakeMain(0.35f, 0.5f);
                     }
                 }
+                look.position = lookHome + Vector3.forward * (LookIn * Mathf.SmoothStep(0f, 1f, (t - InsideAt) / 1.8f)); // камера заглядывает в шлюз
                 while (lit < inside.Length && t >= InsideAt + lit * InsideEvery)
                 {
                     LightInside(lit);
                     SoundPlayer.PlayAt("switch_heavy", inside[lit].transform.position, 0.8f);
                     lit++;
+                    if (lit == inside.Length)
+                    {
+                        Lit?.Invoke();
+                    }
                 }
                 yield return null;
             }
+            look.position = lookHome;
             Slide(1f);
             Dissolve(1f);
             block.enabled = false;

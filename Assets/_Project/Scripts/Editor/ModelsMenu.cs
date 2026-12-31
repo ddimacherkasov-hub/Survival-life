@@ -402,7 +402,8 @@ namespace SurvivalLife.EditorTools
                 if (!isHero && !isZombie && !isRaider && localId != null)
                 {
                     string[] parts = localId.Split('@');
-                    if (zombies.TryGetValue(parts[0], out zombie))
+                    string[] kinds = parts[0].Split(','); // первый — основной, остальным тот же вид добавим ниже
+                    if (zombies.TryGetValue(kinds[0], out zombie))
                     {
                         isZombie = true;
                         localLocation = parts[1];
@@ -453,7 +454,11 @@ namespace SurvivalLife.EditorTools
                 {
                     if (localLocation != null)
                     {
-                        AddLocationSkin(zombie, localLocation, skin);
+                        foreach (string kind in localId.Split('@')[0].Split(','))
+                        {
+                            AddLocationSkin(zombies[kind], localLocation, skin);
+                            EditorUtility.SetDirty(zombies[kind]);
+                        }
                     }
                     else if (isVariant)
                     {
@@ -598,7 +603,7 @@ namespace SurvivalLife.EditorTools
 
         /// <summary>«charred_2» → «charred»; без числового хвоста — null.</summary>
         /// <summary>
-        /// Модели зомби только для одной локации: id модели → «id зомби@id локации». Там они заменяют обычные виды
+        /// Модели зомби только для одной локации: id модели → «id зомби@id локации» (несколько видов — через запятую). Там они заменяют обычные виды
         /// (ZombieData.locationSkins); _2, _3… — ещё виды того же. Новую пару — сюда.
         /// </summary>
         private static string LocationVariant(string id)
@@ -606,6 +611,8 @@ namespace SurvivalLife.EditorTools
             switch (id)
             {
                 case "nurse": return "walker@hospital"; // медсёстры — ходоки Больницы
+                case "lab_tech": return "walker@science_complex"; // лаборанты «Карьера-4»
+                case "quarry_worker": return "walker,runner@science_complex"; // рабочие карьера: и ходоки, и бегуны
                 default: return null;
             }
         }

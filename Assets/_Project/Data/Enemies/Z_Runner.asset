@@ -23,6 +23,14 @@ MonoBehaviour:
   explosiveMultiplier: 1
   headshotBonus: 1
   legshotBonus: 1
+  helmet: 0
+  waterSpeed: 0
+  wetFire: 1
+  dryTime: 6
+  turnSpeed: 0
+  suitFront: 0
+  tank: 0
+  bossDifficulty: {fileID: 0}
   wanderSpeed: 2
   investigateSpeed: 3.5
   chaseSpeed: 6
@@ -33,6 +41,7 @@ MonoBehaviour:
   attackRange: 1.5
   attackDamage: 8
   attackCooldown: 0.8
+  attackWindup: 0
   projectileSpeed: 12
   burnOnHitDps: 0
   burnOnHitDuration: 0
@@ -48,5 +57,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1537bccb1ba4eee499cf13ece494580f, type: 2}
   - {fileID: 11400000, guid: 027ca00754e518b49ba28fdcfb3aa224, type: 2}
   - {fileID: 11400000, guid: e0eb81550c6969f458f1625fde2c2a33, type: 2}
-  locationSkins: []
+  locationSkins:
+  - locationId: science_complex
+    skins:
+    - {fileID: 11400000, guid: 1c3dc0e006cb3174faf0bd25e64f9cf3, type: 2}
   bloodColor: {r: 0.58, g: 0.04, b: 0.04, a: 1}

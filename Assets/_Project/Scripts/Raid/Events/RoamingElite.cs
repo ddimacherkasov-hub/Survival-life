@@ -77,7 +77,7 @@ namespace SurvivalLife.Raid
         {
             if (state == ZombieAI.State.Chase)
             {
-                EliteHealthBar.Show(this);
+                EliteHealthBar.Show(health, NameKey);
             }
             else if (state == ZombieAI.State.Wander)
             {

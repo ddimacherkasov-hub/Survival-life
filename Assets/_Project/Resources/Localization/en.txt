@@ -2846,3 +2846,12 @@ ui.map.zone.lab_pump	Pump house
 ui.map.zone.lab_control	Control room
 ui.map.zone.lab_trafo	Substation
 ui.map.zone.lab_pit	The pit
+enemy.security_chief.name	Chief of Security
+diary.security_chief.text	They sealed the complex, everyone below is dead, and he is still at his post. The shield is nearly bulletproof from the front, you only waste rounds. But after his charge he lowers it, and that is when to hit him. Take half his health and expect two guards.
+ui.map.legend.lift_card	Lift card
+ui.raid.chief_out	The Chief of Security is still on duty! Get to his side: the shield only stops bullets from the front
+ui.raid.chief_open	He missed his charge and the shield is down. Shoot now!
+ui.raid.chief_alarm	“Alarm!” Two guards are coming out of the airlock
+ui.raid.lift_card_dropped	The Chief dropped the lift card! Pick it up: there is no way down without it
+ui.raid.lift_card_taken	You have the freight lift card, now for good. The lift is at the back of the airlock
+ui.raid.lab_wave	The whole quarry hears the generator! They are coming from two sides: the west road and the south

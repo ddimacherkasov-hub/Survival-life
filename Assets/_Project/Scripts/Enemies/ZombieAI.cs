@@ -178,6 +178,9 @@ namespace SurvivalLife.Enemies
         public bool IsSlowed => slowMultiplier < 1f;
         private bool IsRanged => attackKind == ZombieAttackKind.Ranged;
 
+        /// <summary>Ударили вблизи и толкнули (Начальник охраны отводит щит).</summary>
+        public event Action Shoved;
+
         /// <summary>Сменилось состояние (для анимаций и звуков позже).</summary>
         public event Action<State> StateChanged;
 
@@ -570,7 +573,7 @@ namespace SurvivalLife.Enemies
 
             if (agent.enabled && agent.isOnNavMesh)
             {
-                agent.isStopped = newState == State.Attack || newState == State.Dead;
+                agent.isStopped = Rooted || newState == State.Attack || newState == State.Dead;
 
                 switch (newState)
                 {
@@ -685,6 +688,7 @@ namespace SurvivalLife.Enemies
             float given = 1f / Mathf.Max(1f, weight);
             shove = direction * (distance * given);
             nextAttackTime = Mathf.Max(nextAttackTime, Time.time + 0.55f * given);
+            Shoved?.Invoke();
         }
 
         /// <summary>Замедление (кислота): multiplier — доля скорости, duration — секунд.</summary>

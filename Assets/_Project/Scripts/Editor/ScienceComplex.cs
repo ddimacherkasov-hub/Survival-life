@@ -49,9 +49,10 @@ namespace SurvivalLife.EditorTools
                 ExtraExits = LabExits,
                 RaiderAmbush = false,
                 RescueChance = 0f,
-                MaxAlive = 0, // зомби, волна на шум и Начальник охраны — следующий шаг
                 SpawnPoints = new Vector3[0],
-                ZombieIds = new[] { "walker", "runner" },
+                ZombieIds = new[] { "walker", "runner", "police" }, // бегуны — в волне, охранники — по тревоге
+                Zones = LabZones(),
+                BuildBoss = BuildScienceEnemies, // ScienceEnemies.cs: волна и Начальник охраны
                 NavMeshSize = new Vector3(LabHalf * 2f + 4f, 10f, LabHalf * 2f + 4f),
             });
         }

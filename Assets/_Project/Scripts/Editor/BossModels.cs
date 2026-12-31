@@ -33,6 +33,7 @@ namespace SurvivalLife.EditorTools
         public const string SevenId = "boss_seven";
         public const string FerrymanId = "boss_ferryman";
         public const string CaptainId = "boss_captain";
+        public const string ChiefId = "security_chief";
         public const string TraderId = "trader";
         public const string EnvoyId = "raider_envoy";
         private const string SkinsFolder = "Assets/_Project/Data/Skins";
@@ -142,6 +143,20 @@ namespace SurvivalLife.EditorTools
                     ("throw", PyroId, "Pyro_Throw"), ("roar", ButcherId, "Butcher_Roar"), ("stunned", ButcherId, "Butcher_Stunned"),
                 },
                 Recorded = new[] { ("punch", "Seven_Lash", 0.7f) },
+                FixTPose = true,
+            },
+            // Начальник охраны «Карьера-4»: особый враг, а не босс. Своих клипов нет: тяжёлый шаг Вахтёра, рывок Мясника, удар Бугая.
+            [ChiefId] = new Boss
+            {
+                Height = 2.3f, RunSpeed = 2.95f, WalkAt = 0.68f, WalkRate = 1.2f, RunRate = 0.75f, Controller = "AC_SecurityChief",
+                Actions = new[] { "Attack", "Roar", "ChargeWindup" },
+                Holds = new[] { "Charge", "Stunned" },
+                Borrowed = new[]
+                {
+                    ("idle", BruteId, "Brute_Idle"), ("walk", WatchmanId, "Watchman_Walk"), ("run", WatchmanId, "Watchman_Run"),
+                    ("death", BruteId, "Brute_Death"), ("hit", ButcherId, "Butcher_Hit"), ("attack", BruteId, "Brute_Punch"), ("roar", ButcherId, "Butcher_Roar"),
+                    ("chargewindup", ButcherId, "Butcher_ChargeWindup"), ("charge", ButcherId, "Butcher_Charge"), ("stunned", ButcherId, "Butcher_Stunned"),
+                },
                 FixTPose = true,
             },
             // Торговец: рост 2.3 м — чуть ниже героя на базе (2.4); идёт 1.6 м/с (Speed 0.5 = клип ходьбы), бега нет.

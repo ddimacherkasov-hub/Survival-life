@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SurvivalLife.Audio;
 using SurvivalLife.Core;
+using SurvivalLife.Enemies;
 using SurvivalLife.Localization;
 using SurvivalLife.Save;
 using SurvivalLife.UI;
@@ -23,6 +24,8 @@ namespace SurvivalLife.Raid
         [Tooltip("Искры на оборванных концах кабелей: сыплются, только когда есть ток")]
         [SerializeField] private GameObject[] sparks = new GameObject[0];
         [SerializeField] private int needed = 3;
+        [Tooltip("Начальник охраны: стоит в шлюзе выключенным, пока дверь закрыта")]
+        [SerializeField] private SecurityChief chief;
 
         private readonly List<LabSwitch> live = new List<LabSwitch>();
         private Transform hero;
@@ -48,11 +51,20 @@ namespace SurvivalLife.Raid
             }
             power.Started += OnPower;
             gate.Opened += OnOpened;
+            if (chief != null)
+            {
+                gate.Revealing += () => chief.gameObject.SetActive(true);
+                gate.Lit += () => chief.Wake(true); // выходит из шлюза, пока герой ещё смотрит на дверь
+            }
             if (GameSession.Instance.GetStat(StatGate) > 0)
             {
                 powerSeen = true;
                 power.Restore();
                 gate.StandOpen();
+                if (chief != null)
+                {
+                    chief.gameObject.SetActive(true); // ждёт в шлюзе
+                }
                 foreach (LabSwitch one in switches)
                 {
                     one.Rest();
@@ -155,6 +167,8 @@ namespace SurvivalLife.Raid
             switches = boards;
             sparks = tornEnds;
         }
+
+        public void SetChiefInEditor(SecurityChief who) => chief = who;
 #endif
     }
 }
