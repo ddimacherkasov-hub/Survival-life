@@ -2556,6 +2556,16 @@ comic.science_complex.5_1	HOJE.\nANDAR −5.
 comic.science_complex.5_2	A porta está aberta, doutor.\nPode ir.
 comic.science_complex.6_1	PEDREIRA-4.\nAMANHECER.
 comic.science_complex.6_2	Que fique assim.\nAberta.
+comic.last_stand.1_1	HOJE.\nO ÚLTIMO BASTIÃO.
+comic.last_stand.1_2	Fazenda, na escuta?\nNunca vimos\numa horda assim!
+comic.last_stand.2_1	ALÉM DAS COLINAS\nHAVIA OUTRO ACAMPAMENTO.
+comic.last_stand.2_2	Levem as crianças.\nEu seguro o portão.
+comic.last_stand.3_1	ELE SEGUROU POR TRÊS NOITES.\nSOZINHO.
+comic.last_stand.4_1	A QUINTA ONDA.
+comic.last_stand.4_2	Ninguém recua!\nSegurem a cerca!
+comic.last_stand.5_1	Você estava sozinho...\nAgora descanse.
+comic.last_stand.6_1	“A FAZENDA FICA DE PÉ ENQUANTO\nHOUVER ALGUÉM NA CERCA.”
+comic.last_stand.6_2	Hoje todos estavam\nna cerca, Vovô.
 ui.raid.pit_flooded	O poço está cheio de ácido. Esvazie pela comporta da casa de bombas (noroeste)
 ui.raid.valve_trough	O combustível corre pela calha, acenda: granada, molotov ou barril
 ui.raid.valve_closed	Válvula fechada: o fogo do bunker apaga em 10 segundos

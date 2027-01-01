@@ -2556,6 +2556,16 @@ comic.science_complex.5_1	HOY.\nPISO −5.
 comic.science_complex.5_2	La puerta está abierta,\ndoctor. Puede irse.
 comic.science_complex.6_1	CANTERA-4.\nAMANECER.
 comic.science_complex.6_2	Que se quede así.\nAbierta.
+comic.last_stand.1_1	HOY.\nEL ÚLTIMO BASTIÓN.
+comic.last_stand.1_2	¡Granja, aquí la radio!\n¡Nunca vimos\nuna horda así!
+comic.last_stand.2_1	TRAS LAS COLINAS\nHABÍA OTRO CAMPAMENTO.
+comic.last_stand.2_2	Saquen a los niños.\nYo aguanto el portón.
+comic.last_stand.3_1	LO AGUANTÓ TRES NOCHES.\nSOLO.
+comic.last_stand.4_1	LA QUINTA OLEADA.
+comic.last_stand.4_2	¡Que nadie retroceda!\n¡Aguanten la cerca!
+comic.last_stand.5_1	Tú estabas solo...\nAhora descansa.
+comic.last_stand.6_1	“LA GRANJA SIGUE EN PIE MIENTRAS\nHAYA ALGUIEN JUNTO A LA CERCA”.
+comic.last_stand.6_2	Hoy junto a la cerca\nestábamos todos, Abuelo.
 ui.raid.pit_flooded	El foso está lleno de ácido. Vacíalo con la compuerta de la casa de bombas (noroeste)
 ui.raid.valve_trough	El combustible corre por el canal, enciéndelo: granada, molotov o barril
 ui.raid.valve_closed	Válvula cerrada: el fuego del búnker se apagará en 10 segundos

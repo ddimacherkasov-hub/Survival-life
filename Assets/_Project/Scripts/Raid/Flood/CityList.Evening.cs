@@ -227,10 +227,14 @@ namespace SurvivalLife.Raid
             hud = EveningHud.Show(crowd);
             string dry = CityStory.IsDry ? "_dry" : "";
             StartCoroutine(Lines("ui.raid.evening_1" + dry, "ui.raid.evening_2", "ui.raid.evening_3" + dry));
-            for (float left = prepareSeconds; left > 0f; left -= Time.deltaTime)
+            for (float left = prepareSeconds; left > 0f && battle; left -= Time.deltaTime)
             {
                 hud.Say(Loc.Format("ui.raid.evening_soon", Mathf.CeilToInt(left)));
                 yield return null;
+            }
+            if (!battle)
+            {
+                yield break; // ушёл с крыш, пока готовились
             }
             if (netSide < 0)
             {

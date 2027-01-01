@@ -2556,6 +2556,16 @@ comic.science_complex.5_1	HEUTE.\nEBENE −5.
 comic.science_complex.5_2	Die Tür ist offen, Doktor.\nGehen Sie.
 comic.science_complex.6_1	STEINBRUCH-4.\nMORGENGRAUEN.
 comic.science_complex.6_2	So soll sie bleiben.\nOffen.
+comic.last_stand.1_1	HEUTE.\nDAS LETZTE BOLLWERK.
+comic.last_stand.1_2	Farm, bitte kommen!\nSo eine Horde haben\nwir noch nie gesehen!
+comic.last_stand.2_1	HINTER DEN HÜGELN\nGAB ES EIN ANDERES LAGER.
+comic.last_stand.2_2	Bringt die Kinder weg.\nIch halte das Tor.
+comic.last_stand.3_1	ER HIELT ES DREI NÄCHTE LANG.\nALLEIN.
+comic.last_stand.4_1	DIE FÜNFTE WELLE.
+comic.last_stand.4_2	Keiner weicht zurück!\nHaltet den Zaun!
+comic.last_stand.5_1	Du standst allein...\nRuh dich jetzt aus.
+comic.last_stand.6_1	„DIE FARM STEHT, SOLANGE\nJEMAND AM ZAUN STEHT.“
+comic.last_stand.6_2	Heute standen alle\nam Zaun, Opa.
 ui.raid.pit_flooded	Das Becken ist voll Säure. Lass es über die Schleuse im Pumpenhaus ab (Nordwesten)
 ui.raid.valve_trough	Treibstoff läuft durch die Rinne, zünde ihn an: Granate, Molotow oder Fass
 ui.raid.valve_closed	Ventil zu: Das Feuer am Bunker erlischt in 10 Sekunden

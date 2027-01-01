@@ -10,6 +10,7 @@ namespace SurvivalLife.UI
     /// <summary>
     /// Комикс после победы над боссом локации, один раз за прохождение: Resources/Comics/&lt;id локации&gt;. Нет такого — ничего не происходит.
     /// Ставит себя сам при загрузке рейда, сцены пересоздавать не нужно. Рейд на время показа стоит на паузе и идёт дальше после него.
+    /// Бой на базе («Последний рубеж») зовёт <see cref="Play"/> сам.
     /// </summary>
     public class BossComic : MonoBehaviour
     {
@@ -18,6 +19,8 @@ namespace SurvivalLife.UI
 
         private const string ShownPrefix = "comic:";
         private const string FinaleLocation = "amusement_park";
+        /// <summary>Комикс о Таране, после победы в «Последнем рубеже».</summary>
+        public const string LastStand = "last_stand";
 
         private BossBase boss;
         private string locationId;
@@ -77,6 +80,16 @@ namespace SurvivalLife.UI
             // Картинки подгружаются, пока босс падает: держать их в памяти весь рейд незачем
             ResourceRequest load = Resources.LoadAsync<ComicData>(ComicData.Folder + locationId);
             yield return new WaitForSeconds(Delay); // игровое время: пауза, рюкзак и карта его держат
+            yield return Play(locationId, transform, load);
+        }
+
+        /// <summary>Этот комикс в прохождении ещё не показывали.</summary>
+        public static bool IsNew(string id) => GameSession.Instance.GetStat(ShownPrefix + id) == 0;
+
+        /// <summary>Показать комикс и отметить, что его видели. Игра на это время стоит.</summary>
+        public static IEnumerator Play(string id, Transform parent, ResourceRequest load = null)
+        {
+            load ??= Resources.LoadAsync<ComicData>(ComicData.Folder + id);
             yield return load;
             var data = load.asset as ComicData;
             if (data == null || data.pages.Count == 0)
@@ -84,7 +97,7 @@ namespace SurvivalLife.UI
                 yield break;
             }
 
-            GameSession.Instance.AddStat(ShownPrefix + locationId);
+            GameSession.Instance.AddStat(ShownPrefix + id);
             var pause = FindAnyObjectByType<PauseMenu>();
             if (pause != null)
             {
@@ -94,7 +107,7 @@ namespace SurvivalLife.UI
             Time.timeScale = 0f;
             AudioListener.pause = true;
             Behaviour[] hero = PauseMenu.DisableHero();
-            Canvas canvas = MenuUi.CreateCanvas(transform, "ComicCanvas", 90);
+            Canvas canvas = MenuUi.CreateCanvas(parent, "ComicCanvas", 90);
             yield return null; // размеры холста известны со следующего кадра
             bool done = false;
             ComicScreen.Play(canvas.transform, data, () => done = true);
