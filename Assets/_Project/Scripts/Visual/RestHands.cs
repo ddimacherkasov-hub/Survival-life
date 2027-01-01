@@ -20,7 +20,10 @@ namespace SurvivalLife.Visual
         private Transform rail;
         private Vector3 railPoint, railOut;
         private float weight;
-        private bool hurt, busy;
+        private bool hurt, busy, hugs;
+        private Transform load;
+        private Vector3 loadFrom;
+        private float loadHalf;
 
         /// <summary>null — у модели нет таких костей.</summary>
         public static RestHands Attach(CharacterVisual visual)
@@ -55,6 +58,7 @@ namespace SurvivalLife.Visual
         public void Hurt()
         {
             hurt = busy = true;
+            hugs = false;
             rail = null;
         }
 
@@ -64,11 +68,28 @@ namespace SurvivalLife.Visual
             rail = owner;
             railPoint = point;
             railOut = outward;
-            hurt = false;
+            hurt = hugs = false;
             busy = true;
         }
 
-        public void Release() => busy = false;
+        /// <summary>Несёт вещь перед собой, обхватив с боков. half — половина её ширины; точка вещи — её середина.</summary>
+        public void Carry(Transform thing, float half)
+        {
+            load = thing;
+            loadFrom = thing.position;
+            loadHalf = half;
+            hurt = false;
+            hugs = busy = true;
+            rail = null;
+            weight = 0f;
+        }
+
+        /// <summary>Отпустил: руки опускаются, вещь дальше живёт сама.</summary>
+        public void Release()
+        {
+            busy = false;
+            load = null;
+        }
 
         private void LateUpdate()
         {
@@ -92,6 +113,21 @@ namespace SurvivalLife.Visual
                 Vector3 thigh = (knee.position - hips.position).normalized;
                 Vector3 top = Vector3.ProjectOnPlane(up, thigh).normalized;
                 left.Lay(knee.position + top * 0.07f + thigh * 0.02f, (thigh * 0.75f - up * 0.6f + side * 0.15f).normalized, -top, -side - up * 0.6f, share);
+            }
+            else if (hugs)
+            {
+                spine.rotation = Quaternion.AngleAxis(-5f * share, side) * spine.rotation; // откинулся под тяжестью
+                Vector3 at = hips.position + up * 0.24f + ahead * (0.2f + loadHalf);
+                if (load != null)
+                {
+                    load.SetPositionAndRotation(Vector3.Lerp(loadFrom, at, share), body.rotation);
+                }
+                foreach (Hand hand in new[] { left, right })
+                {
+                    float sign = hand == left ? -1f : 1f;
+                    hand.Lay(at + side * sign * loadHalf * 0.94f + ahead * loadHalf * 0.3f - up * 0.08f, (ahead * 0.85f - side * sign * 0.45f - up * 0.25f).normalized,
+                        -side * sign, side * sign * 0.8f - up - ahead * 0.3f, share);
+                }
             }
             else if (rail != null)
             {

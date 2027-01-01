@@ -37,3 +37,6 @@ MonoBehaviour:
   - id: tom_keys
     questId: shift_page
     value: 1
+  - id: tom_lamp
+    questId: shift_driver
+    value: 0.33333334

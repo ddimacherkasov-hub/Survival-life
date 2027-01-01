@@ -75,6 +75,9 @@ namespace SurvivalLife.Raid
         /// <summary>Заперта: сама не освободится, сколько рядом ни стой. Поворачивается к герою.</summary>
         public bool Locked { get; set; }
 
+        /// <summary>Занят своим делом (грузит бочки): к герою не оборачивается.</summary>
+        public bool Busy { get; set; }
+
         /// <summary>Пока молчит (урок на ферме: до него ещё не дошло дело).</summary>
         public bool Quiet { get; set; }
 
@@ -150,6 +153,10 @@ namespace SurvivalLife.Raid
 
         private void TickCaptive()
         {
+            if (Busy)
+            {
+                return;
+            }
             if (Locked)
             {
                 if (player != null && FlatDistanceToPlayer() <= CallRadius)
@@ -198,7 +205,7 @@ namespace SurvivalLife.Raid
         /// <summary>Дверь открыта: идёт за героем. Верёвок на ней нет, вставать не нужно.</summary>
         public void Follow()
         {
-            Locked = false;
+            Locked = Busy = false;
             Free();
         }
 

@@ -555,6 +555,19 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 30) },
                 },
 
+                // Награда за водителя — подарок навсегда «Фонарь Тома» (LastingGifts)
+                new Spec
+                {
+                    Id = NightShift.DriverQuest, DevName = "Ночная смена: грузчик", File = "Q_Shift_3_Driver", Kind = QuestKind.Side, Order = 262, Record = true, Gift = true, Requires = new[] { "shift_wagon" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = NightShift.StatDriver, ever = true } },
+                },
+                new Spec
+                {
+                    Id = "shift_battery", DevName = "Ночная смена: аккумулятор", File = "Q_Shift_4_Battery", Kind = QuestKind.Side, Order = 263, Record = true, Requires = new[] { NightShift.DriverQuest },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = NightShift.StatBattery, ever = true } },
+                    Rewards = new[] { ("parts", 12), ("fuel", 6) },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec

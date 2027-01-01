@@ -40,6 +40,9 @@ namespace SurvivalLife.Player
         /// <summary>Что-то мешает бежать (спасательный круг Паромщика): доля скорости, 1 — ничего.</summary>
         public float Snare { get; set; } = 1f;
 
+        /// <summary>Несёт тяжёлое в руках (<see cref="Raid.HeavyLoad"/>): доля скорости, 1 — руки свободны.</summary>
+        public float Burden { get; set; } = 1f;
+
         /// <summary>Болотники Лукаса: мелкая вода не замедляет.</summary>
         public bool Waders { get; set; }
 
@@ -147,7 +150,7 @@ namespace SurvivalLife.Player
             // Толчок (отбрасывание боссом) — быстро затухает
             impulse = Vector3.MoveTowards(impulse, Vector3.zero, 25f * Time.deltaTime);
 
-            Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier * WorkSpeed * Snare * (Waders ? 1f : Raid.FloodWater.SpeedAt(transform.position))) + impulse + Vector3.up * verticalVelocity;
+            Vector3 velocity = MoveDirection * (moveSpeed * SpeedMultiplier * WorkSpeed * Snare * Burden * (Waders ? 1f : Raid.FloodWater.SpeedAt(transform.position))) + impulse + Vector3.up * verticalVelocity;
             if (IsHeld)
             {
                 Vector3 pull = holdPoint - transform.position;

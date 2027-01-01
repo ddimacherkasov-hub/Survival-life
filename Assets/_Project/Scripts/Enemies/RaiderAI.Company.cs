@@ -13,6 +13,38 @@ namespace SurvivalLife.Enemies
     /// </summary>
     public partial class RaiderAI
     {
+        private const float WatchTurn = 110f; // градусов в секунду: за спину можно успеть зайти
+
+        private Vector3 watchPost;
+        private System.Func<Vector3> watch;
+
+        /// <summary>Сторожит: не бродит, стоит на месте и смотрит, куда скажут (охрана водителя на заводе).</summary>
+        public void Watch(Vector3 post, System.Func<Vector3> look)
+        {
+            watchPost = post;
+            watch = look;
+        }
+
+        private void TickWatch()
+        {
+            if (FlatDistance(watchPost) > 1f)
+            {
+                if (Time.time >= nextGuardMove)
+                {
+                    nextGuardMove = Time.time + 1f;
+                    agent.isStopped = false;
+                    agent.SetDestination(SnapToNavMesh(watchPost));
+                }
+                return;
+            }
+            agent.isStopped = true;
+            Vector3 way = Flat(watch() - transform.position);
+            if (way.sqrMagnitude > 0.1f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), WatchTurn * Time.deltaTime);
+            }
+        }
+
         private const float OrdersReach = 17f;
         private const float OrderedSpread = 0.5f;
         private const float PlantTime = 0.95f;

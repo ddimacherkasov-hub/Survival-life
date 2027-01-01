@@ -471,8 +471,72 @@ namespace SurvivalLife.Combat
             currentIndex = Mathf.Clamp(index, 0, Mathf.Max(0, weapons.Count - 1));
         }
 
+        // ---------- Руки заняты ----------
+
+        private Action dropLoad;
+
+        /// <summary>В руках тяжёлая ноша (<see cref="Raid.HeavyLoad"/>): ствол убран, стрелять нечем.</summary>
+        public bool HandsFull => dropLoad != null;
+
+        /// <summary>Взял ношу. <paramref name="drop"/> — что делать, когда рукам нужна свобода: огонь, удар, бросок, смена ствола.</summary>
+        public void TakeLoad(Action drop)
+        {
+            CancelReload();
+            dropLoad = drop;
+            ShowHands(false);
+        }
+
+        /// <summary>Освободить руки: ноша падает, ствол снова в руках.</summary>
+        public void FreeHands()
+        {
+            Action drop = dropLoad;
+            dropLoad = null;
+            if (drop != null)
+            {
+                ShowHands(true);
+                drop();
+            }
+        }
+
+        private void ShowHands(bool free)
+        {
+            if (melee != null)
+            {
+                melee.HandsFull = !free;
+            }
+            if (visual != null)
+            {
+                visual.SetHeldVisible(free);
+            }
+        }
+
+        /// <summary>Игрок взялся за оружие, пока несёт ношу.</summary>
+        private bool WantsWeapon()
+        {
+            MouseFireHeld(out bool mouse);
+            bool wants = mouse || fireAction.WasPressedThisFrame() || swapAction.WasPressedThisFrame() || melee != null && melee.enabled && melee.Wanted;
+            foreach (InputAction select in selectActions)
+            {
+                wants |= select.WasPressedThisFrame();
+            }
+            return wants;
+        }
+
         private void Update()
         {
+            if (HandsFull)
+            {
+                if (!WantsWeapon())
+                {
+                    UpdateAimMode();
+                    CurrentTarget = MouseTarget = null;
+                    AimOnEnemy = false;
+                    movement.CombatAim = false;
+                    movement.LookDirectionOverride = Vector3.zero;
+                    return;
+                }
+                FreeHands();
+            }
             if (Weapon == null || bulletPrefab == null)
             {
                 movement.CombatAim = false;
@@ -576,7 +640,7 @@ namespace SurvivalLife.Combat
             var held = visual != null ? visual.Sidearm : null;
             var flash = pendingFlash;
             pendingFlash = null;
-            if (held == null || !held.Muzzle || visual.IsDead)
+            if (held == null || !held.Muzzle || visual.IsDead || HandsFull)
             {
                 pendingBullets.Clear();
                 return;
@@ -950,6 +1014,10 @@ namespace SurvivalLife.Combat
 
         public void StartReload()
         {
+            if (HandsFull)
+            {
+                return;
+            }
             WeaponData current = Weapon;
 
             // Выбранные патроны кончились — дальше заряжаемся теми, что остались

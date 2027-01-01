@@ -574,10 +574,15 @@ quest.stat.kills:company_sniper	Mate atiradores de elite da Companhia: {0}/{1}
 quest.stat.works_pages	Ache as páginas do registro na fábrica: {0}/{1}
 quest.stat.shift_night8	Achar a página arrancada na portaria: {0}/{1}
 quest.stat.shift_wagon_found	Abrir o vagão 3172 na via três: {0}/{1}
+quest.stat.shift_driver_saved	Levar Ethan ao vagão: {0}/{1}
+quest.stat.shift_battery_in	Colocar a bateria no caminhão: {0}/{1}
 ui.map.legend.page	Página
 ui.map.legend.tom_keys	Chaves de Tom
 ui.map.legend.track3	Via três
 ui.map.legend.night_shift	Turno da noite
+ui.map.legend.driver	Ethan Harper
+ui.map.legend.battery	Bateria
+ui.map.legend.truck	Caminhão da Companhia
 ui.map.legend.card	Cartão vermelho
 ui.map.legend.lift	Descida / subida
 ui.map.zone.mil_checkpoint	Posto de controle
@@ -932,9 +937,32 @@ ui.raid.shift_wagon_try	Vagão {0}. Abrindo o ferrolho…
 ui.raid.shift_wagon_wrong	Não é este! É o {0}, e você precisa do {1}. Há infectados dentro
 ui.raid.shift_found_1	Grace: “Não atire, estamos vivos! As chaves do Tom… Então ele não vem”
 ui.raid.shift_found_2	Grace: “Ele trazia água toda noite. Prometeu nos tirar daqui de manhã”
-ui.raid.shift_found_3	Grace: “Somos nove e há feridos. A pé não chegamos, precisamos de um caminhão”
+ui.raid.shift_found_3	Grace: “Somos oito e há feridos. A pé não chegamos, precisamos de um caminhão”
 ui.raid.shift_found_4	Grace: “Nosso motorista era o Ethan Harper. Saiu para buscar água e a Companhia o pegou”
 ui.raid.shift_wait	Grace: “Vamos esperar. Esperar a gente já aprendeu”
+ui.raid.ethan_find	Encontre Ethan Harper no acampamento da Companhia: ele está no mapa
+ui.raid.ethan_hint	Dois homens vigiam Ethan. Atrás da pilha eles não o veem: dê a volta pelo norte e espere ali
+ui.raid.ethan_call	“Ethan? A Grace me mandou. Silêncio…”
+ui.raid.ethan_take	Ethan: “A Grace está viva? Então vamos, antes que percebam”
+ui.raid.ethan_run	Ethan: “A Grace está viva? Então corre!”
+ui.raid.ethan_go	Leve Ethan ao vagão 3172, ele está marcado no mapa
+ui.raid.ethan_alarm	Viram você, alarme! Ethan espera atrás da pilha: ainda dá para tirá-lo de lá
+ui.raid.ethan_seen	Viram a fuga, alarme! Tire Ethan daí
+ui.raid.ethan_missed	A Companhia deu falta do Ethan. Saiam daí!
+ui.raid.ethan_down	Ethan está ferido e não consegue andar. Fique ao lado dele para ajudá-lo a se levantar
+ui.raid.ethan_up	Ethan: “Estou bem. Vai na frente”
+ui.raid.ethan_home_1	Grace: “Ethan! A gente já tinha te enterrado”
+ui.raid.ethan_home_2	Ethan: “O caminhão da Companhia está na garagem perto do portão. Eu mesmo estacionei”
+ui.raid.ethan_home_3	Ethan: “Tiraram a bateria. Tem uma igual na subestação, perto do gerador”
+ui.raid.ethan_home_4	Ethan: “E leve a lanterna do Tom. Ele pediu para devolver de manhã”
+ui.raid.shift_wait_driver	Grace: “Sem o Ethan a gente não sai. Ele está preso no leste do acampamento”
+ui.raid.shift_wait_battery	Ethan: “Precisamos da bateria da subestação. Leve até a garagem e a gente parte”
+ui.raid.battery_go	A bateria está na subestação, perto do gerador. Está marcada no mapa
+ui.raid.battery_taken	Pesada, não dá para correr. Leve ao capô do caminhão, na garagem. Atirar ou bater solta a bateria
+ui.raid.battery_dropped	Você soltou a bateria. Afaste-se e volte para pegá-la
+ui.raid.battery_plug	Colocando a bateria…
+ui.raid.battery_done_1	A bateria está no lugar, os ponteiros ganharam vida
+ui.raid.battery_done_2	O caminhão está pronto. Não ligue sem o Ethan: a fábrica toda vai ouvir
 quest.works_signal.title	Sinal da fábrica
 quest.works_signal.desc	O rádio captou uma gravação que se repete: “Aqui é Nora Kane, engenheira da fábrica. Nos trancaram por fora. Se alguém ouvir, venha.” Vá ao Distrito Industrial, olhe em volta e volte vivo.
 quest.works_company.title	A Companhia de Ferro
@@ -957,7 +985,14 @@ quest.shift_page.gift	Chaves de Tom: fechaduras comuns e elétricas dos esconder
 quest.shift_page.record	<i>Uma página do registro de turnos. Letra de Tom Hudson.</i>\n\n“Noite oito. Vi na mesa do oficial a ordem de amanhã: fechar os portões, não deixar ninguém sair.\n\nLevei nove pessoas do turno da noite. Via três, vagão 3172, a porta está trancada por fora. Levo água depois da ronda. De manhã trago um caminhão e tiro todos daqui.\n\nSe é você que está lendo isto, e não eu, então as chaves estão com você. Tire-os daqui por mim.”
 quest.shift_wagon.title	Via três
 quest.shift_wagon.desc	Tom escondeu nove pessoas do turno da noite no vagão 3172, na via três. As placas com o número da via ficam nas passagens; a três é a do fundo, no norte da fábrica. Os números dos vagões estão nas laterais e são parecidos: olhe com atenção. Nos outros vagões há infectados trancados.
-quest.shift_wagon.record	<i>Willy, na noite depois da fábrica.</i>\n\n“Nove pessoas. Grace, a chefe do turno, mantém todos juntos. Tom levava água toda noite e um dia parou de vir. Acharam que ele tinha ido embora sem eles.\n\nContei onde ele ficou e que porta segurava. Grace ficou calada por muito tempo.\n\nA pé eles não saem, há feridos. Precisam de um caminhão e de um motorista. Tinham um, Ethan Harper. Saiu para buscar água e a Companhia o pegou.”
+quest.shift_wagon.record	<i>Willy, na noite depois da fábrica.</i>\n\n“Oito pessoas. Grace, a chefe do turno, mantém todos juntos. Tom levava água toda noite e um dia parou de vir. Acharam que ele tinha ido embora sem eles.\n\nContei onde ele ficou e que porta segurava. Grace ficou calada por muito tempo.\n\nA pé eles não saem, há feridos. Precisam de um caminhão e de um motorista. Tinham um, Ethan Harper. Saiu para buscar água e a Companhia o pegou.”
+quest.shift_driver.title	O carregador
+quest.shift_driver.desc	Sem motorista o turno não consegue sair. A Companhia prendeu Ethan Harper: ele carrega barris no leste do acampamento, vigiado por dois homens. Chegue à pilha pelo norte e espere Ethan passar para trás dela, onde ninguém o vê. Fique ao lado e ele vai com você. Se virem vocês, o alarme toca, mas ainda dá para tirá-lo de lá. Leve Ethan ao vagão 3172.
+quest.shift_driver.gift	Lanterna do Tom: ilumina mais longe à noite e no subsolo
+quest.shift_driver.record	<i>Willy, ao lado do vagão.</i>\n\n“Ethan disse que contava os barris. Duzentos e onze no total. Diz que enquanto a gente conta, não pensa.\n\nEle estava com a lanterna do Tom. Tom a entregou na noite em que Ethan foi buscar água: ‘Me devolve de manhã’. A Companhia não achou, ele a escondia na bota.\n\nAgora ele a deu para mim. Disse que, pelo jeito, a manhã chegou.”
+quest.shift_battery.title	Ligar o caminhão
+quest.shift_battery.desc	O caminhão da Companhia está na garagem perto do portão principal, mas sem bateria. Há uma igual na subestação, ao lado do gerador. É pesada: com ela nas mãos não dá para correr nem atirar. Ao atirar ou bater, você a solta; depois é só pegar de novo. Leve a bateria até o capô do caminhão.
+quest.shift_battery.record	<i>Willy, na garagem.</i>\n\n“A bateria encaixou como se fosse dele. Ethan pediu para não ligar sem ele: a fábrica inteira vai ouvir o motor.\n\nSó falta o portão. A chave está no molho do Tom, a maior de todas. Ele a levava em todo turno, e em todo turno trancava.\n\nUma vez só, dá para abrir.”
 comic.industrial_zone.1_1	A FÁBRICA.\nNONA NOITE\nAPÓS O SURTO.
 comic.industrial_zone.1_2	Tom, abre!\nSomos nós!
 comic.industrial_zone.2_1	Ordem é ordem:\nfechar os portões,\nninguém sai.
@@ -2387,6 +2422,8 @@ gift.flare_gun.name	A pistola sinalizadora de Elias
 gift.flare_gun.about	Chama suprimentos uma vez por incursão. A luz atrai zumbis
 gift.tom_keys.name	Chaves de Tom
 gift.tom_keys.about	Ferro-velho, Frigorífico, Hospital: esconderijos sem chave
+gift.tom_lamp.name	Lanterna do Tom
+gift.tom_lamp.about	À noite e no subsolo a luz vai {0}% mais longe
 ui.skills.gifts	Presentes para sempre: {0}
 ui.skills.gifts_about	Você os ganha por grandes missões
 ui.skills.gifts_open	Mostrar

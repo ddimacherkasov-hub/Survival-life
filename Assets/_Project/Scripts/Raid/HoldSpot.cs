@@ -56,6 +56,9 @@ namespace SurvivalLife.Raid
             Stop();
         }
 
+        /// <summary>Оборвать и начать заново, если герой ещё рядом (взялся стрелять).</summary>
+        public void Interrupt() => Stop();
+
         private float Away
         {
             get

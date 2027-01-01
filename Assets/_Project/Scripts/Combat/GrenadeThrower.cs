@@ -186,6 +186,10 @@ namespace SurvivalLife.Combat
                 return false;
             }
 
+            if (shooter != null)
+            {
+                shooter.FreeHands();
+            }
             Vector3 start = transform.position + Vector3.up * throwHeight + transform.forward * 0.4f;
             Vector3 target = ResolveTarget();
 

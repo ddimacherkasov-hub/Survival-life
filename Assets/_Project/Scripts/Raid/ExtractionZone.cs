@@ -151,6 +151,7 @@ namespace SurvivalLife.Raid
             }
             FindAnyObjectByType<NoraRescue>()?.Leave();
             FindAnyObjectByType<CityList>()?.Leave(player.position);
+            FindAnyObjectByType<NightShift>()?.Leave(player.position);
         }
 
         private void AnimateRing()

@@ -80,6 +80,9 @@ namespace SurvivalLife.Enemies
         /// <summary>В бою (заметил героя или подняли тревогу) — для сирены лагеря.</summary>
         public bool InCombat => state == State.Combat;
 
+        /// <summary>Видит героя прямо сейчас (а не дерётся с зомби).</summary>
+        public bool SeesHero { get; private set; }
+
         private float Scale => data != null ? data.scale : 1f;
         /// <summary>Корень рейдера — в центре тела (как у зомби: baseOffset = scale), глаза чуть выше.</summary>
         private float EyeHeight => 0.6f * Scale;
@@ -173,6 +176,7 @@ namespace SurvivalLife.Enemies
 
             TickOrders();
             bool sees = target != null && target.IsAlive && CanSee(target);
+            SeesHero = sees && target == player;
             if (sees)
             {
                 if (state != State.Combat)
@@ -230,6 +234,11 @@ namespace SurvivalLife.Enemies
         private void TickGuard()
         {
             SetSpeed(data.walkSpeed);
+            if (watch != null)
+            {
+                TickWatch();
+                return;
+            }
             if (Time.time >= nextGuardMove)
             {
                 nextGuardMove = Time.time + Random.Range(3f, 7f);

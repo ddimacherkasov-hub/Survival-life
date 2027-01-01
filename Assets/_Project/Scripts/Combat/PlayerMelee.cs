@@ -73,6 +73,9 @@ namespace SurvivalLife.Combat
         /// <summary>Чем герой вооружён для ближнего боя (пила — и без топлива).</summary>
         public MeleeWeaponData Data => worn;
 
+        /// <summary>Руки заняты ношей: ствол в них не показывать.</summary>
+        public bool HandsFull { get; set; }
+
         /// <summary>Пила режет прямо сейчас.</summary>
         public bool IsSawing => data.kind == MeleeKind.Saw && IsSwinging;
 
@@ -577,7 +580,7 @@ namespace SurvivalLife.Combat
                 grip.Close(0f);
             }
             inHands = weight > 0.5f;
-            visual.SetHeldVisible(!inHands);
+            visual.SetHeldVisible(!inHands && !HandsFull);
             // Бита вместо пустой пилы видна только в руках, сама пила остаётся за спиной
             if (data != worn)
             {
@@ -612,7 +615,7 @@ namespace SurvivalLife.Combat
             {
                 sheath.SetParent(chest, true);
             }
-            visual.SetHeldVisible(!inHands);
+            visual.SetHeldVisible(!inHands && !HandsFull);
         }
 
         /// <summary>За спину. Наклоняется вместе со спиной: на бегу корпус подан вперёд.</summary>

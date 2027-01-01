@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SurvivalLife.Enemies;
 using SurvivalLife.Raid;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -14,18 +15,18 @@ namespace SurvivalLife.EditorTools
     /// Вагоны — те же модели, что стоят на заводе: дверь отрезана и ездит, за ней проём и пол. Номера и цифры путей — одна картинка wk_numbers.png
     /// (три ряда по два номера, под ними цифры 1, 2, 3); меняешь номер — поменяй и на картинке.
     /// </summary>
-    public static class NightShiftMenu
+    public static partial class NightShiftMenu
     {
         private const string Props = "Assets/_Project/Art/Models/Props/", Works = Props + "Works/", Prefab = "Assets/_Project/Resources/NightShift.prefab";
         private const string Numbers = Works + "wk_numbers.png", NumbersMaterial = Works + "M_wk_numbers.mat", RailMaterial = Props + "OilDepot/M_OD_Box.mat";
         private const float TrackZ = 80f, Floor = 1.3f, Front = -1.53f;
-        private static readonly string[] Plates = { "3172", "3127", "3712", "3271", "3217", "3721" }; // по порядку на картинке
+        [NoAutoStaticsCleanup] private static readonly string[] Plates = { "3172", "3127", "3712", "3271", "3217", "3721" }; // по порядку на картинке
         // Вагоны третьего пути слева направо. Ноль зомби — ночная смена
-        private static readonly (float x, string kind, string number, int dead)[] Wagons =
+        [NoAutoStaticsCleanup] private static readonly (float x, string kind, string number, int dead)[] Wagons =
         {
             (-109.2f, "B", "3721", 3), (-34.8f, "A", "3217", 3), (-10f, "A", "3271", 2), (27.2f, "A", "3712", 3), (89.2f, "A", "3172", 0), (101.6f, "B", "3127", 4),
         };
-        private static readonly (float x, float z, string name)[] Lockers =
+        [NoAutoStaticsCleanup] private static readonly (float x, float z, string name)[] Lockers =
         {
             (-88.4f, -223f, "ui.raid.shift_locker_tom"), (-104.2f, -223f, "ui.raid.shift_locker_1"), (-120.4f, -223f, "ui.raid.shift_locker_2"), (-118.5f, -209f, "ui.raid.shift_locker_3"),
         };
@@ -34,7 +35,7 @@ namespace SurvivalLife.EditorTools
         public static void Build()
         {
             PrototypeSceneBuilder.BuildLastingGifts();
-            foreach (string icon in new[] { "key", "talk", "wagon" })
+            foreach (string icon in new[] { "key", "talk", "wagon", "battery", "truck" })
             {
                 PrototypeSceneBuilder.EventIcon("Assets/_Project/Resources/UI/MapIcons/" + icon + ".png");
             }
@@ -42,6 +43,8 @@ namespace SurvivalLife.EditorTools
             var shift = root.AddComponent<NightShift>();
             BuildOffice(root.transform, shift);
             BuildTrack(root.transform, shift);
+            BuildCamp(root.transform, shift);
+            BuildBattery(root.transform, shift);
             PrefabUtility.SaveAsPrefabAsset(root, Prefab);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();

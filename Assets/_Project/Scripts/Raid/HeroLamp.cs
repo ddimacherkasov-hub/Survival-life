@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SurvivalLife.Core;
+using SurvivalLife.Quests;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -29,6 +30,7 @@ namespace SurvivalLife.Raid
         private bool measured;
         private Transform hero;
         private RaidConditionSettings settings;
+        private float range; // с фонарём Тома дальше
         private float yaw;
         private float yawSpeed;
 
@@ -36,6 +38,7 @@ namespace SurvivalLife.Raid
         {
             hero = target;
             settings = conditionSettings;
+            range = settings.lampRange * (1f + LastingGifts.Value(LastingGifts.TomLamp));
             yaw = hero.eulerAngles.y;
         }
 
@@ -56,7 +59,7 @@ namespace SurvivalLife.Raid
             }
             measured = true;
             Vector3 ahead = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            Shader.SetGlobalVector(PosId, new Vector4(lamp.x, lamp.y, lamp.z, settings.lampRange));
+            Shader.SetGlobalVector(PosId, new Vector4(lamp.x, lamp.y, lamp.z, range));
             Shader.SetGlobalVector(DirId, new Vector4(ahead.x, ahead.z, half * Mathf.Deg2Rad, settings.lampHalo.x));
             Color color = settings.lampColor;
             Shader.SetGlobalVector(ColorId, new Vector4(color.r, color.g, color.b, settings.lampHalo.y));
@@ -66,8 +69,8 @@ namespace SurvivalLife.Raid
         /// <summary>Докуда светло в эту сторону. Живые свет не загораживают: иначе вплотную к стае фонарь бы пропадал.</summary>
         private float Reach(Vector3 lamp, Vector3 way)
         {
-            float best = settings.lampRange;
-            int count = Physics.RaycastNonAlloc(lamp, way, hits, settings.lampRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = range;
+            int count = Physics.RaycastNonAlloc(lamp, way, hits, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 if (hits[i].distance < best && Blocks(hits[i].collider))

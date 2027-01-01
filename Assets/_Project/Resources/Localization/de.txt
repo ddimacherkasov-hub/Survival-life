@@ -574,10 +574,15 @@ quest.stat.kills:company_sniper	Töte Scharfschützen der Kompanie: {0}/{1}
 quest.stat.works_pages	Finde die Logbuchseiten in der Fabrik: {0}/{1}
 quest.stat.shift_night8	Die herausgerissene Seite im Pförtnerhaus finden: {0}/{1}
 quest.stat.shift_wagon_found	Waggon 3172 auf Gleis drei öffnen: {0}/{1}
+quest.stat.shift_driver_saved	Ethan zum Waggon bringen: {0}/{1}
+quest.stat.shift_battery_in	Batterie in den Laster einbauen: {0}/{1}
 ui.map.legend.page	Seite
 ui.map.legend.tom_keys	Toms Schlüssel
 ui.map.legend.track3	Gleis drei
 ui.map.legend.night_shift	Nachtschicht
+ui.map.legend.driver	Ethan Harper
+ui.map.legend.battery	Batterie
+ui.map.legend.truck	Laster der Kompanie
 ui.map.legend.card	Rote Karte
 ui.map.legend.lift	Weg nach unten / oben
 ui.map.zone.mil_checkpoint	Kontrollpunkt
@@ -932,9 +937,32 @@ ui.raid.shift_wagon_try	Waggon {0}. Du ziehst den Riegel auf …
 ui.raid.shift_wagon_wrong	Der falsche! Das ist {0}, du brauchst {1}. Drinnen sind Infizierte
 ui.raid.shift_found_1	Grace: „Nicht schießen, wir leben! Toms Schlüssel … Dann kommt er nicht mehr“
 ui.raid.shift_found_2	Grace: „Er brachte uns jede Nacht Wasser. Er versprach, uns am Morgen hinauszufahren“
-ui.raid.shift_found_3	Grace: „Wir sind neun, es gibt Verletzte. Zu Fuß schaffen wir es nicht, wir brauchen einen Laster“
+ui.raid.shift_found_3	Grace: „Wir sind acht, es gibt Verletzte. Zu Fuß schaffen wir es nicht, wir brauchen einen Laster“
 ui.raid.shift_found_4	Grace: „Unser Fahrer war Ethan Harper. Er ging Wasser holen, und die Kompanie hat ihn geschnappt“
 ui.raid.shift_wait	Grace: „Wir warten. Warten haben wir gelernt“
+ui.raid.ethan_find	Finde Ethan Harper im Lager der Kompanie: Er ist auf der Karte markiert
+ui.raid.ethan_hint	Zwei Mann bewachen Ethan. Hinter dem Stapel sehen sie ihn nicht: Geh von Norden heran und warte dort
+ui.raid.ethan_call	„Ethan? Grace schickt mich. Leise …“
+ui.raid.ethan_take	Ethan: „Grace lebt? Dann los, bevor sie es merken“
+ui.raid.ethan_run	Ethan: „Grace lebt? Dann lauf!“
+ui.raid.ethan_go	Bring Ethan zu Waggon 3172, er ist auf der Karte markiert
+ui.raid.ethan_alarm	Du wurdest entdeckt, Alarm! Ethan wartet hinter dem Stapel: Du kannst ihn noch herausholen
+ui.raid.ethan_seen	Die Flucht wurde bemerkt, Alarm! Bring Ethan weg
+ui.raid.ethan_missed	Die Kompanie hat gemerkt, dass Ethan fehlt. Weg hier!
+ui.raid.ethan_down	Ethan ist verletzt und kann nicht gehen. Bleib bei ihm und hilf ihm auf
+ui.raid.ethan_up	Ethan: „Geht schon. Geh vor“
+ui.raid.ethan_home_1	Grace: „Ethan! Wir hatten dich schon begraben“
+ui.raid.ethan_home_2	Ethan: „Der Laster der Kompanie steht in der Garage am Haupttor. Ich hab ihn selbst dort abgestellt“
+ui.raid.ethan_home_3	Ethan: „Die Batterie haben sie ausgebaut. Im Umspannwerk beim Generator steht die gleiche“
+ui.raid.ethan_home_4	Ethan: „Und nimm Toms Taschenlampe. Er wollte sie morgens zurück“
+ui.raid.shift_wait_driver	Grace: „Ohne Ethan fahren wir nicht. Sie halten ihn im Osten des Lagers fest“
+ui.raid.shift_wait_battery	Ethan: „Wir brauchen die Batterie aus dem Umspannwerk. Bring sie in die Garage, dann fahren wir“
+ui.raid.battery_go	Die Batterie steht im Umspannwerk beim Generator. Sie ist auf der Karte markiert
+ui.raid.battery_taken	Schwer, kein Rennen. Trag sie zur Motorhaube in der Garage. Schießen oder Schlagen lässt sie fallen
+ui.raid.battery_dropped	Batterie fallen gelassen. Geh weg und komm zurück, um sie aufzuheben
+ui.raid.battery_plug	Du baust die Batterie ein …
+ui.raid.battery_done_1	Die Batterie sitzt, die Zeiger zucken
+ui.raid.battery_done_2	Der Laster ist bereit. Nicht ohne Ethan starten: Das ganze Werk hört den Motor
 quest.works_signal.title	Signal aus der Fabrik
 quest.works_signal.desc	Der Funk fing eine Aufnahme in Dauerschleife auf: „Hier ist Nora Kane, Ingenieurin der Fabrik. Man hat uns von außen eingesperrt. Wer das hört, soll kommen.“ Fahr ins Industriegebiet, sieh dich um und komm lebend zurück.
 quest.works_company.title	Die Eiserne Kompanie
@@ -957,7 +985,14 @@ quest.shift_page.gift	Toms Schlüsselbund: gewöhnliche und elektrische Schlöss
 quest.shift_page.record	<i>Eine Seite aus dem Schichtbuch. Handschrift von Tom Hudson.</i>\n\n„Nacht acht. Habe auf dem Tisch des Offiziers den Befehl für morgen gesehen: Tor schließen, niemanden hinauslassen.\n\nNeun Leute der Nachtschicht habe ich weggebracht. Gleis drei, Waggon 3172, die Tür ist von außen verriegelt. Wasser bringe ich nach dem Rundgang. Morgen früh hole ich einen Laster und fahre sie hinaus.\n\nWenn du das liest und nicht ich, dann hast du die Schlüssel. Bring sie für mich hinaus.“
 quest.shift_wagon.title	Gleis drei
 quest.shift_wagon.desc	Tom hat neun Leute der Nachtschicht im Waggon 3172 auf Gleis drei versteckt. Schilder mit den Gleisnummern stehen an den Übergängen, Gleis drei liegt ganz hinten, im Norden der Fabrik. Die Nummern stehen an den Waggons und ähneln sich: Schau genau hin. In den anderen Waggons sind Infizierte eingesperrt.
-quest.shift_wagon.record	<i>Willy, am Abend nach der Fabrik.</i>\n\n„Neun Leute. Grace, die Schichtführerin, hält sie zusammen. Tom brachte ihnen jede Nacht Wasser, dann kam er nicht mehr. Sie dachten, er sei ohne sie gegangen.\n\nIch habe erzählt, wo er stand und welche Tür er zuhielt. Grace schwieg lange.\n\nZu Fuß kommen sie nicht hinaus, es gibt Verletzte. Sie brauchen einen Laster und einen Fahrer. Einen hatten sie, Ethan Harper. Er ging Wasser holen und fiel der Kompanie in die Hände.“
+quest.shift_wagon.record	<i>Willy, am Abend nach der Fabrik.</i>\n\n„Acht Leute. Grace, die Schichtführerin, hält sie zusammen. Tom brachte ihnen jede Nacht Wasser, dann kam er nicht mehr. Sie dachten, er sei ohne sie gegangen.\n\nIch habe erzählt, wo er stand und welche Tür er zuhielt. Grace schwieg lange.\n\nZu Fuß kommen sie nicht hinaus, es gibt Verletzte. Sie brauchen einen Laster und einen Fahrer. Einen hatten sie, Ethan Harper. Er ging Wasser holen und fiel der Kompanie in die Hände.“
+quest.shift_driver.title	Der Träger
+quest.shift_driver.desc	Ohne Fahrer kommt die Schicht nicht weg. Die Kompanie hält Ethan Harper fest: Er schleppt Fässer im Osten des Lagers, zwei Mann bewachen ihn. Geh von Norden an den Stapel heran und warte, bis Ethan dahinter verschwindet, dort sieht ihn keiner. Bleib neben ihm stehen, dann kommt er mit. Werdet ihr entdeckt, gibt es Alarm, aber du kannst ihn trotzdem herausholen. Bring Ethan zu Waggon 3172.
+quest.shift_driver.gift	Toms Taschenlampe: leuchtet nachts und unter der Erde weiter
+quest.shift_driver.record	<i>Willy, am Waggon.</i>\n\n„Ethan sagt, er hat die Fässer gezählt. Zweihundertelf insgesamt. Solange man zählt, denkt man nicht, sagt er.\n\nEr hatte Toms Taschenlampe. Tom gab sie ihm in der Nacht, als Ethan Wasser holen ging: ‚Gib sie mir morgen früh zurück.‘ Die Kompanie hat sie nie gefunden, sie steckte in seinem Stiefel.\n\nJetzt hat er sie mir gegeben. Der Morgen ist wohl da, hat er gesagt.“
+quest.shift_battery.title	Den Laster starten
+quest.shift_battery.desc	Der Laster der Kompanie steht in der Garage am Haupttor, aber ohne Batterie. Eine passende steht im Umspannwerk neben dem Generator. Sie ist schwer: Mit ihr in den Händen kannst du weder rennen noch schießen. Schießt oder schlägst du, fällt sie dir vor die Füße, danach hebst du sie wieder auf. Trag die Batterie zur Motorhaube des Lasters.
+quest.shift_battery.record	<i>Willy, in der Garage.</i>\n\n„Die Batterie sitzt wie angegossen. Ethan hat gebeten, nicht ohne ihn zu starten: Den Motor hört das ganze Werk.\n\nBleibt das Tor. Der Schlüssel hängt an Toms Bund, der größte. Er trug ihn jede Schicht bei sich, und jede Schicht schloss er ab.\n\nEin einziges Mal darf man es auch öffnen.“
 comic.industrial_zone.1_1	DIE FABRIK.\nNEUNTE NACHT\nNACH DEM AUSBRUCH.
 comic.industrial_zone.1_2	Tom, mach auf!\nWir sind’s!
 comic.industrial_zone.2_1	Befehl ist Befehl:\nTor schließen,\nniemand geht raus.
@@ -2387,6 +2422,8 @@ gift.flare_gun.name	Elias’ Leuchtpistole
 gift.flare_gun.about	Ruft einmal pro Raid Vorräte. Das Licht lockt Zombies an
 gift.tom_keys.name	Toms Schlüsselbund
 gift.tom_keys.about	Schrottplatz, Fleischfabrik, Krankenhaus: Verstecke sofort offen
+gift.tom_lamp.name	Toms Taschenlampe
+gift.tom_lamp.about	Nachts und unter der Erde leuchtet die Lampe {0}% weiter
 ui.skills.gifts	Geschenke für immer: {0}
 ui.skills.gifts_about	Du bekommst sie für große Quests
 ui.skills.gifts_open	Zeigen

@@ -2507,10 +2507,15 @@ quest.stat.kills:company_sniper	Kill Company snipers: {0}/{1}
 quest.stat.works_pages	Find the log pages at the factory: {0}/{1}
 quest.stat.shift_night8	Find the torn page in the gate office: {0}/{1}
 quest.stat.shift_wagon_found	Open car 3172 on track three: {0}/{1}
+quest.stat.shift_driver_saved	Bring Ethan to the boxcar: {0}/{1}
+quest.stat.shift_battery_in	Fit the battery into the truck: {0}/{1}
 ui.map.legend.page	Page
 ui.map.legend.tom_keys	Tom’s keys
 ui.map.legend.track3	Track three
 ui.map.legend.night_shift	Night shift
+ui.map.legend.driver	Ethan Harper
+ui.map.legend.battery	Battery
+ui.map.legend.truck	Company truck
 ui.raid.works_page	Log page: {0} of {1}
 ui.raid.works_page_1	"Trucks with no plates came at night. The barrels are marked Quarry-4"
 ui.raid.works_page_2	"The barrels are leaking. Two men from the foundry cough black"
@@ -2535,9 +2540,32 @@ ui.raid.shift_wagon_try	Car {0}. Sliding the bolt…
 ui.raid.shift_wagon_wrong	Wrong one! This is {0}, you need {1}. There are infected inside
 ui.raid.shift_found_1	Grace: “Don’t shoot, we’re alive! Tom’s keys… So he isn’t coming”
 ui.raid.shift_found_2	Grace: “He brought us water every night. He promised to drive us out in the morning”
-ui.raid.shift_found_3	Grace: “There are nine of us, some are hurt. We can’t walk it, we need a truck”
+ui.raid.shift_found_3	Grace: “There are eight of us, some are hurt. We can’t walk it, we need a truck”
 ui.raid.shift_found_4	Grace: “Ethan Harper was our driver. He went out for water and the Company grabbed him”
 ui.raid.shift_wait	Grace: “We’ll wait. We’ve learned how to wait”
+ui.raid.ethan_find	Find Ethan Harper in the Company camp: he is marked on the map
+ui.raid.ethan_hint	Two men guard Ethan. They can’t see him behind the stack: go around from the north and wait there
+ui.raid.ethan_call	“Ethan? Grace sent me. Quiet…”
+ui.raid.ethan_take	Ethan: “Grace is alive? Then let’s go before they notice”
+ui.raid.ethan_run	Ethan: “Grace is alive? Then run!”
+ui.raid.ethan_go	Take Ethan to car 3172, it is marked on the map
+ui.raid.ethan_alarm	You’ve been spotted, alarm! Ethan is waiting behind the stack: you can still get him out
+ui.raid.ethan_seen	They saw the escape, alarm! Get Ethan out
+ui.raid.ethan_missed	The Company noticed Ethan is gone. Move!
+ui.raid.ethan_down	Ethan is hurt and can’t walk. Stand next to him to help him up
+ui.raid.ethan_up	Ethan: “I’m fine. Lead on”
+ui.raid.ethan_home_1	Grace: “Ethan! We had you dead and buried”
+ui.raid.ethan_home_2	Ethan: “The Company truck is in the garage by the main gate. I parked it there myself”
+ui.raid.ethan_home_3	Ethan: “They pulled the battery. There’s one like it at the substation, by the generator”
+ui.raid.ethan_home_4	Ethan: “And take Tom’s flashlight. He wanted it back in the morning”
+ui.raid.shift_wait_driver	Grace: “We can’t leave without Ethan. They’re holding him in the east of the camp”
+ui.raid.shift_wait_battery	Ethan: “We need the battery from the substation. Get it to the garage and we’ll roll”
+ui.raid.battery_go	The battery is at the substation, by the generator. It is marked on the map
+ui.raid.battery_taken	Heavy, no running. Carry it to the truck’s hood in the garage. Fire or melee drops it
+ui.raid.battery_dropped	Battery dropped. Step away and come back to pick it up
+ui.raid.battery_plug	Fitting the battery…
+ui.raid.battery_done_1	The battery is in, the needles twitch to life
+ui.raid.battery_done_2	The truck is ready. Don’t start it without Ethan: the whole factory will hear it
 quest.works_signal.title	Signal from the Factory
 quest.works_signal.desc	The radio caught a recording on a loop: "This is Nora Kane, factory engineer. They locked us in from outside. If you can hear this, come." Go to the Industrial District, look around and come back alive.
 quest.works_company.title	The Iron Company
@@ -2560,7 +2588,14 @@ quest.shift_page.gift	Tom’s Keys: ordinary and electric stash locks open at on
 quest.shift_page.record	<i>A page from the shift log. Tom Hudson’s handwriting.</i>\n\n"Night eight. Saw tomorrow’s order on the officer’s desk: shut the gates, let nobody out.\n\nI led nine people from the night shift away. Track three, car 3172, the door is bolted from outside. I bring them water after my rounds. In the morning I will fetch a truck and drive them out.\n\nIf you are reading this and not me, then you have the keys. Get them out for me."
 quest.shift_wagon.title	Track Three
 quest.shift_wagon.desc	Tom hid nine people from the night shift in car 3172 on track three. Signs with track numbers stand at the crossings; track three is the far one, in the north of the factory. The car numbers are on the sides, and they look alike, so read carefully. The infected are locked in the other cars.
-quest.shift_wagon.record	<i>Willy, the evening after the factory.</i>\n\n"Nine people. Grace, the shift supervisor, keeps them together. Tom brought them water every night, then he stopped coming. They thought he had left without them.\n\nI told them where he stood and what he was holding shut. Grace was silent for a long time.\n\nThey cannot walk out, some are hurt. They need a truck and a driver. They had a driver, Ethan Harper. He went out for water and the Company caught him."
+quest.shift_wagon.record	<i>Willy, the evening after the factory.</i>\n\n"Eight people. Grace, the shift supervisor, keeps them together. Tom brought them water every night, then he stopped coming. They thought he had left without them.\n\nI told them where he stood and what he was holding shut. Grace was silent for a long time.\n\nThey cannot walk out, some are hurt. They need a truck and a driver. They had a driver, Ethan Harper. He went out for water and the Company caught him."
+quest.shift_driver.title	The Loader
+quest.shift_driver.desc	The shift can’t leave without a driver. The Company is holding Ethan Harper: he hauls barrels in the east of their camp, watched by two men. Come up to the stack from the north and wait for Ethan to step behind it, out of sight. Stand next to him and he will follow you. If you are spotted the alarm goes off, but you can still get him out. Take Ethan to car 3172.
+quest.shift_driver.gift	Tom’s Flashlight: shines farther at night and underground
+quest.shift_driver.record	<i>Willy, by the boxcar.</i>\n\n"Ethan said he had been counting barrels. Two hundred and eleven in all. He says you don’t think while you count.\n\nHe had Tom’s flashlight. Tom gave it to him the night Ethan went for water: ‘Bring it back in the morning.’ The Company never found it, he kept it in his boot.\n\nNow he has given it to me. He said it looks like morning has come."
+quest.shift_battery.title	Start the Truck
+quest.shift_battery.desc	The Company truck is in the garage by the main gate, but it has no battery. There is one like it at the substation, by the generator. It is heavy: you can’t run or shoot while carrying it. Press fire or melee to drop it, then pick it up again. Carry the battery to the truck’s hood.
+quest.shift_battery.record	<i>Willy, in the garage.</i>\n\n"The battery fits like it was made for it. Ethan asked me not to start her without him: the whole factory will hear that engine.\n\nOnly the gate is left. Its key is on Tom’s ring, the biggest one. He carried it every shift, and every shift he locked up.\n\nJust once, it can be opened."
 comic.industrial_zone.1_1	THE FACTORY.\nNINTH NIGHT\nAFTER THE OUTBREAK.
 comic.industrial_zone.1_2	Tom, open up!\nIt's us!
 comic.industrial_zone.2_1	Orders are orders:\nshut the gates,\nlet nobody out.
@@ -2899,6 +2934,8 @@ gift.flare_gun.name	Elias's Flare Gun
 gift.flare_gun.about	Calls a supply crate once per raid. The light draws zombies
 gift.tom_keys.name	Tom’s Keys
 gift.tom_keys.about	Junkyard, Meat Plant, Hospital: stashes need no key or power
+gift.tom_lamp.name	Tom’s Flashlight
+gift.tom_lamp.about	Your light reaches {0}% farther at night and underground
 ui.skills.gifts	Lasting gifts: {0}
 ui.skills.gifts_about	You get them for big quests
 ui.skills.gifts_open	Show

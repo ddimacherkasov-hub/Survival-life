@@ -20,10 +20,11 @@ namespace SurvivalLife.Raid
     /// • Проходная: связка Тома висит на щите. С ней открывается его шкафчик, внутри вырванный лист и номер вагона.
     /// • Третий путь: шесть похожих вагонов, номера на бортах. Открыл не тот — оттуда вываливаются рабочие. В нужном сидит ночная смена
     ///   и ждёт Тома; открытым вагон остаётся и в следующих рейдах.
+    /// • Лагерь роты: увести водителя (NightShift.Driver.cs). • Подстанция и гараж: донести аккумулятор (NightShift.Battery.cs).
     /// Всё найденное сохраняется сразу, даже если герой не вернётся. Ставит себя сам, сцену пересоздавать не нужно.
     /// Префаб Resources/NightShift собирает Survival Life → Raid → Build Night Shift.
     /// </summary>
-    public class NightShift : MonoBehaviour
+    public partial class NightShift : MonoBehaviour
     {
         /// <summary>id первого задания и счётчики; ключи в сохранениях, не менять.</summary>
         public const string FirstQuest = "shift_page", StatKeys = "shift_keys", StatPage = "shift_night8", StatWagon = "shift_wagon_found";
@@ -137,6 +138,9 @@ namespace SurvivalLife.Raid
             keys.gameObject.SetActive(!Is(StatKeys));
             tomInside.SetActive(false);
             lamp.SetActive(false);
+            yard.SetActive(false);
+            call.gameObject.SetActive(false);
+            batteryPlace.SetActive(false);
             tomLocker.Allowed = () => Is(StatKeys) && !Is(StatPage);
             tomLocker.Done += () => StartCoroutine(OpenLocker());
             foreach (Wagon wagon in wagons)
@@ -156,6 +160,18 @@ namespace SurvivalLife.Raid
                 home.open = true;
                 home.door.localPosition += doorSlide;
                 SeatPeople(home);
+                if (!Is(StatDriver))
+                {
+                    StartDriver();
+                }
+                else
+                {
+                    SeatOne(driverHome, 0f);
+                    if (!Is(StatBattery))
+                    {
+                        StartBattery();
+                    }
+                }
             }
             else if (Is(StatPage))
             {
@@ -204,6 +220,7 @@ namespace SurvivalLife.Raid
             {
                 ReadNumbers();
             }
+            TickDriver();
             TickSpeaker();
         }
 
@@ -300,6 +317,8 @@ namespace SurvivalLife.Raid
             if (right)
             {
                 yield return Lines("ui.raid.shift_found_1", "ui.raid.shift_found_2", "ui.raid.shift_found_3", "ui.raid.shift_found_4");
+                StartDriver();
+                RaidNotice.Show(Loc.Get("ui.raid.ethan_find"), 7f);
                 yield break;
             }
             RaidNotice.Show(Loc.Format("ui.raid.shift_wagon_wrong", wagon.number, Right.number), 5f);
@@ -356,29 +375,36 @@ namespace SurvivalLife.Raid
             lamp.SetActive(true);
             foreach (Worker one in people)
             {
-                var person = new SurvivorState { id = one.look, name = one.look };
-                var root = new GameObject("Shift_" + one.look) { layer = 2 }; // Ignore Raycast
-                root.transform.SetParent(transform, false);
-                root.transform.SetPositionAndRotation(middle.position + one.at + Vector3.up, Quaternion.Euler(0f, one.yaw, 0f));
-                ResidentFigure figure = ResidentFigure.Attach(root, looks.SkinFor(person));
-                if (figure == null)
+                Transform body = SeatOne(one, floor);
+                if (body != null && !one.sits)
                 {
-                    Destroy(root);
-                    continue;
-                }
-                looks.Dress(figure, person);
-                figure.Raised = floor;
-                figure.Show(false, false, false, WorkPose.None);
-                if (one.sits)
-                {
-                    figure.Sit();
-                }
-                else
-                {
-                    speaker = root.transform;
+                    speaker = body;
                 }
             }
             map.AddMark(wagon.spot.transform, "talk", "ui.map.legend.night_shift");
+        }
+
+        /// <summary>Посадить человека смены; raised — высота пола под ним.</summary>
+        private Transform SeatOne(Worker one, float raised)
+        {
+            var person = new SurvivorState { id = one.look, name = one.look };
+            var root = new GameObject("Shift_" + one.look) { layer = 2 }; // Ignore Raycast
+            root.transform.SetParent(transform, false);
+            root.transform.SetPositionAndRotation(Right.spot.transform.position + one.at + Vector3.up, Quaternion.Euler(0f, one.yaw, 0f));
+            ResidentFigure figure = ResidentFigure.Attach(root, looks.SkinFor(person));
+            if (figure == null)
+            {
+                Destroy(root);
+                return null;
+            }
+            looks.Dress(figure, person);
+            figure.Raised = raised;
+            figure.Show(false, false, false, WorkPose.None);
+            if (one.sits)
+            {
+                figure.Sit();
+            }
+            return root.transform;
         }
 
         /// <summary>Старшая поворачивается к герою; подошёл снова — напоминает, чего они ждут.</summary>
@@ -393,10 +419,10 @@ namespace SurvivalLife.Raid
             {
                 speaker.rotation = Quaternion.RotateTowards(speaker.rotation, Quaternion.LookRotation(way), 200f * Time.deltaTime);
             }
-            if (!speaking && Time.time >= nextTell && way.magnitude < TalkRadius)
+            if (!(driver != null && !driver.Busy) && !speaking && Time.time >= nextTell && way.magnitude < TalkRadius)
             {
                 nextTell = Time.time + TellEvery;
-                StartCoroutine(Lines("ui.raid.shift_wait"));
+                StartCoroutine(Lines(!Is(StatDriver) ? "ui.raid.shift_wait_driver" : !Is(StatBattery) ? "ui.raid.shift_wait_battery" : "ui.raid.shift_wait"));
             }
         }
 
