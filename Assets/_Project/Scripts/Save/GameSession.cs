@@ -131,6 +131,9 @@ namespace SurvivalLife.Save
         // Босс, впервые побеждённый в текущем рейде: id локации — для итога рейда («Открыта локация…»)
         private string firstPassedThisRaid;
 
+        /// <summary>Ракетницу Элиаса в этом рейде уже пустили. На другой этаж и другую локацию похода переходит вместе с героем.</summary>
+        public bool FlareUsed { get; set; }
+
         private string SavePath => SaveSlots.CampPath(slot);
 
         /// <summary>Вызывается из SessionBootstrap в каждой сцене.</summary>
@@ -180,6 +183,7 @@ namespace SurvivalLife.Save
             PrepareHeroHealth();
             LastRaid = null;
             firstPassedThisRaid = null;
+            FlareUsed = false;
             currentLocationId = location != null ? location.id : null;
             Save();
             SceneManager.LoadScene(scene);

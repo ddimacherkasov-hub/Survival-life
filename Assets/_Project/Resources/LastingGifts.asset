@@ -31,3 +31,6 @@ MonoBehaviour:
   - id: benno_token
     questId: city_benno
     value: 1
+  - id: flare_gun
+    questId: city_evening
+    value: 1

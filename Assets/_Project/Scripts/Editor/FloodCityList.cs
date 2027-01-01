@@ -35,6 +35,7 @@ namespace SurvivalLife.EditorTools
         {
             QuestsMenu.CreateDefaultQuests();
             BuildLastingGifts();
+            BuildFlareGun();
             EventIcon("Assets/_Project/Resources/UI/MapIcons/net.png");
             EventIcon("Assets/_Project/Resources/UI/MapIcons/key.png");
             var root = new GameObject("CityList");
@@ -104,6 +105,7 @@ namespace SurvivalLife.EditorTools
             ListCrane(root.transform, list);
             ListCage(root.transform, list);
             ListPump(root.transform, list);
+            ListEvening(root.transform, list);
             PrefabUtility.SaveAsPrefabAsset(root, CityListPath);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
@@ -133,7 +135,7 @@ namespace SurvivalLife.EditorTools
             }
             var all = new List<LastingGifts.Gift>(asset.Gifts);
             foreach (var (id, quest, value) in new[] { (LastingGifts.CityMap, "city_list", 1f), (LastingGifts.MartaBag, "city_marta", 0.5f), (LastingGifts.Waders, "city_lucas", 0.5f),
-                         (LastingGifts.LoadBelt, "city_gordon", 2f), (LastingGifts.RiverPump, "city_irene", 0.5f), (LastingGifts.BennoToken, "city_benno", 1f) })
+                         (LastingGifts.LoadBelt, "city_gordon", 2f), (LastingGifts.RiverPump, "city_irene", 0.5f), (LastingGifts.BennoToken, "city_benno", 1f), (LastingGifts.FlareGun, "city_evening", 1f) })
                 if (!all.Exists(g => g.id == id))
                     all.Add(new LastingGifts.Gift { id = id, questId = quest, value = value });
             asset.SetupInEditor(all.ToArray());

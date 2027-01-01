@@ -1674,6 +1674,7 @@ ui.keys.map	Map
 ui.keys.see_through	See-through circle
 ui.keys.cam_left	Camera left
 ui.keys.cam_right	Camera right
+ui.keys.flare	Fire the flare
 ui.layout.hint	Drag the buttons where you like
 ui.layout.overlap	Red buttons overlap. Move them apart or make the buttons smaller
 ui.layout.done	Done
@@ -2853,6 +2854,12 @@ gift.river_pump.name	Irene's River Pump
 gift.river_pump.about	The well at the base gives {0}% more water
 gift.benno_token.name	Benno's Token
 gift.benno_token.about	One more safe slot: an item in it is kept if you die
+quest.stat.city_evening	Hold out for the evening run: {0}/{1}
+quest.city_evening.title	The Evening Run
+quest.city_evening.desc	Everyone on the list is home, but some people on the roofs would not survive there. Light the lantern by the dock on the middle roof and they will be picked up. The light will draw the whole city. Three waves come over three footbridges, and they must not reach the people. Martha, Lucas, Gordon and Irene will each help once: walk up to whoever has a "!" above them.
+quest.city_evening.gift	Elias's flare gun: calls in a supply crate once per raid
+gift.flare_gun.name	Elias's Flare Gun
+gift.flare_gun.about	Once per raid, under open sky: a supply crate lands nearby, but the light draws zombies
 ui.skills.gifts	Lasting gifts: {0}
 ui.skills.gifts_about	You get them for big quests
 ui.skills.gifts_open	Show
@@ -2925,6 +2932,46 @@ ui.raid.irene_home_2	Irene is safe. The reward is waiting in quests at the base
 ui.raid.benno_1	Willy: "I'll take her the letter. She should know."
 ui.raid.benno_2	Willy: "Let her have hope. Forgive me, Benno."
 ui.raid.benno_token	You have Benno's token. The reward is waiting in quests at the base
+ui.raid.ada_evening	Ada: "Everyone's home. Now the weak ones have to go. Light the lantern by the dock and a boat will come. So will the whole city."
+ui.raid.ada_evening_dry	Ada: "I came back for the last ones. Light the lantern so our people can find us, and we'll go. The whole city will see it too."
+ui.raid.ada_evening_next	Ada: "Everyone's home. Thank you. Come here on your next raid: we'll call the boat, and we need your gun."
+ui.map.legend.evening	Dock lantern
+ui.raid.evening_light	Lighting the lantern. A fight will start: check your ammo
+ui.raid.evening_1	Ada: "The boat is on its way! We hold until it docks. Keep them off the people!"
+ui.raid.evening_1_dry	Ada: "Our people will see the light. We hold until then! Keep them off the others!"
+ui.raid.evening_2	Lucas: "I've got one net. Stand by the south or west footbridge and I'll string it there."
+ui.raid.evening_3	Martha heals, Gordon drops a container, Irene lets the water in. Once each: walk up when there is a "!"
+ui.raid.evening_3_dry	Martha heals, Gordon drops a container, Irene blows the barrels by the footbridges. Once each: walk up when there is a "!"
+ui.raid.evening_soon	They are coming to the light: {0}
+ui.raid.evening_wave_1	Here they come! From the south and the east
+ui.raid.evening_wave_2	Second wave! From the west and the south
+ui.raid.evening_wave_3	Last wave, from every side! There is a diver with them
+ui.raid.evening_hud	Wave {0} of {1} · enemies: {2}
+ui.raid.evening_rest	Breather: {0}. Reload your weapon
+ui.raid.evening_people	People at the dock
+ui.raid.evening_net	Lucas is stringing the net here. Stay close
+ui.raid.evening_net_0	The south footbridge is netted. Half of those coming this way will get stuck in it
+ui.raid.evening_net_1	The west footbridge is netted. Half of those coming this way will get stuck in it
+ui.raid.evening_heal	Martha is patching you up. Stay close
+ui.raid.evening_sign	You wave to Gordon: drop it!
+ui.raid.evening_call	Irene is calling her people on the radio
+ui.raid.evening_healed	Martha: "Good as new. The others too. That was the last of the bandages!"
+ui.raid.evening_drop	Gordon: "Heads up!" The east footbridge is blocked until the fight is over
+ui.raid.evening_flood	Irene: "The gate is open! Get off the footbridges!"
+ui.raid.evening_blast	Irene: "The barrels by the footbridges! Get down!"
+ui.raid.evening_lost	The people had to hide in the tents and the boat turned back. Everyone is alive. Finish the rest and light the lantern again
+ui.raid.evening_lost_dry	The people had to take cover. Everyone is alive. Finish the rest and light the lantern again
+ui.raid.evening_won	We held! The boat is coming in
+ui.raid.evening_won_dry	Ada: "We held! Our people are down on the road. We're leaving while it's quiet."
+ui.raid.evening_leave	Martha: "Benno got forty people out. You got these."
+ui.raid.evening_gift_1	Ada: "This is Elias's flare gun. He fired it every time he found someone. It's yours now."
+ui.raid.evening_gift_2	Elias's list is complete. The reward is waiting in quests at the base
+ui.flare.tip	Elias's flare gun: press {0}. Calls a supply crate once per raid, but the light draws zombies
+ui.flare.tip_touch	Elias's flare gun is in the item row below. Calls a supply crate once per raid, but the light draws zombies
+ui.flare.fired	They saw the flare. A plane is close, and so are the zombies
+ui.flare.used	One flare per raid, and you have already used it
+ui.flare.roof	No one would see the flare here. You need open sky
+ui.flare.no_place	There is no room for the crate to land here. Find a more open spot
 ui.raid.marta_letter_1	Martha: "Forty people… That's my Benno. Thank you for telling me."
 ui.raid.marta_letter_2	Martha: "So he's not in the tunnel? He got out, the stubborn man. I'll wait."
 ui.city_letter.title	Benno's Letter

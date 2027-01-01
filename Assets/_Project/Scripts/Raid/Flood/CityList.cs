@@ -20,6 +20,7 @@ namespace SurvivalLife.Raid
     /// • Лукас, рыбак, на складе за рыночным шлюзом. На карте его нет: стучит по трубе, надпись говорит, где и как далеко. Просит три сети; собрал — уходит сам.
     /// • Гордон, крановщик, висит на крюке крана в порту (CityList.Port.cs). • Ирэн, инженер, сидит в клетке роты на плотине (CityList.Dam.cs).
     /// • Бенно, машинист насосов, не дожил: в тоннеле его жетон и письмо Марте (CityList.Tunnel.cs).
+    /// Все дома — остался «Вечерний рейс»: бой на крышах, пока лодка не забрала последних (CityList.Evening.cs).
     /// Всё найденное сохраняется сразу, даже если герой не вернётся. Ставит себя сам, сцену пересоздавать не нужно.
     /// Префаб Resources/CityList собирает Survival Life → Flood → Build City List.
     /// </summary>
@@ -126,7 +127,12 @@ namespace SurvivalLife.Raid
             {
                 return "ui.raid.ada_list";
             }
-            return CityStory.ListDone ? null : "ui.raid.ada_list_go";
+            if (CityStory.ListDone)
+            {
+                CityList here = CityStory.EveningReady ? FindAnyObjectByType<CityList>() : null;
+                return here == null ? null : !here.eveningSet ? "ui.raid.ada_evening_next" : CityStory.IsDry ? "ui.raid.ada_evening_dry" : "ui.raid.ada_evening";
+            }
+            return "ui.raid.ada_list_go";
         }
 
         private IEnumerator Start()
@@ -142,6 +148,7 @@ namespace SurvivalLife.Raid
             {
                 net.gameObject.SetActive(false);
             }
+            HideEvening();
             if (hero == null)
             {
                 enabled = false;
@@ -153,6 +160,12 @@ namespace SurvivalLife.Raid
             {
                 map = FindAnyObjectByType<RaidMap>();
                 yield return null;
+            }
+            if (CityStory.EveningReady)
+            {
+                listed = true;
+                SetEvening();
+                yield break;
             }
             foreach (var (stat, home) in new[] { (CityStory.StatMarta, martaHome), (CityStory.StatLucas, lucasHome), (CityStory.StatGordon, gordonHome), (CityStory.StatIrene, ireneHome) })
             {
@@ -222,6 +235,7 @@ namespace SurvivalLife.Raid
             TickBenno();
             TickEscorts();
             TickWalkers();
+            TickEvening();
         }
 
         // ---------- Марта ----------
@@ -493,7 +507,10 @@ namespace SurvivalLife.Raid
                 }
                 Destroy(one.body.gameObject); // дальше он на крышах
                 walkers.RemoveAt(i);
-                roofs.Join(one.home);
+                if (one.home != null)
+                {
+                    roofs.Join(one.home);
+                }
             }
         }
 
