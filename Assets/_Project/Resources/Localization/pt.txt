@@ -2345,10 +2345,10 @@ gift.benno_token.name	A ficha de Benno
 gift.benno_token.about	Mais um espaço seguro: o item guardado nele não se perde se você morrer
 quest.stat.city_evening	Resista até a viagem da noite: {0}/{1}
 quest.city_evening.title	A viagem da noite
-quest.city_evening.desc	Todos da lista estão em casa, mas nos telhados há gente que não sobreviveria ali. Acenda o lampião junto ao cais, no telhado do meio, e virão buscá-los. A luz vai atrair a cidade inteira. Três ondas virão por três passarelas e não podem chegar às pessoas. Marta, Lucas, Gordon e Irene ajudam uma vez cada um: chegue perto de quem tiver um “!” em cima.
-quest.city_evening.gift	o sinalizador de Elias: chama uma caixa de suprimentos uma vez por incursão
-gift.flare_gun.name	O sinalizador de Elias
-gift.flare_gun.about	Uma vez por incursão, a céu aberto: uma caixa de suprimentos cai perto, mas a luz atrai zumbis
+quest.city_evening.desc	Todos da lista estão em casa, mas nos telhados ainda há gente que não sobreviveria ali. Acenda o lampião do cais, no telhado do meio, e virão buscá-los. A luz vai atrair a cidade inteira. São três ondas por três passarelas, e elas não podem chegar até as pessoas. Marta, Lucas, Gordon e Irene ajudam uma vez cada: chegue perto de quem tiver um “!” em cima.
+quest.city_evening.gift	a pistola sinalizadora de Elias: chama uma caixa de suprimentos uma vez por incursão
+gift.flare_gun.name	A pistola sinalizadora de Elias
+gift.flare_gun.about	Chama suprimentos uma vez por incursão. A luz atrai zumbis
 ui.skills.gifts	Presentes para sempre: {0}
 ui.skills.gifts_about	Você os ganha por grandes missões
 ui.skills.gifts_open	Mostrar
@@ -2421,46 +2421,46 @@ ui.raid.irene_home_2	Irene está a salvo. A recompensa espera nas missões, na b
 ui.raid.benno_1	Willy: “Vou levar a carta para ela. Ela tem que saber.”
 ui.raid.benno_2	Willy: “Que ela tenha esperança. Me perdoe, Benno.”
 ui.raid.benno_token	Você tem a ficha de Benno. A recompensa espera nas missões, na base
-ui.raid.ada_evening	Ada: “Todos em casa. Falta levar os mais fracos. Acenda o lampião do cais e um barco virá. Mas a luz vai atrair a cidade inteira.”
-ui.raid.ada_evening_dry	Ada: “Voltei para buscar os últimos. Acenda o lampião para os nossos verem a luz, e a gente vai embora. Mas ela também vai atrair a cidade inteira.”
-ui.raid.ada_evening_next	Ada: “Todos em casa. Obrigada. Venha aqui na próxima incursão: vamos chamar o barco e precisamos da sua arma.”
+ui.raid.ada_evening	Ada: “Todos estão em casa. Faltam os mais fracos. Acenda o lampião do cais e um barco virá. Só que a cidade inteira também.”
+ui.raid.ada_evening_dry	Ada: “Voltei pelos últimos. Acenda o lampião para os nossos verem, e vamos embora. Só que a cidade inteira também vai ver.”
+ui.raid.ada_evening_next	Ada: “Todos estão em casa. Obrigada. Venha aqui na próxima incursão: vamos chamar o barco e precisamos da sua arma.”
 ui.map.legend.evening	Lampião do cais
-ui.raid.evening_light	Acendendo o lampião. Vai começar uma luta: confira a munição
-ui.raid.evening_1	Ada: “O barco já saiu! A gente segura até ele atracar. Não deixe chegarem às pessoas!”
-ui.raid.evening_1_dry	Ada: “Os nossos vão ver a luz e vir. Vamos segurar! Não deixe chegarem às pessoas!”
-ui.raid.evening_2	Lucas: “Só tenho uma rede. Fique junto à passarela do sul ou do oeste e eu estico ali.”
-ui.raid.evening_3	Marta cura, Gordon solta um contêiner, Irene libera a água. Uma vez cada um: chegue perto quando tiverem um “!”
-ui.raid.evening_3_dry	Marta cura, Gordon solta um contêiner, Irene explode os barris junto às passarelas. Uma vez cada um: chegue perto quando tiverem um “!”
+ui.raid.evening_light	Acendendo o lampião. Vai ter luta: confira a munição
+ui.raid.evening_1	Ada: “O barco já saiu! Vamos resistir até ele atracar. Não deixe que cheguem às pessoas!”
+ui.raid.evening_1_dry	Ada: “Os nossos vão ver a luz e virão. Vamos resistir! Não deixe que cheguem às pessoas!”
+ui.raid.evening_2	Lucas: “Só tenho uma rede. Fique na passarela do sul ou do oeste e eu a estico ali.”
+ui.raid.evening_3	Marta cura, Gordon solta um contêiner, Irene libera a água. Uma vez cada: chegue perto quando houver um “!”
+ui.raid.evening_3_dry	Marta cura, Gordon solta um contêiner, Irene explode os barris das passarelas. Uma vez cada: chegue perto quando houver um “!”
 ui.raid.evening_soon	Estão vindo para a luz: {0}
-ui.raid.evening_wave_1	Aí vêm eles! Do sul e do leste
-ui.raid.evening_wave_2	Segunda onda! Do oeste e do sul
-ui.raid.evening_wave_3	Última onda, de todos os lados! Há um mergulhador com eles
+ui.raid.evening_wave_1	Aí vêm eles! Pelo sul e pelo leste
+ui.raid.evening_wave_2	Segunda onda! Pelo oeste e pelo sul
+ui.raid.evening_wave_3	Última onda, por todos os lados! Há um mergulhador com eles
 ui.raid.evening_hud	Onda {0} de {1} · inimigos: {2}
 ui.raid.evening_rest	Pausa: {0}. Recarregue a arma
 ui.raid.evening_people	Pessoas no cais
 ui.raid.evening_net	Lucas está esticando a rede aqui. Fique perto
-ui.raid.evening_net_0	A rede fecha a passarela do sul. Metade dos que vinham por aqui vai ficar presa nela
-ui.raid.evening_net_1	A rede fecha a passarela do oeste. Metade dos que vinham por aqui vai ficar presa nela
-ui.raid.evening_heal	Marta está fazendo o curativo. Fique perto
+ui.raid.evening_net_0	A passarela do sul está fechada com a rede. Metade dos que vinham por aqui vai ficar presa nela
+ui.raid.evening_net_1	A passarela do oeste está fechada com a rede. Metade dos que vinham por aqui vai ficar presa nela
+ui.raid.evening_heal	Marta está enfaixando você. Fique perto
 ui.raid.evening_sign	Você acena para Gordon: solta!
-ui.raid.evening_call	Irene está chamando os seus pelo rádio
-ui.raid.evening_healed	Marta: “Novo em folha. E as pessoas melhoraram. Acabaram as ataduras!”
-ui.raid.evening_drop	Gordon: “Cuidado aí!” A passarela do leste fica fechada até o fim da luta
+ui.raid.evening_call	Irene chama os seus pelo rádio
+ui.raid.evening_healed	Marta: “Novo em folha. E as pessoas também melhoraram. Acabaram as ataduras!”
+ui.raid.evening_drop	Gordon: “Cuidado aí embaixo!” A passarela do leste fica fechada até o fim da luta
 ui.raid.evening_flood	Irene: “A comporta está aberta! Saiam das passarelas!”
 ui.raid.evening_blast	Irene: “Os barris das passarelas! Abaixem-se!”
-ui.raid.evening_lost	As pessoas tiveram que se esconder nas barracas e o barco voltou. Todos estão vivos. Acabe com os que sobraram e acenda o lampião de novo
+ui.raid.evening_lost	As pessoas tiveram que ir para as barracas e o barco voltou. Todos estão vivos. Acabe com os que sobraram e acenda o lampião de novo
 ui.raid.evening_lost_dry	As pessoas tiveram que se abrigar. Todos estão vivos. Acabe com os que sobraram e acenda o lampião de novo
-ui.raid.evening_won	Conseguimos! O barco está chegando ao cais
-ui.raid.evening_won_dry	Ada: “Conseguimos! Os nossos estão lá embaixo, na estrada. Vamos enquanto está calmo.”
-ui.raid.evening_leave	Marta: “Benno tirou quarenta pessoas. Estas, foi você.”
-ui.raid.evening_gift_1	Ada: “É o sinalizador de Elias. Ele disparava toda vez que achava alguém. Agora é seu.”
+ui.raid.evening_won	Resistimos! O barco está chegando ao cais
+ui.raid.evening_won_dry	Ada: “Resistimos! Os nossos estão lá embaixo, na estrada. Vamos embora enquanto está calmo.”
+ui.raid.evening_leave	Marta: “Benno tirou quarenta pessoas daqui. Estas, foi você.”
+ui.raid.evening_gift_1	Ada: “É a pistola sinalizadora de Elias. Ele a disparava sempre que achava alguém. Agora é sua.”
 ui.raid.evening_gift_2	A lista de Elias está completa. A recompensa espera nas missões, na base
-ui.flare.tip	O sinalizador de Elias: tecla {0}. Chama uma caixa de suprimentos uma vez por incursão, mas a luz atrai zumbis
-ui.flare.tip_touch	O sinalizador de Elias está embaixo, na fileira de itens. Chama uma caixa de suprimentos uma vez por incursão, mas a luz atrai zumbis
-ui.flare.fired	Viram o sinal. O avião já está perto, e os zumbis também
-ui.flare.used	Só há um sinal por incursão e você já usou
-ui.flare.roof	Aqui ninguém vai ver o sinal. Você precisa de céu aberto
-ui.flare.no_place	Aqui a caixa não tem onde cair. Ache um lugar mais aberto
+ui.flare.tip	A pistola sinalizadora de Elias: tecla {0}. Chama uma caixa de suprimentos uma vez por incursão, mas a luz atrai zumbis
+ui.flare.tip_touch	A pistola sinalizadora de Elias está embaixo, na fila de itens. Chama uma caixa de suprimentos uma vez por incursão, mas a luz atrai zumbis
+ui.flare.fired	Viram o sinal. Um avião está perto, e os zumbis também
+ui.flare.used	É só um sinalizador por incursão, e você já usou
+ui.flare.roof	Aqui ninguém veria o sinal. É preciso céu aberto
+ui.flare.no_place	Aqui não há espaço para a caixa cair. Ache um lugar mais aberto
 ui.raid.marta_letter_1	Marta: “Quarenta pessoas… Esse é o meu Benno. Obrigada por me contar.”
 ui.raid.marta_letter_2	Marta: “Então ele não está no túnel? Saiu, aquele teimoso. Vou esperar.”
 ui.city_letter.title	A carta de Benno

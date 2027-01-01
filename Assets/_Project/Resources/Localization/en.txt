@@ -2859,7 +2859,7 @@ quest.city_evening.title	The Evening Run
 quest.city_evening.desc	Everyone on the list is home, but some people on the roofs would not survive there. Light the lantern by the dock on the middle roof and they will be picked up. The light will draw the whole city. Three waves come over three footbridges, and they must not reach the people. Martha, Lucas, Gordon and Irene will each help once: walk up to whoever has a "!" above them.
 quest.city_evening.gift	Elias's flare gun: calls in a supply crate once per raid
 gift.flare_gun.name	Elias's Flare Gun
-gift.flare_gun.about	Once per raid, under open sky: a supply crate lands nearby, but the light draws zombies
+gift.flare_gun.about	Calls a supply crate once per raid. The light draws zombies
 ui.skills.gifts	Lasting gifts: {0}
 ui.skills.gifts_about	You get them for big quests
 ui.skills.gifts_open	Show

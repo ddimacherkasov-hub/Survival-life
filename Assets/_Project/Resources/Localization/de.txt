@@ -2345,10 +2345,10 @@ gift.benno_token.name	Bennos Marke
 gift.benno_token.about	Ein sicherer Platz mehr: Was darin liegt, bleibt dir beim Tod erhalten
 quest.stat.city_evening	Halte bis zur Abendfahrt durch: {0}/{1}
 quest.city_evening.title	Die Abendfahrt
-quest.city_evening.desc	Alle von der Liste sind zu Hause, aber auf den Dächern gibt es Leute, die dort nicht überleben würden. Zünde die Laterne am Anleger auf dem mittleren Dach an, dann werden sie abgeholt. Das Licht lockt die ganze Stadt an. Drei Wellen kommen über drei Stege und dürfen nicht zu den Leuten durch. Martha, Lucas, Gordon und Irene helfen je einmal: Geh zu dem, über dem ein „!“ steht.
-quest.city_evening.gift	Elias’ Leuchtpistole: ruft einmal pro Raid eine Kiste mit Vorräten
+quest.city_evening.desc	Alle von der Liste sind zu Hause, aber auf den Dächern sind noch Leute, die dort nicht überleben würden. Zünde die Laterne am Anleger auf dem mittleren Dach an, dann werden sie abgeholt. Das Licht lockt die ganze Stadt an. Drei Wellen kommen über drei Stege, und sie dürfen die Leute nicht erreichen. Martha, Lucas, Gordon und Irene helfen je einmal: Geh zu dem, über dem ein „!“ steht.
+quest.city_evening.gift	Elias’ Leuchtpistole: ruft einmal pro Raid eine Vorratskiste
 gift.flare_gun.name	Elias’ Leuchtpistole
-gift.flare_gun.about	Einmal pro Raid unter freiem Himmel: In der Nähe landet eine Kiste mit Vorräten, aber das Licht lockt Zombies an
+gift.flare_gun.about	Ruft einmal pro Raid Vorräte. Das Licht lockt Zombies an
 ui.skills.gifts	Geschenke für immer: {0}
 ui.skills.gifts_about	Du bekommst sie für große Quests
 ui.skills.gifts_open	Zeigen
@@ -2421,16 +2421,16 @@ ui.raid.irene_home_2	Irene ist in Sicherheit. Die Belohnung wartet in der Basis 
 ui.raid.benno_1	Willy: „Ich bringe ihr den Brief. Sie soll es wissen.“
 ui.raid.benno_2	Willy: „Soll sie ruhig hoffen. Verzeih mir, Benno.“
 ui.raid.benno_token	Du hast Bennos Marke. Die Belohnung wartet in der Basis bei den Quests
-ui.raid.ada_evening	Ada: „Alle sind zu Hause. Jetzt müssen die Schwachen weg. Zünde die Laterne am Anleger an, dann kommt ein Boot. Aber das Licht lockt die ganze Stadt an.“
-ui.raid.ada_evening_dry	Ada: „Ich bin wegen der Letzten zurück. Zünde die Laterne an, damit unsere Leute zum Licht finden, dann gehen wir. Aber es lockt auch die ganze Stadt an.“
+ui.raid.ada_evening	Ada: „Alle sind zu Hause. Jetzt müssen die Schwachen weg. Zünde die Laterne am Anleger an, dann kommt ein Boot. Aber auch die ganze Stadt.“
+ui.raid.ada_evening_dry	Ada: „Ich bin wegen der Letzten zurück. Zünde die Laterne an, damit unsere Leute sie sehen, dann gehen wir. Aber die ganze Stadt sieht sie auch.“
 ui.raid.ada_evening_next	Ada: „Alle sind zu Hause. Danke. Komm beim nächsten Raid hierher: Wir rufen das Boot und brauchen deine Waffe.“
 ui.map.legend.evening	Laterne am Anleger
-ui.raid.evening_light	Du zündest die Laterne an. Gleich beginnt ein Kampf: Prüf deine Munition
-ui.raid.evening_1	Ada: „Das Boot ist unterwegs! Wir halten durch, bis es anlegt. Lass sie nicht an die Leute!“
-ui.raid.evening_1_dry	Ada: „Unsere Leute sehen das Licht und kommen. Wir halten durch! Lass sie nicht an die Leute!“
-ui.raid.evening_2	Lucas: „Ich hab nur ein Netz. Stell dich an den Steg im Süden oder im Westen, dort spanne ich es.“
-ui.raid.evening_3	Martha heilt, Gordon lässt einen Container fallen, Irene lässt das Wasser ein. Jeder einmal: Geh hin, wenn ein „!“ zu sehen ist
-ui.raid.evening_3_dry	Martha heilt, Gordon lässt einen Container fallen, Irene sprengt die Fässer an den Stegen. Jeder einmal: Geh hin, wenn ein „!“ zu sehen ist
+ui.raid.evening_light	Du zündest die Laterne an. Gleich wird gekämpft: Prüf deine Munition
+ui.raid.evening_1	Ada: „Das Boot ist unterwegs! Wir halten durch, bis es anlegt. Lass sie nicht an die Leute ran!“
+ui.raid.evening_1_dry	Ada: „Unsere Leute sehen das Licht und kommen. Durchhalten! Lass sie nicht an die anderen ran!“
+ui.raid.evening_2	Lucas: „Ich habe nur ein Netz. Stell dich an den Steg im Süden oder Westen, dort spanne ich es.“
+ui.raid.evening_3	Martha heilt, Gordon lässt einen Container fallen, Irene öffnet das Wasser. Je einmal: Geh hin, wenn ein „!“ erscheint
+ui.raid.evening_3_dry	Martha heilt, Gordon lässt einen Container fallen, Irene sprengt die Fässer an den Stegen. Je einmal: Geh hin, wenn ein „!“ erscheint
 ui.raid.evening_soon	Sie kommen zum Licht: {0}
 ui.raid.evening_wave_1	Da sind sie! Von Süden und Osten
 ui.raid.evening_wave_2	Zweite Welle! Von Westen und Süden
@@ -2439,28 +2439,28 @@ ui.raid.evening_hud	Welle {0} von {1} · Gegner: {2}
 ui.raid.evening_rest	Atempause: {0}. Lade nach
 ui.raid.evening_people	Leute am Anleger
 ui.raid.evening_net	Lucas spannt hier das Netz. Bleib in der Nähe
-ui.raid.evening_net_0	Das Netz sperrt den Steg im Süden. Die Hälfte derer, die hier kommen, bleibt darin hängen
-ui.raid.evening_net_1	Das Netz sperrt den Steg im Westen. Die Hälfte derer, die hier kommen, bleibt darin hängen
+ui.raid.evening_net_0	Der Steg im Süden ist mit dem Netz gesperrt. Die Hälfte derer, die hier kommen, bleibt darin hängen
+ui.raid.evening_net_1	Der Steg im Westen ist mit dem Netz gesperrt. Die Hälfte derer, die hier kommen, bleibt darin hängen
 ui.raid.evening_heal	Martha verbindet dich. Bleib in der Nähe
 ui.raid.evening_sign	Du winkst Gordon zu: Lass fallen!
 ui.raid.evening_call	Irene ruft ihre Leute über Funk
-ui.raid.evening_healed	Martha: „Wie neu. Den Leuten geht es auch besser. Das waren die letzten Verbände!“
-ui.raid.evening_drop	Gordon: „Achtung!“ Der Steg im Osten ist bis zum Ende des Kampfes versperrt
+ui.raid.evening_healed	Martha: „Wie neu. Den anderen geht es auch besser. Das waren die letzten Verbände!“
+ui.raid.evening_drop	Gordon: „Achtung da unten!“ Der Steg im Osten ist bis zum Ende des Kampfes gesperrt
 ui.raid.evening_flood	Irene: „Die Schleuse ist offen! Runter von den Stegen!“
 ui.raid.evening_blast	Irene: „Die Fässer an den Stegen! Runter!“
-ui.raid.evening_lost	Die Leute mussten in die Zelte, und das Boot drehte um. Alle leben. Erledige den Rest und zünde die Laterne wieder an
-ui.raid.evening_lost_dry	Die Leute mussten in Deckung. Alle leben. Erledige den Rest und zünde die Laterne wieder an
-ui.raid.evening_won	Wir haben es geschafft! Das Boot legt an
-ui.raid.evening_won_dry	Ada: „Geschafft! Unsere Leute sind unten an der Straße. Wir gehen, solange es ruhig ist.“
-ui.raid.evening_leave	Martha: „Benno hat vierzig Leute rausgebracht. Diese hier du.“
-ui.raid.evening_gift_1	Ada: „Das ist Elias’ Leuchtpistole. Er schoss damit, wenn er jemanden gefunden hatte. Jetzt gehört sie dir.“
-ui.raid.evening_gift_2	Elias’ Liste ist abgeschlossen. Die Belohnung wartet in der Basis bei den Quests
-ui.flare.tip	Elias’ Leuchtpistole: Taste {0}. Ruft einmal pro Raid eine Kiste mit Vorräten, aber das Licht lockt Zombies an
-ui.flare.tip_touch	Elias’ Leuchtpistole ist unten in der Gegenstandsleiste. Ruft einmal pro Raid eine Kiste mit Vorräten, aber das Licht lockt Zombies an
-ui.flare.fired	Man hat die Leuchtkugel gesehen. Das Flugzeug ist nah, die Zombies auch
-ui.flare.used	Es gibt nur eine Leuchtkugel pro Raid, und du hast sie schon verschossen
+ui.raid.evening_lost	Die Leute mussten in die Zelte, das Boot ist umgekehrt. Alle leben. Erledige den Rest und zünde die Laterne noch einmal an
+ui.raid.evening_lost_dry	Die Leute mussten in Deckung. Alle leben. Erledige den Rest und zünde die Laterne noch einmal an
+ui.raid.evening_won	Geschafft! Das Boot legt gleich an
+ui.raid.evening_won_dry	Ada: „Geschafft! Unsere Leute sind unten auf der Straße. Wir gehen, solange es ruhig ist.“
+ui.raid.evening_leave	Martha: „Benno hat vierzig Leute rausgebracht. Diese hier hast du rausgebracht.“
+ui.raid.evening_gift_1	Ada: „Das ist Elias’ Leuchtpistole. Er schoss sie ab, wenn er jemanden gefunden hatte. Jetzt gehört sie dir.“
+ui.raid.evening_gift_2	Elias’ Liste ist abgearbeitet. Die Belohnung wartet in der Basis bei den Quests
+ui.flare.tip	Elias’ Leuchtpistole: Taste {0}. Ruft einmal pro Raid eine Vorratskiste, aber das Licht lockt Zombies an
+ui.flare.tip_touch	Elias’ Leuchtpistole ist unten in der Leiste. Sie ruft einmal pro Raid eine Vorratskiste, aber das Licht lockt Zombies an
+ui.flare.fired	Die Leuchtkugel wurde gesehen. Ein Flugzeug ist nah, die Zombies auch
+ui.flare.used	Nur eine Leuchtkugel pro Raid, und die hast du schon abgeschossen
 ui.flare.roof	Hier sieht niemand die Leuchtkugel. Du brauchst freien Himmel
-ui.flare.no_place	Hier kann die Kiste nirgends landen. Such dir eine offenere Stelle
+ui.flare.no_place	Hier kann die Kiste nicht landen. Such dir eine freiere Stelle
 ui.raid.marta_letter_1	Martha: „Vierzig Leute… Das ist mein Benno. Danke, dass du es mir gesagt hast.“
 ui.raid.marta_letter_2	Martha: „Er ist also nicht im Tunnel? Er ist raus, der Sturkopf. Ich warte.“
 ui.city_letter.title	Bennos Brief
@@ -2790,7 +2790,7 @@ ui.keys.map	Karte
 ui.keys.see_through	Durchblick-Kreis
 ui.keys.cam_left	Kamera nach links
 ui.keys.cam_right	Kamera nach rechts
-ui.keys.flare	Leuchtkugel abfeuern
+ui.keys.flare	Leuchtkugel abschießen
 ui.layout.hint	Zieh die Knöpfe, wohin du willst
 ui.layout.overlap	Rote Knöpfe überlappen sich. Zieh sie auseinander oder mach sie kleiner
 ui.layout.done	Fertig

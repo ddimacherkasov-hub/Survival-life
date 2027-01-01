@@ -2343,12 +2343,12 @@ gift.river_pump.name	La bomba de Irene
 gift.river_pump.about	El pozo de la base da un {0}% más de agua
 gift.benno_token.name	La ficha de Benno
 gift.benno_token.about	Un espacio seguro más: lo que guardes ahí no se pierde al morir
-quest.stat.city_evening	Resiste hasta el viaje nocturno: {0}/{1}
-quest.city_evening.title	El viaje nocturno
-quest.city_evening.desc	Todos los de la lista están en casa, pero en los techos hay gente que allí no sobreviviría. Enciende el farol junto al muelle, en el techo del medio, y vendrán por ellos. La luz atraerá a toda la ciudad. Tres oleadas llegarán por tres pasarelas y no deben alcanzar a la gente. Marta, Lucas, Gordon e Irene ayudarán una vez cada uno: acércate a quien tenga un “!” encima.
-quest.city_evening.gift	la pistola de bengalas de Elías: llama una caja de suministros una vez por incursión
+quest.stat.city_evening	Resiste hasta el viaje de la tarde: {0}/{1}
+quest.city_evening.title	El viaje de la tarde
+quest.city_evening.desc	Todos los de la lista están en casa, pero en los techos queda gente que no sobreviviría allí. Enciende el farol del muelle, en el techo del medio, y vendrán por ellos. La luz atraerá a toda la ciudad. Son tres oleadas por tres pasarelas, y no deben llegar hasta la gente. Marta, Lucas, Gordon e Irene ayudarán una vez cada uno: acércate a quien tenga un “!” encima.
+quest.city_evening.gift	la pistola de bengalas de Elías: pide una caja de provisiones una vez por incursión
 gift.flare_gun.name	La pistola de bengalas de Elías
-gift.flare_gun.about	Una vez por incursión, a cielo abierto: cae cerca una caja de suministros, pero la luz atrae zombis
+gift.flare_gun.about	Pide provisiones una vez por incursión. La luz atrae zombis
 ui.skills.gifts	Regalos para siempre: {0}
 ui.skills.gifts_about	Se reciben por misiones grandes
 ui.skills.gifts_open	Mostrar
@@ -2421,16 +2421,16 @@ ui.raid.irene_home_2	Irene está a salvo. La recompensa te espera en las misione
 ui.raid.benno_1	Willy: “Le llevaré la carta. Tiene que saberlo”.
 ui.raid.benno_2	Willy: “Que conserve la esperanza. Perdóname, Benno”.
 ui.raid.benno_token	Tienes la ficha de Benno. La recompensa te espera en las misiones, en la base
-ui.raid.ada_evening	Ada: “Todos están en casa. Falta sacar a los débiles. Enciende el farol del muelle y vendrá una lancha. Pero la luz atraerá a toda la ciudad”.
-ui.raid.ada_evening_dry	Ada: “Volví por los últimos. Enciende el farol para que los nuestros salgan a la luz, y nos iremos. Pero también atraerá a toda la ciudad”.
-ui.raid.ada_evening_next	Ada: “Todos están en casa. Gracias. Ven aquí en tu próxima incursión: llamaremos a la lancha y necesitaremos tu arma”.
+ui.raid.ada_evening	Ada: “Todos están en casa. Faltan los más débiles. Enciende el farol del muelle y vendrá un bote. Pero también vendrá toda la ciudad”.
+ui.raid.ada_evening_dry	Ada: “Volví por los últimos. Enciende el farol para que los nuestros lo vean, y nos iremos. Pero lo verá toda la ciudad”.
+ui.raid.ada_evening_next	Ada: “Todos están en casa. Gracias. Ven aquí en tu próxima incursión: llamaremos al bote y necesitamos tu arma”.
 ui.map.legend.evening	Farol del muelle
-ui.raid.evening_light	Enciendes el farol. Empezará un combate: revisa la munición
-ui.raid.evening_1	Ada: “¡La lancha ya salió! Aguantamos hasta que atraque. ¡Que no lleguen a la gente!”
-ui.raid.evening_1_dry	Ada: “Los nuestros verán la luz y vendrán. ¡Aguantemos! ¡Que no lleguen a la gente!”
-ui.raid.evening_2	Lucas: “Solo tengo una red. Ponte junto a la pasarela del sur o del oeste y ahí la tiendo”.
-ui.raid.evening_3	Marta cura, Gordon suelta un contenedor, Irene deja entrar el agua. Una vez cada uno: acércate cuando tengan un “!”
-ui.raid.evening_3_dry	Marta cura, Gordon suelta un contenedor, Irene vuela los barriles junto a las pasarelas. Una vez cada uno: acércate cuando tengan un “!”
+ui.raid.evening_light	Enciendes el farol. Habrá pelea: revisa tu munición
+ui.raid.evening_1	Ada: “¡El bote ya salió! Aguantemos hasta que atraque. ¡No dejes que lleguen a la gente!”
+ui.raid.evening_1_dry	Ada: “Los nuestros verán la luz y vendrán. ¡Aguantemos! ¡No dejes que lleguen a la gente!”
+ui.raid.evening_2	Lucas: “Tengo una sola red. Párate junto a la pasarela del sur o del oeste y la tenderé ahí”.
+ui.raid.evening_3	Marta cura, Gordon suelta un contenedor, Irene abre el agua. Una vez cada uno: acércate cuando tengan un “!”
+ui.raid.evening_3_dry	Marta cura, Gordon suelta un contenedor, Irene vuela los barriles de las pasarelas. Una vez cada uno: acércate cuando tengan un “!”
 ui.raid.evening_soon	Vienen hacia la luz: {0}
 ui.raid.evening_wave_1	¡Ahí vienen! Por el sur y el este
 ui.raid.evening_wave_2	¡Segunda oleada! Por el oeste y el sur
@@ -2439,28 +2439,28 @@ ui.raid.evening_hud	Oleada {0} de {1} · enemigos: {2}
 ui.raid.evening_rest	Respiro: {0}. Recarga el arma
 ui.raid.evening_people	Gente en el muelle
 ui.raid.evening_net	Lucas tiende la red aquí. No te alejes
-ui.raid.evening_net_0	La red cierra la pasarela del sur. La mitad de los que venían por aquí quedará atrapada
-ui.raid.evening_net_1	La red cierra la pasarela del oeste. La mitad de los que venían por aquí quedará atrapada
+ui.raid.evening_net_0	La pasarela del sur quedó cerrada con la red. La mitad de los que venían por aquí se quedará en ella
+ui.raid.evening_net_1	La pasarela del oeste quedó cerrada con la red. La mitad de los que venían por aquí se quedará en ella
 ui.raid.evening_heal	Marta te está vendando. No te alejes
 ui.raid.evening_sign	Le haces señas a Gordon: ¡suéltalo!
 ui.raid.evening_call	Irene llama a los suyos por radio
-ui.raid.evening_healed	Marta: “Como nuevo. Y la gente está mejor. ¡No quedan más vendas!”
-ui.raid.evening_drop	Gordon: “¡Cuidado abajo!” La pasarela del este queda cerrada hasta el final del combate
+ui.raid.evening_healed	Marta: “Como nuevo. Y la gente también está mejor. ¡No quedan más vendas!”
+ui.raid.evening_drop	Gordon: “¡Cuidado abajo!” La pasarela del este queda cerrada hasta el final de la pelea
 ui.raid.evening_flood	Irene: “¡La compuerta está abierta! ¡Fuera de las pasarelas!”
 ui.raid.evening_blast	Irene: “¡Los barriles de las pasarelas! ¡Al suelo!”
-ui.raid.evening_lost	Hubo que esconder a la gente en las tiendas y la lancha dio la vuelta. Todos están vivos. Acaba con los que quedan y enciende el farol otra vez
+ui.raid.evening_lost	Hubo que llevar a la gente a las carpas y el bote dio la vuelta. Todos están vivos. Acaba con los que quedan y enciende el farol otra vez
 ui.raid.evening_lost_dry	Hubo que poner a la gente a cubierto. Todos están vivos. Acaba con los que quedan y enciende el farol otra vez
-ui.raid.evening_won	¡Resistimos! La lancha se acerca al muelle
-ui.raid.evening_won_dry	Ada: “¡Resistimos! Los nuestros están abajo, en el camino. Vámonos mientras hay calma”.
+ui.raid.evening_won	¡Resistimos! El bote se acerca al muelle
+ui.raid.evening_won_dry	Ada: “¡Resistimos! Los nuestros están abajo, en el camino. Nos vamos mientras hay calma”.
 ui.raid.evening_leave	Marta: “Benno sacó a cuarenta personas. A estas las sacaste tú”.
 ui.raid.evening_gift_1	Ada: “Es la pistola de bengalas de Elías. La disparaba cada vez que encontraba a alguien. Ahora es tuya”.
 ui.raid.evening_gift_2	La lista de Elías está completa. La recompensa te espera en las misiones, en la base
-ui.flare.tip	La pistola de bengalas de Elías: tecla {0}. Llama una caja de suministros una vez por incursión, pero la luz atrae zombis
-ui.flare.tip_touch	La pistola de bengalas de Elías está abajo, en la fila de objetos. Llama una caja de suministros una vez por incursión, pero la luz atrae zombis
-ui.flare.fired	Vieron la bengala. El avión ya está cerca, y los zombis también
-ui.flare.used	Solo hay una bengala por incursión y ya la usaste
-ui.flare.roof	Aquí nadie verá la bengala. Necesitas cielo abierto
-ui.flare.no_place	Aquí la caja no tiene dónde caer. Busca un lugar más abierto
+ui.flare.tip	La pistola de bengalas de Elías: tecla {0}. Pide una caja de provisiones una vez por incursión, pero la luz atrae zombis
+ui.flare.tip_touch	La pistola de bengalas de Elías está abajo, en la fila de objetos. Pide una caja de provisiones una vez por incursión, pero la luz atrae zombis
+ui.flare.fired	Vieron la bengala. Un avión está cerca, y los zombis también
+ui.flare.used	Hay una sola bengala por incursión, y ya la usaste
+ui.flare.roof	Aquí nadie vería la bengala. Hace falta cielo abierto
+ui.flare.no_place	Aquí no hay lugar para que caiga la caja. Busca un sitio más abierto
 ui.raid.marta_letter_1	Marta: “Cuarenta personas… Ese es mi Benno. Gracias por decírmelo”.
 ui.raid.marta_letter_2	Marta: “¿Entonces no está en el túnel? Salió, el muy terco. Lo esperaré”.
 ui.city_letter.title	La carta de Benno
