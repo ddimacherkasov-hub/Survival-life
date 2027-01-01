@@ -13,6 +13,8 @@ namespace SurvivalLife.UI
         private const float FadeSeconds = 0.5f;
         private const float HomeTop = 150f;
         private const float OpeningSeconds = 4.5f;
+        private const float Width = 1200f;
+        private const float SideRoom = 324f; // слева мини-карта: на узком экране длинная надпись переносится, а не ложится на неё
 
         private Text label;
         private float hideAt;
@@ -89,9 +91,28 @@ namespace SurvivalLife.UI
             }
             RectTransform rect = label.rectTransform;
             Vector2 at = rect.TransformPoint(rect.rect.center); // холст поверх экрана: сразу в пикселях
-            float width = Mathf.Min(label.preferredWidth, rect.rect.width);
-            Vector2 size = (new Vector2(width, label.preferredHeight) * 0.5f + Vector2.one * 8f) * rect.lossyScale.x;
+            Vector2 size = (Letters * 0.5f + Vector2.one * 8f) * rect.lossyScale.x;
             return Mathf.Abs(middle.x - at.x) < half.x + size.x && Mathf.Abs(middle.y - at.y) < half.y + size.y;
+        }
+
+        /// <summary>Сколько места занимают сами буквы, в единицах холста.</summary>
+        private Vector2 Letters => new Vector2(Mathf.Min(label.preferredWidth, label.rectTransform.rect.width), label.preferredHeight);
+
+        /// <summary>
+        /// Где кончаются буквы: левый край и низ, в единицах холста от левого верхнего угла. false — надписи сейчас нет.
+        /// </summary>
+        public bool Edges(out float left, out float bottom)
+        {
+            left = bottom = 0f;
+            if (!isActiveAndEnabled)
+            {
+                return false;
+            }
+            RectTransform rect = label.rectTransform;
+            Vector2 letters = Letters;
+            left = (((RectTransform)transform).rect.width - letters.x) * 0.5f;
+            bottom = -rect.anchoredPosition.y + (rect.rect.height + letters.y) * 0.5f; // текст по середине рамки, две строки выходят за неё
+            return true;
         }
 
         private static RaidNotice Create()
@@ -112,7 +133,7 @@ namespace SurvivalLife.UI
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, -HomeTop);
-            rect.sizeDelta = new Vector2(1200f, 60f);
+            rect.sizeDelta = new Vector2(Width, 60f);
             var text = textGo.GetComponent<Text>();
             text.font = UiSkin.Heavy;
             text.fontSize = 36;
@@ -141,6 +162,16 @@ namespace SurvivalLife.UI
             Color c = label.color;
             c.a = Mathf.Clamp01(left / FadeSeconds);
             label.color = c;
+        }
+
+        private void LateUpdate()
+        {
+            RectTransform rect = label.rectTransform;
+            float width = Mathf.Min(Width, ((RectTransform)transform).rect.width - SideRoom * 2f);
+            if (!Mathf.Approximately(rect.sizeDelta.x, width))
+            {
+                rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+            }
         }
     }
 }

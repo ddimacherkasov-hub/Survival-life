@@ -86,6 +86,7 @@ namespace SurvivalLife.UI
             var row = rows[used++];
             row.label.gameObject.SetActive(true);
             ItemIcon.Set(row.icon, item);
+            WeaponCardButton.On(row.label, item); // нажал на вещь — карточка: что это и на что идёт
             row.label.text = text;
             row.label.fontSize = 26;
             row.label.color = item == null ? heading.color : Color.white;

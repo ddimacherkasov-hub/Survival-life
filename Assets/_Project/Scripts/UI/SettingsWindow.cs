@@ -270,8 +270,6 @@ namespace SurvivalLife.UI
             AddNote(layout ? "ui.settings.controls_note" : "ui.settings.buttons_layout_note");
         }
 
-        private static string[] Languages => new[] { "ru", "uk", "en" };
-
         private void BuildGame()
         {
             AddStepper("ui.settings.language", () => StepLanguage(-1), () => StepLanguage(1),
@@ -287,9 +285,9 @@ namespace SurvivalLife.UI
 
         private static void StepLanguage(int dir)
         {
-            int i = Array.IndexOf(Languages, GameSettings.Language);
-            i = ((i < 0 ? 0 : i) + dir + Languages.Length) % Languages.Length;
-            GameSettings.SetLanguage(Languages[i]);
+            int i = Array.IndexOf(Loc.Languages, GameSettings.Language);
+            i = ((i < 0 ? 0 : i) + dir + Loc.Languages.Length) % Loc.Languages.Length;
+            GameSettings.SetLanguage(Loc.Languages[i]);
         }
 
         // ---------- Разрешение (ПК) ----------

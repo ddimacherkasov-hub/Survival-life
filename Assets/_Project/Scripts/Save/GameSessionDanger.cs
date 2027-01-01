@@ -35,8 +35,8 @@ namespace SurvivalLife.Save
             }
         }
 
-        /// <summary>Есть ли на локации уровни (без босса — нет, там всегда I).</summary>
-        public bool HasDanger(LocationData location) => location != null && location.HasBoss && DangerSettings.Max > 1;
+        /// <summary>Есть ли на локации уровни. Нет без босса и там, где бой один (<see cref="LocationData.oneDanger"/>): там всегда I.</summary>
+        public bool HasDanger(LocationData location) => location != null && location.HasBoss && !location.oneDanger && DangerSettings.Max > 1;
 
         /// <summary>До какого уровня локация открыта: 1, 2 или 3.</summary>
         public int OpenDanger(LocationData location)

@@ -44,7 +44,7 @@ namespace SurvivalLife.UI
             BossDifficulty hard = zombie != null && zombie.bossDifficulty != null && zombie.bossDifficulty.enabled ? zombie.bossDifficulty : null;
 
             float health = zombie != null ? zombie.maxHealth * (hard != null ? hard.health : 1f) : raider.maxHealth;
-            rows.Add(new Row("health", Number(health) + Levels(health, entry.IsBoss)));
+            rows.Add(new Row("health", Number(health) + Levels(health, entry)));
             if (raider != null)
             {
                 rows.Add(new Row("shot", raider.pellets > 1 ? raider.pellets + " × " + Number(raider.damage) : Number(raider.damage)));
@@ -70,9 +70,14 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Здоровье на открытых уровнях опасности: « II 156 · III 198».</summary>
-        private static string Levels(float health, bool boss)
+        private static string Levels(float health, DiaryEntry entry)
         {
             GameSession session = GameSession.Instance;
+            bool boss = entry.IsBoss;
+            if (boss && session.Locations != null && session.Locations.GetById(entry.bossLocationId) is { oneDanger: true })
+            {
+                return string.Empty; // бой один, уровней у него нет
+            }
             int open = 1;
             if (session.Locations != null)
             {

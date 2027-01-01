@@ -7,7 +7,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Три шкалы под полоской Восьмого: головы и чем каждая бьёт. Готовит удар — её табличка мигает; выбита — серая, идёт отсчёт,
-    /// сколько ей ещё висеть. Хор появляется вместе со второй частью боя. Ставит сам босс, в сцене её нет.
+    /// сколько ей ещё висеть. Хор появляется вместе со второй частью боя. На самой полоске — засечки, где начинаются части. Ставит сам босс, в сцене её нет.
     /// </summary>
     public class EightHeadsBar : MonoBehaviour
     {
@@ -101,7 +101,7 @@ namespace SurvivalLife.UI
             BossEight.Head head = boss.HeadAt((EightHead)index);
             bool acting = boss.Acting == (EightHead)index;
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 14f);
-            row.fill.rectTransform.anchorMax = new Vector2(head.IsOut ? 1f - head.Rest / Mathf.Max(0.1f, boss.HeadRest) : head.Share, 1f);
+            row.fill.rectTransform.anchorMax = new Vector2(head.IsOut ? 1f - head.Rest / Mathf.Max(0.1f, head.RestSeconds) : head.Share, 1f);
             row.fill.color = head.IsOut ? Grey : acting ? Color.Lerp(Tints[index], Bright, 0.45f * pulse) : Tints[index];
             row.edge.color = acting ? Color.Lerp(Tints[index], Bright, pulse) : Back;
             string text = head.IsOut ? Loc.Format("ui.boss.eight_rest", Loc.Get(Keys[index]), Mathf.CeilToInt(head.Rest)) : Loc.Get(Keys[index]);
@@ -117,6 +117,8 @@ namespace SurvivalLife.UI
             holder.anchorMin = holder.anchorMax = holder.pivot = new Vector2(0.5f, 1f);
             holder.anchoredPosition = new Vector2(0f, Top);
             holder.sizeDelta = new Vector2((Width + Gap) * 3f, Height);
+            Notch(boss.SecondPartAt);
+            Notch(boss.ThirdPartAt);
             for (int i = 0; i < rows.Length; i++)
             {
                 var row = new Row { root = Rect("Head" + i, holder) };
@@ -146,6 +148,20 @@ namespace SurvivalLife.UI
                 shadow.effectDistance = new Vector2(1.5f, -1.5f);
                 rows[i] = row;
             }
+        }
+
+        /// <summary>Засечка на полоске здоровья: здесь бой изменится.</summary>
+        private void Notch(float share)
+        {
+            if (share <= 0f || !(bar.Bar.Find("Background/Fill") is RectTransform fill))
+            {
+                return;
+            }
+            RectTransform notch = Rect("Notch", fill);
+            notch.anchorMin = new Vector2(share, 0f);
+            notch.anchorMax = new Vector2(share, 1f);
+            notch.sizeDelta = new Vector2(5f, 0f);
+            Paint(notch, new Color(0.06f, 0.04f, 0.03f, 0.9f));
         }
 
         private static RectTransform Rect(string id, Transform parent)

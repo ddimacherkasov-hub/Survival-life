@@ -79,13 +79,20 @@ namespace SurvivalLife.EditorTools
                 return data; // существующий не трогаем — баланс крутится в ассете
             }
             var hard = ScriptableObject.CreateInstance<BossDifficulty>();
-            hard.health = 1.2f;
-            hard.damage = 1f;
-            hard.speed = 1f;
-            hard.enrageAt = 0.65f;
-            hard.lead = 0.8f;
-            hard.frenzyAt = 0.3f;
-            hard.frenzyCooldown = 0.85f;
+            hard.health = 5f;
+            hard.damage = 1.2f;
+            hard.speed = 1.15f;
+            hard.cooldown = 0.78f;
+            hard.enrageAt = 0.72f;
+            hard.lead = 0.9f;
+            hard.comboRepeats = 1;
+            hard.barrageCooldown = 15f;
+            hard.barrageShots = 7;
+            hard.barrageInterval = 0.45f;
+            hard.barrageDamage = 15f;
+            hard.frenzyAt = 0.35f;
+            hard.frenzyCooldown = 0.8f;
+            hard.ammoLow = 400f;
             AssetDatabase.CreateAsset(hard, EightHardPath);
 
             data = ScriptableObject.CreateInstance<ZombieData>();

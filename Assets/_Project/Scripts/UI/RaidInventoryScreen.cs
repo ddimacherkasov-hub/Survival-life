@@ -584,6 +584,10 @@ namespace SurvivalLife.UI
             {
                 lines.Add(Loc.Get("ui.raid.bag.safe_note"));
             }
+            else if (!pocket && item.category != ItemCategory.Equipment && ItemCard.Has(item))
+            {
+                lines.Add(Loc.Get(item.descriptionKey)); // материалы и детали: что это такое
+            }
             detailsBody.text = string.Join("\n", lines);
             infoButton.gameObject.SetActive(WeaponCard.Has(item));
             detailsBody.rectTransform.sizeDelta = new Vector2(270f, WeaponCard.Has(item) ? 66f : pocket ? 222f : 130f);

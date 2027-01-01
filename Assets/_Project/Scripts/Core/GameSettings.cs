@@ -142,7 +142,8 @@ namespace SurvivalLife.Core
             language = PlayerPrefs.GetString(Prefix + "language", SystemLanguageCode());
         }
 
-        /// <summary>Язык по устройству: украинский → uk, русский/белорусский → ru, остальные → en.</summary>
+        /// <summary>Язык по устройству: украинский → uk, русский/белорусский → ru, испанский → es,
+        /// португальский → pt, немецкий → de, остальные → en.</summary>
         private static string SystemLanguageCode()
         {
             switch (Application.systemLanguage)
@@ -152,6 +153,12 @@ namespace SurvivalLife.Core
                 case SystemLanguage.Russian:
                 case SystemLanguage.Belarusian:
                     return "ru";
+                case SystemLanguage.Spanish:
+                    return "es";
+                case SystemLanguage.Portuguese:
+                    return "pt";
+                case SystemLanguage.German:
+                    return "de";
                 default:
                     return "en";
             }
