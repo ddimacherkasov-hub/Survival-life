@@ -34,3 +34,6 @@ MonoBehaviour:
   - id: flare_gun
     questId: city_evening
     value: 1
+  - id: tom_keys
+    questId: shift_page
+    value: 1

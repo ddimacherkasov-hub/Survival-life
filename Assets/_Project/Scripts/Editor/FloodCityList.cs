@@ -124,7 +124,7 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Подарки навсегда: сила каждого. Готовый ассет не переписывает, только добавляет недостающие.</summary>
-        private static void BuildLastingGifts()
+        internal static void BuildLastingGifts()
         {
             const string path = "Assets/_Project/Resources/" + LastingGifts.ResourcePath + ".asset";
             var asset = AssetDatabase.LoadAssetAtPath<LastingGifts>(path);
@@ -135,7 +135,8 @@ namespace SurvivalLife.EditorTools
             }
             var all = new List<LastingGifts.Gift>(asset.Gifts);
             foreach (var (id, quest, value) in new[] { (LastingGifts.CityMap, "city_list", 1f), (LastingGifts.MartaBag, "city_marta", 0.5f), (LastingGifts.Waders, "city_lucas", 0.5f),
-                         (LastingGifts.LoadBelt, "city_gordon", 2f), (LastingGifts.RiverPump, "city_irene", 0.5f), (LastingGifts.BennoToken, "city_benno", 1f), (LastingGifts.FlareGun, "city_evening", 1f) })
+                         (LastingGifts.LoadBelt, "city_gordon", 2f), (LastingGifts.RiverPump, "city_irene", 0.5f), (LastingGifts.BennoToken, "city_benno", 1f), (LastingGifts.FlareGun, "city_evening", 1f),
+                         (LastingGifts.TomKeys, "shift_page", 1f) })
                 if (!all.Exists(g => g.id == id))
                     all.Add(new LastingGifts.Gift { id = id, questId = quest, value = value });
             asset.SetupInEditor(all.ToArray());

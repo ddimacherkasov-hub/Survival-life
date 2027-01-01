@@ -2,6 +2,7 @@ using System.Collections;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Localization;
+using SurvivalLife.Quests;
 using SurvivalLife.UI;
 using UnityEngine;
 using UnityEngine.AI;
@@ -13,6 +14,8 @@ namespace SurvivalLife.Raid
     /// • ключом — лежит в одном из мест карты (<see cref="keys"/>), и то не всегда (<see cref="keyChance"/>);
     ///   подошёл к воротам с ключом — открылись;
     /// • взрывом замка — граната или взрывная бочка рядом с замком (пули его не берут). Громко: шум зовёт зомби.
+    /// • связкой Тома (<see cref="LastingGifts.TomKeys"/>): обычный и электрический замок, без ключа и без тока. Где своя преграда
+    ///   (огонь, вода, тир, сейф с кодом, карта — у них своя подсказка), связка не помогает.
     /// Ворота — NavMeshObstacle: пока закрыты, зомби обходят, открылись — проход есть.
     /// </summary>
     public class StashGate : MonoBehaviour
@@ -41,6 +44,7 @@ namespace SurvivalLife.Raid
         private bool hasKey;
         private bool opened;
         private bool warned;
+        private bool tomKeys;
 
         public bool HasKey => hasKey;
         public bool IsOpen => opened;
@@ -50,7 +54,8 @@ namespace SurvivalLife.Raid
             GameObject playerGo = GameObject.FindWithTag("Player");
             player = playerGo != null ? playerGo.transform : null;
 
-            int chosen = keys.Length > 0 && Random.value < keyChance ? Random.Range(0, keys.Length) : -1;
+            tomKeys = string.IsNullOrEmpty(lockedNoticeKey) && LastingGifts.Has(LastingGifts.TomKeys);
+            int chosen = keys.Length > 0 && !tomKeys && Random.value < keyChance ? Random.Range(0, keys.Length) : -1;
             for (int i = 0; i < keys.Length; i++)
             {
                 if (keys[i] != null)
@@ -94,10 +99,10 @@ namespace SurvivalLife.Raid
             float distance = d.magnitude;
             if (distance <= openDistance)
             {
-                if (hasKey || Vector3.Dot(d, inside) > 0.5f)
+                if (hasKey || tomKeys || Vector3.Dot(d, inside) > 0.5f)
                 {
                     Open();
-                    RaidNotice.Show(Loc.Get(string.IsNullOrEmpty(openedNoticeKey) ? "ui.raid.stash_opened" : openedNoticeKey));
+                    RaidNotice.Show(Loc.Get(tomKeys ? "ui.raid.stash_tom" : string.IsNullOrEmpty(openedNoticeKey) ? "ui.raid.stash_opened" : openedNoticeKey));
                 }
                 else if (!warned)
                 {

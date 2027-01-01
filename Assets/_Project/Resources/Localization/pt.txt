@@ -572,7 +572,12 @@ quest.stat.kills:company_shooter	Mate atiradores da Companhia: {0}/{1}
 quest.stat.kills:company_brawler	Mate soldados de assalto da Companhia: {0}/{1}
 quest.stat.kills:company_sniper	Mate atiradores de elite da Companhia: {0}/{1}
 quest.stat.works_pages	Ache as páginas do registro na fábrica: {0}/{1}
+quest.stat.shift_night8	Achar a página arrancada na portaria: {0}/{1}
+quest.stat.shift_wagon_found	Abrir o vagão 3172 na via três: {0}/{1}
 ui.map.legend.page	Página
+ui.map.legend.tom_keys	Chaves de Tom
+ui.map.legend.track3	Via três
+ui.map.legend.night_shift	Turno da noite
 ui.map.legend.card	Cartão vermelho
 ui.map.legend.lift	Descida / subida
 ui.map.zone.mil_checkpoint	Posto de controle
@@ -913,6 +918,23 @@ ui.raid.truck_stalled	Cercaram o caminhão e o motor morreu! Tire-os dali e fiqu
 ui.raid.truck_barricade	A Companhia bloqueou a estrada. Vá até a barricada e arraste-a para o lado
 ui.raid.truck_gate	O portão principal. Fique junto à fechadura: a chave do Tom serve
 ui.raid.truck_gate_open	O portão está aberto. Pela primeira vez desde a nona noite
+ui.raid.shift_keys_1	As chaves de Tom. Uma tem etiqueta: “Via 3”
+ui.raid.shift_keys_2	A pequena é de um armário. Está por aqui, os sobrenomes estão nas portas
+ui.raid.shift_locker_tom	Na porta: “T. Hudson, segurança”
+ui.raid.shift_locker_1	Na porta: “Murphy, fundição”. Não é este
+ui.raid.shift_locker_2	Na porta: “E. Harper, motorista”. Não é este
+ui.raid.shift_locker_3	Nas portas: “Caldeiras, segundo turno”. Não é este
+ui.raid.shift_page_1	“Noite oito. Amanhã vão mandar fechar os portões e não deixar ninguém sair”
+ui.raid.shift_page_2	“Levei nove do turno da noite. Via três, vagão 3172”
+ui.raid.shift_page_3	“Se é você que está lendo isto, e não eu, tire-os daqui por mim”
+ui.raid.shift_wagon_go	Ache o vagão {0}. A via três está no mapa, os números ficam nas laterais
+ui.raid.shift_wagon_try	Vagão {0}. Abrindo o ferrolho…
+ui.raid.shift_wagon_wrong	Não é este! É o {0}, e você precisa do {1}. Há infectados dentro
+ui.raid.shift_found_1	Grace: “Não atire, estamos vivos! As chaves do Tom… Então ele não vem”
+ui.raid.shift_found_2	Grace: “Ele trazia água toda noite. Prometeu nos tirar daqui de manhã”
+ui.raid.shift_found_3	Grace: “Somos nove e há feridos. A pé não chegamos, precisamos de um caminhão”
+ui.raid.shift_found_4	Grace: “Nosso motorista era o Ethan Harper. Saiu para buscar água e a Companhia o pegou”
+ui.raid.shift_wait	Grace: “Vamos esperar. Esperar a gente já aprendeu”
 quest.works_signal.title	Sinal da fábrica
 quest.works_signal.desc	O rádio captou uma gravação que se repete: “Aqui é Nora Kane, engenheira da fábrica. Nos trancaram por fora. Se alguém ouvir, venha.” Vá ao Distrito Industrial, olhe em volta e volte vivo.
 quest.works_company.title	A Companhia de Ferro
@@ -929,6 +951,13 @@ quest.works_watchman.record	<i>Willy, depois da fábrica.</i>\n\n“Por vinte e 
 quest.works_outpost.title	A fábrica é nossa
 quest.works_outpost.desc	A Companhia vai voltar pelos barris se a fábrica ficar vazia. Monte um posto avançado lá: “Expedições”, Distrito Industrial, botão “Posto avançado”.
 quest.works_outpost.record	<i>Uma nota de carga da Companhia de Ferro, achada pelos nossos na cabine de um caminhão.</i>\n\n“Carga 1–6: barris, Pedreira-4. Carga 7: engenheira Kane, viva, não danificar. Destino: Setor Militar, nível inferior. Para: o Cliente.”\n\n<i>Com a letra de Willy:</i> “Nora está viva. E alguém paga por tudo isso.”
+quest.shift_page.title	A página arrancada
+quest.shift_page.desc	No registro de Tom há as noites um, cinco e nove. A oito ele arrancou. As chaves dele estão no quadro da portaria, e o armário dele fica ali mesmo: os sobrenomes estão nas portas. Pegue as chaves, ache o armário e fique ao lado dele.
+quest.shift_page.gift	Chaves de Tom: fechaduras comuns e elétricas dos esconderijos abrem na hora
+quest.shift_page.record	<i>Uma página do registro de turnos. Letra de Tom Hudson.</i>\n\n“Noite oito. Vi na mesa do oficial a ordem de amanhã: fechar os portões, não deixar ninguém sair.\n\nLevei nove pessoas do turno da noite. Via três, vagão 3172, a porta está trancada por fora. Levo água depois da ronda. De manhã trago um caminhão e tiro todos daqui.\n\nSe é você que está lendo isto, e não eu, então as chaves estão com você. Tire-os daqui por mim.”
+quest.shift_wagon.title	Via três
+quest.shift_wagon.desc	Tom escondeu nove pessoas do turno da noite no vagão 3172, na via três. As placas com o número da via ficam nas passagens; a três é a do fundo, no norte da fábrica. Os números dos vagões estão nas laterais e são parecidos: olhe com atenção. Nos outros vagões há infectados trancados.
+quest.shift_wagon.record	<i>Willy, na noite depois da fábrica.</i>\n\n“Nove pessoas. Grace, a chefe do turno, mantém todos juntos. Tom levava água toda noite e um dia parou de vir. Acharam que ele tinha ido embora sem eles.\n\nContei onde ele ficou e que porta segurava. Grace ficou calada por muito tempo.\n\nA pé eles não saem, há feridos. Precisam de um caminhão e de um motorista. Tinham um, Ethan Harper. Saiu para buscar água e a Companhia o pegou.”
 comic.industrial_zone.1_1	A FÁBRICA.\nNONA NOITE\nAPÓS O SURTO.
 comic.industrial_zone.1_2	Tom, abre!\nSomos nós!
 comic.industrial_zone.2_1	Ordem é ordem:\nfechar os portões,\nninguém sai.
@@ -2356,6 +2385,8 @@ quest.city_evening.gift	a pistola sinalizadora de Elias: chama uma caixa de supr
 quest.city_evening.record	<i>Diário da balsa de Elias, última página. Terminado com a letra de Willy.</i>\n\n“Marta, enfermeira. Recolhida.\nLucas, pescador. Recolhido, com redes e tudo.\nGordon, operador de guindaste. Recolhido.\nIrene, engenheira. Recolhida.\nBenno, operador de bombas. Cheguei tarde. Quarenta pessoas saíram pelo túnel dele.\n\nElias, risquei os cinco. O diário está em cima da lareira, na casa do Vovô, aberto nesta página.”
 gift.flare_gun.name	A pistola sinalizadora de Elias
 gift.flare_gun.about	Chama suprimentos uma vez por incursão. A luz atrai zumbis
+gift.tom_keys.name	Chaves de Tom
+gift.tom_keys.about	Ferro-velho, Frigorífico, Hospital: esconderijos sem chave
 ui.skills.gifts	Presentes para sempre: {0}
 ui.skills.gifts_about	Você os ganha por grandes missões
 ui.skills.gifts_open	Mostrar
@@ -2584,6 +2615,7 @@ ui.raid.stash_no_power	A fechadura elétrica está sem energia. Ligue o gerador 
 ui.raid.key_found	Você achou a chave do esconderijo!
 ui.raid.stash_locked	Trancado. Ache a chave ou exploda a fechadura
 ui.raid.stash_opened	Esconderijo aberto
+ui.raid.stash_tom	Uma das chaves de Tom serviu. Esconderijo aberto
 ui.raid.stash_blown	A fechadura explodiu!
 ui.raid.car_grab	Um zumbi agarrou você! Bata com o taco para se soltar
 ui.raid.car_alarm	Alarme de carro! Os zumbis correm até você

@@ -572,7 +572,12 @@ quest.stat.kills:company_shooter	Töte Schützen der Kompanie: {0}/{1}
 quest.stat.kills:company_brawler	Töte Sturmsoldaten der Kompanie: {0}/{1}
 quest.stat.kills:company_sniper	Töte Scharfschützen der Kompanie: {0}/{1}
 quest.stat.works_pages	Finde die Logbuchseiten in der Fabrik: {0}/{1}
+quest.stat.shift_night8	Die herausgerissene Seite im Pförtnerhaus finden: {0}/{1}
+quest.stat.shift_wagon_found	Waggon 3172 auf Gleis drei öffnen: {0}/{1}
 ui.map.legend.page	Seite
+ui.map.legend.tom_keys	Toms Schlüssel
+ui.map.legend.track3	Gleis drei
+ui.map.legend.night_shift	Nachtschicht
 ui.map.legend.card	Rote Karte
 ui.map.legend.lift	Weg nach unten / oben
 ui.map.zone.mil_checkpoint	Kontrollpunkt
@@ -913,6 +918,23 @@ ui.raid.truck_stalled	Sie hängen am Laster, der Motor ist aus! Vertreib sie und
 ui.raid.truck_barricade	Die Kompanie hat die Straße versperrt. Geh zur Barrikade und räum sie weg
 ui.raid.truck_gate	Das Haupttor. Stell dich ans Schloss: Toms Schlüssel passt
 ui.raid.truck_gate_open	Das Tor ist offen. Zum ersten Mal seit der neunten Nacht
+ui.raid.shift_keys_1	Toms Schlüsselbund. An einem Schlüssel hängt ein Schild: „Gleis 3“
+ui.raid.shift_keys_2	Der kleine ist für einen Spind. Er steht hier irgendwo, die Namen sind auf den Türen
+ui.raid.shift_locker_tom	Auf der Tür: „T. Hudson, Wachdienst“
+ui.raid.shift_locker_1	Auf der Tür: „Murphy, Gießerei“. Nicht der richtige
+ui.raid.shift_locker_2	Auf der Tür: „E. Harper, Fahrer“. Nicht der richtige
+ui.raid.shift_locker_3	Auf den Türen: „Kesselhaus, zweite Schicht“. Nicht der richtige
+ui.raid.shift_page_1	„Nacht acht. Morgen kommt der Befehl, das Tor zu schließen und niemanden hinauszulassen“
+ui.raid.shift_page_2	„Neun Leute der Nachtschicht habe ich weggebracht. Gleis drei, Waggon 3172“
+ui.raid.shift_page_3	„Wenn du das liest und nicht ich, bring sie für mich hinaus“
+ui.raid.shift_wagon_go	Finde Waggon {0}. Gleis drei ist auf der Karte markiert, die Nummern stehen an den Seiten
+ui.raid.shift_wagon_try	Waggon {0}. Du ziehst den Riegel auf …
+ui.raid.shift_wagon_wrong	Der falsche! Das ist {0}, du brauchst {1}. Drinnen sind Infizierte
+ui.raid.shift_found_1	Grace: „Nicht schießen, wir leben! Toms Schlüssel … Dann kommt er nicht mehr“
+ui.raid.shift_found_2	Grace: „Er brachte uns jede Nacht Wasser. Er versprach, uns am Morgen hinauszufahren“
+ui.raid.shift_found_3	Grace: „Wir sind neun, es gibt Verletzte. Zu Fuß schaffen wir es nicht, wir brauchen einen Laster“
+ui.raid.shift_found_4	Grace: „Unser Fahrer war Ethan Harper. Er ging Wasser holen, und die Kompanie hat ihn geschnappt“
+ui.raid.shift_wait	Grace: „Wir warten. Warten haben wir gelernt“
 quest.works_signal.title	Signal aus der Fabrik
 quest.works_signal.desc	Der Funk fing eine Aufnahme in Dauerschleife auf: „Hier ist Nora Kane, Ingenieurin der Fabrik. Man hat uns von außen eingesperrt. Wer das hört, soll kommen.“ Fahr ins Industriegebiet, sieh dich um und komm lebend zurück.
 quest.works_company.title	Die Eiserne Kompanie
@@ -929,6 +951,13 @@ quest.works_watchman.record	<i>Willy, nach der Fabrik.</i>\n\n„Zweiundzwanzig 
 quest.works_outpost.title	Die Fabrik gehört uns
 quest.works_outpost.desc	Die Kompanie kommt wegen der Fässer zurück, wenn die Fabrik leer steht. Errichte dort einen Außenposten: „Expeditionen“, Industriegebiet, Knopf „Außenposten“.
 quest.works_outpost.record	<i>Ein Frachtbrief der Eisernen Kompanie, von unseren Leuten in einem Führerhaus gefunden.</i>\n\n„Fracht 1–6: Fässer, Steinbruch-4. Fracht 7: Ingenieurin Kane, lebend, nicht beschädigen. Ziel: Militärsektor, untere Ebene. Für: den Auftraggeber.“\n\n<i>In Willys Schrift:</i> „Nora lebt. Und jemand bezahlt das alles.“
+quest.shift_page.title	Die herausgerissene Seite
+quest.shift_page.desc	In Toms Schichtbuch stehen Nacht eins, fünf und neun. Die achte hat er herausgerissen. Sein Schlüsselbund hängt am Schlüsselbrett im Pförtnerhaus, dort steht auch sein Spind: Die Namen stehen auf den Türen. Nimm die Schlüssel, finde den Spind und bleib davor stehen.
+quest.shift_page.gift	Toms Schlüsselbund: gewöhnliche und elektrische Schlösser an Verstecken gehen sofort auf
+quest.shift_page.record	<i>Eine Seite aus dem Schichtbuch. Handschrift von Tom Hudson.</i>\n\n„Nacht acht. Habe auf dem Tisch des Offiziers den Befehl für morgen gesehen: Tor schließen, niemanden hinauslassen.\n\nNeun Leute der Nachtschicht habe ich weggebracht. Gleis drei, Waggon 3172, die Tür ist von außen verriegelt. Wasser bringe ich nach dem Rundgang. Morgen früh hole ich einen Laster und fahre sie hinaus.\n\nWenn du das liest und nicht ich, dann hast du die Schlüssel. Bring sie für mich hinaus.“
+quest.shift_wagon.title	Gleis drei
+quest.shift_wagon.desc	Tom hat neun Leute der Nachtschicht im Waggon 3172 auf Gleis drei versteckt. Schilder mit den Gleisnummern stehen an den Übergängen, Gleis drei liegt ganz hinten, im Norden der Fabrik. Die Nummern stehen an den Waggons und ähneln sich: Schau genau hin. In den anderen Waggons sind Infizierte eingesperrt.
+quest.shift_wagon.record	<i>Willy, am Abend nach der Fabrik.</i>\n\n„Neun Leute. Grace, die Schichtführerin, hält sie zusammen. Tom brachte ihnen jede Nacht Wasser, dann kam er nicht mehr. Sie dachten, er sei ohne sie gegangen.\n\nIch habe erzählt, wo er stand und welche Tür er zuhielt. Grace schwieg lange.\n\nZu Fuß kommen sie nicht hinaus, es gibt Verletzte. Sie brauchen einen Laster und einen Fahrer. Einen hatten sie, Ethan Harper. Er ging Wasser holen und fiel der Kompanie in die Hände.“
 comic.industrial_zone.1_1	DIE FABRIK.\nNEUNTE NACHT\nNACH DEM AUSBRUCH.
 comic.industrial_zone.1_2	Tom, mach auf!\nWir sind’s!
 comic.industrial_zone.2_1	Befehl ist Befehl:\nTor schließen,\nniemand geht raus.
@@ -2356,6 +2385,8 @@ quest.city_evening.gift	Elias’ Leuchtpistole: ruft einmal pro Raid eine Vorrat
 quest.city_evening.record	<i>Elias’ Logbuch, letzte Seite. Von Willy zu Ende geschrieben.</i>\n\n„Martha, Krankenschwester. Abgeholt.\nLucas, Fischer. Abgeholt, samt Netzen.\nGordon, Kranführer. Abgeholt.\nIrene, Ingenieurin. Abgeholt.\nBenno, Pumpenwärter. Ich kam zu spät. Vierzig Leute sind durch seinen Tunnel entkommen.\n\nElias, ich habe alle fünf durchgestrichen. Das Logbuch steht auf dem Kamin in Opas Haus, auf dieser Seite aufgeschlagen.“
 gift.flare_gun.name	Elias’ Leuchtpistole
 gift.flare_gun.about	Ruft einmal pro Raid Vorräte. Das Licht lockt Zombies an
+gift.tom_keys.name	Toms Schlüsselbund
+gift.tom_keys.about	Schrottplatz, Fleischfabrik, Krankenhaus: Verstecke sofort offen
 ui.skills.gifts	Geschenke für immer: {0}
 ui.skills.gifts_about	Du bekommst sie für große Quests
 ui.skills.gifts_open	Zeigen
@@ -2584,6 +2615,7 @@ ui.raid.stash_no_power	Das Elektroschloss hat keinen Strom. Starte den Generator
 ui.raid.key_found	Schlüssel zum Versteck gefunden!
 ui.raid.stash_locked	Abgeschlossen. Finde den Schlüssel oder spreng das Schloss
 ui.raid.stash_opened	Versteck geöffnet
+ui.raid.stash_tom	Ein Schlüssel von Tom passt. Versteck geöffnet
 ui.raid.stash_blown	Das Schloss ist gesprengt!
 ui.raid.car_grab	Ein Zombie hat dich gepackt! Schlag mit dem Schläger zu, um freizukommen
 ui.raid.car_alarm	Autoalarm! Zombies rennen auf dich zu

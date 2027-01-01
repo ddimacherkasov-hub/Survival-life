@@ -541,6 +541,20 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("parts", 20), ("medkit", 3) },
                 },
 
+                // «Ночная смена» — большое задание завода (Raid/Works/NightShift): вырванный лист → вагон на третьем пути → …
+                // Награда за лист — подарок навсегда (LastingGifts), поэтому id не менять
+                new Spec
+                {
+                    Id = NightShift.FirstQuest, DevName = "Ночная смена: вырванный лист", File = "Q_Shift_1_Page", Kind = QuestKind.Side, Order = 260, Record = true, Gift = true, Requires = new[] { "works_watchman" },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = NightShift.StatPage, ever = true } },
+                },
+                new Spec
+                {
+                    Id = "shift_wagon", DevName = "Ночная смена: третий путь", File = "Q_Shift_2_Wagon", Kind = QuestKind.Side, Order = 261, Record = true, Requires = new[] { NightShift.FirstQuest }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = NightShift.StatWagon, ever = true } },
+                    Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 30) },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec
