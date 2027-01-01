@@ -3474,3 +3474,20 @@ ui.furniture.craft	a oficina trabalha {0}% mais rápido
 ui.furniture.count	colocado: {0} de {1}
 ui.interior.max_count	Não precisa de mais: já estão colocados.
 ui.base.heating_label	{0} · {1}
+ui.bunker.hint	Arraste para mover, use dois dedos ou a roda para aproximar, toque duplo para ver uma sala de perto, toque em uma pessoa para saber quem é
+ui.bunker.all	Base inteira
+ui.bunker.three	Três salas
+ui.bunker.rate	Quadros por segundo: {0}, pior momento {1}
+ui.bunker.waits	Esperando o elevador
+ui.bunker.rides	No elevador
+ui.bunker.walks	A caminho
+ui.bunker.room.living	Alojamento
+ui.bunker.room.garden	Hidroponia
+ui.bunker.room.empty	Livre
+ui.bunker.do.repair	Consertando uma peça
+ui.bunker.do.look	Verificando o torno
+ui.bunker.do.rest	Descansando
+ui.bunker.do.heal	Preparando ataduras
+ui.bunker.do.dig	Revolvendo a terra
+ui.bunker.do.water	Verificando a água
+ui.bunker.do.plan	Pensando no que construir aqui

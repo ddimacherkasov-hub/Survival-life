@@ -1,0 +1,213 @@
+using System.Collections.Generic;
+using SurvivalLife.Camp;
+using SurvivalLife.Localization;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace SurvivalLife.UI
+{
+    /// <summary>
+    /// Надписи пробы бункера: таблички комнат, имена над головами, карточка нажатого жителя, счётчик кадров и кнопка «Вся база».
+    /// </summary>
+    [DefaultExecutionOrder(100)] // после камеры: иначе имена отстают от людей на кадр
+    public class BunkerHud : MonoBehaviour
+    {
+        private const float PersonReach = 1.1f; // м от середины тела: палец толще человека
+
+        [SerializeField] private BunkerProbe probe;
+        [SerializeField] private BunkerView view;
+
+        private readonly List<RectTransform> signs = new List<RectTransform>(), tags = new List<RectTransform>();
+        private Camera cam;
+        private RectTransform board;
+        private Canvas canvas, under;
+        private Button all;
+        private Text rate, who, doing, hint;
+        private GameObject card;
+        private BunkerWalker chosen;
+        private InputAction back;
+        private readonly float[] frames = new float[120];
+        private int frame;
+        private float nextRate;
+
+        private void Awake()
+        {
+            cam = view.GetComponent<Camera>();
+            under = MenuUi.CreateCanvas(transform, "BunkerSigns", 5);
+            board = (RectTransform)under.transform;
+            canvas = MenuUi.CreateCanvas(transform, "BunkerHud", 10);
+            Transform root = canvas.transform;
+            all = MenuUi.Button(root, "All", string.Empty, Vector2.zero, new Vector2(400f, 84f), () => probe.Show(!probe.Whole), MenuUi.AccentColor, 32);
+            Pin(all.gameObject, new Vector2(1f, 1f), new Vector2(-24f, -20f));
+            Button close = MenuUi.Button(root, "Close", Loc.Get("ui.common.close"), Vector2.zero, new Vector2(240f, 84f), Leave, null, 32);
+            Pin(close.gameObject, new Vector2(1f, 1f), new Vector2(-440f, -20f));
+            close.gameObject.SetActive(SceneManager.sceneCountInBuildSettings > 1);
+            rate = MenuUi.Heading(root, "Rate", string.Empty, 30, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
+            Pin(rate.gameObject, new Vector2(0f, 1f), new Vector2(28f, -22f));
+            hint = MenuUi.Heading(root, "Hint", Loc.Get("ui.bunker.hint"), 24, TextAnchor.LowerCenter, Vector2.zero, new Vector2(1500f, 40f), MenuUi.DimTextColor);
+            Pin(hint.gameObject, new Vector2(0.5f, 0f), new Vector2(0f, 14f));
+
+            card = MenuUi.Panel(root, "Card", new Vector2(620f, 150f));
+            Destroy(card.GetComponent<UiWindowFit>());
+            Pin(card, new Vector2(0.5f, 0f), new Vector2(0f, 24f));
+            who = MenuUi.Heading(card.transform, "Who", string.Empty, 40, TextAnchor.MiddleCenter, new Vector2(0f, 30f), new Vector2(570f, 54f), MenuUi.TitleColor);
+            doing = MenuUi.Label(card.transform, "Doing", string.Empty, 29, TextAnchor.MiddleCenter, new Vector2(0f, -28f), new Vector2(570f, 60f));
+            card.SetActive(false);
+            back = new InputAction("BunkerBack", InputActionType.Button);
+            back.AddBinding("<Keyboard>/escape");
+            back.performed += _ => { if (chosen != null) Choose(null); else Leave(); };
+            back.Enable();
+            probe.Changed += Refill;
+            view.Tapped += Tap;
+        }
+
+        private void OnDestroy()
+        {
+            probe.Changed -= Refill;
+            view.Tapped -= Tap;
+            back.Dispose();
+        }
+
+        private static void Pin(GameObject go, Vector2 corner, Vector2 at)
+        {
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = corner;
+            rect.anchoredPosition = at;
+        }
+
+        private void Leave()
+        {
+            if (SceneManager.sceneCountInBuildSettings > 1)
+            {
+                SceneManager.LoadScene(0);
+            }
+        }
+
+        private void Refill()
+        {
+            foreach (RectTransform old in signs)
+            {
+                Destroy(old.gameObject);
+            }
+            foreach (RectTransform old in tags)
+            {
+                Destroy(old.gameObject);
+            }
+            signs.Clear();
+            tags.Clear();
+            foreach (BunkerProbe.Sign sign in probe.Now.signs)
+            {
+                signs.Add(Plate(Loc.Get(sign.key), 30, new Color(0.98f, 0.90f, 0.70f), true));
+            }
+            foreach (BunkerWalker walker in probe.People)
+            {
+                tags.Add(Plate(walker.Title, 24, Color.white, false));
+            }
+            MenuUi.SetButtonText(all, Loc.Get(probe.Whole ? "ui.bunker.three" : "ui.bunker.all"));
+            Choose(null);
+            frame = 0;
+            nextRate = Time.unscaledTime + 2.5f;
+            rate.text = string.Empty;
+        }
+
+        private RectTransform Plate(string text, int size, Color color, bool corner)
+        {
+            Text label = MenuUi.Heading(board, text, text, size, corner ? TextAnchor.MiddleLeft : TextAnchor.LowerCenter, Vector2.zero, new Vector2(420f, 40f), color);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            RectTransform rect = label.rectTransform;
+            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.pivot = corner ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0f);
+            return rect;
+        }
+
+        private void Tap(Vector2 at)
+        {
+            BunkerWalker best = null;
+            float near = PersonReach;
+            foreach (BunkerWalker walker in probe.People)
+            {
+                float metre = (cam.WorldToScreenPoint(walker.Middle + Vector3.up) - cam.WorldToScreenPoint(walker.Middle)).magnitude;
+                float away = ((Vector2)cam.WorldToScreenPoint(walker.Middle) - at).magnitude / Mathf.Max(metre, Screen.height * 0.03f);
+                if (away < near)
+                {
+                    near = away;
+                    best = walker;
+                }
+            }
+            Choose(best);
+        }
+
+        public void Choose(BunkerWalker walker)
+        {
+            chosen = walker;
+            card.SetActive(walker != null);
+        }
+
+        private void LateUpdate()
+        {
+            hint.gameObject.SetActive(chosen == null && view.Closeness < 0.5f); // вблизи подсказка закрывала бы комнату
+            float scale = Mathf.Lerp(probe.Whole ? 0.62f : 0.85f, 1.15f, view.Closeness);
+            for (int i = 0; i < signs.Count; i++)
+            {
+                Follow(signs[i], probe.Now.signs[i].at, scale);
+            }
+            for (int i = 0; i < tags.Count; i++)
+            {
+                BunkerWalker walker = probe.People[i];
+                // Издали имена толпы слились бы: видно только выбранного
+                bool seen = walker == chosen || !probe.Whole || view.Closeness > 0.45f;
+                tags[i].gameObject.SetActive(seen);
+                if (seen)
+                {
+                    Follow(tags[i], walker.Head, scale);
+                    tags[i].GetComponent<Text>().color = walker == chosen ? MenuUi.TitleColor : Color.white;
+                }
+            }
+            if (chosen != null)
+            {
+                who.text = chosen.Title;
+                string room = chosen.RoomKey;
+                string now = Loc.Get(chosen.Doing);
+                doing.text = room == null ? now : Loc.Get(room) + ". " + now;
+            }
+            Count();
+        }
+
+        private void Follow(RectTransform plate, Vector3 at, float scale)
+        {
+            Vector3 screen = cam.WorldToScreenPoint(at);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(board, screen, under.renderMode == RenderMode.ScreenSpaceOverlay ? null : cam, out Vector2 at2);
+            plate.localPosition = at2;
+            plate.localScale = Vector3.one * scale;
+        }
+
+        /// <summary>Средние кадры в секунду и самый медленный кадр за две секунды.</summary>
+        private void Count()
+        {
+            frames[frame++ % frames.Length] = Time.unscaledDeltaTime;
+            if (Time.unscaledTime < nextRate)
+            {
+                return;
+            }
+            nextRate = Time.unscaledTime + 1f;
+            float sum = 0f, worst = 0f;
+            int count = Mathf.Min(frame, frames.Length);
+            for (int i = 0; i < count; i++)
+            {
+                sum += frames[i];
+                worst = Mathf.Max(worst, frames[i]);
+            }
+            rate.text = Loc.Format("ui.bunker.rate", Mathf.RoundToInt(count / sum), Mathf.RoundToInt(1f / worst));
+        }
+
+#if UNITY_EDITOR
+        public void SetupInEditor(BunkerProbe owner, BunkerView eye)
+        {
+            probe = owner;
+            view = eye;
+        }
+#endif
+    }
+}

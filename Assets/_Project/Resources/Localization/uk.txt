@@ -3478,3 +3478,20 @@ ui.raid.hale_page_4	«Кнопку натиснув я. Вони стукали 
 ui.raid.serum_heals	Очищена R-7 діє: поки тебе не б'ють, рани самі затягуються до половини здоров'я
 ui.skills.serum	Очищена R-7
 ui.skills.serum_about	Не б'ють {1} с — рани самі затягуються до {0}% здоров'я. Назавжди
+ui.bunker.hint	Тягни — гортати, два пальці або коліщатко — наблизити, подвійне натискання — кімната великим планом, натисни на людину — хто це
+ui.bunker.all	Уся база
+ui.bunker.three	Три кімнати
+ui.bunker.rate	Кадрів за секунду: {0}, у найгіршу мить {1}
+ui.bunker.waits	Чекає на ліфт
+ui.bunker.rides	Їде ліфтом
+ui.bunker.walks	Іде у справах
+ui.bunker.room.living	Житловий відсік
+ui.bunker.room.garden	Гідропоніка
+ui.bunker.room.empty	Вільно
+ui.bunker.do.repair	Лагодить деталь
+ui.bunker.do.look	Перевіряє верстат
+ui.bunker.do.rest	Відпочиває
+ui.bunker.do.heal	Готує бинти
+ui.bunker.do.dig	Розпушує грядку
+ui.bunker.do.water	Перевіряє воду
+ui.bunker.do.plan	Думає, що тут збудувати
