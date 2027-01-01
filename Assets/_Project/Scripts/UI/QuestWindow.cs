@@ -74,6 +74,7 @@ namespace SurvivalLife.UI
             new List<(GameObject, Text, Button, Text)>();
         private readonly StringBuilder builder = new StringBuilder();
         private InputAction cancelAction;
+        private NamesWindow names;
         private float nextRefresh;
         private string notice;
         private Tab tab = Tab.All;
@@ -137,6 +138,7 @@ namespace SurvivalLife.UI
             {
                 quests = FindAnyObjectByType<QuestController>();
             }
+            names = new GameObject("NamesWindow").AddComponent<NamesWindow>(); // не на холсте базы: у окна свой, на весь экран
             AddTodayTab();
             cancelAction = new InputAction("CloseQuests", InputActionType.Button, "<Gamepad>/buttonEast");
         }
@@ -237,7 +239,7 @@ namespace SurvivalLife.UI
 
         private void Update()
         {
-            if (IsOpen && cancelAction.WasPressedThisFrame() && (recordWindow == null || !recordWindow.IsOpen) &&
+            if (IsOpen && cancelAction.WasPressedThisFrame() && (recordWindow == null || !recordWindow.IsOpen) && !names.IsShown &&
                 (FindAnyObjectByType<DiaryWindow>() is not { IsOpen: true }))
             {
                 Close();
@@ -461,6 +463,13 @@ namespace SurvivalLife.UI
                 row.claim.image.color = check == QuestClaimCheck.Ok ? claimColor : new Color(0.35f, 0.35f, 0.35f, 0.95f);
                 row.claim.onClick.AddListener(() => OnClaim(quest));
             }
+            else if (quest.id == Raid.SevenNames.MatchQuest) // это задание делают не в рейде, а здесь же, в окне
+            {
+                row.claim.gameObject.SetActive(true);
+                row.claimLabel.text = Loc.Get("ui.names.open");
+                row.claim.image.color = alertColor;
+                row.claim.onClick.AddListener(names.Open);
+            }
         }
 
         private void FillBox((GameObject root, Text info, Button claim, Text claimLabel) row, bool big)
@@ -499,6 +508,10 @@ namespace SurvivalLife.UI
             if (check == QuestClaimCheck.Ok)
             {
                 quests.Claim(quest);
+                if (quest.id == Raid.SevenNames.ThingsQuest)
+                {
+                    names.Open(); // вещи собраны — сразу показать, что с ними делать
+                }
             }
             Refresh();
         }

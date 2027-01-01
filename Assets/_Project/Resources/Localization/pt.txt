@@ -577,6 +577,10 @@ quest.stat.shift_wagon_found	Abrir o vagão 3172 na via três: {0}/{1}
 quest.stat.shift_driver_saved	Levar Ethan ao vagão: {0}/{1}
 quest.stat.shift_battery_in	Colocar a bateria no caminhão: {0}/{1}
 quest.stat.shift_gate_open	Levar o turno da noite para fora do portão: {0}/{1}
+quest.stat.names_folder	Pegar a pasta de entrada no quartel: {0}/{1}
+quest.stat.names_things	Desenterrar pertences no campo minado sul: {0}/{1}
+quest.stat.names_known	Devolver seis nomes: {0}/{1}
+quest.stat.names_doyle	Tirar o sargento Doyle do nível inferior: {0}/{1}
 ui.map.legend.page	Página
 ui.map.legend.tom_keys	Chaves de Tom
 ui.map.legend.track3	Via três
@@ -584,6 +588,10 @@ ui.map.legend.night_shift	Turno da noite
 ui.map.legend.driver	Ethan Harper
 ui.map.legend.battery	Bateria
 ui.map.legend.truck	Caminhão da Companhia
+ui.map.legend.names_folder	Pasta de entrada
+ui.map.legend.names_things	Pertences dos refugiados
+ui.map.legend.doyle	Sargento Doyle (embaixo)
+ui.map.legend.gunman	Pessoas armadas
 ui.map.legend.card	Cartão vermelho
 ui.map.legend.lift	Descida / subida
 ui.map.zone.mil_checkpoint	Posto de controle
@@ -978,6 +986,47 @@ ui.raid.convoy_lock	Abra o portão principal com a chave do Tom
 ui.raid.convoy_free_1	Grace: “Nove noites ouvindo baterem nele… Obrigada, Tom”
 ui.raid.convoy_free_2	Ethan: “Vamos ficar no posto da fábrica. Alguém precisa cuidar dela”
 ui.raid.convoy_free_3	Ethan: “Está carregado? Me chame no rádio. Eu levo para casa”
+ui.raid.names_folder_start	Pegando a pasta da mesa. A sirene vai tocar
+ui.raid.names_folder_1	A sirene! A Companhia corre para o quartel. Saia daí, não precisa lutar
+ui.raid.names_folder_2	Os nomes estão riscados de preto. Só restam as descrições: sete linhas
+ui.raid.names_folder_3	Uma nota embaixo: “Enterrar os pertences no campo sul. Sargento Doyle”
+ui.raid.names_field	Nora lhe deu uma sonda. O campo minado sul está marcado no mapa com uma mala
+ui.raid.probe	Sonda da Nora
+ui.raid.probe_tip	A sonda apita mais rápido quanto mais perto está o objeto enterrado. Não sente minas: olhe onde pisa
+ui.raid.probe_far	Frio. Achados: {0}/{1}
+ui.raid.probe_near	Morno. Achados: {0}/{1}
+ui.raid.probe_close	Quente, bem perto
+ui.raid.probe_here	Aqui! Fique sobre a terra solta
+ui.raid.probe_dig	Cavando. Não saia
+ui.raid.names_done_1	Você tem as seis coisas. Não havia uma sétima mala no campo
+ui.raid.names_done_2	Leve-as para Nora. Em casa, a pasta com as descrições abre no diário de missões
+ui.raid.doyle	Doyle
+ui.raid.doyle_bolt	Você puxa o ferrolho. Ele range
+ui.raid.doyle_bolt_lost	O ferrolho voltou. Chegue mais perto
+ui.raid.doyle_hint_1	O sargento Doyle está numa cela na ala leste. O lugar está marcado no mapa
+ui.raid.doyle_hint_2	Vá buscá-lo no escuro. Se ligar um gerador, a Companhia vai ver vocês dois
+ui.raid.doyle_free_1	Doyle: “Você não é da Companhia. Então Nora está viva. Só ela sabia que me puseram aqui”
+ui.raid.doyle_free_2	Doyle: “Fui eu que soldei as portas do isolamento. Disseram que havia médicos. Depois ouvi as batidas”
+ui.raid.doyle_free_3	Doyle: “Cubra a lanterna. A patrulha vai começar. Vá para a subida, estou atrás de você”
+ui.raid.doyle_torch	Patrulha: três com lanternas. Só veem o que está no feixe. Paredes e sacos bloqueiam a luz. Se forem vistos, derrube o soldado antes que ele avise
+ui.raid.doyle_seen	Avisaram! Sirene. Corra para a subida, Doyle acompanha
+ui.raid.doyle_light	Aqui tem luz, estão vendo vocês! Sirene. Corra para a subida
+ui.raid.doyle_wait	Espere Doyle: você não pode subir sem ele
+ui.raid.doyle_fell	Doyle está ferido no chão. Fique ao lado dele e ele se levanta
+ui.raid.doyle_rose	Doyle: “Já vou. Já passei por coisa pior”
+ui.raid.doyle_left	Doyle ficou lá embaixo, ferido. Volte para buscá-lo
+ui.raid.doyle_state_quiet	Silêncio. Fiquem fora dos feixes
+ui.raid.doyle_state_beam	Vocês estão no feixe! Vá para trás de uma parede
+ui.raid.doyle_state_report	Viram vocês! Derrube-o antes que avise
+ui.raid.doyle_state_run	Alarme! Corra para o elevador ou a ventilação
+ui.raid.doyle_state_down	Doyle está ferido: fique ao lado dele
+ui.raid.doyle_state_far	Doyle ficou para trás. Volte até ele
+ui.raid.doyle_up_1	Doyle: “Ar. Eu já tinha esquecido o cheiro”
+ui.raid.doyle_up_2	Doyle: “Eu conheço o sétimo. Vou dizer o nome em voz alta, uma vez, e que a Companhia inteira ouça”
+ui.raid.doyle_up_3	Doyle: “Vou me esconder aqui, eles não procuram debaixo do próprio nariz. Preciso do alto-falante do quartel”
+ui.raid.doyle_up_4	Doyle: “E leve o holofote da torre para a fazenda. Que ele ilumine as noites de vocês, não as deles”
+ui.raid.doyle_done	Doyle está a salvo. Em casa, pegue a recompensa no diário de missões
+ui.raid.radio_tip	O Rádio da Companhia captou vozes: pessoas armadas a menos de {0} m aparecem no mapa com uma mira
 quest.works_signal.title	Sinal da fábrica
 quest.works_signal.desc	O rádio captou uma gravação que se repete: “Aqui é Nora Kane, engenheira da fábrica. Nos trancaram por fora. Se alguém ouvir, venha.” Vá ao Distrito Industrial, olhe em volta e volte vivo.
 quest.works_company.title	A Companhia de Ferro
@@ -1012,6 +1061,19 @@ quest.shift_gate.title	Abrir o portão
 quest.shift_gate.desc	O turno da noite espera na garagem. Fique ao lado da cabine e Ethan liga o motor. O caminhão só anda com você por perto, e todo mundo ouve. Os zumbis agarram as laterais: se forem muitos, o motor apaga. A Companhia bloqueou a curva, e o portão principal abre com a chave do Tom. Se você morrer, ninguém se perde: na próxima incursão o caminhão estará de novo na garagem.
 quest.shift_gate.gift	Viagem para casa: uma vez por incursão, Ethan leva saque ao depósito
 quest.shift_gate.record	<i>Willy, no portão principal.</i>\n\n“A chave girou na segunda tentativa. Por nove noites bateram neste portão, e ele não abriu nenhuma vez. Hoje abriu.\n\nGrace pediu para parar um minuto. Os nove ficaram em silêncio. Depois ela disse: ‘Obrigada, Tom’, e Ethan arrancou.\n\nEles não querem ir longe. Dizem que a fábrica é grande e que alguém precisa cuidar dela. Vão morar no nosso posto.\n\nEthan anotou a frequência. Disse: quando estiver carregado, me chame, eu levo para casa”.
+quest.names_folder.title	A coluna riscada
+quest.names_folder.desc	Nora lembrou: eram sete pessoas lá embaixo, trazidas do campo de refugiados perto do posto de controle. A pasta de entrada está no quartel da Companhia, na mesa grande. Ao pegá-la, a sirene toca e a Companhia corre para o quartel: decida antes por onde sair.
+quest.names_folder.gift	Rádio da Companhia: o mapa mostra pessoas armadas
+quest.names_folder.record	<i>A pasta de entrada. A coluna “nome” está riscada de preto; sobraram as descrições.</i>\n\n“1. Homem, 61. Escuta o tique-taque.\n2. Mulher, 34. Conta todo mundo.\n3. Rapaz, 17. Batuca com os dedos.\n4. Mulher, 52. Pergunta se já comeram.\n5. Homem, 45. Conhece todas as estradas.\n6. Mulher, 23. Decora endereços.\n7. Homem, 26. Espera o irmão; diz que ele usa farda.”\n\n<i>Assinado embaixo:</i> “Escoltados pelo sargento Doyle. Enterrar os pertences no campo sul.”
+quest.names_things.title	Coisas alheias
+quest.names_things.desc	Os pertences dos refugiados foram enterrados no campo minado sul do setor. Nora montou uma sonda: ela apita mais rápido quanto mais perto você está, e a barra no alto cresce. Quando vir terra solta, fique em cima e espere. A sonda não sente minas: olhe onde pisa. O que achar fica guardado; dá para fazer em várias incursões.
+quest.names_match.title	Seis linhas
+quest.names_match.desc	Descrições sem nome e coisas com nome. Abra a pasta e ponha cada coisa ao lado do dono. Errar não custa nada, troque quantas vezes quiser. A sétima linha fica vazia por enquanto.
+quest.names_match.record	<i>A mesma pasta. Nora escreveu por cima das faixas pretas.</i>\n\n“Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen.”\n\n<i>Willy, abaixo:</i>\n\n“Seis nomes. Nora leu em voz alta, devagar, como numa chamada. Na sétima linha, parou.\n\nAs coisas dele não estavam no campo. Alguém não as enterrou: ficou com elas. Na pasta só uma pessoa tem sobrenome: o sargento Doyle.”
+quest.names_welder.title	O soldador
+quest.names_welder.desc	O sargento Doyle sabe o sétimo nome. Ele se recusou a servir à Companhia e foi trancado numa cela do nível inferior, na ala leste. Abra o ferrolho e leve Doyle até o elevador ou a ventilação. Não ligue os geradores: com luz, a Companhia vai ver vocês dois. Uma patrulha com lanternas anda pelos corredores, fique fora dos feixes.
+quest.names_welder.gift	Holofote na fazenda: a horda noturna é vista um minuto antes
+quest.names_welder.record	<i>Anotação de Willy.</i>\n\n“Doyle soldou ele mesmo as portas do isolamento. Disseram que havia médicos lá embaixo e que as pessoas seriam ajudadas. Ele mesmo as levou e dizia a cada uma: aguente, logo vão soltar você.\n\nDepois ouviu batidas vindas de dentro. Pôs as divisas na mesa e disse que não levaria mais ninguém para lá.\n\nPerguntei do sétimo. Ele ficou calado muito tempo. Disse: vou dizer o nome em voz alta, uma vez, e a Companhia inteira vai ouvir. Para isso ele precisa do alto-falante do quartel.”
 comic.industrial_zone.1_1	A FÁBRICA.\nNONA NOITE\nAPÓS O SURTO.
 comic.industrial_zone.1_2	Tom, abre!\nSomos nós!
 comic.industrial_zone.2_1	Ordem é ordem:\nfechar os portões,\nninguém sai.
@@ -1468,6 +1530,7 @@ ui.attack.report_gentle	Eram batedores: no primeiro dia a horda só está avalia
 ui.attack.report_ok	Entendi
 ui.attack.prep	A horda está no portão! Luta em {0}
 ui.attack.prep_hint	Força da horda ~{0}, fogo do acampamento {1}. Você mesmo luta
+ui.attack.prep_light	O holofote viu a horda antes: +{0} para se preparar
 ui.attack.prep_gentle	São só batedores: não vão mexer no depósito
 ui.attack.fight	À batalha!
 ui.attack.no_raid	A horda está no portão, agora não dá para sair. Repila-a primeiro
@@ -2445,6 +2508,29 @@ gift.tom_lamp.name	Lanterna do Tom
 gift.tom_lamp.about	À noite e no subsolo a luz vai {0}% mais longe
 gift.home_run.name	Viagem para casa
 gift.home_run.about	Uma vez por incursão, Ethan leva ao depósito até {1} espaços de saque e você continua na zona
+gift.company_radio.name	Rádio da Companhia
+gift.company_radio.about	Pessoas armadas a menos de {1} m aparecem no mapa
+gift.yard_light.name	Holofote na fazenda
+gift.yard_light.about	A horda noturna é vista antes: um minuto a mais para se preparar
+names.trait_1	Homem, 61. A mão treme. Pede silêncio: escuta o tique-taque
+names.trait_2	Mulher, 34. Ficou rouca. Conta todo mundo para ninguém se perder
+names.trait_3	Rapaz, 17. Perna engessada. Batuca na cama, sempre no mesmo ritmo
+names.trait_4	Mulher, 52. Queimaduras antigas nas mãos. Pergunta a todos se já comeram
+names.trait_5	Homem, 45. Só dorme sentado. Conhece todas as estradas do estado
+names.trait_6	Mulher, 23. Decora onde cada um mora. Promete a todos que vai chegar lá
+names.trait_7	Homem, 26. Cicatriz na sobrancelha. Espera o irmão; diz que ele usa farda
+names.thing_1	Uma lupa e uma chave de fenda minúscula num estojo. Gravado: “H. Wallace”
+names.thing_2	Uma pilha de cadernos corrigidos em vermelho. “Turma da professora Esther Price”
+names.thing_3	Uma fita cassete: “Danny Ortiz, bateria. Verão, ensaio 3”
+names.thing_4	Um caderno de receitas engordurado, tudo para 300 porções. “Gloria Campbell”
+names.thing_5	Uma garrafa térmica e um mapa com fita nas dobras. Na tampa: “Dean Mercer”
+names.thing_6	Uma bolsa com cartas que não chegaram a ser entregues. Na alça: “Ivy Chen”
+names.who_1	Henry Wallace
+names.who_2	Esther Price
+names.who_3	Danny Ortiz
+names.who_4	Gloria Campbell
+names.who_5	Dean Mercer
+names.who_6	Ivy Chen
 ui.skills.gifts	Presentes para sempre: {0}
 ui.skills.gifts_about	Você os ganha por grandes missões
 ui.skills.gifts_open	Mostrar
@@ -2569,6 +2655,14 @@ ui.haul.used	Ethan já veio nesta incursão
 ui.haul.roof	Ethan não chega até aqui. Você precisa de céu aberto
 ui.haul.empty	Nada para enviar: não há saque na mochila
 ui.haul.full	Não há espaço no depósito. A chamada não foi gasta
+ui.names.open	Abrir a pasta
+ui.names.title	Seis linhas
+ui.names.note	Toque em uma coisa à direita e depois em uma linha à esquerda: de quem é? Toque em uma linha ocupada para pegar a coisa de volta
+ui.names.unknown	Nome desconhecido
+ui.names.pick_row	De quem é? Toque em uma linha à esquerda
+ui.names.filled	Coisas colocadas: {0} de {1}
+ui.names.right	Linhas certas: {0} de {1}. Troque algumas coisas
+ui.names.solved	Seis nomes voltaram. O sétimo só o sargento Doyle sabe
 ui.raid.marta_letter_1	Marta: “Quarenta pessoas… Esse é o meu Benno. Obrigada por me contar.”
 ui.raid.marta_letter_2	Marta: “Então ele não está no túnel? Saiu, aquele teimoso. Vou esperar.”
 ui.city_letter.title	A carta de Benno

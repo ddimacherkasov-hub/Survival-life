@@ -575,6 +575,33 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = NightShift.StatGate, ever = true } },
                 },
 
+                // «Семь имён» — большое задание Военского сектора. Ход — Raid/Sector/SevenNames, имена раскладывают в UI/NamesWindow.
+                // Награда за папку — подарок навсегда «Рация роты» (LastingGifts)
+                new Spec
+                {
+                    Id = SevenNames.FolderQuest, DevName = "Семь имён: вычеркнутая графа", File = "Q_Names_1_Folder", Kind = QuestKind.Side, Order = 270, Record = true, Gift = true, Requires = new[] { NoraAtHome.QuestId },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatFolder, ever = true } },
+                },
+                new Spec
+                {
+                    Id = SevenNames.ThingsQuest, DevName = "Семь имён: чужие вещи", File = "Q_Names_2_Things", Kind = QuestKind.Side, Order = 271, Requires = new[] { SevenNames.FolderQuest },
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatThings, count = 6, ever = true } },
+                    Rewards = new[] { ("armor_plate", 2), ("parts", 20) },
+                },
+                new Spec
+                {
+                    Id = SevenNames.MatchQuest, DevName = "Семь имён: шесть строк", File = "Q_Names_3_Match", Kind = QuestKind.Side, Order = 272, Record = true, Requires = new[] { SevenNames.ThingsQuest }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatKnown, ever = true } },
+                    Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 40) },
+                },
+
+                // Награда за Дойла — подарок навсегда «Прожектор на ферму» (LastingGifts)
+                new Spec
+                {
+                    Id = SevenNames.DoyleQuest, DevName = "Семь имён: сварщик", File = "Q_Names_4_Welder", Kind = QuestKind.Side, Order = 273, Record = true, Gift = true, Requires = new[] { SevenNames.MatchQuest }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatDoyle, ever = true } },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec

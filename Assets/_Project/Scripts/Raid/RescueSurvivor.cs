@@ -47,7 +47,7 @@ namespace SurvivalLife.Raid
         private float lostFor;
         private Transform marker;
         private float markerBaseY;
-        private bool down;
+        private bool down, clings;
 
         /// <summary>Кто это: имя, статы, внешность. Он же придёт на базу.</summary>
         public SurvivorState Person { get; private set; }
@@ -68,6 +68,20 @@ namespace SurvivalLife.Raid
 
         /// <summary>Погибнуть не может: тяжело ранен — садится, и враги его не трогают; герой постоял рядом — встал (Марта).</summary>
         public bool Hardy { get; set; }
+
+        /// <summary>Бежит со всех ног (Дойл под сирену): в людях не застревает, а отстал так, что его не видно, — догоняет сам.</summary>
+        public bool Clings
+        {
+            get => clings;
+            set
+            {
+                clings = value;
+                if (agent != null)
+                {
+                    agent.obstacleAvoidanceType = value ? ObstacleAvoidanceType.NoObstacleAvoidance : ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+                }
+            }
+        }
 
         /// <summary>Сидит раненый и ждёт героя.</summary>
         public bool IsDown => state == State.Captive && down;
@@ -90,7 +104,7 @@ namespace SurvivalLife.Raid
         public bool PlayerFreeing => state == State.Captive && elapsed > 0f;
 
         /// <summary>Отстал: герой ушёл дальше, чем он идёт следом.</summary>
-        public bool IsWaiting => state == State.Following && !Safe && FlatDistanceToPlayer() > WaitDistance;
+        public bool IsWaiting => state == State.Following && !Safe && !clings && FlatDistanceToPlayer() > WaitDistance;
 
         public void Init(Transform playerTransform, SurvivorState person, ResidentFigure look, Transform markerRoot,
             float hp, float freeSeconds, float moveSpeed)
@@ -253,11 +267,11 @@ namespace SurvivalLife.Raid
             }
             float distance = FlatDistanceToPlayer();
             Vector3 heroPos = player.position;
-            if (Safe && CatchUp(distance))
+            if ((Safe || clings) && CatchUp(distance))
             {
                 return;
             }
-            resting = distance > WaitDistance && !Safe || distance <= (resting ? CatchUpDistance : FollowDistance);
+            resting = distance > WaitDistance && !Safe && !clings || distance <= (resting ? CatchUpDistance : FollowDistance);
             float pace = Mathf.Lerp(Mathf.Min(SlowSpeed, speed), speed, Mathf.InverseLerp(FollowDistance, RunDistance, distance));
 
             if (agent.enabled && agent.isOnNavMesh)

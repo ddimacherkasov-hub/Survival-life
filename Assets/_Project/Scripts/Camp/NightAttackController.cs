@@ -69,6 +69,9 @@ namespace SurvivalLife.Camp
         /// <summary>Орда у ворот или уже бой: в рейд не уйти, постройки не двигать.</summary>
         public bool HoldsHero => Phase != NightPhase.Quiet;
 
+        /// <summary>Прожектор на мачте (<see cref="YardLight"/>): орду замечают на столько секунд раньше.</summary>
+        public static float EarlySeconds => Quests.LastingGifts.Value(Quests.LastingGifts.YardLight);
+
         /// <summary>Идёт бой.</summary>
         public bool IsBattle => Phase == NightPhase.Battle;
 
@@ -199,13 +202,13 @@ namespace SurvivalLife.Camp
                 return;
             }
             bool resumed = State.fighting && State.battleStrength > 0f;
-            if (!resumed && SecondsToAttack > Settings.prepSeconds)
+            if (!resumed && SecondsToAttack > Settings.prepSeconds + EarlySeconds)
             {
                 return;
             }
             // Вернулся, а орда уже тут — времени больше: разложить добычу, перевязаться, взять патроны
             Phase = NightPhase.Prep;
-            prepLeft = firstCheck ? Mathf.Max(Settings.returnPrepSeconds, SecondsToAttack) : Mathf.Max(20f, SecondsToAttack);
+            prepLeft = firstCheck ? Mathf.Max(Settings.returnPrepSeconds + EarlySeconds, SecondsToAttack) : Mathf.Max(20f, SecondsToAttack);
             Debug.Log($"[Camp] Орда у ворот: подготовка {prepLeft:0} с");
         }
 

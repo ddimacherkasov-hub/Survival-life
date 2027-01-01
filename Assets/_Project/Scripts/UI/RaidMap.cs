@@ -251,6 +251,8 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>На этом ли ярусе: чужих ящиков, выходов и названий на карте нет.</summary>
+        public bool Covers(Vector3 place) => IsHere(place);
+
         private bool IsHere(Vector3 place) =>
             place.x >= area.min.x && place.x <= area.max.x && place.z >= area.min.z && place.z <= area.max.z;
 
@@ -851,28 +853,29 @@ namespace SurvivalLife.UI
             public GameObject legend;
             public string legendKey;
             public float since;
+            public bool quiet;
         }
 
         /// <summary>
         /// Значок события (ящик с припасами, сильный зомби): на мини-карте — и за краем, на ободке, на большой — с подписью внизу.
-        /// Туман его не прячет. Сам исчезает вместе с целью.
+        /// Туман его не прячет. Сам исчезает вместе с целью. Размер — на мини-карте; <paramref name="pulse"/> — первые секунды пульсирует.
         /// </summary>
-        public void AddMark(Transform target, string icon, string legendKey)
+        public void AddMark(Transform target, string icon, string legendKey, float size = 46f, bool pulse = true)
         {
             if (miniMap == null || target == null || eventMarks.Exists(m => m.target == target))
             {
                 return;
             }
             Sprite sprite = Resources.Load<Sprite>(IconsFolder + icon);
-            AddMarker(miniMap, miniMap.sizeDelta.x / area.size.x, target, sprite, 46f, false, true);
-            AddMarker(fullMap, fullScale, target, sprite, 54f, true, true);
+            AddMarker(miniMap, miniMap.sizeDelta.x / area.size.x, target, sprite, size, false, true);
+            AddMarker(fullMap, fullScale, target, sprite, size + 8f, true, true);
             GameObject legend = eventMarks.Find(m => m.legendKey == legendKey)?.legend; // три страницы — одна подпись внизу
             if (legend == null)
             {
                 LegendItem(legendRow, sprite, legendKey);
                 legend = legendRow.GetChild(legendRow.childCount - 1).gameObject;
             }
-            eventMarks.Add(new EventMark { target = target, since = Time.time, legend = legend, legendKey = legendKey });
+            eventMarks.Add(new EventMark { target = target, since = Time.time, legend = legend, legendKey = legendKey, quiet = !pulse });
         }
 
         public void RemoveMark(Transform target)
@@ -904,6 +907,10 @@ namespace SurvivalLife.UI
                 if (mark.target == null)
                 {
                     RemoveMark(mark.target);
+                    continue;
+                }
+                if (mark.quiet)
+                {
                     continue;
                 }
                 // Новый значок несколько секунд пульсирует — его видно краем глаза

@@ -577,6 +577,10 @@ quest.stat.shift_wagon_found	Waggon 3172 auf Gleis drei öffnen: {0}/{1}
 quest.stat.shift_driver_saved	Ethan zum Waggon bringen: {0}/{1}
 quest.stat.shift_battery_in	Batterie in den Laster einbauen: {0}/{1}
 quest.stat.shift_gate_open	Nachtschicht durchs Tor bringen: {0}/{1}
+quest.stat.names_folder	Die Aufnahmemappe aus dem Stab holen: {0}/{1}
+quest.stat.names_things	Sachen im südlichen Minenfeld ausgraben: {0}/{1}
+quest.stat.names_known	Sechs Namen zurückgeben: {0}/{1}
+quest.stat.names_doyle	Sergeant Doyle von der unteren Ebene holen: {0}/{1}
 ui.map.legend.page	Seite
 ui.map.legend.tom_keys	Toms Schlüssel
 ui.map.legend.track3	Gleis drei
@@ -584,6 +588,10 @@ ui.map.legend.night_shift	Nachtschicht
 ui.map.legend.driver	Ethan Harper
 ui.map.legend.battery	Batterie
 ui.map.legend.truck	Laster der Kompanie
+ui.map.legend.names_folder	Aufnahmemappe
+ui.map.legend.names_things	Sachen der Flüchtlinge
+ui.map.legend.doyle	Sergeant Doyle (unten)
+ui.map.legend.gunman	Bewaffnete
 ui.map.legend.card	Rote Karte
 ui.map.legend.lift	Weg nach unten / oben
 ui.map.zone.mil_checkpoint	Kontrollpunkt
@@ -978,6 +986,47 @@ ui.raid.convoy_lock	Öffne das Haupttor mit Toms Schlüssel
 ui.raid.convoy_free_1	Grace: „Neun Nächte haben wir sie klopfen hören … Danke, Tom“
 ui.raid.convoy_free_2	Ethan: „Wir bleiben im Außenposten an der Fabrik. Jemand muss aufpassen“
 ui.raid.convoy_free_3	Ethan: „Voll beladen? Ruf mich über Funk. Ich bring’s heim“
+ui.raid.names_folder_start	Du nimmst die Mappe vom Tisch. Gleich heult die Sirene
+ui.raid.names_folder_1	Die Sirene! Die Kompanie rennt zum Stab. Verschwinde, kämpfen musst du nicht
+ui.raid.names_folder_2	Die Namen sind geschwärzt. Geblieben sind die Merkmale: sieben Zeilen
+ui.raid.names_folder_3	Unten eine Notiz: „Habseligkeiten im Südfeld vergraben. Sergeant Doyle“
+ui.raid.names_field	Nora hat dir eine Sonde mitgegeben. Das südliche Minenfeld ist auf der Karte mit einem Koffer markiert
+ui.raid.probe	Noras Sonde
+ui.raid.probe_tip	Die Sonde piept schneller, je näher etwas Vergrabenes ist. Minen spürt sie nicht: Pass auf, wohin du trittst
+ui.raid.probe_far	Kalt. Gefunden: {0}/{1}
+ui.raid.probe_near	Wärmer. Gefunden: {0}/{1}
+ui.raid.probe_close	Heiß, ganz nah
+ui.raid.probe_here	Hier! Stell dich auf die lockere Erde
+ui.raid.probe_dig	Du gräbst. Bleib stehen
+ui.raid.names_done_1	Du hast alle sechs Sachen. Einen siebten Koffer gab es im Feld nicht
+ui.raid.names_done_2	Bring sie Nora. Zu Hause öffnet sich die Mappe mit den Merkmalen im Auftragsbuch
+ui.raid.doyle	Doyle
+ui.raid.doyle_bolt	Du schiebst den Riegel zurück. Er quietscht
+ui.raid.doyle_bolt_lost	Der Riegel ist zurückgerutscht. Geh näher heran
+ui.raid.doyle_hint_1	Sergeant Doyle sitzt in einer Zelle im Ostflügel. Die Stelle ist auf der Karte markiert
+ui.raid.doyle_hint_2	Hol ihn im Dunkeln. Startest du einen Generator, sieht die Kompanie euch beide
+ui.raid.doyle_free_1	Doyle: „Du bist nicht von der Kompanie. Also lebt Nora. Nur sie wusste, dass ich hier sitze“
+ui.raid.doyle_free_2	Doyle: „Die Türen der Isolierstation habe ich verschweißt. Man sagte, unten seien Ärzte. Dann hörte ich das Klopfen“
+ui.raid.doyle_free_3	Doyle: „Deck die Lampe ab. Gleich kommt die Patrouille. Geh voran nach oben, ich folge dir“
+ui.raid.doyle_torch	Patrouille: drei Mann mit Lampen. Sie sehen nur, was im Lichtkegel ist. Wände und Sandsäcke halten ihn auf. Entdeckt? Schalte den Mann aus, bevor er meldet
+ui.raid.doyle_seen	Sie haben es gemeldet! Sirene. Lauf nach oben, Doyle hält mit
+ui.raid.doyle_light	Hier brennt Licht, sie sehen euch! Sirene. Lauf nach oben
+ui.raid.doyle_wait	Warte auf Doyle: Ohne ihn geht es nicht nach oben
+ui.raid.doyle_fell	Doyle ist verletzt und sitzt. Bleib neben ihm, dann steht er auf
+ui.raid.doyle_rose	Doyle: „Ich komme. Ich hatte schon Schlimmeres“
+ui.raid.doyle_left	Doyle ist noch unten, verletzt. Geh zurück und hol ihn
+ui.raid.doyle_state_quiet	Ruhig. Bleibt aus den Lichtkegeln
+ui.raid.doyle_state_beam	Ihr seid im Lichtkegel! Hinter eine Wand
+ui.raid.doyle_state_report	Entdeckt! Schalte ihn aus, bevor er meldet
+ui.raid.doyle_state_run	Alarm! Lauf zum Aufzug oder zur Lüftung
+ui.raid.doyle_state_down	Doyle ist verletzt: Bleib neben ihm
+ui.raid.doyle_state_far	Doyle ist zurückgeblieben. Geh zu ihm zurück
+ui.raid.doyle_up_1	Doyle: „Luft. Ich wusste schon nicht mehr, wie sie riecht“
+ui.raid.doyle_up_2	Doyle: „Den Siebten kenne ich. Ich nenne den Namen laut, einmal, und die ganze Kompanie soll ihn hören“
+ui.raid.doyle_up_3	Doyle: „Ich verstecke mich hier, vor der eigenen Nase suchen sie nicht. Ich brauche die Lautsprecher im Hauptquartier“
+ui.raid.doyle_up_4	Doyle: „Und nimm den Scheinwerfer vom Turm mit auf die Farm. Er soll nachts für euch leuchten, nicht für sie“
+ui.raid.doyle_done	Doyle ist in Sicherheit. Hol dir zu Hause die Belohnung im Aufgabenbuch
+ui.raid.radio_tip	Das Funkgerät der Kompanie fängt Stimmen auf: Bewaffnete näher als {0} m sind auf der Karte mit einem Fadenkreuz markiert
 quest.works_signal.title	Signal aus der Fabrik
 quest.works_signal.desc	Der Funk fing eine Aufnahme in Dauerschleife auf: „Hier ist Nora Kane, Ingenieurin der Fabrik. Man hat uns von außen eingesperrt. Wer das hört, soll kommen.“ Fahr ins Industriegebiet, sieh dich um und komm lebend zurück.
 quest.works_company.title	Die Eiserne Kompanie
@@ -1012,6 +1061,19 @@ quest.shift_gate.title	Das Tor öffnen
 quest.shift_gate.desc	Die Nachtschicht wartet in der Garage. Stell dich ans Führerhaus, dann startet Ethan den Motor. Der Laster fährt nur, solange du in der Nähe bist, und alle hören ihn. Zombies klammern sich an die Seiten: Sind es zu viele, geht er aus. An der Kurve hat die Kompanie eine Sperre errichtet, am Haupttor brauchst du Toms Schlüssel. Stirbst du, geht niemand verloren: Beim nächsten Raid steht der Laster wieder in der Garage.
 quest.shift_gate.gift	Fahrt nach Hause: Ethan bringt einmal pro Raid Beute ins Lager
 quest.shift_gate.record	<i>Willy, am Haupttor.</i>\n\n„Beim zweiten Versuch drehte sich der Schlüssel. Neun Nächte lang hat man an dieses Tor geklopft, und nie ging es auf. Heute schon.\n\nGrace bat um eine Minute Halt. Alle neun schwiegen. Dann sagte sie: ‚Danke, Tom‘, und Ethan fuhr los.\n\nWeit weg wollen sie nicht. Die Fabrik ist groß, sagen sie, jemand muss nach ihr sehen. Sie werden in unserem Außenposten wohnen.\n\nEthan hat sich die Frequenz notiert. Wenn du voll beladen bist, ruf mich, sagte er, ich fahre es heim.“
+quest.names_folder.title	Die geschwärzte Spalte
+quest.names_folder.desc	Nora erinnert sich: Unten waren sieben Menschen, gebracht aus dem Flüchtlingslager am Kontrollpunkt. Die Aufnahmemappe liegt im Stab der Kompanie auf dem großen Tisch. Nimmst du sie, heult die Sirene, und die Kompanie rennt zum Stab: Überleg dir vorher, wohin du verschwindest.
+quest.names_folder.gift	Funkgerät der Kompanie: Die Raidkarte zeigt Bewaffnete
+quest.names_folder.record	<i>Die Aufnahmemappe. Die Spalte „Name“ ist geschwärzt, die Merkmale sind geblieben.</i>\n\n„1. Mann, 61. Lauscht dem Ticken.\n2. Frau, 34. Zählt alle durch.\n3. Junge, 17. Trommelt mit den Fingern.\n4. Frau, 52. Fragt, ob alle gegessen haben.\n5. Mann, 45. Kennt alle Straßen.\n6. Frau, 23. Merkt sich Adressen.\n7. Mann, 26. Wartet auf seinen Bruder, der trage Uniform.“\n\n<i>Darunter:</i> „Begleitet von Sergeant Doyle. Habseligkeiten im Südfeld vergraben.“
+quest.names_things.title	Fremde Sachen
+quest.names_things.desc	Die Sachen der Flüchtlinge wurden im südlichen Minenfeld des Sektors vergraben. Nora hat eine Sonde gebaut: Sie piept schneller, je näher du bist, und der Balken oben wächst. Siehst du lockere Erde, stell dich darauf und warte. Minen spürt die Sonde nicht, also pass auf, wohin du trittst. Gefundenes bleibt erhalten, du kannst mehrere Raids dafür nutzen.
+quest.names_match.title	Sechs Zeilen
+quest.names_match.desc	Merkmale ohne Namen und Sachen mit Namen. Öffne die Mappe und lege jede Sache zu ihrem Besitzer. Fehler schaden nicht, du kannst beliebig oft tauschen. Die siebte Zeile bleibt vorerst leer.
+quest.names_match.record	<i>Dieselbe Mappe. Nora hat über die schwarzen Balken geschrieben.</i>\n\n„Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen.“\n\n<i>Willy, darunter:</i>\n\n„Sechs Namen. Nora las sie laut vor, langsam, wie bei einem Appell. Bei der siebten Zeile hielt sie inne.\n\nSeine Sachen lagen nicht im Feld. Jemand hat sie nicht vergraben, sondern behalten. In der Mappe hat nur einer einen Nachnamen: Sergeant Doyle.“
+quest.names_welder.title	Der Schweißer
+quest.names_welder.desc	Sergeant Doyle kennt den siebten Namen. Er wollte der Kompanie nicht mehr dienen, und sie sperrten ihn in eine Zelle auf der unteren Ebene, im Ostflügel. Öffne den Riegel und bring Doyle zum Aufzug oder zur Lüftung. Starte keine Generatoren: Bei Licht sieht die Kompanie euch beide. Eine Patrouille mit Lampen geht durch die Gänge, bleib aus den Lichtkegeln.
+quest.names_welder.gift	Scheinwerfer für die Farm: Die nächtliche Horde wird eine Minute früher entdeckt
+quest.names_welder.record	<i>Willys Notiz.</i>\n\n„Doyle hat die Türen der Isolierstation selbst zugeschweißt. Man sagte ihm, unten seien Ärzte und den Leuten werde geholfen. Er fuhr sie selbst hin und sagte jedem: Halte durch, bald lassen sie dich gehen.\n\nDann hörte er es von innen klopfen. Er legte seine Abzeichen auf den Tisch und sagte, er fahre niemanden mehr dorthin.\n\nIch fragte nach dem Siebten. Er schwieg lange. Dann sagte er: Ich nenne den Namen laut, einmal, und die ganze Kompanie soll ihn hören. Dafür braucht er die Lautsprecher im Hauptquartier.“
 comic.industrial_zone.1_1	DIE FABRIK.\nNEUNTE NACHT\nNACH DEM AUSBRUCH.
 comic.industrial_zone.1_2	Tom, mach auf!\nWir sind’s!
 comic.industrial_zone.2_1	Befehl ist Befehl:\nTor schließen,\nniemand geht raus.
@@ -1468,6 +1530,7 @@ ui.attack.report_gentle	Das waren Späher: Am ersten Tag tastet die Horde dich n
 ui.attack.report_ok	Verstanden
 ui.attack.prep	Die Horde steht am Tor! Kampf in {0}
 ui.attack.prep_hint	Stärke der Horde ~{0}, Feuer des Camps {1}. Du kämpfst selbst
+ui.attack.prep_light	Der Scheinwerfer hat die Horde früher entdeckt: +{0} Vorbereitung
 ui.attack.prep_gentle	Nur Späher: Ans Lager gehen sie nicht
 ui.attack.fight	In den Kampf!
 ui.attack.no_raid	Die Horde steht am Tor, du kannst jetzt nicht weg. Wehre sie erst ab
@@ -2445,6 +2508,29 @@ gift.tom_lamp.name	Toms Taschenlampe
 gift.tom_lamp.about	Nachts und unter der Erde leuchtet die Lampe {0}% weiter
 gift.home_run.name	Fahrt nach Hause
 gift.home_run.about	Einmal pro Raid bringt Ethan bis zu {1} Fächer Beute ins Lager, und du bleibst im Raid
+gift.company_radio.name	Funkgerät der Kompanie
+gift.company_radio.about	Bewaffnete näher als {1} m erscheinen auf der Raidkarte
+gift.yard_light.name	Scheinwerfer für die Farm
+gift.yard_light.about	Nächtliche Horde früher entdeckt: eine Minute mehr Vorbereitung
+names.trait_1	Mann, 61. Die Hand zittert. Bittet um Ruhe: Er lauscht dem Ticken
+names.trait_2	Frau, 34. Heiser. Zählt alle durch, damit niemand verloren geht
+names.trait_3	Junge, 17. Bein in Gips. Trommelt mit den Fingern auf die Pritsche, immer im selben Takt
+names.trait_4	Frau, 52. Alte Brandnarben an den Händen. Fragt alle, ob sie gegessen haben
+names.trait_5	Mann, 45. Schläft nur im Sitzen. Kennt jede Straße im Bundesstaat
+names.trait_6	Frau, 23. Merkt sich, wer wo wohnt. Verspricht allen, dass sie ankommt
+names.trait_7	Mann, 26. Narbe über der Braue. Wartet auf seinen Bruder, der trage Uniform
+names.thing_1	Lupe und winziger Schraubendreher im Etui. Gravur: „H. Wallace“
+names.thing_2	Ein Stapel Hefte mit roten Korrekturen. „Klasse von Miss Esther Price“
+names.thing_3	Eine Kassette: „Danny Ortiz, Schlagzeug. Sommer, Probe 3“
+names.thing_4	Ein fettfleckiges Rezeptheft, alles für 300 Portionen. „Gloria Campbell“
+names.thing_5	Thermoskanne und eine an den Falten geklebte Karte. Auf dem Deckel: „Dean Mercer“
+names.thing_6	Eine Tasche mit Briefen, die nie zugestellt wurden. Am Riemen: „Ivy Chen“
+names.who_1	Henry Wallace
+names.who_2	Esther Price
+names.who_3	Danny Ortiz
+names.who_4	Gloria Campbell
+names.who_5	Dean Mercer
+names.who_6	Ivy Chen
 ui.skills.gifts	Geschenke für immer: {0}
 ui.skills.gifts_about	Du bekommst sie für große Quests
 ui.skills.gifts_open	Zeigen
@@ -2569,6 +2655,14 @@ ui.haul.used	Ethan war in diesem Raid schon da
 ui.haul.roof	Hier kommt Ethan nicht hin. Du brauchst freien Himmel
 ui.haul.empty	Nichts zu schicken: Im Rucksack ist keine Beute
 ui.haul.full	Dafür ist im Lager kein Platz. Der Ruf ist nicht verbraucht
+ui.names.open	Mappe öffnen
+ui.names.title	Sechs Zeilen
+ui.names.note	Tippe rechts auf eine Sache, dann links auf eine Zeile: Wem gehört sie? Tippe auf eine belegte Zeile, um die Sache wieder zu nehmen
+ui.names.unknown	Name unbekannt
+ui.names.pick_row	Wem gehört sie? Tippe links auf eine Zeile
+ui.names.filled	Sachen zugeordnet: {0} von {1}
+ui.names.right	Richtige Zeilen: {0} von {1}. Tausch ein paar Sachen
+ui.names.solved	Sechs Namen sind zurück. Den siebten kennt nur Sergeant Doyle
 ui.raid.marta_letter_1	Martha: „Vierzig Leute… Das ist mein Benno. Danke, dass du es mir gesagt hast.“
 ui.raid.marta_letter_2	Martha: „Er ist also nicht im Tunnel? Er ist raus, der Sturkopf. Ich warte.“
 ui.city_letter.title	Bennos Brief

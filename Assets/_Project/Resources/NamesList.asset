@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3cf6e5fbebf4f12877bd81d8dbdd9bf, type: 3}
+  m_Name: NamesList
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Quests.NamesList
+  people:
+  - icon: {fileID: 21300000, guid: 175eb77e6cb356941bc32006a9931f34, type: 3}
+  - icon: {fileID: 21300000, guid: 54109f53ffe98a847ac71cbfb9edc1ba, type: 3}
+  - icon: {fileID: 21300000, guid: bc552e269f1a87a41b72b59bb654be02, type: 3}
+  - icon: {fileID: 21300000, guid: 58f61b4616cff9f4e876b567884e3b59, type: 3}
+  - icon: {fileID: 21300000, guid: 075a1661829462340babd64320db24e2, type: 3}
+  - icon: {fileID: 21300000, guid: 144229a7593adc844a301940d223e816, type: 3}
+  shown: 030000000500000000000000040000000200000001000000i

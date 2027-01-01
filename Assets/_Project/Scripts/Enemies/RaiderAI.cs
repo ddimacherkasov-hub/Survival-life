@@ -83,6 +83,9 @@ namespace SurvivalLife.Enemies
         /// <summary>Видит героя прямо сейчас (а не дерётся с зомби).</summary>
         public bool SeesHero { get; private set; }
 
+        /// <summary>Темно, а в луч его фонаря герой не попал (обход, <see cref="Raid.TorchPatrol"/>): героя не видит, за зомби не гоняется, если не грызут, и своих не зовёт.</summary>
+        public bool Blind { get; set; }
+
         private float Scale => data != null ? data.scale : 1f;
         /// <summary>Корень рейдера — в центре тела (как у зомби: baseOffset = scale), глаза чуть выше.</summary>
         private float EyeHeight => 0.6f * Scale;
@@ -289,7 +292,7 @@ namespace SurvivalLife.Enemies
             phase = CombatPhase.Hide;
             phaseEndTime = Time.time + Random.Range(0.2f, 0.8f); // секунда на реакцию
             agent.isStopped = false;
-            if (wasCalm)
+            if (wasCalm && !Blind)
             {
                 AlertAllies();
             }
@@ -317,7 +320,7 @@ namespace SurvivalLife.Enemies
             lastHurt = Time.time;
             if (state != State.Combat && state != State.Dead)
             {
-                lastSeenPosition = player != null ? player.transform.position : transform.position;
+                lastSeenPosition = player != null && !Blind ? player.transform.position : transform.position;
                 lastSeenTime = Time.time;
                 EnterCombat();
             }
@@ -356,7 +359,7 @@ namespace SurvivalLife.Enemies
             Health best = null;
             float bestDistance = 14f;
             var all = Health.All;
-            for (int i = 0; i < all.Count; i++)
+            for (int i = 0; i < all.Count && !Blind; i++)
             {
                 Health h = all[i];
                 if (h == null || !h.IsAlive || h.Team != Team.Enemy || h.GetComponent<RaiderAI>() != null)
@@ -803,7 +806,7 @@ namespace SurvivalLife.Enemies
 
         private bool CanSee(Health other)
         {
-            if (other == null || data == null)
+            if (other == null || data == null || Blind && other == player)
             {
                 return false;
             }

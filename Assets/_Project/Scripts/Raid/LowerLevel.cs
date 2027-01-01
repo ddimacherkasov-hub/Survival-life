@@ -77,6 +77,8 @@ namespace SurvivalLife.Raid
 
         public bool IsBelow { get; private set; }
         public Bounds Area => area;
+        /// <summary>Группа ламп, которые внизу горят и без тока.</summary>
+        public int AlwaysGroup => alwaysGroup;
         public Way[] Ways => ways;
         /// <summary>Вся сцена под землёй: погоды и времени суток здесь нет.</summary>
         public bool Whole => whole;
