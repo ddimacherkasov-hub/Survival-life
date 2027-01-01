@@ -41934,15 +41934,15 @@ MonoBehaviour:
   netShare: 0.5
   waves:
   - walkers: 12
-    runners: 5
+    runners: 4
     divers: 0
     sides: 0000000002000000i
-    every: 1.1
+    every: 1.3
   - walkers: 13
-    runners: 7
+    runners: 6
     divers: 0
     sides: 0100000000000000i
-    every: 0.95
+    every: 1.1
   - walkers: 16
     runners: 6
     divers: 1

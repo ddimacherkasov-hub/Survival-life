@@ -75,8 +75,8 @@ namespace SurvivalLife.EditorTools
             p.diver = AssetDatabase.LoadAssetAtPath<ZombieAI>("Assets/_Project/Prefabs/P_Zombie_Diver.prefab");
             p.waves = new[]
             {
-                new CityList.EveningWave { walkers = 12, runners = 5, sides = new[] { 0, 2 }, every = 1.1f },
-                new CityList.EveningWave { walkers = 13, runners = 7, sides = new[] { 1, 0 }, every = 0.95f },
+                new CityList.EveningWave { walkers = 12, runners = 4, sides = new[] { 0, 2 }, every = 1.3f },
+                new CityList.EveningWave { walkers = 13, runners = 6, sides = new[] { 1, 0 }, every = 1.1f },
                 new CityList.EveningWave { walkers = 16, runners = 6, divers = 1, sides = new[] { 0, 1, 2 }, every = 1f },
             };
             list.SetupEveningInEditor(p);
