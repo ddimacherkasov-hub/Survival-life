@@ -219,7 +219,8 @@ namespace SurvivalLife.Raid
         private bool NearExit(Vector3 point) =>
             Array.Exists(exits, exit => exit != null && exit.isActiveAndEnabled && Flat(exit.transform.position - point) < FromExit);
 
-        private bool UnderOpenSky(Vector3 point)
+        /// <param name="who">Кто там стоит: себя самого крышей не считать.</param>
+        public bool UnderOpenSky(Vector3 point, Transform who = null)
         {
             foreach (Bounds floor in floors)
             {
@@ -229,7 +230,7 @@ namespace SurvivalLife.Raid
                 }
             }
             return Physics.Raycast(point + Vector3.up * SkyHeight, Vector3.down, out RaycastHit first, SkyHeight + 1f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && first.point.y < point.y + 0.4f;
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && (first.point.y < point.y + 0.4f || who != null && first.transform.IsChildOf(who));
         }
 
         /// <summary>

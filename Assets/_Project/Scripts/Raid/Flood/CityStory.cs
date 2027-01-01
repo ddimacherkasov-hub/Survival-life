@@ -24,6 +24,8 @@ namespace SurvivalLife.Raid
         /// <summary>Письмо Бенно: <see cref="LetterGiven"/> — отдал Марте, <see cref="LetterHidden"/> — сказал, что ничего не нашёл.</summary>
         public const string StatLetter = "city_letter";
         public const int LetterGiven = 1, LetterHidden = 2;
+        /// <summary>«Вечерний рейс»: отстояли лодку, последние с крыш уехали. Список закончен.</summary>
+        public const string StatEvening = "city_evening";
         /// <summary>Сколько сетей просит Лукас.</summary>
         public const int Nets = 3;
         /// <summary>Задание Ады про лодку: есть только у тех, кто оставил воду.</summary>
@@ -32,6 +34,9 @@ namespace SurvivalLife.Raid
 
         /// <summary>Все пятеро из списка: четверо спасены, жетон Бенно найден.</summary>
         public static bool ListDone => Is(StatMarta) && Is(StatLucas) && Is(StatGordon) && Is(StatIrene) && Is(StatBenno);
+
+        /// <summary>Все дома, а последнего рейса ещё не было.</summary>
+        public static bool EveningReady => ListDone && !Is(StatEvening);
 
         private static GameSession Session => GameSession.Instance;
 

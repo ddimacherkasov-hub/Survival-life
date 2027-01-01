@@ -35,6 +35,8 @@ namespace SurvivalLife.Raid
             public bool guard;
             [Tooltip("Гуляет отсюда сюда и обратно (0 — стоит)")]
             public Vector3 walkTo;
+            [Tooltip("Остаётся в бою за лодку («Вечерний рейс»), остальные прячутся")]
+            public bool stays;
         }
 
         private class Figure
@@ -50,7 +52,7 @@ namespace SurvivalLife.Raid
         private const float Loud = 12f;           // плеск, шаги и ближний бой тише
         private const float TalkDistance = 3.6f, LineSeconds = 5.2f, WalkSpeed = 1.15f;
         private const float GateSeconds = 2.4f, GateDepth = 3.2f;
-        private const float GuardReach = 34f, GuardDamage = 40f;
+        private const float GuardReach = 34f, GuardDamage = 40f, BattlePause = 6f; // в бою за лодку часовые берегут патроны: отбивается герой
 
         [SerializeField] private Rect[] roofs = new Rect[0];
         [SerializeField] private Person[] people = new Person[0];
@@ -80,6 +82,8 @@ namespace SurvivalLife.Raid
         public bool IsAngry => Time.time < angryUntil;
         public bool HasHealed => healed;
         public bool IsTalking => talking;
+        /// <summary>Идёт бой за лодку (<see cref="CityList"/>): на шум не злятся, не болтают, лишние прячутся, часовые стреляют реже.</summary>
+        public bool Battle { get; set; }
         /// <summary>Сколько людей на крышах (0 — «Причал» ушёл).</summary>
         public int Count => figures.Count;
         public Transform Ada => chief?.root.transform;
@@ -98,7 +102,7 @@ namespace SurvivalLife.Raid
             gate.gameObject.SetActive(!gone && !CityStory.MetAda);
             farewell.SetActive(gone);
             medic.gameObject.SetActive(!gone);
-            medic.Allowed = () => !healed && !IsAngry && heroHealth != null && heroHealth.Current < heroHealth.Max - 0.5f;
+            medic.Allowed = () => !healed && !Battle && !IsAngry && heroHealth != null && heroHealth.Current < heroHealth.Max - 0.5f;
             medic.Done += Heal;
             if (gone || hero == null)
             {
@@ -159,13 +163,19 @@ namespace SurvivalLife.Raid
         }
 
         /// <summary>Ещё один человек на крышах: спасённый из «Списка Элиаса» (<see cref="CityList"/>). Приходит из <paramref name="from"/> сам, null — уже на месте.</summary>
-        public void Join(Person person, Vector3? from = null)
+        /// <param name="always">Пришёл и на пустые крыши сухого города.</param>
+        public ResidentFigure Join(Person person, Vector3? from = null, bool always = false)
         {
-            if (CityStory.IsDry || hero == null)
+            int before = figures.Count;
+            if (CityStory.IsDry && !always || hero == null)
             {
-                return; // крыши пустые
+                return null; // крыши пустые
             }
             Seat(person);
+            if (figures.Count == before)
+            {
+                return null;
+            }
             Figure one = figures[figures.Count - 1];
             if (from != null)
             {
@@ -173,7 +183,22 @@ namespace SurvivalLife.Raid
                 one.there = true; // сначала к своему месту, потом гулять
             }
             nextLook = 0f;
+            return one.look;
         }
+
+        /// <summary>Дальше человека ведёт тот, кто попросил: уходит с крыш насовсем.</summary>
+        public void Release(ResidentFigure figure)
+        {
+            if (chief != null && chief.look == figure)
+            {
+                chief = null;
+            }
+            figures.RemoveAll(one => one.look == figure);
+            figure.gameObject.SetActive(true);
+        }
+
+        /// <summary>Модель Ады; null — её здесь нет.</summary>
+        public ResidentFigure AdaFigure => chief?.look;
 
         public bool OnRoofs(Vector3 at)
         {
@@ -191,7 +216,7 @@ namespace SurvivalLife.Raid
 
         private void OnNoise(Vector3 position, float radius)
         {
-            if (radius < Loud || figures.Count == 0 || !OnRoofs(position) || Intruder(position, GuardReach) != null)
+            if (Battle || radius < Loud || figures.Count == 0 || !OnRoofs(position) || Intruder(position, GuardReach) != null)
             {
                 return; // тихо, не здесь или отбиваются от зомби: тут не до обид
             }
@@ -260,7 +285,8 @@ namespace SurvivalLife.Raid
                 near = false;
                 foreach (Figure one in figures)
                 {
-                    bool close = Flat(one.root.transform.position - hero.position).sqrMagnitude < shown * shown;
+                    bool close = Flat(one.root.transform.position - hero.position).sqrMagnitude < shown * shown &&
+                                 (!Battle || one == chief || one.who.guard || one.who.stays);
                     if (one.root.activeSelf != close)
                     {
                         one.root.SetActive(close);
@@ -279,7 +305,7 @@ namespace SurvivalLife.Raid
                     Tick(one);
                 }
             }
-            if (chief != null && !talking && Time.time >= chief.nextMove && Flat(chief.root.transform.position - hero.position).magnitude < TalkDistance)
+            if (chief != null && !Battle && !talking && Time.time >= chief.nextMove && Flat(chief.root.transform.position - hero.position).magnitude < TalkDistance)
             {
                 StartCoroutine(Talk());
             }
@@ -354,7 +380,7 @@ namespace SurvivalLife.Raid
             {
                 return;
             }
-            one.nextShot = Time.time + UnityEngine.Random.Range(1.1f, 1.5f);
+            one.nextShot = Time.time + UnityEngine.Random.Range(1.1f, 1.5f) * (Battle ? BattlePause : 1f);
             one.look.Fire(1.1f);
             SoundPlayer.PlayAt("shot_turret", body.position, 0.8f);
             StartCoroutine(Streak(one.look.Barrel, target.transform.position));
@@ -402,7 +428,10 @@ namespace SurvivalLife.Raid
             }
             else
             {
-                yield return Say(Word());
+                if (!CityStory.IsDry) // в сухой город она вернулась только за последними
+                {
+                    yield return Say(Word());
+                }
                 if (!IsAngry)
                 {
                     string list = CityList.AdaWord();
@@ -413,11 +442,14 @@ namespace SurvivalLife.Raid
                 }
             }
             // Пока не отойдёт, второй раз не заговорит
-            while (Flat(chief.root.transform.position - hero.position).magnitude < TalkDistance + 2f)
+            while (chief != null && Flat(chief.root.transform.position - hero.position).magnitude < TalkDistance + 2f)
             {
                 yield return null;
             }
-            chief.nextMove = Time.time + 4f;
+            if (chief != null)
+            {
+                chief.nextMove = Time.time + 4f;
+            }
             talking = false;
         }
 

@@ -14,9 +14,9 @@ namespace SurvivalLife.UI
     /// </summary>
     public class KeysWindow : MonoBehaviour
     {
-        private const int PerColumn = 9;
-        private const float RowStep = 64f;
-        private const float RowHeight = 58f;
+        private const int PerColumn = 10;
+        private const float RowStep = 57f;
+        private const float RowHeight = 52f;
         private const float RowWidth = 640f;
 
         private static Color RowColor => new Color(0.20f, 0.185f, 0.16f, 1f);
@@ -65,7 +65,7 @@ namespace SurvivalLife.UI
             for (int i = 0; i < KeyBindings.Count; i++)
             {
                 int index = i;
-                var position = new Vector2((i / PerColumn - 0.5f) * (RowWidth + 20f), 292f - i % PerColumn * RowStep);
+                var position = new Vector2((i / PerColumn - 0.5f) * (RowWidth + 20f), 300f - i % PerColumn * RowStep);
                 Button row = MenuUi.Button(panel, "Key_" + KeyBindings.IdAt(i), string.Empty, position, new Vector2(RowWidth, RowHeight),
                     () => Wait(index), RowColor);
                 rows[i] = row.GetComponent<Image>();
