@@ -20,148 +20,185 @@ MonoBehaviour:
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 1e3d9b1553d8b9c41968ab4d4ff42d0f, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 303e7d42f8da45f41a7f587741b9f7a8, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 9c8696b93f45d124198fb65f5aa0449d, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: e02c35b59ff4403448749c6b3133514c, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 3f7127ca7d5207a4a9947c6adfaed5e2, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: f9410c4dd5af6244eae8ec082a4b8982, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 639d8e681b00ce34ebf9bc200feb5303, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 6a289fd0fffc6ea499eb66a32e14556b, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: e6a9d88571def22449c5f8e2cb4684c6, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 337fd4f5824abd24e95f443967420488, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 1de8dea33095a07409a81f2fcde652fe, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: f466ef78909afa54d97fb036177fc430, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: f9ebdc932f1b7714e8f21ddccc760fba, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 6a0516d4991571f45a100a71824a17cc, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 0f11af825b4fa7c4f977ca0353c3eda5, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 5e20c0ba418c5f243bba9e00fd8cf45f, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 1ba679d6d2e0510468869730d4c62b49, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: ae9325169b9513c4bb521773dcf81c0c, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: a69a7c3ed9602e04798fa3f016b8d85a, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 4a0809fd8e69346439aa06bb17401661, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: ca21a7cda2ed5894ca7c3ae2bef952eb, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: a8a5c1c03051bf24c844b932a05c0987, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: d652dc15572d32c4ca5deeb31c288ff8, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: eb205caca2a0c8346a17844634b06ab6, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 48c5bf3bd4cf72d44bdbdf5efac8f540, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: cf0c27694ee32514d933c16d2454b68a, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: e9359d4cea82feb4b8bd510c268c03a5, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 87d401b9d4d545443be28e7592943c3b, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 56fa55099c1346978b342fcf7e9330d7, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 624b5d15bc0b5c5488c4ea177f07ae14, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 44c18f259e107a84db1d8cb2339e516e, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: 1e15f8bc517b49c4a8532e8378eebfd6, type: 2}
     picture: {fileID: 2800000, guid: 4c1694d6ed14f244a8fa597f8545f7e8, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: 68516556eba14024baaa682f30d964fd, type: 2}
     picture: {fileID: 2800000, guid: 121829c92cad05e458f92f00a3b6d80e, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: 90e7ba0903bd3504db7a12fddad8decd, type: 2}
     picture: {fileID: 2800000, guid: 4099e80d3c285a64c93ba33301a33e3f, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: 417b8b05f3356d242be7f5312789982b, type: 2}
     picture: {fileID: 2800000, guid: e8aa6c168f4c9fa44a00dc4ad98fb604, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: d9ba227348ca52a4b9e4848f11e3f56e, type: 2}
     picture: {fileID: 2800000, guid: fc9bfd8a69c435b44856d22e6e5e7485, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: cda7db8a5593737459a7222b4ed963b4, type: 2}
     picture: {fileID: 2800000, guid: 6590cdfc4773fab41a7b37ff7c23f57a, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: a8b41464833f82a4bb0b6c6612fa369f, type: 2}
     picture: {fileID: 2800000, guid: 4996de722b0e04349ac7e3ca7b90e4ea, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: d50c0ac0926e16e4db047fdc28879650, type: 2}
     picture: {fileID: 2800000, guid: bb777143a681b294b8836ea96a012fba, type: 3}
     bossLocationId: 
+    laterStat: 
   - zombie: {fileID: 0}
     raider: {fileID: 11400000, guid: 958e6069e07933842815e186ca7db66a, type: 2}
     picture: {fileID: 2800000, guid: ea0b6be198829354ab05051821a2c4c0, type: 3}
     bossLocationId: 
+    laterStat: 
   bosses:
   - zombie: {fileID: 11400000, guid: 580c8f988380045439fcc8b3f3c9d432, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 70643522df07be74c923e16e91a99342, type: 3}
     bossLocationId: junkyard
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 1749aa616f45239419873ad8d18b1388, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: d19ddbb746493f64e8f34d21f125a4b0, type: 3}
     bossLocationId: meat_plant
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 539bfa103f5e6d54eb8f60a311ee060d, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 054a9e1bc643692408ca8f6d85043726, type: 3}
     bossLocationId: hospital
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 9aaf2e7e0e3269b45ba21f6e64ac91ed, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 03fbbf837b7025d48a6d0b4de62b398a, type: 3}
     bossLocationId: oil_depot
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 2b8de2af04282b945a4bcdb892229a68, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: b975d56ae55235843b6eb1c5f3a0f098, type: 3}
     bossLocationId: treatment_plant
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 628662402daf6094997207d065501b19, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: a0ae668198f19944481a586afc7945b6, type: 3}
     bossLocationId: raider_camp
+    laterStat: 
   - zombie: {fileID: 11400000, guid: e9f1cb0f2e4fc6f47bf3311dae6b5f4d, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: b20418ba90cab7d408435e2dc919ad4b, type: 3}
     bossLocationId: amusement_park
+    laterStat: 
   - zombie: {fileID: 11400000, guid: ebe81d1686ab04d49a3a4529cbc7dddf, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: fca5f6dc7b528b94384af61cccd92299, type: 3}
     bossLocationId: industrial_zone
+    laterStat: 
   - zombie: {fileID: 11400000, guid: e08607e32024f3849a46332ecffc0d23, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: b639e25fc5752f74999693d527c8195d, type: 3}
     bossLocationId: military_sector
+    laterStat: names_read
   - zombie: {fileID: 11400000, guid: 502b0dea059ba9e478885024104c2b95, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: 855493b2b622fb24b8ea65849698224e, type: 3}
     bossLocationId: flooded_city
+    laterStat: 
   - zombie: {fileID: 11400000, guid: ed1592f2006327a438b5908d42046567, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: a111b9d8b9362604095955610d4e4e6b, type: 3}
     bossLocationId: flooded_city
+    laterStat: 
   - zombie: {fileID: 11400000, guid: 387ab62b79b5727438fba173e5d5d253, type: 2}
     raider: {fileID: 0}
     picture: {fileID: 2800000, guid: ebd470289ef727d41b456996d07b09d7, type: 3}
     bossLocationId: science_complex
+    laterStat: 

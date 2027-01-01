@@ -151,6 +151,7 @@ namespace SurvivalLife.EditorTools
             }
             used.UnionWith(new[] { "whip", "grab", "bite", "spit", "chorus", "lunge", "stun", "drink", "head", "hale", "crawl" }.Select(s => "boss_eight_" + s));
             used.UnionWith(new[] { "flare_shot", "boat_horn", "dock_bell", "flood_rush", "net_pull", "pipe_knock", "probe_beep" }); // «Список Элиаса», щуп «Семи имён»
+            used.UnionWith(new[] { "truck_start", "truck_stall", "truck_horn", "apc_horn", "gate_big", "barricade_drag", "wagon_knock", "mic_on", "call_name", "weapon_drop", "lamp_on", "guard_whistle", "tag_chain" }); // «Ночная смена» и «Семь имён»
             string[] missing = used.Where(id => library.Find(id) == null).ToArray();
             if (missing.Length > 0)
             {
@@ -302,6 +303,14 @@ namespace SurvivalLife.EditorTools
                 case "boat_horn": case "dock_bell": case "flood_rush": Set(cue, 0.8f, 12f, 60f, 1f, 1, 25); cue.pitch = Vector2.one; break;
                 case "pipe_knock": Set(cue, 0.75f, 7f, 32f, 1f, 1, 40); break; // по нему ищут Лукаса
                 case "probe_beep": Set(cue, 0.5f, 8f, 30f, 0f, 2, 40); cue.pitch = Vector2.one; break; // высоту задаёт щуп
+                case "truck_horn": case "apc_horn": case "gate_big": case "mic_on": case "call_name": Set(cue, 0.85f, 12f, 60f, 1f, 1, 25); cue.pitch = Vector2.one; break;
+                case "truck_start": case "truck_stall": case "barricade_drag": Set(cue, 0.8f, 9f, 45f, 0.5f, 1, 35); cue.pitch = new Vector2(0.97f, 1.03f); break;
+                case "guard_whistle": Set(cue, 0.7f, 9f, 40f, 1.5f, 1, 30); cue.pitch = new Vector2(0.96f, 1.04f); break;
+                case "wagon_knock": Set(cue, 0.7f, 5f, 22f, 1f, 1, 45); break; // три ровных удара: там люди
+                case "weapon_drop": Set(cue, 0.7f, 6f, 30f, 0.1f, 3, 60); break;
+                case "lamp_on": Set(cue, 0.6f, 12f, 60f, 1f, 1, 60); cue.pitch = Vector2.one; break;
+                case "tag_chain": cue.spatial = false; cue.volume = 0.6f; cue.cooldown = 0.3f; cue.maxVoices = 1; break;
+                case "loop_truck": Set(cue, 0.55f, 6f, 45f, 0f, 1, 80); break;
                 case "loop_boat": Set(cue, 0.55f, 6f, 48f, 0f, 1, 90); break;
                 case "supply_land": cue.volume = 1f; cue.minDistance = 10f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "zombie_alert": cue.cooldown = 0.35f; cue.priority = 90; break;

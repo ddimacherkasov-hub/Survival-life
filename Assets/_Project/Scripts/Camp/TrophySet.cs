@@ -15,6 +15,10 @@ namespace SurvivalLife.Camp
         public Texture2D picture;
         public string nameKey;
         public string storyKey;
+        [Tooltip("Счётчик, после которого история другая: <storyKey>_later")]
+        public string laterStat;
+
+        public string Story => !string.IsNullOrEmpty(laterStat) && GameSession.Instance.GetStat(laterStat) > 0 ? storyKey + "_later" : storyKey;
     }
 
     /// <summary>

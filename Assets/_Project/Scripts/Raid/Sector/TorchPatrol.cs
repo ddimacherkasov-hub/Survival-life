@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Audio;
 using SurvivalLife.Combat;
 using SurvivalLife.Enemies;
 using UnityEngine;
@@ -234,6 +235,7 @@ namespace SurvivalLife.Raid
                 seen = Mathf.Min(1f, seen + Time.deltaTime / (seesHero ? HeroTime : FriendTime));
                 if (seen >= 1f)
                 {
+                    SoundPlayer.PlayAt("guard_whistle", transform.position);
                     man.Blind = false;
                     man.Alert(lookAt);
                 }

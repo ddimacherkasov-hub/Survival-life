@@ -19,11 +19,13 @@ namespace SurvivalLife.Quests
         public Texture2D picture;
         [Tooltip("Только у боссов: id локации")]
         public string bossLocationId;
+        [Tooltip("Счётчик, после которого заметка другая: diary.<id>.text_later")]
+        public string laterStat;
 
         public string Id => zombie != null ? zombie.id : raider.id;
         public string NameKey => zombie != null ? zombie.nameKey : raider.nameKey;
         /// <summary>Заметка Вилли.</summary>
-        public string TextKey => "diary." + Id + ".text";
+        public string TextKey => "diary." + Id + (!string.IsNullOrEmpty(laterStat) && GameSession.Instance.GetStat(laterStat) > 0 ? ".text_later" : ".text");
         public bool IsBoss => !string.IsNullOrEmpty(bossLocationId);
 
         /// <summary>Сколько таких убито. Босс мог быть побеждён раньше, чем победы стали считать, — тогда 1.</summary>

@@ -860,8 +860,10 @@ tutorial.tip_boss_seven.hint	En las esquinas hay cuatro tableros eléctricos, ca
 tutorial.tip_boss_seven.remind	Ponte junto a un tablero con luz blanca y atrae a Siete al charco
 tutorial.tip_boss_seven.stunned	¡Le dio la corriente! El blindaje no aguanta, ¡dispara!
 diary.boss_seven.text	Lo tenían abajo con un número, no encontré su nombre. Gira las cadenas con tanta fuerza que hace viento: o lejos, o pegado a él. Lanza puertas, pero tras una puerta también te cubres. El agua junto a los tableros y el interruptor, eso lo vence. Cuando se va la luz, sigo las chispas.
+diary.boss_seven.text_later	Martin Doyle, veintiséis años. Esperaba a su hermano allí abajo, y lo tenían con un número. Gira las cadenas con tanta fuerza que hace viento: o lejos, o pegado a él. Lanza puertas, pero tras una puerta también te cubres. El agua junto a los tableros y el interruptor, eso lo vence. Cuando se va la luz, sigo las chispas.
 trophy.military_sector.name	El grillete de Siete
 trophy.military_sector.story	La placa solo tiene un número. Willy buscó mucho un nombre al reverso y no lo encontró.
+trophy.military_sector.story_later	La placa solo tiene un número. En el reverso, Willy grabó un nombre: Martin Doyle.
 item.nail_rifle.name	Rifle de riel “Clavo”
 item.nail_rifle.desc	Un prototipo del nivel inferior. Acumula carga y atraviesa a todos los que estén en línea. Usa celdas de energía.
 ui.weapon.rail	Carga
@@ -983,7 +985,7 @@ ui.raid.convoy_wait	El turno de noche espera en el camión, en el garaje junto a
 ui.raid.convoy_road	Camino al portón
 ui.raid.convoy_meters	En marcha: {0} m hasta la parada
 ui.raid.convoy_waits	El camión espera: acércate
-ui.raid.convoy_stalled	¡Se ha calado! Quítalos y ponte junto a la cabina
+ui.raid.convoy_stalled	¡Se apagó el motor! Quítalos y ponte junto a la cabina
 ui.raid.convoy_left	Quítalos del camión: quedan {0}
 ui.raid.convoy_shields	Barricada: aparta los escudos del camino
 ui.raid.convoy_lock	Abre el portón principal con la llave de Tom
@@ -1008,27 +1010,27 @@ ui.raid.doyle	Doyle
 ui.raid.doyle_bolt	Corres el cerrojo. Chirría
 ui.raid.doyle_bolt_lost	El cerrojo volvió a su sitio. Acércate
 ui.raid.doyle_hint_1	El sargento Doyle está en una celda del ala este. El sitio está marcado en el mapa
-ui.raid.doyle_hint_2	Ve a por él a oscuras. Si arrancas un generador, la Compañía os verá a los dos
+ui.raid.doyle_hint_2	Ve por él a oscuras. Si arrancas un generador, la Compañía los verá a los dos
 ui.raid.doyle_free_1	Doyle: “No eres de la Compañía. Entonces Nora vive. Solo ella sabía que me metieron aquí”
 ui.raid.doyle_free_2	Doyle: “Yo soldé las puertas del aislamiento. Me dijeron que había médicos. Luego oí los golpes”
 ui.raid.doyle_free_3	Doyle: “Tapa la linterna. La patrulla va a empezar. Guía hacia la salida, voy detrás”
-ui.raid.doyle_torch	Patrulla: tres con linternas. Solo ven lo que está en el haz. Muros y sacos lo tapan. Si os ven, derriba al soldado antes de que avise
+ui.raid.doyle_torch	Patrulla: tres con linternas. Solo ven lo que está en el haz. Muros y sacos lo tapan. Si los ven, derriba al soldado antes de que avise
 ui.raid.doyle_seen	¡Han avisado! Sirena. Corre a la salida, Doyle te sigue
-ui.raid.doyle_light	Aquí hay luz, ¡os ven! Sirena. Corre a la salida
+ui.raid.doyle_light	Aquí hay luz, ¡los ven! Sirena. Corre a la salida
 ui.raid.doyle_wait	Espera a Doyle: no puedes subir sin él
 ui.raid.doyle_fell	Doyle está herido en el suelo. Quédate a su lado y se levantará
 ui.raid.doyle_rose	Doyle: “Ya voy. He pasado por cosas peores”
-ui.raid.doyle_left	Doyle se quedó abajo, herido. Vuelve a por él
-ui.raid.doyle_state_quiet	Silencio. Evitad los haces
-ui.raid.doyle_state_beam	¡Estáis en el haz! Ponte tras un muro
-ui.raid.doyle_state_report	¡Os han visto! Derríbalo antes de que avise
+ui.raid.doyle_left	Doyle se quedó abajo, herido. Vuelve por él
+ui.raid.doyle_state_quiet	Silencio. Eviten los haces
+ui.raid.doyle_state_beam	¡Están en el haz! Ponte tras un muro
+ui.raid.doyle_state_report	¡Los vieron! Derríbalo antes de que avise
 ui.raid.doyle_state_run	¡Alarma! Corre al ascensor o a la ventilación
 ui.raid.doyle_state_down	Doyle está herido: quédate a su lado
 ui.raid.doyle_state_far	Doyle se ha quedado atrás. Vuelve con él
 ui.raid.doyle_up_1	Doyle: “Aire. Ya había olvidado cómo huele”
 ui.raid.doyle_up_2	Doyle: “Conozco al séptimo. Diré su nombre en voz alta, una vez, y que lo oiga toda la Compañía”
 ui.raid.doyle_up_3	Doyle: “Me esconderé aquí, no buscan delante de sus narices. Necesito la megafonía del cuartel”
-ui.raid.doyle_up_4	Doyle: “Y llévate el reflector de la torre a la granja. Que de noche alumbre para vosotros, no para ellos”
+ui.raid.doyle_up_4	Doyle: “Y llévate el reflector de la torre a la granja. Que de noche alumbre para ustedes, no para ellos”
 ui.raid.call_mic	Encender la megafonía
 ui.raid.call_wait	Doyle aún no ha llegado. Espéralo junto al puesto
 ui.raid.call_alone	Los nombres debe leerlos Doyle. Se esconde detrás del cuartel
@@ -1047,14 +1049,14 @@ ui.raid.call_name_5	Doyle: “Dean Mercer, cuarenta y cinco. Camionero”
 ui.raid.call_name_6	Doyle: “Ivy Chen, veintitrés. Repartía el correo”
 ui.raid.call_name_7	Doyle: “Martin Doyle. Veintiséis. Mi hermano”
 ui.raid.call_leave_1	Soldado: “Nos dijeron que abajo había médicos… Yo me voy”
-ui.raid.call_leave_2	Soldado: “Diecisiete años… Basta. No disparéis, me voy”
+ui.raid.call_leave_2	Soldado: “Diecisiete años… Basta. No disparen, me voy”
 ui.raid.call_leave_3	Soldado: “Mercer nos traía el pan. Yo no me alisté para esto”
 ui.raid.call_quiet	La sirena calla. La Compañía se va
 ui.raid.call_done_1	Doyle: “Ya está. Ahora los conocen”
 ui.raid.call_done_2	Doyle: “Siempre esperó que yo viniera. Llegué tarde”
 ui.raid.call_done_3	Doyle: “Queda un blindado en el garaje. Lo llevaré a tu puerta”
 ui.raid.call_done	Los siete nombres han sido leídos. En casa, recoge la recompensa en el registro de misiones
-ui.raid.doyle_done	Doyle está a salvo. En casa, recoge la recompensa en el diario de misiones
+ui.raid.doyle_done	Doyle está a salvo. En casa, recoge la recompensa en el registro de misiones
 ui.raid.radio_tip	La Radio de la Compañía captó voces: la gente armada a menos de {0} m sale en el mapa con una mira
 quest.works_signal.title	Señal desde la fábrica
 quest.works_signal.desc	La radio captó una grabación que se repite: “Soy Nora Kane, ingeniera de la fábrica. Nos encerraron desde afuera. Si alguien escucha, venga”. Ve al Distrito Industrial, mira bien y vuelve con vida.
@@ -1087,7 +1089,7 @@ quest.shift_battery.title	Arrancar el camión
 quest.shift_battery.desc	El camión de la Compañía está en el garaje junto al portón principal, pero sin batería. Hay una igual en la subestación, junto al generador. Pesa mucho: con ella en las manos no se corre ni se dispara. Si disparas o golpeas, la sueltas; luego puedes recogerla. Lleva la batería al capó del camión.
 quest.shift_battery.record	<i>Willy, en el garaje.</i>\n\n“La batería encajó como si fuera suya. Ethan me pidió que no arrancara sin él: toda la fábrica oirá el motor.\n\nSolo queda el portón. Su llave está en el manojo de Tom, la más grande. La llevaba cada turno, y cada turno cerraba.\n\nPor una vez, se puede abrir”.
 quest.shift_gate.title	Abrir el portón
-quest.shift_gate.desc	El turno de noche espera en el garaje. Ponte junto a la cabina y Ethan arrancará el motor. El camión solo avanza si estás cerca, y todos lo oyen. Los zombis se agarran a los lados: si son muchos, se cala. La Compañía ha bloqueado la curva, y el portón principal se abre con la llave de Tom. Si mueres, la gente no se pierde: en la próxima incursión el camión volverá a estar en el garaje.
+quest.shift_gate.desc	El turno de noche espera en el garaje. Ponte junto a la cabina y Ethan arrancará el motor. El camión solo avanza si estás cerca, y todos lo oyen. Los zombis se agarran a los lados: si son muchos, el motor se apaga. La Compañía ha bloqueado la curva, y el portón principal se abre con la llave de Tom. Si mueres, la gente no se pierde: en la próxima incursión el camión volverá a estar en el garaje.
 quest.shift_gate.gift	Viaje a casa: una vez por incursión, Ethan lleva botín al almacén
 quest.shift_gate.record	<i>Willy, en el portón principal.</i>\n\n“La llave giró al segundo intento. Durante nueve noches llamaron a este portón y no se abrió ni una vez. Hoy se ha abierto.\n\nGrace pidió parar un minuto. Los nueve callaron. Luego dijo: ‘Gracias, Tom’, y Ethan arrancó.\n\nNo quieren irse lejos. Dicen que la fábrica es grande y que alguien tiene que cuidarla. Vivirán en nuestro puesto.\n\nEthan apuntó la frecuencia. Dijo: cuando vayas cargado, llámame y lo llevo a casa”.
 quest.names_folder.title	La columna tachada
@@ -1096,15 +1098,16 @@ quest.names_folder.gift	Radio de la Compañía: el mapa muestra a la gente armad
 quest.names_folder.record	<i>La carpeta de ingreso. La columna “nombre” está tachada en negro; quedan las señas.</i>\n\n“1. Hombre, 61. Escucha el tictac.\n2. Mujer, 34. Cuenta a todos.\n3. Chico, 17. Tamborilea con los dedos.\n4. Mujer, 52. Pregunta si han comido.\n5. Hombre, 45. Conoce todas las rutas.\n6. Mujer, 23. Memoriza direcciones.\n7. Hombre, 26. Espera a su hermano; dice que va de uniforme”.\n\n<i>Firmado abajo:</i> “Escoltados por el sargento Doyle. Enterrar las pertenencias en el campo sur”.
 quest.names_things.title	Cosas ajenas
 quest.names_things.desc	Enterraron las pertenencias de los refugiados en el campo minado sur del sector. Nora armó una sonda: pita más rápido cuanto más cerca estás, y la barra de arriba crece. Cuando veas tierra suelta, párate encima y espera. La sonda no detecta minas: mira dónde pisas. Lo encontrado se conserva; puedes hacerlo en varias incursiones.
+quest.names_things.record	<i>Willy, por la noche, en casa.</i>\n\n“Seis hoyos pequeños. Una lupa de relojero, cuadernos de escuela, un casete de batería, recetas para trescientas personas, un termo y un mapa, una bolsa de cartas.\n\nNora limpió cada cosa con la manga y la puso junto a la carpeta. Dijo que allí abajo le quitaban todo a la gente, hasta los botones.\n\nRevisé las cartas. Las direcciones todavía se leen. Algún día las repartiremos”.
 quest.names_match.title	Seis líneas
 quest.names_match.desc	Señas sin nombre y cosas con nombre. Abre la carpeta y pon cada cosa junto a su dueño. Equivocarse no cuesta nada, cambia cuanto quieras. La séptima línea seguirá vacía por ahora.
 quest.names_match.record	<i>La misma carpeta. Nora ha escrito sobre las franjas negras.</i>\n\n“Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen”.\n\n<i>Willy, debajo:</i>\n\n“Seis nombres. Nora los leyó en voz alta, despacio, como si pasara lista. En la séptima línea se detuvo.\n\nSus cosas no estaban en el campo. Alguien no las enterró: se las quedó. En la carpeta solo hay una persona con apellido: el sargento Doyle”.
 quest.names_welder.title	El soldador
-quest.names_welder.desc	El sargento Doyle sabe el séptimo nombre. Se negó a servir a la Compañía y lo encerraron en una celda del nivel inferior, en el ala este. Abre el cerrojo y lleva a Doyle al ascensor o a la ventilación. No arranques los generadores: con luz, la Compañía os verá a los dos. Una patrulla con linternas recorre los pasillos, evita los haces.
+quest.names_welder.desc	El sargento Doyle sabe el séptimo nombre. Se negó a servir a la Compañía y lo encerraron en una celda del nivel inferior, en el ala este. Abre el cerrojo y lleva a Doyle al ascensor o a la ventilación. No arranques los generadores: con luz, la Compañía los verá a los dos. Una patrulla con linternas recorre los pasillos, evita los haces.
 quest.names_welder.gift	Reflector en la granja: la horda nocturna se ve un minuto antes
-quest.names_welder.record	<i>Nota de Willy.</i>\n\n“Doyle soldó él mismo las puertas del aislamiento. Le dijeron que abajo había médicos y que ayudarían a la gente. Los llevó él mismo y a cada uno le decía: aguanta, pronto te dejarán ir.\n\nLuego oyó golpes desde dentro. Dejó los galones sobre la mesa y dijo que no llevaría a nadie más allí.\n\nLe pregunté por el séptimo. Calló mucho rato. Dijo: diré el nombre en voz alta, una vez, y lo oirá toda la Compañía. Para eso necesita la megafonía del cuartel.”
+quest.names_welder.record	<i>Nota de Willy.</i>\n\n“Doyle soldó él mismo las puertas del aislamiento. Le dijeron que abajo había médicos y que ayudarían a la gente. Los llevó él mismo y a cada uno le decía: aguanta, pronto te dejarán ir.\n\nLuego oyó golpes desde dentro. Dejó los galones sobre la mesa y dijo que no llevaría a nadie más allí.\n\nLe pregunté por el séptimo. Calló mucho rato. Dijo: diré el nombre en voz alta, una vez, y lo oirá toda la Compañía. Para eso necesita la megafonía del cuartel”.
 quest.names_call.title	Pasar lista
-quest.names_call.desc	Falta leer en voz alta los siete nombres. El sargento Doyle espera detrás del cuartel del sector. Llévalo al puesto de megafonía junto a la plaza de armas y no te alejes mientras lee: si te vas, se calla y espera. La Compañía irá a por vosotros con todo, pero después de cada nombre algunos soldados bajarán las armas y se irán. A los que se van no hace falta dispararles.
+quest.names_call.desc	Falta leer en voz alta los siete nombres. El sargento Doyle espera detrás del cuartel del sector. Llévalo al puesto de megafonía junto a la plaza de armas y no te alejes mientras lee: si te vas, se calla y espera. La Compañía irá por ustedes con todo, pero después de cada nombre algunos soldados bajarán las armas y se irán. A los que se van no hace falta dispararles.
 quest.names_call.gift	Blindado: una vez por incursión viene y te lleva a casa con todo el botín
 quest.names_call.record	<i>Nota de Willy.</i>\n\n“Leyó con voz firme, como en la formación. Después del tercer nombre dejaron de disparar desde la plaza. Después del quinto, alguien se quitó el casco y simplemente salió por la puerta.\n\nEl séptimo nombre era el de su hermano. Martin Doyle, veintiséis años. Allí abajo esperaba a un hombre de uniforme y hasta el final creyó que vendría.\n\nEl grillete de mi pared ya no es solo un número. Corté siete placas y las colgué bajo la repisa de la chimenea. Doyle miró la última mucho rato. Luego preguntó si me hacía falta un conductor”.
 comic.industrial_zone.1_1	LA FÁBRICA.\nNOVENA NOCHE\nTRAS EL BROTE.
@@ -2701,6 +2704,7 @@ ui.apc.tip	Blindado: tecla {0}. Una vez por incursión, Doyle viene y te lleva a
 ui.apc.tip_touch	Blindado: botón de llamada en la fila de objetos. Una vez por incursión, Doyle te lleva a casa
 ui.apc.called	Doyle: “Voy para allá”. Espera junto al círculo rojo. Los zombis oyen el motor
 ui.apc.came	El blindado ha llegado. Entra en el círculo verde y a casa
+ui.apc.move	Doyle toca la bocina: estás en medio. Apártate
 ui.apc.held	Hay un jefe cerca. Doyle espera a que acabe la pelea
 ui.apc.again	La pelea ha terminado. Doyle vuelve a estar en camino
 ui.apc.used	Ya has llamado al blindado en esta incursión

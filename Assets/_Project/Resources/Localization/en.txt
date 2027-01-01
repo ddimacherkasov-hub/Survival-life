@@ -2622,7 +2622,7 @@ ui.raid.doyle_hint_2	Fetch him in the dark. Start a generator, and the Company w
 ui.raid.doyle_free_1	Doyle: “You are not Company. So Nora is alive. Only she knew they put me here”
 ui.raid.doyle_free_2	Doyle: “I welded those isolation doors. They told me there were doctors. Then I heard the knocking”
 ui.raid.doyle_free_3	Doyle: “Cover your lamp. The patrol is about to start. Lead the way up, I am behind you”
-ui.raid.doyle_torch	Patrol: three men with torches. They see only what is in the beam. Walls and sandbags block it. If spotted, take the man down before he reports
+ui.raid.doyle_torch	Patrol: three men with flashlights. They see only what is in the beam. Walls and sandbags block it. If spotted, take the man down before he reports
 ui.raid.doyle_seen	They reported it! Sirens. Run for the way up, Doyle will keep up
 ui.raid.doyle_light	The lights are on here, they can see you! Sirens. Run for the way up
 ui.raid.doyle_wait	Wait for Doyle: you cannot go up without him
@@ -2656,8 +2656,8 @@ ui.raid.call_name_4	Doyle: “Gloria Campbell, fifty-two. She fed the whole coun
 ui.raid.call_name_5	Doyle: “Dean Mercer, forty-five. Trucker”
 ui.raid.call_name_6	Doyle: “Ivy Chen, twenty-three. She carried the mail”
 ui.raid.call_name_7	Doyle: “Martin Doyle. Twenty-six. My brother”
-ui.raid.call_leave_1	Soldier: “They told us there were doctors down there… I am leaving”
-ui.raid.call_leave_2	Soldier: “Seventeen… Enough. Don’t shoot, I am leaving”
+ui.raid.call_leave_1	Soldier: “They told us there were doctors down there… I’m leaving”
+ui.raid.call_leave_2	Soldier: “Seventeen… Enough. Don’t shoot, I’m leaving”
 ui.raid.call_leave_3	Soldier: “Mercer used to bring us bread. I never signed up for this”
 ui.raid.call_quiet	The siren goes quiet. The Company is leaving
 ui.raid.call_done_1	Doyle: “That is all. Now they are known”
@@ -2685,32 +2685,33 @@ quest.works_outpost.record	<i>An Iron Company waybill, found by our people in a 
 quest.shift_page.title	The Torn Page
 quest.shift_page.desc	Tom’s log has night one, night five and night nine. He tore out night eight. His keys hang on the key board in the gate office, and his locker is there too: the names are on the doors. Take the keys, find the locker and stand by it.
 quest.shift_page.gift	Tom’s Keys: ordinary and electric stash locks open at once
-quest.shift_page.record	<i>A page from the shift log. Tom Hudson’s handwriting.</i>\n\n"Night eight. Saw tomorrow’s order on the officer’s desk: shut the gates, let nobody out.\n\nI led nine people from the night shift away. Track three, car 3172, the door is bolted from outside. I bring them water after my rounds. In the morning I will fetch a truck and drive them out.\n\nIf you are reading this and not me, then you have the keys. Get them out for me."
+quest.shift_page.record	<i>A page from the shift log. Tom Hudson’s handwriting.</i>\n\n“Night eight. Saw tomorrow’s order on the officer’s desk: shut the gates, let nobody out.\n\nI led nine people from the night shift away. Track three, car 3172, the door is bolted from outside. I bring them water after my rounds. In the morning I will fetch a truck and drive them out.\n\nIf you are reading this and not me, then you have the keys. Get them out for me.”
 quest.shift_wagon.title	Track Three
 quest.shift_wagon.desc	Tom hid nine people from the night shift in car 3172 on track three. Signs with track numbers stand at the crossings; track three is the far one, in the north of the factory. The car numbers are on the sides, and they look alike, so read carefully. The infected are locked in the other cars.
-quest.shift_wagon.record	<i>Willy, the evening after the factory.</i>\n\n"Eight people. Grace, the shift supervisor, keeps them together. Tom brought them water every night, then he stopped coming. They thought he had left without them.\n\nI told them where he stood and what he was holding shut. Grace was silent for a long time.\n\nThey cannot walk out, some are hurt. They need a truck and a driver. They had a driver, Ethan Harper. He went out for water and the Company caught him."
+quest.shift_wagon.record	<i>Willy, the evening after the factory.</i>\n\n“Eight people. Grace, the shift supervisor, keeps them together. Tom brought them water every night, then he stopped coming. They thought he had left without them.\n\nI told them where he stood and what he was holding shut. Grace was silent for a long time.\n\nThey cannot walk out, some are hurt. They need a truck and a driver. They had a driver, Ethan Harper. He went out for water and the Company caught him.”
 quest.shift_driver.title	The Loader
 quest.shift_driver.desc	The shift can’t leave without a driver. The Company is holding Ethan Harper: he hauls barrels in the east of their camp, watched by two men. Come up to the stack from the north and wait for Ethan to step behind it, out of sight. Stand next to him and he will follow you. If you are spotted the alarm goes off, but you can still get him out. Take Ethan to car 3172.
 quest.shift_driver.gift	Tom’s Flashlight: shines farther at night and underground
-quest.shift_driver.record	<i>Willy, by the boxcar.</i>\n\n"Ethan said he had been counting barrels. Two hundred and eleven in all. He says you don’t think while you count.\n\nHe had Tom’s flashlight. Tom gave it to him the night Ethan went for water: ‘Bring it back in the morning.’ The Company never found it, he kept it in his boot.\n\nNow he has given it to me. He said it looks like morning has come."
+quest.shift_driver.record	<i>Willy, by the boxcar.</i>\n\n“Ethan said he had been counting barrels. Two hundred and eleven in all. He says you don’t think while you count.\n\nHe had Tom’s flashlight. Tom gave it to him the night Ethan went for water: ‘Bring it back in the morning.’ The Company never found it, he kept it in his boot.\n\nNow he has given it to me. He said it looks like morning has come.”
 quest.shift_battery.title	Start the Truck
 quest.shift_battery.desc	The Company truck is in the garage by the main gate, but it has no battery. There is one like it at the substation, by the generator. It is heavy: you can’t run or shoot while carrying it. Press fire or melee to drop it, then pick it up again. Carry the battery to the truck’s hood.
-quest.shift_battery.record	<i>Willy, in the garage.</i>\n\n"The battery fits like it was made for it. Ethan asked me not to start her without him: the whole factory will hear that engine.\n\nOnly the gate is left. Its key is on Tom’s ring, the biggest one. He carried it every shift, and every shift he locked up.\n\nJust once, it can be opened."
+quest.shift_battery.record	<i>Willy, in the garage.</i>\n\n“The battery fits like it was made for it. Ethan asked me not to start her without him: the whole factory will hear that engine.\n\nOnly the gate is left. Its key is on Tom’s ring, the biggest one. He carried it every shift, and every shift he locked up.\n\nJust once, it can be opened.”
 quest.shift_gate.title	Open the Gate
 quest.shift_gate.desc	The night shift is waiting in the garage. Stand by the cab and Ethan will start the engine. The truck only moves while you are near, and everyone hears it. Zombies grab its sides: too many and it stalls. The Company has blocked the turn, and the main gate needs Tom’s key. If you die, the people are safe: next raid the truck will be back in the garage.
 quest.shift_gate.gift	Home Run: once per raid Ethan hauls loot to your storage
-quest.shift_gate.record	<i>Willy, at the main gate.</i>\n\n"The key turned on the second try. For nine nights people knocked on this gate, and it never opened once. Today it did.\n\nGrace asked to stop for a minute. All nine of them kept quiet. Then she said, ‘Thank you, Tom,’ and Ethan drove off.\n\nThey don’t want to go far. It’s a big factory, they say, and somebody has to look after it. They will live at our outpost.\n\nEthan wrote down the frequency. He said: when you are loaded up, call me, I’ll take it home."
+quest.shift_gate.record	<i>Willy, at the main gate.</i>\n\n“The key turned on the second try. For nine nights people knocked on this gate, and it never opened once. Today it did.\n\nGrace asked to stop for a minute. All nine of them kept quiet. Then she said, ‘Thank you, Tom,’ and Ethan drove off.\n\nThey don’t want to go far. It’s a big factory, they say, and somebody has to look after it. They will live at our outpost.\n\nEthan wrote down the frequency. He said: when you are loaded up, call me, I’ll take it home.”
 quest.names_folder.title	The Blacked-Out Column
 quest.names_folder.desc	Nora remembered: there were seven people down there, brought from the refugee camp by the checkpoint. The intake folder is in the Company headquarters, on the big desk. Take it and the siren goes off, and the Company runs to headquarters: decide on your way out first.
 quest.names_folder.gift	Company Radio: armed people show up on the raid map
 quest.names_folder.record	<i>The intake folder. The “name” column is blacked out, the descriptions remain.</i>\n\n“1. Man, 61. Listens to the ticking.\n2. Woman, 34. Counts everyone’s heads.\n3. Boy, 17. Taps his fingers.\n4. Woman, 52. Asks if people have eaten.\n5. Man, 45. Knows every road.\n6. Woman, 23. Memorizes addresses.\n7. Man, 26. Waiting for his brother, says he is in uniform.”\n\n<i>Signed below:</i> “Escorted by Sergeant Doyle. Bury the belongings in the south field.”
 quest.names_things.title	Other People’s Things
 quest.names_things.desc	The refugees’ belongings were buried in the sector’s south minefield. Nora built a probe: it beeps faster as you get closer, and the bar at the top grows. When you see loose soil, stand on it and wait. The probe cannot sense mines, so watch your step. What you find is kept, you can take several raids.
+quest.names_things.record	<i>Willy, that evening, at home.</i>\n\n“Six small holes. A watchmaker’s loupe, school notebooks, a cassette of drums, recipes for three hundred, a thermos and a map, a bag of letters.\n\nNora wiped each thing with her sleeve and laid it beside the folder. She said that down there they took everything from people, even their buttons.\n\nI went through the letters. The addresses can still be read. Some day we will deliver them.”
 quest.names_match.title	Six Lines
 quest.names_match.desc	Descriptions without names, and things with names. Open the folder and put each thing next to its owner. Mistakes cost nothing, change them as often as you like. The seventh line stays empty for now.
 quest.names_match.record	<i>The same folder. Nora has written over the black bars.</i>\n\n“Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen.”\n\n<i>Willy, below:</i>\n\n“Six names. Nora read them aloud, slowly, like a roll call. At the seventh line she stopped.\n\nHis things were not in the field. Someone did not bury them, but kept them. Only one person in the folder has a surname: Sergeant Doyle.”
 quest.names_welder.title	The Welder
-quest.names_welder.desc	Sergeant Doyle knows the seventh name. He refused to serve the Company, and they locked him in a cell on the lower level, in the east wing. Pull the bolt and bring Doyle to the lift or the vent. Do not start the generators: with the lights on, the Company will see you both. A patrol with torches walks the corridors, so stay out of the beams.
+quest.names_welder.desc	Sergeant Doyle knows the seventh name. He refused to serve the Company, and they locked him in a cell on the lower level, in the east wing. Pull the bolt and bring Doyle to the lift or the vent. Do not start the generators: with the lights on, the Company will see you both. A patrol with flashlights walks the corridors, so stay out of the beams.
 quest.names_welder.gift	Farm Searchlight: the night horde is spotted a minute earlier
 quest.names_welder.record	<i>Willy’s note.</i>\n\n“Doyle welded the isolation doors himself. They told him there were doctors below and the people would be helped. He drove them there himself and told each one: hold on, they will let you go soon.\n\nThen he heard knocking from inside. He put his stripes on the table and said he would drive no one else down there.\n\nI asked about the seventh. He was silent for a long time. He said: I will speak the name aloud, once, and the whole Company will hear it. For that he needs the loudspeaker at headquarters.”
 quest.names_call.title	Roll Call
@@ -2914,8 +2915,10 @@ tutorial.tip_boss_seven.hint	There are four breakers in the corners, each with a
 tutorial.tip_boss_seven.remind	Stand by a breaker with a white light and lure Seven into the puddle
 tutorial.tip_boss_seven.stunned	The current has him! His armor is down, shoot!
 diary.boss_seven.text	They kept him down here under a number, I never found a name. He swings his chains so hard there is a wind in the hall: stay far or stay close. He throws doors, but a door is good cover. Water by the breakers and the switch, that is what gets him. When the lights go out, I follow the sparks.
+diary.boss_seven.text_later	Martin Doyle, twenty-six. He waited down here for his brother, and they kept him under a number. He swings his chains so hard there is a wind in the hall: stay far or stay close. He throws doors, but a door is good cover. Water by the breakers and the switch, that is what gets him. When the lights go out, I follow the sparks.
 trophy.military_sector.name	Seven's shackle
 trophy.military_sector.story	The tag has only a number. Willy looked long for a name on the back and found none.
+trophy.military_sector.story_later	The tag has only a number. Willy has cut a name into the back: Martin Doyle.
 item.nail_rifle.name	Rail Rifle "Nail"
 item.nail_rifle.desc	A prototype from the lower level. Builds up a charge and pierces everyone in line. Runs on energy cells.
 ui.weapon.rail	Charge
@@ -3215,6 +3218,7 @@ ui.apc.tip	Armored Car: press {0}. Once per raid Doyle comes and takes you home 
 ui.apc.tip_touch	Armored Car: the call button in the item row below. Once per raid Doyle takes you home with your loot
 ui.apc.called	Doyle: “On my way.” Wait by the red circle. Zombies can hear the engine
 ui.apc.came	The armored car is here. Stand in the green circle to go home
+ui.apc.move	Doyle is honking: you are in his way. Step aside
 ui.apc.held	There is a boss nearby. Doyle is waiting for the fight to end
 ui.apc.again	The fight is over. Doyle is on his way again
 ui.apc.used	You have already called the armored car this raid

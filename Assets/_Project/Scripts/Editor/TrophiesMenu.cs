@@ -45,6 +45,7 @@ namespace SurvivalLife.EditorTools
                 picture = Picture(Folder + "icon_" + id + ".png"),
                 nameKey = "trophy." + id + ".name",
                 storyKey = "trophy." + id + ".story",
+                laterStat = id == "military_sector" ? Raid.SevenNames.StatRead : string.Empty, // имя Седьмого узнали
             }).ToList();
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();

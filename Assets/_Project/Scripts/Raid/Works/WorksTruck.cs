@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Audio;
 using SurvivalLife.Combat;
 using SurvivalLife.Core;
 using SurvivalLife.Enemies;
@@ -104,6 +105,10 @@ namespace SurvivalLife.Raid
         /// <summary>Завести (или завести снова).</summary>
         public void StartEngine()
         {
+            if (!engine)
+            {
+                SoundPlayer.PlayAt("truck_start", transform.position);
+            }
             engine = true;
             gripSince = 0f;
             Handles();
@@ -144,6 +149,7 @@ namespace SurvivalLife.Raid
             engine = false;
             now = 0f;
             Now = State.Stalled;
+            SoundPlayer.PlayAt("truck_stall", transform.position);
             Stalled?.Invoke();
         }
 
@@ -239,6 +245,7 @@ namespace SurvivalLife.Raid
                     gripSince = 0f;
                     engine = false;
                     now = 0f;
+                    SoundPlayer.PlayAt("truck_stall", transform.position);
                     Stalled?.Invoke();
                     return State.Stalled;
                 }

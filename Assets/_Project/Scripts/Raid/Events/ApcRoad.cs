@@ -14,8 +14,9 @@ namespace SurvivalLife.Raid
         private const float Cell = 1.5f, HalfWidth = 1.95f, Low = 0.3f;
         private const int Size = 64;                       // 96 на 96 метров
         private const float From = 34f, FromLeast = 25f;   // откуда выезжает: за краем экрана
-        private const float Near = 4f, Far = 15f;          // место посадки от героя
+        private const float Near = 7f, Far = 16f;          // место посадки от героя: ближе машина упрётся в него носом
         private const float FromExit = 10f;                // круги не должны налезать друг на друга
+        private const float Shy = 3.5f, ShyCost = 12f;     // мимо героя: ближе этого едет, только если иначе никак
 
         private static readonly (int x, int z)[] Steps = { (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1) };
 
@@ -159,7 +160,7 @@ namespace SurvivalLife.Raid
                         continue;
                     }
                     int next = Index(x + dx, z + dz);
-                    float price = cost[here] + (dx != 0 && dz != 0 ? 1.414f : 1f);
+                    float price = cost[here] + (dx != 0 && dz != 0 ? 1.414f : 1f) + (Away(At(next)) < Shy ? ShyCost : 0f);
                     if (!done.Contains(next) && (!cost.TryGetValue(next, out float old) || price < old))
                     {
                         cost[next] = price;
@@ -204,8 +205,8 @@ namespace SurvivalLife.Raid
             int steps = Mathf.CeilToInt(Vector3.Distance(a, b) / (Cell * 0.5f));
             for (int i = 0; i <= steps; i++)
             {
-                Vector3 at = (Vector3.Lerp(a, b, i / (float)steps) - hero) / Cell;
-                if (!Clear(Mathf.RoundToInt(at.x) + Size / 2, Mathf.RoundToInt(at.z) + Size / 2))
+                Vector3 point = Vector3.Lerp(a, b, i / (float)steps), at = (point - hero) / Cell;
+                if (Away(point) < Shy || !Clear(Mathf.RoundToInt(at.x) + Size / 2, Mathf.RoundToInt(at.z) + Size / 2))
                 {
                     return false;
                 }

@@ -132,8 +132,7 @@ namespace SurvivalLife.Raid
             map.RemoveMark(microphone.transform);
             StartCoroutine(StandAtMic());
             callHud = EveningHud.Show(() => (read + turn) / NameCount, "ui.raid.call_hud");
-            SoundPlayer.PlayAt("switch_heavy", microphone.transform.position);
-            SoundPlayer.PlayAt("radio", microphone.transform.position);
+            SoundPlayer.PlayAt("mic_on", microphone.transform.position);
             RaidNotice.Show(Loc.Get("ui.raid.call_start"), 6f);
             Gather();
             StartCoroutine(Press());
@@ -159,7 +158,7 @@ namespace SurvivalLife.Raid
                     if (!spoken && turn > (last ? 0.3f : 0f)) // перед седьмым именем молчит
                     {
                         spoken = true;
-                        SoundPlayer.PlayAt("radio", microphone.transform.position, 0.8f);
+                        SoundPlayer.PlayAt("call_name", microphone.transform.position);
                         RaidNotice.Show(Loc.Get("ui.raid.call_name_" + (read + 1)), last ? 7f : 6.5f);
                     }
                     turn += Time.deltaTime / length;

@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Audio;
 using SurvivalLife.Quests;
 using SurvivalLife.Save;
 using UnityEngine;
@@ -183,6 +184,10 @@ namespace SurvivalLife.Camp
                 string record = hit.transform.name == LogModel ? LogQuest : hit.transform.name == TagsModel ? Raid.SevenNames.CallQuest : null;
                 if (record != null)
                 {
+                    if (hit.transform.name == TagsModel)
+                    {
+                        SoundPlayer.Play("tag_chain");
+                    }
                     RecordTouched?.Invoke(record);
                     return;
                 }

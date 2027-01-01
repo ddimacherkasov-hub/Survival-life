@@ -160,3 +160,7 @@
 ## «Семь имён» (01.01.2027)
 
 `probe_beep_1`…`probe_beep_2` (щуп Норы) — чистый синтез. Из сети ничего не бралось.
+
+## Звуки «Ночной смены» и «Семи имён» (01.01.2027)
+
+`truck_start_1`, `truck_stall_1`, `truck_horn_1`, `loop_truck_1`, `gate_big_1`, `barricade_drag_1`, `wagon_knock_1`…`wagon_knock_2`, `guard_whistle_1`, `mic_on_1`, `call_name_1`, `weapon_drop_1`…`weapon_drop_2`, `apc_horn_1`, `lamp_on_1`, `tag_chain_1` — чистый синтез. Из сети ничего не бралось.

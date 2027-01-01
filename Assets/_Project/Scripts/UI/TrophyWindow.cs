@@ -263,7 +263,7 @@ namespace SurvivalLife.UI
             title.resizeTextMinSize = 28;
             title.resizeTextMaxSize = title.fontSize;
             MenuUi.Label(detail, "Boss", BossLine(trophy), 28, TextAnchor.MiddleCenter, new Vector2(0f, -88f), new Vector2(550f, 40f), MenuUi.DimTextColor);
-            MenuUi.Label(detail, "Story", won ? Loc.Get(trophy.storyKey) : Loc.Get("ui.trophies.how"), 30, TextAnchor.UpperCenter,
+            MenuUi.Label(detail, "Story", won ? Loc.Get(trophy.Story) : Loc.Get("ui.trophies.how"), 30, TextAnchor.UpperCenter,
                 new Vector2(0f, -178f), new Vector2(530f, 124f));
             if (won)
             {

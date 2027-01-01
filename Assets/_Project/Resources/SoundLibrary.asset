@@ -262,6 +262,19 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 160
+  - id: apc_horn
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 60ad12b922b831e4bac5e3feb6f29d16, type: 3}
+    volume: 0.85
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
   - id: arc_full
     channel: 2
     clips:
@@ -334,6 +347,19 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 120
+  - id: barricade_drag
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c65cd0cf9144d9a41b2ec974f62a9212, type: 3}
+    volume: 0.8
+    pitch: {x: 0.97, y: 1.03}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 35
   - id: bat_hit
     channel: 2
     clips:
@@ -1351,6 +1377,19 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 90
+  - id: call_name
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c26a986375ff3db4aaa3481036146b51, type: 3}
+    volume: 0.85
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
   - id: car_alarm
     channel: 2
     clips:
@@ -1713,6 +1752,19 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 25
+  - id: gate_big
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 6acd4ea7ad9e54d4a80e4572aa1c9f24, type: 3}
+    volume: 0.85
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
   - id: gate_metal
     channel: 2
     clips:
@@ -1756,6 +1808,19 @@ MonoBehaviour:
     maxVoices: 4
     replaceOldest: 0
     priority: 150
+  - id: guard_whistle
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c61c7461edbad5c48ae3140ecf95665f, type: 3}
+    volume: 0.7
+    pitch: {x: 0.96, y: 1.04}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 40
+    cooldown: 1.5
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 30
   - id: heal
     channel: 2
     clips:
@@ -1875,6 +1940,19 @@ MonoBehaviour:
     maxVoices: 4
     replaceOldest: 0
     priority: 150
+  - id: lamp_on
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 4b730d43db809da4f9980bf0e6541d92, type: 3}
+    volume: 0.6
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 60
   - id: larva_alert
     channel: 2
     clips:
@@ -2010,6 +2088,19 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 100
+  - id: loop_truck
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: b6c506c9b72da1f45a99d629e7db70a1, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 45
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 80
   - id: march
     channel: 2
     clips:
@@ -2023,6 +2114,19 @@ MonoBehaviour:
     maxVoices: 1
     replaceOldest: 0
     priority: 20
+  - id: mic_on
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: e72ad4370ad93764cb59fe4e82a34e5c, type: 3}
+    volume: 0.85
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
   - id: music_base_day
     channel: 1
     clips:
@@ -3138,6 +3242,19 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 80
+  - id: tag_chain
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 63aa2d617974ad6469c68c570ec8505e, type: 3}
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 0
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.3
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 80
   - id: throw
     channel: 2
     clips:
@@ -3165,6 +3282,45 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 90
+  - id: truck_horn
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0e21f41ba930a9a4a9c08f017e90254f, type: 3}
+    volume: 0.85
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
+  - id: truck_stall
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 5d0e13fefa5b1004fa27b9bd44a8367e, type: 3}
+    volume: 0.8
+    pitch: {x: 0.97, y: 1.03}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 35
+  - id: truck_start
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 32b7b2caaa412b24f8eec514bc3ff91b, type: 3}
+    volume: 0.8
+    pitch: {x: 0.97, y: 1.03}
+    spatial: 1
+    minDistance: 9
+    maxDistance: 45
+    cooldown: 0.5
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 35
   - id: ui_back
     channel: 2
     clips:
@@ -3257,6 +3413,34 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 80
+  - id: wagon_knock
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 82f115ed4237b2645816418a20571edd, type: 3}
+    - {fileID: 8300000, guid: 87f80ad7476668a468147aeaa4056cee, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 5
+    maxDistance: 22
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 45
+  - id: weapon_drop
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 550ed66b8c04fed4abf8f15d06c7088d, type: 3}
+    - {fileID: 8300000, guid: 455ed4fde893cc949ad2319d3286d0b1, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 30
+    cooldown: 0.1
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 60
   - id: weapon_swap
     channel: 2
     clips:

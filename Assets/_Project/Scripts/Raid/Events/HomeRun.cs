@@ -139,7 +139,7 @@ namespace SurvivalLife.Raid
                 return;
             }
             SoundPlayer.PlayAt("gate_wood", transform.position, 0.6f, 1.2f);
-            SoundPlayer.PlayAt("boat_horn", transform.position + Vector3.right * 22f, 0.7f, 1.5f); // сигналит издали
+            SoundPlayer.PlayAt("truck_horn", transform.position + Vector3.right * 22f, 0.8f); // сигналит издали
             RaidNotice.Show(Loc.Format("ui.haul.sent", sent), 6f);
             Redraw();
             StartCoroutine(LeaveBundle());

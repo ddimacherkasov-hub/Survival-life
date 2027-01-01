@@ -1,3 +1,4 @@
+using SurvivalLife.Audio;
 using SurvivalLife.Combat;
 using SurvivalLife.Localization;
 using SurvivalLife.Raid;
@@ -64,6 +65,7 @@ namespace SurvivalLife.Enemies
                 return;
             }
             GaveUp = true;
+            SoundPlayer.PlayAt("weapon_drop", transform.position, 1f, 1f, 0.35f);
             SeesHero = false;
             StopAim();
             target = null;

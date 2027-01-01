@@ -60,7 +60,7 @@ namespace SurvivalLife.EditorTools
         private static DiaryEntry Entry(string asset, string location)
         {
             var data = AssetDatabase.LoadAssetAtPath<ZombieData>(Enemies + asset + ".asset");
-            return new DiaryEntry { zombie = data, bossLocationId = location, picture = Portrait(data.id) };
+            return new DiaryEntry { zombie = data, bossLocationId = location, picture = Portrait(data.id), laterStat = data.id == "boss_seven" ? Raid.SevenNames.StatRead : string.Empty };
         }
 
         private static DiaryEntry RaiderEntry(string asset)

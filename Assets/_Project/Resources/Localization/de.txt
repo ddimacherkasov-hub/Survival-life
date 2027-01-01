@@ -577,7 +577,7 @@ quest.stat.shift_wagon_found	Waggon 3172 auf Gleis drei öffnen: {0}/{1}
 quest.stat.shift_driver_saved	Ethan zum Waggon bringen: {0}/{1}
 quest.stat.shift_battery_in	Batterie in den Laster einbauen: {0}/{1}
 quest.stat.shift_gate_open	Nachtschicht durchs Tor bringen: {0}/{1}
-quest.stat.names_folder	Die Aufnahmemappe aus dem Stab holen: {0}/{1}
+quest.stat.names_folder	Die Aufnahmemappe aus dem Hauptquartier holen: {0}/{1}
 quest.stat.names_things	Sachen im südlichen Minenfeld ausgraben: {0}/{1}
 quest.stat.names_known	Sechs Namen zurückgeben: {0}/{1}
 quest.stat.names_doyle	Sergeant Doyle von der unteren Ebene holen: {0}/{1}
@@ -860,8 +860,10 @@ tutorial.tip_boss_seven.hint	In den Ecken sind vier Stromkästen, jeder mit eine
 tutorial.tip_boss_seven.remind	Stell dich an einen Stromkasten mit weißem Licht und lock Sieben in die Pfütze
 tutorial.tip_boss_seven.stunned	Der Strom hat ihn! Die Panzerung hält nicht, schieß!
 diary.boss_seven.text	Sie hielten ihn unten unter einer Nummer, einen Namen fand ich nicht. Er schwingt die Ketten so, dass Wind durch die Halle geht: weit weg oder ganz nah. Er wirft Türen, aber hinter einer Tür hat man Deckung. Wasser an den Stromkästen und der Hebel, das hilft gegen ihn. Geht das Licht aus, folge ich den Funken.
+diary.boss_seven.text_later	Martin Doyle, sechsundzwanzig. Er wartete dort unten auf seinen Bruder, und sie gaben ihm eine Nummer. Er schwingt die Ketten so, dass Wind durch die Halle geht: weit weg oder ganz nah. Er wirft Türen, aber hinter einer Tür hat man Deckung. Wasser an den Stromkästen und der Hebel, das hilft gegen ihn. Geht das Licht aus, folge ich den Funken.
 trophy.military_sector.name	Die Fessel von Sieben
 trophy.military_sector.story	Auf der Marke steht nur eine Nummer. Willy suchte auf der Rückseite lange nach einem Namen und fand keinen.
+trophy.military_sector.story_later	Auf der Marke steht nur eine Nummer. Auf die Rückseite hat Willy einen Namen geritzt: Martin Doyle.
 item.nail_rifle.name	Schienengewehr „Nagel“
 item.nail_rifle.desc	Ein Prototyp von der unteren Ebene. Lädt sich auf und durchschlägt alle in einer Linie. Braucht Energiezellen.
 ui.weapon.rail	Ladung
@@ -932,7 +934,7 @@ ui.raid.works_page_2	„Die Fässer lecken. Zwei aus der Gießerei husten Schwar
 ui.raid.works_page_3	„Sie befahlen mir, das Tor zu schließen. Ich habe es geschlossen“
 ui.raid.truck_started	Der Motor läuft! Der Laster fährt, solange du in der Nähe bist. Gehst du weg, wartet er
 ui.raid.truck_waits	Der Laster steht und wartet. Geh zu ihm zurück
-ui.raid.truck_stalled	Sie hängen am Laster, der Motor ist aus! Vertreib sie und stell dich an die Kabine
+ui.raid.truck_stalled	Sie hängen am Laster, der Motor ist aus! Vertreib sie und stell dich ans Führerhaus
 ui.raid.truck_barricade	Die Kompanie hat die Straße versperrt. Geh zur Barrikade und räum sie weg
 ui.raid.truck_gate	Das Haupttor. Stell dich ans Schloss: Toms Schlüssel passt
 ui.raid.truck_gate_open	Das Tor ist offen. Zum ersten Mal seit der neunten Nacht
@@ -991,7 +993,7 @@ ui.raid.convoy_free_1	Grace: „Neun Nächte haben wir sie klopfen hören … Da
 ui.raid.convoy_free_2	Ethan: „Wir bleiben im Außenposten an der Fabrik. Jemand muss aufpassen“
 ui.raid.convoy_free_3	Ethan: „Voll beladen? Ruf mich über Funk. Ich bring’s heim“
 ui.raid.names_folder_start	Du nimmst die Mappe vom Tisch. Gleich heult die Sirene
-ui.raid.names_folder_1	Die Sirene! Die Kompanie rennt zum Stab. Verschwinde, kämpfen musst du nicht
+ui.raid.names_folder_1	Die Sirene! Die Kompanie rennt zum Hauptquartier. Verschwinde, kämpfen musst du nicht
 ui.raid.names_folder_2	Die Namen sind geschwärzt. Geblieben sind die Merkmale: sieben Zeilen
 ui.raid.names_folder_3	Unten eine Notiz: „Habseligkeiten im Südfeld vergraben. Sergeant Doyle“
 ui.raid.names_field	Nora hat dir eine Sonde mitgegeben. Das südliche Minenfeld ist auf der Karte mit einem Koffer markiert
@@ -1054,7 +1056,7 @@ ui.raid.call_done_1	Doyle: „Das war’s. Jetzt kennt man sie“
 ui.raid.call_done_2	Doyle: „Er hat immer gewartet, dass ich komme. Ich kam zu spät“
 ui.raid.call_done_3	Doyle: „In der Garage steht noch ein Panzerwagen. Ich bringe ihn an dein Tor“
 ui.raid.call_done	Die sieben Namen sind verlesen. Hol dir zu Hause die Belohnung im Auftragsbuch
-ui.raid.doyle_done	Doyle ist in Sicherheit. Hol dir zu Hause die Belohnung im Aufgabenbuch
+ui.raid.doyle_done	Doyle ist in Sicherheit. Hol dir zu Hause die Belohnung im Auftragsbuch
 ui.raid.radio_tip	Das Funkgerät der Kompanie fängt Stimmen auf: Bewaffnete näher als {0} m sind auf der Karte mit einem Fadenkreuz markiert
 quest.works_signal.title	Signal aus der Fabrik
 quest.works_signal.desc	Der Funk fing eine Aufnahme in Dauerschleife auf: „Hier ist Nora Kane, Ingenieurin der Fabrik. Man hat uns von außen eingesperrt. Wer das hört, soll kommen.“ Fahr ins Industriegebiet, sieh dich um und komm lebend zurück.
@@ -1091,11 +1093,12 @@ quest.shift_gate.desc	Die Nachtschicht wartet in der Garage. Stell dich ans Füh
 quest.shift_gate.gift	Fahrt nach Hause: Ethan bringt einmal pro Raid Beute ins Lager
 quest.shift_gate.record	<i>Willy, am Haupttor.</i>\n\n„Beim zweiten Versuch drehte sich der Schlüssel. Neun Nächte lang hat man an dieses Tor geklopft, und nie ging es auf. Heute schon.\n\nGrace bat um eine Minute Halt. Alle neun schwiegen. Dann sagte sie: ‚Danke, Tom‘, und Ethan fuhr los.\n\nWeit weg wollen sie nicht. Die Fabrik ist groß, sagen sie, jemand muss nach ihr sehen. Sie werden in unserem Außenposten wohnen.\n\nEthan hat sich die Frequenz notiert. Wenn du voll beladen bist, ruf mich, sagte er, ich fahre es heim.“
 quest.names_folder.title	Die geschwärzte Spalte
-quest.names_folder.desc	Nora erinnert sich: Unten waren sieben Menschen, gebracht aus dem Flüchtlingslager am Kontrollpunkt. Die Aufnahmemappe liegt im Stab der Kompanie auf dem großen Tisch. Nimmst du sie, heult die Sirene, und die Kompanie rennt zum Stab: Überleg dir vorher, wohin du verschwindest.
+quest.names_folder.desc	Nora erinnert sich: Unten waren sieben Menschen, gebracht aus dem Flüchtlingslager am Kontrollpunkt. Die Aufnahmemappe liegt im Hauptquartier der Kompanie auf dem großen Tisch. Nimmst du sie, heult die Sirene, und die Kompanie rennt zum Hauptquartier: Überleg dir vorher, wohin du verschwindest.
 quest.names_folder.gift	Funkgerät der Kompanie: Die Raidkarte zeigt Bewaffnete
 quest.names_folder.record	<i>Die Aufnahmemappe. Die Spalte „Name“ ist geschwärzt, die Merkmale sind geblieben.</i>\n\n„1. Mann, 61. Lauscht dem Ticken.\n2. Frau, 34. Zählt alle durch.\n3. Junge, 17. Trommelt mit den Fingern.\n4. Frau, 52. Fragt, ob alle gegessen haben.\n5. Mann, 45. Kennt alle Straßen.\n6. Frau, 23. Merkt sich Adressen.\n7. Mann, 26. Wartet auf seinen Bruder, der trage Uniform.“\n\n<i>Darunter:</i> „Begleitet von Sergeant Doyle. Habseligkeiten im Südfeld vergraben.“
 quest.names_things.title	Fremde Sachen
 quest.names_things.desc	Die Sachen der Flüchtlinge wurden im südlichen Minenfeld des Sektors vergraben. Nora hat eine Sonde gebaut: Sie piept schneller, je näher du bist, und der Balken oben wächst. Siehst du lockere Erde, stell dich darauf und warte. Minen spürt die Sonde nicht, also pass auf, wohin du trittst. Gefundenes bleibt erhalten, du kannst mehrere Raids dafür nutzen.
+quest.names_things.record	<i>Willy, am Abend, zu Hause.</i>\n\n„Sechs kleine Löcher. Die Lupe eines Uhrmachers, Schulhefte, eine Kassette mit Schlagzeug, Rezepte für dreihundert Leute, eine Thermoskanne mit Karte, eine Tasche voller Briefe.\n\nNora wischte jedes Ding mit dem Ärmel ab und legte es neben die Mappe. Sie sagte, dort unten nahm man den Leuten alles weg, sogar die Knöpfe.\n\nIch habe die Briefe durchgesehen. Die Adressen kann man noch lesen. Irgendwann tragen wir sie aus.“
 quest.names_match.title	Sechs Zeilen
 quest.names_match.desc	Merkmale ohne Namen und Sachen mit Namen. Öffne die Mappe und lege jede Sache zu ihrem Besitzer. Fehler schaden nicht, du kannst beliebig oft tauschen. Die siebte Zeile bleibt vorerst leer.
 quest.names_match.record	<i>Dieselbe Mappe. Nora hat über die schwarzen Balken geschrieben.</i>\n\n„Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen.“\n\n<i>Willy, darunter:</i>\n\n„Sechs Namen. Nora las sie laut vor, langsam, wie bei einem Appell. Bei der siebten Zeile hielt sie inne.\n\nSeine Sachen lagen nicht im Feld. Jemand hat sie nicht vergraben, sondern behalten. In der Mappe hat nur einer einen Nachnamen: Sergeant Doyle.“
@@ -2701,13 +2704,14 @@ ui.apc.tip	Panzerwagen: Taste {0}. Einmal pro Raid kommt Doyle und fährt dich m
 ui.apc.tip_touch	Panzerwagen: Ruftaste in der Leiste unten. Einmal pro Raid fährt Doyle dich mit der Beute heim
 ui.apc.called	Doyle: „Bin unterwegs.“ Warte am roten Kreis. Zombies hören den Motor
 ui.apc.came	Der Panzerwagen ist da. Stell dich in den grünen Kreis, dann geht es heim
+ui.apc.move	Doyle hupt: Du stehst im Weg. Geh zur Seite
 ui.apc.held	Ein Boss ist in der Nähe. Doyle wartet, bis der Kampf vorbei ist
 ui.apc.again	Der Kampf ist vorbei. Doyle ist wieder unterwegs
 ui.apc.used	Den Panzerwagen hast du in diesem Raid schon gerufen
 ui.apc.roof	Hier kommt der Panzerwagen nicht hin. Du brauchst freien Himmel
 ui.apc.no_place	Hier kommt der Panzerwagen nicht durch. Geh zu einer Straße oder einem größeren Hof
 ui.apc.boss	In der Nähe läuft ein Bosskampf. Doyle kommt erst, wenn er vorbei ist
-ui.apc.boarding	Einsteigen… {0}
+ui.apc.boarding	Einsteigen … {0}
 ui.apc.hud	Panzerwagen unterwegs
 ui.apc.left	Da in {0} s
 ui.names.open	Mappe öffnen

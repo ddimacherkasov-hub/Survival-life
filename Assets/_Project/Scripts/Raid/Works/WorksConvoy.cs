@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using SurvivalLife.Audio;
 using SurvivalLife.Core;
 using SurvivalLife.Localization;
 using SurvivalLife.UI;
@@ -116,6 +117,7 @@ namespace SurvivalLife.Raid
         {
             Now = Stage.Leaving;
             truck.Farewell();
+            SoundPlayer.PlayAt("truck_horn", truck.transform.position, 1f, 1f, 1.2f);
             Freed?.Invoke();
         }
 
@@ -151,6 +153,7 @@ namespace SurvivalLife.Raid
         private IEnumerator ClearWay()
         {
             NoiseEvents.Emit(barricade.transform.position, 30f);
+            SoundPlayer.PlayAt("barricade_drag", barricade.transform.position);
             var from = new Vector3[shields.Length];
             for (int i = 0; i < shields.Length; i++)
             {
@@ -170,6 +173,7 @@ namespace SurvivalLife.Raid
         private IEnumerator OpenGate()
         {
             gate.Open();
+            SoundPlayer.PlayAt("gate_big", gateLock.transform.position);
             GateOpened?.Invoke();
             RaidNotice.Show(Loc.Get("ui.raid.truck_gate_open"), 6f);
             while (!gate.IsWide)

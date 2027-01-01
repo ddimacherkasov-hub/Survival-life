@@ -584,7 +584,7 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
-                    Id = SevenNames.ThingsQuest, DevName = "Семь имён: чужие вещи", File = "Q_Names_2_Things", Kind = QuestKind.Side, Order = 271, Requires = new[] { SevenNames.FolderQuest },
+                    Id = SevenNames.ThingsQuest, DevName = "Семь имён: чужие вещи", File = "Q_Names_2_Things", Kind = QuestKind.Side, Order = 271, Record = true, Requires = new[] { SevenNames.FolderQuest },
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatThings, count = 6, ever = true } },
                     Rewards = new[] { ("armor_plate", 2), ("parts", 20) },
                 },

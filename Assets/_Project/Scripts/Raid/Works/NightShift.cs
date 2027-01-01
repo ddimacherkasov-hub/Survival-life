@@ -32,6 +32,7 @@ namespace SurvivalLife.Raid
         private const string ResourcePath = "NightShift", SceneName = "Raid_Industrial", OldWagon = "Boxcar_";
         private const float LineSeconds = 4.8f, TalkRadius = 5f, TellEvery = 20f, NameRadius = 2.7f;
         private const float DoorTime = 0.9f, DropTime = 0.45f, DropEvery = 0.55f;
+        private const float KnockRadius = 11f, KnockEvery = 6f;
         private const int FoundXp = 120;
 
         [Serializable]
@@ -90,7 +91,7 @@ namespace SurvivalLife.Raid
         private Transform hero, speaker;
         private RaidMap map;
         private bool speaking, ready;
-        private float nextTell;
+        private float nextKnock, nextTell;
 
         /// <summary>Для проверок.</summary>
         public Transform Keys => keys;
@@ -300,6 +301,31 @@ namespace SurvivalLife.Raid
                     RaidNotice.Show(Loc.Format("ui.raid.shift_wagon_try", wagon.number), 3f);
                 }
                 wagon.said = tries;
+            }
+            if (Time.time >= nextKnock)
+            {
+                nextKnock = Time.time + KnockEvery;
+                Knock();
+            }
+        }
+
+        /// <summary>Из ближнего закрытого вагона стучат: смена — три ровных удара, рабочие — вразнобой.</summary>
+        private void Knock()
+        {
+            Wagon near = null;
+            float least = KnockRadius;
+            foreach (Wagon wagon in wagons)
+            {
+                float far = Flat(wagon.spot.transform.position - hero.position).magnitude;
+                if (!wagon.open && far < least)
+                {
+                    least = far;
+                    near = wagon;
+                }
+            }
+            if (near != null)
+            {
+                SoundPlayer.PlayAt(near.dead == 0 ? "wagon_knock" : "far_knock", near.door.position);
             }
         }
 

@@ -24,6 +24,7 @@ namespace SurvivalLife.Raid
     public class ApcCall : MonoBehaviour, IRaidCall
     {
         private const float TipAfter = 27f; // после подсказок ракетницы и «Рейса домой»
+        private const float AskEvery = 5f;
 
         private ApcSettings settings;
         private InputAction action;
@@ -147,7 +148,7 @@ namespace SurvivalLife.Raid
             Vector3 place = road[road.Length - 1];
             MarkPlace(place);
             RaidNotice.Show(Loc.Get("ui.apc.called"), 7f);
-            SoundPlayer.PlayAt("boat_horn", road[0] + (road[0] - place).normalized * 12f, 0.6f, 0.75f); // отвечает издалека
+            SoundPlayer.PlayAt("apc_horn", road[0] + (road[0] - place).normalized * 12f, 0.7f); // отвечает издалека
             float way = 0f;
             for (int i = 1; i < road.Length; i++)
             {
@@ -196,8 +197,16 @@ namespace SurvivalLife.Raid
             bool came = false;
             Car.Arrived += () => came = true;
             Car.Drive(road, settings.pace, settings.noise);
+            float waits = 0f, nextAsk = 0f;
             while (!came)
             {
+                waits = Car.Now == WorksTruck.State.Waiting ? waits + Time.deltaTime : 0f;
+                if (waits > 0.6f && Time.time >= nextAsk)
+                {
+                    nextAsk = Time.time + AskEvery; // герой встал на дороге или прямо в круге
+                    SoundPlayer.PlayAt("apc_horn", Car.transform.position);
+                    RaidNotice.Show(Loc.Get("ui.apc.move"), 4f);
+                }
                 left = Mathf.Max(0.5f, left - Time.deltaTime);
                 ShowHud();
                 yield return null;
@@ -206,7 +215,7 @@ namespace SurvivalLife.Raid
             Motor = null;
             CloseHud();
             Zone.SetClosed(false);
-            SoundPlayer.PlayAt("boat_horn", Car.transform.position, 0.8f, 0.75f);
+            SoundPlayer.PlayAt("apc_horn", Car.transform.position);
             RaidNotice.Show(Loc.Get("ui.apc.came"), 7f);
         }
 

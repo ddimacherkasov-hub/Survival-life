@@ -57,7 +57,7 @@ namespace SurvivalLife.Audio
         private void Awake()
         {
             var player = GetComponent<SoundPlayer>();
-            foreach (string cue in new[] { "loop_fire", "loop_fire", "loop_acid", "loop_generator", "loop_conveyor", "car_alarm", "loop_boat" })
+            foreach (string cue in new[] { "loop_fire", "loop_fire", "loop_acid", "loop_generator", "loop_conveyor", "car_alarm", "loop_boat", "loop_truck" })
             {
                 AudioSource source = player.NewSource("Loop " + cue);
                 source.loop = true;
@@ -244,8 +244,8 @@ namespace SurvivalLife.Audio
                 Offer("loop_generator", power != null && power.IsLoud ? power.transform : null);
             }
             Offer("loop_generator", cityList != null ? cityList.Loud : null);
-            Offer("loop_generator", truck != null && truck.Engine ? truck.transform : null);
-            Offer("loop_generator", apc != null ? apc.Motor : null);
+            Offer("loop_truck", truck != null && truck.Engine ? truck.transform : null);
+            Offer("loop_truck", apc != null ? apc.Motor : null);
             Offer("loop_boat", cityList != null ? cityList.Engine : null);
             foreach (ConveyorBelt belt in conveyors)
             {

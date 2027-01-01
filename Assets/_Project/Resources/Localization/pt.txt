@@ -860,8 +860,10 @@ tutorial.tip_boss_seven.hint	Nos cantos há quatro quadros elétricos, cada um c
 tutorial.tip_boss_seven.remind	Fique junto a um quadro com luz branca e atraia o Sete para a poça
 tutorial.tip_boss_seven.stunned	Ele levou o choque! A blindagem não segura, atire!
 diary.boss_seven.text	Ele ficava lá embaixo com um número, não achei o nome. Gira as correntes com tanta força que faz vento no salão: ou longe, ou colado. Joga portas, mas atrás de uma porta dá para se proteger. Água junto aos quadros e a chave, é isso que o pega. Quando a luz apaga, sigo as faíscas.
+diary.boss_seven.text_later	Martin Doyle, vinte e seis anos. Esperava o irmão lá embaixo, e o mantinham com um número. Gira as correntes com tanta força que faz vento no salão: ou longe, ou colado. Joga portas, mas atrás de uma porta dá para se proteger. Água junto aos quadros e a chave, é isso que o pega. Quando a luz apaga, sigo as faíscas.
 trophy.military_sector.name	A algema do Sete
 trophy.military_sector.story	A plaqueta só tem um número. Willy procurou muito um nome no verso e não achou.
+trophy.military_sector.story_later	A plaqueta só tem um número. No verso, Willy gravou um nome: Martin Doyle.
 item.nail_rifle.name	Rifle de trilho “Prego”
 item.nail_rifle.desc	Um protótipo do nível inferior. Acumula carga e atravessa todos que estiverem em linha. Usa células de energia.
 ui.weapon.rail	Carga
@@ -1089,13 +1091,14 @@ quest.shift_battery.record	<i>Willy, na garagem.</i>\n\n“A bateria encaixou co
 quest.shift_gate.title	Abrir o portão
 quest.shift_gate.desc	O turno da noite espera na garagem. Fique ao lado da cabine e Ethan liga o motor. O caminhão só anda com você por perto, e todo mundo ouve. Os zumbis agarram as laterais: se forem muitos, o motor apaga. A Companhia bloqueou a curva, e o portão principal abre com a chave do Tom. Se você morrer, ninguém se perde: na próxima incursão o caminhão estará de novo na garagem.
 quest.shift_gate.gift	Viagem para casa: uma vez por incursão, Ethan leva saque ao depósito
-quest.shift_gate.record	<i>Willy, no portão principal.</i>\n\n“A chave girou na segunda tentativa. Por nove noites bateram neste portão, e ele não abriu nenhuma vez. Hoje abriu.\n\nGrace pediu para parar um minuto. Os nove ficaram em silêncio. Depois ela disse: ‘Obrigada, Tom’, e Ethan arrancou.\n\nEles não querem ir longe. Dizem que a fábrica é grande e que alguém precisa cuidar dela. Vão morar no nosso posto.\n\nEthan anotou a frequência. Disse: quando estiver carregado, me chame, eu levo para casa”.
+quest.shift_gate.record	<i>Willy, no portão principal.</i>\n\n“A chave girou na segunda tentativa. Por nove noites bateram neste portão, e ele não abriu nenhuma vez. Hoje abriu.\n\nGrace pediu para parar um minuto. Os nove ficaram em silêncio. Depois ela disse: ‘Obrigada, Tom’, e Ethan arrancou.\n\nEles não querem ir longe. Dizem que a fábrica é grande e que alguém precisa cuidar dela. Vão morar no nosso posto.\n\nEthan anotou a frequência. Disse: quando estiver carregado, me chame, eu levo para casa.”
 quest.names_folder.title	A coluna riscada
 quest.names_folder.desc	Nora lembrou: eram sete pessoas lá embaixo, trazidas do campo de refugiados perto do posto de controle. A pasta de entrada está no quartel da Companhia, na mesa grande. Ao pegá-la, a sirene toca e a Companhia corre para o quartel: decida antes por onde sair.
 quest.names_folder.gift	Rádio da Companhia: o mapa mostra pessoas armadas
 quest.names_folder.record	<i>A pasta de entrada. A coluna “nome” está riscada de preto; sobraram as descrições.</i>\n\n“1. Homem, 61. Escuta o tique-taque.\n2. Mulher, 34. Conta todo mundo.\n3. Rapaz, 17. Batuca com os dedos.\n4. Mulher, 52. Pergunta se já comeram.\n5. Homem, 45. Conhece todas as estradas.\n6. Mulher, 23. Decora endereços.\n7. Homem, 26. Espera o irmão; diz que ele usa farda.”\n\n<i>Assinado embaixo:</i> “Escoltados pelo sargento Doyle. Enterrar os pertences no campo sul.”
 quest.names_things.title	Coisas alheias
 quest.names_things.desc	Os pertences dos refugiados foram enterrados no campo minado sul do setor. Nora montou uma sonda: ela apita mais rápido quanto mais perto você está, e a barra no alto cresce. Quando vir terra solta, fique em cima e espere. A sonda não sente minas: olhe onde pisa. O que achar fica guardado; dá para fazer em várias incursões.
+quest.names_things.record	<i>Willy, à noite, em casa.</i>\n\n“Seis buracos pequenos. Uma lupa de relojoeiro, cadernos de escola, uma fita de bateria, receitas para trezentas pessoas, uma garrafa térmica e um mapa, uma bolsa de cartas.\n\nNora limpou cada coisa com a manga e a colocou ao lado da pasta. Disse que lá embaixo tiravam tudo das pessoas, até os botões.\n\nOlhei as cartas uma por uma. Ainda dá para ler os endereços. Um dia vamos entregá-las.”
 quest.names_match.title	Seis linhas
 quest.names_match.desc	Descrições sem nome e coisas com nome. Abra a pasta e ponha cada coisa ao lado do dono. Errar não custa nada, troque quantas vezes quiser. A sétima linha fica vazia por enquanto.
 quest.names_match.record	<i>A mesma pasta. Nora escreveu por cima das faixas pretas.</i>\n\n“Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen.”\n\n<i>Willy, abaixo:</i>\n\n“Seis nomes. Nora leu em voz alta, devagar, como numa chamada. Na sétima linha, parou.\n\nAs coisas dele não estavam no campo. Alguém não as enterrou: ficou com elas. Na pasta só uma pessoa tem sobrenome: o sargento Doyle.”
@@ -2689,7 +2692,7 @@ ui.haul.picked	Espaços marcados: {0} de {1}
 ui.haul.partly	Espaços marcados: {0} de {1}. Pouco espaço no depósito, nem tudo cabe
 ui.haul.send	Enviar
 ui.haul.stay	Agora não
-ui.haul.sent	Ethan: “Estou levando”. Itens a caminho do depósito: {0}
+ui.haul.sent	Ethan: “Estou levando.” Itens a caminho do depósito: {0}
 ui.haul.used	Ethan já veio nesta incursão
 ui.haul.roof	Ethan não chega até aqui. Você precisa de céu aberto
 ui.haul.empty	Nada para enviar: não há saque na mochila
@@ -2701,6 +2704,7 @@ ui.apc.tip	Blindado: tecla {0}. Uma vez por incursão, Doyle vem e leva você pa
 ui.apc.tip_touch	Blindado: botão de chamada na fila de itens. Uma vez por incursão, Doyle leva você para casa
 ui.apc.called	Doyle: “Estou indo.” Espere perto do círculo vermelho. Os zumbis ouvem o motor
 ui.apc.came	O blindado chegou. Fique no círculo verde e vá para casa
+ui.apc.move	Doyle está buzinando: você está no caminho. Saia da frente
 ui.apc.held	Há um chefe por perto. Doyle espera a luta acabar
 ui.apc.again	A luta acabou. Doyle está a caminho de novo
 ui.apc.used	Você já chamou o blindado nesta incursão

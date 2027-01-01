@@ -1,3 +1,4 @@
+using SurvivalLife.Audio;
 using SurvivalLife.Quests;
 using SurvivalLife.Raid;
 using UnityEngine;
@@ -35,6 +36,7 @@ namespace SurvivalLife.Camp
         private Vector3 at = Round[0];
         private int next, step = 1;
         private float glow, nextCheck;
+        private bool? dark;
         private bool has;
 
         /// <summary>Для проверок.</summary>
@@ -88,7 +90,13 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            glow = Mathf.MoveTowards(glow, day != null && day.IsNight ? 1f : 0f, Time.deltaTime);
+            bool night = day != null && day.IsNight;
+            if (night && dark == false)
+            {
+                SoundPlayer.PlayAt("lamp_on", spot.transform.position); // зажёгся при игроке, а не до загрузки
+            }
+            dark = night;
+            glow = Mathf.MoveTowards(glow, night ? 1f : 0f, Time.deltaTime);
             spot.enabled = beam.enabled = glow > 0.01f;
             if (!spot.enabled)
             {
