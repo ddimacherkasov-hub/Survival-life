@@ -576,6 +576,7 @@ quest.stat.shift_night8	Achar a página arrancada na portaria: {0}/{1}
 quest.stat.shift_wagon_found	Abrir o vagão 3172 na via três: {0}/{1}
 quest.stat.shift_driver_saved	Levar Ethan ao vagão: {0}/{1}
 quest.stat.shift_battery_in	Colocar a bateria no caminhão: {0}/{1}
+quest.stat.shift_gate_open	Levar o turno da noite para fora do portão: {0}/{1}
 ui.map.legend.page	Página
 ui.map.legend.tom_keys	Chaves de Tom
 ui.map.legend.track3	Via três
@@ -963,6 +964,20 @@ ui.raid.battery_dropped	Você soltou a bateria. Afaste-se e volte para pegá-la
 ui.raid.battery_plug	Colocando a bateria…
 ui.raid.battery_done_1	A bateria está no lugar, os ponteiros ganharam vida
 ui.raid.battery_done_2	O caminhão está pronto. Não ligue sem o Ethan: a fábrica toda vai ouvir
+ui.raid.convoy_come	Ethan: “Funciona? Então vamos até você. Espere perto do caminhão”
+ui.raid.convoy_ready_1	Grace: “Todos a bordo. Tom sempre dizia: o turno sai junto”
+ui.raid.convoy_ready_2	Ethan: “Fique perto da cabine que eu ligo. Todos vão ouvir, não se afaste”
+ui.raid.convoy_wait	O turno da noite espera no caminhão, na garagem perto do portão principal. Está no mapa
+ui.raid.convoy_road	Caminho até o portão
+ui.raid.convoy_meters	Andando: {0} m até a parada
+ui.raid.convoy_waits	O caminhão espera: chegue mais perto
+ui.raid.convoy_stalled	Apagou! Afaste-os e fique perto da cabine
+ui.raid.convoy_left	Afaste-os do caminhão: faltam {0}
+ui.raid.convoy_shields	Barreira: tire os escudos do caminho
+ui.raid.convoy_lock	Abra o portão principal com a chave do Tom
+ui.raid.convoy_free_1	Grace: “Nove noites ouvindo baterem nele… Obrigada, Tom”
+ui.raid.convoy_free_2	Ethan: “Vamos ficar no posto da fábrica. Alguém precisa cuidar dela”
+ui.raid.convoy_free_3	Ethan: “Está carregado? Me chame no rádio. Eu levo para casa”
 quest.works_signal.title	Sinal da fábrica
 quest.works_signal.desc	O rádio captou uma gravação que se repete: “Aqui é Nora Kane, engenheira da fábrica. Nos trancaram por fora. Se alguém ouvir, venha.” Vá ao Distrito Industrial, olhe em volta e volte vivo.
 quest.works_company.title	A Companhia de Ferro
@@ -993,6 +1008,10 @@ quest.shift_driver.record	<i>Willy, ao lado do vagão.</i>\n\n“Ethan disse que
 quest.shift_battery.title	Ligar o caminhão
 quest.shift_battery.desc	O caminhão da Companhia está na garagem perto do portão principal, mas sem bateria. Há uma igual na subestação, ao lado do gerador. É pesada: com ela nas mãos não dá para correr nem atirar. Ao atirar ou bater, você a solta; depois é só pegar de novo. Leve a bateria até o capô do caminhão.
 quest.shift_battery.record	<i>Willy, na garagem.</i>\n\n“A bateria encaixou como se fosse dele. Ethan pediu para não ligar sem ele: a fábrica inteira vai ouvir o motor.\n\nSó falta o portão. A chave está no molho do Tom, a maior de todas. Ele a levava em todo turno, e em todo turno trancava.\n\nUma vez só, dá para abrir.”
+quest.shift_gate.title	Abrir o portão
+quest.shift_gate.desc	O turno da noite espera na garagem. Fique ao lado da cabine e Ethan liga o motor. O caminhão só anda com você por perto, e todo mundo ouve. Os zumbis agarram as laterais: se forem muitos, o motor apaga. A Companhia bloqueou a curva, e o portão principal abre com a chave do Tom. Se você morrer, ninguém se perde: na próxima incursão o caminhão estará de novo na garagem.
+quest.shift_gate.gift	Viagem para casa: uma vez por incursão, Ethan leva saque ao depósito
+quest.shift_gate.record	<i>Willy, no portão principal.</i>\n\n“A chave girou na segunda tentativa. Por nove noites bateram neste portão, e ele não abriu nenhuma vez. Hoje abriu.\n\nGrace pediu para parar um minuto. Os nove ficaram em silêncio. Depois ela disse: ‘Obrigada, Tom’, e Ethan arrancou.\n\nEles não querem ir longe. Dizem que a fábrica é grande e que alguém precisa cuidar dela. Vão morar no nosso posto.\n\nEthan anotou a frequência. Disse: quando estiver carregado, me chame, eu levo para casa”.
 comic.industrial_zone.1_1	A FÁBRICA.\nNONA NOITE\nAPÓS O SURTO.
 comic.industrial_zone.1_2	Tom, abre!\nSomos nós!
 comic.industrial_zone.2_1	Ordem é ordem:\nfechar os portões,\nninguém sai.
@@ -2424,6 +2443,8 @@ gift.tom_keys.name	Chaves de Tom
 gift.tom_keys.about	Ferro-velho, Frigorífico, Hospital: esconderijos sem chave
 gift.tom_lamp.name	Lanterna do Tom
 gift.tom_lamp.about	À noite e no subsolo a luz vai {0}% mais longe
+gift.home_run.name	Viagem para casa
+gift.home_run.about	Uma vez por incursão, Ethan leva ao depósito até {1} espaços de saque e você continua na zona
 ui.skills.gifts	Presentes para sempre: {0}
 ui.skills.gifts_about	Você os ganha por grandes missões
 ui.skills.gifts_open	Mostrar
@@ -2536,6 +2557,18 @@ ui.flare.fired	Viram o sinal. Um avião está perto, e os zumbis também
 ui.flare.used	É só um sinalizador por incursão, e você já usou
 ui.flare.roof	Aqui ninguém veria o sinal. É preciso céu aberto
 ui.flare.no_place	Aqui não há espaço para a caixa cair. Ache um lugar mais aberto
+ui.haul.tip	Viagem para casa: tecla {0}. Uma vez por incursão, Ethan leva ao depósito até {1} espaços de saque
+ui.haul.tip_touch	O caminhão na fila de itens: uma vez por incursão, Ethan leva ao depósito até {0} espaços de saque
+ui.haul.note	Marque o saque e Ethan o levará ao depósito: até {0} espaços, uma vez por incursão. A incursão continua. O que você trouxe fica com você
+ui.haul.picked	Espaços marcados: {0} de {1}
+ui.haul.partly	Espaços marcados: {0} de {1}. Pouco espaço no depósito, nem tudo cabe
+ui.haul.send	Enviar
+ui.haul.stay	Agora não
+ui.haul.sent	Ethan: “Estou levando”. Itens a caminho do depósito: {0}
+ui.haul.used	Ethan já veio nesta incursão
+ui.haul.roof	Ethan não chega até aqui. Você precisa de céu aberto
+ui.haul.empty	Nada para enviar: não há saque na mochila
+ui.haul.full	Não há espaço no depósito. A chamada não foi gasta
 ui.raid.marta_letter_1	Marta: “Quarenta pessoas… Esse é o meu Benno. Obrigada por me contar.”
 ui.raid.marta_letter_2	Marta: “Então ele não está no túnel? Saiu, aquele teimoso. Vou esperar.”
 ui.city_letter.title	A carta de Benno
@@ -2867,6 +2900,7 @@ ui.keys.see_through	Círculo de visão
 ui.keys.cam_left	Câmera para a esquerda
 ui.keys.cam_right	Câmera para a direita
 ui.keys.flare	Disparar o sinalizador
+ui.keys.haul	Viagem para casa
 ui.layout.hint	Arraste os botões para onde quiser
 ui.layout.overlap	Os botões vermelhos se sobrepõem. Afaste-os ou diminua o tamanho
 ui.layout.done	Pronto

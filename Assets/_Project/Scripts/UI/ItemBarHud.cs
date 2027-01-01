@@ -29,7 +29,7 @@ namespace SurvivalLife.UI
         private static Color SelectedColor => new Color(0.62f, 0.42f, 0.12f, 0.95f);
         private static Color EmptyCountColor => new Color(1f, 0.45f, 0.35f);
 
-        private enum Group { Ammo, Throwable, Heal, Flare }
+        private enum Group { Ammo, Throwable, Heal, Flare, Haul }
 
         private class Cell
         {
@@ -126,7 +126,7 @@ namespace SurvivalLife.UI
 
         private void MarkDirty() => dirty = true;
 
-        /// <summary>Собрать ряд заново: ракетницу дали или уже пустили.</summary>
+        /// <summary>Собрать ряд заново: подарок дали или уже потратили.</summary>
         public void Redraw() => dirty = true;
 
         // От здоровья зависит, чем вылечит кнопка
@@ -194,7 +194,11 @@ namespace SurvivalLife.UI
             }
             if (shooter.TryGetComponent(out Raid.FlareGun flare))
             {
-                AddFlare(flare);
+                AddGift(Group.Flare, flare.Icon, flare.Used, "flare");
+            }
+            if (shooter.TryGetComponent(out Raid.HomeRun haul))
+            {
+                AddGift(Group.Haul, haul.Icon, haul.Used, "haul");
             }
             Place();
             AnnounceChange(ammo);
@@ -245,16 +249,16 @@ namespace SurvivalLife.UI
             cell.Rect.gameObject.SetActive(true);
         }
 
-        /// <summary>Ракетница Элиаса: не вещь, а подарок, поэтому ячейка особая. Одна ракета за рейд.</summary>
-        private void AddFlare(Raid.FlareGun flare)
+        /// <summary>Ракетница Элиаса и «Рейс домой»: не вещи, а подарки, поэтому ячейки особые. Каждый — раз за рейд.</summary>
+        private void AddGift(Group group, Sprite icon, bool spent, string keyId)
         {
-            AddCell(Group.Flare, null, false, "flare");
+            AddCell(group, null, false, keyId);
             Cell cell = cells[used - 1];
-            cell.Icon.sprite = flare.Icon;
+            cell.Icon.sprite = icon;
             cell.Icon.enabled = true;
-            cell.Icon.color = flare.Used ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
-            cell.Count.text = flare.Used ? "0" : "1";
-            cell.Count.color = flare.Used ? EmptyCountColor : MenuUi.TextColor;
+            cell.Icon.color = spent ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
+            cell.Count.text = spent ? "0" : "1";
+            cell.Count.color = spent ? EmptyCountColor : MenuUi.TextColor;
         }
 
         /// <summary>Ряд — по центру экрана; с экранными кнопками — чуть в сторону стика, чтобы не лечь под «Удар».</summary>
@@ -312,6 +316,9 @@ namespace SurvivalLife.UI
                     break;
                 case Group.Flare when shooter.TryGetComponent(out Raid.FlareGun flare):
                     flare.TryFire();
+                    break;
+                case Group.Haul when shooter.TryGetComponent(out Raid.HomeRun haul):
+                    haul.TryCall();
                     break;
                 case Group.Heal when heal != null:
                     heal.UseItem(cell.Item);

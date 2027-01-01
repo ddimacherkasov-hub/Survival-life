@@ -40,3 +40,6 @@ MonoBehaviour:
   - id: tom_lamp
     questId: shift_driver
     value: 0.33333334
+  - id: home_run
+    questId: shift_gate
+    value: 6

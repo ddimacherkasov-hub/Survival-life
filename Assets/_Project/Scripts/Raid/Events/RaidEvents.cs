@@ -222,6 +222,14 @@ namespace SurvivalLife.Raid
         private bool NearExit(Vector3 point) =>
             Array.Exists(exits, exit => exit != null && exit.isActiveAndEnabled && Flat(exit.transform.position - point) < FromExit);
 
+        /// <summary>Над героем открытое небо: не дом, не навес и не подземелье (ракетница, «Рейс домой»).</summary>
+        public static bool SkyAbove(Transform hero)
+        {
+            var raid = FindAnyObjectByType<RaidEvents>();
+            var below = FindAnyObjectByType<LowerLevel>();
+            return raid != null && (below == null || !below.IsBelow) && raid.UnderOpenSky(hero.position + Vector3.down * hero.position.y, hero);
+        }
+
         /// <param name="who">Кто там стоит: себя самого крышей не считать.</param>
         public bool UnderOpenSky(Vector3 point, Transform who = null)
         {

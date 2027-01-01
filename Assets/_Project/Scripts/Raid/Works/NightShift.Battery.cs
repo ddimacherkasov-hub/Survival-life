@@ -56,6 +56,7 @@ namespace SurvivalLife.Raid
             RaidXp.ReportXp(FoundXp);
             SoundPlayer.PlayAt("switch_heavy", hood.transform.position);
             StartCoroutine(Lines("ui.raid.battery_done_1", "ui.raid.battery_done_2"));
+            StartGate(true);
         }
 
 #if UNITY_EDITOR

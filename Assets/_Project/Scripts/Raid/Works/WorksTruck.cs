@@ -135,6 +135,15 @@ namespace SurvivalLife.Raid
             }
         }
 
+        /// <summary>Заглох сейчас же: у открытых ворот его облепили.</summary>
+        public void Choke()
+        {
+            engine = false;
+            now = 0f;
+            Now = State.Stalled;
+            Stalled?.Invoke();
+        }
+
         /// <summary>Ворота открыты: уезжает сам, герой больше не нужен.</summary>
         public void Farewell()
         {

@@ -576,6 +576,7 @@ quest.stat.shift_night8	Die herausgerissene Seite im Pförtnerhaus finden: {0}/{
 quest.stat.shift_wagon_found	Waggon 3172 auf Gleis drei öffnen: {0}/{1}
 quest.stat.shift_driver_saved	Ethan zum Waggon bringen: {0}/{1}
 quest.stat.shift_battery_in	Batterie in den Laster einbauen: {0}/{1}
+quest.stat.shift_gate_open	Nachtschicht durchs Tor bringen: {0}/{1}
 ui.map.legend.page	Seite
 ui.map.legend.tom_keys	Toms Schlüssel
 ui.map.legend.track3	Gleis drei
@@ -963,6 +964,20 @@ ui.raid.battery_dropped	Batterie fallen gelassen. Geh weg und komm zurück, um s
 ui.raid.battery_plug	Du baust die Batterie ein …
 ui.raid.battery_done_1	Die Batterie sitzt, die Zeiger zucken
 ui.raid.battery_done_2	Der Laster ist bereit. Nicht ohne Ethan starten: Das ganze Werk hört den Motor
+ui.raid.convoy_come	Ethan: „Alles läuft? Dann kommen wir zu dir. Warte am Laster“
+ui.raid.convoy_ready_1	Grace: „Alle sind drauf. Tom sagte immer: Die Schicht geht gemeinsam“
+ui.raid.convoy_ready_2	Ethan: „Stell dich ans Führerhaus, dann starte ich. Alle werden es hören, bleib nah dran“
+ui.raid.convoy_wait	Die Nachtschicht wartet im Laster, in der Garage am Haupttor. Er ist auf der Karte markiert
+ui.raid.convoy_road	Weg zum Tor
+ui.raid.convoy_meters	Fahrt: {0} m bis zum Halt
+ui.raid.convoy_waits	Der Laster wartet: Komm näher
+ui.raid.convoy_stalled	Motor aus! Wehr sie ab und stell dich ans Führerhaus
+ui.raid.convoy_left	Wehr sie vom Laster ab: noch {0}
+ui.raid.convoy_shields	Sperre: Räum die Schilde von der Straße
+ui.raid.convoy_lock	Öffne das Haupttor mit Toms Schlüssel
+ui.raid.convoy_free_1	Grace: „Neun Nächte haben wir sie klopfen hören … Danke, Tom“
+ui.raid.convoy_free_2	Ethan: „Wir bleiben im Außenposten an der Fabrik. Jemand muss aufpassen“
+ui.raid.convoy_free_3	Ethan: „Voll beladen? Ruf mich über Funk. Ich bring’s heim“
 quest.works_signal.title	Signal aus der Fabrik
 quest.works_signal.desc	Der Funk fing eine Aufnahme in Dauerschleife auf: „Hier ist Nora Kane, Ingenieurin der Fabrik. Man hat uns von außen eingesperrt. Wer das hört, soll kommen.“ Fahr ins Industriegebiet, sieh dich um und komm lebend zurück.
 quest.works_company.title	Die Eiserne Kompanie
@@ -993,6 +1008,10 @@ quest.shift_driver.record	<i>Willy, am Waggon.</i>\n\n„Ethan sagt, er hat die 
 quest.shift_battery.title	Den Laster starten
 quest.shift_battery.desc	Der Laster der Kompanie steht in der Garage am Haupttor, aber ohne Batterie. Eine passende steht im Umspannwerk neben dem Generator. Sie ist schwer: Mit ihr in den Händen kannst du weder rennen noch schießen. Schießt oder schlägst du, fällt sie dir vor die Füße, danach hebst du sie wieder auf. Trag die Batterie zur Motorhaube des Lasters.
 quest.shift_battery.record	<i>Willy, in der Garage.</i>\n\n„Die Batterie sitzt wie angegossen. Ethan hat gebeten, nicht ohne ihn zu starten: Den Motor hört das ganze Werk.\n\nBleibt das Tor. Der Schlüssel hängt an Toms Bund, der größte. Er trug ihn jede Schicht bei sich, und jede Schicht schloss er ab.\n\nEin einziges Mal darf man es auch öffnen.“
+quest.shift_gate.title	Das Tor öffnen
+quest.shift_gate.desc	Die Nachtschicht wartet in der Garage. Stell dich ans Führerhaus, dann startet Ethan den Motor. Der Laster fährt nur, solange du in der Nähe bist, und alle hören ihn. Zombies klammern sich an die Seiten: Sind es zu viele, geht er aus. An der Kurve hat die Kompanie eine Sperre errichtet, am Haupttor brauchst du Toms Schlüssel. Stirbst du, geht niemand verloren: Beim nächsten Raid steht der Laster wieder in der Garage.
+quest.shift_gate.gift	Fahrt nach Hause: Ethan bringt einmal pro Raid Beute ins Lager
+quest.shift_gate.record	<i>Willy, am Haupttor.</i>\n\n„Beim zweiten Versuch drehte sich der Schlüssel. Neun Nächte lang hat man an dieses Tor geklopft, und nie ging es auf. Heute schon.\n\nGrace bat um eine Minute Halt. Alle neun schwiegen. Dann sagte sie: ‚Danke, Tom‘, und Ethan fuhr los.\n\nWeit weg wollen sie nicht. Die Fabrik ist groß, sagen sie, jemand muss nach ihr sehen. Sie werden in unserem Außenposten wohnen.\n\nEthan hat sich die Frequenz notiert. Wenn du voll beladen bist, ruf mich, sagte er, ich fahre es heim.“
 comic.industrial_zone.1_1	DIE FABRIK.\nNEUNTE NACHT\nNACH DEM AUSBRUCH.
 comic.industrial_zone.1_2	Tom, mach auf!\nWir sind’s!
 comic.industrial_zone.2_1	Befehl ist Befehl:\nTor schließen,\nniemand geht raus.
@@ -2424,6 +2443,8 @@ gift.tom_keys.name	Toms Schlüsselbund
 gift.tom_keys.about	Schrottplatz, Fleischfabrik, Krankenhaus: Verstecke sofort offen
 gift.tom_lamp.name	Toms Taschenlampe
 gift.tom_lamp.about	Nachts und unter der Erde leuchtet die Lampe {0}% weiter
+gift.home_run.name	Fahrt nach Hause
+gift.home_run.about	Einmal pro Raid bringt Ethan bis zu {1} Fächer Beute ins Lager, und du bleibst im Raid
 ui.skills.gifts	Geschenke für immer: {0}
 ui.skills.gifts_about	Du bekommst sie für große Quests
 ui.skills.gifts_open	Zeigen
@@ -2536,6 +2557,18 @@ ui.flare.fired	Die Leuchtkugel wurde gesehen. Ein Flugzeug ist nah, die Zombies 
 ui.flare.used	Nur eine Leuchtkugel pro Raid, und die hast du schon abgeschossen
 ui.flare.roof	Hier sieht niemand die Leuchtkugel. Du brauchst freien Himmel
 ui.flare.no_place	Hier kann die Kiste nicht landen. Such dir eine freiere Stelle
+ui.haul.tip	Fahrt nach Hause: Taste {0}. Einmal pro Raid bringt Ethan bis zu {1} Fächer Beute ins Lager
+ui.haul.tip_touch	Der Laster in der Leiste unten: Einmal pro Raid bringt Ethan bis zu {0} Fächer Beute ins Lager
+ui.haul.note	Wähle Beute aus, Ethan bringt sie ins Lager: bis zu {0} Fächer, einmal pro Raid. Der Raid geht weiter. Was du mitgebracht hast, bleibt bei dir
+ui.haul.picked	Gewählte Fächer: {0} von {1}
+ui.haul.partly	Gewählte Fächer: {0} von {1}. Im Lager ist wenig Platz, nicht alles passt
+ui.haul.send	Losschicken
+ui.haul.stay	Nicht jetzt
+ui.haul.sent	Ethan: „Nehm ich mit.“ Gegenstände unterwegs ins Lager: {0}
+ui.haul.used	Ethan war in diesem Raid schon da
+ui.haul.roof	Hier kommt Ethan nicht hin. Du brauchst freien Himmel
+ui.haul.empty	Nichts zu schicken: Im Rucksack ist keine Beute
+ui.haul.full	Dafür ist im Lager kein Platz. Der Ruf ist nicht verbraucht
 ui.raid.marta_letter_1	Martha: „Vierzig Leute… Das ist mein Benno. Danke, dass du es mir gesagt hast.“
 ui.raid.marta_letter_2	Martha: „Er ist also nicht im Tunnel? Er ist raus, der Sturkopf. Ich warte.“
 ui.city_letter.title	Bennos Brief
@@ -2867,6 +2900,7 @@ ui.keys.see_through	Durchblick-Kreis
 ui.keys.cam_left	Kamera nach links
 ui.keys.cam_right	Kamera nach rechts
 ui.keys.flare	Leuchtkugel abschießen
+ui.keys.haul	Fahrt nach Hause
 ui.layout.hint	Zieh die Knöpfe, wohin du willst
 ui.layout.overlap	Rote Knöpfe überlappen sich. Zieh sie auseinander oder mach sie kleiner
 ui.layout.done	Fertig

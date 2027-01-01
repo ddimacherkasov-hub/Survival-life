@@ -23,9 +23,14 @@ namespace SurvivalLife.Raid
             Barricade,
             ToGate,
             Gate,
+            /// <summary>Ворота открыты, но грузовик облепили и он заглох.</summary>
+            Choked,
             Leaving,
             Gone,
         }
+
+        private const float ChokeWait = 14f;
+        private const int ChokeGrip = 3;
 
         [SerializeField] private WorksTruck truck;
         [SerializeField] private WorksGate gate;
@@ -49,6 +54,15 @@ namespace SurvivalLife.Raid
         public HoldSpot BarricadeSpot => barricade;
         public HoldSpot GateSpot => gateLock;
 
+        /// <summary>Какую часть дороги до ворот проехали, 0…1.</summary>
+        public float Share => Mathf.Clamp01(truck.Travelled / Mathf.Max(1f, truck.MetersAt(gateStop)));
+        /// <summary>Сколько врагов ещё отбивать у открытых ворот: пока их больше одного, не завестись.</summary>
+        public Func<int> Crowd { get; set; }
+
+        /// <summary>Ключ повернулся, ворота пошли.</summary>
+        public event Action GateOpened;
+        /// <summary>Завёлся у открытых ворот: людей уже не догнать.</summary>
+        public event Action Freed;
         /// <summary>Грузовик уехал за ворота.</summary>
         public event Action Gone;
 
@@ -57,11 +71,11 @@ namespace SurvivalLife.Raid
             wall = barricade.gameObject;
             wall.SetActive(false);
             start.Allowed = () => Now == Stage.Engine;
-            restart.Allowed = () => truck.Now == WorksTruck.State.Stalled && truck.Grip <= 1;
+            restart.Allowed = () => truck.Now == WorksTruck.State.Stalled && truck.Grip <= 1 && (Now != Stage.Choked || Crowd == null || Crowd() <= 1);
             barricade.Allowed = () => Now == Stage.Barricade;
             gateLock.Allowed = () => Now == Stage.Gate;
             start.Done += () => Drive(Stage.ToBarricade, barricadeStop);
-            restart.Done += truck.StartEngine;
+            restart.Done += Restart;
             barricade.Done += () => StartCoroutine(ClearWay());
             gateLock.Done += () => StartCoroutine(OpenGate());
             truck.Stalled += () => RaidNotice.Show(Loc.Get("ui.raid.truck_stalled"), 5f);
@@ -78,6 +92,31 @@ namespace SurvivalLife.Raid
             }
             Now = Stage.Engine;
             wall.SetActive(true);
+        }
+
+        /// <summary>Людей увезли в прошлых рейдах: грузовика нет, ворота стоят открытые.</summary>
+        public void LeftBefore()
+        {
+            truck.gameObject.SetActive(false);
+            gate.Open();
+            Now = Stage.Gone;
+        }
+
+        private void Restart()
+        {
+            if (Now != Stage.Choked)
+            {
+                truck.StartEngine();
+                return;
+            }
+            SetOff();
+        }
+
+        private void SetOff()
+        {
+            Now = Stage.Leaving;
+            truck.Farewell();
+            Freed?.Invoke();
         }
 
         private void Drive(Stage stage, Vector3 stop)
@@ -131,13 +170,25 @@ namespace SurvivalLife.Raid
         private IEnumerator OpenGate()
         {
             gate.Open();
+            GateOpened?.Invoke();
             RaidNotice.Show(Loc.Get("ui.raid.truck_gate_open"), 6f);
             while (!gate.IsWide)
             {
                 yield return null;
             }
-            Now = Stage.Leaving;
-            truck.Farewell();
+            // Толпа бежит на открытые ворота: добежала до бортов — мотор глохнет, перебил её на подходе — едут сразу
+            float until = Time.time + ChokeWait;
+            while (Crowd != null && Crowd() > 1)
+            {
+                if (truck.Grip >= ChokeGrip || Time.time > until)
+                {
+                    Now = Stage.Choked;
+                    truck.Choke();
+                    yield break;
+                }
+                yield return null;
+            }
+            SetOff();
         }
 
         private void Leave()

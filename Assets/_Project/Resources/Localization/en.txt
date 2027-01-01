@@ -1676,6 +1676,7 @@ ui.keys.see_through	See-through circle
 ui.keys.cam_left	Camera left
 ui.keys.cam_right	Camera right
 ui.keys.flare	Fire the flare
+ui.keys.haul	Home Run
 ui.layout.hint	Drag the buttons where you like
 ui.layout.overlap	Red buttons overlap. Move them apart or make the buttons smaller
 ui.layout.done	Done
@@ -2509,6 +2510,7 @@ quest.stat.shift_night8	Find the torn page in the gate office: {0}/{1}
 quest.stat.shift_wagon_found	Open car 3172 on track three: {0}/{1}
 quest.stat.shift_driver_saved	Bring Ethan to the boxcar: {0}/{1}
 quest.stat.shift_battery_in	Fit the battery into the truck: {0}/{1}
+quest.stat.shift_gate_open	Get the night shift out through the gate: {0}/{1}
 ui.map.legend.page	Page
 ui.map.legend.tom_keys	Tom’s keys
 ui.map.legend.track3	Track three
@@ -2566,6 +2568,20 @@ ui.raid.battery_dropped	Battery dropped. Step away and come back to pick it up
 ui.raid.battery_plug	Fitting the battery…
 ui.raid.battery_done_1	The battery is in, the needles twitch to life
 ui.raid.battery_done_2	The truck is ready. Don’t start it without Ethan: the whole factory will hear it
+ui.raid.convoy_come	Ethan: “It works? Then we’re coming to you. Wait by the truck”
+ui.raid.convoy_ready_1	Grace: “Everyone’s aboard. Tom always said: the shift leaves together”
+ui.raid.convoy_ready_2	Ethan: “Stand by the cab and I’ll start her. They’ll all hear it, so stay close”
+ui.raid.convoy_wait	The night shift is waiting in the truck, in the garage by the main gate. It’s on your map
+ui.raid.convoy_road	Road to the gate
+ui.raid.convoy_meters	Rolling: {0} m to the next stop
+ui.raid.convoy_waits	The truck is waiting: come closer
+ui.raid.convoy_stalled	Stalled! Clear them off and stand by the cab
+ui.raid.convoy_left	Clear them off the truck: {0} left
+ui.raid.convoy_shields	Roadblock: pull the shields aside
+ui.raid.convoy_lock	Open the main gate with Tom’s key
+ui.raid.convoy_free_1	Grace: “Nine nights we listened to them knocking… Thank you, Tom”
+ui.raid.convoy_free_2	Ethan: “We’ll stay at the outpost by the factory. Someone has to watch it”
+ui.raid.convoy_free_3	Ethan: “Loaded up? Call me on the radio. I’ll take it home”
 quest.works_signal.title	Signal from the Factory
 quest.works_signal.desc	The radio caught a recording on a loop: "This is Nora Kane, factory engineer. They locked us in from outside. If you can hear this, come." Go to the Industrial District, look around and come back alive.
 quest.works_company.title	The Iron Company
@@ -2596,6 +2612,10 @@ quest.shift_driver.record	<i>Willy, by the boxcar.</i>\n\n"Ethan said he had bee
 quest.shift_battery.title	Start the Truck
 quest.shift_battery.desc	The Company truck is in the garage by the main gate, but it has no battery. There is one like it at the substation, by the generator. It is heavy: you can’t run or shoot while carrying it. Press fire or melee to drop it, then pick it up again. Carry the battery to the truck’s hood.
 quest.shift_battery.record	<i>Willy, in the garage.</i>\n\n"The battery fits like it was made for it. Ethan asked me not to start her without him: the whole factory will hear that engine.\n\nOnly the gate is left. Its key is on Tom’s ring, the biggest one. He carried it every shift, and every shift he locked up.\n\nJust once, it can be opened."
+quest.shift_gate.title	Open the Gate
+quest.shift_gate.desc	The night shift is waiting in the garage. Stand by the cab and Ethan will start the engine. The truck only moves while you are near, and everyone hears it. Zombies grab its sides: too many and it stalls. The Company has blocked the turn, and the main gate needs Tom’s key. If you die, the people are safe: next raid the truck will be back in the garage.
+quest.shift_gate.gift	Home Run: once per raid Ethan hauls loot to your storage
+quest.shift_gate.record	<i>Willy, at the main gate.</i>\n\n"The key turned on the second try. For nine nights people knocked on this gate, and it never opened once. Today it did.\n\nGrace asked to stop for a minute. All nine of them kept quiet. Then she said, ‘Thank you, Tom,’ and Ethan drove off.\n\nThey don’t want to go far. It’s a big factory, they say, and somebody has to look after it. They will live at our outpost.\n\nEthan wrote down the frequency. He said: when you are loaded up, call me, I’ll take it home."
 comic.industrial_zone.1_1	THE FACTORY.\nNINTH NIGHT\nAFTER THE OUTBREAK.
 comic.industrial_zone.1_2	Tom, open up!\nIt's us!
 comic.industrial_zone.2_1	Orders are orders:\nshut the gates,\nlet nobody out.
@@ -2936,6 +2956,8 @@ gift.tom_keys.name	Tom’s Keys
 gift.tom_keys.about	Junkyard, Meat Plant, Hospital: stashes need no key or power
 gift.tom_lamp.name	Tom’s Flashlight
 gift.tom_lamp.about	Your light reaches {0}% farther at night and underground
+gift.home_run.name	Home Run
+gift.home_run.about	Once per raid Ethan hauls up to {1} slots of loot to your storage while you keep raiding
 ui.skills.gifts	Lasting gifts: {0}
 ui.skills.gifts_about	You get them for big quests
 ui.skills.gifts_open	Show
@@ -3048,6 +3070,18 @@ ui.flare.fired	They saw the flare. A plane is close, and so are the zombies
 ui.flare.used	One flare per raid, and you have already used it
 ui.flare.roof	No one would see the flare here. You need open sky
 ui.flare.no_place	There is no room for the crate to land here. Find a more open spot
+ui.haul.tip	Home Run: press {0}. Once per raid Ethan takes up to {1} slots of loot to your storage
+ui.haul.tip_touch	The truck in the item row below: once per raid Ethan takes up to {0} slots of loot to your storage
+ui.haul.note	Pick your loot and Ethan will take it to your storage: up to {0} slots, once per raid. The raid goes on. Whatever you brought stays with you
+ui.haul.picked	Slots picked: {0} of {1}
+ui.haul.partly	Slots picked: {0} of {1}. Storage is tight, not everything will fit
+ui.haul.send	Send
+ui.haul.stay	Not now
+ui.haul.sent	Ethan: “Got it.” Items on their way to storage: {0}
+ui.haul.used	Ethan has already come once this raid
+ui.haul.roof	Ethan can’t reach you here. You need open sky
+ui.haul.empty	Nothing to send: there is no loot in your backpack
+ui.haul.full	No room in storage for this. The call is not spent
 ui.raid.marta_letter_1	Martha: "Forty people… That's my Benno. Thank you for telling me."
 ui.raid.marta_letter_2	Martha: "So he's not in the tunnel? He got out, the stubborn man. I'll wait."
 ui.city_letter.title	Benno's Letter

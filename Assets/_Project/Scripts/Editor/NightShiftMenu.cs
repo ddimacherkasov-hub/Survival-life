@@ -45,6 +45,8 @@ namespace SurvivalLife.EditorTools
             BuildTrack(root.transform, shift);
             BuildCamp(root.transform, shift);
             BuildBattery(root.transform, shift);
+            BuildGateRoad(shift);
+            BuildHomeRun();
             PrefabUtility.SaveAsPrefabAsset(root, Prefab);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();

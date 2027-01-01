@@ -576,6 +576,7 @@ quest.stat.shift_night8	Encontrar la página arrancada en la entrada: {0}/{1}
 quest.stat.shift_wagon_found	Abrir el vagón 3172 en la vía tres: {0}/{1}
 quest.stat.shift_driver_saved	Llevar a Ethan al vagón: {0}/{1}
 quest.stat.shift_battery_in	Poner la batería en el camión: {0}/{1}
+quest.stat.shift_gate_open	Sacar al turno de noche por el portón: {0}/{1}
 ui.map.legend.page	Página
 ui.map.legend.tom_keys	Llaves de Tom
 ui.map.legend.track3	Vía tres
@@ -963,6 +964,20 @@ ui.raid.battery_dropped	Soltaste la batería. Aléjate y vuelve para recogerla
 ui.raid.battery_plug	Colocando la batería…
 ui.raid.battery_done_1	La batería está en su sitio, las agujas cobraron vida
 ui.raid.battery_done_2	El camión está listo. No arranques sin Ethan: lo oirá toda la fábrica
+ui.raid.convoy_come	Ethan: “¿Funciona? Entonces vamos para allá. Espera junto al camión”
+ui.raid.convoy_ready_1	Grace: “Todos arriba. Tom siempre decía: el turno se va junto”
+ui.raid.convoy_ready_2	Ethan: “Ponte junto a la cabina y arranco. Lo oirán todos, no te alejes”
+ui.raid.convoy_wait	El turno de noche espera en el camión, en el garaje junto al portón principal. Está en el mapa
+ui.raid.convoy_road	Camino al portón
+ui.raid.convoy_meters	En marcha: {0} m hasta la parada
+ui.raid.convoy_waits	El camión espera: acércate
+ui.raid.convoy_stalled	¡Se ha calado! Quítalos y ponte junto a la cabina
+ui.raid.convoy_left	Quítalos del camión: quedan {0}
+ui.raid.convoy_shields	Barricada: aparta los escudos del camino
+ui.raid.convoy_lock	Abre el portón principal con la llave de Tom
+ui.raid.convoy_free_1	Grace: “Nueve noches oyendo cómo llamaban… Gracias, Tom”
+ui.raid.convoy_free_2	Ethan: “Nos quedamos en el puesto de la fábrica. Alguien tiene que vigilarla”
+ui.raid.convoy_free_3	Ethan: “¿Vas cargado? Llámame por radio. Lo llevo a casa”
 quest.works_signal.title	Señal desde la fábrica
 quest.works_signal.desc	La radio captó una grabación que se repite: “Soy Nora Kane, ingeniera de la fábrica. Nos encerraron desde afuera. Si alguien escucha, venga”. Ve al Distrito Industrial, mira bien y vuelve con vida.
 quest.works_company.title	La Compañía de Hierro
@@ -993,6 +1008,10 @@ quest.shift_driver.record	<i>Willy, junto al vagón.</i>\n\n“Ethan dijo que co
 quest.shift_battery.title	Arrancar el camión
 quest.shift_battery.desc	El camión de la Compañía está en el garaje junto al portón principal, pero sin batería. Hay una igual en la subestación, junto al generador. Pesa mucho: con ella en las manos no se corre ni se dispara. Si disparas o golpeas, la sueltas; luego puedes recogerla. Lleva la batería al capó del camión.
 quest.shift_battery.record	<i>Willy, en el garaje.</i>\n\n“La batería encajó como si fuera suya. Ethan me pidió que no arrancara sin él: toda la fábrica oirá el motor.\n\nSolo queda el portón. Su llave está en el manojo de Tom, la más grande. La llevaba cada turno, y cada turno cerraba.\n\nPor una vez, se puede abrir”.
+quest.shift_gate.title	Abrir el portón
+quest.shift_gate.desc	El turno de noche espera en el garaje. Ponte junto a la cabina y Ethan arrancará el motor. El camión solo avanza si estás cerca, y todos lo oyen. Los zombis se agarran a los lados: si son muchos, se cala. La Compañía ha bloqueado la curva, y el portón principal se abre con la llave de Tom. Si mueres, la gente no se pierde: en la próxima incursión el camión volverá a estar en el garaje.
+quest.shift_gate.gift	Viaje a casa: una vez por incursión, Ethan lleva botín al almacén
+quest.shift_gate.record	<i>Willy, en el portón principal.</i>\n\n“La llave giró al segundo intento. Durante nueve noches llamaron a este portón y no se abrió ni una vez. Hoy se ha abierto.\n\nGrace pidió parar un minuto. Los nueve callaron. Luego dijo: ‘Gracias, Tom’, y Ethan arrancó.\n\nNo quieren irse lejos. Dicen que la fábrica es grande y que alguien tiene que cuidarla. Vivirán en nuestro puesto.\n\nEthan apuntó la frecuencia. Dijo: cuando vayas cargado, llámame y lo llevo a casa”.
 comic.industrial_zone.1_1	LA FÁBRICA.\nNOVENA NOCHE\nTRAS EL BROTE.
 comic.industrial_zone.1_2	¡Tom, abre!\n¡Somos nosotros!
 comic.industrial_zone.2_1	Órdenes son órdenes:\ncerrar el portón,\nque nadie salga.
@@ -2424,6 +2443,8 @@ gift.tom_keys.name	Llaves de Tom
 gift.tom_keys.about	Desguace, Frigorífico, Hospital: escondites sin llave ni luz
 gift.tom_lamp.name	Linterna de Tom
 gift.tom_lamp.about	De noche y bajo tierra la luz llega un {0}% más lejos
+gift.home_run.name	Viaje a casa
+gift.home_run.about	Una vez por incursión, Ethan lleva al almacén hasta {1} casillas de botín y tú sigues en la zona
 ui.skills.gifts	Regalos para siempre: {0}
 ui.skills.gifts_about	Se reciben por misiones grandes
 ui.skills.gifts_open	Mostrar
@@ -2536,6 +2557,18 @@ ui.flare.fired	Vieron la bengala. Un avión está cerca, y los zombis también
 ui.flare.used	Hay una sola bengala por incursión, y ya la usaste
 ui.flare.roof	Aquí nadie vería la bengala. Hace falta cielo abierto
 ui.flare.no_place	Aquí no hay lugar para que caiga la caja. Busca un sitio más abierto
+ui.haul.tip	Viaje a casa: tecla {0}. Una vez por incursión, Ethan lleva al almacén hasta {1} casillas de botín
+ui.haul.tip_touch	El camión en la fila de objetos: una vez por incursión, Ethan lleva al almacén hasta {0} casillas de botín
+ui.haul.note	Marca el botín y Ethan lo llevará al almacén: hasta {0} casillas, una vez por incursión. La incursión sigue. Lo que trajiste se queda contigo
+ui.haul.picked	Casillas marcadas: {0} de {1}
+ui.haul.partly	Casillas marcadas: {0} de {1}. Queda poco sitio, no cabrá todo
+ui.haul.send	Enviar
+ui.haul.stay	Ahora no
+ui.haul.sent	Ethan: “Me lo llevo”. Objetos camino del almacén: {0}
+ui.haul.used	Ethan ya ha venido en esta incursión
+ui.haul.roof	Ethan no puede llegar aquí. Necesitas cielo abierto
+ui.haul.empty	No hay nada que enviar: no llevas botín en la mochila
+ui.haul.full	No hay sitio en el almacén. La llamada no se gasta
 ui.raid.marta_letter_1	Marta: “Cuarenta personas… Ese es mi Benno. Gracias por decírmelo”.
 ui.raid.marta_letter_2	Marta: “¿Entonces no está en el túnel? Salió, el muy terco. Lo esperaré”.
 ui.city_letter.title	La carta de Benno
@@ -2867,6 +2900,7 @@ ui.keys.see_through	Círculo de visión
 ui.keys.cam_left	Cámara a la izquierda
 ui.keys.cam_right	Cámara a la derecha
 ui.keys.flare	Disparar la bengala
+ui.keys.haul	Viaje a casa
 ui.layout.hint	Arrastra los botones adonde quieras
 ui.layout.overlap	Los botones rojos se enciman. Sepáralos o hazlos más pequeños
 ui.layout.done	Listo

@@ -751,6 +751,7 @@ namespace SurvivalLife.Save
                 Merge(left, taken.item, taken.count);
             }
             KeepForDeath(left, raidSafe);
+            RememberBrought(loadout);
             return loadout;
         }
 

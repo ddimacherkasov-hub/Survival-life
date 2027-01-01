@@ -568,6 +568,13 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("parts", 12), ("fuel", 6) },
                 },
 
+                // Награда за ворота — подарок навсегда «Рейс домой» (LastingGifts)
+                new Spec
+                {
+                    Id = NightShift.GateQuest, DevName = "Ночная смена: открыть ворота", File = "Q_Shift_5_Gate", Kind = QuestKind.Side, Order = 264, Record = true, Gift = true, Requires = new[] { "shift_battery" }, RewardMood = 10f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = NightShift.StatGate, ever = true } },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec

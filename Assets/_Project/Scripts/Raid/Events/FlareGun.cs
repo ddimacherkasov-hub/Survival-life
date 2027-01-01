@@ -103,14 +103,12 @@ namespace SurvivalLife.Raid
                 RaidNotice.Show(Loc.Get("ui.flare.used"));
                 return false;
             }
-            var raid = FindAnyObjectByType<RaidEvents>();
-            var lower = FindAnyObjectByType<LowerLevel>();
-            if (raid == null || lower != null && lower.IsBelow || !raid.UnderOpenSky(transform.position + Vector3.down * transform.position.y, transform))
+            if (!RaidEvents.SkyAbove(transform))
             {
                 RaidNotice.Show(Loc.Get("ui.flare.roof"), 5f);
                 return false;
             }
-            if (!settings.drop.Begin(raid))
+            if (!settings.drop.Begin(FindAnyObjectByType<RaidEvents>()))
             {
                 RaidNotice.Show(Loc.Get("ui.flare.no_place"), 5f);
                 return false;

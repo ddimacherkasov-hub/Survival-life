@@ -28,8 +28,8 @@ namespace SurvivalLife.Core
         /// <summary>Свободные буквы: на них уходит действие, если его клавишу заняли, а поменяться местами нельзя.</summary>
         private static readonly string[] Spare = { "x", "z", "n", "y", "u", "j", "k", "l", "o", "p" };
 
-        /// <summary>Номер набора клавиш по умолчанию. 2 — на Q и E камера рейда, смена оружия — C. 3 — ракетница на V.</summary>
-        private const int Layout = 3;
+        /// <summary>Номер набора клавиш по умолчанию. 2 — на Q и E камера рейда, смена оружия — C. 3 — ракетница на V. 4 — «Рейс домой» на X.</summary>
+        private const int Layout = 4;
 
         /// <summary>id действия → клавиша по умолчанию. Порядок — как в окне настроек.</summary>
         private static readonly string[,] Defaults =
@@ -38,7 +38,7 @@ namespace SurvivalLife.Core
             { Interact, "e" }, { Fire, "space" }, { "reload", "r" }, { "melee", "f" }, { "swap", "c" },
             { "ammo", "b" }, { "grenade", "g" }, { "grenade_next", "t" }, { "heal", "h" },
             { "bag", "tab" }, { "map", "m" }, { SeeThrough, "leftAlt" },
-            { CameraLeft, "q" }, { CameraRight, "e" }, { "flare", "v" },
+            { CameraLeft, "q" }, { CameraRight, "e" }, { "flare", "v" }, { "haul", "x" },
         };
 
         private static readonly List<WeakReference<InputAction>> tracked = new List<WeakReference<InputAction>>();

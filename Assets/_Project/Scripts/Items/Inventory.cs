@@ -632,6 +632,24 @@ namespace SurvivalLife.Items
             return taken;
         }
 
+        /// <summary>Взять из ячейки рюкзака столько штук («Рейс домой»). Возвращает, сколько взяли; в ячейке уже другое — 0.</summary>
+        public int TakeFromCell(int index, ItemData item, int amount)
+        {
+            if (index < 0 || index >= slots.Count || slots[index].IsEmpty || slots[index].item != item || amount <= 0)
+            {
+                return 0;
+            }
+            ItemStack slot = slots[index];
+            int taken = Mathf.Min(amount, slot.count);
+            slot.count -= taken;
+            if (slot.count <= 0)
+            {
+                slot.Clear();
+            }
+            Changed?.Invoke();
+            return taken;
+        }
+
         /// <summary>Забрать из кармана всё одного вида (для «Выбросить»); null — такого там нет.</summary>
         public ItemStack TakePocket(ItemData item)
         {

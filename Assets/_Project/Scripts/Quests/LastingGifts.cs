@@ -17,7 +17,7 @@ namespace SurvivalLife.Quests
         public const string ResourcePath = "LastingGifts";
         /// <summary>id подарков, не менять.</summary>
         public const string CityMap = "city_map", MartaBag = "marta_bag", Waders = "waders", LoadBelt = "load_belt", RiverPump = "river_pump", BennoToken = "benno_token",
-            FlareGun = "flare_gun", TomKeys = "tom_keys", TomLamp = "tom_lamp";
+            FlareGun = "flare_gun", TomKeys = "tom_keys", TomLamp = "tom_lamp", HomeRun = "home_run";
 
         [Serializable]
         public class Gift

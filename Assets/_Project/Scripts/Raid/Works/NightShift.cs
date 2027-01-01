@@ -21,6 +21,7 @@ namespace SurvivalLife.Raid
     /// • Третий путь: шесть похожих вагонов, номера на бортах. Открыл не тот — оттуда вываливаются рабочие. В нужном сидит ночная смена
     ///   и ждёт Тома; открытым вагон остаётся и в следующих рейдах.
     /// • Лагерь роты: увести водителя (NightShift.Driver.cs). • Подстанция и гараж: донести аккумулятор (NightShift.Battery.cs).
+    /// • Финал: довести грузовик с людьми от гаража до главных ворот и открыть их (NightShift.Gate.cs).
     /// Всё найденное сохраняется сразу, даже если герой не вернётся. Ставит себя сам, сцену пересоздавать не нужно.
     /// Префаб Resources/NightShift собирает Survival Life → Raid → Build Night Shift.
     /// </summary>
@@ -159,16 +160,24 @@ namespace SurvivalLife.Raid
                 Wagon home = Array.Find(wagons, w => w.dead == 0);
                 home.open = true;
                 home.door.localPosition += doorSlide;
-                SeatPeople(home);
-                if (!Is(StatDriver))
+                if (Is(StatGate))
                 {
-                    StartDriver();
+                    FindAnyObjectByType<WorksConvoy>()?.LeftBefore(); // все уехали: вагон пуст, ворота открыты
+                }
+                else if (Is(StatBattery) && Is(StatDriver))
+                {
+                    StartGate(false);
                 }
                 else
                 {
-                    SeatOne(driverHome, 0f);
-                    if (!Is(StatBattery))
+                    SeatPeople(home);
+                    if (!Is(StatDriver))
                     {
+                        StartDriver();
+                    }
+                    else
+                    {
+                        SeatOne(driverHome, 0f);
                         StartBattery();
                     }
                 }
@@ -222,6 +231,7 @@ namespace SurvivalLife.Raid
             }
             TickDriver();
             TickSpeaker();
+            TickGate();
         }
 
         // ---------- Проходная ----------
@@ -387,10 +397,25 @@ namespace SurvivalLife.Raid
         /// <summary>Посадить человека смены; raised — высота пола под ним.</summary>
         private Transform SeatOne(Worker one, float raised)
         {
+            Transform body = Person(one, Right.spot.transform.position + one.at, one.yaw, raised);
+            if (body == null)
+            {
+                return null;
+            }
+            seated.Add(body.gameObject);
+            if (one.sits)
+            {
+                body.GetComponent<ResidentFigure>().Sit();
+            }
+            return body;
+        }
+
+        private Transform Person(Worker one, Vector3 at, float yaw, float raised)
+        {
             var person = new SurvivorState { id = one.look, name = one.look };
             var root = new GameObject("Shift_" + one.look) { layer = 2 }; // Ignore Raycast
             root.transform.SetParent(transform, false);
-            root.transform.SetPositionAndRotation(Right.spot.transform.position + one.at + Vector3.up, Quaternion.Euler(0f, one.yaw, 0f));
+            root.transform.SetPositionAndRotation(new Vector3(at.x, at.y + 1f, at.z), Quaternion.Euler(0f, yaw, 0f));
             ResidentFigure figure = ResidentFigure.Attach(root, looks.SkinFor(person));
             if (figure == null)
             {
@@ -400,10 +425,6 @@ namespace SurvivalLife.Raid
             looks.Dress(figure, person);
             figure.Raised = raised;
             figure.Show(false, false, false, WorkPose.None);
-            if (one.sits)
-            {
-                figure.Sit();
-            }
             return root.transform;
         }
 
