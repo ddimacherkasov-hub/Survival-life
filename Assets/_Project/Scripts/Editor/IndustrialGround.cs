@@ -518,6 +518,7 @@ namespace SurvivalLife.EditorTools
             Mark(plan, MapSide.South, 52f, 16.8f, "OilDepot/Tanker_A", 270f);
             foreach (Vector3 exit in IndExits.Append(IndExit))
                 Track(plan, exit.x > 0f ? MapSide.East : MapSide.West, exit.z, exit.z > 0f ? 5f : -5f);
+            plan.Keep.Add((new Vector2(0f, -IndHalfLength), new Vector2(0f, -IndHalfLength - 32f), 5f)); // за воротами уезжает грузовик
             foreach (float z in IndTracks)
                 foreach (float side in new[] { -1f, 1f })
                     plan.Keep.Add((new Vector2(side * IndHalfWidth, z), new Vector2(side * (IndHalfWidth + 45f), z), 4f));

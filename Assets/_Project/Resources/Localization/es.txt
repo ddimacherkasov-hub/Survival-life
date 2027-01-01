@@ -907,6 +907,12 @@ ui.raid.works_page	Página del registro: {0} de {1}
 ui.raid.works_page_1	“De noche vinieron camiones sin placas. En los barriles dice Cantera-4”
 ui.raid.works_page_2	“Los barriles gotean. Dos de la fundición tosen negro”
 ui.raid.works_page_3	“Me ordenaron cerrar el portón. Lo cerré”
+ui.raid.truck_started	¡El motor arrancó! El camión avanza mientras estés cerca. Si te alejas, te espera
+ui.raid.truck_waits	El camión se detuvo y te espera. Vuelve con él
+ui.raid.truck_stalled	¡Lo rodearon y se apagó el motor! Quítalos de encima y ponte junto a la cabina
+ui.raid.truck_barricade	La Compañía cerró el camino. Acércate a la barricada y apártala
+ui.raid.truck_gate	La puerta principal. Ponte junto a la cerradura: la llave de Tom sirve
+ui.raid.truck_gate_open	La puerta está abierta. Por primera vez desde la novena noche
 quest.works_signal.title	Señal desde la fábrica
 quest.works_signal.desc	La radio captó una grabación que se repite: “Soy Nora Kane, ingeniera de la fábrica. Nos encerraron desde afuera. Si alguien escucha, venga”. Ve al Distrito Industrial, mira bien y vuelve con vida.
 quest.works_company.title	La Compañía de Hierro

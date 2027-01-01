@@ -2509,6 +2509,12 @@ ui.raid.works_page	Log page: {0} of {1}
 ui.raid.works_page_1	"Trucks with no plates came at night. The barrels are marked Quarry-4"
 ui.raid.works_page_2	"The barrels are leaking. Two men from the foundry cough black"
 ui.raid.works_page_3	"They ordered me to shut the gates. I shut them"
+ui.raid.truck_started	The engine is running! The truck moves while you stay close. Walk away and it waits
+ui.raid.truck_waits	The truck has stopped and is waiting. Go back to it
+ui.raid.truck_stalled	They swarmed the truck and it stalled! Clear them off and stand by the cab
+ui.raid.truck_barricade	The Company has blocked the road. Go to the barricade and drag it aside
+ui.raid.truck_gate	The main gate. Stand by the lock: Tom’s key will fit
+ui.raid.truck_gate_open	The gate is open. For the first time since the ninth night
 quest.works_signal.title	Signal from the Factory
 quest.works_signal.desc	The radio caught a recording on a loop: "This is Nora Kane, factory engineer. They locked us in from outside. If you can hear this, come." Go to the Industrial District, look around and come back alive.
 quest.works_company.title	The Iron Company

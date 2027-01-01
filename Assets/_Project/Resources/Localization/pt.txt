@@ -907,6 +907,12 @@ ui.raid.works_page	Página do registro: {0} de {1}
 ui.raid.works_page_1	“Caminhões sem placa vieram à noite. Nos barris está escrito Pedreira-4”
 ui.raid.works_page_2	“Os barris estão vazando. Dois da fundição tossem preto”
 ui.raid.works_page_3	“Mandaram fechar os portões. Eu fechei”
+ui.raid.truck_started	O motor pegou! O caminhão anda enquanto você estiver perto. Se você se afastar, ele espera
+ui.raid.truck_waits	O caminhão parou e está esperando. Volte até ele
+ui.raid.truck_stalled	Cercaram o caminhão e o motor morreu! Tire-os dali e fique ao lado da cabine
+ui.raid.truck_barricade	A Companhia bloqueou a estrada. Vá até a barricada e arraste-a para o lado
+ui.raid.truck_gate	O portão principal. Fique junto à fechadura: a chave do Tom serve
+ui.raid.truck_gate_open	O portão está aberto. Pela primeira vez desde a nona noite
 quest.works_signal.title	Sinal da fábrica
 quest.works_signal.desc	O rádio captou uma gravação que se repete: “Aqui é Nora Kane, engenheira da fábrica. Nos trancaram por fora. Se alguém ouvir, venha.” Vá ao Distrito Industrial, olhe em volta e volte vivo.
 quest.works_company.title	A Companhia de Ferro

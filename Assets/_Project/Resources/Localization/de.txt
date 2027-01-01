@@ -907,6 +907,12 @@ ui.raid.works_page	Logbuchseite: {0} von {1}
 ui.raid.works_page_1	„Nachts kamen Laster ohne Kennzeichen. Auf den Fässern steht Steinbruch-4“
 ui.raid.works_page_2	„Die Fässer lecken. Zwei aus der Gießerei husten Schwarzes“
 ui.raid.works_page_3	„Sie befahlen mir, das Tor zu schließen. Ich habe es geschlossen“
+ui.raid.truck_started	Der Motor läuft! Der Laster fährt, solange du in der Nähe bist. Gehst du weg, wartet er
+ui.raid.truck_waits	Der Laster steht und wartet. Geh zu ihm zurück
+ui.raid.truck_stalled	Sie hängen am Laster, der Motor ist aus! Vertreib sie und stell dich an die Kabine
+ui.raid.truck_barricade	Die Kompanie hat die Straße versperrt. Geh zur Barrikade und räum sie weg
+ui.raid.truck_gate	Das Haupttor. Stell dich ans Schloss: Toms Schlüssel passt
+ui.raid.truck_gate_open	Das Tor ist offen. Zum ersten Mal seit der neunten Nacht
 quest.works_signal.title	Signal aus der Fabrik
 quest.works_signal.desc	Der Funk fing eine Aufnahme in Dauerschleife auf: „Hier ist Nora Kane, Ingenieurin der Fabrik. Man hat uns von außen eingesperrt. Wer das hört, soll kommen.“ Fahr ins Industriegebiet, sieh dich um und komm lebend zurück.
 quest.works_company.title	Die Eiserne Kompanie

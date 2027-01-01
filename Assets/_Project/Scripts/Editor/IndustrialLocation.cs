@@ -113,6 +113,7 @@ namespace SurvivalLife.EditorTools
             GroundPiece(environment, "Ground", -IndHalfWidth, IndHalfWidth, -IndHalfLength, IndHalfLength, GetOrCreateMaterial("Plant_Ground", new Color(0.40f, 0.42f, 0.40f)));
 
             s.Free.AddRange(IndRoads());
+            s.Free.AddRange(ConvoyRoads); // дорога грузовика (IndustrialConvoy.cs)
             foreach (Vector3 exit in IndExits.Append(IndExit))
                 s.Free.Add(new Rect(exit.x - 6f, exit.z - 6f, 12f, 12f));
 
@@ -121,6 +122,7 @@ namespace SurvivalLife.EditorTools
             IndFences(s);
             IndNightLamps(s);
             IndGateYard(s, rooms, shop);
+            IndConvoy(s);
             IndMachineShop(s, shop);
             IndScrapAndPower(s);
             IndBoilerAndPipes(s, shop);
@@ -207,8 +209,7 @@ namespace SurvivalLife.EditorTools
             s.Wall("FenceE", false, w, -l - 0.5f, l + 0.5f, none, slabs, 4f, 3f, 0.5f, null);
             s.Wall("FenceW", false, -w, -l - 0.5f, l + 0.5f, none, slabs, 4f, 3f, 0.5f, null);
             s.Wall("FenceS", true, -l, -w - 0.5f, w + 0.5f, new[] { (0f, 9.4f) }, slabs, 4f, 3f, 0.5f, null);
-            Oil(s.Root, Wk + "WkMainGate", new Vector3(0f, 0f, -l), Vector3.back);
-            HospSupport(s.Solids, new Vector3(0f, 1.5f, -l), new Vector3(9.8f, 3f, 0.7f)); // ворота закрыты: герой приехал через них
+            // Главные ворота ставит IndConvoy: они открываются
             for (int i = 0; i < IndDividers.Length; i++)
                 s.Wall("Divider" + i, true, IndDividers[i].z, -w + 0.5f, w - 0.5f, IndDividers[i].gaps, walls, 4f, 2.4f, 0.5f, Wk + "WkDivPost");
         }
@@ -246,7 +247,7 @@ namespace SurvivalLife.EditorTools
             Rect g = IndGarage;
             s.Hall("Garage", g, new[] { (110f, 4f) }, new[] { (97f, 5f), (123f, 5f) }, new[] { (-223f, 5f) }, none, shop);
             s.Put("MeatPlant/Truck_Open", 123f, -225f, 180f);
-            s.Put("Quarry/DumpTruck_A", 98f, -224f, 0f);
+            s.Put("Quarry/DumpTruck_A", 110f, -221f, 0f); // ворота напротив (x 97) — место грузовика роты
             s.All("MeatPlant/Forklift", 150f, (90f, -231f), (110f, -230f));
             s.All("Workbench/Bench_A", 180f, (104f, -207.8f), (131.5f, -207.8f));
             s.Put("Workbench/Bench_C", 113f, -207.8f);
@@ -269,13 +270,13 @@ namespace SurvivalLife.EditorTools
             s.Put("OilDepot/Tanker_Burnt", 58f, -219f, 164f);
             s.Put("MeatPlant/Truck_B", 67f, -217f, 0f);
             s.Put("OilDepot/Booth", 13.5f, -241f, 270f);
-            s.All("OilDepot/LampMast", 180f, (-9f, -230f), (9f, -209f), (-46f, -204f), (48f, -204f), (-80f, -204f), (80f, -244f));
-            foreach (var (x, z) in new[] { (-9f, -230f), (9f, -209f), (-46f, -204f), (48f, -204f) })
+            s.All("OilDepot/LampMast", 180f, (-9f, -230f), (9f, -209f), (-46f, -204f), (48f, -205f), (-80f, -204f), (80f, -244f));
+            foreach (var (x, z) in new[] { (-9f, -230f), (9f, -209f), (-46f, -204f), (48f, -205f) })
                 s.Air("FX_WorksLamp", x, 5.6f, z - 0.8f, x < 0f);
-            s.All(Wk + "Barricade", 180f, (-11f, -200f), (-15f, -200.6f), (11f, -200f), (15f, -200.6f));
+            s.All(Wk + "Barricade", 180f, (-11f, -200f), (-15f, -200.6f)); // справа от дороги едет грузовик
             s.Put(Wk + "CoFlag", -19f, -200.5f);
-            s.Put(Wk + "Totem", 19f, -200.5f);
-            IndFire(s, 24f, -201f);
+            s.Put(Wk + "Totem", 20.5f, -205.8f);
+            IndFire(s, 25f, -206f);
             s.Crate(-46f, -216f);
             s.Crate(47f, -213f);
             s.Crate(-140f, -214f);
