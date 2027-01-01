@@ -862,17 +862,17 @@ quest.mil_seven.record	<i>Willy, nach der unteren Ebene.</i>\n\n„Auf der Marke
 quest.mil_home.title	Nora kommt nach Hause
 quest.mil_home.desc	Nora ist im Raum neben der Isolationshalle eingesperrt. Wenn Sieben fällt, leuchtet an der Ostwand ein Hebel auf: Er öffnet ihre Tür. Bring sie dann zu irgendeinem Ausgang. Sie folgt dir, und Gegner rühren sie nicht an, Hauptsache, du kommst selbst lebend an. Stirbst du unterwegs, musst du sie noch einmal holen.
 quest.mil_home.record	<i>Versandbuch der Proben. Nora trug es unter der Jacke heraus.</i>\n\n„Sieben: Erfolg. Proben eins bis zwölf versandt. Ziel: Forschungskomplex, Hauptgebäude. Empfänger: der Auftraggeber persönlich.“\n\n<i>In Noras Schrift:</i> „Nirgends ein Name. Aber jetzt kennen wir die Adresse.“
-comic.military_sector.1_1	DIE UNTERE EBENE. ERSTE WOCHE DES AUSBRUCHS.
-comic.military_sector.1_2	Schreib keinen Namen. Schreib: Sieben.
-comic.military_sector.2_1	DIE ANDEREN SECHS WACHTEN NIE AUF.
-comic.military_sector.3_1	Zuschweißen. Da unten ist nichts, klar?
+comic.military_sector.1_1	DIE UNTERE EBENE.\nERSTE WOCHE DES AUSBRUCHS.
+comic.military_sector.1_2	Schreib keinen Namen.\nSchreib: Sieben.
+comic.military_sector.2_1	DIE ANDEREN SECHS\nWACHTEN NIE AUF.
+comic.military_sector.3_1	Zuschweißen.\nDa unten ist nichts,\nklar?
 comic.military_sector.3_2	ER KLOPFTE NEUN TAGE LANG.
-comic.military_sector.4_1	HEUTE. DIE ISOLATION.
-comic.military_sector.4_2	Ruh dich aus. Niemand sperrt dich mehr ein.
-comic.military_sector.5_1	Willy? Im Funk klangst du größer.
-comic.military_sector.5_2	Das sagen alle. Gehen wir hier weg.
-comic.military_sector.6_1	ABER DIE PROBEN WAREN SCHON FORT. ZUM FORSCHUNGSKOMPLEX.
-comic.military_sector.6_2	Sieben ist verloren. Bereitet Acht vor.
+comic.military_sector.4_1	HEUTE.\nDIE ISOLATION.
+comic.military_sector.4_2	Ruh dich aus.\nNiemand sperrt\ndich mehr ein.
+comic.military_sector.5_1	Willy?\nIm Funk klangst\ndu größer.
+comic.military_sector.5_2	Das sagen\nalle.\nGehen wir.
+comic.military_sector.6_1	ABER DIE PROBEN WAREN SCHON FORT.\nZUM FORSCHUNGSKOMPLEX.
+comic.military_sector.6_2	Sieben ist verloren.\nBereitet Acht vor.
 nora.name	Nora Kane
 ui.nora.arrived	Nora wohnt jetzt auf der Farm! Reparaturen sind {0}% billiger. In der Werkstatt macht sie Energiezellen für Blitz und Nagel und kann beide Waffen verbessern
 ui.pick.nora	Nora wird auf der Farm gebraucht
@@ -931,7 +931,7 @@ comic.industrial_zone.3_1	ER BLIEB\nAUF SEINEM POSTEN.
 comic.industrial_zone.3_2	Meine Schicht...\nist nicht...\nvorbei...
 comic.industrial_zone.4_1	HEUTE.\nDIE GIESSEREI.
 comic.industrial_zone.4_2	Das war’s, Tom.\nDeine Schicht ist vorbei.
-comic.industrial_zone.5_1	Er hielt das Tor nicht\ngegen uns zu.\nEr hielt es\nfür uns zu.
+comic.industrial_zone.5_1	Er hielt das Tor nicht gegen uns zu.\nEr hielt es für uns zu.
 comic.industrial_zone.6_1	UND DIE LASTER MIT FÄSSERN\nFUHREN SCHON NACH NORDEN...
 comic.industrial_zone.6_2	Die Fracht ist da.\nDer Auftraggeber\nwird zufrieden sein.
 quest.legacy_civilization.title	Neue Zivilisation
@@ -2498,6 +2498,17 @@ comic.flooded_city.4_2	Die letzte Fahrt ist vorbei,\nElias. Alle sind an Land.
 comic.flooded_city.5_1	Die Laterne\nist aus.\nZum ersten Mal.
 comic.flooded_city.6_1	HINTER DEM WEHR LIEGT DER WEG\nZUM FORSCHUNGSKOMPLEX.
 comic.flooded_city.6_2	WOHIN DAS WASSER GEHT,\nENTSCHEIDEN JETZT WIR.
+comic.science_complex.1_1	SEKTOR 4.\nDREI TAGE VOR\nDEM AUSBRUCH.
+comic.science_complex.1_2	Doktor, wir sind\nnoch hier drin!
+comic.science_complex.2_1	ES WAREN ELF.\nSIE KLOPFTEN ZWEI TAGE LANG.
+comic.science_complex.3_1	EINZELN\nHAT ES KEINER ÜBERLEBT.
+comic.science_complex.3_2	Und wenn ich es\nallen zugleich gebe?
+comic.science_complex.4_1	JETZT KLOPFTE\nNUR NOCH EINER.
+comic.science_complex.4_2	Ich schloss sie.\nIch öffne sie.
+comic.science_complex.5_1	HEUTE.\nEBENE −5.
+comic.science_complex.5_2	Die Tür ist offen, Doktor.\nGehen Sie.
+comic.science_complex.6_1	STEINBRUCH-4.\nMORGENGRAUEN.
+comic.science_complex.6_2	So soll sie bleiben.\nOffen.
 ui.raid.pit_flooded	Das Becken ist voll Säure. Lass es über die Schleuse im Pumpenhaus ab (Nordwesten)
 ui.raid.valve_trough	Treibstoff läuft durch die Rinne, zünde ihn an: Granate, Molotow oder Fass
 ui.raid.valve_closed	Ventil zu: Das Feuer am Bunker erlischt in 10 Sekunden

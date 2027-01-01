@@ -2532,7 +2532,7 @@ comic.industrial_zone.3_1	HE STAYED\nAT HIS POST.
 comic.industrial_zone.3_2	My watch...\nis not... over...
 comic.industrial_zone.4_1	NOW.\nTHE FOUNDRY.
 comic.industrial_zone.4_2	That's it, Tom.\nYour shift is over.
-comic.industrial_zone.5_1	He didn't hold the door\nagainst us.\nHe held it\nfor us.
+comic.industrial_zone.5_1	He didn't hold the door against us.\nHe held it for us.
 comic.industrial_zone.6_1	AND THE BARREL TRUCKS\nWERE ALREADY HEADING NORTH...
 comic.industrial_zone.6_2	The cargo is here.\nThe Client will be\npleased.
 quest.legacy_civilization.title	New Civilization
@@ -2746,17 +2746,17 @@ quest.mil_seven.record	<i>Willy, after the lower level.</i>\n\n"The tag has only
 quest.mil_home.title	Nora comes home
 quest.mil_home.desc	Nora is locked in the control room by the isolation hall. When Number Seven falls, a switch lights up at the east wall: it opens her door. Then lead her to any exit. She follows you and enemies will not touch her, just make it out alive yourself. If you die on the way, you will have to come for her again.
 quest.mil_home.record	<i>Sample shipping log. Nora carried it out under her jacket.</i>\n\n"Seven: success. Samples one through twelve shipped. To: Science Complex, main building. Recipient: the Client, in person."\n\n<i>In Nora's hand:</i> "There is no name anywhere. But now we know the address."
-comic.military_sector.1_1	THE LOWER LEVEL. FIRST WEEK OF THE OUTBREAK.
-comic.military_sector.1_2	Don't write a name. Write: Seven.
-comic.military_sector.2_1	THE OTHER SIX NEVER WOKE UP.
-comic.military_sector.3_1	Weld it shut. There's nothing down there, clear?
+comic.military_sector.1_1	THE LOWER LEVEL.\nFIRST WEEK OF THE OUTBREAK.
+comic.military_sector.1_2	Don't write a name.\nWrite: Seven.
+comic.military_sector.2_1	THE OTHER SIX\nNEVER WOKE UP.
+comic.military_sector.3_1	Weld it shut.\nThere's nothing\ndown there, clear?
 comic.military_sector.3_2	HE KNOCKED FOR NINE DAYS.
-comic.military_sector.4_1	NOW. THE ISOLATION WARD.
-comic.military_sector.4_2	Rest now. Nobody will lock you up again.
-comic.military_sector.5_1	Willy? You sounded taller on the radio.
-comic.military_sector.5_2	Everybody says that. Let's get out of here.
-comic.military_sector.6_1	BUT THE SAMPLES HAD ALREADY LEFT. FOR THE SCIENCE COMPLEX.
-comic.military_sector.6_2	Seven is lost. Prepare Eight.
+comic.military_sector.4_1	NOW.\nTHE ISOLATION WARD.
+comic.military_sector.4_2	Rest now.\nNobody will lock\nyou up again.
+comic.military_sector.5_1	Willy?\nYou sounded taller\non the radio.
+comic.military_sector.5_2	Everybody\nsays that.\nLet's get out.
+comic.military_sector.6_1	BUT THE SAMPLES HAD ALREADY LEFT.\nFOR THE SCIENCE COMPLEX.
+comic.military_sector.6_2	Seven is lost.\nPrepare Eight.
 nora.name	Nora Kane
 ui.nora.arrived	Nora now lives on the farm! Repairs are now {0}% cheaper. In the Workshop she makes energy cells for the Jolt and the Nail and can upgrade the guns themselves
 ui.pick.nora	Nora is needed on the farm
@@ -2984,6 +2984,17 @@ comic.flooded_city.4_2	The last trip is over,\nElias. They're all ashore.
 comic.flooded_city.5_1	The lantern\nwent out.\nFirst time ever.
 comic.flooded_city.6_1	PAST THE GATE LIES THE ROAD\nTO THE SCIENCE COMPLEX.
 comic.flooded_city.6_2	WHERE THE WATER GOES\nIS UP TO US NOW.
+comic.science_complex.1_1	SECTOR 4.\nTHREE DAYS BEFORE\nTHE OUTBREAK.
+comic.science_complex.1_2	Doctor,\nwe're still in here!
+comic.science_complex.2_1	THERE WERE ELEVEN.\nTHEY KNOCKED FOR TWO DAYS.
+comic.science_complex.3_1	ONE BY ONE,\nNONE OF THEM SURVIVED IT.
+comic.science_complex.3_2	And if I give it\nto all of them at once?
+comic.science_complex.4_1	NOW THERE WAS\nONLY ONE KNOCKING.
+comic.science_complex.4_2	I shut this door.\nI'll open it.
+comic.science_complex.5_1	NOW.\nLEVEL −5.
+comic.science_complex.5_2	The door is open, doctor.\nYou can go.
+comic.science_complex.6_1	QUARRY-4.\nDAWN.
+comic.science_complex.6_2	Let it stay that way.\nOpen.
 ui.raid.lab_welcome	Quarry-4. The way down is in the center, behind the red blast door
 ui.raid.lab_gate_dark	No power. Cables run from the door: follow them and find the generator
 ui.raid.lab_gate_locked	Locks released: {0} of {1}. Look for switches where a yellow lamp blinks above the door

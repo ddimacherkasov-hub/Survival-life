@@ -862,17 +862,17 @@ quest.mil_seven.record	<i>Willy, depois do nível inferior.</i>\n\n“A plaqueta
 quest.mil_home.title	Nora volta para casa
 quest.mil_home.desc	Nora está trancada na cabine ao lado da sala de isolamento. Quando o Sete cair, uma chave acende na parede leste: ela abre a porta. Depois leve-a até qualquer saída. Ela segue você e os inimigos não tocam nela; o importante é você chegar vivo. Se morrer no caminho, terá de voltar para buscá-la.
 quest.mil_home.record	<i>Registro de envio de amostras. Nora o trouxe debaixo da jaqueta.</i>\n\n“Sete: sucesso. Amostras de um a doze enviadas. Destino: Complexo Científico, prédio principal. Recebe: o Cliente, em pessoa.”\n\n<i>Com a letra de Nora:</i> “Não há nome em lugar nenhum. Mas agora sabemos o endereço.”
-comic.military_sector.1_1	NÍVEL INFERIOR. PRIMEIRA SEMANA DO SURTO.
-comic.military_sector.1_2	Não escreva o nome. Escreva: Sete.
-comic.military_sector.2_1	OS OUTROS SEIS NUNCA ACORDARAM.
-comic.military_sector.3_1	Soldem a porta. Não há nada lá embaixo, entendido?
+comic.military_sector.1_1	NÍVEL INFERIOR.\nPRIMEIRA SEMANA DO SURTO.
+comic.military_sector.1_2	Não escreva o nome.\nEscreva: Sete.
+comic.military_sector.2_1	OS OUTROS SEIS\nNUNCA ACORDARAM.
+comic.military_sector.3_1	Soldem a porta.\nNão há nada lá\nembaixo, entendido?
 comic.military_sector.3_2	ELE BATEU POR NOVE DIAS.
-comic.military_sector.4_1	HOJE. SALA DE ISOLAMENTO.
-comic.military_sector.4_2	Descanse. Ninguém vai trancar você de novo.
-comic.military_sector.5_1	Willy? No rádio você parecia mais alto.
-comic.military_sector.5_2	Todo mundo diz isso. Vamos sair daqui.
-comic.military_sector.6_1	MAS AS AMOSTRAS JÁ TINHAM SAÍDO. PARA O COMPLEXO CIENTÍFICO.
-comic.military_sector.6_2	Perdemos o Sete. Preparem o Oito.
+comic.military_sector.4_1	HOJE.\nSALA DE ISOLAMENTO.
+comic.military_sector.4_2	Descanse.\nNinguém vai trancar\nvocê de novo.
+comic.military_sector.5_1	Willy?\nNo rádio você\nparecia mais alto.
+comic.military_sector.5_2	Todo mundo\ndiz isso.\nVamos embora.
+comic.military_sector.6_1	MAS AS AMOSTRAS JÁ TINHAM SAÍDO.\nPARA O COMPLEXO CIENTÍFICO.
+comic.military_sector.6_2	Perdemos o Sete.\nPreparem o Oito.
 nora.name	Nora Kane
 ui.nora.arrived	Nora agora mora na fazenda! Os consertos ficam {0}% mais baratos. Na Oficina ela faz células de energia para a Descarga e o Prego e pode melhorar essas armas
 ui.pick.nora	Nora é necessária na fazenda
@@ -931,7 +931,7 @@ comic.industrial_zone.3_1	ELE FICOU\nNO POSTO.
 comic.industrial_zone.3_2	Meu turno...\nnão...\nacabou...
 comic.industrial_zone.4_1	HOJE.\nA FUNDIÇÃO.
 comic.industrial_zone.4_2	Acabou, Tom.\nSeu turno terminou.
-comic.industrial_zone.5_1	Ele não segurava a porta\ncontra nós.\nSegurava\npor nós.
+comic.industrial_zone.5_1	Ele não segurava a porta contra nós.\nSegurava por nós.
 comic.industrial_zone.6_1	E OS CAMINHÕES DE BARRIS\nJÁ IAM PARA O NORTE...
 comic.industrial_zone.6_2	A carga chegou.\nO Cliente vai\ngostar.
 quest.legacy_civilization.title	Nova Civilização
@@ -2498,6 +2498,17 @@ comic.flooded_city.4_2	A última viagem acabou,\nElias. Todos estão em terra.
 comic.flooded_city.5_1	A lanterna\napagou.\nPela primeira vez.
 comic.flooded_city.6_1	ALÉM DA COMPORTA ESTÁ A ESTRADA\nPARA O COMPLEXO CIENTÍFICO.
 comic.flooded_city.6_2	PARA ONDE VAI A ÁGUA\nAGORA DEPENDE DE NÓS.
+comic.science_complex.1_1	SETOR 4.\nTRÊS DIAS ANTES\nDO SURTO.
+comic.science_complex.1_2	Doutor,\nainda estamos aqui!
+comic.science_complex.2_1	ERAM ONZE.\nBATERAM POR DOIS DIAS.
+comic.science_complex.3_1	UM POR UM,\nNINGUÉM RESISTIU.
+comic.science_complex.3_2	E se eu der\na todos de uma vez?
+comic.science_complex.4_1	AGORA SÓ UM\nBATIA.
+comic.science_complex.4_2	Eu fechei.\nEu vou abrir.
+comic.science_complex.5_1	HOJE.\nANDAR −5.
+comic.science_complex.5_2	A porta está aberta, doutor.\nPode ir.
+comic.science_complex.6_1	PEDREIRA-4.\nAMANHECER.
+comic.science_complex.6_2	Que fique assim.\nAberta.
 ui.raid.pit_flooded	O poço está cheio de ácido. Esvazie pela comporta da casa de bombas (noroeste)
 ui.raid.valve_trough	O combustível corre pela calha, acenda: granada, molotov ou barril
 ui.raid.valve_closed	Válvula fechada: o fogo do bunker apaga em 10 segundos

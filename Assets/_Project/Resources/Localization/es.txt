@@ -862,17 +862,17 @@ quest.mil_seven.record	<i>Willy, después del nivel inferior.</i>\n\n“La placa
 quest.mil_home.title	Nora vuelve a casa
 quest.mil_home.desc	Nora está encerrada en la cabina junto a la sala de aislamiento. Cuando Siete caiga, se encenderá un interruptor en la pared este: abre su puerta. Luego llévala a cualquier salida. Ella te sigue y los enemigos no la tocarán; lo importante es que tú llegues vivo. Si mueres en el camino, tendrás que volver por ella.
 quest.mil_home.record	<i>Registro de envío de muestras. Nora lo sacó bajo la chaqueta.</i>\n\n“Siete: éxito. Muestras de la uno a la doce enviadas. Destino: Complejo Científico, edificio principal. Recibe: el Cliente, en persona”.\n\n<i>De puño y letra de Nora:</i> “No hay nombre en ninguna parte. Pero ahora sabemos la dirección”.
-comic.military_sector.1_1	NIVEL INFERIOR. PRIMERA SEMANA DEL BROTE.
-comic.military_sector.1_2	No escribas el nombre. Escribe: Siete.
-comic.military_sector.2_1	LOS OTROS SEIS NUNCA DESPERTARON.
-comic.military_sector.3_1	Suéldenla. Ahí abajo no hay nada, ¿entendido?
+comic.military_sector.1_1	NIVEL INFERIOR.\nPRIMERA SEMANA DEL BROTE.
+comic.military_sector.1_2	No escribas el nombre.\nEscribe: Siete.
+comic.military_sector.2_1	LOS OTROS SEIS\nNUNCA DESPERTARON.
+comic.military_sector.3_1	Suéldenla.\nAhí abajo no hay\nnada, ¿entendido?
 comic.military_sector.3_2	GOLPEÓ DURANTE NUEVE DÍAS.
-comic.military_sector.4_1	HOY. SALA DE AISLAMIENTO.
-comic.military_sector.4_2	Descansa. Nadie volverá a encerrarte.
-comic.military_sector.5_1	¿Willy? Por la radio sonabas más alto.
-comic.military_sector.5_2	Todos dicen lo mismo. Vámonos de aquí.
-comic.military_sector.6_1	PERO LAS MUESTRAS YA HABÍAN SALIDO. AL COMPLEJO CIENTÍFICO.
-comic.military_sector.6_2	Perdimos a Siete. Preparen a Ocho.
+comic.military_sector.4_1	HOY.\nSALA DE AISLAMIENTO.
+comic.military_sector.4_2	Descansa.\nNadie volverá\na encerrarte.
+comic.military_sector.5_1	¿Willy?\nPor la radio\nsonabas más alto.
+comic.military_sector.5_2	Todos dicen\nlo mismo.\nVámonos.
+comic.military_sector.6_1	PERO LAS MUESTRAS YA HABÍAN SALIDO.\nAL COMPLEJO CIENTÍFICO.
+comic.military_sector.6_2	Perdimos a Siete.\nPreparen a Ocho.
 nora.name	Nora Kane
 ui.nora.arrived	¡Nora ahora vive en la granja! Las reparaciones cuestan un {0}% menos. En el Taller hace celdas de energía para la Descarga y el Clavo, y puede mejorar esas armas
 ui.pick.nora	Nora hace falta en la granja
@@ -931,7 +931,7 @@ comic.industrial_zone.3_1	SE QUEDÓ\nEN SU PUESTO.
 comic.industrial_zone.3_2	Mi turno...\nno ha...\nterminado...
 comic.industrial_zone.4_1	HOY.\nLA FUNDICIÓN.
 comic.industrial_zone.4_2	Ya está, Tom.\nTu turno terminó.
-comic.industrial_zone.5_1	No cerraba la puerta\ncontra nosotros.\nLa cerraba\npor nosotros.
+comic.industrial_zone.5_1	No cerraba la puerta contra nosotros.\nLa cerraba por nosotros.
 comic.industrial_zone.6_1	Y LOS CAMIONES CON BARRILES\nYA IBAN HACIA EL NORTE...
 comic.industrial_zone.6_2	La carga llegó.\nEl Cliente estará\ncontento.
 quest.legacy_civilization.title	Nueva Civilización
@@ -2498,6 +2498,17 @@ comic.flooded_city.4_2	Terminó el último viaje,\nElías. Todos están en tierr
 comic.flooded_city.5_1	El farol\nse apagó.\nPor primera vez.
 comic.flooded_city.6_1	TRAS LA COMPUERTA ESTÁ EL CAMINO\nAL COMPLEJO CIENTÍFICO.
 comic.flooded_city.6_2	ADÓNDE VA EL AGUA\nLO DECIDIMOS NOSOTROS.
+comic.science_complex.1_1	SECTOR 4.\nTRES DÍAS ANTES\nDEL BROTE.
+comic.science_complex.1_2	¡Doctor,\nseguimos aquí!
+comic.science_complex.2_1	ERAN ONCE.\nGOLPEARON DURANTE DOS DÍAS.
+comic.science_complex.3_1	UNO POR UNO,\nNINGUNO LO RESISTIÓ.
+comic.science_complex.3_2	¿Y si se la doy\na todos a la vez?
+comic.science_complex.4_1	AHORA GOLPEABA\nUNO SOLO.
+comic.science_complex.4_2	Yo la cerré.\nYo la abriré.
+comic.science_complex.5_1	HOY.\nPISO −5.
+comic.science_complex.5_2	La puerta está abierta,\ndoctor. Puede irse.
+comic.science_complex.6_1	CANTERA-4.\nAMANECER.
+comic.science_complex.6_2	Que se quede así.\nAbierta.
 ui.raid.pit_flooded	El foso está lleno de ácido. Vacíalo con la compuerta de la casa de bombas (noroeste)
 ui.raid.valve_trough	El combustible corre por el canal, enciéndelo: granada, molotov o barril
 ui.raid.valve_closed	Válvula cerrada: el fuego del búnker se apagará en 10 segundos
