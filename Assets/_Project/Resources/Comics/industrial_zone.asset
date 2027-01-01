@@ -1,0 +1,234 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f900c619aa4badb34200e6c1637ce1, type: 3}
+  m_Name: industrial_zone
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Core.ComicData
+  pages:
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: af5053d1289a95d47bbc32363142d0a0, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 1
+      texts:
+      - key: comic.industrial_zone.1_1
+        kind: 0
+        size: 22
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 487
+          y: 11
+          width: 236
+          height: 74
+      - key: comic.industrial_zone.1_2
+        kind: 1
+        size: 20
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 23
+          y: 131
+          width: 168
+          height: 48
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: 70885654ca2451b4191b824184825ead, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.industrial_zone.2_1
+        kind: 1
+        size: 17
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 15
+          y: 9
+          width: 164
+          height: 58
+      - key: comic.industrial_zone.2_2
+        kind: 0
+        size: 16
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 119
+          y: 325
+          width: 226
+          height: 26
+      patches: []
+    - image: {fileID: 2800000, guid: 7aacee1efb1310f4aa18379d9423bbcb, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.industrial_zone.3_1
+        kind: 0
+        size: 18
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 141
+          y: 11
+          width: 202
+          height: 42
+      - key: comic.industrial_zone.3_2
+        kind: 1
+        size: 18
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 205
+          y: 71
+          width: 138
+          height: 58
+      patches: []
+  - size: {x: 748, y: 366}
+    panels:
+    - image: {fileID: 2800000, guid: d291854e9d5beb148a8120e87382b229, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.industrial_zone.4_1
+        kind: 0
+        size: 17
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 15
+          y: 11
+          width: 132
+          height: 40
+      - key: comic.industrial_zone.4_2
+        kind: 1
+        size: 17
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 169
+          y: 31
+          width: 174
+          height: 44
+      patches: []
+    - image: {fileID: 2800000, guid: d0df135d0d857314d8db2662bc1edc4a, type: 3}
+      box:
+        serializedVersion: 2
+        x: 386
+        y: 4
+        width: 358
+        height: 358
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.industrial_zone.5_1
+        kind: 1
+        size: 15.5
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 93
+          y: 11
+          width: 250
+          height: 36
+      patches: []
+  - size: {x: 748, y: 424}
+    panels:
+    - image: {fileID: 2800000, guid: 3f588d0b029882a4a92f51bdccc70af3, type: 3}
+      box:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 740
+        height: 416
+      flash: 0
+      shake: 0
+      texts:
+      - key: comic.industrial_zone.6_1
+        kind: 0
+        size: 21
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 19
+          y: 13
+          width: 344
+          height: 52
+      - key: comic.industrial_zone.6_2
+        kind: 1
+        size: 19
+        angle: 0
+        left: 0
+        light: 0
+        language: 
+        box:
+          serializedVersion: 2
+          x: 395
+          y: 79
+          width: 192
+          height: 66
+      patches: []
+  fadeTime: 0.35
+  lastButtonKey: ui.pause.resume

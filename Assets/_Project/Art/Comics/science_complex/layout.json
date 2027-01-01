@@ -1,0 +1,243 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": true,
+     "texts": [
+      {
+       "key": "comic.science_complex.1_1",
+       "kind": "cap",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19,
+       "y": 11,
+       "w": 194,
+       "h": 68
+      },
+      {
+       "key": "comic.science_complex.1_2",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 239,
+       "y": 75,
+       "w": 154,
+       "h": 44
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.science_complex.2_1",
+       "kind": "cap",
+       "size": 16,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 15,
+       "y": 10,
+       "w": 240,
+       "h": 39
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "3_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.science_complex.3_1",
+       "kind": "cap",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 15,
+       "y": 11,
+       "w": 248,
+       "h": 40
+      },
+      {
+       "key": "comic.science_complex.3_2",
+       "kind": "say",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 161,
+       "y": 67,
+       "w": 182,
+       "h": 38
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.science_complex.4_1",
+       "kind": "cap",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 15,
+       "y": 11,
+       "w": 190,
+       "h": 41
+      },
+      {
+       "key": "comic.science_complex.4_2",
+       "kind": "say",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 17,
+       "y": 77,
+       "w": 136,
+       "h": 40
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.science_complex.5_1",
+       "kind": "cap",
+       "size": 18,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 15,
+       "y": 11,
+       "w": 98,
+       "h": 40
+      },
+      {
+       "key": "comic.science_complex.5_2",
+       "kind": "say",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 139,
+       "y": 51,
+       "w": 200,
+       "h": 40
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.science_complex.6_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19,
+       "y": 13,
+       "w": 156,
+       "h": 48
+      },
+      {
+       "key": "comic.science_complex.6_2",
+       "kind": "say",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 47,
+       "y": 83,
+       "w": 184,
+       "h": 46
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}
