@@ -22,6 +22,7 @@ namespace SurvivalLife.Raid
     /// • Южное минное поле: шесть вещей беженцев закопаны между мин, в каждом рейде на новых местах. Щуп Норы пищит чаще, когда вещь ближе;
     ///   постоял над рыхлой землёй — выкопал. Имена потом раскладывают на базе (<see cref="NamesWindow"/>).
     /// • Нижний ярус: вывести из камеры сержанта Дойла, не зажигая света (SevenNames.Doyle.cs).
+    /// • Снова штаб: Дойл читает семь имён по громкой связи, и рота расходится (SevenNames.Call.cs).
     /// Найденное сохраняется сразу, даже если герой не вернётся. Ставит себя сам, сцену пересоздавать не нужно.
     /// Префаб Resources/SevenNames собирает Survival Life → Raid → Build Seven Names.
     /// </summary>
@@ -133,6 +134,7 @@ namespace SurvivalLife.Raid
                 StartField();
             }
             StartDoyle();
+            StartCall();
             ready = true;
         }
 
@@ -147,6 +149,7 @@ namespace SurvivalLife.Raid
                 TickProbe();
             }
             TickDoyle();
+            TickCall();
         }
 
         // ---------- Штаб ----------

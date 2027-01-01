@@ -57,6 +57,8 @@ namespace SurvivalLife.Raid
         [Header("Колёса: первые два рулят")]
         [SerializeField] private Transform[] wheels = new Transform[0];
         [SerializeField] private float wheelRadius = 0.63f;
+        [Tooltip("Сколько первых колёс рулят: у броневика две оси")]
+        [SerializeField] private int steering = 2;
 
         private readonly List<Vector3> road = new List<Vector3>();
         private readonly List<NavMeshAgent> near = new List<NavMeshAgent>();
@@ -64,6 +66,7 @@ namespace SurvivalLife.Raid
         private CharacterController heroBody;
         private float now, roll, steer, nextLook, nextNoise, gripSince;
         private bool engine, leaving;
+        private float pace; // едет сам, с такой скоростью (броневик); 0 — грузовик
         private Transform handles;
 
         public State Now { get; private set; }
@@ -153,6 +156,22 @@ namespace SurvivalLife.Raid
             StartEngine();
         }
 
+        /// <summary>Броневик: едет сам по этим точкам и мягко встаёт в последней.</summary>
+        public void Drive(Vector3[] points, float metersPerSecond, float loud)
+        {
+            route = points;
+            pace = metersPerSecond;
+            noise = loud;
+            pickUp = 3.5f;
+            leaving = true;
+            now = pace;
+            Travelled = 0f;
+            BuildRoad();
+            Place(0f);
+            engine = true;
+            Now = State.Driving;
+        }
+
         /// <summary>На каком метре дороги ближайшая к этому месту точка (место — для задней оси).</summary>
         public float MetersAt(Vector3 place)
         {
@@ -183,7 +202,7 @@ namespace SurvivalLife.Raid
             {
                 LeftBehind?.Invoke();
             }
-            float want = Now == State.Driving ? speed * (leaving ? 2.4f : Mathf.Max(0.25f, 1f - Grip * gripSlow)) : 0f;
+            float want = Now == State.Driving ? pace > 0f ? Mathf.Min(pace, 0.5f + Mathf.Sqrt(5f * (Length - Travelled))) : speed * (leaving ? 2.4f : Mathf.Max(0.25f, 1f - Grip * gripSlow)) : 0f;
             now = Mathf.MoveTowards(now, want, pickUp * (want < now ? 3f : 1f) * Time.deltaTime);
             if (now > 0f)
             {
@@ -327,7 +346,7 @@ namespace SurvivalLife.Raid
             roll = Mathf.Repeat(roll + moved / wheelRadius * Mathf.Rad2Deg, 360f);
             for (int i = 0; i < wheels.Length; i++)
             {
-                wheels[i].localRotation = Quaternion.Euler(0f, i < 2 ? steer : 0f, 0f) * Quaternion.Euler(roll, 0f, 0f);
+                wheels[i].localRotation = Quaternion.Euler(0f, i < steering ? i < 2 ? steer : steer * 0.6f : 0f, 0f) * Quaternion.Euler(roll, 0f, 0f);
             }
         }
 
@@ -360,8 +379,9 @@ namespace SurvivalLife.Raid
             for (int i = 1; i < route.Length - 1; i++)
             {
                 Vector3 a = (route[i - 1] - route[i]).normalized, b = (route[i + 1] - route[i]).normalized;
-                float corner = Vector3.Angle(a, b) * 0.5f * Mathf.Deg2Rad, cut = bend / Mathf.Tan(corner);
-                Vector3 centre = route[i] + (a + b).normalized * (bend / Mathf.Sin(corner));
+                float corner = Vector3.Angle(a, b) * 0.5f * Mathf.Deg2Rad, room = Mathf.Min(Vector3.Distance(route[i - 1], route[i]), Vector3.Distance(route[i], route[i + 1]));
+                float radius = Mathf.Min(bend, room * 0.48f * Mathf.Tan(corner)), cut = radius / Mathf.Tan(corner); // короткий отрезок — поворот круче
+                Vector3 centre = route[i] + (a + b).normalized * (radius / Mathf.Sin(corner));
                 Vector3 from = route[i] + a * cut - centre, to = route[i] + b * cut - centre;
                 for (int k = 0; k <= 24; k++)
                 {
@@ -387,10 +407,18 @@ namespace SurvivalLife.Raid
         }
 
 #if UNITY_EDITOR
-        public void SetupWheelsInEditor(Transform[] all, float radius)
+        public void SetupWheelsInEditor(Transform[] all, float radius, int turning = 2)
         {
             wheels = all;
             wheelRadius = radius;
+            steering = turning;
+        }
+
+        /// <summary>Машина другого размера: где задняя ось и пол-размера кузова.</summary>
+        public void SetupBodyInEditor(float rearAxle, Vector3 halfSize)
+        {
+            axle = rearAxle;
+            half = halfSize;
         }
 
         public void SetupRouteInEditor(params Vector3[] points)

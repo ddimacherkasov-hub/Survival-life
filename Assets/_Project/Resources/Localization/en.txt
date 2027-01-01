@@ -674,6 +674,10 @@ chatter.battle.4	Keep them away from the gate!
 chatter.battle.5	So many of them...
 chatter.battle.6	Got one! Next!
 chatter.battle.7	The fence is cracking!
+chatter.doyle.1	The engine is fine. Call me, I will come
+chatter.doyle.2	I will stay out here. It is easier for me
+chatter.doyle.3	Thank you for the tags. Martin would have liked them
+chatter.doyle.4	Once there is an outpost in the sector, I will move there. Someone has to watch that place
 chatter.battle.8	We hold till morning!
 chatter.raid.1	Raiders! Everyone to arms!
 chatter.raid.2	Heads down, they're shooting!
@@ -1677,6 +1681,7 @@ ui.keys.cam_left	Camera left
 ui.keys.cam_right	Camera right
 ui.keys.flare	Fire the flare
 ui.keys.haul	Home Run
+ui.keys.apc	Call the Armored Car
 ui.layout.hint	Drag the buttons where you like
 ui.layout.overlap	Red buttons overlap. Move them apart or make the buttons smaller
 ui.layout.done	Done
@@ -2516,6 +2521,7 @@ quest.stat.names_folder	Take the intake folder from headquarters: {0}/{1}
 quest.stat.names_things	Dig up belongings in the south minefield: {0}/{1}
 quest.stat.names_known	Give back six names: {0}/{1}
 quest.stat.names_doyle	Bring Sergeant Doyle up from the lower level: {0}/{1}
+quest.stat.names_read	Read the seven names over the headquarters loudspeaker: {0}/{1}
 ui.map.legend.page	Page
 ui.map.legend.tom_keys	Tom’s keys
 ui.map.legend.track3	Track three
@@ -2525,6 +2531,9 @@ ui.map.legend.battery	Battery
 ui.map.legend.truck	Company truck
 ui.map.legend.names_folder	Intake folder
 ui.map.legend.names_things	Refugees’ belongings
+ui.map.legend.doyle_hq	Sergeant Doyle
+ui.map.legend.mic	Loudspeaker
+ui.map.legend.apc	Armored car
 ui.map.legend.doyle	Sergeant Doyle (below)
 ui.map.legend.gunman	Armed people
 ui.raid.works_page	Log page: {0} of {1}
@@ -2630,6 +2639,31 @@ ui.raid.doyle_up_1	Doyle: “Air. I had forgotten what it smells like”
 ui.raid.doyle_up_2	Doyle: “I know the seventh. I will say the name aloud, once, and let the whole Company hear”
 ui.raid.doyle_up_3	Doyle: “I will hide here, they never look under their own noses. I need the loudspeaker at headquarters”
 ui.raid.doyle_up_4	Doyle: “And take the tower searchlight to your farm. Let it shine for you at night, not for them”
+ui.raid.call_mic	Turn on the loudspeaker
+ui.raid.call_wait	Doyle is not here yet. Wait for him at the desk
+ui.raid.call_alone	Doyle has to read the names. He is hiding behind the headquarters
+ui.raid.call_meet_1	Doyle: “You came. Then it is time”
+ui.raid.call_meet_2	Doyle: “Take me to the desk. Stay close while I read. Alone I will lose my place”
+ui.raid.call_hud	Roll call
+ui.raid.call_state	Name {0} of {1}. Stay close to Doyle
+ui.raid.call_state_far	Doyle has gone silent. Go back to him
+ui.raid.call_state_last	The last name
+ui.raid.call_start	Doyle: “Company, listen. This is Sergeant Doyle. I will read out the people we took down there”
+ui.raid.call_name_1	Doyle: “Henry Wallace, sixty-one. Watchmaker”
+ui.raid.call_name_2	Doyle: “Esther Price, thirty-four. Teacher”
+ui.raid.call_name_3	Doyle: “Danny Ortiz. Seventeen. He played the drums”
+ui.raid.call_name_4	Doyle: “Gloria Campbell, fifty-two. She fed the whole county”
+ui.raid.call_name_5	Doyle: “Dean Mercer, forty-five. Trucker”
+ui.raid.call_name_6	Doyle: “Ivy Chen, twenty-three. She carried the mail”
+ui.raid.call_name_7	Doyle: “Martin Doyle. Twenty-six. My brother”
+ui.raid.call_leave_1	Soldier: “They told us there were doctors down there… I am leaving”
+ui.raid.call_leave_2	Soldier: “Seventeen… Enough. Don’t shoot, I am leaving”
+ui.raid.call_leave_3	Soldier: “Mercer used to bring us bread. I never signed up for this”
+ui.raid.call_quiet	The siren goes quiet. The Company is leaving
+ui.raid.call_done_1	Doyle: “That is all. Now they are known”
+ui.raid.call_done_2	Doyle: “He kept waiting for me to come. I came too late”
+ui.raid.call_done_3	Doyle: “There is an armored car left in the garage. I will bring it to your gate”
+ui.raid.call_done	The seven names have been read. Back home, collect the reward in the quest log
 ui.raid.doyle_done	Doyle is safe. Back home, collect the reward in the quest log
 ui.raid.radio_tip	The Company Radio picked up voices: armed people within {0} m are marked on the map with a crosshair
 quest.works_signal.title	Signal from the Factory
@@ -2679,6 +2713,10 @@ quest.names_welder.title	The Welder
 quest.names_welder.desc	Sergeant Doyle knows the seventh name. He refused to serve the Company, and they locked him in a cell on the lower level, in the east wing. Pull the bolt and bring Doyle to the lift or the vent. Do not start the generators: with the lights on, the Company will see you both. A patrol with torches walks the corridors, so stay out of the beams.
 quest.names_welder.gift	Farm Searchlight: the night horde is spotted a minute earlier
 quest.names_welder.record	<i>Willy’s note.</i>\n\n“Doyle welded the isolation doors himself. They told him there were doctors below and the people would be helped. He drove them there himself and told each one: hold on, they will let you go soon.\n\nThen he heard knocking from inside. He put his stripes on the table and said he would drive no one else down there.\n\nI asked about the seventh. He was silent for a long time. He said: I will speak the name aloud, once, and the whole Company will hear it. For that he needs the loudspeaker at headquarters.”
+quest.names_call.title	Roll Call
+quest.names_call.desc	All seven names still have to be read aloud. Sergeant Doyle is waiting behind the sector headquarters. Take him to the loudspeaker desk by the parade ground and stay close while he reads: walk away, and he falls silent and waits. The Company will come at you with everything it has, but after each name some of the soldiers will lower their guns and leave. There is no need to shoot those who walk away.
+quest.names_call.gift	Armored Car: once per raid it comes and takes you home with all your loot
+quest.names_call.record	<i>Willy’s note.</i>\n\n“He read in an even voice, like at morning formation. After the third name the shooting from the parade ground stopped. After the fifth someone took off his helmet and simply walked out of the gate.\n\nThe seventh name was his brother’s. Martin Doyle, twenty-six. Down there he was waiting for a man in uniform, and to the very end he believed that man would come.\n\nThe shackle on my wall is no longer just a number. I cut seven tags and hung them under the mantelpiece. Doyle looked at the last one for a long time. Then he asked if I needed a driver.”
 comic.industrial_zone.1_1	THE FACTORY.\nNINTH NIGHT\nAFTER THE OUTBREAK.
 comic.industrial_zone.1_2	Tom, open up!\nIt's us!
 comic.industrial_zone.2_1	Orders are orders:\nshut the gates,\nlet nobody out.
@@ -3025,6 +3063,8 @@ gift.company_radio.name	Company Radio
 gift.company_radio.about	Armed people within {1} m show up on the raid map
 gift.yard_light.name	Farm Searchlight
 gift.yard_light.about	The night horde is spotted earlier: one more minute to get ready
+gift.apc_call.name	Armored Car
+gift.apc_call.about	Once per raid Doyle arrives in {1} seconds and takes you home
 names.trait_1	Man, 61. His hand shakes. Asks for quiet: he is listening to the ticking
 names.trait_2	Woman, 34. Lost her voice. Counts heads so that no one gets lost
 names.trait_3	Boy, 17. Leg in a cast. Taps his fingers on the bunk, always the same rhythm
@@ -3168,6 +3208,22 @@ ui.haul.used	Ethan has already come once this raid
 ui.haul.roof	Ethan can’t reach you here. You need open sky
 ui.haul.empty	Nothing to send: there is no loot in your backpack
 ui.haul.full	No room in storage for this. The call is not spent
+ui.calls.title	Call
+ui.calls.used	Already called this raid
+ui.calls.tip	All your calls are now under one button: the radio in the item row below. Each works once per raid
+ui.apc.tip	Armored Car: press {0}. Once per raid Doyle comes and takes you home with your loot
+ui.apc.tip_touch	Armored Car: the call button in the item row below. Once per raid Doyle takes you home with your loot
+ui.apc.called	Doyle: “On my way.” Wait by the red circle. Zombies can hear the engine
+ui.apc.came	The armored car is here. Stand in the green circle to go home
+ui.apc.held	There is a boss nearby. Doyle is waiting for the fight to end
+ui.apc.again	The fight is over. Doyle is on his way again
+ui.apc.used	You have already called the armored car this raid
+ui.apc.roof	The armored car can’t reach you here. You need open sky
+ui.apc.no_place	The armored car can’t get through here. Go to a road or a wider yard
+ui.apc.boss	A boss fight is going on nearby. Doyle won’t come until it is over
+ui.apc.boarding	Getting in… {0}
+ui.apc.hud	Armored car on its way
+ui.apc.left	Here in {0} s
 ui.names.open	Open the folder
 ui.names.title	Six Lines
 ui.names.note	Tap a thing on the right, then a line on the left: whose is it? Tap a filled line to pick the thing up again

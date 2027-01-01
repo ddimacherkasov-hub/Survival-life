@@ -581,6 +581,7 @@ quest.stat.names_folder	Die Aufnahmemappe aus dem Stab holen: {0}/{1}
 quest.stat.names_things	Sachen im südlichen Minenfeld ausgraben: {0}/{1}
 quest.stat.names_known	Sechs Namen zurückgeben: {0}/{1}
 quest.stat.names_doyle	Sergeant Doyle von der unteren Ebene holen: {0}/{1}
+quest.stat.names_read	Die sieben Namen über die Lautsprecher im Hauptquartier verlesen: {0}/{1}
 ui.map.legend.page	Seite
 ui.map.legend.tom_keys	Toms Schlüssel
 ui.map.legend.track3	Gleis drei
@@ -590,6 +591,9 @@ ui.map.legend.battery	Batterie
 ui.map.legend.truck	Laster der Kompanie
 ui.map.legend.names_folder	Aufnahmemappe
 ui.map.legend.names_things	Sachen der Flüchtlinge
+ui.map.legend.doyle_hq	Sergeant Doyle
+ui.map.legend.mic	Lautsprecher
+ui.map.legend.apc	Panzerwagen
 ui.map.legend.doyle	Sergeant Doyle (unten)
 ui.map.legend.gunman	Bewaffnete
 ui.map.legend.card	Rote Karte
@@ -1025,6 +1029,31 @@ ui.raid.doyle_up_1	Doyle: „Luft. Ich wusste schon nicht mehr, wie sie riecht�
 ui.raid.doyle_up_2	Doyle: „Den Siebten kenne ich. Ich nenne den Namen laut, einmal, und die ganze Kompanie soll ihn hören“
 ui.raid.doyle_up_3	Doyle: „Ich verstecke mich hier, vor der eigenen Nase suchen sie nicht. Ich brauche die Lautsprecher im Hauptquartier“
 ui.raid.doyle_up_4	Doyle: „Und nimm den Scheinwerfer vom Turm mit auf die Farm. Er soll nachts für euch leuchten, nicht für sie“
+ui.raid.call_mic	Lautsprecher einschalten
+ui.raid.call_wait	Doyle ist noch nicht da. Warte am Pult auf ihn
+ui.raid.call_alone	Die Namen muss Doyle verlesen. Er versteckt sich hinter dem Hauptquartier
+ui.raid.call_meet_1	Doyle: „Du bist da. Dann ist es so weit“
+ui.raid.call_meet_2	Doyle: „Bring mich zum Pult. Bleib bei mir, solange ich lese. Allein komme ich raus“
+ui.raid.call_hud	Der Appell
+ui.raid.call_state	Name {0} von {1}. Bleib bei Doyle
+ui.raid.call_state_far	Doyle schweigt. Geh zu ihm zurück
+ui.raid.call_state_last	Der letzte Name
+ui.raid.call_start	Doyle: „Kompanie, hergehört. Hier Sergeant Doyle. Ich verlese die, die wir nach unten gebracht haben“
+ui.raid.call_name_1	Doyle: „Henry Wallace, einundsechzig. Uhrmacher“
+ui.raid.call_name_2	Doyle: „Esther Price, vierunddreißig. Lehrerin“
+ui.raid.call_name_3	Doyle: „Danny Ortiz. Siebzehn. Er spielte Schlagzeug“
+ui.raid.call_name_4	Doyle: „Gloria Campbell, zweiundfünfzig. Sie hat die ganze Gegend bekocht“
+ui.raid.call_name_5	Doyle: „Dean Mercer, fünfundvierzig. Fernfahrer“
+ui.raid.call_name_6	Doyle: „Ivy Chen, dreiundzwanzig. Sie trug die Post aus“
+ui.raid.call_name_7	Doyle: „Martin Doyle. Sechsundzwanzig. Mein Bruder“
+ui.raid.call_leave_1	Soldat: „Uns hat man gesagt, unten seien Ärzte … Ich gehe“
+ui.raid.call_leave_2	Soldat: „Siebzehn … Es reicht. Nicht schießen, ich gehe“
+ui.raid.call_leave_3	Soldat: „Mercer hat uns Brot gebracht. Dafür habe ich mich nicht gemeldet“
+ui.raid.call_quiet	Die Sirene verstummt. Die Kompanie zieht ab
+ui.raid.call_done_1	Doyle: „Das war’s. Jetzt kennt man sie“
+ui.raid.call_done_2	Doyle: „Er hat immer gewartet, dass ich komme. Ich kam zu spät“
+ui.raid.call_done_3	Doyle: „In der Garage steht noch ein Panzerwagen. Ich bringe ihn an dein Tor“
+ui.raid.call_done	Die sieben Namen sind verlesen. Hol dir zu Hause die Belohnung im Auftragsbuch
 ui.raid.doyle_done	Doyle ist in Sicherheit. Hol dir zu Hause die Belohnung im Aufgabenbuch
 ui.raid.radio_tip	Das Funkgerät der Kompanie fängt Stimmen auf: Bewaffnete näher als {0} m sind auf der Karte mit einem Fadenkreuz markiert
 quest.works_signal.title	Signal aus der Fabrik
@@ -1074,6 +1103,10 @@ quest.names_welder.title	Der Schweißer
 quest.names_welder.desc	Sergeant Doyle kennt den siebten Namen. Er wollte der Kompanie nicht mehr dienen, und sie sperrten ihn in eine Zelle auf der unteren Ebene, im Ostflügel. Öffne den Riegel und bring Doyle zum Aufzug oder zur Lüftung. Starte keine Generatoren: Bei Licht sieht die Kompanie euch beide. Eine Patrouille mit Lampen geht durch die Gänge, bleib aus den Lichtkegeln.
 quest.names_welder.gift	Scheinwerfer für die Farm: Die nächtliche Horde wird eine Minute früher entdeckt
 quest.names_welder.record	<i>Willys Notiz.</i>\n\n„Doyle hat die Türen der Isolierstation selbst zugeschweißt. Man sagte ihm, unten seien Ärzte und den Leuten werde geholfen. Er fuhr sie selbst hin und sagte jedem: Halte durch, bald lassen sie dich gehen.\n\nDann hörte er es von innen klopfen. Er legte seine Abzeichen auf den Tisch und sagte, er fahre niemanden mehr dorthin.\n\nIch fragte nach dem Siebten. Er schwieg lange. Dann sagte er: Ich nenne den Namen laut, einmal, und die ganze Kompanie soll ihn hören. Dafür braucht er die Lautsprecher im Hauptquartier.“
+quest.names_call.title	Der Appell
+quest.names_call.desc	Nun müssen alle sieben Namen laut verlesen werden. Sergeant Doyle wartet hinter dem Hauptquartier des Sektors. Bring ihn zum Lautsprecherpult am Appellplatz und bleib bei ihm, solange er liest: Gehst du weg, verstummt er und wartet. Die Kompanie greift mit allem an, was sie hat, aber nach jedem Namen senken einige Soldaten die Waffen und gehen. Auf die, die gehen, musst du nicht schießen.
+quest.names_call.gift	Panzerwagen: kommt einmal pro Raid und bringt dich mit der ganzen Beute heim
+quest.names_call.record	<i>Willys Notiz.</i>\n\n„Er las mit ruhiger Stimme, wie beim Morgenappell. Nach dem dritten Namen schoss vom Platz keiner mehr. Nach dem fünften nahm jemand den Helm ab und ging einfach durchs Tor.\n\nDer siebte Name war der seines Bruders. Martin Doyle, sechsundzwanzig. Er wartete dort unten auf einen Mann in Uniform und glaubte bis zuletzt, dass der kommt.\n\nDie Fessel an meiner Wand ist nicht mehr nur eine Nummer. Ich habe sieben Marken geschnitten und unter den Kaminsims gehängt. Doyle sah die letzte lange an. Dann fragte er, ob ich einen Fahrer brauche.“
 comic.industrial_zone.1_1	DIE FABRIK.\nNEUNTE NACHT\nNACH DEM AUSBRUCH.
 comic.industrial_zone.1_2	Tom, mach auf!\nWir sind’s!
 comic.industrial_zone.2_1	Befehl ist Befehl:\nTor schließen,\nniemand geht raus.
@@ -1560,6 +1593,10 @@ chatter.battle.4	Haltet sie vom Tor fern!
 chatter.battle.5	So viele...
 chatter.battle.6	Einer weniger! Der Nächste!
 chatter.battle.7	Der Zaun kracht!
+chatter.doyle.1	Der Motor läuft. Ruf mich, ich komme
+chatter.doyle.2	Ins Haus gehe ich nicht. Hier ist es mir ruhiger
+chatter.doyle.3	Danke für die Marken. Martin hätten sie gefallen
+chatter.doyle.4	Gibt es im Sektor einen Außenposten, ziehe ich dorthin. Jemand muss den Ort im Auge behalten
 chatter.battle.8	Wir halten bis zum Morgen!
 chatter.raid.1	Plünderer! Alle an die Waffen!
 chatter.raid.2	Köpfe runter, die schießen!
@@ -2512,6 +2549,8 @@ gift.company_radio.name	Funkgerät der Kompanie
 gift.company_radio.about	Bewaffnete näher als {1} m erscheinen auf der Raidkarte
 gift.yard_light.name	Scheinwerfer für die Farm
 gift.yard_light.about	Nächtliche Horde früher entdeckt: eine Minute mehr Vorbereitung
+gift.apc_call.name	Panzerwagen
+gift.apc_call.about	Einmal pro Raid kommt Doyle in {1} Sekunden und fährt dich heim
 names.trait_1	Mann, 61. Die Hand zittert. Bittet um Ruhe: Er lauscht dem Ticken
 names.trait_2	Frau, 34. Heiser. Zählt alle durch, damit niemand verloren geht
 names.trait_3	Junge, 17. Bein in Gips. Trommelt mit den Fingern auf die Pritsche, immer im selben Takt
@@ -2655,6 +2694,22 @@ ui.haul.used	Ethan war in diesem Raid schon da
 ui.haul.roof	Hier kommt Ethan nicht hin. Du brauchst freien Himmel
 ui.haul.empty	Nichts zu schicken: Im Rucksack ist keine Beute
 ui.haul.full	Dafür ist im Lager kein Platz. Der Ruf ist nicht verbraucht
+ui.calls.title	Rufen
+ui.calls.used	In diesem Raid schon gerufen
+ui.calls.tip	Alle Rufe liegen jetzt auf einer Taste: das Funkgerät in der Leiste unten. Jeder geht einmal pro Raid
+ui.apc.tip	Panzerwagen: Taste {0}. Einmal pro Raid kommt Doyle und fährt dich mit der Beute heim
+ui.apc.tip_touch	Panzerwagen: Ruftaste in der Leiste unten. Einmal pro Raid fährt Doyle dich mit der Beute heim
+ui.apc.called	Doyle: „Bin unterwegs.“ Warte am roten Kreis. Zombies hören den Motor
+ui.apc.came	Der Panzerwagen ist da. Stell dich in den grünen Kreis, dann geht es heim
+ui.apc.held	Ein Boss ist in der Nähe. Doyle wartet, bis der Kampf vorbei ist
+ui.apc.again	Der Kampf ist vorbei. Doyle ist wieder unterwegs
+ui.apc.used	Den Panzerwagen hast du in diesem Raid schon gerufen
+ui.apc.roof	Hier kommt der Panzerwagen nicht hin. Du brauchst freien Himmel
+ui.apc.no_place	Hier kommt der Panzerwagen nicht durch. Geh zu einer Straße oder einem größeren Hof
+ui.apc.boss	In der Nähe läuft ein Bosskampf. Doyle kommt erst, wenn er vorbei ist
+ui.apc.boarding	Einsteigen… {0}
+ui.apc.hud	Panzerwagen unterwegs
+ui.apc.left	Da in {0} s
 ui.names.open	Mappe öffnen
 ui.names.title	Sechs Zeilen
 ui.names.note	Tippe rechts auf eine Sache, dann links auf eine Zeile: Wem gehört sie? Tippe auf eine belegte Zeile, um die Sache wieder zu nehmen
@@ -2995,6 +3050,7 @@ ui.keys.cam_left	Kamera nach links
 ui.keys.cam_right	Kamera nach rechts
 ui.keys.flare	Leuchtkugel abschießen
 ui.keys.haul	Fahrt nach Hause
+ui.keys.apc	Panzerwagen rufen
 ui.layout.hint	Zieh die Knöpfe, wohin du willst
 ui.layout.overlap	Rote Knöpfe überlappen sich. Zieh sie auseinander oder mach sie kleiner
 ui.layout.done	Fertig

@@ -202,7 +202,7 @@ namespace SurvivalLife.Raid
             }
             RaidExits exits = FindAnyObjectByType<RaidExits>();
             List<LocationData> targets = GameSession.Instance.TravelTargets();
-            if (exits == null || targets.Count == 0)
+            if (exits == null || targets.Count == 0 || zone.HomeOnly)
             {
                 zone.GoHome();
                 return;

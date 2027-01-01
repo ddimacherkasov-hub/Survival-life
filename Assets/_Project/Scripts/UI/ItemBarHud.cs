@@ -29,7 +29,7 @@ namespace SurvivalLife.UI
         private static Color SelectedColor => new Color(0.62f, 0.42f, 0.12f, 0.95f);
         private static Color EmptyCountColor => new Color(1f, 0.45f, 0.35f);
 
-        private enum Group { Ammo, Throwable, Heal, Flare, Haul }
+        private enum Group { Ammo, Throwable, Heal, Call }
 
         private class Cell
         {
@@ -40,6 +40,7 @@ namespace SurvivalLife.UI
             public Text Count;
             public ItemData Item;
             public Group Group;
+            public Raid.IRaidCall Call; // null — общая кнопка «Вызов»
         }
 
         private readonly List<Cell> cells = new List<Cell>();
@@ -192,14 +193,7 @@ namespace SurvivalLife.UI
             {
                 AddCell(Group.Heal, item, false, item == best ? "heal" : null);
             }
-            if (shooter.TryGetComponent(out Raid.FlareGun flare))
-            {
-                AddGift(Group.Flare, flare.Icon, flare.Used, "flare");
-            }
-            if (shooter.TryGetComponent(out Raid.HomeRun haul))
-            {
-                AddGift(Group.Haul, haul.Icon, haul.Used, "haul");
-            }
+            AddCalls();
             Place();
             AnnounceChange(ammo);
         }
@@ -249,15 +243,36 @@ namespace SurvivalLife.UI
             cell.Rect.gameObject.SetActive(true);
         }
 
-        /// <summary>Ракетница Элиаса и «Рейс домой»: не вещи, а подарки, поэтому ячейки особые. Каждый — раз за рейд.</summary>
-        private void AddGift(Group group, Sprite icon, bool spent, string keyId)
+        /// <summary>Ракетница, «Рейс домой» и броневик: не вещи, а подарки, каждый раз за рейд. На телефоне, когда их два и больше, — одна кнопка «Вызов».</summary>
+        private void AddCalls()
         {
-            AddCell(group, null, false, keyId);
+            if (!shooter.TryGetComponent(out Raid.RaidCalls calls))
+            {
+                return;
+            }
+            IReadOnlyList<Raid.IRaidCall> all = calls.All;
+            var look = touch && all.Count > 1 ? Resources.Load<Raid.ApcSettings>(Raid.ApcSettings.ResourcePath) : null;
+            if (look != null)
+            {
+                AddGift(null, look.callsIcon, calls.Left, null);
+                return;
+            }
+            foreach (Raid.IRaidCall call in all)
+            {
+                AddGift(call, call.Icon, call.Used ? 0 : 1, call.KeyId);
+            }
+        }
+
+        private void AddGift(Raid.IRaidCall call, Sprite icon, int left, string keyId)
+        {
+            AddCell(Group.Call, null, false, keyId);
             Cell cell = cells[used - 1];
+            cell.Call = call;
+            bool spent = left == 0;
             cell.Icon.sprite = icon;
             cell.Icon.enabled = true;
             cell.Icon.color = spent ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
-            cell.Count.text = spent ? "0" : "1";
+            cell.Count.text = left.ToString();
             cell.Count.color = spent ? EmptyCountColor : MenuUi.TextColor;
         }
 
@@ -314,11 +329,11 @@ namespace SurvivalLife.UI
                 case Group.Throwable when thrower != null:
                     thrower.Select(cell.Item);
                     break;
-                case Group.Flare when shooter.TryGetComponent(out Raid.FlareGun flare):
-                    flare.TryFire();
+                case Group.Call when cell.Call != null:
+                    cell.Call.TryCall();
                     break;
-                case Group.Haul when shooter.TryGetComponent(out Raid.HomeRun haul):
-                    haul.TryCall();
+                case Group.Call when shooter.TryGetComponent(out Raid.RaidCalls calls):
+                    calls.Press();
                     break;
                 case Group.Heal when heal != null:
                     heal.UseItem(cell.Item);

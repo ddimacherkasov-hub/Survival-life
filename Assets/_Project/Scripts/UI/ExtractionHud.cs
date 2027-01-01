@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SurvivalLife.Localization;
 using SurvivalLife.Raid;
 using UnityEngine;
@@ -25,6 +26,9 @@ namespace SurvivalLife.UI
             tutorial = FindAnyObjectByType<RaidTutorial>();
             zones = FindObjectsByType<ExtractionZone>();
         }
+
+        /// <summary>Ещё один выход появился посреди рейда (броневик).</summary>
+        public void Add(ExtractionZone zone) => zones = new List<ExtractionZone>(zones) { zone }.ToArray();
 
         private void Update()
         {

@@ -82,7 +82,7 @@ namespace SurvivalLife.Raid
             }
             for (int i = marked.Count - 1; i >= 0; i--)
             {
-                if (marked[i] == null || marked[i].IsDead || Away(marked[i]) > range + Extra)
+                if (marked[i] == null || marked[i].IsDead || marked[i].GaveUp || Away(marked[i]) > range + Extra)
                 {
                     map.RemoveMark(marked[i] != null ? marked[i].transform : null);
                     marked.RemoveAt(i);

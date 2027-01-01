@@ -49,3 +49,6 @@ MonoBehaviour:
   - id: yard_light
     questId: names_welder
     value: 60
+  - id: apc_call
+    questId: names_call
+    value: 40

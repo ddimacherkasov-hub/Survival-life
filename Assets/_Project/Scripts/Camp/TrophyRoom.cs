@@ -20,6 +20,8 @@ namespace SurvivalLife.Camp
         /// <summary>Журнал Элиаса на камине: стоит там, когда получена награда за «Вечерний рейс». Имя детали префаба.</summary>
         public const string LogModel = "elias_log";
         public const string LogQuest = "city_evening";
+        /// <summary>Семь бирок с именами под каминной полкой: висят, когда получена награда за «Перекличку». Имя детали префаба.</summary>
+        public const string TagsModel = "seven_tags";
 
         private LivingRooms rooms;
         private CampController camp;
@@ -43,8 +45,8 @@ namespace SurvivalLife.Camp
         /// <summary>Игрок ткнул в стену трофеев или в доску.</summary>
         public event Action Touched;
 
-        /// <summary>Игрок ткнул в журнал Элиаса.</summary>
-        public event Action LogTouched;
+        /// <summary>Игрок ткнул в журнал Элиаса или в бирки: id задания, чью запись открыть.</summary>
+        public event Action<string> RecordTouched;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Begin()
@@ -143,13 +145,20 @@ namespace SurvivalLife.Camp
                     model.gameObject.SetActive(TrophySet.IsWon(trophy.locationId));
                 }
             }
-            Transform log = wall.transform.Find(LogModel);
-            if (log != null)
-            {
-                log.gameObject.SetActive(LastingGifts.Has(LastingGifts.FlareGun)); // дают вместе с ракетницей
-            }
+            ShowKeepsake(LogModel, LastingGifts.FlareGun); // дают вместе с ракетницей
+            ShowKeepsake(TagsModel, LastingGifts.Apc);     // а бирки — вместе с броневиком
             Write(KillsText, GameSession.Instance.GetStat(Raid.RaidStats.Kills).ToString());
             Write(WonText, Set.WonCount + "/" + Set.trophies.Count);
+        }
+
+        /// <summary>Память о большом задании: не трофей, в счёт не идёт.</summary>
+        private void ShowKeepsake(string model, string gift)
+        {
+            Transform thing = wall.transform.Find(model);
+            if (thing != null)
+            {
+                thing.gameObject.SetActive(LastingGifts.Has(gift));
+            }
         }
 
         private void Write(string path, string text)
@@ -171,9 +180,10 @@ namespace SurvivalLife.Camp
             // Коллайдеры есть только у стены и доски; герой на слое Ignore Raycast лучу не мешает
             if (Physics.Raycast(eye.ScreenPointToRay(screen), out RaycastHit hit, 200f) && hit.transform.IsChildOf(wall.transform))
             {
-                if (hit.transform.name == LogModel)
+                string record = hit.transform.name == LogModel ? LogQuest : hit.transform.name == TagsModel ? Raid.SevenNames.CallQuest : null;
+                if (record != null)
                 {
-                    LogTouched?.Invoke();
+                    RecordTouched?.Invoke(record);
                     return;
                 }
                 Touched?.Invoke();

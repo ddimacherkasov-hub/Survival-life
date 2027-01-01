@@ -51,7 +51,7 @@ namespace SurvivalLife.UI
             cancelAction.Enable();
             room.HouseEntered += OnHouseEntered;
             room.Touched += Open;
-            room.LogTouched += OpenLog;
+            room.RecordTouched += OpenRecord;
         }
 
         private void OnDisable()
@@ -59,7 +59,7 @@ namespace SurvivalLife.UI
             cancelAction.Disable();
             room.HouseEntered -= OnHouseEntered;
             room.Touched -= Open;
-            room.LogTouched -= OpenLog;
+            room.RecordTouched -= OpenRecord;
         }
 
         private void OnDestroy() => cancelAction.Dispose();
@@ -131,13 +131,13 @@ namespace SurvivalLife.UI
             ShowTrophies();
         }
 
-        /// <summary>Журнал Элиаса на камине открывается на последней странице.</summary>
-        private void OpenLog()
+        /// <summary>Журнал Элиаса и семь бирок на камине открывают свою запись.</summary>
+        private void OpenRecord(string questId)
         {
             var paper = FindAnyObjectByType<QuestRecordWindow>();
             if (!IsOpen && paper != null && !paper.IsOpen)
             {
-                paper.OpenRecord(TrophyRoom.LogQuest);
+                paper.OpenRecord(questId);
             }
         }
 

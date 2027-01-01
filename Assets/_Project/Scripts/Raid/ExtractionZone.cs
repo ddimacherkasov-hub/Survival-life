@@ -38,6 +38,9 @@ namespace SurvivalLife.Raid
         private ExitLook look;
         private bool dressed;
 
+        /// <summary>Отсюда только домой, на другую локацию не увезёт (броневик).</summary>
+        public bool HomeOnly { get; private set; }
+
         public bool PlayerInside { get; private set; }
         public float TimeLeft => Mathf.Max(0f, extractTime - elapsed);
         public float Progress => extractTime > 0f ? Mathf.Clamp01(elapsed / extractTime) : 1f;
@@ -111,6 +114,17 @@ namespace SurvivalLife.Raid
             PlayerInside = false;
             elapsed = 0f;
             enabled = !closed;
+        }
+
+        /// <summary>Выход, который приехал посреди рейда: размер круга, сколько ждать, что писать.</summary>
+        public void SetupRide(float size, float seconds, string text, Transform disc)
+        {
+            radius = size;
+            extractTime = seconds;
+            waitKey = text;
+            ring = disc;
+            HomeOnly = true;
+            rescue = FindAnyObjectByType<RescueSpawner>();
         }
 
         /// <summary>Домой: рейд успешен, всё из рюкзака остаётся у героя.</summary>

@@ -581,6 +581,7 @@ quest.stat.names_folder	Tomar la carpeta de ingreso del cuartel: {0}/{1}
 quest.stat.names_things	Desenterrar pertenencias en el campo minado sur: {0}/{1}
 quest.stat.names_known	Devolver seis nombres: {0}/{1}
 quest.stat.names_doyle	Sacar al sargento Doyle del nivel inferior: {0}/{1}
+quest.stat.names_read	Leer los siete nombres por la megafonía del cuartel: {0}/{1}
 ui.map.legend.page	Página
 ui.map.legend.tom_keys	Llaves de Tom
 ui.map.legend.track3	Vía tres
@@ -590,6 +591,9 @@ ui.map.legend.battery	Batería
 ui.map.legend.truck	Camión de la Compañía
 ui.map.legend.names_folder	Carpeta de ingreso
 ui.map.legend.names_things	Cosas de los refugiados
+ui.map.legend.doyle_hq	Sargento Doyle
+ui.map.legend.mic	Megafonía
+ui.map.legend.apc	Blindado
 ui.map.legend.doyle	Sargento Doyle (abajo)
 ui.map.legend.gunman	Gente armada
 ui.map.legend.card	Tarjeta roja
@@ -1025,6 +1029,31 @@ ui.raid.doyle_up_1	Doyle: “Aire. Ya había olvidado cómo huele”
 ui.raid.doyle_up_2	Doyle: “Conozco al séptimo. Diré su nombre en voz alta, una vez, y que lo oiga toda la Compañía”
 ui.raid.doyle_up_3	Doyle: “Me esconderé aquí, no buscan delante de sus narices. Necesito la megafonía del cuartel”
 ui.raid.doyle_up_4	Doyle: “Y llévate el reflector de la torre a la granja. Que de noche alumbre para vosotros, no para ellos”
+ui.raid.call_mic	Encender la megafonía
+ui.raid.call_wait	Doyle aún no ha llegado. Espéralo junto al puesto
+ui.raid.call_alone	Los nombres debe leerlos Doyle. Se esconde detrás del cuartel
+ui.raid.call_meet_1	Doyle: “Has venido. Entonces es la hora”
+ui.raid.call_meet_2	Doyle: “Llévame al puesto. Quédate cerca mientras leo. Solo, me perderé”
+ui.raid.call_hud	Pasar lista
+ui.raid.call_state	Nombre {0} de {1}. Quédate junto a Doyle
+ui.raid.call_state_far	Doyle se ha callado. Vuelve con él
+ui.raid.call_state_last	El último nombre
+ui.raid.call_start	Doyle: “Compañía, atención. Habla el sargento Doyle. Leeré a los que llevamos abajo”
+ui.raid.call_name_1	Doyle: “Henry Wallace, sesenta y uno. Relojero”
+ui.raid.call_name_2	Doyle: “Esther Price, treinta y cuatro. Maestra”
+ui.raid.call_name_3	Doyle: “Danny Ortiz. Diecisiete. Tocaba la batería”
+ui.raid.call_name_4	Doyle: “Gloria Campbell, cincuenta y dos. Daba de comer a todo el condado”
+ui.raid.call_name_5	Doyle: “Dean Mercer, cuarenta y cinco. Camionero”
+ui.raid.call_name_6	Doyle: “Ivy Chen, veintitrés. Repartía el correo”
+ui.raid.call_name_7	Doyle: “Martin Doyle. Veintiséis. Mi hermano”
+ui.raid.call_leave_1	Soldado: “Nos dijeron que abajo había médicos… Yo me voy”
+ui.raid.call_leave_2	Soldado: “Diecisiete años… Basta. No disparéis, me voy”
+ui.raid.call_leave_3	Soldado: “Mercer nos traía el pan. Yo no me alisté para esto”
+ui.raid.call_quiet	La sirena calla. La Compañía se va
+ui.raid.call_done_1	Doyle: “Ya está. Ahora los conocen”
+ui.raid.call_done_2	Doyle: “Siempre esperó que yo viniera. Llegué tarde”
+ui.raid.call_done_3	Doyle: “Queda un blindado en el garaje. Lo llevaré a tu puerta”
+ui.raid.call_done	Los siete nombres han sido leídos. En casa, recoge la recompensa en el registro de misiones
 ui.raid.doyle_done	Doyle está a salvo. En casa, recoge la recompensa en el diario de misiones
 ui.raid.radio_tip	La Radio de la Compañía captó voces: la gente armada a menos de {0} m sale en el mapa con una mira
 quest.works_signal.title	Señal desde la fábrica
@@ -1074,6 +1103,10 @@ quest.names_welder.title	El soldador
 quest.names_welder.desc	El sargento Doyle sabe el séptimo nombre. Se negó a servir a la Compañía y lo encerraron en una celda del nivel inferior, en el ala este. Abre el cerrojo y lleva a Doyle al ascensor o a la ventilación. No arranques los generadores: con luz, la Compañía os verá a los dos. Una patrulla con linternas recorre los pasillos, evita los haces.
 quest.names_welder.gift	Reflector en la granja: la horda nocturna se ve un minuto antes
 quest.names_welder.record	<i>Nota de Willy.</i>\n\n“Doyle soldó él mismo las puertas del aislamiento. Le dijeron que abajo había médicos y que ayudarían a la gente. Los llevó él mismo y a cada uno le decía: aguanta, pronto te dejarán ir.\n\nLuego oyó golpes desde dentro. Dejó los galones sobre la mesa y dijo que no llevaría a nadie más allí.\n\nLe pregunté por el séptimo. Calló mucho rato. Dijo: diré el nombre en voz alta, una vez, y lo oirá toda la Compañía. Para eso necesita la megafonía del cuartel.”
+quest.names_call.title	Pasar lista
+quest.names_call.desc	Falta leer en voz alta los siete nombres. El sargento Doyle espera detrás del cuartel del sector. Llévalo al puesto de megafonía junto a la plaza de armas y no te alejes mientras lee: si te vas, se calla y espera. La Compañía irá a por vosotros con todo, pero después de cada nombre algunos soldados bajarán las armas y se irán. A los que se van no hace falta dispararles.
+quest.names_call.gift	Blindado: una vez por incursión viene y te lleva a casa con todo el botín
+quest.names_call.record	<i>Nota de Willy.</i>\n\n“Leyó con voz firme, como en la formación. Después del tercer nombre dejaron de disparar desde la plaza. Después del quinto, alguien se quitó el casco y simplemente salió por la puerta.\n\nEl séptimo nombre era el de su hermano. Martin Doyle, veintiséis años. Allí abajo esperaba a un hombre de uniforme y hasta el final creyó que vendría.\n\nEl grillete de mi pared ya no es solo un número. Corté siete placas y las colgué bajo la repisa de la chimenea. Doyle miró la última mucho rato. Luego preguntó si me hacía falta un conductor”.
 comic.industrial_zone.1_1	LA FÁBRICA.\nNOVENA NOCHE\nTRAS EL BROTE.
 comic.industrial_zone.1_2	¡Tom, abre!\n¡Somos nosotros!
 comic.industrial_zone.2_1	Órdenes son órdenes:\ncerrar el portón,\nque nadie salga.
@@ -1560,6 +1593,10 @@ chatter.battle.4	¡Que no lleguen al portón!
 chatter.battle.5	Son muchísimos...
 chatter.battle.6	¡Uno menos! ¡El siguiente!
 chatter.battle.7	¡La cerca cruje!
+chatter.doyle.1	El motor va bien. Llama y voy
+chatter.doyle.2	No entraré en la casa. Aquí estoy más tranquilo
+chatter.doyle.3	Gracias por las placas. A Martin le habrían gustado
+chatter.doyle.4	Cuando haya un puesto en el sector, me iré allí. Alguien debe vigilar ese lugar
 chatter.battle.8	¡Aguantamos hasta la mañana!
 chatter.raid.1	¡Saqueadores! ¡Todos a las armas!
 chatter.raid.2	¡Agáchense, están disparando!
@@ -2512,6 +2549,8 @@ gift.company_radio.name	Radio de la Compañía
 gift.company_radio.about	La gente armada a menos de {1} m sale en el mapa
 gift.yard_light.name	Reflector en la granja
 gift.yard_light.about	La horda nocturna se ve antes: un minuto más para prepararse
+gift.apc_call.name	Blindado
+gift.apc_call.about	Una vez por incursión, Doyle llega en {1} segundos y te lleva a casa
 names.trait_1	Hombre, 61. Le tiembla la mano. Pide silencio: escucha el tictac
 names.trait_2	Mujer, 34. Se quedó ronca. Cuenta a todos para que nadie se pierda
 names.trait_3	Chico, 17. Pierna enyesada. Golpea la litera con los dedos, siempre al mismo ritmo
@@ -2655,6 +2694,22 @@ ui.haul.used	Ethan ya ha venido en esta incursión
 ui.haul.roof	Ethan no puede llegar aquí. Necesitas cielo abierto
 ui.haul.empty	No hay nada que enviar: no llevas botín en la mochila
 ui.haul.full	No hay sitio en el almacén. La llamada no se gasta
+ui.calls.title	Llamar
+ui.calls.used	Ya usado en esta incursión
+ui.calls.tip	Todas las llamadas están ahora en un botón: la radio de la fila de objetos. Cada una, una vez por incursión
+ui.apc.tip	Blindado: tecla {0}. Una vez por incursión, Doyle viene y te lleva a casa con el botín
+ui.apc.tip_touch	Blindado: botón de llamada en la fila de objetos. Una vez por incursión, Doyle te lleva a casa
+ui.apc.called	Doyle: “Voy para allá”. Espera junto al círculo rojo. Los zombis oyen el motor
+ui.apc.came	El blindado ha llegado. Entra en el círculo verde y a casa
+ui.apc.held	Hay un jefe cerca. Doyle espera a que acabe la pelea
+ui.apc.again	La pelea ha terminado. Doyle vuelve a estar en camino
+ui.apc.used	Ya has llamado al blindado en esta incursión
+ui.apc.roof	El blindado no puede llegar aquí. Necesitas cielo abierto
+ui.apc.no_place	El blindado no pasa por aquí. Sal a un camino o a un patio más amplio
+ui.apc.boss	Hay una pelea con un jefe cerca. Doyle no vendrá hasta que acabe
+ui.apc.boarding	Subiendo al blindado… {0}
+ui.apc.hud	El blindado está en camino
+ui.apc.left	Llega en {0} s
 ui.names.open	Abrir la carpeta
 ui.names.title	Seis líneas
 ui.names.note	Toca una cosa a la derecha y luego una línea a la izquierda: ¿de quién es? Toca una línea ocupada para volver a tomar la cosa
@@ -2995,6 +3050,7 @@ ui.keys.cam_left	Cámara a la izquierda
 ui.keys.cam_right	Cámara a la derecha
 ui.keys.flare	Disparar la bengala
 ui.keys.haul	Viaje a casa
+ui.keys.apc	Llamar al blindado
 ui.layout.hint	Arrastra los botones adonde quieras
 ui.layout.overlap	Los botones rojos se enciman. Sepáralos o hazlos más pequeños
 ui.layout.done	Listo

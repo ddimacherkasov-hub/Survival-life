@@ -9,13 +9,13 @@ namespace SurvivalLife.EditorTools
 {
     /// <summary>
     /// Survival Life → Models → Build Company Truck: то, что на заводе движется. Грузовик роты — та же модель, что в автопарке Военского
-    /// сектора, но колёса отдельно и крутятся; главные ворота — створки отдельно. Режет готовые модели на куски по островкам сетки.
+    /// сектора, но колёса отдельно и крутятся; так же собран броневик Дойла (его зовут в рейде, Raid/Events/ApcCall.cs); главные ворота — створки отдельно. Режет готовые модели на куски по островкам сетки.
     /// </summary>
     public static class CompanyTruckMenu
     {
         private const string Props = "Assets/_Project/Art/Models/Props/";
         private const string TruckSource = Props + "MilTruck/TacTruck.prefab", GateSource = Props + "Works/WkMainGate.prefab";
-        public const string TruckPath = Props + "MilTruck/CompanyTruck.prefab", GatePath = Props + "Works/WkMainGateOpen.prefab";
+        public const string TruckPath = Props + "MilTruck/CompanyTruck.prefab", GatePath = Props + "Works/WkMainGateOpen.prefab", ApcPath = Props + "MilApc/CompanyApc.prefab";
         private const int WheelFaces = 528;
         private const float Hinge = 4.03f, LeafTop = 3f; // створки: до столба и ниже перекладины
 
@@ -23,6 +23,7 @@ namespace SurvivalLife.EditorTools
         public static void Build()
         {
             BuildTruck();
+            BuildApc();
             BuildGate();
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Грузовик роты и ворота завода собраны.");
@@ -30,25 +31,57 @@ namespace SurvivalLife.EditorTools
 
         private static void BuildTruck()
         {
-            var source = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(TruckSource));
+            GameObject root = Wheeled("CompanyTruck", TruckSource, 1.4f, 6, 2, Props + "MilTruck/CompanyTruck_");
+            Solid(root, new Vector3(0f, 1.05f, 0f), new Vector3(2.9f, 1.5f, 7.2f));
+            Solid(root, new Vector3(0f, 2.6f, -1.5f), new Vector3(2.8f, 1.7f, 4.3f));
+            Solid(root, new Vector3(0f, 2.3f, 2.2f), new Vector3(2.6f, 1.2f, 1.9f));
+            Finish(root, new Vector3(3f, 2.4f, 7.3f), TruckPath);
+        }
+
+        /// <summary>Броневик из автопарка сектора: восемь колёс, рулят первые две оси.</summary>
+        internal static void BuildApc()
+        {
+            GameObject root = Wheeled("CompanyApc", Props + "MilApc/Apc.prefab", 1.4f, 8, 4, Props + "MilApc/CompanyApc_");
+            Solid(root, new Vector3(0f, 1.25f, 0f), new Vector3(3.2f, 2.1f, 7.4f));
+            root.GetComponent<WorksTruck>().SetupBodyInEditor(-1.6f, new Vector3(1.65f, 1.7f, 3.75f));
+            Finish(root, new Vector3(3.3f, 2.4f, 7.5f), ApcPath);
+        }
+
+        private static void Finish(GameObject root, Vector3 size, string path)
+        {
+            var body = root.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            var hole = root.AddComponent<NavMeshObstacle>();
+            hole.center = new Vector3(0f, 1.2f, 0f);
+            hole.size = size;
+            hole.carving = true;
+            hole.carveOnlyStationary = true;
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+        }
+
+        /// <summary>Та же модель, но колёса отдельно: первые steering рулят.</summary>
+        private static GameObject Wheeled(string name, string model, float below, int count, int steering, string meshes)
+        {
+            var source = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
             source.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             LOD[] old = source.GetComponent<LODGroup>().GetLODs();
             var close = (MeshRenderer)old[0].renderers[0];
             var far = (MeshRenderer)old[old.Length - 1].renderers[0];
             List<Piece> pieces = Split(close);
-            List<Piece> round = pieces.Where(p => p.Faces.Count == WheelFaces * 3 && p.Box.max.y < 1.4f)
+            List<Piece> round = pieces.Where(p => p.Faces.Count == WheelFaces * 3 && p.Box.max.y < below)
                 .OrderByDescending(p => p.Box.center.z).ThenBy(p => p.Box.center.x).ToList(); // первые два — передние, они рулят
-            if (round.Count != 6)
+            if (round.Count != count)
             {
-                throw new System.InvalidOperationException("Колёс нашлось " + round.Count + ", а нужно 6: модель грузовика поменялась");
+                throw new System.InvalidOperationException("Колёс нашлось " + round.Count + ", а нужно " + count + ": модель поменялась (" + name + ")");
             }
 
-            var root = new GameObject("CompanyTruck");
-            var near = new List<Renderer> { View(root.transform, "Body", close, pieces.Except(round), Vector3.zero, Props + "MilTruck/CompanyTruck_Body.asset") };
+            var root = new GameObject(name);
+            var near = new List<Renderer> { View(root.transform, "Body", close, pieces.Except(round), Vector3.zero, meshes + "Body.asset") };
             var wheels = new Transform[round.Count];
             for (int i = 0; i < wheels.Length; i++)
             {
-                MeshRenderer wheel = View(root.transform, "Wheel_" + i, close, new[] { round[i] }, round[i].Box.center, Props + "MilTruck/CompanyTruck_Wheel" + i + ".asset");
+                MeshRenderer wheel = View(root.transform, "Wheel_" + i, close, new[] { round[i] }, round[i].Box.center, meshes + "Wheel" + i + ".asset");
                 wheels[i] = wheel.transform;
                 near.Add(wheel);
             }
@@ -62,20 +95,9 @@ namespace SurvivalLife.EditorTools
             lods.SetLODs(new[] { new LOD(old[0].screenRelativeTransitionHeight, near.ToArray()), new LOD(old[old.Length - 1].screenRelativeTransitionHeight, new Renderer[] { away.GetComponent<MeshRenderer>() }) });
             lods.RecalculateBounds();
 
-            var body = root.AddComponent<Rigidbody>();
-            body.isKinematic = true;
-            Solid(root, new Vector3(0f, 1.05f, 0f), new Vector3(2.9f, 1.5f, 7.2f));
-            Solid(root, new Vector3(0f, 2.6f, -1.5f), new Vector3(2.8f, 1.7f, 4.3f));
-            Solid(root, new Vector3(0f, 2.3f, 2.2f), new Vector3(2.6f, 1.2f, 1.9f));
-            var hole = root.AddComponent<NavMeshObstacle>();
-            hole.center = new Vector3(0f, 1.2f, 0f);
-            hole.size = new Vector3(3f, 2.4f, 7.3f);
-            hole.carving = true;
-            hole.carveOnlyStationary = true;
-            root.AddComponent<WorksTruck>().SetupWheelsInEditor(wheels, round[0].Box.size.y * 0.5f);
-            PrefabUtility.SaveAsPrefabAsset(root, TruckPath);
-            Object.DestroyImmediate(root);
+            root.AddComponent<WorksTruck>().SetupWheelsInEditor(wheels, round[0].Box.size.z * 0.5f, steering);
             Object.DestroyImmediate(source);
+            return root;
         }
 
         private static void Solid(GameObject root, Vector3 centre, Vector3 size)

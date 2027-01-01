@@ -99,21 +99,7 @@ namespace SurvivalLife.Raid
                 });
             }
 
-            var person = new SurvivorState { id = "names_doyle", name = "doyle" };
-            var root = new GameObject("SergeantDoyle") { layer = 2 }; // Ignore Raycast: свои пули пролетают
-            root.transform.SetPositionAndRotation(doyleStand.position + Vector3.up, doyleStand.rotation);
-            var solid = root.AddComponent<CapsuleCollider>();
-            solid.radius = 0.3f;
-            solid.height = 2f;
-            ResidentFigure figure = ResidentFigure.Attach(root, doyleSkin);
-            Transform mark = new GameObject("Marker").transform;
-            mark.SetParent(root.transform, false);
-            mark.localPosition = new Vector3(0f, 1.35f, 0f);
-            Instantiate(doyleSign, mark).transform.localPosition = Vector3.zero;
-            doyle = root.AddComponent<RescueSurvivor>();
-            doyle.Hardy = doyle.Locked = true;
-            doyle.Init(hero, person, figure, mark, doyleHealth, 2.5f, doyleSpeed);
-            doyle.LowestHealth = 0.05f;
+            doyle = MakeDoyle(doyleStand.position, doyleStand.rotation);
             doyle.Fell += () => RaidNotice.Show(Loc.Get("ui.raid.doyle_fell"), 7f);
 
             bolt.Allowed = () => !opened;
@@ -125,6 +111,27 @@ namespace SurvivalLife.Raid
                 one.bottom.Allowed = () => (before == null || before()) && !Behind(one.bottom);
                 map.AddMark(one.top.transform, "talk", "ui.map.legend.doyle");
             }
+        }
+
+        /// <summary>Дойл стоит и ждёт героя со знаком над головой. Погибнуть не может.</summary>
+        private RescueSurvivor MakeDoyle(Vector3 at, Quaternion look)
+        {
+            var person = new SurvivorState { id = "names_doyle", name = "doyle" };
+            var root = new GameObject("SergeantDoyle") { layer = 2 }; // Ignore Raycast: свои пули пролетают
+            root.transform.SetPositionAndRotation(at + Vector3.up, look);
+            var solid = root.AddComponent<CapsuleCollider>();
+            solid.radius = 0.3f;
+            solid.height = 2f;
+            ResidentFigure figure = ResidentFigure.Attach(root, doyleSkin);
+            Transform mark = new GameObject("Marker").transform;
+            mark.SetParent(root.transform, false);
+            mark.localPosition = new Vector3(0f, 1.35f, 0f);
+            Instantiate(doyleSign, mark).transform.localPosition = Vector3.zero;
+            var man = root.AddComponent<RescueSurvivor>();
+            man.Hardy = man.Locked = true;
+            man.Init(hero, person, figure, mark, doyleHealth, 2.5f, doyleSpeed);
+            man.LowestHealth = 0.05f;
+            return man;
         }
 
         /// <summary>Герой уже у подъёма, а Дойл ещё бежит.</summary>

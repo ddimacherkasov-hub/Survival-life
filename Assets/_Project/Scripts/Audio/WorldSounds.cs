@@ -46,6 +46,7 @@ namespace SurvivalLife.Audio
         private CityList cityList; // генератор крана и лодка в Затопленном городе
         private ConveyorBelt[] conveyors = new ConveyorBelt[0];
         private WorksTruck truck; // грузовик с людьми на заводе
+        private ApcCall apc; // броневик Дойла: зовут посреди рейда
         private AlarmCar[] cars = new AlarmCar[0];
         private StashGate[] gates = new StashGate[0];
         private bool[] gateOpen = new bool[0];
@@ -93,6 +94,7 @@ namespace SurvivalLife.Audio
             powers = raid ? FindObjectsByType<LowerPower>() : new LowerPower[0];
             conveyors = raid ? FindObjectsByType<ConveyorBelt>() : new ConveyorBelt[0];
             truck = raid ? FindAnyObjectByType<WorksTruck>() : null;
+            apc = raid ? FindAnyObjectByType<ApcCall>() : null;
             cars = raid ? FindObjectsByType<AlarmCar>() : new AlarmCar[0];
             gates = raid ? FindObjectsByType<StashGate>() : new StashGate[0];
             gateOpen = new bool[gates.Length];
@@ -243,6 +245,7 @@ namespace SurvivalLife.Audio
             }
             Offer("loop_generator", cityList != null ? cityList.Loud : null);
             Offer("loop_generator", truck != null && truck.Engine ? truck.transform : null);
+            Offer("loop_generator", apc != null ? apc.Motor : null);
             Offer("loop_boat", cityList != null ? cityList.Engine : null);
             foreach (ConveyorBelt belt in conveyors)
             {

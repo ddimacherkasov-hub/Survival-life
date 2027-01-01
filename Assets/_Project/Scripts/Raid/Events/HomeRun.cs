@@ -21,7 +21,7 @@ namespace SurvivalLife.Raid
     /// а рейд продолжается. Какие ячейки, игрок выбирает в окне <see cref="HomeRunWindow"/>; взятое с собой не уезжает. Нужно открытое небо.
     /// Клавиша X, крестовина вправо, ячейка в ряду предметов (<see cref="ItemBarHud"/>). Ставит себя на героя сам, пока подарка нет — не ставит.
     /// </summary>
-    public class HomeRun : MonoBehaviour
+    public class HomeRun : MonoBehaviour, IRaidCall
     {
         private const float TipAfter = 18f; // после подсказки о ракетнице
 
@@ -31,6 +31,8 @@ namespace SurvivalLife.Raid
         private Inventory pack;
         private HomeRunWindow window;
 
+        public string GiftId => LastingGifts.HomeRun;
+        public string KeyId => "haul";
         public Sprite Icon => settings.icon;
         public bool Used => GameSession.Instance.HaulUsed;
         /// <summary>Сколько ячеек увозит за раз.</summary>
@@ -62,6 +64,7 @@ namespace SurvivalLife.Raid
                 return;
             }
             player.AddComponent<HomeRun>().settings = loaded;
+            RaidCalls.Attach(player);
         }
 
         private void Awake()
@@ -94,7 +97,7 @@ namespace SurvivalLife.Raid
 
         private void Update()
         {
-            if (action.WasPressedThisFrame())
+            if (action.WasPressedThisFrame() && !(TryGetComponent(out RaidCallWindow calls) && calls.Busy))
             {
                 TryCall();
             }

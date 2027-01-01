@@ -602,6 +602,13 @@ namespace SurvivalLife.EditorTools
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatDoyle, ever = true } },
                 },
 
+                // Финал: семь имён по громкой связи. Награда — подарок навсегда «Броневик» (LastingGifts); бирки в доме деда — TrophyRoom
+                new Spec
+                {
+                    Id = SevenNames.CallQuest, DevName = "Семь имён: перекличка", File = "Q_Names_5_Call", Kind = QuestKind.Side, Order = 274, Record = true, Gift = true, Requires = new[] { SevenNames.DoyleQuest }, RewardMood = 10f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatRead, ever = true } },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec

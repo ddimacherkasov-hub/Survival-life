@@ -45,6 +45,82 @@ namespace SurvivalLife.Enemies
             }
         }
 
+        // ---------- Уходит ----------
+
+        private const float LeavePause = 1.1f, LeaveSeconds = 45f, GoneAway = 30f;
+
+        private Vector3 leaveTo;
+        private float leaveAt, leaveUntil;
+        private Camera view;
+
+        /// <summary>Опустил оружие и уходит: он больше не враг, пули и зомби его не трогают.</summary>
+        public bool GaveUp { get; private set; }
+
+        /// <summary>Наслушался (перекличка в секторе): опускает оружие, идёт к этой точке и пропадает, когда его не видно. Убитым не считается.</summary>
+        public void GiveUp(Vector3 to)
+        {
+            if (GaveUp || state == State.Dead)
+            {
+                return;
+            }
+            GaveUp = true;
+            SeesHero = false;
+            StopAim();
+            target = null;
+            state = State.Guard;
+            health.Untouchable = true;
+            health.SetTeam(Team.Neutral);
+            foreach (Collider part in GetComponentsInChildren<Collider>())
+            {
+                part.enabled = false; // уходит сквозь толпу и под пулями
+            }
+            leaveTo = to;
+            leaveAt = Time.time + LeavePause;
+            leaveUntil = leaveAt + LeaveSeconds;
+            view = Camera.main;
+            agent.updateRotation = true;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+            if (agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+            }
+        }
+
+        private void TickLeaving()
+        {
+            if (body != null)
+            {
+                body.Set(false, false, false, false, null);
+            }
+            if (Time.time < leaveAt)
+            {
+                return; // постоял, опустил оружие
+            }
+            if (agent.isStopped)
+            {
+                agent.isStopped = false;
+                agent.stoppingDistance = 0.5f;
+                agent.SetDestination(SnapToNavMesh(leaveTo));
+            }
+            agent.speed = Mathf.Lerp(data.walkSpeed, data.runSpeed, 0.35f);
+            bool came = !agent.pathPending && agent.remainingDistance < 1f;
+            bool far = player == null || FlatDistance(player.transform.position) > GoneAway;
+            if ((came || far || Time.time > leaveUntil) && !OnScreen())
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        private bool OnScreen()
+        {
+            if (view == null)
+            {
+                return false;
+            }
+            Vector3 at = view.WorldToViewportPoint(transform.position);
+            return at.z > 0f && at.x > -0.06f && at.x < 1.06f && at.y > -0.1f && at.y < 1.06f;
+        }
+
         private const float OrdersReach = 17f;
         private const float OrderedSpread = 0.5f;
         private const float PlantTime = 0.95f;
@@ -91,7 +167,7 @@ namespace SurvivalLife.Enemies
             for (int i = 0; i < all.Count; i++)
             {
                 Health h = all[i];
-                if (h != null && h.IsAlive && h != health && h.TryGetComponent(out RaiderAI other) && other.data != null &&
+                if (h != null && h.IsAlive && h != health && h.TryGetComponent(out RaiderAI other) && other.data != null && !other.GaveUp &&
                     other.data.trick == RaiderTrick.Officer && FlatDistance(h.transform.position) <= OrdersReach)
                 {
                     ordered = true;

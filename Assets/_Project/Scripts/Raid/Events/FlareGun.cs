@@ -16,9 +16,9 @@ namespace SurvivalLife.Raid
     /// <summary>
     /// Ракетница Элиаса — подарок за «Вечерний рейс» (<see cref="LastingGifts.FlareGun"/>). Раз за рейд: ракета, самолёт и ящик на парашюте
     /// рядом с героем, а на свет идут зомби. Нужно открытое небо: в доме и под землёй не сработает и не потратится.
-    /// Клавиша V, крестовина влево, ячейка в ряду предметов (<see cref="ItemBarHud"/>). Ставит себя на героя сама, пока подарка нет — убирает.
+    /// Клавиша V, кнопка «Вызов» в ряду предметов (<see cref="RaidCalls"/>). Ставит себя на героя сама, пока подарка нет — убирает.
     /// </summary>
-    public class FlareGun : MonoBehaviour
+    public class FlareGun : MonoBehaviour, IRaidCall
     {
         private const float TipAfter = 9f; // подсказка — когда прочли первую надпись рейда
 
@@ -26,6 +26,8 @@ namespace SurvivalLife.Raid
         private InputAction action;
         private Health health;
 
+        public string GiftId => LastingGifts.FlareGun;
+        public string KeyId => "flare";
         public Sprite Icon => settings.icon;
         public bool Used => GameSession.Instance.FlareUsed;
 
@@ -55,6 +57,7 @@ namespace SurvivalLife.Raid
                 return;
             }
             player.AddComponent<FlareGun>().settings = loaded;
+            RaidCalls.Attach(player);
         }
 
         private void Awake()
@@ -62,7 +65,6 @@ namespace SurvivalLife.Raid
             health = GetComponent<Health>();
             action = new InputAction("Flare", InputActionType.Button);
             action.AddBinding("<Keyboard>/v");
-            action.AddBinding("<Gamepad>/dpad/left");
             KeyBindings.Track(action);
         }
 
@@ -90,6 +92,8 @@ namespace SurvivalLife.Raid
                 TryFire();
             }
         }
+
+        public bool TryCall() => TryFire();
 
         /// <summary>Пустить ракету. false — нельзя или уже пускали: надпись говорит почему, выстрел не тратится.</summary>
         public bool TryFire()

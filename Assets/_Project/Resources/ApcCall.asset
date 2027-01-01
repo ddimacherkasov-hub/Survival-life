@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64d67d2336324f61bc1e580d0a4d7ceb, type: 3}
+  m_Name: ApcCall
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Raid.ApcSettings
+  icon: {fileID: 21300000, guid: 62081614f0092a843a3f0d257432f867, type: 3}
+  callsIcon: {fileID: 21300000, guid: 36d8191b8bb5dd9499adc0c90ed3ca4d, type: 3}
+  apc: {fileID: 4321781141496574534, guid: b636464be0dced345aecb488f2959647, type: 3}
+  doyle: {fileID: 11400000, guid: b881dfeadd5cc704e8ce0d2b0b1e4035, type: 2}
+  pace: 6
+  noise: 24
+  noiseEvery: 3
+  circle: 5.6
+  boardSeconds: 3
+  bossNear: 60

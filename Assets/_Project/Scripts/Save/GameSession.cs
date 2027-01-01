@@ -134,6 +134,9 @@ namespace SurvivalLife.Save
         /// <summary>Ракетницу Элиаса в этом рейде уже пустили. На другой этаж и другую локацию похода переходит вместе с героем.</summary>
         public bool FlareUsed { get; set; }
 
+        /// <summary>Броневик в этом рейде уже вызывали. Правила те же.</summary>
+        public bool ApcUsed { get; set; }
+
         private string SavePath => SaveSlots.CampPath(slot);
 
         /// <summary>Вызывается из SessionBootstrap в каждой сцене.</summary>
@@ -184,6 +187,7 @@ namespace SurvivalLife.Save
             LastRaid = null;
             firstPassedThisRaid = null;
             FlareUsed = false;
+            ApcUsed = false;
             currentLocationId = location != null ? location.id : null;
             Save();
             SceneManager.LoadScene(scene);

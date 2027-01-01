@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SurvivalLife.Localization;
 using SurvivalLife.Raid;
 using UnityEngine;
@@ -215,6 +216,9 @@ namespace SurvivalLife.UI
             return middle.x + half.x > corners[0].x && middle.x - half.x < corners[2].x &&
                    middle.y + half.y > corners[0].y && middle.y - half.y < corners[2].y;
         }
+
+        /// <summary>Ещё один выход появился посреди рейда (броневик).</summary>
+        public void Add(ExtractionZone extra) => zones = new List<ExtractionZone>(zones) { extra }.ToArray();
 
         private void PickNearest()
         {

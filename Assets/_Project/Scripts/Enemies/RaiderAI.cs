@@ -153,6 +153,11 @@ namespace SurvivalLife.Enemies
             {
                 return;
             }
+            if (GaveUp)
+            {
+                TickLeaving();
+                return;
+            }
 
             if (shove.sqrMagnitude > 0.0001f)
             {
@@ -256,7 +261,7 @@ namespace SurvivalLife.Enemies
 
         private void OnNoise(Vector3 position, float radius)
         {
-            if (state == State.Dead || state == State.Combat || data == null)
+            if (state == State.Dead || state == State.Combat || data == null || GaveUp)
             {
                 return;
             }
@@ -276,7 +281,7 @@ namespace SurvivalLife.Enemies
         /// <summary>Свои подняли тревогу: враг там-то.</summary>
         public void Alert(Vector3 enemyPosition)
         {
-            if (state == State.Dead || state == State.Combat)
+            if (state == State.Dead || state == State.Combat || GaveUp)
             {
                 return;
             }
