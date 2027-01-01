@@ -2347,6 +2347,7 @@ quest.stat.city_evening	Halte bis zur Abendfahrt durch: {0}/{1}
 quest.city_evening.title	Die Abendfahrt
 quest.city_evening.desc	Alle von der Liste sind zu Hause, aber auf den Dächern sind noch Leute, die dort nicht überleben würden. Zünde die Laterne am Anleger auf dem mittleren Dach an, dann werden sie abgeholt. Das Licht lockt die ganze Stadt an. Drei Wellen kommen über drei Stege, und sie dürfen die Leute nicht erreichen. Martha, Lucas, Gordon und Irene helfen je einmal: Geh zu dem, über dem ein „!“ steht.
 quest.city_evening.gift	Elias’ Leuchtpistole: ruft einmal pro Raid eine Vorratskiste
+quest.city_evening.record	<i>Elias’ Logbuch, letzte Seite. Von Willy zu Ende geschrieben.</i>\n\n„Martha, Krankenschwester. Abgeholt.\nLucas, Fischer. Abgeholt, samt Netzen.\nGordon, Kranführer. Abgeholt.\nIrene, Ingenieurin. Abgeholt.\nBenno, Pumpenwärter. Ich kam zu spät. Vierzig Leute sind durch seinen Tunnel entkommen.\n\nElias, ich habe alle fünf durchgestrichen. Das Logbuch steht auf dem Kamin in Opas Haus, auf dieser Seite aufgeschlagen.“
 gift.flare_gun.name	Elias’ Leuchtpistole
 gift.flare_gun.about	Ruft einmal pro Raid Vorräte. Das Licht lockt Zombies an
 ui.skills.gifts	Geschenke für immer: {0}

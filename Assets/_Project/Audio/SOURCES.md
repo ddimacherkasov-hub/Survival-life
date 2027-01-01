@@ -152,3 +152,7 @@
 
 `boss_eight_*` собраны из файлов, которые уже есть в игре: `boss_butcher_*`, `boss_matriarch_*` (Ogrebane), `boss_screamer_*`, `boss_sorvanets_*` (авторы — в таблице выше), `brute_idle_*`, `larva_idle_*`, `larva_death_*`, `spit_*`, `slash_hit_*`, `bat_hit_*`, `hit_flesh_*`, `body_fall_1`, `stomp_1`, `step_water_*`, `acid_splash_*`, `far_whisper_*`. Тон ниже, голоса наложены вразнобой, добавлен отзвук зала. Свист хлыста, пузыри, низкие удары и гул хора — синтез.
 `amb_science_complex_1`, `amb_lab_deep_1`, `amb_lab_wet_1`, `amb_lab_hall_1`, `far_knock_1`…`far_knock_3` — синтез: ветер, гул ламп и вытяжки, капли, дыхание, стук в стекло; хлопки железа на площадке — `far_metal_*`. Из сети ничего нового не бралось.
+
+## «Список Элиаса» (01.01.2027)
+
+`flare_shot_1`, `boat_horn_1`, `dock_bell_1`, `flood_rush_1`, `net_pull_1`…`net_pull_2`, `pipe_knock_1`…`pipe_knock_3`, `loop_boat_1` — чистый синтез. Из сети ничего не бралось.

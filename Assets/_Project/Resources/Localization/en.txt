@@ -2858,6 +2858,7 @@ quest.stat.city_evening	Hold out for the evening run: {0}/{1}
 quest.city_evening.title	The Evening Run
 quest.city_evening.desc	Everyone on the list is home, but some people on the roofs would not survive there. Light the lantern by the dock on the middle roof and they will be picked up. The light will draw the whole city. Three waves come over three footbridges, and they must not reach the people. Martha, Lucas, Gordon and Irene will each help once: walk up to whoever has a "!" above them.
 quest.city_evening.gift	Elias's flare gun: calls in a supply crate once per raid
+quest.city_evening.record	<i>Elias's ferry log, last page. Finished in Willy's hand.</i>\n\n"Martha, nurse. Picked up.\nLucas, fisherman. Picked up, nets and all.\nGordon, crane operator. Picked up.\nIrene, engineer. Picked up.\nBenno, pump operator. I was too late. Forty people got out through his tunnel.\n\nElias, I crossed out all five. The log is on the mantel in Grandpa's house, open at this page."
 gift.flare_gun.name	Elias's Flare Gun
 gift.flare_gun.about	Calls a supply crate once per raid. The light draws zombies
 ui.skills.gifts	Lasting gifts: {0}

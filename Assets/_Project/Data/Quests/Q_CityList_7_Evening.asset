@@ -47,7 +47,7 @@ MonoBehaviour:
     count: 3
   rewardKey: quest.city_evening.gift
   hiddenUntilDone: 0
-  recordKey: 
+  recordKey: quest.city_evening.record
   recordStat: 
   seasonal: 0
   season: 0

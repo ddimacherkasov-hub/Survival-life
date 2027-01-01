@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Quests;
 using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,11 +17,15 @@ namespace SurvivalLife.Camp
         /// <summary>Надписи на доске в префабе: сколько убито и сколько трофеев.</summary>
         public const string KillsText = "Score/Kills";
         public const string WonText = "Score/Won";
+        /// <summary>Журнал Элиаса на камине: стоит там, когда получена награда за «Вечерний рейс». Имя детали префаба.</summary>
+        public const string LogModel = "elias_log";
+        public const string LogQuest = "city_evening";
 
         private LivingRooms rooms;
         private CampController camp;
         private Core.BaseCameraController view;
         private GameObject wall;
+        private QuestController quests;
 
         public TrophySet Set { get; private set; }
 
@@ -37,6 +42,9 @@ namespace SurvivalLife.Camp
 
         /// <summary>Игрок ткнул в стену трофеев или в доску.</summary>
         public event Action Touched;
+
+        /// <summary>Игрок ткнул в журнал Элиаса.</summary>
+        public event Action LogTouched;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Begin()
@@ -69,11 +77,20 @@ namespace SurvivalLife.Camp
 
         private void Start()
         {
+            quests = FindAnyObjectByType<QuestController>();
+            if (quests != null)
+            {
+                quests.Claimed += OnClaimed;
+            }
             Hang();
         }
 
         private void OnDestroy()
         {
+            if (quests != null)
+            {
+                quests.Claimed -= OnClaimed;
+            }
             if (rooms != null)
             {
                 rooms.RoomsChanged -= Hang;
@@ -84,6 +101,8 @@ namespace SurvivalLife.Camp
                 view.Tapped -= OnTapped;
             }
         }
+
+        private void OnClaimed(QuestData quest) => Refresh(); // награду можно забрать, не выходя из дома
 
         private void OnInsideChanged(bool inside)
         {
@@ -124,6 +143,11 @@ namespace SurvivalLife.Camp
                     model.gameObject.SetActive(TrophySet.IsWon(trophy.locationId));
                 }
             }
+            Transform log = wall.transform.Find(LogModel);
+            if (log != null)
+            {
+                log.gameObject.SetActive(LastingGifts.Has(LastingGifts.FlareGun)); // дают вместе с ракетницей
+            }
             Write(KillsText, GameSession.Instance.GetStat(Raid.RaidStats.Kills).ToString());
             Write(WonText, Set.WonCount + "/" + Set.trophies.Count);
         }
@@ -147,6 +171,11 @@ namespace SurvivalLife.Camp
             // Коллайдеры есть только у стены и доски; герой на слое Ignore Raycast лучу не мешает
             if (Physics.Raycast(eye.ScreenPointToRay(screen), out RaycastHit hit, 200f) && hit.transform.IsChildOf(wall.transform))
             {
+                if (hit.transform.name == LogModel)
+                {
+                    LogTouched?.Invoke();
+                    return;
+                }
                 Touched?.Invoke();
             }
         }

@@ -150,6 +150,7 @@ namespace SurvivalLife.EditorTools
                 used.UnionWith(new[] { "awake", "rage", "voice", "death" }.Select(s => "boss_" + boss + "_" + s));
             }
             used.UnionWith(new[] { "whip", "grab", "bite", "spit", "chorus", "lunge", "stun", "drink", "head", "hale", "crawl" }.Select(s => "boss_eight_" + s));
+            used.UnionWith(new[] { "flare_shot", "boat_horn", "dock_bell", "flood_rush", "net_pull", "pipe_knock" }); // «Список Элиаса»
             string[] missing = used.Where(id => library.Find(id) == null).ToArray();
             if (missing.Length > 0)
             {
@@ -297,6 +298,10 @@ namespace SurvivalLife.EditorTools
                 case "roadman_roar": cue.volume = 1f; cue.minDistance = 12f; cue.maxDistance = 50f; cue.cooldown = 1f; cue.maxVoices = 1; cue.priority = 8; break;
                 case "plane": case "roadman_far": cue.spatial = false; cue.pitch = Vector2.one; cue.volume = 0.8f; cue.cooldown = 1f;
                     cue.maxVoices = 1; cue.priority = 10; break;
+                case "flare_shot": cue.volume = 0.9f; cue.minDistance = 10f; cue.maxDistance = 45f; cue.maxVoices = 1; cue.pitch = new Vector2(0.98f, 1.02f); cue.priority = 20; break;
+                case "boat_horn": case "dock_bell": case "flood_rush": Set(cue, 0.8f, 12f, 60f, 1f, 1, 25); cue.pitch = Vector2.one; break;
+                case "pipe_knock": Set(cue, 0.75f, 7f, 32f, 1f, 1, 40); break; // по нему ищут Лукаса
+                case "loop_boat": Set(cue, 0.55f, 6f, 48f, 0f, 1, 90); break;
                 case "supply_land": cue.volume = 1f; cue.minDistance = 10f; cue.maxDistance = 45f; cue.priority = 15; break;
                 case "zombie_alert": cue.cooldown = 0.35f; cue.priority = 90; break;
                 case "hero_hurt": case "hero_death": cue.cooldown = 0.45f; cue.maxVoices = 1; cue.priority = 20; break;

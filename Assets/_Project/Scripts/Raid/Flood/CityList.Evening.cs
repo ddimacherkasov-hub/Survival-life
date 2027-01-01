@@ -106,6 +106,9 @@ namespace SurvivalLife.Raid
         public HoldSpot FloodSpot => floodSpot;
         public HoldSpot[] NetSpots => netSpots;
         public Transform Boat => boat;
+
+        /// <summary>Мотор лодки: слышно, пока она на воде (<see cref="WorldSounds"/>).</summary>
+        public Transform Engine => boat != null && boat.gameObject.activeInHierarchy ? boat : null;
         public IReadOnlyList<ZombieAI> Raiders => raiders;
 
         private void HideEvening()
@@ -181,6 +184,7 @@ namespace SurvivalLife.Raid
                 marks.Add((spot, mark));
             }
             MarkLantern(true);
+            BeHeard();
         }
 
         private void MarkLantern(bool on)
@@ -215,6 +219,10 @@ namespace SurvivalLife.Raid
             MarkLantern(false);
             lanternLight.gameObject.SetActive(true);
             SoundPlayer.PlayAt("switch_heavy", lantern.transform.position);
+            if (!CityStory.IsDry)
+            {
+                SoundPlayer.PlayAt("boat_horn", hero.position + Flat(boatWay[0] - hero.position).normalized * 24f, 0.6f, 1f, 2.5f); // лодка ответила издали
+            }
             crowd.ResetHealth();
             hud = EveningHud.Show(crowd);
             string dry = CityStory.IsDry ? "_dry" : "";
@@ -234,7 +242,8 @@ namespace SurvivalLife.Raid
             {
                 EveningWave now = waves[wave - 1];
                 RaidNotice.Show(Loc.Get("ui.raid.evening_wave_" + wave), 5f);
-                SoundPlayer.PlayAt("zombie_alert", bridges[now.sides[0]], 1f, 0.7f);
+                SoundPlayer.PlayAt("dock_bell", lantern.transform.position);
+                SoundPlayer.PlayAt("zombie_alert", bridges[now.sides[0]], 1f, 0.7f, 1.2f);
                 StartCoroutine(SendWave(now));
                 float until = Time.time + waveLimit;
                 yield return null;
@@ -467,7 +476,7 @@ namespace SurvivalLife.Raid
             {
                 spot.gameObject.SetActive(false);
             }
-            SoundPlayer.PlayAt("fence_break", netWalls[side].transform.position, 0.6f);
+            SoundPlayer.PlayAt("net_pull", netWalls[side].transform.position);
             RaidNotice.Show(Loc.Get("ui.raid.evening_net_" + side), 6f);
         }
 
@@ -549,7 +558,7 @@ namespace SurvivalLife.Raid
             }
             else
             {
-                SoundPlayer.PlayAt("boss_ferryman_special", hero.position, 1f, 0.7f);
+                SoundPlayer.PlayAt("flood_rush", hero.position);
                 float north = eveningRoof.yMax + 3f, south = eveningRoof.yMin;
                 foreach (float x in new[] { eveningRoof.xMin - 7.4f, eveningRoof.xMin - 3.1f, eveningRoof.xMax + 2.4f, eveningRoof.xMax + 6.4f })
                 {
@@ -679,6 +688,7 @@ namespace SurvivalLife.Raid
         {
             boat.gameObject.SetActive(true);
             boat.SetPositionAndRotation(boatWay[0], Quaternion.LookRotation(boatWay[1] - boatWay[0]));
+            SoundPlayer.PlayAt("boat_horn", hero.position + Flat(boat.position - hero.position).normalized * 20f, 0.8f);
             for (int i = 1; i < boatWay.Length; i++)
             {
                 yield return Steer(boatWay[i], i == boatWay.Length - 1);
@@ -692,6 +702,7 @@ namespace SurvivalLife.Raid
             }
             yield return new WaitForSeconds(3f);
             StartCoroutine(Lines("ui.raid.evening_leave"));
+            SoundPlayer.PlayAt("boat_horn", boat.position);
             yield return Steer(boatWay[boatWay.Length - 1] + Vector3.left * 26f + Vector3.forward * 6f, false);
             yield return Steer(boatWay[boatWay.Length - 1] + Vector3.left * 60f + Vector3.forward * 26f, false);
             aboard.Clear();

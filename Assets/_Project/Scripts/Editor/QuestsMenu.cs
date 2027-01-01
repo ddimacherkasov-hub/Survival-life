@@ -535,7 +535,7 @@ namespace SurvivalLife.EditorTools
                 },
                 new Spec
                 {
-                    Id = "city_evening", DevName = "Список: Вечерний рейс", File = "Q_CityList_7_Evening", Kind = QuestKind.Side, Order = 256, Gift = true,
+                    Id = "city_evening", DevName = "Список: Вечерний рейс", File = "Q_CityList_7_Evening", Kind = QuestKind.Side, Order = 256, Record = true, Gift = true,
                     Requires = new[] { "city_marta", "city_lucas", "city_gordon", "city_irene", "city_benno" }, RewardMood = 10f,
                     Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = CityStory.StatEvening, ever = true } },
                     Rewards = new[] { ("parts", 20), ("medkit", 3) },

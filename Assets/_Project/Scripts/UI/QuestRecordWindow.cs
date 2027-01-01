@@ -117,6 +117,16 @@ namespace SurvivalLife.UI
             Show(at >= 0 ? at : records.Count - 1);
         }
 
+        /// <summary>Открыть запись задания по его id; такой записи ещё нет — ничего не делает.</summary>
+        public void OpenRecord(string questId)
+        {
+            QuestData quest = quests != null ? quests.Records().Find(q => q.id == questId) : null;
+            if (quest != null)
+            {
+                OpenDiary(quest);
+            }
+        }
+
         public void Close()
         {
             if (root != null)

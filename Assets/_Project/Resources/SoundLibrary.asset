@@ -364,6 +364,19 @@ MonoBehaviour:
     maxVoices: 5
     replaceOldest: 0
     priority: 70
+  - id: boat_horn
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: f04f42d23442fad46b266cbf47b5a56c, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
   - id: body_fall
     channel: 2
     clips:
@@ -1404,6 +1417,19 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 90
+  - id: dock_bell
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 543fbb0085806e541ad67f6b1dc60d31, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
   - id: dry_fire
     channel: 2
     clips:
@@ -1661,6 +1687,32 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 40
+  - id: flare_shot
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 667e243b74a52b44f99a6655cf9bb85c, type: 3}
+    volume: 0.9
+    pitch: {x: 0.98, y: 1.02}
+    spatial: 1
+    minDistance: 10
+    maxDistance: 45
+    cooldown: 0.06
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 20
+  - id: flood_rush
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 9881aafbd7149164e9886d326e026a3c, type: 3}
+    volume: 0.8
+    pitch: {x: 1, y: 1}
+    spatial: 1
+    minDistance: 12
+    maxDistance: 60
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 25
   - id: gate_metal
     channel: 2
     clips:
@@ -1880,6 +1932,19 @@ MonoBehaviour:
     maxVoices: 2
     replaceOldest: 0
     priority: 100
+  - id: loop_boat
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 11927e8ec08bdf7418ad7549fe23abd5, type: 3}
+    volume: 0.55
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 48
+    cooldown: 0
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 90
   - id: loop_chainsaw
     channel: 2
     clips:
@@ -2051,6 +2116,20 @@ MonoBehaviour:
     maxVoices: 4
     replaceOldest: 0
     priority: 45
+  - id: net_pull
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: c7222a04ae9fc6b469db44f33d5f33eb, type: 3}
+    - {fileID: 8300000, guid: d618daf3acbbe7040b158002956185d2, type: 3}
+    volume: 0.7
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 6
+    maxDistance: 32
+    cooldown: 0.06
+    maxVoices: 3
+    replaceOldest: 0
+    priority: 80
   - id: night_alarm
     channel: 2
     clips:
@@ -2079,6 +2158,21 @@ MonoBehaviour:
     maxVoices: 3
     replaceOldest: 0
     priority: 80
+  - id: pipe_knock
+    channel: 2
+    clips:
+    - {fileID: 8300000, guid: 0c922057f8ce15e47b45872b50e58f06, type: 3}
+    - {fileID: 8300000, guid: aad60ccc63493f54488c9df8849434ab, type: 3}
+    - {fileID: 8300000, guid: 904813282e6831e41b893fb48d7c4f80, type: 3}
+    volume: 0.75
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 7
+    maxDistance: 32
+    cooldown: 1
+    maxVoices: 1
+    replaceOldest: 0
+    priority: 40
   - id: plane
     channel: 2
     clips:

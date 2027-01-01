@@ -117,7 +117,7 @@ namespace SurvivalLife.Raid
             }
             GameSession.Instance.FlareUsed = true;
             NoiseEvents.Emit(transform.position, settings.noise);
-            SoundPlayer.PlayAt("shot_launcher", transform.position, 1f, 1.25f);
+            SoundPlayer.PlayAt("flare_shot", transform.position);
             RaidNotice.Show(Loc.Get("ui.flare.fired"), 5f);
             Redraw();
             StartCoroutine(Burn());

@@ -2347,6 +2347,7 @@ quest.stat.city_evening	Resista até a viagem da noite: {0}/{1}
 quest.city_evening.title	A viagem da noite
 quest.city_evening.desc	Todos da lista estão em casa, mas nos telhados ainda há gente que não sobreviveria ali. Acenda o lampião do cais, no telhado do meio, e virão buscá-los. A luz vai atrair a cidade inteira. São três ondas por três passarelas, e elas não podem chegar até as pessoas. Marta, Lucas, Gordon e Irene ajudam uma vez cada: chegue perto de quem tiver um “!” em cima.
 quest.city_evening.gift	a pistola sinalizadora de Elias: chama uma caixa de suprimentos uma vez por incursão
+quest.city_evening.record	<i>Diário da balsa de Elias, última página. Terminado com a letra de Willy.</i>\n\n“Marta, enfermeira. Recolhida.\nLucas, pescador. Recolhido, com redes e tudo.\nGordon, operador de guindaste. Recolhido.\nIrene, engenheira. Recolhida.\nBenno, operador de bombas. Cheguei tarde. Quarenta pessoas saíram pelo túnel dele.\n\nElias, risquei os cinco. O diário está em cima da lareira, na casa do Vovô, aberto nesta página.”
 gift.flare_gun.name	A pistola sinalizadora de Elias
 gift.flare_gun.about	Chama suprimentos uma vez por incursão. A luz atrai zumbis
 ui.skills.gifts	Presentes para sempre: {0}

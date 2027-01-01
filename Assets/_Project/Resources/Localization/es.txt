@@ -2347,6 +2347,7 @@ quest.stat.city_evening	Resiste hasta el viaje de la tarde: {0}/{1}
 quest.city_evening.title	El viaje de la tarde
 quest.city_evening.desc	Todos los de la lista están en casa, pero en los techos queda gente que no sobreviviría allí. Enciende el farol del muelle, en el techo del medio, y vendrán por ellos. La luz atraerá a toda la ciudad. Son tres oleadas por tres pasarelas, y no deben llegar hasta la gente. Marta, Lucas, Gordon e Irene ayudarán una vez cada uno: acércate a quien tenga un “!” encima.
 quest.city_evening.gift	la pistola de bengalas de Elías: pide una caja de provisiones una vez por incursión
+quest.city_evening.record	<i>Diario del ferri de Elías, última página. Lo terminó Willy, de su puño y letra.</i>\n\n“Marta, enfermera. Recogida.\nLucas, pescador. Recogido, con redes y todo.\nGordon, operador de grúa. Recogido.\nIrene, ingeniera. Recogida.\nBenno, operador de bombas. Llegué tarde. Por su túnel salieron cuarenta personas.\n\nElías, taché a los cinco. El diario está sobre la chimenea, en la casa del Abuelo, abierto en esta página”.
 gift.flare_gun.name	La pistola de bengalas de Elías
 gift.flare_gun.about	Pide provisiones una vez por incursión. La luz atrae zombis
 ui.skills.gifts	Regalos para siempre: {0}

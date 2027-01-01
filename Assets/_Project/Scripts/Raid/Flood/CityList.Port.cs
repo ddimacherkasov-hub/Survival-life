@@ -62,6 +62,12 @@ namespace SurvivalLife.Raid
             winch.Done += StartWinch;
             map.AddMark(winch.transform, "lever", "ui.map.legend.gordon");
             MoveCradle(0f);
+            BeHeard();
+        }
+
+        /// <summary>Генератор крана и мотор лодки слышно: <see cref="WorldSounds"/> спрашивает о них у нас.</summary>
+        private void BeHeard()
+        {
             WorldSounds sounds = FindAnyObjectByType<WorldSounds>();
             if (sounds != null)
             {

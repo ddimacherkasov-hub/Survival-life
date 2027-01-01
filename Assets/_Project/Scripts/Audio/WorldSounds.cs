@@ -43,7 +43,7 @@ namespace SurvivalLife.Audio
         private ToxicPuddle[] puddles = new ToxicPuddle[0];
         private PowerGenerator[] generators = new PowerGenerator[0];
         private LowerPower[] powers = new LowerPower[0];
-        private CityList cityList; // генератор крана в Затопленном городе
+        private CityList cityList; // генератор крана и лодка в Затопленном городе
         private ConveyorBelt[] conveyors = new ConveyorBelt[0];
         private AlarmCar[] cars = new AlarmCar[0];
         private StashGate[] gates = new StashGate[0];
@@ -55,7 +55,7 @@ namespace SurvivalLife.Audio
         private void Awake()
         {
             var player = GetComponent<SoundPlayer>();
-            foreach (string cue in new[] { "loop_fire", "loop_fire", "loop_acid", "loop_generator", "loop_conveyor", "car_alarm" })
+            foreach (string cue in new[] { "loop_fire", "loop_fire", "loop_acid", "loop_generator", "loop_conveyor", "car_alarm", "loop_boat" })
             {
                 AudioSource source = player.NewSource("Loop " + cue);
                 source.loop = true;
@@ -77,7 +77,7 @@ namespace SurvivalLife.Audio
 
         private void OnSceneLoaded(Scene loaded, LoadSceneMode mode) => Adopt();
 
-        /// <summary>Генератор крана: «Список Элиаса» ставит себя сам, позже нас.</summary>
+        /// <summary>Генератор крана и лодка: «Список Элиаса» ставит себя сам, позже нас.</summary>
         public void Hear(CityList list) => cityList = list;
 
         private void Adopt()
@@ -240,6 +240,7 @@ namespace SurvivalLife.Audio
                 Offer("loop_generator", power != null && power.IsLoud ? power.transform : null);
             }
             Offer("loop_generator", cityList != null ? cityList.Loud : null);
+            Offer("loop_boat", cityList != null ? cityList.Engine : null);
             foreach (ConveyorBelt belt in conveyors)
             {
                 Offer("loop_conveyor", belt != null && belt.IsRunning ? belt.transform : null);

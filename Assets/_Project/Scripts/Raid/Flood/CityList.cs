@@ -434,7 +434,7 @@ namespace SurvivalLife.Raid
             }
             nextKnock = Time.time + KnockEvery;
             Vector3 from = hero.position - toHero.normalized * Mathf.Min(far, KnockEar);
-            SoundPlayer.PlayAt("far_knock", from, Mathf.Lerp(1f, 0.45f, far / KnockHeard));
+            SoundPlayer.PlayAt("pipe_knock", from, Mathf.Lerp(1f, 0.45f, far / KnockHeard));
             string distance = far < 14f ? "near" : far < 45f ? "mid" : "far";
             string now = distance == "near" ? distance : distance + Side(-toHero);
             if (now == told && Time.time < nextTell)

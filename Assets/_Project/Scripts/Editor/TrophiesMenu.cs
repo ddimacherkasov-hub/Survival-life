@@ -14,9 +14,10 @@ namespace SurvivalLife.EditorTools
     public static class TrophiesMenu
     {
         private const string Folder = "Assets/_Project/Art/Models/Props/Trophies/";
-        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone", Shackle = Folder + "trophy_military_sector", Lantern = Folder + "trophy_flooded_city", Flask = Folder + "trophy_science_complex"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
+        private const string Model = Folder + "home_trophies", Mask = Folder + "trophy_industrial_zone", Shackle = Folder + "trophy_military_sector", Lantern = Folder + "trophy_flooded_city", Flask = Folder + "trophy_science_complex", Log = Folder + "elias_log"; // противогаз Вахтёра висит отдельно, на камине; один предмет в файле называется по файлу
         private static readonly Vector3 LanternAt = new Vector3(-1.9f, 1.36f, 5.0f); // полка камина
         private static readonly Vector3 FlaskAt = new Vector3(-2.76f, 1.36f, 5.0f); // там же, между часами и цилиндром
+        private static readonly Vector3 LogAt = new Vector3(-3.30f, 1.36f, 4.96f); // левый край полки, перед свечой
         private const string PartPrefix = "trophy_";
         private const string SetPath = "Assets/_Project/Resources/" + TrophySet.ResourcePath + ".asset";
 
@@ -57,6 +58,7 @@ namespace SurvivalLife.EditorTools
             AddParts(root.transform, Shackle, "M_home_seven", 512); // кандал Седьмого, тоже на трубе
             AddProp(root.transform, "flooded_city", Lantern, "M_home_ferryman", LanternAt, 0.42f, 335f); // фонарь Паромщика (Meshy)
             SerumTrophy.Build(Flask, Prepare(Flask, "M_home_eight", 256), FlaskAt, 0.40f, 0f).transform.SetParent(root.transform, false); // колба R-7 Восьмого
+            LogTrophy.Build(Log, TrophyRoom.LogModel, Prepare(Log, "M_home_log", 512), LogAt, 20f).transform.SetParent(root.transform, false); // журнал Элиаса: не трофей, за «Список»
             // Стена висит высоко: её коллайдер только ловит касания, пройти к столу он не мешает
             Solid(root.transform, "Wall", new Vector3(-0.88f, 1.83f, 5.5f), new Vector3(1.72f, 1.45f, 0.16f));
             Solid(root.transform, "Chalkboard", new Vector3(-1.45f, 0.6f, 4.24f), new Vector3(0.66f, 1.2f, 0.44f));
