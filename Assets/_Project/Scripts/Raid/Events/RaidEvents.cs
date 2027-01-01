@@ -88,9 +88,12 @@ namespace SurvivalLife.Raid
             boss = FindAnyObjectByType<BossBase>();
             exits = FindObjectsByType<ExtractionZone>();
             lower = FindAnyObjectByType<LowerLevel>();
+            var sky = Resources.Load<RaidConditionSettings>("RaidConditions"); // дворы и площадки тоже Floor_…, но крыши там нет — как для дождя
+            string[] open = sky != null ? sky.openFloors : Array.Empty<string>();
             foreach (Renderer part in FindObjectsByType<MeshRenderer>())
             {
-                if (part.name.StartsWith(FloorPrefix, StringComparison.Ordinal))
+                if (part.name.StartsWith(FloorPrefix, StringComparison.Ordinal) &&
+                    !Array.Exists(open, name => part.name.StartsWith(name, StringComparison.Ordinal)))
                 {
                     floors.Add(part.bounds);
                 }

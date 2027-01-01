@@ -133,9 +133,14 @@ namespace SurvivalLife.Camp
                 yield return new WaitForSeconds(VictorySeconds);
             }
 
+            bool comic = attacks.IsLastStand && !heroDown && BossComic.IsNew(BossComic.LastStand);
             yield return fade.To(1f, FadeSeconds);
             Leave();
             yield return null;
+            if (comic)
+            {
+                yield return BossComic.Play(BossComic.LastStand, transform); // победа уже записана, под темнотой ждёт отчёт
+            }
             yield return fade.To(0f, FadeSeconds);
             Destroy(fade.gameObject);
         }

@@ -3042,6 +3042,16 @@ comic.science_complex.5_1	NOW.\nLEVEL −5.
 comic.science_complex.5_2	The door is open, doctor.\nYou can go.
 comic.science_complex.6_1	QUARRY-4.\nDAWN.
 comic.science_complex.6_2	Let it stay that way.\nOpen.
+comic.last_stand.1_1	NOW.\nTHE LAST STAND.
+comic.last_stand.1_2	Farm, come in!\nWe've never seen\na horde like this!
+comic.last_stand.2_1	THERE WAS ANOTHER CAMP\nBEYOND THE HILLS.
+comic.last_stand.2_2	Get the kids out.\nI'll hold the gate.
+comic.last_stand.3_1	HE HELD IT FOR THREE NIGHTS.\nALONE.
+comic.last_stand.4_1	THE FIFTH WAVE.
+comic.last_stand.4_2	Nobody falls back!\nHold the fence!
+comic.last_stand.5_1	You stood alone...\nRest now.
+comic.last_stand.6_1	"THE FARM STANDS AS LONG AS\nSOMEONE STANDS AT THE FENCE."
+comic.last_stand.6_2	Today everyone stood\nat the fence, Grandpa.
 ui.raid.lab_welcome	Quarry-4. The way down is in the center, behind the red blast door
 ui.raid.lab_gate_dark	No power. Cables run from the door: follow them and find the generator
 ui.raid.lab_gate_locked	Locks released: {0} of {1}. Look for switches where a yellow lamp blinks above the door
