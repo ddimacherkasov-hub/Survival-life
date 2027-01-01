@@ -19,7 +19,9 @@ namespace SurvivalLife.Enemies
     /// - Хватка (передняя голова): щупальце летит по узкой полосе и тащит к пасти. Расстреляй переднюю голову — отпустит.
     /// - Плевок (левая): едкие лужи под ноги и туда, куда бежишь.
     /// - Хор (правая, со второй части): кричит, и из створок зала выходят лаборанты. Успел её заткнуть — никто не выйдет.
-    /// - Рывок (со второй части, в третьей — два подряд): поджался и замолчал, потом бросок по красной полосе. Врезался в колонну
+    /// - Топот (со второй части): герой прилип сбоку или сзади — бьёт всем телом вокруг себя. Спасает отбежать.
+    /// - Залп (со второй части): левая голова плюёт раз за разом, пока туша дерётся дальше. Выбил её — залп оборвался.
+    /// - Рывок (со второй части, в третьей — несколько подряд): поджался и замолчал, потом бросок по красной полосе. Врезался в колонну
     ///   (<see cref="StunPillar"/>) — оглушён, броня не держит, урон в полтора раза. Влетел в колбу — она лопнула прямо на него.
     /// </summary>
     public partial class BossEight : BossBase
@@ -27,7 +29,7 @@ namespace SurvivalLife.Enemies
         private enum EightAction
         {
             None, WhipWindup, WhipRest, LungeWindup, Lunging, LungeRest, RoarWindup, Stunned,
-            GrabWindup, Dragging, GrabRest, SpitWindup, SpitRest, ChorusWindup, ChorusRest, Drinking, Flinch,
+            GrabWindup, Dragging, GrabRest, SpitWindup, SpitRest, ChorusWindup, ChorusRest, Drinking, Flinch, QuakeWindup, QuakeRest,
         }
 
         [Header("Туша")]
@@ -43,6 +45,13 @@ namespace SurvivalLife.Enemies
         [SerializeField] private float whipDamage = 28f;
         [SerializeField] private float whipKnockback = 9f;
         [SerializeField] private float whipCooldown = 2.2f;
+
+        [Header("Топот")]
+        [SerializeField] private float quakeRadius = 5.6f;
+        [SerializeField] private float quakeWindup = 1.05f;
+        [SerializeField] private float quakeDamage = 26f;
+        [SerializeField] private float quakeKnockback = 11f;
+        [SerializeField] private float quakeCooldown = 7f;
 
         [Header("Рывок")]
         [SerializeField] private float lungeCooldown = 8f;
@@ -99,6 +108,8 @@ namespace SurvivalLife.Enemies
 
         [Header("Рёв")]
         [SerializeField] private float roarWindup = 1f;
+        [Tooltip("Рёв между частями боя: кто ближе — отлетает, без урона")]
+        [SerializeField] private float roarWave = 8f;
 
         private const float HeroBody = 0.35f;
         /// <summary>Морда выступает вперёд настолько: у колонны тормозит она, а не середина туши.</summary>
@@ -107,9 +118,10 @@ namespace SurvivalLife.Enemies
 
         private CrawlBody body;
         private EightAction current;
-        private float actionEnd, nextWhip, nextLunge, nextGrab, nextSpit, nextChorus, nextSpeech, travelled, whipFrom = 1f, dragged;
+        private float actionEnd, nextWhip, nextLunge, nextGrab, nextSpit, nextChorus, nextQuake, nextSpeech, travelled, whipFrom = 1f, dragged;
         private Vector3 direction, aimPoint;
-        private bool hitHero, roarDue, lungeAgain;
+        private bool hitHero, roarDue;
+        private int lungesLeft; // ещё бросков подряд
         private int speech;
         private PlayerMovement held;
         private readonly List<GameObject> puddles = new List<GameObject>();
@@ -119,6 +131,9 @@ namespace SurvivalLife.Enemies
         /// <summary>Для проверок: что делает сейчас.</summary>
         public string Doing => current.ToString();
         public CrawlBody Body => body;
+        /// <summary>При какой доле здоровья начинаются вторая и третья части.</summary>
+        public float SecondPartAt => EnrageThreshold;
+        public float ThirdPartAt => Hard != null ? Hard.frenzyAt : 0f;
 
         protected override void Awake()
         {
@@ -133,6 +148,7 @@ namespace SurvivalLife.Enemies
             SetupHeads();
             SetupSerum();
             Awakened += OnAwakened;
+            Frenzied += OnFrenzy;
         }
 
         private void OnAwakened()
@@ -154,6 +170,38 @@ namespace SurvivalLife.Enemies
             roarDue = true;
             nextLunge = Time.time + 3f;
             nextChorus = Time.time + 6f;
+        }
+
+        /// <summary>Третья часть: бросает всё, встаёт и ревёт тремя головами. Герою — вдох перед концом боя.</summary>
+        private void OnFrenzy()
+        {
+            roarDue = true;
+            lungesLeft = 0;
+            if (current != EightAction.Lunging && current != EightAction.Stunned && current != EightAction.Dragging && current != EightAction.Drinking)
+            {
+                volleyDue = false;
+                current = EightAction.None; // замах срывается: рёв — сразу
+                ShowActing(null);
+            }
+            nextSpeech = Time.time + roarWindup + 0.6f; // голос Хейла — сразу после рёва
+            for (int i = 0; i < 3; i++)
+            {
+                EffectPool.Death(HeadPoint((EightHead)i), 1.2f, SerumRed);
+            }
+        }
+
+        private static readonly Color SerumRed = new Color(0.85f, 0.05f, 0.07f);
+
+        /// <summary>Рёв: волна пыли по залу, кто близко — отлетает. Без урона.</summary>
+        private void DoRoar()
+        {
+            EffectPool.Stomp(transform.position, roarWave);
+            SoundPlayer.PlayAt("stomp", transform.position, 1f, 0.6f);
+            IsometricCameraFollow.ShakeMain(0.45f, 0.6f);
+            if (target != null && target.IsAlive && FlatDistance(target.transform.position) <= roarWave)
+            {
+                Push(target.transform.position - transform.position, 8f);
+            }
         }
 
         protected override void OnBossDied()
@@ -241,11 +289,12 @@ namespace SurvivalLife.Enemies
                 NoiseEvents.Emit(transform.position, 30f);
                 Begin(EightAction.RoarWindup, roarWindup, CrawlBody.Move.Roar);
             }
-            else if (lungeAgain)
+            else if (lungesLeft > 0)
             {
-                lungeAgain = false; // второй бросок сразу, без передышки
+                lungesLeft--; // следующий бросок сразу, без передышки
                 if (!TryLunge(secondLunge))
                 {
+                    lungesLeft = 0;
                     nextLunge = Time.time + lungeCooldown * CooldownMultiplier;
                 }
             }
@@ -255,6 +304,11 @@ namespace SurvivalLife.Enemies
             else if (distance <= whipRange && off < 50f && Time.time >= nextWhip)
             {
                 StartWhip(hero);
+            }
+            else if (IsEnraged && distance < quakeRadius - 0.6f && off >= 50f && Time.time >= nextQuake)
+            {
+                TelegraphMarker.Spawn(transform.position, quakeRadius, quakeWindup, telegraphMaterial);
+                Begin(EightAction.QuakeWindup, quakeWindup, CrawlBody.Move.Roar);
             }
             else if (IsEnraged && CanUse(EightHead.Right) && Time.time >= nextChorus && ChoirRoom > 0)
             {
@@ -268,13 +322,21 @@ namespace SurvivalLife.Enemies
             }
             else if (IsEnraged && distance >= lungeMinRange && off < 25f && Time.time >= nextLunge && TryLunge(1f))
             {
-                lungeAgain = IsFrenzied;
+                lungesLeft = IsFrenzied ? 1 + (Hard != null ? Hard.comboRepeats : 0) : 0;
             }
             else if (CanUse(EightHead.Front) && distance >= grabMinRange && off < 30f && Time.time >= nextGrab && TryGrab(hero, distance))
             {
             }
+            else if (IsEnraged && CanUse(EightHead.Left) && off < 75f && BarrageDue(spitMaxRange))
+            {
+                volleyDue = true;
+                nextSpit = Time.time + spitCooldown * CooldownMultiplier;
+                Begin(EightAction.SpitWindup, spitWindup, CrawlBody.Move.Spit);
+                Say("spit", EightHead.Left, spitWindup - SpitBurst);
+            }
             else if (CanUse(EightHead.Left) && distance >= spitMinRange && distance <= spitMaxRange && off < 75f && Time.time >= nextSpit)
             {
+                volleyDue = false; // голову сбили на замахе залпа — это уже обычный плевок
                 nextSpit = Time.time + spitCooldown * CooldownMultiplier;
                 Begin(EightAction.SpitWindup, spitWindup, CrawlBody.Move.Spit);
                 Say("spit", EightHead.Left, spitWindup - SpitBurst);
@@ -318,8 +380,27 @@ namespace SurvivalLife.Enemies
                 case EightAction.GrabWindup:
                     DoGrab();
                     return;
+                case EightAction.RoarWindup:
+                    if (IsEnraged)
+                    {
+                        DoRoar();
+                    }
+                    body?.Act(CrawlBody.Move.Crawl, 1f);
+                    break;
+                case EightAction.QuakeWindup:
+                    DoQuake();
+                    Begin(EightAction.QuakeRest, 0.7f, CrawlBody.Move.Crawl);
+                    return;
                 case EightAction.SpitWindup:
-                    DoSpit();
+                    if (volleyDue)
+                    {
+                        StartBarrage();
+                    }
+                    else
+                    {
+                        DoSpit();
+                    }
+                    volleyDue = false;
                     Begin(EightAction.SpitRest, 0.45f);
                     return;
                 case EightAction.ChorusWindup:
@@ -364,6 +445,22 @@ namespace SurvivalLife.Enemies
             }
             target.TakeDamage(Damage(whipDamage));
             Push(Flat(target.transform.position - transform.position) - transform.right * (0.6f * whipFrom), whipKnockback);
+        }
+
+        // ---------- Топот ----------
+
+        private void DoQuake()
+        {
+            nextQuake = Time.time + quakeCooldown * CooldownMultiplier;
+            NoiseEvents.Emit(transform.position, 20f);
+            IsometricCameraFollow.ShakeMain(0.4f, 0.35f);
+            EffectPool.Stomp(transform.position, quakeRadius * 0.45f);
+            SoundPlayer.PlayAt("stomp", transform.position, 1f, 0.75f);
+            if (target != null && target.IsAlive && FlatDistance(target.transform.position) <= quakeRadius)
+            {
+                target.TakeDamage(Damage(quakeDamage));
+                Push(target.transform.position - transform.position, quakeKnockback);
+            }
         }
 
         // ---------- Хватка ----------
@@ -491,6 +588,22 @@ namespace SurvivalLife.Enemies
             }
         }
 
+        private bool volleyDue; // этот замах — перед залпом
+
+        /// <summary>Один плевок залпа. Левую голову выбили — остальные пропадают.</summary>
+        protected override void BarrageShot(Vector3 point)
+        {
+            if (!CanUse(EightHead.Left))
+            {
+                return;
+            }
+            Vector3 mouth = body != null ? body.LeftMouth : transform.position + Vector3.up;
+            EffectPool.AcidSplash(mouth, 0.5f);
+            TelegraphMarker.Spawn(point, Hard.barrageRadius, Hard.barrageFlight, telegraphMaterial);
+            BossDebris.Launch(mouth, point, Hard.barrageFlight, Hard.barrageRadius, Hard.barrageDamage * RaidDanger.BossDamage, null, 0.6f, Spill,
+                Resources.Load<GameObject>(EffectPool.AcidGlobPath));
+        }
+
         private void Lob(Vector3 from, Vector3 point)
         {
             TelegraphMarker.Spawn(point, puddleRadius, spitFlight, telegraphMaterial);
@@ -526,13 +639,13 @@ namespace SurvivalLife.Enemies
             get
             {
                 minions.RemoveAll(m => m == null || m.IsDead);
-                return minionPrefab == null ? 0 : maxChoirAlive - minions.Count;
+                return minionPrefab == null ? 0 : maxChoirAlive + ExtraMinions - minions.Count;
             }
         }
 
         private void DoChorus()
         {
-            int count = Mathf.Min(choir, ChoirRoom);
+            int count = Mathf.Min(choir + ExtraMinions, ChoirRoom);
             IsometricCameraFollow.ShakeMain(0.3f, 0.5f);
             if (hall != null)
             {
@@ -611,7 +724,7 @@ namespace SurvivalLife.Enemies
                 IsometricCameraFollow.ShakeMain(0.5f, 0.4f);
                 NoiseEvents.Emit(transform.position, 25f);
                 nextLunge = Time.time + lungeCooldown * CooldownMultiplier;
-                lungeAgain = false;
+                lungesLeft = 0;
                 Begin(EightAction.Stunned, stunSeconds, CrawlBody.Move.Stunned);
                 Shut("lunge");
                 Say("stun", EightHead.Front);
@@ -619,7 +732,7 @@ namespace SurvivalLife.Enemies
             else if (wall != null || travelled >= lungeLength || Time.time >= actionEnd)
             {
                 nextLunge = Time.time + lungeCooldown * CooldownMultiplier;
-                Begin(EightAction.LungeRest, lungeAgain ? 0.15f : lungeRest, CrawlBody.Move.Crawl);
+                Begin(EightAction.LungeRest, lungesLeft > 0 ? 0.15f : lungeRest, CrawlBody.Move.Crawl);
             }
         }
 

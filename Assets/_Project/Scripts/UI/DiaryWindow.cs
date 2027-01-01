@@ -310,8 +310,8 @@ namespace SurvivalLife.UI
 
         private void ShowEntries(List<DiaryEntry> list)
         {
-            // Врагов много — сетка 4×4, 5×4 или 5×5, боссов мало — 3×3 крупнее. Свободное место в конце — счёт
-            int columns = list.Count > 15 ? 5 : list.Count > 9 ? 4 : 3;
+            // Врагов много — сетка 4×4, 5×4, 5×5 или 6×5, боссов мало — 3×3 крупнее. Свободное место в конце — счёт
+            int columns = list.Count > 24 ? 6 : list.Count > 15 ? 5 : list.Count > 9 ? 4 : 3;
             Vector2 step = new Vector2(PageWidth / columns, list.Count > 19 ? 171f : columns > 3 ? 214f : 285f);
             Vector2 At(int i) => new Vector2((i % columns - (columns - 1) * 0.5f) * step.x, 430f - (i / columns + 0.5f) * step.y);
             int first = -1, open = 0;
@@ -349,7 +349,7 @@ namespace SurvivalLife.UI
                 new Vector2(0f, -size.y * 0.5f + caption * 0.5f + 2f), new Vector2(size.x - 12f, caption - 4f), entry.IsOpen ? InkColor : DimInkColor, true);
             if (entry.IsNew)
             {
-                Mark(card.transform, Loc.Get("ui.diary.new"), new Vector2(8f, 8f), 112f, 38f, 24);
+                Mark(card.transform, Loc.Get("ui.diary.new"), new Vector2(8f, 8f), Mathf.Min(112f, size.x - 8f), 38f, 24);
             }
             cells.Add(card);
         }

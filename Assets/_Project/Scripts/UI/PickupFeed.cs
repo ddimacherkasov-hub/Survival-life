@@ -11,7 +11,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Что герой только что подобрал: строки «+3 Дерево» с картинкой справа от карты. Одинаковое складывается, через пару секунд
-    /// гаснет. Показывает только находки (<see cref="Inventory.PickedUp"/>): вещи со сборов и разряженный магазин — нет.
+    /// гаснет. Крупная надпись по центру (<see cref="RaidNotice"/>) достаёт до строк — они на это время опускаются под неё. Показывает только находки (<see cref="Inventory.PickedUp"/>): вещи со сборов и разряженный магазин — нет.
     /// Ставит себя сам рядом с <see cref="AmmoHud"/>: пересоздавать сцены не нужно.
     /// </summary>
     public class PickupFeed : MonoBehaviour
@@ -23,6 +23,8 @@ namespace SurvivalLife.UI
         private const float FadeSeconds = 0.35f;
         private const float RowHeight = 46f;
         private const float RowWidth = 372f;
+        private const float NoticeGap = 10f;
+        private const float DropSpeed = 420f;
 
         private static Color NoRoomColor => new Color(1f, 0.6f, 0.42f);
         private static Color StoryColor => new Color(1f, 0.86f, 0.42f);
@@ -43,6 +45,9 @@ namespace SurvivalLife.UI
         private readonly Stack<Row> spare = new Stack<Row>();
         private Inventory inventory;
         private int maxRows = MaxRows;
+        private RaidNotice notice;
+        private float nextLook;
+        private float drop; // на сколько лента сейчас опущена
 
         public static void Install(Transform canvas, PlayerShooter shooter)
         {
@@ -170,6 +175,30 @@ namespace SurvivalLife.UI
                 row.Rect.localScale = Vector3.one * (1f + 0.08f * row.Bump);
                 row.Rect.anchoredPosition = Vector2.Lerp(row.Rect.anchoredPosition, new Vector2(0f, -i * RowHeight), 1f - Mathf.Exp(-14f * dt));
             }
+        }
+
+        /// <summary>Надпись рейда шире свободной середины и ложилась на верхние строки.</summary>
+        private void LateUpdate()
+        {
+            if (notice == null && Time.unscaledTime >= nextLook)
+            {
+                nextLook = Time.unscaledTime + 0.25f;
+                notice = FindAnyObjectByType<RaidNotice>();
+            }
+            var rect = (RectTransform)transform;
+            Vector2 home = rect.anchoredPosition + Vector2.up * drop; // вырез экрана мог сдвинуть ленту
+            float need = 0f;
+            if (notice != null && notice.Edges(out float left, out float bottom) && left < home.x + RowWidth)
+            {
+                need = Mathf.Max(0f, bottom + NoticeGap + home.y);
+            }
+            if (need > 0f && maxRows == MaxRowsTouch && shown.Count == maxRows)
+            {
+                Hide(shown[0]); // опущенная лента на строку короче: ниже стик
+            }
+            // Пустая лента встаёт на место сразу: новая строка появится уже там, где надо
+            drop = shown.Count == 0 ? need : Mathf.MoveTowards(drop, need, DropSpeed * Time.unscaledDeltaTime);
+            rect.anchoredPosition = home + Vector2.down * drop;
         }
 
         private void Hide(Row row)

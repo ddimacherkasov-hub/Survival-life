@@ -41,6 +41,9 @@ namespace SurvivalLife.Core
         [Tooltip("Пока не открыта — её нет в списке совсем (места после финала: не выдавать их раньше времени)")]
         public bool hiddenUntilOpen;
 
+        [Tooltip("Уровней опасности I, II, III нет: бой один и сразу трудный, сила — в числах самого босса (Научный комплекс)")]
+        public bool oneDanger;
+
         public bool HasBoss => !string.IsNullOrEmpty(bossNameKey);
 
         /// <summary>Сцена есть и добавлена в Build Settings — можно загрузить.</summary>

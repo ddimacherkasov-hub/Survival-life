@@ -286,7 +286,8 @@ namespace SurvivalLife.UI
             builder.Clear();
             // В старых играх босс мог быть побеждён раньше, чем победы стали считать
             builder.Append(Loc.Format("ui.trophies.wins", Mathf.Max(1, session.BossWinsAt(locationId, 1))));
-            for (int level = 2; level <= session.DangerSettings.Max; level++)
+            bool levels = session.Locations == null || !(session.Locations.GetById(locationId) is { oneDanger: true });
+            for (int level = 2; levels && level <= session.DangerSettings.Max; level++)
             {
                 int wins = session.BossWinsAt(locationId, level);
                 if (wins > 0)

@@ -25,6 +25,8 @@ namespace SurvivalLife.UI
         private readonly Queue<(string text, System.Action tap)> queue = new Queue<(string, System.Action)>();
         private System.Action currentTap;
         private float hideAt;
+        private float nextCoverCheck;
+        private bool covered;
 
         /// <summary>Что показано сейчас (для тестов).</summary>
         public string Current => root != null && root.activeSelf && text != null ? text.text : string.Empty;
@@ -173,18 +175,38 @@ namespace SurvivalLife.UI
                 return;
             }
             bool shown = root != null && root.activeSelf;
+            if (shown && Covered) // открыли окно: плашка ложилась на его название — покажем, когда закроют
+            {
+                queue.Enqueue((text.text, currentTap));
+                Hide();
+                shown = false;
+            }
             if (shown && Time.unscaledTime >= hideAt)
             {
                 Hide();
                 shown = false;
             }
-            if (!shown && queue.Count > 0 && root != null && !Blocked)
+            if (!shown && queue.Count > 0 && root != null && !Blocked && !Covered)
             {
                 (string message, System.Action tap) = queue.Dequeue();
                 text.text = message;
                 currentTap = tap;
                 root.SetActive(true);
                 hideAt = Time.unscaledTime + showSeconds;
+            }
+        }
+
+        /// <summary>Место плашки занято открытым окном. Окна ищем не каждый кадр.</summary>
+        private bool Covered
+        {
+            get
+            {
+                if (Time.unscaledTime >= nextCoverCheck)
+                {
+                    nextCoverCheck = Time.unscaledTime + 0.15f;
+                    covered = UiWindowFit.Covers((RectTransform)root.transform, root.transform);
+                }
+                return covered;
             }
         }
 

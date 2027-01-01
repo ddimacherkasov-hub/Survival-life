@@ -32,6 +32,8 @@ namespace SurvivalLife.EditorTools
             public bool Once;
             /// <summary>Пока не открыта — в списке её нет.</summary>
             public bool Hidden;
+            /// <summary>Без выбора уровня опасности.</summary>
+            public bool OneDanger;
         }
 
         // Порядок = сложность. Следующая открывается, когда предыдущая пройдена: побеждён её босс (на ферме босса нет — вернуться живым)
@@ -53,7 +55,7 @@ namespace SurvivalLife.EditorTools
                 new Spec { Id = "military_sector", DevName = "Военный сектор", Scene = "Raid_Military", Boss = true, After = "industrial_zone", Hidden = true },
                 new Spec { Id = "flooded_city", DevName = "Затопленный город", Scene = "Raid_FloodedCity", Boss = true, After = "military_sector", Hidden = true },
                 // Ещё нужна дорога: город сухой или лодка Ады починена (CityStory.RoadOpen)
-                new Spec { Id = "science_complex", DevName = "Научный комплекс", Scene = "Raid_ScienceComplex", Boss = true, After = "flooded_city", Hidden = true },
+                new Spec { Id = "science_complex", DevName = "Научный комплекс", Scene = "Raid_ScienceComplex", Boss = true, After = "flooded_city", Hidden = true, OneDanger = true },
             };
         }
 
@@ -87,6 +89,7 @@ namespace SurvivalLife.EditorTools
                 data.requiresAllRadioParts = spec.AllRadioParts;
                 data.oneTime = spec.Once;
                 data.hiddenUntilOpen = spec.Hidden;
+                data.oneDanger = spec.OneDanger;
                 data.radioPartReward = Item(items, spec.Reward, spec.Id);
                 AssetDatabase.CreateAsset(data, path);
                 created++;

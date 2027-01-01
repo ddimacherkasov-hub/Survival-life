@@ -22,6 +22,7 @@ namespace SurvivalLife.UI
         private static readonly Color RailFilling = new Color(0.25f, 0.62f, 1f);
         private static readonly Color RailFull = new Color(0.55f, 0.95f, 1f);
         private Color barColor = Color.white;
+        private const float NameDrop = 16f; // длинное имя ствола заходило под кнопку «II» и под клавишу смены патронов
 
         private void OnEnable()
         {
@@ -42,6 +43,10 @@ namespace SurvivalLife.UI
 
         private void Start()
         {
+            if (weaponText != null)
+            {
+                weaponText.rectTransform.anchoredPosition += Vector2.down * NameDrop;
+            }
             WeaponSlotsHud.Install(transform, shooter);
             ItemBarHud.Install(transform, shooter);
             PickupFeed.Install(transform, shooter);

@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace SurvivalLife.UI
 {
     /// <summary>
-    /// Нажатие на строку с оружием (название или значок) открывает его характеристики — <see cref="WeaponCard"/>.
-    /// Для окон базы: сборы и Мастерская. Ставится один раз на текст строки, вещь в строке меняется.
+    /// Нажатие на строку с вещью (название или значок) открывает её карточку: оружие — <see cref="WeaponCard"/>, остальное —
+    /// <see cref="ItemCard"/>. Для окон базы: склад, сборы и Мастерская. Ставится один раз на текст строки, вещь в строке меняется.
     /// </summary>
     public class WeaponCardButton : MonoBehaviour, IPointerClickHandler
     {
@@ -21,7 +21,7 @@ namespace SurvivalLife.UI
         {
             if (row == null || !row.TryGetComponent(out WeaponCardButton button))
             {
-                if (row == null || !WeaponCard.Has(item))
+                if (row == null || !Has(item))
                 {
                     return;
                 }
@@ -30,7 +30,7 @@ namespace SurvivalLife.UI
             }
             button.item = item;
             button.compareFirst = compareFirst;
-            bool has = WeaponCard.Has(item);
+            bool has = Has(item);
             row.raycastTarget = has;
             if (button.badge != null)
             {
@@ -60,6 +60,8 @@ namespace SurvivalLife.UI
             return go;
         }
 
+        private static bool Has(ItemData item) => WeaponCard.Has(item) || ItemCard.Has(item);
+
         public void OnPointerClick(PointerEventData eventData) => Open(item, compareFirst);
 
         /// <summary>Открыть карточку на базе: сравнение с прошлым уровнем, потом со стволами героя и пистолетом.</summary>
@@ -68,6 +70,7 @@ namespace SurvivalLife.UI
             var card = FindAnyObjectByType<WeaponCard>();
             if (card == null || !WeaponCard.Has(item))
             {
+                ItemCard.Open(item);
                 return;
             }
             GameSession session = GameSession.Instance;

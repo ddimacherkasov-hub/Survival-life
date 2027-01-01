@@ -506,7 +506,7 @@ namespace SurvivalLife.Localization
             { "quest.personal_fate_cured.desc", "Дед прошёл лечение и остался на ферме." },
             { "quest.personal_fate_cured.record", "<i>Новая страница в дневнике деда.</i>\n\n«Укус затянулся, руки слушаются, по ночам к воротам больше не тянет. Внук вытащил меня дважды: сначала из луна-парка, потом — с того света. Сыворотка горькая, как отцовские нотации, а помогла.\n\nВышку я подкручу: на 14,2 ещё много кто зовёт. Теперь будем отвечать вдвоём»." },
             { "quest.personal_fate_farewell.title", "Прощание" },
-            { "quest.personal_fate_farewell.desc", "Дед попросил отпустить его, пока он ещё он сам." },
+            { "quest.personal_fate_farewell.desc", "Дед попросил отпустить его, пока он ещё остаётся собой." },
             { "quest.personal_fate_farewell.record", "<i>Последний вечер на ферме.</i>\n\nДед сидит на крыльце в наушниках и слушает эфир.\n«Не надо меня лечить, внучек. Лекарства — живым, а я своё отговорил. Схорони за домом, у ограды: оттуда вышку видно».\nОн снимает наушники и протягивает тебе:\n«Держи. Теперь голос в эфире — ты».\n\nУтром ты копаешь у дальней ограды. Наушники ещё тёплые." },
             { "quest.personal_fate_lost.title", "Не успели" },
             { "quest.personal_fate_lost.desc", "Лечение опоздало." },
@@ -1094,7 +1094,7 @@ namespace SurvivalLife.Localization
             { "ui.grandpa.title", "Дед" },
             { "ui.grandpa.treat", "Лечить" },
             { "ui.grandpa.treat_hint", "сыворотка из Больницы, потом аптечки раз в сутки" },
-            { "ui.grandpa.let_go_hint", "проститься, пока он ещё он сам" },
+            { "ui.grandpa.let_go_hint", "проститься, пока он ещё остаётся собой" },
             { "ui.conflict.side_note", "ему (ей) +{0}, второму −{1} к настроению" },
             { "ui.conflict.reconcile_note", "обоим +{0} к настроению" },
             { "ui.raiders.refuse_note", "налёт — на следующий день" },
@@ -1128,7 +1128,7 @@ namespace SurvivalLife.Localization
             { "quest.act1_first_night.title", "Первая ночь" },
             { "quest.act1_first_night.desc", "Орда придёт ночью. Отбейся и не дай ей прорваться в лагерь." },
             { "quest.act1_woodpile.title", "Дрова" },
-            { "quest.act1_woodpile.desc", "Дерево уходит на всё: стройку, ремонт забора, печь зимой. Поставь во дворе дровяник — дрова будут сами." },
+            { "quest.act1_woodpile.desc", "Дерево уходит на всё: стройку, ремонт забора, печь зимой. Поставь во дворе дровяник — дрова будут копиться сами." },
             { "quest.act1_well.title", "Вода" },
             { "quest.act1_well.desc", "Без воды не протянуть и недели. Выкопай колодец — он сам наполняет склад." },
             { "quest.act1_first_survivor.title", "Не один" },
@@ -1167,7 +1167,7 @@ namespace SurvivalLife.Localization
             { "ui.raiders.envoy_speech", "У ворот — человек с винтовкой и красной повязкой. «Хорошее у вас тут местечко. Обидно будет, если сгорит. Поделитесь — и мы уйдём»." },
             { "ui.raiders.envoy_speech_haggled", "Гонец сплюнул: «Ладно, уговорили. Но это последнее слово»." },
             { "ui.raiders.tribute", "Дань:" },
-            { "ui.raiders.answer_left", "Ждёт ответа ещё {0}. Не ответите — значит, отказ." },
+            { "ui.raiders.answer_left", "Ждёт ответа ещё {0}. Не ответишь — значит, отказ." },
             { "ui.raiders.haggle_who", "Торговаться будет {0} (смекалка {1})." },
             { "ui.raiders.haggle_hero", "Торговаться некому, кроме тебя: шанс небольшой." },
             { "ui.raiders.refuse_hint", "Отказ или выстрел — налёт на следующий день. Провал торга — налёт почти сразу." },
@@ -1359,7 +1359,7 @@ namespace SurvivalLife.Localization
             { "quest.season_autumn_warm.title", "Утепление" },
             { "quest.season_autumn_warm.desc", "Из щелей дует. Нужна ткань — заткнуть окна и сшить одеяла." },
             { "quest.season_winter_heat.title", "Тепло в доме" },
-            { "quest.season_winter_heat.desc", "Мороз крепчает. Заготовьте дров — печь должна гореть, пока не отпустит." },
+            { "quest.season_winter_heat.desc", "Мороз крепчает. Заготовь дров — печь должна гореть, пока не отпустит." },
             { "quest.season_winter_hunger.title", "Голодная зима" },
             { "quest.season_winter_hunger.desc", "Огород под снегом, люди злые и голодные. Устрой общий ужин — пусть все поедят досыта." },
             { "quest.request_medicine.title", "{0}: нужно лекарство" },
@@ -1369,7 +1369,7 @@ namespace SurvivalLife.Localization
             { "quest.request_dinner.title", "Нормальный ужин" },
             { "quest.request_dinner.desc", "{0}: «Неделю ем холодную фасоль из банки. Можно хоть раз поесть по-человечески?»" },
             { "quest.request_practice.title", "{0} хочет стрелять" },
-            { "quest.request_practice.desc", "{0} просит патроны — потренироваться за сараем. Стрелять станет точнее." },
+            { "quest.request_practice.desc", "{0} просит патроны — потренироваться за сараем. Станет стрелять точнее." },
             { "quest.request_tinker.title", "{0} просит мастерскую" },
             { "quest.request_tinker.desc", "{0} нашёл(ла) старый приёмник и хочет его разобрать и собрать заново. Нужны детали и металл." },
             { "ui.conflict.title", "Ссора в лагере" },
@@ -1527,7 +1527,7 @@ namespace SurvivalLife.Localization
             { "diary.company_sniper.text", "Сидит далеко и ждёт. Капюшон, рация, красный луч. Увидел луч, сразу за станок или стену. Рация у него не зря: они тут не сами по себе." },
             { "diary.boss_brute.text", "Швыряет лом туда, где я стою, и туда, куда бегу: смотри на красные круги. Подойдёшь близко, топнет и отбросит. От пуль по ногам он ещё и хромает." },
             { "diary.boss_butcher.text", "Красная полоса: сейчас рванёт по ней. Встань перед колонной и отскочи. Врежется, поплывёт, и броня его не спасёт, пока не очухается. Крюком тянет к себе." },
-            { "diary.boss_screamer.text", "Сама почти не дерётся: убегает и орёт, а на крик сбегается вся больница. Пока визжит, стоит на месте, тогда и стреляй. Между красными полосами есть просвет." },
+            { "diary.boss_screamer.text", "В драку почти не лезет: убегает и орёт, а на крик сбегается вся больница. Пока визжит, стоит на месте, тогда и стреляй. Между красными полосами есть просвет." },
             { "diary.boss_pyro.text", "За ним остаётся огонь, вокруг него расходятся огненные кольца: уходи за край красного круга. Прострели цистерну с кислотой и замани его в лужу." },
             { "diary.boss_matriarch.text", "Почти не ходит, зато плюётся веером и заливает всё кислотой. Сначала сожги кладки, иначе личинки не кончатся. Вплотную не подходи: обдаст и отбросит." },
             { "diary.boss_sorvanets.text", "Дерётся с умом: держит дистанцию, бьёт очередями, кидает гранаты, зовёт своих. Убить не вышло, бросил дымовую шашку и удрал. Отлежится и вернётся." },
@@ -1860,8 +1860,8 @@ namespace SurvivalLife.Localization
             { "ui.location.locked_visit", "Закрыто: сначала вернись живым с локации «{0}»" },
             { "ui.location.locked_boss", "Закрыто: сначала победи {0}" },
             { "ui.location.finished", "Закрыто: обучение пройдено, на ферме больше делать нечего" },
-            { "ui.location.locked_scout", "Закрыто: сначала выследите, где их лагерь" },
-            { "ui.location.stolen", "Там ваше: {0}" },
+            { "ui.location.locked_scout", "Закрыто: сначала выследи, где их лагерь" },
+            { "ui.location.stolen", "Там твоё: {0}" },
             { "ui.location.stolen_more", "и ещё {0}" },
             { "ui.location.leader_away", "Сорванец ранен — его в лагере нет" },
             { "ui.location.in_development", "Открыто, но локация ещё в разработке" },
@@ -2058,6 +2058,13 @@ namespace SurvivalLife.Localization
             { "ui.craft.tab_upgrade", "Улучшение" },
             { "ui.craft.empty_upgrade", "Сейчас улучшать нечего: нужна броня или оружие на герое или на складе" },
             { "ui.weapon.info", "Характеристики" },
+            { "ui.item.armor", "Броня: урон по тебе меньше на {0}%. Надень её в рюкзаке." },
+            { "ui.item.have", "На складе: {0}. У Вилли: {1}." },
+            { "ui.item.builds", "Нужно для построек: {0}" },
+            { "ui.item.crafts", "Из этого делают: {0}" },
+            { "ui.item.made", "Можно сделать: {0}" },
+            { "ui.item.where", "Искать в рейдах: {0}" },
+            { "ui.item.more", "и ещё {0}" },
             { "ui.weapon.damage", "Урон" },
             { "ui.weapon.rate", "Выстрелов в секунду" },
             { "ui.weapon.magazine", "Магазин" },
@@ -2155,7 +2162,7 @@ namespace SurvivalLife.Localization
             { "item.fire_axe.name", "Пожарный топор" },
             { "item.fire_axe.desc", "Бьёт редко, зато сносит всех, кто стоит перед тобой." },
             { "item.chainsaw.name", "Бензопила" },
-            { "item.chainsaw.desc", "Держи кнопку удара. Ест топливо из рюкзака, шум сбегается слушать вся округа." },
+            { "item.chainsaw.desc", "Держи кнопку удара. Ест топливо из рюкзака, на шум сбегается вся округа." },
             { "ui.equip.slot.melee", "Ближний бой" },
             { "ui.raid.bag.slot.melee", "Ближний бой — бита" },
             { "ui.raid.bag.stat.melee", "Урон: {0}, задевает врагов: {1}" },
@@ -2168,6 +2175,7 @@ namespace SurvivalLife.Localization
             { "item.grenade_launcher.name", "Гранатомёт" },
             { "item.grenade_launcher_2.name", "Гранатомёт, ур. 2" },
             { "item.ammo_grenade.name", "Снаряды 40 мм" },
+            { "item.ammo_grenade.desc", "Для гранатомёта. В рейдах их нет, делает только Мастерская." },
             { "item.assault_rifle_3.name", "Автомат, ур. 3" },
             { "ui.craft.dismantle", "Разобрать" },
             { "ui.craft.dismantle_gives", "Получишь: {0} ×{1}" },
@@ -2637,6 +2645,7 @@ namespace SurvivalLife.Localization
             { "ui.raid.bag.skills", "Навыки" },
             { "ui.raid.bag.skills_points", "Навыки (+{0})" },
             { "ui.raid.xp", "Ур. {0} · опыт {1}/{2} · +{3} за рейд" },
+            { "ui.raid.xp_short", "Ур. {0} · опыт {1}/{2}" },
             { "ui.raid.xp_max", "Ур. {0} (максимум) · +{1} за рейд" },
             { "ui.raid.xp_points", "Очки навыков: {0} ({key:bag})" },
             { "ui.raid.xp_points_touch", "Очки навыков: {0}" },
@@ -2645,6 +2654,8 @@ namespace SurvivalLife.Localization
             { "ui.skills.title", "НАВЫКИ" },
             { "ui.skills.header", "Уровень {0} · свободных очков: {1}" },
             { "ui.skills.xp", "Опыт: {0}/{1} до следующего уровня. Опыт за рейд засчитывается дома" },
+            { "ui.skills.value_health", "+{0} HP" },
+            { "ui.skills.value_regen", "{0} HP/с" },
             { "ui.skills.max_level", "Максимальный уровень" },
             { "ui.skills.reset", "Сбросить навыки" },
             { "ui.skills.reset_note", "Все очки вернутся, их можно распределить заново. Бесплатно" },
@@ -2784,6 +2795,9 @@ namespace SurvivalLife.Localization
             { "ui.settings.lang.ru", "Русский" },
             { "ui.settings.lang.uk", "Українська" },
             { "ui.settings.lang.en", "English" },
+            { "ui.settings.lang.es", "Español (Latinoamérica)" },
+            { "ui.settings.lang.pt", "Português (Brasil)" },
+            { "ui.settings.lang.de", "Deutsch" },
             { "ui.settings.language_note", "Уже открытые окна в игре сменят язык после выхода в главное меню" },
             { "ui.settings.damage_numbers", "Цифры урона" },
             { "ui.settings.camera_shake", "Тряска камеры" },
@@ -2953,35 +2967,61 @@ namespace SurvivalLife.Localization
 
             // Предметы
             { "item.ammo_pistol.name", "Патроны 9 мм" },
+            { "item.ammo_pistol.desc", "Для пистолета, пистолета-пулемёта и двух Узи. Лежат в кармане." },
             { "item.medkit.name", "Аптечка" },
+            { "item.medkit.desc", "Лечит сильно. Лежит в кармане, место в рюкзаке не занимает." },
             { "item.serum.name", "Сыворотка" },
+            { "item.serum.desc", "Редкое лекарство. С первой дозы начинают лечить деда." },
             { "item.grandpa_headphones.name", "Дедовы наушники" },
+            { "item.grandpa_headphones.desc", "Дед слушал в них эфир. Пока они на складе, радиовышка ловит сигналы чаще." },
             { "item.ammo_shotgun.name", "Патроны 12 калибра" },
+            { "item.ammo_shotgun.desc", "Для дробовиков. Вблизи сносят сразу нескольких. Лежат в кармане." },
             { "item.ammo_rifle.name", "Патроны 7.62" },
+            { "item.ammo_rifle.desc", "Для винтовок и автоматов. Лежат в кармане." },
             { "item.shotgun.name", "Дробовик" },
             { "item.rifle.name", "Винтовка" },
             { "item.assault_rifle.name", "Автомат" },
             { "item.uzi_dual.name", "Два УЗИ" },
             { "item.molotov.name", "Коктейль Молотова" },
+            { "item.molotov.desc", "Огонь на земле. Закрывает проход и жжёт всех, кто в него войдёт." },
             { "item.acid_grenade.name", "Кислотная граната" },
+            { "item.acid_grenade.desc", "Лужа кислоты. Жжёт всех, кто в ней стоит." },
             { "item.ammo_pistol_ap.name", "Бронебойные 9 мм" },
+            { "item.ammo_pistol_ap.desc", "Пробивают броню. Для всего, что стреляет 9 мм." },
             { "item.ammo_rifle_ap.name", "Бронебойные 7.62" },
+            { "item.ammo_rifle_ap.desc", "Пробивают броню. Бери на бойцов в касках и на боссов в железе." },
             { "item.ammo_rifle_inc.name", "Зажигательные 7.62" },
+            { "item.ammo_rifle_inc.desc", "Поджигают цель. Для винтовок и автоматов." },
             { "item.ammo_shotgun_inc.name", "Зажигательные 12 кал." },
+            { "item.ammo_shotgun_inc.desc", "Дробь поджигает цель. Для дробовиков." },
             { "item.bandage.name", "Бинт" },
+            { "item.bandage.desc", "Лечит немного. Лежит в кармане, место в рюкзаке не занимает." },
             { "item.food_can.name", "Консервы" },
+            { "item.food_can.desc", "Еда для лагеря. Люди едят каждый день, следи за запасом." },
             { "item.water.name", "Вода" },
+            { "item.water.desc", "Чистая вода для лагеря. Пьют каждый день, следи за запасом." },
             { "item.wood.name", "Дерево" },
+            { "item.wood.desc", "Доски и брусья. Из них строится почти всё в лагере." },
             { "item.metal.name", "Металл" },
+            { "item.metal.desc", "Листы и трубы. Без металла не сделать ни крепкий забор, ни оружие." },
             { "item.radio_power_unit.name", "Блок питания (радио)" },
+            { "item.radio_power_unit.desc", "Деталь радиостанции. Её ставят в радиовышку, чтобы услышать большой мир." },
             { "item.radio_copper_coil.name", "Медная обмотка (радио)" },
+            { "item.radio_copper_coil.desc", "Деталь радиостанции. Её ставят в радиовышку, чтобы услышать большой мир." },
             { "item.radio_amplifier.name", "Усилитель сигнала (радио)" },
+            { "item.radio_amplifier.desc", "Деталь радиостанции. Её ставят в радиовышку, чтобы услышать большой мир." },
             { "item.radio_antenna_cable.name", "Антенный кабель (радио)" },
+            { "item.radio_antenna_cable.desc", "Деталь радиостанции. Её ставят в радиовышку, чтобы услышать большой мир." },
             { "item.radio_decoder.name", "Декодер (радио)" },
+            { "item.radio_decoder.desc", "Деталь радиостанции. Её ставят в радиовышку, чтобы услышать большой мир." },
             { "item.cloth.name", "Ткань" },
+            { "item.cloth.desc", "Тряпки и брезент. Идёт на бинты, палатки и одежду." },
             { "item.fuel.name", "Топливо" },
+            { "item.fuel.desc", "Канистра бензина. Хорошо горит, в деле и в бою." },
             { "item.parts.name", "Детали" },
+            { "item.parts.desc", "Пружины, провода, шестерёнки. Нужны там, где что-то должно стрелять или крутиться." },
             { "item.grenade.name", "Граната" },
+            { "item.grenade.desc", "Взрыв по площади. Кидай в толпу и сразу отходи." },
             { "item.pistol.name", "Пистолет" },
             { "item.helmet_scavenger.name", "Шлем мародёра" },
             { "item.armor_scavenger.name", "Броня мародёра" },
@@ -3008,8 +3048,11 @@ namespace SurvivalLife.Localization
             { "item.boots_assault_2.name", "Штурмовые ботинки, ур. 2" },
             { "item.boots_assault_3.name", "Штурмовые ботинки, ур. 3" },
             { "item.armor_plate.name", "Бронепластина" },
+            { "item.armor_plate.desc", "Толстая стальная плита. Нужна для лучшей брони и оружия." },
             { "item.assault_rifle_fragment.name", "Фрагмент автомата" },
+            { "item.assault_rifle_fragment.desc", "Часть редкого автомата. Собери нужное число, и Мастерская сделает ствол." },
             { "item.rifle_fragment.name", "Фрагмент винтовки" },
+            { "item.rifle_fragment.desc", "Часть редкой винтовки. Собери нужное число, и Мастерская сделает ствол." },
 
             // Постройки
             { "building.house.name", "Дом деда" },
@@ -3059,7 +3102,7 @@ namespace SurvivalLife.Localization
             { "ui.survivors.messenger", "гонец: {0}, вернётся через {1}" },
             { "ui.outposts.no_hq", "Нужен штаб на заставе" },
             { "ui.outposts.already", "Аванпост уже стоит" },
-            { "ui.outposts.full", "Все аванпосты заняты — улучшите штаб" },
+            { "ui.outposts.full", "Все аванпосты заняты — улучши штаб" },
             { "ui.outposts.no_resources", "Не хватает ресурсов" },
             { "ui.outposts.fort_max", "Укрепления на максимуме" },
             { "ui.outposts.recalled", "{0} снят(а) с аванпоста ({1}) и вернулся(ась) в лагерь" },
@@ -3178,16 +3221,23 @@ namespace SurvivalLife.Localization
             { "ui.base.heating_label", "{0} · {1}" },
         };
 
-        // Переводы (этап 10Б): русский — здесь, в коде (источник); украинский и английский — таблицы
-        // Resources/Localization/uk.txt и en.txt («ключ<TAB>текст», \n — перенос строки, # — комментарий).
-        // Нет перевода — показываем русский, нет и его — ключ. Проверка: Survival Life → Localization → Check Translations.
+        // Переводы (этап 10Б): русский — здесь, в коде (источник); остальные языки (uk, en, es, pt, de) — таблицы
+        // Resources/Localization/<язык>.txt («ключ<TAB>текст», \n — перенос строки, # — комментарий).
+        // Нет перевода — es, pt и de показывают английский, дальше все — русский, нет и его — ключ. Проверка: Survival Life → Localization → Check Translations.
         public const string ResourceFolder = "Localization/";
 
         private static string loadedLanguage;
         private static Dictionary<string, string> translation;
+        private static Dictionary<string, string> english; // запас для es, pt и de
 
-        /// <summary>Текущий язык: ru / uk / en (выбирается в настройках, по умолчанию — язык устройства).</summary>
+        /// <summary>Языки игры по порядку в настройках. Новый язык: код сюда, таблица, ui.settings.lang.&lt;код&gt; и GameSettings.SystemLanguageCode.</summary>
+        public static string[] Languages => new[] { "ru", "uk", "en", "es", "pt", "de" };
+
+        /// <summary>Текущий язык: ru / uk / en / es / pt / de (выбирается в настройках, по умолчанию — язык устройства).</summary>
         public static string Language => GameSettings.Language;
+
+        /// <summary>Язык рисунков комикса: места надписей и заплатки есть только для ru, uk и en, остальные берут английские.</summary>
+        public static string ArtLanguage => Language == "ru" || Language == "uk" ? Language : "en";
 
         /// <summary>Русские тексты (источник) — для проверки переводов в редакторе.</summary>
         public static IReadOnlyDictionary<string, string> Russian => Ru;
@@ -3203,6 +3253,10 @@ namespace SurvivalLife.Localization
             {
                 Dictionary<string, string> table = Translation(lang);
                 if (table != null && table.TryGetValue(key, out string translated) && !string.IsNullOrEmpty(translated))
+                {
+                    return WithKeys(translated);
+                }
+                if (lang != "uk" && lang != "en" && English().TryGetValue(key, out translated) && !string.IsNullOrEmpty(translated))
                 {
                     return WithKeys(translated);
                 }
@@ -3222,6 +3276,16 @@ namespace SurvivalLife.Localization
                 value = value.Substring(0, start) + KeyBindings.Label(id) + value.Substring(end + 1);
             }
             return value;
+        }
+
+        private static Dictionary<string, string> English()
+        {
+            if (english == null)
+            {
+                var asset = Resources.Load<TextAsset>(ResourceFolder + "en");
+                english = Parse(asset != null ? asset.text : null);
+            }
+            return english;
         }
 
         private static Dictionary<string, string> Translation(string lang)

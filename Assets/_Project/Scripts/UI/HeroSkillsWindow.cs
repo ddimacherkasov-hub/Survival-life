@@ -296,9 +296,9 @@ namespace SurvivalLife.UI
             switch (def.format)
             {
                 case SkillValueFormat.Health:
-                    return "+" + Mathf.RoundToInt(value) + " HP";
+                    return Loc.Format("ui.skills.value_health", Mathf.RoundToInt(value));
                 case SkillValueFormat.HealthPerSecond:
-                    return value.ToString("0.##") + " HP/с";
+                    return Loc.Format("ui.skills.value_regen", value.ToString("0.##"));
                 case SkillValueFormat.Slots:
                     return "+" + Mathf.FloorToInt(value + 0.001f);
                 default:

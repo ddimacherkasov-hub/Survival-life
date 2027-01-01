@@ -273,7 +273,7 @@ namespace SurvivalLife.UI
             art.gameObject.AddComponent<RawImage>().texture = panel.image;
             foreach (ComicPatch patch in panel.patches)
             {
-                if (patch.language == Loc.Language)
+                if (patch.language == Loc.ArtLanguage)
                 {
                     RectTransform piece = Child(root, "Patch");
                     Place(piece, patch.box, scale, false);
@@ -282,7 +282,7 @@ namespace SurvivalLife.UI
             }
             foreach (ComicText text in panel.texts)
             {
-                if (string.IsNullOrEmpty(text.language) || text.language == Loc.Language)
+                if (string.IsNullOrEmpty(text.language) || text.language == Loc.ArtLanguage)
                 {
                     Letter(root, text, scale);
                 }

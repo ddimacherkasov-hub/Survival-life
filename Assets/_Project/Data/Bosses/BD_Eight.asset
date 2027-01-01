@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: BD_Eight
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Enemies.BossDifficulty
   enabled: 1
-  health: 1.2
-  damage: 1
-  speed: 1
-  cooldown: 1
-  enrageAt: 0.65
-  lead: 0.8
+  health: 5
+  damage: 1.2
+  speed: 1.15
+  cooldown: 0.78
+  enrageAt: 0.72
+  lead: 0.9
   extraShots: 0
   extraMinions: 0
-  comboRepeats: 0
+  comboRepeats: 1
   comboWindup: 0.9
   comboRadius: 0
   lineCooldown: 0
@@ -29,16 +29,16 @@ MonoBehaviour:
   lineLength: 18
   lineWidth: 2.6
   lineDamage: 15
-  barrageCooldown: 0
-  barrageShots: 0
-  barrageInterval: 0.4
+  barrageCooldown: 15
+  barrageShots: 7
+  barrageInterval: 0.45
   barrageFlight: 1.1
   barrageRadius: 2.2
-  barrageDamage: 0
-  frenzyAt: 0.3
-  frenzyCooldown: 0.85
+  barrageDamage: 15
+  frenzyAt: 0.35
+  frenzyCooldown: 0.8
   comboFromStart: 0
-  ammoLow: 250
+  ammoLow: 400
   ammoShare: 0.1
   ammoPause: 10
   alertRadius: 0

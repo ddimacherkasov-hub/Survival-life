@@ -16,14 +16,15 @@ namespace SurvivalLife.Enemies
     /// <summary>
     /// Три головы Восьмого, у каждой своё здоровье. Пуля летит на высоте пояса, поэтому голову выбирает прицел (<see cref="IAimParts"/>):
     /// мышью — та, на которую навёл, на телефоне и без мыши — та, что сейчас готовит удар (она светится), иначе ближняя целая.
-    /// Расстрелял голову — она повисла, и её удара нет <see cref="headRest"/> секунд. Урон по голове идёт и в общее здоровье.
+    /// Расстрелял голову — она повисла, и её удара нет <see cref="headRest"/> секунд; с каждым разом она очухивается быстрее. Урон по голове идёт и в общее здоровье.
     /// </summary>
     public partial class BossEight : IAimParts
     {
         /// <summary>Одна голова. Здоровье — в долях от всей туши, поэтому растёт и с уровнем опасности.</summary>
         public sealed class Head
         {
-            public float Max, Health, BackAt;
+            public float Max, Health, BackAt, RestSeconds;
+            public int Knocks;
             public bool IsOut => Health <= 0f;
             public float Share => Max > 0f ? Mathf.Clamp01(Health / Max) : 0f;
             /// <summary>Сколько секунд ещё висеть.</summary>
@@ -34,6 +35,9 @@ namespace SurvivalLife.Enemies
         [Tooltip("Здоровье одной головы — доля всего здоровья")]
         [SerializeField] private float headShare = 0.065f;
         [SerializeField] private float headRest = 20f;
+        [Tooltip("Каждый следующий раз голова висит на столько секунд меньше")]
+        [SerializeField] private float headRestDrop = 4f;
+        [SerializeField] private float headRestMin = 9f;
         [Tooltip("Голову, которая готовит удар, сбить легче")]
         [SerializeField] private float actingMultiplier = 1.5f;
         [Tooltip("Насколько близко к голове на экране должен быть прицел мыши, м")]
@@ -51,8 +55,6 @@ namespace SurvivalLife.Enemies
 
         /// <summary>Голову выбили или она очнулась.</summary>
         public event Action<EightHead, bool> HeadChanged;
-        /// <summary>Сколько секунд висит выбитая голова.</summary>
-        public float HeadRest => headRest;
         public Head HeadAt(EightHead head) => heads[(int)head];
         /// <summary>Какая голова сейчас готовит удар.</summary>
         public EightHead? Acting => acting;
@@ -193,7 +195,8 @@ namespace SurvivalLife.Enemies
         private void KnockOut(EightHead head)
         {
             heads[(int)head].Health = 0f;
-            heads[(int)head].BackAt = Time.time + headRest;
+            heads[(int)head].RestSeconds = Mathf.Max(headRestMin, headRest - headRestDrop * heads[(int)head].Knocks++);
+            heads[(int)head].BackAt = Time.time + heads[(int)head].RestSeconds;
             body?.Knock((int)head, true);
             Say("head", head);
             if (head == EightHead.Right)
