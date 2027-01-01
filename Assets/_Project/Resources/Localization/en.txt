@@ -2511,6 +2511,9 @@ quest.stat.shift_wagon_found	Open car 3172 on track three: {0}/{1}
 quest.stat.shift_driver_saved	Bring Ethan to the boxcar: {0}/{1}
 quest.stat.shift_battery_in	Fit the battery into the truck: {0}/{1}
 quest.stat.shift_gate_open	Get the night shift out through the gate: {0}/{1}
+quest.stat.names_folder	Take the intake folder from headquarters: {0}/{1}
+quest.stat.names_things	Dig up belongings in the south minefield: {0}/{1}
+quest.stat.names_known	Give back six names: {0}/{1}
 ui.map.legend.page	Page
 ui.map.legend.tom_keys	Tom’s keys
 ui.map.legend.track3	Track three
@@ -2518,6 +2521,9 @@ ui.map.legend.night_shift	Night shift
 ui.map.legend.driver	Ethan Harper
 ui.map.legend.battery	Battery
 ui.map.legend.truck	Company truck
+ui.map.legend.names_folder	Intake folder
+ui.map.legend.names_things	Refugees’ belongings
+ui.map.legend.gunman	Armed people
 ui.raid.works_page	Log page: {0} of {1}
 ui.raid.works_page_1	"Trucks with no plates came at night. The barrels are marked Quarry-4"
 ui.raid.works_page_2	"The barrels are leaking. Two men from the foundry cough black"
@@ -2582,6 +2588,21 @@ ui.raid.convoy_lock	Open the main gate with Tom’s key
 ui.raid.convoy_free_1	Grace: “Nine nights we listened to them knocking… Thank you, Tom”
 ui.raid.convoy_free_2	Ethan: “We’ll stay at the outpost by the factory. Someone has to watch it”
 ui.raid.convoy_free_3	Ethan: “Loaded up? Call me on the radio. I’ll take it home”
+ui.raid.names_folder_start	Taking the folder from the desk. The siren is about to go off
+ui.raid.names_folder_1	The siren! The Company is running to headquarters. Get out, you don’t have to fight
+ui.raid.names_folder_2	The names in the folder are blacked out. Only descriptions are left: seven lines
+ui.raid.names_folder_3	A note at the bottom: “Bury the belongings in the south field. Sergeant Doyle”
+ui.raid.names_field	Nora gave you a probe. The south minefield is marked on the map with a suitcase
+ui.raid.probe	Nora’s probe
+ui.raid.probe_tip	The probe beeps faster the closer you are to a buried thing. It can’t sense mines: watch your step
+ui.raid.probe_far	Cold. Found: {0}/{1}
+ui.raid.probe_near	Warmer. Found: {0}/{1}
+ui.raid.probe_close	Hot, very close
+ui.raid.probe_here	Here! Stand on the loose soil
+ui.raid.probe_dig	Digging. Stay put
+ui.raid.names_done_1	You have all six things. There was no seventh suitcase in the field
+ui.raid.names_done_2	Take them to Nora. At home, the folder with the descriptions opens in the quest log
+ui.raid.radio_tip	The Company Radio picked up voices: armed people within {0} m are marked on the map with a crosshair
 quest.works_signal.title	Signal from the Factory
 quest.works_signal.desc	The radio caught a recording on a loop: "This is Nora Kane, factory engineer. They locked us in from outside. If you can hear this, come." Go to the Industrial District, look around and come back alive.
 quest.works_company.title	The Iron Company
@@ -2616,6 +2637,15 @@ quest.shift_gate.title	Open the Gate
 quest.shift_gate.desc	The night shift is waiting in the garage. Stand by the cab and Ethan will start the engine. The truck only moves while you are near, and everyone hears it. Zombies grab its sides: too many and it stalls. The Company has blocked the turn, and the main gate needs Tom’s key. If you die, the people are safe: next raid the truck will be back in the garage.
 quest.shift_gate.gift	Home Run: once per raid Ethan hauls loot to your storage
 quest.shift_gate.record	<i>Willy, at the main gate.</i>\n\n"The key turned on the second try. For nine nights people knocked on this gate, and it never opened once. Today it did.\n\nGrace asked to stop for a minute. All nine of them kept quiet. Then she said, ‘Thank you, Tom,’ and Ethan drove off.\n\nThey don’t want to go far. It’s a big factory, they say, and somebody has to look after it. They will live at our outpost.\n\nEthan wrote down the frequency. He said: when you are loaded up, call me, I’ll take it home."
+quest.names_folder.title	The Blacked-Out Column
+quest.names_folder.desc	Nora remembered: there were seven people down there, brought from the refugee camp by the checkpoint. The intake folder is in the Company headquarters, on the big desk. Take it and the siren goes off, and the Company runs to headquarters: decide on your way out first.
+quest.names_folder.gift	Company Radio: armed people show up on the raid map
+quest.names_folder.record	<i>The intake folder. The “name” column is blacked out, the descriptions remain.</i>\n\n“1. Man, 61. Listens to the ticking.\n2. Woman, 34. Counts everyone’s heads.\n3. Boy, 17. Taps his fingers.\n4. Woman, 52. Asks if people have eaten.\n5. Man, 45. Knows every road.\n6. Woman, 23. Memorizes addresses.\n7. Man, 26. Waiting for his brother, says he is in uniform.”\n\n<i>Signed below:</i> “Escorted by Sergeant Doyle. Bury the belongings in the south field.”
+quest.names_things.title	Other People’s Things
+quest.names_things.desc	The refugees’ belongings were buried in the sector’s south minefield. Nora built a probe: it beeps faster as you get closer, and the bar at the top grows. When you see loose soil, stand on it and wait. The probe cannot sense mines, so watch your step. What you find is kept, you can take several raids.
+quest.names_match.title	Six Lines
+quest.names_match.desc	Descriptions without names, and things with names. Open the folder and put each thing next to its owner. Mistakes cost nothing, change them as often as you like. The seventh line stays empty for now.
+quest.names_match.record	<i>The same folder. Nora has written over the black bars.</i>\n\n“Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen.”\n\n<i>Willy, below:</i>\n\n“Six names. Nora read them aloud, slowly, like a roll call. At the seventh line she stopped.\n\nHis things were not in the field. Someone did not bury them, but kept them. Only one person in the folder has a surname: Sergeant Doyle.”
 comic.industrial_zone.1_1	THE FACTORY.\nNINTH NIGHT\nAFTER THE OUTBREAK.
 comic.industrial_zone.1_2	Tom, open up!\nIt's us!
 comic.industrial_zone.2_1	Orders are orders:\nshut the gates,\nlet nobody out.
@@ -2958,6 +2988,27 @@ gift.tom_lamp.name	Tom’s Flashlight
 gift.tom_lamp.about	Your light reaches {0}% farther at night and underground
 gift.home_run.name	Home Run
 gift.home_run.about	Once per raid Ethan hauls up to {1} slots of loot to your storage while you keep raiding
+gift.company_radio.name	Company Radio
+gift.company_radio.about	Armed people within {1} m show up on the raid map
+names.trait_1	Man, 61. His hand shakes. Asks for quiet: he is listening to the ticking
+names.trait_2	Woman, 34. Lost her voice. Counts heads so that no one gets lost
+names.trait_3	Boy, 17. Leg in a cast. Taps his fingers on the bunk, always the same rhythm
+names.trait_4	Woman, 52. Old burns on her hands. Asks everyone if they have eaten
+names.trait_5	Man, 45. Sleeps only sitting up. Knows every road in the state
+names.trait_6	Woman, 23. Memorizes where everyone lives. Promises them all she will get there
+names.trait_7	Man, 26. Scar above his eyebrow. Waiting for his brother, says he is in uniform
+names.thing_1	A loupe and a tiny screwdriver in a case. Engraved: “H. Wallace”
+names.thing_2	A stack of exercise books marked in red. “Miss Esther Price’s class”
+names.thing_3	A cassette: “Danny Ortiz, drums. Summer, rehearsal 3”
+names.thing_4	A greasy recipe notebook, everything for 300 servings. “Gloria Campbell”
+names.thing_5	A thermos and a map taped at the folds. On the lid: “Dean Mercer”
+names.thing_6	A bag of letters that were never delivered. On the strap: “Ivy Chen”
+names.who_1	Henry Wallace
+names.who_2	Esther Price
+names.who_3	Danny Ortiz
+names.who_4	Gloria Campbell
+names.who_5	Dean Mercer
+names.who_6	Ivy Chen
 ui.skills.gifts	Lasting gifts: {0}
 ui.skills.gifts_about	You get them for big quests
 ui.skills.gifts_open	Show
@@ -3082,6 +3133,14 @@ ui.haul.used	Ethan has already come once this raid
 ui.haul.roof	Ethan can’t reach you here. You need open sky
 ui.haul.empty	Nothing to send: there is no loot in your backpack
 ui.haul.full	No room in storage for this. The call is not spent
+ui.names.open	Open the folder
+ui.names.title	Six Lines
+ui.names.note	Tap a thing on the right, then a line on the left: whose is it? Tap a filled line to pick the thing up again
+ui.names.unknown	Name unknown
+ui.names.pick_row	Whose is it? Tap a line on the left
+ui.names.filled	Things placed: {0} of {1}
+ui.names.right	Lines right: {0} of {1}. Swap some things
+ui.names.solved	Six names are back. Only Sergeant Doyle knows the seventh
 ui.raid.marta_letter_1	Martha: "Forty people… That's my Benno. Thank you for telling me."
 ui.raid.marta_letter_2	Martha: "So he's not in the tunnel? He got out, the stubborn man. I'll wait."
 ui.city_letter.title	Benno's Letter

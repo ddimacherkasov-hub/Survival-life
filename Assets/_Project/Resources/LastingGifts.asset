@@ -43,3 +43,6 @@ MonoBehaviour:
   - id: home_run
     questId: shift_gate
     value: 6
+  - id: company_radio
+    questId: names_folder
+    value: 60
