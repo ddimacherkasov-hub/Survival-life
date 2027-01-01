@@ -137,7 +137,7 @@ namespace SurvivalLife.EditorTools
             foreach (var (id, quest, value) in new[] { (LastingGifts.CityMap, "city_list", 1f), (LastingGifts.MartaBag, "city_marta", 0.5f), (LastingGifts.Waders, "city_lucas", 0.5f),
                          (LastingGifts.LoadBelt, "city_gordon", 2f), (LastingGifts.RiverPump, "city_irene", 0.5f), (LastingGifts.BennoToken, "city_benno", 1f), (LastingGifts.FlareGun, "city_evening", 1f),
                          (LastingGifts.TomKeys, "shift_page", 1f), (LastingGifts.TomLamp, NightShift.DriverQuest, 1f / 3f), (LastingGifts.HomeRun, NightShift.GateQuest, 6f),
-                         (LastingGifts.CompanyRadio, SevenNames.FolderQuest, 60f) })
+                         (LastingGifts.CompanyRadio, SevenNames.FolderQuest, 60f), (LastingGifts.YardLight, SevenNames.DoyleQuest, 60f) })
                 if (!all.Exists(g => g.id == id))
                     all.Add(new LastingGifts.Gift { id = id, questId = quest, value = value });
             asset.SetupInEditor(all.ToArray());

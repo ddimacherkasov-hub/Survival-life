@@ -14,7 +14,7 @@ namespace SurvivalLife.Raid
     [RequireComponent(typeof(Health))]
     public class Searchlight : MonoBehaviour
     {
-        private const int Round = 28;
+        internal const int Round = 28;
         private const float Shown = 60f; // дальше от героя луч не рисуем
         private const float SpotHeight = 0.07f;
 
@@ -104,7 +104,7 @@ namespace SurvivalLife.Raid
             carried = carrier != null ? carrier.position : Vector3.zero;
             material = new Material(Resources.Load<Shader>("Shaders/SearchBeam"));
             spotMesh = Disc();
-            coneMesh = Cone();
+            coneMesh = Cone(ring);
             spot = Part("Spot", spotMesh);
             cone = Part("Beam", coneMesh);
         }
@@ -270,7 +270,7 @@ namespace SurvivalLife.Raid
         }
 
         /// <summary>Круг: внутри ровный свет, по краю — яркий ободок, чтобы границу было видно и днём.</summary>
-        private static Mesh Disc()
+        internal static Mesh Disc()
         {
             float[] far = { 0f, 0.8f, 0.9f, 0.95f, 1f }, power = { 0.3f, 0.24f, 0.62f, 0.62f, 0f };
             var points = new Vector3[Round * far.Length];
@@ -297,7 +297,7 @@ namespace SurvivalLife.Raid
             return new Mesh { name = "SearchSpot", vertices = points, colors = colors, triangles = faces };
         }
 
-        private Mesh Cone()
+        internal static Mesh Cone(Vector3[] ring)
         {
             var colors = new Color[ring.Length];
             var faces = new int[Round * 6];

@@ -28,7 +28,7 @@ namespace SurvivalLife.EditorTools
         }
 
         /// <summary>Модель, которая будет двигаться или гаснуть: не статичная.</summary>
-        private static GameObject MilLoose(Transform parent, string id, Vector3 at, float yaw = 180f, float scale = 1f)
+        internal static GameObject MilLoose(Transform parent, string id, Vector3 at, float yaw = 180f, float scale = 1f)
         {
             GameObject model = Oil(parent, id, at, Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale);
             foreach (Transform t in model.GetComponentsInChildren<Transform>(true))

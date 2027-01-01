@@ -21,10 +21,11 @@ namespace SurvivalLife.Raid
     /// • Штаб: папка приёма на столе. Взял — сирена, рота бежит к штабу, с ней приходит караул.
     /// • Южное минное поле: шесть вещей беженцев закопаны между мин, в каждом рейде на новых местах. Щуп Норы пищит чаще, когда вещь ближе;
     ///   постоял над рыхлой землёй — выкопал. Имена потом раскладывают на базе (<see cref="NamesWindow"/>).
+    /// • Нижний ярус: вывести из камеры сержанта Дойла, не зажигая света (SevenNames.Doyle.cs).
     /// Найденное сохраняется сразу, даже если герой не вернётся. Ставит себя сам, сцену пересоздавать не нужно.
     /// Префаб Resources/SevenNames собирает Survival Life → Raid → Build Seven Names.
     /// </summary>
-    public class SevenNames : MonoBehaviour
+    public partial class SevenNames : MonoBehaviour
     {
         /// <summary>id заданий и счётчики; ключи в сохранениях, не менять.</summary>
         public const string FolderQuest = "names_folder", ThingsQuest = "names_things", MatchQuest = "names_match",
@@ -111,6 +112,7 @@ namespace SurvivalLife.Raid
         {
             hero = GameObject.FindWithTag("Player").transform;
             folder.SetActive(!Is(StatFolder));
+            cage.gameObject.SetActive(false);
             desk.Allowed = () => !Is(StatFolder);
             desk.Done += () => StartCoroutine(TakeFolder());
             foreach (BuriedThing thing in things)
@@ -130,15 +132,21 @@ namespace SurvivalLife.Raid
             {
                 StartField();
             }
+            StartDoyle();
             ready = true;
         }
 
         private void Update()
         {
-            if (ready && searching && hero != null)
+            if (!ready || hero == null)
+            {
+                return;
+            }
+            if (searching)
             {
                 TickProbe();
             }
+            TickDoyle();
         }
 
         // ---------- Штаб ----------

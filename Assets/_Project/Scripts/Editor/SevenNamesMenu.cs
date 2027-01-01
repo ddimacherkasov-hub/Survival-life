@@ -13,7 +13,7 @@ namespace SurvivalLife.EditorTools
     /// Места — по плану сектора (MilitaryLocation.cs): стол в кабинете штаба и южное минное поле. Сцену пересоздавать не нужно.
     /// Картинки вещей — Art/UI/Names/thing_N.png, по порядку людей.
     /// </summary>
-    public static class SevenNamesMenu
+    public static partial class SevenNamesMenu
     {
         private const string Props = "Assets/_Project/Art/Models/Props/", Folder = Props + "Sector/", Pictures = "Assets/_Project/Art/UI/Names/thing_",
             Prefab = "Assets/_Project/Resources/SevenNames.prefab", List = "Assets/_Project/Resources/" + NamesList.ResourcePath + ".asset";
@@ -39,6 +39,7 @@ namespace SurvivalLife.EditorTools
             names.SetupInEditor(papers, desk, new[] { Guard("CompanyShooter"), Guard("CompanyBrawler"), Guard("CompanyShield"), Guard("CompanyShooter") },
                 new[] { new Vector3(94f, 0f, -124f), new Vector3(46f, 0f, -82f), new Vector3(142f, 0f, -82f), new Vector3(74f, 0f, -42f), new Vector3(114f, 0f, -42f) },
                 new Rect(84f, -221f, 62f, 43f), things, mark);
+            BuildDoyle(root.transform, names);
             PrefabUtility.SaveAsPrefabAsset(root, Prefab);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();

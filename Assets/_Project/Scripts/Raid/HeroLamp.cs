@@ -31,14 +31,18 @@ namespace SurvivalLife.Raid
         private Transform hero;
         private RaidConditionSettings settings;
         private float range; // с фонарём Тома дальше
+        private float full, cover = 1f;
         private float yaw;
         private float yawSpeed;
+
+        /// <summary>Прикрыт рукой: доля обычной дальности. 1 — светит как всегда.</summary>
+        public float Shade { get; set; } = 1f;
 
         public void Setup(Transform target, RaidConditionSettings conditionSettings)
         {
             hero = target;
             settings = conditionSettings;
-            range = settings.lampRange * (1f + LastingGifts.Value(LastingGifts.TomLamp));
+            range = full = settings.lampRange * (1f + LastingGifts.Value(LastingGifts.TomLamp));
             yaw = hero.eulerAngles.y;
         }
 
@@ -48,6 +52,8 @@ namespace SurvivalLife.Raid
             {
                 return;
             }
+            cover = Mathf.MoveTowards(cover, Shade, Time.deltaTime);
+            range = full * cover;
             yaw = Mathf.SmoothDampAngle(yaw, hero.eulerAngles.y, ref yawSpeed, TurnSmooth);
             Vector3 lamp = new Vector3(hero.position.x, Ground + Height, hero.position.z);
             float half = settings.lampAngle * 0.5f;

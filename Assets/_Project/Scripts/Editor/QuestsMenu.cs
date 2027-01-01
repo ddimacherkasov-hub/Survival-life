@@ -595,6 +595,13 @@ namespace SurvivalLife.EditorTools
                     Rewards = new[] { ("medkit", 3), ("ammo_rifle_ap", 40) },
                 },
 
+                // Награда за Дойла — подарок навсегда «Прожектор на ферму» (LastingGifts)
+                new Spec
+                {
+                    Id = SevenNames.DoyleQuest, DevName = "Семь имён: сварщик", File = "Q_Names_4_Welder", Kind = QuestKind.Side, Order = 273, Record = true, Gift = true, Requires = new[] { SevenNames.MatchQuest }, RewardMood = 5f,
+                    Goals = new[] { new QuestGoal { type = QuestGoalType.Stat, stat = SevenNames.StatDoyle, ever = true } },
+                },
+
                 // Научный комплекс (последняя локация): дыра в заборе → генератор → гермодверь → журнал Хейла → Восьмой.
                 // Счётчики — Raid/Science/LabStory. Всё можно успеть и раньше задания (ever). Награда за Восьмого — очищенная R-7 (PlayerSkills)
                 new Spec

@@ -2223,6 +2223,7 @@ ui.promo.expired	This code has expired.
 ui.promo.noroom	No room in storage for the gift. Free some space and enter the code again, it is not spent.
 ui.attack.prep	The horde is at the gate! Battle in {0}
 ui.attack.prep_hint	Horde strength ~{0}, camp fire {1}. You fight yourself
+ui.attack.prep_light	The searchlight spotted the horde earlier: +{0} to prepare
 ui.attack.prep_gentle	Only scouts: they will not touch the storage
 ui.attack.fight	To battle!
 ui.attack.no_raid	The horde is at the gate, you cannot leave now. Fight it off first
@@ -2514,6 +2515,7 @@ quest.stat.shift_gate_open	Get the night shift out through the gate: {0}/{1}
 quest.stat.names_folder	Take the intake folder from headquarters: {0}/{1}
 quest.stat.names_things	Dig up belongings in the south minefield: {0}/{1}
 quest.stat.names_known	Give back six names: {0}/{1}
+quest.stat.names_doyle	Bring Sergeant Doyle up from the lower level: {0}/{1}
 ui.map.legend.page	Page
 ui.map.legend.tom_keys	Tom’s keys
 ui.map.legend.track3	Track three
@@ -2523,6 +2525,7 @@ ui.map.legend.battery	Battery
 ui.map.legend.truck	Company truck
 ui.map.legend.names_folder	Intake folder
 ui.map.legend.names_things	Refugees’ belongings
+ui.map.legend.doyle	Sergeant Doyle (below)
 ui.map.legend.gunman	Armed people
 ui.raid.works_page	Log page: {0} of {1}
 ui.raid.works_page_1	"Trucks with no plates came at night. The barrels are marked Quarry-4"
@@ -2602,6 +2605,32 @@ ui.raid.probe_here	Here! Stand on the loose soil
 ui.raid.probe_dig	Digging. Stay put
 ui.raid.names_done_1	You have all six things. There was no seventh suitcase in the field
 ui.raid.names_done_2	Take them to Nora. At home, the folder with the descriptions opens in the quest log
+ui.raid.doyle	Doyle
+ui.raid.doyle_bolt	You pull the bolt. It creaks
+ui.raid.doyle_bolt_lost	The bolt slid back. Stand closer
+ui.raid.doyle_hint_1	Sergeant Doyle is in a cell in the east wing. The place is marked on the map
+ui.raid.doyle_hint_2	Fetch him in the dark. Start a generator, and the Company will see you both
+ui.raid.doyle_free_1	Doyle: “You are not Company. So Nora is alive. Only she knew they put me here”
+ui.raid.doyle_free_2	Doyle: “I welded those isolation doors. They told me there were doctors. Then I heard the knocking”
+ui.raid.doyle_free_3	Doyle: “Cover your lamp. The patrol is about to start. Lead the way up, I am behind you”
+ui.raid.doyle_torch	Patrol: three men with torches. They see only what is in the beam. Walls and sandbags block it. If spotted, take the man down before he reports
+ui.raid.doyle_seen	They reported it! Sirens. Run for the way up, Doyle will keep up
+ui.raid.doyle_light	The lights are on here, they can see you! Sirens. Run for the way up
+ui.raid.doyle_wait	Wait for Doyle: you cannot go up without him
+ui.raid.doyle_fell	Doyle is hurt and down. Stand next to him and he will get up
+ui.raid.doyle_rose	Doyle: “I am up. I have had worse”
+ui.raid.doyle_left	Doyle is still below, wounded. Go back for him
+ui.raid.doyle_state_quiet	Quiet. Stay out of the beams
+ui.raid.doyle_state_beam	You are in the beam! Get behind a wall
+ui.raid.doyle_state_report	Spotted! Take him down before he reports
+ui.raid.doyle_state_run	Alarm! Run for the lift or the vent
+ui.raid.doyle_state_down	Doyle is hurt: stand next to him
+ui.raid.doyle_state_far	Doyle fell behind. Go back to him
+ui.raid.doyle_up_1	Doyle: “Air. I had forgotten what it smells like”
+ui.raid.doyle_up_2	Doyle: “I know the seventh. I will say the name aloud, once, and let the whole Company hear”
+ui.raid.doyle_up_3	Doyle: “I will hide here, they never look under their own noses. I need the loudspeaker at headquarters”
+ui.raid.doyle_up_4	Doyle: “And take the tower searchlight to your farm. Let it shine for you at night, not for them”
+ui.raid.doyle_done	Doyle is safe. Back home, collect the reward in the quest log
 ui.raid.radio_tip	The Company Radio picked up voices: armed people within {0} m are marked on the map with a crosshair
 quest.works_signal.title	Signal from the Factory
 quest.works_signal.desc	The radio caught a recording on a loop: "This is Nora Kane, factory engineer. They locked us in from outside. If you can hear this, come." Go to the Industrial District, look around and come back alive.
@@ -2646,6 +2675,10 @@ quest.names_things.desc	The refugees’ belongings were buried in the sector’s
 quest.names_match.title	Six Lines
 quest.names_match.desc	Descriptions without names, and things with names. Open the folder and put each thing next to its owner. Mistakes cost nothing, change them as often as you like. The seventh line stays empty for now.
 quest.names_match.record	<i>The same folder. Nora has written over the black bars.</i>\n\n“Henry Wallace. Esther Price. Danny Ortiz. Gloria Campbell. Dean Mercer. Ivy Chen.”\n\n<i>Willy, below:</i>\n\n“Six names. Nora read them aloud, slowly, like a roll call. At the seventh line she stopped.\n\nHis things were not in the field. Someone did not bury them, but kept them. Only one person in the folder has a surname: Sergeant Doyle.”
+quest.names_welder.title	The Welder
+quest.names_welder.desc	Sergeant Doyle knows the seventh name. He refused to serve the Company, and they locked him in a cell on the lower level, in the east wing. Pull the bolt and bring Doyle to the lift or the vent. Do not start the generators: with the lights on, the Company will see you both. A patrol with torches walks the corridors, so stay out of the beams.
+quest.names_welder.gift	Farm Searchlight: the night horde is spotted a minute earlier
+quest.names_welder.record	<i>Willy’s note.</i>\n\n“Doyle welded the isolation doors himself. They told him there were doctors below and the people would be helped. He drove them there himself and told each one: hold on, they will let you go soon.\n\nThen he heard knocking from inside. He put his stripes on the table and said he would drive no one else down there.\n\nI asked about the seventh. He was silent for a long time. He said: I will speak the name aloud, once, and the whole Company will hear it. For that he needs the loudspeaker at headquarters.”
 comic.industrial_zone.1_1	THE FACTORY.\nNINTH NIGHT\nAFTER THE OUTBREAK.
 comic.industrial_zone.1_2	Tom, open up!\nIt's us!
 comic.industrial_zone.2_1	Orders are orders:\nshut the gates,\nlet nobody out.
@@ -2990,6 +3023,8 @@ gift.home_run.name	Home Run
 gift.home_run.about	Once per raid Ethan hauls up to {1} slots of loot to your storage while you keep raiding
 gift.company_radio.name	Company Radio
 gift.company_radio.about	Armed people within {1} m show up on the raid map
+gift.yard_light.name	Farm Searchlight
+gift.yard_light.about	The night horde is spotted earlier: one more minute to get ready
 names.trait_1	Man, 61. His hand shakes. Asks for quiet: he is listening to the ticking
 names.trait_2	Woman, 34. Lost her voice. Counts heads so that no one gets lost
 names.trait_3	Boy, 17. Leg in a cast. Taps his fingers on the bunk, always the same rhythm
