@@ -138,7 +138,10 @@ namespace SurvivalLife.EditorTools
             return Keep(mesh, "HeroNoHands");
         }
 
-        /// <summary>Треугольники кистей: те, что держатся за кости кистей больше чем наполовину.</summary>
+        /// <summary>
+        /// Треугольники, которые закрывают перчатки: кисти и всё, что ушло под манжету. Остатки старого запястья иначе
+        /// протыкают перчатку, когда кисть согнута.
+        /// </summary>
         private static List<int> HandTriangles(Mesh mesh)
         {
             var hero = AssetDatabase.LoadAssetAtPath<CharacterSkin>(HeroSkin).model.GetComponentInChildren<SkinnedMeshRenderer>();
@@ -155,12 +158,57 @@ namespace SurvivalLife.EditorTools
                     (hands.Contains(w.boneIndex2) ? w.weight2 : 0f) + (hands.Contains(w.boneIndex3) ? w.weight3 : 0f);
             }
             int[] all = mesh.triangles;
+            Vector3[] points = mesh.vertices;
+            Cuff[] cuffs = { new Cuff(Wear("glove_left").mesh), new Cuff(Wear("glove_right").mesh) };
             var list = new List<int>();
             for (int i = 0; i < all.Length; i += 3)
             {
-                if (Weight(all[i]) + Weight(all[i + 1]) + Weight(all[i + 2]) > 1.5f) list.Add(i / 3);
+                if (Weight(all[i]) + Weight(all[i + 1]) + Weight(all[i + 2]) > 1.5f ||
+                    Array.Exists(cuffs, c => c.Covers(points[all[i]], points[all[i + 1]], points[all[i + 2]]))) list.Add(i / 3);
             }
             return list;
+        }
+
+        /// <summary>Манжета перчатки в исходной позе: что из тела лежит глубже её края.</summary>
+        private readonly struct Cuff
+        {
+            private const float Under = .010f, Deep = .030f; // на сколько тело заходит под край: середина треугольника и его дальняя точка
+            private readonly Vector3 hand, along;
+            private readonly float edge;
+
+            /// <summary>Первая кость перчатки — кисть, вторая — предплечье; край манжеты — единственный открытый край сетки.</summary>
+            public Cuff(Mesh glove)
+            {
+                Matrix4x4[] bind = glove.bindposes;
+                hand = bind[0].inverse.GetColumn(3);
+                along = (hand - (Vector3)bind[1].inverse.GetColumn(3)).normalized;
+                Vector3[] points = glove.vertices;
+                int[] all = glove.triangles;
+                var sides = new Dictionary<(Vector3Int, Vector3Int), int>();
+                static Vector3Int Key(Vector3 p) => Vector3Int.RoundToInt(p * 10000f);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    Vector3Int a = Key(points[all[i]]), b = Key(points[all[i % 3 == 2 ? i - 2 : i + 1]]);
+                    bool turned = (a.x, a.y, a.z).CompareTo((b.x, b.y, b.z)) > 0;
+                    (Vector3Int, Vector3Int) side = turned ? (b, a) : (a, b);
+                    sides.TryGetValue(side, out int count);
+                    sides[side] = count + 1;
+                }
+                edge = float.NegativeInfinity;
+                foreach (KeyValuePair<(Vector3Int a, Vector3Int b), int> side in sides)
+                {
+                    if (side.Value == 1) edge = Mathf.Max(edge, Vector3.Dot((Vector3)side.Key.a / 10000f - hand, along));
+                }
+            }
+
+            public bool Covers(Vector3 a, Vector3 b, Vector3 c)
+            {
+                Vector3 middle = (a + b + c) / 3f - hand;
+                float at = Vector3.Dot(middle, along);
+                if ((middle - along * at).magnitude > .12f || at > .3f) return false; // это не рука
+                float far = Mathf.Max(Vector3.Dot(a - hand, along), Vector3.Dot(b - hand, along), Vector3.Dot(c - hand, along));
+                return at > edge + Under || far > edge + Deep;
+            }
         }
 
         // ---------- Броня ----------

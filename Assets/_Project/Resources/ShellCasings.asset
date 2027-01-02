@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92608305f4d74704b137258485e28a60, type: 3}
+  m_Name: ShellCasings
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Combat.ShellCasings
+  guns:
+  - family: pistol
+    kind: 1
+    port: {x: 0.02, y: 0.09, z: 0}
+    delay: 0
+  - family: uzi_dual
+    kind: 1
+    port: {x: 0.02, y: 0.08, z: 0.03}
+    delay: 0
+  - family: compact_smg
+    kind: 1
+    port: {x: 0.03, y: 0, z: -0.03}
+    delay: 0
+  - family: assault_rifle
+    kind: 2
+    port: {x: 0.03, y: 0.09, z: 0.06}
+    delay: 0
+  - family: battle_rifle
+    kind: 2
+    port: {x: 0.03, y: 0.09, z: 0.06}
+    delay: 0
+  - family: rifle
+    kind: 2
+    port: {x: 0.03, y: 0.09, z: 0.06}
+    delay: 0
+  - family: shotgun
+    kind: 3
+    port: {x: 0.03, y: 0.09, z: 0.06}
+    delay: 0
+  - family: combat_shotgun
+    kind: 3
+    port: {x: 0.03, y: 0.09, z: 0.06}
+    delay: 0
+  kinds:
+  - kind: 1
+    mesh: {fileID: 4300000, guid: 2a61bb95bffea1f4782056586cb23624, type: 2}
+    radius: 0.017
+  - kind: 2
+    mesh: {fileID: 4300000, guid: 8d3ebc43b9135b74a9e45816f6d6a1d6, type: 2}
+    radius: 0.018
+  - kind: 3
+    mesh: {fileID: 4300000, guid: d0f6361a2f030b64e9ee6321fb3db500, type: 2}
+    radius: 0.025
+  material: {fileID: 2100000, guid: 8ab0c0eea2313ab478933599f71c5b6b, type: 2}
+  limitLow: 24
+  limit: 60
+  life: 14
+  gravity: 11
+  bounce: 0.38
