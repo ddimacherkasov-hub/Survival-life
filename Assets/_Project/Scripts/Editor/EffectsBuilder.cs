@@ -342,8 +342,9 @@ namespace SurvivalLife.EditorTools
             ParticleSystem flames = BurstSystem(root.transform, "Flames", flash);
             {
                 var main = flames.main;
+                main.simulationSpace = ParticleSystemSimulationSpace.Local; // на бегу не отстают от дула
                 main.startLifetime = new ParticleSystem.MinMaxCurve(0.04f, 0.06f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(5f, 8f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 1.6f); // язык стоит у дула: быстрый улетает и похож на вторую пулю
                 main.startSize = spec.FlashSize * 0.55f;
                 main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.12f), new Color(1f, 0.78f, 0.3f));
                 main.maxParticles = 60;
@@ -356,16 +357,17 @@ namespace SurvivalLife.EditorTools
                 size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
                 var renderer = flames.GetComponent<ParticleSystemRenderer>();
                 renderer.renderMode = ParticleSystemRenderMode.Stretch;
-                renderer.velocityScale = 0.05f * spec.FlameLength;
-                renderer.lengthScale = 1.5f;
+                renderer.velocityScale = 0.03f * spec.FlameLength;
+                renderer.lengthScale = 2f;
             }
 
             // Искры
             ParticleSystem sparks = BurstSystem(root.transform, "Sparks", spark);
             {
                 var main = sparks.main;
+                main.simulationSpace = ParticleSystemSimulationSpace.Local;
                 // Мелкие и быстро гаснут: крупная медленная искра выглядит второй пулей, летящей мимо дула
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.04f, 0.08f);
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.03f, 0.045f);
                 main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 12f);
                 main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.02f);
                 main.startColor = new Color(1f, 0.82f, 0.45f);
@@ -418,8 +420,8 @@ namespace SurvivalLife.EditorTools
             burst.SetupInEditor(new[]
             {
                 new EffectBurst.Part { system = core, min = 1, max = 1 },
-                new EffectBurst.Part { system = flames, min = spec.Flames, max = spec.Flames },
-                new EffectBurst.Part { system = sparks, min = spec.SparksMin, max = spec.SparksMax },
+                new EffectBurst.Part { system = flames, min = spec.Flames, max = spec.Flames, ahead = true },
+                new EffectBurst.Part { system = sparks, min = spec.SparksMin, max = spec.SparksMax, ahead = true },
                 new EffectBurst.Part { system = smokePs, min = spec.SmokeMin, max = spec.SmokeMax, skipOnLow = true },
             }, light);
 

@@ -27,6 +27,8 @@ namespace SurvivalLife.Combat
             public bool onGround;
             [Tooltip("Летит к цели (FireAt): струя огнемёта")]
             public bool aimed;
+            [Tooltip("Вытянутые языки и искры: Unity рисует хвост назад от частицы, поэтому она встаёт впереди на свою длину")]
+            public bool ahead;
         }
 
         [SerializeField] private Part[] parts = new Part[0];
@@ -34,6 +36,7 @@ namespace SurvivalLife.Combat
         [SerializeField] private float lightTime = 0.045f;
 
         private float lightOff;
+        private ParticleSystem.Particle[] fresh;
 
         public void Fire(Vector3 position, Quaternion rotation, float scale = 1f) => Fire(position, rotation, scale, null);
 
@@ -88,6 +91,7 @@ namespace SurvivalLife.Combat
                 else
                 {
                     part.system.Emit(count);
+                    if (part.ahead) PushAhead(part.system, count);
                 }
             }
             if (flashLight != null && !low)
@@ -152,6 +156,22 @@ namespace SurvivalLife.Combat
                 flashLight.enabled = true;
                 lightOff = Time.time + lightTime;
             }
+        }
+
+        // Только что выпущенные частицы — вперёд на длину: хвост начинается у дула, а не на руках стрелка
+        private void PushAhead(ParticleSystem system, int count)
+        {
+            var look = system.GetComponent<ParticleSystemRenderer>();
+            int room = system.main.maxParticles;
+            if (fresh == null || fresh.Length < room) fresh = new ParticleSystem.Particle[room];
+            int all = system.GetParticles(fresh);
+            for (int i = Mathf.Max(0, all - count); i < all; i++)
+            {
+                Vector3 speed = fresh[i].velocity;
+                float length = fresh[i].startSize * look.lengthScale + speed.magnitude * look.velocityScale;
+                fresh[i].position += speed.normalized * length;
+            }
+            system.SetParticles(fresh, all);
         }
 
         /// <summary>Вспышка идёт за дулом, пока горит: на бегу она иначе остаётся позади ствола. Искры и дым живут сами.</summary>

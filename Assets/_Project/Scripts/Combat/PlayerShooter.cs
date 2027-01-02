@@ -59,6 +59,8 @@ namespace SurvivalLife.Combat
         private EffectBurst flashing;          // вспышка, которая ещё держится у дула
         private float flashingUntil;
         private bool flashingLeft;
+        private readonly List<Bullet> leaving = new List<Bullet>(); // пули последнего выстрела, след ещё у дула
+        private float leavingUntil;
         private readonly List<Bullet> pendingBullets = new List<Bullet>(); // пули этого кадра: покажем из дула, когда встанут руки
         private bool pendingLeftShot;
 
@@ -664,10 +666,20 @@ namespace SurvivalLife.Combat
             if (rail != null) rail.Muzzle = held.Muzzle.position;
             launch?.Invoke(held.Muzzle.position);
             if (flashing && !flash && Time.time < flashingUntil) flashing.Follow(held.ShotMuzzle(flashingLeft).position);
+            if (!flash && Time.time < leavingUntil)
+            {
+                foreach (Bullet bullet in leaving) bullet.HoldTrail(held.ShotMuzzle(flashingLeft).position);
+            }
             if (flash)
             {
                 Transform muzzle = held.ShotMuzzle(pendingLeftShot);
-                foreach (Bullet bullet in pendingBullets) bullet.ShowFrom(muzzle.position);
+                leaving.Clear();
+                leavingUntil = Time.time + .06f;
+                foreach (Bullet bullet in pendingBullets)
+                {
+                    bullet.ShowFrom(muzzle.position);
+                    leaving.Add(bullet);
+                }
                 pendingBullets.Clear();
                 PlayFlash(flash, muzzle.position, shotDirection);
                 flashingLeft = pendingLeftShot;
@@ -686,7 +698,7 @@ namespace SurvivalLife.Combat
             if (current.muzzleEffect != null)
             {
                 flashing = Burst(current.muzzleEffect);
-                flashingUntil = Time.time + .06f;
+                flashingUntil = Time.time + .08f;
                 flashing?.Fire(origin, Quaternion.LookRotation(direction));
             }
             else if (muzzleFlash != null)

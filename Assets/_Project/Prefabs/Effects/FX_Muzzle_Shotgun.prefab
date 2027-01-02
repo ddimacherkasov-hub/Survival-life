@@ -2465,7 +2465,7 @@ ParticleSystem:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  moveWithTransform: 1
+  moveWithTransform: 0
   moveWithCustomTransform: {fileID: 0}
   scalingMode: 0
   randomSeed: 0
@@ -2492,8 +2492,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 8
-      minScalar: 5
+      scalar: 1.6
+      minScalar: 1
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -4668,8 +4668,8 @@ ParticleSystemRenderer:
   m_MinParticleSize: 0
   m_MaxParticleSize: 0.5
   m_CameraVelocityScale: 0
-  m_VelocityScale: 0.055000003
-  m_LengthScale: 1.5
+  m_VelocityScale: 0.033000004
+  m_LengthScale: 2
   m_SortingFudge: 0
   m_NormalDirection: 1
   m_ShadowBias: 0
@@ -4763,7 +4763,7 @@ ParticleSystem:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  moveWithTransform: 1
+  moveWithTransform: 0
   moveWithCustomTransform: {fileID: 0}
   scalingMode: 0
   randomSeed: 0
@@ -4773,8 +4773,8 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.08
-      minScalar: 0.04
+      scalar: 0.045
+      minScalar: 0.03
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -9311,17 +9311,33 @@ MonoBehaviour:
     min: 1
     max: 1
     skipOnLow: 0
+    tintable: 0
+    onGround: 0
+    aimed: 0
+    ahead: 0
   - system: {fileID: 2156534760377476219}
     min: 6
     max: 6
     skipOnLow: 0
+    tintable: 0
+    onGround: 0
+    aimed: 0
+    ahead: 1
   - system: {fileID: 3724251835737140089}
     min: 6
     max: 9
     skipOnLow: 0
+    tintable: 0
+    onGround: 0
+    aimed: 0
+    ahead: 1
   - system: {fileID: 1374327913747111413}
     min: 2
     max: 3
     skipOnLow: 1
+    tintable: 0
+    onGround: 0
+    aimed: 0
+    ahead: 0
   flashLight: {fileID: 4992001698131115198}
   lightTime: 0.045

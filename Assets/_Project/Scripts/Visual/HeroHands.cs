@@ -237,6 +237,15 @@ namespace SurvivalLife.Visual
             LeftHand(weapon, side, forward, reload);
         }
 
+        // Ствол висит на кости правой кисти: пока она отходит от рукоятки, он остаётся на месте, в левой руке
+        private void FreeHand(Transform weapon, Pose hand, Vector3 pole)
+        {
+            Vector3 place = weapon.position;
+            Quaternion turn = weapon.rotation;
+            Place(rightArm, hand.position, hand.rotation, pole, rightTurn);
+            weapon.SetPositionAndRotation(place, turn);
+        }
+
         private void Slide()
         {
             if (slider) slider.localPosition = Vector3.back * (gun.slide * slid);
@@ -249,7 +258,7 @@ namespace SurvivalLife.Visual
             bolt.position -= weapon.forward * (gun.slide * slid);
             Pose hand = Mix(from, bolt, off);
             hand.position += side * (.05f * Mathf.Sin(Mathf.PI * off));
-            Place(rightArm, hand.position, hand.rotation, Vector3.Lerp(pole, side * .9f - Vector3.up * .8f, off), rightTurn);
+            FreeHand(weapon, hand, Vector3.Lerp(pole, side * .9f - Vector3.up * .8f, off));
             if (off < .5f) Fingers(right, fingers, "open", off * 2f);
             else Fingers(right, "open", gun.id + "_bolt", off * 2f - 1f);
         }
@@ -594,7 +603,8 @@ namespace SurvivalLife.Visual
                 if (q < .5f) Fingers(skin, loading, "open", q * 2f);
                 else Fingers(skin, "open", id, q * 2f - 1f);
             }
-            Place(arm, hand.position, hand.rotation, pole, rightWorks ? rightTurn : leftTurn);
+            if (rightWorks) FreeHand(weapon, hand, pole);
+            else Place(arm, hand.position, hand.rotation, pole, leftTurn);
             Slide();
             Open(leadAt > single.Lead * .2f && leadAt < single.Lead * .85f);
             if (!magazine) return;

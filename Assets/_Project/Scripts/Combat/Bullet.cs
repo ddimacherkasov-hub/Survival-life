@@ -182,6 +182,18 @@ namespace SurvivalLife.Combat
             }
         }
 
+        /// <summary>Первые кадры полёта начало следа держится на кончике ствола: на бегу он иначе остаётся позади.</summary>
+        public void HoldTrail(Vector3 muzzle)
+        {
+            int last = trail.positionCount - 1;
+            if (!seen || !flying || last < 1) return;
+            Vector3 shift = muzzle - trail.GetPosition(0);
+            for (int i = 0; i < last; i++) // у пули сдвиг нулевой: след остаётся прямым, без излома
+            {
+                trail.SetPosition(i, trail.GetPosition(i) + shift * (1f - (float)i / last));
+            }
+        }
+
         /// <summary>Прямая от дула до цели, дальше (пробила её) — вдоль настоящей линии полёта.</summary>
         private Vector3 ViewAt(float distance) => transform.position + direction * (distance - traveled)
             + Vector3.Lerp(muzzleOffset, Vector3.up * meetLift, meetDistance > 0f ? distance / meetDistance : 1f);

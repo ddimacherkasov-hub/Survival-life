@@ -208,6 +208,8 @@ namespace SurvivalLife.EditorTools
             LinkAltAmmo(items, "Assets/_Project/Data/Items/W_Shotgun.asset", "ammo_shotgun_inc");
             Bullet bulletPrefab = GetOrCreateBulletPrefab(accentMat);
             Material tracerMat = GetOrCreateUnlitMaterial("Tracer", new Color(1f, 0.9f, 0.5f));
+            tracerMat.SetFloat("_QueueOffset", 501f); // очередь 2501, после силуэта героя; само число renderQueue URP сбрасывает
+            tracerMat.renderQueue = 2501;
             Material muzzleMat = GetOrCreateUnlitMaterial("MuzzleFlash", new Color(1f, 0.85f, 0.35f));
             EnsureBulletTrail(tracerMat);
             Grenade grenadePrefab = CreateGrenadePrefab(grenadeMat, explosionMat);
@@ -1775,7 +1777,7 @@ namespace SurvivalLife.EditorTools
                 }
                 trail.time = 0.07f;
                 trail.minVertexDistance = 0.1f;
-                trail.startWidth = 0.12f;
+                trail.startWidth = 0.07f;
                 trail.endWidth = 0f;
                 trail.sharedMaterial = tracerMat;
                 trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
