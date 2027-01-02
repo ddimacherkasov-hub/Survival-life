@@ -46,6 +46,7 @@ namespace SurvivalLife.EditorTools
             }
             kit.flash = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Effects/FX_Muzzle_Rifle.prefab").GetComponent<SurvivalLife.Combat.EffectBurst>();
             kit.pick = BunkerPick().Save(BunkerFolder + "Pick.asset");
+            kit.mat = BunkerFit.Shape("Mattress").Save(BunkerFolder + "Mattress.asset");
             kit.merging = new List<string> { "garden", "water", "storage", "living", "generator", "workshop", "infirmary", "range" };
             kit.rooms.Clear();
             var bench = new GameObject("Bench").transform; // верстак: здесь комнаты собираются перед записью в префаб
@@ -283,7 +284,16 @@ namespace SurvivalLife.EditorTools
                 Prop("Hospital/Bed_A", x, 0.25f, 180f, 0f, BedScale);
                 float deep = RoomD - 0.25f - Turned(Site.Size("Hospital/Bed_A"), 180f, BedScale).extents.z;
                 Spot(x, deep - 0.95f, 180f, BunkerPose.Sleep, "lie");
-                View.spots[^1].Lie = new Vector3(0f, 0.5f * BedScale, 0.95f);
+                View.spots[^1].Lie = new Vector3(0f, 0.565f * BedScale, 0.95f);
+            }
+
+            /// <summary>Спальное место на готовой кровати: x и z — середина матраса, side — у какого края встают, turn — куда головой.</summary>
+            private void Nap(float x, float y, float z, float side, float turn, float off = 1.05f)
+            {
+                float stand = z - off;
+                Spot(x + side, stand, 180f, BunkerPose.Sleep, "sleep");
+                View.spots[^1].Lie = new Vector3(-side, y, z - stand);
+                View.spots[^1].Turn = turn;
             }
 
             /// <summary>Готовая модель: середина по x, спиной к задней стене с зазором gap. Возвращает верх модели.</summary>
@@ -334,9 +344,9 @@ namespace SurvivalLife.EditorTools
                     Prop("Works/SheetStack", 2.1f, 0.3f);
                 if (Level > 2)
                     Prop("Works/Welder", 3.2f, 0.9f, 180f, 0f, 0.9f);
-                Made("Anvil", -0.75f, 1.75f, 20f);
+                Made("Anvil", -0.75f, 2.1f, 20f); // дальше от прохода
                 // Мест столько же, сколько работников берёт Мастерская этого уровня
-                Spot(-1.25f, 1.55f, 75f, BunkerPose.Repair, "repair", "workshop");
+                Spot(-1.25f, 1.9f, 75f, BunkerPose.Repair, "repair", "workshop");
                 if (Level > 1)
                     Spot(1.7f, 2.2f, 0f, BunkerPose.Heal, "lathe", "workshop");
                 if (Level > 2)
@@ -395,8 +405,9 @@ namespace SurvivalLife.EditorTools
                 Prop("MeatPlant/Desk", -2.2f, 0.25f);
                 Made("WallMap", -1.9f, RoomD - 0.06f, 0f, 1.62f);
                 Prop("Military/FootLocker", 0.1f, 0.12f);
-                Prop("Rooms/furn_bed_a", 1.55f, 0.1f);
-                Prop("Rooms/furn_bed_b", 3.15f, 0.1f);
+                Prop("Rooms/furn_bed_a", 1.55f, 0.1f, 0f); // изголовьем к стене
+                Prop("Rooms/furn_bed_b", 3.15f, 0.1f, 0f); // первая кровать — Вилли, эта — жителя
+                Nap(3.15f, 0.47f, RoomD - 0.1f - 1.23f, 0f, -90f, 1.5f); // встаёт в ногах, а не в щели между кроватями
                 Trophies(0.05f, 3.85f);
                 Spot(-0.55f, 2.6f, -40f, BunkerPose.Stand, "map");
                 Spot(-3.1f, 2.2f, 30f, BunkerPose.Stand, "map");
@@ -449,13 +460,27 @@ namespace SurvivalLife.EditorTools
             {
                 if (Level > 1)
                 {
-                    Made("BunkBed_1", -2.85f, RoomD - 0.62f, 0f);
-                    Made("BunkBed_2", -0.62f, RoomD - 0.62f, 0f);
-                    Prop("Rooms/furn_stove", 1.12f, 0.12f);
-                    Made("BunkBed_3", 2.85f, RoomD - 0.62f, 0f);
+                    Made("BunkBed_1", -2.80f, RoomD - 0.62f, 0f);
+                    Made("BunkBed_2", -0.42f, RoomD - 0.62f, 0f);
+                    Prop("Rooms/furn_stove", 1.19f, 0.12f, 0f, 0f, 0.8f);
+                    Made("BunkBed_3", 2.80f, RoomD - 0.62f, 0f);
+                    foreach (float x in new[] { -2.80f, -0.42f, 2.80f })
+                        Nap(x, 0.55f, RoomD - 0.62f, -0.35f, 180f);
+                    foreach (float x in new[] { -2.80f, -0.42f, 2.80f }) // наверх лезут по лесенке
+                        Nap(x, 1.50f, RoomD - 0.62f, 0.86f, 180f);
                 }
-                else
-                    Row("Rooms/furn_bed_a", "Rooms/furn_bed_b", "Rooms/furn_stove", "Rooms/furn_shelves", "Rooms/furn_bed_a");
+                else // кровати вдоль стены: за высоким изножьем спящих не было бы видно
+                    foreach (string bed in new[] { "Rooms/furn_bed_a", "Rooms/furn_bed_b", "", "Rooms/furn_bed_a" })
+                    {
+                        float x = bed.Length == 0 ? 1.22f : View.spots.Count == 0 ? -2.80f : View.spots.Count == 1 ? -0.46f : 2.82f;
+                        if (bed.Length == 0)
+                        {
+                            Prop("Rooms/furn_stove", x, 0.12f);
+                            continue;
+                        }
+                        Prop(bed, x, 0.12f, 270f, 0f, 0.93f);
+                        Nap(x, 0.44f, RoomD - 0.12f - 0.54f, 0.2f, 180f);
+                    }
                 Thing("Rug", 0.4f, 1.95f);
                 Spot(0.1f, 1.7f, 150f, BunkerPose.Stand, "rest");
                 Spot(1.6f, 1.5f, 215f, BunkerPose.Stand, "rest");
@@ -625,7 +650,7 @@ namespace SurvivalLife.EditorTools
 
             private void Empty()
             {
-                Prop("Military/Rubble", -2.2f, 0.3f, 160f);
+                Prop("Military/Rubble", -2.5f, 0.3f, 160f);
                 Prop("MeatPlant/Pallets_A", 1.9f, 0.4f, 170f);
                 Spot(0.6f, 2f, 200f, BunkerPose.Stand, "plan");
             }
@@ -643,7 +668,7 @@ namespace SurvivalLife.EditorTools
                 return go;
             }
 
-            private static SlabMesh Shape(string id)
+            public static SlabMesh Shape(string id)
             {
                 var m = new SlabMesh { Grounded = false };
                 void B(Color c, float x0, float y0, float z0, float x1, float y1, float z1)
@@ -750,30 +775,36 @@ namespace SurvivalLife.EditorTools
                         Color[] wool = { Rgb(0.66f, 0.24f, 0.18f), Rgb(0.26f, 0.44f, 0.60f), Rgb(0.78f, 0.58f, 0.24f), Rgb(0.34f, 0.52f, 0.34f) };
                         int first = id[id.Length - 1] - '1';
                         Color plank = Rgb(0.62f, 0.43f, 0.25f), sheet = Rgb(0.86f, 0.83f, 0.75f);
-                        foreach (float x in new[] { -1.02f, 0.93f })
+                        foreach (float x in new[] { -1.18f, 1.09f }) // между спинками 2,2 м: лежащий с вытянутыми ступнями — 2,1
                             foreach (float z in new[] { -0.47f, 0.38f })
                                 B(wood, x, 0f, z, x + 0.09f, 1.98f, z + 0.09f);
                         for (int deck = 0; deck < 2; deck++)
                         {
                             float y = 0.30f + deck * 0.95f;
                             Color cover = wool[(first + deck * 2) % wool.Length];
-                            B(plank, -0.94f, y, -0.45f, 0.94f, y + 0.14f, -0.39f);
-                            B(plank, -0.94f, y, 0.39f, 0.94f, y + 0.14f, 0.45f);
-                            foreach (float x in new[] { -1.0f, 0.95f }) // спинки
+                            B(plank, -1.10f, y, -0.45f, 1.10f, y + 0.14f, -0.39f);
+                            B(plank, -1.10f, y, 0.39f, 1.10f, y + 0.14f, 0.45f);
+                            foreach (float x in new[] { -1.165f, 1.115f }) // спинки
                                 B(plank, x, y + 0.20f, -0.38f, x + 0.05f, y + 0.50f, 0.38f);
-                            B(sheet, -0.93f, y + 0.05f, -0.385f, 0.93f, y + 0.24f, 0.385f);
-                            B(Rgb(0.94f, 0.92f, 0.86f), -0.88f, y + 0.24f, -0.28f, -0.48f, y + 0.36f, 0.28f);
-                            B(cover, -0.36f, y + 0.02f, -0.475f, 0.94f, y + 0.28f, 0.40f);
-                            B(cover * 1.25f, -0.44f, y + 0.02f, -0.480f, -0.30f, y + 0.29f, 0.40f);
-                            foreach (float x in new[] { 0.10f, 0.50f }) // полосы
+                            B(sheet, -1.10f, y + 0.05f, -0.385f, 1.10f, y + 0.24f, 0.385f);
+                            B(Rgb(0.94f, 0.92f, 0.86f), -1.08f, y + 0.24f, -0.28f, -0.70f, y + 0.33f, 0.28f);
+                            B(cover, -0.44f, y + 0.02f, -0.475f, 1.10f, y + 0.28f, 0.40f);
+                            B(cover * 1.25f, -0.52f, y + 0.02f, -0.480f, -0.38f, y + 0.29f, 0.40f);
+                            foreach (float x in new[] { 0.10f, 0.56f }) // полосы
                                 B(cover * 0.72f, x, y + 0.015f, -0.482f, x + 0.07f, y + 0.285f, 0.40f);
                         }
-                        foreach (float x in new[] { 0.56f, 0.88f }) // лесенка
+                        foreach (float x in new[] { 0.70f, 1.02f }) // лесенка
                             B(wood, x, 0f, -0.56f, x + 0.06f, 1.62f, -0.50f);
                         for (int i = 0; i < 4; i++)
-                            B(plank, 0.60f, 0.28f + i * 0.34f, -0.55f, 0.90f, 0.33f + i * 0.34f, -0.51f);
+                            B(plank, 0.74f, 0.28f + i * 0.34f, -0.55f, 1.04f, 0.33f + i * 0.34f, -0.51f);
                         break;
                     }
+                    case "Mattress": // полосатый матрас на полу, подушка справа
+                        B(Rgb(0.72f, 0.68f, 0.58f), -1.10f, 0f, -0.40f, 1.10f, 0.14f, 0.40f);
+                        for (int i = 0; i < 6; i++)
+                            B(Rgb(0.44f, 0.50f, 0.58f), -0.98f + i * 0.31f, 0.005f, -0.405f, -0.90f + i * 0.31f, 0.145f, 0.405f);
+                        B(Rgb(0.90f, 0.88f, 0.80f), 0.70f, 0.14f, -0.27f, 1.07f, 0.22f, 0.27f);
+                        break;
                     case "TrophyShelf":
                         B(wood, -1.95f, 0f, -0.18f, 1.95f, 0.05f, 0.18f);
                         foreach (float x in new[] { -1.6f, 0f, 1.6f })

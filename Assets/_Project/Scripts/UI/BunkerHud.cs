@@ -24,7 +24,8 @@ namespace SurvivalLife.UI
         private Camera cam;
         private RectTransform board;
         private Canvas canvas, under;
-        private Button all, again;
+        private Button all, again, night;
+        private Image gloom;
         private float sureUntil; // «Начать заново» нажали один раз
         private Text rate, who, doing, hint;
         private GameObject card;
@@ -40,6 +41,12 @@ namespace SurvivalLife.UI
             cam = view.GetComponent<Camera>();
             under = MenuUi.CreateCanvas(transform, "BunkerSigns", 5);
             board = (RectTransform)under.transform;
+            var shade = new GameObject("NightShade", typeof(RectTransform), typeof(Canvas), typeof(Image)); // ночь — под всеми надписями, на весь экран
+            shade.transform.SetParent(transform, false);
+            shade.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            shade.GetComponent<Canvas>().sortingOrder = 1;
+            gloom = shade.GetComponent<Image>();
+            gloom.raycastTarget = false;
             canvas = MenuUi.CreateCanvas(transform, "BunkerHud", 10);
             Transform root = canvas.transform;
             all = MenuUi.Button(root, "All", string.Empty, Vector2.zero, new Vector2(400f, 84f), () => probe.Show(!probe.Whole), MenuUi.AccentColor, 32);
@@ -53,6 +60,8 @@ namespace SurvivalLife.UI
             Pin(again.gameObject, new Vector2(1f, 1f), new Vector2(-340f, -114f));
             Button wound = MenuUi.Button(root, "Wound", Loc.Get("ui.bunker.probe.wound"), Vector2.zero, new Vector2(300f, 64f), probe.Wound, null, 26);
             Pin(wound.gameObject, new Vector2(1f, 1f), new Vector2(-696f, -114f));
+            night = MenuUi.Button(root, "Night", string.Empty, Vector2.zero, new Vector2(300f, 64f), probe.SkipNight, null, 26);
+            Pin(night.gameObject, new Vector2(1f, 1f), new Vector2(-24f, -188f));
             rate = MenuUi.Heading(root, "Rate", string.Empty, 30, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
             Pin(rate.gameObject, new Vector2(0f, 1f), new Vector2(28f, -22f));
             hint = MenuUi.Heading(root, "Hint", Loc.Get("ui.bunker.hint"), 24, TextAnchor.LowerCenter, Vector2.zero, new Vector2(1500f, 40f), MenuUi.DimTextColor);
@@ -177,6 +186,13 @@ namespace SurvivalLife.UI
                 digs.OpenTrade();
                 return;
             }
+            if (best != null && best.AtOwn && !probe.IsResident(best) && best != probe.Guest)
+            {
+                Choose(null);
+                digs.Hide();
+                digs.OpenAir(); // гость у гермодвери: пустить или нет
+                return;
+            }
             Choose(best);
             if (best == null)
             {
@@ -229,8 +245,12 @@ namespace SurvivalLife.UI
                 string now = Loc.Get(chosen.Doing);
                 now = room == null ? now : Loc.Get(room) + ". " + now;
                 string job = UiFormat.BunkerJob(probe.Work, chosen.Who);
-                doing.text = probe.Whole || chosen == probe.Guest ? now : now + "\n" + char.ToUpper(job[0]) + job.Substring(1);
+                doing.text = probe.Whole || !probe.IsResident(chosen) ? now
+                    : now + "\n" + char.ToUpper(job[0]) + job.Substring(1) + " · " + Loc.Format("ui.survivors.mood", Mathf.RoundToInt(chosen.Who.mood));
             }
+            gloom.enabled = probe.Dusk > 0f;
+            gloom.color = new Color(0.02f, 0.035f, 0.10f, 0.42f * probe.Dusk);
+            MenuUi.SetButtonText(night, Loc.Get(probe.Night ? "ui.bunker.probe.morning" : "ui.bunker.probe.night"));
             MenuUi.SetButtonText(again, Loc.Get(Time.unscaledTime < sureUntil ? "ui.bunker.probe.sure" : "ui.bunker.probe.again"));
             Count();
         }

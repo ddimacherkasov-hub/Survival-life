@@ -24,12 +24,15 @@ namespace SurvivalLife.UI
         private RectTransform board;
         private Canvas under;
         private GameObject card, window;
-        private Text title, line, toast, power, stock;
+        private Text title, line, toast, power, stock, folk;
         private Button act, help, people, make, extra; // люди, «делать вещи» и своё дело (раненые, уроки, торговля) есть не у всех комнат
         private PersonPicker picker;
         private CraftWindow bench;
         private TraderWindow shop;
-        private Text caller; // «Торговец здесь» над постом
+        private RadioEventWindow air;
+        private readonly Text[] callers = new Text[3]; // «Торговец здесь», «Сигнал», «Гость у двери»
+        private readonly List<(Text label, System.Func<string> text)> live = new List<(Text, System.Func<string>)>(); // строки открытого окна, где идёт время
+        private bool airs;         // открыто окно рубки связи
         private PersonPicker Picker => picker != null ? picker : picker = FindAnyObjectByType<PersonPicker>(); // ставит себя само после нас
         private BunkerCell cell;  // нажатая клетка
         private bool shaft;       // нажата шахта
@@ -64,7 +67,8 @@ namespace SurvivalLife.UI
             public float Born;
         }
 
-        public bool IsOpen => window != null || Picks || Makes || Trades;
+        public bool IsOpen => window != null || Picks || Makes || Trades || Signals;
+        private bool Signals => air != null && air.IsOpen;
         private bool Picks => picker != null && picker.IsOpen;
         private bool Makes => bench != null && bench.IsOpen;
         private bool Trades => shop != null && shop.IsOpen;
@@ -97,21 +101,36 @@ namespace SurvivalLife.UI
             card.SetActive(false);
             bench = FindAnyObjectByType<CraftWindow>();
             shop = FindAnyObjectByType<TraderWindow>();
-            caller = MenuUi.Heading(board, "Caller", string.Empty, 30, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(420f, 44f), MenuUi.TitleColor);
-            caller.horizontalOverflow = HorizontalWrapMode.Overflow;
-            caller.rectTransform.anchorMin = caller.rectTransform.anchorMax = Vector2.zero;
+            air = FindAnyObjectByType<RadioEventWindow>();
+            for (int i = 0; i < callers.Length; i++)
+            {
+                callers[i] = MenuUi.Heading(board, "Caller", string.Empty, 30, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(420f, 44f), MenuUi.TitleColor);
+                callers[i].horizontalOverflow = HorizontalWrapMode.Overflow;
+                callers[i].rectTransform.anchorMin = callers[i].rectTransform.anchorMax = Vector2.zero;
+            }
             power = MenuUi.Heading(root, "Power", string.Empty, 32, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
             Pin(power.gameObject, new Vector2(0f, 1f), new Vector2(28f, -62f));
             stock = MenuUi.Heading(root, "Stock", string.Empty, 28, TextAnchor.UpperLeft, Vector2.zero, new Vector2(860f, 44f), Color.white);
             Pin(stock.gameObject, new Vector2(0f, 1f), new Vector2(28f, -104f));
+            folk = MenuUi.Heading(root, "Folk", string.Empty, 28, TextAnchor.UpperLeft, Vector2.zero, new Vector2(1000f, 44f), Color.white);
+            Pin(folk.gameObject, new Vector2(0f, 1f), new Vector2(28f, -144f));
+            folk.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.85f); // белые лампы под потолком
             toast = MenuUi.Heading(root, "Done", string.Empty, 32, TextAnchor.UpperCenter, Vector2.zero, new Vector2(1000f, 110f), MenuUi.TitleColor);
-            Pin(toast.gameObject, new Vector2(0.5f, 1f), new Vector2(0f, -176f));
+            Pin(toast.gameObject, new Vector2(0.5f, 1f), new Vector2(0f, -206f));
             work.Changed += OnChanged;
             work.Finished += OnFinished;
             work.Crafted += OnCrafted;
             work.Healed += OnHealed;
             work.Learned += OnLearned;
             probe.Trader.Arrived += OnTrader;
+            probe.Broadcast.VisitorArrived += OnVisitor;
+            probe.Broadcast.VisitorLeft += OnVisitorLeft;
+            probe.Broadcast.BroadcastStopped += OnSilence;
+            probe.Broadcast.Changed += OnAir;
+            probe.Radio.Changed += OnAir;
+            probe.Radio.Signal += OnSignal;
+            probe.Radio.Finished += OnSignalDone;
+            probe.Survivors.SurvivorLeft += OnLeft;
             probe.Changed += Hide;
             probe.Rebuilt += OnChanged;
         }
@@ -124,6 +143,14 @@ namespace SurvivalLife.UI
             work.Healed -= OnHealed;
             work.Learned -= OnLearned;
             probe.Trader.Arrived -= OnTrader;
+            probe.Broadcast.VisitorArrived -= OnVisitor;
+            probe.Broadcast.VisitorLeft -= OnVisitorLeft;
+            probe.Broadcast.BroadcastStopped -= OnSilence;
+            probe.Broadcast.Changed -= OnAir;
+            probe.Radio.Changed -= OnAir;
+            probe.Radio.Signal -= OnSignal;
+            probe.Radio.Finished -= OnSignalDone;
+            probe.Survivors.SurvivorLeft -= OnLeft;
             probe.Changed -= Hide;
             probe.Rebuilt -= OnChanged;
         }
@@ -234,6 +261,10 @@ namespace SurvivalLife.UI
                 {
                     picker.Close();
                 }
+                else if (Signals)
+                {
+                    air.Close();
+                }
                 else if (Trades)
                 {
                     ((IEscapeWindow)shop).Escape();
@@ -252,6 +283,8 @@ namespace SurvivalLife.UI
 
         private void Close()
         {
+            live.Clear();
+            airs = false;
             if (window != null)
             {
                 window.SetActive(false);
@@ -297,6 +330,8 @@ namespace SurvivalLife.UI
                 string use = cell.kind == "infirmary" ? Ward(ref more)
                     : work.Teaches(cell.kind) ? Lessons(ref more)
                     : cell.kind == "trade" ? Visit()
+                    : cell.kind == "radio" ? Air()
+                    : cell.kind is "living" or "command" ? Beds()
                     : yield.Active ? Loc.Format("ui.bunker.yield.now", Loc.Get(yield.Item.nameKey), UiFormat.Tenth(yield.PerHour), yield.Ready, yield.Room) + "\n"
                     : work.Crafts(cell.kind) ? Orders(ref more)
                     : cell.kind == "storage" ? Loc.Format("ui.bunker.yield.store", things, food, water, ammo) + "\n" : string.Empty;
@@ -366,7 +401,8 @@ namespace SurvivalLife.UI
         /// <summary>Надпись на кнопке своего дела комнаты; null — его нет.</summary>
         private string ExtraText() => cell.kind == "infirmary" ? Loc.Format("ui.bunker.care.open", work.Wounded.Count + (GameSession.Instance.IsHeroWounded ? 1 : 0))
             : work.Teaches(cell.kind) ? Loc.Get("ui.bunker.range.teach")
-            : cell.kind == "trade" ? Loc.Get("ui.bunker.trade.open") : null;
+            : cell.kind == "trade" ? Loc.Get("ui.bunker.trade.open")
+            : cell.kind == "radio" ? Loc.Get("ui.bunker.air.open") : null;
 
         private void Special()
         {
@@ -378,6 +414,10 @@ namespace SurvivalLife.UI
             {
                 OpenTrade();
             }
+            else if (cell.kind == "radio")
+            {
+                OpenAir();
+            }
             else if (work.FreeLane(cell) != null)
             {
                 Picker.OpenTrain(cell);
@@ -386,6 +426,82 @@ namespace SurvivalLife.UI
             {
                 Say(Loc.Get("ui.bunker.range.full"));
             }
+        }
+
+        private string Air()
+        {
+            RadioEventController radio = probe.Radio;
+            string signal = radio.Current != null ? Loc.Format("ui.bunker.air.signal", radio.Title(radio.Current)) : Loc.Format("ui.bunker.air.quiet", UiFormat.Time(radio.SecondsToNextSignal));
+            return signal + "\n" + (probe.Broadcast.IsOn ? Loc.Format("ui.bunker.air.calls", UiFormat.Time(probe.Broadcast.SecondsToSignal)) : Loc.Get("ui.bunker.air.silent")) + "\n";
+        }
+
+        /// <summary>Сколько кроватей здесь и во всём бункере и всем ли хватает.</summary>
+        private string Beds() => Loc.Format("ui.bunker.sleep.room", work.BedsOf(cell, cell.level), work.SleepPlaces, work.Heads) + "\n"
+            + (work.OnMats > 0 ? "<color=#E8A06A>" + Loc.Format("ui.bunker.sleep.mats", work.OnMats) + "</color>" : Loc.Format("ui.bunker.sleep.free", work.FreeBeds)) + "\n";
+
+        /// <summary>Рубка связи: вещание, сигналы и гости у гермодвери.</summary>
+        public void OpenAir()
+        {
+            const float row = 124f;
+            RadioBroadcast cast = probe.Broadcast;
+            RadioEventController radio = probe.Radio;
+            SurvivorSettings rules = work.Settings;
+            List<SurvivorState> guests = new List<SurvivorState>(cast.Visitors);
+            int count = 2 + Mathf.Max(1, guests.Count);
+            float view = Mathf.Min(count, 4.5f) * (row + RowGap), height = view + 290f;
+            Transform panel = Open(Loc.Get("ui.bunker.room.radio"), Loc.Format(work.FreeBeds > 0 ? "ui.bunker.air.hint" : "ui.bunker.air.no_beds", work.FreeBeds), height, out float top);
+            airs = true;
+            RectTransform list = List(panel, top, view, count, row);
+            string Name(string text) => "<size=30><b>" + text + "</b></size>\n";
+            Text Live(int index, bool good, System.Func<string> text, out Transform at)
+            {
+                Text label = Row(list, index, row, Plate(true, good), text(), out at);
+                live.Add((label, text));
+                return label;
+            }
+
+            int chance = Mathf.RoundToInt(cast.ArrivalChance * 100f);
+            string price = Loc.Format("ui.bunker.air.price", rules.fuelPerBroadcast, UiFormat.Tenth(rules.broadcastIntervalHours), GameSession.Instance.CountInStash(rules.fuel));
+            Live(0, cast.IsOn, () => Name(Loc.Get("ui.bunker.air.cast")) + (cast.IsOn ? Loc.Format("ui.broadcast.on", UiFormat.Time(cast.SecondsToSignal), chance) : Loc.Format("ui.broadcast.off", chance)) + "\n"
+                + (cast.IsOn || cast.HasFuelForBroadcast ? price : "<color=#E8A06A>" + Loc.Get("ui.broadcast.no_fuel") + "</color>"), out Transform first);
+            if (cast.IsOn || cast.CanTurnOn)
+            {
+                RowButton(first, Loc.Get(cast.IsOn ? "ui.bunker.air.off" : "ui.bunker.air.on"), cast.IsOn ? MenuUi.ButtonColor : MenuUi.AccentColor, () =>
+                {
+                    if (cast.IsOn)
+                    {
+                        cast.TurnOff();
+                    }
+                    else
+                    {
+                        cast.TurnOn();
+                    }
+                });
+            }
+            Live(1, radio.IsOffered, () => radio.Current == null ? Name(Loc.Get("ui.bunker.air.signals")) + Loc.Format("ui.radio_event.quiet", UiFormat.Time(radio.SecondsToNextSignal))
+                : Name(radio.Title(radio.Current)) + (radio.IsSurvivorAway ? Loc.Format("ui.radio_event.away", UiFormat.Time(radio.SecondsToReturn)) : Loc.Format("ui.radio_event.answer_in", UiFormat.Time(radio.SecondsToAnswer))), out Transform second);
+            RowButton(second, Loc.Get(radio.IsOffered ? "ui.bunker.air.answer" : "ui.bunker.air.listen"), radio.IsOffered ? MenuUi.AccentColor : MenuUi.ButtonColor, () =>
+            {
+                Close();
+                air.Open();
+            });
+            if (guests.Count == 0)
+            {
+                Row(list, 2, row, Plate(false, false), Name(Loc.Get("ui.bunker.air.door")) + Loc.Get("ui.bunker.air.nobody"), out _);
+            }
+            for (int i = 0; i < guests.Count; i++)
+            {
+                SurvivorState who = guests[i];
+                Text info = Live(i + 2, work.FreeBeds > 0, () => Name(Loc.Format("ui.bunker.air.guest", who.DisplayName, UiFormat.Time(cast.HoursToLeave(who) * 3600f)))
+                    + Loc.Format("ui.survivors.stats", who.strength, who.aim, who.wits, who.endurance), out Transform at);
+                info.rectTransform.sizeDelta = new Vector2(Width - 90f - 530f, row - 8f);
+                RowButton(at, Loc.Get("ui.survivors.decline"), MenuUi.ButtonColor, () => cast.Decline(who));
+                if (cast.CanAccept(who))
+                {
+                    RowButton(at, Loc.Get("ui.survivors.accept"), MenuUi.AccentColor, () => cast.Accept(who), 250f);
+                }
+            }
+            MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(0f, -height * 0.5f + 68f), new Vector2(360f, 84f), Close, null, 34);
         }
 
         /// <summary>Торговля: из карточки поста или нажатием на самого торговца.</summary>
@@ -489,7 +605,7 @@ namespace SurvivalLife.UI
 
         private bool Room => cell != null && cell.Open && !string.IsNullOrEmpty(cell.kind);
         private BunkerJob JobHere() => shaft || cell == null ? work.At(Place) : work.At(cell);
-        private string MergeText(string kind, int count) => Loc.Format("ui.bunker.merge." + kind, Mathf.RoundToInt(work.Rules.Merge(count) * 100f));
+        private string MergeText(string kind, int count) => Loc.Format("ui.bunker.merge." + kind, Mathf.RoundToInt(kind == "living" ? work.BedroomMood(count) : work.Rules.Merge(count) * 100f));
 
         // ---------- Окна ----------
 
@@ -546,10 +662,10 @@ namespace SurvivalLife.UI
             return info;
         }
 
-        private static void RowButton(Transform row, string text, Color color, UnityEngine.Events.UnityAction click)
+        private static void RowButton(Transform row, string text, Color color, UnityEngine.Events.UnityAction click, float shift = 0f)
         {
             Button button = MenuUi.Button(row, "Choose", text, Vector2.zero, new Vector2(236f, 78f), click, color, 30);
-            MenuUi.Rect(button.gameObject, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(236f, 78f));
+            MenuUi.Rect(button.gameObject, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f - shift, 0f), new Vector2(236f, 78f));
         }
 
         private Color Plate(bool can, bool good) => !can ? new Color(0.15f, 0.145f, 0.135f, 1f) : good ? new Color(0.2f, 0.29f, 0.2f, 1f) : new Color(0.22f, 0.25f, 0.27f, 1f);
@@ -558,7 +674,7 @@ namespace SurvivalLife.UI
         private void OpenCrew()
         {
             int least = shaft ? work.Rules.shaftCrew : 1, most = work.Rules.mostCrew;
-            List<BunkerWalker> people = probe.People.Where(w => w != probe.Guest).OrderBy(w => !w.CanDig || work.Digs(w.Who) || work.Learns(w.Who)).ThenByDescending(w => w.Who.strength).ToList();
+            List<BunkerWalker> people = probe.People.Where(w => probe.IsResident(w) && !w.Who.IsAway).OrderBy(w => !w.CanDig || work.Digs(w.Who) || work.Learns(w.Who)).ThenByDescending(w => w.Who.strength).ToList();
             float view = Mathf.Min(people.Count, 5.4f) * (RowHeight + RowGap), height = view + 290f;
             float shown = window != null ? window.GetComponentInChildren<ScrollRect>().content.anchoredPosition.y : 0f;
             Transform panel = Open(Loc.Get("ui.bunker.dig.crew_title"), Loc.Format("ui.bunker.dig.crew_hint", least, most), height, out float top);
@@ -686,6 +802,10 @@ namespace SurvivalLife.UI
             {
                 gain = Loc.Format("ui.bunker.up.aim", work.Rules.LevelOf(cell.kind, cell.level).trainMaxAim, work.Rules.LevelOf(cell.kind, next).trainMaxAim);
             }
+            else if (cell.kind == "radio")
+            {
+                gain = Loc.Format("ui.bunker.up.air", Mathf.RoundToInt(work.Settings.ArrivalChance(cell.level) * 100f), Mathf.RoundToInt(work.Settings.ArrivalChance(next) * 100f));
+            }
             List<ItemStack> cost = work.Stacks(work.Rules.UpgradeCost(cell.kind, next, count));
             string lack = Lack(cost);
             int opens = cell.kind == "generator" ? work.Rules.FloorFor(next) : 0;
@@ -708,7 +828,7 @@ namespace SurvivalLife.UI
         /// <summary>«?»: у породы — про раскопки, у комнаты — про ток, объединение и улучшение.</summary>
         private void Explain()
         {
-            if (Room && cell.kind is "infirmary" or "range" or "trade")
+            if (Room && cell.kind is "infirmary" or "range" or "trade" or "radio" or "living" or "command")
             {
                 ExplainRoom();
                 return;
@@ -721,7 +841,7 @@ namespace SurvivalLife.UI
         {
             const float height = 720f;
             Transform panel = Open(Loc.Get(RoomKey(cell.kind)), string.Empty, height, out float top);
-            MenuUi.Label(panel, "Text", Loc.Get("ui.bunker.help." + cell.kind), 28, TextAnchor.UpperLeft, new Vector2(0f, top + 30f - (height - 280f) * 0.5f), new Vector2(Width - 130f, height - 280f));
+            MenuUi.Label(panel, "Text", Loc.Get("ui.bunker.help." + (cell.kind == "command" ? "living" : cell.kind)), 28, TextAnchor.UpperLeft, new Vector2(0f, top + 30f - (height - 280f) * 0.5f), new Vector2(Width - 130f, height - 280f));
             float bottom = -height * 0.5f + 68f;
             MenuUi.Button(panel, "More", Loc.Get("ui.bunker.build.help_title"), new Vector2(-210f, bottom), new Vector2(390f, 84f), ExplainAll, null, 34);
             MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(210f, bottom), new Vector2(390f, 84f), Close, null, 34);
@@ -765,6 +885,32 @@ namespace SurvivalLife.UI
             if (probe.TraderHere)
             {
                 Say(Loc.Format("ui.bunker.trade.arrived", UiFormat.Time(probe.Trader.SecondsToLeave)));
+            }
+        }
+
+        private void OnVisitor(string who) => Say(Loc.Format("ui.bunker.air.came", who));
+
+        private void OnVisitorLeft(string who) => Say(Loc.Format("ui.survivors.visitor_left", who));
+
+        private void OnSilence() => Say(Loc.Get("ui.bunker.air.stopped"));
+
+        private void OnSignal(RadioEventData data) => Say(Loc.Format("ui.bunker.air.caught", probe.Radio.Title(data)));
+
+        private void OnSignalDone(RadioEventLog log)
+        {
+            if (!log.missed)
+            {
+                Say(probe.Radio.LogText(log));
+            }
+        }
+
+        private void OnLeft(string who) => Say(Loc.Format("ui.bunker.sleep.left", who));
+
+        private void OnAir()
+        {
+            if (airs)
+            {
+                OpenAir();
             }
         }
 
@@ -874,6 +1020,17 @@ namespace SurvivalLife.UI
             GameSession session = GameSession.Instance;
             string Box(StashBox box) => (session.IsBoxFull(box) ? "<color=#E8A06A>" : "<color=white>") + UiFormat.OfLimit(session.BoxTotal(box), session.BoxCapacity(box)) + "</color>";
             stock.text = Loc.Format("ui.bunker.stock", Box(StashBox.General), Box(StashBox.Food), Box(StashBox.Water));
+            SurvivorController life = probe.Survivors;
+            string Lasts(ItemData item, int each)
+            {
+                float hours = life.SupplyHours(item, each);
+                return hours < 1f ? "<color=#E8A06A>0</color>" : (hours < 24f ? "<color=#E8A06A>" : "<color=white>") + UiFormat.Duration(hours * 3600f) + "</color>";
+            }
+            folk.text = work.ForShow ? probe.Clock.ClockText : Loc.Format("ui.bunker.folk", probe.Clock.ClockText, work.Heads, work.SleepPlaces, Lasts(life.Settings.food, life.Settings.foodPerMeal), Lasts(life.Settings.water, life.Settings.waterPerMeal));
+            foreach ((Text label, System.Func<string> text) in live)
+            {
+                label.text = text();
+            }
             var ready = new HashSet<string>();
             foreach (BunkerCell room in probe.Grid.Cells)
             {
@@ -920,6 +1077,19 @@ namespace SurvivalLife.UI
             plate.localScale = Vector3.one * Mathf.Clamp(metre * metres / width, least, most);
         }
 
+        /// <summary>Зовущая надпись: над комнатой или, если комнаты нет, над гермодверью.</summary>
+        private void Call(int index, bool on, string key, string kind)
+        {
+            BunkerCell room = on && kind != null ? work.First(kind) : null;
+            on &= kind == null || room != null;
+            callers[index].gameObject.SetActive(on);
+            if (on)
+            {
+                callers[index].text = Loc.Get(key);
+                Follow(callers[index].rectTransform, room != null ? BubbleAt(room) : new Vector3(3.3f, 3.05f, 0f), 4.5f, 300f, 0.5f, 1.15f);
+            }
+        }
+
         private void LateUpdate()
         {
             bool tick = stale || Time.unscaledTime >= nextText;
@@ -951,13 +1121,9 @@ namespace SurvivalLife.UI
                 Follow(flying[i].Root, flying[i].At + Vector3.up * (age * 0.9f), 1.9f, 150f, 0.42f, 1f);
                 flying[i].Fade.alpha = Mathf.Clamp01((1f - age) * 2f);
             }
-            bool visit = probe.Trades;
-            caller.gameObject.SetActive(visit);
-            if (visit)
-            {
-                caller.text = Loc.Get("ui.trader.button_here");
-                Follow(caller.rectTransform, BubbleAt(work.First("trade")), 4.5f, 300f, 0.5f, 1.15f);
-            }
+            Call(0, probe.Trades, "ui.trader.button_here", "trade");
+            Call(1, probe.Radio.IsOffered && !work.ForShow, "ui.bunker.air.here", "radio");
+            Call(2, probe.Visitors.Count > 0, "ui.bunker.air.at_door", null);
             bool modal = IsOpen;
             card.SetActive(Chosen && !modal);
             if (Chosen && tick)

@@ -104,6 +104,10 @@ namespace SurvivalLife.UI
                 outposts = camp.GetComponent<OutpostController>();
                 radio = camp.GetComponent<RadioEventController>();
             }
+            else
+            {
+                radio = FindAnyObjectByType<RadioEventController>(); // рубка связи бункера
+            }
             cancelAction = new InputAction("ClosePicker", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
@@ -373,7 +377,7 @@ namespace SurvivalLife.UI
                 bool safest = true, richest = loot != null;
                 foreach (SurvivorState other in session.Camp.survivors)
                 {
-                    if (SurvivorPick.CanLeave(other))
+                    if (bunker != null ? bunker.CanSend(other) : SurvivorPick.CanLeave(other))
                     {
                         safest &= risk(best) <= risk(other) + 0.0001f;
                         richest &= loot == null || loot(best) >= loot(other) - 0.0001f;
@@ -381,12 +385,21 @@ namespace SurvivalLife.UI
                 }
                 why = Loc.Get(safest && richest ? "ui.pick.why_both" : safest ? "ui.pick.why_safe" : richest ? "ui.pick.why_loot" : best.IsFree && HasBusy() ? "ui.pick.why_free" : "ui.pick.why_mix");
             }
-            return Entries(true, s =>
+            List<Entry> entries = Entries(true, s =>
                 {
                     string text = Loc.Format("ui.pick.risk", Mathf.RoundToInt(risk(s) * 100f));
                     return loot == null ? text : text + " · " + Loc.Format("ui.pick.loot", Mathf.RoundToInt(loot(s) * 100f));
                 },
-                s => camp.StatWithGear(s, SurvivorStat.Aim) + camp.StatWithGear(s, SurvivorStat.Endurance), best, why, "ui.expeditions.send", send);
+                s => survivors.Settings.StatWithGear(s, SurvivorStat.Aim) + survivors.Settings.StatWithGear(s, SurvivorStat.Endurance), best, why, "ui.expeditions.send", send);
+            foreach (Entry entry in entries)
+            {
+                if (bunker != null && entry.Button != null && !bunker.CanSend(entry.Who))
+                {
+                    entry.Button = null;
+                    entry.Status = UiFormat.Warning(Loc.Get(bunker.Digs(entry.Who) ? "ui.bunker.dig.busy" : "ui.bunker.range.busy"));
+                }
+            }
+            return entries;
         }
 
         /// <summary>Лучше best нет никого, кого можно выбрать, даже среди занятых. Иначе хвалить его за это нельзя: советуем за то, что свободен.</summary>

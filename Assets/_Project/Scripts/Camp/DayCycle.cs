@@ -23,6 +23,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private float moonlight = 0.3f;
         [Tooltip("Оттенок солнца поверх цвета по часам")]
         [SerializeField] private Color sunWarmth = Color.white;
+        [Tooltip("Только часы: свет сцены не трогать (бункер под землёй)")]
+        [SerializeField] private bool clockOnly;
 
         private float baseIntensity = 1f;
         private float baseYaw;
@@ -277,7 +279,7 @@ namespace SurvivalLife.Camp
                 RenderSettings.sun = sun;
             }
             // Небо — копия материала (общий ассет не трогаем)
-            if (RenderSettings.skybox != null)
+            if (RenderSettings.skybox != null && !clockOnly)
             {
                 sky = new Material(RenderSettings.skybox);
                 RenderSettings.skybox = sky;
@@ -312,7 +314,7 @@ namespace SurvivalLife.Camp
 
         private void Apply()
         {
-            if (settings == null)
+            if (settings == null || clockOnly)
             {
                 return;
             }
@@ -363,6 +365,13 @@ namespace SurvivalLife.Camp
             seasons = seasonSettings;
             settings = cycleSettings;
             sun = sunLight;
+        }
+
+        /// <summary>Бункер: часы те же, сезонов и солнца внизу нет.</summary>
+        public void SetClockInEditor(DayCycleSettings cycleSettings)
+        {
+            settings = cycleSettings;
+            clockOnly = true;
         }
 
         public void SetLowSunInEditor(Color warmth)

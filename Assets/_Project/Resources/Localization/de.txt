@@ -3589,7 +3589,7 @@ ui.bunker.merge.garden	+{0}% Essen
 ui.bunker.merge.water	+{0}% Wasser
 ui.bunker.merge.storage	+{0}% Platz
 ui.bunker.merge.generator	+{0}% Strom
-ui.bunker.merge.living	bessere Stimmung
+ui.bunker.merge.living	Stimmung +{0} pro Mahlzeit
 ui.bunker.merge.workshop	zwei Aufträge zugleich
 ui.bunker.merge.done	{0}: Räume verbunden, {1}
 ui.bunker.up.title	{0}, Stufe {1}
@@ -3672,4 +3672,40 @@ ui.bunker.do.lie	Liegt und erholt sich
 ui.bunker.help.infirmary	<b>Wozu.</b> Verletzte arbeiten nicht, bis sie gesund sind. In einem Bett im Lazarett geht das schneller.\n\n<b>Wie.</b> Verletzte legen sich selbst hin. Reichen die Betten nicht, ruhen die anderen und warten. Der Knopf „Verletzte“ zeigt, wer liegt und wie lange noch.\n\n<b>Willy.</b> Verletzt vom Raubzug zurück? Öffne „Verletzte“ und tippe auf „Heilen“: Seine Gesundheit ist sofort voll. Das kostet Stoff.\n\n<b>Mehr Betten.</b> Baue das Lazarett aus oder errichte daneben ein zweites.
 ui.bunker.help.range	<b>Wozu.</b> Wachen, die gut zielen, halten die nächtliche Horde besser auf.\n\n<b>Wie.</b> Tippe auf „Trainieren“ und wähle jemanden aus. Die Übung läuft auch bei geschlossenem Spiel. Danach steigt Zielen um 1, und die Person kehrt zur Arbeit zurück.\n\n<b>Preis.</b> Eine Übung kostet Munition und Holz. Jeder übt einmal am Tag.\n\n<b>Weiter.</b> Je höher die Stufe, desto besseres Zielen lehrt der Schießstand. Baue daneben einen zweiten, dann üben zwei zugleich.
 ui.bunker.help.trade	<b>Wozu.</b> Der Händler tauscht Überflüssiges gegen das, was du brauchst.\n\n<b>Wie.</b> Er kommt von selbst, durch die Panzertür und den Aufzug. Steht er am Tresen, hängt ein Hinweis über dem Posten. Tippe auf ihn oder auf „Handeln“. Bezahlt wird nur mit Sachen aus dem Lager.\n\n<b>Wann.</b> Die Karte des Postens zeigt, wie lange es noch dauert. Verpasst? Er kommt wieder.\n\n<b>Weiter.</b> Baue den Posten aus: Der Händler kommt dann öfter und bringt mehr.
+ui.bunker.air.open	Funk
+ui.bunker.air.hint	Rufe Leute, antworte auf Signale und entscheide, wer hereindarf. Freie Betten: {0}.
+ui.bunker.air.no_beds	Keine freien Betten, niemand Neues kann herein. Baue oder verbessere Wohnräume.
+ui.bunker.air.cast	Sendung
+ui.bunker.air.price	Treibstoff: {0} pro {1} Std. Sendung · im Lager: {2}
+ui.bunker.air.on	Einschalten
+ui.bunker.air.off	Ausschalten
+ui.bunker.air.signals	Signale
+ui.bunker.air.answer	Antworten
+ui.bunker.air.listen	Anhören
+ui.bunker.air.door	An der Panzertür
+ui.bunker.air.nobody	Niemand. Schalte die Sendung ein, dann finden uns Leute.
+ui.bunker.air.guest	{0} · wartet noch {1}
+ui.bunker.air.signal	Signal empfangen: „{0}“
+ui.bunker.air.quiet	Stille. Nächstes Signal in etwa {0}
+ui.bunker.air.calls	Wir rufen Leute, Antwort in {0}
+ui.bunker.air.silent	Die Sendung ist aus
+ui.bunker.air.here	Signal!
+ui.bunker.air.at_door	Jemand an der Tür!
+ui.bunker.air.came	{0} wartet an der Panzertür. Entscheide im Funkraum
+ui.bunker.air.caught	Der Funkraum hat ein Signal empfangen: „{0}“
+ui.bunker.air.stopped	Kein Treibstoff mehr, die Sendung ist aus
+ui.bunker.air.waits	Wartet auf Einlass
+ui.bunker.air.grandpa	hört Funk, es kommen öfter Signale
+ui.bunker.up.air	Chance, dass jemand dem Ruf folgt: {0}% → {1}%. Mehr Arten von Signalen
+ui.bunker.sleep.room	Betten hier: {0} · im ganzen Bunker: {1} für {2} Leute
+ui.bunker.sleep.mats	Schlafen auf Matratzen: {0}. Sie brauchen Betten
+ui.bunker.sleep.free	Platz für weitere Leute: {0}
+ui.bunker.sleep.left	{0} verlässt den Bunker, es geht uns zu schlecht
+ui.bunker.folk	{0} · Leute {1}, Betten {2} · Essen für {3}, Wasser für {4}
+ui.bunker.do.sleep	Schläft
+ui.bunker.do.mat	Schläft auf einer Matratze
+ui.bunker.probe.night	Nacht machen
+ui.bunker.probe.morning	Morgen machen
+ui.bunker.help.radio	<b>Wozu.</b> Der Funkraum ruft Leute zu uns und empfängt Hilferufe und Hinweise auf Karawanen und Verstecke.\n\n<b>Sendung.</b> Tippe auf „Funk“ und schalte sie ein. Sie kostet Treibstoff, dafür kommen Leute zur Panzertür. Wer hereinwill, braucht ein freies Bett. Gäste warten nicht lange.\n\n<b>Signale.</b> Sie kommen von selbst. Antworte rechtzeitig, dann geht die gewählte Person nach oben und kommt mit Beute zurück. Manchmal verletzt.\n\n<b>Opa.</b> Hat er keine Arbeit, hört er Funk, und es kommen öfter Signale.
+ui.bunker.help.living	<b>Wozu.</b> Nachts schlafen alle, und jeder braucht ein eigenes Bett. Du kannst so viele Leute aufnehmen, wie es Betten gibt. Mehr als dreißig passen nicht in den Bunker.\n\n<b>Kein Bett frei.</b> Dann schläft man auf einer Matratze am Boden, und die Stimmung ist schlechter.\n\n<b>So wird es besser.</b> Auf Stufe zwei gibt es Etagenbetten, doppelt so viele Plätze. Wohnräume nebeneinander verbinden sich: gleich viele Betten, aber die Stimmung steigt schneller.\n\n<b>Essen und Wasser.</b> Die Leute essen selbst aus dem Lager. Fehlt Essen oder Wasser, sinkt die Stimmung, und jemand kann gehen.
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

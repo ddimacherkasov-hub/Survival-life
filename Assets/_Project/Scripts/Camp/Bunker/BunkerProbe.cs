@@ -25,6 +25,8 @@ namespace SurvivalLife.Camp
         public float Around;
         [Tooltip("Кровать: середина матраса относительно места у кровати, голова вправо. Ноль — не кровать")]
         public Vector3 Lie;
+        [Tooltip("Куда головой: 0 — вправо, −90 — к задней стене, 180 — влево")]
+        public float Turn;
         /// <summary>Которое по счёту место в своей комнате.</summary>
         [NonSerialized] public int Order;
         [NonSerialized] public BunkerWalker Taken;
@@ -103,8 +105,7 @@ namespace SurvivalLife.Camp
 
         private void Awake()
         {
-            Shader.SetGlobalVector(DarkId, new Vector4(0.52f, 0.50f, 0.46f, 0f));
-            Shader.SetGlobalVector(FillId, new Vector4(-0.20f, -0.20f, -0.20f, 0f));
+            Dim();
             Shader.SetGlobalVector(SeasonId, Vector4.zero);
             Shader.SetGlobalColor(HazeId, Color.clear);
             Shader.SetGlobalVector(LampId, Vector4.zero);
@@ -115,7 +116,14 @@ namespace SurvivalLife.Camp
             Player.HeroProgress.Instance.SetSettings(heroSettings);
         }
 
-        private void Start() => Show(false);
+        private void Start()
+        {
+            work.Calm();
+            night = clock.IsNight;
+            dusk = night ? 1f : 0f;
+            Dim();
+            Show(false);
+        }
 
         private void OnDestroy()
         {
@@ -138,6 +146,8 @@ namespace SurvivalLife.Camp
                 Guest = null;
             }
             people.Clear();
+            visitors.Clear();
+            gone.Clear();
             work.Store(); // пока ещё открыт свой бункер
             crowd = new GameObject("People").transform;
             loading = true;
@@ -146,7 +156,7 @@ namespace SurvivalLife.Camp
             work.Load(state, !all); // людей считает первыми: с ними еда и вода копились быстрее
             loading = false;
             Welcome(trader.JustArrived); // раньше жителей: прилавок за ним
-            var list = new List<SurvivorState>(Folk);
+            List<SurvivorState> list = Folk.FindAll(w => !w.IsAway); // ушедшие по сигналу ещё не вернулись
             // Сначала те, у кого есть своё дело: им нужны свои места
             bool Idle(SurvivorState who) => all ? string.IsNullOrEmpty(looks.TradeOf(who)) : Post(who, null, out _) == null;
             list.Sort((a, b) => Idle(a).CompareTo(Idle(b)));
@@ -156,6 +166,10 @@ namespace SurvivalLife.Camp
             }
             work.Man();
             Folk.ForEach(Seat);
+            nextCheck = 0f;
+            night = clock.IsNight;
+            Bed();
+            people.ForEach(w => w.LieDown()); // игру открыли ночью: все уже спят
             Changed?.Invoke();
         }
 
@@ -191,6 +205,16 @@ namespace SurvivalLife.Camp
             }
             camp.bunker = state = new BunkerState { settled = true };
             camp.trader = new TraderState(); // торговец ищет новую дорогу: придёт, когда будет торговый пост
+            long now = DateTime.UtcNow.Ticks;
+            foreach (SurvivorState who in camp.survivors)
+            {
+                who.lastMealUtcTicks = now;
+                who.lowMoodSinceUtcTicks = 0;
+            }
+            camp.broadcastOn = false; // вышка осталась на ферме: эфир — когда построят рубку связи
+            camp.radioEvent = new RadioEventState();
+            camp.nextRadioEventUtcTicks = 0;
+            camp.visitors.ForEach(v => v.arrivedUtcTicks = now);
             foreach (BunkerRules.RoomRule rule in work.Rules.rooms)
             {
                 int level = rule.building != null ? camp.MaxBuiltLevel(rule.building.id) : 0;
@@ -256,6 +280,7 @@ namespace SurvivalLife.Camp
                         Seat(walker.Who); // комнату улучшили или она объединилась: место теперь другое
                     }
                 }
+                Bed();
                 Rebuilt?.Invoke();
             }
         }
@@ -271,7 +296,7 @@ namespace SurvivalLife.Camp
                 string title = i < names.Length ? names[i] : Spare(i - names.Length);
                 if (title != null && !result.Exists(s => SurvivorNames.Key(s.name) == title))
                 {
-                    var extra = new SurvivorState { id = "probe_" + i, name = title, strength = 3 + i * 7 % 6, aim = 2 + i * 5 % 6, wits = 2 + i * 3 % 7, endurance = 3 + i * 4 % 5 };
+                    var extra = new SurvivorState { id = "probe_" + i, name = title, strength = 3 + i * 7 % 6, aim = 2 + i * 5 % 6, wits = 2 + i * 3 % 7, endurance = 3 + i * 4 % 5, mood = survivors.Settings.startMood, lastMealUtcTicks = DateTime.UtcNow.Ticks };
                     result.Add(extra);
                     if (!show)
                     {
@@ -285,7 +310,7 @@ namespace SurvivalLife.Camp
             }
             foreach (SurvivorState who in result)
             {
-                bool here = !show && who.job != null && (who.job.StartsWith(BunkerWork.WorkJob) || who.job.StartsWith(BunkerWork.DigJob) || who.job.StartsWith(BunkerWork.LearnJob));
+                bool here = !show && who.job != null && (who.job.StartsWith(BunkerWork.WorkJob) || who.job.StartsWith(BunkerWork.DigJob) || who.job.StartsWith(BunkerWork.LearnJob) || who.IsRadioTrip);
                 who.job = here ? who.job : string.Empty; // работы на ферме здесь нет
             }
             return result;
@@ -377,7 +402,8 @@ namespace SurvivalLife.Camp
             return work.InBed(who) ? Mine(walker, work.First("infirmary"), BunkerPose.Sleep)
                 : who.IsInjuredNow ? null
                 : work.LessonOf(who) is { } lesson ? Mine(walker, grid.Cell(lesson.place), BunkerPose.Aim)
-                : work.WorkCell(who) is { } cell ? Station(walker, cell) : null;
+                : work.WorkCell(who) is { } cell ? Station(walker, cell)
+                : who.IsGrandpa && !work.Digs(who) && work.First("radio") is { } air ? Station(walker, air) : null; // дед слушает эфир: сигналы ловятся чаще
         }
 
         /// <summary>Кровать или линия тира: своя, если уже там, иначе первая ничья.</summary>
@@ -396,7 +422,7 @@ namespace SurvivalLife.Camp
             int worth = -1;
             foreach (BunkerSpot spot in grid.Spots)
             {
-                if (spot.Owner != null && spot.Owner != walker || walker == null && spot.Taken != null || spot.Gone || spot.Pose == BunkerPose.Sleep || !group.Exists(c => grid.Has(c, spot)))
+                if (spot.Owner != null && spot.Owner != walker || walker == null && spot.Taken != null || spot.Gone || spot.Pose == BunkerPose.Sleep || spot.Pose == BunkerPose.Sit && walker != null && !walker.Figure.Sits || !group.Exists(c => grid.Has(c, spot)))
                 {
                     continue;
                 }

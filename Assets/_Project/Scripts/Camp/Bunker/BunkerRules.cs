@@ -69,6 +69,14 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько минут идёт урок")]
         public float lessonMinutes = 60f;
 
+        [Header("Жизнь")]
+        [Tooltip("Больше людей бункер не принимает")]
+        public int mostPeople = 30;
+        [Tooltip("Прибавка к настроению за каждую еду тому, кто спит в спальне из одной, двух, трёх комнат")]
+        public float[] bedroomMood = { 0f, 2f, 4f };
+        [Tooltip("На столько меньше у того, кто спит на матрасе")]
+        public float matMood = 3f;
+
         [Header("Ток и объединение")]
         [Tooltip("Ток аварийного генератора комплекса: есть сразу")]
         public int emergency = 10;

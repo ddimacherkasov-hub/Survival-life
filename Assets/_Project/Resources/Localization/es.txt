@@ -3589,7 +3589,7 @@ ui.bunker.merge.garden	+{0}% comida
 ui.bunker.merge.water	+{0}% agua
 ui.bunker.merge.storage	+{0}% espacio
 ui.bunker.merge.generator	+{0}% energía
-ui.bunker.merge.living	mejor ánimo
+ui.bunker.merge.living	ánimo +{0} por comida
 ui.bunker.merge.workshop	dos encargos a la vez
 ui.bunker.merge.done	{0}: salas unidas, {1}
 ui.bunker.up.title	{0}, nivel {1}
@@ -3672,4 +3672,40 @@ ui.bunker.do.lie	Guarda cama
 ui.bunker.help.infirmary	<b>Para qué.</b> Un herido no trabaja hasta recuperarse. En una cama de la Enfermería se pone en pie antes.\n\n<b>Cómo.</b> Los heridos se acuestan solos. Si faltan camas, los demás descansan y esperan su turno. El botón «Heridos» dice quién guarda cama y cuánto le queda.\n\n<b>Willy.</b> ¿Volvió herido de una incursión? Abre «Heridos» y pulsa «Curar»: su salud se llena al instante. Hace falta tela.\n\n<b>Más camas.</b> Mejora la Enfermería o construye otra al lado.
 ui.bunker.help.range	<b>Para qué.</b> Los guardias con buena puntería frenan mejor a la horda nocturna.\n\n<b>Cómo.</b> Pulsa «Enseñar» y elige a alguien. La clase sigue con el juego cerrado. Después su puntería sube 1 y vuelve a su trabajo.\n\n<b>Precio.</b> Cada clase gasta munición y madera. Cada persona entrena una vez al día.\n\n<b>Más adelante.</b> Cuanto mayor es el nivel del campo, mejor puntería enseña. Construye otro al lado y podrán entrenar dos a la vez.
 ui.bunker.help.trade	<b>Para qué.</b> El comerciante cambia lo que te sobra por lo que necesitas.\n\n<b>Cómo.</b> Viene solo, por la puerta blindada y el ascensor. Mientras está en el mostrador, hay un letrero sobre el puesto. Tócalo a él o pulsa «Comerciar». Solo se paga con cosas del almacén.\n\n<b>Cuándo.</b> La tarjeta del puesto dice cuánto falta. Si no llegas a tiempo, volverá.\n\n<b>Más adelante.</b> Mejora el puesto: vendrá más a menudo y traerá más.
+ui.bunker.air.open	Radio
+ui.bunker.air.hint	Llama a la gente, responde a las señales y decide quién entra. Camas libres: {0}.
+ui.bunker.air.no_beds	No hay camas libres, no puede entrar nadie más. Construye o mejora un dormitorio.
+ui.bunker.air.cast	Emisión
+ui.bunker.air.price	Combustible: {0} por {1} h en el aire · en el almacén: {2}
+ui.bunker.air.on	Encender
+ui.bunker.air.off	Apagar
+ui.bunker.air.signals	Señales
+ui.bunker.air.answer	Responder
+ui.bunker.air.listen	Escuchar
+ui.bunker.air.door	En la puerta blindada
+ui.bunker.air.nobody	Nadie. Enciende la emisión y la gente nos encontrará.
+ui.bunker.air.guest	{0} · espera {1} más
+ui.bunker.air.signal	Señal captada: «{0}»
+ui.bunker.air.quiet	Silencio. Próxima señal en unos {0}
+ui.bunker.air.calls	Llamamos a la gente, respuesta en {0}
+ui.bunker.air.silent	La emisión está apagada
+ui.bunker.air.here	¡Señal!
+ui.bunker.air.at_door	¡Hay alguien en la puerta!
+ui.bunker.air.came	{0} espera en la puerta blindada. Decide en la sala de radio
+ui.bunker.air.caught	La sala de radio captó una señal: «{0}»
+ui.bunker.air.stopped	Se acabó el combustible, la emisión se apagó
+ui.bunker.air.waits	Espera a que le abran
+ui.bunker.air.grandpa	escucha la radio, llegan más señales
+ui.bunker.up.air	Probabilidad de que alguien acuda: {0}% → {1}%. Señales más variadas
+ui.bunker.sleep.room	Camas aquí: {0} · en todo el búnker: {1} para {2} personas
+ui.bunker.sleep.mats	Duermen en colchones: {0}. Necesitan camas
+ui.bunker.sleep.free	Caben más personas: {0}
+ui.bunker.sleep.left	{0} deja el búnker: aquí se vive mal
+ui.bunker.folk	{0} · personas {1}, camas {2} · comida para {3}, agua para {4}
+ui.bunker.do.sleep	Durmiendo
+ui.bunker.do.mat	Duerme en un colchón
+ui.bunker.probe.night	Que sea de noche
+ui.bunker.probe.morning	Que sea de día
+ui.bunker.help.radio	<b>Para qué.</b> La sala de radio llama a la gente y capta señales de auxilio, caravanas y escondites.\n\n<b>Emisión.</b> Pulsa «Radio» y enciéndela. Gasta combustible, pero la gente viene a la puerta blindada. Para entrar hace falta una cama libre. Las visitas no esperan mucho.\n\n<b>Señales.</b> Llegan solas. Si respondes a tiempo, la persona que elijas sube y luego vuelve con botín. A veces, con una herida.\n\n<b>El abuelo.</b> Cuando no tiene trabajo, escucha la radio y llegan más señales.
+ui.bunker.help.living	<b>Para qué.</b> De noche todos duermen y cada persona necesita su cama. Puedes acoger a tanta gente como camas haya. En el búnker caben treinta como máximo.\n\n<b>Si falta cama.</b> Esa persona duerme en un colchón en el suelo y está de peor ánimo.\n\n<b>Cómo mejorar.</b> En el nivel dos hay literas, el doble de plazas. Los dormitorios contiguos se unen: las mismas camas, pero el ánimo sube más rápido.\n\n<b>Comida y agua.</b> La gente come sola, del almacén. Si falta comida o agua, el ánimo baja y alguien puede irse.
 ui.bunker.do.plan	Piensa qué construir aquí

@@ -22,6 +22,8 @@ namespace SurvivalLife.Camp
         [SerializeField] private SurvivorController survivors;
         [SerializeField] private RadioBroadcast broadcast;
         [SerializeField] private RadioEventSettings settings;
+        [Tooltip("Бункер вместо лагеря: вместо вышки рубка связи, кровати в жилых отсеках")]
+        [SerializeField] private BunkerWork bunker;
 
         private float nextCheck;
 
@@ -35,6 +37,7 @@ namespace SurvivalLife.Camp
         public RadioEventSettings Settings => settings;
         private GameSession Session => GameSession.Instance;
         private CampState State => Session.Camp;
+        private float Faster => bunker != null ? bunker.Hurry : 1f; // проба бункера: часы спешат
         private RadioEventState Event => State.radioEvent;
 
         /// <summary>Текущий сигнал (предложен или выполняется) или null.</summary>
@@ -87,7 +90,7 @@ namespace SurvivalLife.Camp
         {
             get
             {
-                int level = 0;
+                int level = bunker != null ? bunker.RadioLevel : 0;
                 if (camp != null)
                 {
                     foreach (BuildingLot lot in camp.Lots)
@@ -108,7 +111,7 @@ namespace SurvivalLife.Camp
 
         public void Process()
         {
-            if (settings == null)
+            if (settings == null || bunker != null && bunker.ForShow)
             {
                 return;
             }
@@ -304,7 +307,7 @@ namespace SurvivalLife.Camp
         {
             get
             {
-                SurvivorSettings survivorSettings = camp != null ? camp.SurvivorSettings : null;
+                SurvivorSettings survivorSettings = camp != null ? camp.SurvivorSettings : survivors != null ? survivors.Settings : null;
                 if (survivorSettings == null)
                 {
                     return 1f;
@@ -336,10 +339,12 @@ namespace SurvivalLife.Camp
         // ---------- Ответ ----------
 
         /// <summary>Кого посоветовать: лучшая сумма меткости и выносливости, сначала из свободных. null — некого.</summary>
-        public SurvivorState Candidate() => SurvivorPick.Best(State.survivors, s => PickScore(s), true);
+        public SurvivorState Candidate() => SurvivorPick.Best(bunker != null ? State.survivors.FindAll(bunker.CanSend) : State.survivors, s => PickScore(s), true);
 
         private int PickScore(SurvivorState survivor) =>
-            camp.StatWithGear(survivor, SurvivorStat.Aim) + camp.StatWithGear(survivor, SurvivorStat.Endurance);
+            Stat(survivor, SurvivorStat.Aim) + Stat(survivor, SurvivorStat.Endurance);
+
+        private int Stat(SurvivorState survivor, SurvivorStat stat) => survivors.Settings.StatWithGear(survivor, stat);
 
         public float InjuryChance(SurvivorState survivor, RadioEventData data)
         {
@@ -347,7 +352,7 @@ namespace SurvivalLife.Camp
             {
                 return 0f;
             }
-            int stats = camp.StatWithGear(survivor, SurvivorStat.Aim) + camp.StatWithGear(survivor, SurvivorStat.Strength);
+            int stats = Stat(survivor, SurvivorStat.Aim) + Stat(survivor, SurvivorStat.Strength);
             return Mathf.Clamp01(Mathf.Max(settings.minInjuryChance, data.injuryChance - settings.injuryPerStat * stats));
         }
 
@@ -355,11 +360,18 @@ namespace SurvivalLife.Camp
         public bool SendSurvivor(SurvivorState survivor)
         {
             RadioEventData data = Current;
-            if (!IsOffered || data.type == RadioEventType.Cache || !SurvivorPick.CanLeave(survivor) || !State.survivors.Contains(survivor))
+            if (!IsOffered || data.type == RadioEventType.Cache || !SurvivorPick.CanLeave(survivor) || !State.survivors.Contains(survivor) || bunker != null && !bunker.CanSend(survivor))
             {
                 return false;
             }
-            camp.ClearJob(survivor);
+            if (bunker != null)
+            {
+                bunker.ClearJob(survivor);
+            }
+            else
+            {
+                camp.ClearJob(survivor);
+            }
             long now = DateTime.UtcNow.Ticks;
             survivor.job = SurvivorState.RadioJobPrefix + data.id;
             survivor.expeditionStartUtcTicks = now;
@@ -418,7 +430,7 @@ namespace SurvivalLife.Camp
             }
             if (log.injured)
             {
-                survivor.injuredUntilUtcTicks = endTicks + camp.InjuryTicks(settings.injuryHours);
+                survivor.injuredUntilUtcTicks = endTicks + (bunker != null ? (long)(settings.injuryHours * TimeSpan.TicksPerHour) : camp.InjuryTicks(settings.injuryHours)); // в бункере лечение считает Лазарет
                 survivor.mood = Mathf.Max(0f, survivor.mood - settings.injuryMood);
                 if (!survivor.IsInjuredAt(now))
                 {
@@ -485,10 +497,10 @@ namespace SurvivalLife.Camp
             }
         }
 
-        private static long Hours(float hours) => (long)(hours * TimeSpan.TicksPerHour);
+        private long Hours(float hours) => (long)(hours * TimeSpan.TicksPerHour / Faster);
 
-        private static float Seconds(long untilTicks) =>
-            Mathf.Max(0f, (float)((untilTicks - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+        private float Seconds(long untilTicks) =>
+            Mathf.Max(0f, (float)((untilTicks - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond)) * Faster;
 
         // ---------- Тексты ----------
 
@@ -597,6 +609,8 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
+        public void SetBunkerInEditor(BunkerWork work) => bunker = work;
+
         public void SetupInEditor(CampController controller, SurvivorController survivorController, RadioBroadcast radio,
             RadioEventSettings eventSettings)
         {

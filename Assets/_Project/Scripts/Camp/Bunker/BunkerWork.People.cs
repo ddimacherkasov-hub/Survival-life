@@ -132,7 +132,7 @@ namespace SurvivalLife.Camp
         {
             foreach (SurvivorState who in Folk)
             {
-                bool digs = Digs(who) || Learns(who);
+                bool digs = Digs(who) || Learns(who) || who.IsAway;
                 bool works = WorkCell(who) is { } cell && WorkersOf(cell).Count <= PlacesOf(cell);
                 who.job = digs || works ? who.job : string.Empty;
             }

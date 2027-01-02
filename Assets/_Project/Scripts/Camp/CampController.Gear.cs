@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SurvivalLife.Items;
+using SurvivalLife.Save;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -178,18 +179,22 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Выживший уходит из лагеря: вещи остаются на складе (сколько поместится).</summary>
-        public void ReturnGear(SurvivorState survivor)
+        public void ReturnGear(SurvivorState survivor) => GearToStash(survivor);
+
+        /// <summary>То же без лагеря: из бункера люди тоже уходят.</summary>
+        public static void GearToStash(SurvivorState survivor)
         {
+            GameSession session = GameSession.Instance;
             if (survivor?.gear == null)
             {
                 return;
             }
             foreach (string id in survivor.gear)
             {
-                ItemData item = Session.Items != null ? Session.Items.GetById(id) : null;
+                ItemData item = session.Items != null ? session.Items.GetById(id) : null;
                 if (item != null)
                 {
-                    Session.AddToStash(item, 1);
+                    session.AddToStash(item, 1);
                 }
             }
             survivor.gear.Clear();

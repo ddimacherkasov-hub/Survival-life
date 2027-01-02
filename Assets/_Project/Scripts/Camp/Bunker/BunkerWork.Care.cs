@@ -40,12 +40,7 @@ namespace SurvivalLife.Camp
         /// <summary>Сколько кроватей в комнате этого уровня вместе с соседней.</summary>
         public int BedsOf(BunkerCell cell, int level)
         {
-            int beds = 0;
-            foreach (BunkerSpot spot in grid.Kit.Find(cell.kind, level).spots)
-            {
-                beds += spot.Pose == BunkerPose.Sleep ? 1 : 0;
-            }
-            return beds * grid.Group(cell).Count;
+            return BedsIn(cell.kind, level) * grid.Group(cell).Count;
         }
 
         private int Beds => First("infirmary") is { } cell ? BedsOf(cell, cell.level) : 0;

@@ -173,6 +173,12 @@ MonoBehaviour:
   - 2
   - 3
   lessonMinutes: 60
+  mostPeople: 30
+  bedroomMood:
+  - 0
+  - 2
+  - 4
+  matMood: 3
   emergency: 10
   generator: 080000000c00000010000000i
   merge:

@@ -51,6 +51,12 @@ namespace SurvivalLife.Camp
 
         private void Update()
         {
+            Trade();
+            Live();
+        }
+
+        private void Trade()
+        {
             if (Guest == null)
             {
                 Welcome(trader.JustArrived);
@@ -62,9 +68,7 @@ namespace SurvivalLife.Camp
             }
             else if (leaves && Guest.AtOwn)
             {
-                people.Remove(Guest);
-                Destroy(Guest.Shade.gameObject);
-                Destroy(Guest.gameObject);
+                Remove(Guest);
                 Guest = null;
             }
         }

@@ -129,6 +129,20 @@ namespace SurvivalLife.EditorTools
             trader.SetBunkerInEditor(work);
             probe.SetTraderInEditor(trader, AssetDatabase.LoadAssetAtPath<CharacterSkin>("Assets/_Project/Data/Skins/Skin_trader.asset"), HeroProgressionMenu.GetOrCreate());
             BaseSceneBuilder.BuildBunkerTraderWindow(SurvivalLife.UI.MenuUi.CreateCanvas(probe.transform, "BunkerTrader", 41).gameObject, trader);
+            // Еда, эфир и сигналы — те же, что на ферме; часы без солнца и сезонов
+            var clock = probe.gameObject.AddComponent<DayCycle>();
+            clock.SetClockInEditor(SurvivorsMenu.GetOrCreateDayCycle());
+            var folk = probe.gameObject.AddComponent<SurvivorController>();
+            folk.SetupInEditor(null, work.Settings);
+            folk.SetBunkerInEditor(work);
+            var air = probe.gameObject.AddComponent<RadioBroadcast>();
+            air.SetupInEditor(null, folk, null, null);
+            air.SetBunkerInEditor(work);
+            var signals = probe.gameObject.AddComponent<RadioEventController>();
+            signals.SetupInEditor(null, folk, air, RadioEventsMenu.GetOrCreateSettings());
+            signals.SetBunkerInEditor(work);
+            probe.SetLifeInEditor(clock, folk, air, signals);
+            BaseSceneBuilder.BuildBunkerRadioWindow(SurvivalLife.UI.MenuUi.CreateCanvas(probe.transform, "BunkerRadio", 39).gameObject, signals);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, BunkerScene);
             Debug.Log("[Survival Life] Проба бункера: видов комнат " + kit.rooms.Count + ", на этаже −1 клеток " + start.Count + ", на «всей базе» " + all.Count + ".");

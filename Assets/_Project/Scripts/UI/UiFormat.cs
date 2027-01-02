@@ -124,10 +124,10 @@ namespace SurvivalLife.UI
         }
 
         /// <summary>Чем занят житель бункера.</summary>
-        public static string BunkerJob(BunkerWork bunker, SurvivorState who) => who.IsInjuredNow ? Loc.Format(bunker.InBed(who) ? "ui.bunker.care.lies" : "ui.bunker.care.waits", Time(bunker.CareLeft(who)))
+        public static string BunkerJob(BunkerWork bunker, SurvivorState who) => who.IsAway ? bunker.TripText(who) : who.IsInjuredNow ? Loc.Format(bunker.InBed(who) ? "ui.bunker.care.lies" : "ui.bunker.care.waits", Time(bunker.CareLeft(who)))
             : bunker.Learns(who) ? Loc.Format("ui.bunker.range.learns", Time(bunker.LessonLeft(bunker.LessonOf(who))))
             : bunker.Digs(who) ? Loc.Get("ui.bunker.do.pick")
-            : bunker.WorkCell(who) is { } cell ? Loc.Format("ui.survivors.works_at", Loc.Get(bunker.TitleOf(cell))) : Loc.Get("ui.survivors.no_job");
+            : bunker.WorkCell(who) is { } cell ? Loc.Format("ui.survivors.works_at", Loc.Get(bunker.TitleOf(cell))) : Loc.Get(who.IsGrandpa && bunker.RadioLevel > 0 ? "ui.bunker.air.grandpa" : "ui.survivors.no_job");
 
         /// <summary>Заказ одной строкой: «Делается: … осталось …» или «Готово: … забери».</summary>
         public static string CraftState(CraftInfo craft) => craft.Ready

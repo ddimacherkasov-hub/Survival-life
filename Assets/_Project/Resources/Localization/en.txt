@@ -3593,7 +3593,7 @@ ui.bunker.merge.garden	+{0}% food
 ui.bunker.merge.water	+{0}% water
 ui.bunker.merge.storage	+{0}% space
 ui.bunker.merge.generator	+{0}% power
-ui.bunker.merge.living	better mood
+ui.bunker.merge.living	mood +{0} per meal
 ui.bunker.merge.workshop	two orders at once
 ui.bunker.merge.done	{0}: rooms merged, {1}
 ui.bunker.up.title	{0}, level {1}
@@ -3676,4 +3676,40 @@ ui.bunker.do.lie	Lying down, recovering
 ui.bunker.help.infirmary	<b>Why.</b> An injured person cannot work until they recover. In an Infirmary bed they get back on their feet faster.\n\n<b>How.</b> The injured go to bed on their own. If there are not enough beds, the rest wait for their turn. The “Injured” button shows who is in bed and for how long.\n\n<b>Willy.</b> Back from a raid hurt? Open “Injured” and press “Heal”: his health is full at once. It takes cloth.\n\n<b>More beds.</b> Upgrade the Infirmary or build a second one next to it.
 ui.bunker.help.range	<b>Why.</b> Guards with good aim hold off the night horde better.\n\n<b>How.</b> Press “Train” and choose a person. The lesson goes on while the game is closed. Then their aim grows by 1 and they go back to work.\n\n<b>Cost.</b> A lesson takes ammo and wood. One person can train once a day.\n\n<b>Next.</b> The higher the level of the range, the better the aim it teaches. Build a second one next to it and two people can train at once.
 ui.bunker.help.trade	<b>Why.</b> The trader swaps things you do not need for things you do.\n\n<b>How.</b> He comes on his own, through the blast door and the lift. While he is at the counter, a sign hangs over the post. Tap him or press “Trade”. You pay only with items from storage.\n\n<b>When.</b> The post card shows how long to wait. Missed him? He will come again.\n\n<b>Next.</b> Upgrade the post: the trader will come more often and bring more.
+ui.bunker.air.open	Radio
+ui.bunker.air.hint	Call for people, answer signals and decide who gets in. Free beds: {0}.
+ui.bunker.air.no_beds	No free beds, so nobody new can come in. Build or upgrade living quarters.
+ui.bunker.air.cast	Broadcast
+ui.bunker.air.price	Fuel: {0} per {1} h on air · in storage: {2}
+ui.bunker.air.on	Turn on
+ui.bunker.air.off	Turn off
+ui.bunker.air.signals	Signals
+ui.bunker.air.answer	Answer
+ui.bunker.air.listen	Listen
+ui.bunker.air.door	At the blast door
+ui.bunker.air.nobody	Nobody. Turn on the broadcast and people will find us.
+ui.bunker.air.guest	{0} · waits {1} more
+ui.bunker.air.signal	Signal caught: “{0}”
+ui.bunker.air.quiet	Quiet. Next signal in about {0}
+ui.bunker.air.calls	Calling for people, answer in {0}
+ui.bunker.air.silent	The broadcast is off
+ui.bunker.air.here	Signal!
+ui.bunker.air.at_door	Someone at the door!
+ui.bunker.air.came	{0} is waiting at the blast door. Decide in the radio room
+ui.bunker.air.caught	The radio room caught a signal: “{0}”
+ui.bunker.air.stopped	Out of fuel, the broadcast went off
+ui.bunker.air.waits	Waiting to be let in
+ui.bunker.air.grandpa	listening to the radio, signals come more often
+ui.bunker.up.air	Chance that someone answers the call: {0}% → {1}%. More kinds of signals
+ui.bunker.sleep.room	Beds here: {0} · in the whole bunker: {1} for {2} people
+ui.bunker.sleep.mats	Sleeping on mats: {0}. They need beds
+ui.bunker.sleep.free	Room for more people: {0}
+ui.bunker.sleep.left	{0} is leaving the bunker, life here is too hard
+ui.bunker.folk	{0} · people {1}, beds {2} · food for {3}, water for {4}
+ui.bunker.do.sleep	Sleeping
+ui.bunker.do.mat	Sleeping on a mat
+ui.bunker.probe.night	Make it night
+ui.bunker.probe.morning	Make it morning
+ui.bunker.help.radio	<b>Why.</b> The radio room calls people to us and picks up signals about survivors in trouble, caravans and caches.\n\n<b>Broadcast.</b> Press “Radio” and turn it on. It burns fuel, but people come to the blast door. A newcomer needs a free bed. Guests do not wait long.\n\n<b>Signals.</b> They come on their own. Answer in time, and the person you choose goes up and later returns with loot. Sometimes with a wound.\n\n<b>Grandpa.</b> While he has no job, he listens to the radio and signals come more often.
+ui.bunker.help.living	<b>Why.</b> At night everyone goes to sleep, and each person needs a bed. You can take in as many people as there are beds. The bunker holds thirty at most.\n\n<b>No bed left.</b> That person sleeps on a mat on the floor, and their mood is worse.\n\n<b>Making it better.</b> Level two has bunk beds, twice as many places. Living quarters side by side merge: the same number of beds, but mood grows faster.\n\n<b>Food and water.</b> People eat from storage on their own. With no food or water their mood drops, and they may leave.
 ui.bunker.do.plan	Thinking about what to build here

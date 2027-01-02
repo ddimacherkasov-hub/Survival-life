@@ -2405,7 +2405,14 @@ namespace SurvivalLife.EditorTools
         /// Окно «Эфир» (события вышки, 8.3) по центру: перехват сигнала, награда, ответ (основная кнопка, «не отвечать»),
         /// внизу «Закрыть». Открывается кнопкой на панели вышки и нажатием на плашку сверху.
         /// </summary>
-        private static void BuildRadioEventWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
+        private static void BuildRadioEventWindow(GameObject canvas, CampController camp, Font font, Sprite sprite) =>
+            BuildRadioEventWindow(canvas, camp.GetComponent<RadioEventController>(), font, sprite);
+
+        /// <summary>Такое же окно для бункера: открывают его из рубки связи.</summary>
+        internal static void BuildBunkerRadioWindow(GameObject canvas, RadioEventController radio) => BuildRadioEventWindow(canvas, radio,
+            Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"));
+
+        private static void BuildRadioEventWindow(GameObject canvas, RadioEventController radio, Font font, Sprite sprite)
         {
             GameObject window = CreateWindow(canvas.transform, "RadioEventWindow", sprite,
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(0.5f, 0.5f), 900f);
@@ -2439,7 +2446,7 @@ namespace SurvivalLife.EditorTools
             AddLayoutHeight(close.gameObject, 64f);
             window.SetActive(false);
 
-            canvas.AddComponent<RadioEventWindow>().SetupInEditor(camp.GetComponent<RadioEventController>(), window,
+            canvas.AddComponent<RadioEventWindow>().SetupInEditor(radio, window,
                 title, body, buttons, labels, close, closeLabel, canvas.GetComponent<QuestToast>());
         }
 

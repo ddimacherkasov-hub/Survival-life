@@ -27,6 +27,9 @@ namespace SurvivalLife.Camp
             climbing = on;
         }
 
+        /// <summary>Умеет сидеть? У деда рука-варежка, он слушает эфир стоя.</summary>
+        public bool Sits => Hands() != null;
+
         /// <summary>Сидит на табурете за столом, руки на столе.</summary>
         public void Seat(bool on)
         {

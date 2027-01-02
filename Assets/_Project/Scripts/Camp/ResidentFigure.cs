@@ -51,6 +51,10 @@ namespace SurvivalLife.Camp
         public Vector3 Barrel => muzzle.position;
         /// <summary>Стоит не на земле, а на столько выше: люлька крана.</summary>
         public float Raised { get; set; }
+        /// <summary>Во сколько раз меньше лёжа: ступни вытянуты, и в кровать обычной длины человек целиком не входит (бункер).</summary>
+        public float LyingSize { get; set; } = 1f;
+        /// <summary>Шаг в сторону, чтобы разойтись со встречным (бункер).</summary>
+        public Vector3 Aside { get; set; }
 
         /// <summary>Ночной бой: держит цель на мушке. false — ещё поднимает оружие; у модели без прицеливания (Shoots = false) не звать.</summary>
         public bool Aim()
@@ -202,7 +206,11 @@ namespace SurvivalLife.Camp
         {
             Vector3 position = transform.position;
             position.y = (onPost ? PostStep : Ground) + Raised;
-            look.SetPositionAndRotation(position, transform.rotation);
+            look.SetPositionAndRotation(position + Aside, transform.rotation);
+            if (lies)
+            {
+                look.localScale /= LyingSize;
+            }
             lies = false;
         }
 
@@ -215,7 +223,8 @@ namespace SurvivalLife.Camp
             }
             lies = true;
             Vector3 head = transform.up;
-            look.SetPositionAndRotation(transform.position + head * FeetOnBed + Vector3.up * (BedTop + BackThickness),
+            look.localScale *= LyingSize;
+            look.SetPositionAndRotation(transform.position + head * (FeetOnBed * LyingSize) + Vector3.up * (BedTop + BackThickness * LyingSize),
                 Quaternion.LookRotation(Vector3.up, head));
         }
     }

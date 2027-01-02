@@ -24,6 +24,8 @@ namespace SurvivalLife.Camp
         [Tooltip("3D-модели гостей; пусто — капсулы")]
         [SerializeField] private SurvivorLooks looks;
         [SerializeField] private float checkInterval = 1f;
+        [Tooltip("Бункер вместо лагеря: вместо вышки рубка связи, кровати в жилых отсеках")]
+        [SerializeField] private BunkerWork bunker;
 
         private readonly List<GameObject> markers = new List<GameObject>();
         private readonly List<SurvivorState> shown = new List<SurvivorState>();
@@ -43,6 +45,7 @@ namespace SurvivalLife.Camp
 
         private GameSession Session => GameSession.Instance;
         private CampState State => Session.Camp;
+        private float Faster => bunker != null ? bunker.Hurry : 1f; // проба бункера: часы спешат
         private SurvivorSettings Settings => survivors != null ? survivors.Settings : null;
 
         public bool IsOn => State.broadcastOn;
@@ -93,6 +96,10 @@ namespace SurvivalLife.Camp
         {
             get
             {
+                if (bunker != null)
+                {
+                    return bunker.RadioLevel;
+                }
                 if (camp == null)
                 {
                     return 0;
@@ -126,7 +133,7 @@ namespace SurvivalLife.Camp
                     return 0f;
                 }
                 long next = State.broadcastUtcTicks + IntervalTicks;
-                return Mathf.Max(0f, (float)((next - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+                return Mathf.Max(0f, (float)((next - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond)) * Faster;
             }
         }
 
@@ -143,7 +150,7 @@ namespace SurvivalLife.Camp
             }
         }
 
-        private long IntervalTicks => (long)(Settings.broadcastIntervalHours * TimeSpan.TicksPerHour);
+        private long IntervalTicks => (long)(Settings.broadcastIntervalHours * TimeSpan.TicksPerHour / Faster);
 
         public bool TurnOn()
         {
@@ -184,7 +191,7 @@ namespace SurvivalLife.Camp
         /// <summary>Досчитать сигналы до текущего момента (и офлайн), отпустить гостей, которые не дождались.</summary>
         public void Process()
         {
-            if (Settings == null)
+            if (Settings == null || bunker != null && bunker.ForShow)
             {
                 return;
             }
@@ -259,7 +266,7 @@ namespace SurvivalLife.Camp
 
         private bool ExpireVisitors(long nowTicks)
         {
-            long wait = (long)(Settings.visitorWaitHours * TimeSpan.TicksPerHour);
+            long wait = (long)(Settings.visitorWaitHours * TimeSpan.TicksPerHour / Faster);
             bool changed = false;
             for (int i = State.visitors.Count - 1; i >= 0; i--)
             {
@@ -282,7 +289,7 @@ namespace SurvivalLife.Camp
             {
                 return 0f;
             }
-            double passed = (DateTime.UtcNow.Ticks - visitor.arrivedUtcTicks) / (double)TimeSpan.TicksPerHour;
+            double passed = (DateTime.UtcNow.Ticks - visitor.arrivedUtcTicks) / (double)TimeSpan.TicksPerHour * Faster;
             return Mathf.Max(0f, Settings.visitorWaitHours - (float)passed);
         }
 
@@ -301,7 +308,7 @@ namespace SurvivalLife.Camp
         }
 
         public bool CanAccept(SurvivorState visitor) => visitor != null && State.visitors.Contains(visitor) &&
-                                                       IsHeroNearGate && survivors.FreeBeds > 0;
+                                                       (bunker != null || IsHeroNearGate) && survivors.FreeBeds > 0; // в бункере гермодверь открывают из рубки
 
         /// <summary>Принять гостя в лагерь (герой у ворот, есть кровать).</summary>
         public bool Accept(SurvivorState visitor)
@@ -387,7 +394,7 @@ namespace SurvivalLife.Camp
         /// <summary>Отладка: промотать время на N часов (сигналы и ожидание гостей).</summary>
         public void DebugSkipHours(float hours)
         {
-            long shift = (long)(hours * TimeSpan.TicksPerHour);
+            long shift = (long)(hours * TimeSpan.TicksPerHour / Faster);
             if (IsOn)
             {
                 State.broadcastUtcTicks -= shift;
@@ -400,6 +407,8 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
+        public void SetBunkerInEditor(BunkerWork work) => bunker = work;
+
         public void SetupInEditor(CampController controller, SurvivorController survivorController, Transform gatePoint,
             GameObject template)
         {

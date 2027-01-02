@@ -26,6 +26,8 @@ namespace SurvivalLife.Camp
         public GameObject rubble, cart;
         [Tooltip("Кирка: начало — верх рукояти")]
         public Mesh pick;
+        [Tooltip("Матрас: стелют на ночь тем, кому не хватило кровати")]
+        public Mesh mat;
         [Tooltip("Прозрачный, цвет из вершин: пыль")]
         public Material dust;
         [Tooltip("Вспышка выстрела в тире")]
