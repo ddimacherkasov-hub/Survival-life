@@ -25,6 +25,8 @@ namespace SurvivalLife.Visual
         private Turn rightTurn, leftTurn;
         private Transform magazine;
         private Transform slider;
+        private MeshFilter secondFrame; // второй узи: на время перезарядки он за ремнём
+        private Mesh secondBody;
         private float shotAt = -10f, slid; // когда выстрелил и насколько отведена подвижная часть (0..1)
         private Vector3 magScale = Vector3.one, magSeat;
         private Quaternion magTurn = Quaternion.identity;
@@ -83,8 +85,10 @@ namespace SurvivalLife.Visual
             Show(false);
             gun = held && weapon ? data.Of(weapon.Family) : null;
             magazine = slider = null;
+            secondFrame = null;
             fallStart = -1f;
             shotAt = -10f;
+            hiddenMagazine = false;
             if (gun == null) return false;
             FindMagazine(held);
             Show(true);
@@ -119,7 +123,12 @@ namespace SurvivalLife.Visual
                 magazine.gameObject.SetActive(false);
                 return;
             }
-            if (!magazine && split && gun.magazine) magazine = Detail(held, "Magazine", gun.magazine);
+            if (!magazine && (split || gun.ownMagazine) && gun.magazine)
+            {
+                magazine = Detail(held, "Magazine", gun.magazine);
+                if (gun.ownMagazine) magazine.GetComponent<MeshRenderer>().sharedMaterials = new[] { data.magazines };
+                hiddenMagazine = gun.magazineInside;
+            }
             if (!magazine) return;
             magSeat = magazine.localPosition;
             magTurn = magazine.localRotation;
@@ -174,7 +183,7 @@ namespace SurvivalLife.Visual
         {
             Vector3 up = Vector3.up;
             if (kick >= 1f) shotAt = Time.time;
-            float into = reload > 0f ? Ease(0f, 0.11f, reload) * (1f - Ease(0.86f, 1f, reload)) : 0f;
+            float into = Into(reload);
             HeroHandsData.Load load = gun.reload;
             float dip = load.dip * into;
             lowered *= 1f - into;
@@ -359,10 +368,10 @@ namespace SurvivalLife.Visual
             return true;
         }
 
-        private void LeftHand(Transform weapon, Vector3 side, Vector3 forward, float t)
+        private void LeftHand(Transform weapon, Vector3 side, Vector3 forward, float t, Pose? home = null)
         {
             HeroHandsData.Load load = gun.reload;
-            Pose hold = On(weapon, gun.hold.left);
+            Pose hold = home ?? On(weapon, gun.hold.left);
             if (gun.cycle == HeroHandsData.Cycle.Pump) hold.position -= weapon.forward * (gun.slide * slid);
             Vector3 holdPole = side * -.6f - Vector3.up;
             string id = gun.id;
@@ -463,6 +472,92 @@ namespace SurvivalLife.Visual
             MoveMagazine(t, dropAt, underAt);
         }
 
+        // ---------- Пистолет и узи ----------
+
+        private bool hiddenMagazine;
+
+        private static float Into(float reload) => reload > 0f ? Ease(0f, 0.11f, reload) * (1f - Ease(0.86f, 1f, reload)) : 0f;
+
+        /// <summary>Насколько пистолет опущен к груди: как в середине старой перезарядки, только держится всё время.</summary>
+        internal float Dip(float reload) => gun.reload.dip * Into(reload);
+
+        /// <summary>Пистолет в двух руках.</summary>
+        internal void PresentPistol(Transform weapon, Vector3 grip, Quaternion aim, Vector3 forward, Vector3 side, float reload)
+        {
+            float into = Into(reload);
+            HeroHandsData.Load load = gun.reload;
+            grip += (forward * load.fw + side * load.sd + Vector3.up * load.up) * into;
+            RightGun(weapon, grip, aim, side, into);
+            LeftHand(weapon, side, forward, reload);
+        }
+
+        private void RightGun(Transform weapon, Vector3 grip, Quaternion aim, Vector3 side, float into)
+        {
+            Vector3 wrist = grip + aim * Vector3.Lerp(gun.hold.right.p, gun.reload.right.p, into);
+            Place(rightArm, wrist, aim * Quaternion.Slerp(gun.hold.right.q, gun.reload.right.q, into), side * .5f - Vector3.up, rightTurn);
+            weapon.SetPositionAndRotation(grip + rightArm.hand.position - wrist, aim);
+            Fingers(right, gun.id, gun.id + "_r", into);
+        }
+
+        /// <summary>Два узи. На перезарядку левый уходит за ремень, правый заряжает левая рука.</summary>
+        internal void PresentPair(Transform rightGun, Transform leftGun, Vector3 rightGrip, Quaternion rightAim,
+            Vector3 leftGrip, Quaternion leftAim, Vector3 loadGrip, Quaternion loadAim, Vector3 forward, Vector3 side, float t)
+        {
+            const float Away = .15f, Back = .85f;
+            float into = Into(t);
+            HeroHandsData.Load load = gun.reload;
+            loadGrip += forward * load.fw + side * load.sd + Vector3.up * load.up;
+            RightGun(rightGun, Vector3.Lerp(rightGrip, loadGrip, into), Quaternion.Slerp(rightAim, loadAim, into), side, into);
+
+            Pose belt = On(hips, gun.belt), free = new Pose(leftGrip, leftAim);
+            bool belted = t > Away && t < Back;
+            Belt(leftGun, belted);
+            if (belted)
+            {
+                leftGun.SetPositionAndRotation(belt.position, belt.rotation);
+                Pose home = new Pose(belt.position + belt.rotation * gun.hold.left.p, belt.rotation * gun.hold.left.q);
+                LeftHand(rightGun, side, forward, Mathf.Clamp(Mathf.InverseLerp(Away, Back, t), .001f, 1f), home);
+                return;
+            }
+            float q = t <= 0f ? 0f : t < .5f ? Ease(0f, Away, t) : 1f - Ease(Back, 1f, t);
+            Pose place = Mix(free, belt, q);
+            place.position += (forward * .10f - side * .06f) * Mathf.Sin(Mathf.PI * q); // дугой, мимо живота
+            Vector3 wrist = place.position + place.rotation * gun.hold.left.p;
+            Place(leftArm, wrist, place.rotation * gun.hold.left.q, Vector3.Lerp(side * -.5f - Vector3.up, side * -.9f - Vector3.up * .5f, q), leftTurn);
+            leftGun.SetPositionAndRotation(place.position + leftArm.hand.position - wrist, place.rotation);
+            Fingers(left, gun.id, null, 0f);
+            Open(false);
+            Seat();
+        }
+
+        private void Belt(Transform leftGun, bool on)
+        {
+            if (!gun.beltBody) return;
+            if (!secondFrame)
+            {
+                if (!on || !leftGun.TryGetComponent(out secondFrame)) return;
+                secondBody = secondFrame.sharedMesh;
+            }
+            Mesh look = on ? gun.beltBody : secondBody;
+            if (secondFrame.sharedMesh != look) secondFrame.sharedMesh = look;
+        }
+
+        /// <summary>Клип бега забрал часть позы: стволы идут за кистями. <paramref name="hold"/>: 0 — левая рука пистолет не держит.</summary>
+        internal void Follow(Transform rightGun, Transform leftGun, float hold)
+        {
+            rightTurn.Settle(rightArm);
+            leftTurn.Settle(leftArm);
+            Stick(rightArm.hand, rightGun, gun.hold.right);
+            if (leftGun) Stick(leftArm.hand, leftGun, gun.hold.left);
+            else if (hold < 1f) Fingers(left, "open", gun.id, hold);
+        }
+
+        private static void Stick(Transform hand, Transform weapon, HeroHandsData.Place place)
+        {
+            Quaternion aim = hand.rotation * Quaternion.Inverse(place.q);
+            weapon.SetPositionAndRotation(hand.position - aim * place.p, aim);
+        }
+
         private HeroHandsData.Place magNow; // как магазин сейчас лежит в кисти
 
         /// <summary>Путь магазина «Осы»: 0 — за прицелом, 1 — на месте. Заодно запоминает, как он лежит в кисти.</summary>
@@ -534,7 +629,7 @@ namespace SurvivalLife.Visual
                 magazine.gameObject.SetActive(false);
                 return;
             }
-            if (!magazine.gameObject.activeSelf) magazine.gameObject.SetActive(true);
+            if (magazine.gameObject.activeSelf == hiddenMagazine) magazine.gameObject.SetActive(!hiddenMagazine);
             magazine.localPosition = magSeat;
             magazine.localRotation = magTurn;
             magazine.localScale = magScale;
@@ -596,6 +691,13 @@ namespace SurvivalLife.Visual
                 angle = Mathf.DeltaAngle(0f, angle);
                 arm.lower.rotation = Quaternion.AngleAxis(angle * .5f, low * axis) * arm.lower.rotation;
                 arm.hand.rotation = turn;
+                Settle(arm);
+            }
+
+            /// <summary>Вспомогательная кость запястья — на полпути между предплечьем и кистью.</summary>
+            public void Settle(SidearmPose.Arm arm)
+            {
+                Quaternion turn = arm.hand.rotation;
                 Quaternion straight = arm.lower.rotation * Quaternion.Inverse(lower) * hand;
                 wrist.SetPositionAndRotation(arm.hand.position, Quaternion.Slerp(straight, turn, .5f));
                 wrist.localScale = arm.hand.localScale;
