@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33d2f3699afc40cbba0991feadd08964, type: 3}
+  m_Name: BunkerKit
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BunkerKit
+  rooms:
+  - kind: empty
+    level: 1
+    prefab: {fileID: 3943816300392287929, guid: 578124993798f34448f144e3dab74585, type: 3}
+  - kind: storage
+    level: 1
+    prefab: {fileID: 8598717156864144399, guid: 10ebaa4fd10eded469f1e8f855413933, type: 3}
+  - kind: storage
+    level: 2
+    prefab: {fileID: 8592645647968509946, guid: f04dc6e52ac47f342bcd4971ad99d64c, type: 3}
+  - kind: garden
+    level: 1
+    prefab: {fileID: 1973612100965597312, guid: 5f14f02023e10d241b175566eb6c0328, type: 3}
+  - kind: garden
+    level: 2
+    prefab: {fileID: 8507889793023574590, guid: cb352de532e26b543b28838573c9fcc6, type: 3}
+  - kind: command
+    level: 1
+    prefab: {fileID: 8559795978526342393, guid: 6e389500f8de6e84b9097d2fd320f936, type: 3}
+  - kind: living
+    level: 1
+    prefab: {fileID: 1196622506382456542, guid: 1d1dfe7aec085e3449cafb839885976f, type: 3}
+  - kind: water
+    level: 1
+    prefab: {fileID: 1641687571132612716, guid: fd60aeaf0bae5c7488b70dd618d2d3ad, type: 3}
+  - kind: water
+    level: 2
+    prefab: {fileID: 7599404590296331963, guid: 1ffbac6783e9e4948926505c00643492, type: 3}
+  - kind: workshop
+    level: 1
+    prefab: {fileID: 2407818148087566616, guid: d752515696300ea41931b71b884431a9, type: 3}
+  rock: {fileID: 2100000, guid: 5a96c950cb3647f4a8c94b587eaee1fc, type: 2}
+  concrete: {fileID: 2100000, guid: 6ae70cf577c1e6346ab66fc4b8d2ec51, type: 2}
+  plain: {fileID: 2100000, guid: 916b2b060ee4f5343b078ffe961525dd, type: 2}
+  rubble: {fileID: 8488543110816527041, guid: 832827fe06d15ae4f9b5b597aac84a35, type: 3}
+  cart: {fileID: 3367359285702248925, guid: 4d5f836187a11344d8107e5bf267fc58, type: 3}

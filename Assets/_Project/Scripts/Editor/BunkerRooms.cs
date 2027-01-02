@@ -2,43 +2,97 @@ using System.Collections.Generic;
 using SurvivalLife.Camp;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
+using static SurvivalLife.Camp.BunkerSize;
 
 namespace SurvivalLife.EditorTools
 {
     /// <summary>
-    /// Комнаты пробы бункера: бетонная коробка без передней стены и обстановка. Мебель — готовые модели Дома, свалки и этажей
-    /// «Карьера-4»; грядки под лампами и наковальня собраны кодом (<see cref="SlabMesh"/>).
+    /// Комнаты бункера: бетонная коробка без передней стены и обстановка, каждая — отдельный префаб (<see cref="BunkerRoomView"/>).
+    /// Мебель — готовые модели Дома, свалки и рейдов; грядки под лампами, баки, карта и трубы собраны кодом (<see cref="SlabMesh"/>).
+    /// Новая комната или уровень — строка в <see cref="BunkerList"/> и обстановка в Furnish.
     /// </summary>
     public static partial class PrototypeSceneBuilder
     {
+        /// <summary>Какие комнаты есть и каких уровней. id вида — id постройки, где она есть: пойдут в сохранение, не менять.</summary>
+        private static readonly (string kind, int levels)[] BunkerList =
+        {
+            ("empty", 1), ("storage", 2), ("garden", 2), ("command", 1), ("living", 1), ("water", 2), ("workshop", 1),
+        };
+
+        [MenuItem("Survival Life/Bunker/Build Rooms (комнаты бункера)")]
+        public static void BuildBunkerRoomsMenu() => BuildBunkerRooms();
+
+        private static BunkerKit BuildBunkerRooms()
+        {
+            foreach (string folder in new[] { BunkerFolder, BunkerRoomFolder, "Assets/_Project/Data/Bunker/" })
+                if (!AssetDatabase.IsValidFolder(folder.TrimEnd('/')))
+                    AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(folder.TrimEnd('/')), System.IO.Path.GetFileName(folder.TrimEnd('/')));
+            var kit = AssetDatabase.LoadAssetAtPath<BunkerKit>(BunkerKitPath);
+            if (!kit)
+            {
+                kit = ScriptableObject.CreateInstance<BunkerKit>();
+                AssetDatabase.CreateAsset(kit, BunkerKitPath);
+            }
+            kit.rock = BunkerMaterial("M_BunkerRock", JunkGroundFolder + "Earth.png");
+            kit.concrete = BunkerMaterial("M_BunkerConcrete", LabFolder + "Bunker.png");
+            kit.plain = BunkerMaterial("M_BunkerPlain", null);
+            kit.rubble = AssetDatabase.LoadAssetAtPath<GameObject>(PropsFolder + "Military/Rubble.prefab");
+            kit.cart = AssetDatabase.LoadAssetAtPath<GameObject>(PropsFolder + "Works/Bin.prefab");
+            kit.rooms.Clear();
+            var bench = new GameObject("Bench").transform; // верстак: здесь комнаты собираются перед записью в префаб
+            var site = new WorksSite { Title = "Бункер", Environment = bench, Root = bench, Solids = bench };
+            var things = new LabThings(site);
+            foreach (var (kind, levels) in BunkerList)
+                for (int level = 1; level <= levels; level++)
+                {
+                    var place = new GameObject(kind + "_" + level).transform;
+                    place.SetParent(bench, false);
+                    var view = place.gameObject.AddComponent<BunkerRoomView>();
+                    new BunkerFit { Kind = kind, Level = level, Place = place, Site = site, Things = things, View = view }.Build();
+                    GameObject prefab = PrefabUtility.SaveAsPrefabAsset(place.gameObject, BunkerRoomFolder + "Room_" + kind + "_" + level + ".prefab");
+                    kit.rooms.Add(new BunkerKit.Room { kind = kind, level = level, prefab = prefab.GetComponent<BunkerRoomView>() });
+                }
+            Object.DestroyImmediate(bench.gameObject);
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Survival Life] Комнаты бункера собраны: " + kit.rooms.Count + ".");
+            return kit;
+        }
+
         private sealed class BunkerFit
         {
-            public BunkerRoom Room;
+            public string Kind;
+            public int Level;
             public Transform Place;
             public WorksSite Site;
             public LabThings Things;
-            public BunkerProbe.Stage Stage;
+            public BunkerRoomView View;
 
-            private const float Half = RoomW * 0.5f;
             private Color wall, floor, lamp;
             private float power = 1f;
 
-            public void Build(string stage)
+            public void Build()
             {
-                switch (Room.Kind)
+                switch (Kind)
                 {
                     case "workshop": wall = Rgb(0.66f, 0.75f, 0.80f); floor = Rgb(0.62f, 0.62f, 0.62f); lamp = Rgb(1f, 0.93f, 0.80f); break;
                     case "living": wall = Rgb(0.90f, 0.78f, 0.62f); floor = Rgb(0.76f, 0.60f, 0.46f); lamp = Rgb(1f, 0.84f, 0.60f); break;
                     case "garden": wall = Rgb(0.68f, 0.80f, 0.66f); floor = Rgb(0.60f, 0.63f, 0.60f); lamp = Rgb(1f, 0.86f, 0.94f); break;
+                    case "storage": wall = Rgb(0.76f, 0.72f, 0.64f); floor = Rgb(0.60f, 0.58f, 0.54f); lamp = Rgb(1f, 0.90f, 0.72f); break;
+                    case "command": wall = Rgb(0.70f, 0.72f, 0.52f); floor = Rgb(0.66f, 0.54f, 0.42f); lamp = Rgb(1f, 0.88f, 0.66f); break;
+                    case "water": wall = Rgb(0.56f, 0.76f, 0.86f); floor = Rgb(0.52f, 0.60f, 0.64f); lamp = Rgb(0.86f, 0.96f, 1f); break;
                     default: wall = Rgb(0.42f, 0.41f, 0.39f); floor = Rgb(0.36f, 0.35f, 0.33f); lamp = Rgb(0.62f, 0.70f, 0.80f); power = 0.34f; break;
                 }
+                View.title = Name;
                 Shell();
-                switch (Room.Kind)
+                switch (Kind)
                 {
                     case "workshop": Workshop(); break;
                     case "living": Living(); break;
                     case "garden": Garden(); break;
+                    case "storage": Storage(); break;
+                    case "command": Command(); break;
+                    case "water": Water(); break;
                     default: Empty(); break;
                 }
                 if (power > 0.5f)
@@ -52,10 +106,9 @@ namespace SurvivalLife.EditorTools
                     light.color = lamp;
                     light.shadows = LightShadows.None;
                 }
-                Stage.signs.Add(new BunkerProbe.Sign { key = Name, at = Place.position + new Vector3(-Half + 0.12f, RoomH + RoomSlab * 0.5f, 0f) });
             }
 
-            private string Name => Room.Kind == "workshop" ? "building.workshop.name" : "ui.bunker.room." + Room.Kind;
+            private string Name => Kind == "workshop" || Kind == "storage" ? "building." + Kind + ".name" : "ui.bunker.room." + Kind;
 
             private Color Lit(Vector3 p, Vector3 n)
             {
@@ -73,10 +126,12 @@ namespace SurvivalLife.EditorTools
                 return Color.Lerp(Color.white, lamp, 0.55f) * (sum * Mathf.Lerp(0.9f, 2.1f, power)); // картинка бетона тёмная
             }
 
-            /// <summary>Стены, пол и потолок; проёмы к лифту и к соседям открыты спереди, чтобы было видно, как люди проходят.</summary>
+            /// <summary>Пол, потолок и задняя стена одним куском; боковые стены и заглушки проёмов отдельно: сосед может появиться позже.</summary>
             private void Shell()
             {
-                var s = new BunkerShell { Light = Lit, Tile = 5f };
+                Material concrete = BunkerMaterial("M_BunkerConcrete", LabFolder + "Bunker.png");
+                BunkerMesh New() => new BunkerMesh { Light = Lit, Tile = 5f };
+                BunkerMesh s = New();
                 Color ceiling = Color.Lerp(wall, Rgb(0.45f, 0.45f, 0.44f), 0.6f), low = wall * 0.70f, trim = Rgb(0.30f, 0.29f, 0.28f);
                 low.a = 1f;
                 Vector3 X = Vector3.right, Y = Vector3.up, Z = Vector3.forward;
@@ -85,66 +140,34 @@ namespace SurvivalLife.EditorTools
                 s.Panel(new Vector3(-Half, 1.15f, RoomD), X * RoomW, Y * (RoomH - 1.15f), Vector3.back, wall);
                 s.Panel(new Vector3(-Half, 0f, RoomD), X * RoomW, Y * 1.1f, Vector3.back, low);
                 s.Box(new Vector3(-Half, 1.1f, RoomD - 0.05f), new Vector3(Half, 1.16f, RoomD), trim);
-                foreach (float side in new[] { -1f, 1f })
-                {
-                    bool open = !(Room.Last && side == Mathf.Sign(Room.Column));
-                    Vector3 inward = new Vector3(-side, 0f, 0f);
-                    float from = open ? DoorZ : 0f;
-                    s.Panel(new Vector3(side * Half, 1.1f, from), Z * (RoomD - from), Y * (RoomH - 1.1f), inward, wall);
-                    s.Panel(new Vector3(side * Half, 0f, from), Z * (RoomD - from), Y * 1.1f, inward, low);
-                    if (open)
-                        s.Panel(new Vector3(side * Half, DoorH, 0f), Z * DoorZ, Y * (RoomH - DoorH), inward, wall);
-                }
                 foreach (float x in new[] { -3.3f, 0f, 3.3f }) // балки под потолком
                     s.Box(new Vector3(x - 0.13f, RoomH - 0.20f, 0.02f), new Vector3(x + 0.13f, RoomH, RoomD), ceiling * 0.85f);
-                string id = Room.Kind + (Room.Last ? Room.Column > 0 ? "_R" : "_L" : "");
-                s.Place(Place, "Shell", "Room_" + id, BunkerMaterial("M_BunkerConcrete", LabFolder + "Bunker.png"));
-
-                // Срез перекрытий и стен: светлее породы, как на чертеже
-                var cut = new BunkerShell { Tile = 5f, Cell = 1f };
-                cut.Light = (p, n) => Color.white * (n.y > 0.5f ? 1.7f : n.y < -0.5f ? 0.7f : Mathf.Abs(n.x) > 0.5f ? 1.1f : 1.75f);
-                Color slab = Rgb(0.58f, 0.57f, 0.54f);
-                float inner = -Mathf.Sign(Room.Column); // к лифту
-                float x0 = -Half - (inner < 0f ? RoomWall : 0f), x1 = Half + (inner > 0f ? RoomWall : 0f);
-                if (Room.Last)
-                    if (inner < 0f) x1 += RoomWall; else x0 -= RoomWall;
-                cut.Panel(new Vector3(x0, RoomH, 0f), X * (x1 - x0), Y * RoomSlab, Vector3.back, slab);
-                cut.Panel(new Vector3(x0, -RoomSlab, 0f), X * (x1 - x0), Y * RoomSlab, Vector3.back, slab);
-                cut.Box(new Vector3(x0, -0.07f, -0.05f), new Vector3(x1, 0f, 0.02f), Rgb(0.34f, 0.33f, 0.32f));
+                s.Put(Place, "Shell", "Shell_" + Kind, concrete);
                 foreach (float side in new[] { -1f, 1f })
                 {
-                    bool outer = Room.Last && side != inner;
-                    if (side != inner && !outer)
-                        continue; // стену рисует сосед
-                    float a = side > 0f ? Half : -Half - RoomWall;
-                    float bottom = outer ? 0f : DoorH;
-                    cut.Panel(new Vector3(a, bottom, 0f), X * RoomWall, Y * (RoomH - bottom), Vector3.back, slab);
-                    if (outer)
-                        continue;
-                    cut.Panel(new Vector3(a, 0f, 0f), X * RoomWall, Z * DoorZ, Vector3.up, slab * 0.8f);
-                    cut.Panel(new Vector3(a, DoorH, 0f), X * RoomWall, Z * DoorZ, Vector3.down, slab);
-                    cut.Panel(new Vector3(a, 0f, DoorZ), X * RoomWall, Y * DoorH, Vector3.back, slab * 0.62f);
-                    // Рама проёма
-                    Color frame = Rgb(0.86f, 0.62f, 0.18f);
-                    cut.Box(new Vector3(a - 0.04f, DoorH - 0.12f, -0.04f), new Vector3(a + RoomWall + 0.04f, DoorH, DoorZ), frame);
-                    cut.Box(new Vector3(a - 0.04f, 0f, DoorZ - 0.10f), new Vector3(a + RoomWall + 0.04f, DoorH, DoorZ + 0.01f), Rgb(0.34f, 0.34f, 0.34f));
-                    cut.Box(new Vector3(side > 0f ? a - 0.05f : a + RoomWall - 0.07f, 0f, DoorZ - 0.13f), new Vector3(side > 0f ? a + 0.07f : a + RoomWall + 0.05f, DoorH, DoorZ), frame);
-                    if (Mathf.Abs(Room.Column) == 1)
-                        cut.Panel(new Vector3(a + (side > 0f ? RoomWall : 0f), DoorH, 0f), Z * 3f, Y * (RoomStorey - DoorH), Vector3.right * side, slab * 1.1f); // со стороны шахты
+                    Vector3 inward = new Vector3(-side, 0f, 0f);
+                    string mark = side < 0f ? "_L" : "_R";
+                    BunkerMesh w = New(), plug = New();
+                    w.Panel(new Vector3(side * Half, 1.1f, DoorZ), Z * (RoomD - DoorZ), Y * (RoomH - 1.1f), inward, wall);
+                    w.Panel(new Vector3(side * Half, 0f, DoorZ), Z * (RoomD - DoorZ), Y * 1.1f, inward, low);
+                    w.Panel(new Vector3(side * Half, DoorH, 0f), Z * DoorZ, Y * (RoomH - DoorH), inward, wall);
+                    plug.Panel(new Vector3(side * Half, 1.1f, 0f), Z * DoorZ, Y * (DoorH - 1.1f), inward, wall);
+                    plug.Panel(new Vector3(side * Half, 0f, 0f), Z * DoorZ, Y * 1.1f, inward, low);
+                    GameObject a = w.Put(Place, "Wall" + mark, "Wall_" + Kind + mark, concrete), b = plug.Put(Place, "Plug" + mark, "Plug_" + Kind + mark, concrete);
+                    if (side < 0f)
+                        (View.leftWall, View.leftPlug) = (a, b);
+                    else
+                        (View.rightWall, View.rightPlug) = (a, b);
                 }
-                cut.Place(Place, "Cut", "Cut_" + (Room.Last ? "Last" : "Mid") + (Room.Column > 0 ? "_R" : "_L"), BunkerMaterial("M_BunkerConcrete", LabFolder + "Bunker.png"));
                 foreach (float x in new[] { -2.1f, 2.1f })
-                {
-                    Renderer bulb = MilBulb(Place, new Vector3(x, RoomH - 0.26f, 2.1f), new Vector3(1.5f, 0.10f, 0.24f), power > 0.5f ? MilLampOn : MilLampOff);
-                    bulb.gameObject.isStatic = true;
-                }
+                    MilBulb(Place, new Vector3(x, RoomH - 0.26f, 2.1f), new Vector3(1.5f, 0.10f, 0.24f), power > 0.5f ? MilLampOn : MilLampOff);
             }
 
             // ---------- Обстановка ----------
 
-            private void Spot(float x, float z, float yaw, BunkerPose pose, string doing, string trade = "") => Stage.spots.Add(new BunkerSpot
+            private void Spot(float x, float z, float yaw, BunkerPose pose, string doing, string trade = "") => View.spots.Add(new BunkerSpot
             {
-                At = Place.position + new Vector3(x, 0f, z), Yaw = yaw, Floor = Room.Floor, Pose = pose, RoomKey = Name, DoingKey = "ui.bunker.do." + doing, Trade = trade,
+                At = new Vector3(x, 0f, z), Yaw = yaw, Pose = pose, RoomKey = Name, DoingKey = "ui.bunker.do." + doing, Trade = trade,
             });
 
             /// <summary>Готовая модель: середина по x, спиной к задней стене с зазором gap. Возвращает верх модели.</summary>
@@ -196,26 +219,93 @@ namespace SurvivalLife.EditorTools
                 Spot(2.1f, 1.9f, 20f, BunkerPose.Stand, "look");
             }
 
+            /// <summary>Модели вдоль задней стены с равными промежутками: «id», «id@поворот», «id*размер».</summary>
+            private void Row(params string[] ids)
+            {
+                var items = new List<(string id, float yaw, float scale, float width)>();
+                float used = 0f;
+                foreach (string line in ids)
+                {
+                    string[] size = line.Split('*'), turn = size[0].Split('@');
+                    float yaw = turn.Length > 1 ? float.Parse(turn[1]) : 180f, scale = size.Length > 1 ? float.Parse(size[1], System.Globalization.CultureInfo.InvariantCulture) : 1f;
+                    float width = Turned(Site.Size(turn[0]), yaw, scale).size.x;
+                    items.Add((turn[0], yaw, scale, width));
+                    used += width;
+                }
+                float gap = (RoomW - 0.2f - used) / (items.Count + 1), x = -Half + 0.1f + gap;
+                if (gap < 0f)
+                    Debug.LogError("[Бункер] Комната " + Kind + " " + Level + ": мебель шире комнаты на " + (used - RoomW).ToString("0.0") + " м.");
+                foreach (var (id, yaw, scale, width) in items)
+                {
+                    Prop(id, x + width * 0.5f, 0.12f, yaw, 0f, scale);
+                    x += width + gap;
+                }
+            }
+
+            private void Storage()
+            {
+                if (Level == 1)
+                    Row("JunkOffice/Shelves", "MeatPlant/Pallets_A", "Quarry/Sacks");
+                else
+                {
+                    Row("JunkOffice/Shelves*0.95", "MeatPlant/Rack_A");
+                    Prop("Quarry/Sacks", -2.9f, 1.55f, 165f);
+                }
+                Spot(-1.1f, 2.3f, 10f, BunkerPose.Stand, "sort");
+                Spot(1.7f, 2.0f, -15f, BunkerPose.Stand, "sort");
+            }
+
+            /// <summary>Командный пункт вместо Дома деда и Штаба: карта, стол и две кровати.</summary>
+            private void Command()
+            {
+                Prop("MeatPlant/Desk", -2.2f, 0.25f);
+                Made("WallMap", -1.9f, RoomD - 0.06f, 0f, 1.62f);
+                Prop("Military/FootLocker", 0.1f, 0.12f);
+                Prop("Rooms/furn_bed_a", 1.55f, 0.1f);
+                Prop("Rooms/furn_bed_b", 3.15f, 0.1f);
+                Spot(-0.55f, 2.6f, -40f, BunkerPose.Stand, "map");
+                Spot(-3.1f, 2.2f, 30f, BunkerPose.Stand, "map");
+                Spot(0.9f, 1.4f, 170f, BunkerPose.Stand, "rest");
+            }
+
             private void Living()
             {
-                Prop("Rooms/furn_bed_a", -2.45f, 0.2f, 90f);
-                Thing("Sofa", 0.75f, 0.15f);
-                Thing("Tv", 3.05f, 1.3f, 60f);
-                Thing("Rug", 1.0f, 1.7f);
-                Prop("Rooms/furn_shelves", 2.6f, 0.05f);
-                Spot(0.1f, 2.35f, 150f, BunkerPose.Stand, "rest");
-                Spot(1.6f, 2.2f, 215f, BunkerPose.Stand, "rest");
-                Spot(-1.0f, 2.2f, 160f, BunkerPose.Heal, "heal", "infirmary");
+                Row("Rooms/furn_bed_a", "Rooms/furn_bed_b", "Rooms/furn_stove", "Rooms/furn_shelves", "Rooms/furn_bed_a");
+                Thing("Rug", 0.4f, 1.95f);
+                Spot(0.1f, 1.7f, 150f, BunkerPose.Stand, "rest");
+                Spot(1.6f, 1.5f, 215f, BunkerPose.Stand, "rest");
+                Spot(-1.6f, 1.5f, 160f, BunkerPose.Heal, "heal", "infirmary");
             }
 
             private void Garden()
             {
                 Made("GrowRack", -2.35f, 3.75f, 0f);
-                Made("GrowRack", 0.35f, 3.75f, 0f);
+                if (Level > 1)
+                {
+                    Made("GrowRack", 0.35f, 3.75f, 0f);
+                    Made("GrowBed", -1.2f, 2.35f, 0f);
+                }
+                else
+                    Prop("Quarry/Sacks", 0.4f, 0.3f);
                 Made("WaterTank", 2.95f, 3.7f, 0f);
-                Made("GrowBed", -1.2f, 2.35f, 0f);
-                Spot(0.75f, 2.1f, -80f, BunkerPose.Dig, "dig", "garden");
+                Spot(0.75f, 2.1f, -80f, Level > 1 ? BunkerPose.Dig : BunkerPose.Stand, Level > 1 ? "dig" : "water", "garden");
                 Spot(2.3f, 2.2f, 30f, BunkerPose.Stand, "water");
+            }
+
+            private void Water()
+            {
+                if (Level == 1)
+                    Row("Quarry/WaterTank*0.9", "Quarry/WashStand", "OilDepot/PipeValve");
+                else
+                {
+                    Made("WaterTank", -3.0f, 3.75f, 0f);
+                    Made("WaterTank", -1.45f, 3.75f, 0f);
+                    Thing("PipeStand", 0.75f, 0.15f);
+                    Prop("Quarry/WashStand", 2.95f, 0.15f, 180f, 0f, 0.75f);
+                }
+                Made("WallPipes", 0f, RoomD - 0.25f, 0f, 2.55f);
+                Spot(-0.35f, 2.3f, 20f, BunkerPose.Stand, "water");
+                Spot(2.2f, 2.3f, 15f, BunkerPose.Stand, "water");
             }
 
             private void Empty()
@@ -227,14 +317,14 @@ namespace SurvivalLife.EditorTools
 
             // ---------- Чего среди моделей нет ----------
 
-            private void Made(string id, float x, float z, float yaw)
+            private void Made(string id, float x, float z, float yaw, float y = 0f)
             {
                 Mesh mesh = Shape(id).Save(BunkerFolder + id + ".asset");
                 GameObject go = LabModel(Place, id, mesh, BunkerMaterial("M_BunkerPlain", null));
-                go.transform.localPosition = new Vector3(x, 0f, z);
+                go.transform.localPosition = new Vector3(x, y, z);
                 go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 Vector3 size = mesh.bounds.size;
-                Shadow(x, z, size, 0f);
+                Shadow(x, z, size, y);
             }
 
             private static SlabMesh Shape(string id)
@@ -330,6 +420,34 @@ namespace SurvivalLife.EditorTools
                         B(dark, -0.7f, 0f, -0.7f, 0.7f, 0.12f, 0.7f);
                         T(steel, 0.05f, new Vector3(-0.3f, 0.3f, -0.5f), new Vector3(-0.3f, 0.3f, -0.8f), new Vector3(-0.3f, 0.18f, -0.85f));
                         T(steel, 0.05f, new Vector3(0f, 1.85f, 0f), new Vector3(0f, 2.5f, 0.1f), new Vector3(-1.2f, 2.55f, 0.3f));
+                        break;
+                    case "WallMap": // карта округи: рамка, дороги, лес и красные флажки
+                        B(wood, -1.45f, 0f, -0.03f, 1.45f, 1.45f, 0.05f);
+                        B(Rgb(0.80f, 0.74f, 0.56f), -1.37f, 0.08f, -0.045f, 1.37f, 1.37f, -0.02f);
+                        foreach (var (x0, y0, x1, y1, tint) in new[]
+                        {
+                            (-1.25f, 0.85f, -0.60f, 1.28f, Rgb(0.44f, 0.58f, 0.32f)), (-0.20f, 0.95f, 0.35f, 1.30f, Rgb(0.50f, 0.62f, 0.36f)), (0.55f, 0.16f, 1.28f, 0.50f, Rgb(0.44f, 0.58f, 0.32f)),
+                            (0.85f, 0.70f, 1.30f, 1.25f, Rgb(0.36f, 0.56f, 0.70f)), (-1.28f, 0.16f, -0.95f, 0.45f, Rgb(0.62f, 0.56f, 0.48f)), (-0.25f, 0.30f, 0.15f, 0.55f, Rgb(0.62f, 0.56f, 0.48f)),
+                        })
+                            B(tint, x0, y0, -0.05f, x1, y1, -0.04f);
+                        B(dark, -1.30f, 0.62f, -0.055f, 1.30f, 0.66f, -0.04f);
+                        B(dark, -0.48f, 0.12f, -0.055f, -0.44f, 1.32f, -0.04f);
+                        B(dark, 0.42f, 0.64f, -0.055f, 0.46f, 1.30f, -0.04f);
+                        foreach (var (x, y) in new[] { (-0.46f, 0.64f), (-1.10f, 0.30f), (-0.90f, 1.05f), (0.10f, 1.10f), (0.44f, 0.90f), (-0.05f, 0.42f), (1.00f, 0.34f), (1.05f, 0.98f) })
+                        {
+                            B(dark, x - 0.008f, y, -0.10f, x + 0.008f, y + 0.17f, -0.08f);
+                            B(Rgb(0.84f, 0.16f, 0.10f), x, y + 0.08f, -0.11f, x + 0.13f, y + 0.17f, -0.08f);
+                        }
+                        break;
+                    case "WallPipes": // трубы под потолком вдоль всей стены
+                        foreach (var (y, r, tint) in new[] { (0.42f, 0.09f, Rgb(0.30f, 0.52f, 0.68f)), (0.12f, 0.06f, steel) })
+                        {
+                            T(tint, r, new Vector3(-3.95f, y, 0f), new Vector3(3.95f, y, 0f));
+                            for (float x = -3.2f; x < 3.5f; x += 1.6f)
+                                T(dark, r + 0.025f, new Vector3(x - 0.05f, y, 0f), new Vector3(x + 0.05f, y, 0f));
+                        }
+                        foreach (float x in new[] { -3.0f, -1.45f })
+                            T(Rgb(0.30f, 0.52f, 0.68f), 0.06f, new Vector3(x, 0.42f, -0.05f), new Vector3(x, -0.72f, -0.35f));
                         break;
                     case "Anvil":
                         T(wood, 0.26f, Vector3.zero, new Vector3(0f, 0.52f, 0f));

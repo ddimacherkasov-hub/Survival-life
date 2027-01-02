@@ -3498,7 +3498,7 @@ ui.interior.max_count	Mehr davon brauchst du nicht: schon aufgestellt.
 ui.base.heating_label	{0} · {1}
 ui.bunker.hint	Ziehen zum Verschieben, zwei Finger oder Mausrad zum Zoomen, Doppeltippen zeigt einen Raum groß, Person antippen zeigt, wer es ist
 ui.bunker.all	Ganze Basis
-ui.bunker.three	Drei Räume
+ui.bunker.three	Ebene −1
 ui.bunker.rate	Bilder pro Sekunde: {0}, schlechtester Moment {1}
 ui.bunker.waits	Wartet auf den Aufzug
 ui.bunker.rides	Fährt Aufzug
@@ -3512,4 +3512,8 @@ ui.bunker.do.rest	Ruht sich aus
 ui.bunker.do.heal	Bereitet Verbände vor
 ui.bunker.do.dig	Lockert das Beet
 ui.bunker.do.water	Prüft das Wasser
+ui.bunker.room.command	Kommandoposten
+ui.bunker.room.water	Wasseraufbereitung
+ui.bunker.do.sort	Sortiert Kisten
+ui.bunker.do.map	Studiert die Karte
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

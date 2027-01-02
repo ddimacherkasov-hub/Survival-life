@@ -60,12 +60,14 @@ namespace SurvivalLife.UI
             back.performed += _ => { if (chosen != null) Choose(null); else Leave(); };
             back.Enable();
             probe.Changed += Refill;
+            probe.Rebuilt += Name;
             view.Tapped += Tap;
         }
 
         private void OnDestroy()
         {
             probe.Changed -= Refill;
+            probe.Rebuilt -= Name;
             view.Tapped -= Tap;
             back.Dispose();
         }
@@ -87,20 +89,12 @@ namespace SurvivalLife.UI
 
         private void Refill()
         {
-            foreach (RectTransform old in signs)
-            {
-                Destroy(old.gameObject);
-            }
+            Name();
             foreach (RectTransform old in tags)
             {
                 Destroy(old.gameObject);
             }
-            signs.Clear();
             tags.Clear();
-            foreach (BunkerProbe.Sign sign in probe.Now.signs)
-            {
-                signs.Add(Plate(Loc.Get(sign.key), 30, new Color(0.98f, 0.90f, 0.70f), true));
-            }
             foreach (BunkerWalker walker in probe.People)
             {
                 tags.Add(Plate(walker.Title, 24, Color.white, false));
@@ -110,6 +104,19 @@ namespace SurvivalLife.UI
             frame = 0;
             nextRate = Time.unscaledTime + 2.5f;
             rate.text = string.Empty;
+        }
+
+        private void Name()
+        {
+            foreach (RectTransform old in signs)
+            {
+                Destroy(old.gameObject);
+            }
+            signs.Clear();
+            foreach (BunkerProbe.Sign sign in probe.Signs)
+            {
+                signs.Add(Plate(Loc.Get(sign.key), 30, new Color(0.98f, 0.90f, 0.70f), true));
+            }
         }
 
         private RectTransform Plate(string text, int size, Color color, bool corner)
@@ -151,7 +158,7 @@ namespace SurvivalLife.UI
             float scale = Mathf.Lerp(probe.Whole ? 0.62f : 0.85f, 1.15f, view.Closeness);
             for (int i = 0; i < signs.Count; i++)
             {
-                Follow(signs[i], probe.Now.signs[i].at, scale);
+                Follow(signs[i], probe.Signs[i].at, scale);
             }
             for (int i = 0; i < tags.Count; i++)
             {

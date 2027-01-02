@@ -30,7 +30,7 @@ namespace SurvivalLife.Camp
         public float Closeness => Mathf.InverseLerp(Widest, Nearest, width);
         public Vector2 Centre => centre;
 
-        private float Widest => Mathf.Max(probe.Now.view.width, probe.Now.view.height * cam.aspect);
+        private float Widest => Mathf.Max(probe.View.width, probe.View.height * cam.aspect);
 
         private void Awake()
         {
@@ -42,7 +42,7 @@ namespace SurvivalLife.Camp
 
         private void Whole()
         {
-            centre = goal = probe.Now.view.center;
+            centre = goal = probe.View.center;
             width = goalWidth = Widest;
             glide = Vector2.zero;
             Apply();
@@ -165,7 +165,7 @@ namespace SurvivalLife.Camp
                 {
                     lastTap = -1f;
                     bool near = goalWidth < Widest * 0.6f;
-                    Look(near ? probe.Now.view.center : Point(downAt), near ? Widest : 11f);
+                    Look(near ? probe.View.center : Point(downAt), near ? Widest : 11f);
                     return;
                 }
                 lastTap = Time.unscaledTime;
@@ -185,7 +185,7 @@ namespace SurvivalLife.Camp
 
         private void Limit()
         {
-            Rect all = probe.Now.view;
+            Rect all = probe.View;
             float halfX = goalWidth * 0.5f, halfY = halfX / cam.aspect;
             goal.x = halfX * 2f >= all.width ? all.center.x : Mathf.Clamp(goal.x, all.xMin + halfX, all.xMax - halfX);
             goal.y = halfY * 2f >= all.height ? all.center.y : Mathf.Clamp(goal.y, all.yMin + halfY, all.yMax - halfY);

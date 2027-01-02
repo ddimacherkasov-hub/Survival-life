@@ -3502,7 +3502,7 @@ ui.skills.serum	Очищена R-7
 ui.skills.serum_about	Не б'ють {1} с — рани самі затягуються до {0}% здоров'я. Назавжди
 ui.bunker.hint	Тягни — гортати, два пальці або коліщатко — наблизити, подвійне натискання — кімната великим планом, натисни на людину — хто це
 ui.bunker.all	Уся база
-ui.bunker.three	Три кімнати
+ui.bunker.three	Поверх −1
 ui.bunker.rate	Кадрів за секунду: {0}, у найгіршу мить {1}
 ui.bunker.waits	Чекає на ліфт
 ui.bunker.rides	Їде ліфтом
@@ -3516,4 +3516,8 @@ ui.bunker.do.rest	Відпочиває
 ui.bunker.do.heal	Готує бинти
 ui.bunker.do.dig	Розпушує грядку
 ui.bunker.do.water	Перевіряє воду
+ui.bunker.room.command	Командний пункт
+ui.bunker.room.water	Водоочищення
+ui.bunker.do.sort	Розбирає ящики
+ui.bunker.do.map	Дивиться на карту
 ui.bunker.do.plan	Думає, що тут збудувати

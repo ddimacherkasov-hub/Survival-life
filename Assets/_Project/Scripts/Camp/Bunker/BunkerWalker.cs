@@ -66,7 +66,7 @@ namespace SurvivalLife.Camp
             {
                 case Step.Busy:
                     Face(spot.Yaw);
-                    if (Time.time >= until)
+                    if (Time.time >= until || spot.Gone)
                     {
                         Next();
                     }
@@ -140,6 +140,10 @@ namespace SurvivalLife.Camp
 
         private void Next()
         {
+            if (own != null && own.Gone)
+            {
+                own = null; // комнату перестроили
+            }
             BunkerSpot next = own != null && spot != own && own.Taken == null ? own : home.Free(this, dice);
             if (next == null)
             {

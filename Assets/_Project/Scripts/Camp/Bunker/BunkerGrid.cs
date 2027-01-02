@@ -1,0 +1,202 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SurvivalLife.Camp
+{
+    /// <summary>
+    /// Сетка бункера: что в какой клетке. Клетку можно поменять во время игры (<see cref="Dig"/>, <see cref="Build"/>): комната
+    /// встаёт из <see cref="BunkerKit"/>, породу, перекрытия и проёмы вокруг перестраивает <see cref="BunkerGround"/>.
+    /// </summary>
+    [RequireComponent(typeof(BunkerGround))]
+    public class BunkerGrid : MonoBehaviour
+    {
+        [SerializeField] private BunkerKit kit;
+
+        private readonly Dictionary<string, BunkerCell> cells = new Dictionary<string, BunkerCell>();
+        private readonly Dictionary<string, Look> looks = new Dictionary<string, Look>();
+        private readonly List<BunkerSpot> spots = new List<BunkerSpot>();
+        private BunkerGround ground;
+
+        private class Look
+        {
+            public string Name;
+            public BunkerRoomView View;
+            public readonly List<BunkerSpot> Spots = new List<BunkerSpot>();
+        }
+
+        public BunkerKit Kit => kit;
+        /// <summary>До какого этажа доходит шахта лифта.</summary>
+        public int Depth { get; private set; } = 1;
+        public IReadOnlyList<BunkerSpot> Spots => spots;
+        public IEnumerable<BunkerCell> Cells => cells.Values;
+        /// <summary>Изменилась клетка: таблички и места надо прочитать заново.</summary>
+        public event Action Changed;
+
+        private void Awake() => ground = GetComponent<BunkerGround>();
+
+        /// <summary>Поставить весь бункер заново. Чего в списке нет, то порода.</summary>
+        public void Load(IEnumerable<BunkerCell> plan, int depth)
+        {
+            foreach (Look look in looks.Values)
+            {
+                Clear(look);
+            }
+            looks.Clear();
+            cells.Clear();
+            spots.Clear();
+            Depth = Mathf.Clamp(depth, 1, BunkerSize.Floors);
+            for (int floor = 1; floor <= BunkerSize.Floors; floor++)
+            {
+                for (int place = 1; place <= BunkerSize.Places; place++)
+                {
+                    var cell = new BunkerCell { floor = floor, place = place, dug = 0f };
+                    cells[cell.Id] = cell;
+                }
+            }
+            foreach (BunkerCell cell in plan)
+            {
+                cells[cell.Id] = cell.Copy();
+            }
+            Refresh();
+        }
+
+        public BunkerCell Cell(int floor, int place) => cells.TryGetValue("room_" + floor + "_" + place, out BunkerCell cell) ? cell : null;
+
+        /// <summary>Проход открыт: готовая комната или шахта на этом этаже.</summary>
+        public bool IsOpen(int floor, int place) => place == 0 ? floor >= 1 && floor <= Depth : Cell(floor, place)?.Open ?? false;
+
+        /// <summary>Сосед, от которого копают: 0 — шахта, −1 — подойти не с чего. Ближний к лифту сосед важнее.</summary>
+        public int EntryOf(BunkerCell cell)
+        {
+            bool left = cell.place <= BunkerSize.Places / 2;
+            int near = left ? cell.place == BunkerSize.Places / 2 ? 0 : cell.place + 1 : cell.place == BunkerSize.Places / 2 + 1 ? 0 : cell.place - 1;
+            int far = left ? cell.place - 1 : cell.place + 1;
+            return IsOpen(cell.floor, near) ? near : far >= 1 && far <= BunkerSize.Places && IsOpen(cell.floor, far) ? far : -1;
+        }
+
+        /// <summary>Вход в раскопку справа от неё.</summary>
+        public bool EntryOnRight(BunkerCell cell)
+        {
+            int entry = EntryOf(cell);
+            return entry == 0 ? cell.place <= BunkerSize.Places / 2 : entry > cell.place;
+        }
+
+        public bool CanDig(BunkerCell cell) => cell != null && !cell.Open && EntryOf(cell) >= 0;
+
+        /// <summary>Сколько выкопано, 0–1. Единица — комната готова и пуста.</summary>
+        public bool Dig(BunkerCell cell, float share)
+        {
+            if (!CanDig(cell))
+            {
+                return false;
+            }
+            cell.dug = Mathf.Clamp01(Mathf.Max(cell.dug, share));
+            Refresh();
+            return true;
+        }
+
+        /// <summary>Построить или улучшить комнату; пустой вид — снести.</summary>
+        public bool Build(BunkerCell cell, string kind, int level = 1)
+        {
+            if (cell == null || !cell.Open || !string.IsNullOrEmpty(kind) && kit.Find(kind, level) == null)
+            {
+                return false;
+            }
+            cell.kind = kind ?? "";
+            cell.level = Mathf.Max(1, level);
+            Refresh();
+            return true;
+        }
+
+        /// <summary>Табличка клетки; у породы и раскопки её нет.</summary>
+        public string TitleOf(BunkerCell cell) => looks.TryGetValue(cell.Id, out Look look) && look.View != null ? look.View.title : null;
+
+        private void Refresh()
+        {
+            foreach (BunkerCell cell in cells.Values)
+            {
+                Show(cell);
+            }
+            foreach (BunkerCell cell in cells.Values)
+            {
+                if (looks.TryGetValue(cell.Id, out Look look) && look.View != null)
+                {
+                    // Своя стена слева — номер места минус один, справа — следующая; после шахты номера на единицу больше
+                    int side = cell.place <= BunkerSize.Places / 2 ? cell.place - 1 : cell.place;
+                    look.View.SetSide(false, IsDoor(cell.floor, side));
+                    look.View.SetSide(true, IsDoor(cell.floor, side + 1));
+                }
+            }
+            spots.Clear();
+            foreach (Look look in looks.Values)
+            {
+                spots.AddRange(look.Spots);
+            }
+            ground.Rebuild(this);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Проём в стене номер side: с обеих сторон открыто, или из открытой комнаты копают соседнюю.</summary>
+        public bool IsDoor(int floor, int side)
+        {
+            int left = BunkerSize.LeftOf(side), right = BunkerSize.RightOf(side);
+            return left >= 0 && right >= 0 && (IsOpen(floor, left) ? IsOpen(floor, right) || IsFace(floor, right, left) : IsOpen(floor, right) && IsFace(floor, left, right));
+        }
+
+        private bool IsFace(int floor, int place, int from)
+        {
+            BunkerCell cell = place > 0 ? Cell(floor, place) : null;
+            return cell != null && cell.Digging && EntryOf(cell) == from;
+        }
+
+        private void Show(BunkerCell cell)
+        {
+            looks.TryGetValue(cell.Id, out Look look);
+            string name = cell.Open ? cell.Look + "_" + cell.level : null;
+            if (look?.Name == name)
+            {
+                return;
+            }
+            if (look != null)
+            {
+                Clear(look);
+                looks.Remove(cell.Id);
+            }
+            BunkerRoomView prefab = cell.Open ? kit.Find(cell.Look, cell.level) : null;
+            if (prefab == null)
+            {
+                return;
+            }
+            look = new Look { Name = name, View = Instantiate(prefab, transform) };
+            look.View.name = cell.Id + "_" + cell.Look;
+            look.View.transform.localPosition = new Vector3(BunkerSize.X(cell.place), BunkerSize.Y(cell.floor), 0f);
+            foreach (BunkerSpot spot in look.View.spots)
+            {
+                look.Spots.Add(new BunkerSpot
+                {
+                    At = look.View.transform.TransformPoint(spot.At), Yaw = spot.Yaw, Floor = cell.floor, Pose = spot.Pose, RoomKey = look.View.title,
+                    DoingKey = spot.DoingKey, Trade = spot.Trade,
+                });
+            }
+            looks[cell.Id] = look;
+        }
+
+        private static void Clear(Look look)
+        {
+            foreach (BunkerSpot spot in look.Spots)
+            {
+                spot.Gone = true; // кто здесь был, пойдёт в другое место
+            }
+            if (look.View != null)
+            {
+                look.View.gameObject.SetActive(false); // Destroy сработает только в конце кадра
+                Destroy(look.View.gameObject);
+            }
+        }
+
+#if UNITY_EDITOR
+        public void SetupInEditor(BunkerKit set) => kit = set;
+#endif
+    }
+}

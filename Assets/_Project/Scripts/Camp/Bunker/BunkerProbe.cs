@@ -20,27 +20,21 @@ namespace SurvivalLife.Camp
         [Tooltip("Чьё это дело: id постройки, как trade в SurvivorLooks")]
         public string Trade;
         [NonSerialized] public BunkerWalker Taken;
+        /// <summary>Комнату перестроили, места больше нет.</summary>
+        [NonSerialized] public bool Gone;
     }
 
     /// <summary>
-    /// Проба базы в «Карьере-4»: вид сбоку, комнаты в разрезе, лифт, пять жителей. Отдельная сцена, игра о ней не знает: сохранение
-    /// только читается (кто живёт в лагере), ничего не пишется. «Вся база» показывает 18 комнат и 17 человек — проверить телефон.
+    /// Проба базы в «Карьере-4»: вид сбоку, комнаты в разрезе, лифт, жители. Отдельная сцена, игра о ней не знает: сохранение
+    /// только читается (кто живёт в лагере), ничего не пишется. Сначала показан этаж −1, как сразу после переезда; «Вся база» —
+    /// 18 комнат и 17 человек, проверить телефон. Что в какой клетке — <see cref="BunkerGrid"/>.
     /// Сцену собирает Survival Life → Bunker → Build Probe Scene, план — Docs/05_Roadmap/Bunker_Base_Proposal.md.
     /// </summary>
     public class BunkerProbe : MonoBehaviour
     {
         private const int Few = 5, Many = 17;
 
-        [Serializable]
-        public class Stage
-        {
-            public GameObject root;
-            public Rect view;
-            public List<BunkerSpot> spots = new List<BunkerSpot>();
-            public List<Sign> signs = new List<Sign>();
-        }
-
-        [Serializable]
+        /// <summary>Табличка комнаты на экране.</summary>
         public class Sign
         {
             public string key;
@@ -63,8 +57,9 @@ namespace SurvivalLife.Camp
         [SerializeField] private CharacterSkin grandpa;
         [SerializeField] private BunkerLift lift;
         [SerializeField] private GameObject blob;
-        [SerializeField] private float storey = 4.2f;
-        [SerializeField] private Stage few = new Stage(), whole = new Stage();
+        [SerializeField] private BunkerGrid grid;
+        [Tooltip("Что стоит сразу после переезда и на «всей базе»")]
+        [SerializeField] private List<BunkerCell> first = new List<BunkerCell>(), whole = new List<BunkerCell>();
         [Tooltip("Если сохранения нет (проба на телефоне)")]
         [SerializeField] private string[] names = { "Walter", "Annie", "Eddie", "Helen", "Jack" };
 
@@ -72,14 +67,21 @@ namespace SurvivalLife.Camp
             HazeId = Shader.PropertyToID("_SLHazeColor"), LampId = Shader.PropertyToID("_SLLampPos"), NightId = Shader.PropertyToID("_SLNightCount"), ShadeId = Shader.PropertyToID("_SLShadeCount");
 
         private readonly List<BunkerWalker> people = new List<BunkerWalker>();
+        private readonly List<Sign> signs = new List<Sign>();
         private Transform crowd;
+        private bool loading;
 
         public bool Whole { get; private set; }
-        public Stage Now => Whole ? whole : few;
+        public BunkerGrid Grid => grid;
+        public IReadOnlyList<Sign> Signs => signs;
+        /// <summary>Что видно на экране целиком: поверхность, раскопанные этажи и порода под ними.</summary>
+        public Rect View { get; private set; }
         public IReadOnlyList<BunkerWalker> People => people;
         public event Action Changed;
+        /// <summary>Поменялась клетка: таблички другие, камера и люди на месте.</summary>
+        public event Action Rebuilt;
 
-        public float Level(int floor) => -floor * storey;
+        public float Level(int floor) => BunkerSize.Y(floor);
 
         private void Awake()
         {
@@ -90,12 +92,14 @@ namespace SurvivalLife.Camp
             Shader.SetGlobalVector(LampId, Vector4.zero);
             Shader.SetGlobalFloat(NightId, 0f);
             Shader.SetGlobalFloat(ShadeId, 0f);
+            grid.Changed += Read;
         }
 
         private void Start() => Show(false);
 
         private void OnDestroy()
         {
+            grid.Changed -= Read;
             Shader.SetGlobalVector(DarkId, Vector4.zero);
             Shader.SetGlobalVector(FillId, Vector4.zero);
         }
@@ -103,8 +107,6 @@ namespace SurvivalLife.Camp
         public void Show(bool all)
         {
             Whole = all;
-            few.root.SetActive(!all);
-            whole.root.SetActive(all);
             if (crowd != null)
             {
                 foreach (BunkerWalker walker in people)
@@ -115,10 +117,16 @@ namespace SurvivalLife.Camp
             }
             people.Clear();
             crowd = new GameObject("People").transform;
-            foreach (BunkerSpot spot in Now.spots)
+            List<BunkerCell> plan = all ? whole : first;
+            int depth = 1;
+            foreach (BunkerCell cell in plan)
             {
-                spot.Taken = null;
+                depth = Mathf.Max(depth, cell.floor);
             }
+            loading = true;
+            grid.Load(plan, depth);
+            loading = false;
+            View = Rect.MinMaxRect(-BunkerSize.Reach - 1.2f, BunkerSize.Y(depth + (all ? 0 : 1)) - BunkerSize.Slab - 0.9f, BunkerSize.Reach + 1.2f, 5.6f);
             List<SurvivorState> list = Residents(all ? Many : Few);
             // Сначала те, у кого есть своё дело: им нужны свои места
             list.Sort((a, b) => string.IsNullOrEmpty(looks.TradeOf(a)).CompareTo(string.IsNullOrEmpty(looks.TradeOf(b))));
@@ -127,6 +135,23 @@ namespace SurvivalLife.Camp
                 Settle(list[i], i);
             }
             Changed?.Invoke();
+        }
+
+        private void Read()
+        {
+            signs.Clear();
+            foreach (BunkerCell cell in grid.Cells)
+            {
+                string title = grid.TitleOf(cell);
+                if (title != null)
+                {
+                    signs.Add(new Sign { key = title, at = new Vector3(BunkerSize.X(cell.place) - BunkerSize.Half + 0.12f, BunkerSize.Y(cell.floor) + BunkerSize.RoomH + BunkerSize.Slab * 0.5f, 0f) });
+                }
+            }
+            if (!loading)
+            {
+                Rebuilt?.Invoke();
+            }
         }
 
         /// <summary>Жители из сохранения (только чтение); не хватает — добираем именами.</summary>
@@ -182,9 +207,9 @@ namespace SurvivalLife.Camp
         private void Settle(SurvivorState who, int number)
         {
             string trade = who.IsGrandpa ? null : looks.TradeOf(who);
-            BunkerSpot spot = string.IsNullOrEmpty(trade) ? null : Now.spots.Find(s => s.Taken == null && s.Trade == trade);
+            BunkerSpot spot = string.IsNullOrEmpty(trade) ? null : Spot(s => s.Taken == null && s.Trade == trade);
             bool own = spot != null;
-            spot ??= Now.spots.Find(s => s.Taken == null && string.IsNullOrEmpty(s.Trade)) ?? Now.spots.Find(s => s.Taken == null);
+            spot ??= Spot(s => s.Taken == null && string.IsNullOrEmpty(s.Trade)) ?? Spot(s => s.Taken == null);
             CharacterSkin skin = who.IsGrandpa ? grandpa : looks.SkinFor(who);
             if (spot == null || skin == null)
             {
@@ -202,24 +227,39 @@ namespace SurvivalLife.Camp
             people.Add(walker);
         }
 
+        private BunkerSpot Spot(Predicate<BunkerSpot> match) => Spots(match) is { Count: > 0 } found ? found[0] : null;
+
+        private List<BunkerSpot> Spots(Predicate<BunkerSpot> match)
+        {
+            var result = new List<BunkerSpot>();
+            foreach (BunkerSpot spot in grid.Spots)
+            {
+                if (match(spot))
+                {
+                    result.Add(spot);
+                }
+            }
+            return result;
+        }
+
         /// <summary>Свободное место для прогулки: чужое рабочее не занимаем; каждый второй раз — рядом, без лифта.</summary>
         public BunkerSpot Free(BunkerWalker who, System.Random dice)
         {
-            List<BunkerSpot> free = Now.spots.FindAll(s => s.Taken == null && string.IsNullOrEmpty(s.Trade));
+            List<BunkerSpot> free = Spots(s => s.Taken == null && string.IsNullOrEmpty(s.Trade));
             List<BunkerSpot> near = free.FindAll(s => s.Floor == who.Goal && s.At.x * who.transform.position.x > 0f);
             free = near.Count > 0 && dice.Next(2) == 0 ? near : free;
             return free.Count > 0 ? free[dice.Next(free.Count)] : null;
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(SurvivorLooks people3d, CharacterSkin old, BunkerLift cab, GameObject shade, float height, Stage three, Stage all)
+        public void SetupInEditor(SurvivorLooks people3d, CharacterSkin old, BunkerLift cab, GameObject shade, BunkerGrid cells, List<BunkerCell> start, List<BunkerCell> all)
         {
             looks = people3d;
             grandpa = old;
             lift = cab;
             blob = shade;
-            storey = height;
-            few = three;
+            grid = cells;
+            first = start;
             whole = all;
         }
 #endif

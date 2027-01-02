@@ -3502,7 +3502,7 @@ ui.skills.serum	Purified R-7
 ui.skills.serum_about	Not hit for {1} s: wounds close on their own up to {0}% health. For good
 ui.bunker.hint	Drag to pan, pinch or scroll to zoom, double tap to fill the screen with a room, tap a person to see who it is
 ui.bunker.all	Whole base
-ui.bunker.three	Three rooms
+ui.bunker.three	Level −1
 ui.bunker.rate	Frames per second: {0}, worst moment {1}
 ui.bunker.waits	Waiting for the lift
 ui.bunker.rides	Riding the lift
@@ -3516,4 +3516,8 @@ ui.bunker.do.rest	Resting
 ui.bunker.do.heal	Preparing bandages
 ui.bunker.do.dig	Hoeing the bed
 ui.bunker.do.water	Checking the water
+ui.bunker.room.command	Command post
+ui.bunker.room.water	Water treatment
+ui.bunker.do.sort	Sorting crates
+ui.bunker.do.map	Studying the map
 ui.bunker.do.plan	Thinking about what to build here
