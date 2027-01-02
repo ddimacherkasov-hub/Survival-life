@@ -29,5 +29,5 @@ MonoBehaviour:
   bossDamage: 0.5
   moveSpeed: 0.8
   model: {fileID: 52832628955792176, guid: 91f5f9c5c90405746821686b4bb50de6, type: 3}
-  backPosition: {x: 0.12, y: -0.22, z: -0.24}
+  backPosition: {x: 0.12, y: -0.22, z: -0.25}
   backRotation: {x: 295.01688, y: 270, z: 0}

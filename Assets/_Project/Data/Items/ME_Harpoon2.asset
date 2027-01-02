@@ -41,5 +41,5 @@ MonoBehaviour:
   oneHand: -0.05
   maxHandGap: 0.5
   attacks: []
-  backPosition: {x: -0.3, y: -0.56, z: -0.2}
+  backPosition: {x: -0.3, y: -0.56, z: -0.21}
   backRotation: {x: 22.972721, y: 90, z: 0}

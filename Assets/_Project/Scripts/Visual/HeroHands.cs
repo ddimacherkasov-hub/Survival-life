@@ -137,13 +137,31 @@ namespace SurvivalLife.Visual
             if (slider && gun.cycle == HeroHandsData.Cycle.Pump) part.transform.SetParent(slider, true); // едет вместе с цевьём
         }
 
+        private const float LongMagazine = 1.25f; // увеличенный магазин узи длиннее штатного
+
+        /// <summary>Магазин, который уже лежит на стволе отдельной деталью: обвес или съёмный.</summary>
+        private Transform Loose(Transform held)
+        {
+            Transform found = null;
+            foreach (MeshFilter part in held.GetComponentsInChildren<MeshFilter>())
+            {
+                if (part.transform == held || !part.sharedMesh || part.name != "Magazine" && !part.sharedMesh.name.Contains("Magazine")) continue;
+                found = part.transform;
+                if (!gun.beltBody || !gun.magazine || !part.sharedMesh.name.EndsWith("Magazine")) continue;
+                // У узи свой магазин длиннее детали обвеса: берём его же, вытянутый вниз от верхнего края
+                float top = gun.magazine.bounds.max.y;
+                part.sharedMesh = gun.magazine;
+                part.GetComponent<MeshRenderer>().sharedMaterials = new[] { data.magazines };
+                found.SetPositionAndRotation(held.TransformPoint(Vector3.up * (top * (1f - LongMagazine))), held.rotation);
+                found.localScale = new Vector3(1f, LongMagazine, 1f);
+            }
+            return found;
+        }
+
         private void FindMagazine(Transform held)
         {
             // Обвес «магазин» уже лежит отдельной деталью, штатный вырезан из модели заранее
-            foreach (MeshFilter part in held.GetComponentsInChildren<MeshFilter>())
-            {
-                if (part.transform != held && part.sharedMesh && (part.name == "Magazine" || part.sharedMesh.name.Contains("Magazine"))) magazine = part.transform;
-            }
+            magazine = Loose(held);
             if (magazine && magazine.TryGetComponent(out MagazineSwap old)) Destroy(old); // теперь его водит рука
             bool split = false;
             if (held.TryGetComponent(out MeshFilter frame))
@@ -1014,8 +1032,12 @@ namespace SurvivalLife.Visual
             if (split != null)
             {
                 secondFrame.sharedMesh = split.body;
-                secondMag = Detail(leftGun, "Magazine", gun.magazine);
-                secondMag.GetComponent<MeshRenderer>().sharedMaterials = new[] { data.magazines };
+                secondMag = Loose(leftGun); // на левом такой же обвес, что и на правом
+                if (!secondMag)
+                {
+                    secondMag = Detail(leftGun, "Magazine", gun.magazine);
+                    secondMag.GetComponent<MeshRenderer>().sharedMaterials = new[] { data.magazines };
+                }
             }
             secondBody = secondFrame.sharedMesh;
         }

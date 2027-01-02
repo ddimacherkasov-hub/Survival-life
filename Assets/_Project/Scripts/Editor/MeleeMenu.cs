@@ -35,7 +35,7 @@ namespace SurvivalLife.EditorTools
                     Hit(m, 44f, 1.95f, 130f, 3, 0.9f, 3f);
                     Time(m, 0.24f, 0.55f, 0.8f);
                     m.hitSound = "nails_hit";
-                    m.backPosition = new Vector3(0.12f, 0.1f, -0.21f);
+                    m.backPosition = new Vector3(0.12f, 0.1f, -0.23f);
                     m.backRotation = new Vector3(5f, 0f, 150f);
                 },
             },
@@ -69,7 +69,7 @@ namespace SurvivalLife.EditorTools
                     m.moveSpeed = 0.8f;
                     m.hitSound = "saw_hit"; // мотор — SawSound
                     // Плашмя на спине, шиной вверх и влево
-                    m.backPosition = new Vector3(0.12f, -0.22f, -0.24f);
+                    m.backPosition = new Vector3(0.12f, -0.22f, -0.25f);
                     m.backRotation = Quaternion.LookRotation(new Vector3(-0.42f, 0.9f, 0f), new Vector3(0.9f, 0.42f, 0f)).eulerAngles;
                 },
             },
@@ -122,7 +122,7 @@ namespace SurvivalLife.EditorTools
             m.swingPeak = 0.075f;
             m.hitSound = "slash_hit";
             // Наискось за спиной, остриём над правым плечом
-            m.backPosition = new Vector3(-0.3f, -0.56f, -0.2f);
+            m.backPosition = new Vector3(-0.3f, -0.56f, -0.21f);
             m.backRotation = Quaternion.LookRotation(new Vector3(0.92f, -0.39f, 0f), new Vector3(0.39f, 0.92f, 0f)).eulerAngles;
         }
 

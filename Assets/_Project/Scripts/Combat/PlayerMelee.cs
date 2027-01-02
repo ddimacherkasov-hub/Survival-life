@@ -592,7 +592,7 @@ namespace SurvivalLife.Combat
             }
             if (sheath != null)
             {
-                Carry(sheath, worn, weight); // после позы удара: спина уже наклонилась
+                Carry(sheath, worn); // после позы удара: спина уже наклонилась
             }
         }
 
@@ -618,21 +618,17 @@ namespace SurvivalLife.Combat
             visual.SetHeldVisible(!inHands && !HandsFull);
         }
 
-        /// <summary>За спину. Наклоняется вместе со спиной: на бегу корпус подан вперёд.</summary>
-        private void Carry(Transform model, MeleeWeaponData weapon, float swing = 0f)
+        /// <summary>За спину. Лежит на спине, как бы ни повернулся корпус: плечи с винтовкой стоят боком, на бегу ходят.</summary>
+        private void Carry(Transform model, MeleeWeaponData weapon)
         {
             if (model == null || chest == null)
             {
                 return;
             }
             Vector3 up = (chest.position - hips.position).normalized;
-            Vector3 front = transform.forward;
-            if (swing > 0f) // в ударе корпус крутится отдельно от героя — ведём по плечам
-            {
-                Vector3 across = visual.Animator.GetBoneTransform(HumanBodyBones.RightUpperArm).position
-                    - visual.Animator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position;
-                front = Vector3.Slerp(front, Vector3.Cross(across, up).normalized, swing);
-            }
+            Vector3 across = visual.Animator.GetBoneTransform(HumanBodyBones.RightUpperArm).position
+                - visual.Animator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position;
+            Vector3 front = Vector3.Cross(across, up);
             Quaternion back = Quaternion.LookRotation(Vector3.ProjectOnPlane(front, up), up);
             model.SetPositionAndRotation(chest.position + back * (weapon.backPosition + Vector3.back * visual.BackGap), back * Quaternion.Euler(weapon.backRotation));
         }

@@ -319,7 +319,7 @@ namespace SurvivalLife.EditorTools
             return mesh;
         }
 
-        private const float VestBack = .05f; // жилет толще куртки на спине
+        private const float VestBack = .035f; // жилет толще куртки на спине
 
         private static void BuildWear()
         {

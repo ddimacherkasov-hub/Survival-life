@@ -266,6 +266,7 @@ MonoBehaviour:
     - {x: -0.00415, y: -0.00459, z: -0.0046}
     - {x: 0.00264, y: -0.00401, z: -0.0021}
     - {x: -0.00742, y: -0, z: 0}
+    back: 0
   - item: armor_scavenger
     wear: {fileID: -7711214180052011727, guid: 58ba46907b06405781b09beef33a2c80, type: 3}
     material: {fileID: 2100000, guid: a077f4578c7028b46a3e862e80e8aad9, type: 2}
@@ -563,12 +564,14 @@ MonoBehaviour:
     - {x: -0.00567, y: 0.00264, z: 0.00432}
     - {x: -0.0101, y: 0.00094, z: 0.01839}
     - {x: -0.00195, y: 0.00025, z: 0.00334}
+    back: 0.035
   - item: pants_scavenger
     wear: {fileID: -7711214180052011727, guid: 9f49dd13906d401da6db21c02090ffa3, type: 3}
     material: {fileID: 2100000, guid: b8ef6b9d4ba70594a891d06c02ad05ce, type: 2}
     hidden: 
     index: 
     shift: []
+    back: 0
   - item: boots_scavenger
     wear: {fileID: -7711214180052011727, guid: d9f6959ba17149b2a4cb6baec46caec5, type: 3}
     material: {fileID: 2100000, guid: 4d38de31006741d46837ac4dffe603a3, type: 2}
@@ -1249,3 +1252,4 @@ MonoBehaviour:
     - {x: -0.00124, y: -0.00982, z: 0.00222}
     - {x: -0.00169, y: -0.00825, z: 0.00303}
     - {x: -0.00278, y: -0.00937, z: 0.00498}
+    back: 0
