@@ -227,6 +227,7 @@ namespace SurvivalLife.EditorTools
             public float FlameLength;
             public int SparksMin, SparksMax;
             public float SparkAngle;
+            public float SparkScale;
             public int SmokeMin, SmokeMax;
             public float SmokeSize;
             public float Light;
@@ -247,27 +248,28 @@ namespace SurvivalLife.EditorTools
             Material flash = EffectMaterial("M_FX_Flash", EffectTexture("T_FX_Flash", 64, FlashAlpha), true);
             Material spark = EffectMaterial("M_FX_Spark", EffectTexture("T_FX_Drop", 64, DropAlpha), true);
             Material smoke = EffectMaterial("M_FX_Smoke", EffectTexture("T_FX_Mist", 64, MistAlpha));
+            tongueMaterial = MuzzleTongue();
             Material shell = EffectMaterial("M_FX_Shell", EffectTexture("T_FX_Shell", 32, ShellAlpha));
 
             GameObject pistol = CreateMuzzle(new MuzzleSpec
             {
                 Name = "FX_Muzzle_Pistol", FlashSize = 0.35f, Flames = 3, FlameAngle = 12f, FlameLength = 1f,
-                SparksMin = 2, SparksMax = 3, SparkAngle = 15f, SmokeMin = 1, SmokeMax = 1, SmokeSize = 0.4f, Light = 2.5f,
+                SparksMin = 2, SparksMax = 3, SparkAngle = 15f, SparkScale = 1f, SmokeMin = 1, SmokeMax = 1, SmokeSize = 0.4f, Light = 2.5f,
             }, flash, spark, smoke);
             GameObject shotgun = CreateMuzzle(new MuzzleSpec
             {
                 Name = "FX_Muzzle_Shotgun", FlashSize = 0.6f, Flames = 6, FlameAngle = 26f, FlameLength = 1.1f,
-                SparksMin = 6, SparksMax = 9, SparkAngle = 28f, SmokeMin = 2, SmokeMax = 3, SmokeSize = 0.65f, Light = 3.5f,
+                SparksMin = 3, SparksMax = 4, SparkAngle = 28f, SparkScale = 0.5f, SmokeMin = 2, SmokeMax = 3, SmokeSize = 0.65f, Light = 3.5f,
             }, flash, spark, smoke);
             GameObject rifle = CreateMuzzle(new MuzzleSpec
             {
                 Name = "FX_Muzzle_Rifle", FlashSize = 0.45f, Flames = 3, FlameAngle = 5f, FlameLength = 2.2f,
-                SparksMin = 3, SparksMax = 4, SparkAngle = 8f, SmokeMin = 2, SmokeMax = 2, SmokeSize = 0.5f, Light = 3f,
+                SparksMin = 3, SparksMax = 4, SparkAngle = 8f, SparkScale = 1f, SmokeMin = 2, SmokeMax = 2, SmokeSize = 0.5f, Light = 3f,
             }, flash, spark, smoke);
             GameObject auto = CreateMuzzle(new MuzzleSpec
             {
                 Name = "FX_Muzzle_Auto", FlashSize = 0.3f, Flames = 2, FlameAngle = 10f, FlameLength = 1.2f,
-                SparksMin = 1, SparksMax = 2, SparkAngle = 12f, SmokeMin = 0, SmokeMax = 1, SmokeSize = 0.35f, Light = 2f,
+                SparksMin = 1, SparksMax = 2, SparkAngle = 12f, SparkScale = 1f, SmokeMin = 0, SmokeMax = 1, SmokeSize = 0.35f, Light = 2f,
             }, flash, spark, smoke);
 
             var brass = new Color(0.86f, 0.66f, 0.26f);
@@ -319,6 +321,11 @@ namespace SurvivalLife.EditorTools
             return ps;
         }
 
+        private static Material tongueMaterial;
+
+        /// <summary>Мягкий язык пламени у дула: звёздная текстура вспышки, вытянутая вперёд, висела отдельными звёздочками.</summary>
+        private static Material MuzzleTongue() => EffectMaterial("M_FX_MuzzleTongue", EffectTexture("T_FX_Mist", 64, MistAlpha), true);
+
         private static GameObject CreateMuzzle(MuzzleSpec spec, Material flash, Material spark, Material smoke)
         {
             var root = new GameObject(spec.Name);
@@ -339,26 +346,26 @@ namespace SurvivalLife.EditorTools
             }
 
             // Языки пламени — вытянуты вперёд по стволу
-            ParticleSystem flames = BurstSystem(root.transform, "Flames", flash);
+            ParticleSystem flames = BurstSystem(root.transform, "Flames", tongueMaterial);
             {
                 var main = flames.main;
                 main.simulationSpace = ParticleSystemSimulationSpace.Local; // на бегу не отстают от дула
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.04f, 0.06f);
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.03f, 0.04f);
                 main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 1.6f); // язык стоит у дула: быстрый улетает и похож на вторую пулю
-                main.startSize = spec.FlashSize * 0.55f;
+                main.startSize = spec.FlashSize * 0.24f;
                 main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.12f), new Color(1f, 0.78f, 0.3f));
                 main.maxParticles = 60;
                 var shape = flames.shape;
                 shape.shapeType = ParticleSystemShapeType.Cone;
                 shape.angle = spec.FlameAngle;
                 shape.radius = 0.02f;
-                var size = flames.sizeOverLifetime;
-                size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
+                var color = flames.colorOverLifetime; // гаснет, а не сжимается: сжатый язык отрывался от дула
+                color.enabled = true;
+                color.color = new ParticleSystem.MinMaxGradient(Fade(1f, 0.7f, 0f));
                 var renderer = flames.GetComponent<ParticleSystemRenderer>();
                 renderer.renderMode = ParticleSystemRenderMode.Stretch;
                 renderer.velocityScale = 0.03f * spec.FlameLength;
-                renderer.lengthScale = 2f;
+                renderer.lengthScale = 2.5f;
             }
 
             // Искры
@@ -369,7 +376,7 @@ namespace SurvivalLife.EditorTools
                 // Мелкие и быстро гаснут: крупная медленная искра выглядит второй пулей, летящей мимо дула
                 main.startLifetime = new ParticleSystem.MinMaxCurve(0.03f, 0.045f);
                 main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 12f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.02f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.012f * spec.SparkScale, 0.02f * spec.SparkScale);
                 main.startColor = new Color(1f, 0.82f, 0.45f);
                 main.gravityModifier = 0.5f;
                 main.maxParticles = 80;

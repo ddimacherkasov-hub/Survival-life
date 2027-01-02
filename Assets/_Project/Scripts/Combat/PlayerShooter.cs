@@ -61,6 +61,9 @@ namespace SurvivalLife.Combat
         private bool flashingLeft;
         private readonly List<Bullet> leaving = new List<Bullet>(); // пули последнего выстрела, след ещё у дула
         private float leavingUntil;
+        private Quaternion barrelTurn = Quaternion.identity; // на выстреле ствол смотрит туда, куда летит видимая пуля
+        private float barrelTurnLeft;
+        private const float MaxBarrelTurn = 10f, FreeBarrelAngle = 3f, BarrelReturn = .15f; // градусы, градусы, секунды
         private readonly List<Bullet> pendingBullets = new List<Bullet>(); // пули этого кадра: покажем из дула, когда встанут руки
         private bool pendingLeftShot;
 
@@ -663,6 +666,12 @@ namespace SurvivalLife.Combat
             var direction = flash ? shotDirection : movement.LookDirectionOverride;
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
             held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot, Load);
+            if (flash != null) AimBarrel(held);
+            else if (barrelTurnLeft > 0f)
+            {
+                barrelTurnLeft -= Time.deltaTime;
+                held.Turn(Quaternion.Slerp(Quaternion.identity, barrelTurn, Mathf.SmoothStep(0f, 1f, barrelTurnLeft / BarrelReturn)));
+            }
             if (rail != null) rail.Muzzle = held.Muzzle.position;
             launch?.Invoke(held.Muzzle.position);
             if (flashing && !flash && Time.time < flashingUntil) flashing.Follow(held.ShotMuzzle(flashingLeft).position);
@@ -687,6 +696,27 @@ namespace SurvivalLife.Combat
                 if (flash.HasRail) rail.ShowBeam(muzzle.position, muzzle);
                 PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot, muzzle.parent);
             }
+        }
+
+        // Дуло выше и сбоку от настоящей линии огня: по близкой цели след шёл под углом к стволу. Прицел и попадания не меняются
+        private void AimBarrel(SidearmPose held)
+        {
+            barrelTurnLeft = 0f;
+            Transform muzzle = held.ShotMuzzle(pendingLeftShot);
+            if (pendingBullets.Count == 0 || !pendingBullets[0].TryAim(muzzle.position, out Vector3 target)) return;
+            if (pendingBullets.Count > 1)
+            {
+                // Дробь: по середине веера, а не по первой дробине
+                Vector3 off = target - transform.position;
+                target -= Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(off, shotDirection), Vector3.up);
+            }
+            Vector3 path = target - muzzle.position;
+            float angle = Vector3.Angle(muzzle.forward, path);
+            if (angle <= FreeBarrelAngle || path.sqrMagnitude < .01f) return;
+            barrelTurn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(muzzle.forward, path),
+                Mathf.Min(MaxBarrelTurn, angle - FreeBarrelAngle) / angle);
+            barrelTurnLeft = BarrelReturn;
+            held.Turn(barrelTurn);
         }
 
         private void PlayFlash(WeaponData current, Vector3 origin, Vector3 direction)
