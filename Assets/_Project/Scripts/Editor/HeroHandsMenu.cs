@@ -53,6 +53,7 @@ namespace SurvivalLife.EditorTools
             data.guns = sheet.guns;
             EditorUtility.SetDirty(data);
             BuildCasings();
+            BuildWear();
             AssetDatabase.SaveAssets();
             Debug.Log($"Руки героя собраны: стволов {data.guns.Length}, без кистей {data.bareBody.triangles.Length / 3} треугольников");
         }
@@ -120,7 +121,21 @@ namespace SurvivalLife.EditorTools
         private static Mesh WithoutHands()
         {
             Mesh mesh = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<Mesh>(GripPath));
+            var gone = new HashSet<int>(HandTriangles(mesh));
             mesh.ClearBlendShapes();
+            int[] all = mesh.triangles;
+            var left = new List<int>(all.Length);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (!gone.Contains(i / 3)) left.Add(all[i]);
+            }
+            mesh.triangles = left.ToArray();
+            return Keep(mesh, "HeroNoHands");
+        }
+
+        /// <summary>Треугольники кистей: те, что держатся за кости кистей больше чем наполовину.</summary>
+        private static List<int> HandTriangles(Mesh mesh)
+        {
             var hero = AssetDatabase.LoadAssetAtPath<CharacterSkin>(HeroSkin).model.GetComponentInChildren<SkinnedMeshRenderer>();
             var hands = new HashSet<int>();
             for (int i = 0; i < hero.bones.Length; i++)
@@ -135,16 +150,66 @@ namespace SurvivalLife.EditorTools
                     (hands.Contains(w.boneIndex2) ? w.weight2 : 0f) + (hands.Contains(w.boneIndex3) ? w.weight3 : 0f);
             }
             int[] all = mesh.triangles;
-            var left = new List<int>(all.Length);
+            var list = new List<int>();
             for (int i = 0; i < all.Length; i += 3)
             {
-                if (Weight(all[i]) + Weight(all[i + 1]) + Weight(all[i + 2]) > 1.5f) continue;
-                left.Add(all[i]);
-                left.Add(all[i + 1]);
-                left.Add(all[i + 2]);
+                if (Weight(all[i]) + Weight(all[i + 1]) + Weight(all[i + 2]) > 1.5f) list.Add(i / 3);
             }
-            mesh.triangles = left.ToArray();
-            return Keep(mesh, "HeroNoHands");
+            return list;
+        }
+
+        // ---------- Броня ----------
+
+        [Serializable]
+        private class Under
+        {
+            public int[] hidden, index;
+            public Vector3[] shift;
+        }
+
+        private static readonly (string slot, string item)[] Armor =
+        {
+            ("helmet", "helmet_scavenger"), ("top", "armor_scavenger"), ("pants", "pants_scavenger"), ("boots", "boots_scavenger"),
+        };
+
+        /// <summary>Копия, которую игра может читать и менять: исходная сетка закрыта для чтения.</summary>
+        private static Mesh Readable(Mesh source)
+        {
+            var mesh = new Mesh
+            {
+                vertices = source.vertices, normals = source.normals, tangents = source.tangents, uv = source.uv,
+                boneWeights = source.boneWeights, bindposes = source.bindposes, triangles = source.triangles,
+            };
+            int count = source.vertexCount;
+            for (int i = 0; i < source.blendShapeCount; i++)
+            {
+                for (int frame = 0; frame < source.GetBlendShapeFrameCount(i); frame++)
+                {
+                    Vector3[] move = new Vector3[count], turn = new Vector3[count], tangent = new Vector3[count];
+                    source.GetBlendShapeFrameVertices(i, frame, move, turn, tangent);
+                    mesh.AddBlendShapeFrame(source.GetBlendShapeName(i), source.GetBlendShapeFrameWeight(i, frame), move, turn, tangent);
+                }
+            }
+            mesh.bounds = source.bounds;
+            return mesh;
+        }
+
+        private static void BuildWear()
+        {
+            var data = Asset<HeroWearData>("Assets/_Project/Resources/HeroWear.asset");
+            Mesh body = Readable(AssetDatabase.LoadAssetAtPath<Mesh>(GripPath));
+            data.hands = HandTriangles(body).ToArray();
+            data.body = Keep(body, "HeroBody");
+            data.pieces = Array.ConvertAll(Armor, row =>
+            {
+                var under = JsonUtility.FromJson<Under>(File.ReadAllText(Folder + "body_" + row.slot + ".json"));
+                return new HeroWearData.Piece
+                {
+                    item = row.item, wear = Wear("wear_" + row.slot), material = HeroMaterial("M_Wear_" + row.slot, "wear_" + row.slot, 1024),
+                    hidden = under.hidden, index = under.index, shift = under.shift,
+                };
+            });
+            EditorUtility.SetDirty(data);
         }
 
         /// <summary>Отделить магазин: какие треугольники его, говорит файл id_cut (их середины в осях ствола).</summary>

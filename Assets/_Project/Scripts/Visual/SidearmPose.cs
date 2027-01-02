@@ -64,7 +64,12 @@ namespace SurvivalLife.Visual
 
         public void ReleaseGrip()
         {
-            if (body) body.sharedMesh = relaxedMesh;
+            if (!body) return;
+            if (body.sharedMesh == relaxedMesh) // под бронёй сетка одна и та же: просто разжать кулаки
+            {
+                for (int i = 0; i < relaxedMesh.blendShapeCount; i++) body.SetBlendShapeWeight(i, 0f);
+            }
+            body.sharedMesh = relaxedMesh;
         }
 
         public void Present(Vector3 forward, bool raised, bool fired, float reload, bool leftShot = false,

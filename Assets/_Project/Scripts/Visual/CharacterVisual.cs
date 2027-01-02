@@ -51,6 +51,7 @@ namespace SurvivalLife.Visual
         private Transform model;
         private Transform held;
         private MagazineSwap magazine; // съёмный магазин «Гвоздя»
+        private HeroWear wear; // броня на герое
         private HeroHands hands; // новые кисти героя, у остальных людей нет
         private DrumSpin drum; // барабан гранатомёта, у остальных стволов нет
         private Transform heldLeft;
@@ -163,6 +164,7 @@ namespace SurvivalLife.Visual
                 AttachToBone(attachment.prefab, attachment.bone, attachment.position, attachment.rotation, attachment.scale);
             }
 
+            wear = HeroWear.On(animator, skin);
             lastPosition = transform.position;
             if (TryGetComponent(out HitFlash flash))
             {
@@ -350,7 +352,7 @@ namespace SurvivalLife.Visual
             Equip(heldLeft, weapon, attachments);
             if (held && held.Find("Muzzle") is Transform muzzle)
             {
-                var grip = activeSkin ? activeSkin.pistolGripMesh : null;
+                var grip = wear ? wear.Whole : activeSkin ? activeSkin.pistolGripMesh : null;
                 hands = HeroHands.On(animator, activeSkin);
                 Sidearm = new SidearmPose(animator, held, muzzle, grip, heldLeft, weapon.dualOffset, hands);
                 if (hands) hands.Take(held, weapon);

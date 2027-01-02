@@ -122,11 +122,16 @@ namespace SurvivalLife.Visual
             if (on && !shown)
             {
                 ownBody = body.sharedMesh;
-                body.sharedMesh = data.bareBody;
+                body.sharedMesh = animator.TryGetComponent(out HeroWear wear) ? wear.NoHands : data.bareBody;
             }
             else if (!on && shown && body && ownBody)
             {
                 body.sharedMesh = ownBody;
+                foreach (string shape in new[] { "RightGrip", "LeftGrip" })
+                {
+                    int i = ownBody.GetBlendShapeIndex(shape);
+                    if (i >= 0) body.SetBlendShapeWeight(i, 100f); // у сетки без кистей поз нет, вес сбросился
+                }
             }
             shown = on;
             if (left) left.enabled = on;
