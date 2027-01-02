@@ -113,7 +113,7 @@ namespace SurvivalLife.Visual
             return true;
         }
 
-        /// <summary>На стволе стоит обвес «рукоятка»: левая рука берётся за неё кулаком, большой палец сверху.</summary>
+        /// <summary>На стволе стоит обвес «рукоятка»: левая рука берётся за неё кулаком.</summary>
         private void FindForegrip(Transform held)
         {
             MeshFilter part = null;
@@ -133,7 +133,7 @@ namespace SurvivalLife.Visual
             Quaternion turn = Quaternion.LookRotation(Quaternion.Euler(0f, ForegripYaw, 0f) * Vector3.forward, Quaternion.Euler(ForegripLean, 0f, 0f) * Vector3.up) * fist;
             leftHold.q = turn;
             leftHold.p = centre - turn * data.fistLeft.centre;
-            leftShape = "fist";
+            leftShape = "fore"; // кулак, большой палец обнимает ручку и не упирается в цевьё
             if (slider && gun.cycle == HeroHandsData.Cycle.Pump) part.transform.SetParent(slider, true); // едет вместе с цевьём
         }
 

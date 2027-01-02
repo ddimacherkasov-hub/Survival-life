@@ -60,5 +60,5 @@ MonoBehaviour:
     damage: 1
     arc: 130
     cooldown: 0.8
-  backPosition: {x: 0.12, y: 0.1, z: -0.21}
-  backRotation: {x: 5, y: 0, z: 150}
+  backPosition: {x: 0.154, y: 0.349, z: -0.171}
+  backRotation: {x: 6.81, y: 1.39, z: 166.11}
