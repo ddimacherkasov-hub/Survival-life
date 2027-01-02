@@ -3189,6 +3189,24 @@ comic.raider_camp.3_1	A FUMAÇA SE FOI.\nELE TAMBÉM.
 comic.raider_camp.4_1	NOSSA FAZENDA\nESTAVA NO MAPA.
 comic.raider_camp.5_1	A fazenda você\nnão leva.
 comic.raider_camp.6_1	ELE VAI VOLTAR.\nMAS ESTAREMOS PRONTOS.
+comic.farm_attack.1_1	ANDAR −5. OITO\nPEDIA AJUDA.
+comic.farm_attack.2_1	TODA A\nREGIÃO OUVIU.
+comic.farm_attack.3_1	E A ESTRADA PASAVA\nPELA NOSSA FAZENDA.
+comic.farm_attack.3_2	Larguem tudo!\nTodos para o porão!
+comic.farm_attack.4_1	A CERCA AGUENTOU\nDEZ MINUTOS.
+comic.farm_attack.5_1	Silêncio... Estão bem\nem cima de nós.
+comic.farm_attack.6_1	DE MANHÃ, A FAZENDA JÁ NÃO EXISTIA.
+comic.farm_attack.6_2	Willy! Estamos\nvivos! Todos nós!
+comic.bunker_move.1_1	VIVÍAMOS AO REDOR DA\nFOGUEIRA, ENTRE AS RUÍNAS.
+comic.bunker_move.1_2	Eu conheço um lugar. A porta\nlá tem um metro de espessura.
+comic.bunker_move.2_1	MOTOR. RODAS. CARROCERIA.
+comic.bunker_move.2_2	Vamos,\nvelhinho, pega!
+comic.bunker_move.3_1	A gente ainda volta.
+comic.bunker_move.4_1	FIZEMOS VIAGENS\nO DIA TODO. PRIMEIRO AS\nCRIANÇAS, DEPOIS O RESTO.
+comic.bunker_move.5_1	Lá dentro dá medo?
+comic.bunker_move.5_2	Dava. Agora é\na nossa casa.
+comic.bunker_move.6_1	PEDREIRA-4. ANDAR −1.\nPRIMEIRA NOITE EM CASA.
+comic.bunker_move.6_2	Cinco salas. O resto\na gente escava.
 ui.intro.next	Próximo
 ui.intro.start	Começar
 ui.intro.skip	Pular

@@ -3189,6 +3189,24 @@ comic.raider_camp.3_1	EL HUMO SE DISIPÓ.\nÉL YA NO ESTABA.
 comic.raider_camp.4_1	NUESTRA GRANJA\nESTABA EN EL MAPA.
 comic.raider_camp.5_1	La granja no\nserá tuya.
 comic.raider_camp.6_1	VOLVERÁ.\nPERO YA ESTAREMOS LISTOS.
+comic.farm_attack.1_1	PISO −5. OCHO\nPEDÍA AYUDA.
+comic.farm_attack.2_1	LO OYÓ TODA\nLA COMARCA.
+comic.farm_attack.3_1	Y EL CAMINO PASABA\nPOR NUESTRA GRANJA.
+comic.farm_attack.3_2	¡Dejen todo!\n¡Al sótano!
+comic.farm_attack.4_1	LA CERCA AGUANTÓ\nDIEZ MINUTOS.
+comic.farm_attack.5_1	Silencio... Están\njusto encima.
+comic.farm_attack.6_1	POR LA MAÑANA LA GRANJA YA NO EXISTÍA.
+comic.farm_attack.6_2	¡Willy! ¡Estamos\nvivos! ¡Todos!
+comic.bunker_move.1_1	VIVÍAMOS JUNTO A UNA\nFOGATA, ENTRE LAS RUINAS.
+comic.bunker_move.1_2	Conozco un lugar. La puerta\ntiene un metro de grosor.
+comic.bunker_move.2_1	MOTOR. RUEDAS. CARROCERÍA.
+comic.bunker_move.2_2	¡Vamos, viejo,\narranca!
+comic.bunker_move.3_1	Volveremos.
+comic.bunker_move.4_1	HICIMOS VIAJES TODO\nEL DÍA. PRIMERO LOS\nNIÑOS, LUEGO EL RESTO.
+comic.bunker_move.5_1	¿Da miedo ahí dentro?
+comic.bunker_move.5_2	Daba. Ahora es\nnuestra casa.
+comic.bunker_move.6_1	CANTERA-4. PISO −1.\nPRIMERA NOCHE EN CASA.
+comic.bunker_move.6_2	Cinco cuartos. El\nresto lo cavaremos.
 ui.intro.next	Siguiente
 ui.intro.start	Empezar
 ui.intro.skip	Omitir

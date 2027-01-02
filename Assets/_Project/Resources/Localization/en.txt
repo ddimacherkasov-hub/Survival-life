@@ -3316,6 +3316,24 @@ comic.last_stand.4_2	Nobody falls back!\nHold the fence!
 comic.last_stand.5_1	You stood alone...\nRest now.
 comic.last_stand.6_1	"THE FARM STANDS AS LONG AS\nSOMEONE STANDS AT THE FENCE."
 comic.last_stand.6_2	Today everyone stood\nat the fence, Grandpa.
+comic.farm_attack.1_1	LEVEL −5. EIGHT WAS\nCALLING FOR HELP.
+comic.farm_attack.2_1	EVERYTHING FOR MILES\nAROUND HEARD IT.
+comic.farm_attack.3_1	AND THE ROAD RAN\nTHROUGH OUR FARM.
+comic.farm_attack.3_2	Leave everything!\nInto the cellar!
+comic.farm_attack.4_1	THE FENCE HELD\nFOR TEN MINUTES.
+comic.farm_attack.5_1	Quiet... They're\nright above us.
+comic.farm_attack.6_1	BY MORNING THE FARM WAS GONE.
+comic.farm_attack.6_2	Willy! We're all alive!\nEvery one of us!
+comic.bunker_move.1_1	WE LIVED BY A CAMPFIRE,\nAMONG THE RUINS.
+comic.bunker_move.1_2	I know a place. The door\nthere is three feet thick.
+comic.bunker_move.2_1	ENGINE. WHEELS. BODY.
+comic.bunker_move.2_2	Come on, old\nboy, start!
+comic.bunker_move.3_1	We'll be back.
+comic.bunker_move.4_1	WE DROVE BACK AND\nFORTH ALL DAY. CHILDREN\nFIRST, THEN THE REST.
+comic.bunker_move.5_1	Is it scary in there?
+comic.bunker_move.5_2	It was. Now\nit's our home.
+comic.bunker_move.6_1	QUARRY-4. LEVEL −1.\nFIRST NIGHT HOME.
+comic.bunker_move.6_2	Five rooms.\nWe'll dig the rest.
 ui.raid.lab_welcome	Quarry-4. The way down is in the center, behind the red blast door
 ui.raid.lab_gate_dark	No power. Cables run from the door: follow them and find the generator
 ui.raid.lab_gate_locked	Locks released: {0} of {1}. Look for switches where a yellow lamp blinks above the door

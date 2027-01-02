@@ -3189,6 +3189,24 @@ comic.raider_camp.3_1	DER RAUCH VERZOG SICH.\nER WAR WEG.
 comic.raider_camp.4_1	UNSERE FARM\nWAR AUF DER KARTE.
 comic.raider_camp.5_1	Die Farm kriegst\ndu nicht.
 comic.raider_camp.6_1	ER KOMMT WIEDER.\nABER DANN SIND WIR BEREIT.
+comic.farm_attack.1_1	EBENE −5. ACHT\nRIEF UM HILFE.
+comic.farm_attack.2_1	DIE GANZE GEGEND\nHÖRTE IHN.
+comic.farm_attack.3_1	UND DER WEG FÜHRTE\nÜBER UNSERE FARM.
+comic.farm_attack.3_2	Lasst alles liegen!\nAlle in den Keller!
+comic.farm_attack.4_1	DER ZAUN HIELT\nZEHN MINUTEN.
+comic.farm_attack.5_1	Leise... Sie sind\ndirekt über uns.
+comic.farm_attack.6_1	AM MORGEN GAB ES DIE FARM NICHT MEHR.
+comic.farm_attack.6_2	Willy! Wir leben alle!\nJeder Einzelne!
+comic.bunker_move.1_1	WIR LEBTEN AM LAGERFEUER,\nZWISCHEN DEN RUINEN.
+comic.bunker_move.1_2	Ich kenne einen Ort. Die Tür\ndort ist einen Meter dick.
+comic.bunker_move.2_1	MOTOR. RÄDER. KAROSSERIE.
+comic.bunker_move.2_2	Na los, alter\nJunge, spring an!
+comic.bunker_move.3_1	Wir kommen wieder.
+comic.bunker_move.4_1	WIR FUHREN DEN GANZEN\nTAG. ERST DIE KINDER,\nDANN DIE ANDEREN.
+comic.bunker_move.5_1	Ist es da drin gruselig?
+comic.bunker_move.5_2	War es. Jetzt ist\nes unser Zuhause.
+comic.bunker_move.6_1	STEINBRUCH-4. EBENE −1.\nDIE ERSTE NACHT ZU HAUSE.
+comic.bunker_move.6_2	Fünf Räume. Den\nRest graben wir.
 ui.intro.next	Weiter
 ui.intro.start	Starten
 ui.intro.skip	Überspringen
