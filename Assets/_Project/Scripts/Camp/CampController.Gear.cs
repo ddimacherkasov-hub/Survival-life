@@ -196,23 +196,7 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Сколько стату добавляют вещи.</summary>
-        public int GearBonus(SurvivorState survivor, SurvivorStat stat)
-        {
-            int bonus = 0;
-            if (survivor?.gear == null || survivorSettings == null || stat == SurvivorStat.None)
-            {
-                return 0;
-            }
-            foreach (string id in survivor.gear)
-            {
-                SurvivorGearBonus row = survivorSettings.GearFor(Session.Items != null ? Session.Items.GetById(id) : null);
-                if (row != null && row.stat == stat)
-                {
-                    bonus += row.bonus;
-                }
-            }
-            return bonus;
-        }
+        public int GearBonus(SurvivorState survivor, SurvivorStat stat) => survivorSettings != null ? survivorSettings.GearBonus(survivor, stat) : 0;
 
         /// <summary>Стат с вещами — им считаются работа и охрана.</summary>
         public int StatWithGear(SurvivorState survivor, SurvivorStat stat) =>

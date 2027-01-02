@@ -17,6 +17,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Всё, что не порода")]
         public List<BunkerCell> cells = new List<BunkerCell>();
         public List<BunkerJob> jobs = new List<BunkerJob>();
+        [Tooltip("Что делают в мастерской и лазарете: lotId — клетка")]
+        public List<LotState> crafts = new List<LotState>();
         [Tooltip("Уровни построек фермы в день переезда: id постройки и уровень. Новая комната сразу такая же")]
         public List<ItemCount> levels = new List<ItemCount>();
 

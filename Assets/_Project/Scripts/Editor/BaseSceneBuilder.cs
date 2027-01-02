@@ -1655,6 +1655,10 @@ namespace SurvivalLife.EditorTools
         /// Окно крафта Мастерской (по центру, под верхней полосой): заголовок, что делается, вкладки разделов,
         /// рецепты в 2 колонки (название/цена/время + «Сделать»), внизу «Забрать» и «Закрыть».
         /// </summary>
+        /// <summary>Такое же окно крафта для бункера: двора там нет.</summary>
+        internal static void BuildBunkerCraftWindow(GameObject canvas) => BuildCraftWindow(canvas, null,
+            Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"));
+
         private static void BuildCraftWindow(GameObject canvas, CampController camp, Font font, Sprite sprite)
         {
             GameObject window = CreateWindow(canvas.transform, "CraftWindow", sprite,

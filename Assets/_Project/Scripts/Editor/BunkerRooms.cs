@@ -16,7 +16,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>Какие комнаты есть и каких уровней. id вида — id постройки, где она есть: пойдут в сохранение, не менять.</summary>
         private static readonly (string kind, int levels)[] BunkerList =
         {
-            ("empty", 1), ("storage", 4), ("garden", 3), ("command", 1), ("living", 2), ("water", 2), ("workshop", 1), ("generator", 3), ("infirmary", 2), ("range", 3), ("radio", 2), ("trade", 2),
+            ("empty", 1), ("storage", 4), ("garden", 3), ("command", 1), ("living", 2), ("water", 2), ("workshop", 4), ("generator", 3), ("infirmary", 2), ("range", 3), ("radio", 2), ("trade", 2),
         };
 
         [MenuItem("Survival Life/Bunker/Build Rooms (комнаты бункера)")]
@@ -315,13 +315,24 @@ namespace SurvivalLife.EditorTools
 
             private void Workshop()
             {
-                Prop("Workbench/Bench_A", -2.3f, 0.12f);
-                Prop("Works/Locker", -0.25f, 0.05f);
-                Prop("Works/Lathe", 1.75f, 0.15f, 180f, 0f, 0.92f);
-                Prop("Works/Welder", 3.2f, 0.9f, 180f, 0f, 0.9f);
+                Prop(Level > 3 ? "Workbench/Bench_B" : "Workbench/Bench_A", -2.3f, 0.12f);
+                Prop(Level > 3 ? "Works/ShelfParts" : "Works/Locker", -0.25f, 0.05f);
+                if (Level > 1)
+                    Prop("Works/Lathe", 1.75f, 0.15f, 180f, 0f, 0.92f);
+                else
+                    Prop("Works/SheetStack", 2.1f, 0.3f);
+                if (Level > 2)
+                    Prop("Works/Welder", 3.2f, 0.9f, 180f, 0f, 0.9f);
                 Made("Anvil", -0.75f, 1.75f, 20f);
+                // Мест столько же, сколько работников берёт Мастерская этого уровня
                 Spot(-1.25f, 1.55f, 75f, BunkerPose.Repair, "repair", "workshop");
-                Spot(2.1f, 1.9f, 20f, BunkerPose.Stand, "look");
+                if (Level > 1)
+                    Spot(1.7f, 2.2f, 0f, BunkerPose.Heal, "lathe", "workshop");
+                if (Level > 2)
+                    Spot(-2.6f, 2.5f, 0f, BunkerPose.Heal, "make", "workshop");
+                if (Level > 3)
+                    Spot(2.9f, 1.6f, 25f, BunkerPose.Repair, "repair", "workshop");
+                Spot(0.5f, 1.5f, 20f, BunkerPose.Stand, "rest");
             }
 
             /// <summary>Модели вдоль задней стены с равными промежутками: «id», «id@поворот», «id*размер».</summary>
@@ -453,7 +464,12 @@ namespace SurvivalLife.EditorTools
                     Prop("Quarry/Sacks", 0.4f, 0.3f);
                 Made("WaterTank", 2.95f, 3.7f, 0f);
                 Spot(0.75f, 2.1f, -80f, Level > 1 ? BunkerPose.Dig : BunkerPose.Stand, Level > 1 ? "dig" : "water", "garden");
-                Spot(2.3f, 2.2f, 30f, BunkerPose.Stand, "water");
+                if (Level > 1)
+                    Spot(2.3f, 2.2f, 30f, BunkerPose.Heal, "water", "garden");
+                else
+                    Spot(2.3f, 2.2f, 30f, BunkerPose.Stand, "water");
+                if (Level > 2)
+                    Spot(-2.9f, 2.3f, 0f, BunkerPose.Heal, "harvest", "garden");
             }
 
             private void Water()
@@ -468,8 +484,11 @@ namespace SurvivalLife.EditorTools
                     Prop("Quarry/WashStand", 2.95f, 0.15f, 180f, 0f, 0.75f);
                 }
                 Made("WallPipes", 0f, RoomD - 0.25f, 0f, 2.55f);
-                Spot(-0.35f, 2.3f, 20f, BunkerPose.Stand, "water");
-                Spot(2.2f, 2.3f, 15f, BunkerPose.Stand, "water");
+                Spot(-0.35f, 2.3f, 20f, BunkerPose.Heal, "water", "water");
+                if (Level > 1)
+                    Spot(2.2f, 2.3f, 15f, BunkerPose.Heal, "water", "water");
+                else
+                    Spot(2.2f, 2.3f, 15f, BunkerPose.Stand, "water");
             }
 
             /// <summary>1 — жёлтый генератор с фермы, 2 — большой дизель, 3 — дизель и трансформатор.</summary>

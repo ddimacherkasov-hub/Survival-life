@@ -25,11 +25,11 @@ namespace SurvivalLife.Camp
     /// </summary>
     public partial class BunkerWork
     {
-        /// <summary>Штук в час от одной клетки. Работники, управляющий и курс появятся вместе с переездом.</summary>
-        private float RateOf(string kind, int level, int together)
+        /// <summary>Штук в час от одной клетки; work — прибавка работников. Управляющий и курс появятся вместе с переездом.</summary>
+        private float RateOf(string kind, int level, int together, float work)
         {
             BuildingLevel data = rules.LevelOf(kind, level);
-            return data == null || data.producedItem == null ? 0f : CampController.HarvestRate(data, 0f, 0f, 0f) * (1f + rules.Merge(together));
+            return data == null || data.producedItem == null ? 0f : CampController.HarvestRate(data, work, 0f, 0f) * (1f + rules.Merge(together));
         }
 
         private float RoomFor(string kind, int level, int together) => (rules.LevelOf(kind, level)?.productionCapacity ?? 0) * (1f + rules.Merge(together));
@@ -50,7 +50,7 @@ namespace SurvivalLife.Camp
             return new BunkerYield
             {
                 Item = item,
-                PerHour = RateOf(cell.kind, level, group.Count) * group.Count,
+                PerHour = RateOf(cell.kind, level, group.Count, WorkBonus(cell)) * group.Count,
                 Room = Mathf.FloorToInt(RoomFor(cell.kind, level, group.Count) * group.Count + 0.001f),
                 Ready = Mathf.FloorToInt(stored + 0.001f),
             };
@@ -61,14 +61,14 @@ namespace SurvivalLife.Camp
         {
             foreach (BunkerCell cell in grid.Cells)
             {
-                if (!cell.Open || string.IsNullOrEmpty(cell.kind))
+                if (!cell.Open || rules.LevelOf(cell.kind, cell.level)?.producedItem == null)
                 {
                     continue;
                 }
                 if (cell.sinceUtcTicks > 0 && until > cell.sinceUtcTicks)
                 {
                     int together = grid.Group(cell).Count;
-                    double grown = RateOf(cell.kind, cell.level, together) * hurry * (until - cell.sinceUtcTicks) / TimeSpan.TicksPerHour;
+                    double grown = RateOf(cell.kind, cell.level, together, WorkBonus(cell)) * hurry * (until - cell.sinceUtcTicks) / TimeSpan.TicksPerHour;
                     cell.stored = Mathf.Max(cell.stored, (float)Math.Min(RoomFor(cell.kind, cell.level, together), cell.stored + grown));
                 }
                 // Только что построенную ставят с момента окончания стройки: раньше него ей считать нечего

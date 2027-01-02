@@ -3576,7 +3576,17 @@ ui.bunker.build.near	The second one must stand next to the first
 ui.bunker.build.most	No more rooms of this kind
 ui.bunker.build.hint	Free power: {0}. Identical rooms side by side merge
 ui.bunker.build.help_title	Rooms and power
-ui.bunker.build.help	<b>Power.</b> Every room uses some power; the top left corner shows how much. Without enough power you cannot build a new room, but finished rooms never go dark. The emergency generator is enough at first, then you need a generator room.\n\n<b>Better together.</b> Identical rooms of the same level side by side become one: two give 10% more, three give 20%. They do not merge across the lift.\n\n<b>Upgrading.</b> Tap a room, then “Upgrade”. Merged rooms are upgraded all at once. A level 2 generator room opens level −4, level 3 opens level −5.\n\n<b>Food and water.</b> Hydroponics and water treatment fill up on their own, even in winter and while the game is closed. When an icon appears, tap the room and everything goes to storage. A full room stops producing.\n\n<b>Materials.</b> Building takes them from storage and your backpack. The room list shows what is missing and where to look for it.
+ui.bunker.build.help	<b>Power.</b> Every room uses some power; the top left corner shows how much. Without enough power you cannot build a new room, but finished rooms never go dark. The emergency generator is enough at first, then you need a generator room.\n\n<b>Better together.</b> Identical rooms of the same level side by side become one: two give 10% more, three give 20%. They do not merge across the lift.\n\n<b>Upgrading.</b> Tap a room, then “Upgrade”. Merged rooms are upgraded all at once. A level 2 generator room opens level −4, level 3 opens level −5.\n\n<b>Food and water.</b> Hydroponics and water treatment fill up on their own, even in winter and while the game is closed. When an icon appears, tap the room and everything goes to storage. A full room stops producing.\n\n<b>Materials.</b> Building takes them from storage and your backpack. The room list shows what is missing and where to look for it.\n\n<b>People and items.</b> Tap a room, then “People”: with a worker it gives more. The Workshop and the Infirmary have a “Craft items” button; tap the room to collect what is done.
+ui.bunker.work.people	People: {0} of {1}
+ui.bunker.work.bonus	workers +{0}%
+ui.bunker.craft.open	Craft items
+ui.bunker.craft.helper	Willy makes everything himself. {0} can help and make it {1}% faster: close this window and tap “People”.
+ui.bunker.craft.done	Done: {0} ×{1}. Tap the room to collect it
+ui.bunker.up.recipes	New recipes: {0}
+ui.bunker.dig.returns	works in: {0}, will return there
+ui.bunker.do.make	Puts an item together
+ui.bunker.do.lathe	Turns a part on the lathe
+ui.bunker.do.harvest	Picks the harvest
 ui.bunker.merge.have	Merged {0}: {1}
 ui.bunker.merge.tip	Build the same room next to it and they merge: {0}
 ui.bunker.merge.garden	+{0}% food

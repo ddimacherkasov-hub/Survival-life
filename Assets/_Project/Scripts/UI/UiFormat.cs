@@ -123,6 +123,16 @@ namespace SurvivalLife.UI
             return recipe.HasExtra ? ItemName(recipe.extraOutput.item) + " ×" + recipe.extraOutput.count + " + " + name : name;
         }
 
+        /// <summary>Чем занят житель бункера.</summary>
+        public static string BunkerJob(BunkerWork bunker, SurvivorState who) => who.IsInjuredNow ? SurvivorController.InjuredText(who)
+            : bunker.Digs(who) ? Loc.Get("ui.bunker.do.pick")
+            : bunker.WorkCell(who) is { } cell ? Loc.Format("ui.survivors.works_at", Loc.Get(bunker.TitleOf(cell))) : Loc.Get("ui.survivors.no_job");
+
+        /// <summary>Заказ одной строкой: «Делается: … осталось …» или «Готово: … забери».</summary>
+        public static string CraftState(CraftInfo craft) => craft.Ready
+            ? Loc.Format("ui.camp.craft_ready", CraftName(craft.Recipe), craft.Count)
+            : Loc.Format("ui.camp.craft_in_progress", CraftName(craft.Recipe), craft.Count, Time(craft.RemainingSeconds), Mathf.FloorToInt(craft.Progress * 100f));
+
         /// <summary>Кнопка «Забрать»: «6 × Металл, 3 × Детали».</summary>
         public static string CraftCollect(CraftInfo craft)
         {

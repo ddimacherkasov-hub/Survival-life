@@ -114,7 +114,7 @@ namespace SurvivalLife.EditorTools
             var grid = probe.gameObject.AddComponent<BunkerGrid>();
             grid.SetupInEditor(kit);
             var work = probe.gameObject.AddComponent<BunkerWork>();
-            work.SetupInEditor(BunkerNumbers(), grid, probe, 30f); // проба: час копки за две минуты
+            work.SetupInEditor(BunkerNumbers(), grid, probe, AssetDatabase.LoadAssetAtPath<SurvivorSettings>("Assets/_Project/Data/Survivors/SurvivorSettings.asset"), 30f); // проба: час копки за две минуты
             probe.gameObject.AddComponent<BunkerDigFx>().SetupInEditor(probe);
             probe.SetupInEditor(AssetDatabase.LoadAssetAtPath<SurvivorLooks>("Assets/_Project/Data/Survivors/SurvivorLooks.asset"),
                 AssetDatabase.FindAssets("Skin_Grandpa t:CharacterSkin").Select(g => AssetDatabase.LoadAssetAtPath<CharacterSkin>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(),
@@ -123,6 +123,7 @@ namespace SurvivalLife.EditorTools
             var view = eye.AddComponent<BunkerView>();
             view.SetupInEditor(probe);
             probe.gameObject.AddComponent<BunkerHud>().SetupInEditor(probe, view);
+            BaseSceneBuilder.BuildBunkerCraftWindow(SurvivalLife.UI.MenuUi.CreateCanvas(probe.transform, "BunkerCraft", 40).gameObject);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, BunkerScene);
             Debug.Log("[Survival Life] Проба бункера: видов комнат " + kit.rooms.Count + ", на этаже −1 клеток " + start.Count + ", на «всей базе» " + all.Count + ".");

@@ -18,6 +18,7 @@ namespace SurvivalLife.Camp
         private ResidentFigure figure;
         private Transform shade;
         private BunkerSpot spot, own;
+        private bool hired;       // own — рабочее место, его дал игрок
         private float round;      // стоит за вещью: выходить через эту точку по ширине
         private bool settled = true;
         private float drop; // на сколько спустился по лестнице ниже пола этажа
@@ -33,7 +34,9 @@ namespace SurvivalLife.Camp
         public BunkerSpot Duty { get; private set; }
         /// <summary>Дошёл до забоя и копает.</summary>
         public bool AtDuty => Duty != null && step == Step.Busy && settled;
-        public bool CanDig => figure.Can(WorkPose.Dig) && !Who.StaysHome;
+        public bool CanDig => figure.Can(WorkPose.Dig) && !Who.StaysHome && !Who.IsInjuredNow;
+        /// <summary>Работает в комнате, а его место пропало: комнату перестроили.</summary>
+        public bool Evicted => hired && (own == null || own.Gone);
         public int Goal => spot.Floor;
         public bool Seated => step == Step.Riding;
         public bool Leaving => step == Step.Exiting;
@@ -82,6 +85,52 @@ namespace SurvivalLife.Camp
             {
                 Leave();
             }
+        }
+
+        /// <summary>Поставить на рабочее место; null — места нет, живёт сам по себе. Копатель придёт туда, когда докопает.</summary>
+        public void Work(BunkerSpot to)
+        {
+            if (own != null && own.Owner == this)
+            {
+                own.Owner = null;
+            }
+            bool left = hired && to == null;
+            hired = to != null;
+            own = to;
+            if (to != null)
+            {
+                to.Owner = this;
+                if (to.Taken != null && to.Taken != this)
+                {
+                    to.Taken.Yield();
+                }
+            }
+            if (Duty != null || spot == to)
+            {
+                return;
+            }
+            if (left)
+            {
+                until = Mathf.Min(until, Time.time + Between(0.3f, 1.2f)); // снят: скоро уйдёт
+            }
+            else if (to != null)
+            {
+                spot.Taken = null;
+                to.Taken = this;
+                spot = to;
+                if (step == Step.Busy || step == Step.ToLane || step == Step.AlongLane || step == Step.ToSpot)
+                {
+                    Leave();
+                }
+            }
+        }
+
+        /// <summary>Место понадобилось работнику.</summary>
+        private void Yield()
+        {
+            spot.Taken = null;
+            spot = new BunkerSpot { At = spot.At, Yaw = spot.Yaw, Floor = spot.Floor, RoomKey = spot.RoomKey, DoingKey = "ui.bunker.do.rest", Around = spot.Around, Taken = this };
+            until = 0f; // стоит — сразу уходит, идёт — дойдёт и уйдёт дальше
         }
 
         /// <summary>Раскопка кончилась: отряхнулся и пошёл по своим делам.</summary>
@@ -256,6 +305,11 @@ namespace SurvivalLife.Camp
             if (own != null && own.Gone)
             {
                 own = null; // комнату перестроили
+            }
+            if (hired && own != null && spot == own && dice.Next(3) > 0)
+            {
+                Busy(0.7f); // работает дольше, чем отдыхает
+                return;
             }
             BunkerSpot next = own != null && spot != own && own.Taken == null ? own : home.Free(this, dice);
             if (next == null)

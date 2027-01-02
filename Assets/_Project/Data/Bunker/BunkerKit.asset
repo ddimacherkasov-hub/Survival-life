@@ -55,6 +55,15 @@ MonoBehaviour:
   - kind: workshop
     level: 1
     prefab: {fileID: 2407818148087566616, guid: d752515696300ea41931b71b884431a9, type: 3}
+  - kind: workshop
+    level: 2
+    prefab: {fileID: 4265316472701106954, guid: 788833b9cf77a8b468a1a08b372a4d2a, type: 3}
+  - kind: workshop
+    level: 3
+    prefab: {fileID: 4296390866583970949, guid: 4142636118ba6504787dbb8f3843ce1a, type: 3}
+  - kind: workshop
+    level: 4
+    prefab: {fileID: 467009622560312088, guid: 972a284411a96a7499ff86f89c106600, type: 3}
   - kind: generator
     level: 1
     prefab: {fileID: 115218240101489895, guid: be841fa319ee340498abe4897c30c64d, type: 3}

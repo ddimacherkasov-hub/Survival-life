@@ -26,6 +26,8 @@ namespace SurvivalLife.Camp
         /// <summary>Которое по счёту место в своей комнате.</summary>
         [NonSerialized] public int Order;
         [NonSerialized] public BunkerWalker Taken;
+        /// <summary>Чьё это рабочее место: другие сюда не встанут, даже пока хозяин отошёл.</summary>
+        [NonSerialized] public BunkerWalker Owner;
         /// <summary>Комнату перестроили, места больше нет.</summary>
         [NonSerialized] public bool Gone;
         /// <summary>Место на дне раскопанной шахты: сторона лестницы, −1 или 1; 0 — обычное место.</summary>
@@ -86,6 +88,8 @@ namespace SurvivalLife.Camp
         /// <summary>Что видно на экране целиком: поверхность, раскопанные этажи и порода под ними.</summary>
         public Rect View { get; private set; }
         public IReadOnlyList<BunkerWalker> People => people;
+        /// <summary>Все жители. Своего бункера — те же, что в сохранении, «всей базы» — копии.</summary>
+        public List<SurvivorState> Folk { get; private set; } = new List<SurvivorState>();
         public event Action Changed;
         /// <summary>Поменялась клетка: таблички другие, камера и люди на месте.</summary>
         public event Action Rebuilt;
@@ -130,16 +134,20 @@ namespace SurvivalLife.Camp
             work.Store(); // пока ещё открыт свой бункер
             crowd = new GameObject("People").transform;
             loading = true;
-            work.Load(all ? ForShow() : Settled(), !all);
+            BunkerState state = all ? ForShow() : Settled();
+            Folk = Residents(all ? Many : Mathf.Clamp(GameSession.Instance.Camp.survivors.Count, Few, Many), all);
+            work.Load(state, !all); // людей считает первыми: с ними еда и вода копились быстрее
             loading = false;
-            List<SurvivorState> list = Residents(all ? Many : Mathf.Clamp(GameSession.Instance.Camp.survivors.Count, Few, Many));
+            var list = new List<SurvivorState>(Folk);
             // Сначала те, у кого есть своё дело: им нужны свои места
-            list.Sort((a, b) => string.IsNullOrEmpty(looks.TradeOf(a)).CompareTo(string.IsNullOrEmpty(looks.TradeOf(b))));
+            bool Idle(SurvivorState who) => all ? string.IsNullOrEmpty(looks.TradeOf(who)) : work.WorkCell(who) == null;
+            list.Sort((a, b) => Idle(a).CompareTo(Idle(b)));
             for (int i = 0; i < list.Count; i++)
             {
                 Settle(list[i], i);
             }
             work.Man();
+            Folk.ForEach(Seat);
             Changed?.Invoke();
         }
 
@@ -154,9 +162,9 @@ namespace SurvivalLife.Camp
         public void Supply()
         {
             GameSession session = GameSession.Instance;
-            foreach (string id in new[] { "wood", "metal", "parts", "cloth" })
+            foreach (string id in new[] { "wood", "metal", "parts", "cloth", "fuel" })
             {
-                session.AddToStash(session.Items.GetById(id), 40);
+                session.AddToStash(session.Items.GetById(id), id == "fuel" ? 10 : 40);
             }
             session.Save();
         }
@@ -185,6 +193,16 @@ namespace SurvivalLife.Camp
                 BuildingData farm = work.Rules.Room(cell.kind)?.building;
                 own.level = Mathf.Clamp(farm != null ? state.Remembered(farm.id) : 1, 1, Mathf.Max(1, grid.Kit.Levels(cell.kind)));
                 state.cells.Add(own);
+            }
+            // Кто на ферме работал в огороде, у колодца или в мастерской, берётся за то же дело здесь; лишних отпустит BunkerWork
+            foreach (SurvivorState who in camp.survivors)
+            {
+                string farm = who?.WorkLotId != null ? camp.Get(who.WorkLotId)?.buildingId : null;
+                BunkerCell room = farm != null ? state.cells.Find(c => work.Rules.Room(c.kind)?.building is { } b && b.id == farm) : null;
+                if (room != null)
+                {
+                    who.job = BunkerWork.WorkJob + room.Id;
+                }
             }
             return state;
         }
@@ -219,28 +237,45 @@ namespace SurvivalLife.Camp
             }
             if (!loading)
             {
+                foreach (BunkerWalker walker in people)
+                {
+                    if (walker.Evicted)
+                    {
+                        Seat(walker.Who); // комнату улучшили или она объединилась: место теперь другое
+                    }
+                }
                 Rebuilt?.Invoke();
             }
         }
 
-        /// <summary>Жители из копии сохранения; не хватает — добираем именами (в сохранение они не идут).</summary>
-        private List<SurvivorState> Residents(int count)
+        /// <summary>Жители из копии сохранения; не хватает — добираем именами. show — для «всей базы»: копии людей, в сохранение не идут.</summary>
+        private List<SurvivorState> Residents(int count, bool show)
         {
-            var result = new List<SurvivorState>(GameSession.Instance.Camp.survivors);
+            List<SurvivorState> camp = GameSession.Instance.Camp.survivors;
+            List<SurvivorState> result = show ? camp.ConvertAll(s => JsonUtility.FromJson<SurvivorState>(JsonUtility.ToJson(s))) : new List<SurvivorState>(camp);
             result.RemoveAll(s => s == null || string.IsNullOrEmpty(s.name) && !s.IsGrandpa);
             for (int i = 0; result.Count < count && i < 60; i++)
             {
                 string title = i < names.Length ? names[i] : Spare(i - names.Length);
                 if (title != null && !result.Exists(s => SurvivorNames.Key(s.name) == title))
                 {
-                    result.Add(new SurvivorState { id = "probe_" + i, name = title, strength = 3 + i * 7 % 6 });
+                    var extra = new SurvivorState { id = "probe_" + i, name = title, strength = 3 + i * 7 % 6, aim = 2 + i * 5 % 6, wits = 2 + i * 3 % 7, endurance = 3 + i * 4 % 5 };
+                    result.Add(extra);
+                    if (!show)
+                    {
+                        camp.Add(extra); // проба и так играет на копии
+                    }
                 }
             }
             if (result.Count > count)
             {
                 result.RemoveRange(count, result.Count - count);
             }
-            result.ForEach(s => s.job = string.Empty); // работы на ферме здесь нет
+            foreach (SurvivorState who in result)
+            {
+                bool here = !show && who.job != null && (who.job.StartsWith(BunkerWork.WorkJob) || who.job.StartsWith(BunkerWork.DigJob));
+                who.job = here ? who.job : string.Empty; // работы на ферме здесь нет
+            }
             return result;
         }
 
@@ -263,14 +298,15 @@ namespace SurvivalLife.Camp
 
         private void Settle(SurvivorState who, int number)
         {
-            string trade = who.IsGrandpa ? null : looks.TradeOf(who);
+            string trade = who.IsGrandpa || !Whole ? null : looks.TradeOf(who); // в своём бункере людей ставит игрок
             BunkerSpot spot = string.IsNullOrEmpty(trade) ? null : Spot(s => s.Taken == null && s.Trade == trade && s.RoomKey.Contains(trade)) ?? Spot(s => s.Taken == null && s.Trade == trade); // сначала в своей комнате
             bool own = spot != null;
+            spot ??= !Whole && work.WorkCell(who) is { } cell ? Station(null, cell) : null; // работник сразу на своём месте
             for (int order = 0; order < 4 && spot == null; order++) // сначала по одному в каждую комнату, потом вторые
             {
                 spot = Spot(s => s.Taken == null && s.Order == order && string.IsNullOrEmpty(s.Trade));
             }
-            spot ??= Spot(s => s.Taken == null);
+            spot ??= Spot(s => s.Taken == null) ?? Crowded(number);
             CharacterSkin skin = who.IsGrandpa ? grandpa : looks.SkinFor(who);
             if (spot == null || skin == null)
             {
@@ -286,6 +322,51 @@ namespace SurvivalLife.Camp
             var walker = body.AddComponent<BunkerWalker>();
             walker.Setup(this, lift, who, figure, shade, who.DisplayName, skin.height, spot, own, number);
             people.Add(walker);
+        }
+
+        /// <summary>Мест в комнатах меньше, чем людей: лишний постоит посреди какой-нибудь комнаты.</summary>
+        private BunkerSpot Crowded(int number)
+        {
+            List<BunkerSpot> all = Spots(s => s.Pose == BunkerPose.Stand);
+            if (all.Count == 0)
+            {
+                return null;
+            }
+            BunkerSpot near = all[number % all.Count];
+            return new BunkerSpot { At = new Vector3(near.At.x + (number % 2 == 0 ? 0.9f : -0.9f), near.At.y, 1.3f), Yaw = 180f, Floor = near.Floor, RoomKey = near.RoomKey, DoingKey = "ui.bunker.do.rest" };
+        }
+
+        /// <summary>Провести человека на рабочее место; места больше нет — живёт сам по себе.</summary>
+        public void Seat(SurvivorState who)
+        {
+            BunkerWalker walker = WalkerOf(who);
+            BunkerCell cell = work.WorkCell(who);
+            if (walker == null || Whole && cell == null)
+            {
+                return;
+            }
+            walker.Work(cell == null ? null : Station(walker, cell));
+        }
+
+        /// <summary>Место в комнате: сначала где что-то делают руками, потом любое, которого не занял другой работник.</summary>
+        private BunkerSpot Station(BunkerWalker walker, BunkerCell cell)
+        {
+            List<BunkerCell> group = grid.Group(cell);
+            BunkerSpot best = null;
+            int worth = -1;
+            foreach (BunkerSpot spot in grid.Spots)
+            {
+                if (spot.Owner != null && spot.Owner != walker || walker == null && spot.Taken != null || spot.Gone || !group.Exists(c => grid.Has(c, spot)))
+                {
+                    continue;
+                }
+                int value = (grid.Has(cell, spot) ? 4 : 0) + (string.IsNullOrEmpty(spot.Trade) ? 0 : 2) + (walker != null && spot.Taken == walker ? 1 : 0);
+                if (value > worth)
+                {
+                    (best, worth) = (spot, value);
+                }
+            }
+            return best;
         }
 
         private BunkerSpot Spot(Predicate<BunkerSpot> match) => Spots(match) is { Count: > 0 } found ? found[0] : null;
@@ -306,7 +387,7 @@ namespace SurvivalLife.Camp
         /// <summary>Свободное место для прогулки: чужое рабочее не занимаем; каждый второй раз — рядом, без лифта.</summary>
         public BunkerSpot Free(BunkerWalker who, System.Random dice)
         {
-            List<BunkerSpot> free = Spots(s => s.Taken == null && string.IsNullOrEmpty(s.Trade));
+            List<BunkerSpot> free = Spots(s => s.Taken == null && s.Owner == null && string.IsNullOrEmpty(s.Trade));
             List<BunkerSpot> near = free.FindAll(s => s.Floor == who.Goal && s.At.x * who.transform.position.x > 0f);
             free = near.Count > 0 && dice.Next(2) == 0 ? near : free;
             return free.Count > 0 ? free[dice.Next(free.Count)] : null;

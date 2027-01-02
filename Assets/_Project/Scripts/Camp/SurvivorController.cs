@@ -345,7 +345,7 @@ namespace SurvivalLife.Camp
             return Localization.Loc.Get(survivor.HasJob ? "ui.survivors.has_job" : "ui.survivors.no_job");
         }
 
-        private static string InjuredText(SurvivorState survivor) => UI.UiFormat.Warning(Localization.Loc.Format("ui.survivors.injured",
+        public static string InjuredText(SurvivorState survivor) => UI.UiFormat.Warning(Localization.Loc.Format("ui.survivors.injured",
             UI.UiFormat.Time((float)TimeSpan.FromTicks(survivor.injuredUntilUtcTicks - DateTime.UtcNow.Ticks).TotalSeconds)));
 
         public bool IsUnhappy(SurvivorState survivor) => settings != null && survivor.mood < settings.leaveMoodThreshold;

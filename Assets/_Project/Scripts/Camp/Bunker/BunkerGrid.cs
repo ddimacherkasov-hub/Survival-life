@@ -218,6 +218,9 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Табличка клетки; у породы и раскопки её нет.</summary>
+        /// <summary>Это место из этой комнаты.</summary>
+        public bool Has(BunkerCell cell, BunkerSpot spot) => looks.TryGetValue(cell.Id, out Look look) && look.Spots.Contains(spot);
+
         public string TitleOf(BunkerCell cell) => looks.TryGetValue(cell.Id, out Look look) && look.View != null ? look.View.title : null;
 
         private void Refresh()

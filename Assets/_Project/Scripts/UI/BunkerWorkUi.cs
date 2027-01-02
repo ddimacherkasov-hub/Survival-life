@@ -25,7 +25,10 @@ namespace SurvivalLife.UI
         private Canvas under;
         private GameObject card, window;
         private Text title, line, toast, power, stock;
-        private Button act, help;
+        private Button act, help, people, make; // люди и «делать вещи» есть не у всех комнат
+        private PersonPicker picker;
+        private CraftWindow bench;
+        private PersonPicker Picker => picker != null ? picker : picker = FindAnyObjectByType<PersonPicker>(); // ставит себя само после нас
         private BunkerCell cell;  // нажатая клетка
         private bool shaft;       // нажата шахта
         private float toastUntil;
@@ -44,6 +47,7 @@ namespace SurvivalLife.UI
             public Image Bar;
             public Vector3 At;
             public BunkerJob Job;
+            public BunkerCell Bench; // здесь делают вещь
         }
 
         /// <summary>Значок еды или воды над комнатой; забрали — улетает вверх с надписью «+5».</summary>
@@ -57,7 +61,9 @@ namespace SurvivalLife.UI
             public float Born;
         }
 
-        public bool IsOpen => window != null;
+        public bool IsOpen => window != null || Picks || Makes;
+        private bool Picks => picker != null && picker.IsOpen;
+        private bool Makes => bench != null && bench.IsOpen;
         public bool HasCard => Chosen;
         private bool Chosen => shaft || cell != null;
         private string Place => shaft ? BunkerWork.ShaftId(probe.Grid.Depth + 1) : cell?.Id;
@@ -76,7 +82,15 @@ namespace SurvivalLife.UI
             line = MenuUi.Label(card.transform, "Line", string.Empty, 26, TextAnchor.UpperLeft, new Vector2(-170f, -22f), new Vector2(700f, 112f));
             act = MenuUi.Button(card.transform, "Act", string.Empty, new Vector2(330f, 0f), new Vector2(270f, 96f), Act, MenuUi.AccentColor, 34);
             help = MenuUi.Button(card.transform, "Help", "?", new Vector2(506f, 0f), new Vector2(72f, 96f), Explain, null, 44);
+            people = MenuUi.Button(card.transform, "People", string.Empty, Vector2.zero, new Vector2(250f, 84f), () => Picker.OpenWork(cell), null, 30);
+            make = MenuUi.Button(card.transform, "Make", Loc.Get("ui.bunker.craft.open"), Vector2.zero, new Vector2(250f, 84f), () => bench.Open(work.BenchOf(cell)), null, 30);
+            line.supportRichText = true;
+            line.resizeTextMaxSize = line.fontSize;
+            line.resizeTextMinSize = 20;
+            line.resizeTextForBestFit = true; // четыре строки с переносом иначе вылезают за карточку
+            line.verticalOverflow = VerticalWrapMode.Truncate;
             card.SetActive(false);
+            bench = FindAnyObjectByType<CraftWindow>();
             power = MenuUi.Heading(root, "Power", string.Empty, 32, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
             Pin(power.gameObject, new Vector2(0f, 1f), new Vector2(28f, -62f));
             stock = MenuUi.Heading(root, "Stock", string.Empty, 28, TextAnchor.UpperLeft, Vector2.zero, new Vector2(860f, 44f), Color.white);
@@ -85,6 +99,7 @@ namespace SurvivalLife.UI
             Pin(toast.gameObject, new Vector2(0.5f, 1f), new Vector2(0f, -176f));
             work.Changed += OnChanged;
             work.Finished += OnFinished;
+            work.Crafted += OnCrafted;
             probe.Changed += Hide;
             probe.Rebuilt += OnChanged;
         }
@@ -93,6 +108,7 @@ namespace SurvivalLife.UI
         {
             work.Changed -= OnChanged;
             work.Finished -= OnFinished;
+            work.Crafted -= OnCrafted;
             probe.Changed -= Hide;
             probe.Rebuilt -= OnChanged;
         }
@@ -140,6 +156,15 @@ namespace SurvivalLife.UI
         /// <summary>Накопилась еда или вода — забрать сразу, подходить никому не нужно.</summary>
         private void Collect(BunkerCell room)
         {
+            foreach ((CraftRecipe recipe, int count) in work.CollectCrafts(room))
+            {
+                Fly(room, recipe.output, count);
+                toastUntil = 0f; // «нажми, чтобы забрать» больше не нужно
+            }
+            if (work.CraftsOf(room).Find(c => c.Ready) is { Active: true } left) // на складе нет места
+            {
+                Say(UiFormat.FullText(left.Recipe.output).Replace('\n', ' '));
+            }
             BunkerYield yield = work.YieldOf(room);
             if (yield.Ready <= 0)
             {
@@ -151,9 +176,15 @@ namespace SurvivalLife.UI
                 Say(UiFormat.FullText(yield.Item).Replace('\n', ' '));
                 return;
             }
-            Bubble fly = NewBubble(yield.Item);
-            fly.At = BubbleAt(room);
-            fly.Count.text = "+" + added;
+            Fly(room, yield.Item, added);
+        }
+
+        /// <summary>Значок «+N» улетает вверх: забрали.</summary>
+        private void Fly(BunkerCell room, ItemData item, int count)
+        {
+            Bubble fly = NewBubble(item);
+            fly.At = BubbleAt(room) + Vector3.down * (0.55f * flying.Count(f => Time.unscaledTime - f.Born < 0.1f)); // забрали сразу два — один под другим
+            fly.Count.text = "+" + count;
             fly.Born = Time.unscaledTime;
             flying.Add(fly);
             nextText = 0f;
@@ -184,6 +215,14 @@ namespace SurvivalLife.UI
         {
             if (IsOpen)
             {
+                if (Picks)
+                {
+                    picker.Close();
+                }
+                else if (Makes)
+                {
+                    ((IEscapeWindow)bench).Escape(); // сначала вопрос о разборке, потом само окно
+                }
                 Close();
                 return true;
             }
@@ -208,6 +247,12 @@ namespace SurvivalLife.UI
         {
             BunkerJob job = JobHere();
             bool can;
+            int places = Room ? work.PlacesOf(cell) : 0;
+            Arrange(places > 0, Room && work.Crafts(cell.kind));
+            if (places > 0)
+            {
+                MenuUi.SetButtonText(people, Loc.Format("ui.bunker.work.people", work.WorkersOf(cell).Count, places));
+            }
             if (job != null)
             {
                 string room = job.Building ? Loc.Get(RoomKey(job.kind)) : null;
@@ -222,6 +267,8 @@ namespace SurvivalLife.UI
                 title.text = Loc.Format("ui.bunker.up.title", Loc.Get(RoomKey(cell.kind)), cell.level);
                 List<BunkerCell> group = probe.Grid.Group(cell);
                 string current = cell.kind == "generator" ? Loc.Format("ui.bunker.power.gives", work.Rules.PowerOf(cell.level, group.Count)) : Loc.Format("ui.bunker.power.uses", work.UseOf(cell.kind) * group.Count);
+                float helped = places > 0 ? work.WorkBonus(cell) : 0f;
+                current += helped > 0f ? " · " + Loc.Format("ui.bunker.work.bonus", Mathf.RoundToInt(helped * 100f)) : string.Empty;
                 current += work.IsTop(cell) ? " · " + Loc.Get("ui.bunker.up.top") : string.Empty;
                 string more = !probe.Grid.Kit.merging.Contains(cell.kind) ? string.Empty
                     : group.Count == 1 && probe.Grid.HasTwin(cell, cell.kind) ? Loc.Get("ui.bunker.merge.level")
@@ -229,6 +276,7 @@ namespace SurvivalLife.UI
                 BunkerYield yield = work.YieldOf(cell);
                 (int things, int food, int water, int ammo) = work.StoreRoom();
                 string use = yield.Active ? Loc.Format("ui.bunker.yield.now", Loc.Get(yield.Item.nameKey), UiFormat.Tenth(yield.PerHour), yield.Ready, yield.Room) + "\n"
+                    : work.Crafts(cell.kind) ? Orders(ref more)
                     : cell.kind == "storage" ? Loc.Format("ui.bunker.yield.store", things, food, water, ammo) + "\n" : string.Empty;
                 line.text = use + current + "\n" + more;
                 MenuUi.SetButtonText(act, Loc.Get("ui.bunker.up.start"));
@@ -253,6 +301,31 @@ namespace SurvivalLife.UI
                 can = why == null;
             }
             act.gameObject.SetActive(can);
+        }
+
+        /// <summary>Что делают в комнате: строка на заказ. Два заказа — рассказ об объединении уступает им место.</summary>
+        private string Orders(ref string more)
+        {
+            List<CraftInfo> crafts = work.CraftsOf(cell);
+            more = crafts.Count > 1 ? string.Empty : more;
+            return crafts.Count == 0 ? Loc.Get("ui.craft.idle") + "\n" : string.Concat(crafts.Select(c => UiFormat.CraftState(c) + "\n"));
+        }
+
+        /// <summary>Карточка шире, когда у комнаты есть люди; «Люди» и «Делать» стоят друг над другом.</summary>
+        private void Arrange(bool staff, bool crafts)
+        {
+            people.gameObject.SetActive(staff);
+            make.gameObject.SetActive(crafts);
+            MenuUi.SetButtonText(make, Loc.Get("ui.bunker.craft.open"));
+            float wide = staff || crafts ? 140f : 0f;
+            ((RectTransform)card.transform).sizeDelta = new Vector2(CardWidth + wide * 2f, CardHeight);
+            void Put(Component what, float x, float y) => ((RectTransform)what.transform).anchoredPosition = new Vector2(x, y);
+            Put(title, -170f - wide, 62f);
+            Put(line, -170f - wide, -22f);
+            Put(act, 330f + wide, 0f);
+            Put(help, 506f + wide, 0f);
+            Put(people, 195f, staff && crafts ? 45f : 0f);
+            Put(make, 195f, staff && crafts ? -45f : 0f);
         }
 
         private void Act()
@@ -362,7 +435,8 @@ namespace SurvivalLife.UI
                 SurvivorState who = people[i].Who;
                 bool busy = work.Digs(who), can = people[i].CanDig && !busy, taken = crew.Contains(who), advised = can && i < least;
                 string name = "<size=30><b>" + people[i].Title + "</b></size>" + (advised ? "   <color=#9EE08A>" + Loc.Get("ui.bunker.dig.advice") + "</color>" : string.Empty);
-                string state = busy ? Loc.Get("ui.bunker.dig.busy") : !can ? Loc.Get("ui.bunker.dig.cannot") : Loc.Format("ui.bunker.dig.value", who.strength, Mathf.RoundToInt(work.Rules.SpeedOf(who) * 100f));
+                string works = work.WorkCell(who) is { } place ? " · " + Loc.Format("ui.bunker.dig.returns", Loc.Get(work.TitleOf(place))) : string.Empty;
+                string state = busy ? Loc.Get("ui.bunker.dig.busy") : !can ? Loc.Get("ui.bunker.dig.cannot") : Loc.Format("ui.bunker.dig.value", who.strength, Mathf.RoundToInt(work.Rules.SpeedOf(who) * 100f)) + works;
                 Row(list, i, RowHeight, Plate(can, taken), name + "\n" + state, out Transform row);
                 if (can && (taken || crew.Count < most))
                 {
@@ -467,6 +541,10 @@ namespace SurvivalLife.UI
             {
                 gain = Loc.Format("ui.bunker.up.store", work.StoreRoom().things, work.StoreRoom(cell, next).things);
             }
+            else if (cell.kind == "workshop")
+            {
+                gain = Loc.Format("ui.bunker.up.recipes", work.Rules.Room(cell.kind).building.recipes.Count(r => r.minLevel == next));
+            }
             List<ItemStack> cost = work.Stacks(work.Rules.UpgradeCost(cell.kind, next, count));
             string lack = Lack(cost);
             int opens = cell.kind == "generator" ? work.Rules.FloorFor(next) : 0;
@@ -491,7 +569,7 @@ namespace SurvivalLife.UI
         {
             bool rooms = cell != null && cell.Open;
             string topic = rooms ? "ui.bunker.build.help" : "ui.bunker.dig.help";
-            float height = rooms ? 860f : 720f;
+            float height = rooms ? 960f : 720f;
             Transform panel = Open(Loc.Get(topic + "_title"), string.Empty, height, out float top);
             MenuUi.Label(panel, "Text", Loc.Get(topic), 28, TextAnchor.UpperLeft, new Vector2(0f, top + 30f - (height - 280f) * 0.5f), new Vector2(Width - 130f, height - 280f));
             MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(0f, -height * 0.5f + 68f), new Vector2(360f, 84f), Close, null, 34);
@@ -514,7 +592,9 @@ namespace SurvivalLife.UI
                 : job.Shaft ? Loc.Format("ui.bunker.dig.done_shaft", probe.Grid.Depth, loot) : Loc.Format("ui.bunker.dig.done", loot));
         }
 
-        /// <summary>Где сейчас копают, строят и можно копать.</summary>
+        private void OnCrafted(CraftInfo craft) => Say(Loc.Format("ui.bunker.craft.done", UiFormat.CraftName(craft.Recipe), craft.Count));
+
+        /// <summary>Где сейчас копают, строят, делают вещи и можно копать.</summary>
         private void Collect()
         {
             stale = false;
@@ -526,24 +606,25 @@ namespace SurvivalLife.UI
                 Choose(cell, shaft); // клетка могла стать комнатой, шахта — опуститься
                 stale = false;
             }
-            var wanted = new Dictionary<string, (Vector3 at, BunkerJob job)>();
+            var wanted = new Dictionary<string, (Vector3 at, BunkerJob job, BunkerCell bench)>();
             foreach (BunkerCell one in probe.Grid.Cells)
             {
                 BunkerJob job = work.At(one.Id);
-                if (job != null || !one.Open && work.WhyNot(one, out _) == null)
+                BunkerCell making = job == null && work.CraftAt(one) is { Active: true, Ready: false } ? one : null;
+                if (job != null || making != null || !one.Open && work.WhyNot(one, out _) == null)
                 {
-                    wanted[one.Id] = (new Vector3(BunkerSize.X(one.place), BunkerSize.Y(one.floor) + BunkerSize.RoomH - (one.Open ? 0.7f : 0.05f), 0f), job);
+                    wanted[one.Id] = (new Vector3(BunkerSize.X(one.place), BunkerSize.Y(one.floor) + BunkerSize.RoomH - (one.Open ? 0.7f : 0.05f), 0f), job, making);
                 }
             }
             string shaftId = BunkerWork.ShaftId(probe.Grid.Depth + 1);
             BunkerJob down = work.At(shaftId);
             if (probe.Grid.Depth < BunkerSize.Floors && (down != null || work.WhyNotShaft(out _, out _) == null))
             {
-                wanted[shaftId] = (new Vector3(0f, BunkerSize.Y(probe.Grid.Depth + 1) + (down != null ? -0.35f : 2.2f), 0f), down);
+                wanted[shaftId] = (new Vector3(0f, BunkerSize.Y(probe.Grid.Depth + 1) + (down != null ? -0.35f : 2.2f), 0f), down, null);
             }
             foreach (string id in marks.Keys.ToList())
             {
-                if (!wanted.TryGetValue(id, out var still) || still.job != marks[id].Job)
+                if (!wanted.TryGetValue(id, out var still) || still.job != marks[id].Job || still.bench != marks[id].Bench)
                 {
                     Destroy(marks[id].Root.gameObject);
                     marks.Remove(id);
@@ -553,20 +634,21 @@ namespace SurvivalLife.UI
             {
                 if (!marks.TryGetValue(pair.Key, out Mark mark))
                 {
-                    marks[pair.Key] = mark = NewMark(pair.Value.job);
+                    marks[pair.Key] = mark = NewMark(pair.Value.job, pair.Value.bench);
                 }
                 mark.At = pair.Value.at;
             }
         }
 
-        private Mark NewMark(BunkerJob job)
+        private Mark NewMark(BunkerJob job, BunkerCell making)
         {
-            var mark = new Mark { Job = job };
-            mark.Label = MenuUi.Heading(board, "Mark", Loc.Get("ui.bunker.dig.start"), 27, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(300f, 40f), job != null ? Color.white : MenuUi.TitleColor);
+            var mark = new Mark { Job = job, Bench = making };
+            bool timed = job != null || making != null;
+            mark.Label = MenuUi.Heading(board, "Mark", Loc.Get("ui.bunker.dig.start"), 27, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(300f, 40f), timed ? Color.white : MenuUi.TitleColor);
             mark.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
             mark.Root = mark.Label.rectTransform;
             mark.Root.anchorMin = mark.Root.anchorMax = Vector2.zero;
-            if (job != null)
+            if (timed)
             {
                 foreach (bool full in new[] { false, true })
                 {
@@ -620,8 +702,16 @@ namespace SurvivalLife.UI
             var ready = new HashSet<string>();
             foreach (BunkerCell room in probe.Grid.Cells)
             {
+                if (!room.Open || string.IsNullOrEmpty(room.kind) || probe.Grid.Group(room)[0] != room)
+                {
+                    continue;
+                }
                 BunkerYield yield = work.YieldOf(room);
-                if (yield.Ready <= 0 || probe.Grid.Group(room)[0] != room)
+                if (work.Crafts(room.kind) && work.CraftsOf(room).Find(c => c.Ready) is { Active: true } craft)
+                {
+                    yield = new BunkerYield { Item = craft.Recipe.output, Ready = craft.Count, Room = int.MaxValue };
+                }
+                if (yield.Ready <= 0)
                 {
                     continue;
                 }
@@ -695,10 +785,11 @@ namespace SurvivalLife.UI
             foreach (Mark mark in marks.Values)
             {
                 Follow(mark.Root, mark.At, 4.5f, 240f, 0.5f, 1.15f); // не шире клетки: на «всей базе» они стоят рядом
-                if (mark.Job != null && tick)
+                if (mark.Bar != null && tick)
                 {
-                    mark.Label.text = UiFormat.Duration(work.Left(mark.Job));
-                    mark.Bar.rectTransform.sizeDelta = new Vector2(234f * work.Share(mark.Job), 12f);
+                    CraftInfo craft = mark.Bench != null ? work.CraftAt(mark.Bench) : default;
+                    mark.Label.text = mark.Job != null ? UiFormat.Duration(work.Left(mark.Job)) : UiFormat.Time(craft.RemainingSeconds);
+                    mark.Bar.rectTransform.sizeDelta = new Vector2(234f * (mark.Job != null ? work.Share(mark.Job) : craft.Progress), 12f);
                 }
             }
             toast.gameObject.SetActive(!modal && Time.unscaledTime < toastUntil);

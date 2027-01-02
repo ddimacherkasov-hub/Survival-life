@@ -56,11 +56,11 @@ namespace SurvivalLife.UI
             hint = MenuUi.Heading(root, "Hint", Loc.Get("ui.bunker.hint"), 24, TextAnchor.LowerCenter, Vector2.zero, new Vector2(1500f, 40f), MenuUi.DimTextColor);
             Pin(hint.gameObject, new Vector2(0.5f, 0f), new Vector2(0f, 14f));
 
-            card = MenuUi.Panel(root, "Card", new Vector2(620f, 150f));
+            card = MenuUi.Panel(root, "Card", new Vector2(620f, 176f));
             Destroy(card.GetComponent<UiWindowFit>());
             Pin(card, new Vector2(0.5f, 0f), new Vector2(0f, 24f));
-            who = MenuUi.Heading(card.transform, "Who", string.Empty, 40, TextAnchor.MiddleCenter, new Vector2(0f, 30f), new Vector2(570f, 54f), MenuUi.TitleColor);
-            doing = MenuUi.Label(card.transform, "Doing", string.Empty, 29, TextAnchor.MiddleCenter, new Vector2(0f, -28f), new Vector2(570f, 60f));
+            who = MenuUi.Heading(card.transform, "Who", string.Empty, 40, TextAnchor.MiddleCenter, new Vector2(0f, 46f), new Vector2(570f, 54f), MenuUi.TitleColor);
+            doing = MenuUi.Label(card.transform, "Doing", string.Empty, 29, TextAnchor.MiddleCenter, new Vector2(0f, -28f), new Vector2(570f, 84f));
             card.SetActive(false);
             digs = gameObject.AddComponent<BunkerWorkUi>();
             digs.Begin(probe, cam, root, under);
@@ -207,7 +207,9 @@ namespace SurvivalLife.UI
                 who.text = chosen.Title;
                 string room = chosen.RoomKey;
                 string now = Loc.Get(chosen.Doing);
-                doing.text = room == null ? now : Loc.Get(room) + ". " + now;
+                now = room == null ? now : Loc.Get(room) + ". " + now;
+                string job = UiFormat.BunkerJob(probe.Work, chosen.Who);
+                doing.text = probe.Whole ? now : now + "\n" + char.ToUpper(job[0]) + job.Substring(1);
             }
             MenuUi.SetButtonText(again, Loc.Get(Time.unscaledTime < sureUntil ? "ui.bunker.probe.sure" : "ui.bunker.probe.again"));
             Count();

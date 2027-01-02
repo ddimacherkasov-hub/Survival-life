@@ -24,6 +24,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько секунд на остаток")]
         public float seconds = 1f;
         public List<string> crew = new List<string>();
+        [Tooltip("Где каждый работал до раскопки: туда и вернётся")]
+        public List<string> before = new List<string>();
         [Tooltip("Что потратили на стройку: при отмене вернётся")]
         public List<BunkerRules.Price> paid = new List<BunkerRules.Price>();
 
@@ -84,7 +86,11 @@ namespace SurvivalLife.Camp
             grid.Load(saved.cells, saved.depth, saved.pit);
             jobs.AddRange(saved.jobs);
             jobs.RemoveAll(j => !j.Shaft && grid.Cell(j.place) == null);
+            state.crafts.RemoveAll(c => !c.HasCraft || grid.Cell(c.lotId) is not { Open: true } room || !Crafts(room.kind));
+            CheckJobs();
             CatchUp();
+            told.Clear();
+            TellCrafts(true);
             Resize();
             Store();
             Changed?.Invoke();
@@ -317,11 +323,13 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
+            Accrue(DateTime.UtcNow.Ticks); // копатели уходят со своих мест: до этого — по старой скорости
             var job = new BunkerJob { place = place, from = from, seconds = Real(minutes / rules.SpeedOf(crew)), startUtcTicks = DateTime.UtcNow.Ticks };
             jobs.Add(job);
             foreach (SurvivorState who in crew)
             {
                 job.crew.Add(who.id);
+                job.before.Add(WorkCell(who) != null ? who.job : string.Empty);
                 who.job = DigJob + place;
             }
             Post(job);
@@ -346,6 +354,7 @@ namespace SurvivalLife.Camp
                 grid.Dig(grid.Cell(job.place), share);
             }
             jobs.Remove(job);
+            Accrue(DateTime.UtcNow.Ticks);
             Release(job);
             Touch();
         }
@@ -383,6 +392,10 @@ namespace SurvivalLife.Camp
             {
                 Resize();
                 Store();
+            }
+            if (state.crafts.Count > 0)
+            {
+                TellCrafts(false);
             }
             for (int i = jobs.Count - 1; i >= 0; i--)
             {
@@ -505,23 +518,28 @@ namespace SurvivalLife.Camp
 
         private void Release(BunkerJob job)
         {
-            foreach (string id in job.crew)
+            for (int i = 0; i < job.crew.Count; i++)
             {
-                BunkerWalker walker = home.WalkerOf(id);
-                if (walker != null)
+                SurvivorState who = Folk.Find(w => w.id == job.crew[i]);
+                if (who != null)
                 {
-                    walker.Who.job = string.Empty;
-                    walker.Free();
+                    BunkerWalker walker = home.WalkerOf(who.id); // пока игра открывается, людей на экране ещё нет
+                    if (walker != null)
+                    {
+                        walker.Free();
+                    }
+                    Return(who, i < job.before.Count ? job.before[i] : null);
                 }
             }
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(BunkerRules numbers, BunkerGrid cells, BunkerProbe owner, float faster)
+        public void SetupInEditor(BunkerRules numbers, BunkerGrid cells, BunkerProbe owner, SurvivorSettings people, float faster)
         {
             rules = numbers;
             grid = cells;
             home = owner;
+            settings = people;
             hurry = faster;
         }
 #endif

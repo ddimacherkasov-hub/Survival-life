@@ -3572,7 +3572,17 @@ ui.bunker.build.near	La segunda solo junto a la primera
 ui.bunker.build.most	No se pueden construir más
 ui.bunker.build.hint	Energía libre: {0}. Las salas iguales contiguas se unen
 ui.bunker.build.help_title	Salas y energía
-ui.bunker.build.help	<b>Energía.</b> Cada sala consume parte de la energía; arriba a la izquierda se ve cuánta. Si falta, no puedes construir otra sala, pero las hechas no se apagan. Al principio basta el generador de emergencia, luego hace falta una sala de generadores.\n\n<b>Mejor juntas.</b> Las salas iguales y del mismo nivel contiguas se vuelven una: dos dan un 10% más, tres un 20%. No se unen a través del ascensor.\n\n<b>Mejoras.</b> Toca una sala y luego «Mejorar». Las unidas mejoran todas a la vez. Los generadores de nivel 2 abren el piso −4, los de nivel 3, el −5.\n\n<b>Comida y agua.</b> La hidroponía y la depuradora las acumulan solas, incluso en invierno y con el juego cerrado. Cuando salga un icono, toca la sala y todo irá al almacén. Una sala llena deja de producir.\n\n<b>Materiales.</b> La obra los toma del almacén y de la mochila. La lista de salas dice qué falta y dónde buscarlo.
+ui.bunker.build.help	<b>Energía.</b> Cada sala consume parte de la energía; arriba a la izquierda se ve cuánta. Si falta, no puedes construir otra sala, pero las hechas no se apagan. Al principio basta el generador de emergencia, luego hace falta una sala de generadores.\n\n<b>Mejor juntas.</b> Las salas iguales y del mismo nivel contiguas se vuelven una: dos dan un 10% más, tres un 20%. No se unen a través del ascensor.\n\n<b>Mejoras.</b> Toca una sala y luego «Mejorar». Las unidas mejoran todas a la vez. Los generadores de nivel 2 abren el piso −4, los de nivel 3, el −5.\n\n<b>Comida y agua.</b> La hidroponía y la depuradora las acumulan solas, incluso en invierno y con el juego cerrado. Cuando salga un icono, toca la sala y todo irá al almacén. Una sala llena deja de producir.\n\n<b>Materiales.</b> La obra los toma del almacén y de la mochila. La lista de salas dice qué falta y dónde buscarlo.\n\n<b>Gente y objetos.</b> Toca una sala y luego «Gente»: con un trabajador rinde más. El taller y la enfermería tienen el botón «Fabricar»; toca la sala para recoger lo que esté listo.
+ui.bunker.work.people	Gente: {0} de {1}
+ui.bunker.work.bonus	trabajadores +{0}%
+ui.bunker.craft.open	Fabricar
+ui.bunker.craft.helper	Willy lo fabrica todo solo. {0} puede ayudar y hacerlo un {1}% más rápido: cierra esta ventana y toca «Gente».
+ui.bunker.craft.done	Listo: {0} ×{1}. Toca la sala para recogerlo
+ui.bunker.up.recipes	Recetas nuevas: {0}
+ui.bunker.dig.returns	trabaja en: {0}, luego volverá
+ui.bunker.do.make	Monta un objeto
+ui.bunker.do.lathe	Tornea una pieza
+ui.bunker.do.harvest	Recoge la cosecha
 ui.bunker.merge.have	Unidas {0}: {1}
 ui.bunker.merge.tip	Construye otra igual al lado y se unirán: {0}
 ui.bunker.merge.garden	+{0}% comida
