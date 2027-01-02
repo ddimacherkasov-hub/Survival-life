@@ -3600,4 +3600,23 @@ ui.bunker.up.now	Upgrading: {0}
 ui.bunker.up.done	{0}: now level {1}
 ui.bunker.up.floor	Opens digging on level −{0}
 ui.bunker.merge.level	The same room next door has another level. Match levels to merge
+ui.bunker.room.radio	Radio room
+ui.bunker.what.infirmary	Heals Willy and the wounded; medkits are made here.
+ui.bunker.what.range	Teaches people to shoot straight.
+ui.bunker.what.radio	Calls people to us and picks up signals.
+ui.bunker.what.trade	The trader comes more often and brings more.
+ui.bunker.up.infirmary	The wounded recover faster
+ui.bunker.up.range	Teaches even better aim
+ui.bunker.up.radio	More people and more signals
+ui.bunker.up.trade	The trader comes even more often, with more trades
+ui.bunker.merge.infirmary	more wounded at once
+ui.bunker.merge.range	two learn at once
+ui.bunker.do.ward	Visiting the wounded
+ui.bunker.do.aim	Learning to shoot straight
+ui.bunker.do.aim_look	Counting the hits
+ui.bunker.do.radio	Listening to the radio
+ui.bunker.do.listen	Waiting for news on the radio
+ui.bunker.do.trade	Laying out the goods
+ui.bunker.do.buy	Looking for something to trade
+ui.bunker.up.top	top level
 ui.bunker.do.plan	Thinking about what to build here

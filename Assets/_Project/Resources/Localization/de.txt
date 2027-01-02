@@ -3596,4 +3596,23 @@ ui.bunker.up.now	Im Ausbau: {0}
 ui.bunker.up.done	{0}: jetzt Stufe {1}
 ui.bunker.up.floor	Ebene −{0} kann gegraben werden
 ui.bunker.merge.level	Der gleiche Raum daneben hat eine andere Stufe. Gleiche Stufe verbindet
+ui.bunker.room.radio	Funkraum
+ui.bunker.what.infirmary	Heilt Willy und Verletzte, hier entstehen Verbandskästen.
+ui.bunker.what.range	Hier lernen Leute gut zu schießen.
+ui.bunker.what.radio	Ruft Leute herbei und fängt Signale auf.
+ui.bunker.what.trade	Der Händler kommt öfter und bringt mehr.
+ui.bunker.up.infirmary	Verletzte erholen sich schneller
+ui.bunker.up.range	Lehrt noch besseres Zielen
+ui.bunker.up.radio	Mehr Leute und mehr Signale
+ui.bunker.up.trade	Der Händler kommt noch öfter, mit mehr Tauschgeschäften
+ui.bunker.merge.infirmary	mehr Verletzte zugleich
+ui.bunker.merge.range	zwei lernen zugleich
+ui.bunker.do.ward	Besucht die Verletzten
+ui.bunker.do.aim	Lernt gut zu schießen
+ui.bunker.do.aim_look	Zählt die Treffer
+ui.bunker.do.radio	Hört den Funk ab
+ui.bunker.do.listen	Wartet auf Nachrichten über Funk
+ui.bunker.do.trade	Legt die Waren aus
+ui.bunker.do.buy	Sucht etwas zum Tauschen
+ui.bunker.up.top	höchste Stufe
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

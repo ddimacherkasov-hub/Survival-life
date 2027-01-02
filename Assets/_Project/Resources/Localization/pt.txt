@@ -3596,4 +3596,23 @@ ui.bunker.up.now	Melhorando: {0}
 ui.bunker.up.done	{0}: agora nível {1}
 ui.bunker.up.floor	Permite escavar o andar −{0}
 ui.bunker.merge.level	A sala igual ao lado tem outro nível. Iguale os níveis e elas se unem
+ui.bunker.room.radio	Sala de rádio
+ui.bunker.what.infirmary	Cura Willy e os feridos; aqui se fazem kits médicos.
+ui.bunker.what.range	Ensina as pessoas a atirar bem.
+ui.bunker.what.radio	Chama pessoas e capta sinais.
+ui.bunker.what.trade	O comerciante vem mais vezes e traz mais.
+ui.bunker.up.infirmary	Os feridos se recuperam mais rápido
+ui.bunker.up.range	Ensina uma pontaria ainda melhor
+ui.bunker.up.radio	Mais pessoas e mais sinais
+ui.bunker.up.trade	O comerciante virá ainda mais vezes, com mais trocas
+ui.bunker.merge.infirmary	mais feridos ao mesmo tempo
+ui.bunker.merge.range	dois aprendem ao mesmo tempo
+ui.bunker.do.ward	Visita os feridos
+ui.bunker.do.aim	Aprende a atirar bem
+ui.bunker.do.aim_look	Conta os acertos
+ui.bunker.do.radio	Ouve o rádio
+ui.bunker.do.listen	Espera notícias pelo rádio
+ui.bunker.do.trade	Arruma a mercadoria
+ui.bunker.do.buy	Vê o que pode trocar
+ui.bunker.up.top	nível máximo
 ui.bunker.do.plan	Pensando no que construir aqui

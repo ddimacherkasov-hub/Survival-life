@@ -18,6 +18,7 @@ namespace SurvivalLife.Camp
         private ResidentFigure figure;
         private Transform shade;
         private BunkerSpot spot, own;
+        private float round;      // стоит за вещью: выходить через эту точку по ширине
         private bool settled = true;
         private float drop; // на сколько спустился по лестнице ниже пола этажа
         private Step step;
@@ -39,7 +40,9 @@ namespace SurvivalLife.Camp
         /// <summary>Чем занят: ключ текста.</summary>
         public string Doing => step == Step.Busy && settled ? spot.DoingKey : step == Step.Waiting ? "ui.bunker.waits" : step == Step.Riding || step == Step.Boarding ? "ui.bunker.rides" : Duty != null ? "ui.bunker.to_dig" : "ui.bunker.walks";
         public string RoomKey => step == Step.Busy || step == Step.ToSpot ? spot.RoomKey : null;
-        public Vector3 Head => figure.transform.position + Vector3.up * (spot.Pose == BunkerPose.Sleep && step == Step.Busy ? 1.25f : tall + 0.14f);
+        /// <summary>Стоит в тире с оружием.</summary>
+        public bool Aims { get; private set; }
+        public Vector3 Head => figure.transform.position + Vector3.up * (spot.Pose == BunkerPose.Sleep && step == Step.Busy ? 1.25f : spot.Pose == BunkerPose.Sit && step == Step.Busy ? tall - 0.28f : tall + 0.14f);
         public Vector3 Middle => figure.transform.position + Vector3.up * 0.95f;
 
         public void Setup(BunkerProbe probe, BunkerLift cab, SurvivorState who, ResidentFigure body, Transform blob, string title, float height, BunkerSpot first, bool ownPlace, int number)
@@ -57,6 +60,7 @@ namespace SurvivalLife.Camp
             first.Taken = this;
             spot = first;
             floor = first.Floor;
+            round = first.Around;
             transform.position = first.At;
             transform.rotation = Quaternion.Euler(0f, first.Yaw, 0f);
             Busy(0.3f);
@@ -118,7 +122,11 @@ namespace SurvivalLife.Camp
                     }
                     break;
                 case Step.ToLane:
-                    if (Go(transform.position.x, lane))
+                    if (round != 0f)
+                    {
+                        round = Go(round, transform.position.z) ? 0f : round;
+                    }
+                    else if (Go(transform.position.x, lane))
                     {
                         step = Step.AlongLane;
                     }
@@ -137,7 +145,11 @@ namespace SurvivalLife.Camp
                     }
                     break;
                 case Step.ToSpot:
-                    if (Go(spot.At.x, spot.At.z))
+                    if (spot.Around != round)
+                    {
+                        round = Go(spot.Around, spot.At.z) ? spot.Around : round;
+                    }
+                    else if (Go(spot.At.x, spot.At.z))
                     {
                         Busy(spot.Gone ? 0.02f : 1f);
                     }
@@ -218,12 +230,15 @@ namespace SurvivalLife.Camp
             }
             float y = step == Step.Riding || step == Step.Boarding || step == Step.Exiting ? lift.Y : home.Level(floor) - drop;
             transform.position = new Vector3(transform.position.x, y, transform.position.z);
-            figure.Raised = y;
+            bool aims = step == Step.Busy && settled && !spot.Gone && spot.Pose == BunkerPose.Aim && figure.Shoots;
+            figure.Raised = aims ? y - ResidentFigure.PostStep : y;
             float foot = home.Level(floor) - (floor < home.Grid.Depth ? BunkerSize.Storey : home.Grid.PitDrop);
             figure.Climb(step == Step.Down || step == Step.Up, new Vector3(transform.position.x, foot + 0.27f, 0.16f));
             bool busy = step == Step.Busy && settled && !spot.Gone;
-            WorkPose work = busy && spot.Pose >= BunkerPose.Dig ? (WorkPose)(spot.Pose - BunkerPose.Dig + 1) : WorkPose.None;
-            figure.Show(busy && spot.Pose == BunkerPose.Sleep, false, false, work);
+            WorkPose work = busy && spot.Pose >= BunkerPose.Dig && spot.Pose <= BunkerPose.Heal ? (WorkPose)(spot.Pose - BunkerPose.Dig + 1) : WorkPose.None;
+            figure.Show(busy && spot.Pose == BunkerPose.Sleep, aims, aims, work);
+            figure.Seat(busy && spot.Pose == BunkerPose.Sit);
+            Aims = aims;
             shade.gameObject.SetActive(!(busy && spot.Pose == BunkerPose.Sleep) && step != Step.Down && step != Step.Up);
             shade.position = new Vector3(transform.position.x, y + 0.06f, transform.position.z - 0.08f);
         }

@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using SurvivalLife.Audio;
+using SurvivalLife.Combat;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Кирка в руках копателей, крошка, пыль и звук удара. Всё в такт движению «рыхлит тяпкой»: в нём четыре удара, потом передышка.
+    /// Кирка в руках копателей, крошка, пыль и звук удара; вспышка выстрела в тире. Копают в такт движению «рыхлит тяпкой»: в нём четыре удара, потом передышка.
     /// Частиц два общих облака на весь бункер, сколько бы людей ни копало.
     /// </summary>
     public class BunkerDigFx : MonoBehaviour
@@ -18,6 +19,8 @@ namespace SurvivalLife.Camp
 
         private readonly Dictionary<BunkerWalker, float> beats = new Dictionary<BunkerWalker, float>();
         private readonly float[] hits = Hits;
+        private readonly Dictionary<BunkerWalker, float> shots = new Dictionary<BunkerWalker, float>();
+        private EffectBurst flash;
         private ParticleSystem crumbs, dust;
         private Mesh chip, puff;
 
@@ -96,6 +99,7 @@ namespace SurvivalLife.Camp
         {
             foreach (BunkerWalker walker in home.People)
             {
+                Range(walker);
                 bool digs = walker.AtDuty;
                 walker.Figure.Pick(home.Grid.Kit.pick, home.Grid.Kit.plain, walker.Duty != null);
                 if (!digs)
@@ -115,6 +119,29 @@ namespace SurvivalLife.Camp
                     }
                 }
                 beats[walker] = now;
+            }
+        }
+
+        /// <summary>Тир: целится и раз в несколько секунд стреляет. Только вид: патроны не тратит, звука нет.</summary>
+        private void Range(BunkerWalker walker)
+        {
+            if (!walker.Aims)
+            {
+                shots.Remove(walker);
+                return;
+            }
+            bool ready = walker.Figure.Aim();
+            if (!shots.TryGetValue(walker, out float next))
+            {
+                shots[walker] = Time.time + 1.2f;
+            }
+            else if (ready && Time.time >= next)
+            {
+                float pause = Random.Range(2.2f, 4f);
+                shots[walker] = Time.time + pause;
+                walker.Figure.Fire(pause);
+                flash = flash != null ? flash : Instantiate(home.Grid.Kit.flash, transform);
+                flash.Fire(walker.Figure.Barrel, Quaternion.LookRotation(walker.transform.forward), 0.8f);
             }
         }
 

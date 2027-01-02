@@ -100,8 +100,9 @@ namespace SurvivalLife.EditorTools
                 new[] { "storage", "garden", "command", "living", "water", "workshop" },
                 new[] { "garden", "garden", "garden", "water", "water", "living" },
                 new[] { "generator", "generator", "storage", "living", "living", "living" },
+                new[] { "trade", "range", "range", "radio", "infirmary", "infirmary" },
             };
-            for (int floor = 1; floor <= 3; floor++)
+            for (int floor = 1; floor <= kinds.Length; floor++)
                 for (int i = 0; i < Places; i++)
                     all.Add(new BunkerCell { floor = floor, place = i + 1, kind = kinds[floor - 1][i], level = Mathf.Min(floor + 1, kit.Levels(kinds[floor - 1][i])) });
 

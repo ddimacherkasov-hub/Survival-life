@@ -64,6 +64,33 @@ MonoBehaviour:
   - kind: generator
     level: 3
     prefab: {fileID: 4696582333672706608, guid: 1e594db57289a004f9c4a55cb3b3c49d, type: 3}
+  - kind: infirmary
+    level: 1
+    prefab: {fileID: 7278518034372211163, guid: 9792969ec3054744fb098de8f900be43, type: 3}
+  - kind: infirmary
+    level: 2
+    prefab: {fileID: 8850897005838148516, guid: 8876675b6baa1f64a9f72ef8553d455e, type: 3}
+  - kind: range
+    level: 1
+    prefab: {fileID: 3990773687238190375, guid: 202c99b94624b1c459cd20ee87409e76, type: 3}
+  - kind: range
+    level: 2
+    prefab: {fileID: 3806693840787174703, guid: ec3f63ca250e27847b1e023af9b1565d, type: 3}
+  - kind: range
+    level: 3
+    prefab: {fileID: 4393987379303316113, guid: 0fe7bf8e3b9e21d4e85bad4ac9f9dcae, type: 3}
+  - kind: radio
+    level: 1
+    prefab: {fileID: 4102784137298681826, guid: e4a71a586cf4b9741b193e3b5e85f8b1, type: 3}
+  - kind: radio
+    level: 2
+    prefab: {fileID: 6768868017195972110, guid: 7bdc428854bfe9048a8ac121a64c6eeb, type: 3}
+  - kind: trade
+    level: 1
+    prefab: {fileID: 2252481675587774200, guid: 653c7d552539375448faa7f65d1148d6, type: 3}
+  - kind: trade
+    level: 2
+    prefab: {fileID: 326538701974952886, guid: 360825e03f425c44d8bcced940b915de, type: 3}
   merging:
   - garden
   - water
@@ -71,6 +98,8 @@ MonoBehaviour:
   - living
   - generator
   - workshop
+  - infirmary
+  - range
   rock: {fileID: 2100000, guid: 5a96c950cb3647f4a8c94b587eaee1fc, type: 2}
   concrete: {fileID: 2100000, guid: 6ae70cf577c1e6346ab66fc4b8d2ec51, type: 2}
   plain: {fileID: 2100000, guid: 916b2b060ee4f5343b078ffe961525dd, type: 2}
@@ -78,3 +107,4 @@ MonoBehaviour:
   cart: {fileID: 3367359285702248925, guid: 4d5f836187a11344d8107e5bf267fc58, type: 3}
   pick: {fileID: 4300000, guid: 9e5933e453513674ba06bc7745483616, type: 2}
   dust: {fileID: 2100000, guid: f6cf75701ab49574cab8e9af99d21466, type: 2}
+  flash: {fileID: 7721733060582466166, guid: 2dc35a48cd481c04b93845db33cd57fd, type: 3}

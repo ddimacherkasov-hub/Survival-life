@@ -8,7 +8,7 @@ namespace SurvivalLife.Camp
         private const float HoeLength = 1.31f; // м, по ней масштаб: у Норы модель в сантиметрах
 
         private Renderer pick;
-        private bool picks, climbing;
+        private bool picks, climbing, seated;
 
         /// <summary>Доля движения работы, 0–1: по ней бьют крошка и звук.</summary>
         public float WorkBeat => visual.Animator != null ? Mathf.Repeat(visual.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 1f) : 0f;
@@ -25,6 +25,20 @@ namespace SurvivalLife.Camp
                 hands?.Release();
             }
             climbing = on;
+        }
+
+        /// <summary>Сидит на табурете за столом, руки на столе.</summary>
+        public void Seat(bool on)
+        {
+            if (on)
+            {
+                Hands()?.Desk();
+            }
+            else if (seated)
+            {
+                hands?.Release();
+            }
+            seated = on;
         }
 
         /// <summary>Взять кирку (начало сетки — верх рукояти, рукоять вниз) или вернуть тяпку.</summary>

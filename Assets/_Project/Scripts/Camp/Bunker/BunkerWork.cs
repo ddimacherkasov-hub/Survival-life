@@ -192,6 +192,9 @@ namespace SurvivalLife.Camp
             return own ?? (cell.Open && !string.IsNullOrEmpty(cell.kind) ? jobs.Find(j => j.upgrade && grid.Group(cell).Exists(c => c.Id == j.place)) : null);
         }
 
+        /// <summary>Выше уровня нет.</summary>
+        public bool IsTop(BunkerCell cell) => rules.Room(cell.kind) is { given: false } && cell.level >= grid.Kit.Levels(cell.kind);
+
         public bool CanUpgrade(BunkerCell cell) => cell.Open && rules.Room(cell.kind) is { given: false } && cell.level < grid.Kit.Levels(cell.kind) && At(cell) == null;
 
         public bool Upgrade(BunkerCell cell)

@@ -17,7 +17,7 @@ namespace SurvivalLife.Camp
         [NoAutoStaticsCleanup] private static readonly string[] ToolParts = { null, "Hoe", "Hammer", "Bandage" }; // меши модели
         [NoAutoStaticsCleanup] private static readonly string[] WorkFlags = { null, "Dig", "Repair", "Heal" };     // флаги аниматора
         private const float Ground = 0f;           // двор базы ровный; сетка ходьбы местами висит до 13 см над ним
-        private const float PostStep = 0.05f;      // на посту он стоит у края настила
+        public const float PostStep = 0.05f;       // на посту он стоит у края настила
         private const float BedTop = -0.3f;        // верх кровати относительно места спящего (BedSlot.Position)
         private const float BackThickness = 0.2f;  // от оси тела до спины
         private const float FeetOnBed = -1.07f;    // ступни от середины кровати: голова ложится на подушку

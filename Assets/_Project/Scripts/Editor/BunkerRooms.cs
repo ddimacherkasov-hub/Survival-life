@@ -16,7 +16,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>Какие комнаты есть и каких уровней. id вида — id постройки, где она есть: пойдут в сохранение, не менять.</summary>
         private static readonly (string kind, int levels)[] BunkerList =
         {
-            ("empty", 1), ("storage", 4), ("garden", 3), ("command", 1), ("living", 2), ("water", 2), ("workshop", 1), ("generator", 3),
+            ("empty", 1), ("storage", 4), ("garden", 3), ("command", 1), ("living", 2), ("water", 2), ("workshop", 1), ("generator", 3), ("infirmary", 2), ("range", 3), ("radio", 2), ("trade", 2),
         };
 
         [MenuItem("Survival Life/Bunker/Build Rooms (комнаты бункера)")]
@@ -44,8 +44,9 @@ namespace SurvivalLife.EditorTools
                 kit.dust = new Material(Shader.Find("SurvivalLife/ContactShade")) { renderQueue = 3000 }; // после породы, иначе она закрасит пыль
                 AssetDatabase.CreateAsset(kit.dust, BunkerFolder + "M_BunkerDust.mat");
             }
+            kit.flash = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Effects/FX_Muzzle_Rifle.prefab").GetComponent<SurvivalLife.Combat.EffectBurst>();
             kit.pick = BunkerPick().Save(BunkerFolder + "Pick.asset");
-            kit.merging = new List<string> { "garden", "water", "storage", "living", "generator", "workshop" };
+            kit.merging = new List<string> { "garden", "water", "storage", "living", "generator", "workshop", "infirmary", "range" };
             kit.rooms.Clear();
             var bench = new GameObject("Bench").transform; // верстак: здесь комнаты собираются перед записью в префаб
             var site = new WorksSite { Title = "Бункер", Environment = bench, Root = bench, Solids = bench };
@@ -89,20 +90,22 @@ namespace SurvivalLife.EditorTools
             return m;
         }
 
-        /// <summary>Числа раскопок и стройки: создаём один раз, дальше их правят в ассете.</summary>
+        /// <summary>Числа раскопок и стройки: готовые правят в ассете и здесь не трогают, новые комнаты дописываются.</summary>
         private static BunkerRules BunkerNumbers()
         {
             const string path = "Assets/_Project/Data/Bunker/BunkerRules.asset";
             var rules = AssetDatabase.LoadAssetAtPath<BunkerRules>(path);
-            if (rules)
-                return rules;
-            rules = ScriptableObject.CreateInstance<BunkerRules>();
+            bool fresh = !rules;
+            if (fresh)
+                rules = ScriptableObject.CreateInstance<BunkerRules>();
             List<BunkerRules.Price> Cost(params (string item, int count)[] parts) => System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(parts, p => new BunkerRules.Price { item = p.item, count = p.count }));
-            rules.rockLoot = Cost(("metal", 4), ("parts", 1));
+            if (fresh)
+                rules.rockLoot = Cost(("metal", 4), ("parts", 1));
             BunkerRules.RoomRule Room(string kind, float minutes, int power, params (string, int)[] cost)
             {
                 var room = new BunkerRules.RoomRule { kind = kind, minutes = minutes, power = power, cost = Cost(cost) };
-                rules.rooms.Add(room);
+                if (rules.Room(kind) == null)
+                    rules.rooms.Add(room);
                 return room;
             }
             Room("generator", 30f, 0, ("metal", 40), ("parts", 20));
@@ -113,10 +116,24 @@ namespace SurvivalLife.EditorTools
             Room("water", 20f, 2, ("metal", 30), ("parts", 10));
             Room("living", 25f, 1, ("wood", 40), ("cloth", 20));
             Room("storage", 15f, 1, ("wood", 30), ("metal", 20));
+            foreach (BunkerRules.RoomRule twin in new[]
+            {
+                Room("infirmary", 25f, 2, ("wood", 20), ("cloth", 20), ("parts", 5)),
+                Room("range", 20f, 2, ("wood", 30), ("metal", 20)),
+            })
+            {
+                twin.max = 2;
+                twin.nextToTwin = true;
+            }
+            Room("radio", 30f, 2, ("metal", 30), ("parts", 20)).max = 1;
+            Room("trade", 25f, 1, ("wood", 40), ("metal", 20), ("cloth", 10)).max = 1;
             BunkerRules.RoomRule command = Room("command", 1f, 1);
             command.max = 1;
             command.given = true;
-            AssetDatabase.CreateAsset(rules, path);
+            if (fresh)
+                AssetDatabase.CreateAsset(rules, path);
+            else
+                EditorUtility.SetDirty(rules);
             return rules;
         }
 
@@ -144,6 +161,10 @@ namespace SurvivalLife.EditorTools
                     case "command": wall = Rgb(0.70f, 0.72f, 0.52f); floor = Rgb(0.66f, 0.54f, 0.42f); lamp = Rgb(1f, 0.88f, 0.66f); break;
                     case "water": wall = Rgb(0.56f, 0.76f, 0.86f); floor = Rgb(0.52f, 0.60f, 0.64f); lamp = Rgb(0.86f, 0.96f, 1f); break;
                     case "generator": wall = Rgb(0.52f, 0.62f, 0.72f); floor = Rgb(0.54f, 0.55f, 0.56f); lamp = Rgb(1f, 0.90f, 0.70f); break;
+                    case "infirmary": wall = Rgb(0.90f, 0.93f, 0.93f); floor = Rgb(0.66f, 0.74f, 0.73f); lamp = Rgb(0.94f, 0.98f, 1f); break;
+                    case "range": wall = Rgb(0.60f, 0.62f, 0.40f); floor = Rgb(0.58f, 0.54f, 0.44f); lamp = Rgb(1f, 0.90f, 0.70f); break;
+                    case "radio": wall = Rgb(0.42f, 0.60f, 0.70f); floor = Rgb(0.50f, 0.54f, 0.55f); lamp = Rgb(1f, 0.88f, 0.66f); break;
+                    case "trade": wall = Rgb(0.84f, 0.64f, 0.45f); floor = Rgb(0.70f, 0.54f, 0.40f); lamp = Rgb(1f, 0.86f, 0.62f); break;
                     default: wall = Rgb(0.42f, 0.41f, 0.39f); floor = Rgb(0.36f, 0.35f, 0.33f); lamp = Rgb(0.62f, 0.70f, 0.80f); power = 0.34f; break;
                 }
                 View.title = Name;
@@ -157,6 +178,10 @@ namespace SurvivalLife.EditorTools
                     case "command": Command(); break;
                     case "water": Water(); break;
                     case "generator": Generator(); break;
+                    case "infirmary": Infirmary(); break;
+                    case "range": Range(); break;
+                    case "radio": Radio(); break;
+                    case "trade": Trade(); break;
                     default: Empty(); break;
                 }
                 if (power > 0.5f)
@@ -172,7 +197,7 @@ namespace SurvivalLife.EditorTools
                 }
             }
 
-            private string Name => Kind == "workshop" || Kind == "storage" ? "building." + Kind + ".name" : "ui.bunker.room." + Kind;
+            private string Name => Kind == "trade" ? "building.trading_post.name" : Kind is "workshop" or "storage" or "infirmary" or "range" ? "building." + Kind + ".name" : "ui.bunker.room." + Kind;
 
             private Color Lit(Vector3 p, Vector3 n)
             {
@@ -241,9 +266,9 @@ namespace SurvivalLife.EditorTools
 
             // ---------- Обстановка ----------
 
-            private void Spot(float x, float z, float yaw, BunkerPose pose, string doing, string trade = "") => View.spots.Add(new BunkerSpot
+            private void Spot(float x, float z, float yaw, BunkerPose pose, string doing, string trade = "", float around = 0f) => View.spots.Add(new BunkerSpot
             {
-                At = new Vector3(x, 0f, z), Yaw = yaw, Pose = pose, RoomKey = Name, DoingKey = "ui.bunker.do." + doing, Trade = trade,
+                At = new Vector3(x, 0f, z), Yaw = yaw, Pose = pose, RoomKey = Name, DoingKey = "ui.bunker.do." + doing, Trade = trade, Around = around,
             });
 
             /// <summary>Готовая модель: середина по x, спиной к задней стене с зазором gap. Возвращает верх модели.</summary>
@@ -469,6 +494,101 @@ namespace SurvivalLife.EditorTools
                 Spot(-0.5f, 1.7f, -40f, BunkerPose.Repair, "repair");
             }
 
+            /// <summary>1 — кровать с капельницей и шкаф лекарств, 2 — вторая кровать, кислород, лампа хирурга.</summary>
+            private void Infirmary()
+            {
+                Made("CrossSign", Level == 1 ? 0.55f : 0.1f, RoomD - 0.05f, 0f, 2.05f);
+                Prop("Hospital/Bed_A", -2.75f, 0.25f);
+                Made("Screen", -1.15f, 3.55f, 0f);
+                if (Level == 1)
+                    Prop("Hospital/HBench", 0.6f, 0.15f);
+                else
+                {
+                    Prop("Hospital/Bed_A", 0.55f, 0.25f);
+                    Prop("Hospital/Oxygen", -1.45f, 0.1f);
+                    Prop("Hospital/OpLamp", 1.35f, 0.9f, 180f, 0f, 0.85f);
+                }
+                Prop(Level == 1 ? "Hospital/MedShelf_B" : "Hospital/PharmShelf_A", 2.85f, 0.1f);
+                Spot(Level == 1 ? 1.75f : 1.95f, 2.5f, 35f, BunkerPose.Heal, "heal", "infirmary");
+                Spot(-0.9f, 1.75f, -40f, BunkerPose.Stand, "ward");
+            }
+
+            /// <summary>Стреляют вдоль комнаты: слева барьер, справа мишени. 2 — ружья и ящики, 3 — оружейный щит, мишени ездят.</summary>
+            private void Range()
+            {
+                Made("Bullseye", 1.35f, RoomD - 0.05f, 0f, 2.35f);
+                Made("FireLine", -1.55f, 3.1f, 0f);
+                Made("BulletTrap", 3.68f, 3.45f, 0f);
+                if (Level == 1)
+                {
+                    Prop("Hospital/HBench", -2.6f, 0.12f);
+                    Prop("Quarry/Sacks", -0.35f, 0.2f);
+                }
+                else if (Level == 2)
+                {
+                    Prop("Quarry/GunRack", -2.55f, 0.1f);
+                    Prop("Military/AmmoCrates_B", -0.3f, 0.1f, 180f, 0f, 0.75f);
+                }
+                else
+                {
+                    Prop("Military/WeaponRack", -2.45f, 0.1f, 180f, 0.85f);
+                    Prop("Military/AmmoCrates_B", -2.6f, 0.1f, 180f, 0f, 0.8f);
+                    Prop("Military/AmmoCrates_A", -0.35f, 0.1f, 180f, 0f, 0.72f);
+                    Made("TargetRail", 2.15f, 3.35f, 0f, 2.75f);
+                }
+                for (int i = 0; i < 3; i++)
+                {
+                    GameObject target = Made(Level > 2 ? "TargetHung" : "Target", 1.25f + i * 0.9f, 4.0f - i * 0.55f, 42f);
+                    if (Level > 2)
+                    {
+                        target.isStatic = false;
+                        var ride = target.AddComponent<BunkerSlider>();
+                        ride.reach = new Vector3(0.28f, 0f, 0f);
+                        ride.period = 4.2f + i * 0.9f;
+                    }
+                }
+                Spot(-2.35f, 3.05f, 90f, BunkerPose.Aim, "aim");
+                Spot(-3.3f, 2.0f, 70f, BunkerPose.Stand, "aim_look"); // за спиной стрелка
+            }
+
+            /// <summary>1 — рация на столе, шкаф с журналами, 2 — два шкафа аппаратуры.</summary>
+            private void Radio()
+            {
+                Made("RadioDesk", -1.75f, 3.95f, 0f);
+                Made("Stool", -1.95f, 2.85f, 0f);
+                if (Level == 1)
+                    Prop("Treatment/Cabinet", 1.95f, 0.12f, 180f, 0f, 0.95f);
+                else
+                {
+                    Prop("Military/Server", 0.75f, 0.1f);
+                    Prop("Military/Server", 2.75f, 0.1f);
+                }
+                Made("SkyMap", Level == 1 ? 1.9f : 1.75f, RoomD - 0.05f, 0f, 2.42f);
+                Made("AntennaLine", -3.1f, RoomD - 0.2f, 0f);
+                Spot(-1.95f, 2.85f, 0f, BunkerPose.Sit, "radio");
+                Spot(1.3f, 2.3f, 20f, BunkerPose.Stand, "listen");
+            }
+
+            /// <summary>Прилавок под полосатым навесом, продавец за ним. 1 — полки и ящики, 2 — высокий стеллаж, автомат, сейф.</summary>
+            private void Trade()
+            {
+                Made("Counter", -1.35f, 2.85f, 0f);
+                if (Level == 1)
+                {
+                    Prop("JunkOffice/Shelves", -1.6f, 0.08f, 180f, 0f, 0.95f);
+                    Prop("MeatPlant/Pallets_A", 2.5f, 0.3f);
+                }
+                else
+                {
+                    Prop("MeatPlant/Rack_A", -2.4f, 0.05f, 180f, 0f, 0.92f);
+                    Prop("JunkOffice/Shelves", 0.05f, 0.08f, 180f, 0f, 0.8f);
+                    Prop("Park/Vending", 3.05f, 0.1f);
+                    Prop("MeatPlant/Safe", 1.75f, 0.15f);
+                }
+                Spot(-1.35f, 3.4f, 180f, BunkerPose.Stand, "trade", "", 0.5f);
+                Spot(0.75f, 1.9f, -62f, BunkerPose.Stand, "buy");
+            }
+
             private void Empty()
             {
                 Prop("Military/Rubble", -2.2f, 0.3f, 160f);
@@ -478,7 +598,7 @@ namespace SurvivalLife.EditorTools
 
             // ---------- Чего среди моделей нет ----------
 
-            private void Made(string id, float x, float z, float yaw, float y = 0f)
+            private GameObject Made(string id, float x, float z, float yaw, float y = 0f)
             {
                 Mesh mesh = Shape(id).Save(BunkerFolder + id + ".asset");
                 GameObject go = LabModel(Place, id, mesh, BunkerMaterial("M_BunkerPlain", null));
@@ -486,6 +606,7 @@ namespace SurvivalLife.EditorTools
                 go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 Vector3 size = mesh.bounds.size;
                 Shadow(x, z, size, y);
+                return go;
             }
 
             private static SlabMesh Shape(string id)
@@ -685,6 +806,201 @@ namespace SurvivalLife.EditorTools
                         for (float x = -3.2f; x < 3.5f; x += 1.6f)
                             B(dark, x - 0.03f, -0.02f, -0.17f, x + 0.03f, 0.55f, -0.15f);
                         break;
+                    case "CrossSign": // зелёная светящаяся вывеска с белым крестом
+                        B(dark, -0.48f, 0f, -0.06f, 0.48f, 0.96f, 0.05f);
+                        B(Rgb(0.16f, 0.62f, 0.40f) * 1.3f, -0.43f, 0.05f, -0.08f, 0.43f, 0.91f, -0.05f);
+                        B(Color.white * 1.6f, -0.11f, 0.14f, -0.10f, 0.11f, 0.82f, -0.07f);
+                        B(Color.white * 1.6f, -0.34f, 0.37f, -0.10f, 0.34f, 0.59f, -0.07f);
+                        break;
+                    case "Screen": // ширма из трёх створок
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float z0 = i % 2 == 0 ? -0.22f : 0.22f, x0 = -0.72f + i * 0.48f;
+                            var a = new Vector3(x0, 0f, z0);
+                            var b = new Vector3(x0 + 0.48f, 0f, -z0);
+                            foreach (Vector3 post in new[] { a, b })
+                                T(steel * 1.4f, 0.022f, post, post + Vector3.up * 1.72f);
+                            foreach (float y in new[] { 0.22f, 1.68f })
+                                T(steel * 1.4f, 0.018f, a + Vector3.up * y, b + Vector3.up * y);
+                            Vector3 face = Vector3.Cross(Vector3.up, b - a).normalized;
+                            face = face.z > 0f ? -face : face;
+                            for (int fold = 0; fold < 6; fold++) // складки ткани
+                            {
+                                Vector3 p = Vector3.Lerp(a, b, 0.04f + fold * 0.92f / 6f), q = Vector3.Lerp(a, b, 0.04f + (fold + 1) * 0.92f / 6f);
+                                m.Tint = (fold % 2 == 0 ? Rgb(0.66f, 0.86f, 0.86f) : Rgb(0.54f, 0.76f, 0.78f));
+                                foreach (float way in new[] { 1f, -1f })
+                                    m.Quad(p + Vector3.up * 0.26f, q + Vector3.up * 0.26f, q + Vector3.up * 1.66f, p + Vector3.up * 1.66f, face * way);
+                            }
+                        }
+                        break;
+                    case "Bullseye": // знак тира на стене
+                        for (int i = 0; i < 5; i++)
+                            T(i == 4 ? Rgb(0.95f, 0.78f, 0.20f) : i % 2 == 0 ? Rgb(0.80f, 0.18f, 0.12f) : Rgb(0.94f, 0.90f, 0.80f), 0.62f - i * 0.13f, new Vector3(0f, 0.3f, 0.04f), new Vector3(0f, 0.3f, -0.03f - i * 0.012f));
+                        break;
+                    case "FireLine": // барьер стрелка: доски и мешок под цевьё
+                        foreach (float z in new[] { -0.62f, 0.54f })
+                            B(wood, -0.09f, 0f, z, 0.09f, 0.98f, z + 0.09f);
+                        for (int i = 0; i < 3; i++)
+                            B(Rgb(0.60f, 0.42f, 0.25f) * (1f - i % 2 * 0.12f), -0.06f, 0.10f + i * 0.28f, -0.66f, 0.06f, 0.34f + i * 0.28f, 0.66f);
+                        B(wood, -0.22f, 0.94f, -0.68f, 0.22f, 1.00f, 0.68f);
+                        m.Tint = Rgb(0.62f, 0.56f, 0.38f);
+                        T(Rgb(0.62f, 0.56f, 0.38f), 0.10f, new Vector3(0.02f, 1.08f, -0.30f), new Vector3(0.02f, 1.08f, 0.22f));
+                        B(Rgb(0.36f, 0.42f, 0.24f), -0.15f, 1.00f, 0.34f, 0.13f, 1.16f, 0.60f);
+                        break;
+                    case "BulletTrap": // стена из мешков за мишенями
+                        for (int row = 0; row < 6; row++)
+                            for (int i = 0; i < 4; i++)
+                            {
+                                float z = -1.05f + i * 0.52f + (row % 2) * 0.22f, y = 0.13f + row * 0.235f;
+                                T(Rgb(0.60f, 0.53f, 0.36f) * R(0.84f, 1.06f), 0.145f, new Vector3(R(-0.03f, 0.03f), y, z), new Vector3(R(-0.03f, 0.03f), y, z + 0.47f));
+                            }
+                        break;
+                    case "Target": // щит с силуэтом: на стойке, у третьего уровня висит на рельсе
+                    case "TargetHung":
+                    {
+                        bool hung = id == "TargetHung";
+                        float y = hung ? 0.95f : 0.78f;
+                        Color paper = Rgb(0.95f, 0.90f, 0.76f), ink = Rgb(0.15f, 0.16f, 0.18f);
+                        B(hung ? steel : wood, -0.36f, y, -0.02f, 0.36f, y + 1.06f, 0.02f);
+                        B(paper, -0.33f, y + 0.03f, -0.035f, 0.33f, y + 1.03f, -0.02f);
+                        B(ink, -0.25f, y + 0.08f, -0.045f, 0.25f, y + 0.60f, -0.035f); // плечи
+                        B(ink, -0.17f, y + 0.60f, -0.045f, 0.17f, y + 0.68f, -0.035f);
+                        T(ink, 0.125f, new Vector3(0f, y + 0.82f, -0.03f), new Vector3(0f, y + 0.82f, -0.045f));
+                        T(paper, 0.17f, new Vector3(0f, y + 0.36f, -0.04f), new Vector3(0f, y + 0.36f, -0.052f));
+                        T(ink, 0.125f, new Vector3(0f, y + 0.36f, -0.04f), new Vector3(0f, y + 0.36f, -0.058f));
+                        T(Rgb(0.86f, 0.18f, 0.12f), 0.07f, new Vector3(0f, y + 0.36f, -0.04f), new Vector3(0f, y + 0.36f, -0.064f));
+                        if (hung)
+                            foreach (float x in new[] { -0.24f, 0.24f })
+                                T(dark, 0.014f, new Vector3(x, y + 1.05f, 0f), new Vector3(x * 0.4f, 2.76f, 0f));
+                        else
+                        {
+                            foreach (float x in new[] { -0.28f, 0.22f })
+                                B(wood, x, 0f, 0.02f, x + 0.06f, y + 0.6f, 0.07f);
+                            B(wood, -0.40f, 0f, -0.22f, 0.40f, 0.06f, 0.26f);
+                        }
+                        break;
+                    }
+                    case "TargetRail": // рельсы под потолком
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float x = -0.9f + i * 0.9f, z = 0.65f - i * 0.55f;
+                            B(steel, x - 0.55f, 0f, z - 0.05f, x + 0.55f, 0.07f, z + 0.05f);
+                            foreach (float side in new[] { -0.5f, 0.46f })
+                                B(dark, x + side, 0.07f, z - 0.02f, x + side + 0.04f, 0.56f, z + 0.02f);
+                        }
+                        break;
+                    case "RadioDesk": // стол, большая рация со светящейся шкалой, микрофон, наушники, лампа
+                    {
+                        Color body = Rgb(0.33f, 0.38f, 0.30f), amber = Rgb(1f, 0.56f, 0.16f) * 1.3f, plank = Rgb(0.58f, 0.41f, 0.25f);
+                        B(plank, -1.45f, 0.76f, -0.46f, 1.45f, 0.84f, 0.46f);
+                        B(wood, -1.38f, 0f, -0.38f, -0.72f, 0.76f, 0.40f);
+                        for (int i = 0; i < 3; i++)
+                        {
+                            B(plank * 0.9f, -1.34f, 0.08f + i * 0.225f, -0.40f, -0.76f, 0.28f + i * 0.225f, -0.38f);
+                            B(steel, -1.12f, 0.17f + i * 0.225f, -0.43f, -0.98f, 0.20f + i * 0.225f, -0.40f);
+                        }
+                        foreach (float z in new[] { -0.38f, 0.32f })
+                            B(wood, 1.28f, 0f, z, 1.36f, 0.76f, z + 0.08f);
+                        B(body, -0.86f, 0.84f, -0.10f, 0.86f, 1.74f, 0.42f);
+                        B(dark, -0.90f, 0.84f, -0.12f, 0.90f, 0.90f, 0.44f);
+                        B(dark, -0.90f, 1.70f, -0.12f, 0.90f, 1.76f, 0.44f);
+                        B(body * 1.25f, -0.80f, 0.94f, -0.13f, 0.80f, 1.66f, -0.10f);
+                        foreach (float x in new[] { -0.50f, 0.50f }) // два круглых прибора
+                        {
+                            T(dark, 0.215f, new Vector3(x, 1.40f, -0.11f), new Vector3(x, 1.40f, -0.16f));
+                            T(amber, 0.18f, new Vector3(x, 1.40f, -0.14f), new Vector3(x, 1.40f, -0.168f));
+                            T(Rgb(0.20f, 0.10f, 0.05f), 0.012f, new Vector3(x, 1.33f, -0.175f), new Vector3(x + (x < 0f ? 0.09f : -0.06f), 1.52f, -0.175f));
+                        }
+                        B(dark, -0.24f, 1.28f, -0.15f, 0.24f, 1.56f, -0.12f); // шкала
+                        B(amber, -0.21f, 1.31f, -0.16f, 0.21f, 1.53f, -0.14f);
+                        for (int i = 0; i < 7; i++)
+                            B(dark, -0.185f + i * 0.06f, 1.34f, -0.166f, -0.175f + i * 0.06f, i % 3 == 0 ? 1.49f : 1.43f, -0.158f);
+                        B(Rgb(0.85f, 0.14f, 0.10f), 0.05f, 1.32f, -0.17f, 0.065f, 1.52f, -0.158f);
+                        for (int i = 0; i < 5; i++)
+                            T(i == 2 ? Rgb(0.80f, 0.20f, 0.14f) : dark, i == 2 ? 0.075f : 0.05f, new Vector3(-0.56f + i * 0.28f, 1.06f, -0.12f), new Vector3(-0.56f + i * 0.28f, 1.06f, -0.20f));
+                        for (int i = 0; i < 3; i++)
+                            B((i == 0 ? Rgb(0.3f, 1f, 0.35f) : i == 1 ? Rgb(1f, 0.7f, 0.2f) : Rgb(1f, 0.25f, 0.15f)) * 1.5f, -0.12f + i * 0.10f, 1.19f, -0.145f, -0.08f + i * 0.10f, 1.23f, -0.12f);
+                        // микрофон на гибкой ножке
+                        T(dark, 0.09f, new Vector3(0.52f, 0.84f, -0.28f), new Vector3(0.52f, 0.87f, -0.28f));
+                        T(steel, 0.014f, new Vector3(0.52f, 0.86f, -0.28f), new Vector3(0.50f, 1.02f, -0.27f), new Vector3(0.42f, 1.14f, -0.33f));
+                        T(dark, 0.045f, new Vector3(0.44f, 1.12f, -0.31f), new Vector3(0.36f, 1.19f, -0.39f));
+                        // наушники висят сбоку
+                        T(dark, 0.018f, new Vector3(0.93f, 1.30f, 0.02f), new Vector3(0.95f, 1.46f, 0.06f), new Vector3(0.95f, 1.52f, 0.15f), new Vector3(0.95f, 1.46f, 0.24f), new Vector3(0.93f, 1.30f, 0.28f));
+                        foreach (float z in new[] { 0.02f, 0.28f })
+                            T(Rgb(0.55f, 0.20f, 0.14f), 0.075f, new Vector3(0.90f, 1.26f, z), new Vector3(0.97f, 1.26f, z));
+                        B(Rgb(0.90f, 0.87f, 0.76f), -0.55f, 0.84f, -0.42f, -0.22f, 0.855f, -0.18f); // журнал
+                        T(steel, 0.015f, new Vector3(-1.15f, 0.84f, 0.1f), new Vector3(-1.25f, 1.18f, 0.1f), new Vector3(-1.05f, 1.42f, -0.05f));
+                        T(Rgb(0.22f, 0.46f, 0.34f), 0.10f, new Vector3(-1.05f, 1.44f, -0.05f), new Vector3(-1.00f, 1.34f, -0.09f));
+                        T(amber, 0.08f, new Vector3(-1.005f, 1.35f, -0.086f), new Vector3(-0.998f, 1.333f, -0.092f));
+                        T(Rgb(0.74f, 0.22f, 0.16f), 0.05f, new Vector3(1.15f, 0.84f, -0.12f), new Vector3(1.15f, 0.95f, -0.12f)); // кружка
+                        break;
+                    }
+                    case "Stool":
+                        T(Rgb(0.55f, 0.22f, 0.16f), 0.20f, new Vector3(0f, 0.44f, 0f), new Vector3(0f, 0.50f, 0f));
+                        T(steel, 0.03f, new Vector3(0f, 0.06f, 0f), new Vector3(0f, 0.44f, 0f));
+                        T(dark, 0.17f, new Vector3(0f, 0f, 0f), new Vector3(0f, 0.05f, 0f));
+                        break;
+                    case "AntennaLine": // кабель антенны уходит в потолок
+                        T(dark, 0.035f, new Vector3(0.55f, 1.5f, 0f), new Vector3(0.30f, 1.62f, 0.08f), new Vector3(0.10f, 1.95f, 0.10f), new Vector3(0f, 2.3f, 0.10f), new Vector3(0f, 3.45f, 0.10f));
+                        foreach (float y in new[] { 2.45f, 2.95f })
+                            B(steel, -0.07f, y, 0.02f, 0.07f, y + 0.06f, 0.16f);
+                        B(steel, -0.16f, 3.25f, -0.04f, 0.16f, 3.48f, 0.16f);
+                        break;
+                    case "SkyMap": // карта частот: волны и метки принятых сигналов
+                        B(dark, -0.95f, 0f, -0.02f, 0.95f, 0.82f, 0.05f);
+                        B(Rgb(0.10f, 0.24f, 0.22f), -0.90f, 0.05f, -0.035f, 0.90f, 0.77f, -0.02f);
+                        for (int i = 1; i < 6; i++)
+                            B(Rgb(0.20f, 0.44f, 0.38f), -0.90f + i * 0.30f, 0.05f, -0.040f, -0.89f + i * 0.30f, 0.77f, -0.034f);
+                        for (int i = 0; i < 34; i++)
+                        {
+                            float x = -0.86f + i * 0.0515f, y = 0.40f + Mathf.Sin(i * 0.75f) * 0.20f * Mathf.Exp(-Mathf.Abs(x) * 1.1f) + Mathf.Sin(i * 2.1f) * 0.05f;
+                            B(Rgb(0.45f, 1f, 0.55f) * 1.5f, x, y, -0.050f, x + 0.052f, y + 0.035f, -0.040f);
+                        }
+                        break;
+                    case "Counter": // прилавок: весы, касса, банки, полосатый навес на стойках
+                    {
+                        Color plank = Rgb(0.64f, 0.45f, 0.27f), red = Rgb(0.80f, 0.22f, 0.15f), cream = Rgb(0.95f, 0.90f, 0.78f);
+                        for (int i = 0; i < 7; i++)
+                            B(plank * (i % 2 == 0 ? 1f : 0.88f), -1.45f + i * 0.4143f, 0.06f, -0.30f, -1.05f + i * 0.4143f, 0.92f, -0.24f);
+                        B(wood, -1.45f, 0f, -0.28f, 1.45f, 0.06f, 0.26f);
+                        foreach (float x in new[] { -1.45f, 1.39f })
+                            B(wood, x, 0.06f, -0.24f, x + 0.06f, 0.92f, 0.26f);
+                        B(Rgb(0.46f, 0.30f, 0.18f), -1.55f, 0.92f, -0.38f, 1.55f, 1.00f, 0.32f);
+                        foreach (float x in new[] { -1.52f, 1.44f })
+                            B(wood, x, 1.00f, -0.34f, x + 0.08f, 2.52f, -0.26f);
+                        B(wood, -1.56f, 2.50f, -0.36f, 1.56f, 2.58f, -0.24f);
+                        for (int i = 0; i < 10; i++) // навес: скат и зубчатый край
+                        {
+                            float x0 = -1.60f + i * 0.32f, x1 = x0 + 0.32f;
+                            m.Tint = i % 2 == 0 ? red : cream;
+                            Vector3 a = new Vector3(x0, 2.42f, -0.72f), b = new Vector3(x1, 2.42f, -0.72f), c = new Vector3(x1, 2.86f, 0.10f), d = new Vector3(x0, 2.86f, 0.10f), up = new Vector3(0f, 1f, -0.5f);
+                            m.Quad(a, b, c, d, up);
+                            m.Quad(a, b, c, d, -up);
+                            var tip = new Vector3((x0 + x1) * 0.5f, 2.22f, -0.72f);
+                            m.Quad(a, b, new Vector3(x1 - 0.06f, 2.27f, -0.72f), new Vector3(x0 + 0.06f, 2.27f, -0.72f), Vector3.back);
+                            m.Quad(new Vector3(x0 + 0.06f, 2.27f, -0.72f), new Vector3(x1 - 0.06f, 2.27f, -0.72f), tip + Vector3.right * 0.04f, tip - Vector3.right * 0.04f, Vector3.back);
+                        }
+                        // весы с чашами
+                        B(dark, 0.72f, 1.00f, -0.16f, 1.18f, 1.05f, 0.10f);
+                        T(Rgb(0.80f, 0.62f, 0.26f), 0.022f, new Vector3(0.95f, 1.05f, -0.03f), new Vector3(0.95f, 1.42f, -0.03f));
+                        T(Rgb(0.80f, 0.62f, 0.26f), 0.018f, new Vector3(0.66f, 1.36f, -0.03f), new Vector3(1.24f, 1.42f, -0.03f));
+                        foreach (var (x, y) in new[] { (0.66f, 1.14f), (1.24f, 1.20f) })
+                        {
+                            T(Rgb(0.86f, 0.68f, 0.30f), 0.13f, new Vector3(x, y, -0.03f), new Vector3(x, y + 0.03f, -0.03f));
+                            foreach (float side in new[] { -0.1f, 0.1f })
+                                T(dark, 0.006f, new Vector3(x + side, y + 0.03f, -0.03f), new Vector3(x, y + 0.22f, -0.03f));
+                        }
+                        // касса и банки
+                        B(Rgb(0.34f, 0.44f, 0.50f), -1.30f, 1.00f, -0.20f, -0.85f, 1.20f, 0.14f);
+                        B(Rgb(0.44f, 0.55f, 0.61f), -1.27f, 1.20f, -0.04f, -0.88f, 1.38f, 0.12f);
+                        B(Rgb(0.95f, 0.85f, 0.45f) * 1.2f, -1.20f, 1.25f, -0.05f, -0.95f, 1.34f, -0.03f);
+                        for (int i = 0; i < 3; i++)
+                        {
+                            T(i == 0 ? Rgb(0.84f, 0.42f, 0.18f) : i == 1 ? Rgb(0.46f, 0.62f, 0.26f) : Rgb(0.76f, 0.24f, 0.24f), 0.065f, new Vector3(-0.55f + i * 0.17f, 1.00f, -0.12f), new Vector3(-0.55f + i * 0.17f, 1.17f, -0.12f));
+                            T(steel, 0.068f, new Vector3(-0.55f + i * 0.17f, 1.17f, -0.12f), new Vector3(-0.55f + i * 0.17f, 1.20f, -0.12f));
+                        }
+                        break;
+                    }
                     case "Anvil":
                         T(wood, 0.26f, Vector3.zero, new Vector3(0f, 0.52f, 0f));
                         B(dark, -0.16f, 0.52f, -0.12f, 0.16f, 0.60f, 0.12f);

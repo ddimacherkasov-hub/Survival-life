@@ -28,7 +28,8 @@ namespace SurvivalLife.Visual
         private const float Rung = 0.32f; // между перекладинами
         private Leg leftLeg, rightLeg;
         private Vector3 ladder;
-        private bool climbs;
+        private bool climbs, sits;
+        private const float Stool = 0.5f, Table = 0.84f; // высота сиденья и стола
 
         /// <summary>null — у модели нет таких костей.</summary>
         public static RestHands Attach(CharacterVisual visual)
@@ -65,7 +66,7 @@ namespace SurvivalLife.Visual
         public void Hurt()
         {
             hurt = busy = true;
-            hugs = climbs = false;
+            hugs = climbs = sits = false;
             rail = null;
         }
 
@@ -75,7 +76,7 @@ namespace SurvivalLife.Visual
             rail = owner;
             railPoint = point;
             railOut = outward;
-            hurt = hugs = climbs = false;
+            hurt = hugs = climbs = sits = false;
             busy = true;
         }
 
@@ -85,7 +86,7 @@ namespace SurvivalLife.Visual
             load = thing;
             loadFrom = thing.position;
             loadHalf = half;
-            hurt = climbs = false;
+            hurt = climbs = sits = false;
             hugs = busy = true;
             rail = null;
             weight = 0f;
@@ -95,8 +96,16 @@ namespace SurvivalLife.Visual
         public void Climb(Vector3 rung)
         {
             ladder = rung;
-            hurt = hugs = false;
+            hurt = hugs = sits = false;
             climbs = busy = true;
+            rail = null;
+        }
+
+        /// <summary>Сидит на табурете лицом к столу, руки на столе. Звать каждый кадр.</summary>
+        public void Desk()
+        {
+            hurt = hugs = climbs = false;
+            sits = busy = true;
             rail = null;
         }
 
@@ -130,6 +139,18 @@ namespace SurvivalLife.Visual
                 // Нога идёт вместе с рукой другой стороны
                 leftLeg?.Step(Grip(0.46f, false) - side * 0.09f - ahead * 0.13f + up * 0.1f, ahead - side * 0.25f, share);
                 rightLeg?.Step(Grip(0.46f, true) + side * 0.09f - ahead * 0.13f + up * 0.1f, ahead + side * 0.25f, share);
+            }
+            else if (sits)
+            {
+                // Таз ставим по высоте от пола, а не сдвигаем: кадр клипа мог и не обновиться
+                Vector3 low = hips.position - up * (Vector3.Dot(hips.position - body.position, up) - Stool - 0.09f);
+                hips.position = Vector3.Lerp(hips.position, low, share);
+                spine.rotation = Quaternion.AngleAxis(6f * share, side) * spine.rotation;
+                leftLeg?.Step(body.position - side * 0.13f + ahead * 0.42f + up * 0.09f, ahead + up * 0.6f - side * 0.12f, share);
+                rightLeg?.Step(body.position + side * 0.15f + ahead * 0.34f + up * 0.09f, ahead + up * 0.6f + side * 0.12f, share);
+                float turn = Mathf.Sin(Time.time * 1.3f) * 0.025f; // правая крутит ручку настройки
+                left.Lay(body.position - side * 0.24f + ahead * 0.50f + up * Table, (ahead * 0.9f + side * 0.35f).normalized, -up, -side - up * 0.5f, share);
+                right.Lay(body.position + side * (0.20f + turn) + ahead * 0.56f + up * (Table + 0.10f), (ahead * 0.95f - side * 0.15f).normalized, -up, side - up * 0.6f, share);
             }
             else if (hurt)
             {

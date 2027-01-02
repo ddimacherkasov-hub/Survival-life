@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
-    public enum BunkerPose { Stand, Sleep, Dig, Repair, Heal }
+    public enum BunkerPose { Stand, Sleep, Dig, Repair, Heal, Aim, Sit }
 
     /// <summary>Место в комнате бункера: где стоять и что делать.</summary>
     [Serializable]
@@ -19,13 +19,17 @@ namespace SurvivalLife.Camp
         public string RoomKey, DoingKey;
         [Tooltip("Чьё это дело: id постройки, как trade в SurvivorLooks")]
         public string Trade;
+        [Tooltip("Обойти вещь: сначала к этой точке по ширине, потом к месту. 0 — прямо от прохода")]
+        public float Around;
+        /// <summary>Которое по счёту место в своей комнате.</summary>
+        [NonSerialized] public int Order;
         [NonSerialized] public BunkerWalker Taken;
         /// <summary>Комнату перестроили, места больше нет.</summary>
         [NonSerialized] public bool Gone;
         /// <summary>Место на дне раскопанной шахты: сторона лестницы, −1 или 1; 0 — обычное место.</summary>
         [NonSerialized] public int Ladder;
         /// <summary>Куда идти по этажу: к месту или к лестнице у шахты.</summary>
-        public float Way => Ladder != 0 ? Ladder * 1.9f : At.x;
+        public float Way => Ladder != 0 ? Ladder * 1.9f : Around != 0f ? Around : At.x;
     }
 
     /// <summary>
@@ -224,9 +228,13 @@ namespace SurvivalLife.Camp
         private void Settle(SurvivorState who, int number)
         {
             string trade = who.IsGrandpa ? null : looks.TradeOf(who);
-            BunkerSpot spot = string.IsNullOrEmpty(trade) ? null : Spot(s => s.Taken == null && s.Trade == trade);
+            BunkerSpot spot = string.IsNullOrEmpty(trade) ? null : Spot(s => s.Taken == null && s.Trade == trade && s.RoomKey.Contains(trade)) ?? Spot(s => s.Taken == null && s.Trade == trade); // сначала в своей комнате
             bool own = spot != null;
-            spot ??= Spot(s => s.Taken == null && string.IsNullOrEmpty(s.Trade)) ?? Spot(s => s.Taken == null);
+            for (int order = 0; order < 4 && spot == null; order++) // сначала по одному в каждую комнату, потом вторые
+            {
+                spot = Spot(s => s.Taken == null && s.Order == order && string.IsNullOrEmpty(s.Trade));
+            }
+            spot ??= Spot(s => s.Taken == null);
             CharacterSkin skin = who.IsGrandpa ? grandpa : looks.SkinFor(who);
             if (spot == null || skin == null)
             {

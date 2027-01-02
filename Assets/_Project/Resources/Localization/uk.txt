@@ -3600,4 +3600,23 @@ ui.bunker.up.now	Поліпшується: {0}
 ui.bunker.up.done	{0}: тепер {1} рівень
 ui.bunker.up.floor	Можна буде копати поверх −{0}
 ui.bunker.merge.level	Поруч така сама іншого рівня. Зрівняй рівні, і вони об’єднаються
+ui.bunker.room.radio	Радіорубка
+ui.bunker.what.infirmary	Лікує Віллі та поранених, тут роблять аптечки.
+ui.bunker.what.range	Вчить людей влучно стріляти.
+ui.bunker.what.radio	Кличе до нас людей і ловить сигнали.
+ui.bunker.what.trade	Торговець приїздить частіше й везе більше.
+ui.bunker.up.infirmary	Поранені одужають швидше
+ui.bunker.up.range	Навчить стріляти ще влучніше
+ui.bunker.up.radio	Людей і сигналів буде більше
+ui.bunker.up.trade	Торговець приїздитиме ще частіше, обмінів більше
+ui.bunker.merge.infirmary	більше поранених одразу
+ui.bunker.merge.range	вчаться двоє одразу
+ui.bunker.do.ward	Навідує поранених
+ui.bunker.do.aim	Вчиться влучно стріляти
+ui.bunker.do.aim_look	Рахує влучання
+ui.bunker.do.radio	Слухає ефір
+ui.bunker.do.listen	Чекає новин по рації
+ui.bunker.do.trade	Розкладає товар
+ui.bunker.do.buy	Придивляється, що виміняти
+ui.bunker.up.top	рівень найвищий
 ui.bunker.do.plan	Думає, що тут збудувати

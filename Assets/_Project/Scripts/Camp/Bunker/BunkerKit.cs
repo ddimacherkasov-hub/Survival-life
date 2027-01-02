@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Combat;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -27,6 +28,8 @@ namespace SurvivalLife.Camp
         public Mesh pick;
         [Tooltip("Прозрачный, цвет из вершин: пыль")]
         public Material dust;
+        [Tooltip("Вспышка выстрела в тире")]
+        public EffectBurst flash;
 
         /// <summary>Сколько уровней у комнаты.</summary>
         public int Levels(string kind)

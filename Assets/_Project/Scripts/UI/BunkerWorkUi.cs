@@ -175,6 +175,7 @@ namespace SurvivalLife.UI
                 title.text = Loc.Format("ui.bunker.up.title", Loc.Get(RoomKey(cell.kind)), cell.level);
                 List<BunkerCell> group = probe.Grid.Group(cell);
                 string current = cell.kind == "generator" ? Loc.Format("ui.bunker.power.gives", work.Rules.PowerOf(cell.level, group.Count)) : Loc.Format("ui.bunker.power.uses", work.UseOf(cell.kind) * group.Count);
+                current += work.IsTop(cell) ? " · " + Loc.Get("ui.bunker.up.top") : string.Empty;
                 string more = !probe.Grid.Kit.merging.Contains(cell.kind) ? string.Empty
                     : group.Count == 1 && probe.Grid.HasTwin(cell, cell.kind) ? Loc.Get("ui.bunker.merge.level")
                     : group.Count > 1 ? Loc.Format("ui.bunker.merge.have", group.Count, MergeText(cell.kind, group.Count)) : Loc.Format("ui.bunker.merge.tip", MergeText(cell.kind, 2));

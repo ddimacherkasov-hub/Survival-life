@@ -282,7 +282,7 @@ namespace SurvivalLife.Camp
                 look.Spots.Add(new BunkerSpot
                 {
                     At = look.View.transform.TransformPoint(spot.At), Yaw = spot.Yaw, Floor = cell.floor, Pose = spot.Pose, RoomKey = look.View.title,
-                    DoingKey = spot.DoingKey, Trade = spot.Trade,
+                    DoingKey = spot.DoingKey, Trade = spot.Trade, Order = look.Spots.Count, Around = spot.Around == 0f ? 0f : BunkerSize.X(cell.place) + spot.Around,
                 });
             }
             looks[cell.Id] = look;

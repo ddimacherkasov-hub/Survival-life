@@ -108,6 +108,54 @@ MonoBehaviour:
     nextToTwin: 0
     given: 1
     cost: []
+  - kind: infirmary
+    minutes: 25
+    max: 2
+    power: 2
+    nextToTwin: 1
+    given: 0
+    cost:
+    - item: wood
+      count: 20
+    - item: cloth
+      count: 20
+    - item: parts
+      count: 5
+  - kind: range
+    minutes: 20
+    max: 2
+    power: 2
+    nextToTwin: 1
+    given: 0
+    cost:
+    - item: wood
+      count: 30
+    - item: metal
+      count: 20
+  - kind: radio
+    minutes: 30
+    max: 1
+    power: 2
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: metal
+      count: 30
+    - item: parts
+      count: 20
+  - kind: trade
+    minutes: 25
+    max: 1
+    power: 1
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: wood
+      count: 40
+    - item: metal
+      count: 20
+    - item: cloth
+      count: 10
   levelPrice:
   - 1
   - 1.5
