@@ -97,6 +97,21 @@ namespace SurvivalLife.Visual
             }
         }
 
+        /// <summary>То же, но кулак берётся за рукоять как следует: <paramref name="along"/> — вдоль неё, в сторону большого пальца.</summary>
+        public void Take(Vector3 handle, Vector3 along, float share, Vector3 elbow)
+        {
+            Quaternion upper = right.upper.rotation, lower = right.lower.rotation, hand = right.hand.rotation;
+            Hold(true, handle, along, elbow);
+            Quaternion toUpper = right.upper.rotation, toLower = right.lower.rotation, toHand = right.hand.rotation;
+            right.upper.rotation = Quaternion.Slerp(upper, toUpper, share);
+            right.lower.rotation = Quaternion.Slerp(lower, toLower, share);
+            right.hand.rotation = Quaternion.Slerp(hand, toHand, share);
+            if (hands)
+            {
+                hands.Settle();
+            }
+        }
+
         /// <summary>Чужая кисть, не героя: где в правом кулаке рукоять и куда смотрит. Левая — зеркало.</summary>
         public HandleGrip(Animator animator, Vector3 centre, Vector3 along) : this(animator)
         {

@@ -63,8 +63,12 @@ namespace SurvivalLife.Combat
         private Transform sheath;                  // ножны: на спине всегда, даже пока клинок в руках
         private bool inHands;                      // оружие сейчас в руках, а не за спиной
         private const float DrawTime = 0.13f;      // из-за спины в руку и обратно, секунд; удар позже
+        private const float UnsheatheTime = 0.17f; // клинок ещё и выходит из ножен
+        private const float Out = 0.7f;            // доля этого времени, пока остриё в ножнах
+        private SheathedBlade blade;               // клинок, который прячется в ножны
         private float drawn;                       // 0 — за спиной, 1 — в руке
         private Pose held;                         // как оружие лежит в правой кисти
+        private MeleeWeaponData bladeOf;
         private BackRest rest;
         private Transform posed;                   // на какую модель собрана поза
         private float startTime = float.NegativeInfinity;
@@ -146,6 +150,7 @@ namespace SurvivalLife.Combat
                 Destroy(bolts.gameObject);
             }
             (pose as System.IDisposable)?.Dispose();
+            blade?.Dispose();
             if (inventory != null)
             {
                 inventory.Changed -= Refresh;
@@ -206,11 +211,18 @@ namespace SurvivalLife.Combat
             {
                 Destroy(sheath.gameObject);
                 sheath = null;
+                blade.Dispose();
+                blade = null;
+                Destroy(models[bladeOf].gameObject);
+                models.Remove(bladeOf);
             }
             if (visual != null && worn.sheath != null)
             {
                 sheath = Instantiate(worn.sheath).transform;
                 sheath.SetParent(transform, true);
+                blade = new SheathedBlade(Model(worn), sheath);
+                blade.Show(0f);
+                bladeOf = worn;
             }
         }
 
@@ -593,8 +605,8 @@ namespace SurvivalLife.Combat
             }
             else
             {
-                Draw(model, weight > 0f, sawPose != null ? IsSawing : time < SwingTime - DrawTime);
-                inHands = drawn > 0.35f;
+                Draw(model, weight > 0f, sawPose != null ? IsSawing : time < PutAwayTime);
+                inHands = drawn > (blade != null ? 0.06f : 0.35f);
             }
             visual.SetHeldVisible(!inHands && !HandsFull);
             // Бита вместо пустой пилы видна только в руках, сама пила остаётся за спиной
@@ -612,6 +624,16 @@ namespace SurvivalLife.Combat
             }
         }
 
+        /// <summary>Когда убирать оружие за спину: к концу взмаха, но не раньше последнего попадания.</summary>
+        private float PutAwayTime
+        {
+            get
+            {
+                float last = attack != null ? attack.HitTime(attack.clipHits.Length - 1) : data.hitTime;
+                return Mathf.Max(SwingTime - (blade != null ? UnsheatheTime : DrawTime), last + 0.03f);
+            }
+        }
+
         /// <summary>
         /// Оружие летит из-за спины в руку и обратно дугой справа от плеча, правая рука ведёт его за рукоять.
         /// Идёт поверх позы удара, времени не добавляет.
@@ -624,14 +646,16 @@ namespace SurvivalLife.Combat
                 Quaternion turn = Quaternion.Inverse(hand.rotation);
                 held = new Pose(turn * (model.position - hand.position), turn * model.rotation);
             }
-            drawn = Mathf.MoveTowards(drawn, wanted ? 1f : 0f, Time.deltaTime / DrawTime);
+            drawn = Mathf.MoveTowards(drawn, wanted ? 1f : 0f, Time.deltaTime / (blade != null ? UnsheatheTime : DrawTime));
             if (drawn >= 1f)
             {
+                blade?.Show(blade.Length);
                 return;
             }
             Pose back = OnBack();
             if (drawn <= 0f)
             {
+                blade?.Show(0f);
                 model.SetPositionAndRotation(back.position, back.rotation);
                 return;
             }
@@ -639,6 +663,11 @@ namespace SurvivalLife.Combat
             Vector3 handle = Quaternion.Inverse(ready.rotation) * (grip.RightHandle - ready.position);
             // Середина пути: сбоку от правого плеча, дальним концом назад
             Quaternion axes = rest != null ? rest.Axes : Quaternion.LookRotation(transform.forward);
+            if (blade != null)
+            {
+                Unsheathe(model, back, ready, handle, axes);
+                return;
+            }
             Vector3 own = data.kind == MeleeKind.Saw ? Vector3.forward : Vector3.up;
             Vector3 tip = Quaternion.Inverse(axes) * (back.rotation * own);
             Quaternion aside = Quaternion.FromToRotation(back.rotation * own, axes * new Vector3(0.35f, tip.y * 0.7f, -0.6f)) * back.rotation;
@@ -653,6 +682,45 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>
+        /// Клинок выходит из ножен: остриё сидит в устье, пока рука не поднимет рукоять над плечом, и видно только то,
+        /// что уже вышло. Потом клинок свободен и доворачивается в руку. Обратно — то же самое наоборот.
+        /// </summary>
+        private void Unsheathe(Transform model, Pose back, Pose ready, Vector3 handle, Quaternion axes)
+        {
+            Vector3 mouth = back.position + back.rotation * blade.At(0f);
+            Vector3 outward = back.rotation * (blade.At(0f) - blade.At(0.1f)).normalized;
+            // Самая высокая точка: рука почти прямая, над правым плечом и чуть впереди
+            SidearmPose.Arm arm = grip.right;
+            Vector3 top = arm.upper.position + axes * new Vector3(0.25f, 1f, 0.35f).normalized * (arm.Length * 0.97f);
+            Vector3 guard = Vector3.MoveTowards(top, mouth, (handle - blade.At(0f)).magnitude);
+
+            float pull = Mathf.Pow(Mathf.Clamp01(drawn / Out), 1.6f);
+            Vector3 over = mouth + outward * (Vector3.Distance(mouth, guard) * 0.55f);
+            Vector3 at = Vector3.Lerp(Vector3.Lerp(mouth, over, pull), Vector3.Lerp(over, guard, pull), pull);
+            float length = Mathf.Min(Vector3.Distance(at, mouth), blade.Length);
+            Vector3 own = back.rotation * (blade.At(Mathf.Max(length, 0.05f)) - blade.At(0f));
+            Vector3 down = length > 0.01f ? mouth - at : -outward;
+            Quaternion way = Quaternion.FromToRotation(own, down) * back.rotation;
+            Vector3 hold = at + way * (handle - blade.At(0f));
+
+            float free = Mathf.InverseLerp(Out, 1f, drawn);
+            if (free > 0f)
+            {
+                // Чуть вперёд от головы: клинок не проходит сквозь шлем
+                hold = Vector3.Lerp(hold, ready.position + ready.rotation * handle, free)
+                    + axes * new Vector3(0.05f, 0.08f, 0.28f) * Mathf.Sin(Mathf.PI * free);
+                way = Quaternion.Slerp(way, ready.rotation, free);
+                length = Mathf.Lerp(length, blade.Length, free * free * 2.6f); // сначала отвернулся от ножен, потом вышел весь
+            }
+            blade.Show(length);
+            Vector3 along = way * (blade.At(0f) - handle).normalized;
+            float share = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.3f, drawn)) * (1f - Mathf.SmoothStep(0f, 1f, free));
+            grip.Take(hold, along, share, axes * new Vector3(1f, 0.35f, 0.1f));
+            grip.Reach(hold, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.3f, drawn)), axes * new Vector3(1f, 0.35f, 0.1f));
+            model.SetPositionAndRotation(hold - way * handle, way);
+        }
+
+        /// <summary>
         /// Герой погиб и падает своей анимацией: оружие больше никто не ведёт, поэтому крепим его к телу —
         /// к руке, если погиб в ударе, иначе к спине. Без этого оно повисло бы в воздухе.
         /// </summary>
@@ -663,6 +731,16 @@ namespace SurvivalLife.Combat
                 return;
             }
             Transform hand = visual.Animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (blade != null)
+            {
+                // Погиб, пока доставал: клинок остаётся в ножнах
+                inHands = inHands && drawn >= Out;
+                blade.Show(inHands ? blade.Length : 0f);
+                if (!inHands)
+                {
+                    Carry(Model(worn));
+                }
+            }
             foreach (var pair in models)
             {
                 pair.Value.SetParent(inHands && pair.Key == data ? hand : chest, true);

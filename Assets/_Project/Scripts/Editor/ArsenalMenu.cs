@@ -350,13 +350,14 @@ namespace SurvivalLife.EditorTools
         private static void SetModel(string path)
         {
             var model = (ModelImporter)AssetImporter.GetAtPath(path);
-            if (model.materialImportMode != ModelImporterMaterialImportMode.None || model.importAnimation)
+            bool sheathed = path.EndsWith("/ArsenalKatana.fbx"); // клинок прячется в ножны прямо в игре (SheathedBlade)
+            if (model.materialImportMode != ModelImporterMaterialImportMode.None || model.importAnimation || sheathed && !model.isReadable)
             {
                 model.importBlendShapes = false;
                 model.importAnimation = false;
                 model.importCameras = false;
                 model.importLights = false;
-                model.isReadable = false;
+                model.isReadable = sheathed;
                 model.importNormals = ModelImporterNormals.Import;
                 model.importTangents = ModelImporterTangents.None;
                 model.meshCompression = ModelImporterMeshCompression.Low;
