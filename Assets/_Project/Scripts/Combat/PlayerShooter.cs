@@ -1022,7 +1022,7 @@ namespace SurvivalLife.Combat
             }
             if (!casings.Of(current.Family, out ShellCasings.Gun casing)) return;
             if (gun != null) port = gun.TransformPoint(casing.port);
-            casings.Throw(casing.kind, port, outward, direction);
+            casings.Throw(casing, port, outward, direction, gun);
         }
 
         public void StartReload()
@@ -1062,7 +1062,7 @@ namespace SurvivalLife.Combat
             if (current.loadsByOne)
             {
                 int missing = MagazineSize - (WrongAmmoLoaded ? 0 : AmmoInMagazine);
-                load = new SingleLoad(StatsOf(current).ReloadTime, MagazineSize, Mathf.Min(missing, ReserveAmmo));
+                load = new SingleLoad(StatsOf(current).ReloadTime, MagazineSize, Mathf.Min(missing, ReserveAmmo), current.boltAction);
                 loadedRounds = 0;
                 reloadEndTime = Time.time + load.Total;
             }
@@ -1081,11 +1081,11 @@ namespace SurvivalLife.Combat
             public float Total => Lead + Step * Count + Tail;
 
             /// <summary>Полный магазин заряжается за то же время, что и раньше, неполный — быстрее.</summary>
-            public SingleLoad(float full, int magazine, int count)
+            public SingleLoad(float full, int magazine, int count, bool bolt)
             {
-                Lead = full * .28f;
-                Tail = full * .1f;
-                Step = full * .62f / Mathf.Max(1, magazine);
+                Lead = full * (bolt ? .36f : .28f);
+                Tail = full * (bolt ? .2f : .1f);
+                Step = (full - Lead - Tail) / Mathf.Max(1, magazine);
                 Count = count;
             }
         }

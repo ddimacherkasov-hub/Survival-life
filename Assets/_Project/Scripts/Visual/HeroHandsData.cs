@@ -41,6 +41,15 @@ namespace SurvivalLife.Visual
             [Tooltip("Путь магазина «Осы» по шагам")] public Step[] steps;
         }
 
+        /// <summary>Ствол с обвесом бывает другой сеткой (без своего фонаря): для каждой своя пара без магазина и цевья.</summary>
+        [Serializable]
+        public class Variant
+        {
+            public Mesh source, body;
+        }
+
+        public enum Cycle { None, Pump, Bolt }
+
         [Serializable]
         public class Step
         {
@@ -64,7 +73,12 @@ namespace SurvivalLife.Visual
             public Hold hold;
             public Load reload;
             public Bag bag;
-            [Tooltip("Ствол без магазина и сам магазин")] public Mesh body, magazine;
+            [Tooltip("Ствол без отдельных частей: обычный и с обвесами")] public Variant[] bodies = new Variant[0];
+            [Tooltip("Магазин или патрон в пальцах")] public Mesh magazine;
+            [Tooltip("После выстрела: цевьё или затвор ходит назад и вперёд")] public Cycle cycle;
+            [Tooltip("Подвижная часть и её ход назад, метры")] public Mesh slider;
+            public float slide;
+            [Tooltip("Правая кисть на рукоятке затвора")] public Place bolt;
         }
 
         public WearMesh left, right, pouchClosed, pouchOpen;

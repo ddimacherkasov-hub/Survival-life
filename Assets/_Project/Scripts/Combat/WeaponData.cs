@@ -76,6 +76,8 @@ namespace SurvivalLife.Combat
         public float reloadTime = 1.2f;
         [Tooltip("Заряжается по одному патрону (винтовка, дробовики): сколько не хватает, столько и вставит. reloadTime — на полный магазин")]
         public bool loadsByOne;
+        [Tooltip("Скользящий затвор: рука сперва открывает его, а после зарядки закрывает (винтовка)")]
+        public bool boltAction;
 
         [Header("Части тела")]
         [Tooltip("Шанс хедшота при попадании по телу (0..1)")]

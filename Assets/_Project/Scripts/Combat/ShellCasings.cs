@@ -57,12 +57,13 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>Выбросить гильзу. <paramref name="outward"/> — в какую сторону от ствола.</summary>
-        public void Throw(CasingKind kind, Vector3 from, Vector3 outward, Vector3 along)
+        public void Throw(Gun casing, Vector3 from, Vector3 outward, Vector3 along, Transform gun)
         {
-            Kind look = Array.Find(kinds, k => k.kind == kind);
+            Kind look = Array.Find(kinds, k => k.kind == casing.kind);
             if (look == null || !look.mesh || !material) return;
             if (!pool) pool = CasingPool.Create(this, GameSettings.Quality == 0 ? limitLow : limit);
-            pool.Throw(look, from, outward, along);
+            if (casing.delay > 0f && gun) pool.Later(look, casing, gun);
+            else pool.Throw(look, from, outward, along);
         }
     }
 }

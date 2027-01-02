@@ -24,7 +24,8 @@ namespace SurvivalLife.Visual
         private SidearmPose.Arm rightArm, leftArm;
         private Turn rightTurn, leftTurn;
         private Transform magazine;
-        private MeshFilter frame;
+        private Transform slider;
+        private float shotAt = -10f, slid; // когда выстрелил и насколько отведена подвижная часть (0..1)
         private Vector3 magScale = Vector3.one, magSeat;
         private Quaternion magTurn = Quaternion.identity;
         private Vector3 fallFrom;
@@ -81,8 +82,9 @@ namespace SurvivalLife.Visual
         {
             Show(false);
             gun = held && weapon ? data.Of(weapon.Family) : null;
-            magazine = null;
+            magazine = slider = null;
             fallStart = -1f;
+            shotAt = -10f;
             if (gun == null) return false;
             FindMagazine(held);
             Show(true);
@@ -94,8 +96,17 @@ namespace SurvivalLife.Visual
             // Обвес «магазин» уже лежит отдельной деталью, штатный вырезан из модели заранее
             foreach (MeshFilter part in held.GetComponentsInChildren<MeshFilter>())
             {
-                if (part.transform != held && part.sharedMesh && part.sharedMesh.name.Contains("Magazine")) magazine = part.transform;
+                if (part.transform != held && part.sharedMesh && (part.name == "Magazine" || part.sharedMesh.name.Contains("Magazine"))) magazine = part.transform;
             }
+            if (magazine && magazine.TryGetComponent(out MagazineSwap old)) Destroy(old); // теперь его водит рука
+            bool split = false;
+            if (held.TryGetComponent(out MeshFilter frame))
+            {
+                HeroHandsData.Variant body = System.Array.Find(gun.bodies, v => v.source == frame.sharedMesh);
+                split = body != null;
+                if (split) frame.sharedMesh = body.body;
+            }
+            if (split && gun.slider) slider = Detail(held, "Slider", gun.slider);
             if (gun.one)
             {
                 magazine = null;
@@ -108,20 +119,20 @@ namespace SurvivalLife.Visual
                 magazine.gameObject.SetActive(false);
                 return;
             }
-            if (!magazine && gun.body && gun.magazine && held.TryGetComponent(out frame))
-            {
-                frame.sharedMesh = gun.body;
-                var part = new GameObject("Magazine");
-                part.layer = held.gameObject.layer;
-                part.transform.SetParent(held, false);
-                part.AddComponent<MeshFilter>().sharedMesh = gun.magazine;
-                part.AddComponent<MeshRenderer>().sharedMaterials = held.GetComponent<MeshRenderer>().sharedMaterials;
-                magazine = part.transform;
-            }
+            if (!magazine && split && gun.magazine) magazine = Detail(held, "Magazine", gun.magazine);
             if (!magazine) return;
             magSeat = magazine.localPosition;
             magTurn = magazine.localRotation;
             magScale = magazine.localScale;
+        }
+
+        private static Transform Detail(Transform held, string name, Mesh mesh)
+        {
+            var part = new GameObject(name) { layer = held.gameObject.layer };
+            part.transform.SetParent(held, false);
+            part.AddComponent<MeshFilter>().sharedMesh = mesh;
+            part.AddComponent<MeshRenderer>().sharedMaterials = held.GetComponent<MeshRenderer>().sharedMaterials;
+            return part.transform;
         }
 
         /// <summary>Старые кисти (удар битой, груз в руках) или новые.</summary>
@@ -162,6 +173,7 @@ namespace SurvivalLife.Visual
             float lowered, float kick, float reload, PlayerShooter.SingleLoad single)
         {
             Vector3 up = Vector3.up;
+            if (kick >= 1f) shotAt = Time.time;
             float into = reload > 0f ? Ease(0f, 0.11f, reload) * (1f - Ease(0.86f, 1f, reload)) : 0f;
             HeroHandsData.Load load = gun.reload;
             float dip = load.dip * into;
@@ -182,13 +194,45 @@ namespace SurvivalLife.Visual
                 return;
             }
 
+            // После выстрела: цевьё ведёт левая рука, затвор — правая, в это время ствол лежит на левой
+            float since = Time.time - shotAt, off = 0f;
+            slid = 0f;
+            if (gun.cycle == HeroHandsData.Cycle.Pump)
+            {
+                slid = Ease(.10f, .22f, since) - Ease(.26f, .40f, since);
+            }
+            else if (gun.cycle == HeroHandsData.Cycle.Bolt)
+            {
+                off = Ease(.06f, .18f, since) - Ease(.48f, .64f, since);
+                slid = Ease(.20f, .31f, since) - Ease(.36f, .47f, since);
+            }
+
             // Правая рука: ствол идёт за кистью, чтобы пальцы не отходили от рукоятки
-            Place(rightArm, grip + aim * Vector3.Lerp(gun.hold.right.p, load.right.p, into), aim * Quaternion.Slerp(gun.hold.right.q, load.right.q, into),
+            Vector3 wrist = grip + aim * Vector3.Lerp(gun.hold.right.p, load.right.p, into);
+            Place(rightArm, wrist, aim * Quaternion.Slerp(gun.hold.right.q, load.right.q, into),
                 Vector3.Lerp(side * .25f - up, side - up * .6f, into), rightTurn);
-            Vector3 missed = rightArm.hand.position - (grip + aim * Vector3.Lerp(gun.hold.right.p, load.right.p, into));
-            weapon.SetPositionAndRotation(grip + missed, aim);
+            weapon.SetPositionAndRotation(grip + rightArm.hand.position - wrist, aim);
             Fingers(right, gun.id, load.right.p == gun.hold.right.p ? null : gun.id + "_r", into);
+            if (off > 0f) OnBolt(weapon, On(weapon, gun.hold.right), gun.id, off, side * .25f - up, side);
+            Slide();
             LeftHand(weapon, side, forward, reload);
+        }
+
+        private void Slide()
+        {
+            if (slider) slider.localPosition = Vector3.back * (gun.slide * slid);
+        }
+
+        // Правая кисть между рукояткой (0) и затвором (1); затвор тянет её за собой
+        private void OnBolt(Transform weapon, Pose from, string fingers, float off, Vector3 pole, Vector3 side)
+        {
+            Pose bolt = On(weapon, gun.bolt);
+            bolt.position -= weapon.forward * (gun.slide * slid);
+            Pose hand = Mix(from, bolt, off);
+            hand.position += side * (.05f * Mathf.Sin(Mathf.PI * off));
+            Place(rightArm, hand.position, hand.rotation, Vector3.Lerp(pole, side * .9f - Vector3.up * .8f, off), rightTurn);
+            if (off < .5f) Fingers(right, fingers, "open", off * 2f);
+            else Fingers(right, "open", gun.id + "_bolt", off * 2f - 1f);
         }
 
         // ---------- По одному патрону ----------
@@ -218,6 +262,9 @@ namespace SurvivalLife.Visual
             }
 
             float time = t * single.Total;
+            slid = 0f;
+            if (rightWorks && WorkBolt(weapon, side, time, single)) return;
+            float leadAt = gun.cycle == HeroHandsData.Cycle.Bolt ? Mathf.InverseLerp(.34f, 1f, time / single.Lead) * single.Lead : time;
             Pose hold = On(weapon, rightWorks ? gun.hold.right : gun.hold.left);
             Pose port = On(weapon, rightWorks ? load.right : load.left);
             Pose near = port;
@@ -225,6 +272,9 @@ namespace SurvivalLife.Visual
             Pose bag = On(hips, gun.bag.left);
             Pose over = bag;
             over.position += Vector3.up * .12f + outward * .03f;
+            bool bolted = rightWorks && gun.cycle == HeroHandsData.Cycle.Bolt;
+            Pose atBolt = On(weapon, gun.bolt);
+            atBolt.position -= weapon.forward * gun.slide;
             string id = gun.id, loading = id + "_mag", taking = id + "_bag";
             Vector3 holdPole = outward * (rightWorks ? .25f : .6f) - Vector3.up, workPole = outward * .8f - Vector3.up * .8f, bagPole = outward * .9f - Vector3.up * .5f;
 
@@ -233,15 +283,15 @@ namespace SurvivalLife.Visual
             bool round = false, fromBag = false;
             if (time < single.Lead)
             {
-                float s = time / single.Lead;
+                float s = leadAt / single.Lead;
                 float q;
                 if (s < .42f)
                 {
                     q = Ease(0f, .42f, s);
-                    hand = Mix(hold, over, q);
+                    hand = Mix(bolted ? atBolt : hold, over, q);
                     hand.position += outward * (.1f * Mathf.Sin(Mathf.PI * q));
                     pole = Vector3.Lerp(holdPole, bagPole, q);
-                    if (q < .5f) Fingers(skin, id, "open", q * 2f);
+                    if (q < .5f) Fingers(skin, bolted ? id + "_bolt" : id, "open", q * 2f);
                     else Fingers(skin, "open", taking, (q - .5f) * .8f);
                 }
                 else if (s < .68f)
@@ -284,17 +334,36 @@ namespace SurvivalLife.Visual
                 else Fingers(skin, "open", id, q * 2f - 1f);
             }
             Place(arm, hand.position, hand.rotation, pole, rightWorks ? rightTurn : leftTurn);
-            Open(time > single.Lead * .2f && time < single.Lead * .85f);
+            Slide();
+            Open(leadAt > single.Lead * .2f && leadAt < single.Lead * .85f);
             if (!magazine) return;
             magazine.gameObject.SetActive(round);
             Pose at = On(arm.hand, fromBag ? gun.bag.mag : load.mag);
             magazine.SetPositionAndRotation(at.position, at.rotation);
         }
 
+        /// <summary>Скользящий затвор: открыть до зарядки и закрыть после неё. true — рука сейчас занята им.</summary>
+        private bool WorkBolt(Transform weapon, Vector3 side, float time, PlayerShooter.SingleLoad single)
+        {
+            if (gun.cycle != HeroHandsData.Cycle.Bolt) return false;
+            float open = time / (single.Lead * .34f), shut = (time - single.Lead - single.Step * single.Count) / single.Tail;
+            slid = Ease(.5f, .95f, open) - Ease(.35f, .6f, shut);
+            if (open >= 1f && shut < 0f) return false;
+            bool closing = shut >= 0f;
+            Pose from = On(weapon, closing && shut < .5f ? gun.reload.right : gun.hold.right);
+            float off = closing ? shut < .5f ? Ease(0f, .32f, shut) : 1f - Ease(.65f, 1f, shut) : Ease(0f, .45f, open);
+            OnBolt(weapon, from, closing && shut < .5f ? gun.id + "_mag" : gun.id, off, side * .25f - Vector3.up, side);
+            Slide();
+            Open(false);
+            if (magazine) magazine.gameObject.SetActive(false);
+            return true;
+        }
+
         private void LeftHand(Transform weapon, Vector3 side, Vector3 forward, float t)
         {
             HeroHandsData.Load load = gun.reload;
             Pose hold = On(weapon, gun.hold.left);
+            if (gun.cycle == HeroHandsData.Cycle.Pump) hold.position -= weapon.forward * (gun.slide * slid);
             Vector3 holdPole = side * -.6f - Vector3.up;
             string id = gun.id;
             if (t <= 0f || gun.bag == null || gun.bag.left.p == Vector3.zero)
@@ -308,14 +377,19 @@ namespace SurvivalLife.Visual
             Vector3 workPole = side * -.7f - Vector3.up, bagPole = side * -.9f - Vector3.up * .5f;
             Pose seated = On(weapon, load.left);
             Pose near = seated;
-            near.position += weapon.rotation * new Vector3(-.07f, -.02f, .03f);
+            // «Оса»: магазин лежит сверху и заходит под прицел сзади, путь — по шагам
+            bool top = load.steps != null && load.steps.Length == 3;
+            float underAt = top ? .66f : UnderAt, dropAt = top ? .37f : OutAt;
+            near.position += weapon.rotation * (top ? new Vector3(-.04f, .07f, 0f) : new Vector3(-.07f, -.02f, .03f));
             Pose pulled = seated;
             pulled.position += weapon.rotation * load.pull;
+            magNow = load.mag;
             Pose bag = On(hips, gun.bag.left);
             Pose over = bag;
             over.position += Vector3.up * .15f + side * -.08f; // магазин проходит мимо полы куртки
             Pose under = seated;
             under.position += weapon.rotation * (load.pull * 1.9f);
+            if (top) pulled = under = Along(weapon, 0f);
 
             Pose hand;
             Vector3 pole;
@@ -331,7 +405,7 @@ namespace SurvivalLife.Visual
             }
             else if (t < OutAt)
             {
-                hand = Mix(seated, pulled, Ease(PullAt, OutAt, t));
+                hand = top ? Along(weapon, t < PullAt ? 1f : 1f - Ease(PullAt, OutAt, t)) : Mix(seated, pulled, Ease(PullAt, OutAt, t));
                 pole = workPole;
                 from = to = id + "_mag"; q = 0f;
             }
@@ -341,8 +415,10 @@ namespace SurvivalLife.Visual
                 hand = Mix(pulled, over, q);
                 hand.position += (side * -.10f) * Mathf.Sin(Mathf.PI * q);
                 pole = Vector3.Lerp(workPole, bagPole, q);
-                from = q < .35f ? id + "_mag" : "open"; to = q < .35f ? "open" : id + "_bag";
-                q = q < .35f ? q / .35f : Mathf.Clamp01((q - .75f) / .25f) * .4f;
+                float drop = Ease(OutAt, BagAt, dropAt);
+                from = q < drop + .3f ? id + "_mag" : "open"; to = q < drop + .3f ? "open" : id + "_bag";
+                q = q < drop + .3f ? Mathf.Clamp01((q - drop) / .3f) : Mathf.Clamp01((q - .9f) / .1f) * .4f;
+                if (top && t < dropAt) magNow = load.steps[0].mag;
             }
             else if (t < TakeAt)
             {
@@ -357,18 +433,19 @@ namespace SurvivalLife.Visual
                 pole = bagPole;
                 from = to = id + "_bag"; q = 0f;
             }
-            else if (t < UnderAt)
+            else if (t < underAt)
             {
-                q = Ease(LiftAt, UnderAt, t);
+                q = Ease(LiftAt, underAt, t);
                 hand = Mix(over, under, q);
+                if (top) magNow = load.steps[0].mag;
                 hand.position += (side * -.08f) * Mathf.Sin(Mathf.PI * q);
                 pole = Vector3.Lerp(bagPole, workPole, q);
                 from = id + "_bag"; to = id + "_mag";
             }
             else if (t < LeaveAt)
             {
-                float s = Mathf.Clamp01((t - UnderAt) / (SeatAt - UnderAt));
-                hand = Mix(under, seated, s * s);
+                float s = Mathf.Clamp01((t - underAt) / (SeatAt - underAt));
+                hand = top ? Along(weapon, s) : Mix(under, seated, s * s);
                 pole = workPole;
                 from = to = id + "_mag"; q = 0f;
             }
@@ -383,10 +460,30 @@ namespace SurvivalLife.Visual
             Place(leftArm, hand.position, hand.rotation, pole, leftTurn);
             Fingers(left, from, to, q);
             Open(t > OutAt + .05f && t < UnderAt - .04f);
-            MoveMagazine(weapon, t);
+            MoveMagazine(t, dropAt, underAt);
         }
 
-        private void MoveMagazine(Transform weapon, float t)
+        private HeroHandsData.Place magNow; // как магазин сейчас лежит в кисти
+
+        /// <summary>Путь магазина «Осы»: 0 — за прицелом, 1 — на месте. Заодно запоминает, как он лежит в кисти.</summary>
+        private Pose Along(Transform weapon, float s)
+        {
+            HeroHandsData.Step[] steps = gun.reload.steps;
+            Pose start = On(weapon, steps[0].hand);
+            if (s < .4f)
+            {
+                magNow = steps[0].mag;
+                start.position += weapon.rotation * (new Vector3(-.02f, .06f, -.10f) * (1f - s / .4f));
+                return start;
+            }
+            int k = s < .8f ? 0 : 1;
+            float q = k == 0 ? (s - .4f) / .4f : (s - .8f) / .2f;
+            magNow.p = Vector3.Lerp(steps[k].mag.p, steps[k + 1].mag.p, q);
+            magNow.q = Quaternion.Slerp(steps[k].mag.q, steps[k + 1].mag.q, q);
+            return Mix(On(weapon, steps[k].hand), On(weapon, steps[k + 1].hand), q);
+        }
+
+        private void MoveMagazine(float t, float dropAt, float underAt)
         {
             if (!magazine) return;
             if (t < PullAt || t >= SeatAt)
@@ -397,9 +494,9 @@ namespace SurvivalLife.Visual
             bool seen = true;
             float size = 1f;
             Pose place;
-            if (t < OutAt)
+            if (t < dropAt)
             {
-                place = On(leftArm.hand, gun.reload.mag);
+                place = On(leftArm.hand, magNow);
                 fallStart = -1f;
             }
             else if (t < TakeAt)
@@ -408,7 +505,7 @@ namespace SurvivalLife.Visual
                 if (fallStart < 0f)
                 {
                     fallStart = Time.time;
-                    Pose last = On(leftArm.hand, gun.reload.mag);
+                    Pose last = On(leftArm.hand, magNow);
                     fallFrom = last.position;
                     fallTurn = last.rotation;
                 }
@@ -418,8 +515,8 @@ namespace SurvivalLife.Visual
             }
             else
             {
-                float q = Ease(LiftAt, UnderAt - .03f, t);
-                Pose a = On(leftArm.hand, gun.bag.mag), b = On(leftArm.hand, gun.reload.mag);
+                float q = Ease(LiftAt, underAt - .03f, t);
+                Pose a = On(leftArm.hand, gun.bag.mag), b = On(leftArm.hand, magNow);
                 place = Mix(a, b, q);
                 size = Mathf.Lerp(Shallow, 1f, Ease(TakeAt, LiftAt, t));
             }
