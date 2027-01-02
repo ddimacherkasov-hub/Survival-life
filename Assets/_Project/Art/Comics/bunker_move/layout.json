@@ -1,0 +1,230 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.bunker_move.1_1",
+       "kind": "cap",
+       "size": 19,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 480,
+       "y": 15,
+       "w": 241,
+       "h": 45
+      },
+      {
+       "key": "comic.bunker_move.1_2",
+       "kind": "say",
+       "size": 18,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 277,
+       "y": 86,
+       "w": 236,
+       "h": 42
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.bunker_move.2_1",
+       "kind": "cap",
+       "size": 16,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19,
+       "y": 15,
+       "w": 212,
+       "h": 19
+      },
+      {
+       "key": "comic.bunker_move.2_2",
+       "kind": "say",
+       "size": 16,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 29,
+       "y": 70,
+       "w": 118,
+       "h": 38
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "3_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.bunker_move.3_1",
+       "kind": "say",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 165,
+       "y": 34,
+       "w": 160,
+       "h": 20
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.bunker_move.4_1",
+       "kind": "cap",
+       "size": 15,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19,
+       "y": 15,
+       "w": 181,
+       "h": 53
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.bunker_move.5_1",
+       "kind": "say",
+       "size": 15,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 27,
+       "y": 142,
+       "w": 145,
+       "h": 18
+      },
+      {
+       "key": "comic.bunker_move.5_2",
+       "kind": "say",
+       "size": 15,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 212,
+       "y": 80,
+       "w": 119,
+       "h": 35
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.bunker_move.6_1",
+       "kind": "cap",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 513,
+       "y": 15,
+       "w": 208,
+       "h": 40
+      },
+      {
+       "key": "comic.bunker_move.6_2",
+       "kind": "say",
+       "size": 14,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 140,
+       "y": 188,
+       "w": 139,
+       "h": 33
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}

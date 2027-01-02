@@ -1,0 +1,204 @@
+{
+ "screens": [
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "1_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.farm_attack.1_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19,
+       "y": 15,
+       "w": 210,
+       "h": 47
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "2_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.farm_attack.2_1",
+       "kind": "cap",
+       "size": 16,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19,
+       "y": 15,
+       "w": 164,
+       "h": 38
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "3_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.farm_attack.3_1",
+       "kind": "cap",
+       "size": 16,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 178,
+       "y": 15,
+       "w": 161,
+       "h": 38
+      },
+      {
+       "key": "comic.farm_attack.3_2",
+       "kind": "say",
+       "size": 16,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 194,
+       "y": 80,
+       "w": 137,
+       "h": 38
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 366,
+   "panels": [
+    {
+     "image": "4_1",
+     "x": 4,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": true,
+     "shake": true,
+     "texts": [
+      {
+       "key": "comic.farm_attack.4_1",
+       "kind": "cap",
+       "size": 16,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 149,
+       "y": 15,
+       "w": 190,
+       "h": 38
+      }
+     ],
+     "patches": []
+    },
+    {
+     "image": "5_1",
+     "x": 386,
+     "y": 4,
+     "w": 358,
+     "h": 358,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.farm_attack.5_1",
+       "kind": "say",
+       "size": 17,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 109,
+       "y": 38,
+       "w": 153,
+       "h": 40
+      }
+     ],
+     "patches": []
+    }
+   ]
+  },
+  {
+   "w": 748,
+   "h": 424,
+   "panels": [
+    {
+     "image": "6_1",
+     "x": 4,
+     "y": 4,
+     "w": 740,
+     "h": 416,
+     "flash": false,
+     "shake": false,
+     "texts": [
+      {
+       "key": "comic.farm_attack.6_1",
+       "kind": "cap",
+       "size": 20,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 19,
+       "y": 15,
+       "w": 373,
+       "h": 24
+      },
+      {
+       "key": "comic.farm_attack.6_2",
+       "kind": "say",
+       "size": 18,
+       "angle": 0,
+       "left": false,
+       "light": false,
+       "language": "",
+       "x": 532,
+       "y": 74,
+       "w": 175,
+       "h": 42
+      }
+     ],
+     "patches": []
+    }
+   ]
+  }
+ ]
+}
