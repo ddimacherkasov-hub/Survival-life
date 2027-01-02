@@ -74,6 +74,8 @@ namespace SurvivalLife.Combat
         public int quickMagazine;
         [Tooltip("Секунд на перезарядку")]
         public float reloadTime = 1.2f;
+        [Tooltip("Заряжается по одному патрону (винтовка, дробовики): сколько не хватает, столько и вставит. reloadTime — на полный магазин")]
+        public bool loadsByOne;
 
         [Header("Части тела")]
         [Tooltip("Шанс хедшота при попадании по телу (0..1)")]

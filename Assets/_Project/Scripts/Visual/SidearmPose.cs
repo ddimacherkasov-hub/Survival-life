@@ -67,7 +67,8 @@ namespace SurvivalLife.Visual
             if (body) body.sharedMesh = relaxedMesh;
         }
 
-        public void Present(Vector3 forward, bool raised, bool fired, float reload, bool leftShot = false)
+        public void Present(Vector3 forward, bool raised, bool fired, float reload, bool leftShot = false,
+            Combat.PlayerShooter.SingleLoad load = default)
         {
             if (!gun || !chest || forward.sqrMagnitude < .001f) return;
             forward.Normalize();
@@ -134,7 +135,7 @@ namespace SurvivalLife.Visual
             }
             if (longGun && hands && hands.Ready)
             {
-                hands.Present(gun, stock, supportPoint, forward, side, 1 - Mathf.SmoothStep(0, 1, shoulderWeight), kick, reload);
+                hands.Present(gun, stock, supportPoint, forward, side, 1 - Mathf.SmoothStep(0, 1, shoulderWeight), kick, reload, load);
                 return;
             }
             if (longGun)

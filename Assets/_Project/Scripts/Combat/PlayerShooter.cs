@@ -589,9 +589,14 @@ namespace SurvivalLife.Combat
 
             HandleReloadAndAmmoInput();
 
+            LoadByOne();
             if (isReloading && Time.time >= reloadEndTime)
             {
                 FinishReload();
+            }
+            if (isReloading && load.Count > 0 && fireDown && AmmoInMagazine > 0 && !WrongAmmoLoaded)
+            {
+                CancelReload(); // вставил сколько успел — можно стрелять
             }
 
             if (wantsToFire)
@@ -648,7 +653,7 @@ namespace SurvivalLife.Combat
             bool raise = movement.CombatAim || !movement.IsMoving;
             var direction = flash ? shotDirection : movement.LookDirectionOverride;
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
-            held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot);
+            held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot, Load);
             if (rail != null) rail.Muzzle = held.Muzzle.position;
             if (flash)
             {
@@ -1053,20 +1058,70 @@ namespace SurvivalLife.Combat
             }
             reloadStartTime = Time.time;
             reloadEndTime = Time.time + StatsOf(current).ReloadTime;
+            load = default;
+            if (current.loadsByOne)
+            {
+                int missing = MagazineSize - (WrongAmmoLoaded ? 0 : AmmoInMagazine);
+                load = new SingleLoad(StatsOf(current).ReloadTime, MagazineSize, Mathf.Min(missing, ReserveAmmo));
+                loadedRounds = 0;
+                reloadEndTime = Time.time + load.Total;
+            }
             AmmoChanged?.Invoke();
+        }
+
+        // Зарядка по одному: сначала рука в подсумок, потом патрон за патроном
+        private SingleLoad load;
+        private int loadedRounds;
+
+        /// <summary>Ход зарядки по одному патрону; Count = 0 — магазин меняется целиком.</summary>
+        public readonly struct SingleLoad
+        {
+            public readonly float Lead, Step, Tail;
+            public readonly int Count;
+            public float Total => Lead + Step * Count + Tail;
+
+            /// <summary>Полный магазин заряжается за то же время, что и раньше, неполный — быстрее.</summary>
+            public SingleLoad(float full, int magazine, int count)
+            {
+                Lead = full * .28f;
+                Tail = full * .1f;
+                Step = full * .62f / Mathf.Max(1, magazine);
+                Count = count;
+            }
+        }
+
+        public SingleLoad Load => isReloading ? load : default;
+
+        private void LoadByOne()
+        {
+            if (!isReloading || load.Count == 0) return;
+            int due = Mathf.Min(load.Count, Mathf.FloorToInt((Time.time - reloadStartTime - load.Lead) / load.Step + .45f));
+            while (loadedRounds < due)
+            {
+                loadedRounds++;
+                LoadRounds(1);
+                AmmoChanged?.Invoke();
+            }
         }
 
         private void FinishReload()
         {
-            WeaponData current = Weapon;
             isReloading = false;
+            if (load.Count == 0) LoadRounds(int.MaxValue);
+            AmmoChanged?.Invoke();
+        }
+
+        /// <summary>Переложить патроны из кармана в магазин, не больше <paramref name="most"/>.</summary>
+        private void LoadRounds(int most)
+        {
+            WeaponData current = Weapon;
             if (UsesInventoryAmmo)
             {
                 ItemData ammo = CurrentAmmoItem;
                 ItemData old = LoadedAmmoItem;
                 int oldRounds = WrongAmmoLoaded ? AmmoInMagazine : 0;
                 int kept = AmmoInMagazine - oldRounds;
-                int taken = Mathf.Min(MagazineSize - kept, inventory.Count(ammo));
+                int taken = Mathf.Min(most, Mathf.Min(MagazineSize - kept, inventory.Count(ammo)));
                 if (taken > 0)
                 {
                     // Сначала магазин, потом карман: он сообщит об изменении, и числа уже должны быть верными
@@ -1078,11 +1133,10 @@ namespace SurvivalLife.Combat
             }
             else
             {
-                int taken = Mathf.Min(MagazineSize - AmmoInMagazine, reserveAmmo);
+                int taken = Mathf.Min(most, Mathf.Min(MagazineSize - AmmoInMagazine, reserveAmmo));
                 reserveAmmo -= taken;
                 SetRounds(current, AmmoInMagazine + taken);
             }
-            AmmoChanged?.Invoke();
         }
 
         private void CancelReload()

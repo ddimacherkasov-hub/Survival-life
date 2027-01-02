@@ -69,6 +69,7 @@ namespace SurvivalLife.Visual
 
         public WearMesh left, right, pouchClosed, pouchOpen;
         public Material glove, pouch;
+        [Tooltip("Патроны в пальцах")] public Material rounds;
         [Tooltip("Тело героя без кистей")] public Mesh bareBody;
         public Gun[] guns = new Gun[0];
 
