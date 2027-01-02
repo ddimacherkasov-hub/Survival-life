@@ -23,12 +23,34 @@ namespace SurvivalLife.Visual
         private Mesh mesh;
         private int rightFist = -1, leftFist = -1, rightGrip = -1, leftGrip = -1;
         private bool closed;
+        private readonly HeroHands hands; // новые кисти героя: сжимаются они, а не старые кулаки тела
 
         public HandleGrip(Animator animator)
         {
             right = new SidearmPose.Arm(animator, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
             left = new SidearmPose.Arm(animator, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
             body = animator.GetComponentInChildren<SkinnedMeshRenderer>();
+        }
+
+        /// <summary>Герой рейда: рукоять лежит в новых перчатках. <paramref name="gloves"/> нет — старые кулаки.</summary>
+        public HandleGrip(Animator animator, HeroHands gloves) : this(animator)
+        {
+            if (!gloves || gloves.Grasp(true).along == Vector3.zero)
+            {
+                return;
+            }
+            hands = gloves;
+            float size = right.hand.lossyScale.x;
+            rightCentre = gloves.Grasp(true).centre / size;
+            leftCentre = gloves.Grasp(false).centre / size;
+            rightAlong = gloves.Grasp(true).along.normalized;
+            leftAlong = gloves.Grasp(false).along.normalized;
+        }
+
+        /// <summary>Кисть взята из записи удара: довернуть её, чтобы рукоять легла в перчатку так же, как в старый кулак.</summary>
+        public void Fit()
+        {
+            if (hands) right.hand.rotation *= Quaternion.FromToRotation(rightAlong, Along);
         }
 
         /// <summary>Чужая кисть, не героя: где в правом кулаке рукоять и куда смотрит. Левая — зеркало.</summary>
@@ -124,6 +146,11 @@ namespace SurvivalLife.Visual
                 return;
             }
             closed = weight > 0f;
+            if (hands)
+            {
+                hands.Fists(weight, leftWeight);
+                return;
+            }
             if (mesh != body.sharedMesh)
             {
                 mesh = body.sharedMesh;

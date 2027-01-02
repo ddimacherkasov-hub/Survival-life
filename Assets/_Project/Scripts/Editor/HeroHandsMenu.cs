@@ -22,6 +22,7 @@ namespace SurvivalLife.EditorTools
         private class Sheet
         {
             public HeroHandsData.Gun[] guns;
+            public HeroHandsData.Fist fistRight, fistLeft; // рукоять ближнего боя в перчатках
         }
 
         // Ствол: имя в hands.json, семейство, модель, набор обвесов (в нём свои сетки ствола «приставка + Body…») и патрон в пальцах
@@ -71,6 +72,8 @@ namespace SurvivalLife.EditorTools
                 Loading(gun);
             }
             data.guns = sheet.guns;
+            data.fistRight = sheet.fistRight;
+            data.fistLeft = sheet.fistLeft;
             EditorUtility.SetDirty(data);
             BuildCasings();
             BuildWear();

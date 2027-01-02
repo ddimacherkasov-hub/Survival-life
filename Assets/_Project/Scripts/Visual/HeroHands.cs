@@ -31,7 +31,7 @@ namespace SurvivalLife.Visual
         private Vector3 fallFrom;
         private Quaternion fallTurn;
         private float fallStart = -1f;
-        private bool shown;
+        private bool shown, wanted, fists; // видны; нужны стволу; сжаты на рукояти ближнего боя
 
         public bool Ready => gun != null && shown;
 
@@ -147,7 +147,28 @@ namespace SurvivalLife.Visual
         /// <summary>Старые кисти (удар битой, груз в руках) или новые.</summary>
         public void Show(bool on)
         {
-            on &= gun != null;
+            wanted = on;
+            Refresh();
+        }
+
+        internal HeroHandsData.Fist Grasp(bool rightHand) => rightHand ? data.fistRight : data.fistLeft;
+
+        /// <summary>Сжать перчатки на рукояти биты, топора или тяжёлой вещи: 0 — руки снова у ствола.</summary>
+        internal void Fists(float weight, float leftWeight)
+        {
+            fists = weight > 0f;
+            Refresh();
+            if (!fists) return;
+            string free = gun != null ? gun.id : "open";
+            Fingers(right, free, "fist", weight);
+            Fingers(left, free, "fist", leftWeight);
+            rightTurn.Settle(rightArm);
+            leftTurn.Settle(leftArm);
+        }
+
+        private void Refresh()
+        {
+            bool on = fists || wanted && gun != null;
             if (on && !shown)
             {
                 ownBody = body.sharedMesh;

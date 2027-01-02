@@ -561,7 +561,7 @@ namespace SurvivalLife.Combat
                 posed = model;
                 (pose as System.IDisposable)?.Dispose();
                 grip?.Close(0f);
-                grip = new HandleGrip(visual.Animator);
+                grip = new HandleGrip(visual.Animator, visual.Hands);
                 pose = data.kind != MeleeKind.Swing ? null
                     : Attack(MeleeAttackUse.First) != null ? new ClipSwing(visual.Animator, model, data, grip)
                     : data.swing == MeleeSwing.Thrust ? new ThrustSwing(visual.Animator, model, grip)

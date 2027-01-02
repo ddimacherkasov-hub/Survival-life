@@ -87,6 +87,14 @@ namespace SurvivalLife.Visual
             public Mesh beltBody;
         }
 
+        /// <summary>Рукоять в сжатой перчатке, оси кисти: середина и направление к большому пальцу.</summary>
+        [Serializable]
+        public class Fist
+        {
+            public Vector3 centre, along;
+        }
+
+        public Fist fistRight = new Fist(), fistLeft = new Fist();
         public WearMesh left, right, pouchClosed, pouchOpen, pouchRightClosed, pouchRightOpen;
         public Material glove, pouch;
         [Tooltip("Патроны в пальцах")] public Material rounds;

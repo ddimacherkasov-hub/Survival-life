@@ -22,7 +22,7 @@ namespace SurvivalLife.Visual
         {
             if (grip == null && TryGetComponent(out visual) && visual.Animator != null && visual.Animator.isHuman)
             {
-                grip = new HandleGrip(visual.Animator);
+                grip = new HandleGrip(visual.Animator, visual.Hands);
                 hips = visual.Animator.GetBoneTransform(HumanBodyBones.Hips);
             }
             load = thing;

@@ -387,6 +387,9 @@ namespace SurvivalLife.Visual
             }
         }
 
+        /// <summary>Новые кисти героя (перчатки с пальцами). null — это не герой рейда.</summary>
+        internal HeroHands Hands => hands ? hands : hands = HeroHands.On(animator, activeSkin);
+
         /// <summary>Спрятать ствол из рук на время удара битой и вернуть.</summary>
         public void SetHeldVisible(bool visible)
         {

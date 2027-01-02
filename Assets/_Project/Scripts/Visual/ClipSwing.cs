@@ -228,6 +228,7 @@ namespace SurvivalLife.Visual
             // В ударе с оборотом таз крутится и на ходу, иначе поясница скрутится жгутом
             hips.rotation = Quaternion.Slerp(hips.rotation, ghostHips.rotation, weight * (spins ? 1f : still));
             spine.rotation = ghostSpine.rotation;
+            grip.Fit();
 
             // Рукоять ложится в кулаки, левый подтягивается к ней
             Handle(ghostGrip, out Vector3 low, out float slide, out float both, out Vector3 tip);
