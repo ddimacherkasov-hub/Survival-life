@@ -27,12 +27,12 @@ namespace SurvivalLife.Camp
     /// <summary>
     /// Проба базы в «Карьере-4»: вид сбоку, комнаты в разрезе, лифт, жители. Отдельная сцена, игра о ней не знает: сохранение
     /// только читается (кто живёт в лагере), ничего не пишется. Сначала показан этаж −1, как сразу после переезда; «Вся база» —
-    /// 18 комнат и 17 человек, проверить телефон. Что в какой клетке — <see cref="BunkerGrid"/>.
+    /// 18 комнат и 30 человек, проверить телефон. Что в какой клетке — <see cref="BunkerGrid"/>.
     /// Сцену собирает Survival Life → Bunker → Build Probe Scene, план — Docs/05_Roadmap/Bunker_Base_Proposal.md.
     /// </summary>
     public class BunkerProbe : MonoBehaviour
     {
-        private const int Few = 5, Many = 17;
+        private const int Few = 5, Many = 30; // 30 — предел жителей в концепции
 
         /// <summary>Табличка комнаты на экране.</summary>
         public class Sign

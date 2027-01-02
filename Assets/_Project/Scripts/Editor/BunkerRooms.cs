@@ -16,7 +16,7 @@ namespace SurvivalLife.EditorTools
         /// <summary>Какие комнаты есть и каких уровней. id вида — id постройки, где она есть: пойдут в сохранение, не менять.</summary>
         private static readonly (string kind, int levels)[] BunkerList =
         {
-            ("empty", 1), ("storage", 2), ("garden", 2), ("command", 1), ("living", 1), ("water", 2), ("workshop", 1),
+            ("empty", 1), ("storage", 4), ("garden", 3), ("command", 1), ("living", 2), ("water", 2), ("workshop", 1),
         };
 
         [MenuItem("Survival Life/Bunker/Build Rooms (комнаты бункера)")]
@@ -246,10 +246,17 @@ namespace SurvivalLife.EditorTools
             {
                 if (Level == 1)
                     Row("JunkOffice/Shelves", "MeatPlant/Pallets_A", "Quarry/Sacks");
-                else
+                else if (Level == 2)
                 {
                     Row("JunkOffice/Shelves*0.95", "MeatPlant/Rack_A");
                     Prop("Quarry/Sacks", -2.9f, 1.55f, 165f);
+                }
+                else
+                {
+                    Row("MeatPlant/Rack_A", "MeatPlant/Rack_B", Level == 3 ? "MeatPlant/Pallets_A*0.95" : "Works/Locker*0.8");
+                    Prop("Quarry/Sacks", -2.9f, 1.55f, 165f);
+                    if (Level > 3)
+                        Prop("Military/AmmoCrates_B", 2.95f, 1.45f, 180f, 0f, 0.7f);
                 }
                 Spot(-1.1f, 2.3f, 10f, BunkerPose.Stand, "sort");
                 Spot(1.7f, 2.0f, -15f, BunkerPose.Stand, "sort");
@@ -263,14 +270,65 @@ namespace SurvivalLife.EditorTools
                 Prop("Military/FootLocker", 0.1f, 0.12f);
                 Prop("Rooms/furn_bed_a", 1.55f, 0.1f);
                 Prop("Rooms/furn_bed_b", 3.15f, 0.1f);
+                Trophies(0.05f, 3.85f);
                 Spot(-0.55f, 2.6f, -40f, BunkerPose.Stand, "map");
                 Spot(-3.1f, 2.2f, 30f, BunkerPose.Stand, "map");
                 Spot(0.9f, 1.4f, 170f, BunkerPose.Stand, "rest");
             }
 
+            /// <summary>
+            /// Две полки с трофеями деда над кроватями. Модели — дети стены трофеев Дома (<see cref="TrophySet"/>), имена — id локаций:
+            /// по ним игра оставит только завоёванные, а проба показывает все.
+            /// </summary>
+            private void Trophies(float left, float right)
+            {
+                TrophySet set = TrophySet.Load();
+                var shelf = new GameObject("Trophies").transform;
+                shelf.SetParent(Place, false);
+                int below = (set.trophies.Count + 1) / 2;
+                foreach (float y in new[] { 1.30f, 2.14f })
+                    Made("TrophyShelf", (left + right) * 0.5f, RoomD - 0.18f, 0f, y);
+                for (int i = 0; i < set.trophies.Count; i++)
+                {
+                    bool up = i >= below;
+                    int count = up ? set.trophies.Count - below : below, at = up ? i - below : i;
+                    string id = set.trophies[i].locationId;
+                    Transform model = set.wall.transform.Find(id);
+                    if (!model)
+                    {
+                        Debug.LogError("[Бункер] На стене трофеев нет модели " + id);
+                        continue;
+                    }
+                    GameObject copy = Object.Instantiate(model.gameObject, shelf);
+                    copy.name = id;
+                    copy.SetActive(true);
+                    Bounds Size()
+                    {
+                        var parts = copy.GetComponentsInChildren<Renderer>();
+                        Bounds b = parts[0].bounds;
+                        foreach (Renderer part in parts)
+                            b.Encapsulate(part.bounds);
+                        return b;
+                    }
+                    Bounds size = Size();
+                    copy.transform.localScale *= Mathf.Min((right - left) / below * 0.90f / size.size.x, 0.64f / size.size.y, 0.40f / size.size.z);
+                    size = Size();
+                    Vector3 want = Place.TransformPoint(new Vector3(left + (right - left) * (at + 0.5f) / count, (up ? 2.14f : 1.30f) + 0.05f, RoomD - 0.20f));
+                    copy.transform.position += want - new Vector3(size.center.x, size.min.y, size.center.z);
+                }
+            }
+
             private void Living()
             {
-                Row("Rooms/furn_bed_a", "Rooms/furn_bed_b", "Rooms/furn_stove", "Rooms/furn_shelves", "Rooms/furn_bed_a");
+                if (Level > 1)
+                {
+                    Made("BunkBed_1", -2.85f, RoomD - 0.62f, 0f);
+                    Made("BunkBed_2", -0.62f, RoomD - 0.62f, 0f);
+                    Prop("Rooms/furn_stove", 1.12f, 0.12f);
+                    Made("BunkBed_3", 2.85f, RoomD - 0.62f, 0f);
+                }
+                else
+                    Row("Rooms/furn_bed_a", "Rooms/furn_bed_b", "Rooms/furn_stove", "Rooms/furn_shelves", "Rooms/furn_bed_a");
                 Thing("Rug", 0.4f, 1.95f);
                 Spot(0.1f, 1.7f, 150f, BunkerPose.Stand, "rest");
                 Spot(1.6f, 1.5f, 215f, BunkerPose.Stand, "rest");
@@ -279,10 +337,11 @@ namespace SurvivalLife.EditorTools
 
             private void Garden()
             {
-                Made("GrowRack", -2.35f, 3.75f, 0f);
+                string rack = Level > 2 ? "GrowRackTall" : "GrowRack";
+                Made(rack, -2.35f, 3.75f, 0f);
                 if (Level > 1)
                 {
-                    Made("GrowRack", 0.35f, 3.75f, 0f);
+                    Made(rack, 0.35f, 3.75f, 0f);
                     Made("GrowBed", -1.2f, 2.35f, 0f);
                 }
                 else
@@ -385,23 +444,29 @@ namespace SurvivalLife.EditorTools
                 }
                 switch (id)
                 {
-                    case "GrowRack": // две полки: салат внизу, помидоры сверху, над каждой лампа
+                    case "GrowRack": // две полки: салат внизу, помидоры сверху, над каждой лампа; у высокого стеллажа полок три
+                    case "GrowRackTall":
+                    {
+                        int shelves = id == "GrowRack" ? 2 : 3;
+                        float step = shelves == 2 ? 1.05f : 0.93f, foot = shelves == 2 ? 0.45f : 0.28f, high = foot + step * shelves - 0.05f;
                         foreach (float x in new[] { -1.2f, 1.12f })
                             foreach (float z in new[] { -0.42f, 0.34f })
-                                B(steel, x, 0f, z, x + 0.08f, 2.5f, z + 0.08f);
-                        for (int shelf = 0; shelf < 2; shelf++)
+                                B(steel, x, 0f, z, x + 0.08f, high, z + 0.08f);
+                        for (int shelf = 0; shelf < shelves; shelf++)
                         {
-                            float y = 0.45f + shelf * 1.05f;
+                            float y = foot + shelf * step;
+                            bool salad = shelf % 2 == 0;
                             B(white, -1.18f, y, -0.44f, 1.18f, y + 0.20f, 0.42f);
                             B(soil, -1.12f, y + 0.20f, -0.38f, 1.12f, y + 0.215f, 0.36f);
                             for (int i = 0; i < 6; i++)
                                 foreach (float z in new[] { -0.2f, 0.18f })
-                                    Plant(-0.95f + i * 0.38f + R(-0.04f, 0.04f), y + 0.2f, z, shelf == 0 ? 0.30f : 0.46f, shelf == 0 ? (i % 2) * 2 : 1);
-                            B(dark, -1.1f, y + 0.92f, -0.12f, 1.1f, y + 0.98f, 0.10f);
-                            B(Rgb(1f, 0.62f, 0.92f) * 1.6f, -1.05f, y + 0.895f, -0.09f, 1.05f, y + 0.92f, 0.07f);
+                                    Plant(-0.95f + i * 0.38f + R(-0.04f, 0.04f), y + 0.2f, z, salad ? 0.30f : 0.46f, salad ? (i % 2) * 2 : 1);
+                            B(dark, -1.1f, y + step - 0.13f, -0.12f, 1.1f, y + step - 0.07f, 0.10f);
+                            B(Rgb(1f, 0.62f, 0.92f) * 1.6f, -1.05f, y + step - 0.155f, -0.09f, 1.05f, y + step - 0.13f, 0.07f);
                         }
                         T(Rgb(0.25f, 0.45f, 0.62f), 0.035f, new Vector3(-1.25f, 0.1f, 0.3f), new Vector3(-1.25f, 2.3f, 0.3f));
                         break;
+                    }
                     case "GrowBed": // низкая грядка: здесь рыхлят тяпкой
                         B(wood, -1.5f, 0f, -0.45f, 1.5f, 0.24f, -0.38f);
                         B(wood, -1.5f, 0f, 0.38f, 1.5f, 0.24f, 0.45f);
@@ -420,6 +485,42 @@ namespace SurvivalLife.EditorTools
                         B(dark, -0.7f, 0f, -0.7f, 0.7f, 0.12f, 0.7f);
                         T(steel, 0.05f, new Vector3(-0.3f, 0.3f, -0.5f), new Vector3(-0.3f, 0.3f, -0.8f), new Vector3(-0.3f, 0.18f, -0.85f));
                         T(steel, 0.05f, new Vector3(0f, 1.85f, 0f), new Vector3(0f, 2.5f, 0.1f), new Vector3(-1.2f, 2.55f, 0.3f));
+                        break;
+                    case "BunkBed_1": // двухъярусная кровать: у каждой свои одеяла
+                    case "BunkBed_2":
+                    case "BunkBed_3":
+                    {
+                        Color[] wool = { Rgb(0.66f, 0.24f, 0.18f), Rgb(0.26f, 0.44f, 0.60f), Rgb(0.78f, 0.58f, 0.24f), Rgb(0.34f, 0.52f, 0.34f) };
+                        int first = id[id.Length - 1] - '1';
+                        Color plank = Rgb(0.62f, 0.43f, 0.25f), sheet = Rgb(0.86f, 0.83f, 0.75f);
+                        foreach (float x in new[] { -1.02f, 0.93f })
+                            foreach (float z in new[] { -0.47f, 0.38f })
+                                B(wood, x, 0f, z, x + 0.09f, 1.98f, z + 0.09f);
+                        for (int deck = 0; deck < 2; deck++)
+                        {
+                            float y = 0.30f + deck * 0.95f;
+                            Color cover = wool[(first + deck * 2) % wool.Length];
+                            B(plank, -0.94f, y, -0.45f, 0.94f, y + 0.14f, -0.39f);
+                            B(plank, -0.94f, y, 0.39f, 0.94f, y + 0.14f, 0.45f);
+                            foreach (float x in new[] { -1.0f, 0.95f }) // спинки
+                                B(plank, x, y + 0.20f, -0.38f, x + 0.05f, y + 0.50f, 0.38f);
+                            B(sheet, -0.93f, y + 0.05f, -0.385f, 0.93f, y + 0.24f, 0.385f);
+                            B(Rgb(0.94f, 0.92f, 0.86f), -0.88f, y + 0.24f, -0.28f, -0.48f, y + 0.36f, 0.28f);
+                            B(cover, -0.36f, y + 0.02f, -0.475f, 0.94f, y + 0.28f, 0.40f);
+                            B(cover * 1.25f, -0.44f, y + 0.02f, -0.480f, -0.30f, y + 0.29f, 0.40f);
+                            foreach (float x in new[] { 0.10f, 0.50f }) // полосы
+                                B(cover * 0.72f, x, y + 0.015f, -0.482f, x + 0.07f, y + 0.285f, 0.40f);
+                        }
+                        foreach (float x in new[] { 0.56f, 0.88f }) // лесенка
+                            B(wood, x, 0f, -0.56f, x + 0.06f, 1.62f, -0.50f);
+                        for (int i = 0; i < 4; i++)
+                            B(plank, 0.60f, 0.28f + i * 0.34f, -0.55f, 0.90f, 0.33f + i * 0.34f, -0.51f);
+                        break;
+                    }
+                    case "TrophyShelf":
+                        B(wood, -1.95f, 0f, -0.18f, 1.95f, 0.05f, 0.18f);
+                        foreach (float x in new[] { -1.6f, 0f, 1.6f })
+                            B(dark, x - 0.02f, -0.16f, 0.02f, x + 0.02f, 0f, 0.18f);
                         break;
                     case "WallMap": // карта округи: рамка, дороги, лес и красные флажки
                         B(wood, -1.45f, 0f, -0.03f, 1.45f, 1.45f, 0.05f);

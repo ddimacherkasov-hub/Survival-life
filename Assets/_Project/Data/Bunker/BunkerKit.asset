@@ -22,18 +22,30 @@ MonoBehaviour:
   - kind: storage
     level: 2
     prefab: {fileID: 8592645647968509946, guid: f04dc6e52ac47f342bcd4971ad99d64c, type: 3}
+  - kind: storage
+    level: 3
+    prefab: {fileID: 8642102010632445442, guid: d27fe364eaefb0c4c8d4e118a970ee50, type: 3}
+  - kind: storage
+    level: 4
+    prefab: {fileID: 4014076640271611835, guid: 9d68479009830e445887874d52509938, type: 3}
   - kind: garden
     level: 1
     prefab: {fileID: 1973612100965597312, guid: 5f14f02023e10d241b175566eb6c0328, type: 3}
   - kind: garden
     level: 2
     prefab: {fileID: 8507889793023574590, guid: cb352de532e26b543b28838573c9fcc6, type: 3}
+  - kind: garden
+    level: 3
+    prefab: {fileID: 3184523116297997037, guid: d8920e1e7d95cc04580d90cc8a0328ee, type: 3}
   - kind: command
     level: 1
     prefab: {fileID: 8559795978526342393, guid: 6e389500f8de6e84b9097d2fd320f936, type: 3}
   - kind: living
     level: 1
     prefab: {fileID: 1196622506382456542, guid: 1d1dfe7aec085e3449cafb839885976f, type: 3}
+  - kind: living
+    level: 2
+    prefab: {fileID: 5298610384867158231, guid: bc9b9cf3c87db1c44b4e1580c4908587, type: 3}
   - kind: water
     level: 1
     prefab: {fileID: 1641687571132612716, guid: fd60aeaf0bae5c7488b70dd618d2d3ad, type: 3}
