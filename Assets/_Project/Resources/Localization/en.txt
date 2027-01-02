@@ -3316,6 +3316,24 @@ comic.last_stand.4_2	Nobody falls back!\nHold the fence!
 comic.last_stand.5_1	You stood alone...\nRest now.
 comic.last_stand.6_1	"THE FARM STANDS AS LONG AS\nSOMEONE STANDS AT THE FENCE."
 comic.last_stand.6_2	Today everyone stood\nat the fence, Grandpa.
+comic.farm_attack.1_1	LEVEL −5. EIGHT WAS\nCALLING FOR HELP.
+comic.farm_attack.2_1	EVERYTHING FOR MILES\nAROUND HEARD IT.
+comic.farm_attack.3_1	AND THE ROAD RAN\nTHROUGH OUR FARM.
+comic.farm_attack.3_2	Leave everything!\nInto the cellar!
+comic.farm_attack.4_1	THE FENCE HELD\nFOR TEN MINUTES.
+comic.farm_attack.5_1	Quiet... They're\nright above us.
+comic.farm_attack.6_1	BY MORNING THE FARM WAS GONE.
+comic.farm_attack.6_2	Willy! We're all alive!\nEvery one of us!
+comic.bunker_move.1_1	WE LIVED BY A CAMPFIRE,\nAMONG THE RUINS.
+comic.bunker_move.1_2	I know a place. The door\nthere is three feet thick.
+comic.bunker_move.2_1	ENGINE. WHEELS. BODY.
+comic.bunker_move.2_2	Come on, old\nboy, start!
+comic.bunker_move.3_1	We'll be back.
+comic.bunker_move.4_1	WE DROVE BACK AND\nFORTH ALL DAY. CHILDREN\nFIRST, THEN THE REST.
+comic.bunker_move.5_1	Is it scary in there?
+comic.bunker_move.5_2	It was. Now\nit's our home.
+comic.bunker_move.6_1	QUARRY-4. LEVEL −1.\nFIRST NIGHT HOME.
+comic.bunker_move.6_2	Five rooms.\nWe'll dig the rest.
 ui.raid.lab_welcome	Quarry-4. The way down is in the center, behind the red blast door
 ui.raid.lab_gate_dark	No power. Cables run from the door: follow them and find the generator
 ui.raid.lab_gate_locked	Locks released: {0} of {1}. Look for switches where a yellow lamp blinks above the door
@@ -3482,9 +3500,9 @@ ui.raid.hale_page_4	"I pressed the button. They knocked for two days.\nNow only 
 ui.raid.serum_heals	Purified R-7 at work: while nobody hits you, wounds close on their own up to half health
 ui.skills.serum	Purified R-7
 ui.skills.serum_about	Not hit for {1} s: wounds close on their own up to {0}% health. For good
-ui.bunker.hint	Drag to pan, pinch or scroll to zoom, double tap to fill the screen with a room, tap a person to see who it is
+ui.bunker.hint	Drag to scroll, pinch or wheel to zoom, tap the rock to dig, tap a person to see who it is
 ui.bunker.all	Whole base
-ui.bunker.three	Three rooms
+ui.bunker.three	Level −1
 ui.bunker.rate	Frames per second: {0}, worst moment {1}
 ui.bunker.waits	Waiting for the lift
 ui.bunker.rides	Riding the lift
@@ -3498,4 +3516,200 @@ ui.bunker.do.rest	Resting
 ui.bunker.do.heal	Preparing bandages
 ui.bunker.do.dig	Hoeing the bed
 ui.bunker.do.water	Checking the water
+ui.bunker.room.command	Command post
+ui.bunker.room.water	Water treatment
+ui.bunker.do.sort	Sorting crates
+ui.bunker.do.map	Studying the map
+ui.bunker.do.pick	Digging rock
+ui.bunker.to_dig	Going to dig
+ui.bunker.dig.rock	Rock
+ui.bunker.dig.shaft_name	Lift shaft
+ui.bunker.dig.shaft	Lift shaft to level −{0}
+ui.bunker.dig.rock_hint	Dig out a new room here. One person needs {0}.
+ui.bunker.dig.shaft_hint	Opens level −{0}. Needs at least {1} people. Work for one: {2}.
+ui.bunker.dig.far	Out of reach. You can only dig next to an open room or the shaft.
+ui.bunker.dig.need_shaft	First dig the lift shaft down to level −{0}.
+ui.bunker.dig.need_room	First dig out a room next to the lift on level −{0}.
+ui.bunker.dig.need_power	Level −{0} needs a level {1} generator room: it is useless without power.
+ui.bunker.dig.start	Dig
+ui.bunker.dig.recall	Call back
+ui.bunker.dig.left	{0} left, {1}% done
+ui.bunker.dig.now	Digging: {0}
+ui.bunker.dig.crew_title	Who will dig
+ui.bunker.dig.crew_hint	People needed: {0} to {1}. More and stronger people work faster.
+ui.bunker.dig.advice	Advised: the strongest
+ui.bunker.dig.value	Strength {0} · speed {1}%
+ui.bunker.dig.busy	Already digging elsewhere
+ui.bunker.dig.cannot	Will not dig
+ui.bunker.dig.pick	Choose
+ui.bunker.dig.picked	Chosen
+ui.bunker.dig.time	Will take {0}
+ui.bunker.dig.more	Choose people. Still needed: {0}
+ui.bunker.dig.done	The room is dug out and ready to build on. The rock gave: {0}
+ui.bunker.dig.done_shaft	The shaft is deeper, level −{0} is open. The rock gave: {1}
+ui.bunker.dig.help_title	Digging
+ui.bunker.dig.help	<b>Why.</b> Every new room needs space. The bunker grows sideways and down, to level −5.\n\n<b>How.</b> Tap the rock next to an open room, then “Dig”, and choose people. One is enough for a room, the lift shaft takes two or three.\n\n<b>Time.</b> Work goes on while the game is closed. You can call people back: what is dug stays dug.\n\n<b>What next.</b> Tap an empty place and choose “Build”. The rock gives a little metal and parts.
+ui.bunker.build.free	Empty place
+ui.bunker.build.free_hint	You can build a room here.
+ui.bunker.build.start	Build
+ui.bunker.build.title	What to build
+ui.bunker.build.probe	This is a test on a copy of your game: the farm stays as it is, time runs {0} times faster.
+ui.bunker.build.have	Built: {0}
+ui.bunker.build.cost	{0} · {1} · power {2}
+ui.bunker.build.one	Only one per bunker
+ui.bunker.build.now	Building: {0}
+ui.bunker.build.done	Built: {0}
+ui.bunker.what.workshop	Makes gear, weapons and ammo.
+ui.bunker.what.garden	Food all year round, even in winter.
+ui.bunker.what.water	Clean water for everyone.
+ui.bunker.what.living	Beds: three, six at level 2.
+ui.bunker.what.storage	More room for your things.
+ui.bunker.room.generator	Generator room
+ui.bunker.do.generator	Watching the generator
+ui.bunker.what.generator	Gives power: more power, more rooms.
+ui.bunker.power	Power: {0} of {1} used
+ui.bunker.power.short	Not enough power: needs {0}, free {1}. Build or upgrade a generator room
+ui.bunker.power.uses	Uses power: {0}
+ui.bunker.power.gives	Gives power: {0}
+ui.bunker.build.cost_gives	{0} · {1} · gives power {2}
+ui.bunker.build.near	The second one must stand next to the first
+ui.bunker.build.most	No more rooms of this kind
+ui.bunker.build.hint	Free power: {0}. Identical rooms side by side merge
+ui.bunker.build.help_title	Rooms and power
+ui.bunker.build.help	<b>Power.</b> Every room uses some power; the top left corner shows how much. Without enough power you cannot build a new room, but finished rooms never go dark. The emergency generator is enough at first, then you need a generator room.\n\n<b>Better together.</b> Identical rooms of the same level side by side become one: two give 10% more, three give 20%. They do not merge across the lift.\n\n<b>Upgrading.</b> Tap a room, then “Upgrade”. Merged rooms are upgraded all at once. A level 2 generator room opens level −4, level 3 opens level −5.\n\n<b>Food and water.</b> Hydroponics and water treatment fill up on their own, even in winter and while the game is closed. When an icon appears, tap the room and everything goes to storage. A full room stops producing.\n\n<b>Materials.</b> Building takes them from storage and your backpack. The room list shows what is missing and where to look for it.\n\n<b>People and items.</b> Tap a room, then “People”: with a worker it gives more. The Workshop and the Infirmary have a “Craft items” button; tap the room to collect what is done.
+ui.bunker.work.people	People: {0} of {1}
+ui.bunker.work.bonus	workers +{0}%
+ui.bunker.craft.open	Craft items
+ui.bunker.craft.helper	Willy makes everything himself. {0} can help and make it {1}% faster: close this window and tap “People”.
+ui.bunker.craft.done	Done: {0} ×{1}. Tap the room to collect it
+ui.bunker.up.recipes	New recipes: {0}
+ui.bunker.dig.returns	works in: {0}, will return there
+ui.bunker.do.make	Puts an item together
+ui.bunker.do.lathe	Turns a part on the lathe
+ui.bunker.do.harvest	Picks the harvest
+ui.bunker.merge.have	Merged {0}: {1}
+ui.bunker.merge.tip	Build the same room next to it and they merge: {0}
+ui.bunker.merge.garden	+{0}% food
+ui.bunker.merge.water	+{0}% water
+ui.bunker.merge.storage	+{0}% space
+ui.bunker.merge.generator	+{0}% power
+ui.bunker.merge.living	mood +{0} per meal
+ui.bunker.merge.workshop	two orders at once
+ui.bunker.merge.done	{0}: rooms merged, {1}
+ui.bunker.up.title	{0}, level {1}
+ui.bunker.up.start	Upgrade
+ui.bunker.up.window	Upgrade: {0}
+ui.bunker.up.levels	Level {0} → {1}
+ui.bunker.up.power	Power in the whole bunker: {0} → {1}
+ui.bunker.up.garden	More food
+ui.bunker.up.water	More water
+ui.bunker.up.storage	More room for your things
+ui.bunker.up.living	Beds in a room: 3 → 6
+ui.bunker.up.group	All merged rooms are upgraded at once: {0}
+ui.bunker.up.now	Upgrading: {0}
+ui.bunker.up.done	{0}: now level {1}
+ui.bunker.up.floor	Opens digging on level −{0}
+ui.bunker.merge.level	The same room next door has another level. Match levels to merge
+ui.bunker.room.radio	Radio room
+ui.bunker.what.infirmary	Heals Willy and the wounded; medkits are made here.
+ui.bunker.what.range	Teaches people to shoot straight.
+ui.bunker.what.radio	Calls people to us and picks up signals.
+ui.bunker.what.trade	The trader comes here. Without the post he will not go down into the bunker.
+ui.bunker.up.infirmary	The wounded recover faster
+ui.bunker.up.range	Teaches even better aim
+ui.bunker.up.radio	More people and more signals
+ui.bunker.up.trade	The trader comes even more often, with more trades
+ui.bunker.merge.infirmary	more wounded at once
+ui.bunker.merge.range	two learn at once
+ui.bunker.do.ward	Visiting the wounded
+ui.bunker.do.aim	Learning to shoot straight
+ui.bunker.do.aim_look	Counting the hits
+ui.bunker.do.radio	Listening to the radio
+ui.bunker.do.listen	Waiting for news on the radio
+ui.bunker.do.trade	Laying out the goods
+ui.bunker.do.buy	Looking for something to trade
+ui.bunker.up.top	top level
+ui.bunker.stock	Storage: {0} · food {1} · water {2}
+ui.bunker.yield.now	{0}: {1} per hour · {2} of {3} ready
+ui.bunker.yield.store	Room in all storages: items {0}, food {1}, water {2}, ammo {3}
+ui.bunker.up.yield	{0} per hour: {1} → {2}
+ui.bunker.up.store	Room for items in the whole bunker: {0} → {1}
+ui.bunker.cancel.start	Cancel
+ui.bunker.cancel.title	Cancel building?
+ui.bunker.cancel.text	You get back everything you spent: {0}. The building time is lost.
+ui.bunker.probe.supply	Add supplies
+ui.bunker.probe.again	Start over
+ui.bunker.probe.sure	Sure? Tap again
+ui.trader.here_bunker	The trader is at the counter. Leaves in {0}.
+ui.bunker.care.open	Injured: {0}
+ui.bunker.care.title	Injured
+ui.bunker.care.hint	Beds: {0}. In a bed people recover {1} times faster. They take a free one on their own.
+ui.bunker.care.free	Free beds: {0}. Nobody is injured
+ui.bunker.care.taken	Beds: {0} of {1} taken. Up first: {2}, in {3}
+ui.bunker.care.hero	Willy
+ui.bunker.care.hero_fine	Healthy, no treatment needed
+ui.bunker.care.heal	Heal
+ui.bunker.care.healed	{0}: back on their feet
+ui.bunker.care.lies	in the Infirmary for another {0}
+ui.bunker.care.waits	injured, resting without a bed for another {0}
+ui.bunker.range.title	Who will train
+ui.bunker.range.hint	A lesson takes {0} and costs: {1}. Then aim +1. The same person can train again in {2} h.
+ui.bunker.range.why	a weaker shot with nothing to do right now
+ui.bunker.range.returns	{0}. Goes back there after the lesson
+ui.bunker.range.teach	Train
+ui.bunker.range.grandpa	Grandpa is done with shooting, he does not train
+ui.bunker.range.top	This range teaches aim only up to {0}
+ui.bunker.range.rest	Already trained, next lesson in {0}
+ui.bunker.range.busy	Already training at the range
+ui.bunker.range.learns	learning to shoot, {0} left
+ui.bunker.range.idle	Nobody is training now. Teaches aim up to {0}
+ui.bunker.range.now	{0}: aim {1} → {2}, {3} left
+ui.bunker.range.full	The range is full, wait for the lesson to end
+ui.bunker.range.done	{0}: lesson over, aim is now {1}
+ui.bunker.trade.open	Trade
+ui.bunker.trade.arrived	The trader is here and leaves in {0}. Tap the trading post
+ui.bunker.trade.comes	The trader is in the bunker, on his way to the counter. Leaves in {0}.
+ui.bunker.up.beds	Beds: {0} → {1}. Recovery speed: ×{2} → ×{3}
+ui.bunker.up.aim	Teaches aim: up to {0} → up to {1}
+ui.bunker.probe.wound	Injure two
+ui.bunker.do.lie	Lying down, recovering
+ui.bunker.help.infirmary	<b>Why.</b> An injured person cannot work until they recover. In an Infirmary bed they get back on their feet faster.\n\n<b>How.</b> The injured go to bed on their own. If there are not enough beds, the rest wait for their turn. The “Injured” button shows who is in bed and for how long.\n\n<b>Willy.</b> Back from a raid hurt? Open “Injured” and press “Heal”: his health is full at once. It takes cloth.\n\n<b>More beds.</b> Upgrade the Infirmary or build a second one next to it.
+ui.bunker.help.range	<b>Why.</b> Guards with good aim hold off the night horde better.\n\n<b>How.</b> Press “Train” and choose a person. The lesson goes on while the game is closed. Then their aim grows by 1 and they go back to work.\n\n<b>Cost.</b> A lesson takes ammo and wood. One person can train once a day.\n\n<b>Next.</b> The higher the level of the range, the better the aim it teaches. Build a second one next to it and two people can train at once.
+ui.bunker.help.trade	<b>Why.</b> The trader swaps things you do not need for things you do.\n\n<b>How.</b> He comes on his own, through the blast door and the lift. While he is at the counter, a sign hangs over the post. Tap him or press “Trade”. You pay only with items from storage.\n\n<b>When.</b> The post card shows how long to wait. Missed him? He will come again.\n\n<b>Next.</b> Upgrade the post: the trader will come more often and bring more.
+ui.bunker.air.open	Radio
+ui.bunker.air.hint	Call for people, answer signals and decide who gets in. Free beds: {0}.
+ui.bunker.air.no_beds	No free beds, so nobody new can come in. Build or upgrade living quarters.
+ui.bunker.air.cast	Broadcast
+ui.bunker.air.price	Fuel: {0} per {1} h on air · in storage: {2}
+ui.bunker.air.on	Turn on
+ui.bunker.air.off	Turn off
+ui.bunker.air.signals	Signals
+ui.bunker.air.answer	Answer
+ui.bunker.air.listen	Listen
+ui.bunker.air.door	At the blast door
+ui.bunker.air.nobody	Nobody. Turn on the broadcast and people will find us.
+ui.bunker.air.guest	{0} · waits {1} more
+ui.bunker.air.signal	Signal caught: “{0}”
+ui.bunker.air.quiet	Quiet. Next signal in about {0}
+ui.bunker.air.calls	Calling for people, answer in {0}
+ui.bunker.air.silent	The broadcast is off
+ui.bunker.air.here	Signal!
+ui.bunker.air.at_door	Someone at the door!
+ui.bunker.air.came	{0} is waiting at the blast door. Decide in the radio room
+ui.bunker.air.caught	The radio room caught a signal: “{0}”
+ui.bunker.air.stopped	Out of fuel, the broadcast went off
+ui.bunker.air.waits	Waiting to be let in
+ui.bunker.air.grandpa	listening to the radio, signals come more often
+ui.bunker.up.air	Chance that someone answers the call: {0}% → {1}%. More kinds of signals
+ui.bunker.sleep.room	Beds here: {0} · in the whole bunker: {1} for {2} people
+ui.bunker.sleep.mats	Sleeping on mats: {0}. They need beds
+ui.bunker.sleep.free	Room for more people: {0}
+ui.bunker.sleep.left	{0} is leaving the bunker, life here is too hard
+ui.bunker.folk	{0} · people {1}, beds {2} · food for {3}, water for {4}
+ui.bunker.do.sleep	Sleeping
+ui.bunker.do.mat	Sleeping on a mat
+ui.bunker.probe.night	Make it night
+ui.bunker.probe.morning	Make it morning
+ui.bunker.help.radio	<b>Why.</b> The radio room calls people to us and picks up signals about survivors in trouble, caravans and caches.\n\n<b>Broadcast.</b> Press “Radio” and turn it on. It burns fuel, but people come to the blast door. A newcomer needs a free bed. Guests do not wait long.\n\n<b>Signals.</b> They come on their own. Answer in time, and the person you choose goes up and later returns with loot. Sometimes with a wound.\n\n<b>Grandpa.</b> While he has no job, he listens to the radio and signals come more often.
+ui.bunker.help.living	<b>Why.</b> At night everyone goes to sleep, and each person needs a bed. You can take in as many people as there are beds. The bunker holds thirty at most.\n\n<b>No bed left.</b> That person sleeps on a mat on the floor, and their mood is worse.\n\n<b>Making it better.</b> Level two has bunk beds, twice as many places. Living quarters side by side merge: the same number of beds, but mood grows faster.\n\n<b>Food and water.</b> People eat from storage on their own. With no food or water their mood drops, and they may leave.
 ui.bunker.do.plan	Thinking about what to build here

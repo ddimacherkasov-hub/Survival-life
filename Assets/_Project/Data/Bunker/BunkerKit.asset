@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33d2f3699afc40cbba0991feadd08964, type: 3}
+  m_Name: BunkerKit
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BunkerKit
+  rooms:
+  - kind: empty
+    level: 1
+    prefab: {fileID: 3943816300392287929, guid: 578124993798f34448f144e3dab74585, type: 3}
+  - kind: storage
+    level: 1
+    prefab: {fileID: 8598717156864144399, guid: 10ebaa4fd10eded469f1e8f855413933, type: 3}
+  - kind: storage
+    level: 2
+    prefab: {fileID: 8592645647968509946, guid: f04dc6e52ac47f342bcd4971ad99d64c, type: 3}
+  - kind: storage
+    level: 3
+    prefab: {fileID: 8642102010632445442, guid: d27fe364eaefb0c4c8d4e118a970ee50, type: 3}
+  - kind: storage
+    level: 4
+    prefab: {fileID: 4014076640271611835, guid: 9d68479009830e445887874d52509938, type: 3}
+  - kind: garden
+    level: 1
+    prefab: {fileID: 1973612100965597312, guid: 5f14f02023e10d241b175566eb6c0328, type: 3}
+  - kind: garden
+    level: 2
+    prefab: {fileID: 8507889793023574590, guid: cb352de532e26b543b28838573c9fcc6, type: 3}
+  - kind: garden
+    level: 3
+    prefab: {fileID: 3184523116297997037, guid: d8920e1e7d95cc04580d90cc8a0328ee, type: 3}
+  - kind: command
+    level: 1
+    prefab: {fileID: 8559795978526342393, guid: 6e389500f8de6e84b9097d2fd320f936, type: 3}
+  - kind: living
+    level: 1
+    prefab: {fileID: 1196622506382456542, guid: 1d1dfe7aec085e3449cafb839885976f, type: 3}
+  - kind: living
+    level: 2
+    prefab: {fileID: 5298610384867158231, guid: bc9b9cf3c87db1c44b4e1580c4908587, type: 3}
+  - kind: water
+    level: 1
+    prefab: {fileID: 1641687571132612716, guid: fd60aeaf0bae5c7488b70dd618d2d3ad, type: 3}
+  - kind: water
+    level: 2
+    prefab: {fileID: 7599404590296331963, guid: 1ffbac6783e9e4948926505c00643492, type: 3}
+  - kind: workshop
+    level: 1
+    prefab: {fileID: 2407818148087566616, guid: d752515696300ea41931b71b884431a9, type: 3}
+  - kind: workshop
+    level: 2
+    prefab: {fileID: 4265316472701106954, guid: 788833b9cf77a8b468a1a08b372a4d2a, type: 3}
+  - kind: workshop
+    level: 3
+    prefab: {fileID: 4296390866583970949, guid: 4142636118ba6504787dbb8f3843ce1a, type: 3}
+  - kind: workshop
+    level: 4
+    prefab: {fileID: 467009622560312088, guid: 972a284411a96a7499ff86f89c106600, type: 3}
+  - kind: generator
+    level: 1
+    prefab: {fileID: 115218240101489895, guid: be841fa319ee340498abe4897c30c64d, type: 3}
+  - kind: generator
+    level: 2
+    prefab: {fileID: 4095673264705450388, guid: f4990cb45ae12574fa74e592e74f6298, type: 3}
+  - kind: generator
+    level: 3
+    prefab: {fileID: 4696582333672706608, guid: 1e594db57289a004f9c4a55cb3b3c49d, type: 3}
+  - kind: infirmary
+    level: 1
+    prefab: {fileID: 7278518034372211163, guid: 9792969ec3054744fb098de8f900be43, type: 3}
+  - kind: infirmary
+    level: 2
+    prefab: {fileID: 8850897005838148516, guid: 8876675b6baa1f64a9f72ef8553d455e, type: 3}
+  - kind: range
+    level: 1
+    prefab: {fileID: 3990773687238190375, guid: 202c99b94624b1c459cd20ee87409e76, type: 3}
+  - kind: range
+    level: 2
+    prefab: {fileID: 3806693840787174703, guid: ec3f63ca250e27847b1e023af9b1565d, type: 3}
+  - kind: range
+    level: 3
+    prefab: {fileID: 4393987379303316113, guid: 0fe7bf8e3b9e21d4e85bad4ac9f9dcae, type: 3}
+  - kind: radio
+    level: 1
+    prefab: {fileID: 4102784137298681826, guid: e4a71a586cf4b9741b193e3b5e85f8b1, type: 3}
+  - kind: radio
+    level: 2
+    prefab: {fileID: 6768868017195972110, guid: 7bdc428854bfe9048a8ac121a64c6eeb, type: 3}
+  - kind: trade
+    level: 1
+    prefab: {fileID: 2252481675587774200, guid: 653c7d552539375448faa7f65d1148d6, type: 3}
+  - kind: trade
+    level: 2
+    prefab: {fileID: 326538701974952886, guid: 360825e03f425c44d8bcced940b915de, type: 3}
+  merging:
+  - garden
+  - water
+  - storage
+  - living
+  - generator
+  - workshop
+  - infirmary
+  - range
+  rock: {fileID: 2100000, guid: 5a96c950cb3647f4a8c94b587eaee1fc, type: 2}
+  concrete: {fileID: 2100000, guid: 6ae70cf577c1e6346ab66fc4b8d2ec51, type: 2}
+  plain: {fileID: 2100000, guid: 916b2b060ee4f5343b078ffe961525dd, type: 2}
+  rubble: {fileID: 8488543110816527041, guid: 832827fe06d15ae4f9b5b597aac84a35, type: 3}
+  cart: {fileID: 3367359285702248925, guid: 4d5f836187a11344d8107e5bf267fc58, type: 3}
+  pick: {fileID: 4300000, guid: 9e5933e453513674ba06bc7745483616, type: 2}
+  mat: {fileID: 4300000, guid: 29e97fcbd885f3c4689c62bee71801ee, type: 2}
+  dust: {fileID: 2100000, guid: f6cf75701ab49574cab8e9af99d21466, type: 2}
+  flash: {fileID: 7721733060582466166, guid: 2dc35a48cd481c04b93845db33cd57fd, type: 3}

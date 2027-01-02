@@ -51,6 +51,7 @@ namespace SurvivalLife.UI
         private ExpeditionController expeditions;
         private OutpostController outposts;
         private RadioEventController radio;
+        private BunkerWork bunker; // база в бункере: двора и его построек там нет
         private GameSession session;
         private InputAction cancelAction;
         private Canvas canvas;
@@ -86,7 +87,7 @@ namespace SurvivalLife.UI
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (FindAnyObjectByType<CampController>() != null)
+            if (FindAnyObjectByType<CampController>() != null || FindAnyObjectByType<BunkerWork>() != null)
             {
                 new GameObject("PersonPicker").AddComponent<PersonPicker>();
             }
@@ -95,16 +96,38 @@ namespace SurvivalLife.UI
         private void Awake()
         {
             camp = FindAnyObjectByType<CampController>();
+            bunker = FindAnyObjectByType<BunkerWork>();
             survivors = FindAnyObjectByType<SurvivorController>();
-            expeditions = camp.GetComponent<ExpeditionController>();
-            outposts = camp.GetComponent<OutpostController>();
-            radio = camp.GetComponent<RadioEventController>();
+            if (camp != null)
+            {
+                expeditions = camp.GetComponent<ExpeditionController>();
+                outposts = camp.GetComponent<OutpostController>();
+                radio = camp.GetComponent<RadioEventController>();
+            }
+            else
+            {
+                radio = FindAnyObjectByType<RadioEventController>(); // рубка связи бункера
+            }
             cancelAction = new InputAction("ClosePicker", InputActionType.Button, "<Gamepad>/buttonEast");
         }
 
         private void OnEnable()
         {
             cancelAction.Enable();
+            Listen();
+        }
+
+        /// <summary>Следить за людьми открытого прохождения: в пробе бункера его меняют, не закрывая сцены.</summary>
+        private void Listen()
+        {
+            if (session == GameSession.Instance)
+            {
+                return;
+            }
+            if (session != null)
+            {
+                session.SurvivorsChanged -= Refresh;
+            }
             session = GameSession.Instance;
             session.SurvivorsChanged += Refresh;
         }
@@ -115,6 +138,7 @@ namespace SurvivalLife.UI
             if (session != null)
             {
                 session.SurvivorsChanged -= Refresh;
+                session = null;
             }
         }
 
@@ -138,6 +162,21 @@ namespace SurvivalLife.UI
 
         // ---------- Что выбираем ----------
 
+        /// <summary>Место для работников: постройка двора или комната бункера.</summary>
+        private class Post
+        {
+            public string Title;
+            public SurvivorStat Stat;
+            public Func<int> Places;
+            public Func<List<SurvivorState>> Workers;
+            public Func<SurvivorState> Best;            // кого советуем: свободный с лучшим статом
+            public Func<SurvivorState, int> Value;      // стат вместе с вещами
+            public Func<SurvivorState, float> Bonus;    // на сколько быстрее с ним одним
+            public Func<SurvivorState, string> Refuses; // почему его отсюда не взять; null — можно
+            public Func<SurvivorState, bool> Hire;
+            public Action<SurvivorState> Dismiss;
+        }
+
         /// <summary>Кто будет работать в постройке: поставить, поменять, снять.</summary>
         public void OpenWork(BuildingLot lot)
         {
@@ -146,10 +185,66 @@ namespace SurvivalLife.UI
                 return;
             }
             SurvivorStat stat = camp.WorkStatOf(lot);
-            Open(Loc.Format("ui.pick.title_work", Loc.Get(lot.Building.nameKey)),
-                stat == SurvivorStat.None ? Loc.Get("ui.pick.hint_any") : Loc.Format("ui.pick.hint_work", Loc.Get(UiFormat.StatKey(stat))),
-                () => !lot.IsEmpty && camp.WorkplacesOf(lot) > 0, () => WorkEntries(lot, stat));
+            OpenPost(new Post
+            {
+                Title = Loc.Get(lot.Building.nameKey), Stat = stat, Places = () => lot.IsEmpty ? 0 : camp.WorkplacesOf(lot),
+                Workers = () => camp.WorkersOf(lot), Best = () => camp.BestFreeWorker(lot), Value = s => camp.StatWithGear(s, stat),
+                Bonus = s => camp.WorkerBonus(s, stat), Refuses = _ => null, Hire = s => camp.TryAssignWorker(lot, s), Dismiss = camp.ClearJob,
+            });
         }
+
+        /// <summary>То же для комнаты бункера: у объединённых комнат работники общие.</summary>
+        public void OpenWork(BunkerCell cell)
+        {
+            SurvivorStat stat = bunker.WorkStatOf(cell.kind);
+            OpenPost(new Post
+            {
+                Title = Loc.Get(bunker.TitleOf(cell)), Stat = stat, Places = () => bunker.PlacesOf(cell),
+                Workers = () => bunker.WorkersOf(cell), Best = () => bunker.BestFreeWorker(cell), Value = s => bunker.Settings.StatWithGear(s, stat),
+                Bonus = s => bunker.BonusOf(cell, s), Refuses = s => bunker.Digs(s) ? Loc.Get("ui.bunker.dig.busy") : bunker.Learns(s) ? Loc.Get("ui.bunker.range.busy") : null, Hire = s => bunker.Hire(cell, s), Dismiss = bunker.Dismiss,
+            });
+        }
+
+        /// <summary>Кого учить в тире бункера.</summary>
+        public void OpenTrain(BunkerCell cell)
+        {
+            BuildingLevel level = bunker.Rules.LevelOf(cell.kind, cell.level);
+            Open(Loc.Get("ui.bunker.range.title"), Loc.Format("ui.bunker.range.hint", UiFormat.Duration(bunker.Rules.lessonMinutes * 60f), UiFormat.Cost(level.trainCost, GameSession.Instance), level.trainCooldownHours.ToString("0.#")),
+                () => bunker.FreeLane(cell) != null, () => TrainEntries(cell, level));
+        }
+
+        private List<Entry> TrainEntries(BunkerCell cell, BuildingLevel level)
+        {
+            SurvivorState best = bunker.BestLearner(cell);
+            string aim = Loc.Get(UiFormat.StatKey(SurvivorStat.Aim));
+            List<Entry> entries = Entries(false, s => aim + " " + s.aim + (bunker.CanTrain(cell, s) == TrainCheck.MaxAim ? string.Empty : " → " + (s.aim + 1)),
+                s => -s.aim, best, Loc.Get(best != null && best.IsGuard ? "ui.pick.why_guard" : "ui.bunker.range.why"), "ui.bunker.range.teach", s => bunker.Train(cell, s));
+            foreach (Entry entry in entries)
+            {
+                string why = entry.Button == null ? null : bunker.CanTrain(cell, entry.Who) switch
+                {
+                    TrainCheck.Ok => null,
+                    TrainCheck.MaxAim => entry.Who.IsGrandpa ? Loc.Get("ui.bunker.range.grandpa") : Loc.Format("ui.bunker.range.top", level.trainMaxAim),
+                    TrainCheck.Cooldown => Loc.Format("ui.bunker.range.rest", UiFormat.Time(bunker.TrainCooldown(cell, entry.Who))),
+                    TrainCheck.NotEnoughResources => UiFormat.Missing(level.trainCost, GameSession.Instance, null),
+                    _ => Loc.Get(bunker.Digs(entry.Who) ? "ui.bunker.dig.busy" : "ui.bunker.range.busy"),
+                };
+                if (why == null && entry.Button != null && bunker.WorkCell(entry.Who) != null)
+                {
+                    entry.Status = UiFormat.Warning(Loc.Format("ui.bunker.range.returns", JobText(entry.Who)));
+                }
+                if (why != null)
+                {
+                    entry.Button = null;
+                    entry.Status = UiFormat.Warning(why);
+                }
+            }
+            return entries;
+        }
+
+        private void OpenPost(Post post) => Open(Loc.Format("ui.pick.title_work", post.Title),
+            post.Stat == SurvivorStat.None ? Loc.Get("ui.pick.hint_any") : Loc.Format("ui.pick.hint_work", Loc.Get(UiFormat.StatKey(post.Stat))),
+            () => post.Places() > 0, () => WorkEntries(post));
 
         /// <summary>Кого отправить на вылазку.</summary>
         public void OpenTrip(ExpeditionRoute route)
@@ -236,33 +331,34 @@ namespace SurvivalLife.UI
             });
         }
 
-        private List<Entry> WorkEntries(BuildingLot lot, SurvivorStat stat)
+        private List<Entry> WorkEntries(Post post)
         {
-            int places = camp.WorkplacesOf(lot);
-            List<SurvivorState> workers = camp.WorkersOf(lot);
+            SurvivorStat stat = post.Stat;
+            int places = post.Places();
+            List<SurvivorState> workers = post.Workers();
             bool full = workers.Count >= places;
-            SurvivorState best = stat != SurvivorStat.None && !full ? camp.BestFreeWorker(lot) : null;
+            SurvivorState best = stat != SurvivorStat.None && !full ? post.Best() : null;
             List<Entry> entries = Entries(false, s =>
                 {
-                    string faster = Loc.Format("ui.pick.faster", Mathf.RoundToInt(camp.WorkerBonus(s, stat) * 100f));
-                    return stat == SurvivorStat.None ? faster : Loc.Get(UiFormat.StatKey(stat)) + " " + camp.StatWithGear(s, stat) + " · " + faster;
+                    string faster = Loc.Format("ui.pick.faster", Mathf.RoundToInt(post.Bonus(s) * 100f));
+                    return stat == SurvivorStat.None ? faster : Loc.Get(UiFormat.StatKey(stat)) + " " + post.Value(s) + " · " + faster;
                 },
-                s => camp.StatWithGear(s, stat), best, Loc.Get(IsTop(best, s => camp.StatWithGear(s, stat), false) ? "ui.pick.why_work" : "ui.pick.why_free"),
-                full && places == 1 ? "ui.pick.replace" : "ui.pick.assign", s => camp.TryAssignWorker(lot, s));
+                s => post.Value(s), best, Loc.Get(IsTop(best, s => post.Value(s), false) ? "ui.pick.why_work" : "ui.pick.why_free"),
+                full && places == 1 ? "ui.pick.replace" : "ui.pick.assign", s => post.Hire(s));
             foreach (Entry entry in entries)
             {
                 SurvivorState who = entry.Who;
-                if (who.WorkLotId == lot.Id)
+                if (workers.Contains(who))
                 {
                     entry.Status = Colored(Loc.Get("ui.pick.works_here"), Good);
                     entry.Button = Loc.Get("ui.pick.remove");
                     entry.Remove = true;
-                    entry.Act = () => camp.ClearJob(who);
+                    entry.Act = () => post.Dismiss(who);
                 }
-                else if (full && places > 1 && entry.Button != null)
+                else if (entry.Button != null && (post.Refuses(who) ?? (full && places > 1 ? Loc.Get("ui.pick.no_place") : null)) is { } why)
                 {
                     entry.Button = null;
-                    entry.Status = UiFormat.Warning(Loc.Get("ui.pick.no_place"));
+                    entry.Status = UiFormat.Warning(why);
                 }
             }
             // Кто уже работает здесь — первым: видно, кого меняем
@@ -281,7 +377,7 @@ namespace SurvivalLife.UI
                 bool safest = true, richest = loot != null;
                 foreach (SurvivorState other in session.Camp.survivors)
                 {
-                    if (SurvivorPick.CanLeave(other))
+                    if (bunker != null ? bunker.CanSend(other) : SurvivorPick.CanLeave(other))
                     {
                         safest &= risk(best) <= risk(other) + 0.0001f;
                         richest &= loot == null || loot(best) >= loot(other) - 0.0001f;
@@ -289,19 +385,33 @@ namespace SurvivalLife.UI
                 }
                 why = Loc.Get(safest && richest ? "ui.pick.why_both" : safest ? "ui.pick.why_safe" : richest ? "ui.pick.why_loot" : best.IsFree && HasBusy() ? "ui.pick.why_free" : "ui.pick.why_mix");
             }
-            return Entries(true, s =>
+            List<Entry> entries = Entries(true, s =>
                 {
                     string text = Loc.Format("ui.pick.risk", Mathf.RoundToInt(risk(s) * 100f));
                     return loot == null ? text : text + " · " + Loc.Format("ui.pick.loot", Mathf.RoundToInt(loot(s) * 100f));
                 },
-                s => camp.StatWithGear(s, SurvivorStat.Aim) + camp.StatWithGear(s, SurvivorStat.Endurance), best, why, "ui.expeditions.send", send);
+                s => survivors.Settings.StatWithGear(s, SurvivorStat.Aim) + survivors.Settings.StatWithGear(s, SurvivorStat.Endurance), best, why, "ui.expeditions.send", send);
+            foreach (Entry entry in entries)
+            {
+                if (bunker != null && entry.Button != null && !bunker.CanSend(entry.Who))
+                {
+                    entry.Button = null;
+                    entry.Status = UiFormat.Warning(Loc.Get(bunker.Digs(entry.Who) ? "ui.bunker.dig.busy" : "ui.bunker.range.busy"));
+                }
+            }
+            return entries;
         }
 
         /// <summary>Лучше best нет никого, кого можно выбрать, даже среди занятых. Иначе хвалить его за это нельзя: советуем за то, что свободен.</summary>
         private bool IsTop(SurvivorState best, Func<SurvivorState, float> score, bool leaving) => best == null ||
-            !session.Camp.survivors.Exists(s => s != null && s.IsAvailable && !(leaving && s.StaysHome) && score(s) > score(best));
+            !People.Exists(s => s != null && s.IsAvailable && !(leaving && s.StaysHome) && score(s) > score(best));
 
         private bool HasBusy() => session.Camp.survivors.Exists(s => SurvivorPick.CanLeave(s) && !s.IsFree);
+
+        private List<SurvivorState> People => bunker != null ? bunker.Folk : session.Camp.survivors;
+
+        /// <summary>Чем человек занят сейчас.</summary>
+        private string JobText(SurvivorState who) => bunker != null ? UiFormat.BunkerJob(bunker, who) : survivors != null ? survivors.JobText(who) : string.Empty;
 
         /// <summary>Все люди лагеря: советуемый, свободные, занятые, потом те, кого нельзя. leaving — дело за воротами.</summary>
         private List<Entry> Entries(bool leaving, Func<SurvivorState, string> value, Func<SurvivorState, float> score, SurvivorState best,
@@ -309,14 +419,14 @@ namespace SurvivalLife.UI
         {
             var entries = new List<Entry>();
             int choices = 0;
-            foreach (SurvivorState survivor in session.Camp.survivors)
+            foreach (SurvivorState survivor in People)
             {
                 if (survivor == null)
                 {
                     continue;
                 }
                 SurvivorState who = survivor;
-                var entry = new Entry { Who = who, Value = value(who), Status = survivors != null ? survivors.JobText(who) : string.Empty };
+                var entry = new Entry { Who = who, Value = value(who), Status = JobText(who) };
                 if (leaving && who.StaysHome)
                 {
                     entry.Status = UiFormat.Warning(Loc.Get(who.IsNora ? "ui.pick.nora" : "ui.pick.grandpa"));
@@ -355,9 +465,10 @@ namespace SurvivalLife.UI
         private void Open(string title, string hint, Func<bool> isValid, Func<List<Entry>> entries)
         {
             Close();
+            Listen();
             source = entries;
             valid = isValid;
-            float view = Mathf.Min(session.Camp.survivors.Count, VisibleRows) * (RowHeight + RowGap);
+            float view = Mathf.Min(People.Count, VisibleRows) * (RowHeight + RowGap);
             float height = Top + HintHeight + view + Bottom;
             canvas = MenuUi.CreateCanvas(transform, "PersonPickerWindow", Order);
             MenuUi.Dim(canvas.transform, 0.6f);

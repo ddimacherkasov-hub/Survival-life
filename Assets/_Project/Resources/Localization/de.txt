@@ -3189,6 +3189,24 @@ comic.raider_camp.3_1	DER RAUCH VERZOG SICH.\nER WAR WEG.
 comic.raider_camp.4_1	UNSERE FARM\nWAR AUF DER KARTE.
 comic.raider_camp.5_1	Die Farm kriegst\ndu nicht.
 comic.raider_camp.6_1	ER KOMMT WIEDER.\nABER DANN SIND WIR BEREIT.
+comic.farm_attack.1_1	EBENE −5. ACHT\nRIEF UM HILFE.
+comic.farm_attack.2_1	DIE GANZE GEGEND\nHÖRTE IHN.
+comic.farm_attack.3_1	UND DER WEG FÜHRTE\nÜBER UNSERE FARM.
+comic.farm_attack.3_2	Lasst alles liegen!\nAlle in den Keller!
+comic.farm_attack.4_1	DER ZAUN HIELT\nZEHN MINUTEN.
+comic.farm_attack.5_1	Leise... Sie sind\ndirekt über uns.
+comic.farm_attack.6_1	AM MORGEN GAB ES DIE FARM NICHT MEHR.
+comic.farm_attack.6_2	Willy! Wir leben alle!\nJeder Einzelne!
+comic.bunker_move.1_1	WIR LEBTEN AM LAGERFEUER,\nZWISCHEN DEN RUINEN.
+comic.bunker_move.1_2	Ich kenne einen Ort. Die Tür\ndort ist einen Meter dick.
+comic.bunker_move.2_1	MOTOR. RÄDER. KAROSSERIE.
+comic.bunker_move.2_2	Na los, alter\nJunge, spring an!
+comic.bunker_move.3_1	Wir kommen wieder.
+comic.bunker_move.4_1	WIR FUHREN DEN GANZEN\nTAG. ERST DIE KINDER,\nDANN DIE ANDEREN.
+comic.bunker_move.5_1	Ist es da drin gruselig?
+comic.bunker_move.5_2	War es. Jetzt ist\nes unser Zuhause.
+comic.bunker_move.6_1	STEINBRUCH-4. EBENE −1.\nDIE ERSTE NACHT ZU HAUSE.
+comic.bunker_move.6_2	Fünf Räume. Den\nRest graben wir.
 ui.intro.next	Weiter
 ui.intro.start	Starten
 ui.intro.skip	Überspringen
@@ -3478,9 +3496,9 @@ ui.furniture.craft	die Werkstatt arbeitet {0}% schneller
 ui.furniture.count	aufgestellt: {0} von {1}
 ui.interior.max_count	Mehr davon brauchst du nicht: schon aufgestellt.
 ui.base.heating_label	{0} · {1}
-ui.bunker.hint	Ziehen zum Verschieben, zwei Finger oder Mausrad zum Zoomen, Doppeltippen zeigt einen Raum groß, Person antippen zeigt, wer es ist
+ui.bunker.hint	Ziehen zum Bewegen, zwei Finger oder Rad zum Zoomen, tippe auf Fels zum Graben, auf eine Person, um zu sehen, wer es ist
 ui.bunker.all	Ganze Basis
-ui.bunker.three	Drei Räume
+ui.bunker.three	Ebene −1
 ui.bunker.rate	Bilder pro Sekunde: {0}, schlechtester Moment {1}
 ui.bunker.waits	Wartet auf den Aufzug
 ui.bunker.rides	Fährt Aufzug
@@ -3494,4 +3512,200 @@ ui.bunker.do.rest	Ruht sich aus
 ui.bunker.do.heal	Bereitet Verbände vor
 ui.bunker.do.dig	Lockert das Beet
 ui.bunker.do.water	Prüft das Wasser
+ui.bunker.room.command	Kommandoposten
+ui.bunker.room.water	Wasseraufbereitung
+ui.bunker.do.sort	Sortiert Kisten
+ui.bunker.do.map	Studiert die Karte
+ui.bunker.do.pick	Gräbt im Fels
+ui.bunker.to_dig	Geht graben
+ui.bunker.dig.rock	Fels
+ui.bunker.dig.shaft_name	Aufzugsschacht
+ui.bunker.dig.shaft	Aufzugsschacht bis Ebene −{0}
+ui.bunker.dig.rock_hint	Grabe hier einen neuen Raum. Eine Person braucht {0}
+ui.bunker.dig.shaft_hint	Öffnet Ebene −{0}. Mindestens {1} Leute nötig. Arbeit für einen: {2}
+ui.bunker.dig.far	Nicht erreichbar. Graben geht nur neben einem offenen Raum oder dem Schacht.
+ui.bunker.dig.need_shaft	Grabe zuerst den Schacht bis Ebene −{0}.
+ui.bunker.dig.need_room	Grabe zuerst einen Raum neben dem Aufzug auf Ebene −{0}.
+ui.bunker.dig.need_power	Ebene −{0} braucht einen Generatorraum der Stufe {1}: ohne Strom nützt sie nichts.
+ui.bunker.dig.start	Graben
+ui.bunker.dig.recall	Abziehen
+ui.bunker.dig.left	Noch {0}, {1}% fertig
+ui.bunker.dig.now	Graben: {0}
+ui.bunker.dig.crew_title	Wer gräbt
+ui.bunker.dig.crew_hint	Gebraucht werden {0} bis {1} Leute. Je mehr und je stärker, desto schneller.
+ui.bunker.dig.advice	Empfohlen: am stärksten
+ui.bunker.dig.value	Kraft {0} · Tempo {1}%
+ui.bunker.dig.busy	Gräbt schon woanders
+ui.bunker.dig.cannot	Gräbt nicht
+ui.bunker.dig.pick	Wählen
+ui.bunker.dig.picked	Gewählt
+ui.bunker.dig.time	Dauert {0}
+ui.bunker.dig.more	Wähle Leute. Es fehlen: {0}
+ui.bunker.dig.done	Der Raum ist frei, du kannst bauen. Der Fels gab her: {0}
+ui.bunker.dig.done_shaft	Der Schacht ist tiefer, Ebene −{0} ist offen. Der Fels gab her: {1}
+ui.bunker.dig.help_title	Graben
+ui.bunker.dig.help	<b>Wozu.</b> Jeder neue Raum braucht Platz. Der Bunker wächst zur Seite und nach unten, bis Ebene −5.\n\n<b>Wie.</b> Tippe auf den Fels neben einem offenen Raum, dann auf „Graben“, und wähle Leute. Für einen Raum reicht einer, für den Aufzugsschacht braucht es zwei oder drei.\n\n<b>Zeit.</b> Die Arbeit läuft auch bei geschlossenem Spiel. Du kannst Leute abziehen: Das Gegrabene bleibt.\n\n<b>Danach.</b> Tippe auf einen leeren Platz und wähle „Bauen“. Der Fels gibt etwas Metall und Teile her.
+ui.bunker.build.free	Freier Platz
+ui.bunker.build.free_hint	Hier kannst du einen Raum bauen.
+ui.bunker.build.start	Bauen
+ui.bunker.build.title	Was bauen
+ui.bunker.build.probe	Das ist ein Test mit einer Kopie deines Spiels: Die Farm bleibt, wie sie ist, die Zeit läuft {0}-mal schneller.
+ui.bunker.build.have	Vorhanden: {0}
+ui.bunker.build.cost	{0} · {1} · Strom {2}
+ui.bunker.build.one	Nur einmal im Bunker
+ui.bunker.build.now	Im Bau: {0}
+ui.bunker.build.done	Fertig gebaut: {0}
+ui.bunker.what.workshop	Hier entstehen Ausrüstung, Waffen und Munition.
+ui.bunker.what.garden	Essen das ganze Jahr, auch im Winter.
+ui.bunker.what.water	Sauberes Wasser für alle.
+ui.bunker.what.living	Betten: drei, auf Stufe 2 sechs.
+ui.bunker.what.storage	Mehr Platz für Sachen.
+ui.bunker.room.generator	Generatorraum
+ui.bunker.do.generator	Überwacht den Generator
+ui.bunker.what.generator	Liefert Strom: mehr Strom, mehr Räume.
+ui.bunker.power	Strom: {0} von {1} belegt
+ui.bunker.power.short	Zu wenig Strom: nötig {0}, frei {1}. Generatorraum bauen oder ausbauen
+ui.bunker.power.uses	Braucht Strom: {0}
+ui.bunker.power.gives	Liefert Strom: {0}
+ui.bunker.build.cost_gives	{0} · {1} · liefert Strom {2}
+ui.bunker.build.near	Der zweite nur direkt neben dem ersten
+ui.bunker.build.most	Mehr davon geht nicht
+ui.bunker.build.hint	Freier Strom: {0}. Gleiche Räume nebeneinander verbinden sich
+ui.bunker.build.help_title	Räume und Strom
+ui.bunker.build.help	<b>Strom.</b> Jeder Raum braucht Strom; oben links siehst du, wie viel belegt ist. Reicht er nicht, kannst du keinen neuen Raum bauen, fertige gehen aber nie aus. Anfangs genügt der Notgenerator, danach brauchst du einen Generatorraum.\n\n<b>Zusammen besser.</b> Gleiche Räume derselben Stufe nebeneinander werden eins: zwei bringen 10% mehr, drei 20%. Über den Aufzug hinweg geht das nicht.\n\n<b>Ausbau.</b> Tippe auf einen Raum, dann auf „Ausbauen“. Verbundene Räume werden alle zugleich ausgebaut. Ein Generatorraum der Stufe 2 öffnet Ebene −4, Stufe 3 Ebene −5.\n\n<b>Essen und Wasser.</b> Hydroponik und Wasseraufbereitung sammeln von selbst, auch im Winter und bei geschlossenem Spiel. Erscheint ein Symbol, tippe auf den Raum, und alles kommt ins Lager. Ein voller Raum sammelt nicht weiter.\n\n<b>Material.</b> Gebaut wird mit Sachen aus Lager und Rucksack. Was fehlt und wo du es findest, steht in der Raumliste.\n\n<b>Leute und Sachen.</b> Tippe auf einen Raum, dann auf „Leute“: Mit einem Arbeiter bringt er mehr. Werkstatt und Lazarett haben den Knopf „Herstellen“; Fertiges holst du mit einem Tipp auf den Raum ab.
+ui.bunker.work.people	Leute: {0} von {1}
+ui.bunker.work.bonus	Arbeiter +{0}%
+ui.bunker.craft.open	Herstellen
+ui.bunker.craft.helper	Willy macht alles selbst. {0} kann helfen, dann geht es {1}% schneller: Schließe das Fenster und tippe auf „Leute“.
+ui.bunker.craft.done	Fertig: {0} ×{1}. Tippe auf den Raum, um es abzuholen
+ui.bunker.up.recipes	Neue Rezepte: {0}
+ui.bunker.dig.returns	arbeitet: {0}, kehrt danach zurück
+ui.bunker.do.make	Baut etwas zusammen
+ui.bunker.do.lathe	Dreht ein Teil
+ui.bunker.do.harvest	Erntet
+ui.bunker.merge.have	Verbunden {0}: {1}
+ui.bunker.merge.tip	Baue daneben den gleichen, dann verbinden sie sich: {0}
+ui.bunker.merge.garden	+{0}% Essen
+ui.bunker.merge.water	+{0}% Wasser
+ui.bunker.merge.storage	+{0}% Platz
+ui.bunker.merge.generator	+{0}% Strom
+ui.bunker.merge.living	Stimmung +{0} pro Mahlzeit
+ui.bunker.merge.workshop	zwei Aufträge zugleich
+ui.bunker.merge.done	{0}: Räume verbunden, {1}
+ui.bunker.up.title	{0}, Stufe {1}
+ui.bunker.up.start	Ausbauen
+ui.bunker.up.window	Ausbauen: {0}
+ui.bunker.up.levels	Stufe {0} → {1}
+ui.bunker.up.power	Strom im ganzen Bunker: {0} → {1}
+ui.bunker.up.garden	Mehr Essen
+ui.bunker.up.water	Mehr Wasser
+ui.bunker.up.storage	Mehr Platz für Sachen
+ui.bunker.up.living	Betten im Raum: 3 → 6
+ui.bunker.up.group	Alle verbundenen Räume werden zugleich ausgebaut: {0}
+ui.bunker.up.now	Im Ausbau: {0}
+ui.bunker.up.done	{0}: jetzt Stufe {1}
+ui.bunker.up.floor	Ebene −{0} kann gegraben werden
+ui.bunker.merge.level	Der gleiche Raum daneben hat eine andere Stufe. Gleiche Stufe verbindet
+ui.bunker.room.radio	Funkraum
+ui.bunker.what.infirmary	Heilt Willy und Verletzte, hier entstehen Verbandskästen.
+ui.bunker.what.range	Hier lernen Leute gut zu schießen.
+ui.bunker.what.radio	Ruft Leute herbei und fängt Signale auf.
+ui.bunker.what.trade	Hierher kommt der Händler. Ohne den Posten steigt er nicht in den Bunker hinab.
+ui.bunker.up.infirmary	Verletzte erholen sich schneller
+ui.bunker.up.range	Lehrt noch besseres Zielen
+ui.bunker.up.radio	Mehr Leute und mehr Signale
+ui.bunker.up.trade	Der Händler kommt noch öfter, mit mehr Tauschgeschäften
+ui.bunker.merge.infirmary	mehr Verletzte zugleich
+ui.bunker.merge.range	zwei lernen zugleich
+ui.bunker.do.ward	Besucht die Verletzten
+ui.bunker.do.aim	Lernt gut zu schießen
+ui.bunker.do.aim_look	Zählt die Treffer
+ui.bunker.do.radio	Hört den Funk ab
+ui.bunker.do.listen	Wartet auf Nachrichten über Funk
+ui.bunker.do.trade	Legt die Waren aus
+ui.bunker.do.buy	Sucht etwas zum Tauschen
+ui.bunker.up.top	höchste Stufe
+ui.bunker.stock	Lager: {0} · Essen {1} · Wasser {2}
+ui.bunker.yield.now	{0}: {1} pro Stunde · bereit {2} von {3}
+ui.bunker.yield.store	Platz in allen Lagern: Sachen {0}, Essen {1}, Wasser {2}, Munition {3}
+ui.bunker.up.yield	{0} pro Stunde: {1} → {2}
+ui.bunker.up.store	Platz für Sachen im ganzen Bunker: {0} → {1}
+ui.bunker.cancel.start	Abbrechen
+ui.bunker.cancel.title	Bau abbrechen?
+ui.bunker.cancel.text	Du bekommst alles zurück: {0}. Die Bauzeit ist verloren.
+ui.bunker.probe.supply	Sachen ins Lager
+ui.bunker.probe.again	Neu beginnen
+ui.bunker.probe.sure	Sicher? Nochmal tippen
+ui.trader.here_bunker	Der Händler steht am Tresen. Er geht in {0}.
+ui.bunker.care.open	Verletzte: {0}
+ui.bunker.care.title	Verletzte
+ui.bunker.care.hint	Betten: {0}. Im Bett heilt man {1}-mal so schnell. Ein freies Bett belegen sie selbst.
+ui.bunker.care.free	Freie Betten: {0}. Niemand ist verletzt
+ui.bunker.care.taken	Betten: {0} von {1} belegt. Zuerst auf den Beinen: {2}, in {3}
+ui.bunker.care.hero	Willy
+ui.bunker.care.hero_fine	Gesund, keine Behandlung nötig
+ui.bunker.care.heal	Heilen
+ui.bunker.care.healed	{0}: wieder auf den Beinen
+ui.bunker.care.lies	liegt noch {0} im Lazarett
+ui.bunker.care.waits	verletzt, ruht ohne Bett noch {0}
+ui.bunker.range.title	Wer trainiert
+ui.bunker.range.hint	Eine Übung dauert {0} und kostet: {1}. Danach Zielen +1. Dieselbe Person kann in {2} Std. wieder üben.
+ui.bunker.range.why	schießt schwächer und hat gerade nichts zu tun
+ui.bunker.range.returns	{0}. Kehrt nach der Übung dorthin zurück
+ui.bunker.range.teach	Trainieren
+ui.bunker.range.grandpa	Opa hat genug geschossen, er übt nicht mehr
+ui.bunker.range.top	Dieser Stand lehrt Zielen nur bis {0}
+ui.bunker.range.rest	Hat schon geübt, wieder in {0}
+ui.bunker.range.busy	Übt schon am Schießstand
+ui.bunker.range.learns	lernt schießen, noch {0}
+ui.bunker.range.idle	Gerade übt niemand. Lehrt Zielen bis {0}
+ui.bunker.range.now	{0}: Zielen {1} → {2}, noch {3}
+ui.bunker.range.full	Der Schießstand ist voll, warte, bis eine Übung endet
+ui.bunker.range.done	{0}: Übung vorbei, Zielen ist jetzt {1}
+ui.bunker.trade.open	Handeln
+ui.bunker.trade.arrived	Der Händler ist da und geht in {0}. Tippe auf den Handelsposten
+ui.bunker.trade.comes	Der Händler ist im Bunker, unterwegs zum Tresen. Er geht in {0}.
+ui.bunker.up.beds	Betten: {0} → {1}. Genesung: ×{2} → ×{3}
+ui.bunker.up.aim	Lehrt Zielen: bis {0} → bis {1}
+ui.bunker.probe.wound	Zwei verletzen
+ui.bunker.do.lie	Liegt und erholt sich
+ui.bunker.help.infirmary	<b>Wozu.</b> Verletzte arbeiten nicht, bis sie gesund sind. In einem Bett im Lazarett geht das schneller.\n\n<b>Wie.</b> Verletzte legen sich selbst hin. Reichen die Betten nicht, ruhen die anderen und warten. Der Knopf „Verletzte“ zeigt, wer liegt und wie lange noch.\n\n<b>Willy.</b> Verletzt vom Raubzug zurück? Öffne „Verletzte“ und tippe auf „Heilen“: Seine Gesundheit ist sofort voll. Das kostet Stoff.\n\n<b>Mehr Betten.</b> Baue das Lazarett aus oder errichte daneben ein zweites.
+ui.bunker.help.range	<b>Wozu.</b> Wachen, die gut zielen, halten die nächtliche Horde besser auf.\n\n<b>Wie.</b> Tippe auf „Trainieren“ und wähle jemanden aus. Die Übung läuft auch bei geschlossenem Spiel. Danach steigt Zielen um 1, und die Person kehrt zur Arbeit zurück.\n\n<b>Preis.</b> Eine Übung kostet Munition und Holz. Jeder übt einmal am Tag.\n\n<b>Weiter.</b> Je höher die Stufe, desto besseres Zielen lehrt der Schießstand. Baue daneben einen zweiten, dann üben zwei zugleich.
+ui.bunker.help.trade	<b>Wozu.</b> Der Händler tauscht Überflüssiges gegen das, was du brauchst.\n\n<b>Wie.</b> Er kommt von selbst, durch die Panzertür und den Aufzug. Steht er am Tresen, hängt ein Hinweis über dem Posten. Tippe auf ihn oder auf „Handeln“. Bezahlt wird nur mit Sachen aus dem Lager.\n\n<b>Wann.</b> Die Karte des Postens zeigt, wie lange es noch dauert. Verpasst? Er kommt wieder.\n\n<b>Weiter.</b> Baue den Posten aus: Der Händler kommt dann öfter und bringt mehr.
+ui.bunker.air.open	Funk
+ui.bunker.air.hint	Rufe Leute, antworte auf Signale und entscheide, wer hereindarf. Freie Betten: {0}.
+ui.bunker.air.no_beds	Keine freien Betten, niemand Neues kann herein. Baue oder verbessere Wohnräume.
+ui.bunker.air.cast	Sendung
+ui.bunker.air.price	Treibstoff: {0} pro {1} Std. Sendung · im Lager: {2}
+ui.bunker.air.on	Einschalten
+ui.bunker.air.off	Ausschalten
+ui.bunker.air.signals	Signale
+ui.bunker.air.answer	Antworten
+ui.bunker.air.listen	Anhören
+ui.bunker.air.door	An der Panzertür
+ui.bunker.air.nobody	Niemand. Schalte die Sendung ein, dann finden uns Leute.
+ui.bunker.air.guest	{0} · wartet noch {1}
+ui.bunker.air.signal	Signal empfangen: „{0}“
+ui.bunker.air.quiet	Stille. Nächstes Signal in etwa {0}
+ui.bunker.air.calls	Wir rufen Leute, Antwort in {0}
+ui.bunker.air.silent	Die Sendung ist aus
+ui.bunker.air.here	Signal!
+ui.bunker.air.at_door	Jemand an der Tür!
+ui.bunker.air.came	{0} wartet an der Panzertür. Entscheide im Funkraum
+ui.bunker.air.caught	Der Funkraum hat ein Signal empfangen: „{0}“
+ui.bunker.air.stopped	Kein Treibstoff mehr, die Sendung ist aus
+ui.bunker.air.waits	Wartet auf Einlass
+ui.bunker.air.grandpa	hört Funk, es kommen öfter Signale
+ui.bunker.up.air	Chance, dass jemand dem Ruf folgt: {0}% → {1}%. Mehr Arten von Signalen
+ui.bunker.sleep.room	Betten hier: {0} · im ganzen Bunker: {1} für {2} Leute
+ui.bunker.sleep.mats	Schlafen auf Matratzen: {0}. Sie brauchen Betten
+ui.bunker.sleep.free	Platz für weitere Leute: {0}
+ui.bunker.sleep.left	{0} verlässt den Bunker, es geht uns zu schlecht
+ui.bunker.folk	{0} · Leute {1}, Betten {2} · Essen für {3}, Wasser für {4}
+ui.bunker.do.sleep	Schläft
+ui.bunker.do.mat	Schläft auf einer Matratze
+ui.bunker.probe.night	Nacht machen
+ui.bunker.probe.morning	Morgen machen
+ui.bunker.help.radio	<b>Wozu.</b> Der Funkraum ruft Leute zu uns und empfängt Hilferufe und Hinweise auf Karawanen und Verstecke.\n\n<b>Sendung.</b> Tippe auf „Funk“ und schalte sie ein. Sie kostet Treibstoff, dafür kommen Leute zur Panzertür. Wer hereinwill, braucht ein freies Bett. Gäste warten nicht lange.\n\n<b>Signale.</b> Sie kommen von selbst. Antworte rechtzeitig, dann geht die gewählte Person nach oben und kommt mit Beute zurück. Manchmal verletzt.\n\n<b>Opa.</b> Hat er keine Arbeit, hört er Funk, und es kommen öfter Signale.
+ui.bunker.help.living	<b>Wozu.</b> Nachts schlafen alle, und jeder braucht ein eigenes Bett. Du kannst so viele Leute aufnehmen, wie es Betten gibt. Mehr als dreißig passen nicht in den Bunker.\n\n<b>Kein Bett frei.</b> Dann schläft man auf einer Matratze am Boden, und die Stimmung ist schlechter.\n\n<b>So wird es besser.</b> Auf Stufe zwei gibt es Etagenbetten, doppelt so viele Plätze. Wohnräume nebeneinander verbinden sich: gleich viele Betten, aber die Stimmung steigt schneller.\n\n<b>Essen und Wasser.</b> Die Leute essen selbst aus dem Lager. Fehlt Essen oder Wasser, sinkt die Stimmung, und jemand kann gehen.
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

@@ -45,6 +45,9 @@ namespace SurvivalLife.Save
         public const int Count = 3;
         public const int MaxTitleLength = 20;
 
+        /// <summary>Не прохождение, а его копия для пробы бункера: свои файлы, в меню её нет.</summary>
+        public const int Probe = -1;
+
         private const string CurrentKey = "save.slot";
 
         /// <summary>Открытый слот, 0..2.</summary>
@@ -55,7 +58,25 @@ namespace SurvivalLife.Save
         private static string TitlePath(int slot) => PathOf("survival_life_slot", slot);
 
         private static string PathOf(string name, int slot) =>
-            Path.Combine(Application.persistentDataPath, name + (slot > 0 ? "_" + (slot + 1) : string.Empty) + ".json");
+            Path.Combine(Application.persistentDataPath, name + (slot == Probe ? "_bunker" : slot > 0 ? "_" + (slot + 1) : string.Empty) + ".json");
+
+        /// <summary>
+        /// Снять для пробы копию открытого прохождения; fresh — даже если копия уже есть. Файлы прохождения только читаются:
+        /// SaveFile.Read переименовал бы испорченный. Читать нечего — проба начнёт с пустого склада.
+        /// </summary>
+        public static void CopyForProbe(bool fresh)
+        {
+            if (!fresh && SaveFile.Exists(CampPath(Probe)))
+            {
+                return;
+            }
+            SaveFile.Delete(CampPath(Probe));
+            string from = CampPath(Current);
+            if (File.Exists(from))
+            {
+                SaveFile.Write(CampPath(Probe), File.ReadAllText(from));
+            }
+        }
 
         public static bool Exists(int slot) => SaveFile.Exists(CampPath(slot));
 

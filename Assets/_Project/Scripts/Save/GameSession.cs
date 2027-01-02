@@ -62,7 +62,8 @@ namespace SurvivalLife.Save
         // 41 — у обвесов больше нет уровней (были только в 40), магазинов два: увеличенный и быстросъёмный.
         // 47 — + «Последний рубеж» (legacy.stand: предупреждали ли, начатый бой, победа) и его отчёт (NightAttackReport.stand); в старых — не начат
         // 48 — + «Новая цивилизация» (legacy.civ: основано ли поселение, имя, курс); в старых — ещё не основано
-        private const int SaveVersion = 48;
+        // 49 — + бункер (CampState.bunker: клетки, шахта, дела, что накопили комнаты); в старых — ещё не переезжали
+        private const int SaveVersion = 49;
         private const int EmergencyAmmo = 12;
 
         private static GameSession instance;
@@ -100,6 +101,32 @@ namespace SurvivalLife.Save
                 instance.loaded = false; // до конца кадра объект ещё жив, писать в файлы ему уже нельзя
                 Destroy(instance.gameObject);
                 instance = null;
+            }
+        }
+
+        /// <summary>
+        /// Проба бункера: открыть не само прохождение, а его копию (<see cref="SaveSlots.CopyForProbe"/>). Стройка в пробе
+        /// тратит вещи из копии, ферма игрока не меняется. fresh — снять копию заново.
+        /// </summary>
+        public static void OpenProbe(ItemDatabase items, LocationDatabase locations, bool fresh)
+        {
+            if (instance != null)
+            {
+                instance.Save();
+                Close();
+            }
+            SaveSlots.CopyForProbe(fresh);
+            Instance.slot = SaveSlots.Probe;
+            Instance.Initialize(items, locations);
+        }
+
+        /// <summary>Проба закрывается: записать копию и забыть её. Открыто настоящее прохождение — ничего не делает.</summary>
+        public static void CloseProbe()
+        {
+            if (instance != null && instance.slot == SaveSlots.Probe)
+            {
+                instance.Save();
+                Close();
             }
         }
 
@@ -1094,6 +1121,10 @@ namespace SurvivalLife.Save
                 Camp.legacy.allies ??= new List<AllyState>();
                 Camp.legacy.stand ??= new LastStandState(); // до версии 47
                 Camp.legacy.civ ??= new CivilizationState(); // до версии 48
+                Camp.bunker ??= new BunkerState(); // до версии 49
+                Camp.bunker.cells ??= new List<BunkerCell>();
+                Camp.bunker.jobs ??= new List<BunkerJob>();
+                Camp.bunker.levels ??= new List<ItemCount>();
                 Camp.legacy.stand.battle ??= new NightAttackState();
                 Camp.legacy.stand.battle.battleSilent ??= new List<string>();
                 Camp.legacy.stand.battle.draft ??= new NightAttackReport();

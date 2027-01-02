@@ -17,7 +17,7 @@ namespace SurvivalLife.Camp
         [NoAutoStaticsCleanup] private static readonly string[] ToolParts = { null, "Hoe", "Hammer", "Bandage" }; // меши модели
         [NoAutoStaticsCleanup] private static readonly string[] WorkFlags = { null, "Dig", "Repair", "Heal" };     // флаги аниматора
         private const float Ground = 0f;           // двор базы ровный; сетка ходьбы местами висит до 13 см над ним
-        private const float PostStep = 0.05f;      // на посту он стоит у края настила
+        public const float PostStep = 0.05f;       // на посту он стоит у края настила
         private const float BedTop = -0.3f;        // верх кровати относительно места спящего (BedSlot.Position)
         private const float BackThickness = 0.2f;  // от оси тела до спины
         private const float FeetOnBed = -1.07f;    // ступни от середины кровати: голова ложится на подушку
@@ -51,6 +51,11 @@ namespace SurvivalLife.Camp
         public Vector3 Barrel => muzzle.position;
         /// <summary>Стоит не на земле, а на столько выше: люлька крана.</summary>
         public float Raised { get; set; }
+        /// <summary>Во сколько раз меньше лёжа: ступни вытянуты, и в кровать обычной длины
+        /// рослый человек целиком не входит. В Доме и Палатке между спинками 2,36 м, в бункере меньше.</summary>
+        public float LyingSize { get; set; } = 0.92f;
+        /// <summary>Шаг в сторону, чтобы разойтись со встречным (бункер).</summary>
+        public Vector3 Aside { get; set; }
 
         /// <summary>Ночной бой: держит цель на мушке. false — ещё поднимает оружие; у модели без прицеливания (Shoots = false) не звать.</summary>
         public bool Aim()
@@ -183,13 +188,17 @@ namespace SurvivalLife.Camp
                 gun.enabled = armed && !asleep;
             }
             ShowThing(asleep, armed);
+            if (pick != null)
+            {
+                pick.enabled = picks && work == WorkPose.Dig && !asleep;
+            }
             for (int i = 1; i < tools.Length; i++)
             {
                 bool busy = i == (int)work && !asleep;
                 visual.SetFlag(WorkFlags[i], busy);
                 if (tools[i] != null)
                 {
-                    tools[i].enabled = busy;
+                    tools[i].enabled = busy && !(picks && i == (int)WorkPose.Dig);
                 }
             }
         }
@@ -198,7 +207,11 @@ namespace SurvivalLife.Camp
         {
             Vector3 position = transform.position;
             position.y = (onPost ? PostStep : Ground) + Raised;
-            look.SetPositionAndRotation(position, transform.rotation);
+            look.SetPositionAndRotation(position + Aside, transform.rotation);
+            if (lies)
+            {
+                look.localScale /= LyingSize;
+            }
             lies = false;
         }
 
@@ -211,7 +224,8 @@ namespace SurvivalLife.Camp
             }
             lies = true;
             Vector3 head = transform.up;
-            look.SetPositionAndRotation(transform.position + head * FeetOnBed + Vector3.up * (BedTop + BackThickness),
+            look.localScale *= LyingSize;
+            look.SetPositionAndRotation(transform.position + head * (FeetOnBed * LyingSize) + Vector3.up * (BedTop + BackThickness * LyingSize),
                 Quaternion.LookRotation(Vector3.up, head));
         }
     }

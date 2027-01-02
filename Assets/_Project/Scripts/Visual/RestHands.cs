@@ -4,7 +4,8 @@ using UnityEngine;
 namespace SurvivalLife.Visual
 {
     /// <summary>
-    /// Куда человек положил руки поверх своего клипа: раненый сидит, зажимает бок, вторая рука на колене; или держится за поручень.
+    /// Куда человек положил руки поверх своего клипа: раненый сидит, зажимает бок, вторая рука на колене; или держится за поручень;
+    /// или лезет по лестнице, перебирая руками и ногами.
     /// Плечи, локти и кисти ставит код после аниматора, остальное тело ведёт клип. Только для жителей (кости LeftArm, LeftForeArm…).
     /// </summary>
     public sealed class RestHands : MonoBehaviour
@@ -24,6 +25,11 @@ namespace SurvivalLife.Visual
         private Transform load;
         private Vector3 loadFrom;
         private float loadHalf;
+        private const float Rung = 0.32f; // между перекладинами
+        private Leg leftLeg, rightLeg;
+        private Vector3 ladder;
+        private bool climbs, sits;
+        private const float Stool = 0.5f, Table = 0.84f; // высота сиденья и стола
 
         /// <summary>null — у модели нет таких костей.</summary>
         public static RestHands Attach(CharacterVisual visual)
@@ -51,6 +57,8 @@ namespace SurvivalLife.Visual
             hands.spine = bones["Spine"];
             hands.chest = bones["Spine2"];
             hands.knee = bones["LeftLeg"];
+            hands.leftLeg = Leg.Find(bones, "Left");
+            hands.rightLeg = Leg.Find(bones, "Right");
             return hands;
         }
 
@@ -58,7 +66,7 @@ namespace SurvivalLife.Visual
         public void Hurt()
         {
             hurt = busy = true;
-            hugs = false;
+            hugs = climbs = sits = false;
             rail = null;
         }
 
@@ -68,7 +76,7 @@ namespace SurvivalLife.Visual
             rail = owner;
             railPoint = point;
             railOut = outward;
-            hurt = hugs = false;
+            hurt = hugs = climbs = sits = false;
             busy = true;
         }
 
@@ -78,10 +86,27 @@ namespace SurvivalLife.Visual
             load = thing;
             loadFrom = thing.position;
             loadHalf = half;
-            hurt = false;
+            hurt = climbs = sits = false;
             hugs = busy = true;
             rail = null;
             weight = 0f;
+        }
+
+        /// <summary>Лезет по лестнице лицом к ней, звать каждый кадр. Точка — середина любой перекладины: руки и ноги сами берут следующие по высоте тела.</summary>
+        public void Climb(Vector3 rung)
+        {
+            ladder = rung;
+            hurt = hugs = sits = false;
+            climbs = busy = true;
+            rail = null;
+        }
+
+        /// <summary>Сидит на табурете лицом к столу, руки на столе. Звать каждый кадр.</summary>
+        public void Desk()
+        {
+            hurt = hugs = climbs = false;
+            sits = busy = true;
+            rail = null;
         }
 
         /// <summary>Отпустил: руки опускаются, вещь дальше живёт сама.</summary>
@@ -104,7 +129,30 @@ namespace SurvivalLife.Visual
         public void Pose(float share)
         {
             Vector3 up = body.up, ahead = body.forward, side = body.right;
-            if (hurt)
+            if (climbs)
+            {
+                foreach (Hand hand in new[] { left, right })
+                {
+                    float sign = hand == left ? -1f : 1f;
+                    hand.Lay(Grip(1.92f, hand == left) + side * sign * 0.15f, (ahead * 0.85f + up * 0.3f - side * sign * 0.2f).normalized, -up, side * sign * 0.7f - up * 0.6f - ahead * 0.3f, share);
+                }
+                // Нога идёт вместе с рукой другой стороны
+                leftLeg?.Step(Grip(0.46f, false) - side * 0.09f - ahead * 0.13f + up * 0.1f, ahead - side * 0.25f, share);
+                rightLeg?.Step(Grip(0.46f, true) + side * 0.09f - ahead * 0.13f + up * 0.1f, ahead + side * 0.25f, share);
+            }
+            else if (sits)
+            {
+                // Таз ставим по высоте от пола, а не сдвигаем: кадр клипа мог и не обновиться
+                Vector3 low = hips.position - up * (Vector3.Dot(hips.position - body.position, up) - Stool - 0.09f);
+                hips.position = Vector3.Lerp(hips.position, low, share);
+                spine.rotation = Quaternion.AngleAxis(6f * share, side) * spine.rotation;
+                leftLeg?.Step(body.position - side * 0.13f + ahead * 0.42f + up * 0.09f, ahead + up * 0.6f - side * 0.12f, share);
+                rightLeg?.Step(body.position + side * 0.15f + ahead * 0.34f + up * 0.09f, ahead + up * 0.6f + side * 0.12f, share);
+                float turn = Mathf.Sin(Time.time * 1.3f) * 0.025f; // правая крутит ручку настройки
+                left.Lay(body.position - side * 0.24f + ahead * 0.50f + up * Table, (ahead * 0.9f + side * 0.35f).normalized, -up, -side - up * 0.5f, share);
+                right.Lay(body.position + side * (0.20f + turn) + ahead * 0.56f + up * (Table + 0.10f), (ahead * 0.95f - side * 0.15f).normalized, -up, side - up * 0.6f, share);
+            }
+            else if (hurt)
             {
                 Vector3 trunk = (chest.position - hips.position).normalized;
                 Vector3 front = Vector3.ProjectOnPlane(ahead, trunk).normalized;
@@ -142,6 +190,45 @@ namespace SurvivalLife.Visual
             }
         }
 
+        /// <summary>За какую перекладину держаться: пока тело проходит мимо, хват стоит на месте, потом перебирает на следующую через одну.</summary>
+        private Vector3 Grip(float above, bool odd)
+        {
+            float half = odd ? 0.5f : 0f, t = (body.position.y + above - ladder.y) / (Rung * 2f) + half, whole = Mathf.Floor(t);
+            float y = (whole + Mathf.SmoothStep(0f, 1f, (t - whole - 0.7f) / 0.3f) - half) * Rung * 2f;
+            return new Vector3(ladder.x, ladder.y + y, ladder.z);
+        }
+
+        /// <summary>Согнуть руку или ногу так, чтобы конец встал в точку; pole — куда смотрит локоть или колено.</summary>
+        private static void Bend(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole)
+        {
+            Vector3 origin = upper.position;
+            float a = Vector3.Distance(origin, lower.position), b = Vector3.Distance(lower.position, end.position);
+            Vector3 axis = (target - origin).normalized;
+            float d = Mathf.Clamp(Vector3.Distance(origin, target), Mathf.Abs(a - b) + 0.001f, (a + b) * 0.985f);
+            float x = (a * a + d * d - b * b) / (2f * d);
+            Vector3 joint = origin + axis * x + Vector3.ProjectOnPlane(pole, axis).normalized * Mathf.Sqrt(Mathf.Max(0f, a * a - x * x));
+            upper.rotation = Quaternion.FromToRotation(lower.position - origin, joint - origin) * upper.rotation;
+            lower.rotation = Quaternion.FromToRotation(end.position - lower.position, origin + axis * d - lower.position) * lower.rotation;
+        }
+
+        private sealed class Leg
+        {
+            private Transform upper, lower, foot;
+
+            public static Leg Find(Dictionary<string, Transform> bones, string side) =>
+                bones.TryGetValue(side + "UpLeg", out Transform up) && bones.TryGetValue(side + "Leg", out Transform low) && bones.TryGetValue(side + "Foot", out Transform end)
+                    ? new Leg { upper = up, lower = low, foot = end } : null;
+
+            public void Step(Vector3 at, Vector3 knee, float share)
+            {
+                Quaternion upperWas = upper.localRotation, lowerWas = lower.localRotation, held = foot.rotation;
+                Bend(upper, lower, foot, at, knee);
+                upper.localRotation = Quaternion.Slerp(upperWas, upper.localRotation, share);
+                lower.localRotation = Quaternion.Slerp(lowerWas, lower.localRotation, share);
+                foot.rotation = held; // ступня остаётся ровной, как в клипе
+            }
+        }
+
         private sealed class Hand
         {
             public Transform upper;
@@ -176,7 +263,7 @@ namespace SurvivalLife.Visual
                 lower.localRotation = lowerRest;
                 hand.localRotation = handRest;
                 palm = Vector3.ProjectOnPlane(palm, fingers).normalized;
-                Solve(at - fingers * Wrist - palm * Palm, elbow);
+                Bend(upper, lower, hand, at - fingers * Wrist - palm * Palm, elbow);
 
                 Vector3 ownFingers = middle.position - hand.position;
                 Vector3 ownPalm = Vector3.Cross(index.position - hand.position, pinky.position - hand.position) * mirror;
@@ -193,18 +280,6 @@ namespace SurvivalLife.Visual
                 upper.localRotation = Quaternion.Slerp(upperWas, upper.localRotation, share);
                 lower.localRotation = Quaternion.Slerp(lowerWas, lower.localRotation, share);
                 hand.localRotation = Quaternion.Slerp(handWas, hand.localRotation, share);
-            }
-
-            private void Solve(Vector3 target, Vector3 pole)
-            {
-                Vector3 origin = upper.position;
-                float a = Vector3.Distance(origin, lower.position), b = Vector3.Distance(lower.position, hand.position);
-                Vector3 axis = (target - origin).normalized;
-                float d = Mathf.Clamp(Vector3.Distance(origin, target), Mathf.Abs(a - b) + 0.001f, (a + b) * 0.985f);
-                float x = (a * a + d * d - b * b) / (2f * d);
-                Vector3 elbow = origin + axis * x + Vector3.ProjectOnPlane(pole, axis).normalized * Mathf.Sqrt(Mathf.Max(0f, a * a - x * x));
-                upper.rotation = Quaternion.FromToRotation(lower.position - origin, elbow - origin) * upper.rotation;
-                lower.rotation = Quaternion.FromToRotation(hand.position - lower.position, origin + axis * d - lower.position) * lower.rotation;
             }
         }
     }

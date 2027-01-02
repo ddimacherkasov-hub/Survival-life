@@ -31,62 +31,16 @@ namespace SurvivalLife.Camp
 
         public bool IsRange(BuildingLot lot) => LevelOf(lot) is BuildingLevel level && level.trainMaxAim > 0;
 
-        /// <summary>Кого можно тренировать: охрана — первой, потом по меткости (слабые — выше). Не на вылазке.</summary>
-        public List<SurvivorState> TrainCandidates(BuildingLot lot)
-        {
-            var list = new List<SurvivorState>();
-            BuildingLevel level = LevelOf(lot);
-            if (level == null || level.trainMaxAim <= 0)
-            {
-                return list;
-            }
-            foreach (SurvivorState survivor in State.survivors)
-            {
-                if (!survivor.IsAway && !survivor.IsGrandpa && survivor.aim < level.trainMaxAim)
-                {
-                    list.Add(survivor);
-                }
-            }
-            list.Sort((a, b) => a.IsGuard != b.IsGuard ? (a.IsGuard ? -1 : 1) : a.aim.CompareTo(b.aim));
-            return list;
-        }
+        /// <summary>Кого можно тренировать: правила — <see cref="RangeRules"/>.</summary>
+        public List<SurvivorState> TrainCandidates(BuildingLot lot) => RangeRules.Candidates(LevelOf(lot), State.survivors);
 
         /// <summary>Сколько секунд до следующей тренировки выжившего (0 — можно).</summary>
-        public float TrainCooldownSeconds(BuildingLot lot, SurvivorState survivor)
-        {
-            BuildingLevel level = LevelOf(lot);
-            if (level == null || survivor == null || survivor.lastTrainUtcTicks <= 0)
-            {
-                return 0f;
-            }
-            long ready = survivor.lastTrainUtcTicks + (long)(level.trainCooldownHours * TimeSpan.TicksPerHour);
-            return Mathf.Max(0f, (float)TimeSpan.FromTicks(ready - DateTime.UtcNow.Ticks).TotalSeconds);
-        }
+        public float TrainCooldownSeconds(BuildingLot lot, SurvivorState survivor) => RangeRules.CooldownSeconds(LevelOf(lot), survivor);
 
         public TrainCheck CanTrain(BuildingLot lot, SurvivorState survivor)
         {
-            BuildingLevel level = LevelOf(lot);
-            if (level == null || level.trainMaxAim <= 0 || survivor == null)
-            {
-                return TrainCheck.NotRange;
-            }
-            if (survivor.IsAway || survivor.IsInjuredNow)
-            {
-                return TrainCheck.Busy;
-            }
-            if (survivor.aim >= level.trainMaxAim)
-            {
-                return TrainCheck.MaxAim;
-            }
-            if (TrainCooldownSeconds(lot, survivor) > 0f)
-            {
-                return TrainCheck.Cooldown;
-            }
-            if (!Session.HasForCamp(level.trainCost))
-            {
-                return TrainCheck.NotEnoughResources;
-            }
-            return IsHeroNear(lot) ? TrainCheck.Ok : TrainCheck.TooFar;
+            TrainCheck check = RangeRules.Check(LevelOf(lot), survivor);
+            return check == TrainCheck.Ok && !IsHeroNear(lot) ? TrainCheck.TooFar : check;
         }
 
         /// <summary>Тренировка: цена со склада, +1 меткость (сразу), следующая — через trainCooldownHours.</summary>

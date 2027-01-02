@@ -3189,6 +3189,24 @@ comic.raider_camp.3_1	EL HUMO SE DISIPÓ.\nÉL YA NO ESTABA.
 comic.raider_camp.4_1	NUESTRA GRANJA\nESTABA EN EL MAPA.
 comic.raider_camp.5_1	La granja no\nserá tuya.
 comic.raider_camp.6_1	VOLVERÁ.\nPERO YA ESTAREMOS LISTOS.
+comic.farm_attack.1_1	PISO −5. OCHO\nPEDÍA AYUDA.
+comic.farm_attack.2_1	LO OYÓ TODA\nLA COMARCA.
+comic.farm_attack.3_1	Y EL CAMINO PASABA\nPOR NUESTRA GRANJA.
+comic.farm_attack.3_2	¡Dejen todo!\n¡Al sótano!
+comic.farm_attack.4_1	LA CERCA AGUANTÓ\nDIEZ MINUTOS.
+comic.farm_attack.5_1	Silencio... Están\njusto encima.
+comic.farm_attack.6_1	POR LA MAÑANA LA GRANJA YA NO EXISTÍA.
+comic.farm_attack.6_2	¡Willy! ¡Estamos\nvivos! ¡Todos!
+comic.bunker_move.1_1	VIVÍAMOS JUNTO A UNA\nFOGATA, ENTRE LAS RUINAS.
+comic.bunker_move.1_2	Conozco un lugar. La puerta\ntiene un metro de grosor.
+comic.bunker_move.2_1	MOTOR. RUEDAS. CARROCERÍA.
+comic.bunker_move.2_2	¡Vamos, viejo,\narranca!
+comic.bunker_move.3_1	Volveremos.
+comic.bunker_move.4_1	HICIMOS VIAJES TODO\nEL DÍA. PRIMERO LOS\nNIÑOS, LUEGO EL RESTO.
+comic.bunker_move.5_1	¿Da miedo ahí dentro?
+comic.bunker_move.5_2	Daba. Ahora es\nnuestra casa.
+comic.bunker_move.6_1	CANTERA-4. PISO −1.\nPRIMERA NOCHE EN CASA.
+comic.bunker_move.6_2	Cinco cuartos. El\nresto lo cavaremos.
 ui.intro.next	Siguiente
 ui.intro.start	Empezar
 ui.intro.skip	Omitir
@@ -3478,9 +3496,9 @@ ui.furniture.craft	el taller trabaja un {0}% más rápido
 ui.furniture.count	colocado: {0} de {1}
 ui.interior.max_count	No hacen falta más: ya están colocados.
 ui.base.heating_label	{0} · {1}
-ui.bunker.hint	Arrastra para mover, pellizca o usa la rueda para acercar, doble toque para ver una sala de cerca, toca a una persona para saber quién es
+ui.bunker.hint	Arrastra para moverte, pellizca o usa la rueda para acercar, toca la roca para excavar y a una persona para saber quién es
 ui.bunker.all	Toda la base
-ui.bunker.three	Tres salas
+ui.bunker.three	Piso −1
 ui.bunker.rate	Fotogramas por segundo: {0}, peor momento {1}
 ui.bunker.waits	Espera el ascensor
 ui.bunker.rides	Va en el ascensor
@@ -3494,4 +3512,200 @@ ui.bunker.do.rest	Descansa
 ui.bunker.do.heal	Prepara vendas
 ui.bunker.do.dig	Remueve la tierra
 ui.bunker.do.water	Revisa el agua
+ui.bunker.room.command	Puesto de mando
+ui.bunker.room.water	Purificadora de agua
+ui.bunker.do.sort	Ordena cajas
+ui.bunker.do.map	Mira el mapa
+ui.bunker.do.pick	Pica la roca
+ui.bunker.to_dig	Va a excavar
+ui.bunker.dig.rock	Roca
+ui.bunker.dig.shaft_name	Hueco del ascensor
+ui.bunker.dig.shaft	Hueco del ascensor hasta el piso −{0}
+ui.bunker.dig.rock_hint	Excava aquí una sala nueva. Una persona tarda {0}.
+ui.bunker.dig.shaft_hint	Abre el piso −{0}. Hacen falta al menos {1} personas. Trabajo para una: {2}.
+ui.bunker.dig.far	No se puede llegar. Solo se excava junto a una sala abierta o al hueco.
+ui.bunker.dig.need_shaft	Primero excava el hueco hasta el piso −{0}.
+ui.bunker.dig.need_room	Primero excava una sala junto al ascensor en el piso −{0}.
+ui.bunker.dig.need_power	El piso −{0} necesita una sala de generadores de nivel {1}: sin luz no sirve.
+ui.bunker.dig.start	Excavar
+ui.bunker.dig.recall	Retirar
+ui.bunker.dig.left	Quedan {0}, {1}% listo
+ui.bunker.dig.now	Excavan: {0}
+ui.bunker.dig.crew_title	Quién va a excavar
+ui.bunker.dig.crew_hint	Hacen falta de {0} a {1} personas. Cuantas más y más fuertes, más rápido.
+ui.bunker.dig.advice	Recomendado: más fuerza
+ui.bunker.dig.value	Fuerza {0} · velocidad {1}%
+ui.bunker.dig.busy	Ya excava en otro sitio
+ui.bunker.dig.cannot	No va a excavar
+ui.bunker.dig.pick	Elegir
+ui.bunker.dig.picked	Va
+ui.bunker.dig.time	Tardarán {0}
+ui.bunker.dig.more	Elige gente. Faltan: {0}
+ui.bunker.dig.done	Sala excavada, ya se puede construir. La roca dio: {0}
+ui.bunker.dig.done_shaft	El hueco es más hondo, piso −{0} abierto. La roca dio: {1}
+ui.bunker.dig.help_title	Excavación
+ui.bunker.dig.help	<b>Para qué.</b> Cada sala nueva necesita sitio. El búnker crece a los lados y hacia abajo, hasta el piso −5.\n\n<b>Cómo.</b> Toca la roca junto a una sala abierta, luego «Excavar», y elige gente. Para una sala basta uno, para el hueco del ascensor, dos o tres.\n\n<b>Tiempo.</b> El trabajo sigue con el juego cerrado. Puedes retirar a la gente: lo excavado se queda.\n\n<b>Después.</b> Toca un sitio vacío y elige «Construir». La roca da algo de metal y piezas.
+ui.bunker.build.free	Sitio libre
+ui.bunker.build.free_hint	Aquí se puede construir una sala.
+ui.bunker.build.start	Construir
+ui.bunker.build.title	Qué construir
+ui.bunker.build.probe	Es una prueba sobre una copia de tu partida: la granja no cambia y el tiempo va {0} veces más rápido.
+ui.bunker.build.have	Ya hay: {0}
+ui.bunker.build.cost	{0} · {1} · energía {2}
+ui.bunker.build.one	Solo una por búnker
+ui.bunker.build.now	En obras: {0}
+ui.bunker.build.done	Construido: {0}
+ui.bunker.what.workshop	Aquí se hacen objetos, armas y munición.
+ui.bunker.what.garden	Comida todo el año, también en invierno.
+ui.bunker.what.water	Agua limpia para todos.
+ui.bunker.what.living	Camas: tres, seis en el nivel 2.
+ui.bunker.what.storage	Más sitio para las cosas.
+ui.bunker.room.generator	Sala de generadores
+ui.bunker.do.generator	Vigila el generador
+ui.bunker.what.generator	Da energía: cuanta más, más salas.
+ui.bunker.power	Energía: {0} de {1} en uso
+ui.bunker.power.short	Falta energía: necesita {0}, libre {1}. Construye o mejora generadores
+ui.bunker.power.uses	Consume energía: {0}
+ui.bunker.power.gives	Da energía: {0}
+ui.bunker.build.cost_gives	{0} · {1} · da energía {2}
+ui.bunker.build.near	La segunda solo junto a la primera
+ui.bunker.build.most	No se pueden construir más
+ui.bunker.build.hint	Energía libre: {0}. Las salas iguales contiguas se unen
+ui.bunker.build.help_title	Salas y energía
+ui.bunker.build.help	<b>Energía.</b> Cada sala consume parte de la energía; arriba a la izquierda se ve cuánta. Si falta, no puedes construir otra sala, pero las hechas no se apagan. Al principio basta el generador de emergencia, luego hace falta una sala de generadores.\n\n<b>Mejor juntas.</b> Las salas iguales y del mismo nivel contiguas se vuelven una: dos dan un 10% más, tres un 20%. No se unen a través del ascensor.\n\n<b>Mejoras.</b> Toca una sala y luego «Mejorar». Las unidas mejoran todas a la vez. Los generadores de nivel 2 abren el piso −4, los de nivel 3, el −5.\n\n<b>Comida y agua.</b> La hidroponía y la depuradora las acumulan solas, incluso en invierno y con el juego cerrado. Cuando salga un icono, toca la sala y todo irá al almacén. Una sala llena deja de producir.\n\n<b>Materiales.</b> La obra los toma del almacén y de la mochila. La lista de salas dice qué falta y dónde buscarlo.\n\n<b>Gente y objetos.</b> Toca una sala y luego «Gente»: con un trabajador rinde más. El taller y la enfermería tienen el botón «Fabricar»; toca la sala para recoger lo que esté listo.
+ui.bunker.work.people	Gente: {0} de {1}
+ui.bunker.work.bonus	trabajadores +{0}%
+ui.bunker.craft.open	Fabricar
+ui.bunker.craft.helper	Willy lo fabrica todo solo. {0} puede ayudar y hacerlo un {1}% más rápido: cierra esta ventana y toca «Gente».
+ui.bunker.craft.done	Listo: {0} ×{1}. Toca la sala para recogerlo
+ui.bunker.up.recipes	Recetas nuevas: {0}
+ui.bunker.dig.returns	trabaja en: {0}, luego volverá
+ui.bunker.do.make	Monta un objeto
+ui.bunker.do.lathe	Tornea una pieza
+ui.bunker.do.harvest	Recoge la cosecha
+ui.bunker.merge.have	Unidas {0}: {1}
+ui.bunker.merge.tip	Construye otra igual al lado y se unirán: {0}
+ui.bunker.merge.garden	+{0}% comida
+ui.bunker.merge.water	+{0}% agua
+ui.bunker.merge.storage	+{0}% espacio
+ui.bunker.merge.generator	+{0}% energía
+ui.bunker.merge.living	ánimo +{0} por comida
+ui.bunker.merge.workshop	dos encargos a la vez
+ui.bunker.merge.done	{0}: salas unidas, {1}
+ui.bunker.up.title	{0}, nivel {1}
+ui.bunker.up.start	Mejorar
+ui.bunker.up.window	Mejorar: {0}
+ui.bunker.up.levels	Nivel {0} → {1}
+ui.bunker.up.power	Energía en todo el búnker: {0} → {1}
+ui.bunker.up.garden	Más comida
+ui.bunker.up.water	Más agua
+ui.bunker.up.storage	Más sitio para las cosas
+ui.bunker.up.living	Camas por sala: 3 → 6
+ui.bunker.up.group	Mejoran a la vez todas las salas unidas: {0}
+ui.bunker.up.now	Mejorando: {0}
+ui.bunker.up.done	{0}: ahora nivel {1}
+ui.bunker.up.floor	Permite cavar el piso −{0}
+ui.bunker.merge.level	La sala igual de al lado tiene otro nivel. Iguálalos y se unirán
+ui.bunker.room.radio	Sala de radio
+ui.bunker.what.infirmary	Cura a Willy y a los heridos; aquí se hacen botiquines.
+ui.bunker.what.range	Enseña a la gente a disparar bien.
+ui.bunker.what.radio	Llama a gente y capta señales.
+ui.bunker.what.trade	Aquí viene el comerciante. Sin el puesto no bajará al búnker.
+ui.bunker.up.infirmary	Los heridos se recuperan antes
+ui.bunker.up.range	Enseña aún mejor puntería
+ui.bunker.up.radio	Más gente y más señales
+ui.bunker.up.trade	El comerciante vendrá aún más a menudo, con más trueques
+ui.bunker.merge.infirmary	más heridos a la vez
+ui.bunker.merge.range	aprenden dos a la vez
+ui.bunker.do.ward	Visita a los heridos
+ui.bunker.do.aim	Aprende a disparar bien
+ui.bunker.do.aim_look	Cuenta los aciertos
+ui.bunker.do.radio	Escucha la radio
+ui.bunker.do.listen	Espera noticias por radio
+ui.bunker.do.trade	Ordena la mercancía
+ui.bunker.do.buy	Mira qué puede cambiar
+ui.bunker.up.top	nivel máximo
+ui.bunker.stock	Almacén: {0} · comida {1} · agua {2}
+ui.bunker.yield.now	{0}: {1} por hora · listo {2} de {3}
+ui.bunker.yield.store	Espacio en todos los almacenes: objetos {0}, comida {1}, agua {2}, munición {3}
+ui.bunker.up.yield	{0} por hora: {1} → {2}
+ui.bunker.up.store	Espacio para objetos en todo el búnker: {0} → {1}
+ui.bunker.cancel.start	Cancelar
+ui.bunker.cancel.title	¿Cancelar la obra?
+ui.bunker.cancel.text	Recuperarás todo lo gastado: {0}. El tiempo de obra se pierde.
+ui.bunker.probe.supply	Añadir material
+ui.bunker.probe.again	Empezar de nuevo
+ui.bunker.probe.sure	¿Seguro? Toca otra vez
+ui.trader.here_bunker	El comerciante está en el mostrador. Se va en {0}.
+ui.bunker.care.open	Heridos: {0}
+ui.bunker.care.title	Heridos
+ui.bunker.care.hint	Camas: {0}. En la cama se recuperan {1} veces más rápido. Ocupan solos la que esté libre.
+ui.bunker.care.free	Camas libres: {0}. No hay heridos
+ui.bunker.care.taken	Camas: {0} de {1} ocupadas. Primero se levantará {2}, en {3}
+ui.bunker.care.hero	Willy
+ui.bunker.care.hero_fine	Está sano, no hace falta curarlo
+ui.bunker.care.heal	Curar
+ui.bunker.care.healed	{0}: otra vez en pie
+ui.bunker.care.lies	en la Enfermería {0} más
+ui.bunker.care.waits	con herida, descansa sin cama {0} más
+ui.bunker.range.title	A quién enseñar
+ui.bunker.range.hint	La clase dura {0} y cuesta: {1}. Luego, puntería +1. La misma persona puede repetir en {2} h.
+ui.bunker.range.why	dispara peor que otros y ahora no tiene tarea
+ui.bunker.range.returns	{0}. Volverá allí después de la clase
+ui.bunker.range.teach	Enseñar
+ui.bunker.range.grandpa	El abuelo ya disparó lo suyo, no entrena
+ui.bunker.range.top	Este campo enseña puntería solo hasta {0}
+ui.bunker.range.rest	Ya tuvo clase, la próxima en {0}
+ui.bunker.range.busy	Ya entrena en el campo de tiro
+ui.bunker.range.learns	aprende a disparar, quedan {0}
+ui.bunker.range.idle	Ahora nadie entrena. Enseña puntería hasta {0}
+ui.bunker.range.now	{0}: puntería {1} → {2}, quedan {3}
+ui.bunker.range.full	El campo está lleno, espera a que acabe la clase
+ui.bunker.range.done	{0}: fin de la clase, la puntería ahora es {1}
+ui.bunker.trade.open	Comerciar
+ui.bunker.trade.arrived	Llegó el comerciante, se va en {0}. Toca el puesto comercial
+ui.bunker.trade.comes	El comerciante ya está en el búnker, va hacia el mostrador. Se va en {0}.
+ui.bunker.up.beds	Camas: {0} → {1}. Recuperación: ×{2} → ×{3}
+ui.bunker.up.aim	Enseña puntería: hasta {0} → hasta {1}
+ui.bunker.probe.wound	Herir a dos
+ui.bunker.do.lie	Guarda cama
+ui.bunker.help.infirmary	<b>Para qué.</b> Un herido no trabaja hasta recuperarse. En una cama de la Enfermería se pone en pie antes.\n\n<b>Cómo.</b> Los heridos se acuestan solos. Si faltan camas, los demás descansan y esperan su turno. El botón «Heridos» dice quién guarda cama y cuánto le queda.\n\n<b>Willy.</b> ¿Volvió herido de una incursión? Abre «Heridos» y pulsa «Curar»: su salud se llena al instante. Hace falta tela.\n\n<b>Más camas.</b> Mejora la Enfermería o construye otra al lado.
+ui.bunker.help.range	<b>Para qué.</b> Los guardias con buena puntería frenan mejor a la horda nocturna.\n\n<b>Cómo.</b> Pulsa «Enseñar» y elige a alguien. La clase sigue con el juego cerrado. Después su puntería sube 1 y vuelve a su trabajo.\n\n<b>Precio.</b> Cada clase gasta munición y madera. Cada persona entrena una vez al día.\n\n<b>Más adelante.</b> Cuanto mayor es el nivel del campo, mejor puntería enseña. Construye otro al lado y podrán entrenar dos a la vez.
+ui.bunker.help.trade	<b>Para qué.</b> El comerciante cambia lo que te sobra por lo que necesitas.\n\n<b>Cómo.</b> Viene solo, por la puerta blindada y el ascensor. Mientras está en el mostrador, hay un letrero sobre el puesto. Tócalo a él o pulsa «Comerciar». Solo se paga con cosas del almacén.\n\n<b>Cuándo.</b> La tarjeta del puesto dice cuánto falta. Si no llegas a tiempo, volverá.\n\n<b>Más adelante.</b> Mejora el puesto: vendrá más a menudo y traerá más.
+ui.bunker.air.open	Radio
+ui.bunker.air.hint	Llama a la gente, responde a las señales y decide quién entra. Camas libres: {0}.
+ui.bunker.air.no_beds	No hay camas libres, no puede entrar nadie más. Construye o mejora un dormitorio.
+ui.bunker.air.cast	Emisión
+ui.bunker.air.price	Combustible: {0} por {1} h en el aire · en el almacén: {2}
+ui.bunker.air.on	Encender
+ui.bunker.air.off	Apagar
+ui.bunker.air.signals	Señales
+ui.bunker.air.answer	Responder
+ui.bunker.air.listen	Escuchar
+ui.bunker.air.door	En la puerta blindada
+ui.bunker.air.nobody	Nadie. Enciende la emisión y la gente nos encontrará.
+ui.bunker.air.guest	{0} · espera {1} más
+ui.bunker.air.signal	Señal captada: «{0}»
+ui.bunker.air.quiet	Silencio. Próxima señal en unos {0}
+ui.bunker.air.calls	Llamamos a la gente, respuesta en {0}
+ui.bunker.air.silent	La emisión está apagada
+ui.bunker.air.here	¡Señal!
+ui.bunker.air.at_door	¡Hay alguien en la puerta!
+ui.bunker.air.came	{0} espera en la puerta blindada. Decide en la sala de radio
+ui.bunker.air.caught	La sala de radio captó una señal: «{0}»
+ui.bunker.air.stopped	Se acabó el combustible, la emisión se apagó
+ui.bunker.air.waits	Espera a que le abran
+ui.bunker.air.grandpa	escucha la radio, llegan más señales
+ui.bunker.up.air	Probabilidad de que alguien acuda: {0}% → {1}%. Señales más variadas
+ui.bunker.sleep.room	Camas aquí: {0} · en todo el búnker: {1} para {2} personas
+ui.bunker.sleep.mats	Duermen en colchones: {0}. Necesitan camas
+ui.bunker.sleep.free	Caben más personas: {0}
+ui.bunker.sleep.left	{0} deja el búnker: aquí se vive mal
+ui.bunker.folk	{0} · personas {1}, camas {2} · comida para {3}, agua para {4}
+ui.bunker.do.sleep	Durmiendo
+ui.bunker.do.mat	Duerme en un colchón
+ui.bunker.probe.night	Que sea de noche
+ui.bunker.probe.morning	Que sea de día
+ui.bunker.help.radio	<b>Para qué.</b> La sala de radio llama a la gente y capta señales de auxilio, caravanas y escondites.\n\n<b>Emisión.</b> Pulsa «Radio» y enciéndela. Gasta combustible, pero la gente viene a la puerta blindada. Para entrar hace falta una cama libre. Las visitas no esperan mucho.\n\n<b>Señales.</b> Llegan solas. Si respondes a tiempo, la persona que elijas sube y luego vuelve con botín. A veces, con una herida.\n\n<b>El abuelo.</b> Cuando no tiene trabajo, escucha la radio y llegan más señales.
+ui.bunker.help.living	<b>Para qué.</b> De noche todos duermen y cada persona necesita su cama. Puedes acoger a tanta gente como camas haya. En el búnker caben treinta como máximo.\n\n<b>Si falta cama.</b> Esa persona duerme en un colchón en el suelo y está de peor ánimo.\n\n<b>Cómo mejorar.</b> En el nivel dos hay literas, el doble de plazas. Los dormitorios contiguos se unen: las mismas camas, pero el ánimo sube más rápido.\n\n<b>Comida y agua.</b> La gente come sola, del almacén. Si falta comida o agua, el ánimo baja y alguien puede irse.
 ui.bunker.do.plan	Piensa qué construir aquí

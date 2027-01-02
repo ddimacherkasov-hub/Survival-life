@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SurvivalLife.Items;
+using SurvivalLife.Save;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -83,6 +84,31 @@ namespace SurvivalLife.Camp
 
         /// <summary>Бонус вещи (null — нет строки).</summary>
         public SurvivorGearBonus GearFor(ItemData item) => item == null ? null : gear.Find(g => g.item == item);
+
+        /// <summary>Сколько стату добавляют вещи на человеке.</summary>
+        public int GearBonus(SurvivorState survivor, SurvivorStat stat)
+        {
+            int bonus = 0;
+            ItemDatabase items = GameSession.Instance.Items;
+            if (survivor?.gear == null || items == null || stat == SurvivorStat.None)
+            {
+                return 0;
+            }
+            foreach (string id in survivor.gear)
+            {
+                SurvivorGearBonus row = GearFor(items.GetById(id));
+                if (row != null && row.stat == stat)
+                {
+                    bonus += row.bonus;
+                }
+            }
+            return bonus;
+        }
+
+        public int StatWithGear(SurvivorState survivor, SurvivorStat stat) => survivor == null ? 0 : survivor.GetStat(stat) + GearBonus(survivor, stat);
+
+        /// <summary>Ускорение от одного работника (0.3 = +30%).</summary>
+        public float WorkerBonus(SurvivorState survivor, SurvivorStat stat) => workBonusBase + workBonusPerStat * StatWithGear(survivor, stat);
 
         [Header("Статы новичка (1..10)")]
         [Range(1, 10)] public int statMin = 1;

@@ -16,6 +16,8 @@ namespace SurvivalLife.Camp
     {
         [SerializeField] private CampController camp;
         [SerializeField] private SurvivorSettings settings;
+        [Tooltip("Бункер вместо лагеря: вместо вышки рубка связи, кровати в жилых отсеках")]
+        [SerializeField] private BunkerWork bunker;
         [Tooltip("Как часто проверять расписание еды (секунды реального времени)")]
         [SerializeField] private float checkInterval = 5f;
 
@@ -29,11 +31,13 @@ namespace SurvivalLife.Camp
 
         private GameSession Session => GameSession.Instance;
         private CampState State => Session.Camp;
+        private float Faster => bunker != null ? bunker.Hurry : 1f; // проба бункера: часы спешат
+        private long MealTicks => (long)(settings.mealIntervalHours * TimeSpan.TicksPerHour / Faster);
 
         public SurvivorSettings Settings => settings;
         public IReadOnlyList<SurvivorState> Survivors => State.survivors;
-        public int Beds => camp != null ? camp.BedCapacity : State.bedCapacity;
-        public int FreeBeds => Mathf.Max(0, Beds - State.SurvivorsInBeds);
+        public int Beds => bunker != null ? bunker.SleepPlaces : camp != null ? camp.BedCapacity : State.bedCapacity;
+        public int FreeBeds => bunker != null ? bunker.FreeBeds : Mathf.Max(0, Beds - State.SurvivorsInBeds);
         public int Pending => State.pendingSurvivors;
         public int MaxPending => settings != null ? settings.maxPendingSurvivors : 3;
 
@@ -84,6 +88,10 @@ namespace SurvivalLife.Camp
         /// <summary>Ждущие у ворот (спасённые в рейде) заселяются, пока есть свободные кровати.</summary>
         public void AdmitPending()
         {
+            if (bunker != null && bunker.ForShow)
+            {
+                return;
+            }
             bool changed = false;
             while (State.pendingSurvivors > 0 && FreeBeds > 0)
             {
@@ -172,12 +180,12 @@ namespace SurvivalLife.Camp
         /// </summary>
         public void ProcessMeals()
         {
-            if (settings == null || State.survivors.Count == 0)
+            if (settings == null || State.survivors.Count == 0 || bunker != null && bunker.ForShow)
             {
                 return;
             }
             long now = DateTime.UtcNow.Ticks;
-            long interval = (long)(settings.mealIntervalHours * TimeSpan.TicksPerHour);
+            long interval = MealTicks;
             bool changed = false;
 
             // Все едят по своему расписанию; при нехватке первым ест тот, чья очередь раньше
@@ -196,7 +204,7 @@ namespace SurvivalLife.Camp
             }
 
             // Недовольные и уход
-            long leaveAfter = (long)(settings.leaveAfterHours * TimeSpan.TicksPerHour);
+            long leaveAfter = (long)(settings.leaveAfterHours * TimeSpan.TicksPerHour / Faster);
             for (int i = State.survivors.Count - 1; i >= 0; i--)
             {
                 SurvivorState survivor = State.survivors[i];
@@ -222,6 +230,10 @@ namespace SurvivalLife.Camp
                         camp.ClearJob(survivor); // производство досчитывается по старой скорости
                         camp.ReturnGear(survivor); // вещи остаются на складе
                         survivor.job = string.Empty; // с вылазки тоже не вернётся
+                    }
+                    if (bunker != null)
+                    {
+                        bunker.Forget(survivor);
                     }
                     State.survivors.RemoveAt(i);
                     changed = true;
@@ -253,7 +265,8 @@ namespace SurvivalLife.Camp
             }
             if (fed && watered)
             {
-                delta += settings.moodFed + (camp != null ? camp.FurnitureMoodPerMeal : 0f); // уют: стол, печь
+                delta += settings.moodFed + (camp != null ? camp.FurnitureMoodPerMeal : 0f) // уют: стол, печь
+                    + (bunker != null ? bunker.SleepMood(survivor) : 0f); // как спалось: большая спальня или матрас
             }
             if (!fed)
             {
@@ -345,7 +358,7 @@ namespace SurvivalLife.Camp
             return Localization.Loc.Get(survivor.HasJob ? "ui.survivors.has_job" : "ui.survivors.no_job");
         }
 
-        private static string InjuredText(SurvivorState survivor) => UI.UiFormat.Warning(Localization.Loc.Format("ui.survivors.injured",
+        public static string InjuredText(SurvivorState survivor) => UI.UiFormat.Warning(Localization.Loc.Format("ui.survivors.injured",
             UI.UiFormat.Time((float)TimeSpan.FromTicks(survivor.injuredUntilUtcTicks - DateTime.UtcNow.Ticks).TotalSeconds)));
 
         public bool IsUnhappy(SurvivorState survivor) => settings != null && survivor.mood < settings.leaveMoodThreshold;
@@ -357,8 +370,8 @@ namespace SurvivalLife.Camp
             {
                 return 0f;
             }
-            long next = survivor.lastMealUtcTicks + (long)(settings.mealIntervalHours * TimeSpan.TicksPerHour);
-            return Mathf.Max(0f, (float)((next - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+            long next = survivor.lastMealUtcTicks + MealTicks;
+            return Mathf.Max(0f, (float)((next - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond)) * Faster;
         }
 
         /// <summary>Через сколько часов недовольный уйдёт (если ничего не изменится).</summary>
@@ -368,7 +381,7 @@ namespace SurvivalLife.Camp
             {
                 return -1f;
             }
-            double passed = (DateTime.UtcNow.Ticks - survivor.lowMoodSinceUtcTicks) / (double)TimeSpan.TicksPerHour;
+            double passed = (DateTime.UtcNow.Ticks - survivor.lowMoodSinceUtcTicks) / (double)TimeSpan.TicksPerHour * Faster;
             return Mathf.Max(0f, settings.leaveAfterHours - (float)passed);
         }
 
@@ -426,6 +439,8 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
+        public void SetBunkerInEditor(BunkerWork work) => bunker = work;
+
         public void SetupInEditor(CampController controller, SurvivorSettings survivorSettings)
         {
             camp = controller;

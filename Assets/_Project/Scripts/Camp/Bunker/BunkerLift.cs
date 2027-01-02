@@ -21,6 +21,7 @@ namespace SurvivalLife.Camp
 
         private readonly BunkerWalker[] seats = new BunkerWalker[Seats];
         private readonly List<int> calls = new List<int>();
+        private readonly List<(BunkerWalker who, int floor, float side)> line = new List<(BunkerWalker, int, float)>();
         private int floor = 1, goal = 1;
         private float leaveAt, pace;
 
@@ -38,6 +39,25 @@ namespace SurvivalLife.Camp
                 calls.Add(number);
             }
         }
+
+        /// <summary>Которым стоит в очереди на этом этаже со своей стороны; ещё не встал — каким станет.</summary>
+        public int Turn(BunkerWalker who, int number, float side)
+        {
+            int ahead = 0;
+            foreach ((BunkerWalker other, int floorOf, float sideOf) in line)
+            {
+                if (other == who)
+                {
+                    return ahead;
+                }
+                ahead += floorOf == number && sideOf == side ? 1 : 0;
+            }
+            return ahead;
+        }
+
+        public void Join(BunkerWalker who, int number, float side) => line.Add((who, number, side));
+
+        public void Quit(BunkerWalker who) => line.RemoveAll(l => l.who == who);
 
         /// <summary>Занять место в кабине; −1 — кабина не здесь или полна.</summary>
         public int Board(BunkerWalker who, int number)
@@ -67,6 +87,7 @@ namespace SurvivalLife.Camp
 
         public void Leave(BunkerWalker who)
         {
+            Quit(who);
             int seat = System.Array.IndexOf(seats, who);
             if (seat >= 0)
             {

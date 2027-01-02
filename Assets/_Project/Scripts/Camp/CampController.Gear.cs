@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SurvivalLife.Items;
+using SurvivalLife.Save;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -178,41 +179,29 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Выживший уходит из лагеря: вещи остаются на складе (сколько поместится).</summary>
-        public void ReturnGear(SurvivorState survivor)
+        public void ReturnGear(SurvivorState survivor) => GearToStash(survivor);
+
+        /// <summary>То же без лагеря: из бункера люди тоже уходят.</summary>
+        public static void GearToStash(SurvivorState survivor)
         {
+            GameSession session = GameSession.Instance;
             if (survivor?.gear == null)
             {
                 return;
             }
             foreach (string id in survivor.gear)
             {
-                ItemData item = Session.Items != null ? Session.Items.GetById(id) : null;
+                ItemData item = session.Items != null ? session.Items.GetById(id) : null;
                 if (item != null)
                 {
-                    Session.AddToStash(item, 1);
+                    session.AddToStash(item, 1);
                 }
             }
             survivor.gear.Clear();
         }
 
         /// <summary>Сколько стату добавляют вещи.</summary>
-        public int GearBonus(SurvivorState survivor, SurvivorStat stat)
-        {
-            int bonus = 0;
-            if (survivor?.gear == null || survivorSettings == null || stat == SurvivorStat.None)
-            {
-                return 0;
-            }
-            foreach (string id in survivor.gear)
-            {
-                SurvivorGearBonus row = survivorSettings.GearFor(Session.Items != null ? Session.Items.GetById(id) : null);
-                if (row != null && row.stat == stat)
-                {
-                    bonus += row.bonus;
-                }
-            }
-            return bonus;
-        }
+        public int GearBonus(SurvivorState survivor, SurvivorStat stat) => survivorSettings != null ? survivorSettings.GearBonus(survivor, stat) : 0;
 
         /// <summary>Стат с вещами — им считаются работа и охрана.</summary>
         public int StatWithGear(SurvivorState survivor, SurvivorStat stat) =>

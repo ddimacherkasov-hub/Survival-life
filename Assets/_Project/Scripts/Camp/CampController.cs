@@ -397,63 +397,26 @@ namespace SurvivalLife.Camp
         public CraftInfo GetCraft(BuildingLot lot)
         {
             LotState state = GetState(lot);
-            if (state == null || !state.HasCraft || lot.IsEmpty)
-            {
-                return default;
-            }
-            CraftRecipe recipe = lot.Building.GetRecipe(state.craftRecipeId);
-            if (recipe == null)
-            {
-                return default;
-            }
-            float remaining = state.CraftRemainingSeconds(DateTime.UtcNow);
-            return new CraftInfo
-            {
-                Recipe = recipe,
-                Count = state.craftCount,
-                RemainingSeconds = remaining,
-                Progress = state.craftDurationSeconds > 0f ? 1f - remaining / state.craftDurationSeconds : 1f,
-            };
+            return state == null || lot.IsEmpty ? default : CraftRules.Info(state, lot.Building);
         }
 
         /// <summary>Можно ли начать крафт: постройка достроена до нужного уровня, свободна, хватает ресурсов (без проверки расстояния).</summary>
         public BuildCheckResult CanCraft(BuildingLot lot, CraftRecipe recipe)
         {
-            if (lot == null || lot.IsEmpty || recipe == null || !lot.Building.recipes.Contains(recipe))
+            if (lot == null || lot.IsEmpty)
             {
                 return new BuildCheckResult(BuildCheck.WrongLot);
             }
-            if (lot.Level < recipe.minLevel)
-            {
-                return new BuildCheckResult(BuildCheck.Requirement,
-                    new BuildingRequirement { building = lot.Building, level = recipe.minLevel });
-            }
-            if (recipe.needsEngineer && !NoraAtHome.IsHere)
-            {
-                return new BuildCheckResult(BuildCheck.EngineerNeeded);
-            }
             LotState state = GetState(lot);
-            if (lot.IsConstructing || (state != null && state.HasCraft))
-            {
-                return new BuildCheckResult(BuildCheck.LotBusy);
-            }
-            if (!Session.HasForCamp(recipe.cost) || (recipe.upgradeFrom != null && Session.CountOwned(recipe.upgradeFrom) <= 0))
-            {
-                return new BuildCheckResult(BuildCheck.NotEnoughResources);
-            }
-            return new BuildCheckResult(BuildCheck.Ok);
+            return CraftRules.Check(lot.Building, lot.Level, lot.IsConstructing || (state != null && state.HasCraft), recipe);
         }
 
         /// <summary>Начать крафт: списать цену со склада (улучшение забирает и саму вещь), запустить таймер (реальное время).</summary>
         public bool TryCraft(BuildingLot lot, CraftRecipe recipe)
         {
-            if (!IsHeroNear(lot) || !CanCraft(lot, recipe).Ok || !Session.TryPayForCamp(recipe.cost))
+            if (!IsHeroNear(lot) || !CanCraft(lot, recipe).Ok || !CraftRules.Pay(recipe))
             {
                 return false;
-            }
-            if (recipe.upgradeFrom != null)
-            {
-                Session.TakeForUpgrade(recipe.upgradeFrom);
             }
             LotState state = State.GetOrCreate(lot.Id);
             float seconds = CraftTime(lot, recipe); // скорость — по работникам на момент запуска
@@ -467,61 +430,21 @@ namespace SurvivalLife.Camp
             return true;
         }
 
-        /// <summary>Улучшенную вещь герой сразу надевает, если это место у него пустое. Обычный крафт идёт на склад.</summary>
-        public bool WearsCraft(CraftInfo info) =>
-            info.Active && info.Recipe.upgradeFrom != null && Session.CanWearNow(info.Recipe.output);
-
-        /// <summary>
-        /// Есть куда забрать готовое: на героя или на склад. Когда получаем две вещи сразу (разборка оружия), на складе
-        /// должно хватить места для обеих: частями их не отдаём.
-        /// </summary>
-        public bool HasRoomForCraft(CraftInfo info)
-        {
-            if (!info.Active)
-            {
-                return false;
-            }
-            return info.Recipe.HasExtra
-                ? Session.Fits(new[] { new ItemStack(info.Recipe.output, info.Count), info.Recipe.extraOutput })
-                : WearsCraft(info) || Session.FreeFor(info.Recipe.output) > 0;
-        }
+        public bool HasRoomForCraft(CraftInfo info) => CraftRules.HasRoom(info);
 
         /// <summary>Забрать готовое на склад, сколько влезет (улучшенное — на героя). Возвращает, сколько забрали.</summary>
         public int CollectCraft(BuildingLot lot)
         {
-            CraftInfo info = GetCraft(lot);
-            if (!IsHeroNear(lot) || !info.Ready || !HasRoomForCraft(info))
-            {
-                return 0;
-            }
             LotState state = GetState(lot);
-            int added;
-            if (WearsCraft(info))
-            {
-                Session.Wear(info.Recipe.output);
-                added = 1;
-            }
-            else
-            {
-                added = Session.AddToStash(info.Recipe.output, info.Count);
-            }
+            int added = IsHeroNear(lot) ? CraftRules.Take(state, GetCraft(lot)) : 0;
             if (added <= 0)
             {
                 return 0;
             }
-            state.craftCount -= added;
-            Session.AddStat(GameSession.StatCrafted, added, false);
-            if (info.Recipe.HasExtra)
+            if (!state.HasCraft)
             {
-                Session.AddToStash(info.Recipe.extraOutput.item, info.Recipe.extraOutput.count);
-            }
-            if (state.craftCount <= 0)
-            {
-                Session.AddStat(GameSession.StatCraftBatches, 1, false);
-                state.ClearCraft();
                 readyCrafts.Remove(lot.Id);
             }
-            Debug.Log($"[Camp] Забрано из крафта: {info.Recipe.output.id} ×{added} с {lot.Id}");
             ShowLot(lot);
             LotChanged?.Invoke(lot);
             Session.Save();
@@ -1343,8 +1266,11 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Сколько даёт за час без сезона. Одна формула для окна и для самого производства, чтобы не разошлись.</summary>
-        private float HarvestRate(BuildingLevel level, float work) => level.producedPerHour * (1f + work) * (1f + ManagerFoodBonus(level.producedItem)) *
-            (1f + CourseBonus(SettlementCourse.Harvest)) * (level.producedItem != null && level.producedItem.id == WaterId ? 1f + LastingGifts.Value(LastingGifts.RiverPump) : 1f);
+        private float HarvestRate(BuildingLevel level, float work) => HarvestRate(level, work, ManagerFoodBonus(level.producedItem), CourseBonus(SettlementCourse.Harvest));
+
+        /// <summary>Та же формула для комнат бункера: прибавки управляющего и курса передаёт тот, кто их знает.</summary>
+        public static float HarvestRate(BuildingLevel level, float work, float manager, float course) => level.producedPerHour * (1f + work) * (1f + manager) *
+            (1f + course) * (level.producedItem != null && level.producedItem.id == WaterId ? 1f + LastingGifts.Value(LastingGifts.RiverPump) : 1f);
 
         private const string WaterId = "water"; // «Речной насос» Ирэн качает только воду
 
@@ -1415,11 +1341,7 @@ namespace SurvivalLife.Camp
         /// <summary>Ускорение от одного работника (0.3 = +30%).</summary>
         public float WorkerBonus(SurvivorState survivor, SurvivorStat stat)
         {
-            if (survivorSettings == null || survivor == null)
-            {
-                return 0f;
-            }
-            return survivorSettings.workBonusBase + survivorSettings.workBonusPerStat * StatWithGear(survivor, stat);
+            return survivorSettings == null || survivor == null ? 0f : survivorSettings.WorkerBonus(survivor, stat);
         }
 
         /// <summary>Суммарное ускорение постройки от работников (0.5 = +50%).</summary>

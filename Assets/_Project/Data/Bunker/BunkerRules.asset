@@ -1,0 +1,187 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 707b97104b914cf1a0a1cbd6e32ba052, type: 3}
+  m_Name: BunkerRules
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Camp.BunkerRules
+  firstMinutes: 30
+  growth: 1.15
+  mostMinutes: 720
+  ready: 6
+  shaftMinutes: 90
+  shaftCrew: 2
+  mostCrew: 3
+  crewShare:
+  - 1
+  - 0.8
+  - 0.65
+  perStrength: 0.06
+  floorPower: 00000000000000000200000003000000i
+  rockLoot:
+  - item: metal
+    count: 4
+  - item: parts
+    count: 1
+  rooms:
+  - kind: generator
+    building: {fileID: 11400000, guid: 8e7dc12874e794e4699345a7100ecbc6, type: 2}
+    minutes: 30
+    max: 0
+    power: 0
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: metal
+      count: 40
+    - item: parts
+      count: 20
+  - kind: workshop
+    building: {fileID: 11400000, guid: af60594a3da78f94fabc329b631c6c44, type: 2}
+    minutes: 30
+    max: 2
+    power: 3
+    nextToTwin: 1
+    given: 0
+    cost:
+    - item: wood
+      count: 30
+    - item: metal
+      count: 30
+    - item: parts
+      count: 15
+  - kind: garden
+    building: {fileID: 11400000, guid: 341b74bc512614d4eb4498a75885b0ed, type: 2}
+    minutes: 20
+    max: 0
+    power: 2
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: wood
+      count: 30
+    - item: metal
+      count: 20
+    - item: parts
+      count: 5
+  - kind: water
+    building: {fileID: 11400000, guid: 6bc945d8787086f48b327097ff46450d, type: 2}
+    minutes: 20
+    max: 0
+    power: 2
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: metal
+      count: 30
+    - item: parts
+      count: 10
+  - kind: living
+    building: {fileID: 0}
+    minutes: 25
+    max: 0
+    power: 1
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: wood
+      count: 40
+    - item: cloth
+      count: 20
+  - kind: storage
+    building: {fileID: 11400000, guid: 8dbd9787a58c95440a43f752c54987b9, type: 2}
+    minutes: 15
+    max: 0
+    power: 1
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: wood
+      count: 30
+    - item: metal
+      count: 20
+  - kind: command
+    building: {fileID: 11400000, guid: cf4c9f3c0294b5345be0555db46c945f, type: 2}
+    minutes: 1
+    max: 1
+    power: 1
+    nextToTwin: 0
+    given: 1
+    cost: []
+  - kind: infirmary
+    building: {fileID: 11400000, guid: ee6f8feb1f8302e4888c64482bf78495, type: 2}
+    minutes: 25
+    max: 2
+    power: 2
+    nextToTwin: 1
+    given: 0
+    cost:
+    - item: wood
+      count: 20
+    - item: cloth
+      count: 20
+    - item: parts
+      count: 5
+  - kind: range
+    building: {fileID: 11400000, guid: 901000dc385c33644919538313104bda, type: 2}
+    minutes: 20
+    max: 2
+    power: 2
+    nextToTwin: 1
+    given: 0
+    cost:
+    - item: wood
+      count: 30
+    - item: metal
+      count: 20
+  - kind: radio
+    building: {fileID: 11400000, guid: 067b1edc9e0d4d8408d7d093150ba96d, type: 2}
+    minutes: 30
+    max: 1
+    power: 2
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: metal
+      count: 30
+    - item: parts
+      count: 20
+  - kind: trade
+    building: {fileID: 11400000, guid: 10cd4fde84d6bbf43a62f4a36348f846, type: 2}
+    minutes: 25
+    max: 1
+    power: 1
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: wood
+      count: 40
+    - item: metal
+      count: 20
+    - item: cloth
+      count: 10
+  levelPrice:
+  - 1
+  - 1.5
+  - 2
+  - 3
+  lessonMinutes: 60
+  mostPeople: 30
+  bedroomMood:
+  - 0
+  - 2
+  - 4
+  matMood: 3
+  emergency: 10
+  generator: 080000000c00000010000000i
+  merge:
+  - 0
+  - 0.1
+  - 0.2
