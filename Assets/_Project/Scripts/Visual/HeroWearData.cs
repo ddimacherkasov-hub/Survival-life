@@ -19,6 +19,7 @@ namespace SurvivalLife.Visual
             [Tooltip("Какие треугольники тела не видны под вещью")] public int[] hidden = new int[0];
             [Tooltip("Какие точки тела втянуть и насколько")] public int[] index = new int[0];
             public Vector3[] shift = new Vector3[0];
+            [Tooltip("На сколько метров вещь толще одежды на спине: настолько дальше висит оружие за спиной")] public float back;
         }
 
         [Tooltip("Тело героя целиком, порядок точек и треугольников как у модели")] public Mesh body;

@@ -319,6 +319,8 @@ namespace SurvivalLife.EditorTools
             return mesh;
         }
 
+        private const float VestBack = .05f; // жилет толще куртки на спине
+
         private static void BuildWear()
         {
             var data = Asset<HeroWearData>("Assets/_Project/Resources/HeroWear.asset");
@@ -333,6 +335,7 @@ namespace SurvivalLife.EditorTools
                 {
                     item = row.item, wear = Wear("wear_" + row.slot), material = HeroMaterial("M_Wear_" + row.slot, "wear_" + row.slot, 1024),
                     hidden = under.hidden, index = under.index, shift = under.shift,
+                    back = row.slot == "top" ? VestBack : 0f,
                 };
             });
             EditorUtility.SetDirty(data);

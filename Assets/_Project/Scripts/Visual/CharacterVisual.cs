@@ -52,6 +52,9 @@ namespace SurvivalLife.Visual
         private Transform held;
         private MagazineSwap magazine; // съёмный магазин «Гвоздя»
         private HeroWear wear; // броня на герое
+
+        /// <summary>Насколько броня толще обычной одежды на спине, в метрах.</summary>
+        public float BackGap => wear ? wear.Back : 0f;
         private HeroHands hands; // новые кисти героя, у остальных людей нет
         private DrumSpin drum; // барабан гранатомёта, у остальных стволов нет
         private Transform heldLeft;

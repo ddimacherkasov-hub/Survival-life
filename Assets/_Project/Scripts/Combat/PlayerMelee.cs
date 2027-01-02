@@ -634,7 +634,7 @@ namespace SurvivalLife.Combat
                 front = Vector3.Slerp(front, Vector3.Cross(across, up).normalized, swing);
             }
             Quaternion back = Quaternion.LookRotation(Vector3.ProjectOnPlane(front, up), up);
-            model.SetPositionAndRotation(chest.position + back * weapon.backPosition, back * Quaternion.Euler(weapon.backRotation));
+            model.SetPositionAndRotation(chest.position + back * (weapon.backPosition + Vector3.back * visual.BackGap), back * Quaternion.Euler(weapon.backRotation));
         }
     }
 }

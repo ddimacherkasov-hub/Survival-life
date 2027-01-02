@@ -20,6 +20,8 @@ namespace SurvivalLife.Visual
         /// <summary>Тело под нынешней бронёй: целиком и без кистей.</summary>
         public Mesh Whole { get; private set; }
         public Mesh NoHands { get; private set; }
+        /// <summary>На сколько метров отодвинуть оружие за спиной, чтобы оно не тонуло в толстом жилете.</summary>
+        public float Back { get; private set; }
 
         public static HeroWear On(Animator animator, CharacterSkin skin)
         {
@@ -77,8 +79,10 @@ namespace SurvivalLife.Visual
             Vector3[] points = data.body.vertices;
             int[] all = data.body.triangles;
             var hidden = new bool[all.Length / 3];
+            Back = 0f;
             foreach (HeroWearData.Piece piece in worn.Keys)
             {
+                Back = Mathf.Max(Back, piece.back);
                 foreach (int i in piece.hidden) hidden[i] = true;
                 for (int i = 0; i < piece.index.Length; i++) points[piece.index[i]] += piece.shift[i];
             }
