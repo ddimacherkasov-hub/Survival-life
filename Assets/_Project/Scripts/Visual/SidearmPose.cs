@@ -83,6 +83,15 @@ namespace SurvivalLife.Visual
             body.sharedMesh = relaxedMesh;
         }
 
+        /// <summary>Повернуть грудь вместе с руками и стволом (после <see cref="Present"/>), взгляд остаётся.</summary>
+        public void Turn(Quaternion turn)
+        {
+            if (!chest) return;
+            Quaternion look = head ? head.rotation : Quaternion.identity;
+            chest.rotation = turn * chest.rotation;
+            if (head) head.rotation = look;
+        }
+
         public void Present(Vector3 forward, bool raised, bool fired, float reload, bool leftShot = false,
             Combat.PlayerShooter.SingleLoad load = default)
         {

@@ -47,11 +47,17 @@ namespace SurvivalLife.Combat
         [Tooltip("Видимая пуля: шарик и след")]
         [SerializeField] private Transform view;
         private TrailRenderer trail;
+        private Vector3 ballSize;
+        private float trailTime;     // как в префабе: у дробин след тоньше и короче, а пули общие
+        private const float PelletWidth = .3f, PelletTime = .5f, PelletBall = .4f;
         private Renderer ball;
         private Vector3 muzzleOffset; // от точки вылета настоящей пули до дула
         private float meetDistance;   // где видимая пуля долетает до цели
         private float meetLift;       // насколько выше настоящей она туда приходит
         private const float ChestLevel = .75f; // доля роста врага
+        private const float NeckLevel = .88f;  // выше не показываем: иначе любое попадание выглядит хедшотом
+        private const float Steepest = .2f;    // уклон видимой пули: по близкой цели она приходит выше груди, а не ныряет
+        private float shownLevel = ChestLevel;
         private bool seen;            // видна: уже ушла от дула (на самом дуле — только вспышка)
         private float fadeLeft;       // пуля уже попала, след догорает
 
@@ -59,6 +65,8 @@ namespace SurvivalLife.Combat
         {
             trail = view.GetComponent<TrailRenderer>();
             ball = view.GetComponent<MeshRenderer>();
+            trailTime = trail.time;
+            ballSize = view.localScale;
         }
 
         /// <param name="stats">Итоговые числа ствола, с обвесами.</param>
@@ -93,6 +101,11 @@ namespace SurvivalLife.Combat
             view.localPosition = Vector3.zero;
             view.localRotation = Quaternion.identity;
             ball.enabled = false;
+            bool pellet = stats.Pellets > 1; // веер дроби читается отдельными линиями, а не клином
+            trail.widthMultiplier = pellet ? PelletWidth : 1f;
+            trail.time = pellet ? trailTime * PelletTime : trailTime;
+            view.localScale = pellet ? Vector3.Scale(ballSize, new Vector3(PelletBall, PelletBall, 1f)) : ballSize;
+            shownLevel = ChestLevel;
             seen = true;
             trail.emitting = true;
             trail.Clear(); // иначе у пули из пула тянется хвост с прошлого места
@@ -156,7 +169,15 @@ namespace SurvivalLife.Combat
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     meetDistance = traveled + hit.distance;
-                    meetLift = ShownHit(hit.point, HealthOf(hit.collider, out _)).y - hit.point.y;
+                    Health target = HealthOf(hit.collider, out _);
+                    shownLevel = ChestLevel;
+                    float chest = ShownHit(hit.point, target).y;
+                    shownLevel = NeckLevel;
+                    float neck = ShownHit(hit.point, target).y;
+                    float way = Mathf.Max(0f, meetDistance - Vector3.Dot(muzzle - start, direction));
+                    float shown = Mathf.Clamp(muzzle.y - way * Steepest, chest, neck);
+                    shownLevel = neck > chest ? Mathf.Lerp(ChestLevel, NeckLevel, (shown - chest) / (neck - chest)) : ChestLevel;
+                    meetLift = shown - hit.point.y;
                 }
             }
             else
@@ -164,6 +185,7 @@ namespace SurvivalLife.Combat
                 meetDistance = Vector3.Dot(view.position - start, direction);
             }
             muzzleOffset = muzzle - start;
+            seen = trail.emitting = true;
 
             trail.Clear();
             if (Vector3.Dot(muzzleOffset, direction) >= meetDistance)
@@ -180,6 +202,14 @@ namespace SurvivalLife.Combat
                 Vector3 course = ViewAt(meetDistance) - ViewAt(0f);
                 if (course.sqrMagnitude > .01f) view.rotation = Quaternion.LookRotation(course);
             }
+        }
+
+        /// <summary>Куда летит видимая пуля, если смотреть от дула. false — её не видно (луч «Гвоздя» или выстрел в упор).</summary>
+        public bool TryAim(Vector3 muzzle, out Vector3 point)
+        {
+            ShowFrom(muzzle);
+            point = flying ? ViewAt(meetDistance) : view.position;
+            return !rail && seen;
         }
 
         /// <summary>Первые кадры полёта начало следа держится на кончике ствола: на бегу он иначе остаётся позади.</summary>
@@ -202,14 +232,14 @@ namespace SurvivalLife.Combat
         /// Где показать попадание: у врага в рост человека — на груди, а не на поясе, где летит настоящая пуля.
         /// Низкие цели (личинка), бочки и стены — ровно в точке попадания.
         /// </summary>
-        private static Vector3 ShownHit(Vector3 point, Health health)
+        private Vector3 ShownHit(Vector3 point, Health health)
         {
             if (health != null && health.Team == Team.Enemy && health.TryGetComponent(out HitEffect _) &&
                 health.TryGetComponent(out Collider body))
             {
                 // Центр врага — середина тела. Верх коллайдера не годится: у мелких он выше модели, чтобы легче попасть
                 float ground = body.bounds.min.y;
-                point.y = Mathf.Max(point.y, ground + (health.transform.position.y - ground) * 2f * ChestLevel);
+                point.y = Mathf.Max(point.y, ground + (health.transform.position.y - ground) * 2f * shownLevel);
             }
             return point;
         }
