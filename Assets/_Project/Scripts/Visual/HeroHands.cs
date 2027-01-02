@@ -185,7 +185,8 @@ namespace SurvivalLife.Visual
             if (kick >= 1f) shotAt = Time.time;
             float into = Into(reload);
             HeroHandsData.Load load = gun.reload;
-            float dip = load.dip * into;
+            if (load.tucked) into = Acting(reload).into;
+            float dip = load.tucked ? 0f : load.dip * into;
             lowered *= 1f - into;
             Quaternion aim = Quaternion.LookRotation(forward) *
                 Quaternion.Euler(21f * lowered - 4f * kick - 12f * dip, -18f * lowered, -25f * dip);
@@ -194,9 +195,15 @@ namespace SurvivalLife.Visual
             Vector3 grip = shoulderPoint - aim * stock.localPosition;
             Vector3 reach = grip + aim * support.localPosition - leftArm.upper.position;
             grip += Vector3.ClampMagnitude(reach, leftArm.Length - .012f) - reach;
-            grip += forward * Mathf.Lerp(gun.hold.fw, load.fw, into) + (side * load.sd + up * load.up) * into;
-            aim = Quaternion.AngleAxis(load.yaw * into, up) * Quaternion.AngleAxis(load.roll * into, forward) * aim;
+            grip += forward * (load.tucked ? gun.hold.fw : Mathf.Lerp(gun.hold.fw, load.fw, into));
+            if (!load.tucked) grip += (side * load.sd + up * load.up) * into;
+            if (!load.tucked) aim = Quaternion.AngleAxis(load.yaw * into, up) * Quaternion.AngleAxis(load.roll * into, forward) * aim;
 
+            if (load.tucked && reload > 0f)
+            {
+                PresentTucked(weapon, grip, aim, forward, side, into, reload);
+                return;
+            }
             if (gun.one && single.Count > 0 && reload > 0f)
             {
                 PresentSingle(weapon, grip, aim, side, into, reload, single);
@@ -242,6 +249,176 @@ namespace SurvivalLife.Visual
             Place(rightArm, hand.position, hand.rotation, Vector3.Lerp(pole, side * .9f - Vector3.up * .8f, off), rightTurn);
             if (off < .5f) Fingers(right, fingers, "open", off * 2f);
             else Fingers(right, "open", gun.id + "_bolt", off * 2f - 1f);
+        }
+
+        // ---------- Перезарядка у бока ----------
+
+        /// <summary>Чем помогает корпус: разворот плеч, наклон, поворот и кивок головы (градусы), доля перезарядки.</summary>
+        internal struct Act
+        {
+            public float into, square, lean, turn, nod;
+        }
+
+        internal Act Acting(float t)
+        {
+            if (t <= 0f || !gun.reload.tucked) return default;
+            float into = Ease(0f, .13f, t) * (1f - Ease(.82f, 1f, t));
+            float look = Ease(.02f, .12f, t) * (1f - Ease(.24f, .32f, t)) + Ease(.50f, .60f, t) * (1f - Ease(.80f, .92f, t));
+            float bag = Ease(.26f, .36f, t) * (1f - Ease(.46f, .56f, t));
+            return new Act { into = into, square = 8f * into, lean = 9f * into, turn = 14f * look - 12f * bag, nod = 22f * look + 14f * bag - 5f * into };
+        }
+
+        private static Vector3 Arc(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float q)
+        {
+            float p = 1f - q;
+            return a * (p * p * p) + b * (3f * p * p * q) + c * (3f * p * q * q) + d * (q * q * q);
+        }
+
+        /// <summary>
+        /// Ствол уходит к правому боку, левая рука сдёргивает пустой магазин, берёт полный из подсумка спереди,
+        /// вставляет и подбивает ладонью. Рука идёт дугами: останавливается только у магазина и у подсумка.
+        /// </summary>
+        private void PresentTucked(Transform weapon, Vector3 grip, Quaternion aim, Vector3 forward, Vector3 side, float into, float t)
+        {
+            Vector3 up = Vector3.up, outward = -side;
+            HeroHandsData.Load load = gun.reload;
+            // Ствол подаётся вниз, когда магазин тянут, и вверх от удара ладонью
+            float tug = t > .15f && t < .22f ? -.015f * Mathf.Sin(Mathf.PI * Ease(.15f, .22f, t))
+                : t > .70f && t < .77f ? .022f * Mathf.Sin(Mathf.PI * (t - .70f) / .07f) : 0f;
+            Vector3 middle = (rightArm.upper.position + leftArm.upper.position) * .5f;
+            Vector3 work = middle + side * load.work.x + up * (load.work.y + tug) + forward * load.work.z;
+            Quaternion tucked = Quaternion.AngleAxis(load.tilt.y, up) * Quaternion.AngleAxis(load.tilt.z, forward) *
+                Quaternion.AngleAxis(load.tilt.x, side) * Quaternion.LookRotation(forward);
+            grip = Vector3.Lerp(grip, work, into);
+            aim = Quaternion.Slerp(aim, tucked, into);
+            Vector3 wrist = grip + aim * gun.hold.right.p;
+            Place(rightArm, wrist, aim * gun.hold.right.q, Vector3.Lerp(side * .25f - up, side - forward * .2f - up * .5f, into), rightTurn);
+            weapon.SetPositionAndRotation(grip + rightArm.hand.position - wrist, aim);
+            Fingers(right, gun.id, null, 0f);
+
+            string id = gun.id, holding = id + "_mag", taking = id + "_bag";
+            Pose hold = On(weapon, gun.hold.left), seat = On(weapon, load.left), bag = On(hips, gun.bag.left);
+            Vector3 near = seat.position + aim * new Vector3(-.073f, -.029f, 0f);
+            Vector3 pulled = seat.position + aim * load.pull * 1.25f, under = seat.position + aim * load.pull * 1.55f;
+            Vector3 over = bag.position + up * .125f - side * .03f + forward * .03f;
+            Vector3 holdPole = side * -.6f - up, workPole = side * -.75f - up * .9f, bagPole = side * -.8f - up * .25f - forward * .55f;
+            Vector3 at, pole;
+            Quaternion turn;
+            string from, to;
+            float q;
+            if (t < .13f)
+            {
+                q = Ease(0f, .13f, t);
+                at = Arc(hold.position, hold.position + outward * .073f - up * .044f, near, seat.position, q);
+                turn = Quaternion.Slerp(hold.rotation, seat.rotation, Ease(0f, .9f, q));
+                pole = Vector3.Lerp(holdPole, workPole, q);
+                from = q < .5f ? id : "open"; to = q < .5f ? "open" : holding;
+                q = q < .5f ? q * 2f : q * 2f - 1f;
+            }
+            else if (t < .24f)
+            {
+                at = Vector3.Lerp(seat.position, pulled, Mathf.Pow(Ease(.15f, .24f, t), 1.4f));
+                turn = seat.rotation;
+                pole = workPole;
+                from = holding; to = null; q = 0f;
+            }
+            else if (t < .43f)
+            {
+                q = Ease(.24f, .43f, t);
+                at = Arc(pulled, pulled + outward * .088f - up * .10f, over + up * .06f + outward * .06f, bag.position, (t - .24f) / .19f * .25f + .75f * q);
+                turn = Quaternion.Slerp(seat.rotation, bag.rotation, Ease(.26f, .40f, t));
+                pole = Vector3.Lerp(workPole, bagPole, q);
+                from = t < .34f ? holding : "open"; to = t < .34f ? "open" : taking;
+                q = t < .34f ? Ease(.24f, .29f, t) : Ease(.35f, .43f, t);
+            }
+            else if (t < .47f)
+            {
+                at = bag.position;
+                turn = bag.rotation;
+                pole = bagPole;
+                from = taking; to = null; q = 0f;
+            }
+            else if (t < .645f)
+            {
+                q = Ease(.47f, .645f, t);
+                at = Arc(bag.position, over + up * .09f, under + outward * .10f - up * .044f, under, q);
+                turn = Quaternion.Slerp(bag.rotation, seat.rotation, Ease(.50f, .63f, t));
+                pole = Vector3.Lerp(bagPole, workPole, q);
+                from = taking; to = holding; q = Ease(.50f, .62f, t);
+            }
+            else if (t < .70f)
+            {
+                q = (t - .645f) / .055f;
+                at = Vector3.Lerp(under, seat.position, q * q);
+                turn = seat.rotation;
+                pole = workPole;
+                from = holding; to = null; q = 0f;
+            }
+            else if (t < .79f)
+            {
+                float s = Mathf.Sin(Mathf.PI * (t - .70f) / .09f);
+                at = seat.position + aim * Vector3.down * (.05f * s * s); // отвёл ладонь и подбил магазин снизу
+                turn = seat.rotation;
+                pole = workPole;
+                from = holding; to = "open"; q = .35f * s;
+            }
+            else
+            {
+                q = Ease(.79f, .95f, t);
+                at = Arc(seat.position, near + outward * .03f - up * .03f, hold.position + outward * .073f - up * .06f, hold.position, q);
+                turn = Quaternion.Slerp(seat.rotation, hold.rotation, Ease(.1f, 1f, q));
+                pole = Vector3.Lerp(workPole, holdPole, q);
+                from = q < .5f ? holding : "open"; to = q < .5f ? "open" : id;
+                q = q < .5f ? q * 2f : q * 2f - 1f;
+            }
+            Place(leftArm, at, turn, pole, leftTurn);
+            Fingers(left, from, to, q);
+            Open(t > .27f && t < .60f);
+
+            if (!magazine) return;
+            if (t < .15f || t >= .70f)
+            {
+                Seat();
+                return;
+            }
+            if (t < .24f)
+            {
+                fallStart = -1f;
+                Put(On(leftArm.hand, load.mag), 1f);
+            }
+            else if (t < .44f)
+            {
+                Fall(load.mag);
+            }
+            else
+            {
+                Put(Mix(On(leftArm.hand, gun.bag.mag), On(leftArm.hand, load.mag), Ease(.50f, .62f, t)), Mathf.Lerp(Shallow, 1f, Ease(.47f, .54f, t)));
+            }
+        }
+
+        /// <summary>Магазин в руке. <paramref name="seen"/> меньше 1 — низ ещё в подсумке, видна только верхняя часть.</summary>
+        private void Put(Pose place, float seen)
+        {
+            if (!magazine.gameObject.activeSelf) magazine.gameObject.SetActive(true);
+            Bounds box = magazine.GetComponent<MeshFilter>().sharedMesh.bounds;
+            magazine.localScale = Vector3.Scale(magScale, new Vector3(1f, seen, 1f));
+            magazine.SetPositionAndRotation(place.position + place.rotation * Vector3.up * (box.max.y * (1f - seen)), place.rotation);
+        }
+
+        /// <summary>Пустой магазин падает из руки на пол.</summary>
+        private void Fall(HeroHandsData.Place held)
+        {
+            if (fallStart < 0f)
+            {
+                fallStart = Time.time;
+                Pose last = On(leftArm.hand, held);
+                fallFrom = last.position;
+                fallTurn = last.rotation;
+                magazine.localScale = magScale;
+            }
+            float s = Time.time - fallStart, down = .3f * s + 4.9f * s * s;
+            magazine.SetPositionAndRotation(fallFrom + Vector3.down * down, fallTurn * Quaternion.Euler(90f * s, 0f, 40f * s));
+            magazine.gameObject.SetActive(down < 1.5f);
         }
 
         // ---------- По одному патрону ----------

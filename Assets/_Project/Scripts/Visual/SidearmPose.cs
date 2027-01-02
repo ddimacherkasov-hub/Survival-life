@@ -78,6 +78,7 @@ namespace SurvivalLife.Visual
             if (!gun || !chest || forward.sqrMagnitude < .001f) return;
             forward.Normalize();
             bool longGun = supportPoint && stock && triggerPoint;
+            HeroHands.Act act = hands && hands.Ready ? hands.Acting(reload) : default;
             bool snap = fired || ready < 0f || !Application.isPlaying; // выстрел — сразу: вспышка и пуля идут от ствола
             float need = longGun || raised || reload > 0f ? 1f : 0f;
             ready = snap ? need : Mathf.MoveTowards(ready, need, Time.deltaTime * (need > ready ? RaiseSpeed : LowerSpeed));
@@ -103,7 +104,7 @@ namespace SurvivalLife.Visual
                 float sway = Mathf.Clamp(-twist, -30f, 30f) * RunSway * (1f - shoulderWeight) * (reload > 0f ? .3f : 1f);
                 forward = Quaternion.AngleAxis(sway, up) * forward;
                 side = Vector3.Cross(up, forward);
-                twist += sway + 38f;
+                twist += sway + 38f - act.square;
             }
             twist = Mathf.Clamp(twist, -95, 95);
             if (spine)
@@ -113,13 +114,20 @@ namespace SurvivalLife.Visual
                 twist *= .6f;
             }
             chest.rotation = Quaternion.AngleAxis(twist, up) * chest.rotation;
+            if (act.lean > 0f)
+            {
+                // На перезарядке корпус чуть наклоняется к магазину
+                if (spine) spine.rotation = Quaternion.AngleAxis(act.lean * .45f, side) * spine.rotation;
+                chest.rotation = Quaternion.AngleAxis(act.lean * (spine ? .55f : 1f), side) * chest.rotation;
+            }
             if (face)
             {
                 Vector3 gaze = Vector3.ProjectOnPlane(face.position-head.position,up);
                 head.rotation = Quaternion.FromToRotation(gaze, facing) * head.rotation;
                 if (longGun)
-                    head.rotation = Quaternion.AngleAxis(-7 * shoulderWeight, forward)
-                        * Quaternion.AngleAxis(5 * shoulderWeight, side) * head.rotation;
+                    head.rotation = Quaternion.AngleAxis(act.turn, up) * Quaternion.AngleAxis(act.nod, side)
+                        * Quaternion.AngleAxis(-7 * shoulderWeight * (1f - act.into), forward)
+                        * Quaternion.AngleAxis(5 * shoulderWeight * (1f - act.into), side) * head.rotation;
             }
 
             float reach = right.Length;

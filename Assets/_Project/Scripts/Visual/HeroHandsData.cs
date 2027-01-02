@@ -32,6 +32,8 @@ namespace SurvivalLife.Visual
         public class Load
         {
             [Tooltip("Сдвиг ствола: вперёд, вправо, вверх; повороты в градусах")] public float fw, sd, up, yaw, roll;
+            [Tooltip("Новая перезарядка: ствол прижат к правому боку, корпус и голова участвуют")] public bool tucked;
+            [Tooltip("Где рукоятка от середины плеч: вправо, вверх, вперёд; и наклон ствола, градусы")] public Vector3 work, tilt;
             [Tooltip("Насколько ствол наклонён: 1 — как в середине старой перезарядки")] public float dip;
             public Place right;
             [Tooltip("Левая кисть на магазине, когда он в гнезде")] public Place left;
