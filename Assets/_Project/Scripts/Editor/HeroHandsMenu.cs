@@ -277,12 +277,12 @@ namespace SurvivalLife.EditorTools
             data.material = HeroMaterial("M_Casing", "casing", 64);
             data.material.renderQueue = 2501; // после силуэта героя, иначе он красит летящую гильзу синим
             if (data.material.HasProperty("_HeroMask")) data.material.SetFloat("_HeroMask", 0f);
-            // В игре камера далеко: гильзы крупнее настоящих примерно в полтора раза
+            // В игре камера далеко: гильзы крупнее настоящих примерно вдвое
             data.kinds = new[]
             {
-                new ShellCasings.Kind { kind = CasingKind.Pistol, mesh = Keep(Tube(.0125f, .050f, 0f), "CasingPistol"), radius = .0125f },
-                new ShellCasings.Kind { kind = CasingKind.Rifle, mesh = Keep(Tube(.0135f, .095f, .72f), "CasingRifle"), radius = .0135f },
-                new ShellCasings.Kind { kind = CasingKind.Shotgun, mesh = Keep(Shell(.0195f, .090f), "CasingShotgun"), radius = .0195f },
+                new ShellCasings.Kind { kind = CasingKind.Pistol, mesh = Keep(Tube(.017f, .068f, 0f), "CasingPistol"), radius = .017f },
+                new ShellCasings.Kind { kind = CasingKind.Rifle, mesh = Keep(Tube(.018f, .128f, .72f), "CasingRifle"), radius = .018f },
+                new ShellCasings.Kind { kind = CasingKind.Shotgun, mesh = Keep(Shell(.025f, .118f), "CasingShotgun"), radius = .025f },
             };
             if (fresh)
             {

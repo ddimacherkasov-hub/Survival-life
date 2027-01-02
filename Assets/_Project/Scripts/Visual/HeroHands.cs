@@ -52,19 +52,28 @@ namespace SurvivalLife.Visual
             data = source;
             animator = hero3D;
             body = hero;
-            left = data.left.Put(body, data.glove);
-            right = data.right.Put(body, data.glove);
+            Transform leftWrist = Wrist(HumanBodyBones.LeftLowerArm, "LeftWrist"), rightWrist = Wrist(HumanBodyBones.RightLowerArm, "RightWrist");
+            left = data.left.Put(body, data.glove, leftWrist);
+            right = data.right.Put(body, data.glove, rightWrist);
             closed = data.pouchClosed.Put(body, data.pouch);
             open = data.pouchOpen.Put(body, data.pouch);
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             rightArm = new SidearmPose.Arm(animator, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
             leftArm = new SidearmPose.Arm(animator, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
-            rightTurn = new Turn(data.right.mesh);
-            leftTurn = new Turn(data.left.mesh);
+            rightTurn = new Turn(data.right.mesh, rightWrist);
+            leftTurn = new Turn(data.left.mesh, leftWrist);
             Open(false);
             Show(false);
             var flash = GetComponentInParent<HitFlash>();
             if (flash) flash.Refresh(); // мигать при попадании должны и перчатки
+        }
+
+        // Вспомогательная кость запястья: стоит на полпути между предплечьем и кистью, с ней манжета гнётся без складок
+        private Transform Wrist(HumanBodyBones forearm, string name)
+        {
+            Transform wrist = new GameObject(name).transform;
+            wrist.SetParent(animator.GetBoneTransform(forearm), false);
+            return wrist;
         }
 
         /// <summary>Взяли другой ствол. false — для него новых рук ещё нет, работает старый хват.</summary>
@@ -304,7 +313,7 @@ namespace SurvivalLife.Visual
             pulled.position += weapon.rotation * load.pull;
             Pose bag = On(hips, gun.bag.left);
             Pose over = bag;
-            over.position += Vector3.up * .13f + side * -.03f;
+            over.position += Vector3.up * .15f + side * -.08f; // магазин проходит мимо полы куртки
             Pose under = seated;
             under.position += weapon.rotation * (load.pull * 1.9f);
 
@@ -468,10 +477,12 @@ namespace SurvivalLife.Visual
         {
             private readonly Quaternion hand, lower;
             private readonly Vector3 axis;
+            private readonly Transform wrist;
 
-            /// <summary>Сетка перчатки: первая кость — кисть, вторая — предплечье.</summary>
-            public Turn(Mesh glove)
+            /// <summary>Сетка перчатки: первая кость — кисть, вторая — предплечье, третья — запястье.</summary>
+            public Turn(Mesh glove, Transform wristBone)
             {
+                wrist = wristBone;
                 Matrix4x4[] bind = glove.bindposes;
                 Matrix4x4 h = bind[0].inverse, l = bind[1].inverse;
                 hand = h.rotation;
@@ -488,6 +499,9 @@ namespace SurvivalLife.Visual
                 angle = Mathf.DeltaAngle(0f, angle);
                 arm.lower.rotation = Quaternion.AngleAxis(angle * .5f, low * axis) * arm.lower.rotation;
                 arm.hand.rotation = turn;
+                Quaternion straight = arm.lower.rotation * Quaternion.Inverse(lower) * hand;
+                wrist.SetPositionAndRotation(arm.hand.position, Quaternion.Slerp(straight, turn, .5f));
+                wrist.localScale = arm.hand.localScale;
             }
         }
 

@@ -11,8 +11,8 @@ namespace SurvivalLife.Visual
         public Mesh mesh;
         public string[] bones = new string[0];
 
-        /// <summary>Надеть на героя. <paramref name="body"/> — его сетка, по ней находятся кости.</summary>
-        public SkinnedMeshRenderer Put(SkinnedMeshRenderer body, Material material)
+        /// <summary>Надеть на героя. <paramref name="body"/> — его сетка, по ней находятся кости. <paramref name="extra"/> — своя кость вещи.</summary>
+        public SkinnedMeshRenderer Put(SkinnedMeshRenderer body, Material material, Transform extra = null)
         {
             var found = new Transform[bones.Length];
             foreach (Transform bone in body.bones)
@@ -20,6 +20,8 @@ namespace SurvivalLife.Visual
                 int i = bone ? System.Array.IndexOf(bones, bone.name) : -1;
                 if (i >= 0) found[i] = bone;
             }
+            int own = extra ? System.Array.IndexOf(bones, extra.name) : -1;
+            if (own >= 0) found[own] = extra;
             for (int i = 0; i < found.Length; i++)
             {
                 if (!found[i])
