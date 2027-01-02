@@ -93,8 +93,11 @@ namespace SurvivalLife.EditorTools
         private static Material HeroMaterial(string name, string picture, int size)
         {
             string path = Folder + name + ".mat", image = Folder + picture + ".png";
-            if (AssetImporter.GetAtPath(image) is TextureImporter importer && importer.maxTextureSize != size)
+            if (AssetImporter.GetAtPath(image) is TextureImporter importer &&
+                (importer.maxTextureSize != size || importer.textureShape != TextureImporterShape.Texture2D))
             {
+                importer.textureType = TextureImporterType.Default;
+                importer.textureShape = TextureImporterShape.Texture2D; // с пустым .meta картинка ложится кубической картой, и материал остаётся белым
                 importer.maxTextureSize = size;
                 importer.mipmapEnabled = true;
                 importer.SaveAndReimport();
@@ -112,7 +115,9 @@ namespace SurvivalLife.EditorTools
                 material.DisableKeyword("_EMISSION");
                 AssetDatabase.CreateAsset(material, path);
             }
-            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(image);
+            var skin = AssetDatabase.LoadAssetAtPath<Texture2D>(image);
+            if (!skin) throw new InvalidOperationException("Нет картинки " + image);
+            material.mainTexture = skin;
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -270,7 +275,7 @@ namespace SurvivalLife.EditorTools
             var data = Asset<ShellCasings>("Assets/_Project/Resources/ShellCasings.asset");
             bool fresh = data.kinds.Length == 0;
             data.material = HeroMaterial("M_Casing", "casing", 64);
-            data.material.renderQueue = -1;
+            data.material.renderQueue = 2501; // после силуэта героя, иначе он красит летящую гильзу синим
             if (data.material.HasProperty("_HeroMask")) data.material.SetFloat("_HeroMask", 0f);
             // В игре камера далеко: гильзы крупнее настоящих примерно в полтора раза
             data.kinds = new[]
