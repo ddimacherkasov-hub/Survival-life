@@ -26,6 +26,8 @@ MonoBehaviour:
   extendedMagazine: 0
   quickMagazine: 0
   reloadTime: 2.6
+  loadsByOne: 1
+  boltAction: 0
   headshotChance: 0.04
   headshotMultiplier: 2
   legshotChance: 0.08
