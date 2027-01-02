@@ -69,6 +69,12 @@ namespace SurvivalLife.EditorTools
                 gun.magazineInside = gun.id == "pistol";
                 if (gun.ownMagazine) gun.magazine = Wear(gun.id + "_mag").mesh;
                 if (gun.id == "uzi") gun.beltBody = Wear("uzi_belt").mesh;
+                if (gun.id == "gl")
+                {
+                    gun.drum.back = Wear("gl_back").mesh;
+                    gun.drum.crane = Wear("gl_crane").mesh;
+                    gun.drum.loaded = Wear("gl_base").mesh;
+                }
                 Loading(gun);
             }
             data.guns = sheet.guns;

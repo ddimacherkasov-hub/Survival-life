@@ -16,8 +16,30 @@ namespace SurvivalLife.Visual
         private float to;
         private float start;
         private float duration;
+        private float shown;
 
-        private void Awake() => enabled = false;
+        private Vector3 seat;
+        private Quaternion open = Quaternion.identity; // барабан откинут вбок на кронштейне
+
+        /// <summary>Угол, к которому барабан сейчас доворачивается.</summary>
+        public float Target => to;
+
+        private void Awake()
+        {
+            seat = transform.localPosition;
+            enabled = false;
+        }
+
+        /// <summary>Откинуть вбок: поворот вокруг оси кронштейна. 0 градусов — на месте.</summary>
+        public void Swing(Vector3 hinge, float degrees)
+        {
+            open = Quaternion.Euler(0f, 0f, degrees);
+            transform.localPosition = hinge + open * (seat - hinge);
+            transform.localRotation = open * Quaternion.Euler(0f, 0f, enabled ? shown : to);
+        }
+
+        /// <summary>Подставить под руку следующее пустое гнездо.</summary>
+        public void Next() => Turn(-360f / chambers, stepTime);
 
         /// <summary>Подать следующую камеру под ствол.</summary>
         public void Step() => Turn(360f / chambers, stepTime);
@@ -44,7 +66,8 @@ namespace SurvivalLife.Visual
                 angle = from = to = Mathf.Repeat(to, 360f);
                 enabled = false;
             }
-            transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+            shown = angle;
+            transform.localRotation = open * Quaternion.Euler(0f, 0f, angle);
         }
     }
 }

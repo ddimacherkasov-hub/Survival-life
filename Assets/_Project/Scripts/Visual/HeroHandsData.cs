@@ -41,6 +41,7 @@ namespace SurvivalLife.Visual
             [Tooltip("Магазин относительно кисти")] public Place mag;
             [Tooltip("Патрон у окна, в осях ствола")] public Place seat;
             [Tooltip("Путь магазина «Осы» по шагам")] public Step[] steps;
+            [Tooltip("Откуда рука заводит гранату в барабан, от места у гнезда, в осях ствола")] public Vector3 near;
         }
 
         /// <summary>Ствол с обвесом бывает другой сеткой (без своего фонаря): для каждой своя пара без магазина и цевья.</summary>
@@ -48,6 +49,17 @@ namespace SurvivalLife.Visual
         public class Variant
         {
             public Mesh source, body;
+        }
+
+        /// <summary>Барабан гранатомёта: на перезарядку откидывается вбок на кронштейне. Всё в осях ствола.</summary>
+        [Serializable]
+        public class Drum
+        {
+            [Tooltip("Ось кронштейна")] public Vector3 hinge;
+            [Tooltip("На сколько откидывается, градусы")] public float angle;
+            [Tooltip("Гнёзда: расстояние от оси барабана; задняя стенка и середина барабана — на сколько впереди рукоятки")] public float ring, depth, axis;
+            [Tooltip("Какое гнездо стоит под рукой (0 — верхнее, дальше к левому боку)")] public int chamber;
+            [Tooltip("Задняя стенка с гнёздами, кронштейн и донце вложенной гранаты")] public Mesh back, crane, loaded;
         }
 
         public enum Cycle { None, Pump, Bolt }
@@ -85,6 +97,7 @@ namespace SurvivalLife.Visual
             [Tooltip("Вставленный магазин целиком в рукоятке, его не видно (пистолет)")] public bool magazineInside;
             [Tooltip("Второй узи за ремнём, от таза, и его вид без того, что под ремнём")] public Place belt;
             public Mesh beltBody;
+            public Drum drum;
         }
 
         /// <summary>Рукоять в сжатой перчатке, оси кисти: середина и направление к большому пальцу.</summary>

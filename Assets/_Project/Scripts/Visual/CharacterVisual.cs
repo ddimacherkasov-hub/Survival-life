@@ -220,7 +220,7 @@ namespace SurvivalLife.Visual
         public void Reload(float seconds = 1.5f)
         {
             Trigger(reloadId);
-            if (drum) drum.Reload(seconds);
+            if (drum && !(hands && hands.LoadsDrum)) drum.Reload(seconds); // с новыми руками барабан откидывают и набивают по одной
             if (magazine) magazine.Reload(seconds);
         }
 

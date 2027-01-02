@@ -1125,7 +1125,8 @@ namespace SurvivalLife.Combat
             if (current.loadsByOne)
             {
                 int missing = MagazineSize - (WrongAmmoLoaded ? 0 : AmmoInMagazine);
-                load = new SingleLoad(StatsOf(current).ReloadTime, MagazineSize, Mathf.Min(missing, ReserveAmmo), current.boltAction);
+                load = new SingleLoad(StatsOf(current).ReloadTime, MagazineSize, Mathf.Min(missing, ReserveAmmo),
+                    current.boltAction || current.projectile, MagazineSize - missing); // затвор и барабан сначала открывают
                 loadedRounds = 0;
                 reloadEndTime = Time.time + load.Total;
             }
@@ -1140,16 +1141,17 @@ namespace SurvivalLife.Combat
         public readonly struct SingleLoad
         {
             public readonly float Lead, Step, Tail;
-            public readonly int Count;
+            public readonly int Count, Had; // сколько вложить и сколько уже было в магазине
             public float Total => Lead + Step * Count + Tail;
 
             /// <summary>Полный магазин заряжается за то же время, что и раньше, неполный — быстрее.</summary>
-            public SingleLoad(float full, int magazine, int count, bool bolt)
+            public SingleLoad(float full, int magazine, int count, bool opens, int had)
             {
-                Lead = full * (bolt ? .36f : .28f);
-                Tail = full * (bolt ? .2f : .1f);
+                Lead = full * (opens ? .36f : .28f);
+                Tail = full * (opens ? .2f : .1f);
                 Step = (full - Lead - Tail) / Mathf.Max(1, magazine);
                 Count = count;
+                Had = had;
             }
         }
 
