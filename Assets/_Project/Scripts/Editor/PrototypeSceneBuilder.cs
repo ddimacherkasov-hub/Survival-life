@@ -1802,7 +1802,7 @@ namespace SurvivalLife.EditorTools
             view.name = BulletViewName;
             view.transform.SetParent(temp.transform, false);
             Object.DestroyImmediate(view.GetComponent<Collider>());
-            view.transform.localScale = new Vector3(0.18f, 0.18f, 0.18f);
+            view.transform.localScale = new Vector3(0.06f, 0.06f, 0.34f);
             var renderer = view.GetComponent<Renderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

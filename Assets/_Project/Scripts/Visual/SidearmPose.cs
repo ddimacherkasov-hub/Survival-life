@@ -89,7 +89,7 @@ namespace SurvivalLife.Visual
             if (!gun || !chest || forward.sqrMagnitude < .001f) return;
             forward.Normalize();
             bool longGun = supportPoint && stock && triggerPoint;
-            HeroHands.Act act = hands && hands.Ready ? hands.Acting(reload) : default;
+            HeroHands.Act act = hands && hands.Ready ? hands.Acting(reload, load) : default;
             bool snap = fired || ready < 0f || !Application.isPlaying; // выстрел — сразу: вспышка и пуля идут от ствола
             float need = longGun || raised || reload > 0f ? 1f : 0f;
             ready = snap ? need : Mathf.MoveTowards(ready, need, Time.deltaTime * (need > ready ? RaiseSpeed : LowerSpeed));
@@ -97,7 +97,7 @@ namespace SurvivalLife.Visual
             facing = snap || facing == Vector3.zero ? forward
                 : Vector3.RotateTowards(facing, forward, FacingSpeed * Mathf.Deg2Rad * Time.deltaTime, 0f);
             forward = facing;
-            if (longGun && hands && hands.Ready) SteadyHips();
+            if (hands && hands.Ready) SteadyHips();
             for (int i = 0; i < posed.Length; i++)
             {
                 if (posed[i]) clip[i] = posed[i].localRotation;
@@ -140,6 +140,8 @@ namespace SurvivalLife.Visual
                     head.rotation = Quaternion.AngleAxis(act.turn, up) * Quaternion.AngleAxis(act.nod, side)
                         * Quaternion.AngleAxis(-7 * shoulderWeight * (1f - act.into), forward)
                         * Quaternion.AngleAxis(5 * shoulderWeight * (1f - act.into), side) * head.rotation;
+                else if (act.into > 0f)
+                    head.rotation = Quaternion.AngleAxis(act.turn, up) * Quaternion.AngleAxis(act.nod, side) * head.rotation;
             }
 
             float reach = right.Length;
@@ -198,7 +200,7 @@ namespace SurvivalLife.Visual
         }
 
         /// <summary>
-        /// В клипе Idle герой оглядывается, и таз ходит от −38 до +55 градусов. С длинным стволом в руках это выглядит как
+        /// В клипе Idle герой оглядывается, и таз ходит от −38 до +55 градусов. С оружием в руках это выглядит как
         /// лишний разворот, поэтому стоя таз держится ровно, а ступни остаются там, куда их поставил клип.
         /// </summary>
         private void SteadyHips()

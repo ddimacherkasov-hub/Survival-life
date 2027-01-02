@@ -154,6 +154,9 @@ namespace SurvivalLife.Combat
             }
         }
 
+        /// <summary>Вспышка идёт за дулом, пока горит: на бегу она иначе остаётся позади ствола. Искры и дым живут сами.</summary>
+        public void Follow(Vector3 muzzle) => transform.position = muzzle;
+
         private void Update()
         {
             if (flashLight != null && flashLight.enabled && Time.time >= lightOff)

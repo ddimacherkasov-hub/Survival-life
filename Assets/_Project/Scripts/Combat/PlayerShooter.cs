@@ -55,6 +55,10 @@ namespace SurvivalLife.Combat
         private const float AimHold = .7f;
         private float holdAimUntil;
         private WeaponData pendingFlash;
+        private Action<Vector3?> pendingShell; // снаряд вылетает в LateUpdate: руки уже встали, дуло на месте
+        private EffectBurst flashing;          // вспышка, которая ещё держится у дула
+        private float flashingUntil;
+        private bool flashingLeft;
         private readonly List<Bullet> pendingBullets = new List<Bullet>(); // пули этого кадра: покажем из дула, когда встанут руки
         private bool pendingLeftShot;
 
@@ -645,8 +649,11 @@ namespace SurvivalLife.Combat
             var held = visual != null ? visual.Sidearm : null;
             var flash = pendingFlash;
             pendingFlash = null;
+            var launch = pendingShell;
+            pendingShell = null;
             if (held == null || !held.Muzzle || visual.IsDead || HandsFull)
             {
+                launch?.Invoke(null);
                 pendingBullets.Clear();
                 return;
             }
@@ -655,12 +662,15 @@ namespace SurvivalLife.Combat
             if (!raise || direction.sqrMagnitude < .001f) direction = transform.forward;
             held.Present(direction, raise, flash != null, ReloadProgress, pendingLeftShot, Load);
             if (rail != null) rail.Muzzle = held.Muzzle.position;
+            launch?.Invoke(held.Muzzle.position);
+            if (flashing && !flash && Time.time < flashingUntil) flashing.Follow(held.ShotMuzzle(flashingLeft).position);
             if (flash)
             {
                 Transform muzzle = held.ShotMuzzle(pendingLeftShot);
                 foreach (Bullet bullet in pendingBullets) bullet.ShowFrom(muzzle.position);
                 pendingBullets.Clear();
                 PlayFlash(flash, muzzle.position, shotDirection);
+                flashingLeft = pendingLeftShot;
                 if (flash.HasArc) arc.ShowMuzzle(muzzle, muzzle.position, shotDirection);
                 if (flash.HasRail) rail.ShowBeam(muzzle.position, muzzle);
                 PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot, muzzle.parent);
@@ -674,7 +684,11 @@ namespace SurvivalLife.Combat
                 return;
             }
             if (current.muzzleEffect != null)
-                Burst(current.muzzleEffect)?.Fire(origin, Quaternion.LookRotation(direction));
+            {
+                flashing = Burst(current.muzzleEffect);
+                flashingUntil = Time.time + .06f;
+                flashing?.Fire(origin, Quaternion.LookRotation(direction));
+            }
             else if (muzzleFlash != null)
                 muzzleFlash.Flash(origin, direction);
         }
@@ -935,7 +949,8 @@ namespace SurvivalLife.Combat
             int pellets = current.projectile != null ? 0 : stats.Pellets;
             if (current.projectile != null)
             {
-                LaunchShell(current, stats, spawn, direction, aimDirection.magnitude);
+                float aimed = aimDirection.magnitude;
+                pendingShell = muzzle => LaunchShell(current, stats, spawn, direction, aimed, muzzle);
             }
             if (current.HasArc)
             {
@@ -993,7 +1008,7 @@ namespace SurvivalLife.Combat
         }
 
         /// <summary>Гранатомёт: снаряд летит в точку прицела и рвётся там, где ударился. Вплотную — ранит и героя.</summary>
-        private void LaunchShell(WeaponData gun, WeaponStats stats, Vector3 muzzle, Vector3 direction, float aimDistance)
+        private void LaunchShell(WeaponData gun, WeaponStats stats, Vector3 muzzle, Vector3 direction, float aimDistance, Vector3? shownMuzzle)
         {
             float half = stats.Spread * SpreadFactor * 0.5f;
             direction = Quaternion.Euler(0f, Random.Range(-half, half), 0f) * direction;
@@ -1002,6 +1017,12 @@ namespace SurvivalLife.Combat
             target.y = 0.15f;
             // Враг вплотную: ствол уже внутри него — снаряд летит от плеча
             Vector3 start = Vector3.Lerp(MuzzleOrigin, muzzle, Mathf.Clamp01(distance - 1f));
+            // Обычно — прямо из дула, если между плечом и дулом нет стены или врага
+            if (shownMuzzle.HasValue && distance > 2f && !Physics.Linecast(MuzzleOrigin, shownMuzzle.Value,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                start = shownMuzzle.Value;
+            }
             ThrownProjectile shell = Instantiate(gun.projectile, start, Quaternion.LookRotation(direction));
             if (shell is Grenade grenade)
             {

@@ -327,6 +327,7 @@ namespace SurvivalLife.EditorTools
             ParticleSystem core = BurstSystem(root.transform, "Core", flash, true);
             {
                 var main = core.main;
+                main.simulationSpace = ParticleSystemSimulationSpace.Local; // идёт за дулом (EffectBurst.Follow)
                 main.startLifetime = 0.05f;
                 main.startSpeed = 0f;
                 main.startSize = new ParticleSystem.MinMaxCurve(spec.FlashSize * 0.8f, spec.FlashSize * 1.1f);
@@ -363,9 +364,10 @@ namespace SurvivalLife.EditorTools
             ParticleSystem sparks = BurstSystem(root.transform, "Sparks", spark);
             {
                 var main = sparks.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.1f, 0.25f);
+                // Мелкие и быстро гаснут: крупная медленная искра выглядит второй пулей, летящей мимо дула
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.04f, 0.08f);
                 main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 12f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.05f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.02f);
                 main.startColor = new Color(1f, 0.82f, 0.45f);
                 main.gravityModifier = 0.5f;
                 main.maxParticles = 80;

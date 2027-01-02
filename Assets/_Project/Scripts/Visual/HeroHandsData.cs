@@ -87,7 +87,7 @@ namespace SurvivalLife.Visual
             public Mesh beltBody;
         }
 
-        public WearMesh left, right, pouchClosed, pouchOpen;
+        public WearMesh left, right, pouchClosed, pouchOpen, pouchRightClosed, pouchRightOpen;
         public Material glove, pouch;
         [Tooltip("Патроны в пальцах")] public Material rounds;
         [Tooltip("Магазины пистолета и узи")] public Material magazines;

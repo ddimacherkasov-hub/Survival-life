@@ -52,6 +52,7 @@ namespace SurvivalLife.Combat
         private float meetDistance;   // где видимая пуля долетает до цели
         private float meetLift;       // насколько выше настоящей она туда приходит
         private const float ChestLevel = .75f; // доля роста врага
+        private bool seen;            // видна: уже ушла от дула (на самом дуле — только вспышка)
         private float fadeLeft;       // пуля уже попала, след догорает
 
         private void Awake()
@@ -90,7 +91,9 @@ namespace SurvivalLife.Combat
             meetDistance = 0f;
             meetLift = 0f;
             view.localPosition = Vector3.zero;
-            ball.enabled = true;
+            view.localRotation = Quaternion.identity;
+            ball.enabled = false;
+            seen = true;
             trail.emitting = true;
             trail.Clear(); // иначе у пули из пула тянется хвост с прошлого места
             if (shooter.HasValue)
@@ -99,7 +102,7 @@ namespace SurvivalLife.Combat
             }
             if (rail)
             {
-                ball.enabled = false;
+                seen = false;
                 trail.emitting = false;
                 if (flying && !Sweep(position, direction, maxDistance))
                 {
@@ -166,7 +169,7 @@ namespace SurvivalLife.Combat
             if (Vector3.Dot(muzzleOffset, direction) >= meetDistance)
             {
                 // Дуло уже за целью или вплотную к ней — летящей пули не видно, только вспышка
-                ball.enabled = false;
+                ball.enabled = seen = false;
                 trail.emitting = false;
                 return;
             }
@@ -174,6 +177,8 @@ namespace SurvivalLife.Combat
             if (flying)
             {
                 view.position = ViewAt(traveled);
+                Vector3 course = ViewAt(meetDistance) - ViewAt(0f);
+                if (course.sqrMagnitude > .01f) view.rotation = Quaternion.LookRotation(course);
             }
         }
 
@@ -218,6 +223,7 @@ namespace SurvivalLife.Combat
             transform.position += direction * moved;
             traveled += moved;
             view.position = ViewAt(traveled);
+            ball.enabled = seen;
 
             if (traveled >= maxDistance)
             {

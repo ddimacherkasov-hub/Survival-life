@@ -49,6 +49,8 @@ namespace SurvivalLife.EditorTools
             data.right = Wear("glove_right");
             data.pouchClosed = Wear("pouch_closed");
             data.pouchOpen = Wear("pouch_open");
+            data.pouchRightClosed = Wear("pouch_right_closed");
+            data.pouchRightOpen = Wear("pouch_right_open");
             data.glove = HeroMaterial("M_HeroGlove", "glove2", 512);
             data.pouch = HeroMaterial("M_HeroPouch", "pouch", 512);
             data.rounds = HeroMaterial("M_HeroRounds", "rounds", 64);
