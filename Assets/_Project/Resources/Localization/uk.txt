@@ -3555,7 +3555,7 @@ ui.bunker.build.start	Побудувати
 ui.bunker.build.title	Що побудувати
 ui.bunker.build.probe	Це проба: будівництво нічого не коштує, а час іде в {0} разів швидше.
 ui.bunker.build.have	Уже є: {0}
-ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.cost	{0} · {1} · струм {2}
 ui.bunker.build.one	Така кімната в бункері одна
 ui.bunker.build.now	Будується: {0}
 ui.bunker.build.done	Побудовано: {0}
@@ -3564,4 +3564,40 @@ ui.bunker.what.garden	Їжа цілий рік, навіть узимку.
 ui.bunker.what.water	Чиста вода для всіх мешканців.
 ui.bunker.what.living	Ліжка: три, на другому рівні шість.
 ui.bunker.what.storage	Більше місця для речей.
+ui.bunker.room.generator	Генераторна
+ui.bunker.do.generator	Стежить за генератором
+ui.bunker.what.generator	Дає струм: що його більше, то більше кімнат.
+ui.bunker.power	Струм: зайнято {0} з {1}
+ui.bunker.power.short	Мало струму: треба {0}, вільно {1}. Побудуй або поліпши генераторну
+ui.bunker.power.uses	Займає струму: {0}
+ui.bunker.power.gives	Дає струму: {0}
+ui.bunker.build.cost_gives	{0} · {1} · дає струму {2}
+ui.bunker.build.near	Другу можна побудувати лише поруч з першою
+ui.bunker.build.most	Більше таких кімнат не побудувати
+ui.bunker.build.hint	Вільно струму: {0}. Однакові кімнати поруч об’єднуються
+ui.bunker.build.help_title	Кімнати й струм
+ui.bunker.build.help	<b>Струм.</b> Кожна кімната займає частину струму, скільки зайнято, видно ліворуч угорі. Якщо струму бракує, нову кімнату не побудувати, але готові не гаснуть. Спершу вистачає аварійного генератора, далі потрібна генераторна.\n\n<b>Разом краще.</b> Однакові кімнати одного рівня поруч самі стають однією: дві дають на 10% більше, три на 20%. Через ліфт не об’єднуються.\n\n<b>Поліпшення.</b> Натисни на кімнату, потім «Поліпшити». Об’єднані поліпшуються відразу всі. Генераторна 2 рівня відкриває поверх −4, третього — поверх −5.
+ui.bunker.merge.have	Разом {0}: {1}
+ui.bunker.merge.tip	Побудуй поруч таку саму, і вони об’єднаються: {0}
+ui.bunker.merge.garden	+{0}% їжі
+ui.bunker.merge.water	+{0}% води
+ui.bunker.merge.storage	+{0}% місця
+ui.bunker.merge.generator	+{0}% струму
+ui.bunker.merge.living	настрій кращий
+ui.bunker.merge.workshop	два замовлення відразу
+ui.bunker.merge.done	{0}: кімнати об’єдналися, {1}
+ui.bunker.up.title	{0}, {1} рівень
+ui.bunker.up.start	Поліпшити
+ui.bunker.up.window	Поліпшити: {0}
+ui.bunker.up.levels	Рівень {0} → {1}
+ui.bunker.up.power	Струму в усьому бункері: {0} → {1}
+ui.bunker.up.garden	Їжі стане більше
+ui.bunker.up.water	Води стане більше
+ui.bunker.up.storage	Місця для речей стане більше
+ui.bunker.up.living	Ліжок у кімнаті: 3 → 6
+ui.bunker.up.group	Поліпшаться відразу всі об’єднані кімнати: {0}
+ui.bunker.up.now	Поліпшується: {0}
+ui.bunker.up.done	{0}: тепер {1} рівень
+ui.bunker.up.floor	Можна буде копати поверх −{0}
+ui.bunker.merge.level	Поруч така сама іншого рівня. Зрівняй рівні, і вони об’єднаються
 ui.bunker.do.plan	Думає, що тут збудувати

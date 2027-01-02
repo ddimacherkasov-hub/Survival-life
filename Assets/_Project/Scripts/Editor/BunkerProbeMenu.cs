@@ -95,10 +95,15 @@ namespace SurvivalLife.EditorTools
             for (int i = 0; i < order.Length; i++)
                 start.Add(new BunkerCell { floor = 1, place = i + 1, kind = order[i], level = order[i] == "living" ? 1 : 2 });
             var all = new List<BunkerCell>();
-            string[] kinds = { "storage", "garden", "command", "living", "water", "workshop" };
+            string[][] kinds = // объединённые по две и по три, генераторная всех нужных уровней
+            {
+                new[] { "storage", "garden", "command", "living", "water", "workshop" },
+                new[] { "garden", "garden", "garden", "water", "water", "living" },
+                new[] { "generator", "generator", "storage", "living", "living", "living" },
+            };
             for (int floor = 1; floor <= 3; floor++)
                 for (int i = 0; i < Places; i++)
-                    all.Add(new BunkerCell { floor = floor, place = i + 1, kind = kinds[(i + (floor - 1) * 2) % kinds.Length], level = floor + 1 });
+                    all.Add(new BunkerCell { floor = floor, place = i + 1, kind = kinds[floor - 1][i], level = Mathf.Min(floor + 1, kit.Levels(kinds[floor - 1][i])) });
 
             GameObject blob = BunkerBlob(null, "Shade", new Vector2(1.6f, 1.2f), 0.95f, false);
             blob.isStatic = false;

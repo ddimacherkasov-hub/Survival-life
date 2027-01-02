@@ -3551,7 +3551,7 @@ ui.bunker.build.start	Construir
 ui.bunker.build.title	O que construir
 ui.bunker.build.probe	Isto é um teste: construir é grátis e o tempo corre {0} vezes mais rápido.
 ui.bunker.build.have	Já tem: {0}
-ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.cost	{0} · {1} · energia {2}
 ui.bunker.build.one	Só uma por bunker
 ui.bunker.build.now	Em obras: {0}
 ui.bunker.build.done	Construído: {0}
@@ -3560,4 +3560,40 @@ ui.bunker.what.garden	Comida o ano todo, até no inverno.
 ui.bunker.what.water	Água limpa para todos.
 ui.bunker.what.living	Camas: três, seis no nível 2.
 ui.bunker.what.storage	Mais espaço para as coisas.
+ui.bunker.room.generator	Sala de geradores
+ui.bunker.do.generator	Cuida do gerador
+ui.bunker.what.generator	Dá energia: quanto mais, mais salas.
+ui.bunker.power	Energia: {0} de {1} em uso
+ui.bunker.power.short	Falta energia: precisa de {0}, livre {1}. Construa ou melhore geradores
+ui.bunker.power.uses	Usa energia: {0}
+ui.bunker.power.gives	Dá energia: {0}
+ui.bunker.build.cost_gives	{0} · {1} · dá energia {2}
+ui.bunker.build.near	A segunda só ao lado da primeira
+ui.bunker.build.most	Não dá para construir mais
+ui.bunker.build.hint	Energia livre: {0}. Salas iguais lado a lado se unem
+ui.bunker.build.help_title	Salas e energia
+ui.bunker.build.help	<b>Energia.</b> Cada sala usa parte da energia; no canto superior esquerdo se vê quanto. Se faltar, não dá para construir outra sala, mas as prontas não se apagam. No começo basta o gerador de emergência, depois é preciso uma sala de geradores.\n\n<b>Melhor juntas.</b> Salas iguais e do mesmo nível lado a lado viram uma só: duas dão 10% a mais, três dão 20%. Elas não se unem através do elevador.\n\n<b>Melhorias.</b> Toque numa sala, depois em “Melhorar”. As unidas melhoram todas de uma vez. Geradores de nível 2 abrem o andar −4, os de nível 3, o −5.
+ui.bunker.merge.have	Unidas {0}: {1}
+ui.bunker.merge.tip	Construa outra igual ao lado e elas se unem: {0}
+ui.bunker.merge.garden	+{0}% comida
+ui.bunker.merge.water	+{0}% água
+ui.bunker.merge.storage	+{0}% espaço
+ui.bunker.merge.generator	+{0}% energia
+ui.bunker.merge.living	ânimo melhor
+ui.bunker.merge.workshop	dois pedidos ao mesmo tempo
+ui.bunker.merge.done	{0}: salas unidas, {1}
+ui.bunker.up.title	{0}, nível {1}
+ui.bunker.up.start	Melhorar
+ui.bunker.up.window	Melhorar: {0}
+ui.bunker.up.levels	Nível {0} → {1}
+ui.bunker.up.power	Energia em todo o bunker: {0} → {1}
+ui.bunker.up.garden	Mais comida
+ui.bunker.up.water	Mais água
+ui.bunker.up.storage	Mais espaço para as coisas
+ui.bunker.up.living	Camas por sala: 3 → 6
+ui.bunker.up.group	Todas as salas unidas melhoram de uma vez: {0}
+ui.bunker.up.now	Melhorando: {0}
+ui.bunker.up.done	{0}: agora nível {1}
+ui.bunker.up.floor	Permite escavar o andar −{0}
+ui.bunker.merge.level	A sala igual ao lado tem outro nível. Iguale os níveis e elas se unem
 ui.bunker.do.plan	Pensando no que construir aqui

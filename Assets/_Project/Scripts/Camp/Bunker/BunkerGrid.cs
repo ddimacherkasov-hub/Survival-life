@@ -161,6 +161,60 @@ namespace SurvivalLife.Camp
             return true;
         }
 
+        /// <summary>Поднять уровень сразу всем комнатам, которые стоят вместе.</summary>
+        public void Raise(BunkerCell cell, int level)
+        {
+            foreach (BunkerCell one in Group(cell))
+            {
+                one.level = Mathf.Max(one.level, level);
+            }
+            Refresh();
+        }
+
+        /// <summary>Комнаты номер a и b на этаже стоят рядом и стали одной: одинаковые, одного уровня, не через шахту.</summary>
+        private bool Merged(int floor, int a, int b)
+        {
+            BunkerCell one = Cell(floor, a), two = Cell(floor, b);
+            return one != null && two != null && a <= BunkerSize.Places / 2 == b <= BunkerSize.Places / 2 && one.Open && two.Open && one.kind == two.kind && one.level == two.level && kit.merging.Contains(one.kind);
+        }
+
+        /// <summary>Стены номер side нет: комнаты по обе стороны объединились.</summary>
+        public bool IsJoined(int floor, int side) => BunkerSize.LeftOf(side) > 0 && BunkerSize.RightOf(side) > 0 && Merged(floor, BunkerSize.LeftOf(side), BunkerSize.RightOf(side));
+
+        /// <summary>Комната и все, с кем она объединилась, слева направо: от одной до трёх.</summary>
+        public List<BunkerCell> Group(BunkerCell cell)
+        {
+            int from = cell.place, to = cell.place;
+            while (Merged(cell.floor, from - 1, from))
+            {
+                from--;
+            }
+            while (Merged(cell.floor, to, to + 1))
+            {
+                to++;
+            }
+            var group = new List<BunkerCell>();
+            for (int place = from; place <= to; place++)
+            {
+                group.Add(Cell(cell.floor, place));
+            }
+            return group;
+        }
+
+        /// <summary>Рядом, на том же этаже, стоит такая же комната.</summary>
+        public bool HasTwin(BunkerCell cell, string kind)
+        {
+            foreach (int step in new[] { -1, 1 })
+            {
+                BunkerCell near = Cell(cell.floor, cell.place + step);
+                if (near != null && near.Open && near.kind == kind && near.place <= BunkerSize.Places / 2 == cell.place <= BunkerSize.Places / 2)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Табличка клетки; у породы и раскопки её нет.</summary>
         public string TitleOf(BunkerCell cell) => looks.TryGetValue(cell.Id, out Look look) && look.View != null ? look.View.title : null;
 
@@ -176,8 +230,8 @@ namespace SurvivalLife.Camp
                 {
                     // Своя стена слева — номер места минус один, справа — следующая; после шахты номера на единицу больше
                     int side = cell.place <= BunkerSize.Places / 2 ? cell.place - 1 : cell.place;
-                    look.View.SetSide(false, IsDoor(cell.floor, side));
-                    look.View.SetSide(true, IsDoor(cell.floor, side + 1));
+                    look.View.SetSide(false, IsDoor(cell.floor, side), IsJoined(cell.floor, side));
+                    look.View.SetSide(true, IsDoor(cell.floor, side + 1), IsJoined(cell.floor, side + 1));
                 }
             }
             spots.Clear();

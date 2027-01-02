@@ -42,6 +42,8 @@ namespace SurvivalLife.Camp
         public class Sign
         {
             public string key;
+            [Tooltip("Сколько комнат объединилось под этой табличкой")]
+            public int count;
             public Vector3 at;
         }
 
@@ -156,9 +158,10 @@ namespace SurvivalLife.Camp
             foreach (BunkerCell cell in grid.Cells)
             {
                 string title = grid.TitleOf(cell);
-                if (title != null)
+                List<BunkerCell> group = title != null ? grid.Group(cell) : null;
+                if (title != null && group[0] == cell)
                 {
-                    signs.Add(new Sign { key = title, at = new Vector3(BunkerSize.X(cell.place) - BunkerSize.Half + 0.12f, BunkerSize.Y(cell.floor) + BunkerSize.RoomH + BunkerSize.Slab * 0.5f, 0f) });
+                    signs.Add(new Sign { key = title, count = group.Count, at = new Vector3(BunkerSize.X(cell.place) - BunkerSize.Half + 0.12f, BunkerSize.Y(cell.floor) + BunkerSize.RoomH + BunkerSize.Slab * 0.5f, 0f) });
                 }
             }
             if (!loading)

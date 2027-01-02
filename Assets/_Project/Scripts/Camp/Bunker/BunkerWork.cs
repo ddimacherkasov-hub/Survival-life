@@ -24,6 +24,8 @@ namespace SurvivalLife.Camp
         public List<string> crew = new List<string>();
 
         public bool Building => !string.IsNullOrEmpty(kind);
+        [Tooltip("Улучшаем то, что уже стоит")]
+        public bool upgrade;
         public bool Shaft => place.StartsWith("shaft_");
         public float Share(DateTime now) => from + (1f - from) * Mathf.Clamp01((float)(now - new DateTime(startUtcTicks, DateTimeKind.Utc)).TotalSeconds / Mathf.Max(0.01f, seconds));
         public float Left(DateTime now) => Mathf.Max(0f, seconds - (float)(now - new DateTime(startUtcTicks, DateTimeKind.Utc)).TotalSeconds);
@@ -112,7 +114,7 @@ namespace SurvivalLife.Camp
         /// <summary>Сколько таких комнат стоит и строится.</summary>
         public int CountOf(string kind)
         {
-            int count = jobs.FindAll(j => j.kind == kind).Count;
+            int count = jobs.FindAll(j => j.kind == kind && !j.upgrade).Count;
             foreach (BunkerCell cell in grid.Cells)
             {
                 count += cell.Open && cell.kind == kind ? 1 : 0;
@@ -129,6 +131,78 @@ namespace SurvivalLife.Camp
                 level = cell.Open && cell.kind == kind ? Mathf.Max(level, cell.level) : level;
             }
             return level;
+        }
+
+        // ---------- Ток ----------
+
+        public int PowerHave => PowerWith(null, 0);
+
+        /// <summary>Сколько будет тока, если комнаты рядом с raised поднять до level. null — как сейчас.</summary>
+        public int PowerWith(BunkerCell raised, int level)
+        {
+            int sum = rules.emergency;
+            foreach (BunkerCell cell in grid.Cells)
+            {
+                if (!cell.Open || cell.kind != "generator")
+                {
+                    continue;
+                }
+                List<BunkerCell> group = grid.Group(cell);
+                if (group[0] == cell)
+                {
+                    sum += rules.PowerOf(raised != null && group.Contains(raised) ? level : cell.level, group.Count);
+                }
+            }
+            return sum;
+        }
+
+        /// <summary>Занято построенным и тем, что строится.</summary>
+        public int PowerUsed
+        {
+            get
+            {
+                int sum = 0;
+                foreach (BunkerCell cell in grid.Cells)
+                {
+                    sum += cell.Open ? UseOf(cell.kind) : 0;
+                }
+                jobs.ForEach(j => sum += j.Building && !j.upgrade ? UseOf(j.kind) : 0);
+                return sum;
+            }
+        }
+
+        public int UseOf(string kind) => rules.Room(kind)?.power ?? 0;
+
+        /// <summary>Почему комнату здесь не построить: ключ текста; null — можно. need и free — нужный и свободный ток.</summary>
+        public string WhyNotBuild(BunkerCell cell, string kind, out int need, out int free)
+        {
+            BunkerRules.RoomRule rule = rules.Room(kind);
+            need = rule.power;
+            free = PowerHave - PowerUsed;
+            int count = CountOf(kind);
+            return rule.given || rule.max > 0 && count >= rule.max ? rule.max > 1 ? "ui.bunker.build.most" : "ui.bunker.build.one"
+                : rule.nextToTwin && count > 0 && !grid.HasTwin(cell, kind) ? "ui.bunker.build.near"
+                : need > free ? "ui.bunker.power.short" : null;
+        }
+
+        /// <summary>Что делают с комнатой: у объединённых дело одно на всех.</summary>
+        public BunkerJob At(BunkerCell cell)
+        {
+            BunkerJob own = At(cell.Id);
+            return own ?? (cell.Open && !string.IsNullOrEmpty(cell.kind) ? jobs.Find(j => j.upgrade && grid.Group(cell).Exists(c => c.Id == j.place)) : null);
+        }
+
+        public bool CanUpgrade(BunkerCell cell) => cell.Open && rules.Room(cell.kind) is { given: false } && cell.level < grid.Kit.Levels(cell.kind) && At(cell) == null;
+
+        public bool Upgrade(BunkerCell cell)
+        {
+            if (!CanUpgrade(cell))
+            {
+                return false;
+            }
+            jobs.Add(new BunkerJob { place = cell.Id, kind = cell.kind, level = cell.level + 1, upgrade = true, seconds = rules.UpgradeMinutes(cell.kind, cell.level + 1) * 60f, startUtcTicks = Now.Ticks });
+            Changed?.Invoke();
+            return true;
         }
 
         public List<BunkerRules.Price> LootOf(BunkerJob job)
@@ -201,7 +275,7 @@ namespace SurvivalLife.Camp
         public bool Build(BunkerCell cell, string kind)
         {
             BunkerRules.RoomRule rule = rules.Room(kind);
-            if (rule == null || !cell.Open || !string.IsNullOrEmpty(cell.kind) || At(cell.Id) != null || rule.max > 0 && CountOf(kind) >= rule.max)
+            if (rule == null || !cell.Open || !string.IsNullOrEmpty(cell.kind) || At(cell.Id) != null || WhyNotBuild(cell, kind, out _, out _) != null)
             {
                 return false;
             }
@@ -232,9 +306,13 @@ namespace SurvivalLife.Camp
 
         private void Finish(BunkerJob job)
         {
-            if (job.Building)
+            if (job.upgrade)
             {
-                grid.Build(grid.Cell(job.place), job.kind, job.level);
+                grid.Raise(grid.Cell(job.place), job.level);
+            }
+            else if (job.Building)
+            {
+                grid.Build(grid.Cell(job.place), job.kind, Mathf.Max(job.level, LevelOf(job.kind))); // пока строили, такие же могли улучшить
             }
             else if (job.Shaft)
             {

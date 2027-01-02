@@ -221,7 +221,7 @@ namespace SurvivalLife.Camp
                 for (int side = 0; side <= Places + 1; side++)
                 {
                     int left = LeftOf(side), right = RightOf(side);
-                    if (!(left >= 0 && grid.IsOpen(floor, left)) && !(right >= 0 && grid.IsOpen(floor, right)))
+                    if (!(left >= 0 && grid.IsOpen(floor, left)) && !(right >= 0 && grid.IsOpen(floor, right)) || grid.IsJoined(floor, side))
                     {
                         continue;
                     }

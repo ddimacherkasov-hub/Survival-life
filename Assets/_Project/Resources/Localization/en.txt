@@ -3555,7 +3555,7 @@ ui.bunker.build.start	Build
 ui.bunker.build.title	What to build
 ui.bunker.build.probe	This is a test: building is free and time runs {0} times faster.
 ui.bunker.build.have	Built: {0}
-ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.cost	{0} · {1} · power {2}
 ui.bunker.build.one	Only one per bunker
 ui.bunker.build.now	Building: {0}
 ui.bunker.build.done	Built: {0}
@@ -3564,4 +3564,40 @@ ui.bunker.what.garden	Food all year round, even in winter.
 ui.bunker.what.water	Clean water for everyone.
 ui.bunker.what.living	Beds: three, six at level 2.
 ui.bunker.what.storage	More room for your things.
+ui.bunker.room.generator	Generator room
+ui.bunker.do.generator	Watching the generator
+ui.bunker.what.generator	Gives power: more power, more rooms.
+ui.bunker.power	Power: {0} of {1} used
+ui.bunker.power.short	Not enough power: needs {0}, free {1}. Build or upgrade a generator room
+ui.bunker.power.uses	Uses power: {0}
+ui.bunker.power.gives	Gives power: {0}
+ui.bunker.build.cost_gives	{0} · {1} · gives power {2}
+ui.bunker.build.near	The second one must stand next to the first
+ui.bunker.build.most	No more rooms of this kind
+ui.bunker.build.hint	Free power: {0}. Identical rooms side by side merge
+ui.bunker.build.help_title	Rooms and power
+ui.bunker.build.help	<b>Power.</b> Every room uses some power; the top left corner shows how much. Without enough power you cannot build a new room, but finished rooms never go dark. The emergency generator is enough at first, then you need a generator room.\n\n<b>Better together.</b> Identical rooms of the same level side by side become one: two give 10% more, three give 20%. They do not merge across the lift.\n\n<b>Upgrading.</b> Tap a room, then “Upgrade”. Merged rooms are upgraded all at once. A level 2 generator room opens level −4, level 3 opens level −5.
+ui.bunker.merge.have	Merged {0}: {1}
+ui.bunker.merge.tip	Build the same room next to it and they merge: {0}
+ui.bunker.merge.garden	+{0}% food
+ui.bunker.merge.water	+{0}% water
+ui.bunker.merge.storage	+{0}% space
+ui.bunker.merge.generator	+{0}% power
+ui.bunker.merge.living	better mood
+ui.bunker.merge.workshop	two orders at once
+ui.bunker.merge.done	{0}: rooms merged, {1}
+ui.bunker.up.title	{0}, level {1}
+ui.bunker.up.start	Upgrade
+ui.bunker.up.window	Upgrade: {0}
+ui.bunker.up.levels	Level {0} → {1}
+ui.bunker.up.power	Power in the whole bunker: {0} → {1}
+ui.bunker.up.garden	More food
+ui.bunker.up.water	More water
+ui.bunker.up.storage	More room for your things
+ui.bunker.up.living	Beds in a room: 3 → 6
+ui.bunker.up.group	All merged rooms are upgraded at once: {0}
+ui.bunker.up.now	Upgrading: {0}
+ui.bunker.up.done	{0}: now level {1}
+ui.bunker.up.floor	Opens digging on level −{0}
+ui.bunker.merge.level	The same room next door has another level. Match levels to merge
 ui.bunker.do.plan	Thinking about what to build here

@@ -55,6 +55,22 @@ MonoBehaviour:
   - kind: workshop
     level: 1
     prefab: {fileID: 2407818148087566616, guid: d752515696300ea41931b71b884431a9, type: 3}
+  - kind: generator
+    level: 1
+    prefab: {fileID: 115218240101489895, guid: be841fa319ee340498abe4897c30c64d, type: 3}
+  - kind: generator
+    level: 2
+    prefab: {fileID: 4095673264705450388, guid: f4990cb45ae12574fa74e592e74f6298, type: 3}
+  - kind: generator
+    level: 3
+    prefab: {fileID: 4696582333672706608, guid: 1e594db57289a004f9c4a55cb3b3c49d, type: 3}
+  merging:
+  - garden
+  - water
+  - storage
+  - living
+  - generator
+  - workshop
   rock: {fileID: 2100000, guid: 5a96c950cb3647f4a8c94b587eaee1fc, type: 2}
   concrete: {fileID: 2100000, guid: 6ae70cf577c1e6346ab66fc4b8d2ec51, type: 2}
   plain: {fileID: 2100000, guid: 916b2b060ee4f5343b078ffe961525dd, type: 2}

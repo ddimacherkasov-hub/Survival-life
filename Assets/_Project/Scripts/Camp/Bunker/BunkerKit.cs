@@ -18,6 +18,8 @@ namespace SurvivalLife.Camp
         }
 
         public List<Room> rooms = new List<Room>();
+        [Tooltip("Какие одинаковые комнаты рядом объединяются")]
+        public List<string> merging = new List<string>();
         public Material rock, concrete, plain;
         [Tooltip("Обломки у забоя и тележка для породы")]
         public GameObject rubble, cart;
@@ -25,6 +27,17 @@ namespace SurvivalLife.Camp
         public Mesh pick;
         [Tooltip("Прозрачный, цвет из вершин: пыль")]
         public Material dust;
+
+        /// <summary>Сколько уровней у комнаты.</summary>
+        public int Levels(string kind)
+        {
+            int top = 0;
+            foreach (Room room in rooms)
+            {
+                top = room.kind == kind ? Mathf.Max(top, room.level) : top;
+            }
+            return top;
+        }
 
         /// <summary>Вид комнаты этого уровня; своего нет — ближайший ниже.</summary>
         public BunkerRoomView Find(string kind, int level)

@@ -119,7 +119,7 @@ namespace SurvivalLife.UI
             signs.Clear();
             foreach (BunkerProbe.Sign sign in probe.Signs)
             {
-                signs.Add(Plate(Loc.Get(sign.key), 30, new Color(0.98f, 0.90f, 0.70f), true));
+                signs.Add(Plate(Loc.Get(sign.key) + (sign.count > 1 ? " ×" + sign.count : string.Empty), 30, new Color(0.98f, 0.90f, 0.70f), true));
             }
         }
 
@@ -171,6 +171,8 @@ namespace SurvivalLife.UI
             for (int i = 0; i < signs.Count; i++)
             {
                 Follow(signs[i], probe.Signs[i].at, scale);
+                Vector2 up = signs[i].localPosition;
+                signs[i].gameObject.SetActive(up.y < board.rect.yMax - 120f); // вверху строка тока и кнопки
             }
             for (int i = 0; i < tags.Count; i++)
             {

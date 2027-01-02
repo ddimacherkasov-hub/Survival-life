@@ -3551,7 +3551,7 @@ ui.bunker.build.start	Bauen
 ui.bunker.build.title	Was bauen
 ui.bunker.build.probe	Das ist ein Test: Bauen kostet nichts und die Zeit läuft {0}-mal schneller.
 ui.bunker.build.have	Vorhanden: {0}
-ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.cost	{0} · {1} · Strom {2}
 ui.bunker.build.one	Nur einmal im Bunker
 ui.bunker.build.now	Im Bau: {0}
 ui.bunker.build.done	Fertig gebaut: {0}
@@ -3560,4 +3560,40 @@ ui.bunker.what.garden	Essen das ganze Jahr, auch im Winter.
 ui.bunker.what.water	Sauberes Wasser für alle.
 ui.bunker.what.living	Betten: drei, auf Stufe 2 sechs.
 ui.bunker.what.storage	Mehr Platz für Sachen.
+ui.bunker.room.generator	Generatorraum
+ui.bunker.do.generator	Überwacht den Generator
+ui.bunker.what.generator	Liefert Strom: mehr Strom, mehr Räume.
+ui.bunker.power	Strom: {0} von {1} belegt
+ui.bunker.power.short	Zu wenig Strom: nötig {0}, frei {1}. Generatorraum bauen oder ausbauen
+ui.bunker.power.uses	Braucht Strom: {0}
+ui.bunker.power.gives	Liefert Strom: {0}
+ui.bunker.build.cost_gives	{0} · {1} · liefert Strom {2}
+ui.bunker.build.near	Der zweite nur direkt neben dem ersten
+ui.bunker.build.most	Mehr davon geht nicht
+ui.bunker.build.hint	Freier Strom: {0}. Gleiche Räume nebeneinander verbinden sich
+ui.bunker.build.help_title	Räume und Strom
+ui.bunker.build.help	<b>Strom.</b> Jeder Raum braucht Strom; oben links siehst du, wie viel belegt ist. Reicht er nicht, kannst du keinen neuen Raum bauen, fertige gehen aber nie aus. Anfangs genügt der Notgenerator, danach brauchst du einen Generatorraum.\n\n<b>Zusammen besser.</b> Gleiche Räume derselben Stufe nebeneinander werden eins: zwei bringen 10% mehr, drei 20%. Über den Aufzug hinweg geht das nicht.\n\n<b>Ausbau.</b> Tippe auf einen Raum, dann auf „Ausbauen“. Verbundene Räume werden alle zugleich ausgebaut. Ein Generatorraum der Stufe 2 öffnet Ebene −4, Stufe 3 Ebene −5.
+ui.bunker.merge.have	Verbunden {0}: {1}
+ui.bunker.merge.tip	Baue daneben den gleichen, dann verbinden sie sich: {0}
+ui.bunker.merge.garden	+{0}% Essen
+ui.bunker.merge.water	+{0}% Wasser
+ui.bunker.merge.storage	+{0}% Platz
+ui.bunker.merge.generator	+{0}% Strom
+ui.bunker.merge.living	bessere Stimmung
+ui.bunker.merge.workshop	zwei Aufträge zugleich
+ui.bunker.merge.done	{0}: Räume verbunden, {1}
+ui.bunker.up.title	{0}, Stufe {1}
+ui.bunker.up.start	Ausbauen
+ui.bunker.up.window	Ausbauen: {0}
+ui.bunker.up.levels	Stufe {0} → {1}
+ui.bunker.up.power	Strom im ganzen Bunker: {0} → {1}
+ui.bunker.up.garden	Mehr Essen
+ui.bunker.up.water	Mehr Wasser
+ui.bunker.up.storage	Mehr Platz für Sachen
+ui.bunker.up.living	Betten im Raum: 3 → 6
+ui.bunker.up.group	Alle verbundenen Räume werden zugleich ausgebaut: {0}
+ui.bunker.up.now	Im Ausbau: {0}
+ui.bunker.up.done	{0}: jetzt Stufe {1}
+ui.bunker.up.floor	Ebene −{0} kann gegraben werden
+ui.bunker.merge.level	Der gleiche Raum daneben hat eine andere Stufe. Gleiche Stufe verbindet
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

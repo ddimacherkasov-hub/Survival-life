@@ -26,6 +26,12 @@ namespace SurvivalLife.Camp
             [Min(1f)] public float minutes = 20f;
             [Tooltip("Сколько таких можно; 0 — сколько угодно")]
             public int max;
+            [Tooltip("Сколько тока занимает")]
+            public int power;
+            [Tooltip("Вторую строят только рядом с первой: комната становится вдвое шире")]
+            public bool nextToTwin;
+            [Tooltip("Есть с переезда, в списке стройки её нет")]
+            public bool given;
             public List<Price> cost = new List<Price>();
         }
 
@@ -54,6 +60,16 @@ namespace SurvivalLife.Camp
 
         [Header("Стройка")]
         public List<RoomRule> rooms = new List<RoomRule>();
+        [Tooltip("Во сколько раз дороже и дольше каждый уровень; умножается на число объединённых комнат (только цена)")]
+        public float[] levelPrice = { 1f, 1.5f, 2f, 3f };
+
+        [Header("Ток и объединение")]
+        [Tooltip("Ток аварийного генератора комплекса: есть сразу")]
+        public int emergency = 10;
+        [Tooltip("Ток одной генераторной по уровням")]
+        public int[] generator = { 8, 12, 16 };
+        [Tooltip("Прибавка, когда вместе одна, две, три комнаты")]
+        public float[] merge = { 0f, 0.1f, 0.2f };
 
         public RoomRule Room(string kind) => rooms.Find(r => r.kind == kind);
 
@@ -81,6 +97,31 @@ namespace SurvivalLife.Camp
         public float RoomMinutes(int dug) => Mathf.Min(mostMinutes, firstMinutes * Mathf.Pow(growth, Mathf.Max(0, dug - ready)));
 
         public float ShaftMinutes(int floor) => Mathf.Min(mostMinutes, shaftMinutes * Mathf.Max(1, floor - 1));
+
+        public float Merge(int count) => merge[Mathf.Clamp(count, 1, merge.Length) - 1];
+
+        /// <summary>Ток объединённых генераторных.</summary>
+        public int PowerOf(int level, int count) => Mathf.RoundToInt(generator[Mathf.Clamp(level, 1, generator.Length) - 1] * count * (1f + Merge(count)));
+
+        private float LevelPrice(int level) => levelPrice[Mathf.Clamp(level, 1, levelPrice.Length) - 1];
+
+        public float UpgradeMinutes(string kind, int level) => Mathf.Round(Room(kind).minutes * LevelPrice(level));
+
+        public List<Price> UpgradeCost(string kind, int level, int count) =>
+            Room(kind).cost.ConvertAll(p => new Price { item = p.item, count = Mathf.CeilToInt(p.count * LevelPrice(level) * count) });
+
+        /// <summary>Какой этаж открывает генераторная этого уровня; 0 — никакой.</summary>
+        public int FloorFor(int level)
+        {
+            for (int floor = 1; floor <= BunkerSize.Floors; floor++)
+            {
+                if (PowerFor(floor) == level)
+                {
+                    return floor;
+                }
+            }
+            return 0;
+        }
 
         public int PowerFor(int floor) => floor < 2 || floor - 2 >= floorPower.Length ? 0 : floorPower[floor - 2];
     }

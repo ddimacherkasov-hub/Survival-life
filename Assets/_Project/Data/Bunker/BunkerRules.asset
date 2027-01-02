@@ -31,9 +31,23 @@ MonoBehaviour:
   - item: parts
     count: 1
   rooms:
+  - kind: generator
+    minutes: 30
+    max: 0
+    power: 0
+    nextToTwin: 0
+    given: 0
+    cost:
+    - item: metal
+      count: 40
+    - item: parts
+      count: 20
   - kind: workshop
     minutes: 30
-    max: 1
+    max: 2
+    power: 3
+    nextToTwin: 1
+    given: 0
     cost:
     - item: wood
       count: 30
@@ -44,6 +58,9 @@ MonoBehaviour:
   - kind: garden
     minutes: 20
     max: 0
+    power: 2
+    nextToTwin: 0
+    given: 0
     cost:
     - item: wood
       count: 30
@@ -54,6 +71,9 @@ MonoBehaviour:
   - kind: water
     minutes: 20
     max: 0
+    power: 2
+    nextToTwin: 0
+    given: 0
     cost:
     - item: metal
       count: 30
@@ -62,6 +82,9 @@ MonoBehaviour:
   - kind: living
     minutes: 25
     max: 0
+    power: 1
+    nextToTwin: 0
+    given: 0
     cost:
     - item: wood
       count: 40
@@ -70,8 +93,29 @@ MonoBehaviour:
   - kind: storage
     minutes: 15
     max: 0
+    power: 1
+    nextToTwin: 0
+    given: 0
     cost:
     - item: wood
       count: 30
     - item: metal
       count: 20
+  - kind: command
+    minutes: 1
+    max: 1
+    power: 1
+    nextToTwin: 0
+    given: 1
+    cost: []
+  levelPrice:
+  - 1
+  - 1.5
+  - 2
+  - 3
+  emergency: 10
+  generator: 080000000c00000010000000i
+  merge:
+  - 0
+  - 0.1
+  - 0.2
