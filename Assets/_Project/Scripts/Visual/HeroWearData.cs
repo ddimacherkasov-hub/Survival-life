@@ -23,6 +23,8 @@ namespace SurvivalLife.Visual
 
         [Tooltip("Тело героя целиком, порядок точек и треугольников как у модели")] public Mesh body;
         [Tooltip("Треугольники кистей: на их месте перчатки")] public int[] hands = new int[0];
+        [Tooltip("Точки голой руки под манжетой перчатки: втянуты, пока перчатки надеты")] public int[] cuffIndex = new int[0];
+        public Vector3[] cuffShift = new Vector3[0];
         public Piece[] pieces = new Piece[0];
 
         [AutoStaticsCleanup] private static HeroWearData loaded;

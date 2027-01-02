@@ -85,6 +85,7 @@ namespace SurvivalLife.Visual
             Whole.vertices = points;
             Whole.triangles = Seen(all, hidden);
             foreach (int i in data.hands) hidden[i] = true;
+            for (int i = 0; i < data.cuffIndex.Length; i++) points[data.cuffIndex[i]] += data.cuffShift[i];
             NoHands.vertices = points;
             NoHands.triangles = Seen(all, hidden);
         }

@@ -152,8 +152,34 @@ namespace SurvivalLife.EditorTools
             {
                 if (!gone.Contains(i / 3)) left.Add(all[i]);
             }
+            (int[] index, Vector3[] shift) = UnderCuffs(mesh, gone);
+            Vector3[] points = mesh.vertices;
+            for (int i = 0; i < index.Length; i++) points[index[i]] += shift[i];
+            mesh.vertices = points;
             mesh.triangles = left.ToArray();
             return Keep(mesh, "HeroNoHands");
+        }
+
+        private static Cuff[] Cuffs() => new[] { new Cuff(Wear("glove_left").mesh), new Cuff(Wear("glove_right").mesh) };
+
+        /// <summary>
+        /// Полоска голой руки между рукавом и перчаткой толще манжеты и протыкает её край. Убрать её нельзя (у рукава
+        /// появится дыра), поэтому её точки втянуты к середине руки.
+        /// </summary>
+        private static (int[], Vector3[]) UnderCuffs(Mesh mesh, HashSet<int> gone)
+        {
+            Vector3[] points = mesh.vertices;
+            int[] all = mesh.triangles;
+            var shifts = new SortedDictionary<int, Vector3>();
+            foreach (Cuff cuff in Cuffs())
+            {
+                for (int i = 0; i < all.Length; i += 3)
+                {
+                    if (gone.Contains(i / 3) || !cuff.Reaches(points[all[i]], points[all[i + 1]], points[all[i + 2]])) continue;
+                    for (int k = i; k < i + 3; k++) shifts[all[k]] = cuff.Pull(points[all[k]]);
+                }
+            }
+            return (new List<int>(shifts.Keys).ToArray(), new List<Vector3>(shifts.Values).ToArray());
         }
 
         /// <summary>
@@ -177,7 +203,7 @@ namespace SurvivalLife.EditorTools
             }
             int[] all = mesh.triangles;
             Vector3[] points = mesh.vertices;
-            Cuff[] cuffs = { new Cuff(Wear("glove_left").mesh), new Cuff(Wear("glove_right").mesh) };
+            Cuff[] cuffs = Cuffs();
             var list = new List<int>();
             for (int i = 0; i < all.Length; i += 3)
             {
@@ -217,6 +243,23 @@ namespace SurvivalLife.EditorTools
                 {
                     if (side.Value == 1) edge = Mathf.Max(edge, Vector3.Dot((Vector3)side.Key.a / 10000f - hand, along));
                 }
+            }
+
+            /// <summary>Оставшийся треугольник заходит под манжету.</summary>
+            public bool Reaches(Vector3 a, Vector3 b, Vector3 c)
+            {
+                Vector3 middle = (a + b + c) / 3f - hand;
+                float at = Vector3.Dot(middle, along);
+                if ((middle - along * at).magnitude > .12f || at > .3f) return false;
+                return Mathf.Max(Vector3.Dot(a - hand, along), Vector3.Dot(b - hand, along), Vector3.Dot(c - hand, along)) > edge;
+            }
+
+            /// <summary>Насколько втянуть точку: у кисти почти вдвое, у рукава на пятую часть.</summary>
+            public Vector3 Pull(Vector3 point)
+            {
+                float at = Vector3.Dot(point - hand, along);
+                Vector3 off = point - hand - along * at;
+                return -off * Mathf.Lerp(.22f, .45f, Mathf.InverseLerp(edge - .03f, edge + .02f, at));
             }
 
             public bool Covers(Vector3 a, Vector3 b, Vector3 c)
@@ -270,6 +313,7 @@ namespace SurvivalLife.EditorTools
             var data = Asset<HeroWearData>("Assets/_Project/Resources/HeroWear.asset");
             Mesh body = Readable(AssetDatabase.LoadAssetAtPath<Mesh>(GripPath));
             data.hands = HandTriangles(body).ToArray();
+            (data.cuffIndex, data.cuffShift) = UnderCuffs(body, new HashSet<int>(data.hands));
             data.body = Keep(body, "HeroBody");
             data.pieces = Array.ConvertAll(Armor, row =>
             {

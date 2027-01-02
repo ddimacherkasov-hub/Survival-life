@@ -48,13 +48,13 @@ MonoBehaviour:
   kinds:
   - kind: 1
     mesh: {fileID: 4300000, guid: 2a61bb95bffea1f4782056586cb23624, type: 2}
-    radius: 0.017
+    radius: 0.023
   - kind: 2
     mesh: {fileID: 4300000, guid: 8d3ebc43b9135b74a9e45816f6d6a1d6, type: 2}
-    radius: 0.018
+    radius: 0.024
   - kind: 3
     mesh: {fileID: 4300000, guid: d0f6361a2f030b64e9ee6321fb3db500, type: 2}
-    radius: 0.025
+    radius: 0.032
   material: {fileID: 2100000, guid: 8ab0c0eea2313ab478933599f71c5b6b, type: 2}
   limitLow: 24
   limit: 60
