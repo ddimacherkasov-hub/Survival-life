@@ -42,6 +42,8 @@ namespace SurvivalLife.EditorTools
             data.glove = HeroMaterial("M_HeroGlove", "glove2", 512);
             data.pouch = HeroMaterial("M_HeroPouch", "pouch", 512);
             data.bareBody = WithoutHands();
+            // В таблице позы всех стволов; в игру идут те, что перечислены в Guns
+            sheet.guns = Array.FindAll(sheet.guns, gun => Array.Exists(Guns, g => g.id == gun.id));
             foreach (HeroHandsData.Gun gun in sheet.guns)
             {
                 (string id, string family, string prefab) row = Array.Find(Guns, g => g.id == gun.id);

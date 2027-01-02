@@ -32,10 +32,19 @@ namespace SurvivalLife.Visual
         public class Load
         {
             [Tooltip("Сдвиг ствола: вперёд, вправо, вверх; повороты в градусах")] public float fw, sd, up, yaw, roll;
+            [Tooltip("Насколько ствол наклонён: 1 — как в середине старой перезарядки")] public float dip;
             public Place right;
             [Tooltip("Левая кисть на магазине, когда он в гнезде")] public Place left;
             [Tooltip("Куда вынимается магазин")] public Vector3 pull;
             [Tooltip("Магазин относительно кисти")] public Place mag;
+            [Tooltip("Патрон у окна, в осях ствола")] public Place seat;
+            [Tooltip("Путь магазина «Осы» по шагам")] public Step[] steps;
+        }
+
+        [Serializable]
+        public class Step
+        {
+            public Place hand, mag, seat;
         }
 
         [Serializable]
@@ -50,6 +59,8 @@ namespace SurvivalLife.Visual
         {
             [Tooltip("Семейство ствола (WeaponData.Family)")] public string family;
             [Tooltip("Имя в файле поз: позы зовутся id, id_r, id_mag, id_bag")] public string id;
+            [Tooltip("Заряжается по одному патрону")] public bool one;
+            [Tooltip("Заряжает правая рука, ствол держит левая (винтовка)")] public bool rightLoads;
             public Hold hold;
             public Load reload;
             public Bag bag;

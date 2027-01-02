@@ -13,7 +13,6 @@ namespace SurvivalLife.Visual
         // Ход перезарядки, доли её времени
         private const float GripAt = 0.13f, PullAt = 0.19f, OutAt = 0.27f, BagAt = 0.44f, TakeAt = 0.50f, LiftAt = 0.56f,
             UnderAt = 0.72f, SeatAt = 0.79f, LeaveAt = 0.83f, HomeAt = 0.95f;
-        private const float Dip = 0.988f; // наклон ствола на примерке
         private const float Shallow = 0.55f; // в подсумке видна только верхняя часть магазина
 
         private HeroHandsData data;
@@ -138,9 +137,9 @@ namespace SurvivalLife.Visual
         {
             Vector3 up = Vector3.up;
             float into = reload > 0f ? Ease(0f, 0.11f, reload) * (1f - Ease(0.86f, 1f, reload)) : 0f;
-            float dip = Dip * into;
-            lowered *= 1f - into;
             HeroHandsData.Load load = gun.reload;
+            float dip = load.dip * into;
+            lowered *= 1f - into;
             Quaternion aim = Quaternion.LookRotation(forward) *
                 Quaternion.Euler(21f * lowered - 4f * kick - 12f * dip, -18f * lowered, -25f * dip);
             Vector3 shoulderPoint = rightArm.upper.position - side * .074f + forward * (.09f - .027f * kick)
