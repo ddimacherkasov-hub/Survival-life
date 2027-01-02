@@ -195,6 +195,7 @@ namespace SurvivalLife.Visual
             back.localPosition = Vector3.forward * d.axis;
             crane = Detail(held, "DrumCrane", d.crane);
             crane.GetComponent<MeshRenderer>().sharedMaterials = own;
+            crane.gameObject.SetActive(false); // у закрытого барабана кронштейн спрятан в раме
             for (int i = 0; i < loaded.Length; i++)
             {
                 loaded[i] = Detail(held, "DrumRound", d.loaded);
@@ -209,6 +210,7 @@ namespace SurvivalLife.Visual
         {
             if (!drum || open == drumOpen) return;
             drumOpen = open;
+            crane.gameObject.SetActive(open > 0f);
             HeroHandsData.Drum d = gun.drum;
             drum.Swing(d.hinge, d.angle * open);
             Quaternion turn = Quaternion.Euler(0f, 0f, d.angle * open);

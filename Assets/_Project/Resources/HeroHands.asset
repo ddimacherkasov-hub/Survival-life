@@ -66,6 +66,7 @@ MonoBehaviour:
         p: {x: -0, y: -0.0882, z: 0.0147}
         q: {x: 0, y: 0, z: 0, w: 1}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.27789, y: 0.09305, z: -0.35094}
@@ -91,6 +92,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: arc_shotgun
     id: arc
     one: 1
@@ -127,6 +138,7 @@ MonoBehaviour:
         p: {x: -0, y: 0.00294, z: 0.16464}
         q: {x: 0, y: 0, z: 0, w: 1}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.2521, y: 0.03929, z: -0.30707}
@@ -148,6 +160,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: grenade_launcher
     id: gl
     one: 1
@@ -167,23 +189,24 @@ MonoBehaviour:
       yaw: 0
       roll: 0
       tucked: 1
-      work: {x: 0.2058, y: -0.294, z: 0.3234}
-      tilt: {x: -20, y: -12, z: -24}
+      work: {x: 0.25725, y: -0.2499, z: 0.4116}
+      tilt: {x: -14, y: -12, z: -10}
       dip: 0.9877
       right:
         p: {x: 0.05395, y: -0.02033, z: -0.11727}
         q: {x: -0.699434, y: 0.191501, z: 0.289477, w: -0.624758}
       left:
-        p: {x: -0.11456, y: -0.10089, z: 0.35017}
-        q: {x: 0.413257, y: 0.884583, z: 0.098449, w: 0.192457}
+        p: {x: -0.28426, y: -0.04702, z: 0.05427}
+        q: {x: 0.542413, y: 0.739518, z: 0.397201, w: 0.033658}
       pull: {x: -0, y: 0, z: -0}
       mag:
-        p: {x: 0.06845, y: 0.13733, z: 0.0118}
-        q: {x: -0.413256, y: -0.884583, z: -0.098449, w: 0.192457}
+        p: {x: 0.10197, y: 0.12766, z: 0.01303}
+        q: {x: -0.542413, y: -0.739518, z: -0.397201, w: 0.033658}
       seat:
         p: {x: -0.05439, y: 0.03969, z: 0.3675}
         q: {x: 0, y: 0, z: 0, w: 1}
       steps: []
+      near: {x: -0.05145, y: -0.0147, z: -0.15435}
     bag:
       left:
         p: {x: 0.24066, y: 0.03837, z: -0.30108}
@@ -205,6 +228,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: -0.06762, y: -0.03234, z: 0.23079}
+      angle: 102
+      ring: 0.05954
+      depth: 0.15802
+      axis: 0.23079
+      chamber: 1
+      back: {fileID: -8670151273213183110, guid: cc82b56bb1e94d7abb0d5705733f64c1, type: 3}
+      crane: {fileID: -8670151273213183110, guid: 3311d082a94144fdb417d6ce63f10713, type: 3}
+      loaded: {fileID: -8670151273213183110, guid: f6a57c204d314af6a996a6eeb6624d48, type: 3}
   - family: nail_rifle
     id: nail
     one: 0
@@ -241,6 +274,7 @@ MonoBehaviour:
         p: {x: -0, y: -0.11025, z: 0.1225}
         q: {x: -0, y: -0, z: 0, w: 1}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.26824, y: 0.02786, z: -0.26786}
@@ -262,6 +296,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: compact_smg
     id: p90
     one: 0
@@ -325,6 +369,7 @@ MonoBehaviour:
         seat:
           p: {x: -0, y: 0, z: -0}
           q: {x: -0, y: 0, z: -0, w: 1}
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.24873, y: 0.25412, z: -0.36909}
@@ -350,6 +395,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: pistol
     id: pistol
     one: 0
@@ -386,6 +441,7 @@ MonoBehaviour:
         p: {x: 0, y: 0, z: 0}
         q: {x: 0, y: 0, z: 0, w: 0}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.22478, y: 0.05218, z: -0.33308}
@@ -407,6 +463,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: rifle
     id: rifle
     one: 1
@@ -443,6 +509,7 @@ MonoBehaviour:
         p: {x: 0.05349, y: 0.12054, z: 0.24302}
         q: {x: -0, y: -0.300706, z: -0, w: 0.953717}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: -0.13538, y: 0.1046, z: -0.29445}
@@ -468,6 +535,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: battle_rifle
     id: scar
     one: 0
@@ -504,6 +581,7 @@ MonoBehaviour:
         p: {x: 0, y: -0.0735, z: 0.01764}
         q: {x: 0, y: 0, z: 0, w: 1}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.27585, y: 0.09843, z: -0.32994}
@@ -529,6 +607,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: shotgun
     id: shotgun
     one: 1
@@ -565,6 +653,7 @@ MonoBehaviour:
         p: {x: -0, y: -0.02058, z: 0.27195}
         q: {x: 0, y: 0, z: 0, w: 1}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.25168, y: 0.0359, z: -0.3098}
@@ -590,6 +679,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: combat_shotgun
     id: thunder
     one: 1
@@ -626,6 +725,7 @@ MonoBehaviour:
         p: {x: 0, y: 0.00882, z: 0.21462}
         q: {x: -0.207912, y: 0, z: 0, w: 0.978148}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.25168, y: 0.0359, z: -0.3098}
@@ -651,6 +751,16 @@ MonoBehaviour:
       p: {x: 0, y: 0, z: 0}
       q: {x: 0, y: 0, z: 0, w: 0}
     beltBody: {fileID: 0}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
   - family: uzi_dual
     id: uzi
     one: 0
@@ -664,9 +774,9 @@ MonoBehaviour:
         p: {x: -0.05287, y: -0.01423, z: -0.10894}
         q: {x: 0.639051, y: 0.271826, z: 0.282379, w: 0.661806}
     reload:
-      fw: 0.2793
-      sd: 0.0441
-      up: 0.0441
+      fw: 0.1911
+      sd: -0.0294
+      up: 0.09555
       yaw: 0
       roll: 0
       tucked: 0
@@ -677,16 +787,17 @@ MonoBehaviour:
         p: {x: 0.05272, y: -0.01422, z: -0.10895}
         q: {x: -0.654649, y: 0.213864, z: 0.278893, w: -0.669265}
       left:
-        p: {x: -0.0817, y: -0.25131, z: -0.14412}
+        p: {x: -0.04278, y: -0.294, z: -0.09114}
         q: {x: 0.638434, y: 0.235055, z: 0.279593, w: 0.67748}
       pull: {x: -0, y: -0.147, z: -0}
       mag:
-        p: {x: 0.23609, y: 0.14434, z: -0.11847}
+        p: {x: 0.23449, y: 0.09582, z: -0.18001}
         q: {x: -0.638434, y: -0.235055, z: -0.279593, w: 0.67748}
       seat:
         p: {x: 0, y: 0, z: 0}
         q: {x: 0, y: 0, z: 0, w: 0}
       steps: []
+      near: {x: 0, y: 0, z: 0}
     bag:
       left:
         p: {x: 0.23712, y: 0.11702, z: -0.36703}
@@ -709,6 +820,16 @@ MonoBehaviour:
     ownMagazine: 1
     magazineInside: 0
     belt:
-      p: {x: 0.05576, y: 0.04976, z: -0.23065}
-      q: {x: -0.359826, y: 0.381773, z: -0.58904, w: -0.614659}
+      p: {x: 0.06341, y: 0.04707, z: -0.28788}
+      q: {x: -0.338845, y: 0.488583, z: -0.514219, w: -0.618101}
     beltBody: {fileID: -8670151273213183110, guid: f7ac9cdc39084f3d9e44d1ece29acdae, type: 3}
+    drum:
+      hinge: {x: 0, y: 0, z: 0}
+      angle: 0
+      ring: 0
+      depth: 0
+      axis: 0
+      chamber: 0
+      back: {fileID: 0}
+      crane: {fileID: 0}
+      loaded: {fileID: 0}
