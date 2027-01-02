@@ -107,9 +107,12 @@ namespace SurvivalLife.EditorTools
             probe.gameObject.AddComponent<BunkerGround>();
             var grid = probe.gameObject.AddComponent<BunkerGrid>();
             grid.SetupInEditor(kit);
+            var work = probe.gameObject.AddComponent<BunkerWork>();
+            work.SetupInEditor(BunkerNumbers(), grid, probe, 30f); // проба: час копки за две минуты
+            probe.gameObject.AddComponent<BunkerDigFx>().SetupInEditor(probe);
             probe.SetupInEditor(AssetDatabase.LoadAssetAtPath<SurvivorLooks>("Assets/_Project/Data/Survivors/SurvivorLooks.asset"),
                 AssetDatabase.FindAssets("Skin_Grandpa t:CharacterSkin").Select(g => AssetDatabase.LoadAssetAtPath<CharacterSkin>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(),
-                lift, blob, grid, start, all);
+                lift, blob, grid, work, start, all);
             var view = eye.AddComponent<BunkerView>();
             view.SetupInEditor(probe);
             probe.gameObject.AddComponent<BunkerHud>().SetupInEditor(probe, view);

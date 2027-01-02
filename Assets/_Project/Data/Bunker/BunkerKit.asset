@@ -60,3 +60,5 @@ MonoBehaviour:
   plain: {fileID: 2100000, guid: 916b2b060ee4f5343b078ffe961525dd, type: 2}
   rubble: {fileID: 8488543110816527041, guid: 832827fe06d15ae4f9b5b597aac84a35, type: 3}
   cart: {fileID: 3367359285702248925, guid: 4d5f836187a11344d8107e5bf267fc58, type: 3}
+  pick: {fileID: 4300000, guid: 9e5933e453513674ba06bc7745483616, type: 2}
+  dust: {fileID: 2100000, guid: f6cf75701ab49574cab8e9af99d21466, type: 2}

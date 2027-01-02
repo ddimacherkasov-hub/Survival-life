@@ -3496,7 +3496,7 @@ ui.furniture.craft	a oficina trabalha {0}% mais rápido
 ui.furniture.count	colocado: {0} de {1}
 ui.interior.max_count	Não precisa de mais: já estão colocados.
 ui.base.heating_label	{0} · {1}
-ui.bunker.hint	Arraste para mover, use dois dedos ou a roda para aproximar, toque duplo para ver uma sala de perto, toque em uma pessoa para saber quem é
+ui.bunker.hint	Arraste para mover, use dois dedos ou a roda para aproximar, toque na rocha para cavar e numa pessoa para ver quem é
 ui.bunker.all	Base inteira
 ui.bunker.three	Andar −1
 ui.bunker.rate	Quadros por segundo: {0}, pior momento {1}
@@ -3516,4 +3516,48 @@ ui.bunker.room.command	Posto de comando
 ui.bunker.room.water	Tratamento de água
 ui.bunker.do.sort	Organiza as caixas
 ui.bunker.do.map	Olha o mapa
+ui.bunker.do.pick	Cava a rocha
+ui.bunker.to_dig	Vai cavar
+ui.bunker.dig.rock	Rocha
+ui.bunker.dig.shaft_name	Poço do elevador
+ui.bunker.dig.shaft	Poço do elevador até o andar −{0}
+ui.bunker.dig.rock_hint	Cave aqui uma sala nova. Uma pessoa leva {0}.
+ui.bunker.dig.shaft_hint	Abre o andar −{0}. Precisa de pelo menos {1} pessoas. Trabalho para uma: {2}.
+ui.bunker.dig.far	Fora de alcance. Só dá para cavar ao lado de uma sala aberta ou do poço.
+ui.bunker.dig.need_shaft	Primeiro cave o poço até o andar −{0}.
+ui.bunker.dig.need_room	Primeiro cave uma sala ao lado do elevador no andar −{0}.
+ui.bunker.dig.need_power	O andar −{0} precisa de uma sala de geradores de nível {1}: sem energia não serve.
+ui.bunker.dig.start	Cavar
+ui.bunker.dig.recall	Chamar de volta
+ui.bunker.dig.left	Faltam {0}, {1}% pronto
+ui.bunker.dig.now	Cavando: {0}
+ui.bunker.dig.crew_title	Quem vai cavar
+ui.bunker.dig.crew_hint	São precisas de {0} a {1} pessoas. Quanto mais e mais fortes, mais rápido.
+ui.bunker.dig.advice	Sugestão: mais força
+ui.bunker.dig.value	Força {0} · velocidade {1}%
+ui.bunker.dig.busy	Já está cavando em outro lugar
+ui.bunker.dig.cannot	Não vai cavar
+ui.bunker.dig.pick	Escolher
+ui.bunker.dig.picked	Vai
+ui.bunker.dig.time	Vão levar {0}
+ui.bunker.dig.more	Escolha pessoas. Faltam: {0}
+ui.bunker.dig.done	Sala cavada, já dá para construir. A rocha deu: {0}
+ui.bunker.dig.done_shaft	O poço está mais fundo, andar −{0} aberto. A rocha deu: {1}
+ui.bunker.dig.help_title	Escavação
+ui.bunker.dig.help	<b>Para quê.</b> Cada sala nova precisa de espaço. O bunker cresce para os lados e para baixo, até o andar −5.\n\n<b>Como.</b> Toque na rocha ao lado de uma sala aberta, depois em “Cavar”, e escolha pessoas. Para uma sala basta uma, para o poço do elevador, duas ou três.\n\n<b>Tempo.</b> O trabalho continua com o jogo fechado. Você pode chamar as pessoas de volta: o que foi cavado fica.\n\n<b>Depois.</b> Toque num lugar vazio e escolha “Construir”. A rocha dá um pouco de metal e peças.
+ui.bunker.build.free	Lugar livre
+ui.bunker.build.free_hint	Aqui dá para construir uma sala.
+ui.bunker.build.start	Construir
+ui.bunker.build.title	O que construir
+ui.bunker.build.probe	Isto é um teste: construir é grátis e o tempo corre {0} vezes mais rápido.
+ui.bunker.build.have	Já tem: {0}
+ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.one	Só uma por bunker
+ui.bunker.build.now	Em obras: {0}
+ui.bunker.build.done	Construído: {0}
+ui.bunker.what.workshop	Aqui se fazem itens, armas e munição.
+ui.bunker.what.garden	Comida o ano todo, até no inverno.
+ui.bunker.what.water	Água limpa para todos.
+ui.bunker.what.living	Camas: três, seis no nível 2.
+ui.bunker.what.storage	Mais espaço para as coisas.
 ui.bunker.do.plan	Pensando no que construir aqui

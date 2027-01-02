@@ -3496,7 +3496,7 @@ ui.furniture.craft	el taller trabaja un {0}% más rápido
 ui.furniture.count	colocado: {0} de {1}
 ui.interior.max_count	No hacen falta más: ya están colocados.
 ui.base.heating_label	{0} · {1}
-ui.bunker.hint	Arrastra para mover, pellizca o usa la rueda para acercar, doble toque para ver una sala de cerca, toca a una persona para saber quién es
+ui.bunker.hint	Arrastra para moverte, pellizca o usa la rueda para acercar, toca la roca para excavar y a una persona para saber quién es
 ui.bunker.all	Toda la base
 ui.bunker.three	Piso −1
 ui.bunker.rate	Fotogramas por segundo: {0}, peor momento {1}
@@ -3516,4 +3516,48 @@ ui.bunker.room.command	Puesto de mando
 ui.bunker.room.water	Purificadora de agua
 ui.bunker.do.sort	Ordena cajas
 ui.bunker.do.map	Mira el mapa
+ui.bunker.do.pick	Pica la roca
+ui.bunker.to_dig	Va a excavar
+ui.bunker.dig.rock	Roca
+ui.bunker.dig.shaft_name	Hueco del ascensor
+ui.bunker.dig.shaft	Hueco del ascensor hasta el piso −{0}
+ui.bunker.dig.rock_hint	Excava aquí una sala nueva. Una persona tarda {0}.
+ui.bunker.dig.shaft_hint	Abre el piso −{0}. Hacen falta al menos {1} personas. Trabajo para una: {2}.
+ui.bunker.dig.far	No se puede llegar. Solo se excava junto a una sala abierta o al hueco.
+ui.bunker.dig.need_shaft	Primero excava el hueco hasta el piso −{0}.
+ui.bunker.dig.need_room	Primero excava una sala junto al ascensor en el piso −{0}.
+ui.bunker.dig.need_power	El piso −{0} necesita una sala de generadores de nivel {1}: sin luz no sirve.
+ui.bunker.dig.start	Excavar
+ui.bunker.dig.recall	Retirar
+ui.bunker.dig.left	Quedan {0}, {1}% listo
+ui.bunker.dig.now	Excavan: {0}
+ui.bunker.dig.crew_title	Quién va a excavar
+ui.bunker.dig.crew_hint	Hacen falta de {0} a {1} personas. Cuantas más y más fuertes, más rápido.
+ui.bunker.dig.advice	Recomendado: más fuerza
+ui.bunker.dig.value	Fuerza {0} · velocidad {1}%
+ui.bunker.dig.busy	Ya excava en otro sitio
+ui.bunker.dig.cannot	No va a excavar
+ui.bunker.dig.pick	Elegir
+ui.bunker.dig.picked	Va
+ui.bunker.dig.time	Tardarán {0}
+ui.bunker.dig.more	Elige gente. Faltan: {0}
+ui.bunker.dig.done	Sala excavada, ya se puede construir. La roca dio: {0}
+ui.bunker.dig.done_shaft	El hueco es más hondo, piso −{0} abierto. La roca dio: {1}
+ui.bunker.dig.help_title	Excavación
+ui.bunker.dig.help	<b>Para qué.</b> Cada sala nueva necesita sitio. El búnker crece a los lados y hacia abajo, hasta el piso −5.\n\n<b>Cómo.</b> Toca la roca junto a una sala abierta, luego «Excavar», y elige gente. Para una sala basta uno, para el hueco del ascensor, dos o tres.\n\n<b>Tiempo.</b> El trabajo sigue con el juego cerrado. Puedes retirar a la gente: lo excavado se queda.\n\n<b>Después.</b> Toca un sitio vacío y elige «Construir». La roca da algo de metal y piezas.
+ui.bunker.build.free	Sitio libre
+ui.bunker.build.free_hint	Aquí se puede construir una sala.
+ui.bunker.build.start	Construir
+ui.bunker.build.title	Qué construir
+ui.bunker.build.probe	Esto es una prueba: construir es gratis y el tiempo va {0} veces más rápido.
+ui.bunker.build.have	Ya hay: {0}
+ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.one	Solo una por búnker
+ui.bunker.build.now	En obras: {0}
+ui.bunker.build.done	Construido: {0}
+ui.bunker.what.workshop	Aquí se hacen objetos, armas y munición.
+ui.bunker.what.garden	Comida todo el año, también en invierno.
+ui.bunker.what.water	Agua limpia para todos.
+ui.bunker.what.living	Camas: tres, seis en el nivel 2.
+ui.bunker.what.storage	Más sitio para las cosas.
 ui.bunker.do.plan	Piensa qué construir aquí

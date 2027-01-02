@@ -30,6 +30,12 @@ namespace SurvivalLife.Camp
         public int Depth { get; private set; } = 1;
         public IReadOnlyList<BunkerSpot> Spots => spots;
         public IEnumerable<BunkerCell> Cells => cells.Values;
+        /// <summary>Сколько выкопано под шахтой до следующего этажа, 0–1.</summary>
+        public float Pit { get; private set; }
+        /// <summary>Дно раскопки шахты ниже пола этажа, м: сразу во весь рост, в конце — новый этаж.</summary>
+        public float PitDrop => Mathf.Lerp(2.15f, BunkerSize.Storey, Pit);
+        /// <summary>С какой стороны шахты спускаются копать: −1 слева, 1 справа, 0 — у лифта нет открытой комнаты.</summary>
+        public int LadderSide => LadderAt(Depth);
         /// <summary>Изменилась клетка: таблички и места надо прочитать заново.</summary>
         public event Action Changed;
 
@@ -46,6 +52,7 @@ namespace SurvivalLife.Camp
             cells.Clear();
             spots.Clear();
             Depth = Mathf.Clamp(depth, 1, BunkerSize.Floors);
+            Pit = 0f;
             for (int floor = 1; floor <= BunkerSize.Floors; floor++)
             {
                 for (int place = 1; place <= BunkerSize.Places; place++)
@@ -62,6 +69,10 @@ namespace SurvivalLife.Camp
         }
 
         public BunkerCell Cell(int floor, int place) => cells.TryGetValue("room_" + floor + "_" + place, out BunkerCell cell) ? cell : null;
+
+        public BunkerCell Cell(string id) => cells.TryGetValue(id, out BunkerCell cell) ? cell : null;
+
+        public int LadderAt(int floor) => IsOpen(floor, BunkerSize.Places / 2) ? -1 : IsOpen(floor, BunkerSize.Places / 2 + 1) ? 1 : 0;
 
         /// <summary>Проход открыт: готовая комната или шахта на этом этаже.</summary>
         public bool IsOpen(int floor, int place) => place == 0 ? floor >= 1 && floor <= Depth : Cell(floor, place)?.Open ?? false;
@@ -94,6 +105,47 @@ namespace SurvivalLife.Camp
             cell.dug = Mathf.Clamp01(Mathf.Max(cell.dug, share));
             Refresh();
             return true;
+        }
+
+        /// <summary>Углубить шахту; единица открывает следующий этаж.</summary>
+        public bool DigShaft(float share)
+        {
+            if (Depth >= BunkerSize.Floors || LadderSide == 0)
+            {
+                return false;
+            }
+            Pit = Mathf.Clamp01(Mathf.Max(Pit, share));
+            if (Pit >= 1f)
+            {
+                Depth++;
+                Pit = 0f;
+            }
+            Refresh();
+            return true;
+        }
+
+        /// <summary>Длина хода от двери до забоя, м.</summary>
+        public static float FaceOf(BunkerCell cell) => Mathf.Lerp(2f, BunkerSize.RoomW - 0.5f, cell.dug);
+
+        /// <summary>Где стоит копатель номер index: у забоя, а пока ниши нет — у стены в соседней комнате.</summary>
+        public void FaceSpot(BunkerCell cell, int index, BunkerSpot spot)
+        {
+            float way = EntryOnRight(cell) ? -1f : 1f, door = BunkerSize.X(cell.place) - way * BunkerSize.Half;
+            float t = cell.Rock ? -1.5f - index * 0.9f : FaceOf(cell) - (index == 0 ? 1.45f : index == 1 ? 1.65f : 2.6f);
+            spot.At = new Vector3(door + way * t, BunkerSize.Y(cell.floor), index == 0 ? 0.95f : index == 1 ? 2.35f : 1.55f);
+            spot.Yaw = way * (index == 1 ? 78f : 96f);
+            spot.Floor = cell.floor;
+            spot.Ladder = 0;
+        }
+
+        /// <summary>Место копателя на дне шахты: туда спускаются по лестнице.</summary>
+        public void PitSpot(int index, BunkerSpot spot)
+        {
+            int side = LadderSide;
+            spot.At = new Vector3(side * (index == 0 ? 0.88f : index == 1 ? -0.92f : -0.05f), BunkerSize.Y(Depth), index == 0 ? 0.85f : index == 1 ? 1.45f : 2.4f);
+            spot.Yaw = index == 2 ? 180f : side * (index == 0 ? -85f : 100f); // лицом друг к другу: роют дно, а не стены
+            spot.Floor = Depth;
+            spot.Ladder = side;
         }
 
         /// <summary>Построить или улучшить комнату; пустой вид — снести.</summary>

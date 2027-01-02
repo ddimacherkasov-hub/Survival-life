@@ -3500,7 +3500,7 @@ ui.raid.hale_page_4	"I pressed the button. They knocked for two days.\nNow only 
 ui.raid.serum_heals	Purified R-7 at work: while nobody hits you, wounds close on their own up to half health
 ui.skills.serum	Purified R-7
 ui.skills.serum_about	Not hit for {1} s: wounds close on their own up to {0}% health. For good
-ui.bunker.hint	Drag to pan, pinch or scroll to zoom, double tap to fill the screen with a room, tap a person to see who it is
+ui.bunker.hint	Drag to scroll, pinch or wheel to zoom, tap the rock to dig, tap a person to see who it is
 ui.bunker.all	Whole base
 ui.bunker.three	Level −1
 ui.bunker.rate	Frames per second: {0}, worst moment {1}
@@ -3520,4 +3520,48 @@ ui.bunker.room.command	Command post
 ui.bunker.room.water	Water treatment
 ui.bunker.do.sort	Sorting crates
 ui.bunker.do.map	Studying the map
+ui.bunker.do.pick	Digging rock
+ui.bunker.to_dig	Going to dig
+ui.bunker.dig.rock	Rock
+ui.bunker.dig.shaft_name	Lift shaft
+ui.bunker.dig.shaft	Lift shaft to level −{0}
+ui.bunker.dig.rock_hint	Dig out a new room here. One person needs {0}.
+ui.bunker.dig.shaft_hint	Opens level −{0}. Needs at least {1} people. Work for one: {2}.
+ui.bunker.dig.far	Out of reach. You can only dig next to an open room or the shaft.
+ui.bunker.dig.need_shaft	First dig the lift shaft down to level −{0}.
+ui.bunker.dig.need_room	First dig out a room next to the lift on level −{0}.
+ui.bunker.dig.need_power	Level −{0} needs a level {1} generator room: it is useless without power.
+ui.bunker.dig.start	Dig
+ui.bunker.dig.recall	Call back
+ui.bunker.dig.left	{0} left, {1}% done
+ui.bunker.dig.now	Digging: {0}
+ui.bunker.dig.crew_title	Who will dig
+ui.bunker.dig.crew_hint	People needed: {0} to {1}. More and stronger people work faster.
+ui.bunker.dig.advice	Advised: the strongest
+ui.bunker.dig.value	Strength {0} · speed {1}%
+ui.bunker.dig.busy	Already digging elsewhere
+ui.bunker.dig.cannot	Will not dig
+ui.bunker.dig.pick	Choose
+ui.bunker.dig.picked	Chosen
+ui.bunker.dig.time	Will take {0}
+ui.bunker.dig.more	Choose people. Still needed: {0}
+ui.bunker.dig.done	The room is dug out and ready to build on. The rock gave: {0}
+ui.bunker.dig.done_shaft	The shaft is deeper, level −{0} is open. The rock gave: {1}
+ui.bunker.dig.help_title	Digging
+ui.bunker.dig.help	<b>Why.</b> Every new room needs space. The bunker grows sideways and down, to level −5.\n\n<b>How.</b> Tap the rock next to an open room, then “Dig”, and choose people. One is enough for a room, the lift shaft takes two or three.\n\n<b>Time.</b> Work goes on while the game is closed. You can call people back: what is dug stays dug.\n\n<b>What next.</b> Tap an empty place and choose “Build”. The rock gives a little metal and parts.
+ui.bunker.build.free	Empty place
+ui.bunker.build.free_hint	You can build a room here.
+ui.bunker.build.start	Build
+ui.bunker.build.title	What to build
+ui.bunker.build.probe	This is a test: building is free and time runs {0} times faster.
+ui.bunker.build.have	Built: {0}
+ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.one	Only one per bunker
+ui.bunker.build.now	Building: {0}
+ui.bunker.build.done	Built: {0}
+ui.bunker.what.workshop	Makes gear, weapons and ammo.
+ui.bunker.what.garden	Food all year round, even in winter.
+ui.bunker.what.water	Clean water for everyone.
+ui.bunker.what.living	Beds: three, six at level 2.
+ui.bunker.what.storage	More room for your things.
 ui.bunker.do.plan	Thinking about what to build here

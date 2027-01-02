@@ -22,6 +22,10 @@ namespace SurvivalLife.Camp
         [NonSerialized] public BunkerWalker Taken;
         /// <summary>Комнату перестроили, места больше нет.</summary>
         [NonSerialized] public bool Gone;
+        /// <summary>Место на дне раскопанной шахты: сторона лестницы, −1 или 1; 0 — обычное место.</summary>
+        [NonSerialized] public int Ladder;
+        /// <summary>Куда идти по этажу: к месту или к лестнице у шахты.</summary>
+        public float Way => Ladder != 0 ? Ladder * 1.9f : At.x;
     }
 
     /// <summary>
@@ -58,6 +62,7 @@ namespace SurvivalLife.Camp
         [SerializeField] private BunkerLift lift;
         [SerializeField] private GameObject blob;
         [SerializeField] private BunkerGrid grid;
+        [SerializeField] private BunkerWork work;
         [Tooltip("Что стоит сразу после переезда и на «всей базе»")]
         [SerializeField] private List<BunkerCell> first = new List<BunkerCell>(), whole = new List<BunkerCell>();
         [Tooltip("Если сохранения нет (проба на телефоне)")]
@@ -73,6 +78,9 @@ namespace SurvivalLife.Camp
 
         public bool Whole { get; private set; }
         public BunkerGrid Grid => grid;
+        public BunkerWork Work => work;
+        /// <summary>Кто сейчас на лестнице у шахты: лезут по одному.</summary>
+        public BunkerWalker OnLadder { get; set; }
         public IReadOnlyList<Sign> Signs => signs;
         /// <summary>Что видно на экране целиком: поверхность, раскопанные этажи и порода под ними.</summary>
         public Rect View { get; private set; }
@@ -116,6 +124,7 @@ namespace SurvivalLife.Camp
                 Destroy(crowd.gameObject);
             }
             people.Clear();
+            work.Clear();
             crowd = new GameObject("People").transform;
             List<BunkerCell> plan = all ? whole : first;
             int depth = 1;
@@ -126,7 +135,6 @@ namespace SurvivalLife.Camp
             loading = true;
             grid.Load(plan, depth);
             loading = false;
-            View = Rect.MinMaxRect(-BunkerSize.Reach - 1.2f, BunkerSize.Y(depth + (all ? 0 : 1)) - BunkerSize.Slab - 0.9f, BunkerSize.Reach + 1.2f, 5.6f);
             List<SurvivorState> list = Residents(all ? Many : Few);
             // Сначала те, у кого есть своё дело: им нужны свои места
             list.Sort((a, b) => string.IsNullOrEmpty(looks.TradeOf(a)).CompareTo(string.IsNullOrEmpty(looks.TradeOf(b))));
@@ -137,8 +145,13 @@ namespace SurvivalLife.Camp
             Changed?.Invoke();
         }
 
+        public BunkerWalker WalkerOf(SurvivorState who) => who != null ? WalkerOf(who.id) : null;
+        public BunkerWalker WalkerOf(string id) => people.Find(w => w.Who.id == id);
+
         private void Read()
         {
+            // Этаж под шахтой тоже на экране: там следующая раскопка
+            View = Rect.MinMaxRect(-BunkerSize.Reach - 1.2f, BunkerSize.Y(Mathf.Min(grid.Depth + 1, BunkerSize.Floors)) - BunkerSize.Slab - 0.9f, BunkerSize.Reach + 1.2f, 5.6f);
             signs.Clear();
             foreach (BunkerCell cell in grid.Cells)
             {
@@ -177,13 +190,14 @@ namespace SurvivalLife.Camp
                 string title = i < names.Length ? names[i] : Spare(i - names.Length);
                 if (title != null && !result.Exists(s => SurvivorNames.Key(s.name) == title))
                 {
-                    result.Add(new SurvivorState { id = "probe_" + i, name = title });
+                    result.Add(new SurvivorState { id = "probe_" + i, name = title, strength = 3 + i * 7 % 6 });
                 }
             }
             if (result.Count > count)
             {
                 result.RemoveRange(count, result.Count - count);
             }
+            result.ForEach(s => s.job = string.Empty); // работы на ферме здесь нет
             return result;
         }
 
@@ -223,7 +237,7 @@ namespace SurvivalLife.Camp
             Transform shade = Instantiate(blob, crowd).transform;
             shade.gameObject.SetActive(true);
             var walker = body.AddComponent<BunkerWalker>();
-            walker.Setup(this, lift, figure, shade, who.DisplayName, skin.height, spot, own, number);
+            walker.Setup(this, lift, who, figure, shade, who.DisplayName, skin.height, spot, own, number);
             people.Add(walker);
         }
 
@@ -252,13 +266,14 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(SurvivorLooks people3d, CharacterSkin old, BunkerLift cab, GameObject shade, BunkerGrid cells, List<BunkerCell> start, List<BunkerCell> all)
+        public void SetupInEditor(SurvivorLooks people3d, CharacterSkin old, BunkerLift cab, GameObject shade, BunkerGrid cells, BunkerWork digs, List<BunkerCell> start, List<BunkerCell> all)
         {
             looks = people3d;
             grandpa = old;
             lift = cab;
             blob = shade;
             grid = cells;
+            work = digs;
             first = start;
             whole = all;
         }

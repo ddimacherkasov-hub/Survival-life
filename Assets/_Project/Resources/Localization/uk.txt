@@ -3500,7 +3500,7 @@ ui.raid.hale_page_4	«Кнопку натиснув я. Вони стукали 
 ui.raid.serum_heals	Очищена R-7 діє: поки тебе не б'ють, рани самі затягуються до половини здоров'я
 ui.skills.serum	Очищена R-7
 ui.skills.serum_about	Не б'ють {1} с — рани самі затягуються до {0}% здоров'я. Назавжди
-ui.bunker.hint	Тягни — гортати, два пальці або коліщатко — наблизити, подвійне натискання — кімната великим планом, натисни на людину — хто це
+ui.bunker.hint	Тягни — гортати, два пальці або колесо — наблизити, натисни на породу — копати, на людину — хто це
 ui.bunker.all	Уся база
 ui.bunker.three	Поверх −1
 ui.bunker.rate	Кадрів за секунду: {0}, у найгіршу мить {1}
@@ -3520,4 +3520,48 @@ ui.bunker.room.command	Командний пункт
 ui.bunker.room.water	Водоочищення
 ui.bunker.do.sort	Розбирає ящики
 ui.bunker.do.map	Дивиться на карту
+ui.bunker.do.pick	Копає породу
+ui.bunker.to_dig	Іде копати
+ui.bunker.dig.rock	Порода
+ui.bunker.dig.shaft_name	Шахта ліфта
+ui.bunker.dig.shaft	Шахта ліфта до поверху −{0}
+ui.bunker.dig.rock_hint	Викопай тут нову кімнату. Одна людина впорається за {0}.
+ui.bunker.dig.shaft_hint	Відкриє поверх −{0}. Треба щонайменше {1} людей. Роботи на {2} для одного.
+ui.bunker.dig.far	Сюди не підійти. Копати можна лише поруч з відкритою кімнатою або шахтою.
+ui.bunker.dig.need_shaft	Спочатку поглиб шахту ліфта до поверху −{0}.
+ui.bunker.dig.need_room	Спочатку викопай на поверсі −{0} кімнату поруч з ліфтом.
+ui.bunker.dig.need_power	Поверх −{0} відкриє генераторна {1} рівня: без струму там робити нічого.
+ui.bunker.dig.start	Копати
+ui.bunker.dig.recall	Відкликати
+ui.bunker.dig.left	Лишилося {0}, готово {1}%
+ui.bunker.dig.now	Копають: {0}
+ui.bunker.dig.crew_title	Хто копатиме
+ui.bunker.dig.crew_hint	Потрібно людей: від {0} до {1}. Що вони сильніші й що їх більше, то швидше.
+ui.bunker.dig.advice	Раджу: найсильніші
+ui.bunker.dig.value	Сила {0} · швидкість {1}%
+ui.bunker.dig.busy	Уже копає в іншому місці
+ui.bunker.dig.cannot	Копати не піде
+ui.bunker.dig.pick	Вибрати
+ui.bunker.dig.picked	У бригаді
+ui.bunker.dig.time	Впораються за {0}
+ui.bunker.dig.more	Вибери людей. Бракує: {0}
+ui.bunker.dig.done	Кімнату викопано, можна будувати. Порода віддала: {0}
+ui.bunker.dig.done_shaft	Шахту поглиблено, відкрито поверх −{0}. Порода віддала: {1}
+ui.bunker.dig.help_title	Розкопки
+ui.bunker.dig.help	<b>Навіщо.</b> Кожній новій кімнаті потрібне місце. Бункер росте в сторони й вниз, до поверху −5.\n\n<b>Як.</b> Натисни на породу поруч з відкритою кімнатою, потім «Копати» і вибери людей. У сторони вистачить одного, шахту ліфта копають двоє або троє.\n\n<b>Час.</b> Робота йде й при закритій грі. Людей можна відкликати: викопане залишиться.\n\n<b>Що далі.</b> На порожньому місці натисни «Побудувати». Порода віддає трохи металу й деталей.
+ui.bunker.build.free	Вільне місце
+ui.bunker.build.free_hint	Тут можна побудувати кімнату.
+ui.bunker.build.start	Побудувати
+ui.bunker.build.title	Що побудувати
+ui.bunker.build.probe	Це проба: будівництво нічого не коштує, а час іде в {0} разів швидше.
+ui.bunker.build.have	Уже є: {0}
+ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.one	Така кімната в бункері одна
+ui.bunker.build.now	Будується: {0}
+ui.bunker.build.done	Побудовано: {0}
+ui.bunker.what.workshop	Тут роблять речі, зброю й набої.
+ui.bunker.what.garden	Їжа цілий рік, навіть узимку.
+ui.bunker.what.water	Чиста вода для всіх мешканців.
+ui.bunker.what.living	Ліжка: три, на другому рівні шість.
+ui.bunker.what.storage	Більше місця для речей.
 ui.bunker.do.plan	Думає, що тут збудувати

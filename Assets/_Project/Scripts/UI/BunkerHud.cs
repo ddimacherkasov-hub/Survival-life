@@ -10,6 +10,7 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Надписи пробы бункера: таблички комнат, имена над головами, карточка нажатого жителя, счётчик кадров и кнопка «Вся база».
+    /// Раскопки и стройка — <see cref="BunkerWorkUi"/>.
     /// </summary>
     [DefaultExecutionOrder(100)] // после камеры: иначе имена отстают от людей на кадр
     public class BunkerHud : MonoBehaviour
@@ -27,6 +28,7 @@ namespace SurvivalLife.UI
         private Text rate, who, doing, hint;
         private GameObject card;
         private BunkerWalker chosen;
+        private BunkerWorkUi digs;
         private InputAction back;
         private readonly float[] frames = new float[120];
         private int frame;
@@ -55,9 +57,11 @@ namespace SurvivalLife.UI
             who = MenuUi.Heading(card.transform, "Who", string.Empty, 40, TextAnchor.MiddleCenter, new Vector2(0f, 30f), new Vector2(570f, 54f), MenuUi.TitleColor);
             doing = MenuUi.Label(card.transform, "Doing", string.Empty, 29, TextAnchor.MiddleCenter, new Vector2(0f, -28f), new Vector2(570f, 60f));
             card.SetActive(false);
+            digs = gameObject.AddComponent<BunkerWorkUi>();
+            digs.Begin(probe, cam, root, under);
             back = new InputAction("BunkerBack", InputActionType.Button);
             back.AddBinding("<Keyboard>/escape");
-            back.performed += _ => { if (chosen != null) Choose(null); else Leave(); };
+            back.performed += _ => { if (digs.Back()) return; if (chosen != null) Choose(null); else Leave(); };
             back.Enable();
             probe.Changed += Refill;
             probe.Rebuilt += Name;
@@ -144,6 +148,14 @@ namespace SurvivalLife.UI
                 }
             }
             Choose(best);
+            if (best == null)
+            {
+                digs.Tap(at);
+            }
+            else
+            {
+                digs.Hide();
+            }
         }
 
         public void Choose(BunkerWalker walker)
@@ -154,7 +166,7 @@ namespace SurvivalLife.UI
 
         private void LateUpdate()
         {
-            hint.gameObject.SetActive(chosen == null && view.Closeness < 0.5f); // вблизи подсказка закрывала бы комнату
+            hint.gameObject.SetActive(chosen == null && !digs.HasCard && view.Closeness < 0.5f); // вблизи подсказка закрывала бы комнату
             float scale = Mathf.Lerp(probe.Whole ? 0.62f : 0.85f, 1.15f, view.Closeness);
             for (int i = 0; i < signs.Count; i++)
             {

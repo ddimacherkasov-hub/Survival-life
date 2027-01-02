@@ -3496,7 +3496,7 @@ ui.furniture.craft	die Werkstatt arbeitet {0}% schneller
 ui.furniture.count	aufgestellt: {0} von {1}
 ui.interior.max_count	Mehr davon brauchst du nicht: schon aufgestellt.
 ui.base.heating_label	{0} · {1}
-ui.bunker.hint	Ziehen zum Verschieben, zwei Finger oder Mausrad zum Zoomen, Doppeltippen zeigt einen Raum groß, Person antippen zeigt, wer es ist
+ui.bunker.hint	Ziehen zum Bewegen, zwei Finger oder Rad zum Zoomen, tippe auf Fels zum Graben, auf eine Person, um zu sehen, wer es ist
 ui.bunker.all	Ganze Basis
 ui.bunker.three	Ebene −1
 ui.bunker.rate	Bilder pro Sekunde: {0}, schlechtester Moment {1}
@@ -3516,4 +3516,48 @@ ui.bunker.room.command	Kommandoposten
 ui.bunker.room.water	Wasseraufbereitung
 ui.bunker.do.sort	Sortiert Kisten
 ui.bunker.do.map	Studiert die Karte
+ui.bunker.do.pick	Gräbt im Fels
+ui.bunker.to_dig	Geht graben
+ui.bunker.dig.rock	Fels
+ui.bunker.dig.shaft_name	Aufzugsschacht
+ui.bunker.dig.shaft	Aufzugsschacht bis Ebene −{0}
+ui.bunker.dig.rock_hint	Grabe hier einen neuen Raum. Eine Person braucht {0}
+ui.bunker.dig.shaft_hint	Öffnet Ebene −{0}. Mindestens {1} Leute nötig. Arbeit für einen: {2}
+ui.bunker.dig.far	Nicht erreichbar. Graben geht nur neben einem offenen Raum oder dem Schacht.
+ui.bunker.dig.need_shaft	Grabe zuerst den Schacht bis Ebene −{0}.
+ui.bunker.dig.need_room	Grabe zuerst einen Raum neben dem Aufzug auf Ebene −{0}.
+ui.bunker.dig.need_power	Ebene −{0} braucht einen Generatorraum der Stufe {1}: ohne Strom nützt sie nichts.
+ui.bunker.dig.start	Graben
+ui.bunker.dig.recall	Abziehen
+ui.bunker.dig.left	Noch {0}, {1}% fertig
+ui.bunker.dig.now	Graben: {0}
+ui.bunker.dig.crew_title	Wer gräbt
+ui.bunker.dig.crew_hint	Gebraucht werden {0} bis {1} Leute. Je mehr und je stärker, desto schneller.
+ui.bunker.dig.advice	Empfohlen: am stärksten
+ui.bunker.dig.value	Kraft {0} · Tempo {1}%
+ui.bunker.dig.busy	Gräbt schon woanders
+ui.bunker.dig.cannot	Gräbt nicht
+ui.bunker.dig.pick	Wählen
+ui.bunker.dig.picked	Gewählt
+ui.bunker.dig.time	Dauert {0}
+ui.bunker.dig.more	Wähle Leute. Es fehlen: {0}
+ui.bunker.dig.done	Der Raum ist frei, du kannst bauen. Der Fels gab her: {0}
+ui.bunker.dig.done_shaft	Der Schacht ist tiefer, Ebene −{0} ist offen. Der Fels gab her: {1}
+ui.bunker.dig.help_title	Graben
+ui.bunker.dig.help	<b>Wozu.</b> Jeder neue Raum braucht Platz. Der Bunker wächst zur Seite und nach unten, bis Ebene −5.\n\n<b>Wie.</b> Tippe auf den Fels neben einem offenen Raum, dann auf „Graben“, und wähle Leute. Für einen Raum reicht einer, für den Aufzugsschacht braucht es zwei oder drei.\n\n<b>Zeit.</b> Die Arbeit läuft auch bei geschlossenem Spiel. Du kannst Leute abziehen: Das Gegrabene bleibt.\n\n<b>Danach.</b> Tippe auf einen leeren Platz und wähle „Bauen“. Der Fels gibt etwas Metall und Teile her.
+ui.bunker.build.free	Freier Platz
+ui.bunker.build.free_hint	Hier kannst du einen Raum bauen.
+ui.bunker.build.start	Bauen
+ui.bunker.build.title	Was bauen
+ui.bunker.build.probe	Das ist ein Test: Bauen kostet nichts und die Zeit läuft {0}-mal schneller.
+ui.bunker.build.have	Vorhanden: {0}
+ui.bunker.build.cost	{0} · {1}
+ui.bunker.build.one	Nur einmal im Bunker
+ui.bunker.build.now	Im Bau: {0}
+ui.bunker.build.done	Fertig gebaut: {0}
+ui.bunker.what.workshop	Hier entstehen Ausrüstung, Waffen und Munition.
+ui.bunker.what.garden	Essen das ganze Jahr, auch im Winter.
+ui.bunker.what.water	Sauberes Wasser für alle.
+ui.bunker.what.living	Betten: drei, auf Stufe 2 sechs.
+ui.bunker.what.storage	Mehr Platz für Sachen.
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

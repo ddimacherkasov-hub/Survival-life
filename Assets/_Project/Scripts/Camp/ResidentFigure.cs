@@ -183,13 +183,17 @@ namespace SurvivalLife.Camp
                 gun.enabled = armed && !asleep;
             }
             ShowThing(asleep, armed);
+            if (pick != null)
+            {
+                pick.enabled = picks && work == WorkPose.Dig && !asleep;
+            }
             for (int i = 1; i < tools.Length; i++)
             {
                 bool busy = i == (int)work && !asleep;
                 visual.SetFlag(WorkFlags[i], busy);
                 if (tools[i] != null)
                 {
-                    tools[i].enabled = busy;
+                    tools[i].enabled = busy && !(picks && i == (int)WorkPose.Dig);
                 }
             }
         }

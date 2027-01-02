@@ -9,34 +9,44 @@ namespace SurvivalLife.Camp
     /// </summary>
     public class BunkerWalker : MonoBehaviour
     {
-        private enum Step { Busy, ToLane, AlongLane, ToSpot, Waiting, Boarding, Riding, Exiting }
+        private enum Step { Busy, ToLane, AlongLane, ToSpot, Waiting, Boarding, Riding, Exiting, ToLadder, Down, FromPit, Up, OffLadder }
 
-        private const float Pace = 1.55f, Turn = 420f, LiftEdge = 2.55f;
+        private const float Pace = 1.55f, Turn = 420f, LiftEdge = 2.55f, Climb = 1.3f, LadderX = 1.2f, LadderZ = -0.24f;
 
         private BunkerProbe home;
         private BunkerLift lift;
         private ResidentFigure figure;
         private Transform shade;
         private BunkerSpot spot, own;
+        private bool settled = true;
+        private float drop; // на сколько спустился по лестнице ниже пола этажа
         private Step step;
         private int floor, seat = -1;
         private float lane, until, away, tall;
         private System.Random dice;
 
         public string Title { get; private set; }
+        public SurvivorState Who { get; private set; }
+        public ResidentFigure Figure => figure;
+        /// <summary>Место у забоя, куда послал игрок; null — живёт сам по себе.</summary>
+        public BunkerSpot Duty { get; private set; }
+        /// <summary>Дошёл до забоя и копает.</summary>
+        public bool AtDuty => Duty != null && step == Step.Busy && settled;
+        public bool CanDig => figure.Can(WorkPose.Dig) && !Who.StaysHome;
         public int Goal => spot.Floor;
         public bool Seated => step == Step.Riding;
         public bool Leaving => step == Step.Exiting;
         /// <summary>Чем занят: ключ текста.</summary>
-        public string Doing => step == Step.Busy ? spot.DoingKey : step == Step.Waiting ? "ui.bunker.waits" : step == Step.Riding || step == Step.Boarding ? "ui.bunker.rides" : "ui.bunker.walks";
+        public string Doing => step == Step.Busy && settled ? spot.DoingKey : step == Step.Waiting ? "ui.bunker.waits" : step == Step.Riding || step == Step.Boarding ? "ui.bunker.rides" : Duty != null ? "ui.bunker.to_dig" : "ui.bunker.walks";
         public string RoomKey => step == Step.Busy || step == Step.ToSpot ? spot.RoomKey : null;
         public Vector3 Head => figure.transform.position + Vector3.up * (spot.Pose == BunkerPose.Sleep && step == Step.Busy ? 1.25f : tall + 0.14f);
         public Vector3 Middle => figure.transform.position + Vector3.up * 0.95f;
 
-        public void Setup(BunkerProbe probe, BunkerLift cab, ResidentFigure body, Transform blob, string title, float height, BunkerSpot first, bool ownPlace, int number)
+        public void Setup(BunkerProbe probe, BunkerLift cab, SurvivorState who, ResidentFigure body, Transform blob, string title, float height, BunkerSpot first, bool ownPlace, int number)
         {
             home = probe;
             lift = cab;
+            Who = who;
             figure = body;
             shade = blob;
             Title = title;
@@ -58,6 +68,37 @@ namespace SurvivalLife.Camp
             until = Time.time + (spot == own ? Between(22f, 40f) : Between(9f, 18f)) * share;
         }
 
+        /// <summary>Послать копать: бросает свои дела и идёт к забою.</summary>
+        public void Send(BunkerSpot to)
+        {
+            spot.Taken = null;
+            to.Taken = this;
+            Duty = spot = to;
+            if (step == Step.Busy || step == Step.ToLane || step == Step.AlongLane || step == Step.ToSpot)
+            {
+                Leave();
+            }
+        }
+
+        /// <summary>Раскопка кончилась: отряхнулся и пошёл по своим делам.</summary>
+        public void Free()
+        {
+            if (Duty != null)
+            {
+                Duty.Gone = true;
+                Duty.Taken = null;
+                Duty = null;
+                until = Time.time + Between(0.3f, 1.6f);
+            }
+        }
+
+        private void Leave()
+        {
+            settled = true;
+            away = Between(0f, 1.2f);
+            step = drop > 0f ? Step.FromPit : Step.ToLane;
+        }
+
         private float Between(float a, float b) => a + (b - a) * (float)dice.NextDouble();
 
         private void Update()
@@ -65,8 +106,13 @@ namespace SurvivalLife.Camp
             switch (step)
             {
                 case Step.Busy:
-                    Face(spot.Yaw);
-                    if (Time.time >= until || spot.Gone)
+                    settled = Duty == null || Go(spot.At.x, spot.At.z); // забой отступает, копатель за ним
+                    drop = drop > 0f && Duty != null ? Mathf.MoveTowards(drop, home.Grid.PitDrop, Climb * Time.deltaTime) : drop;
+                    if (settled)
+                    {
+                        Face(spot.Yaw);
+                    }
+                    if (Duty == null && (Time.time >= until || spot.Gone && spot.Pose != BunkerPose.Dig))
                     {
                         Next();
                     }
@@ -78,11 +124,11 @@ namespace SurvivalLife.Camp
                     }
                     break;
                 case Step.AlongLane:
-                    if (spot.Floor == floor && Side == Mathf.Sign(spot.At.x))
+                    if (spot.Floor == floor && Side == Mathf.Sign(spot.Way))
                     {
-                        if (Go(spot.At.x, lane))
+                        if (Go(spot.Way + spot.Ladder * away, lane)) // у лестницы ждут не в одной точке
                         {
-                            step = Step.ToSpot;
+                            step = spot.Ladder != 0 ? Step.ToLadder : Step.ToSpot;
                         }
                     }
                     else if (Go(Side * (LiftEdge + 0.35f + away), lane)) // и на ту же сторону, и через шахту: только через кабину
@@ -93,7 +139,7 @@ namespace SurvivalLife.Camp
                 case Step.ToSpot:
                     if (Go(spot.At.x, spot.At.z))
                     {
-                        Busy();
+                        Busy(spot.Gone ? 0.02f : 1f);
                     }
                     break;
                 case Step.Waiting:
@@ -119,21 +165,73 @@ namespace SurvivalLife.Camp
                     }
                     break;
                 case Step.Exiting:
-                    if (Go(Mathf.Sign(spot.At.x) * (LiftEdge + 0.1f), lane))
+                    if (Go(Mathf.Sign(spot.Way) * (LiftEdge + 0.1f), lane))
                     {
                         lift.Leave(this);
                         step = Step.AlongLane;
                     }
                     break;
+                case Step.ToLadder:
+                    if (spot.Gone || spot.Ladder == 0)
+                    {
+                        step = Step.OffLadder;
+                    }
+                    else if (Ladder() && Go(spot.Ladder * LadderX, LadderZ))
+                    {
+                        step = Step.Down;
+                    }
+                    break;
+                case Step.Down:
+                    Face(0f);
+                    drop = Mathf.MoveTowards(drop, home.Grid.PitDrop, Climb * Time.deltaTime);
+                    if (spot.Gone || spot.Ladder == 0)
+                    {
+                        step = Step.Up;
+                    }
+                    else if (drop >= home.Grid.PitDrop)
+                    {
+                        home.OnLadder = null;
+                        step = Step.ToSpot;
+                    }
+                    break;
+                case Step.FromPit:
+                    if (Ladder() && Go(home.Grid.LadderAt(floor) * LadderX, LadderZ))
+                    {
+                        step = Step.Up;
+                    }
+                    break;
+                case Step.Up:
+                    Face(0f);
+                    drop = Mathf.MoveTowards(drop, 0f, Climb * Time.deltaTime);
+                    if (drop <= 0f)
+                    {
+                        step = Step.OffLadder;
+                    }
+                    break;
+                case Step.OffLadder:
+                    home.OnLadder = home.OnLadder == this ? null : home.OnLadder;
+                    if (Go(home.Grid.LadderAt(floor) * 2.1f, lane))
+                    {
+                        step = Step.AlongLane;
+                    }
+                    break;
             }
-            float y = step == Step.Riding || step == Step.Boarding || step == Step.Exiting ? lift.Y : home.Level(floor);
+            float y = step == Step.Riding || step == Step.Boarding || step == Step.Exiting ? lift.Y : home.Level(floor) - drop;
             transform.position = new Vector3(transform.position.x, y, transform.position.z);
             figure.Raised = y;
-            bool busy = step == Step.Busy;
+            float foot = home.Level(floor) - (floor < home.Grid.Depth ? BunkerSize.Storey : home.Grid.PitDrop);
+            figure.Climb(step == Step.Down || step == Step.Up, new Vector3(transform.position.x, foot + 0.27f, 0.16f));
+            bool busy = step == Step.Busy && settled && !spot.Gone;
             WorkPose work = busy && spot.Pose >= BunkerPose.Dig ? (WorkPose)(spot.Pose - BunkerPose.Dig + 1) : WorkPose.None;
             figure.Show(busy && spot.Pose == BunkerPose.Sleep, false, false, work);
-            shade.gameObject.SetActive(!(busy && spot.Pose == BunkerPose.Sleep));
+            shade.gameObject.SetActive(!(busy && spot.Pose == BunkerPose.Sleep) && step != Step.Down && step != Step.Up);
             shade.position = new Vector3(transform.position.x, y + 0.06f, transform.position.z - 0.08f);
+        }
+
+        private bool Ladder()
+        {
+            home.OnLadder = home.OnLadder == null ? this : home.OnLadder;
+            return home.OnLadder == this;
         }
 
         private float Side => transform.position.x >= 0f ? 1f : -1f;
@@ -153,8 +251,7 @@ namespace SurvivalLife.Camp
             spot.Taken = null;
             next.Taken = this;
             spot = next;
-            away = Between(0f, 1.2f);
-            step = Step.ToLane;
+            Leave();
         }
 
         private bool Go(float x, float z)

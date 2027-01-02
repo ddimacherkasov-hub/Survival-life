@@ -39,6 +39,10 @@ namespace SurvivalLife.Camp
             things.Clear();
             hollow.Clear();
             hollow.Add(Rect.MinMaxRect(-LiftHalf, Y(grid.Depth), LiftHalf, 1f));
+            if (grid.Pit > 0f)
+            {
+                hollow.Add(Rect.MinMaxRect(-LiftHalf, Y(grid.Depth) - grid.PitDrop, LiftHalf, Y(grid.Depth)));
+            }
             foreach (BunkerCell cell in grid.Cells)
             {
                 if (!cell.Rock)
@@ -53,7 +57,11 @@ namespace SurvivalLife.Camp
             Earth(grid, stone);
             Slabs(grid, frame);
             Walls(grid, frame);
-            Shaft(grid.Depth, steel);
+            Shaft(grid, steel);
+            if (grid.Pit > 0f)
+            {
+                Pit(grid, stone, steel);
+            }
             foreach (BunkerCell cell in grid.Cells)
             {
                 if (cell.Digging && grid.EntryOf(cell) >= 0)
@@ -121,8 +129,12 @@ namespace SurvivalLife.Camp
                     Front(LiftHalf, y, Reach, y + Slab, 1f);
                     if (!shaft)
                     {
-                        Front(-LiftHalf, y, LiftHalf, floor == grid.Depth + 1 ? y + Slab - 0.02f : y + Slab, 1f);
-                        Front(-LiftHalf, Y(floor), LiftHalf, y, 1f);
+                        bool pit = floor == grid.Depth + 1 && grid.Pit > 0f; // здесь копают: порода осталась только под дном
+                        if (!pit)
+                        {
+                            Front(-LiftHalf, y, LiftHalf, floor == grid.Depth + 1 ? y + Slab - 0.02f : y + Slab, 1f);
+                        }
+                        Front(-LiftHalf, Y(floor), LiftHalf, pit ? Y(grid.Depth) - grid.PitDrop : y, 1f);
                     }
                     for (int place = 1; place <= Places; place++)
                     {
@@ -241,8 +253,9 @@ namespace SurvivalLife.Camp
         // ---------- Шахта ----------
 
         /// <summary>Задняя стена, направляющие, лестница и номера этажей.</summary>
-        private static void Shaft(int floors, BunkerMesh s)
+        private static void Shaft(BunkerGrid grid, BunkerMesh s)
         {
+            int floors = grid.Depth;
             float bottom = Y(floors) - Slab;
             s.Light = (p, n) =>
             {
@@ -255,7 +268,25 @@ namespace SurvivalLife.Camp
             };
             Color wall = Rgb(0.44f, 0.46f, 0.47f), steel = Rgb(0.26f, 0.28f, 0.30f), yellow = Rgb(0.94f, 0.70f, 0.20f);
             s.Panel(new Vector3(-LiftHalf, bottom + Slab - 0.22f, ShaftBack), Vector3.right * LiftHalf * 2f, Vector3.up * (-bottom - Slab + 1.22f), Vector3.back, wall);
-            s.Box(new Vector3(-LiftHalf, bottom, 0f), new Vector3(LiftHalf, bottom + Slab - 0.22f, ShaftBack), Rgb(0.50f, 0.50f, 0.48f));
+            bool open = grid.Pit > 0f; // под шахтой копают: вместо дна балки и люк спереди
+            s.Box(new Vector3(-LiftHalf, open ? bottom + Slab - 0.40f : bottom, open ? 0.35f : 0f), new Vector3(LiftHalf, bottom + Slab - 0.22f, ShaftBack), open ? Rgb(0.46f, 0.33f, 0.20f) : Rgb(0.50f, 0.50f, 0.48f));
+            for (int f = 1; f <= floors; f++) // служебная лестница перед кабиной: по ней спускаются копать
+            {
+                float low = f < floors ? Y(f + 1) : open ? Y(f) - grid.PitDrop : 0f;
+                float x = grid.LadderAt(f) * 1.2f;
+                if (low >= 0f || x == 0f)
+                {
+                    continue;
+                }
+                foreach (float side in new[] { -0.20f, 0.17f })
+                {
+                    s.Box(new Vector3(x + side, low, 0.15f), new Vector3(x + side + 0.035f, Y(f) + 0.35f, 0.19f), yellow * 0.8f);
+                }
+                for (float y = low + 0.25f; y < Y(f) + 0.3f; y += 0.32f)
+                {
+                    s.Box(new Vector3(x - 0.18f, y, 0.16f), new Vector3(x + 0.18f, y + 0.035f, 0.185f), yellow * 0.7f);
+                }
+            }
             foreach (float x in new[] { -1.34f, 1.22f })
             {
                 s.Box(new Vector3(x, bottom + Slab, ShaftBack - 0.16f), new Vector3(x + 0.12f, 0.9f, ShaftBack - 0.02f), steel);
@@ -293,7 +324,7 @@ namespace SurvivalLife.Camp
         private void Cave(BunkerGrid grid, BunkerCell cell, BunkerMesh stone, BunkerMesh frame, BunkerMesh steel)
         {
             bool right = grid.EntryOnRight(cell);
-            float way = right ? -1f : 1f, door = X(cell.place) - way * Half, floor = Y(cell.floor), deep = Mathf.Lerp(1.2f, RoomW - 0.5f, cell.dug);
+            float way = right ? -1f : 1f, door = X(cell.place) - way * Half, floor = Y(cell.floor), deep = BunkerGrid.FaceOf(cell);
             float seed = cell.floor * 13f + cell.place * 5f;
             Vector3 World(float t, float y, float z) => new Vector3(door + way * t, floor + y, z);
             float Edge(float y, float z) => Mathf.Clamp(deep + 0.55f * Noise(y * 0.9f + seed, z * 0.9f + cell.dug * 2f) - 0.25f * z / CaveD, 0.5f, RoomW - 0.1f);
@@ -381,6 +412,66 @@ namespace SurvivalLife.Camp
             {
                 Thing(grid.Kit.cart, World(deep - 2.9f, 0f, 2.1f), right ? 75f : 105f, 0.85f);
             }
+        }
+
+        /// <summary>Раскопка под шахтой: рваный колодец, распорки и лампа; дно опускается вместе с долей готового.</summary>
+        private static void Pit(BunkerGrid grid, BunkerMesh stone, BunkerMesh steel)
+        {
+            float top = Y(grid.Depth) - Slab + 0.30f, low = Y(grid.Depth) - grid.PitDrop, high = top - low;
+            Vector3 lamp = new Vector3(-grid.LadderSide * 0.55f, top - 0.45f, 1.3f);
+            Color warm = Rgb(1f, 0.80f, 0.55f);
+            System.Func<Vector3, Vector3, Color> outside = stone.Light;
+            stone.Light = (p, n) =>
+            {
+                Vector3 to = lamp - p;
+                float away = to.magnitude;
+                return warm * (0.24f + 2.0f * (0.3f + 0.7f * Mathf.Clamp01(Vector3.Dot(n, to / Mathf.Max(0.01f, away)))) / (1f + away * away / 4.5f));
+            };
+            // Кольцо по высоте: левая стена, задняя, правая
+            var ring = new List<Vector2>();
+            for (int i = 0; i <= 4; i++) ring.Add(new Vector2(-LiftHalf, CaveD * i / 4f));
+            for (int i = 1; i <= 4; i++) ring.Add(new Vector2(-LiftHalf + LiftHalf * i / 2f, CaveD));
+            for (int i = 1; i <= 4; i++) ring.Add(new Vector2(LiftHalf, CaveD * (4 - i) / 4f));
+            int rows = Mathf.Max(2, Mathf.CeilToInt(high / 0.7f));
+            Vector3 At(int row, Vector2 u)
+            {
+                float y = low + high * row / rows, rough = u.y < 0.05f ? 0.06f : 0.20f;
+                return new Vector3(u.x + rough * Noise(y * 1.1f, u.y * 1.3f + u.x), y, u.y + (u.y < 0.05f ? 0f : 0.18f * Noise(u.x * 1.2f, y * 1.2f)));
+            }
+            var middle = new Vector3(0f, (top + low) * 0.5f, 1f);
+            for (int row = 0; row < rows; row++)
+            {
+                for (int i = 0; i + 1 < ring.Count; i++)
+                {
+                    Vector3 a = At(row, ring[i]), c = At(row + 1, ring[i + 1]);
+                    stone.Facet(a, At(row, ring[i + 1]), c, At(row + 1, ring[i]), middle - (a + c) * 0.5f, Soil);
+                }
+            }
+            for (int i = 0; i < 4; i++) // дно
+            {
+                for (int k = 0; k < 4; k++)
+                {
+                    Vector3 P(int x, int z) => new Vector3(-LiftHalf - 0.05f + (LiftHalf * 2f + 0.1f) * x / 4f, low + (z == 0 ? 0f : 0.05f * Noise(x * 1.7f, z * 1.9f + low)), (CaveD + 0.2f) * z / 4f);
+                    stone.Facet(P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1), Vector3.up, Soil);
+                }
+            }
+            stone.Light = outside;
+
+            System.Func<Vector3, Vector3, Color> shaft = steel.Light;
+            Color wood = Rgb(0.40f, 0.29f, 0.19f);
+            steel.Light = (p, n) => warm * (0.45f + 1.2f / (1f + (lamp - p).sqrMagnitude / 3f));
+            for (float y = top - 0.25f; y > low + 1.9f; y -= 1.3f) // распорки у задней стены
+            {
+                steel.Box(new Vector3(-LiftHalf, y - 0.18f, 2.75f), new Vector3(LiftHalf, y, 2.95f), wood);
+            }
+            foreach (float x in new[] { -LiftHalf + 0.02f, LiftHalf - 0.20f })
+            {
+                steel.Box(new Vector3(x, low, 2.70f), new Vector3(x + 0.18f, top, 2.90f), wood);
+            }
+            steel.Light = (p, n) => Color.white;
+            steel.Box(lamp + new Vector3(-0.012f, 0f, -0.012f), new Vector3(lamp.x + 0.012f, top, lamp.z + 0.012f), Rgb(0.1f, 0.1f, 0.1f));
+            steel.Box(lamp - new Vector3(0.08f, 0.2f, 0.08f), lamp + new Vector3(0.08f, 0f, 0.08f), Rgb(1f, 0.86f, 0.60f) * 1.8f);
+            steel.Light = shaft;
         }
 
         private static void Skin(BunkerMesh s, Vector3 a, Vector3 b, Vector3 c, Vector3 d) => s.Facet(a, b, c, d, Vector3.back, Soil);

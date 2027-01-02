@@ -21,6 +21,10 @@ namespace SurvivalLife.Camp
         public Material rock, concrete, plain;
         [Tooltip("Обломки у забоя и тележка для породы")]
         public GameObject rubble, cart;
+        [Tooltip("Кирка: начало — верх рукояти")]
+        public Mesh pick;
+        [Tooltip("Прозрачный, цвет из вершин: пыль")]
+        public Material dust;
 
         /// <summary>Вид комнаты этого уровня; своего нет — ближайший ниже.</summary>
         public BunkerRoomView Find(string kind, int level)

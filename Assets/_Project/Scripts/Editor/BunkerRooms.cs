@@ -38,6 +38,13 @@ namespace SurvivalLife.EditorTools
             kit.plain = BunkerMaterial("M_BunkerPlain", null);
             kit.rubble = AssetDatabase.LoadAssetAtPath<GameObject>(PropsFolder + "Military/Rubble.prefab");
             kit.cart = AssetDatabase.LoadAssetAtPath<GameObject>(PropsFolder + "Works/Bin.prefab");
+            kit.dust = AssetDatabase.LoadAssetAtPath<Material>(BunkerFolder + "M_BunkerDust.mat");
+            if (!kit.dust)
+            {
+                kit.dust = new Material(Shader.Find("SurvivalLife/ContactShade")) { renderQueue = 3000 }; // после породы, иначе она закрасит пыль
+                AssetDatabase.CreateAsset(kit.dust, BunkerFolder + "M_BunkerDust.mat");
+            }
+            kit.pick = BunkerPick().Save(BunkerFolder + "Pick.asset");
             kit.rooms.Clear();
             var bench = new GameObject("Bench").transform; // верстак: здесь комнаты собираются перед записью в префаб
             var site = new WorksSite { Title = "Бункер", Environment = bench, Root = bench, Solids = bench };
@@ -57,6 +64,48 @@ namespace SurvivalLife.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log("[Survival Life] Комнаты бункера собраны: " + kit.rooms.Count + ".");
             return kit;
+        }
+
+        /// <summary>Кирка: рукоять вниз от начала, остриё вдоль z — туда же, куда смотрело полотно тяпки.</summary>
+        private static SlabMesh BunkerPick()
+        {
+            var m = new SlabMesh { Grounded = false, Tint = Rgb(0.52f, 0.36f, 0.21f) };
+            m.Tube(new[] { new Vector3(0f, -1.31f, 0f), new Vector3(0f, 0.03f, 0f) }, 0.021f, 8, 0f, Color.white);
+            m.Tint = Rgb(0.40f, 0.43f, 0.46f);
+            m.Box(new Vector3(-0.034f, -0.10f, -0.045f), new Vector3(0.034f, 0.01f, 0.045f), true);
+            foreach (float way in new[] { 1f, -1f }) // два клюва, загнуты к земле и сходятся к острию
+            {
+                Vector3 before = new Vector3(0f, -0.045f, way * 0.04f);
+                for (int i = 1; i <= 4; i++)
+                {
+                    float t = i / 4f;
+                    Vector3 next = new Vector3(0f, -0.045f - 0.085f * t * t, way * (0.04f + 0.27f * t));
+                    m.Tint = i == 4 ? Rgb(0.66f, 0.69f, 0.72f) : Rgb(0.40f, 0.43f, 0.46f);
+                    m.Tube(new[] { before, next }, Mathf.Lerp(0.034f, 0.014f, t), 6, 0f, Color.white);
+                    before = next;
+                }
+            }
+            return m;
+        }
+
+        /// <summary>Числа раскопок и стройки: создаём один раз, дальше их правят в ассете.</summary>
+        private static BunkerRules BunkerNumbers()
+        {
+            const string path = "Assets/_Project/Data/Bunker/BunkerRules.asset";
+            var rules = AssetDatabase.LoadAssetAtPath<BunkerRules>(path);
+            if (rules)
+                return rules;
+            rules = ScriptableObject.CreateInstance<BunkerRules>();
+            List<BunkerRules.Price> Cost(params (string item, int count)[] parts) => System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(parts, p => new BunkerRules.Price { item = p.item, count = p.count }));
+            rules.rockLoot = Cost(("metal", 4), ("parts", 1));
+            void Room(string kind, float minutes, int max, params (string, int)[] cost) => rules.rooms.Add(new BunkerRules.RoomRule { kind = kind, minutes = minutes, max = max, cost = Cost(cost) });
+            Room("workshop", 30f, 1, ("wood", 30), ("metal", 30), ("parts", 15));
+            Room("garden", 20f, 0, ("wood", 30), ("metal", 20), ("parts", 5));
+            Room("water", 20f, 0, ("metal", 30), ("parts", 10));
+            Room("living", 25f, 0, ("wood", 40), ("cloth", 20));
+            Room("storage", 15f, 0, ("wood", 30), ("metal", 20));
+            AssetDatabase.CreateAsset(rules, path);
+            return rules;
         }
 
         private sealed class BunkerFit
