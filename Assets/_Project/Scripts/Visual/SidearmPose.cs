@@ -9,6 +9,11 @@ namespace SurvivalLife.Visual
     {
         private readonly Transform gun, spine, chest, head, face;
         private readonly Arm right, left;
+        private readonly Transform root, hips;
+        private readonly Arm rightLeg, leftLeg;
+        private float standing = -1f; // 1 — стоит, 0 — идёт или бежит
+        private Vector3 lastRoot;
+        private const float CalmHips = 17f; // поворот таза в спокойной части клипа Idle, градусы
         private readonly SkinnedMeshRenderer body;
         private readonly Mesh relaxedMesh;
         private readonly int supportKey;
@@ -29,7 +34,7 @@ namespace SurvivalLife.Visual
         public Transform ShotMuzzle(bool leftShot) => leftShot && leftMuzzle ? leftMuzzle : Muzzle;
 
         public SidearmPose(Animator a, Transform gun, Transform muzzle, Mesh grip = null,
-            Transform secondGun = null, float handSpacing = 0f, HeroHands hands = null)
+            Transform secondGun = null, float handSpacing = 0f, HeroHands hands = null, bool moving = false)
         {
             this.gun = gun;
             Muzzle = muzzle;
@@ -46,6 +51,12 @@ namespace SurvivalLife.Visual
             face = head ? head.Find("headfront") : null;
             right = new Arm(a, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand);
             left = new Arm(a, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand);
+            root = a.transform;
+            lastRoot = root.position;
+            if (moving) standing = 0f; // ствол сменили на бегу: таз не трогаем
+            hips = a.GetBoneTransform(HumanBodyBones.Hips);
+            rightLeg = new Arm(a, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot);
+            leftLeg = new Arm(a, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot);
             // От корпуса к кистям: в этом порядке поза смешивается с клипом
             posed = new[] { spine, chest, head, right.upper, right.lower, right.hand, left.upper, left.lower, left.hand };
             clip = new Quaternion[posed.Length];
@@ -86,6 +97,7 @@ namespace SurvivalLife.Visual
             facing = snap || facing == Vector3.zero ? forward
                 : Vector3.RotateTowards(facing, forward, FacingSpeed * Mathf.Deg2Rad * Time.deltaTime, 0f);
             forward = facing;
+            if (longGun && hands && hands.Ready) SteadyHips();
             for (int i = 0; i < posed.Length; i++)
             {
                 if (posed[i]) clip[i] = posed[i].localRotation;
@@ -183,6 +195,46 @@ namespace SurvivalLife.Visual
             bool relaxed = Relax();
             if (relaxed && body) Hold(right, gun, RightOffset);
             if (body) body.SetBlendShapeWeight(supportKey, 100f * (1 - dip) * Mathf.SmoothStep(0f, 1f, ready));
+        }
+
+        /// <summary>
+        /// В клипе Idle герой оглядывается, и таз ходит от −38 до +55 градусов. С длинным стволом в руках это выглядит как
+        /// лишний разворот, поэтому стоя таз держится ровно, а ступни остаются там, куда их поставил клип.
+        /// </summary>
+        private void SteadyHips()
+        {
+            float moved = Vector3.ProjectOnPlane(root.position - lastRoot, Vector3.up).magnitude;
+            lastRoot = root.position;
+            bool still = moved < .3f * Time.deltaTime || standing < 0f;
+            standing = standing < 0f ? 1f : Mathf.MoveTowards(standing, still ? 1f : 0f, Time.deltaTime * 5f);
+            if (standing <= 0f || !hips || !rightLeg.hand || !leftLeg.hand) return;
+            Vector3 across = Vector3.ProjectOnPlane(rightLeg.upper.position - leftLeg.upper.position, Vector3.up);
+            float turn = (CalmHips - Vector3.SignedAngle(root.right, across, Vector3.up)) * Mathf.SmoothStep(0f, 1f, standing);
+            Plant right = new Plant(rightLeg, turn), left = new Plant(leftLeg, turn);
+            hips.rotation = Quaternion.AngleAxis(turn, Vector3.up) * hips.rotation;
+            right.Set(rightLeg);
+            left.Set(leftLeg);
+        }
+
+        // Где стояла ступня и куда смотрело колено до поворота таза
+        private readonly struct Plant
+        {
+            private readonly Vector3 foot, knee;
+            private readonly Quaternion sole;
+
+            public Plant(Arm leg, float turn)
+            {
+                foot = leg.hand.position;
+                sole = leg.hand.rotation;
+                Vector3 bend = Vector3.ProjectOnPlane(leg.lower.position - leg.upper.position, foot - leg.upper.position);
+                knee = Quaternion.AngleAxis(turn * .5f, Vector3.up) * bend;
+            }
+
+            public void Set(Arm leg)
+            {
+                leg.Solve(foot, knee);
+                leg.hand.rotation = sole;
+            }
         }
 
         // Пистолет в двух руках

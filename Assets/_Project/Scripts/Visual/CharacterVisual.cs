@@ -354,7 +354,7 @@ namespace SurvivalLife.Visual
             {
                 var grip = wear ? wear.Whole : activeSkin ? activeSkin.pistolGripMesh : null;
                 hands = HeroHands.On(animator, activeSkin);
-                Sidearm = new SidearmPose(animator, held, muzzle, grip, heldLeft, weapon.dualOffset, hands);
+                Sidearm = new SidearmPose(animator, held, muzzle, grip, heldLeft, weapon.dualOffset, hands, speed > .1f);
                 if (hands) hands.Take(held, weapon);
             }
         }
