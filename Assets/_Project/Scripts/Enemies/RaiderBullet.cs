@@ -12,6 +12,7 @@ namespace SurvivalLife.Enemies
     public class RaiderBullet : MonoBehaviour
     {
         private const float PlayerRadius = 0.55f;
+        private const float TrailLength = 1.6f, TrailWidth = 0.07f;
         private const float SettleDistance = 5f; // за сколько метров видимая пуля сходит от дула на линию полёта
 
         private readonly RaycastHit[] hits = new RaycastHit[12];
@@ -44,7 +45,7 @@ namespace SurvivalLife.Enemies
                 cube.name = "Shell";
                 cube.transform.SetParent(go.transform, false);
             }
-            cube.transform.localScale = new Vector3(0.06f, 0.06f, 0.7f);
+            cube.transform.localScale = new Vector3(0.035f, 0.035f, 0.35f);
             var rend = cube.GetComponent<Renderer>();
             if (material != null)
             {
@@ -64,6 +65,14 @@ namespace SurvivalLife.Enemies
                 bullet.shellOffset = muzzle.Value - origin;
                 bullet.PlaceShell();
             }
+
+            // Тонкий светящийся след, как у пуль героя. Вешаем, когда пуля уже у дула: оттуда он и начинается
+            var trail = cube.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = rend.sharedMaterial;
+            trail.time = TrailLength / Mathf.Max(1f, speed);
+            trail.minVertexDistance = 0.1f;
+            trail.widthCurve = AnimationCurve.Linear(0f, TrailWidth, 1f, 0f);
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         /// <summary>Зомби между осью стрелка и точкой вылета. Стена на этом пути — как раньше: пуля летит от дула.</summary>

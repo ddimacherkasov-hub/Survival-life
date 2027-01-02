@@ -31,7 +31,13 @@ namespace SurvivalLife.Visual
         private Vector3 fallFrom;
         private Quaternion fallTurn;
         private float fallStart = -1f;
+        private const float ForegripHeight = .047f; // от низа рукоятки до середины кулака
+        private const float ForegripYaw = 28f, ForegripLean = -8f; // кулак на рукоятке: пальцами к стволу, верх чуть к себе
         private bool shown, wanted, fists; // видны; нужны стволу; сжаты на рукояти ближнего боя
+
+        // Где левая кисть держит ствол и как сжата: цевьё из данных или рукоятка-обвес
+        private HeroHandsData.Place leftHold;
+        private string leftShape;
 
         public bool Ready => gun != null && shown;
 
@@ -91,8 +97,35 @@ namespace SurvivalLife.Visual
             hiddenMagazine = false;
             if (gun == null) return false;
             FindMagazine(held);
+            leftHold = gun.hold.left;
+            leftShape = gun.id;
+            FindForegrip(held);
             Show(true);
             return true;
+        }
+
+        /// <summary>На стволе стоит обвес «рукоятка»: левая рука берётся за неё кулаком, большой палец сверху.</summary>
+        private void FindForegrip(Transform held)
+        {
+            MeshFilter part = null;
+            foreach (MeshFilter one in held.GetComponentsInChildren<MeshFilter>())
+            {
+                if (one.transform != held && one.sharedMesh && one.sharedMesh.name.EndsWith("Grip")) part = one;
+            }
+            if (!part || data.fistLeft.along == Vector3.zero) return;
+
+            // Ручка — нижняя часть детали, стоит под её серединой; вершины сетки в сборке не прочитать, хватает границ
+            Bounds box = part.sharedMesh.bounds;
+            Vector3 centre = Quaternion.Inverse(held.rotation) *
+                (part.transform.TransformPoint(new Vector3(box.center.x, box.min.y, box.center.z)) - held.position) + Vector3.up * ForegripHeight;
+
+            Vector3 own = data.fistLeft.along.normalized;
+            Quaternion fist = Quaternion.Inverse(Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, own), own));
+            Quaternion turn = Quaternion.LookRotation(Quaternion.Euler(0f, ForegripYaw, 0f) * Vector3.forward, Quaternion.Euler(ForegripLean, 0f, 0f) * Vector3.up) * fist;
+            leftHold.q = turn;
+            leftHold.p = centre - turn * data.fistLeft.centre;
+            leftShape = "fist";
+            if (slider && gun.cycle == HeroHandsData.Cycle.Pump) part.transform.SetParent(slider, true); // едет вместе с цевьём
         }
 
         private void FindMagazine(Transform held)
@@ -161,7 +194,7 @@ namespace SurvivalLife.Visual
             if (!fists) return;
             string free = gun != null ? gun.id : "open";
             Fingers(right, free, "fist", weight);
-            Fingers(left, free, "fist", leftWeight);
+            Fingers(left, gun != null ? leftShape : free, "fist", leftWeight);
             rightTurn.Settle(rightArm);
             leftTurn.Settle(leftArm);
         }
@@ -355,7 +388,7 @@ namespace SurvivalLife.Visual
             weapon.SetPositionAndRotation(grip + rightArm.hand.position - wrist, aim);
             Fingers(right, gun.id, null, 0f);
             if (one) SingleHand(weapon, side, forward, t, single);
-            else MagazineHand(weapon, side, forward, t, On(weapon, gun.hold.left));
+            else MagazineHand(weapon, side, forward, t, On(weapon, leftHold));
         }
 
         // «Оса»: магазин лежит сверху и заходит под прицел сзади, путь — по шагам
@@ -394,7 +427,7 @@ namespace SurvivalLife.Visual
                 at = Arc(hold.position, hold.position + outward * .073f - up * .044f, near, seat.position, q);
                 turn = Quaternion.Slerp(hold.rotation, seat.rotation, Ease(0f, .9f, q));
                 pole = Vector3.Lerp(holdPole, workPole, q);
-                from = q < .5f ? id : "open"; to = q < .5f ? "open" : holding;
+                from = q < .5f ? leftShape : "open"; to = q < .5f ? "open" : holding;
                 q = q < .5f ? q * 2f : q * 2f - 1f;
             }
             else if (t < .24f)
@@ -454,7 +487,7 @@ namespace SurvivalLife.Visual
                 at = Arc(seat.position, near + outward * .03f - up * .03f, hold.position + outward * .073f - up * .06f, hold.position, q);
                 turn = Quaternion.Slerp(seat.rotation, hold.rotation, Ease(.1f, 1f, q));
                 pole = Vector3.Lerp(workPole, holdPole, q);
-                from = q < .5f ? holding : "open"; to = q < .5f ? "open" : id;
+                from = q < .5f ? holding : "open"; to = q < .5f ? "open" : leftShape;
                 q = q < .5f ? q * 2f : q * 2f - 1f;
             }
             Place(leftArm, at, turn, pole, leftTurn);
@@ -531,9 +564,9 @@ namespace SurvivalLife.Visual
             weapon.SetPositionAndRotation(grip, aim);
             if (rightWorks)
             {
-                Pose keep = On(weapon, gun.hold.left);
+                Pose keep = On(weapon, leftHold);
                 Place(leftArm, keep.position, keep.rotation, side * -.6f - Vector3.up, leftTurn);
-                Fingers(left, gun.id, null, 0f);
+                Fingers(left, leftShape, null, 0f);
             }
             else
             {
@@ -555,7 +588,7 @@ namespace SurvivalLife.Visual
             slid = 0f;
             if (rightWorks && WorkBolt(weapon, side, time, single)) return;
             float leadAt = gun.cycle == HeroHandsData.Cycle.Bolt ? Mathf.InverseLerp(.34f, 1f, time / single.Lead) * single.Lead : time;
-            Pose hold = On(weapon, rightWorks ? gun.hold.right : gun.hold.left);
+            Pose hold = On(weapon, rightWorks ? gun.hold.right : leftHold);
             Pose port = On(weapon, rightWorks ? load.right : load.left);
             Pose near = port;
             near.position += outward * .05f + (rightWorks ? up * .05f : up * -.07f) - weapon.forward * .05f;
@@ -564,7 +597,7 @@ namespace SurvivalLife.Visual
             bool bolted = rightWorks && gun.cycle == HeroHandsData.Cycle.Bolt;
             Pose atBolt = On(weapon, gun.bolt);
             atBolt.position -= weapon.forward * gun.slide;
-            string id = gun.id, loading = id + "_mag", taking = id + "_bag";
+            string id = gun.id, loading = id + "_mag", taking = id + "_bag", free = rightWorks ? id : leftShape;
             Vector3 holdPole = outward * (rightWorks ? .25f : .6f) - up, workPole = outward * .75f - up * .9f,
                 bagPole = outward * .8f - up * .25f - forward * .55f;
 
@@ -582,7 +615,7 @@ namespace SurvivalLife.Visual
                     hand.position = Arc(start.position, start.position + outward * .09f - up * .05f, over + up * .05f, bag.position, q);
                     hand.rotation = Quaternion.Slerp(start.rotation, bag.rotation, Ease(.1f, .9f, q));
                     pole = Vector3.Lerp(holdPole, bagPole, q);
-                    if (q < .5f) Fingers(skin, bolted ? id + "_bolt" : id, "open", q * 2f);
+                    if (q < .5f) Fingers(skin, bolted ? id + "_bolt" : free, "open", q * 2f);
                     else Fingers(skin, "open", taking, q * 2f - 1f);
                 }
                 else if (s < .57f)
@@ -622,7 +655,7 @@ namespace SurvivalLife.Visual
                 hand.rotation = Quaternion.Slerp(port.rotation, hold.rotation, Ease(.1f, 1f, q));
                 pole = Vector3.Lerp(workPole, holdPole, q);
                 if (q < .5f) Fingers(skin, loading, "open", q * 2f);
-                else Fingers(skin, "open", id, q * 2f - 1f);
+                else Fingers(skin, "open", free, q * 2f - 1f);
             }
             if (rightWorks) FreeHand(weapon, hand, pole);
             else Place(arm, hand.position, hand.rotation, pole, leftTurn);
@@ -653,14 +686,14 @@ namespace SurvivalLife.Visual
 
         private void LeftHand(Transform weapon, Vector3 side, Vector3 forward, float t, Pose? home = null)
         {
-            Pose hold = home ?? On(weapon, gun.hold.left);
+            Pose hold = home ?? On(weapon, leftHold);
             if (gun.cycle == HeroHandsData.Cycle.Pump) hold.position -= weapon.forward * (gun.slide * slid);
             Vector3 holdPole = side * -.6f - Vector3.up;
             string id = gun.id;
             if (t <= 0f || gun.bag == null || gun.bag.left.p == Vector3.zero)
             {
                 Place(leftArm, hold.position, hold.rotation, holdPole, leftTurn);
-                Fingers(left, id, null, 0f);
+                Fingers(left, leftShape, null, 0f);
                 Open(false);
                 Seat();
                 return;
@@ -713,6 +746,7 @@ namespace SurvivalLife.Visual
                 leftGun.SetPositionAndRotation(belt.position, belt.rotation);
                 Pose home = new Pose(belt.position + belt.rotation * gun.hold.left.p, belt.rotation * gun.hold.left.q);
                 LeftHand(rightGun, side, forward, Mathf.Clamp(Mathf.InverseLerp(Away, Back, t), .001f, 1f), home);
+                leftGun.SetPositionAndRotation(belt.position, belt.rotation); // висит на кости кисти: рука ушла к подсумку и увела его
                 return;
             }
             float q = t <= 0f ? 0f : t < .5f ? Ease(0f, Away, t) : 1f - Ease(Back, 1f, t);

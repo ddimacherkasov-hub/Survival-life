@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4bc96fe92f142f5b0af5be5aee1b044, type: 3}
   m_Name: HeroHands
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalLife.Visual.HeroHandsData
+  fistRight:
+    centre: {x: -0.04775, y: 0.08762, z: 0.04828}
+    along: {x: -0.59669274, y: -0.081455626, z: -0.798325}
+  fistLeft:
+    centre: {x: 0.02963, y: 0.09244, z: 0.04417}
+    along: {x: 0.67386645, y: -0.049700867, z: -0.73717964}
   left: {fileID: -7711214180052011727, guid: edb8155c28ad49d0bb7cfabcbcc7c60e, type: 3}
   right: {fileID: -7711214180052011727, guid: 197f8842272b45369235fa79cc581b81, type: 3}
   pouchClosed: {fileID: -7711214180052011727, guid: 5129642b90f44c8fa661c4d17d15a514, type: 3}

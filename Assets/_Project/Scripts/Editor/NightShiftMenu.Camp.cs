@@ -113,11 +113,11 @@ namespace SurvivalLife.EditorTools
             shift.SetupBatteryInEditor(place.gameObject, load, hood);
         }
 
-        /// <summary>Материал вещи, которую герой носит перед собой: рисуется после силуэта «герой за препятствием», иначе он красит её синим.</summary>
+        /// <summary>Материал вещи, которую герой носит перед собой: рисуется после самого героя и его перчаток (2501), иначе силуэт «герой за препятствием» красит её синим.</summary>
         private static Material Carried(string name, Color color)
         {
             Material material = PrototypeSceneBuilder.GetOrCreateMaterial(name, color);
-            material.renderQueue = 2501;
+            material.renderQueue = 2502;
             EditorUtility.SetDirty(material);
             return material;
         }

@@ -15,6 +15,7 @@ namespace SurvivalLife.Visual
 
         private const float MaxBend = 42f;   // запястье не сгибается сильнее, градусов
         private const float MaxSlant = 24f;  // насколько рукоять может лечь в кулаке наискось
+        private const float MaxRoll = 70f;   // насколько кисть проворачивается вокруг рукояти, если запись удара ломает запястье
 
         public readonly SidearmPose.Arm right;
         public readonly SidearmPose.Arm left;
@@ -47,10 +48,37 @@ namespace SurvivalLife.Visual
             leftAlong = gloves.Grasp(false).along.normalized;
         }
 
-        /// <summary>Кисть взята из записи удара: довернуть её, чтобы рукоять легла в перчатку так же, как в старый кулак.</summary>
+        /// <summary>
+        /// Кисть взята из записи удара: довернуть её, чтобы рукоять легла в перчатку так же, как в старый кулак. Если запястье
+        /// от этого переломилось, кисть проворачивается вокруг рукояти: оружие смотрит туда же, рука прямее.
+        /// </summary>
         public void Fit()
         {
-            if (hands) right.hand.rotation *= Quaternion.FromToRotation(rightAlong, Along);
+            if (!hands)
+            {
+                return;
+            }
+            Transform hand = right.hand;
+            hand.rotation *= Quaternion.FromToRotation(rightAlong, Along);
+            Vector3 forearm = hand.position - right.lower.position;
+            float bend = Vector3.Angle(hand.up, forearm);
+            if (bend <= MaxBend)
+            {
+                return;
+            }
+            Vector3 along = hand.rotation * rightAlong;
+            Vector3 now = Vector3.ProjectOnPlane(hand.up, along), straight = Vector3.ProjectOnPlane(forearm, along);
+            if (now.sqrMagnitude > 0.0001f && straight.sqrMagnitude > 0.0001f)
+            {
+                float turn = Mathf.Clamp(Vector3.SignedAngle(now, straight, along), -MaxRoll, MaxRoll);
+                hand.rotation = Quaternion.AngleAxis(turn * Mathf.InverseLerp(MaxBend, MaxBend + 30f, bend), along) * hand.rotation;
+            }
+            bend = Vector3.Angle(hand.up, forearm);
+            if (bend > MaxBend)
+            {
+                hand.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(hand.up, forearm),
+                    Mathf.Min(bend - MaxBend, MaxSlant) / bend) * hand.rotation;
+            }
         }
 
         /// <summary>Чужая кисть, не героя: где в правом кулаке рукоять и куда смотрит. Левая — зеркало.</summary>
