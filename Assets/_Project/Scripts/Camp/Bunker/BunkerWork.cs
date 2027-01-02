@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Items;
+using SurvivalLife.Save;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
 {
     /// <summary>
-    /// Дело в клетке: раскопка комнаты, шахты или стройка. Только данные, пойдёт в сохранение: готовое считается от начала по часам,
+    /// Дело в клетке: раскопка комнаты, шахты или стройка. Только данные, лежит в сохранении: готовое считается от начала по часам,
     /// поэтому дело идёт и при закрытой игре.
     /// </summary>
     [Serializable]
@@ -22,20 +24,23 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько секунд на остаток")]
         public float seconds = 1f;
         public List<string> crew = new List<string>();
+        [Tooltip("Что потратили на стройку: при отмене вернётся")]
+        public List<BunkerRules.Price> paid = new List<BunkerRules.Price>();
 
         public bool Building => !string.IsNullOrEmpty(kind);
         [Tooltip("Улучшаем то, что уже стоит")]
         public bool upgrade;
         public bool Shaft => place.StartsWith("shaft_");
         public float Share(DateTime now) => from + (1f - from) * Mathf.Clamp01((float)(now - new DateTime(startUtcTicks, DateTimeKind.Utc)).TotalSeconds / Mathf.Max(0.01f, seconds));
-        public float Left(DateTime now) => Mathf.Max(0f, seconds - (float)(now - new DateTime(startUtcTicks, DateTimeKind.Utc)).TotalSeconds);
+        public float Left(DateTime now) => Mathf.Clamp(seconds - (float)(now - new DateTime(startUtcTicks, DateTimeKind.Utc)).TotalSeconds, 0f, seconds);
+        public long FinishTicks => startUtcTicks + (long)(seconds * (double)TimeSpan.TicksPerSecond);
     }
 
     /// <summary>
     /// Раскопки и стройка бункера: что можно, сколько займёт, кто копает, когда готово. Клетки меняет <see cref="BunkerGrid"/>, людей
     /// водит <see cref="BunkerWalker"/>, окна — UI/BunkerWorkUi. Кого послать, решает игрок. Числа — <see cref="BunkerRules"/>.
     /// </summary>
-    public class BunkerWork : MonoBehaviour
+    public partial class BunkerWork : MonoBehaviour
     {
         /// <summary>Порода убывает такими долями: на каждой перестраивается картинка.</summary>
         private const int Steps = 12;
@@ -48,22 +53,83 @@ namespace SurvivalLife.Camp
         [SerializeField, Min(1f)] private float hurry = 1f;
 
         private readonly List<BunkerJob> jobs = new List<BunkerJob>();
-        private DateTime begun;
+        private BunkerState state = new BunkerState();
+        private float nextAccrue;
+        private bool keeps; // состояние настоящее, его пишем в сохранение
 
         public BunkerRules Rules => rules;
         public IReadOnlyList<BunkerJob> Jobs => jobs;
         public float Hurry => hurry;
-        public DateTime Now => begun + TimeSpan.FromTicks((long)((DateTime.UtcNow - begun).Ticks * (double)hurry));
+        /// <summary>Сколько осталось по часам игры: в пробе они идут быстрее настоящих.</summary>
+        public float Left(BunkerJob job) => job.Left(DateTime.UtcNow) * hurry;
+        public float Share(BunkerJob job) => job.Share(DateTime.UtcNow);
         /// <summary>Дело началось, кончилось или людей отозвали.</summary>
         public event Action Changed;
         /// <summary>Готово. Что отдала порода, лежит в <see cref="LootOf"/>.</summary>
         public event Action<BunkerJob> Finished;
 
-        private void Awake() => begun = DateTime.UtcNow;
+        private static GameSession Session => GameSession.Instance;
 
-        public void Clear()
+        // ---------- Сохранение ----------
+
+        /// <summary>
+        /// Поставить бункер из сохранения и досчитать, что случилось, пока игра была закрыта. keep — дальше писать сюда же;
+        /// у «всей базы» для проверки сохранять нечего.
+        /// </summary>
+        public void Load(BunkerState saved, bool keep)
         {
+            state = saved;
+            keeps = keep;
             jobs.Clear();
+            grid.Load(saved.cells, saved.depth, saved.pit);
+            jobs.AddRange(saved.jobs);
+            jobs.RemoveAll(j => !j.Shaft && grid.Cell(j.place) == null);
+            CatchUp();
+            Resize();
+            Store();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Жители расставлены: копатели возвращаются к своим забоям.</summary>
+        public void Man()
+        {
+            foreach (BunkerJob job in jobs.FindAll(j => !j.Building))
+            {
+                job.crew.RemoveAll(id => home.WalkerOf(id) == null); // человека в лагере больше нет
+                if (job.crew.Count == 0)
+                {
+                    Recall(job);
+                    continue;
+                }
+                job.crew.ForEach(id => home.WalkerOf(id).Who.job = DigJob + job.place);
+                Post(job);
+            }
+        }
+
+        /// <summary>Записать бункер в лагерь и на диск.</summary>
+        public void Store()
+        {
+            if (!keeps)
+            {
+                return;
+            }
+            state.depth = grid.Depth;
+            state.pit = grid.Pit;
+            state.cells = new List<BunkerCell>();
+            foreach (BunkerCell cell in grid.Cells)
+            {
+                if (!cell.Rock)
+                {
+                    state.cells.Add(cell);
+                }
+            }
+            state.jobs = new List<BunkerJob>(jobs);
+            Session.Save();
+        }
+
+        private void Touch()
+        {
+            Store();
             Changed?.Invoke();
         }
 
@@ -122,10 +188,11 @@ namespace SurvivalLife.Camp
             return count;
         }
 
-        /// <summary>Бункер помнит уровень: новая комната сразу такая же, как лучшая из прежних.</summary>
+        /// <summary>Бункер помнит уровень: новая комната сразу такая же, как лучшая из прежних или как постройка на ферме.</summary>
         public int LevelOf(string kind)
         {
-            int level = 1;
+            BuildingData farm = rules.Room(kind)?.building;
+            int level = Mathf.Clamp(farm != null ? state.Remembered(farm.id) : 1, 1, Mathf.Max(1, grid.Kit.Levels(kind)));
             foreach (BunkerCell cell in grid.Cells)
             {
                 level = cell.Open && cell.kind == kind ? Mathf.Max(level, cell.level) : level;
@@ -203,8 +270,13 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
-            jobs.Add(new BunkerJob { place = cell.Id, kind = cell.kind, level = cell.level + 1, upgrade = true, seconds = rules.UpgradeMinutes(cell.kind, cell.level + 1) * 60f, startUtcTicks = Now.Ticks });
-            Changed?.Invoke();
+            List<BunkerRules.Price> cost = rules.UpgradeCost(cell.kind, cell.level + 1, grid.Group(cell).Count);
+            if (!Session.TryPayForCamp(Stacks(cost)))
+            {
+                return false;
+            }
+            jobs.Add(new BunkerJob { place = cell.Id, kind = cell.kind, level = cell.level + 1, upgrade = true, paid = cost, seconds = Real(rules.UpgradeMinutes(cell.kind, cell.level + 1)), startUtcTicks = DateTime.UtcNow.Ticks });
+            Touch();
             return true;
         }
 
@@ -236,13 +308,16 @@ namespace SurvivalLife.Camp
             return true;
         }
 
+        /// <summary>Минуты игры в секунды настоящих часов.</summary>
+        private float Real(float minutes) => minutes * 60f / hurry;
+
         private bool Begin(string place, float minutes, float from, List<SurvivorState> crew, int least)
         {
             if (At(place) != null || crew.Count < least || crew.Count > rules.mostCrew || crew.Exists(w => Digs(w) || home.WalkerOf(w) == null))
             {
                 return false;
             }
-            var job = new BunkerJob { place = place, from = from, seconds = minutes * 60f / rules.SpeedOf(crew), startUtcTicks = Now.Ticks };
+            var job = new BunkerJob { place = place, from = from, seconds = Real(minutes / rules.SpeedOf(crew)), startUtcTicks = DateTime.UtcNow.Ticks };
             jobs.Add(job);
             foreach (SurvivorState who in crew)
             {
@@ -250,7 +325,7 @@ namespace SurvivalLife.Camp
                 who.job = DigJob + place;
             }
             Post(job);
-            Changed?.Invoke();
+            Touch();
             return true;
         }
 
@@ -261,7 +336,7 @@ namespace SurvivalLife.Camp
             {
                 return;
             }
-            float share = Mathf.Min(0.99f, job.Share(Now));
+            float share = Mathf.Min(0.99f, Share(job));
             if (job.Shaft)
             {
                 grid.DigShaft(share);
@@ -272,7 +347,18 @@ namespace SurvivalLife.Camp
             }
             jobs.Remove(job);
             Release(job);
-            Changed?.Invoke();
+            Touch();
+        }
+
+        /// <summary>Отменить стройку или улучшение: потраченное возвращается целиком, время пропадает.</summary>
+        public void Cancel(BunkerJob job)
+        {
+            if (!job.Building || !jobs.Remove(job))
+            {
+                return;
+            }
+            Give(job.paid);
+            Touch();
         }
 
         public bool Build(BunkerCell cell, string kind)
@@ -282,33 +368,67 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
-            jobs.Add(new BunkerJob { place = cell.Id, kind = kind, level = LevelOf(kind), seconds = rule.minutes * 60f, startUtcTicks = Now.Ticks });
-            Changed?.Invoke();
+            if (!Session.TryPayForCamp(Stacks(rule.cost)))
+            {
+                return false;
+            }
+            jobs.Add(new BunkerJob { place = cell.Id, kind = kind, level = LevelOf(kind), paid = new List<BunkerRules.Price>(rule.cost), seconds = Real(rule.minutes), startUtcTicks = DateTime.UtcNow.Ticks });
+            Touch();
             return true;
         }
 
         private void Update()
         {
-            DateTime now = Now;
+            if (CatchUp())
+            {
+                Resize();
+                Store();
+            }
             for (int i = jobs.Count - 1; i >= 0; i--)
             {
-                BunkerJob job = jobs[i];
-                float share = job.Share(now);
-                if (share >= 1f)
+                if (!jobs[i].Building)
                 {
-                    jobs.RemoveAt(i);
-                    Release(job);
-                    Finish(job);
-                }
-                else if (!job.Building)
-                {
-                    Deepen(job, share);
+                    Deepen(jobs[i], Share(jobs[i]));
                 }
             }
         }
 
+        /// <summary>
+        /// Закончить всё, чему вышло время, по порядку: до каждой новой комнаты еда и вода копятся по-старому. true — что-то готово.
+        /// </summary>
+        private bool CatchUp()
+        {
+            long now = DateTime.UtcNow.Ticks;
+            bool any = false;
+            while (true)
+            {
+                BunkerJob next = null;
+                foreach (BunkerJob job in jobs)
+                {
+                    job.startUtcTicks = Math.Min(job.startUtcTicks, now); // часы перевели назад: ждать дольше полного срока не надо
+                    next = job.FinishTicks <= now && (next == null || job.FinishTicks < next.FinishTicks) ? job : next;
+                }
+                if (next == null)
+                {
+                    break;
+                }
+                Accrue(next.FinishTicks);
+                jobs.Remove(next);
+                Release(next);
+                Finish(next);
+                any = true;
+            }
+            if (any || Time.unscaledTime >= nextAccrue)
+            {
+                nextAccrue = Time.unscaledTime + 0.5f;
+                Accrue(now);
+            }
+            return any;
+        }
+
         private void Finish(BunkerJob job)
         {
+            Give(LootOf(job));
             if (job.upgrade)
             {
                 grid.Raise(grid.Cell(job.place), job.level);
@@ -316,6 +436,7 @@ namespace SurvivalLife.Camp
             else if (job.Building)
             {
                 grid.Build(grid.Cell(job.place), job.kind, Mathf.Max(job.level, LevelOf(job.kind))); // пока строили, такие же могли улучшить
+                grid.Cell(job.place).sinceUtcTicks = job.FinishTicks;
             }
             else if (job.Shaft)
             {

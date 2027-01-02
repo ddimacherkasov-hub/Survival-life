@@ -3553,7 +3553,7 @@ ui.bunker.build.free	Empty place
 ui.bunker.build.free_hint	You can build a room here.
 ui.bunker.build.start	Build
 ui.bunker.build.title	What to build
-ui.bunker.build.probe	This is a test: building is free and time runs {0} times faster.
+ui.bunker.build.probe	This is a test on a copy of your game: the farm stays as it is, time runs {0} times faster.
 ui.bunker.build.have	Built: {0}
 ui.bunker.build.cost	{0} · {1} · power {2}
 ui.bunker.build.one	Only one per bunker
@@ -3576,7 +3576,7 @@ ui.bunker.build.near	The second one must stand next to the first
 ui.bunker.build.most	No more rooms of this kind
 ui.bunker.build.hint	Free power: {0}. Identical rooms side by side merge
 ui.bunker.build.help_title	Rooms and power
-ui.bunker.build.help	<b>Power.</b> Every room uses some power; the top left corner shows how much. Without enough power you cannot build a new room, but finished rooms never go dark. The emergency generator is enough at first, then you need a generator room.\n\n<b>Better together.</b> Identical rooms of the same level side by side become one: two give 10% more, three give 20%. They do not merge across the lift.\n\n<b>Upgrading.</b> Tap a room, then “Upgrade”. Merged rooms are upgraded all at once. A level 2 generator room opens level −4, level 3 opens level −5.
+ui.bunker.build.help	<b>Power.</b> Every room uses some power; the top left corner shows how much. Without enough power you cannot build a new room, but finished rooms never go dark. The emergency generator is enough at first, then you need a generator room.\n\n<b>Better together.</b> Identical rooms of the same level side by side become one: two give 10% more, three give 20%. They do not merge across the lift.\n\n<b>Upgrading.</b> Tap a room, then “Upgrade”. Merged rooms are upgraded all at once. A level 2 generator room opens level −4, level 3 opens level −5.\n\n<b>Food and water.</b> Hydroponics and water treatment fill up on their own, even in winter and while the game is closed. When an icon appears, tap the room and everything goes to storage. A full room stops producing.\n\n<b>Materials.</b> Building takes them from storage and your backpack. The room list shows what is missing and where to look for it.
 ui.bunker.merge.have	Merged {0}: {1}
 ui.bunker.merge.tip	Build the same room next to it and they merge: {0}
 ui.bunker.merge.garden	+{0}% food
@@ -3619,4 +3619,15 @@ ui.bunker.do.listen	Waiting for news on the radio
 ui.bunker.do.trade	Laying out the goods
 ui.bunker.do.buy	Looking for something to trade
 ui.bunker.up.top	top level
+ui.bunker.stock	Storage: {0} · food {1} · water {2}
+ui.bunker.yield.now	{0}: {1} per hour · {2} of {3} ready
+ui.bunker.yield.store	Room in all storages: items {0}, food {1}, water {2}, ammo {3}
+ui.bunker.up.yield	{0} per hour: {1} → {2}
+ui.bunker.up.store	Room for items in the whole bunker: {0} → {1}
+ui.bunker.cancel.start	Cancel
+ui.bunker.cancel.title	Cancel building?
+ui.bunker.cancel.text	You get back everything you spent: {0}. The building time is lost.
+ui.bunker.probe.supply	Add supplies
+ui.bunker.probe.again	Start over
+ui.bunker.probe.sure	Sure? Tap again
 ui.bunker.do.plan	Thinking about what to build here

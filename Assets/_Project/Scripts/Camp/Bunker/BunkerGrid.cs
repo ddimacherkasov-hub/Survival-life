@@ -42,7 +42,7 @@ namespace SurvivalLife.Camp
         private void Awake() => ground = GetComponent<BunkerGround>();
 
         /// <summary>Поставить весь бункер заново. Чего в списке нет, то порода.</summary>
-        public void Load(IEnumerable<BunkerCell> plan, int depth)
+        public void Load(IEnumerable<BunkerCell> plan, int depth, float pit = 0f)
         {
             foreach (Look look in looks.Values)
             {
@@ -52,7 +52,7 @@ namespace SurvivalLife.Camp
             cells.Clear();
             spots.Clear();
             Depth = Mathf.Clamp(depth, 1, BunkerSize.Floors);
-            Pit = 0f;
+            Pit = Mathf.Clamp(pit, 0f, 0.99f);
             for (int floor = 1; floor <= BunkerSize.Floors; floor++)
             {
                 for (int place = 1; place <= BunkerSize.Places; place++)
@@ -155,6 +155,8 @@ namespace SurvivalLife.Camp
             {
                 return false;
             }
+            cell.stored = 0f;
+            cell.sinceUtcTicks = 0;
             cell.kind = kind ?? "";
             cell.level = Mathf.Max(1, level);
             Refresh();

@@ -3549,7 +3549,7 @@ ui.bunker.build.free	Freier Platz
 ui.bunker.build.free_hint	Hier kannst du einen Raum bauen.
 ui.bunker.build.start	Bauen
 ui.bunker.build.title	Was bauen
-ui.bunker.build.probe	Das ist ein Test: Bauen kostet nichts und die Zeit läuft {0}-mal schneller.
+ui.bunker.build.probe	Das ist ein Test mit einer Kopie deines Spiels: Die Farm bleibt, wie sie ist, die Zeit läuft {0}-mal schneller.
 ui.bunker.build.have	Vorhanden: {0}
 ui.bunker.build.cost	{0} · {1} · Strom {2}
 ui.bunker.build.one	Nur einmal im Bunker
@@ -3572,7 +3572,7 @@ ui.bunker.build.near	Der zweite nur direkt neben dem ersten
 ui.bunker.build.most	Mehr davon geht nicht
 ui.bunker.build.hint	Freier Strom: {0}. Gleiche Räume nebeneinander verbinden sich
 ui.bunker.build.help_title	Räume und Strom
-ui.bunker.build.help	<b>Strom.</b> Jeder Raum braucht Strom; oben links siehst du, wie viel belegt ist. Reicht er nicht, kannst du keinen neuen Raum bauen, fertige gehen aber nie aus. Anfangs genügt der Notgenerator, danach brauchst du einen Generatorraum.\n\n<b>Zusammen besser.</b> Gleiche Räume derselben Stufe nebeneinander werden eins: zwei bringen 10% mehr, drei 20%. Über den Aufzug hinweg geht das nicht.\n\n<b>Ausbau.</b> Tippe auf einen Raum, dann auf „Ausbauen“. Verbundene Räume werden alle zugleich ausgebaut. Ein Generatorraum der Stufe 2 öffnet Ebene −4, Stufe 3 Ebene −5.
+ui.bunker.build.help	<b>Strom.</b> Jeder Raum braucht Strom; oben links siehst du, wie viel belegt ist. Reicht er nicht, kannst du keinen neuen Raum bauen, fertige gehen aber nie aus. Anfangs genügt der Notgenerator, danach brauchst du einen Generatorraum.\n\n<b>Zusammen besser.</b> Gleiche Räume derselben Stufe nebeneinander werden eins: zwei bringen 10% mehr, drei 20%. Über den Aufzug hinweg geht das nicht.\n\n<b>Ausbau.</b> Tippe auf einen Raum, dann auf „Ausbauen“. Verbundene Räume werden alle zugleich ausgebaut. Ein Generatorraum der Stufe 2 öffnet Ebene −4, Stufe 3 Ebene −5.\n\n<b>Essen und Wasser.</b> Hydroponik und Wasseraufbereitung sammeln von selbst, auch im Winter und bei geschlossenem Spiel. Erscheint ein Symbol, tippe auf den Raum, und alles kommt ins Lager. Ein voller Raum sammelt nicht weiter.\n\n<b>Material.</b> Gebaut wird mit Sachen aus Lager und Rucksack. Was fehlt und wo du es findest, steht in der Raumliste.
 ui.bunker.merge.have	Verbunden {0}: {1}
 ui.bunker.merge.tip	Baue daneben den gleichen, dann verbinden sie sich: {0}
 ui.bunker.merge.garden	+{0}% Essen
@@ -3615,4 +3615,15 @@ ui.bunker.do.listen	Wartet auf Nachrichten über Funk
 ui.bunker.do.trade	Legt die Waren aus
 ui.bunker.do.buy	Sucht etwas zum Tauschen
 ui.bunker.up.top	höchste Stufe
+ui.bunker.stock	Lager: {0} · Essen {1} · Wasser {2}
+ui.bunker.yield.now	{0}: {1} pro Stunde · bereit {2} von {3}
+ui.bunker.yield.store	Platz in allen Lagern: Sachen {0}, Essen {1}, Wasser {2}, Munition {3}
+ui.bunker.up.yield	{0} pro Stunde: {1} → {2}
+ui.bunker.up.store	Platz für Sachen im ganzen Bunker: {0} → {1}
+ui.bunker.cancel.start	Abbrechen
+ui.bunker.cancel.title	Bau abbrechen?
+ui.bunker.cancel.text	Du bekommst alles zurück: {0}. Die Bauzeit ist verloren.
+ui.bunker.probe.supply	Sachen ins Lager
+ui.bunker.probe.again	Neu beginnen
+ui.bunker.probe.sure	Sicher? Nochmal tippen
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

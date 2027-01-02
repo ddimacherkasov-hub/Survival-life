@@ -23,6 +23,8 @@ namespace SurvivalLife.Camp
         {
             [Tooltip("Вид комнаты, как в BunkerKit")]
             public string kind;
+            [Tooltip("Какая это постройка на ферме: оттуда уровень, который помнит бункер, и сколько комната даёт и вмещает")]
+            public BuildingData building;
             [Min(1f)] public float minutes = 20f;
             [Tooltip("Сколько таких можно; 0 — сколько угодно")]
             public int max;
@@ -72,6 +74,13 @@ namespace SurvivalLife.Camp
         public float[] merge = { 0f, 0.1f, 0.2f };
 
         public RoomRule Room(string kind) => rooms.Find(r => r.kind == kind);
+
+        /// <summary>Что даёт комната этого уровня; null — у комнаты нет постройки-образца.</summary>
+        public BuildingLevel LevelOf(string kind, int level)
+        {
+            BuildingData building = Room(kind)?.building;
+            return building != null ? building.GetLevel(Mathf.Clamp(level, 1, building.levels.Count)) : null;
+        }
 
         /// <summary>Скорость одного человека: 1 — сила пять.</summary>
         public float SpeedOf(SurvivorState who) => Mathf.Max(0.5f, 1f + (Mathf.Clamp(who.strength, 1, 10) - 5) * perStrength);

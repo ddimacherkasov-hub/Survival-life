@@ -24,7 +24,8 @@ namespace SurvivalLife.UI
         private Camera cam;
         private RectTransform board;
         private Canvas canvas, under;
-        private Button all;
+        private Button all, again;
+        private float sureUntil; // «Начать заново» нажали один раз
         private Text rate, who, doing, hint;
         private GameObject card;
         private BunkerWalker chosen;
@@ -46,6 +47,10 @@ namespace SurvivalLife.UI
             Button close = MenuUi.Button(root, "Close", Loc.Get("ui.common.close"), Vector2.zero, new Vector2(240f, 84f), Leave, null, 32);
             Pin(close.gameObject, new Vector2(1f, 1f), new Vector2(-440f, -20f));
             close.gameObject.SetActive(SceneManager.sceneCountInBuildSettings > 1);
+            Button more = MenuUi.Button(root, "Supply", Loc.Get("ui.bunker.probe.supply"), Vector2.zero, new Vector2(300f, 64f), probe.Supply, null, 26);
+            Pin(more.gameObject, new Vector2(1f, 1f), new Vector2(-24f, -114f));
+            again = MenuUi.Button(root, "Again", string.Empty, Vector2.zero, new Vector2(340f, 64f), Again, null, 26);
+            Pin(again.gameObject, new Vector2(1f, 1f), new Vector2(-340f, -114f));
             rate = MenuUi.Heading(root, "Rate", string.Empty, 30, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
             Pin(rate.gameObject, new Vector2(0f, 1f), new Vector2(28f, -22f));
             hint = MenuUi.Heading(root, "Hint", Loc.Get("ui.bunker.hint"), 24, TextAnchor.LowerCenter, Vector2.zero, new Vector2(1500f, 40f), MenuUi.DimTextColor);
@@ -81,6 +86,17 @@ namespace SurvivalLife.UI
             var rect = (RectTransform)go.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = corner;
             rect.anchoredPosition = at;
+        }
+
+        /// <summary>Второе нажатие подряд снимает копию прохождения заново: всё построенное в пробе пропадёт.</summary>
+        private void Again()
+        {
+            bool sure = Time.unscaledTime < sureUntil;
+            sureUntil = sure ? 0f : Time.unscaledTime + 4f;
+            if (sure)
+            {
+                probe.Restart();
+            }
         }
 
         private void Leave()
@@ -172,7 +188,7 @@ namespace SurvivalLife.UI
             {
                 Follow(signs[i], probe.Signs[i].at, scale);
                 Vector2 up = signs[i].localPosition;
-                signs[i].gameObject.SetActive(up.y < board.rect.yMax - 120f); // вверху строка тока и кнопки
+                signs[i].gameObject.SetActive(up.y < board.rect.yMax - 170f); // вверху строки тока и склада, кнопки
             }
             for (int i = 0; i < tags.Count; i++)
             {
@@ -193,6 +209,7 @@ namespace SurvivalLife.UI
                 string now = Loc.Get(chosen.Doing);
                 doing.text = room == null ? now : Loc.Get(room) + ". " + now;
             }
+            MenuUi.SetButtonText(again, Loc.Get(Time.unscaledTime < sureUntil ? "ui.bunker.probe.sure" : "ui.bunker.probe.again"));
             Count();
         }
 

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using SurvivalLife.Camp;
+using SurvivalLife.Items;
 using SurvivalLife.Localization;
+using SurvivalLife.Save;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,11 +11,11 @@ namespace SurvivalLife.UI
 {
     /// <summary>
     /// Раскопки и стройка в бункере на экране: метки «Копать», полоска и время над делом, карточка нажатого места, выбор людей,
-    /// список комнат, улучшение, ток, рассказ «?» и плашка «готово». Правила и время — <see cref="BunkerWork"/>. Ставит <see cref="BunkerHud"/>.
+    /// список комнат, улучшение, ток, склад, значки «можно забрать», рассказ «?» и плашка «готово». Правила и время — <see cref="BunkerWork"/>. Ставит <see cref="BunkerHud"/>.
     /// </summary>
     public class BunkerWorkUi : MonoBehaviour
     {
-        private const float CardWidth = 1120f, CardHeight = 178f, Width = 1180f, RowHeight = 100f, RowGap = 10f, ToastTime = 7f;
+        private const float CardWidth = 1120f, CardHeight = 196f, Width = 1180f, RowHeight = 100f, RowGap = 10f, ToastTime = 7f, FlyTime = 1.3f;
         private static Color Picked => new Color(0.24f, 0.5f, 0.2f);
 
         private BunkerProbe probe;
@@ -22,13 +24,15 @@ namespace SurvivalLife.UI
         private RectTransform board;
         private Canvas under;
         private GameObject card, window;
-        private Text title, line, toast, power;
+        private Text title, line, toast, power, stock;
         private Button act, help;
         private BunkerCell cell;  // нажатая клетка
         private bool shaft;       // нажата шахта
         private float toastUntil;
         private readonly List<SurvivorState> crew = new List<SurvivorState>();
         private readonly Dictionary<string, Mark> marks = new Dictionary<string, Mark>();
+        private readonly Dictionary<string, Bubble> bubbles = new Dictionary<string, Bubble>();
+        private readonly List<Bubble> flying = new List<Bubble>();
         private bool stale = true;
         private float nextText; // время и проценты обновляются четыре раза в секунду
 
@@ -40,6 +44,17 @@ namespace SurvivalLife.UI
             public Image Bar;
             public Vector3 At;
             public BunkerJob Job;
+        }
+
+        /// <summary>Значок еды или воды над комнатой; забрали — улетает вверх с надписью «+5».</summary>
+        private class Bubble
+        {
+            public RectTransform Root;
+            public CanvasGroup Fade;
+            public Image Icon;
+            public Text Count;
+            public Vector3 At;
+            public float Born;
         }
 
         public bool IsOpen => window != null;
@@ -57,15 +72,17 @@ namespace SurvivalLife.UI
             card = MenuUi.Panel(root, "WorkCard", new Vector2(CardWidth, CardHeight));
             Destroy(card.GetComponent<UiWindowFit>());
             Pin(card, new Vector2(0.5f, 0f), new Vector2(0f, 24f));
-            title = MenuUi.Heading(card.transform, "Title", string.Empty, 36, TextAnchor.MiddleLeft, new Vector2(-170f, 46f), new Vector2(700f, 50f), MenuUi.TitleColor);
-            line = MenuUi.Label(card.transform, "Line", string.Empty, 26, TextAnchor.UpperLeft, new Vector2(-170f, -28f), new Vector2(700f, 92f));
+            title = MenuUi.Heading(card.transform, "Title", string.Empty, 36, TextAnchor.MiddleLeft, new Vector2(-170f, 62f), new Vector2(700f, 50f), MenuUi.TitleColor);
+            line = MenuUi.Label(card.transform, "Line", string.Empty, 26, TextAnchor.UpperLeft, new Vector2(-170f, -22f), new Vector2(700f, 112f));
             act = MenuUi.Button(card.transform, "Act", string.Empty, new Vector2(330f, 0f), new Vector2(270f, 96f), Act, MenuUi.AccentColor, 34);
             help = MenuUi.Button(card.transform, "Help", "?", new Vector2(506f, 0f), new Vector2(72f, 96f), Explain, null, 44);
             card.SetActive(false);
             power = MenuUi.Heading(root, "Power", string.Empty, 32, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
             Pin(power.gameObject, new Vector2(0f, 1f), new Vector2(28f, -62f));
+            stock = MenuUi.Heading(root, "Stock", string.Empty, 28, TextAnchor.UpperLeft, Vector2.zero, new Vector2(860f, 44f), Color.white);
+            Pin(stock.gameObject, new Vector2(0f, 1f), new Vector2(28f, -104f));
             toast = MenuUi.Heading(root, "Done", string.Empty, 32, TextAnchor.UpperCenter, Vector2.zero, new Vector2(1000f, 110f), MenuUi.TitleColor);
-            Pin(toast.gameObject, new Vector2(0.5f, 1f), new Vector2(0f, -130f));
+            Pin(toast.gameObject, new Vector2(0.5f, 1f), new Vector2(0f, -176f));
             work.Changed += OnChanged;
             work.Finished += OnFinished;
             probe.Changed += Hide;
@@ -115,7 +132,37 @@ namespace SurvivalLife.UI
                 return;
             }
             int place = Mathf.Clamp(Mathf.FloorToInt((Mathf.Abs(at.x) - BunkerSize.LiftHalf) / BunkerSize.Step), 0, BunkerSize.Places / 2 - 1);
-            Choose(probe.Grid.Cell(floor, at.x < 0f ? BunkerSize.Places / 2 - place : BunkerSize.Places / 2 + 1 + place), false);
+            BunkerCell room = probe.Grid.Cell(floor, at.x < 0f ? BunkerSize.Places / 2 - place : BunkerSize.Places / 2 + 1 + place);
+            Collect(room);
+            Choose(room, false);
+        }
+
+        /// <summary>Накопилась еда или вода — забрать сразу, подходить никому не нужно.</summary>
+        private void Collect(BunkerCell room)
+        {
+            BunkerYield yield = work.YieldOf(room);
+            if (yield.Ready <= 0)
+            {
+                return;
+            }
+            int added = work.Collect(room);
+            if (added <= 0)
+            {
+                Say(UiFormat.FullText(yield.Item).Replace('\n', ' '));
+                return;
+            }
+            Bubble fly = NewBubble(yield.Item);
+            fly.At = BubbleAt(room);
+            fly.Count.text = "+" + added;
+            fly.Born = Time.unscaledTime;
+            flying.Add(fly);
+            nextText = 0f;
+        }
+
+        private void Say(string text)
+        {
+            toast.text = text;
+            toastUntil = Time.unscaledTime + ToastTime;
         }
 
         public void Choose(BunkerCell one, bool lift)
@@ -165,10 +212,10 @@ namespace SurvivalLife.UI
             {
                 string room = job.Building ? Loc.Get(RoomKey(job.kind)) : null;
                 title.text = job.Building ? Loc.Format(job.upgrade ? "ui.bunker.up.now" : "ui.bunker.build.now", room) : shaft ? Loc.Format("ui.bunker.dig.shaft", probe.Grid.Depth + 1) : Loc.Get("ui.bunker.dig.rock");
-                string left = Loc.Format("ui.bunker.dig.left", UiFormat.Duration(job.Left(work.Now)), Mathf.FloorToInt(job.Share(work.Now) * 100f));
+                string left = Loc.Format("ui.bunker.dig.left", UiFormat.Duration(work.Left(job)), Mathf.FloorToInt(work.Share(job) * 100f));
                 line.text = job.Building ? left : left + "\n" + Loc.Format("ui.bunker.dig.now", string.Join(", ", job.crew.Select(id => probe.WalkerOf(id)?.Title)));
-                MenuUi.SetButtonText(act, Loc.Get("ui.bunker.dig.recall"));
-                can = !job.Building;
+                MenuUi.SetButtonText(act, Loc.Get(job.Building ? "ui.bunker.cancel.start" : "ui.bunker.dig.recall"));
+                can = true;
             }
             else if (Room)
             {
@@ -179,7 +226,11 @@ namespace SurvivalLife.UI
                 string more = !probe.Grid.Kit.merging.Contains(cell.kind) ? string.Empty
                     : group.Count == 1 && probe.Grid.HasTwin(cell, cell.kind) ? Loc.Get("ui.bunker.merge.level")
                     : group.Count > 1 ? Loc.Format("ui.bunker.merge.have", group.Count, MergeText(cell.kind, group.Count)) : Loc.Format("ui.bunker.merge.tip", MergeText(cell.kind, 2));
-                line.text = current + "\n" + more;
+                BunkerYield yield = work.YieldOf(cell);
+                (int things, int food, int water, int ammo) = work.StoreRoom();
+                string use = yield.Active ? Loc.Format("ui.bunker.yield.now", Loc.Get(yield.Item.nameKey), UiFormat.Tenth(yield.PerHour), yield.Ready, yield.Room) + "\n"
+                    : cell.kind == "storage" ? Loc.Format("ui.bunker.yield.store", things, food, water, ammo) + "\n" : string.Empty;
+                line.text = use + current + "\n" + more;
                 MenuUi.SetButtonText(act, Loc.Get("ui.bunker.up.start"));
                 can = work.CanUpgrade(cell);
             }
@@ -207,7 +258,11 @@ namespace SurvivalLife.UI
         private void Act()
         {
             BunkerJob job = JobHere();
-            if (job != null)
+            if (job is { Building: true })
+            {
+                OpenCancel(job);
+            }
+            else if (job != null)
             {
                 work.Recall(job);
             }
@@ -351,12 +406,16 @@ namespace SurvivalLife.UI
                 BunkerRules.RoomRule rule = rooms[i];
                 int have = work.CountOf(rule.kind);
                 string why = work.WhyNotBuild(cell, rule.kind, out int need, out int free);
-                bool can = why == null;
+                List<ItemStack> cost = work.Stacks(rule.cost);
+                string lack = why == null ? Lack(cost) : string.Empty;
+                bool can = why == null && lack.Length == 0;
                 string name = "<size=30><b>" + Loc.Get(RoomKey(rule.kind)) + "</b></size>" + (have > 0 ? "   " + Loc.Format("ui.bunker.build.have", have) : string.Empty);
                 bool source = rule.kind == "generator";
-                string price = can ? Loc.Format(source ? "ui.bunker.build.cost_gives" : "ui.bunker.build.cost", Things(rule.cost), UiFormat.Duration(rule.minutes * 60f), source ? work.Rules.PowerOf(work.LevelOf(rule.kind), 1) : rule.power)
+                string price = why == null ? Loc.Format(source ? "ui.bunker.build.cost_gives" : "ui.bunker.build.cost", UiFormat.Cost(cost, GameSession.Instance), UiFormat.Duration(rule.minutes * 60f), source ? work.Rules.PowerOf(work.LevelOf(rule.kind), 1) : rule.power)
                     : "<color=#E8A06A>" + Loc.Format(why, need, free) + "</color>";
-                Row(list, i, row, Plate(can, false), name + "\n" + Loc.Get("ui.bunker.what." + rule.kind) + "\n" + price, out Transform at);
+                // Чего не хватает и где искать, важнее рассказа о комнате
+                string about = lack.Length > 0 ? "<color=#E8A06A>" + lack + "</color>" : Loc.Get("ui.bunker.what." + rule.kind);
+                Row(list, i, row, Plate(can, false), name + "\n" + about + "\n" + price, out Transform at);
                 if (can)
                 {
                     RowButton(at, Loc.Get("ui.bunker.build.start"), MenuUi.AccentColor, () =>
@@ -374,18 +433,48 @@ namespace SurvivalLife.UI
 
         private string Probe() => work.Hurry > 1f ? "\n" + Loc.Format("ui.bunker.build.probe", Mathf.RoundToInt(work.Hurry)) : string.Empty;
 
+        /// <summary>Чего не хватает до цены и в каких рейдах это искать; пусто — всего хватает.</summary>
+        private string Lack(List<ItemStack> cost) => UiFormat.Missing(cost, GameSession.Instance, probe.Sources);
+
+        /// <summary>Отменить стройку: вещи вернутся, время пропадёт, поэтому переспрашиваем.</summary>
+        private void OpenCancel(BunkerJob job)
+        {
+            const float height = 430f;
+            Transform panel = Open(Loc.Get("ui.bunker.cancel.title"), string.Empty, height, out float top);
+            MenuUi.Label(panel, "Text", Loc.Format("ui.bunker.cancel.text", Things(job.paid)), 30, TextAnchor.UpperCenter, new Vector2(0f, top - 20f), new Vector2(Width - 130f, 130f));
+            float bottom = -height * 0.5f + 68f;
+            MenuUi.Button(panel, "Go", Loc.Get("ui.bunker.cancel.start"), new Vector2(-180f, bottom), new Vector2(330f, 84f), () =>
+            {
+                work.Cancel(job);
+                Close();
+            }, MenuUi.AccentColor, 34);
+            MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(180f, bottom), new Vector2(330f, 84f), Close, null, 34);
+        }
+
         /// <summary>Улучшить комнату: что станет лучше, цена и время. Объединённые улучшаются вместе.</summary>
         private void OpenUpgrade()
         {
-            const float height = 560f;
+            const float height = 620f;
             int next = cell.level + 1, count = probe.Grid.Group(cell).Count;
             Transform panel = Open(Loc.Format("ui.bunker.up.window", Loc.Get(RoomKey(cell.kind))), Probe().Trim(), height, out float top);
             string gain = cell.kind == "generator" ? Loc.Format("ui.bunker.up.power", work.PowerHave, work.PowerWith(cell, next)) : Loc.Get("ui.bunker.up." + cell.kind);
+            BunkerYield now = work.YieldOf(cell), then = work.YieldOf(cell, next);
+            if (now.Active)
+            {
+                gain = Loc.Format("ui.bunker.up.yield", Loc.Get(now.Item.nameKey), UiFormat.Tenth(now.PerHour), UiFormat.Tenth(then.PerHour));
+            }
+            else if (cell.kind == "storage")
+            {
+                gain = Loc.Format("ui.bunker.up.store", work.StoreRoom().things, work.StoreRoom(cell, next).things);
+            }
+            List<ItemStack> cost = work.Stacks(work.Rules.UpgradeCost(cell.kind, next, count));
+            string lack = Lack(cost);
             int opens = cell.kind == "generator" ? work.Rules.FloorFor(next) : 0;
             gain += opens > 0 ? "\n" + Loc.Format("ui.bunker.up.floor", opens) : string.Empty;
             string text = "<size=34><b>" + Loc.Format("ui.bunker.up.levels", cell.level, next) + "</b></size>\n" + gain + "\n" + (count > 1 ? Loc.Format("ui.bunker.up.group", count) + "\n" : string.Empty)
-                + "\n" + Things(work.Rules.UpgradeCost(cell.kind, next, count)) + " · " + UiFormat.Duration(work.Rules.UpgradeMinutes(cell.kind, next) * 60f);
-            MenuUi.Label(panel, "Text", text, 30, TextAnchor.UpperCenter, new Vector2(0f, top - 120f), new Vector2(Width - 130f, 240f)).supportRichText = true;
+                + "\n" + UiFormat.Cost(cost, GameSession.Instance) + " · " + UiFormat.Duration(work.Rules.UpgradeMinutes(cell.kind, next) * 60f)
+                + (lack.Length > 0 ? "\n<color=#E8A06A>" + lack + "</color>" : string.Empty);
+            MenuUi.Label(panel, "Text", text, 30, TextAnchor.UpperCenter, new Vector2(0f, top - 140f), new Vector2(Width - 130f, 290f)).supportRichText = true;
             float bottom = -height * 0.5f + 68f;
             MenuUi.Button(panel, "Go", Loc.Get("ui.bunker.up.start"), new Vector2(-180f, bottom), new Vector2(330f, 84f), () =>
             {
@@ -393,7 +482,7 @@ namespace SurvivalLife.UI
                 {
                     Close();
                 }
-            }, MenuUi.AccentColor, 34);
+            }, MenuUi.AccentColor, 34).interactable = lack.Length == 0;
             MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(180f, bottom), new Vector2(330f, 84f), Close, null, 34);
         }
 
@@ -402,7 +491,7 @@ namespace SurvivalLife.UI
         {
             bool rooms = cell != null && cell.Open;
             string topic = rooms ? "ui.bunker.build.help" : "ui.bunker.dig.help";
-            float height = rooms ? 640f : 720f;
+            float height = rooms ? 860f : 720f;
             Transform panel = Open(Loc.Get(topic + "_title"), string.Empty, height, out float top);
             MenuUi.Label(panel, "Text", Loc.Get(topic), 28, TextAnchor.UpperLeft, new Vector2(0f, top + 30f - (height - 280f) * 0.5f), new Vector2(Width - 130f, height - 280f));
             MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(0f, -height * 0.5f + 68f), new Vector2(360f, 84f), Close, null, 34);
@@ -419,11 +508,10 @@ namespace SurvivalLife.UI
             string loot = Things(work.LootOf(job));
             BunkerCell done = probe.Grid.Cell(job.place);
             int together = job.Building ? probe.Grid.Group(done).Count : 1;
-            toast.text = job.upgrade ? Loc.Format("ui.bunker.up.done", Loc.Get(RoomKey(job.kind)), done.level)
+            Say(job.upgrade ? Loc.Format("ui.bunker.up.done", Loc.Get(RoomKey(job.kind)), done.level)
                 : together > 1 ? Loc.Format("ui.bunker.merge.done", Loc.Get(RoomKey(job.kind)), MergeText(job.kind, together))
                 : job.Building ? Loc.Format("ui.bunker.build.done", Loc.Get(RoomKey(job.kind)))
-                : job.Shaft ? Loc.Format("ui.bunker.dig.done_shaft", probe.Grid.Depth, loot) : Loc.Format("ui.bunker.dig.done", loot);
-            toastUntil = Time.unscaledTime + ToastTime;
+                : job.Shaft ? Loc.Format("ui.bunker.dig.done_shaft", probe.Grid.Depth, loot) : Loc.Format("ui.bunker.dig.done", loot));
         }
 
         /// <summary>Где сейчас копают, строят и можно копать.</summary>
@@ -494,6 +582,79 @@ namespace SurvivalLife.UI
             return mark;
         }
 
+        // ---------- Склад и значки ----------
+
+        private Vector3 BubbleAt(BunkerCell room)
+        {
+            List<BunkerCell> group = probe.Grid.Group(room);
+            return new Vector3((BunkerSize.X(group[0].place) + BunkerSize.X(group[^1].place)) * 0.5f, BunkerSize.Y(room.floor) + 3f, 0f);
+        }
+
+        private Bubble NewBubble(ItemData item)
+        {
+            var go = new GameObject("Bubble", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            go.transform.SetParent(board, false);
+            var plate = go.GetComponent<Image>();
+            plate.color = new Color(0.16f, 0.15f, 0.13f, 0.94f);
+            plate.raycastTarget = false;
+            UiSkin.Set(plate, UiPlate.Kind.Row, 5f, false);
+            var bubble = new Bubble { Root = (RectTransform)go.transform, Fade = go.GetComponent<CanvasGroup>() };
+            MenuUi.Rect(go, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 76f));
+            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            icon.transform.SetParent(go.transform, false);
+            MenuUi.Rect(icon, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(60f, 60f));
+            bubble.Icon = icon.GetComponent<Image>();
+            bubble.Icon.sprite = item.icon;
+            bubble.Icon.preserveAspect = true;
+            bubble.Icon.raycastTarget = false;
+            bubble.Count = MenuUi.Heading(go.transform, "Count", string.Empty, 36, TextAnchor.MiddleCenter, new Vector2(33f, 0f), new Vector2(80f, 60f), Color.white);
+            return bubble;
+        }
+
+        /// <summary>Что лежит на складе и над какими комнатами есть что забрать.</summary>
+        private void Count()
+        {
+            GameSession session = GameSession.Instance;
+            string Box(StashBox box) => (session.IsBoxFull(box) ? "<color=#E8A06A>" : "<color=white>") + UiFormat.OfLimit(session.BoxTotal(box), session.BoxCapacity(box)) + "</color>";
+            stock.text = Loc.Format("ui.bunker.stock", Box(StashBox.General), Box(StashBox.Food), Box(StashBox.Water));
+            var ready = new HashSet<string>();
+            foreach (BunkerCell room in probe.Grid.Cells)
+            {
+                BunkerYield yield = work.YieldOf(room);
+                if (yield.Ready <= 0 || probe.Grid.Group(room)[0] != room)
+                {
+                    continue;
+                }
+                ready.Add(room.Id);
+                if (!bubbles.TryGetValue(room.Id, out Bubble bubble))
+                {
+                    bubbles[room.Id] = bubble = NewBubble(yield.Item);
+                }
+                bubble.Icon.sprite = yield.Item.icon;
+                bubble.At = BubbleAt(room);
+                bubble.Count.text = yield.Ready.ToString();
+                bubble.Count.color = yield.Ready >= yield.Room ? new Color(1f, 0.62f, 0.35f) : Color.white; // полно: дальше не копится
+            }
+            foreach (string id in bubbles.Keys.ToList())
+            {
+                if (!ready.Contains(id))
+                {
+                    Destroy(bubbles[id].Root.gameObject);
+                    bubbles.Remove(id);
+                }
+            }
+        }
+
+        /// <summary>Поставить надпись над точкой мира; metres — ширина в метрах, чтобы издали соседние не слипались.</summary>
+        private void Follow(RectTransform plate, Vector3 at, float metres, float width, float least, float most)
+        {
+            Vector3 screen = cam.WorldToScreenPoint(at);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(board, screen, under.renderMode == RenderMode.ScreenSpaceOverlay ? null : cam, out Vector2 to);
+            plate.localPosition = to;
+            float metre = Mathf.Abs(cam.WorldToScreenPoint(at + Vector3.right).x - screen.x) / under.scaleFactor;
+            plate.localScale = Vector3.one * Mathf.Clamp(metre * metres / width, least, most);
+        }
+
         private void LateUpdate()
         {
             bool tick = stale || Time.unscaledTime >= nextText;
@@ -505,6 +666,26 @@ namespace SurvivalLife.UI
             {
                 Collect();
             }
+            if (tick)
+            {
+                Count();
+            }
+            foreach (Bubble bubble in bubbles.Values)
+            {
+                Follow(bubble.Root, bubble.At, 1.9f, 150f, 0.42f, 1f);
+            }
+            for (int i = flying.Count - 1; i >= 0; i--)
+            {
+                float age = (Time.unscaledTime - flying[i].Born) / FlyTime;
+                if (age >= 1f)
+                {
+                    Destroy(flying[i].Root.gameObject);
+                    flying.RemoveAt(i);
+                    continue;
+                }
+                Follow(flying[i].Root, flying[i].At + Vector3.up * (age * 0.9f), 1.9f, 150f, 0.42f, 1f);
+                flying[i].Fade.alpha = Mathf.Clamp01((1f - age) * 2f);
+            }
             bool modal = IsOpen;
             card.SetActive(Chosen && !modal);
             if (Chosen && tick)
@@ -513,16 +694,11 @@ namespace SurvivalLife.UI
             }
             foreach (Mark mark in marks.Values)
             {
-                Vector3 screen = cam.WorldToScreenPoint(mark.At);
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(board, screen, under.renderMode == RenderMode.ScreenSpaceOverlay ? null : cam, out Vector2 at);
-                mark.Root.localPosition = at;
-                // Метка не шире клетки: на «всей базе» они стоят рядом
-                float metre = Mathf.Abs(cam.WorldToScreenPoint(mark.At + Vector3.right).x - screen.x) / under.scaleFactor;
-                mark.Root.localScale = Vector3.one * Mathf.Clamp(metre * 4.5f / 240f, 0.5f, 1.15f);
+                Follow(mark.Root, mark.At, 4.5f, 240f, 0.5f, 1.15f); // не шире клетки: на «всей базе» они стоят рядом
                 if (mark.Job != null && tick)
                 {
-                    mark.Label.text = UiFormat.Duration(mark.Job.Left(work.Now));
-                    mark.Bar.rectTransform.sizeDelta = new Vector2(234f * mark.Job.Share(work.Now), 12f);
+                    mark.Label.text = UiFormat.Duration(work.Left(mark.Job));
+                    mark.Bar.rectTransform.sizeDelta = new Vector2(234f * work.Share(mark.Job), 12f);
                 }
             }
             toast.gameObject.SetActive(!modal && Time.unscaledTime < toastUntil);

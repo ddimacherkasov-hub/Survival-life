@@ -17,6 +17,10 @@ namespace SurvivalLife.Camp
         [Tooltip("Сколько выкопано: 0 — порода, 1 — комната готова")]
         [Range(0f, 1f)] public float dug = 1f;
 
+        [Tooltip("Сколько еды или воды накопилось и до какого момента это посчитано (DateTime.UtcNow.Ticks; 0 — ещё не начинали)")]
+        public float stored;
+        public long sinceUtcTicks;
+
         public string Id => "room_" + floor + "_" + place;
         public bool Open => dug >= 1f;
         public bool Digging => dug > 0f && dug < 1f;

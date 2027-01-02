@@ -659,6 +659,9 @@ namespace SurvivalLife.Camp
         [Header("Наследие выживших (с версии сохранения 44)")]
         public LegacyState legacy = new LegacyState();
 
+        [Header("База в бункере (с версии сохранения 49)")]
+        public BunkerState bunker = new BunkerState();
+
         /// <summary>Сколько выживших спит на кроватях: дед живёт в своём доме, Нора спит в мастерской, кровати им не нужны.</summary>
         public int SurvivorsInBeds
         {

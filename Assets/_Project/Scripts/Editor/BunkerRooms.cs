@@ -130,6 +130,10 @@ namespace SurvivalLife.EditorTools
             BunkerRules.RoomRule command = Room("command", 1f, 1);
             command.max = 1;
             command.given = true;
+            // По этим постройкам бункер помнит уровень с фермы и знает, сколько комната даёт и вмещает
+            foreach (var (kind, building) in new[] { ("storage", "Storage"), ("garden", "Garden"), ("water", "Well"), ("workshop", "Workshop"), ("infirmary", "Infirmary"), ("range", "Range"), ("radio", "RadioTower"), ("trade", "TradingPost"), ("command", "Hq"), ("generator", "Generator") })
+                if (!rules.Room(kind).building)
+                    rules.Room(kind).building = AssetDatabase.LoadAssetAtPath<BuildingData>("Assets/_Project/Data/Buildings/B_" + building + ".asset");
             if (fresh)
                 AssetDatabase.CreateAsset(rules, path);
             else

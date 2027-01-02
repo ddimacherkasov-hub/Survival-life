@@ -3549,7 +3549,7 @@ ui.bunker.build.free	Sitio libre
 ui.bunker.build.free_hint	Aquí se puede construir una sala.
 ui.bunker.build.start	Construir
 ui.bunker.build.title	Qué construir
-ui.bunker.build.probe	Esto es una prueba: construir es gratis y el tiempo va {0} veces más rápido.
+ui.bunker.build.probe	Es una prueba sobre una copia de tu partida: la granja no cambia y el tiempo va {0} veces más rápido.
 ui.bunker.build.have	Ya hay: {0}
 ui.bunker.build.cost	{0} · {1} · energía {2}
 ui.bunker.build.one	Solo una por búnker
@@ -3572,7 +3572,7 @@ ui.bunker.build.near	La segunda solo junto a la primera
 ui.bunker.build.most	No se pueden construir más
 ui.bunker.build.hint	Energía libre: {0}. Las salas iguales contiguas se unen
 ui.bunker.build.help_title	Salas y energía
-ui.bunker.build.help	<b>Energía.</b> Cada sala consume parte de la energía; arriba a la izquierda se ve cuánta. Si falta, no puedes construir otra sala, pero las hechas no se apagan. Al principio basta el generador de emergencia, luego hace falta una sala de generadores.\n\n<b>Mejor juntas.</b> Las salas iguales y del mismo nivel contiguas se vuelven una: dos dan un 10% más, tres un 20%. No se unen a través del ascensor.\n\n<b>Mejoras.</b> Toca una sala y luego «Mejorar». Las unidas mejoran todas a la vez. Los generadores de nivel 2 abren el piso −4, los de nivel 3, el −5.
+ui.bunker.build.help	<b>Energía.</b> Cada sala consume parte de la energía; arriba a la izquierda se ve cuánta. Si falta, no puedes construir otra sala, pero las hechas no se apagan. Al principio basta el generador de emergencia, luego hace falta una sala de generadores.\n\n<b>Mejor juntas.</b> Las salas iguales y del mismo nivel contiguas se vuelven una: dos dan un 10% más, tres un 20%. No se unen a través del ascensor.\n\n<b>Mejoras.</b> Toca una sala y luego «Mejorar». Las unidas mejoran todas a la vez. Los generadores de nivel 2 abren el piso −4, los de nivel 3, el −5.\n\n<b>Comida y agua.</b> La hidroponía y la depuradora las acumulan solas, incluso en invierno y con el juego cerrado. Cuando salga un icono, toca la sala y todo irá al almacén. Una sala llena deja de producir.\n\n<b>Materiales.</b> La obra los toma del almacén y de la mochila. La lista de salas dice qué falta y dónde buscarlo.
 ui.bunker.merge.have	Unidas {0}: {1}
 ui.bunker.merge.tip	Construye otra igual al lado y se unirán: {0}
 ui.bunker.merge.garden	+{0}% comida
@@ -3615,4 +3615,15 @@ ui.bunker.do.listen	Espera noticias por radio
 ui.bunker.do.trade	Ordena la mercancía
 ui.bunker.do.buy	Mira qué puede cambiar
 ui.bunker.up.top	nivel máximo
+ui.bunker.stock	Almacén: {0} · comida {1} · agua {2}
+ui.bunker.yield.now	{0}: {1} por hora · listo {2} de {3}
+ui.bunker.yield.store	Espacio en todos los almacenes: objetos {0}, comida {1}, agua {2}, munición {3}
+ui.bunker.up.yield	{0} por hora: {1} → {2}
+ui.bunker.up.store	Espacio para objetos en todo el búnker: {0} → {1}
+ui.bunker.cancel.start	Cancelar
+ui.bunker.cancel.title	¿Cancelar la obra?
+ui.bunker.cancel.text	Recuperarás todo lo gastado: {0}. El tiempo de obra se pierde.
+ui.bunker.probe.supply	Añadir material
+ui.bunker.probe.again	Empezar de nuevo
+ui.bunker.probe.sure	¿Seguro? Toca otra vez
 ui.bunker.do.plan	Piensa qué construir aquí

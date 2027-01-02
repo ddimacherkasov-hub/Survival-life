@@ -1343,8 +1343,11 @@ namespace SurvivalLife.Camp
         }
 
         /// <summary>Сколько даёт за час без сезона. Одна формула для окна и для самого производства, чтобы не разошлись.</summary>
-        private float HarvestRate(BuildingLevel level, float work) => level.producedPerHour * (1f + work) * (1f + ManagerFoodBonus(level.producedItem)) *
-            (1f + CourseBonus(SettlementCourse.Harvest)) * (level.producedItem != null && level.producedItem.id == WaterId ? 1f + LastingGifts.Value(LastingGifts.RiverPump) : 1f);
+        private float HarvestRate(BuildingLevel level, float work) => HarvestRate(level, work, ManagerFoodBonus(level.producedItem), CourseBonus(SettlementCourse.Harvest));
+
+        /// <summary>Та же формула для комнат бункера: прибавки управляющего и курса передаёт тот, кто их знает.</summary>
+        public static float HarvestRate(BuildingLevel level, float work, float manager, float course) => level.producedPerHour * (1f + work) * (1f + manager) *
+            (1f + course) * (level.producedItem != null && level.producedItem.id == WaterId ? 1f + LastingGifts.Value(LastingGifts.RiverPump) : 1f);
 
         private const string WaterId = "water"; // «Речной насос» Ирэн качает только воду
 

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using SurvivalLife.Core;
+using SurvivalLife.Items;
 using SurvivalLife.Save;
 using SurvivalLife.Visual;
 using UnityEngine;
@@ -33,9 +35,9 @@ namespace SurvivalLife.Camp
     }
 
     /// <summary>
-    /// Проба базы в «Карьере-4»: вид сбоку, комнаты в разрезе, лифт, жители. Отдельная сцена, игра о ней не знает: сохранение
-    /// только читается (кто живёт в лагере), ничего не пишется. Сначала показан этаж −1, как сразу после переезда; «Вся база» —
-    /// 18 комнат и 30 человек, проверить телефон. Что в какой клетке — <see cref="BunkerGrid"/>.
+    /// Проба базы в «Карьере-4»: вид сбоку, комнаты в разрезе, лифт, жители. Отдельная сцена, игра о ней не знает: проба играет
+    /// на копии прохождения (<see cref="GameSession.OpenProbe"/>), само оно не меняется. Сначала этаж −1, как сразу после переезда,
+    /// дальше — что построил игрок; «Вся база» — 24 комнаты и 30 человек, проверить телефон, она не сохраняется. Что в какой клетке — <see cref="BunkerGrid"/>.
     /// Сцену собирает Survival Life → Bunker → Build Probe Scene, план — Docs/05_Roadmap/Bunker_Base_Proposal.md.
     /// </summary>
     public class BunkerProbe : MonoBehaviour
@@ -51,18 +53,6 @@ namespace SurvivalLife.Camp
             public Vector3 at;
         }
 
-        [Serializable]
-        private class Roster
-        {
-            public CampPeople camp = new CampPeople();
-        }
-
-        [Serializable]
-        private class CampPeople
-        {
-            public List<SurvivorState> survivors = new List<SurvivorState>();
-        }
-
         [SerializeField] private SurvivorLooks looks;
         [SerializeField] private CharacterSkin grandpa;
         [SerializeField] private BunkerLift lift;
@@ -71,6 +61,10 @@ namespace SurvivalLife.Camp
         [SerializeField] private BunkerWork work;
         [Tooltip("Что стоит сразу после переезда и на «всей базе»")]
         [SerializeField] private List<BunkerCell> first = new List<BunkerCell>(), whole = new List<BunkerCell>();
+        [SerializeField] private ItemDatabase items;
+        [SerializeField] private LocationDatabase locations;
+        [Tooltip("Где искать вещи, которых не хватает")]
+        [SerializeField] private ExpeditionSettings sources;
         [Tooltip("Если сохранения нет (проба на телефоне)")]
         [SerializeField] private string[] names = { "Walter", "Annie", "Eddie", "Helen", "Jack" };
 
@@ -85,6 +79,7 @@ namespace SurvivalLife.Camp
         public bool Whole { get; private set; }
         public BunkerGrid Grid => grid;
         public BunkerWork Work => work;
+        public ExpeditionSettings Sources => sources;
         /// <summary>Кто сейчас на лестнице у шахты: лезут по одному.</summary>
         public BunkerWalker OnLadder { get; set; }
         public IReadOnlyList<Sign> Signs => signs;
@@ -107,6 +102,7 @@ namespace SurvivalLife.Camp
             Shader.SetGlobalFloat(NightId, 0f);
             Shader.SetGlobalFloat(ShadeId, 0f);
             grid.Changed += Read;
+            GameSession.OpenProbe(items, locations, false);
         }
 
         private void Start() => Show(false);
@@ -114,6 +110,7 @@ namespace SurvivalLife.Camp
         private void OnDestroy()
         {
             grid.Changed -= Read;
+            GameSession.CloseProbe();
             Shader.SetGlobalVector(DarkId, Vector4.zero);
             Shader.SetGlobalVector(FillId, Vector4.zero);
         }
@@ -130,25 +127,77 @@ namespace SurvivalLife.Camp
                 Destroy(crowd.gameObject);
             }
             people.Clear();
-            work.Clear();
+            work.Store(); // пока ещё открыт свой бункер
             crowd = new GameObject("People").transform;
-            List<BunkerCell> plan = all ? whole : first;
-            int depth = 1;
-            foreach (BunkerCell cell in plan)
-            {
-                depth = Mathf.Max(depth, cell.floor);
-            }
             loading = true;
-            grid.Load(plan, depth);
+            work.Load(all ? ForShow() : Settled(), !all);
             loading = false;
-            List<SurvivorState> list = Residents(all ? Many : Few);
+            List<SurvivorState> list = Residents(all ? Many : Mathf.Clamp(GameSession.Instance.Camp.survivors.Count, Few, Many));
             // Сначала те, у кого есть своё дело: им нужны свои места
             list.Sort((a, b) => string.IsNullOrEmpty(looks.TradeOf(a)).CompareTo(string.IsNullOrEmpty(looks.TradeOf(b))));
             for (int i = 0; i < list.Count; i++)
             {
                 Settle(list[i], i);
             }
+            work.Man();
             Changed?.Invoke();
+        }
+
+        /// <summary>Снять копию прохождения заново и начать с первого дня в бункере.</summary>
+        public void Restart()
+        {
+            GameSession.OpenProbe(items, locations, true);
+            Show(false);
+        }
+
+        /// <summary>Подкинуть вещей на склад: чтобы было из чего строить. Только для пробы.</summary>
+        public void Supply()
+        {
+            GameSession session = GameSession.Instance;
+            foreach (string id in new[] { "wood", "metal", "parts", "cloth" })
+            {
+                session.AddToStash(session.Items.GetById(id), 40);
+            }
+            session.Save();
+        }
+
+        /// <summary>Бункер из сохранения; в первый раз — этаж −1 с уровнями, которые были на ферме.</summary>
+        private BunkerState Settled()
+        {
+            CampState camp = GameSession.Instance.Camp;
+            BunkerState state = camp.bunker;
+            if (state.settled)
+            {
+                return state;
+            }
+            camp.bunker = state = new BunkerState { settled = true };
+            foreach (BunkerRules.RoomRule rule in work.Rules.rooms)
+            {
+                int level = rule.building != null ? camp.MaxBuiltLevel(rule.building.id) : 0;
+                if (level > 0)
+                {
+                    state.levels.Add(new ItemCount { id = rule.building.id, count = level });
+                }
+            }
+            foreach (BunkerCell cell in first)
+            {
+                BunkerCell own = cell.Copy();
+                BuildingData farm = work.Rules.Room(cell.kind)?.building;
+                own.level = Mathf.Clamp(farm != null ? state.Remembered(farm.id) : 1, 1, Mathf.Max(1, grid.Kit.Levels(cell.kind)));
+                state.cells.Add(own);
+            }
+            return state;
+        }
+
+        private BunkerState ForShow()
+        {
+            var state = new BunkerState { settled = true };
+            foreach (BunkerCell cell in whole)
+            {
+                state.cells.Add(cell.Copy());
+                state.depth = Mathf.Max(state.depth, cell.floor);
+            }
+            return state;
         }
 
         public BunkerWalker WalkerOf(SurvivorState who) => who != null ? WalkerOf(who.id) : null;
@@ -174,23 +223,10 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Жители из сохранения (только чтение); не хватает — добираем именами.</summary>
+        /// <summary>Жители из копии сохранения; не хватает — добираем именами (в сохранение они не идут).</summary>
         private List<SurvivorState> Residents(int count)
         {
-            var result = new List<SurvivorState>();
-            try
-            {
-                string path = SaveSlots.CampPath(SaveSlots.Current);
-                if (System.IO.File.Exists(path))
-                {
-                    // SaveFile.Read не зовём: он переименовывает испорченные файлы, а проба сохранений не трогает
-                    result.AddRange(JsonUtility.FromJson<Roster>(System.IO.File.ReadAllText(path)).camp.survivors);
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[Bunker] Сохранение не прочитано, жители придуманы: " + e.Message);
-            }
+            var result = new List<SurvivorState>(GameSession.Instance.Camp.survivors);
             result.RemoveAll(s => s == null || string.IsNullOrEmpty(s.name) && !s.IsGrandpa);
             for (int i = 0; result.Count < count && i < 60; i++)
             {
@@ -277,8 +313,11 @@ namespace SurvivalLife.Camp
         }
 
 #if UNITY_EDITOR
-        public void SetupInEditor(SurvivorLooks people3d, CharacterSkin old, BunkerLift cab, GameObject shade, BunkerGrid cells, BunkerWork digs, List<BunkerCell> start, List<BunkerCell> all)
+        public void SetupInEditor(SurvivorLooks people3d, CharacterSkin old, BunkerLift cab, GameObject shade, BunkerGrid cells, BunkerWork digs, List<BunkerCell> start, List<BunkerCell> all, ItemDatabase things, LocationDatabase places, ExpeditionSettings where)
         {
+            items = things;
+            locations = places;
+            sources = where;
             looks = people3d;
             grandpa = old;
             lift = cab;

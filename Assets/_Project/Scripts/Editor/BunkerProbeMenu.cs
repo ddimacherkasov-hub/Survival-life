@@ -118,7 +118,8 @@ namespace SurvivalLife.EditorTools
             probe.gameObject.AddComponent<BunkerDigFx>().SetupInEditor(probe);
             probe.SetupInEditor(AssetDatabase.LoadAssetAtPath<SurvivorLooks>("Assets/_Project/Data/Survivors/SurvivorLooks.asset"),
                 AssetDatabase.FindAssets("Skin_Grandpa t:CharacterSkin").Select(g => AssetDatabase.LoadAssetAtPath<CharacterSkin>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(),
-                lift, blob, grid, work, start, all);
+                lift, blob, grid, work, start, all, AssetDatabase.LoadAssetAtPath<SurvivalLife.Items.ItemDatabase>("Assets/_Project/Data/Items/ItemDatabase.asset"),
+                AssetDatabase.LoadAssetAtPath<SurvivalLife.Core.LocationDatabase>("Assets/_Project/Data/Locations/LocationDatabase.asset"), AssetDatabase.LoadAssetAtPath<ExpeditionSettings>("Assets/_Project/Data/Survivors/ExpeditionSettings.asset"));
             var view = eye.AddComponent<BunkerView>();
             view.SetupInEditor(probe);
             probe.gameObject.AddComponent<BunkerHud>().SetupInEditor(probe, view);
