@@ -658,7 +658,7 @@ namespace SurvivalLife.Combat
                 PlayFlash(flash, muzzle.position, shotDirection);
                 if (flash.HasArc) arc.ShowMuzzle(muzzle, muzzle.position, shotDirection);
                 if (flash.HasRail) rail.ShowBeam(muzzle.position, muzzle);
-                PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot);
+                PlayShell(flash, muzzle.parent.position + Vector3.up * .09f, shotDirection, pendingLeftShot, muzzle.parent);
             }
         }
 
@@ -1005,11 +1005,19 @@ namespace SurvivalLife.Combat
             shell.Launch(start, target, distance / Mathf.Max(1f, gun.bulletSpeed));
         }
 
-        private void PlayShell(WeaponData current, Vector3 port, Vector3 direction, bool leftShot)
+        /// <summary>Гильза: объёмная, падает на пол. Какая у какого ствола — Resources/ShellCasings; нет в списке — гильз нет.</summary>
+        private void PlayShell(WeaponData current, Vector3 port, Vector3 direction, bool leftShot, Transform gun = null)
         {
-            if (!current.shellEffect) return;
             Vector3 outward = Vector3.Cross(Vector3.up, direction).normalized * (leftShot ? -1 : 1);
-            Burst(current.shellEffect)?.Fire(port, Quaternion.LookRotation(outward + Vector3.up * .7f - direction * .2f));
+            ShellCasings casings = ShellCasings.Get();
+            if (casings == null)
+            {
+                if (current.shellEffect) Burst(current.shellEffect)?.Fire(port, Quaternion.LookRotation(outward + Vector3.up * .7f - direction * .2f));
+                return;
+            }
+            if (!casings.Of(current.Family, out ShellCasings.Gun casing)) return;
+            if (gun != null) port = gun.TransformPoint(casing.port);
+            casings.Throw(casing.kind, port, outward, direction);
         }
 
         public void StartReload()

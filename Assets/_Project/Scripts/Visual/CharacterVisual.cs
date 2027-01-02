@@ -51,6 +51,7 @@ namespace SurvivalLife.Visual
         private Transform model;
         private Transform held;
         private MagazineSwap magazine; // съёмный магазин «Гвоздя»
+        private HeroHands hands; // новые кисти героя, у остальных людей нет
         private DrumSpin drum; // барабан гранатомёта, у остальных стволов нет
         private Transform heldLeft;
         private Health health;
@@ -314,6 +315,7 @@ namespace SurvivalLife.Visual
         /// <param name="attachments">Обвесы на стволе: модели встают в его точки Att_….</param>
         public void SetWeapon(WeaponData weapon, IReadOnlyList<ItemData> attachments = null)
         {
+            if (hands) hands.Take(null, null);
             Sidearm?.ReleaseGrip();
             Sidearm = null;
             drum = null;
@@ -349,7 +351,9 @@ namespace SurvivalLife.Visual
             if (held && held.Find("Muzzle") is Transform muzzle)
             {
                 var grip = activeSkin ? activeSkin.pistolGripMesh : null;
-                Sidearm = new SidearmPose(animator, held, muzzle, grip, heldLeft, weapon.dualOffset);
+                hands = HeroHands.On(animator, activeSkin);
+                Sidearm = new SidearmPose(animator, held, muzzle, grip, heldLeft, weapon.dualOffset, hands);
+                if (hands) hands.Take(held, weapon);
             }
         }
 
@@ -384,6 +388,7 @@ namespace SurvivalLife.Visual
         /// <summary>Спрятать ствол из рук на время удара битой и вернуть.</summary>
         public void SetHeldVisible(bool visible)
         {
+            if (hands) hands.Show(visible);
             foreach (Transform gun in new[] { held, heldLeft })
             {
                 if (gun != null && gun.gameObject.activeSelf != visible)

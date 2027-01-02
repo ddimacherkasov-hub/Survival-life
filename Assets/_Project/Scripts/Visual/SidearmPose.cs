@@ -13,6 +13,7 @@ namespace SurvivalLife.Visual
         private readonly Mesh relaxedMesh;
         private readonly int supportKey;
         public Transform Muzzle { get; }
+        private readonly HeroHands hands;
         private readonly Transform secondGun, leftMuzzle, supportPoint, stock, triggerPoint;
         private readonly float handSpacing;
         private float kick, leftKick;
@@ -28,12 +29,13 @@ namespace SurvivalLife.Visual
         public Transform ShotMuzzle(bool leftShot) => leftShot && leftMuzzle ? leftMuzzle : Muzzle;
 
         public SidearmPose(Animator a, Transform gun, Transform muzzle, Mesh grip = null,
-            Transform secondGun = null, float handSpacing = 0f)
+            Transform secondGun = null, float handSpacing = 0f, HeroHands hands = null)
         {
             this.gun = gun;
             Muzzle = muzzle;
             this.secondGun = secondGun;
             this.handSpacing = handSpacing;
+            this.hands = hands;
             leftMuzzle = secondGun ? secondGun.Find("Muzzle") : null;
             supportPoint = gun.Find("Support");
             stock = gun.Find("Stock");
@@ -128,6 +130,11 @@ namespace SurvivalLife.Visual
                     Hold(right, gun, RightOffset);
                     Hold(left, secondGun, LeftOffset);
                 }
+                return;
+            }
+            if (longGun && hands && hands.Ready)
+            {
+                hands.Present(gun, stock, supportPoint, forward, side, 1 - Mathf.SmoothStep(0, 1, shoulderWeight), kick, reload);
                 return;
             }
             if (longGun)
