@@ -51,8 +51,9 @@ namespace SurvivalLife.Camp
         public Vector3 Barrel => muzzle.position;
         /// <summary>Стоит не на земле, а на столько выше: люлька крана.</summary>
         public float Raised { get; set; }
-        /// <summary>Во сколько раз меньше лёжа: ступни вытянуты, и в кровать обычной длины человек целиком не входит (бункер).</summary>
-        public float LyingSize { get; set; } = 1f;
+        /// <summary>Во сколько раз меньше лёжа: ступни вытянуты, и в кровать обычной длины
+        /// рослый человек целиком не входит. В Доме и Палатке между спинками 2,36 м, в бункере меньше.</summary>
+        public float LyingSize { get; set; } = 0.92f;
         /// <summary>Шаг в сторону, чтобы разойтись со встречным (бункер).</summary>
         public Vector3 Aside { get; set; }
 
