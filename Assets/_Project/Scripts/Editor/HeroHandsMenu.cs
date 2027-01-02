@@ -24,10 +24,18 @@ namespace SurvivalLife.EditorTools
             public HeroHandsData.Gun[] guns;
         }
 
-        // Где ствол: семейство — имя в hands.json и модель, из которой вырезается магазин
-        private static readonly (string id, string family, string prefab)[] Guns =
+        // Ствол: имя в hands.json, семейство, модель, набор обвесов (в нём свои сетки ствола «приставка + Body…») и патрон в пальцах
+        private static readonly (string id, string family, string prefab, string parts, string prefix, string round)[] Guns =
         {
-            ("scar", "battle_rifle", "Assets/_Project/Art/Models/Arsenal/BattleRifle.prefab"),
+            ("scar", "battle_rifle", "Arsenal/BattleRifle", "ScarParts", "Scar", null),
+            ("shotgun", "shotgun", "Weapons/Shotgun", "GunParts", "Shotgun", "round_shell"),
+            ("rifle", "rifle", "Weapons/Rifle", "GunParts", "Rifle", "round_rifle"),
+            ("thunder", "combat_shotgun", "Arsenal/CombatShotgun", "GunParts", "Combat", "round_shell"),
+            ("ak", "assault_rifle", "Weapons/AssaultRifle", "GunParts", "Assault", null),
+            ("p90", "compact_smg", "Arsenal/CompactSmg", "OsaParts", "Osa", null),
+            ("nail", "nail_rifle", "Arsenal/NailRifle", null, null, null),
+            ("gl", "grenade_launcher", "Arsenal/GrenadeLauncher", "ThunderParts", "Thunder", "round_grenade"),
+            ("arc", "arc_shotgun", "Arsenal/ArcShotgun", null, null, "round_cell"),
         };
 
         [MenuItem("Survival Life/Models/Build Hero Hands")]
@@ -41,14 +49,17 @@ namespace SurvivalLife.EditorTools
             data.pouchOpen = Wear("pouch_open");
             data.glove = HeroMaterial("M_HeroGlove", "glove2", 512);
             data.pouch = HeroMaterial("M_HeroPouch", "pouch", 512);
+            data.rounds = HeroMaterial("M_HeroRounds", "rounds", 64);
             data.bareBody = WithoutHands();
             // В таблице позы всех стволов; в игру идут те, что перечислены в Guns
             sheet.guns = Array.FindAll(sheet.guns, gun => Array.Exists(Guns, g => g.id == gun.id));
             foreach (HeroHandsData.Gun gun in sheet.guns)
             {
-                (string id, string family, string prefab) row = Array.Find(Guns, g => g.id == gun.id);
+                var row = Array.Find(Guns, g => g.id == gun.id);
                 gun.family = row.family;
-                Cut(gun, row.prefab);
+                Split(gun, "Assets/_Project/Art/Models/" + row.prefab + ".prefab", row.parts, row.prefix);
+                if (row.round != null) gun.magazine = Wear(row.round).mesh;
+                Loading(gun);
             }
             data.guns = sheet.guns;
             EditorUtility.SetDirty(data);
@@ -217,55 +228,183 @@ namespace SurvivalLife.EditorTools
             EditorUtility.SetDirty(data);
         }
 
-        /// <summary>Отделить магазин: какие треугольники его, говорит файл id_cut (их середины в осях ствола).</summary>
-        private static void Cut(HeroHandsData.Gun gun, string prefab)
+        /// <summary>Винтовка, дробовики, гранатомёт и «Разряд» заряжаются по одному: пометка в самих стволах всех уровней.</summary>
+        private static void Loading(HeroHandsData.Gun gun)
         {
-            var wear = AssetDatabase.LoadAssetAtPath<WearMesh>(Folder + gun.id + "_cut.slwear");
-            if (!wear) return;
-            Mesh source = AssetDatabase.LoadAssetAtPath<GameObject>(prefab).GetComponent<MeshFilter>().sharedMesh;
-            Vector3[] points = source.vertices, marks = wear.mesh.vertices;
-            int[] all = source.triangles;
-            var body = new List<int>();
-            var magazine = new List<int>();
-            for (int i = 0; i < all.Length; i += 3)
+            int found = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:WeaponData"))
             {
-                Vector3 middle = (points[all[i]] + points[all[i + 1]] + points[all[i + 2]]) / 3f;
-                bool mine = Array.Exists(marks, m => (m - middle).sqrMagnitude < .0015f * .0015f);
-                (mine ? magazine : body).AddRange(new[] { all[i], all[i + 1], all[i + 2] });
+                var weapon = AssetDatabase.LoadAssetAtPath<WeaponData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (!weapon || weapon.Family != gun.family) continue;
+                found++;
+                bool bolt = gun.cycle == HeroHandsData.Cycle.Bolt;
+                if (weapon.loadsByOne == gun.one && weapon.boltAction == bolt) continue;
+                weapon.loadsByOne = gun.one;
+                weapon.boltAction = bolt;
+                EditorUtility.SetDirty(weapon);
             }
-            Debug.Log($"{gun.id}: в магазине {magazine.Count / 3} треугольников из {marks.Length}, в стволе {body.Count / 3}");
-            gun.body = Keep(Part(source, body), "Gun_" + gun.id);
-            gun.magazine = Keep(Part(source, magazine), "Magazine_" + gun.id);
+            if (found == 0) Debug.LogError("Нет ствола семейства " + gun.family);
         }
 
-        private static Mesh Part(Mesh source, List<int> triangles)
+        /// <summary>
+        /// Отделить от ствола магазин, цевьё или затвор. Новые сетки id_body, id_mag, id_slide сделаны в Blender; грани,
+        /// которые есть и в модели игры, берутся из неё — с её нормалями. То же снимается с сеток ствола под обвесы.
+        /// </summary>
+        private static void Split(HeroHandsData.Gun gun, string prefab, string parts, string prefix)
         {
-            Vector3[] points = source.vertices, normals = source.normals;
-            Vector2[] uv = source.uv;
-            var number = new Dictionary<int, int>();
+            Mesh source = AssetDatabase.LoadAssetAtPath<GameObject>(prefab).GetComponent<MeshFilter>().sharedMesh;
+            var all = new Faces(source);
+            var gone = new List<Vector3>(); // середины граней, которых на стволе больше нет
+            var added = new List<(Mesh, int)>();
+            var marks = AssetDatabase.LoadAssetAtPath<WearMesh>(Folder + gun.id + "_cut.slwear");
+            var made = AssetDatabase.LoadAssetAtPath<WearMesh>(Folder + gun.id + "_body.slwear");
+            if (marks)
+            {
+                var magazine = new List<(Mesh, int)>();
+                foreach (Vector3 mark in marks.mesh.vertices)
+                {
+                    int at = all.Find(mark);
+                    if (at < 0) continue;
+                    magazine.Add((source, at));
+                    gone.Add(mark);
+                }
+                gun.magazine = Keep(Join(magazine), "Magazine_" + gun.id);
+            }
+            else if (made)
+            {
+                var own = new Faces(made.mesh);
+                for (int i = 0; i < all.middle.Length; i++)
+                {
+                    if (own.Find(all.middle[i]) < 0) gone.Add(all.middle[i]);
+                }
+                for (int i = 0; i < own.middle.Length; i++)
+                {
+                    if (all.Find(own.middle[i]) < 0) added.Add((made.mesh, i));
+                }
+                gun.magazine = Detail(gun.id + "_mag", "Magazine_", source, all);
+                gun.slider = Detail(gun.id + "_slide", "Slider_", source, all);
+            }
+            if (gone.Count + added.Count == 0) return;
+
+            var bodies = new List<HeroHandsData.Variant> { Without(source, gone, added, "Gun_" + gun.id) };
+            if (parts != null)
+            {
+                foreach (Mesh kit in Resources.LoadAll<Mesh>(parts))
+                {
+                    if (kit.name.StartsWith(prefix + "Body", StringComparison.Ordinal)) bodies.Add(Without(kit, gone, added, "Gun_" + gun.id + "_" + kit.name));
+                }
+            }
+            gun.bodies = bodies.ToArray();
+        }
+
+        private static Mesh Detail(string file, string name, Mesh source, Faces all)
+        {
+            var made = AssetDatabase.LoadAssetAtPath<WearMesh>(Folder + file + ".slwear");
+            if (!made) return null;
+            var own = new Faces(made.mesh);
+            var list = new List<(Mesh, int)>();
+            for (int i = 0; i < own.middle.Length; i++)
+            {
+                int at = all.Find(own.middle[i]);
+                list.Add(at >= 0 ? (source, at) : (made.mesh, i));
+            }
+            return Keep(Join(list), name + file);
+        }
+
+        private static HeroHandsData.Variant Without(Mesh source, List<Vector3> gone, List<(Mesh, int)> added, string name)
+        {
+            var faces = new Faces(source);
+            var drop = new HashSet<int>();
+            foreach (Vector3 middle in gone) drop.Add(faces.Find(middle));
+            drop.Remove(-1);
+            var list = new List<(Mesh, int)>();
+            for (int i = 0; i < faces.middle.Length; i++)
+            {
+                if (!drop.Contains(i)) list.Add((source, i));
+            }
+            list.AddRange(added);
+            Debug.Log($"{name}: снято {drop.Count} граней из {gone.Count}, добавлено {added.Count}, осталось {list.Count}");
+            return new HeroHandsData.Variant { source = source, body = Keep(Join(list), name) };
+        }
+
+        /// <summary>Грани сетки по их серединам: так находятся одни и те же грани в двух файлах.</summary>
+        private sealed class Faces
+        {
+            private const float Cell = .002f, Near = .0004f;
+            public readonly Vector3[] middle;
+            private readonly Dictionary<Vector3Int, List<int>> map = new Dictionary<Vector3Int, List<int>>();
+
+            public Faces(Mesh mesh)
+            {
+                Vector3[] p = mesh.vertices;
+                int[] t = mesh.triangles;
+                middle = new Vector3[t.Length / 3];
+                for (int i = 0; i < middle.Length; i++)
+                {
+                    middle[i] = (p[t[i * 3]] + p[t[i * 3 + 1]] + p[t[i * 3 + 2]]) / 3f;
+                    Vector3Int key = Key(middle[i]);
+                    if (!map.TryGetValue(key, out List<int> list)) map[key] = list = new List<int>();
+                    list.Add(i);
+                }
+            }
+
+            private static Vector3Int Key(Vector3 p) => Vector3Int.FloorToInt(p / Cell);
+
+            public int Find(Vector3 p)
+            {
+                int best = -1;
+                float least = Near * Near;
+                Vector3Int low = Key(p - Vector3.one * Near), high = Key(p + Vector3.one * Near);
+                for (int x = low.x; x <= high.x; x++)
+                for (int y = low.y; y <= high.y; y++)
+                for (int z = low.z; z <= high.z; z++)
+                {
+                    if (!map.TryGetValue(new Vector3Int(x, y, z), out List<int> list)) continue;
+                    foreach (int i in list)
+                    {
+                        float d = (middle[i] - p).sqrMagnitude;
+                        if (d >= least) continue;
+                        least = d;
+                        best = i;
+                    }
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Сетка из граней разных сеток.</summary>
+        private static Mesh Join(List<(Mesh mesh, int face)> faces)
+        {
+            var sources = new Dictionary<Mesh, (Vector3[] p, Vector3[] n, Vector2[] u, int[] t, Dictionary<int, int> at)>();
             var p = new List<Vector3>();
             var n = new List<Vector3>();
             var u = new List<Vector2>();
-            var list = new int[triangles.Count];
-            for (int i = 0; i < list.Length; i++)
+            var list = new List<int>();
+            foreach ((Mesh mesh, int face) in faces)
             {
-                if (!number.TryGetValue(triangles[i], out int at))
+                if (!sources.TryGetValue(mesh, out var from))
+                    sources[mesh] = from = (mesh.vertices, mesh.normals, mesh.uv, mesh.triangles, new Dictionary<int, int>());
+                for (int k = 0; k < 3; k++)
                 {
-                    number[triangles[i]] = at = p.Count;
-                    p.Add(points[triangles[i]]);
-                    n.Add(normals[triangles[i]]);
-                    u.Add(uv[triangles[i]]);
+                    int v = from.t[face * 3 + k];
+                    if (!from.at.TryGetValue(v, out int at))
+                    {
+                        from.at[v] = at = p.Count;
+                        p.Add(from.p[v]);
+                        n.Add(from.n[v]);
+                        u.Add(from.u[v]);
+                    }
+                    list.Add(at);
                 }
-                list[i] = at;
             }
-            var mesh = new Mesh();
-            mesh.SetVertices(p);
-            mesh.SetNormals(n);
-            mesh.SetUVs(0, u);
-            mesh.SetTriangles(list, 0);
-            mesh.RecalculateTangents();
-            mesh.RecalculateBounds();
-            return mesh;
+            var joined = new Mesh();
+            joined.SetVertices(p);
+            joined.SetNormals(n);
+            joined.SetUVs(0, u);
+            joined.SetTriangles(list, 0);
+            joined.RecalculateTangents();
+            joined.RecalculateBounds();
+            return joined;
         }
 
         // ---------- Гильзы ----------
@@ -294,6 +433,12 @@ namespace SurvivalLife.EditorTools
                     Gun("assault_rifle", CasingKind.Rifle, side), Gun("battle_rifle", CasingKind.Rifle, side),
                     Gun("rifle", CasingKind.Rifle, side), Gun("shotgun", CasingKind.Shotgun, side), Gun("combat_shotgun", CasingKind.Shotgun, side),
                 };
+            }
+            for (int i = 0; i < data.guns.Length; i++)
+            {
+                // Гильза вылетает, когда цевьё или затвор отведены назад (HeroHands.Present)
+                if (data.guns[i].family == "shotgun") data.guns[i].delay = .2f;
+                if (data.guns[i].family == "rifle") data.guns[i].delay = .29f;
             }
             EditorUtility.SetDirty(data);
         }

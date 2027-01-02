@@ -31,6 +31,28 @@ namespace SurvivalLife.Combat
             return pool;
         }
 
+        // Гильза ждёт, пока герой передёрнет цевьё или затвор
+        private ShellCasings.Kind laterLook;
+        private ShellCasings.Gun laterGun;
+        private Transform laterFrom;
+        private float laterAt;
+
+        public void Later(ShellCasings.Kind look, ShellCasings.Gun casing, Transform gun)
+        {
+            ThrowLater(); // прошлая не успела: выстрелы чаще, чем ход затвора
+            laterLook = look;
+            laterGun = casing;
+            laterFrom = gun;
+            laterAt = Time.time + casing.delay;
+        }
+
+        private void ThrowLater()
+        {
+            if (laterLook == null) return;
+            if (laterFrom) Throw(laterLook, laterFrom.TransformPoint(laterGun.port), laterFrom.right, laterFrom.forward);
+            laterLook = null;
+        }
+
         public void Throw(ShellCasings.Kind look, Vector3 from, Vector3 outward, Vector3 along)
         {
             ref Casing c = ref casings[next];
@@ -73,6 +95,7 @@ namespace SurvivalLife.Combat
 
         private void Update()
         {
+            if (laterLook != null && Time.time >= laterAt) ThrowLater();
             float dt = Time.deltaTime;
             for (int i = 0; i < casings.Length; i++)
             {
