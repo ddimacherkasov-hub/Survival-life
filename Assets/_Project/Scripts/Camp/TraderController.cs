@@ -32,6 +32,8 @@ namespace SurvivalLife.Camp
         [Tooltip("Лагерь — где герой (подошёл к фургону — открыть торговлю)")]
         [SerializeField] private CampController camp;
         [SerializeField] private float visitDistance = 3.5f;
+        [Tooltip("Бункер вместо лагеря: торговец приходит, только когда есть торговый пост")]
+        [SerializeField] private BunkerWork bunker;
 
         private float nextCheck;
         private bool heroAtVan;
@@ -45,6 +47,10 @@ namespace SurvivalLife.Camp
         public event Action Changed;
 
         public TraderSettings Settings => settings;
+        public bool InBunker => bunker != null;
+        /// <summary>Приехал только что, а не пока игра была закрыта.</summary>
+        public bool JustArrived => IsHere && DateTime.UtcNow.Ticks - State.arrivedUtcTicks < 3 * TimeSpan.TicksPerSecond;
+        private float Faster => bunker != null ? bunker.Hurry : 1f; // проба бункера: часы спешат
         private GameSession Session => GameSession.Instance;
         private TraderState State => Session.Camp.trader;
 
@@ -59,6 +65,10 @@ namespace SurvivalLife.Camp
                 if (settings == null || Session == null)
                 {
                     return false;
+                }
+                if (bunker != null)
+                {
+                    return bunker.HasTradeRoom;
                 }
                 if (State.nextUtcTicks != 0 || State.leaveUtcTicks != 0 || string.IsNullOrEmpty(settings.requiredQuestId))
                 {
@@ -129,7 +139,7 @@ namespace SurvivalLife.Camp
             State.arrivedUtcTicks = now;
             State.leaveUtcTicks = now + Hours(settings.stayHours);
             // Торговый пост на заставе: приезжает чаще и везёт больше обменов
-            float interval = settings.intervalHours * (camp != null ? camp.TraderIntervalFactor : 1f);
+            float interval = settings.intervalHours * (camp != null ? camp.TraderIntervalFactor : bunker != null ? bunker.TraderIntervalFactor : 1f);
             State.nextUtcTicks = now + Hours(interval);
             State.barters.Clear();
             State.specials.Clear();
@@ -138,7 +148,7 @@ namespace SurvivalLife.Camp
             {
                 Offer(settings.pierBarters, settings.pierSlots); // «Причал» остался на крышах и шлёт товар
             }
-            Offer(settings.barters, settings.barterSlots + (camp != null ? camp.TraderExtraBarters : 0));
+            Offer(settings.barters, settings.barterSlots + (camp != null ? camp.TraderExtraBarters : bunker != null ? bunker.TraderExtraBarters : 0));
             AddSpecial(settings.specialSupplies.ConvertAll(s => s?.item));
             AddSpecial(settings.specialArmor);
 
@@ -298,10 +308,10 @@ namespace SurvivalLife.Camp
 
         // ---------- Время и отладка ----------
 
-        private static long Hours(float hours) => (long)(hours * TimeSpan.TicksPerHour);
+        private long Hours(float hours) => (long)(hours / Faster * TimeSpan.TicksPerHour);
 
-        private static float Seconds(long untilTicks) =>
-            Mathf.Max(0f, (float)((untilTicks - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+        private float Seconds(long untilTicks) =>
+            Mathf.Max(0f, (float)((untilTicks - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond)) * Faster;
 
         /// <summary>Отладка: приехать прямо сейчас (если уже здесь — привезти новый товар).</summary>
         public void DebugArriveNow()
@@ -334,6 +344,8 @@ namespace SurvivalLife.Camp
             settings = traderSettings;
             van = traderVan;
         }
+
+        public void SetBunkerInEditor(BunkerWork work) => bunker = work;
 
         public void SetCampInEditor(CampController campController) => camp = campController;
 #endif

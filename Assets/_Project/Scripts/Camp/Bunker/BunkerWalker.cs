@@ -19,6 +19,8 @@ namespace SurvivalLife.Camp
         private Transform shade;
         private BunkerSpot spot, own;
         private bool hired;       // own — рабочее место, его дал игрок
+        private bool lies;        // на кровати
+        private Vector3 bedside;  // встанет здесь
         private float round;      // стоит за вещью: выходить через эту точку по ширине
         private bool settled = true;
         private float drop; // на сколько спустился по лестнице ниже пола этажа
@@ -37,7 +39,13 @@ namespace SurvivalLife.Camp
         public bool CanDig => figure.Can(WorkPose.Dig) && !Who.StaysHome && !Who.IsInjuredNow;
         /// <summary>Работает в комнате, а его место пропало: комнату перестроили.</summary>
         public bool Evicted => hired && (own == null || own.Gone);
-        public int Goal => spot.Floor;
+        /// <summary>Со своего места не отходит: лежит, учится или торгует.</summary>
+        public bool Stays { get; private set; }
+        /// <summary>Стоит на своём месте.</summary>
+        public bool AtOwn => spot == own && step == Step.Busy && settled;
+        public Transform Shade => shade;
+        /// <summary>Этаж, куда везти; на поверхность лифт не поднимается, оттуда выходят у гермодвери.</summary>
+        public int Goal => Mathf.Max(1, spot.Floor);
         public bool Seated => step == Step.Riding;
         public bool Leaving => step == Step.Exiting;
         /// <summary>Чем занят: ключ текста.</summary>
@@ -45,8 +53,8 @@ namespace SurvivalLife.Camp
         public string RoomKey => step == Step.Busy || step == Step.ToSpot ? spot.RoomKey : null;
         /// <summary>Стоит в тире с оружием.</summary>
         public bool Aims { get; private set; }
-        public Vector3 Head => figure.transform.position + Vector3.up * (spot.Pose == BunkerPose.Sleep && step == Step.Busy ? 1.25f : spot.Pose == BunkerPose.Sit && step == Step.Busy ? tall - 0.28f : tall + 0.14f);
-        public Vector3 Middle => figure.transform.position + Vector3.up * 0.95f;
+        public Vector3 Head => figure.transform.position + Vector3.up * (lies ? 0.45f : spot.Pose == BunkerPose.Sit && step == Step.Busy ? tall - 0.28f : tall + 0.14f);
+        public Vector3 Middle => figure.transform.position + Vector3.up * (lies ? 0f : 0.95f);
 
         public void Setup(BunkerProbe probe, BunkerLift cab, SurvivorState who, ResidentFigure body, Transform blob, string title, float height, BunkerSpot first, bool ownPlace, int number)
         {
@@ -87,9 +95,10 @@ namespace SurvivalLife.Camp
             }
         }
 
-        /// <summary>Поставить на рабочее место; null — места нет, живёт сам по себе. Копатель придёт туда, когда докопает.</summary>
-        public void Work(BunkerSpot to)
+        /// <summary>Поставить на рабочее место; null — места нет, живёт сам по себе. stay — с места не отходит. Копатель придёт туда, когда докопает.</summary>
+        public void Work(BunkerSpot to, bool stay = false)
         {
+            Stays = stay && to != null;
             if (own != null && own.Owner == this)
             {
                 own.Owner = null;
@@ -156,12 +165,16 @@ namespace SurvivalLife.Camp
 
         private void Update()
         {
+            if (lies && (step != Step.Busy || spot.Pose != BunkerPose.Sleep))
+            {
+                GetUp();
+            }
             switch (step)
             {
                 case Step.Busy:
                     settled = Duty == null || Go(spot.At.x, spot.At.z); // забой отступает, копатель за ним
                     drop = drop > 0f && Duty != null ? Mathf.MoveTowards(drop, home.Grid.PitDrop, Climb * Time.deltaTime) : drop;
-                    if (settled)
+                    if (settled && !lies)
                     {
                         Face(spot.Yaw);
                     }
@@ -188,7 +201,7 @@ namespace SurvivalLife.Camp
                             step = spot.Ladder != 0 ? Step.ToLadder : Step.ToSpot;
                         }
                     }
-                    else if (Go(Side * (LiftEdge + 0.35f + away), lane)) // и на ту же сторону, и через шахту: только через кабину
+                    else if (Go(floor == 0 ? Side * 0.5f : Side * (LiftEdge + 0.35f + away), lane)) // и на ту же сторону, и через шахту: только через кабину
                     {
                         step = Step.Waiting;
                     }
@@ -204,8 +217,13 @@ namespace SurvivalLife.Camp
                     }
                     break;
                 case Step.Waiting:
-                    Face(Side > 0f ? -90f : 90f);
-                    seat = lift.Board(this, floor);
+                    Face(floor == 0 ? 0f : Side > 0f ? -90f : 90f);
+                    seat = lift.Board(this, Mathf.Max(1, floor));
+                    if (seat >= 0 && floor == 0) // с поверхности: вошёл в гермодверь и уже в кабине
+                    {
+                        floor = 1;
+                        transform.position = new Vector3((seat - 1.5f) * 0.6f, home.Level(1), 1.2f + seat % 2 * 0.45f);
+                    }
                     if (seat >= 0)
                     {
                         step = Step.Boarding;
@@ -219,7 +237,14 @@ namespace SurvivalLife.Camp
                     break;
                 case Step.Riding:
                     Face(180f + (seat - 1.5f) * 14f);
-                    if (lift.Arrived(spot.Floor))
+                    if (lift.Arrived(1) && spot.Floor == 0)
+                    {
+                        lift.Leave(this);
+                        floor = 0;
+                        transform.position = new Vector3(Mathf.Sign(spot.Way) * 0.5f, 0f, lane);
+                        step = Step.AlongLane;
+                    }
+                    else if (spot.Floor > 0 && lift.Arrived(spot.Floor))
                     {
                         floor = spot.Floor;
                         step = Step.Exiting;
@@ -285,11 +310,28 @@ namespace SurvivalLife.Camp
             figure.Climb(step == Step.Down || step == Step.Up, new Vector3(transform.position.x, foot + 0.27f, 0.16f));
             bool busy = step == Step.Busy && settled && !spot.Gone;
             WorkPose work = busy && spot.Pose >= BunkerPose.Dig && spot.Pose <= BunkerPose.Heal ? (WorkPose)(spot.Pose - BunkerPose.Dig + 1) : WorkPose.None;
-            figure.Show(busy && spot.Pose == BunkerPose.Sleep, aims, aims, work);
+            bool bed = busy && spot.Pose == BunkerPose.Sleep;
+            if (bed)
+            {
+                lies = true;
+                bedside = new Vector3(spot.At.x, y, spot.At.z);
+                transform.SetPositionAndRotation(spot.At + spot.Lie + Vector3.up * 0.3f, Quaternion.Euler(0f, 0f, -90f)); // голова к подушке, 0.3 — как у кроватей фермы
+            }
+            else if (lies)
+            {
+                GetUp();
+            }
+            figure.Show(bed, aims, aims, work);
             figure.Seat(busy && spot.Pose == BunkerPose.Sit);
             Aims = aims;
             shade.gameObject.SetActive(!(busy && spot.Pose == BunkerPose.Sleep) && step != Step.Down && step != Step.Up);
             shade.position = new Vector3(transform.position.x, y + 0.06f, transform.position.z - 0.08f);
+        }
+
+        private void GetUp()
+        {
+            lies = false;
+            transform.SetPositionAndRotation(bedside, Quaternion.Euler(0f, 180f, 0f));
         }
 
         private bool Ladder()
@@ -302,6 +344,11 @@ namespace SurvivalLife.Camp
 
         private void Next()
         {
+            if (Stays && own != null && spot == own && !own.Gone)
+            {
+                Busy();
+                return;
+            }
             if (own != null && own.Gone)
             {
                 own = null; // комнату перестроили

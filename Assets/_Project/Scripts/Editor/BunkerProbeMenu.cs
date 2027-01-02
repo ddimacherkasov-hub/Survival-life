@@ -124,6 +124,11 @@ namespace SurvivalLife.EditorTools
             view.SetupInEditor(probe);
             probe.gameObject.AddComponent<BunkerHud>().SetupInEditor(probe, view);
             BaseSceneBuilder.BuildBunkerCraftWindow(SurvivalLife.UI.MenuUi.CreateCanvas(probe.transform, "BunkerCraft", 40).gameObject);
+            var trader = probe.gameObject.AddComponent<TraderController>();
+            trader.SetupInEditor(TraderMenu.GetOrCreateSettings(), null);
+            trader.SetBunkerInEditor(work);
+            probe.SetTraderInEditor(trader, AssetDatabase.LoadAssetAtPath<CharacterSkin>("Assets/_Project/Data/Skins/Skin_trader.asset"), HeroProgressionMenu.GetOrCreate());
+            BaseSceneBuilder.BuildBunkerTraderWindow(SurvivalLife.UI.MenuUi.CreateCanvas(probe.transform, "BunkerTrader", 41).gameObject, trader);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, BunkerScene);
             Debug.Log("[Survival Life] Проба бункера: видов комнат " + kit.rooms.Count + ", на этаже −1 клеток " + start.Count + ", на «всей базе» " + all.Count + ".");

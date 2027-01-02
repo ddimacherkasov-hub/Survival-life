@@ -56,9 +56,26 @@ namespace SurvivalLife.Camp
             };
         }
 
-        /// <summary>Досчитать накопленное до этого момента.</summary>
+        /// <summary>Досчитать накопленное и лечение до этого момента. Кто поправился по дороге, дальше снова работает.</summary>
         private void Accrue(long until)
         {
+            for (int i = 0; i < 64; i++)
+            {
+                long healed = NextHealed();
+                if (healed >= until)
+                {
+                    break;
+                }
+                Grow(healed);
+                Mend(healed);
+            }
+            Grow(until);
+            Mend(until);
+        }
+
+        private void Grow(long until)
+        {
+            long from = state.healUtcTicks > 0 ? state.healUtcTicks : until;
             foreach (BunkerCell cell in grid.Cells)
             {
                 if (!cell.Open || rules.LevelOf(cell.kind, cell.level)?.producedItem == null)
@@ -68,7 +85,7 @@ namespace SurvivalLife.Camp
                 if (cell.sinceUtcTicks > 0 && until > cell.sinceUtcTicks)
                 {
                     int together = grid.Group(cell).Count;
-                    double grown = RateOf(cell.kind, cell.level, together, WorkBonus(cell)) * hurry * (until - cell.sinceUtcTicks) / TimeSpan.TicksPerHour;
+                    double grown = RateOf(cell.kind, cell.level, together, WorkBonus(cell, from)) * hurry * (until - cell.sinceUtcTicks) / TimeSpan.TicksPerHour;
                     cell.stored = Mathf.Max(cell.stored, (float)Math.Min(RoomFor(cell.kind, cell.level, together), cell.stored + grown));
                 }
                 // Только что построенную ставят с момента окончания стройки: раньше него ей считать нечего

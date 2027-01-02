@@ -1,4 +1,5 @@
 using System;
+using SurvivalLife.Save;
 using UnityEngine;
 
 namespace SurvivalLife.Camp
@@ -34,31 +35,36 @@ namespace SurvivalLife.Camp
 
         public HealCheck CanHealHero(BuildingLot lot)
         {
-            if (!HealsHero(lot))
-            {
-                return HealCheck.NotInfirmary;
-            }
-            if (!Session.IsHeroWounded)
-            {
-                return HealCheck.NotWounded;
-            }
-            if (!Session.HasForCamp(LevelOf(lot).heroHealCost))
-            {
-                return HealCheck.NotEnoughResources;
-            }
-            return IsHeroNear(lot) ? HealCheck.Ok : HealCheck.TooFar;
+            HealCheck check = HealsHero(lot) ? CheckHero(LevelOf(lot)) : HealCheck.NotInfirmary;
+            return check == HealCheck.Ok && !IsHeroNear(lot) ? HealCheck.TooFar : check;
         }
 
         /// <summary>Вылечить Вилли в лазарете: цена со склада, здоровье сразу полное.</summary>
         public bool TryHealHero(BuildingLot lot)
         {
-            if (CanHealHero(lot) != HealCheck.Ok || !Session.TryPayForCamp(LevelOf(lot).heroHealCost))
+            if (CanHealHero(lot) != HealCheck.Ok || !HealHero(LevelOf(lot)))
             {
                 return false;
             }
-            Session.HealHero(Session.HeroMaxHealth);
-            Debug.Log($"[Camp] Лазарет: у Вилли {Session.HeroHealth:0}/{Session.HeroMaxHealth:0} здоровья");
             LotChanged?.Invoke(lot);
+            return true;
+        }
+
+        /// <summary>Можно ли вылечить Вилли в лазарете этого уровня: правило одно на ферму и бункер.</summary>
+        public static HealCheck CheckHero(BuildingLevel level) =>
+            level == null || !level.healsHero ? HealCheck.NotInfirmary
+            : !GameSession.Instance.IsHeroWounded ? HealCheck.NotWounded
+            : !GameSession.Instance.HasForCamp(level.heroHealCost) ? HealCheck.NotEnoughResources : HealCheck.Ok;
+
+        public static bool HealHero(BuildingLevel level)
+        {
+            GameSession session = GameSession.Instance;
+            if (CheckHero(level) != HealCheck.Ok || !session.TryPayForCamp(level.heroHealCost))
+            {
+                return false;
+            }
+            session.HealHero(session.HeroMaxHealth);
+            Debug.Log($"[Camp] Лазарет: у Вилли {session.HeroHealth:0}/{session.HeroMaxHealth:0} здоровья");
             return true;
         }
     }

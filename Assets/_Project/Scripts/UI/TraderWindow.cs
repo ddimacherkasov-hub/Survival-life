@@ -157,7 +157,10 @@ namespace SurvivalLife.UI
 
         private void Start()
         {
-            openButton?.onClick.AddListener(Open);
+            if (openButton != null)
+            {
+                openButton.onClick.AddListener(Open);
+            }
             closeButton?.onClick.AddListener(Close);
             if (debugButton != null)
             {
@@ -254,7 +257,7 @@ namespace SurvivalLife.UI
             }
             bool here = trader.IsHere;
             SetText(statusText, here
-                ? Loc.Format("ui.trader.here", UiFormat.Time(trader.SecondsToLeave))
+                ? Loc.Format(trader.InBunker ? "ui.trader.here_bunker" : "ui.trader.here", UiFormat.Time(trader.SecondsToLeave))
                 : Loc.Format("ui.trader.away", UiFormat.Time(trader.SecondsToArrival)));
             if (barterHeader != null)
             {

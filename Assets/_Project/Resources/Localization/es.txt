@@ -3610,7 +3610,7 @@ ui.bunker.room.radio	Sala de radio
 ui.bunker.what.infirmary	Cura a Willy y a los heridos; aquí se hacen botiquines.
 ui.bunker.what.range	Enseña a la gente a disparar bien.
 ui.bunker.what.radio	Llama a gente y capta señales.
-ui.bunker.what.trade	El comerciante viene más a menudo y trae más.
+ui.bunker.what.trade	Aquí viene el comerciante. Sin el puesto no bajará al búnker.
 ui.bunker.up.infirmary	Los heridos se recuperan antes
 ui.bunker.up.range	Enseña aún mejor puntería
 ui.bunker.up.radio	Más gente y más señales
@@ -3636,4 +3636,40 @@ ui.bunker.cancel.text	Recuperarás todo lo gastado: {0}. El tiempo de obra se pi
 ui.bunker.probe.supply	Añadir material
 ui.bunker.probe.again	Empezar de nuevo
 ui.bunker.probe.sure	¿Seguro? Toca otra vez
+ui.trader.here_bunker	El comerciante está en el mostrador. Se va en {0}.
+ui.bunker.care.open	Heridos: {0}
+ui.bunker.care.title	Heridos
+ui.bunker.care.hint	Camas: {0}. En la cama se recuperan {1} veces más rápido. Ocupan solos la que esté libre.
+ui.bunker.care.free	Camas libres: {0}. No hay heridos
+ui.bunker.care.taken	Camas: {0} de {1} ocupadas. Primero se levantará {2}, en {3}
+ui.bunker.care.hero	Willy
+ui.bunker.care.hero_fine	Está sano, no hace falta curarlo
+ui.bunker.care.heal	Curar
+ui.bunker.care.healed	{0}: otra vez en pie
+ui.bunker.care.lies	en la Enfermería {0} más
+ui.bunker.care.waits	con herida, descansa sin cama {0} más
+ui.bunker.range.title	A quién enseñar
+ui.bunker.range.hint	La clase dura {0} y cuesta: {1}. Luego, puntería +1. La misma persona puede repetir en {2} h.
+ui.bunker.range.why	dispara peor que otros y ahora no tiene tarea
+ui.bunker.range.returns	{0}. Volverá allí después de la clase
+ui.bunker.range.teach	Enseñar
+ui.bunker.range.grandpa	El abuelo ya disparó lo suyo, no entrena
+ui.bunker.range.top	Este campo enseña puntería solo hasta {0}
+ui.bunker.range.rest	Ya tuvo clase, la próxima en {0}
+ui.bunker.range.busy	Ya entrena en el campo de tiro
+ui.bunker.range.learns	aprende a disparar, quedan {0}
+ui.bunker.range.idle	Ahora nadie entrena. Enseña puntería hasta {0}
+ui.bunker.range.now	{0}: puntería {1} → {2}, quedan {3}
+ui.bunker.range.full	El campo está lleno, espera a que acabe la clase
+ui.bunker.range.done	{0}: fin de la clase, la puntería ahora es {1}
+ui.bunker.trade.open	Comerciar
+ui.bunker.trade.arrived	Llegó el comerciante, se va en {0}. Toca el puesto comercial
+ui.bunker.trade.comes	El comerciante ya está en el búnker, va hacia el mostrador. Se va en {0}.
+ui.bunker.up.beds	Camas: {0} → {1}. Recuperación: ×{2} → ×{3}
+ui.bunker.up.aim	Enseña puntería: hasta {0} → hasta {1}
+ui.bunker.probe.wound	Herir a dos
+ui.bunker.do.lie	Guarda cama
+ui.bunker.help.infirmary	<b>Para qué.</b> Un herido no trabaja hasta recuperarse. En una cama de la Enfermería se pone en pie antes.\n\n<b>Cómo.</b> Los heridos se acuestan solos. Si faltan camas, los demás descansan y esperan su turno. El botón «Heridos» dice quién guarda cama y cuánto le queda.\n\n<b>Willy.</b> ¿Volvió herido de una incursión? Abre «Heridos» y pulsa «Curar»: su salud se llena al instante. Hace falta tela.\n\n<b>Más camas.</b> Mejora la Enfermería o construye otra al lado.
+ui.bunker.help.range	<b>Para qué.</b> Los guardias con buena puntería frenan mejor a la horda nocturna.\n\n<b>Cómo.</b> Pulsa «Enseñar» y elige a alguien. La clase sigue con el juego cerrado. Después su puntería sube 1 y vuelve a su trabajo.\n\n<b>Precio.</b> Cada clase gasta munición y madera. Cada persona entrena una vez al día.\n\n<b>Más adelante.</b> Cuanto mayor es el nivel del campo, mejor puntería enseña. Construye otro al lado y podrán entrenar dos a la vez.
+ui.bunker.help.trade	<b>Para qué.</b> El comerciante cambia lo que te sobra por lo que necesitas.\n\n<b>Cómo.</b> Viene solo, por la puerta blindada y el ascensor. Mientras está en el mostrador, hay un letrero sobre el puesto. Tócalo a él o pulsa «Comerciar». Solo se paga con cosas del almacén.\n\n<b>Cuándo.</b> La tarjeta del puesto dice cuánto falta. Si no llegas a tiempo, volverá.\n\n<b>Más adelante.</b> Mejora el puesto: vendrá más a menudo y traerá más.
 ui.bunker.do.plan	Piensa qué construir aquí

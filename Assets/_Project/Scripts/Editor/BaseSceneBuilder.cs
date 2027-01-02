@@ -2497,7 +2497,15 @@ namespace SurvivalLife.EditorTools
             Button openButton = CreateButton(canvas.transform, "TraderButton", sprite, font, LeftFont,
                 new Vector2(0f, 0f), new Vector2(LeftColumnX, LeftRow(4)), new Vector2(LeftColumnWidth, LeftHeight),
                 new Color(0.4f, 0.35f, 0.25f, 0.95f), out Text openLabel);
+            BuildTraderWindow(canvas, camp.GetComponent<TraderController>(), font, sprite, openButton, openLabel);
+        }
 
+        /// <summary>Такое же окно торговца для бункера: открывают его из карточки торгового поста.</summary>
+        internal static void BuildBunkerTraderWindow(GameObject canvas, TraderController trader) => BuildTraderWindow(canvas, trader,
+            Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"), null, null);
+
+        private static void BuildTraderWindow(GameObject canvas, TraderController trader, Font font, Sprite sprite, Button openButton, Text openLabel)
+        {
             GameObject window = CreateWindow(canvas.transform, "TraderWindow", sprite,
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(0.5f, 0.5f), 820f);
             window.GetComponent<Image>().color = new Color(0.1f, 0.08f, 0.06f, 0.97f);
@@ -2555,7 +2563,7 @@ namespace SurvivalLife.EditorTools
             var ads = canvas.AddComponent<RewardedAdsStub>();
             ads.SetupInEditor(overlay, adText, skip, skipLabel);
 
-            canvas.AddComponent<TraderWindow>().SetupInEditor(camp.GetComponent<TraderController>(), ads, window, title,
+            canvas.AddComponent<TraderWindow>().SetupInEditor(trader, ads, window, title,
                 status, barterHeader, barterTexts, barterButtons, barterLabels, specialHeader, specialTexts, specialButtons,
                 specialLabels, debug, debugLabel, close, closeLabel, openButton, openLabel, canvas.GetComponent<QuestToast>());
         }

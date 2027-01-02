@@ -51,6 +51,8 @@ namespace SurvivalLife.UI
             Pin(more.gameObject, new Vector2(1f, 1f), new Vector2(-24f, -114f));
             again = MenuUi.Button(root, "Again", string.Empty, Vector2.zero, new Vector2(340f, 64f), Again, null, 26);
             Pin(again.gameObject, new Vector2(1f, 1f), new Vector2(-340f, -114f));
+            Button wound = MenuUi.Button(root, "Wound", Loc.Get("ui.bunker.probe.wound"), Vector2.zero, new Vector2(300f, 64f), probe.Wound, null, 26);
+            Pin(wound.gameObject, new Vector2(1f, 1f), new Vector2(-696f, -114f));
             rate = MenuUi.Heading(root, "Rate", string.Empty, 30, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
             Pin(rate.gameObject, new Vector2(0f, 1f), new Vector2(28f, -22f));
             hint = MenuUi.Heading(root, "Hint", Loc.Get("ui.bunker.hint"), 24, TextAnchor.LowerCenter, Vector2.zero, new Vector2(1500f, 40f), MenuUi.DimTextColor);
@@ -110,6 +112,16 @@ namespace SurvivalLife.UI
         private void Refill()
         {
             Name();
+            Tag();
+            MenuUi.SetButtonText(all, Loc.Get(probe.Whole ? "ui.bunker.three" : "ui.bunker.all"));
+            Choose(null);
+            frame = 0;
+            nextRate = Time.unscaledTime + 2.5f;
+            rate.text = string.Empty;
+        }
+
+        private void Tag()
+        {
             foreach (RectTransform old in tags)
             {
                 Destroy(old.gameObject);
@@ -119,11 +131,6 @@ namespace SurvivalLife.UI
             {
                 tags.Add(Plate(walker.Title, 24, Color.white, false));
             }
-            MenuUi.SetButtonText(all, Loc.Get(probe.Whole ? "ui.bunker.three" : "ui.bunker.all"));
-            Choose(null);
-            frame = 0;
-            nextRate = Time.unscaledTime + 2.5f;
-            rate.text = string.Empty;
         }
 
         private void Name()
@@ -163,6 +170,13 @@ namespace SurvivalLife.UI
                     best = walker;
                 }
             }
+            if (best != null && best == probe.Guest && best.AtOwn)
+            {
+                Choose(null);
+                digs.Hide();
+                digs.OpenTrade();
+                return;
+            }
             Choose(best);
             if (best == null)
             {
@@ -182,6 +196,12 @@ namespace SurvivalLife.UI
 
         private void LateUpdate()
         {
+            if (tags.Count != probe.People.Count) // пришёл или ушёл торговец
+            {
+                chosen = null;
+                card.SetActive(false);
+                Tag();
+            }
             hint.gameObject.SetActive(chosen == null && !digs.HasCard && view.Closeness < 0.5f); // вблизи подсказка закрывала бы комнату
             float scale = Mathf.Lerp(probe.Whole ? 0.62f : 0.85f, 1.15f, view.Closeness);
             for (int i = 0; i < signs.Count; i++)
@@ -209,7 +229,7 @@ namespace SurvivalLife.UI
                 string now = Loc.Get(chosen.Doing);
                 now = room == null ? now : Loc.Get(room) + ". " + now;
                 string job = UiFormat.BunkerJob(probe.Work, chosen.Who);
-                doing.text = probe.Whole ? now : now + "\n" + char.ToUpper(job[0]) + job.Substring(1);
+                doing.text = probe.Whole || chosen == probe.Guest ? now : now + "\n" + char.ToUpper(job[0]) + job.Substring(1);
             }
             MenuUi.SetButtonText(again, Loc.Get(Time.unscaledTime < sureUntil ? "ui.bunker.probe.sure" : "ui.bunker.probe.again"));
             Count();

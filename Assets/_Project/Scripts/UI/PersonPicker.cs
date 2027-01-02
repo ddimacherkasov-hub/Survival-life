@@ -197,8 +197,45 @@ namespace SurvivalLife.UI
             {
                 Title = Loc.Get(bunker.TitleOf(cell)), Stat = stat, Places = () => bunker.PlacesOf(cell),
                 Workers = () => bunker.WorkersOf(cell), Best = () => bunker.BestFreeWorker(cell), Value = s => bunker.Settings.StatWithGear(s, stat),
-                Bonus = s => bunker.BonusOf(cell, s), Refuses = s => bunker.Digs(s) ? Loc.Get("ui.bunker.dig.busy") : null, Hire = s => bunker.Hire(cell, s), Dismiss = bunker.Dismiss,
+                Bonus = s => bunker.BonusOf(cell, s), Refuses = s => bunker.Digs(s) ? Loc.Get("ui.bunker.dig.busy") : bunker.Learns(s) ? Loc.Get("ui.bunker.range.busy") : null, Hire = s => bunker.Hire(cell, s), Dismiss = bunker.Dismiss,
             });
+        }
+
+        /// <summary>Кого учить в тире бункера.</summary>
+        public void OpenTrain(BunkerCell cell)
+        {
+            BuildingLevel level = bunker.Rules.LevelOf(cell.kind, cell.level);
+            Open(Loc.Get("ui.bunker.range.title"), Loc.Format("ui.bunker.range.hint", UiFormat.Duration(bunker.Rules.lessonMinutes * 60f), UiFormat.Cost(level.trainCost, GameSession.Instance), level.trainCooldownHours.ToString("0.#")),
+                () => bunker.FreeLane(cell) != null, () => TrainEntries(cell, level));
+        }
+
+        private List<Entry> TrainEntries(BunkerCell cell, BuildingLevel level)
+        {
+            SurvivorState best = bunker.BestLearner(cell);
+            string aim = Loc.Get(UiFormat.StatKey(SurvivorStat.Aim));
+            List<Entry> entries = Entries(false, s => aim + " " + s.aim + (bunker.CanTrain(cell, s) == TrainCheck.MaxAim ? string.Empty : " → " + (s.aim + 1)),
+                s => -s.aim, best, Loc.Get(best != null && best.IsGuard ? "ui.pick.why_guard" : "ui.bunker.range.why"), "ui.bunker.range.teach", s => bunker.Train(cell, s));
+            foreach (Entry entry in entries)
+            {
+                string why = entry.Button == null ? null : bunker.CanTrain(cell, entry.Who) switch
+                {
+                    TrainCheck.Ok => null,
+                    TrainCheck.MaxAim => entry.Who.IsGrandpa ? Loc.Get("ui.bunker.range.grandpa") : Loc.Format("ui.bunker.range.top", level.trainMaxAim),
+                    TrainCheck.Cooldown => Loc.Format("ui.bunker.range.rest", UiFormat.Time(bunker.TrainCooldown(cell, entry.Who))),
+                    TrainCheck.NotEnoughResources => UiFormat.Missing(level.trainCost, GameSession.Instance, null),
+                    _ => Loc.Get(bunker.Digs(entry.Who) ? "ui.bunker.dig.busy" : "ui.bunker.range.busy"),
+                };
+                if (why == null && entry.Button != null && bunker.WorkCell(entry.Who) != null)
+                {
+                    entry.Status = UiFormat.Warning(Loc.Format("ui.bunker.range.returns", JobText(entry.Who)));
+                }
+                if (why != null)
+                {
+                    entry.Button = null;
+                    entry.Status = UiFormat.Warning(why);
+                }
+            }
+            return entries;
         }
 
         private void OpenPost(Post post) => Open(Loc.Format("ui.pick.title_work", post.Title),

@@ -275,6 +275,17 @@ namespace SurvivalLife.EditorTools
                 At = new Vector3(x, 0f, z), Yaw = yaw, Pose = pose, RoomKey = Name, DoingKey = "ui.bunker.do." + doing, Trade = trade, Around = around,
             });
 
+            /// <summary>Больничная кровать вдоль стены и место раненого на ней: подушка справа.</summary>
+            private const float BedScale = 1.12f; // под рост жителей
+
+            private void Bed(float x)
+            {
+                Prop("Hospital/Bed_A", x, 0.25f, 180f, 0f, BedScale);
+                float deep = RoomD - 0.25f - Turned(Site.Size("Hospital/Bed_A"), 180f, BedScale).extents.z;
+                Spot(x, deep - 0.95f, 180f, BunkerPose.Sleep, "lie");
+                View.spots[^1].Lie = new Vector3(0f, 0.5f * BedScale, 0.95f);
+            }
+
             /// <summary>Готовая модель: середина по x, спиной к задней стене с зазором gap. Возвращает верх модели.</summary>
             private float Prop(string id, float x, float gap, float yaw = 180f, float y = 0f, float scale = 1f)
             {
@@ -521,15 +532,15 @@ namespace SurvivalLife.EditorTools
             private void Infirmary()
             {
                 Made("CrossSign", Level == 1 ? 0.55f : 0.1f, RoomD - 0.05f, 0f, 2.05f);
-                Prop("Hospital/Bed_A", -2.75f, 0.25f);
-                Made("Screen", -1.15f, 3.55f, 0f);
+                Bed(-2.75f);
+                Made("Screen", -0.95f, 3.4f, 62f);
                 if (Level == 1)
                     Prop("Hospital/HBench", 0.6f, 0.15f);
                 else
                 {
-                    Prop("Hospital/Bed_A", 0.55f, 0.25f);
+                    Bed(0.75f);
                     Prop("Hospital/Oxygen", -1.45f, 0.1f);
-                    Prop("Hospital/OpLamp", 1.35f, 0.9f, 180f, 0f, 0.85f);
+                    Prop("Hospital/OpLamp", 1.75f, 0.9f, 180f, 0f, 0.85f);
                 }
                 Prop(Level == 1 ? "Hospital/MedShelf_B" : "Hospital/PharmShelf_A", 2.85f, 0.1f);
                 Spot(Level == 1 ? 1.75f : 1.95f, 2.5f, 35f, BunkerPose.Heal, "heal", "infirmary");

@@ -3614,7 +3614,7 @@ ui.bunker.room.radio	Radio room
 ui.bunker.what.infirmary	Heals Willy and the wounded; medkits are made here.
 ui.bunker.what.range	Teaches people to shoot straight.
 ui.bunker.what.radio	Calls people to us and picks up signals.
-ui.bunker.what.trade	The trader comes more often and brings more.
+ui.bunker.what.trade	The trader comes here. Without the post he will not go down into the bunker.
 ui.bunker.up.infirmary	The wounded recover faster
 ui.bunker.up.range	Teaches even better aim
 ui.bunker.up.radio	More people and more signals
@@ -3640,4 +3640,40 @@ ui.bunker.cancel.text	You get back everything you spent: {0}. The building time 
 ui.bunker.probe.supply	Add supplies
 ui.bunker.probe.again	Start over
 ui.bunker.probe.sure	Sure? Tap again
+ui.trader.here_bunker	The trader is at the counter. Leaves in {0}.
+ui.bunker.care.open	Injured: {0}
+ui.bunker.care.title	Injured
+ui.bunker.care.hint	Beds: {0}. In a bed people recover {1} times faster. They take a free one on their own.
+ui.bunker.care.free	Free beds: {0}. Nobody is injured
+ui.bunker.care.taken	Beds: {0} of {1} taken. Up first: {2}, in {3}
+ui.bunker.care.hero	Willy
+ui.bunker.care.hero_fine	Healthy, no treatment needed
+ui.bunker.care.heal	Heal
+ui.bunker.care.healed	{0}: back on their feet
+ui.bunker.care.lies	in the Infirmary for another {0}
+ui.bunker.care.waits	injured, resting without a bed for another {0}
+ui.bunker.range.title	Who will train
+ui.bunker.range.hint	A lesson takes {0} and costs: {1}. Then aim +1. The same person can train again in {2} h.
+ui.bunker.range.why	a weaker shot with nothing to do right now
+ui.bunker.range.returns	{0}. Goes back there after the lesson
+ui.bunker.range.teach	Train
+ui.bunker.range.grandpa	Grandpa is done with shooting, he does not train
+ui.bunker.range.top	This range teaches aim only up to {0}
+ui.bunker.range.rest	Already trained, next lesson in {0}
+ui.bunker.range.busy	Already training at the range
+ui.bunker.range.learns	learning to shoot, {0} left
+ui.bunker.range.idle	Nobody is training now. Teaches aim up to {0}
+ui.bunker.range.now	{0}: aim {1} → {2}, {3} left
+ui.bunker.range.full	The range is full, wait for the lesson to end
+ui.bunker.range.done	{0}: lesson over, aim is now {1}
+ui.bunker.trade.open	Trade
+ui.bunker.trade.arrived	The trader is here and leaves in {0}. Tap the trading post
+ui.bunker.trade.comes	The trader is in the bunker, on his way to the counter. Leaves in {0}.
+ui.bunker.up.beds	Beds: {0} → {1}. Recovery speed: ×{2} → ×{3}
+ui.bunker.up.aim	Teaches aim: up to {0} → up to {1}
+ui.bunker.probe.wound	Injure two
+ui.bunker.do.lie	Lying down, recovering
+ui.bunker.help.infirmary	<b>Why.</b> An injured person cannot work until they recover. In an Infirmary bed they get back on their feet faster.\n\n<b>How.</b> The injured go to bed on their own. If there are not enough beds, the rest wait for their turn. The “Injured” button shows who is in bed and for how long.\n\n<b>Willy.</b> Back from a raid hurt? Open “Injured” and press “Heal”: his health is full at once. It takes cloth.\n\n<b>More beds.</b> Upgrade the Infirmary or build a second one next to it.
+ui.bunker.help.range	<b>Why.</b> Guards with good aim hold off the night horde better.\n\n<b>How.</b> Press “Train” and choose a person. The lesson goes on while the game is closed. Then their aim grows by 1 and they go back to work.\n\n<b>Cost.</b> A lesson takes ammo and wood. One person can train once a day.\n\n<b>Next.</b> The higher the level of the range, the better the aim it teaches. Build a second one next to it and two people can train at once.
+ui.bunker.help.trade	<b>Why.</b> The trader swaps things you do not need for things you do.\n\n<b>How.</b> He comes on his own, through the blast door and the lift. While he is at the counter, a sign hangs over the post. Tap him or press “Trade”. You pay only with items from storage.\n\n<b>When.</b> The post card shows how long to wait. Missed him? He will come again.\n\n<b>Next.</b> Upgrade the post: the trader will come more often and bring more.
 ui.bunker.do.plan	Thinking about what to build here

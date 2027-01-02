@@ -3572,7 +3572,7 @@ ui.bunker.build.near	Der zweite nur direkt neben dem ersten
 ui.bunker.build.most	Mehr davon geht nicht
 ui.bunker.build.hint	Freier Strom: {0}. Gleiche Räume nebeneinander verbinden sich
 ui.bunker.build.help_title	Räume und Strom
-ui.bunker.build.help	<b>Strom.</b> Jeder Raum braucht Strom; oben links siehst du, wie viel belegt ist. Reicht er nicht, kannst du keinen neuen Raum bauen, fertige gehen aber nie aus. Anfangs genügt der Notgenerator, danach brauchst du einen Generatorraum.\n\n<b>Zusammen besser.</b> Gleiche Räume derselben Stufe nebeneinander werden eins: zwei bringen 10% mehr, drei 20%. Über den Aufzug hinweg geht das nicht.\n\n<b>Ausbau.</b> Tippe auf einen Raum, dann auf „Ausbauen“. Verbundene Räume werden alle zugleich ausgebaut. Ein Generatorraum der Stufe 2 öffnet Ebene −4, Stufe 3 Ebene −5.\n\n<b>Essen und Wasser.</b> Hydroponik und Wasseraufbereitung sammeln von selbst, auch im Winter und bei geschlossenem Spiel. Erscheint ein Symbol, tippe auf den Raum, und alles kommt ins Lager. Ein voller Raum sammelt nicht weiter.\n\n<b>Material.</b> Gebaut wird mit Sachen aus Lager und Rucksack. Was fehlt und wo du es findest, steht in der Raumliste.\n\n<b>Leute und Sachen.</b> Tippe auf einen Raum, dann auf „Leute“: Mit einem Arbeiter bringt er mehr. Werkstatt und Krankenstation haben den Knopf „Herstellen“; Fertiges holst du mit einem Tipp auf den Raum ab.
+ui.bunker.build.help	<b>Strom.</b> Jeder Raum braucht Strom; oben links siehst du, wie viel belegt ist. Reicht er nicht, kannst du keinen neuen Raum bauen, fertige gehen aber nie aus. Anfangs genügt der Notgenerator, danach brauchst du einen Generatorraum.\n\n<b>Zusammen besser.</b> Gleiche Räume derselben Stufe nebeneinander werden eins: zwei bringen 10% mehr, drei 20%. Über den Aufzug hinweg geht das nicht.\n\n<b>Ausbau.</b> Tippe auf einen Raum, dann auf „Ausbauen“. Verbundene Räume werden alle zugleich ausgebaut. Ein Generatorraum der Stufe 2 öffnet Ebene −4, Stufe 3 Ebene −5.\n\n<b>Essen und Wasser.</b> Hydroponik und Wasseraufbereitung sammeln von selbst, auch im Winter und bei geschlossenem Spiel. Erscheint ein Symbol, tippe auf den Raum, und alles kommt ins Lager. Ein voller Raum sammelt nicht weiter.\n\n<b>Material.</b> Gebaut wird mit Sachen aus Lager und Rucksack. Was fehlt und wo du es findest, steht in der Raumliste.\n\n<b>Leute und Sachen.</b> Tippe auf einen Raum, dann auf „Leute“: Mit einem Arbeiter bringt er mehr. Werkstatt und Lazarett haben den Knopf „Herstellen“; Fertiges holst du mit einem Tipp auf den Raum ab.
 ui.bunker.work.people	Leute: {0} von {1}
 ui.bunker.work.bonus	Arbeiter +{0}%
 ui.bunker.craft.open	Herstellen
@@ -3610,7 +3610,7 @@ ui.bunker.room.radio	Funkraum
 ui.bunker.what.infirmary	Heilt Willy und Verletzte, hier entstehen Verbandskästen.
 ui.bunker.what.range	Hier lernen Leute gut zu schießen.
 ui.bunker.what.radio	Ruft Leute herbei und fängt Signale auf.
-ui.bunker.what.trade	Der Händler kommt öfter und bringt mehr.
+ui.bunker.what.trade	Hierher kommt der Händler. Ohne den Posten steigt er nicht in den Bunker hinab.
 ui.bunker.up.infirmary	Verletzte erholen sich schneller
 ui.bunker.up.range	Lehrt noch besseres Zielen
 ui.bunker.up.radio	Mehr Leute und mehr Signale
@@ -3636,4 +3636,40 @@ ui.bunker.cancel.text	Du bekommst alles zurück: {0}. Die Bauzeit ist verloren.
 ui.bunker.probe.supply	Sachen ins Lager
 ui.bunker.probe.again	Neu beginnen
 ui.bunker.probe.sure	Sicher? Nochmal tippen
+ui.trader.here_bunker	Der Händler steht am Tresen. Er geht in {0}.
+ui.bunker.care.open	Verletzte: {0}
+ui.bunker.care.title	Verletzte
+ui.bunker.care.hint	Betten: {0}. Im Bett heilt man {1}-mal so schnell. Ein freies Bett belegen sie selbst.
+ui.bunker.care.free	Freie Betten: {0}. Niemand ist verletzt
+ui.bunker.care.taken	Betten: {0} von {1} belegt. Zuerst auf den Beinen: {2}, in {3}
+ui.bunker.care.hero	Willy
+ui.bunker.care.hero_fine	Gesund, keine Behandlung nötig
+ui.bunker.care.heal	Heilen
+ui.bunker.care.healed	{0}: wieder auf den Beinen
+ui.bunker.care.lies	liegt noch {0} im Lazarett
+ui.bunker.care.waits	verletzt, ruht ohne Bett noch {0}
+ui.bunker.range.title	Wer trainiert
+ui.bunker.range.hint	Eine Übung dauert {0} und kostet: {1}. Danach Zielen +1. Dieselbe Person kann in {2} Std. wieder üben.
+ui.bunker.range.why	schießt schwächer und hat gerade nichts zu tun
+ui.bunker.range.returns	{0}. Kehrt nach der Übung dorthin zurück
+ui.bunker.range.teach	Trainieren
+ui.bunker.range.grandpa	Opa hat genug geschossen, er übt nicht mehr
+ui.bunker.range.top	Dieser Stand lehrt Zielen nur bis {0}
+ui.bunker.range.rest	Hat schon geübt, wieder in {0}
+ui.bunker.range.busy	Übt schon am Schießstand
+ui.bunker.range.learns	lernt schießen, noch {0}
+ui.bunker.range.idle	Gerade übt niemand. Lehrt Zielen bis {0}
+ui.bunker.range.now	{0}: Zielen {1} → {2}, noch {3}
+ui.bunker.range.full	Der Schießstand ist voll, warte, bis eine Übung endet
+ui.bunker.range.done	{0}: Übung vorbei, Zielen ist jetzt {1}
+ui.bunker.trade.open	Handeln
+ui.bunker.trade.arrived	Der Händler ist da und geht in {0}. Tippe auf den Handelsposten
+ui.bunker.trade.comes	Der Händler ist im Bunker, unterwegs zum Tresen. Er geht in {0}.
+ui.bunker.up.beds	Betten: {0} → {1}. Genesung: ×{2} → ×{3}
+ui.bunker.up.aim	Lehrt Zielen: bis {0} → bis {1}
+ui.bunker.probe.wound	Zwei verletzen
+ui.bunker.do.lie	Liegt und erholt sich
+ui.bunker.help.infirmary	<b>Wozu.</b> Verletzte arbeiten nicht, bis sie gesund sind. In einem Bett im Lazarett geht das schneller.\n\n<b>Wie.</b> Verletzte legen sich selbst hin. Reichen die Betten nicht, ruhen die anderen und warten. Der Knopf „Verletzte“ zeigt, wer liegt und wie lange noch.\n\n<b>Willy.</b> Verletzt vom Raubzug zurück? Öffne „Verletzte“ und tippe auf „Heilen“: Seine Gesundheit ist sofort voll. Das kostet Stoff.\n\n<b>Mehr Betten.</b> Baue das Lazarett aus oder errichte daneben ein zweites.
+ui.bunker.help.range	<b>Wozu.</b> Wachen, die gut zielen, halten die nächtliche Horde besser auf.\n\n<b>Wie.</b> Tippe auf „Trainieren“ und wähle jemanden aus. Die Übung läuft auch bei geschlossenem Spiel. Danach steigt Zielen um 1, und die Person kehrt zur Arbeit zurück.\n\n<b>Preis.</b> Eine Übung kostet Munition und Holz. Jeder übt einmal am Tag.\n\n<b>Weiter.</b> Je höher die Stufe, desto besseres Zielen lehrt der Schießstand. Baue daneben einen zweiten, dann üben zwei zugleich.
+ui.bunker.help.trade	<b>Wozu.</b> Der Händler tauscht Überflüssiges gegen das, was du brauchst.\n\n<b>Wie.</b> Er kommt von selbst, durch die Panzertür und den Aufzug. Steht er am Tresen, hängt ein Hinweis über dem Posten. Tippe auf ihn oder auf „Handeln“. Bezahlt wird nur mit Sachen aus dem Lager.\n\n<b>Wann.</b> Die Karte des Postens zeigt, wie lange es noch dauert. Verpasst? Er kommt wieder.\n\n<b>Weiter.</b> Baue den Posten aus: Der Händler kommt dann öfter und bringt mehr.
 ui.bunker.do.plan	Überlegt, was hier gebaut wird

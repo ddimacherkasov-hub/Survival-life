@@ -3610,7 +3610,7 @@ ui.bunker.room.radio	Sala de rádio
 ui.bunker.what.infirmary	Cura Willy e os feridos; aqui se fazem kits médicos.
 ui.bunker.what.range	Ensina as pessoas a atirar bem.
 ui.bunker.what.radio	Chama pessoas e capta sinais.
-ui.bunker.what.trade	O comerciante vem mais vezes e traz mais.
+ui.bunker.what.trade	O comerciante vem aqui. Sem o posto ele não desce ao bunker.
 ui.bunker.up.infirmary	Os feridos se recuperam mais rápido
 ui.bunker.up.range	Ensina uma pontaria ainda melhor
 ui.bunker.up.radio	Mais pessoas e mais sinais
@@ -3636,4 +3636,40 @@ ui.bunker.cancel.text	Você recebe de volta tudo o que gastou: {0}. O tempo de o
 ui.bunker.probe.supply	Adicionar itens
 ui.bunker.probe.again	Recomeçar
 ui.bunker.probe.sure	Certeza? Toque de novo
+ui.trader.here_bunker	O comerciante está no balcão. Vai embora em {0}.
+ui.bunker.care.open	Feridos: {0}
+ui.bunker.care.title	Feridos
+ui.bunker.care.hint	Camas: {0}. Na cama a recuperação é {1} vezes mais rápida. Eles mesmos ocupam a que estiver livre.
+ui.bunker.care.free	Camas livres: {0}. Ninguém está ferido
+ui.bunker.care.taken	Camas: {0} de {1} ocupadas. Primeiro a levantar: {2}, em {3}
+ui.bunker.care.hero	Willy
+ui.bunker.care.hero_fine	Está bem, não precisa de tratamento
+ui.bunker.care.heal	Curar
+ui.bunker.care.healed	{0}: de pé outra vez
+ui.bunker.care.lies	na Enfermaria por mais {0}
+ui.bunker.care.waits	com ferimento, descansa sem cama por mais {0}
+ui.bunker.range.title	Quem vai treinar
+ui.bunker.range.hint	A aula leva {0} e custa: {1}. Depois, mira +1. A mesma pessoa pode repetir em {2} h.
+ui.bunker.range.why	atira pior que outros e agora não tem tarefa
+ui.bunker.range.returns	{0}. Volta para lá depois da aula
+ui.bunker.range.teach	Treinar
+ui.bunker.range.grandpa	O vovô já atirou o bastante, não treina
+ui.bunker.range.top	Este estande ensina mira só até {0}
+ui.bunker.range.rest	Já treinou, próxima aula em {0}
+ui.bunker.range.busy	Já está treinando no estande
+ui.bunker.range.learns	aprende a atirar, faltam {0}
+ui.bunker.range.idle	Ninguém treina agora. Ensina mira até {0}
+ui.bunker.range.now	{0}: mira {1} → {2}, faltam {3}
+ui.bunker.range.full	O estande está cheio, espere a aula acabar
+ui.bunker.range.done	{0}: fim da aula, a mira agora é {1}
+ui.bunker.trade.open	Negociar
+ui.bunker.trade.arrived	O comerciante chegou e vai embora em {0}. Toque no posto de trocas
+ui.bunker.trade.comes	O comerciante já está no bunker, a caminho do balcão. Vai embora em {0}.
+ui.bunker.up.beds	Camas: {0} → {1}. Recuperação: ×{2} → ×{3}
+ui.bunker.up.aim	Ensina mira: até {0} → até {1}
+ui.bunker.probe.wound	Ferir dois
+ui.bunker.do.lie	Deitado, recuperando-se
+ui.bunker.help.infirmary	<b>Para quê.</b> Um ferido não trabalha até se recuperar. Numa cama da Enfermaria ele fica de pé mais cedo.\n\n<b>Como.</b> Os feridos se deitam sozinhos. Se faltarem camas, os outros descansam e esperam a vez. O botão “Feridos” mostra quem está deitado e por quanto tempo.\n\n<b>Willy.</b> Voltou ferido de uma incursão? Abra “Feridos” e toque em “Curar”: a vida fica cheia na hora. É preciso tecido.\n\n<b>Mais camas.</b> Melhore a Enfermaria ou construa outra ao lado.
+ui.bunker.help.range	<b>Para quê.</b> Guardas com boa mira seguram melhor a horda noturna.\n\n<b>Como.</b> Toque em “Treinar” e escolha alguém. A aula continua com o jogo fechado. Depois a mira sobe 1 e a pessoa volta ao trabalho.\n\n<b>Preço.</b> Cada aula gasta munição e madeira. Cada pessoa treina uma vez por dia.\n\n<b>Depois.</b> Quanto maior o nível do estande, melhor a mira que ele ensina. Construa outro ao lado e dois poderão treinar ao mesmo tempo.
+ui.bunker.help.trade	<b>Para quê.</b> O comerciante troca o que sobra pelo que falta.\n\n<b>Como.</b> Ele vem sozinho, pela porta blindada e pelo elevador. Enquanto está no balcão, há um letreiro sobre o posto. Toque nele ou em “Negociar”. Só se paga com itens do depósito.\n\n<b>Quando.</b> O cartão do posto mostra quanto falta. Se você se atrasar, ele volta depois.\n\n<b>Depois.</b> Melhore o posto: ele virá mais vezes e trará mais.
 ui.bunker.do.plan	Pensando no que construir aqui

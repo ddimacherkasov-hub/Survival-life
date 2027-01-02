@@ -23,6 +23,8 @@ namespace SurvivalLife.Camp
         public string Trade;
         [Tooltip("Обойти вещь: сначала к этой точке по ширине, потом к месту. 0 — прямо от прохода")]
         public float Around;
+        [Tooltip("Кровать: середина матраса относительно места у кровати, голова вправо. Ноль — не кровать")]
+        public Vector3 Lie;
         /// <summary>Которое по счёту место в своей комнате.</summary>
         [NonSerialized] public int Order;
         [NonSerialized] public BunkerWalker Taken;
@@ -42,7 +44,7 @@ namespace SurvivalLife.Camp
     /// дальше — что построил игрок; «Вся база» — 24 комнаты и 30 человек, проверить телефон, она не сохраняется. Что в какой клетке — <see cref="BunkerGrid"/>.
     /// Сцену собирает Survival Life → Bunker → Build Probe Scene, план — Docs/05_Roadmap/Bunker_Base_Proposal.md.
     /// </summary>
-    public class BunkerProbe : MonoBehaviour
+    public partial class BunkerProbe : MonoBehaviour
     {
         private const int Few = 5, Many = 30; // 30 — предел жителей в концепции
 
@@ -94,6 +96,9 @@ namespace SurvivalLife.Camp
         /// <summary>Поменялась клетка: таблички другие, камера и люди на месте.</summary>
         public event Action Rebuilt;
 
+        /// <summary>Жители расставлены, бункер загружен.</summary>
+        public bool Ready => !loading;
+
         public float Level(int floor) => BunkerSize.Y(floor);
 
         private void Awake()
@@ -107,6 +112,7 @@ namespace SurvivalLife.Camp
             Shader.SetGlobalFloat(ShadeId, 0f);
             grid.Changed += Read;
             GameSession.OpenProbe(items, locations, false);
+            Player.HeroProgress.Instance.SetSettings(heroSettings);
         }
 
         private void Start() => Show(false);
@@ -129,6 +135,7 @@ namespace SurvivalLife.Camp
                     lift.Leave(walker);
                 }
                 Destroy(crowd.gameObject);
+                Guest = null;
             }
             people.Clear();
             work.Store(); // пока ещё открыт свой бункер
@@ -138,9 +145,10 @@ namespace SurvivalLife.Camp
             Folk = Residents(all ? Many : Mathf.Clamp(GameSession.Instance.Camp.survivors.Count, Few, Many), all);
             work.Load(state, !all); // людей считает первыми: с ними еда и вода копились быстрее
             loading = false;
+            Welcome(trader.JustArrived); // раньше жителей: прилавок за ним
             var list = new List<SurvivorState>(Folk);
             // Сначала те, у кого есть своё дело: им нужны свои места
-            bool Idle(SurvivorState who) => all ? string.IsNullOrEmpty(looks.TradeOf(who)) : work.WorkCell(who) == null;
+            bool Idle(SurvivorState who) => all ? string.IsNullOrEmpty(looks.TradeOf(who)) : Post(who, null, out _) == null;
             list.Sort((a, b) => Idle(a).CompareTo(Idle(b)));
             for (int i = 0; i < list.Count; i++)
             {
@@ -169,6 +177,9 @@ namespace SurvivalLife.Camp
             session.Save();
         }
 
+        /// <summary>Ранить двоих и Вилли: чтобы было кого лечить. Только для пробы.</summary>
+        public void Wound() => work.Wound(sources.injuryHours);
+
         /// <summary>Бункер из сохранения; в первый раз — этаж −1 с уровнями, которые были на ферме.</summary>
         private BunkerState Settled()
         {
@@ -179,6 +190,7 @@ namespace SurvivalLife.Camp
                 return state;
             }
             camp.bunker = state = new BunkerState { settled = true };
+            camp.trader = new TraderState(); // торговец ищет новую дорогу: придёт, когда будет торговый пост
             foreach (BunkerRules.RoomRule rule in work.Rules.rooms)
             {
                 int level = rule.building != null ? camp.MaxBuiltLevel(rule.building.id) : 0;
@@ -273,7 +285,7 @@ namespace SurvivalLife.Camp
             }
             foreach (SurvivorState who in result)
             {
-                bool here = !show && who.job != null && (who.job.StartsWith(BunkerWork.WorkJob) || who.job.StartsWith(BunkerWork.DigJob));
+                bool here = !show && who.job != null && (who.job.StartsWith(BunkerWork.WorkJob) || who.job.StartsWith(BunkerWork.DigJob) || who.job.StartsWith(BunkerWork.LearnJob));
                 who.job = here ? who.job : string.Empty; // работы на ферме здесь нет
             }
             return result;
@@ -301,17 +313,22 @@ namespace SurvivalLife.Camp
             string trade = who.IsGrandpa || !Whole ? null : looks.TradeOf(who); // в своём бункере людей ставит игрок
             BunkerSpot spot = string.IsNullOrEmpty(trade) ? null : Spot(s => s.Taken == null && s.Trade == trade && s.RoomKey.Contains(trade)) ?? Spot(s => s.Taken == null && s.Trade == trade); // сначала в своей комнате
             bool own = spot != null;
-            spot ??= !Whole && work.WorkCell(who) is { } cell ? Station(null, cell) : null; // работник сразу на своём месте
+            spot ??= Post(who, null, out _); // работник сразу на своём месте, раненый на кровати
             for (int order = 0; order < 4 && spot == null; order++) // сначала по одному в каждую комнату, потом вторые
             {
-                spot = Spot(s => s.Taken == null && s.Order == order && string.IsNullOrEmpty(s.Trade));
+                spot = Spot(s => s.Taken == null && s.Order == order && string.IsNullOrEmpty(s.Trade) && s.Pose != BunkerPose.Sleep);
             }
-            spot ??= Spot(s => s.Taken == null) ?? Crowded(number);
+            spot ??= Spot(s => s.Taken == null && s.Pose != BunkerPose.Sleep) ?? Crowded(number);
             CharacterSkin skin = who.IsGrandpa ? grandpa : looks.SkinFor(who);
             if (spot == null || skin == null)
             {
                 return;
             }
+            Enter(who, skin, who.DisplayName, spot, own, number);
+        }
+
+        private BunkerWalker Enter(SurvivorState who, CharacterSkin skin, string title, BunkerSpot spot, bool own, int number)
+        {
             var body = new GameObject(who.name);
             body.transform.SetParent(crowd, false);
             body.transform.position = spot.At;
@@ -320,8 +337,9 @@ namespace SurvivalLife.Camp
             Transform shade = Instantiate(blob, crowd).transform;
             shade.gameObject.SetActive(true);
             var walker = body.AddComponent<BunkerWalker>();
-            walker.Setup(this, lift, who, figure, shade, who.DisplayName, skin.height, spot, own, number);
+            walker.Setup(this, lift, who, figure, shade, title, skin.height, spot, own, number);
             people.Add(walker);
+            return walker;
         }
 
         /// <summary>Мест в комнатах меньше, чем людей: лишний постоит посреди какой-нибудь комнаты.</summary>
@@ -340,12 +358,34 @@ namespace SurvivalLife.Camp
         public void Seat(SurvivorState who)
         {
             BunkerWalker walker = WalkerOf(who);
-            BunkerCell cell = work.WorkCell(who);
-            if (walker == null || Whole && cell == null)
+            if (walker == null)
             {
                 return;
             }
-            walker.Work(cell == null ? null : Station(walker, cell));
+            bool stays = true;
+            BunkerSpot spot = walker == Guest ? leaves ? Outside : Counter() : Post(who, walker, out stays);
+            if (spot != null || !Whole || walker.Stays)
+            {
+                walker.Work(spot, stays);
+            }
+        }
+
+        /// <summary>Куда человеку сейчас надо: раненому на кровать, ученику на линию тира, работнику к своему делу; null — никуда. stays — не отходит.</summary>
+        private BunkerSpot Post(SurvivorState who, BunkerWalker walker, out bool stays)
+        {
+            stays = work.InBed(who) || work.Learns(who);
+            return work.InBed(who) ? Mine(walker, work.First("infirmary"), BunkerPose.Sleep)
+                : who.IsInjuredNow ? null
+                : work.LessonOf(who) is { } lesson ? Mine(walker, grid.Cell(lesson.place), BunkerPose.Aim)
+                : work.WorkCell(who) is { } cell ? Station(walker, cell) : null;
+        }
+
+        /// <summary>Кровать или линия тира: своя, если уже там, иначе первая ничья.</summary>
+        private BunkerSpot Mine(BunkerWalker walker, BunkerCell cell, BunkerPose pose)
+        {
+            List<BunkerCell> rooms = pose == BunkerPose.Sleep ? grid.Group(cell) : new List<BunkerCell> { cell };
+            List<BunkerSpot> all = Spots(s => s.Pose == pose && !s.Gone && rooms.Exists(c => grid.Has(c, s)) && (s.Owner == null || s.Owner == walker));
+            return all.Find(s => walker != null && (s.Owner == walker || s.Taken == walker)) ?? all.Find(s => s.Taken == null) ?? (all.Count > 0 ? all[0] : null);
         }
 
         /// <summary>Место в комнате: сначала где что-то делают руками, потом любое, которого не занял другой работник.</summary>
@@ -356,7 +396,7 @@ namespace SurvivalLife.Camp
             int worth = -1;
             foreach (BunkerSpot spot in grid.Spots)
             {
-                if (spot.Owner != null && spot.Owner != walker || walker == null && spot.Taken != null || spot.Gone || !group.Exists(c => grid.Has(c, spot)))
+                if (spot.Owner != null && spot.Owner != walker || walker == null && spot.Taken != null || spot.Gone || spot.Pose == BunkerPose.Sleep || !group.Exists(c => grid.Has(c, spot)))
                 {
                     continue;
                 }
@@ -387,7 +427,11 @@ namespace SurvivalLife.Camp
         /// <summary>Свободное место для прогулки: чужое рабочее не занимаем; каждый второй раз — рядом, без лифта.</summary>
         public BunkerSpot Free(BunkerWalker who, System.Random dice)
         {
-            List<BunkerSpot> free = Spots(s => s.Taken == null && s.Owner == null && string.IsNullOrEmpty(s.Trade));
+            List<BunkerSpot> free = Spots(s => s.Taken == null && s.Owner == null && string.IsNullOrEmpty(s.Trade) && s.Pose != BunkerPose.Sleep);
+            if (who.Who.IsInjuredNow && free.FindAll(s => s.DoingKey == "ui.bunker.do.rest") is { Count: > 0 } quiet)
+            {
+                free = quiet; // кровати не хватило: отдыхает, а не бродит по работам
+            }
             List<BunkerSpot> near = free.FindAll(s => s.Floor == who.Goal && s.At.x * who.transform.position.x > 0f);
             free = near.Count > 0 && dice.Next(2) == 0 ? near : free;
             return free.Count > 0 ? free[dice.Next(free.Count)] : null;

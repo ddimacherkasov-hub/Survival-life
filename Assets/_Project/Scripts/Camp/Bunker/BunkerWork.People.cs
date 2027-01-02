@@ -48,10 +48,13 @@ namespace SurvivalLife.Camp
         /// <summary>На сколько один человек ускорит комнату (0.3 = +30%); в объединённых его труд делится на все.</summary>
         public float BonusOf(BunkerCell cell, SurvivorState who) => settings.WorkerBonus(who, WorkStatOf(cell.kind)) / grid.Group(cell).Count;
 
-        public float WorkBonus(BunkerCell cell)
+        public float WorkBonus(BunkerCell cell) => WorkBonus(cell, DateTime.UtcNow.Ticks);
+
+        /// <summary>Раненый лежит: место за ним, а пользы нет.</summary>
+        private float WorkBonus(BunkerCell cell, long ticks)
         {
             float sum = 0f;
-            WorkersOf(cell).ForEach(w => sum += BonusOf(cell, w));
+            WorkersOf(cell).ForEach(w => sum += w.IsInjuredAt(ticks) ? 0f : BonusOf(cell, w));
             return sum;
         }
 
@@ -67,7 +70,7 @@ namespace SurvivalLife.Camp
         {
             int places = PlacesOf(cell);
             List<SurvivorState> workers = WorkersOf(cell);
-            if (places <= 0 || !Folk.Contains(who) || !who.IsAvailable || Digs(who) || workers.Contains(who) || workers.Count >= places && places > 1)
+            if (places <= 0 || !Folk.Contains(who) || !who.IsAvailable || Digs(who) || Learns(who) || workers.Contains(who) || workers.Count >= places && places > 1)
             {
                 return false;
             }
@@ -129,7 +132,7 @@ namespace SurvivalLife.Camp
         {
             foreach (SurvivorState who in Folk)
             {
-                bool digs = jobs.Exists(j => j.crew.Contains(who.id));
+                bool digs = Digs(who) || Learns(who);
                 bool works = WorkCell(who) is { } cell && WorkersOf(cell).Count <= PlacesOf(cell);
                 who.job = digs || works ? who.job : string.Empty;
             }

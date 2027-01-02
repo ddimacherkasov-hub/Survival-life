@@ -172,6 +172,7 @@ MonoBehaviour:
   - 1.5
   - 2
   - 3
+  lessonMinutes: 60
   emergency: 10
   generator: 080000000c00000010000000i
   merge:

@@ -25,9 +25,11 @@ namespace SurvivalLife.UI
         private Canvas under;
         private GameObject card, window;
         private Text title, line, toast, power, stock;
-        private Button act, help, people, make; // люди и «делать вещи» есть не у всех комнат
+        private Button act, help, people, make, extra; // люди, «делать вещи» и своё дело (раненые, уроки, торговля) есть не у всех комнат
         private PersonPicker picker;
         private CraftWindow bench;
+        private TraderWindow shop;
+        private Text caller; // «Торговец здесь» над постом
         private PersonPicker Picker => picker != null ? picker : picker = FindAnyObjectByType<PersonPicker>(); // ставит себя само после нас
         private BunkerCell cell;  // нажатая клетка
         private bool shaft;       // нажата шахта
@@ -48,6 +50,7 @@ namespace SurvivalLife.UI
             public Vector3 At;
             public BunkerJob Job;
             public BunkerCell Bench; // здесь делают вещь
+            public BunkerLesson Lesson;
         }
 
         /// <summary>Значок еды или воды над комнатой; забрали — улетает вверх с надписью «+5».</summary>
@@ -61,9 +64,10 @@ namespace SurvivalLife.UI
             public float Born;
         }
 
-        public bool IsOpen => window != null || Picks || Makes;
+        public bool IsOpen => window != null || Picks || Makes || Trades;
         private bool Picks => picker != null && picker.IsOpen;
         private bool Makes => bench != null && bench.IsOpen;
+        private bool Trades => shop != null && shop.IsOpen;
         public bool HasCard => Chosen;
         private bool Chosen => shaft || cell != null;
         private string Place => shaft ? BunkerWork.ShaftId(probe.Grid.Depth + 1) : cell?.Id;
@@ -84,6 +88,7 @@ namespace SurvivalLife.UI
             help = MenuUi.Button(card.transform, "Help", "?", new Vector2(506f, 0f), new Vector2(72f, 96f), Explain, null, 44);
             people = MenuUi.Button(card.transform, "People", string.Empty, Vector2.zero, new Vector2(250f, 84f), () => Picker.OpenWork(cell), null, 30);
             make = MenuUi.Button(card.transform, "Make", Loc.Get("ui.bunker.craft.open"), Vector2.zero, new Vector2(250f, 84f), () => bench.Open(work.BenchOf(cell)), null, 30);
+            extra = MenuUi.Button(card.transform, "Extra", string.Empty, Vector2.zero, new Vector2(270f, 84f), Special, null, 30);
             line.supportRichText = true;
             line.resizeTextMaxSize = line.fontSize;
             line.resizeTextMinSize = 20;
@@ -91,6 +96,10 @@ namespace SurvivalLife.UI
             line.verticalOverflow = VerticalWrapMode.Truncate;
             card.SetActive(false);
             bench = FindAnyObjectByType<CraftWindow>();
+            shop = FindAnyObjectByType<TraderWindow>();
+            caller = MenuUi.Heading(board, "Caller", string.Empty, 30, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(420f, 44f), MenuUi.TitleColor);
+            caller.horizontalOverflow = HorizontalWrapMode.Overflow;
+            caller.rectTransform.anchorMin = caller.rectTransform.anchorMax = Vector2.zero;
             power = MenuUi.Heading(root, "Power", string.Empty, 32, TextAnchor.UpperLeft, Vector2.zero, new Vector2(760f, 44f), MenuUi.TitleColor);
             Pin(power.gameObject, new Vector2(0f, 1f), new Vector2(28f, -62f));
             stock = MenuUi.Heading(root, "Stock", string.Empty, 28, TextAnchor.UpperLeft, Vector2.zero, new Vector2(860f, 44f), Color.white);
@@ -100,6 +109,9 @@ namespace SurvivalLife.UI
             work.Changed += OnChanged;
             work.Finished += OnFinished;
             work.Crafted += OnCrafted;
+            work.Healed += OnHealed;
+            work.Learned += OnLearned;
+            probe.Trader.Arrived += OnTrader;
             probe.Changed += Hide;
             probe.Rebuilt += OnChanged;
         }
@@ -109,6 +121,9 @@ namespace SurvivalLife.UI
             work.Changed -= OnChanged;
             work.Finished -= OnFinished;
             work.Crafted -= OnCrafted;
+            work.Healed -= OnHealed;
+            work.Learned -= OnLearned;
+            probe.Trader.Arrived -= OnTrader;
             probe.Changed -= Hide;
             probe.Rebuilt -= OnChanged;
         }
@@ -219,6 +234,10 @@ namespace SurvivalLife.UI
                 {
                     picker.Close();
                 }
+                else if (Trades)
+                {
+                    ((IEscapeWindow)shop).Escape();
+                }
                 else if (Makes)
                 {
                     ((IEscapeWindow)bench).Escape(); // сначала вопрос о разборке, потом само окно
@@ -248,7 +267,7 @@ namespace SurvivalLife.UI
             BunkerJob job = JobHere();
             bool can;
             int places = Room ? work.PlacesOf(cell) : 0;
-            Arrange(places > 0, Room && work.Crafts(cell.kind));
+            Arrange(places > 0, Room && work.Crafts(cell.kind), Room && job == null ? ExtraText() : null);
             if (places > 0)
             {
                 MenuUi.SetButtonText(people, Loc.Format("ui.bunker.work.people", work.WorkersOf(cell).Count, places));
@@ -275,7 +294,10 @@ namespace SurvivalLife.UI
                     : group.Count > 1 ? Loc.Format("ui.bunker.merge.have", group.Count, MergeText(cell.kind, group.Count)) : Loc.Format("ui.bunker.merge.tip", MergeText(cell.kind, 2));
                 BunkerYield yield = work.YieldOf(cell);
                 (int things, int food, int water, int ammo) = work.StoreRoom();
-                string use = yield.Active ? Loc.Format("ui.bunker.yield.now", Loc.Get(yield.Item.nameKey), UiFormat.Tenth(yield.PerHour), yield.Ready, yield.Room) + "\n"
+                string use = cell.kind == "infirmary" ? Ward(ref more)
+                    : work.Teaches(cell.kind) ? Lessons(ref more)
+                    : cell.kind == "trade" ? Visit()
+                    : yield.Active ? Loc.Format("ui.bunker.yield.now", Loc.Get(yield.Item.nameKey), UiFormat.Tenth(yield.PerHour), yield.Ready, yield.Room) + "\n"
                     : work.Crafts(cell.kind) ? Orders(ref more)
                     : cell.kind == "storage" ? Loc.Format("ui.bunker.yield.store", things, food, water, ammo) + "\n" : string.Empty;
                 line.text = use + current + "\n" + more;
@@ -311,9 +333,118 @@ namespace SurvivalLife.UI
             return crafts.Count == 0 ? Loc.Get("ui.craft.idle") + "\n" : string.Concat(crafts.Select(c => UiFormat.CraftState(c) + "\n"));
         }
 
-        /// <summary>Карточка шире, когда у комнаты есть люди; «Люди» и «Делать» стоят друг над другом.</summary>
-        private void Arrange(bool staff, bool crafts)
+        /// <summary>Лазарет: сколько кроватей занято и кому вставать первым, потом заказ.</summary>
+        private string Ward(ref string more)
         {
+            List<SurvivorState> wounded = work.Wounded;
+            int beds = work.BedsOf(cell, cell.level);
+            string text = wounded.Count == 0 ? Loc.Format("ui.bunker.care.free", beds)
+                : Loc.Format("ui.bunker.care.taken", Mathf.Min(beds, wounded.Count), beds, wounded[0].DisplayName, UiFormat.Time(work.CareLeft(wounded[0])));
+            if (work.CraftsOf(cell).Count > 0)
+            {
+                text += "\n" + Orders(ref more).TrimEnd('\n');
+                more = string.Empty;
+            }
+            return text + "\n";
+        }
+
+        private string Lessons(ref string more)
+        {
+            List<BunkerLesson> lessons = work.LessonsOf(cell);
+            more = lessons.Count > 1 ? string.Empty : more;
+            if (lessons.Count == 0)
+            {
+                return Loc.Format("ui.bunker.range.idle", work.Rules.LevelOf(cell.kind, cell.level).trainMaxAim) + "\n";
+            }
+            return string.Concat(lessons.Select(l => work.Folk.Find(w => w.id == l.who) is { } who
+                ? Loc.Format("ui.bunker.range.now", who.DisplayName, who.aim, who.aim + 1, UiFormat.Time(work.LessonLeft(l))) + "\n" : string.Empty));
+        }
+
+        private string Visit() => (probe.TraderHere ? Loc.Format(probe.Trades ? "ui.trader.here_bunker" : "ui.bunker.trade.comes", UiFormat.Time(probe.Trader.SecondsToLeave))
+            : Loc.Format("ui.trader.away", UiFormat.Time(probe.Trader.SecondsToArrival))) + "\n";
+
+        /// <summary>Надпись на кнопке своего дела комнаты; null — его нет.</summary>
+        private string ExtraText() => cell.kind == "infirmary" ? Loc.Format("ui.bunker.care.open", work.Wounded.Count + (GameSession.Instance.IsHeroWounded ? 1 : 0))
+            : work.Teaches(cell.kind) ? Loc.Get("ui.bunker.range.teach")
+            : cell.kind == "trade" ? Loc.Get("ui.bunker.trade.open") : null;
+
+        private void Special()
+        {
+            if (cell.kind == "infirmary")
+            {
+                OpenCare();
+            }
+            else if (cell.kind == "trade")
+            {
+                OpenTrade();
+            }
+            else if (work.FreeLane(cell) != null)
+            {
+                Picker.OpenTrain(cell);
+            }
+            else
+            {
+                Say(Loc.Get("ui.bunker.range.full"));
+            }
+        }
+
+        /// <summary>Торговля: из карточки поста или нажатием на самого торговца.</summary>
+        public void OpenTrade()
+        {
+            if (probe.Trades)
+            {
+                shop.Open();
+            }
+            else
+            {
+                Say(Visit().Trim());
+            }
+        }
+
+        /// <summary>Раненые: Вилли лечат сразу за бинт, остальные лежат.</summary>
+        private void OpenCare()
+        {
+            List<SurvivorState> wounded = work.Wounded;
+            GameSession session = GameSession.Instance;
+            bool hero = session.IsHeroWounded;
+            int count = wounded.Count + 1;
+            float view = Mathf.Min(count, 5.4f) * (RowHeight + RowGap), height = view + 290f;
+            BunkerCell ward = cell;
+            Transform panel = Open(Loc.Get("ui.bunker.care.title"), Loc.Format("ui.bunker.care.hint", work.BedsOf(ward, ward.level), UiFormat.Tenth(1f / work.HealFactor)), height, out float top);
+            RectTransform list = List(panel, top, view, count, RowHeight);
+            string Name(string who) => "<size=30><b>" + who + "</b></size>\n";
+            HealCheck check = work.CanHealHero;
+            List<ItemStack> cost = work.Rules.LevelOf(ward.kind, ward.level).heroHealCost;
+            string state = !hero ? Loc.Get("ui.bunker.care.hero_fine")
+                : Loc.Format("ui.wound.infirmary", Mathf.RoundToInt(session.HeroHealth), Mathf.RoundToInt(session.HeroMaxHealth), UiFormat.Time(session.HeroRecoverySeconds(work.HealFactor)))
+                    + "\n" + (check == HealCheck.NotEnoughResources ? "<color=#E8A06A>" + Lack(cost) + "</color>" : UiFormat.Cost(cost, session));
+            Row(list, 0, RowHeight, Plate(hero, hero), hero ? state : Name(Loc.Get("ui.bunker.care.hero")) + state, out Transform first);
+            if (check == HealCheck.Ok)
+            {
+                RowButton(first, Loc.Get("ui.bunker.care.heal"), MenuUi.AccentColor, () =>
+                {
+                    work.HealHero();
+                    OpenCare();
+                });
+            }
+            for (int i = 0; i < wounded.Count; i++)
+            {
+                string job = UiFormat.BunkerJob(work, wounded[i]);
+                Row(list, i + 1, RowHeight, Plate(true, work.InBed(wounded[i])), Name(wounded[i].DisplayName) + char.ToUpper(job[0]) + job.Substring(1), out _);
+            }
+            MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(0f, -height * 0.5f + 68f), new Vector2(360f, 84f), Close, null, 34);
+        }
+
+        /// <summary>
+        /// Карточка шире, когда у комнаты есть люди; «Люди» и «Делать» стоят друг над другом, своё дело комнаты — под «Улучшить».
+        /// </summary>
+        private void Arrange(bool staff, bool crafts, string special)
+        {
+            extra.gameObject.SetActive(special != null);
+            if (special != null)
+            {
+                MenuUi.SetButtonText(extra, special);
+            }
             people.gameObject.SetActive(staff);
             make.gameObject.SetActive(crafts);
             MenuUi.SetButtonText(make, Loc.Get("ui.bunker.craft.open"));
@@ -322,7 +453,9 @@ namespace SurvivalLife.UI
             void Put(Component what, float x, float y) => ((RectTransform)what.transform).anchoredPosition = new Vector2(x, y);
             Put(title, -170f - wide, 62f);
             Put(line, -170f - wide, -22f);
-            Put(act, 330f + wide, 0f);
+            Put(act, 330f + wide, special != null ? 48f : 0f);
+            ((RectTransform)act.transform).sizeDelta = new Vector2(270f, special != null ? 84f : 96f);
+            Put(extra, 330f + wide, -48f);
             Put(help, 506f + wide, 0f);
             Put(people, 195f, staff && crafts ? 45f : 0f);
             Put(make, 195f, staff && crafts ? -45f : 0f);
@@ -425,7 +558,7 @@ namespace SurvivalLife.UI
         private void OpenCrew()
         {
             int least = shaft ? work.Rules.shaftCrew : 1, most = work.Rules.mostCrew;
-            List<BunkerWalker> people = probe.People.OrderBy(w => !w.CanDig || work.Digs(w.Who)).ThenByDescending(w => w.Who.strength).ToList();
+            List<BunkerWalker> people = probe.People.Where(w => w != probe.Guest).OrderBy(w => !w.CanDig || work.Digs(w.Who) || work.Learns(w.Who)).ThenByDescending(w => w.Who.strength).ToList();
             float view = Mathf.Min(people.Count, 5.4f) * (RowHeight + RowGap), height = view + 290f;
             float shown = window != null ? window.GetComponentInChildren<ScrollRect>().content.anchoredPosition.y : 0f;
             Transform panel = Open(Loc.Get("ui.bunker.dig.crew_title"), Loc.Format("ui.bunker.dig.crew_hint", least, most), height, out float top);
@@ -433,10 +566,10 @@ namespace SurvivalLife.UI
             for (int i = 0; i < people.Count; i++)
             {
                 SurvivorState who = people[i].Who;
-                bool busy = work.Digs(who), can = people[i].CanDig && !busy, taken = crew.Contains(who), advised = can && i < least;
+                bool learns = work.Learns(who), busy = work.Digs(who) || learns, can = people[i].CanDig && !busy, taken = crew.Contains(who), advised = can && i < least;
                 string name = "<size=30><b>" + people[i].Title + "</b></size>" + (advised ? "   <color=#9EE08A>" + Loc.Get("ui.bunker.dig.advice") + "</color>" : string.Empty);
                 string works = work.WorkCell(who) is { } place ? " · " + Loc.Format("ui.bunker.dig.returns", Loc.Get(work.TitleOf(place))) : string.Empty;
-                string state = busy ? Loc.Get("ui.bunker.dig.busy") : !can ? Loc.Get("ui.bunker.dig.cannot") : Loc.Format("ui.bunker.dig.value", who.strength, Mathf.RoundToInt(work.Rules.SpeedOf(who) * 100f)) + works;
+                string state = busy ? Loc.Get(learns ? "ui.bunker.range.busy" : "ui.bunker.dig.busy") : who.IsInjuredNow ? UiFormat.BunkerJob(work, who) : !can ? Loc.Get("ui.bunker.dig.cannot") : Loc.Format("ui.bunker.dig.value", who.strength, Mathf.RoundToInt(work.Rules.SpeedOf(who) * 100f)) + works;
                 Row(list, i, RowHeight, Plate(can, taken), name + "\n" + state, out Transform row);
                 if (can && (taken || crew.Count < most))
                 {
@@ -545,6 +678,14 @@ namespace SurvivalLife.UI
             {
                 gain = Loc.Format("ui.bunker.up.recipes", work.Rules.Room(cell.kind).building.recipes.Count(r => r.minLevel == next));
             }
+            else if (cell.kind == "infirmary")
+            {
+                gain = Loc.Format("ui.bunker.up.beds", work.BedsOf(cell, cell.level), work.BedsOf(cell, next), UiFormat.Tenth(1f / work.HealFactor), UiFormat.Tenth(1f / work.Rules.LevelOf(cell.kind, next).injuryTimeFactor));
+            }
+            else if (work.Teaches(cell.kind))
+            {
+                gain = Loc.Format("ui.bunker.up.aim", work.Rules.LevelOf(cell.kind, cell.level).trainMaxAim, work.Rules.LevelOf(cell.kind, next).trainMaxAim);
+            }
             List<ItemStack> cost = work.Stacks(work.Rules.UpgradeCost(cell.kind, next, count));
             string lack = Lack(cost);
             int opens = cell.kind == "generator" ? work.Rules.FloorFor(next) : 0;
@@ -566,6 +707,27 @@ namespace SurvivalLife.UI
 
         /// <summary>«?»: у породы — про раскопки, у комнаты — про ток, объединение и улучшение.</summary>
         private void Explain()
+        {
+            if (Room && cell.kind is "infirmary" or "range" or "trade")
+            {
+                ExplainRoom();
+                return;
+            }
+            ExplainAll();
+        }
+
+        /// <summary>У этих комнат свой рассказ, про ток и объединение — следующей кнопкой.</summary>
+        private void ExplainRoom()
+        {
+            const float height = 720f;
+            Transform panel = Open(Loc.Get(RoomKey(cell.kind)), string.Empty, height, out float top);
+            MenuUi.Label(panel, "Text", Loc.Get("ui.bunker.help." + cell.kind), 28, TextAnchor.UpperLeft, new Vector2(0f, top + 30f - (height - 280f) * 0.5f), new Vector2(Width - 130f, height - 280f));
+            float bottom = -height * 0.5f + 68f;
+            MenuUi.Button(panel, "More", Loc.Get("ui.bunker.build.help_title"), new Vector2(-210f, bottom), new Vector2(390f, 84f), ExplainAll, null, 34);
+            MenuUi.Button(panel, "Close", Loc.Get("ui.common.close"), new Vector2(210f, bottom), new Vector2(390f, 84f), Close, null, 34);
+        }
+
+        private void ExplainAll()
         {
             bool rooms = cell != null && cell.Open;
             string topic = rooms ? "ui.bunker.build.help" : "ui.bunker.dig.help";
@@ -594,6 +756,18 @@ namespace SurvivalLife.UI
 
         private void OnCrafted(CraftInfo craft) => Say(Loc.Format("ui.bunker.craft.done", UiFormat.CraftName(craft.Recipe), craft.Count));
 
+        private void OnHealed(SurvivorState who) => Say(Loc.Format("ui.bunker.care.healed", who.DisplayName));
+
+        private void OnLearned(SurvivorState who) => Say(Loc.Format("ui.bunker.range.done", who.DisplayName, who.aim));
+
+        private void OnTrader()
+        {
+            if (probe.TraderHere)
+            {
+                Say(Loc.Format("ui.bunker.trade.arrived", UiFormat.Time(probe.Trader.SecondsToLeave)));
+            }
+        }
+
         /// <summary>Где сейчас копают, строят, делают вещи и можно копать.</summary>
         private void Collect()
         {
@@ -606,25 +780,26 @@ namespace SurvivalLife.UI
                 Choose(cell, shaft); // клетка могла стать комнатой, шахта — опуститься
                 stale = false;
             }
-            var wanted = new Dictionary<string, (Vector3 at, BunkerJob job, BunkerCell bench)>();
+            var wanted = new Dictionary<string, (Vector3 at, BunkerJob job, BunkerCell bench, BunkerLesson lesson)>();
             foreach (BunkerCell one in probe.Grid.Cells)
             {
                 BunkerJob job = work.At(one.Id);
                 BunkerCell making = job == null && work.CraftAt(one) is { Active: true, Ready: false } ? one : null;
-                if (job != null || making != null || !one.Open && work.WhyNot(one, out _) == null)
+                BunkerLesson lesson = job == null ? work.LessonIn(one) : null;
+                if (job != null || making != null || lesson != null || !one.Open && work.WhyNot(one, out _) == null)
                 {
-                    wanted[one.Id] = (new Vector3(BunkerSize.X(one.place), BunkerSize.Y(one.floor) + BunkerSize.RoomH - (one.Open ? 0.7f : 0.05f), 0f), job, making);
+                    wanted[one.Id] = (new Vector3(BunkerSize.X(one.place), BunkerSize.Y(one.floor) + BunkerSize.RoomH - (one.Open ? 0.7f : 0.05f), 0f), job, making, lesson);
                 }
             }
             string shaftId = BunkerWork.ShaftId(probe.Grid.Depth + 1);
             BunkerJob down = work.At(shaftId);
             if (probe.Grid.Depth < BunkerSize.Floors && (down != null || work.WhyNotShaft(out _, out _) == null))
             {
-                wanted[shaftId] = (new Vector3(0f, BunkerSize.Y(probe.Grid.Depth + 1) + (down != null ? -0.35f : 2.2f), 0f), down, null);
+                wanted[shaftId] = (new Vector3(0f, BunkerSize.Y(probe.Grid.Depth + 1) + (down != null ? -0.35f : 2.2f), 0f), down, null, null);
             }
             foreach (string id in marks.Keys.ToList())
             {
-                if (!wanted.TryGetValue(id, out var still) || still.job != marks[id].Job || still.bench != marks[id].Bench)
+                if (!wanted.TryGetValue(id, out var still) || still.job != marks[id].Job || still.bench != marks[id].Bench || still.lesson != marks[id].Lesson)
                 {
                     Destroy(marks[id].Root.gameObject);
                     marks.Remove(id);
@@ -634,16 +809,16 @@ namespace SurvivalLife.UI
             {
                 if (!marks.TryGetValue(pair.Key, out Mark mark))
                 {
-                    marks[pair.Key] = mark = NewMark(pair.Value.job, pair.Value.bench);
+                    marks[pair.Key] = mark = NewMark(pair.Value.job, pair.Value.bench, pair.Value.lesson);
                 }
                 mark.At = pair.Value.at;
             }
         }
 
-        private Mark NewMark(BunkerJob job, BunkerCell making)
+        private Mark NewMark(BunkerJob job, BunkerCell making, BunkerLesson lesson)
         {
-            var mark = new Mark { Job = job, Bench = making };
-            bool timed = job != null || making != null;
+            var mark = new Mark { Job = job, Bench = making, Lesson = lesson };
+            bool timed = job != null || making != null || lesson != null;
             mark.Label = MenuUi.Heading(board, "Mark", Loc.Get("ui.bunker.dig.start"), 27, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(300f, 40f), timed ? Color.white : MenuUi.TitleColor);
             mark.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
             mark.Root = mark.Label.rectTransform;
@@ -776,6 +951,13 @@ namespace SurvivalLife.UI
                 Follow(flying[i].Root, flying[i].At + Vector3.up * (age * 0.9f), 1.9f, 150f, 0.42f, 1f);
                 flying[i].Fade.alpha = Mathf.Clamp01((1f - age) * 2f);
             }
+            bool visit = probe.Trades;
+            caller.gameObject.SetActive(visit);
+            if (visit)
+            {
+                caller.text = Loc.Get("ui.trader.button_here");
+                Follow(caller.rectTransform, BubbleAt(work.First("trade")), 4.5f, 300f, 0.5f, 1.15f);
+            }
             bool modal = IsOpen;
             card.SetActive(Chosen && !modal);
             if (Chosen && tick)
@@ -788,8 +970,8 @@ namespace SurvivalLife.UI
                 if (mark.Bar != null && tick)
                 {
                     CraftInfo craft = mark.Bench != null ? work.CraftAt(mark.Bench) : default;
-                    mark.Label.text = mark.Job != null ? UiFormat.Duration(work.Left(mark.Job)) : UiFormat.Time(craft.RemainingSeconds);
-                    mark.Bar.rectTransform.sizeDelta = new Vector2(234f * (mark.Job != null ? work.Share(mark.Job) : craft.Progress), 12f);
+                    mark.Label.text = mark.Job != null ? UiFormat.Duration(work.Left(mark.Job)) : mark.Lesson != null ? UiFormat.Time(work.LessonLeft(mark.Lesson)) : UiFormat.Time(craft.RemainingSeconds);
+                    mark.Bar.rectTransform.sizeDelta = new Vector2(234f * (mark.Job != null ? work.Share(mark.Job) : mark.Lesson != null ? work.LessonShare(mark.Lesson) : craft.Progress), 12f);
                 }
             }
             toast.gameObject.SetActive(!modal && Time.unscaledTime < toastUntil);

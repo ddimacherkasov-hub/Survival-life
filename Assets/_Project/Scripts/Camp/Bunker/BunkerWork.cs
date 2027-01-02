@@ -87,8 +87,12 @@ namespace SurvivalLife.Camp
             jobs.AddRange(saved.jobs);
             jobs.RemoveAll(j => !j.Shaft && grid.Cell(j.place) == null);
             state.crafts.RemoveAll(c => !c.HasCraft || grid.Cell(c.lotId) is not { Open: true } room || !Crafts(room.kind));
+            state.lessons.RemoveAll(l => grid.Cell(l.place) is not { Open: true } lane || !Teaches(lane.kind) || !Folk.Exists(w => w.id == l.who));
             CheckJobs();
+            lying.Clear();
+            sick.Clear();
             CatchUp();
+            Lay(false);
             told.Clear();
             TellCrafts(true);
             Resize();
@@ -319,7 +323,7 @@ namespace SurvivalLife.Camp
 
         private bool Begin(string place, float minutes, float from, List<SurvivorState> crew, int least)
         {
-            if (At(place) != null || crew.Count < least || crew.Count > rules.mostCrew || crew.Exists(w => Digs(w) || home.WalkerOf(w) == null))
+            if (At(place) != null || crew.Count < least || crew.Count > rules.mostCrew || crew.Exists(w => Digs(w) || Learns(w) || w.IsInjuredNow || home.WalkerOf(w) == null))
             {
                 return false;
             }
@@ -421,6 +425,19 @@ namespace SurvivalLife.Camp
                     job.startUtcTicks = Math.Min(job.startUtcTicks, now); // часы перевели назад: ждать дольше полного срока не надо
                     next = job.FinishTicks <= now && (next == null || job.FinishTicks < next.FinishTicks) ? job : next;
                 }
+                BunkerLesson lesson = null;
+                foreach (BunkerLesson one in state.lessons)
+                {
+                    one.startUtcTicks = Math.Min(one.startUtcTicks, now);
+                    lesson = one.FinishTicks <= now && (lesson == null || one.FinishTicks < lesson.FinishTicks) ? one : lesson;
+                }
+                if (lesson != null && (next == null || lesson.FinishTicks <= next.FinishTicks))
+                {
+                    Accrue(lesson.FinishTicks);
+                    Learn(lesson);
+                    any = true;
+                    continue;
+                }
                 if (next == null)
                 {
                     break;
@@ -435,6 +452,7 @@ namespace SurvivalLife.Camp
             {
                 nextAccrue = Time.unscaledTime + 0.5f;
                 Accrue(now);
+                Lay(home.Ready);
             }
             return any;
         }

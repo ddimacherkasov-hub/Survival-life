@@ -65,6 +65,10 @@ namespace SurvivalLife.Camp
         [Tooltip("Во сколько раз дороже и дольше каждый уровень; умножается на число объединённых комнат (только цена)")]
         public float[] levelPrice = { 1f, 1.5f, 2f, 3f };
 
+        [Header("Тир")]
+        [Tooltip("Сколько минут идёт урок")]
+        public float lessonMinutes = 60f;
+
         [Header("Ток и объединение")]
         [Tooltip("Ток аварийного генератора комплекса: есть сразу")]
         public int emergency = 10;

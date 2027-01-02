@@ -86,6 +86,13 @@ namespace SurvivalLife.Save
             return true;
         }
 
+        /// <summary>Только для пробы бункера: ранить Вилли, чтобы было кого лечить.</summary>
+        public void SetProbeWounds(float wounds)
+        {
+            SetWounds(wounds, DateTime.UtcNow.Ticks);
+            HeroWoundsChanged?.Invoke();
+        }
+
         /// <summary>
         /// Чем перевязать на базе: самое слабое, чего хватит на всю рану, иначе самое сильное — как кнопка лечения в рейде.
         /// Ищет на складе и в рюкзаке. null — нечем.
