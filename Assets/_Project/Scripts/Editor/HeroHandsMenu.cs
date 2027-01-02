@@ -36,6 +36,8 @@ namespace SurvivalLife.EditorTools
             ("nail", "nail_rifle", "Arsenal/NailRifle", null, null, null),
             ("gl", "grenade_launcher", "Arsenal/GrenadeLauncher", "ThunderParts", "Thunder", "round_grenade"),
             ("arc", "arc_shotgun", "Arsenal/ArcShotgun", null, null, "round_cell"),
+            ("pistol", "pistol", "../Sidearm/Pistol", "GunParts", "Pistol", null),
+            ("uzi", "uzi_dual", "Weapons/UziDual", "GunParts", "Uzi", null),
         };
 
         [MenuItem("Survival Life/Models/Build Hero Hands")]
@@ -50,6 +52,7 @@ namespace SurvivalLife.EditorTools
             data.glove = HeroMaterial("M_HeroGlove", "glove2", 512);
             data.pouch = HeroMaterial("M_HeroPouch", "pouch", 512);
             data.rounds = HeroMaterial("M_HeroRounds", "rounds", 64);
+            data.magazines = HeroMaterial("M_HeroMags", "mags", 512);
             data.bareBody = WithoutHands();
             // В таблице позы всех стволов; в игру идут те, что перечислены в Guns
             sheet.guns = Array.FindAll(sheet.guns, gun => Array.Exists(Guns, g => g.id == gun.id));
@@ -57,8 +60,12 @@ namespace SurvivalLife.EditorTools
             {
                 var row = Array.Find(Guns, g => g.id == gun.id);
                 gun.family = row.family;
-                Split(gun, "Assets/_Project/Art/Models/" + row.prefab + ".prefab", row.parts, row.prefix);
+                Split(gun, (row.prefab.StartsWith("../") ? "Assets/_Project/Art/" + row.prefab.Substring(3) : "Assets/_Project/Art/Models/" + row.prefab) + ".prefab", row.parts, row.prefix);
                 if (row.round != null) gun.magazine = Wear(row.round).mesh;
+                gun.ownMagazine = gun.id is "pistol" or "uzi";
+                gun.magazineInside = gun.id == "pistol";
+                if (gun.ownMagazine) gun.magazine = Wear(gun.id + "_mag").mesh;
+                if (gun.id == "uzi") gun.beltBody = Wear("uzi_belt").mesh;
                 Loading(gun);
             }
             data.guns = sheet.guns;

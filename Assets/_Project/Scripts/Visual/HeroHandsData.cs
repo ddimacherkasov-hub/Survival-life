@@ -79,11 +79,16 @@ namespace SurvivalLife.Visual
             [Tooltip("Подвижная часть и её ход назад, метры")] public Mesh slider;
             public float slide;
             [Tooltip("Правая кисть на рукоятке затвора")] public Place bolt;
+            [Tooltip("Магазин сделан отдельно и красится своей картинкой (пистолет, узи)")] public bool ownMagazine;
+            [Tooltip("Вставленный магазин целиком в рукоятке, его не видно (пистолет)")] public bool magazineInside;
+            [Tooltip("Второй узи за ремнём, от таза, и его вид без того, что под ремнём")] public Place belt;
+            public Mesh beltBody;
         }
 
         public WearMesh left, right, pouchClosed, pouchOpen;
         public Material glove, pouch;
         [Tooltip("Патроны в пальцах")] public Material rounds;
+        [Tooltip("Магазины пистолета и узи")] public Material magazines;
         [Tooltip("Тело героя без кистей")] public Mesh bareBody;
         public Gun[] guns = new Gun[0];
 
