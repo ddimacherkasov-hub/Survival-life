@@ -123,8 +123,10 @@ namespace SurvivalLife.Combat
         [Header("Готовые анимации")]
         [Tooltip("Удары гуманоидными клипами на всё тело. Пусто или клипов нет на этом компьютере — поза из кода и числа выше.")]
         public MeleeAttack[] attacks = new MeleeAttack[0];
-        [Tooltip("За спиной, относительно груди")]
+        [Tooltip("За спиной, относительно груди: вправо, вверх. Насколько далеко от спины, решает сама одежда (BackRest)")]
         public Vector3 backPosition = new Vector3(0.12f, 0.1f, -0.2f);
         public Vector3 backRotation = new Vector3(0f, 0f, 150f);
+        [Tooltip("Сторона, которой вещь лежит на спине (с ножнами), оси модели. Считает Build Hero Hands, руками не править")]
+        public Vector3[] backPoints = new Vector3[0];
     }
 }

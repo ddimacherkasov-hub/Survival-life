@@ -69,7 +69,7 @@ namespace SurvivalLife.EditorTools
                     m.moveSpeed = 0.8f;
                     m.hitSound = "saw_hit"; // мотор — SawSound
                     // Плашмя на спине, шиной вверх и влево
-                    m.backPosition = new Vector3(-0.075f, -0.225f, -0.308f);
+                    m.backPosition = new Vector3(-0.02f, -0.225f, -0.308f);
                     m.backRotation = new Vector3(286.97f, 297.42f, 331.52f);
                 },
             },
@@ -122,8 +122,8 @@ namespace SurvivalLife.EditorTools
             m.swingPeak = 0.075f;
             m.hitSound = "slash_hit";
             // Наискось за спиной, остриём над правым плечом
-            m.backPosition = new Vector3(0.045f, -0.445f, -0.266f);
-            m.backRotation = new Vector3(6.94f, 90.73f, 6.04f);
+            m.backPosition = new Vector3(0.02f, -0.2f, -0.266f);
+            m.backRotation = new Vector3(12f, 90.73f, 6.04f);
         }
 
         private static void Hit(MeleeWeaponData m, float damage, float reach, float arc, int targets, float push, float noise)
@@ -161,6 +161,56 @@ namespace SurvivalLife.EditorTools
                 item.equipSlot = EquipmentSlot.Melee;
                 item.rarity = tool.Rarity;
                 EditorUtility.SetDirty(item);
+            }
+            BuildBackPoints();
+        }
+
+        /// <summary>
+        /// Какой стороной каждое оружие лежит на спине: по точке на клетку 1,5 см, ближайшей к телу. Поменял модель, место или
+        /// поворот за спиной — собери заново.
+        /// </summary>
+        internal static void BuildBackPoints()
+        {
+            const float cell = .015f;
+            foreach (string guid in AssetDatabase.FindAssets("t:MeleeWeaponData"))
+            {
+                var data = AssetDatabase.LoadAssetAtPath<MeleeWeaponData>(AssetDatabase.GUIDToAssetPath(guid));
+                Quaternion turn = Quaternion.Euler(data.backRotation);
+                var near = new SortedDictionary<(int, int), Vector3>();
+                foreach (GameObject model in new[] { data.model, data.sheath })
+                {
+                    if (model == null) continue;
+                    foreach (MeshFilter part in model.GetComponentsInChildren<MeshFilter>())
+                    {
+                        if (!part.TryGetComponent(out MeshRenderer shown) || !shown.enabled || part.sharedMesh == null) continue;
+                        Matrix4x4 to = Matrix4x4.Rotate(turn) * Matrix4x4.Scale(model.transform.localScale) *
+                            model.transform.worldToLocalMatrix * part.transform.localToWorldMatrix;
+                        Vector3[] v = part.sharedMesh.vertices;
+                        int[] t = part.sharedMesh.triangles;
+                        for (int i = 0; i < t.Length; i += 3)
+                        {
+                            Vector3 a = to.MultiplyPoint3x4(v[t[i]]), b = to.MultiplyPoint3x4(v[t[i + 1]]), c = to.MultiplyPoint3x4(v[t[i + 2]]);
+                            int steps = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max((b - a).magnitude, (c - a).magnitude, (c - b).magnitude) / (cell * .6f)), 1, 80);
+                            for (int x = 0; x <= steps; x++)
+                            {
+                                for (int y = 0; y <= steps - x; y++)
+                                {
+                                    Vector3 p = a + (b - a) * ((float)x / steps) + (c - a) * ((float)y / steps);
+                                    (int, int) key = (Mathf.FloorToInt(p.x / cell), Mathf.FloorToInt(p.y / cell));
+                                    if (!near.TryGetValue(key, out Vector3 known) || p.z > known.z) near[key] = p;
+                                }
+                            }
+                        }
+                    }
+                }
+                var points = new List<Vector3>();
+                foreach (Vector3 p in near.Values)
+                {
+                    Vector3 own = Quaternion.Inverse(turn) * p;
+                    points.Add(new Vector3((float)Math.Round(own.x, 4), (float)Math.Round(own.y, 4), (float)Math.Round(own.z, 4)));
+                }
+                data.backPoints = points.ToArray();
+                EditorUtility.SetDirty(data);
             }
         }
     }

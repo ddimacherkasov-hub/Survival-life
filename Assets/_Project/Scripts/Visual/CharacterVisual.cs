@@ -54,7 +54,7 @@ namespace SurvivalLife.Visual
         private HeroWear wear; // броня на герое
 
         /// <summary>Насколько броня толще обычной одежды на спине, в метрах.</summary>
-        public float BackGap => wear ? wear.Back : 0f;
+        internal HeroWear Wear => wear;
         private HeroHands hands; // новые кисти героя, у остальных людей нет
         private DrumSpin drum; // барабан гранатомёта, у остальных стволов нет
         private Transform heldLeft;

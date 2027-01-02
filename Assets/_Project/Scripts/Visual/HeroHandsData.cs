@@ -92,6 +92,7 @@ namespace SurvivalLife.Visual
             [Tooltip("После выстрела: цевьё или затвор ходит назад и вперёд")] public Cycle cycle;
             [Tooltip("Подвижная часть и её ход назад, метры")] public Mesh slider;
             public float slide;
+            [Tooltip("Цевьё стоит на столько ближе к герою, чем на модели, метры: левая рука не вытянута в струну")] public float rest;
             [Tooltip("Правая кисть на рукоятке затвора")] public Place bolt;
             [Tooltip("Магазин сделан отдельно и красится своей картинкой (пистолет, узи)")] public bool ownMagazine;
             [Tooltip("Вставленный магазин целиком в рукоятке, его не видно (пистолет)")] public bool magazineInside;

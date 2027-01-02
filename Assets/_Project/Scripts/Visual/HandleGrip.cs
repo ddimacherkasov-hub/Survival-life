@@ -81,6 +81,22 @@ namespace SurvivalLife.Visual
             }
         }
 
+        /// <summary>Правый кулак тянется к рукояти, которая ещё летит из-за спины: <paramref name="share"/> 1 — держит её.</summary>
+        public void Reach(Vector3 handle, float share, Vector3 elbow)
+        {
+            Vector3 target = Vector3.Lerp(RightHandle, handle, share);
+            Vector3 pole = Vector3.ProjectOnPlane(right.lower.position - right.upper.position, target - right.upper.position).normalized;
+            pole = Vector3.Lerp(pole, elbow, share * 0.6f);
+            for (int i = 0; i < 2; i++)
+            {
+                right.Solve(right.hand.position + target - RightHandle, pole);
+            }
+            if (hands)
+            {
+                hands.Settle();
+            }
+        }
+
         /// <summary>Чужая кисть, не героя: где в правом кулаке рукоять и куда смотрит. Левая — зеркало.</summary>
         public HandleGrip(Animator animator, Vector3 centre, Vector3 along) : this(animator)
         {

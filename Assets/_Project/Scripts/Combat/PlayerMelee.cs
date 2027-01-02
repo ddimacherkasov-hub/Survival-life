@@ -56,13 +56,16 @@ namespace SurvivalLife.Combat
         private PlayerMovement movement;
         private CharacterVisual visual;
         private Transform chest;
-        private Transform hips;
         private readonly Dictionary<MeleeWeaponData, Transform> models = new Dictionary<MeleeWeaponData, Transform>();
         private IMeleeSwing pose;
         private SawPose sawPose;
         private HandleGrip grip;
         private Transform sheath;                  // ножны: на спине всегда, даже пока клинок в руках
         private bool inHands;                      // оружие сейчас в руках, а не за спиной
+        private const float DrawTime = 0.13f;      // из-за спины в руку и обратно, секунд; удар позже
+        private float drawn;                       // 0 — за спиной, 1 — в руке
+        private Pose held;                         // как оружие лежит в правой кисти
+        private BackRest rest;
         private Transform posed;                   // на какую модель собрана поза
         private float startTime = float.NegativeInfinity;
         private int landed = int.MaxValue;         // сколько попаданий этого взмаха уже прошло
@@ -163,7 +166,10 @@ namespace SurvivalLife.Combat
                 return;
             }
             chest = visual.Animator.GetBoneTransform(HumanBodyBones.Chest) ?? visual.Animator.GetBoneTransform(HumanBodyBones.Spine);
-            hips = visual.Animator.GetBoneTransform(HumanBodyBones.Hips);
+            if (visual.Wear != null)
+            {
+                rest = new BackRest(visual.Animator, chest, visual.Wear);
+            }
             Refresh();
         }
 
@@ -185,6 +191,7 @@ namespace SurvivalLife.Combat
             startTime = float.NegativeInfinity;
             landed = int.MaxValue;
             attack = null;
+            drawn = 0f;
             fuel = worn.kind == MeleeKind.Saw ? GameSession.Instance.Items.GetById("fuel") : null;
             if (worn.kind == MeleeKind.Saw && sawSound == null)
             {
@@ -579,21 +586,70 @@ namespace SurvivalLife.Combat
             {
                 grip.Close(0f);
             }
-            inHands = weight > 0.5f;
+            if (data != worn)
+            {
+                inHands = weight > 0.5f;
+                drawn = 0f;
+            }
+            else
+            {
+                Draw(model, weight > 0f, sawPose != null ? IsSawing : time < SwingTime - DrawTime);
+                inHands = drawn > 0.35f;
+            }
             visual.SetHeldVisible(!inHands && !HandsFull);
             // Бита вместо пустой пилы видна только в руках, сама пила остаётся за спиной
             if (data != worn)
             {
                 model.gameObject.SetActive(inHands);
             }
-            if (!inHands || data != worn)
+            if (data != worn)
             {
-                Carry(Model(worn), worn);
+                Carry(Model(worn));
             }
             if (sheath != null)
             {
-                Carry(sheath, worn); // после позы удара: спина уже наклонилась
+                Carry(sheath); // после позы удара: спина уже наклонилась
             }
+        }
+
+        /// <summary>
+        /// Оружие летит из-за спины в руку и обратно дугой справа от плеча, правая рука ведёт его за рукоять.
+        /// Идёт поверх позы удара, времени не добавляет.
+        /// </summary>
+        private void Draw(Transform model, bool posing, bool wanted)
+        {
+            Transform hand = grip.right.hand;
+            if (posing)
+            {
+                Quaternion turn = Quaternion.Inverse(hand.rotation);
+                held = new Pose(turn * (model.position - hand.position), turn * model.rotation);
+            }
+            drawn = Mathf.MoveTowards(drawn, wanted ? 1f : 0f, Time.deltaTime / DrawTime);
+            if (drawn >= 1f)
+            {
+                return;
+            }
+            Pose back = OnBack();
+            if (drawn <= 0f)
+            {
+                model.SetPositionAndRotation(back.position, back.rotation);
+                return;
+            }
+            var ready = new Pose(hand.position + hand.rotation * held.position, hand.rotation * held.rotation);
+            Vector3 handle = Quaternion.Inverse(ready.rotation) * (grip.RightHandle - ready.position);
+            // Середина пути: сбоку от правого плеча, дальним концом назад
+            Quaternion axes = rest != null ? rest.Axes : Quaternion.LookRotation(transform.forward);
+            Vector3 own = data.kind == MeleeKind.Saw ? Vector3.forward : Vector3.up;
+            Vector3 tip = Quaternion.Inverse(axes) * (back.rotation * own);
+            Quaternion aside = Quaternion.FromToRotation(back.rotation * own, axes * new Vector3(0.35f, tip.y * 0.7f, -0.6f)) * back.rotation;
+            Vector3 beside = chest.position + axes * new Vector3(0.3f, 0.15f + worn.backPosition.y * 0.5f, -0.14f);
+            Vector3 over = beside * 2f - (back.position + ready.position) * 0.5f;
+
+            float s = Mathf.SmoothStep(0f, 1f, drawn);
+            Vector3 place = Vector3.Lerp(Vector3.Lerp(back.position, over, s), Vector3.Lerp(over, ready.position, s), s);
+            Quaternion way = Quaternion.Slerp(Quaternion.Slerp(back.rotation, aside, s), Quaternion.Slerp(aside, ready.rotation, s), s);
+            grip.Reach(place + way * handle, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, drawn)), axes * new Vector3(1f, 0.2f, 0.1f));
+            model.SetPositionAndRotation(place, way);
         }
 
         /// <summary>
@@ -618,19 +674,18 @@ namespace SurvivalLife.Combat
             visual.SetHeldVisible(!inHands && !HandsFull);
         }
 
-        /// <summary>За спину. Лежит на спине, как бы ни повернулся корпус: плечи с винтовкой стоят боком, на бегу ходят.</summary>
-        private void Carry(Transform model, MeleeWeaponData weapon)
+        private void Carry(Transform model)
         {
             if (model == null || chest == null)
             {
                 return;
             }
-            Vector3 up = (chest.position - hips.position).normalized;
-            Vector3 across = visual.Animator.GetBoneTransform(HumanBodyBones.RightUpperArm).position
-                - visual.Animator.GetBoneTransform(HumanBodyBones.LeftUpperArm).position;
-            Vector3 front = Vector3.Cross(across, up);
-            Quaternion back = Quaternion.LookRotation(Vector3.ProjectOnPlane(front, up), up);
-            model.SetPositionAndRotation(chest.position + back * (weapon.backPosition + Vector3.back * visual.BackGap), back * Quaternion.Euler(weapon.backRotation));
+            Pose back = OnBack();
+            model.SetPositionAndRotation(back.position, back.rotation);
         }
+
+        /// <summary>Место за спиной. У героя без съёмной одежды спину не измерить: вещь просто держится за грудь.</summary>
+        private Pose OnBack() => rest != null ? rest.Place(worn)
+            : new Pose(chest.position + transform.rotation * worn.backPosition, transform.rotation * Quaternion.Euler(worn.backRotation));
     }
 }
